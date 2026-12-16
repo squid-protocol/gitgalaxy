@@ -223,6 +223,7 @@ class Gen:
         self.le_slots: dict[str, str] = {}
         self.le_proc_ptrs: set[str] = set()
         self.le_frame = False
+        self.le_labelled = 0  # #11114: the program's SERVICE LABELs (det/bll.py)
         # #11114: the handler programs whose token is a POINTER, and whether this unit registers one (CALL 'CEEHDLR')
         self.le_entry_pointer: set[str] = set()
         self.le_registers = False
@@ -2272,6 +2273,25 @@ class Gen:
         items cross to the sibling program as its BY REFERENCE byte items, and back."""
         cee = "__PACKAGE__.cobolrt.le.Ceecond"
         out = []
+        if self.le_labelled:
+            out += ["    /** The SERVICE LABEL each CEE3SRP token names, by its serial. */",
+                    "    private final java.util.Map<Integer, Integer> leLabels = new java.util.HashMap<>();", "",
+                    "    private void leResumeAt(Field token, int label) {",
+                    "        int serial = 0;",
+                    "        for (int k = 0; k < 4; k++) {",
+                    "            serial = (serial << 8) | (token.storage().bytes[token.offset() + k] & 0xFF);",
+                    "        }",
+                    "        leLabels.put(serial, label);",
+                    "    }", "",
+                    "    /** The label CEESGL resumed at, 0 for after the CALL; a point no label noted stops. */",
+                    "    private int leResumed() {",
+                    f"        int serial = {cee}.task().resumePoint();",
+                    "        Integer label = serial == 0 ? Integer.valueOf(0) : leLabels.get(serial);",
+                    "        if (label == null) {",
+                    '            throw new IllegalStateException("CEESGL: resumed at a point no SERVICE LABEL noted");',
+                    "        }",
+                    "        return label;",
+                    "    }", ""]  # fmt: skip
         for ptr, slot in self.le_slots.items():
             out += [f"    /** PROCEDURE-POINTER {ptr}: the handler SET TO ENTRY (null until then). */",
                     f"    private {cee}.Handler {slot};", ""]  # fmt: skip
@@ -2313,7 +2333,9 @@ class Gen:
     def le_call(self, prog: str, s: S.Stmt, ind: str) -> list[str]:
         """#11114: CEEHDLR / CEEHDLU / CEESGL on Ceecond (register L8, ASSUMED: IBM's text, the C model the twin of)."""
         args = s.data["args"]
-        want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3}[prog]
+        if prog.startswith("GGC"):  # det/bll.py's lowering of SERVICE LABEL
+            return self.le_resume(prog, args[0][1], ind)
+        want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3, "CEE3SRP": 2, "CEEMRCE": 2}[prog]
         if len(args) != want or any(m != "REFERENCE" for m, _ in args):
             raise Untranslatable(f"CALL {prog}: {want} items BY REFERENCE expected (another form is not modelled)")
         if s.data.get("returning") is not None:
@@ -2332,7 +2354,7 @@ class Gen:
             return self.field_expr(a)
 
         out_args = []
-        meth = {"CEEHDLR": "hdlr", "CEEHDLU": "hdlu", "CEESGL": "sgl"}[prog]
+        meth = {"CEEHDLR": "hdlr", "CEEHDLU": "hdlu", "CEESGL": "sgl", "CEE3SRP": "srp", "CEEMRCE": "mrce"}[prog]
         if prog in ("CEEHDLR", "CEEHDLU"):
             r = args[0][1]
             if not isinstance(r, E.Ref) or r.subscripts or r.refmod is not None:
@@ -2349,6 +2371,10 @@ class Gen:
                 if token:
                     meth = "hdlrAddress"
                 out_args.append(token or item(args[1][1], 4, "token"))
+        elif prog in ("CEE3SRP", "CEEMRCE"):
+            if prog == "CEE3SRP" and not self.le_labelled:
+                raise Untranslatable("CALL CEE3SRP: no SERVICE LABEL follows it (where a resume goes is unknown)")
+            out_args.append(item(args[0][1], 4, "resume token", omit=False))
         else:
             out_args.append(item(args[0][1], 12, "condition token", omit=False))
             if args[1][1] is not None:
@@ -2356,6 +2382,14 @@ class Gen:
         out_args.append(item(args[-1][1], 12, "feedback code"))
         self.le_frame = True
         return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
+
+    def le_resume(self, prog: str, a, ind: str) -> list[str]:
+        """#11114: at a SERVICE LABEL, note the token CEE3SRP just gave; after a CEESGL, set `a` to the number of the
+        label a handler's CEEMRCE moved the resume cursor to (0: after the CEESGL). A point no label noted stops."""
+        field = self.field_expr(a)
+        if prog.startswith("GGCLESRP"):
+            return [f"{ind}leResumeAt({field}, {prog[len('GGCLESRP') :]});"]
+        return [f"{ind}Cobol.store({field}, BigDecimal.valueOf(leResumed()), false, CS);"]
 
     def le_token(self, routine: str, a) -> str | None:
         """#11114 (register L8, ASSUMED): CEEHDLR's token that is a POINTER item of a batch unit: its Field,
@@ -3701,7 +3735,9 @@ class Gen:
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
-        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL"):  # #11114: LE condition handling (register L8, ASSUMED)
+        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE") or prog.startswith(
+            ("GGCLESRP", "GGCLERES")
+        ):  # #11114: LE condition handling (register L8, ASSUMED)
             return self.le_call(prog, s, ind)
         if prog in (*dli.CALLS, *dli.REFUSED_BY_NAME):  # #4893: IMS DL/I (det/dli.py, register family I)
             if prog not in dli.CALLS:

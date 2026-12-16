@@ -56,7 +56,10 @@ def test_a_dynamic_condition_handler_call_is_refused_by_name(stmt):
 
 @pytest.mark.parametrize(
     ("service", "form"),
-    [*((s, f) for s in ("CEEMGET", "CEEMRCE", "CEE3SRP") for f in ("static", "dynamic")), ("CEESGL", "dynamic")],
+    [
+        ("CEEMGET", "static"),
+        *((s, "dynamic") for s in ("CEEMGET", "CEEMRCE", "CEE3SRP", "CEESGL")),
+    ],
 )
 def test_the_other_le_condition_services_are_refused_by_name(service, form):
     call = f"CALL '{service}' USING FC TOKEN" if form == "static" else "CALL PGM USING FC TOKEN"
@@ -470,7 +473,7 @@ def test_the_handler_program_s_holes_are_each_owned_by_one_refusal_map_entry():
     assert _ids(holes) == [["le-condition-handling"]], holes
 
 
-@pytest.mark.parametrize("service", ["CEEMGET", "CEESGL", "CEEMRCE", "CEE3SRP"])
+@pytest.mark.parametrize("service", ["CEEMGET", "CEESGL"])  # CEE3SRP / CEEMRCE: test_le_resume_cursor_11114
 def test_every_condition_service_a_handler_calls_is_a_named_refusal(service):
     holes = _holes(_handler(f"CALL '{service}' USING CURRENT-CONDITION FC"))
     assert len(holes) == 1 and f"{service}:" in holes[0] and "not modelled" in holes[0], holes
@@ -493,7 +496,7 @@ def test_a_sibling_refused_for_its_own_reason_maps_to_the_entry_owning_that_reas
     [
         ("CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a "
          "national / DBCS item) is not modelled (national / DBCS data, #4664)", "national-text"),
-        ("CALL EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL "
+        ("CALL EPSCSMRY: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL "
          "(line 3332): the resume point after CEE3SRP, not BLL addressing: not modelled", "le-recovery-point"),
         ("CALL EPSCSMRX: a sibling program of this source (translated on its own)", "multi-program-call"),
         ("CALL CALL EPSCSMRX", "multi-program-call"),
@@ -504,8 +507,9 @@ def test_a_refused_sibling_call_text_maps_to_exactly_one_entry(text, owner):
 
 
 def test_the_real_epscsmrd_resolves_its_translatable_sibling_and_names_the_others_owner():
-    """DBB epscsmrd.cbl itself (the only burned multi-program source): EPSCSMRX is a service of its own; EPSCSMRI and
-    EPSCSMRO are refused for their own reasons, each owned by one entry, none left to `multi-program-call`."""
+    """DBB epscsmrd.cbl itself (the only burned multi-program source): EPSCSMRX is a service of its own; EPSCSMRI is
+    refused for its own reason. EPSCSMRO's SERVICE LABEL translates (#11114, ASSUMED), so it has a service of its own,
+    but the CALL passes OMITTED for an item that service names, which stays `multi-program-call`."""
     import os
 
     pytest.importorskip("tree_sitter_language_pack")
@@ -525,10 +529,12 @@ def test_the_real_epscsmrd_resolves_its_translatable_sibling_and_names_the_other
         if m:
             calls[m.group(1)] = h.split(": ", 1)[1]
     assert not any("EPSCSMRX" in h for h in holes), holes
-    assert sorted(calls) == ["CALL EPSCSMRI", "CALL EPSCSMRO"], calls
+    assert sorted(calls) == ["CALL EPSCSMRI"], calls
     owners = {k: [e["id"] for e in sm.classify(v, sm.load_map())] for k, v in calls.items()}
-    assert owners == {"CALL EPSCSMRI": ["national-text"], "CALL EPSCSMRO": ["le-recovery-point"]}, owners
-    assert not [h for h in holes if "a sibling program of this source" in h]
+    assert owners == {"CALL EPSCSMRI": ["national-text"]}, owners
+    omitted = [h.split(": ", 1)[1] for h in holes if "a sibling program of this source" in h]
+    assert len(omitted) == 1 and "CALL EPSCSMRO:" in omitted[0], holes
+    assert [e["id"] for e in sm.classify(omitted[0], sm.load_map())] == ["multi-program-call"]
 
 
 def _real_epscsmrd(unit: str | None = None) -> list[str]:
@@ -561,8 +567,8 @@ def test_the_real_epscsmrd_registration_translates_on_the_batch_lane():
 
 def test_the_real_epscsmrd_handler_program_holds_two_ceemget_holes_only():
     """EPSCSMRF translated as its own unit: CEEMGET at lines 406 and 422 (`le-condition-handling`); SET ADDRESS OF ... TO
-    TOKEN (line 383) now translates, as does its SET RESUME TO TRUE and the rest. CEE3SRP / CEENCOD (EPSCSMRI, EPSCSMRO) sit
-    behind those programs' own refusals (national-text, le-recovery-point) and so are not reached."""
+    TOKEN (line 383) now translates, as does its SET RESUME TO TRUE and the rest. CEE3SRP / CEENCOD (EPSCSMRI, EPSCSMRO) are in
+    other units; EPSCSMRI is refused for its national text."""
     holes = _real_epscsmrd("EPSCSMRF")
     by_line = {re.match(r"line (\d+): ", h).group(1): h for h in holes}
     assert sorted(by_line) == ["406", "422"], holes

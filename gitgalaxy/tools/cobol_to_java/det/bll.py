@@ -58,6 +58,27 @@ _WORD = re.compile(_NAME, re.I)
 _EXEC = re.compile(r"\bEXEC\s+(?:CICS|DLI|SQL)\b.*?\bEND-EXEC\b", re.I | re.S)
 _RELOAD = re.compile(rf"\bSERVICE\s+RELOAD\s+({_NAME})", re.I)
 _LABEL = re.compile(r"\bSERVICE\s+LABEL\b", re.I)
+# #11114 (register L8): the statements of a CEE3SRP recovery point, matched in the text with its literals
+_DATA_REF = rf"{_NAME}(?:\s+(?:OF|IN)\s+{_NAME})*"
+_ARG = rf"(?:\s+(?:BY\s+REFERENCE\s+)?(?:OMITTED|{_DATA_REF})(?![A-Z0-9-])\s*,?)"
+_SRP_BEFORE = re.compile(rf"\bCALL\s+(['\"])CEE3SRP\1\s+USING\s+({_DATA_REF})\s*,?{_ARG}(?:\s+END-CALL)?\s*$")
+_SGL = re.compile(rf"\bCALL\s+(['\"])CEESGL\1\s+USING{_ARG}{{3}}(?:\s*END-CALL)?")
+_SRP_NAME = re.compile(r"\bCALL\s+(['\"])CEE3SRP\1")
+_SGL_NAME = re.compile(r"\bCALL\s+(['\"])CEESGL\1")
+# a statement that may still be open where SERVICE LABEL stands: an opener with its closer, or a conditional phrase
+_SCOPES = (
+    (r"IF", "END-IF"),
+    (r"EVALUATE", "END-EVALUATE"),
+    (r"SEARCH", "END-SEARCH"),
+    (r"PERFORM\s+(?=(?:WITH\s+|TEST\s+|UNTIL\b|VARYING\b)|[A-Z0-9-]+\s+TIMES\b)", "END-PERFORM"),
+)
+_CONDITIONAL = re.compile(
+    r"(?<![A-Z0-9-])(?:AT\s+END|INVALID|EXCEPTION|OVERFLOW|SIZE\s+ERROR|END-OF-PAGE)(?![A-Z0-9-])"
+)
+# what may still follow a CALL's arguments: a phrase the inserted statements would split from it
+_CALL_TAIL = re.compile(r"\s*(?:RETURNING|GIVING|NOT\s|(?:ON\s+)?(?:EXCEPTION|OVERFLOW))(?![A-Z0-9-])")
+LE_POINT = "GGC-LE-POINT"  # the item a CEESGL's resume point is told in: 0, or the label's number
+LE_LABEL = "GGC-LE-LABEL-"  # the paragraph that starts at a SERVICE LABEL
 # #5119: a MOVE operand is a name, its OF / IN qualifiers and one parenthesised group (subscripts, or a reference
 # modification when it holds a colon)
 _OPERAND = rf"{_NAME}(?:\s+(?:OF|IN)\s+{_NAME})*(?:\s*\([^()]*\))?"
@@ -331,13 +352,7 @@ def plan(lines: list[Line], records: list, own: str, oracle: bool = False) -> Pl
     through: set[str] = set()
     # ---- the statements: (start, end, replacement, event) in text order ----------------------------------------
     found: list[tuple[int, int, str, tuple]] = []
-    for m in _LABEL.finditer(text):
-        if not in_exec(m.start()):
-            raise Refused(
-                f"SERVICE LABEL (line {lines[line_of(m.start())].line}): the resume point after CEE3SRP, not BLL "
-                "addressing",
-                LE_REFUSED_PREFIX,
-            )
+    resumes = _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle)
     for m in _RELOAD.finditer(text):
         if in_exec(m.start()):
             continue
@@ -451,10 +466,17 @@ def plan(lines: list[Line], records: list, own: str, oracle: bool = False) -> Pl
                     raise Refused(f"{name} (line {lines[line_of(m.start())].line}): a BLL cell used as a number"
                                   + (f" (in {verb.group(1).upper()})" if verb else ""))  # fmt: skip
         through = _paragraph_rule(lines, proc, starts, found, cells, line_of)
-    if not found:
+    if not found and not resumes:
         return None
     # ---- the edits --------------------------------------------------------------------------------------------
     pieces: dict[int, list[tuple[int, int, str]]] = {}
+    for s, e, rep in resumes:
+        i = line_of(s)
+        if line_of(max(s, e - 1)) != i and e > s:
+            raise Refused(f"SERVICE LABEL (line {lines[i].line}): written over two lines", LE_REFUSED_PREFIX)
+        out.foreign = out.foreign or lines[i].file != own
+        k = proc.index(i)
+        pieces.setdefault(i, []).append((s - starts[k], e - starts[k], rep))
     for s, e, rep, _ev in found:
         if e == s:
             continue
@@ -471,11 +493,74 @@ def plan(lines: list[Line], records: list, own: str, oracle: bool = False) -> Pl
         t = lines[i].text
         for a, b, rep in sorted(cuts, reverse=True):
             t = t[:a] + rep + t[b:]
-        out.edits[i] = [t] if t.strip() else []
+        out.edits[i] = [row for row in t.split("\n") if row.strip()]
     if cells is not None:
         if through:
             _paragraph_reloads(lines, proc, starts, text, cells, through, own, oracle, out)
         _data_edits(lines, cells, own, proc_at, out)
+    if resumes:
+        ws = next((i for i in range(proc_at) if _WS.match(lines[i].text)), None)
+        if ws is None:
+            raise Refused("SERVICE LABEL in a program with no WORKING-STORAGE SECTION", LE_REFUSED_PREFIX)
+        out.ws_at = ws
+        out.inserted = [*out.inserted, f"01  {LE_POINT} PIC S9(9) COMP."]
+    return out
+
+
+def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool) -> list[tuple[int, int, str]]:
+    """#11114 (register L8, ASSUMED): each `CALL 'CEE3SRP' ... SERVICE LABEL` as (start, end, replacement). The label
+    becomes a paragraph of its own, after a CALL that notes the point's token; after each CEESGL a GO TO DEPENDING takes
+    the control there when a handler resumed at it (IBM, CEE3SRP / CEEMRCE; SERVICE LABEL)."""
+    labels = [m for m in _LABEL.finditer(text) if not in_exec(m.start())]
+    if not labels:
+        return []
+    raw = "\n".join(lines[i].text.upper() for i in proc)
+    heads = _heads(lines, proc)
+
+    def refuse(at: int, why: str) -> Refused:
+        return Refused(f"SERVICE LABEL (line {lines[line_of(at)].line}): {why}", LE_REFUSED_PREFIX)
+
+    def statements(rx) -> list:  # (matches outside literals)
+        return [m for m in rx.finditer(raw) if text.startswith("CALL", m.start())]
+
+    out: list[tuple[int, int, str]] = []
+    for n, m in enumerate(labels, 1):
+        before = _SRP_BEFORE.search(raw, 0, m.start())
+        if oracle or before is None or not text.startswith("CALL", before.start()):
+            raise refuse(m.start(), "the resume point after CEE3SRP, not BLL addressing")
+        head = max((starts[k] for k in heads if starts[k] <= m.start()), default=0)
+        sentence = text[max(head, text.rfind(".", 0, m.start()) + 1) : m.start()]
+        still_open = any(
+            len(re.findall(rf"(?<![A-Z0-9-]){o}(?![A-Z0-9-])" if o.isalpha() else rf"(?<![A-Z0-9-]){o}", sentence))
+            > len(re.findall(rf"(?<![A-Z0-9-]){c}(?![A-Z0-9-])", sentence))
+            for o, c in _SCOPES
+        )
+        if still_open or _CONDITIONAL.search(sentence):
+            raise refuse(m.start(), "the recovery point stands inside a conditional or iterated statement")
+        par = _PARAGRAPH.match(text[head:]) if head else None
+        if par is not None and not par.group(2):
+            name = re.escape(par.group(1))
+            if re.search(rf"(?<![A-Z0-9-])(?:PERFORM|THRU|THROUGH|PROCEDURE(?:\s+IS)?)\s+{name}(?![A-Z0-9-])", text):
+                raise refuse(
+                    m.start(), f"its paragraph {par.group(1)} is named by a PERFORM, whose range would end here"
+                )
+        if re.search(rf"(?<![A-Z0-9-])(?:{LE_POINT}|{LE_LABEL}\d+)(?![A-Z0-9-])", text):
+            raise refuse(m.start(), "the program declares the names the lowering uses")
+        end = re.compile(r"\s*\.").match(text, m.end())
+        item = before.group(2)
+        if item == "OMITTED":
+            raise refuse(m.start(), "CEE3SRP with an omitted resume_token, so no handler could name the point")
+        out.append(
+            (m.start(), end.end() if end else m.end(), f"CALL 'GGCLESRP{n}' USING {item}.\n{LE_LABEL}{n}.\n    ")
+        )
+    if len(statements(_SRP_NAME)) != len(labels):
+        raise refuse(labels[0].start(), "a CALL 'CEE3SRP' without its own SERVICE LABEL")
+    signals = statements(_SGL)
+    if len(signals) != len(statements(_SGL_NAME)) or any(_CALL_TAIL.match(text, m.end()) for m in signals):
+        raise refuse(labels[0].start(), "a CALL 'CEESGL' of another form, which a resume could not be taken after")
+    targets = " ".join(f"{LE_LABEL}{n}" for n in range(1, len(labels) + 1))
+    jump = f"\n    CALL 'GGCLERES' USING {LE_POINT}\n    GO TO {targets}\n      DEPENDING ON {LE_POINT}\n    "
+    out += [(m.end(), m.end(), jump) for m in signals]
     return out
 
 
@@ -547,9 +632,9 @@ def _paragraph_reloads(lines, proc, starts, text, cells: Cells, through: set[str
         if text[starts[k] + m.end() : end].strip() == "EXIT.":
             continue
         out.foreign = out.foreign or lines[i].file != own
-        base = (out.edits.get(i) or [lines[i].text])[0]
+        base, *more = out.edits.get(i) or [lines[i].text]
         rest = base[m.end() :]
-        out.edits[i] = [base[: m.end()], *stmts, *([rest] if rest.strip() else [])]
+        out.edits[i] = [base[: m.end()], *stmts, *([rest] if rest.strip() else []), *more]
 
 
 def _data_edits(lines: list[Line], cells: Cells, own: str, proc_at: int, out: Plan) -> None:

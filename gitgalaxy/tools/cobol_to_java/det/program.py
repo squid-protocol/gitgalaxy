@@ -1695,6 +1695,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     # #11114: SET p TO ENTRY 'NAME' takes a handler-shaped sibling as an LE condition handler (register L8, ASSUMED)
     entries = {s.data["target"] for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"}
     _le_pointers(gen, lines, proc)
+    gen.le_labelled = sum((s.data.get("program") or "").startswith("GGCLESRP") for p in proc.paragraphs
+                          for s in S.walk(p.body) if s.kind == "CALL")  # fmt: skip
     gen.le_registers = any(s.data.get("program") == "CEEHDLR" for p in proc.paragraphs for s in S.walk(p.body)
                            if s.kind == "CALL")  # fmt: skip
     for s in (s for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"):

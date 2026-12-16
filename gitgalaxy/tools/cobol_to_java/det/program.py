@@ -1610,7 +1610,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     plan = jump_plan(proc, records) if style == "structured" else None
     structured = plan is not None
     gen = G.Gen(prog, structured)
-    gen.ports = ports_mod.Ports() if proto("ports", style == "structured") else None  # #10906, default since #10913
+    gen.ports = ports_mod.for_program(style == "structured")  # #10906 (`ports`)
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)

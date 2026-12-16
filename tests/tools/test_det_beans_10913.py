@@ -8,6 +8,7 @@ import pytest
 
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import _RUNTIME, BatchForge
 from gitgalaxy.tools.cobol_to_java.det import beans
+from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det.ports import Ports
 from gitgalaxy.tools.cobol_to_java.det.program import proto
 
@@ -422,6 +423,7 @@ def test_beans_and_ports_are_the_structured_default(monkeypatch, switch, structu
     else:
         monkeypatch.setenv("GITGALAXY_DET_PROTO", switch)
     assert proto("beans", structured) is beans_on and proto("ports", structured) is ports_on
+    assert (ports_mod.for_program(structured) is not None) is ports_on
     assert proto("variants", structured) is False  # a switch not yet promoted
 
 

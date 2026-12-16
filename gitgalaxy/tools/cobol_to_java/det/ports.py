@@ -1,4 +1,5 @@
-"""#10906 (proto `ports`, GITGALAXY_DET_PROTO=ports): the ports scaffold. Each external command (EXEC CICS, EXEC SQL,
+"""#10906 (`ports`): the ports scaffold, the structured style's default since #10913 (GITGALAXY_DET_PROTO=-ports turns
+it off). Each external command (EXEC CICS, EXEC SQL,
 EXEC DLI / CBLTDLI, an MQI call, a native OPEN, CLOSE, READ, WRITE or REWRITE) leaves the rules code as one call on a
 small interface (`CicsPorts`, `SqlPorts`, `FilePorts`, `DliPorts`, `MqPorts`); the adapter (an inner class, so it
 reaches the program's fields) holds the exact Java the translator emitted for the command before. The proof is
@@ -93,8 +94,14 @@ class Ports:
     def _name(self, verb: str, target: str | None) -> str:
         parts = [w for w in re.split(r"[^A-Za-z0-9]+", f"{verb} {target or ''}") if w]
         base = parts[0].lower() + "".join(w.capitalize() for w in parts[1:])
-        n = self._names[base] = self._names.get(base, 0) + 1
-        return base if n == 1 else f"{base}{n}"
+        n = self._names.get(base, 0)
+        while True:  # a numbered repeat (ALPHA, again) must not take the name of a target spelled so (ALPHA2)
+            n += 1
+            name = base if n == 1 else f"{base}{n}"
+            if name not in self.families:
+                break
+        self._names[base] = n
+        return name
 
     def wrap(self, text: str, lines: list[str], ind: str) -> list[str]:
         """`lines` (one EXEC CICS command's Java at indent `ind`) as a call on the port, or unchanged."""
@@ -187,8 +194,8 @@ class Ports:
         return out
 
 
-def for_program() -> Ports | None:
-    """The program's Ports under proto `ports`, else None (the switch is read once per translation)."""
+def for_program(structured: bool = False) -> Ports | None:
+    """The program's Ports where `ports` is on, else None (the switch is read once per translation)."""
     from gitgalaxy.tools.cobol_to_java.det.program import proto
 
-    return Ports() if proto("ports") else None
+    return Ports() if proto("ports", structured) else None

@@ -75,6 +75,14 @@ def test_switch_off_has_no_ports(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         assert "CicsPorts" not in java and "ports." not in java
 
 
+def test_a_numbered_repeat_never_takes_the_name_of_a_target_spelled_so() -> None:
+    """#10913: containers ALPHA2, ALPHA, ALPHA gave two methods named getContainerAlpha2 (cruc-ca-channel-browse)."""
+    ports = ports_mod.Ports()
+    for target, line in (("ALPHA2", "  a();"), ("ALPHA", "  b();"), ("ALPHA", "  c();")):
+        ports.dli("GET CONTAINER", target, [line], "  ")
+    assert [n for n, _, _ in ports.methods] == ["getContainerAlpha2", "getContainerAlpha", "getContainerAlpha3"]
+
+
 def test_every_file_control_verb_and_link_is_a_port(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     java = _translate(tmp_path, monkeypatch, "ports")
     names = re.findall(r"^        (?:\w+ )?(\w+)\(\);$", java.split("interface CicsPorts {")[1].split("}")[0], re.M)

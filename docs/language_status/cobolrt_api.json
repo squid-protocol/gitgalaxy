@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 161, "types_public": 125, "members": 1453, "members_public": 933, "members_internal": 520},
+  "summary": {"types": 161, "types_public": 125, "members": 1455, "members_public": 934, "members_internal": 521},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -801,9 +801,9 @@
       {"id": "cobolrt.Cobol.compareAll(Field,String,Charset,Sort.Collating)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.compareFigurative(Field,Figurative,Charset)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.compareFigurative(Field,Figurative,Charset,Sort.Collating)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
-      {"id": "cobolrt.Cobol.compareText(String,String)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "model-port"]},
-      {"id": "cobolrt.Cobol.compareText(String,String,Charset)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter"]},
-      {"id": "cobolrt.Cobol.compareText(String,String,Charset,Sort.Collating)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "runtime"]},
+      {"id": "cobolrt.Cobol.compareText(String,String)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
+      {"id": "cobolrt.Cobol.compareText(String,String,Charset)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.Cobol.compareText(String,String,Charset,Sort.Collating)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.counterNum(Field,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.Cobol.decoded(Field,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.displayNumber(BigDecimal,int,int,boolean,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -978,6 +978,7 @@
       {"id": "cobolrt.CompareSpec.ruleId(Field.Kind,Field.Kind)", "kind": "method", "static": true, "returns": "String", "visibility": "internal", "evidence": ["harness"]}
     ]},
     {"id": "cobolrt.DetMvs", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/DetMvs.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"], "members": [
+      {"id": "cobolrt.DetMvs.addressOf(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.DetMvs.advancePointer(Field,long,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.DetMvs.copyPointer(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.DetMvs.setAddress(Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]}
@@ -1565,6 +1566,7 @@
       {"id": "cobolrt.le.Ceecond.enter()", "kind": "method", "static": true, "returns": "Object", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.le.Ceecond.handler(Entry,boolean)", "kind": "method", "static": true, "returns": "cobolrt.le.Ceecond.Handler", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.le.Ceecond.hdlr(Handler,Field,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.le.Ceecond.hdlrAddress(Handler,Field,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.le.Ceecond.hdlu(Handler,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.le.Ceecond.leave(Object)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.le.Ceecond.mrce(Field,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},

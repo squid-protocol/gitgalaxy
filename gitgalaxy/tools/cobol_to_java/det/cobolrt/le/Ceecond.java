@@ -107,7 +107,7 @@ public final class Ceecond {
     private static final class Reg {
         Object frame;
         Handler fn;
-        final byte[] token = new byte[4];
+        byte[] token = new byte[4];
     }
 
     private static final class Point {
@@ -192,6 +192,15 @@ public final class Ceecond {
 
     // [rule RT-LE-CONDITION-HANDLING]
     public void hdlr(Handler routine, Field token, Field fc) {
+        register(routine, token, 4, fc);
+    }
+
+    /** CEEHDLR whose token is a POINTER item: all its bytes reach the handler. */
+    public void hdlrAddress(Handler routine, Field token, Field fc) {
+        register(routine, token, token.length(), fc);
+    }
+
+    private void register(Handler routine, Field token, int width, Field fc) {
         if (dispatching) {
             throw refusal("CEEHDLR", "registering a handler inside a handler");
         }
@@ -210,8 +219,9 @@ public final class Ceecond {
         Reg r = new Reg();
         r.frame = chain[0];
         r.fn = routine;
+        r.token = new byte[width];
         if (token != null) {
-            System.arraycopy(token.storage().bytes, token.offset(), r.token, 0, 4);
+            System.arraycopy(token.storage().bytes, token.offset(), r.token, 0, width);
         }
         regs.add(r);
         feedback("CEEHDLR", fc, again ? 1 : 0, again ? 256 : 0); // CEE080 / CEE000

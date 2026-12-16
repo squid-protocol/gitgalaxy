@@ -55,9 +55,12 @@ def unread_docsize(lines: list[Line]) -> set[str]:
     for name in set(operands):
         mentions = len(re.findall(rf"(?<![A-Z0-9_-]){name}(?![A-Z0-9_-])", text, re.I))
         # (an operand split over lines cannot be dropped line by line: it stays refused)
-        if mentions == 1 + operands.count(name) and on_line.count(name) >= operands.count(name):
-            if _fullword_alone(text, name):
-                out.add(name)
+        if (
+            mentions == 1 + operands.count(name)
+            and on_line.count(name) >= operands.count(name)
+            and _fullword_alone(text, name)
+        ):
+            out.add(name)
     return out
 
 

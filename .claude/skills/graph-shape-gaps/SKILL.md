@@ -26,6 +26,16 @@ shape is, not whether the engine gets it wrong: only a catalog case shows that.
 - `test_the_miner_registers_jcl_as_grammarless` pins the exact `GRAMMARLESS` set, so a new lexical miner extractor puts that test file in the PR (#10883).
 - Zig tests need the pack pinned in `ci/requirements/treesitter.txt`: the selfscan venv's 1.21.0 fails nine `tests/tools` tests (#10898).
 
+## Which gap next
+
+The order is computed, not chosen: `python tests/tools/graph_shape_priority.py rank` (page `docs/graph_shapes/priority.md`
+on `generated`). Score = language weight (share of the archetype-training corpus, so C before Erlang; COBOL / JCL
+floored by owner policy) x graph weight x the share of that language's real uses the slice unlocks. A slice is one
+engine-fix issue's `gap` cases in one language (fix), or the most-written untested shapes of a language (probe: write
+catalog cases; a failing one becomes a gap). The anchor issue's checklist is that ranking: take the first unticked
+line, tick it when its cases are `supported` or ruled out of contract. Knobs: `tests/graph_shapes/priority.toml`.
+Regenerate the checklist with `issue-body --keep <old body>` after merges, a re-mine or an archetype retrain.
+
 ## 1. Read the case
 
 ```bash

@@ -23,10 +23,11 @@ METHOD_WORDS = ("DELETE", "GET", "HEAD", "OPTIONS", "POST", "PUT", "TRACE")
 
 # #8331 (register X33): DOCUMENT CREATE DOCSIZE. IBM states only an upper bound for the number CICS returns there, so none
 # is invented: where nothing can read the receiving item, both translators drop the operand; elsewhere it is refused.
-_CREATE_BLOCK = re.compile(r"\bEXEC\s+CICS\s+DOCUMENT\s+CREATE\b.*?\bEND-EXEC\b", re.I | re.S)
+_CREATE = re.compile(r"\bEXEC\s+CICS\s+DOCUMENT\s+CREATE\b", re.I)
+_END_EXEC = re.compile(r"\bEND-EXEC\b", re.I)
 _DOCSIZE = re.compile(r"(?<![A-Z0-9_-])DOCSIZE\s*\(\s*([A-Z0-9-]+)\s*\)", re.I)
 _DOCSIZE_ON_LINE = re.compile(r"(?<![A-Z0-9_-])DOCSIZE[ \t]*\([ \t]*([A-Z0-9-]+)[ \t]*\)", re.I)
-_SECTION = re.compile(r"\b([A-Z-]+)\s+SECTION\s*\.", re.I)
+_SECTION = re.compile(r"(?<![A-Z-])([A-Z-]+)\s+SECTION\s*\.", re.I)
 
 
 def _fullword_alone(text: str, name: str) -> bool:
@@ -45,11 +46,24 @@ def _fullword_alone(text: str, name: str) -> bool:
     return bool(sections) and sections[-1].upper() == "WORKING-STORAGE"
 
 
+def _create_docsizes(text: str) -> list[str]:
+    """The DOCSIZE operand of every DOCUMENT CREATE ... END-EXEC in `text` (one pass, no backtracking to END-EXEC)."""
+    out: list[str] = []
+    pos = 0
+    while head := _CREATE.search(text, pos):
+        end = _END_EXEC.search(text, head.end())
+        if not end:
+            break
+        out += [m.group(1).upper() for m in _DOCSIZE.finditer(text[head.end() : end.start()])]
+        pos = end.end()
+    return out
+
+
 def unread_docsize(lines: list[Line]) -> set[str]:
     """The DOCSIZE receiving items of `lines` (one source, COPY members expanded) that nothing can read: declared alone
     (`_fullword_alone`), and the name appears nowhere but that declaration and DOCUMENT CREATE's DOCSIZE operands."""
     text = "\n".join(_outside_literals(ln.text).split("*>")[0] for ln in lines)
-    operands = [m.group(1).upper() for b in _CREATE_BLOCK.finditer(text) for m in _DOCSIZE.finditer(b.group(0))]
+    operands = _create_docsizes(text)
     on_line = [m.group(1).upper() for m in _DOCSIZE_ON_LINE.finditer(text)]
     out = set()
     for name in set(operands):

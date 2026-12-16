@@ -11,7 +11,7 @@ series_order: 8
 <strong>Draft.</strong> Post 8 of the CardDemo Modernization Series. Every file link and line number below points to <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> at live <code>HEAD</code> commit <code>59cc6c2</code>. Upstream tracking issue: <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/issues/156"><code>aws-samples/aws-mainframe-modernization-carddemo#156</code></a>.
 </div>
 
-In [Post 4](/blog/carddemo-04-quirks-and-bugs/), we documented 12 quirks and edge-case bugs in AWS CardDemo. Finding those 12 took a heavy runtime stack: translating the COBOL to Java, compiling under GnuCOBOL, wiring up a CICS stub and a real Db2 instance, injecting CICS/VSAM faults, and running mutation testing. Every single one of those 12 findings lived in the base VSAM/CICS module (`app/cbl/`).
+In <a href="/blog/carddemo-04-quirks-and-bugs/">Post 4</a>, we documented 12 quirks and edge-case bugs in AWS CardDemo. Finding those 12 took a heavy runtime stack: translating the COBOL to Java, compiling under GnuCOBOL, wiring up a CICS stub and a real Db2 instance, injecting CICS/VSAM faults, and running mutation testing. Every single one of those 12 findings lived in the base VSAM/CICS module (`app/cbl/`).
 
 Today we tried the opposite experiment: **zero build, zero compiler, zero IMS/MQ/Db2 runtime, and zero COBOL in our reference database.**
 
@@ -137,7 +137,7 @@ Comparing a mainframe estate against a multi-language modern corpus in a **Unive
 3. **Audit every multi-resource `EXEC DLI` / `EXEC SQL` write** for missing `EXEC CICS SYNCPOINT ROLLBACK` / `EXEC SQL ROLLBACK` / `EXEC DLI TERM` cleanup.
 4. **Separate operational telemetry from user-facing BMS map messages** so internal `SQLERRM` diagnostics never leak onto CICS screens.
 
-Just as in [Post 4](/blog/carddemo-04-quirks-and-bugs/), **preserve first, fix second**: prove behavioral equivalence during translation, then land these four hardening improvements as clean, explicit, reviewable changes.
+Just as in <a href="/blog/carddemo-04-quirks-and-bugs/">Post 4</a>, **preserve first, fix second**: prove behavioral equivalence during translation, then land these four hardening improvements as clean, explicit, reviewable changes.
 
 <nav class="series-nav" aria-label="Series navigation">
   <div><span>Previous</span><a href="/blog/carddemo-07-the-hard-14/">&larr; 07. The Hard 14: Assembler, Control Blocks, IMS, and MQ</a></div>

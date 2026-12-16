@@ -1,5 +1,5 @@
 ---
-description: "> **Two complementary lenses.** This page describes the **structural DNA** lens: files clustered by"
+description: "Two complementary lenses. This page describes the structural DNA lens: files clustered by"
 ---
 # Claim 5 (K-means clusters on structural DNA per file)
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/standards/language_lens.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/language_lens.py)"
+description: "This subsystem is the primary language identification engine. It solves the problem of inaccurately identifying programming languages in complex…"
 ---
 # Language Identification Engine
 

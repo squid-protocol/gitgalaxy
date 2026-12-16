@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/detector.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/detector.py)"
+description: "This subsystem measures and visualizes logic complexity within individual functions by calculating a composite complexity score."
 ---
 # Child Component Density & Function Complexity
 

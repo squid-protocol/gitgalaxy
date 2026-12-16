@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the GnuPG (GNU Privacy Guard) repository. By mapping its structural physics, we..."
+description: "We performed a deep static code analysis on the GnuPG (GNU Privacy Guard) repository."
 ---
 # The Architecture of GnuPG: A Structural Physics Teardown of the Internet's Cryptographic Core
 

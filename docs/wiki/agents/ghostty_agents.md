@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `ghostty`, a high-performance terminal emulator. The codebase is a cross-platform, multi-language system dominated by Zig..."
+description: "You are operating within ghostty, a high-performance terminal emulator."
 ---
 # AGENTS.md: ghostty Architectural Context & Engagement Rules
 

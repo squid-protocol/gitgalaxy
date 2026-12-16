@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/tools/cobol_to_cobol/cobol_etl_unpacker.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cob..."
+description: "This subsystem translates raw legacy binary data into standard character-delimited formats."
 ---
 # ETL Unpacker (EBCDIC to CSV)
 

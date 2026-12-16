@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `flask`, a lightweight but deeply established WSGI web application framework. The repository is heavily dominated by Python..."
+description: "You are operating within flask, a lightweight but deeply established WSGI web application framework."
 ---
 # AGENTS.md: flask Architectural Context & Engagement Rules
 

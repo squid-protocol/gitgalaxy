@@ -1,5 +1,5 @@
 ---
-description: "Three recipes for the equivalence harness: prove a port equivalent on generated inputs, test an estate that ships no data, and (planned) guard a COBOL change against drift."
+description: "Three recipes for the equivalence harness: prove a port equivalent on generated inputs, test an estate that ships no data, and (planned) guard a COBOL…"
 ---
 # Cookbook: COBOL Equivalence Testing
 

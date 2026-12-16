@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `gnupg`, the GNU Privacy Guard, a complete and free implementation of the OpenPGP standard. The execution logic is heavily..."
+description: "You are operating within gnupg, the GNU Privacy Guard, a complete and free implementation of the OpenPGP standard."
 ---
 # AGENTS.md: gnupg Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "The `bitcoin-0.1.0` repository is the original release of the Bitcoin reference client, implemented almost entirely in C++ (78.8%). The primary..."
+description: "The bitcoin-0.1.0 repository is the original release of the Bitcoin reference client, implemented almost entirely in C++ (78.8%)."
 ---
 # Architectural Brief: bitcoin-0.1.0
 

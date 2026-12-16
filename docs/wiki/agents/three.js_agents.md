@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `three.js`, a highly mature and massively adopted 3D JavaScript library. The repository is heavily dominated by JavaScript..."
+description: "You are operating within three.js, a highly mature and massively adopted 3D JavaScript library."
 ---
 # AGENTS.md: three.js Architectural Context & Engagement Rules
 

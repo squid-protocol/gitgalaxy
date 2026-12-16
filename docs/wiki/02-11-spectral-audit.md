@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/statistical_auditor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/statistical_a..."
+description: "This subsystem acts as the statistical quality control and data validation gate."
 ---
 # Statistical Quality Auditor & Bayesian Data Validation
 

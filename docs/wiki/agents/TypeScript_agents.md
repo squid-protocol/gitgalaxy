@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `TypeScript` repository, the core compiler (`tsc`) and language service (`tsserver`) ecosystem for the TypeScript..."
+description: "You are operating within the TypeScript repository, the core compiler (tsc) and language service (tsserver) ecosystem for the TypeScript…"
 ---
 # AGENTS.md: TypeScript Architectural Context & Engagement Rules
 

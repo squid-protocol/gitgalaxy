@@ -1,5 +1,5 @@
 ---
-description: "If we have lists of keywords per file we can do something very similar to DNA finger print matching. This implementation took the lowest hanging fruit..."
+description: "If we have lists of keywords per file we can do something very similar to DNA finger print matching."
 ---
 # Claim 6 -- DNA/Keyword Fingerprinting: An "NCBI BLAST" for Code
 

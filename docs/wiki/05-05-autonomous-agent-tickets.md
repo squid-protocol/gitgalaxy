@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/tools/cobol_to_java/cobol_to_java_agent_forge.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/too..."
+description: "This subsystem formats isolated segments of legacy code into bounded task payloads for large language models."
 ---
 # Autonomous Agent Task Tickets
 

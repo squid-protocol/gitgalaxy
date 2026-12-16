@@ -1,5 +1,5 @@
 ---
-description: "What empirical evidence from doom-dna, agent-habits, and keyword-rosetta suggests for open questions around code copying, cross-language ports, clean-room rewrites, and AI-generated implementations."
+description: "What empirical evidence from doom-dna, agent-habits, and keyword-rosetta suggests for open questions around code copying, cross-language ports…"
 ---
 # Claim 13 — Open Copy, Clean-Room & AI-Convergence Questions
 

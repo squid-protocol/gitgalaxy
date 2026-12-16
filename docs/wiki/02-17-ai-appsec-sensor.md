@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/security/ai_appsec_sensor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/security/ai_appsec_sens..."
+description: "This subsystem flags one specific AI-integration architecture risk: an agent-orchestration framework (langchain/llama_index) bound to raw network/disk…"
 ---
 # AI AppSec Sensor
 

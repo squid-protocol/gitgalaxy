@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `catalyst-runtime`, the core execution engine of the Perl Catalyst MVC web framework. The repository is overwhelmingly..."
+description: "You are operating within catalyst-runtime, the core execution engine of the Perl Catalyst MVC web framework."
 ---
 # AGENTS.md: catalyst-runtime Architectural Context & Engagement Rules
 

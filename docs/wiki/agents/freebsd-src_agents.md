@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `freebsd-src`, the core operating system repository for FreeBSD. This is a massive, highly complex, low-level systems codebase..."
+description: "You are operating within freebsd-src, the core operating system repository for FreeBSD."
 ---
 # AGENTS.md: freebsd-src Architectural Context & Engagement Rules
 

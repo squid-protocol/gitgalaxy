@@ -1,5 +1,5 @@
 ---
-description: "The `cpython` repository contains the reference implementation of the Python programming language. Composed primarily of C (64.1%) for the core..."
+description: "The cpython repository contains the reference implementation of the Python programming language."
 ---
 # Architectural Brief: cpython
 

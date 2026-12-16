@@ -1,5 +1,5 @@
 ---
-description: "The `AppFlowy` repository acts as a privacy-first, open-source alternative to Notion. The architecture is a hybrid system utilizing a Rust backend..."
+description: "The AppFlowy repository acts as a privacy-first, open-source alternative to Notion."
 ---
 # Architectural Brief: AppFlowy
 

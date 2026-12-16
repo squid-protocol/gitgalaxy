@@ -1,5 +1,6 @@
 ---
 description: "Welcome to the Museum of Code. Software is often judged by its UI or its documentation, but here, we look at the raw physical reality of the code itself."
+title: "The Museum of Code"
 ---
 # 🏛️ The Museum of Code
 

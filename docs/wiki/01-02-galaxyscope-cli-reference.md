@@ -1,5 +1,5 @@
 ---
-description: "> **Architecture: Hyper-Scale Static Analysis Wrapper**"
+description: "This page is the contract for the galaxyscope command. blast is the same program under a second name."
 ---
 # GalaxyScope CLI Reference
 

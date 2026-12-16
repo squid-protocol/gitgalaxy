@@ -1,5 +1,5 @@
 ---
-description: "The `circuitpython` repository is an embedded systems implementation of Python tailored for microcontrollers. Composed primarily of C (67.5%) and..."
+description: "The circuitpython repository is an embedded systems implementation of Python tailored for microcontrollers."
 ---
 # Architectural Brief: CircuitPython
 

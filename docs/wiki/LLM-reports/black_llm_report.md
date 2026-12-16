@@ -1,5 +1,5 @@
 ---
-description: "The `black` repository is an uncompromising, deterministic code formatter for Python, written predominantly in Python (95.1%). The primary information..."
+description: "The black repository is an uncompromising, deterministic code formatter for Python, written predominantly in Python (95.1%)."
 ---
 # Architectural Brief: black
 

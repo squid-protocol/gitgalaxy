@@ -1,5 +1,5 @@
 ---
-description: "The `biopython` repository provides a comprehensive suite of computational biology tools, primarily written in Python (60.6%) with performance-critical..."
+description: "The biopython repository provides a comprehensive suite of computational biology tools, primarily written in Python (60.6%) with performance-critical…"
 ---
 # Architectural Brief: biopython
 

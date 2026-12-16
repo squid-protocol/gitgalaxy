@@ -1,5 +1,5 @@
 ---
-description: "In enterprise legacy modernization, migrating isolated COBOL programs is a relatively solved problem. The true operational risk lies in migrating the..."
+description: "In enterprise legacy modernization, migrating isolated COBOL programs is a relatively solved problem."
 ---
 # Cookbook: Data Lineage & DAG Architecture via Deterministic RAG Pipelines
 

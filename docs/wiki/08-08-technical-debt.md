@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This subsystem quantifies explicit technical debt by analyzing developer code annotations."
 ---
 # Tech Debt Exposure
 

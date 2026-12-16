@@ -1,5 +1,5 @@
 ---
-description: "The `cypress` repository contains a modern, widely-adopted end-to-end testing framework for web applications. The language composition is heavily..."
+description: "The cypress repository contains a modern, widely-adopted end-to-end testing framework for web applications."
 ---
 # Architectural Brief: Cypress
 

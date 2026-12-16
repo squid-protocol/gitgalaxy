@@ -1,5 +1,5 @@
 ---
-description: "In massive legacy systems (like COBOL mainframes or decade-old Java monoliths), developers are terrified to delete code. Even if a function looks..."
+description: "In massive legacy systems (like COBOL mainframes or decade-old Java monoliths), developers are terrified to delete code."
 ---
 # How to Prove Dead Code with Streaming Log Scanning
 

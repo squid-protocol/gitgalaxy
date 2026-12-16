@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `fineract`, an open-source core banking platform. The repository is massively dominated by Java (91.6%), structured around..."
+description: "You are operating within fineract, an open-source core banking platform."
 ---
 # AGENTS.md: fineract Architectural Context & Engagement Rules
 

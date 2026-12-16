@@ -1,5 +1,5 @@
 ---
-description: "> **The Inherency of Deterministic Control**"
+description: "The software engineering industry is aggressively adopting Large Language Models (LLMs) and Autonomous AI Agents…"
 ---
 # 01-08: Autonomous AI Guardrails (The Deterministic Firewall)
 

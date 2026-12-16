@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `gradle`, a highly complex build automation tool. The repository is massive (1.48M+ LOC) and is primarily composed of Java..."
+description: "You are operating within gradle, a highly complex build automation tool."
 ---
 # AGENTS.md: gradle Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "The `freeCodeCamp` repository constitutes an expansive educational platform, combining curriculum content with a custom learning environment and..."
+description: "The freeCodeCamp repository constitutes an expansive educational platform, combining curriculum content with a custom learning environment and…"
 ---
 # Architectural Brief: freeCodeCamp
 

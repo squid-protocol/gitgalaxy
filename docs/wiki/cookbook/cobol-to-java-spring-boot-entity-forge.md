@@ -1,5 +1,6 @@
 ---
-description: "Migrating the business logic of a legacy COBOL application is secondary to the challenge of migrating its memory model. COBOL utilizes a contiguous,..."
+description: "Generate Spring Boot JPA entities from a COBOL DATA DIVISION, handling REDEFINES overlays, OCCURS arrays and implied decimals deterministically."
+title: "COBOL to Java Entities: REDEFINES, OCCURS, PIC 9V99"
 ---
 # Cookbook: Spring Boot Entity Forge via Deterministic RAG Pipelines
 

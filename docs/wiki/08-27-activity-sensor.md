@@ -1,5 +1,5 @@
 ---
-description: "> **Command:** `gitgalaxy activity REPO [--rev REV] [--scan-db DB]`. How active each file is, how long it has been settled and who looks after it, from git history alone, in plain units. Read-only."
+description: "Command: gitgalaxy activity REPO [--rev REV] [--scan-db DB]. How active each file is, how long it has been settled and who looks after it, from git…"
 ---
 # Activity Sensor
 

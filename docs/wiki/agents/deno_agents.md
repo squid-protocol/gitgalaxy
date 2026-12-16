@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `deno` repository, a secure, high-performance JavaScript and TypeScript runtime built on V8. The codebase is a..."
+description: "You are operating within the deno repository, a secure, high-performance JavaScript and TypeScript runtime built on V8."
 ---
 # AGENTS.md: deno Architectural Context & Engagement Rules
 

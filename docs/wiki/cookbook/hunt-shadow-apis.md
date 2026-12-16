@@ -1,5 +1,5 @@
 ---
-description: "In modern microservice architectures, documentation drift is inevitable. Developers rapidly add endpoints to Express, FastAPI, or Spring Boot..."
+description: "In modern microservice architectures, documentation drift is inevitable."
 ---
 # How to Hunt Shadow APIs and Undocumented Endpoints
 

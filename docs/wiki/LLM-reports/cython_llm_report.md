@@ -1,5 +1,5 @@
 ---
-description: "The `cython` repository functions as a static compiler that translates Python-like syntax into optimized C/C++ code. The codebase is heavily dominated..."
+description: "The cython repository functions as a static compiler that translates Python-like syntax into optimized C/C++ code."
 ---
 # Architectural Brief: cython
 

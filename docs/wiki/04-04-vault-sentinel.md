@@ -1,5 +1,6 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/supply_chain_security/vault_sentinel.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/su..."
+description: "A secrets scanner for pre-commit hooks and CI: fails the run on key files like .pem and .env and on hardcoded credentials, and never prints the secret."
+title: "Vault Sentinel: Fast Secrets Scanner for Pre-Commit and CI"
 ---
 # Vault Sentinel (Secrets Scanner)
 

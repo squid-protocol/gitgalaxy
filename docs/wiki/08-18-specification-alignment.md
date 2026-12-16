@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "Measures the gap between executable logic entities (classes and functions) and formal architectural specifications, design documents, or RFC references."
 ---
 # Specification Alignment Exposure
 

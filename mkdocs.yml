@@ -11,6 +11,7 @@ copyright: "Copyright &copy; 2026 Joseph Michael Esquibel"
 
 theme:
   name: "material"
+  custom_dir: "overrides"  # author JSON-LD + gitgalaxy.io link under each page
   palette:
     scheme: "slate"
     primary: "deep purple"

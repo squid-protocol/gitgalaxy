@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `livecode` repository, a cross-platform rapid application development environment. The codebase is heavily bifurcated..."
+description: "You are operating within the livecode repository, a cross-platform rapid application development environment."
 ---
 # AGENTS.md: livecode Architectural Context & Engagement Rules
 

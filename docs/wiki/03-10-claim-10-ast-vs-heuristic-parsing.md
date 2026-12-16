@@ -1,5 +1,5 @@
 ---
-description: "In the domain of static code analysis, the Abstract Syntax Tree (AST) has long been the gold standard. Compilers use ASTs to guarantee absolute..."
+description: "In the domain of static code analysis, the Abstract Syntax Tree (AST) has long been the gold standard."
 ---
 # Claim 10: The Heuristic vs. AST Paradigm (An Objective Comparison)
 

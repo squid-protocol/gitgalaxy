@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** WordPress powers over 40% of the web. Our **Static Code Analysis** reveals a highly modular PHP backend wrapped in a dense..."
+description: "WordPress powers over 40% of the web. Our Static Code Analysis reveals a highly modular PHP backend wrapped in a dense…"
 ---
 # The Architecture of WordPress: A Structural Physics Teardown
 

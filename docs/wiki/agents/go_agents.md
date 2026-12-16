@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `go` repository, the core compiler, runtime, and standard library for the Go programming language. The codebase is..."
+description: "You are operating within the go repository, the core compiler, runtime, and standard library for the Go programming language."
 ---
 # AGENTS.md: go Architectural Context & Engagement Rules
 

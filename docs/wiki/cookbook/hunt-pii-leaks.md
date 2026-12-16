@@ -1,5 +1,5 @@
 ---
-description: "When an application accidentally logs Personally Identifiable Information (PII) like Credit Cards, SSNs, or AWS API Keys, the Incident Response team..."
+description: "When an application accidentally logs Personally Identifiable Information (PII) like Credit Cards, SSNs, or AWS API Keys, the Incident Response team…"
 ---
 # How to Hunt PII Leaks in Large Log Dumps
 

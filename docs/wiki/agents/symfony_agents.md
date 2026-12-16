@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `symfony` repository, the core codebase for the sprawling, enterprise-grade Symfony PHP framework. The architecture is..."
+description: "You are operating within the symfony repository, the core codebase for the sprawling, enterprise-grade Symfony PHP framework."
 ---
 # AGENTS.md: symfony Architectural Context & Engagement Rules
 

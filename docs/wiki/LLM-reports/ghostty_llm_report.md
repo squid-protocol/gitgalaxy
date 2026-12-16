@@ -1,5 +1,5 @@
 ---
-description: "The `ghostty` repository is a high-performance terminal emulator written predominantly in Zig (86.4%). The system's information flow originates at..."
+description: "The ghostty repository is a high-performance terminal emulator written predominantly in Zig (86.4%)."
 ---
 # Architectural Brief: Ghostty
 

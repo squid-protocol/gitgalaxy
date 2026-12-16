@@ -1,5 +1,5 @@
 ---
-description: "The `Adafruit_CircuitPython_Bundle` repository functions primarily as a documentation, configuration, and distribution hub rather than a complex..."
+description: "The Adafruit_CircuitPython_Bundle repository functions primarily as a documentation, configuration, and distribution hub rather than a complex…"
 ---
 # Architectural Brief: Adafruit_CircuitPython_Bundle
 

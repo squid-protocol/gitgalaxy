@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/cobol_to_cobol/cobol_agent_task_forge.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/c..."
+description: "The Autonomous Agent Remediation Task Generator orchestrates LLM-based refactoring by packaging static analysis results and local code context into…"
 ---
 # Autonomous Agent Remediation Task Generator
 

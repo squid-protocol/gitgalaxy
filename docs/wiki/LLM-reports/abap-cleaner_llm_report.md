@@ -1,5 +1,5 @@
 ---
-description: "The `abap-cleaner` repository is a static analysis and code formatting engine built to parse, standardize, and clean ABAP source code. While it targets..."
+description: "The abap-cleaner repository is a static analysis and code formatting engine built to parse, standardize, and clean ABAP source code."
 ---
 # Architectural Brief: abap-cleaner
 

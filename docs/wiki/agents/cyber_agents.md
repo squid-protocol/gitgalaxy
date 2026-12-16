@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `cyber`, a fast, concurrent, and embeddable programming language. The repository is heavily dominated by Zig (52.8%) for the..."
+description: "You are operating within cyber, a fast, concurrent, and embeddable programming language."
 ---
 # AGENTS.md: cyber Architectural Context & Engagement Rules
 

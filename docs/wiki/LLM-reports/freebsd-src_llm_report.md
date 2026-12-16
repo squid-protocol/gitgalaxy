@@ -1,5 +1,5 @@
 ---
-description: "The `freebsd-src` repository contains the source code for the FreeBSD operating system, encompassing both the kernel and userland utilities. The system..."
+description: "The freebsd-src repository contains the source code for the FreeBSD operating system, encompassing both the kernel and userland utilities."
 ---
 # Architectural Brief: freebsd-src
 

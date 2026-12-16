@@ -1,5 +1,5 @@
 ---
-description: "Empirical evaluation and six-control audit of GitGalaxy BLAST-for-Code: high-precision 61-signal L1 true-twin/patch retrieval, extreme-tail defensive co-clustering, outlier-triage audits, and explicit falsifications of binary-lattice and general-forecasting claims."
+description: "Empirical evaluation and six-control audit of GitGalaxy BLAST-for-Code: high-precision 61-signal L1 true-twin/patch retrieval, extreme-tail defensive…"
 ---
 # Claim 14 — BLAST-for-Code: True-Twin Patch Radar, Outlier Triage, and Empirical Controls
 

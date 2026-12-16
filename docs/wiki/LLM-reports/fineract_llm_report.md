@@ -1,5 +1,5 @@
 ---
-description: "The `fineract` repository is the core backend for the Apache Fineract financial services platform. Heavily dominated by Java (91.6%), the architecture..."
+description: "The fineract repository is the core backend for the Apache Fineract financial services platform."
 ---
 # Architectural Brief: Fineract
 

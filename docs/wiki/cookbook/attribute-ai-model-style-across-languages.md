@@ -1,5 +1,5 @@
 ---
-description: "Use LanguageDeltaModel and StyleAxis in structural_fingerprint.lattice to remove language syntax offsets and attribute AI model or author style across languages."
+description: "Use LanguageDeltaModel and StyleAxis in structural_fingerprint.lattice to remove language syntax offsets and attribute AI model or author style across…"
 ---
 # How to Attribute AI Model & Author Style Across Languages
 

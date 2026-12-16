@@ -1,5 +1,5 @@
 ---
-description: "The `catalyst-runtime` repository forms the core of the Catalyst web framework for Perl (98.1% of the codebase). Information flows from HTTP request..."
+description: "The catalyst-runtime repository forms the core of the Catalyst web framework for Perl (98.1% of the codebase)."
 ---
 # Architectural Brief: Catalyst-Runtime
 

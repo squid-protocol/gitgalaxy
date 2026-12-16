@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** OpenCV is the undisputed backbone of modern computer vision. Our **Static Code Analysis** reveals a massive 1.27 million line..."
+description: "OpenCV is the undisputed backbone of modern computer vision. Our Static Code Analysis reveals a massive 1.27 million line…"
 ---
 # The Architecture of OpenCV: A Structural Physics Teardown
 

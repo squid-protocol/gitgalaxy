@@ -1,5 +1,5 @@
 ---
-description: "Sophisticated attackers rarely commit plain-text malware into a repository. To bypass standard security scanners, they employ stealth vectors like..."
+description: "Sophisticated attackers rarely commit plain-text malware into a repository."
 ---
 # How to Hunt Encrypted Payloads and Binary Anomalies
 

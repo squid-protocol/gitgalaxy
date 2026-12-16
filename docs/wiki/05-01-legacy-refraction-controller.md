@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/cobol_refractor_controller.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/cobol_refractor_contro..."
+description: "This subsystem is an orchestration engine that parses procedural legacy source code to extract deterministic business logic into a structured format."
 ---
 # COBOL Refactoring Controller
 

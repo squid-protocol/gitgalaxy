@@ -1,5 +1,5 @@
 ---
-description: "Use FGW Seed-and-Extend and the 32-keyword-family lattice to detect cross-language codebase lineage, horizontal module borrowing, and model-style signatures."
+description: "Use FGW Seed-and-Extend and the 32-keyword-family lattice to detect cross-language codebase lineage, horizontal module borrowing, and model-style…"
 ---
 # How to Detect Cross-Language Lineage & Horizontal Code Borrowing
 

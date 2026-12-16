@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "An extraction and ranking system surfaces individual function declarations to render them as child entities orbiting parent files."
 ---
 # Function Sub-Node Units & Impact Ranking
 

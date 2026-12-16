@@ -1,5 +1,6 @@
 ---
-description: "> **Related:** [`tests/tools/det_port.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/tests/tools/det_port.py) ·..."
+description: "49 COBOL programs from CardDemo, CBSA and GenApp scanned next to their Java ports: structure keeps its rank, size grows about five times, I/O moves out."
+title: "COBOL to Java Scan Parity: Same Program, Two Languages"
 ---
 # COBOL ↔ Java Scan Parity
 

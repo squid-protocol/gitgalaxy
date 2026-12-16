@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/cobol_to_cobol/cobol_lexical_patcher.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/co..."
+description: "This subsystem is a source code preprocessor that identifies legacy control flow constructs and safely refactors them into explicit scope terminators…"
 ---
 # Lexical Control Flow Preprocessor
 

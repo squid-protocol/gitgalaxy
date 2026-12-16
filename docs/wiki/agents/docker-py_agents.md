@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `docker-py`, the official Python library for the Docker Engine API. The repository is predominantly Python (81.1%), focusing..."
+description: "You are operating within docker-py, the official Python library for the Docker Engine API."
 ---
 # AGENTS.md: docker-py Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/standards/analysis_lens.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/analysis_lens.py)"
+description: "Mathematical schemas and normalization formulas for extracted source code metrics form the core of this module."
 ---
 # Analysis Lens & Schema Registry
 

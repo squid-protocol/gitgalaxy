@@ -1,5 +1,5 @@
 ---
-description: "> **The Flaw in Modern RAG**"
+description: "Standard Retrieval-Augmented Generation (RAG) for codebases is fundamentally blind."
 ---
 # The Structural RAG Graph (Mapping the Magnitude)
 

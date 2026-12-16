@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `content` repository (MDN Web Docs), which is fundamentally a massive static content hub. The repository is overwhelmingly..."
+description: "You are operating within the content repository (MDN Web Docs), which is fundamentally a massive static content hub."
 ---
 # AGENTS.md: content Architectural Context & Engagement Rules
 

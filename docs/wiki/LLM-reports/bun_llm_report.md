@@ -1,5 +1,5 @@
 ---
-description: "The `bun` repository is a high-performance JavaScript runtime, bundler, transpiler, and package manager. The scanned architecture reveals a massive,..."
+description: "The bun repository is a high-performance JavaScript runtime, bundler, transpiler, and package manager."
 ---
 # Architectural Brief: bun
 

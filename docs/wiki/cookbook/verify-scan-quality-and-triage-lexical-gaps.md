@@ -1,5 +1,5 @@
 ---
-description: "Verify GitGalaxy function and keyword-signal yield with ctags and Tree-sitter, triage disagreements with an LLM, and emit standard or PII-stripped Epic issues."
+description: "Verify GitGalaxy function and keyword-signal yield with ctags and Tree-sitter, triage disagreements with an LLM, and emit standard or PII-stripped Epic…"
 ---
 # How to Verify Scan Quality & Triage GitGalaxy Lexical Gaps
 

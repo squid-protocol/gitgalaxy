@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/security/security_lens.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/security/security_lens.py)"
+description: "This subsystem is the pattern-based security scanner. It runs a fixed set of regular expressions and a string-entropy check over each file and reports…"
 ---
 # Vulnerability & Threat Scanner
 

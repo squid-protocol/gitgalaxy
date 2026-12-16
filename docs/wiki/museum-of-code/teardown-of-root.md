@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on CERN's ROOT framework. By mapping its structural physics, we uncover the extreme..."
+description: "We performed a deep static code analysis on CERN's ROOT framework. By mapping its structural physics, we uncover the extreme…"
 ---
 # The Architecture of CERN's ROOT: A Structural Physics Teardown of a Particle Physics Monolith
 

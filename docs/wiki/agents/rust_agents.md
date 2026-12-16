@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `rust` repository (`https://github.com/rust-lang/rust`). Based on the current GitGalaxy telemetry, the repository scan..."
+description: "You are operating within the rust repository (https://github.com/rust-lang/rust)."
 ---
 # AGENTS.md: rust Architectural Context & Engagement Rules
 

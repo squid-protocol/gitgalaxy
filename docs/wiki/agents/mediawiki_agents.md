@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `mediawiki`, the massive, foundational PHP application that powers Wikipedia and its sister projects. The repository is..."
+description: "You are operating within mediawiki, the massive, foundational PHP application that powers Wikipedia and its sister projects."
 ---
 # AGENTS.md: mediawiki Architectural Context & Engagement Rules
 

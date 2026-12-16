@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "Scores a file from its count of hardcoded-credential matches (sec_hardcoded_secrets: API keys, tokens, passwords assigned to string literals), raised by…"
 ---
 # Hardcoded Secrets Exposure
 

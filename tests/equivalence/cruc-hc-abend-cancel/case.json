@@ -1,0 +1,45 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCABCN",
+  "program_source": "cases/condition-handling/hc-abend-cancel/src/HCABCN.cbl",
+  "copy_dirs": [],
+  "transid": "HCAB",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-abend-cancel (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): HANDLE ABEND CANCEL and RESET, ABEND CANCEL, ABEND NODUMP. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "handle-cancel",
+      "commarea": null,
+      "terminal": "HCAB C",
+      "why": "HANDLE ABEND LABEL, then CANCEL, then ABEND HCC1: no exit is active, the task terminates"
+    },
+    {
+      "name": "handle-reset",
+      "commarea": null,
+      "terminal": "HCAB R",
+      "why": "CANCEL then RESET: the exit is active again, takes ABEND HCR1 and sends the ABCODE"
+    },
+    {
+      "name": "abend-cancel",
+      "commarea": null,
+      "terminal": "HCAB K",
+      "why": "ABEND HCK1 CANCEL with an active exit: the exit is not driven, the task terminates"
+    },
+    {
+      "name": "abend-nodump",
+      "commarea": null,
+      "terminal": "HCAB N",
+      "why": "ABEND HCN1 NODUMP: the exit still gets control and sends the ABCODE"
+    },
+    {
+      "name": "unknown-mode",
+      "commarea": null,
+      "terminal": "HCAB X",
+      "why": "a mode no WHEN names (the EVALUATE has no OTHER): a plain RETURN, nothing sent"
+    }
+  ]
+}

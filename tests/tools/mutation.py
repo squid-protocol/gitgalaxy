@@ -528,7 +528,10 @@ class JavacSession:
 
     def __init__(self, bin_dir: Path, env: dict[str, str]) -> None:
         java_home = env.get("JAVA_HOME", "")
-        java = str(Path(java_home) / "bin" / "java") if java_home else "java"
+        # No JAVA_HOME: run the `java` beside the `javac` that built the worker (PATH's `java` may be another JDK).
+        javac = shutil.which("javac", path=env.get("PATH"))
+        bin_home = Path(java_home) / "bin" if java_home else Path(os.path.realpath(javac)).parent if javac else None
+        java = str(bin_home / "java") if bin_home else "java"
         jvm_flags = [x[2:] for x in JAVAC_JVM_OPTIONS if x.startswith("-J")]
         self.proc = subprocess.Popen([java, *jvm_flags, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(bin_dir), "MutantJavacSession"],  # noqa: S603
                                      env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

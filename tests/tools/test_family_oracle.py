@@ -92,6 +92,19 @@ def _counts(src: str) -> dict:
         ("def f(d):\n    return d.isoformat()", "time", 1),
         ("def f(c):\n    c.release(code)", "locks", 0),
         ("def f(c):\n    c.release()", "locks", 1),
+        # #11121 `test`: a site engages a framework; one per import line or dotted chain; bare assert is safety's
+        ("def test_a():\n    pass", "test", 1),
+        ("def helper():\n    assert x == 1", "test", 0),
+        ("def f(self):\n    self.assertEqual(a, b)\n    self.assertTrue(c)", "test", 2),
+        ("def f(self):\n    self.assert_called(a)", "test", 0),
+        ("def f(o):\n    o.assertEqual(a, b)", "test", 0),
+        ("def f():\n    with pytest.raises(ValueError):\n        g()", "test", 1),
+        ("def f():\n    return unittest.mock.patch('x')", "test", 1),
+        ("def f():\n    import pytest\n    from unittest import TestCase, mock", "test", 2),
+        ("def f():\n    import json, os", "test", 0),
+        ("def f():\n    return Mock()", "test", 1),
+        ("def f(x):\n    return x.test(1)", "test", 0),
+        ("def f():\n    s = 'pytest.raises'  # unittest", "test", 0),
     ],
 )
 def test_oracle_reads_one_construct(src, key, want):
@@ -339,6 +352,205 @@ def test_decorated_rust_function_is_keyed_by_its_first_attribute_line():
     assert ("f", 3) in index
 
 
+# #11121 `test`, JavaScript and TypeScript: one site per chain or import line
+_JS_TEST_CASES = [
+    ('describe("a", () => { it("b", () => {}); });', 2),  # nested callbacks count in the enclosing function
+    ('test.only("a", g); it.skip("b", g); xit("c", g); xdescribe("d", g);', 4),
+    ('it.each([1])("a %s", g); test.each`a\n${1}`("b", g);', 2),
+    ('it.skipIf(c)("a", g); describe.skipIf(c).each(t)("b", g);', 2),
+    ("beforeEach(g); afterAll(g);", 2),
+    ("expect(a).toBe(1); expect.assertions(1);", 2),
+    ("assert.equal(a, b); assert.deepStrictEqual(a, b);", 2),
+    ("jest.fn(); vi.spyOn(o, 'm'); cy.get('a').click();", 3),
+    ('const a = require("chai"); const b = require("@testing-library/react");', 2),
+    ("assert(a); console.assert(a);", 0),
+    ("re.test(s); x.it(1); o.describe(); o.expect(1);", 0),
+    ('// it("a")\n const s = "expect(x) jest.fn()";', 0),
+    ('const a = require("fs"); const jest = 1; it = 2; it.next();', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize(("body", "want"), _JS_TEST_CASES)
+def test_js_oracle_counts_test_sites(lang, body, want):
+    assert _ts_counts(lang, f"function f() {{ {body}\n }}", "f").get("test", 0) == want
+
+
+@needs_ts
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+def test_js_oracle_reads_a_framework_import_line_once(lang):
+    src = 'function f() { return 1; }\nimport { expect, it } from "vitest";'
+    oracle = ts_oracle.get_oracle(lang)
+    oracle.index(src)
+    root = oracle._parser.parse(src.encode()).root_node
+    assert oracle.count(root)[0]["test"] == 1
+
+
+# #11121 `test`, Go: one site per declaration, testing-value call or framework package call
+_GO_TEST_CASES = [
+    # declarations, one per function whatever else it names
+    ("func TestA(t *testing.T) {}", 1),
+    ("func BenchmarkA(b *testing.B) {}", 1),
+    ("func FuzzA(f *testing.F) {}", 1),
+    ("func TestMain(m *testing.M) { os.Exit(m.Run()) }", 1),
+    ("func helper(tb testing.TB, t, u *testing.T) {}", 1),
+    ("func (s *Suite) TestA() {}", 1),
+    ("func (s *Suite) Test_a() {}", 1),
+    # testing-value calls: assertions, cases, fixtures; a literal's parameter binds, and the literal is no second site
+    ("func TestA(t *testing.T) { t.Error(); t.Errorf(f); t.Fatal(); t.Fatalf(f); t.Fail(); t.FailNow() }", 7),
+    ('func TestA(t *testing.T) { t.Run("x", func(u *testing.T) { u.Fatal() }) }', 3),
+    ("func FuzzA(f *testing.F) { f.Add(1); f.Fuzz(g) }", 3),
+    ('func TestA(t *testing.T) { t.Cleanup(g); t.Setenv("a", "b"); t.TempDir(); t.Chdir(d) }', 5),
+    ("func run() { http.HandleFunc(p, func(t *testing.T) { t.Fatal() }) }", 1),
+    # framework packages by import binding, one per chain
+    ("func f() { testing.AllocsPerRun(1, g) }", 1),
+    ('import "github.com/stretchr/testify/assert"\nfunc f() { assert.Equal(t, a, b) }', 1),
+    ('import is "github.com/stretchr/testify/require"\nfunc f() { is.NoError(t, err); is.New(t).True(ok) }', 2),
+    ('import "github.com/onsi/gomega"\nfunc f() { gomega.Expect(a).To(gomega.Equal(b)) }', 2),
+    ('import "github.com/onsi/ginkgo/v2"\nfunc f() { ginkgo.By("x") }', 1),
+    ('import "gopkg.in/check.v1"\nfunc f() { check.Suite(&s{}) }', 1),
+    ('import tt "testing"\nfunc TestA(t *tt.T) { t.Fatal() }', 2),
+    # negatives
+    ("func TestConnection() {}", 0),
+    ("func (c *Client) TestConnection(ctx context.Context) {}", 0),
+    ("func (s *Suite) Testify() {}", 0),
+    ("func f(contest *Contest) { contest.Run(); contest.Error() }", 0),
+    ('func f() { assert.Equal(a, b); mock.On("x") }', 0),
+    ('func f() { // t.Fatal() func(t *testing.T)\n s := "assert.Equal(t, a)" }', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("src", "want"), _GO_TEST_CASES)
+def test_go_oracle_counts_test_sites(src, want):
+    oracle = ts_oracle.get_oracle("go")
+    (node,) = oracle.index(f"package m\n{src}\n").values()
+    assert oracle.count(node)[0]["test"] == want
+
+
+@needs_ts
+def test_go_oracle_reads_no_log_skip_or_timer_call_on_a_testing_value():
+    src = "func TestA(t *testing.T) { t.Helper(); t.Parallel(); t.Log(); t.Skip(); t.Name() }"
+    assert _ts_counts("go", f"package m\n{src}\n", "TestA")["test"] == 1
+
+
+# #11121 `test`, Java: annotations, JUnit 3 methods, assertions, statically imported words, framework class calls
+_JAVA_MOCKITO = "import static org.mockito.Mockito.*;\n"
+_JAVA_TEST_CASES = [
+    # annotations, on the method or a parameter, simple or qualified
+    ("", "@Test void t() {}", 1),
+    ("", "@Before @After @BeforeEach @AfterEach @BeforeClass @AfterClass @BeforeAll @AfterAll void t() {}", 8),
+    ("", "@ParameterizedTest @RepeatedTest(3) @TestFactory @TestTemplate void t() {}", 4),
+    ("", '@BeforeMethod @AfterSuite @DataProvider(name = "x") void t() {}', 3),
+    ("", "void t(@Mock Foo a, @Spy Foo b, @InjectMocks Foo c, @Captor Foo d) {}", 4),
+    ("", "@org.junit.Test(expected = E.class) void t() {}", 1),
+    # assertion calls, bare or on the framework's class; one per chain
+    ("", "void t() { assertEquals(a, b); assertThrows(E.class, r); assertThat(x).isNotNull().isEqualTo(y); }", 3),
+    ("import static org.junit.Assert.assertTrue;\n", "void t() { assertTrue(x); }", 1),
+    ("import org.junit.Assert;\n", "void t() { Assert.assertEquals(a, b); Assert.fail(); }", 2),
+    ("import org.junit.*;\n", "void t() { Assert.assertNull(a); }", 1),
+    ("", "void t() { org.junit.jupiter.api.Assertions.assertAll(x); }", 1),
+    # everyday words, bound by a framework static import
+    (_JAVA_MOCKITO, "void t() { Foo f = mock(Foo.class); spy(f); verify(f, times(1)).go(eq(1), any()); }", 3),
+    (_JAVA_MOCKITO, "void t() { when(f.go()).thenReturn(1); doReturn(2).when(f).go(); }", 2),
+    ("import static org.junit.Assert.fail;\n", 'void t() { fail("x"); }', 1),
+    # framework classes: mock set-up and captors; matchers engage nothing
+    ("import org.mockito.ArgumentCaptor;\n", "void t() { ArgumentCaptor.forClass(Foo.class); }", 1),
+    ("import org.mockito.Mockito;\n", "void t() { Mockito.verify(f, Mockito.never()).go(Mockito.anyInt()); }", 1),
+    # negatives
+    ("", 'void t() { assert x : "m"; assert(y); }', 0),
+    ("", "void t() { verify(x); when(y); mock(z); fail(); job.verify(); given(a); }", 0),
+    ("", 'void t() { assertEagerContext("x"); Objects.requireNonNull(x); Assert.notNull(x); }', 0),
+    ("import org.springframework.util.Assert;\n", "void t() { Assert.isTrue(x); }", 0),
+    ("import org.aspectj.lang.annotation.Before;\n", '@Before("x()") void t() {}', 0),
+    ("import static com.acme.Checks.assertTrue;\n", "void t() { assertTrue(x); }", 0),
+    ("", '@Override public String toString() { return "@Test assertEquals(a, b)"; /* verify(x) */ }', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("imports", "method", "want"), _JAVA_TEST_CASES)
+def test_java_oracle_counts_test_sites(imports, method, want):
+    name = "toString" if "toString" in method else "t"
+    assert _ts_counts("java", f"{imports}class C {{\n {method} \n}}\n", name).get("test", 0) == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "name", "want"),
+    [
+        ("class C extends TestCase { public void testGo() {} }", "testGo", 1),
+        ("class C extends AndroidTestCase { public void testGo() { fail(); } }", "testGo", 2),
+        ("class C extends TestCase { @Test public void testGo() {} }", "testGo", 1),
+        ("class C extends TestCase { public void testify() {} }", "testify", 0),
+        ("class C extends TestCase { public void testGo(int a) {} }", "testGo", 0),
+        ("class C { public void testGo() {} }", "testGo", 0),
+        ("class C { void assertEquals(int a) {} void t() { assertEquals(1); } }", "t", 0),
+    ],
+)
+def test_java_oracle_reads_junit3_methods_and_the_files_own_helpers(src, name, want):
+    assert _ts_counts("java", src, name).get("test", 0) == want
+
+
+_RUST_TEST_CASES = [
+    # (imports and file items, the items holding `fn f`, sites)
+    ("", "#[test]\nfn f() {}", 1),
+    ("", '/// doc\n#[tokio::test(flavor = "x")]\n#[should_panic]\nasync fn f() {}', 2),
+    ("", "#[cfg(test)]\nfn f() {}", 1),
+    ("", "#[cfg(all(test, unix))]\nfn f() {}", 1),
+    ("", "#[cfg(not(test))]\nfn f() {}", 0),
+    ("", "#[bench]\nfn f(b: &mut Bencher) {}", 1),
+    ("", "#[rstest]\n#[case(1)]\n#[case(2)]\nfn f(#[case] x: u8) {}", 3),
+    ("", '#[inline]\n#[cfg(feature = "test")]\nfn f() {}', 0),
+    ("", "fn f() { #[test] fn inner() {} }", 1),
+    # std assertion macros, and the runtime guard that is safety's
+    ("", "fn f() { assert!(a); assert_eq!(a, b); assert_ne!(a, b); std::assert_eq!(a, b); }", 4),
+    ("", "fn f() { debug_assert!(a); debug_assert_eq!(a, b); panic!(); unreachable!(); }", 0),
+    # framework macros and calls: by crate path or by what a `use` binds
+    (
+        "use tokio_test::{assert_pending, assert_ready_ok, task};",
+        "fn f() { assert_pending!(a); assert_ready_ok!(b); }",
+        2,
+    ),
+    ("use tokio_test::task;", "fn f() { task::spawn(x).enter(|| ()); }", 1),
+    ("", "fn f() { tokio_test::task::spawn(x); tokio_test::assert_ok!(y); }", 2),
+    ("use proptest::prelude::*;", "fn f() { prop_assert!(a); proptest!(|(x in 0..1)| {}); }", 2),
+    ("#[macro_use]\nextern crate claims;", "fn f() { assert_some!(a); }", 1),
+    ("use serde_test::{\n    assert_tokens,\n    Token,\n};", 'fn f() { assert_tokens(&v, &[Token::Str("a")]); }', 1),
+    ("use mockall::{predicate::eq, Sequence};", "fn f() { let s = Sequence::new(); m.expect_get().with(eq(1)); }", 1),
+    # a macro inside another macro's token tree
+    ("use tokio_test::assert_ok;", "fn f() { select! { _ = g() => { assert!(true); assert_ok!(r) } } }", 2),
+    # not the framework's
+    ("", "fn f() { assert_pending!(a); task::spawn(x); tokio::task::spawn(x); }", 0),
+    ("use crate::util::assert_ok;", "fn f() { assert_ok!(a); }", 0),
+    ("use proptest::prelude::*;\nmacro_rules! assert_ok { () => {} }", "fn f() { assert_ok!(); }", 0),
+    ("", 'fn f() { x.expect("boom"); y.unwrap(); m.expect_get(); test(1); }', 0),
+    ("", 'fn f() { // assert!(a) #[test]\n let s = "assert_eq!(a, b)"; }', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("imports", "items", "want"), _RUST_TEST_CASES)
+def test_rust_oracle_counts_test_sites(imports, items, want):
+    assert _ts_counts("rust", f"{imports}\n{items}\n", "f").get("test", 0) == want
+
+
+@needs_ts
+def test_rust_function_is_indexed_by_every_attribute_and_doc_comment_line():
+    """A scan may key a function by any of these lines; the grammar packs hang them as siblings or as children."""
+    oracle = ts_oracle.get_oracle("rust")
+    keys = oracle.index("/// doc\n#[inline]\n#[must_use]\nfn f() {}\n")
+    assert {("f", line) for line in (1, 2, 3, 4)} <= set(keys)
+
+
+def test_only_csharp_go_java_javascript_kotlin_php_rust_and_typescript_have_a_tree_sitter_test_family():
+    have = {
+        lang for lang in ts_oracle.languages() if "def_test" in {f.column for f in ts_oracle.get_oracle(lang).families}
+    }
+    assert have == {"csharp", "go", "java", "javascript", "kotlin", "php", "rust", "typescript"}
+
+
 def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
@@ -395,7 +607,7 @@ def test_every_tree_sitter_oracle_family_has_a_readings_row():
     import family_oracle_ts as ts
 
     doc = (Path(__file__).resolve().parents[2] / "docs" / "family_oracle_readings.md").read_text(encoding="utf-8")
-    for _col, _oracle, sentence, rule in ts._COMMON_FAMILIES:
+    for _col, _oracle, sentence, rule in (*ts._COMMON_FAMILIES, ts._JS_TEST_FAMILY):
         assert sentence.replace("|", "/") in doc, rule
     assert "Not yet realigned" not in doc
 

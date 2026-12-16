@@ -7,6 +7,10 @@ Reads every job's literal `timeout-minutes` from .github/workflows, takes the wo
 successful runs created after `--since`, and flags a job whose cap is under MIN_HEADROOM x that wall time (the
 shard-planned caps, written as `${{ ... }}`, are the planner's and are skipped). A job with no sampled run is listed
 as unsampled, not as fine. Exit 1 when any job is tight.
+
+#11163: one successful run that stalled (a slow download, a stuck resolution) is not a tight cap. A tight job is looked
+at again over a deeper sample, and printed as STALLED once, without failing, when only the slowest run breaks
+MIN_HEADROOM and it took STALL_FACTOR x the next slowest. A second slow run makes it TIGHT again.
 """
 
 from __future__ import annotations
@@ -25,7 +29,9 @@ WORKFLOWS = TOOLS.parents[1] / ".github" / "workflows"
 MIN_HEADROOM = 1.5
 CUT_SHARE = 0.95
 CUT_MAX = 1.05
-DEEP_FACTOR = 4  # a job with no sample is looked for again over this many times more runs
+DEEP_FACTOR = 4  # a job with no sample, or a tight one, is looked at again over this many times more runs
+STALL_FACTOR = 2  # a lone slow run this many times the next slowest is a stall (#11163)
+STALL_MIN_SAMPLES = 4  # runs needed before one of them can be called the odd one out
 
 
 def literal_caps(workflow_text: str) -> dict[str, int]:
@@ -98,6 +104,25 @@ def tight(rows: dict[str, tuple[int, float, float]], minimum: float = MIN_HEADRO
     return sorted(n for n, (cap, wall, _r) in rows.items() if cap < wall * minimum)
 
 
+def stalled_once(jobs: list[dict], caps: dict[str, int], name: str) -> tuple[float, float] | None:
+    """(worst, next slowest) minutes when one successful run alone makes `name` tight and dwarfs the rest, else None."""
+    walls: list[float] = []
+    runs: set[int] = set()
+    for i, job in enumerate(jobs):
+        hit = cap_for(job.get("name", ""), caps)
+        wall = ci_rerun_stats._secs(job) / 60
+        if job.get("conclusion") == "success" and hit and hit[0] == name and wall:
+            walls.append(wall)
+            runs.add(job.get("run_id", i))  # the legs of one matrix run are one sample of the job
+    if len(runs) < STALL_MIN_SAMPLES:
+        return None
+    worst, second = sorted(walls, reverse=True)[:2]
+    cap = caps[name]
+    if cap < worst * MIN_HEADROOM and cap >= second * MIN_HEADROOM and worst >= second * STALL_FACTOR:
+        return worst, second
+    return None
+
+
 def sample_jobs(workflow: str, since: str, max_runs: int) -> tuple[list[dict], list[dict]]:
     """The jobs of the latest `max_runs` successful runs, plus cancelled ones (a run cut at a cap is not successful)."""
     runs: list[dict] = []
@@ -138,10 +163,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{path.name}: {name}: cap {caps[name]} min, a run was stopped at {wall:.1f} min  TIGHT")
                 bad += 1
         flagged = set(tight(rows))
+        stalls: dict[str, tuple[float, float]] = {}
+        if flagged:
+            # the deeper sample judges stalls only: rows and cuts stay on the first one
+            deep = jobs
+            if args.max_runs * DEEP_FACTOR <= 100:
+                deep = sample_jobs(path.name, args.since, args.max_runs * DEEP_FACTOR)[0]
+            stalls = {n: s for n in flagged if (s := stalled_once(deep, caps, n))}
+            flagged -= set(stalls)
         for name, (cap, wall, ratio) in sorted(rows.items()):
-            print(
-                f"{path.name}: {name}: cap {cap} min, worst {wall:.1f} min, {ratio:.1f}x{'  TIGHT' if name in flagged else ''}"
-            )
+            mark = "  TIGHT" if name in flagged else ""
+            if name in stalls:
+                mark = f"  STALLED once ({stalls[name][0]:.1f} min, next slowest {stalls[name][1]:.1f} min)"
+            print(f"{path.name}: {name}: cap {cap} min, worst {wall:.1f} min, {ratio:.1f}x{mark}")
         for name in sorted(set(caps) - set(rows)):
             print(f"{path.name}: {name}: cap {caps[name]} min, unsampled ({len(runs)} runs)")
         bad += len(flagged)

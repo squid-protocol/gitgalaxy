@@ -14,6 +14,7 @@ from __future__ import annotations
 import collections
 import re
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 import family_oracle_ts as fots
 from family_oracle_ts import Spec, TreeSitterOracle, _fs, _text
@@ -571,10 +572,406 @@ def _op(spec: SpecA, node) -> str:
     return ""
 
 
+# The `test` family, Kotlin (docs/test_rule_contract.md): Java's frameworks plus kotlin.test, MockK, springmockk, Kotest,
+# Truth and the coroutine test runner. The name sets extend the Java reading's.
+_KOTLIN_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a test, fixture or mock annotation, a JUnit 3 `testX()` method of a `TestCase` "
+        "subclass, a framework assertion call, a mocking, stubbing or `should...` word bound by a framework import (`verify`, "
+        "`every`, `mockk`, `shouldBe`), or a call on a framework class, one site per chain (not `assert` / `check` / `require`: "
+        "safety's, corollary 1; not argument matchers)"
+    ),
+    "test",
+)
+_KT_TEST_PACKAGES = (
+    *fots._JAVA_TEST_PACKAGES,
+    "kotlin.test.",
+    "kotlinx.coroutines.test.",
+    "io.mockk.",
+    "io.kotest.",
+    "com.google.common.truth.",
+    "com.ninjasquad.springmockk.",
+)
+_KT_TEST_ANNOTATIONS = fots._JAVA_TEST_ANNOTATIONS | {
+    "MockK",
+    "RelaxedMockK",
+    "SpyK",
+    "InjectMockKs",
+    "MockkBean",
+    "SpykBean",
+}
+_KT_TEST_ASSERTS = fots._JAVA_TEST_ASSERTS | {
+    "assertFails",
+    "assertFailsWith",
+    "assertIs",
+    "assertIsNot",
+    "assertContains",
+    "assertContentEquals",
+    "assertSoftly",
+}
+_KT_TEST_WORDS = fots._JAVA_TEST_WORDS | {
+    "mockk",
+    "spyk",
+    "mockkStatic",
+    "mockkObject",
+    "mockkConstructor",
+    "every",
+    "coEvery",
+    "coVerify",
+    "verifyOrder",
+    "verifySequence",
+    "coVerifyOrder",
+    "coVerifySequence",
+    "confirmVerified",
+    "whenever",
+    "argumentCaptor",
+    "runTest",
+}
+_KT_TEST_CLASSES = fots._JAVA_TEST_CLASSES | {"Truth", "MockK"}
+_KT_SHOULD = re.compile(r"should(?![a-z])")  # Kotest's matcher words (`x should m`, `x shouldBe 1`), import-bound
+
+
+class _KtTestFile(NamedTuple):
+    bound: dict[str, tuple[bool, str]]  # a local name -> (imported from a testing framework, its imported name)
+    wildcard: bool  # `import <framework>.*`
+    declared: frozenset[str]  # the function names the file declares
+
+
+def _kt_name(node) -> str:
+    return _text(node).replace("`", "")
+
+
+def _kt_test_file(root) -> _KtTestFile:
+    """What the file under `root` imports and declares, as far as a `test` site depends on it."""
+    bound: dict[str, tuple[bool, str]] = {}
+    wildcard = False
+    declared: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type == "function_declaration":
+            declared.update(_kt_name(c) for c in node.children if c.type == "simple_identifier")
+        if node.type != "import_header":
+            stack.extend(node.children)
+            continue
+        path = next((_kt_name(c) for c in node.children if c.type == "identifier"), "")
+        framework = f"{path}.".startswith(_KT_TEST_PACKAGES)
+        if any(c.type == "wildcard_import" for c in node.children):
+            wildcard |= framework
+            continue
+        name = path.rsplit(".", 1)[-1]
+        alias = next((c for c in node.children if c.type == "import_alias"), None)
+        local = _kt_name(alias.named_children[0]) if alias is not None else name
+        bound[local] = (framework, name)
+    return _KtTestFile(bound, wildcard, frozenset(declared))
+
+
+def _kt_annotations(node, file: _KtTestFile) -> list[str]:
+    """The framework annotations in one `annotation` node (`@Test`, `@get:Rule`, `@[Test Ignore]`)."""
+    types = [c for c in node.children if c.type == "user_type"]
+    for c in node.children:
+        if c.type == "constructor_invocation":
+            types.extend(g for g in c.children if g.type == "user_type")
+    out = []
+    for t in types:
+        full = _kt_name(t).split("<")[0]
+        name = full.rsplit(".", 1)[-1]
+        framework, name = file.bound.get(name, (True, name))
+        if "." in full:
+            framework = full.startswith(_KT_TEST_PACKAGES)
+        if framework and name in _KT_TEST_ANNOTATIONS:
+            out.append(f"@{name}")
+    return out
+
+
+def _kt_test_case_class(node) -> bool:
+    """`node` sits in a class that extends a JUnit 3 (or Android) `TestCase`."""
+    while node is not None:
+        if node.type == "class_declaration":
+            return any(
+                re.search(r"TestCase2?(?:<.*>)?(?:\(.*\))?$", _text(c)) is not None
+                for c in node.children
+                if c.type == "delegation_specifier"
+            )
+        node = node.parent
+    return False
+
+
+def _kt_word(local: str, file: _KtTestFile, node) -> str | None:
+    """The `test` token a bare or infix name is a site of."""
+    if local in file.declared:
+        return None
+    imported = file.bound.get(local)
+    if imported is not None and not imported[0]:
+        return None
+    name = imported[1] if imported else local
+    if name in _KT_TEST_ASSERTS:
+        return name
+    bound = imported is not None or file.wildcard
+    if name in _KT_TEST_WORDS:
+        return name if bound or (name == "fail" and _kt_test_case_class(node)) else None
+    return name if bound and _KT_SHOULD.match(name) else None
+
+
+def _kt_path(node) -> str | None:
+    """`a.b.C` when `node` is a plain dotted name, else None (a receiver that is itself a call is a later link of a chain)."""
+    if node.type == "simple_identifier":
+        return _kt_name(node)
+    if node.type != "navigation_expression" or len(node.children) != 2:
+        return None
+    head, suffix = _kt_path(node.children[0]), _kt_name(node.children[1]).lstrip("?.")
+    return f"{head}.{suffix}" if head else None
+
+
+def _kt_test_call(node, file: _KtTestFile) -> str | None:
+    """The `test` token a call or an infix call is a site of."""
+    if node.type == "infix_expression":
+        mid = node.named_children[1] if node.named_child_count == 3 else None
+        if mid is None or mid.type != "simple_identifier" or not _KT_SHOULD.match(_text(mid)):
+            return None
+        return _kt_word(_text(mid), file, node)
+    head = node.children[0]
+    if head.type == "simple_identifier":
+        return _kt_word(_kt_name(head), file, node)
+    if head.type != "navigation_expression" or len(head.children) != 2:
+        return None
+    name = _kt_name(head.children[1]).lstrip("?.")
+    # `x.shouldBe(1)`: an extension on the value under test. A bare `.should()` is a link of Mockito's `then(x).should()`.
+    if _KT_SHOULD.match(name) and name != "should":
+        return _kt_word(name, file, node)
+    full = _kt_path(head.children[0])
+    if full is None:
+        return None
+    owner = full.rsplit(".", 1)[-1]
+    if f"{full}.".startswith(_KT_TEST_PACKAGES):
+        framework = True
+    else:
+        framework = file.bound.get(full, (file.wildcard and full in _KT_TEST_CLASSES, full))[0]
+    matcher = owner in fots._JAVA_TEST_MATCHER_CLASSES or name in fots._JAVA_TEST_MATCHERS or name.startswith("any")
+    return f"{owner}." if framework and not matcher else None
+
+
+def _kt_test_declaration(fn, file: _KtTestFile) -> str | None:
+    """A JUnit 3 case: an un-annotated no-argument `testX()` of a `TestCase` subclass (an annotated one is its annotation)."""
+    name = next((_kt_name(c) for c in fn.children if c.type == "simple_identifier"), "")
+    if fn.type != "function_declaration" or not re.match(r"test(?![a-z])", name):
+        return None
+    params = next((c for c in fn.children if c.type == "function_value_parameters"), None)
+    if (params is not None and params.named_children) or not _kt_test_case_class(fn):
+        return None
+    annotations = (a for c in fn.children if c.type == "modifiers" for a in c.children if a.type == "annotation")
+    return None if any(_kt_annotations(a, file) for a in annotations) else "testX()"
+
+
+_CSHARP_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: an xUnit, NUnit or MSTest test or fixture attribute, a call on a framework "
+        "assertion class (`Assert.`), a mock created (`new Mock<T>()`, `Mock.Of`, `Substitute.For`), or a Moq, NSubstitute, "
+        "FluentAssertions or Shouldly word bound by its `using`, one site per chain (not `Debug.Assert` / `Trace.Assert` / "
+        "`Contract.Assert`: safety's, corollary 1; not data-row attributes or argument matchers)"
+    ),
+    "test",
+)
+_CS_MSTEST = "Microsoft.VisualStudio.TestTools.UnitTesting"
+_CS_TEST_NAMESPACES = ("Xunit", "NUnit.Framework", _CS_MSTEST)
+_CS_TEST_ATTRIBUTES = _fs(
+    "Fact",
+    "Theory",  # xUnit (and NUnit's Theory)
+    "Test",
+    "TestCase",
+    "TestCaseSource",
+    "TestFixture",
+    "SetUp",
+    "TearDown",
+    "OneTimeSetUp",
+    "OneTimeTearDown",  # NUnit
+    "TestMethod",
+    "DataTestMethod",
+    "TestClass",
+    "TestInitialize",
+    "TestCleanup",
+    "ClassInitialize",
+    "ClassCleanup",
+    "AssemblyInitialize",
+    "AssemblyCleanup",  # MSTest
+)
+_CS_ASSERT_CLASSES = _fs("Assert", "StringAssert", "CollectionAssert")
+_CS_FACTORIES = {("Mock", "Of"): "Moq", ("Substitute", "For"): "NSubstitute"}
+_CS_RECEIVED = _fs("Received", "DidNotReceive", "ReceivedWithAnyArgs", "DidNotReceiveWithAnyArgs")
+_CS_SHOULDLY = re.compile(r"Should[A-Z]")
+_CS_TEST_LINKS = _fs("invocation_expression", "object_creation_expression")
+
+
+class _CsTestFile(NamedTuple):
+    usings: frozenset[str]  # the namespaces the file imports
+    aliases: dict[str, str]  # `using A = X.Y;`
+    types: frozenset[str]  # the type names the file declares
+    methods: frozenset[str]  # the method names the file declares
+
+
+def _cs_test_file(root) -> _CsTestFile:
+    """What the file under `root` imports and declares, as far as a `test` site depends on it."""
+    usings: set[str] = set()
+    aliases: dict[str, str] = {}
+    types: set[str] = set()
+    methods: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type == "using_directive":
+            parts = node.named_children
+            target = _text(parts[-1]).removeprefix("global::") if parts else ""
+            if any(c.type == "=" for c in node.children):
+                aliases[_text(parts[0])] = target
+            elif not any(c.type == "static" for c in node.children):
+                usings.add(target)
+            continue
+        if node.type in ("class_declaration", "struct_declaration", "record_declaration", "interface_declaration"):
+            types.add(_text(node.child_by_field_name("name")))
+        elif node.type in ("method_declaration", "local_function_statement"):
+            methods.add(_text(node.child_by_field_name("name")))
+        stack.extend(node.children)
+    return _CsTestFile(frozenset(usings), aliases, frozenset(types), frozenset(methods))
+
+
+def _cs_imports(file: _CsTestFile, namespace: str) -> bool:
+    return any(u == namespace or u.startswith(f"{namespace}.") for u in (*file.usings, *file.aliases.values()))
+
+
+def _cs_class(path: str, namespaces: tuple[str, ...], file: _CsTestFile) -> str | None:
+    """The simple name of the class `path` names, when it can be a class of one of `namespaces`. A bare name is accepted with
+    no `using` (the import may be a `global using` in another file) unless this file declares or aliases it itself."""
+    head, dot, rest = path.removeprefix("global::").partition(".")
+    path = file.aliases.get(head, head) + dot + rest
+    namespace, _, name = path.rpartition(".")
+    if namespace:
+        return name if namespace in namespaces else None
+    return None if name in file.types else name
+
+
+def _cs_attribute(node, file: _CsTestFile) -> str | None:
+    """`@Fact` for a framework test or fixture attribute, written bare, qualified or with its `Attribute` suffix."""
+    path = _text(node.child_by_field_name("name")).split("<")[0].removesuffix("Attribute")
+    name = _cs_class(path, _CS_TEST_NAMESPACES, file)
+    if name is None or name not in _CS_TEST_ATTRIBUTES or f"{name}Attribute" in file.types:
+        return None
+    return f"@{name}"
+
+
+def _cs_path(node) -> str | None:
+    """`a.b.C` when `node` is a plain dotted name, else None (a receiver that is itself a call is an earlier link of a chain)."""
+    if node is None:
+        return None
+    if node.type in ("identifier", "alias_qualified_name", "qualified_name"):
+        return _text(node)
+    if node.type != "member_access_expression":
+        return None
+    head = _cs_path(node.child_by_field_name("expression"))
+    return f"{head}.{_cs_name(node.child_by_field_name('name'))}" if head else None
+
+
+def _cs_name(node) -> str:
+    """A member or type name without its type arguments."""
+    return _text(node).split("<")[0] if node is not None else ""
+
+
+def _cs_member(function) -> tuple[object, str]:
+    """(receiver, member name) of an invocation's function: `a.B`, or `a?.B`."""
+    if function.type == "member_access_expression":
+        return function.child_by_field_name("expression"), _cs_name(function.child_by_field_name("name"))
+    if function.type == "conditional_access_expression":
+        binding = next((c for c in function.children if c.type == "member_binding_expression"), None)
+        if binding is not None:
+            return function.named_children[0], _cs_name(binding.child_by_field_name("name"))
+    return None, ""
+
+
+def _cs_lambda_argument(node) -> bool:
+    args = node.child_by_field_name("arguments")
+    return args is not None and any(
+        c.type == "lambda_expression" for a in args.named_children for c in a.named_children
+    )
+
+
+def _cs_test_link(node, file: _CsTestFile) -> str | None:
+    """The `test` token one link of a chain (an invocation or a `new`) would be a site of."""
+    if node.type == "object_creation_expression":
+        typ = node.child_by_field_name("type")
+        text = _text(typ)
+        if "<" not in text or _cs_class(text.split("<")[0], ("Moq",), file) != "Mock":
+            return None
+        return "new Mock"
+    if node.type != "invocation_expression":
+        return None
+    receiver, name = _cs_member(node.child_by_field_name("function"))
+    if receiver is None:
+        return None
+    path = _cs_path(receiver)
+    if path is not None:
+        if _cs_class(path, _CS_TEST_NAMESPACES, file) in _CS_ASSERT_CLASSES:
+            return f"{_cs_class(path, _CS_TEST_NAMESPACES, file)}."
+        for (owner, factory), namespace in _CS_FACTORIES.items():
+            if name == factory and _cs_class(path, (namespace,), file) == owner:
+                return f"{owner}.{factory}"
+    if name.startswith(("Setup", "Verify")) and _cs_imports(file, "Moq") and _cs_lambda_argument(node):
+        return name
+    if name in file.methods:
+        return None
+    if name == "Should" and _cs_imports(file, "FluentAssertions"):
+        return name
+    if _CS_SHOULDLY.match(name) and _cs_imports(file, "Shouldly"):
+        return name
+    return name if name in _CS_RECEIVED and _cs_imports(file, "NSubstitute") else None
+
+
+def _cs_test_call(node, file: _CsTestFile) -> str | None:
+    """`_cs_test_link`, once per chain: a link whose receiver already holds a site is not a second one."""
+    site = _cs_test_link(node, file)
+    inner = node
+    while site is not None:
+        if inner.type == "invocation_expression":
+            inner = _cs_member(inner.child_by_field_name("function"))[0]
+        elif inner.type == "member_access_expression":
+            inner = inner.child_by_field_name("expression")
+        elif inner.type == "parenthesized_expression":
+            inner = inner.named_children[0]
+        else:
+            break
+        if inner is None:
+            break
+        if _cs_test_link(inner, file):
+            return None
+    return site
+
+
 class OracleA(TreeSitterOracle):
     def __init__(self, spec: SpecA) -> None:
         super().__init__(spec)
         self.spec: SpecA = spec
+        if spec.lang == "kotlin":
+            self.families += (fots.Family(*_KOTLIN_TEST_FAMILY),)
+        if spec.lang == "csharp":
+            self.families += (fots.Family(*_CSHARP_TEST_FAMILY),)
+        self._cs_file: tuple[bytes, _CsTestFile] | None = None  # likewise for C#
+        self._kt_file: tuple[bytes, _KtTestFile] | None = None  # the last file read, by its bytes
+
+    def _kt_context(self, node) -> _KtTestFile:
+        while node.parent is not None:
+            node = node.parent
+        if self._kt_file is None or self._kt_file[0] != node.text:
+            self._kt_file = (node.text, _kt_test_file(node))
+        return self._kt_file[1]
+
+    def _cs_context(self, node) -> _CsTestFile:
+        while node.parent is not None:
+            node = node.parent
+        if self._cs_file is None or self._cs_file[0] != node.text:
+            self._cs_file = (node.text, _cs_test_file(node))
+        return self._cs_file[1]
 
     # ---- names ----------------------------------------------------------------------------------------------
     def _name_node(self, node):
@@ -748,6 +1145,13 @@ class OracleA(TreeSitterOracle):
             if tok:
                 tokens[key][tok] += 1
 
+        kt_file = self._kt_context(fn) if lang == "kotlin" else None
+        cs_file = self._cs_context(fn) if lang == "csharp" else None
+        if kt_file is not None:
+            declared = _kt_test_declaration(fn, kt_file)
+            if declared:
+                add("test", declared)
+
         row0, col0 = fn.start_point
         stack = list(fn.children)
         while stack:
@@ -791,6 +1195,21 @@ class OracleA(TreeSitterOracle):
                 add("bailout", "throw")
             if lang == "kotlin" and t == "jump_expression" and any(c.type == "throw" for c in node.children):
                 add("bailout", "throw")
+            if kt_file is not None:
+                if t == "annotation":
+                    for site in _kt_annotations(node, kt_file):
+                        add("test", site)
+                elif t in ("call_expression", "infix_expression"):
+                    called = _kt_test_call(node, kt_file)
+                    if called:
+                        add("test", called)
+            if cs_file is not None:
+                if t == "attribute":
+                    site = _cs_attribute(node, cs_file)
+                else:
+                    site = _cs_test_call(node, cs_file) if t in _CS_TEST_LINKS else None
+                if site:
+                    add("test", site)
             if t in spec.regex_node_types:
                 add("regex", "regex-literal")
             if lang == "scala" and t == "identifier" and _text(node) in spec.bailout_idents:

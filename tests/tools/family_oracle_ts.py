@@ -67,6 +67,325 @@ class Family(NamedTuple):
     rule: str
 
 
+_JS_LANGS = frozenset({"javascript", "typescript"})
+# The `test` family (docs/test_rule_contract.md), JavaScript and TypeScript: this oracle's own reading of jest / vitest / mocha /
+# jasmine / node:test / playwright / cypress. One site per chain or import line.
+_JS_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a `describe` / `it` / `test` declaration (with `.only` / `.skip` / `.each` chains), a "
+        "`beforeEach`-style hook, `expect`, `assert.x(`, a framework object (jest, vitest, vi, mocha, cy, playwright) or a framework "
+        "import, one site per chain or import line (not the bare `assert(`: safety's, corollary 1)"
+    ),
+    "test",
+)
+_JS_TEST_DECLARATIONS = frozenset({"describe", "it", "test", "xdescribe", "xit", "xtest"})
+_JS_TEST_MODIFIERS = frozenset(
+    {
+        "only",
+        "skip",
+        "todo",
+        "each",
+        "concurrent",
+        "sequential",
+        "shuffle",
+        "failing",
+        "fails",
+        "runIf",
+        "skipIf",
+        "todoIf",
+    }
+)
+_JS_TEST_HOOKS = frozenset({"beforeEach", "afterEach", "beforeAll", "afterAll"})
+_JS_TEST_OBJECTS = frozenset({"jest", "vitest", "vi", "mocha", "cy", "playwright"})
+_JS_TEST_MODULES = frozenset(
+    {"@jest/globals", "vitest", "mocha", "chai", "sinon", "jasmine", "ava", "tape", "qunit", "node:test", "cypress"}
+    | {"jest", "@playwright/test"}
+)
+_JS_TEST_SCOPES = ("@testing-library/", "vitest/", "chai/")
+
+# The `test` family, Go: the standard `testing` package, testify, gomock, gomega / ginkgo, gotest.tools and gocheck.
+_GO_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a function taking `testing.T` / `B` / `F` / `M` / `TB` or a no-argument "
+        "`TestX` suite method (one per declaration), a failing, case or fixture call on a testing value (`t.Errorf`, `t.Run`, "
+        "`t.Cleanup`), or a call through a testing framework's imported package (`assert.X(`), one site per chain"
+    ),
+    "test",
+)
+# A failing assertion, a case declaration (Run, Fuzz, the seed Add) or a fixture. Logging, skipping, Helper, Parallel,
+# Name and the timers engage nothing the contract names.
+_GO_TEST_CALLS = frozenset(
+    {
+        "Error",
+        "Errorf",
+        "Fatal",
+        "Fatalf",
+        "Fail",
+        "FailNow",
+        "Run",
+        "Fuzz",
+        "Add",
+        "Cleanup",
+        "Setenv",
+        "TempDir",
+        "Chdir",
+    }
+)
+_GO_TEST_PACKAGES = frozenset(
+    {
+        "testing",
+        "testing/quick",
+        "github.com/stretchr/testify/assert",
+        "github.com/stretchr/testify/require",
+        "github.com/stretchr/testify/mock",
+        "github.com/stretchr/testify/suite",
+        "github.com/golang/mock/gomock",
+        "go.uber.org/mock/gomock",
+        "github.com/onsi/gomega",
+        "github.com/onsi/ginkgo",
+        "github.com/onsi/ginkgo/v2",
+        "gotest.tools/assert",
+        "gotest.tools/v3/assert",
+        "gopkg.in/check.v1",
+    }
+)
+
+# The `test` family, Java: JUnit 3 / 4 / 5, TestNG, Mockito (PowerMock), AssertJ, Hamcrest, EasyMock and Spring's test support.
+_JAVA_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a test, fixture or mock annotation, a JUnit 3 `testX()` method of a `TestCase` "
+        "subclass, a framework assertion call, an expectation or stubbing word bound by a framework static import (`verify`, "
+        "`when`, `mock`, `fail`), or a call on a framework class, one site per chain (not the `assert` statement: safety's, "
+        "corollary 1; not argument matchers)"
+    ),
+    "test",
+)
+_JAVA_TEST_PACKAGES = (
+    "org.junit.",
+    "junit.",
+    "org.testng.",
+    "org.mockito.",
+    "org.powermock.",
+    "org.assertj.",
+    "org.hamcrest.",
+    "org.easymock.",
+    "org.springframework.test.",
+    "org.springframework.boot.test.",
+)
+_JAVA_TEST_ANNOTATIONS = frozenset(
+    [
+        "Test",
+        "ParameterizedTest",
+        "RepeatedTest",
+        "TestFactory",
+        "TestTemplate",
+        "Before",
+        "After",
+        "BeforeEach",
+        "AfterEach",
+        "BeforeClass",
+        "AfterClass",
+        "BeforeAll",
+        "AfterAll",
+        "BeforeMethod",
+        "AfterMethod",
+        "BeforeTest",
+        "AfterTest",
+        "BeforeSuite",
+        "AfterSuite",
+        "BeforeGroups",
+        "AfterGroups",
+        "DataProvider",
+        "Rule",
+        "ClassRule",
+        "Mock",
+        "Spy",
+        "InjectMocks",
+        "Captor",
+        "MockBean",
+        "SpyBean",
+    ]
+)
+# Names no ordinary identifier matches by accident: a bare call is the framework's unless the file declares or imports its own.
+_JAVA_TEST_ASSERTS = frozenset(
+    [
+        "assertEquals",
+        "assertNotEquals",
+        "assertEqualsNoOrder",
+        "assertTrue",
+        "assertFalse",
+        "assertNull",
+        "assertNotNull",
+        "assertSame",
+        "assertNotSame",
+        "assertArrayEquals",
+        "assertIterableEquals",
+        "assertLinesMatch",
+        "assertThrows",
+        "assertThrowsExactly",
+        "assertDoesNotThrow",
+        "assertTimeout",
+        "assertTimeoutPreemptively",
+        "assertAll",
+        "assertInstanceOf",
+        "assertNotInstanceOf",
+        "assertThat",
+        "assertThatThrownBy",
+        "assertThatCode",
+        "assertThatObject",
+        "assertThatExceptionOfType",
+        "assertThatNullPointerException",
+        "assertThatIllegalArgumentException",
+        "assertThatIllegalStateException",
+        "assertThatIOException",
+    ]
+)
+# Everyday words (corollary 3): the framework's only when a static import binds them.
+_JAVA_TEST_WORDS = frozenset(
+    [
+        "fail",
+        "verify",
+        "verifyNoInteractions",
+        "verifyNoMoreInteractions",
+        "verifyZeroInteractions",
+        "verifyAll",
+        "when",
+        "given",
+        "then",
+        "mock",
+        "spy",
+        "mockStatic",
+        "mockConstruction",
+        "doReturn",
+        "doThrow",
+        "doAnswer",
+        "doNothing",
+        "doCallRealMethod",
+        "inOrder",
+        "expect",
+        "expectLastCall",
+        "replay",
+        "replayAll",
+        "assumeTrue",
+        "assumeFalse",
+        "assumeThat",
+        "assumeNotNull",
+    ]
+)
+_JAVA_TEST_CLASSES = frozenset(
+    [
+        "Assert",
+        "Assertions",
+        "Assume",
+        "Assumptions",
+        "Mockito",
+        "BDDMockito",
+        "MockitoAnnotations",
+        "MockitoJUnit",
+        "ArgumentCaptor",
+        "EasyMock",
+        "PowerMockito",
+    ]
+)
+_JAVA_TEST_MATCHER_CLASSES = frozenset({"ArgumentMatchers", "Matchers", "AdditionalMatchers"})
+_JAVA_TEST_MATCHERS = frozenset(
+    ["eq", "same", "isNull", "notNull", "times", "never", "atLeast", "atLeastOnce", "atMost", "only", "timeout"]
+)
+
+
+class _JavaTestFile(NamedTuple):
+    bound: dict[str, bool]  # an imported simple name (class or static member) -> it is a testing framework's
+    static_wildcard: bool  # `import static <framework>.*;`
+    wildcard: bool  # `import <framework>.*;`
+    declared: frozenset[str]  # the method names the file declares
+
+
+_RUST_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a test, bench, fixture or mock attribute, a std assertion macro (not"
+        " debug_assert, the runtime guard), a framework macro or call the file imports or names by its crate"
+        " (matchers add none)"
+    ),
+    "test",
+)
+# Attribute names (the last path segment, so `#[tokio::test]` is `test`) that declare a test, a case, a fixture or a mock.
+_RUST_TEST_ATTRIBUTES = frozenset(
+    [
+        "test",
+        "bench",
+        "should_panic",
+        "rstest",
+        "fixture",
+        "case",
+        "test_case",
+        "wasm_bindgen_test",
+        "quickcheck",
+        "automock",
+    ]
+)
+_RUST_STD_ASSERTS = frozenset({"assert", "assert_eq", "assert_ne"})
+_RUST_TEST_CRATES = frozenset(
+    [
+        "tokio_test",
+        "serde_test",
+        "mockall",
+        "proptest",
+        "quickcheck",
+        "rstest",
+        "insta",
+        "assert_matches",
+        "claims",
+        "pretty_assertions",
+    ]
+)
+_RUST_TEST_MATCHER_MODULES = frozenset({"predicate", "predicates", "strategy"})
+# What a glob import of one of those crates (`use proptest::prelude::*`) can have brought in.
+_RUST_TEST_WORDS = frozenset(
+    [
+        "assert_ok",
+        "assert_err",
+        "assert_some",
+        "assert_none",
+        "assert_pending",
+        "assert_ready",
+        "assert_ready_eq",
+        "assert_ready_ok",
+        "assert_ready_err",
+        "assert_matches",
+        "assert_snapshot",
+        "assert_debug_snapshot",
+        "assert_json_snapshot",
+        "assert_yaml_snapshot",
+        "assert_tokens",
+        "assert_ser_tokens",
+        "assert_de_tokens",
+        "assert_ser_tokens_error",
+        "assert_de_tokens_error",
+        "prop_assert",
+        "prop_assert_eq",
+        "prop_assert_ne",
+        "prop_assume",
+        "proptest",
+        "quickcheck",
+        "mock",
+    ]
+)
+
+
+class _RustTestFile(NamedTuple):
+    bound: dict[str, bool]  # a `use`d name -> it is a testing framework's (and not a matcher)
+    wildcard: bool  # `use <framework>::*;` or `#[macro_use] extern crate <framework>;`
+    declared: frozenset[str]  # the functions and macros the file declares
+
+
 @dataclass(frozen=True)
 class Spec:
     ts_name: str
@@ -760,12 +1079,375 @@ def _documented(spec: Spec, node) -> bool:
     return text.startswith(("/**", "/*!"))
 
 
+def _is_field(node, parent, name: str) -> bool:
+    """`node` is `parent`'s `name` child."""
+    return parent is not None and parent.child_by_field_name(name) == node
+
+
+def _js_test_module(source) -> bool:
+    """`source` (a string node) names a testing framework's module."""
+    if source is None or source.type != "string":
+        return False
+    mod = _text(source)[1:-1]
+    return mod in _JS_TEST_MODULES or mod.startswith(_JS_TEST_SCOPES)
+
+
+def _js_test_site(node) -> str | None:
+    """The `test` token `node` is a site of, else None.
+
+    A chain is counted at its root identifier, so `it.skipIf(c).each(t)("x", fn)` is one site and `re.test(s)` (a property, not a
+    root) is none.
+    """
+    if node.type == "import_statement":
+        return "import" if _js_test_module(node.child_by_field_name("source")) else None
+    if node.type == "call_expression" and _text(node.child_by_field_name("function")) == "require":
+        args = node.child_by_field_name("arguments")
+        first = next(iter(args.named_children), None) if args is not None else None
+        return "import" if _js_test_module(first) else None
+    if node.type != "identifier":
+        return None
+    name, parent = _text(node), node.parent
+    member = parent is not None and parent.type == "member_expression" and _is_field(node, parent, "object")
+    called = parent is not None and parent.type == "call_expression" and _is_field(node, parent, "function")
+    if name in _JS_TEST_HOOKS:
+        return name if called else None
+    if name in _JS_TEST_OBJECTS:
+        return name if member else None
+    if name == "expect":
+        return name if called or member else None
+    if name == "assert":
+        return "assert." if member and _is_field(parent, parent.parent, "function") else None
+    if name not in _JS_TEST_DECLARATIONS:
+        return None
+    cur = node
+    while cur.parent is not None:
+        p = cur.parent
+        if p.type == "call_expression" and _is_field(cur, p, "function"):
+            return name  # the declaration's own call, or the call of `.each` / `.skipIf`
+        if not (p.type == "member_expression" and _is_field(cur, p, "object")):
+            return None
+        if _text(p.child_by_field_name("property")) not in _JS_TEST_MODIFIERS:
+            return None
+        cur = p
+    return None
+
+
+def _go_test_packages(node) -> dict[str, str]:
+    """Local name -> import path of the testing-framework packages the file of `node` imports (`testing` always bound)."""
+    while node.parent is not None:
+        node = node.parent
+    out = {"testing": "testing"}
+    stack = [c for c in node.children if c.type == "import_declaration"]
+    while stack:
+        n = stack.pop()
+        if n.type != "import_spec":
+            stack.extend(n.children)
+            continue
+        path = _text(n.child_by_field_name("path"))[1:-1]
+        if path not in _GO_TEST_PACKAGES:
+            continue
+        parts = path.split("/")
+        default = parts[-2] if re.fullmatch(r"v\d+", parts[-1]) else parts[-1].split(".v")[0]
+        out[_text(n.child_by_field_name("name")) or default] = path
+    return out
+
+
+def _go_testing_params(fn, packages: dict[str, str]) -> list[tuple[str, list[str]]]:
+    """(testing type, names) of each parameter of `fn` typed `testing.T` / `B` / `F` / `M` / `TB`, pointer or not."""
+    params = fn.child_by_field_name("parameters")
+    out: list[tuple[str, list[str]]] = []
+    for p in params.named_children if params is not None else ():
+        typ = p.child_by_field_name("type")
+        if typ is not None and typ.type == "pointer_type":
+            typ = next(iter(typ.named_children), None)
+        if typ is None or typ.type != "qualified_type":
+            continue
+        kind = _text(typ.child_by_field_name("name"))
+        if packages.get(_text(typ.child_by_field_name("package"))) == "testing" and kind in ("T", "B", "F", "M", "TB"):
+            out.append((kind, [_text(n) for n in p.children_by_field_name("name")]))
+    return out
+
+
+def _go_test_values(fn, packages: dict[str, str]) -> set[str]:
+    """The names `fn` or a literal inside it declares as a testing value (not `M`: `m.Run()` is the declared harness entry)."""
+    names: set[str] = set()
+    stack = [fn]
+    while stack:
+        node = stack.pop()
+        stack.extend(node.children)
+        if node.type in ("function_declaration", "method_declaration", "func_literal"):
+            names.update(n for kind, ns in _go_testing_params(node, packages) if kind != "M" for n in ns)
+    return names
+
+
+def _go_test_declaration(fn, packages: dict[str, str]) -> str | None:
+    """The site `fn`'s own signature is: a testing parameter, or a testify suite's `func (s *S) TestX()`."""
+    if _go_testing_params(fn, packages):
+        return "declaration"
+    params = fn.child_by_field_name("parameters")
+    if fn.type != "method_declaration" or (params is not None and params.named_children):
+        return None
+    m = re.match(r"(?:Test|Benchmark|Fuzz)", _text(fn.child_by_field_name("name")))
+    if m is None or m.string[m.end() : m.end() + 1].islower():
+        return None
+    return "suite-method"
+
+
+def _go_test_call(node, packages: dict[str, str], values: set[str]) -> str | None:
+    """The `test` token a call is a site of: a testing value's method or a framework package's function."""
+    fn = node.child_by_field_name("function")
+    if fn is None or fn.type != "selector_expression":
+        return None
+    operand = fn.child_by_field_name("operand")
+    if operand is None or operand.type != "identifier":
+        return None
+    name, method = _text(operand), _text(fn.child_by_field_name("field"))
+    if name in values:
+        return f"t.{method}" if method in _GO_TEST_CALLS else None
+    return f"{name}." if name in packages else None
+
+
+def _java_test_file(root) -> _JavaTestFile:
+    """What the file under `root` imports and declares, as far as a `test` site depends on it."""
+    bound: dict[str, bool] = {}
+    static_wildcard = wildcard = False
+    declared: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type == "method_declaration":
+            declared.add(_text(node.child_by_field_name("name")))
+        if node.type != "import_declaration":
+            stack.extend(node.children)
+            continue
+        path = next((_text(c) for c in node.named_children if c.type in ("scoped_identifier", "identifier")), "")
+        static = any(c.type == "static" for c in node.children)
+        star = any(c.type == "asterisk" for c in node.children)
+        framework = f"{path}.".startswith(_JAVA_TEST_PACKAGES)
+        if star:
+            static_wildcard |= static and framework
+            wildcard |= framework and not static
+        elif path:
+            bound[path.rsplit(".", 1)[-1]] = framework
+    return _JavaTestFile(bound, static_wildcard, wildcard, frozenset(declared))
+
+
+def _java_test_case_class(node) -> bool:
+    """`node` sits in a class that extends a JUnit 3 (or Android) `TestCase`."""
+    while node is not None:
+        if node.type == "class_declaration":
+            parent = node.child_by_field_name("superclass")
+            return parent is not None and re.search(r"TestCase2?(?:<.*>)?$", _text(parent)) is not None
+        node = node.parent
+    return False
+
+
+def _java_test_annotation(node, file: _JavaTestFile) -> str | None:
+    full = _text(node.child_by_field_name("name"))
+    name = full.rsplit(".", 1)[-1]
+    if name not in _JAVA_TEST_ANNOTATIONS:
+        return None
+    framework = full.startswith(_JAVA_TEST_PACKAGES) if "." in full else file.bound.get(name, True)
+    return f"@{name}" if framework else None
+
+
+def _java_test_call(node, file: _JavaTestFile) -> str | None:
+    """The `test` token a method invocation is a site of. A chain's later calls have a call as their object, so they add none."""
+    name, obj = _text(node.child_by_field_name("name")), node.child_by_field_name("object")
+    if obj is None:
+        bound = file.bound.get(name)
+        if bound is False or name in file.declared:
+            return None
+        if name in _JAVA_TEST_ASSERTS:
+            return name
+        if name not in _JAVA_TEST_WORDS:
+            return None
+        inherited = name == "fail" and _java_test_case_class(node)
+        return name if bound or file.static_wildcard or inherited else None
+    if obj.type not in ("identifier", "field_access"):
+        return None
+    full = _text(obj)
+    owner = full.rsplit(".", 1)[-1]
+    if "." in full:
+        framework = full.startswith(_JAVA_TEST_PACKAGES)
+    else:
+        framework = file.bound.get(owner, file.wildcard and owner in _JAVA_TEST_CLASSES)
+    matcher = owner in _JAVA_TEST_MATCHER_CLASSES or name in _JAVA_TEST_MATCHERS or name.startswith("any")
+    return f"{owner}." if framework and not matcher else None
+
+
+def _java_test_declaration(fn, file: _JavaTestFile) -> str | None:
+    """A JUnit 3 case: an un-annotated no-argument `testX()` of a `TestCase` subclass (an annotated one is its annotation)."""
+    if fn.type != "method_declaration" or not re.match(r"test(?![a-z])", _text(fn.child_by_field_name("name"))):
+        return None
+    params = fn.child_by_field_name("parameters")
+    if (params is not None and params.named_children) or not _java_test_case_class(fn):
+        return None
+    annotations = (m for c in fn.children if c.type == "modifiers" for m in c.named_children if "annotation" in m.type)
+    return None if any(_java_test_annotation(m, file) for m in annotations) else "testX()"
+
+
+def _rust_use_leaves(node, prefix: tuple[str, ...]):
+    """`(path segments, the name the `use` binds or None for a glob)` for every leaf of a use tree."""
+    t = node.type
+    if t == "scoped_use_list":
+        path = node.child_by_field_name("path")
+        if path is not None:
+            prefix += tuple(filter(None, _text(path).split("::")))
+        node, t = node.child_by_field_name("list"), "use_list"
+    if t == "use_list":
+        for child in node.named_children:
+            yield from _rust_use_leaves(child, prefix)
+    elif t == "use_wildcard":
+        yield prefix + tuple(filter(None, _text(node).rstrip("*").split("::"))), None
+    elif t == "use_as_clause":
+        path = prefix + tuple(filter(None, _text(node.child_by_field_name("path")).split("::")))
+        yield path, _text(node.child_by_field_name("alias"))
+    elif t in ("identifier", "scoped_identifier", "self", "crate"):
+        path = prefix + tuple(filter(None, _text(node).split("::")))
+        if len(path) > 1 and path[-1] == "self":
+            path = path[:-1]
+        yield path, path[-1]
+
+
+def _rust_test_file(root) -> _RustTestFile:
+    """What the file under `root` imports and declares, as far as a `test` site depends on it."""
+    bound: dict[str, bool] = {}
+    wildcard = False
+    declared: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type in ("function_item", "macro_definition"):
+            declared.add(_text(node.child_by_field_name("name")))
+        if node.type == "extern_crate_declaration":
+            name = _text(node.child_by_field_name("name"))
+            # `#[macro_use]` is the declaration's own child in newer packs, its preceding sibling in older ones
+            attrs = [c for c in (node.prev_named_sibling, node.child_by_field_name("attributes")) if c is not None]
+            wildcard |= name in _RUST_TEST_CRATES and any("macro_use" in _text(a) for a in attrs)
+        if node.type != "use_declaration":
+            stack.extend(node.children)
+            continue
+        for path, name in _rust_use_leaves(node.child_by_field_name("argument"), ()):
+            framework = bool(path) and path[0] in _RUST_TEST_CRATES
+            framework = framework and not _RUST_TEST_MATCHER_MODULES.intersection(path)
+            if name is None:
+                wildcard |= framework
+            else:
+                bound[name] = framework
+    return _RustTestFile(bound, wildcard, frozenset(declared))
+
+
+def _rust_cfg_test(tree) -> bool:
+    """A `cfg(...)` predicate names `test` outside a `not(...)`."""
+    negated = False
+    for child in tree.children:
+        if child.type == "identifier":
+            if _text(child) == "test":
+                return True
+            negated = _text(child) == "not"
+        elif child.type == "token_tree":
+            if not negated and _rust_cfg_test(child):
+                return True
+            negated = False
+    return False
+
+
+def _rust_test_attribute(item) -> str | None:
+    """The `test` token an `attribute_item` is a site of. A parameter's marker (`#[case] x: u8`) declares nothing."""
+    owner = item.parent
+    if owner is not None and owner.type == "attributes":  # the field wrapper newer packs add
+        owner = owner.parent
+    if owner is not None and owner.type in ("parameter", "parameters"):
+        return None
+    attr = next((c for c in item.named_children if c.type == "attribute"), None)
+    if attr is None or not attr.named_children:
+        return None
+    name = _text(attr.named_children[0]).rsplit("::", 1)[-1].strip()
+    if name == "cfg":
+        tree = next((c for c in attr.named_children if c.type == "token_tree"), None)
+        return "#[cfg(test)]" if tree is not None and _rust_cfg_test(tree) else None
+    return f"#[{name}]" if name in _RUST_TEST_ATTRIBUTES else None
+
+
+def _rust_test_name(path: list[str], file: _RustTestFile) -> str | None:
+    """The framework name a macro or function path `a::b::c` reaches: by its crate, or by what a `use` binds."""
+    path = [seg for seg in path if seg]
+    if not path or _RUST_TEST_MATCHER_MODULES.intersection(path) or path[-1][:1].isupper():
+        return None  # a matcher, or an enum variant (`Token::Str(..)` is data, not a call)
+    head = path[0]
+    if head in file.bound:
+        return path[-1] if file.bound[head] else None
+    if len(path) > 1:
+        return path[-1] if head in _RUST_TEST_CRATES else None
+    if head in file.declared:
+        return None
+    return head if file.wildcard and head in _RUST_TEST_WORDS else None
+
+
+def _rust_test_macro(path: list[str], file: _RustTestFile) -> str | None:
+    name = path[-1]
+    if name in _RUST_STD_ASSERTS and (len(path) == 1 or path[0] in ("std", "core")):
+        return f"{name}!"
+    hit = _rust_test_name(path, file)
+    return f"{hit}!" if hit else None
+
+
+def _rust_test_site(node, file: _RustTestFile) -> str | None:
+    t = node.type
+    if t == "attribute_item":
+        return _rust_test_attribute(node)
+    if t == "macro_invocation":
+        return _rust_test_macro(_text(node.child_by_field_name("macro")).split("::"), file)
+    if t == "call_expression":
+        fn = node.child_by_field_name("function")
+        if fn is None or fn.type not in ("identifier", "scoped_identifier", "generic_function"):
+            return None  # a method call: a chain's later calls add none
+        hit = _rust_test_name(re.sub(r"<.*>", "", "".join(_text(fn).split())).split("::"), file)
+        return f"{hit}(" if hit else None
+    if t == "identifier" and node.parent is not None and node.parent.type == "token_tree":
+        # inside another macro's token tree (`select!`) the grammar has only tokens: `name ! (..)`
+        bang = node.next_sibling
+        if bang is None or bang.type != "!" or bang.next_sibling is None or bang.next_sibling.type != "token_tree":
+            return None
+        path, prev = [_text(node)], node.prev_sibling
+        while prev is not None and prev.type == "::" and prev.prev_sibling is not None:
+            path.insert(0, _text(prev.prev_sibling))
+            prev = prev.prev_sibling.prev_sibling
+        return _rust_test_macro(path, file)
+    return None
+
+
+def _rust_test_declarations(fn, file: _RustTestFile) -> list[str]:
+    """The attributes above `fn` that are sites (the grammar's siblings; a newer pack's are children, which the walk reads)."""
+    sites: list[str] = []
+    prev = fn.prev_named_sibling
+    while prev is not None and (prev.type == "attribute_item" or "comment" in prev.type):
+        site = _rust_test_site(prev, file)
+        if site:
+            sites.append(site)
+        prev = prev.prev_named_sibling
+    return sites
+
+
 class TreeSitterOracle:
     def __init__(self, spec: Spec) -> None:
         self.spec = spec
         self.exts = spec.exts
-        self.families = tuple(Family(*f) for f in _COMMON_FAMILIES if f[0] not in spec.skip_families)
+        rows = _COMMON_FAMILIES + ((_JS_TEST_FAMILY,) if spec.ts_name in _JS_LANGS else ())
+        rows += (_GO_TEST_FAMILY,) if spec.ts_name == "go" else ()
+        rows += (_JAVA_TEST_FAMILY,) if spec.ts_name == "java" else ()
+        rows += (_RUST_TEST_FAMILY,) if spec.ts_name == "rust" else ()
+        self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
+        self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
+
+    def _file_context(self, node, read):
+        while node.parent is not None:
+            node = node.parent
+        if self._file is None or self._file[0] != node.text:
+            self._file = (node.text, read(node))
+        return self._file[1]
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -788,6 +1470,8 @@ class TreeSitterOracle:
                     while prev is not None and (prev.type in ("attribute_item", "decorator") or "comment" in prev.type):
                         index.setdefault((name, prev.start_point[0] + 1), node)
                         prev = prev.prev_named_sibling
+                    for own in _own_attributes(node):  # newer packs: those lines are inside the node
+                        index.setdefault((name, own.start_point[0] + 1), node)
             elif node.type in self.spec.closure_types and self.spec.ts_name in ("javascript", "typescript"):
                 name, lines = _assigned_name(node)
                 if not name:
@@ -808,6 +1492,24 @@ class TreeSitterOracle:
             if tok:
                 tokens[key][tok] += 1
 
+        go_packages: dict[str, str] = {}
+        go_values: set[str] = set()
+        if spec.ts_name == "go":
+            go_packages = _go_test_packages(fn)
+            go_values = _go_test_values(fn, go_packages)
+            declared = _go_test_declaration(fn, go_packages)
+            if declared:
+                add("test", declared)
+        java_file = self._file_context(fn, _java_test_file) if spec.ts_name == "java" else None
+        rust_file = self._file_context(fn, _rust_test_file) if spec.ts_name == "rust" else None
+        if rust_file is not None:
+            for declared in _rust_test_declarations(fn, rust_file):
+                add("test", declared)
+        if java_file is not None:
+            declared = _java_test_declaration(fn, java_file)
+            if declared:
+                add("test", declared)
+
         stack = list(fn.children)
         while stack:
             node = stack.pop()
@@ -815,6 +1517,17 @@ class TreeSitterOracle:
             if not node.is_named:  # keyword and operator tokens (the `function` keyword is not a function)
                 continue
             t = node.type
+            site = _js_test_site(node) if spec.ts_name in _JS_LANGS else None
+            if spec.ts_name == "go" and t == "call_expression":
+                site = _go_test_call(node, go_packages, go_values)
+            elif java_file is not None and t == "method_invocation":
+                site = _java_test_call(node, java_file)
+            elif java_file is not None and t in ("marker_annotation", "annotation"):
+                site = _java_test_annotation(node, java_file)
+            elif rust_file is not None:
+                site = _rust_test_site(node, rust_file)
+            if site:
+                add("test", site)
             if t in spec.branch_types:
                 add("branch", t)
             elif t in ("binary_expression", "boolean_operator"):

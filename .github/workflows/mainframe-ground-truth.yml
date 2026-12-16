@@ -110,6 +110,7 @@ jobs:
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
       tests: ${{ steps.plan.outputs.tests }}  # #7963: mode select only, the reader test files
+      inventory: ${{ steps.plan.outputs.inventory }}  # #11156: 'true' when the PR can move a feature inventory
       layout: ${{ steps.layout.outputs.layout }}
       warm: ${{ steps.layout.outputs.warm }}
       parts: ${{ steps.layout.outputs.parts }}
@@ -465,8 +466,9 @@ jobs:
       - name: Full-corpus differential and answer-key tests
         env:
           SELECT_TESTS: ${{ needs.plan.outputs.mode == 'select' && needs.plan.outputs.tests || '' }}  # #7963
-          # #4834: the all-estates feature-inventory --check is nightly / manual only, not per PR
-          GITGALAXY_NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '' }}
+          # #4834: the all-estates feature-inventory --check and `assess` run nightly / manually, and (#11156) on a PR that
+          # changes an input of the committed inventories (ground_truth_plan.INVENTORY_INPUTS)
+          GITGALAXY_NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.plan.outputs.inventory == 'true') && '1' || '' }}
           OMP_NUM_THREADS: 1  # #4902: -n auto already uses every core; no BLAS threads on top
           GITGALAXY_TEST_TIMES: ${{ runner.temp }}/times-ground-truth-part-${{ matrix.group }}.json  # #5166: tests/conftest.py writes each test's seconds
         run: |

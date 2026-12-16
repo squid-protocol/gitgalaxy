@@ -1743,13 +1743,13 @@
       "go/SOURCES.md": -122.51
     },
     "go/core": {
-      "go/core/PATENTS": 67.53,
-      "go/core/main.go": 140.13,
-      "go/core/mgc.go": 143.87,
+      "go/core/PATENTS": 67.52,
+      "go/core/main.go": 140.12,
+      "go/core/mgc.go": 143.86,
       "go/core/mutex.go": 330.41,
       "go/core/proc.go": 203.93,
-      "go/core/server.go": 99.44,
-      "go/core/syscall_linux.go": 315.77,
+      "go/core/server.go": 99.41,
+      "go/core/syscall_linux.go": 315.78,
       "go/core/value.go": 212.27
     },
     "go/go_runtime_rand": {

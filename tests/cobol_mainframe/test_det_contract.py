@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -111,7 +112,7 @@ def test_a_name_containing_display_is_no_sysout() -> None:
 
 
 def test_a_program_with_no_effects_has_empty_lists() -> None:
-    assert K.source_effects("       PROCEDURE DIVISION.\n           GOBACK.\n") == []
+    assert K.source_effects("       PROCEDURE DIVISION.\n           CONTINUE.\n") == []
     c = K.build_contract("Demo", "class Demo {}", "", "x.cbl")
     assert c["entry_points"] == [] and c["effects"] == [] and c["records"] == []
     assert "- none" in K.render_markdown(c)
@@ -198,9 +199,7 @@ def test_every_curated_site_names_a_case_that_translates_it_and_a_witness() -> N
         sources = [case["program_source"]] + [p["program_source"] for p in case.get("programs", [])]
         where = f"{quirk} {site['source']}"
         assert case["corpus"] == site["corpus"] and site["source"] in sources, where
-        witnesses = (
-            {"main"} | {s["name"] for s in case.get("scenarios", [])} | {f["name"] for f in case.get("faults", [])}
-        )
+        witnesses = {"main"} | {w["name"] for kind in ("scenarios", "faults", "calls") for w in case.get(kind, [])}
         # a derived SQL fault is named after the declared scenario it runs: <scenario>--sql-<program>-<line>
         derived = DERIVED_SQL_FAULT.fullmatch(site["witness"])
         assert (derived["base"] if derived else site["witness"]) in witnesses, where
@@ -253,6 +252,22 @@ def test_class_sweep_every_cbsa_abend_time_is_curated_or_exempt() -> None:
     sites = {f"{s['source']}:{s['line']}" for i, s in SITES if i == "cbsa-abend-time-minutes-twice"}
     assert sites and sites <= have
     assert have - sites - set(QUIRKS["exempt"]) == set()
+
+
+CARDDEMO = "aws-mainframe-modernization-carddemo"
+#: DISPLAY of a whole record: the sweep wants each program that has two of them for one record
+RECORD_DISPLAY = re.compile(r"(?<![A-Z0-9-])DISPLAY\s+([A-Z0-9-]+-RECORD)(?![A-Z0-9-])", re.I)
+
+
+def test_class_sweep_every_carddemo_record_displayed_twice_is_curated() -> None:
+    root = _corpus(CARDDEMO)
+    have = set()
+    for path in root.rglob("*.cbl"):
+        names = [n.upper() for n in RECORD_DISPLAY.findall(K._code_text(read_source(path).text)[0])]
+        if len(names) != len(set(names)):
+            have.add(path.relative_to(root).as_posix())
+    listed = {s["source"] for i, s in SITES if i == "record-displayed-twice"}
+    assert have and have == listed
 
 
 def test_every_abend_time_witness_runs_on_a_clock_that_shows_the_quirk() -> None:
@@ -652,7 +667,7 @@ def test_file_control_from_a_copybook(tmp_path: Path) -> None:
        FILE-CONTROL.
            COPY SELECTS.
        PROCEDURE DIVISION.
-           GOBACK.
+           CONTINUE.
 """
     member = "           SELECT IN-FILE ASSIGN TO INFILE\n               ORGANIZATION IS INDEXED.\n"
     (effect,) = _expanded(tmp_path, program, {"SELECTS.cpy": member})
@@ -814,3 +829,323 @@ def test_calls_of_a_pinned_program_are_listed() -> None:
     calls = [e for e in K.source_effects(read_source(path).text) if e["kind"] == "call"]
     assert [e["program"] for e in calls] == ["CBLTDLI", "CBLTDLI"]  # "GNP CALL FAILED" is a literal
     assert [a["item"] for a in calls[0]["using"]][0] == "FUNC-GN"
+
+
+def _statements_of(body: str, kind: str) -> list[dict]:
+    src = "       PROCEDURE DIVISION.\n" + "".join(f"           {line}\n" for line in body.split("\n"))
+    return [e for e in K.source_effects(src) if e["kind"] == kind]
+
+
+@pytest.mark.parametrize(
+    "statement, target, source",
+    [
+        ("ACCEPT WS-A.", "WS-A", None),
+        ("ACCEPT WS-A FROM SYSIN.", "WS-A", "SYSIN"),
+        ("accept ws-a from console.", "ws-a", "CONSOLE"),
+        ("ACCEPT WS-A FROM SYSIPT END-ACCEPT.", "WS-A", "SYSIPT"),
+        ("ACCEPT WS-A FROM DATE.", "WS-A", "DATE"),
+        ("ACCEPT WS-A FROM DATE YYYYMMDD.", "WS-A", "DATE YYYYMMDD"),
+        ("ACCEPT WS-A FROM DAY.", "WS-A", "DAY"),
+        ("ACCEPT WS-A FROM DAY YYYYDDD.", "WS-A", "DAY YYYYDDD"),
+        ("ACCEPT WS-A FROM DAY-OF-WEEK.", "WS-A", "DAY-OF-WEEK"),
+        ("ACCEPT WS-A FROM TIME", "WS-A", "TIME"),
+        ("ACCEPT WS-A\n    FROM\n    TIME.", "WS-A", "TIME"),
+        ("ACCEPT WS-A OF WS-B (WS-I) (1:4) FROM SYSIN.", "WS-A OF WS-B(WS-I)(1:4)", "SYSIN"),
+        ("ACCEPT WS-A MOVE 1 TO X.", "WS-A", None),
+    ],
+)
+def test_accept_names_its_item_and_source(statement: str, target: str, source: str | None) -> None:
+    (e,) = _statements_of(statement, "accept")
+    assert (e["target"], e["from"], e["line"]) == (target, source, 2)
+
+
+@pytest.mark.parametrize(
+    "statement, named",
+    [
+        ("CANCEL 'SUB1'.", ["SUB1"]),
+        ('CANCEL "SUB1"', ["SUB1"]),
+        ("CANCEL WS-PGM.", ["=WS-PGM"]),
+        ("CANCEL WS-PGM OF WS-TAB (WS-I).", ["=WS-PGM OF WS-TAB(WS-I)"]),
+        ("CANCEL 'A' WS-B, 'C'.", ["A", "=WS-B", "C"]),
+        ("CANCEL 'A' MOVE 1 TO X.", ["A"]),
+        ("IF X = 1 CANCEL 'A' ELSE CANCEL 'B' END-IF.", ["A", "B"]),
+        ("CANCEL 'A'\n    EXEC CICS RETURN END-EXEC.", ["A"]),
+    ],
+)
+def test_cancel_lists_every_program_named(statement: str, named: list[str]) -> None:
+    effects = _statements_of(statement, "cancel")
+    assert [e["program"] if "program" in e else "=" + e["identifier"] for e in effects] == named
+
+
+def test_every_current_date_function_is_a_clock_read() -> None:
+    body = (
+        "MOVE FUNCTION CURRENT-DATE TO WS-A.\n"
+        "MOVE function current-date(1:4) TO WS-B.\n"
+        "DISPLAY FUNCTION CURRENT-DATE FUNCTION CURRENT-DATE.\n"
+        "MOVE CURRENT-DATE TO WS-C.\n"
+        "MOVE FUNCTION UPPER-CASE(FUNCTION\n    CURRENT-DATE) TO WS-D."
+    )
+    assert [e["line"] for e in _statements_of(body, "clock")] == [2, 3, 4, 4, 6]
+
+
+def test_accept_cancel_and_clock_words_that_are_no_statement() -> None:
+    src = (
+        "       IDENTIFICATION DIVISION.\n"
+        "       REMARKS. WE ACCEPT AND CANCEL ORDERS.\n"
+        "       PROCEDURE DIVISION.\n"
+        "      * ACCEPT NO1. CANCEL NO2.\n"
+        "           DISPLAY 'ACCEPT NO3 CANCEL NO4 FUNCTION CURRENT-DATE'.  *> ACCEPT NO5\n"
+        "           PERFORM 100-ACCEPT-ORDER.\n"
+        "           PERFORM 200-CANCEL.\n"
+        "           EXEC CICS HANDLE ABEND CANCEL END-EXEC.\n"
+        "           EXEC CICS CANCEL REQID('R') END-EXEC.\n"
+    )
+    assert [e["kind"] for e in K.source_effects(src)] == ["sysout", "cics", "cics"]
+    asm = "         ACCEPT WS-A\n         CANCEL SUBPGM\n         MVC   A,FUNCTION CURRENT-DATE\n"
+    assert K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"] == []
+
+
+def test_input_effects_from_a_member_keep_order_and_render(tmp_path: Path) -> None:
+    program = (
+        HEAD
+        + """\
+       PROCEDURE DIVISION.
+           ACCEPT WS-A FROM SYSIN.
+           COPY PROCS.
+           MOVE FUNCTION CURRENT-DATE TO WS-A.
+"""
+    )
+    member = "           CANCEL 'SUB' WS-P.\n           ACCEPT WS-A.\n"
+    effects = _expanded(tmp_path, program, {"PROCS.cpy": member})
+    assert _where(effects) == [
+        ("accept", None, 7),
+        ("cancel", "PROCS.cpy", 1),
+        ("cancel", "PROCS.cpy", 1),
+        ("accept", "PROCS.cpy", 2),
+        ("clock", None, 9),
+    ]
+    md = K.render_markdown({**K.build_contract("Demo", JAVA, "", "x.cbl"), "effects": effects})
+    assert "- line 7: input `ACCEPT WS-A FROM SYSIN`" in md
+    assert "- line 1 of `PROCS.cpy`: CANCEL `'SUB'` (its next CALL starts it in its initial state)" in md
+    assert "CANCEL the program named in `WS-P`" in md
+    assert "- line 2 of `PROCS.cpy`: input `ACCEPT WS-A`" in md
+    assert "- line 9: reads the run's clock (`FUNCTION CURRENT-DATE`)" in md
+
+
+def test_accepts_of_a_pinned_program_are_listed() -> None:
+    root = _corpus("aws-mainframe-modernization-carddemo")
+    path = root / "app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl"
+    accepts = [e for e in K.source_effects(read_source(path).text) if e["kind"] == "accept"]
+    assert [(e["target"], e["from"]) for e in accepts] == [
+        ("CURRENT-DATE", "DATE"),
+        ("CURRENT-YYDDD", "DAY"),
+        ("PRM-INFO", "SYSIN"),
+    ]
+
+
+# the file verbs, SORT / MERGE, how the program ends and RETURN-CODE
+BATCH_VERBS = ("open", "close", "read", "write", "rewrite", "delete", "start", "release", "return", "sort", "merge",
+               "end", "operator", "return_code")  # fmt: skip
+
+
+def _verbs(body: str) -> list[dict]:
+    src = "       PROCEDURE DIVISION.\n" + "".join(f"           {line}\n" for line in body.split("\n"))
+    return [{k: v for k, v in e.items() if k != "line"} for e in K.source_effects(src) if e["kind"] in BATCH_VERBS]
+
+
+@pytest.mark.parametrize(
+    "body, effects",
+    [
+        (
+            "OPEN INPUT IN-A IN-B\n     OUTPUT OUT-A WITH NO REWIND I-O MAST EXTEND LOG-F.",
+            [
+                {"kind": "open", "file": "IN-A", "mode": "INPUT"},
+                {"kind": "open", "file": "IN-B", "mode": "INPUT"},
+                {"kind": "open", "file": "OUT-A", "mode": "OUTPUT"},
+                {"kind": "open", "file": "MAST", "mode": "I-O"},
+                {"kind": "open", "file": "LOG-F", "mode": "EXTEND"},
+            ],
+        ),
+        ("CLOSE IN-A WITH LOCK, IN-B.", [{"kind": "close", "file": "IN-A"}, {"kind": "close", "file": "IN-B"}]),
+        ("READ IN-A.", [{"kind": "read", "file": "IN-A"}]),
+        (
+            "READ IN-A NEXT RECORD INTO WS-REC (1:8) AT END CONTINUE END-READ.",
+            [{"kind": "read", "file": "IN-A", "direction": "NEXT", "into": "WS-REC(1:8)"}],
+        ),
+        (
+            "READ MAST INTO WS-REC KEY IS K-ID OF MAST-REC\n    INVALID KEY CONTINUE END-READ.",
+            [{"kind": "read", "file": "MAST", "into": "WS-REC", "key": "K-ID OF MAST-REC"}],
+        ),
+        ("READ IN-A END CONTINUE END-READ.", [{"kind": "read", "file": "IN-A"}]),
+        ("WRITE OUT-REC.", [{"kind": "write", "record": "OUT-REC"}]),
+        (
+            "WRITE PRT-REC FROM WS-LINE AFTER ADVANCING 2 LINES\n    AT END-OF-PAGE CONTINUE END-WRITE.",
+            [{"kind": "write", "record": "PRT-REC", "from": "WS-LINE", "advancing": "AFTER ADVANCING 2 LINES"}],
+        ),
+        ("REWRITE MAST-REC FROM WS-REC.", [{"kind": "rewrite", "record": "MAST-REC", "from": "WS-REC"}]),
+        ("DELETE MAST RECORD INVALID KEY CONTINUE END-DELETE.", [{"kind": "delete", "file": "MAST"}]),
+        (
+            "START MAST KEY IS NOT LESS THAN K-ID INVALID KEY CONTINUE END-START.",
+            [{"kind": "start", "file": "MAST", "relation": "NOT LESS THAN", "key": "K-ID"}],
+        ),
+        ("START MAST KEY >= K-ID.", [{"kind": "start", "file": "MAST", "relation": ">=", "key": "K-ID"}]),
+        ("RELEASE S-REC FROM IN-REC.", [{"kind": "release", "record": "S-REC", "from": "IN-REC"}]),
+        (
+            "RETURN SORT-F INTO WS-REC AT END CONTINUE END-RETURN.",
+            [{"kind": "return", "file": "SORT-F", "into": "WS-REC"}],
+        ),
+        ("GOBACK.", [{"kind": "end", "verb": "GOBACK"}]),
+        ("STOP RUN RETURNING WS-RC.", [{"kind": "end", "verb": "STOP RUN", "returning": "WS-RC"}]),
+        ("EXIT PROGRAM.", [{"kind": "end", "verb": "EXIT PROGRAM"}]),
+        ("STOP 'MOUNT TAPE'.", [{"kind": "operator", "literal": "'MOUNT TAPE'"}]),
+        ("EXIT.\nEXIT PERFORM.\nEXIT PARAGRAPH.\nEXIT SECTION.", []),
+    ],
+)
+def test_batch_verb_forms(body: str, effects: list) -> None:
+    assert _verbs(body) == effects
+
+
+@pytest.mark.parametrize(
+    "body, texts",
+    [
+        ("MOVE 16 TO RETURN-CODE.", ["MOVE 16 TO RETURN-CODE"]),
+        ("COMPUTE RETURN-CODE = WS-A + 4.", ["COMPUTE RETURN-CODE = WS-A + 4"]),
+        ("ADD 4 TO RETURN-CODE\nDISPLAY 'X'.", ["ADD 4 TO RETURN-CODE"]),
+        ("IF RETURN-CODE NOT = 0\n    CONTINUE\nEND-IF.", ["IF RETURN-CODE NOT = 0"]),
+        ("EVALUATE RETURN-CODE\n  WHEN 4 CONTINUE\nEND-EVALUATE.", ["EVALUATE RETURN-CODE"]),
+        ("IF WS-A = 1 MOVE RETURN-CODE TO WS-B ELSE CONTINUE.", ["MOVE RETURN-CODE TO WS-B"]),
+        ("ADD RETURN-CODE TO RETURN-CODE.", ["ADD RETURN-CODE TO RETURN-CODE"]),
+        ("MOVE 1 TO CA-RETURN-CODE\nMOVE 'RETURN-CODE' TO WS-A.", []),
+    ],
+)
+def test_statements_that_name_return_code(body: str, texts: list) -> None:
+    assert [e["text"] for e in _verbs(body) if e["kind"] == "return_code"] == texts
+
+
+def test_sort_and_merge_keep_their_keys_files_and_procedures() -> None:
+    sort, merge = _verbs(
+        "SORT SORT-F ON ASCENDING KEY K-ID K-DATE\n"
+        "    ON DESCENDING KEY K-AMT\n"
+        "    WITH DUPLICATES IN ORDER\n"
+        "    INPUT PROCEDURE IS 100-IN THRU 199-EXIT\n"
+        "    GIVING OUT-F.\n"
+        "MERGE SORT-F ON ASCENDING KEY K-ID USING IN-A IN-B\n"
+        "    OUTPUT PROCEDURE 200-OUT."
+    )
+    assert sort["keys"] == [
+        {"key": "K-ID", "ascending": True},
+        {"key": "K-DATE", "ascending": True},
+        {"key": "K-AMT", "ascending": False},
+    ]
+    assert (sort["file"], sort["duplicates"], sort["giving"]) == ("SORT-F", True, ["OUT-F"])
+    assert sort["input_procedure"] == ["100-IN", "199-EXIT"]
+    assert (merge["using"], merge["output_procedure"]) == (["IN-A", "IN-B"], ["200-OUT"])
+
+
+def test_a_table_sort_is_no_effect_and_an_unreadable_sort_is_kept() -> None:
+    assert _verbs("SORT WS-ENTRY ON ASCENDING KEY WS-KEY.") == []
+    (e,) = _verbs("SORT SORT-F ON ASCENDING KEY K-ID USING IN-A.")  # no GIVING or OUTPUT PROCEDURE
+    assert e["kind"] == "sort" and e["unparsed"] and e["text"].endswith("USING IN-A")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "*> OPEN INPUT IN-A\nDISPLAY 'CLOSE IN-A, GOBACK'.",
+        "PERFORM 9000-START\nPERFORM 9100-READ\nPERFORM 9999-GOBACK.",
+        "EXEC SQL DELETE FROM T WHERE ID = :WS-ID END-EXEC\nEXEC SQL OPEN C1 END-EXEC.",
+        "EXEC CICS READ FILE('F') INTO(WS-R) END-EXEC\nEXEC CICS RETURN END-EXEC.",
+    ],
+)
+def test_words_that_are_no_file_verb(body: str) -> None:
+    assert _verbs(body.replace("*> ", "      *> ")) == []
+
+
+def test_an_assembler_source_has_no_cobol_file_verb() -> None:
+    assert K.source_effects("         OPEN  (INDD,INPUT)\n         CLOSE (INDD)\n", cobol=False) == []
+
+
+def test_batch_verbs_in_a_copybook_keep_the_member_and_line(tmp_path: Path) -> None:
+    program = HEAD + "       PROCEDURE DIVISION.\n           COPY IOPARA.\n"
+    member = "           OPEN INPUT IN-A.\n           MOVE 8 TO RETURN-CODE.\n           GOBACK.\n"
+    effects = _expanded(tmp_path, program, {"IOPARA.cpy": member})
+    assert _where(effects) == [("open", "IOPARA.cpy", 1), ("return_code", "IOPARA.cpy", 2), ("end", "IOPARA.cpy", 3)]
+
+
+def test_batch_verbs_render_and_are_deterministic() -> None:
+    src = (
+        "       PROCEDURE DIVISION.\n"
+        "           OPEN INPUT IN-A.\n"
+        "           READ IN-A INTO WS-R.\n"
+        "           START MAST KEY = K-ID.\n"
+        "           WRITE PRT-REC AFTER ADVANCING PAGE.\n"
+        "           SORT S ON ASCENDING KEY K USING IN-A GIVING OUT-F.\n"
+        "           MOVE 4 TO RETURN-CODE.\n"
+        "           STOP 'WAIT'.\n"
+        "           STOP RUN.\n"
+    )
+    c = K.build_contract("Demo", "class Demo {}", src, "x.cbl")
+    md = K.render_markdown(c)
+    for text in (
+        "OPEN INPUT `IN-A`",
+        "READ `IN-A` INTO `WS-R`",
+        "START `MAST` KEY = `K-ID`",
+        "WRITE `PRT-REC` AFTER ADVANCING PAGE",
+        "SORT `S` on ascending `K`, USING `IN-A`, GIVING `OUT-F`",
+        "RETURN-CODE `MOVE 4 TO RETURN-CODE`",
+        "operator message `STOP 'WAIT'`",
+        "the program ends here (`STOP RUN`)",
+    ):
+        assert text in md
+    assert "SYSOUT" not in md.split("## Effects")[-1]
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", "class Demo {}", src, "x.cbl"))
+
+
+def test_pinned_carddemo_batch_program_is_listed_exactly() -> None:
+    source = read_source(next(_corpus(CARDDEMO).rglob("CBACT02C.cbl"))).text
+    got = [(e["kind"], e["line"], e.get("file")) for e in K.source_effects(source) if e["kind"] in BATCH_VERBS]
+    assert got == [
+        ("end", 87, None),
+        ("read", 93, "CARDFILE-FILE"),
+        ("open", 120, "CARDFILE-FILE"),
+        ("close", 138, "CARDFILE-FILE"),
+    ]
+
+
+def test_class_sweep_every_carddemo_batch_verb_the_translator_parses_is_listed() -> None:
+    """Verb for verb against the translator's own parse (copybooks expanded) of every program with no EXEC CICS."""
+    pytest.importorskip("tree_sitter")
+    from gitgalaxy.tools.cobol_to_java.det import source as SRC
+    from gitgalaxy.tools.cobol_to_java.det import stmt as S
+
+    def walk(st):
+        yield st
+        for block in (st.body, st.orelse, *[w[1] for w in st.whens], *st.phrases.values()):
+            for x in block:
+                yield from walk(x)
+
+    root = _corpus(CARDDEMO)
+    dirs = sorted(p for p in root.rglob("cpy*") if p.is_dir())
+    verbs = {"OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "DELETE", "START", "RELEASE", "RETURN", "SORT", "MERGE"}
+    listed = {v.lower() for v in verbs} | {"end"}
+    checked = 0
+    for path in sorted(root.rglob("*.[cC][bB][lL]")):
+        text = read_source(path).text
+        if "EXEC CICS" in text:
+            continue
+        try:
+            proc = S.parse(SRC.program_lines(path, dirs))
+        except Exception:  # noqa: S112 -- a program the translator refuses has no parse to compare with
+            continue
+        want: Counter = Counter()
+        for st in (x for p in proc.paragraphs for s in p.body for x in walk(s)):
+            if st.kind in ("OPEN", "CLOSE"):
+                want[st.kind.lower()] += len(st.data["files"])
+            elif st.kind in verbs:
+                want[st.kind.lower()] += 1
+            elif st.kind == "GOBACK" or (st.kind in ("STOP", "EXIT") and re.search("RUN|PROGRAM", st.text.upper())):
+                want["end"] += 1
+        got = Counter(e["kind"] for e in K.source_effects(text) if e["kind"] in listed)
+        assert got == want, path.name
+        checked += 1
+    assert checked >= 15

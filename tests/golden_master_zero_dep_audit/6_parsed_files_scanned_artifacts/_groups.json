@@ -4072,9 +4072,10 @@
       },
       "Directory Group Magnitude": 485.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "50.0%",
-        "Const/Guard-Heavy Files": "33.3%",
-        "Guard/Test-Heavy Files": "16.7%"
+        "Annotation/Test-Heavy Files": "41.7%",
+        "Const/Guard-Heavy Files": "25.0%",
+        "Guard/Test-Heavy Files": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -4828,11 +4829,11 @@
     "go/core": {
       "Average Risk Exposures": {
         "API Exposure": "3.69%",
-        "Cognitive Load Exposure": "40.94%",
+        "Cognitive Load Exposure": "41.1%",
         "Commented Logic Exposure": "1.82%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "29.66%",
-        "Error & Exception Exposure": "51.04%",
+        "Error & Exception Exposure": "51.09%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
@@ -4841,7 +4842,7 @@
         "Testing Exposure": "60.29%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 9689.12,
+      "Directory Group Magnitude": 9715.12,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Pointer-Heavy Modules": "37.5%",
         "Pointer/Const-Heavy Modules": "12.5%",
@@ -5509,7 +5510,7 @@
       },
       "Directory Group Magnitude": 810.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "25.0%",
+        "Generic/Annotation-Heavy Files": "25.0%",
         "Spiky Guard/Const-Heavy Files": "75.0%"
       },
       "File Count": 4,

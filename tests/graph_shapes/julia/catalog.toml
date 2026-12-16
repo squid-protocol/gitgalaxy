@@ -588,7 +588,7 @@ end
 id = "CALL-JL-022"
 kind = "call"
 title = "pipe into a module-qualified function"
-shape = "call:pipe"
+shape = "call:pipe+qualified"
 status = "supported"
 expect = ["app.jl:main -> util.jl:helper"]
 [case.files]

@@ -38,6 +38,7 @@ import argparse
 import ast
 import collections
 import json
+import re
 import sqlite3
 import sys
 from dataclasses import dataclass
@@ -147,6 +148,12 @@ _SERIAL_CALLS = frozenset(
 )
 _LAZY_ANNOTATIONS = frozenset({"Generator", "AsyncGenerator", "Iterator", "AsyncIterator"})
 _CASTS = frozenset({"int", "str", "float", "bool", "bytes", "list", "dict", "set", "tuple", "cast", "bytearray"})
+_TEST_ROOTS = frozenset(
+    {"unittest", "pytest"}
+)  # a testing framework named: one site per import line or dotted chain (C4, #9623)
+_TEST_NAMES = frozenset(
+    {"TestCase", "fixture", "patch", "Mock", "MagicMock", "AsyncMock"}
+)  # the frameworks' own objects, bare
 _BITWISE_OPS = (ast.LShift, ast.RShift, ast.BitXor, ast.BitAnd, ast.BitOr)
 
 
@@ -249,6 +256,12 @@ FAMILIES: tuple[Family, ...] = (
         "destroys state or releases a held resource: with blocks, try/finally, close/remove/unlink/rmtree calls, del",
         "cleanup",
     ),
+    Family(
+        "def_test",
+        "test",
+        "a site that engages a testing framework: a `test_` case declaration, a unittest `self.assertX(` call, a framework or mock object (unittest, pytest, TestCase, fixture, patch, Mock), one site per import line or dotted chain (not the bare `assert` statement: safety's, corollary 1)",
+        "test",
+    ),
     Family("is_documented", "doc", "has a docstring (structured documentation)", "doc"),
 )
 
@@ -342,6 +355,43 @@ def _count_call(call: ast.Call, c: _Counts) -> None:
         c.add("cast", name)
 
 
+def _test_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> None:
+    """The `test` family (docs/test_rule_contract.md): framework-engaging sites, each import line or dotted chain counted once."""
+    if fn.name.startswith("test_"):
+        c.add("test", "test_")
+    inner: set[int] = set()  # members of a chain already counted whole
+    for node in ast.walk(fn):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            mods = [node.module or ""] if isinstance(node, ast.ImportFrom) else [a.name for a in node.names]
+            named = [a.name for a in node.names] if isinstance(node, ast.ImportFrom) else []
+            if any(m.split(".")[0] in _TEST_ROOTS for m in mods) or any(n in _TEST_NAMES for n in named):
+                c.add("test", "import")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            f = node.func
+            if (
+                isinstance(f.value, ast.Name)
+                and f.value.id in ("self", "cls")
+                and re.match(r"assert[A-Z]", f.attr)
+                and id(f) not in inner
+            ):
+                c.add("test", f.attr)
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Attribute) and id(node) not in inner:
+            root: ast.expr = node
+            chain = [node]
+            while isinstance(root, ast.Attribute):
+                root = root.value
+                if isinstance(root, ast.Attribute):
+                    chain.append(root)
+            if isinstance(root, ast.Name) and root.id in _TEST_ROOTS:
+                inner.update(id(x) for x in chain)
+                inner.add(id(root))
+                c.add("test", root.id)
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Name) and id(node) not in inner and (node.id in _TEST_ROOTS or node.id in _TEST_NAMES):
+            c.add("test", node.id)
+
+
 def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
     """What `fn` (its whole span, nested definitions included) does, counted from its syntax tree."""
     c = _Counts()
@@ -415,6 +465,7 @@ def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
             ident = n.id if isinstance(n, ast.Name) else n.attr if isinstance(n, ast.Attribute) else None
             if ident in _LAZY_ANNOTATIONS:
                 c.add("lazy", ident)
+    _test_sites(fn, c)
     c.n["doc"] = 1 if ast.get_docstring(fn) else 0
     return c
 

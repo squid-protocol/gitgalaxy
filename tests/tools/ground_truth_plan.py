@@ -89,6 +89,36 @@ NON_INPUTS = (
     "tests/unicode_gauntlet/*",
 )
 
+# #11156: what can move a committed burned-estate feature inventory (tests/fixtures/feature_inventory/). The checks that
+# re-scan the estates against them (~3.5 min) are nightly, so a PR that changed one of these merged green and left main red.
+# A pull request that matches sets GITGALAXY_NIGHTLY for its parts. The nightly still covers what this list misses.
+INVENTORY_INPUTS = (
+    "gitgalaxy/tools/readiness/*",  # inventory.py itself, the era tags, the report's projection
+    "gitgalaxy/tools/cobol_to_java/det/source.py",  # the parser the inventory reads statements and data items with
+    "gitgalaxy/tools/cobol_to_java/det/replace.py",
+    "gitgalaxy/tools/cobol_to_java/det/hlasm.py",
+    "gitgalaxy/tools/cobol_to_java/det/stmt.py",
+    "gitgalaxy/tools/cobol_to_java/det/expr.py",
+    "gitgalaxy/tools/cobol_to_java/det/layout.py",
+    "gitgalaxy/tools/cobol_to_java/det/hfp.py",
+    "gitgalaxy/tools/cobol_to_java/det/cics*.py",
+    "gitgalaxy/tools/cobol_to_java/det/copy/*",  # the stand-in copybooks: their items count as the program's
+    "gitgalaxy/tools/cobol_to_java/cobol_to_java_common.py",
+    "gitgalaxy/tools/cobol_to_cobol/galaxy_ir.py",
+    "gitgalaxy/standards/cics/*",
+    "gitgalaxy/core/cics_macro_level.py",
+    "gitgalaxy/core/cobol_*.py",
+    "gitgalaxy/core/compiler_options.py",
+    "gitgalaxy/core/copy_libraries.py",
+    "gitgalaxy/core/estate_options.py",
+    "gitgalaxy/core/source_text.py",
+    "gitgalaxy/core/bms_*.py",
+    "tests/fixtures/feature_inventory*",  # the fixtures and their schema
+    "tests/tools/feature_inventory.py",
+    "tests/cobol_mainframe/corpora.json",
+    "tests/cobol_mainframe/test_feature_inventory.py",
+    "tests/cobol_mainframe/test_assess.py",
+)
 
 MUTATION_DATA = (
     "tests/equivalence/det_mutation/",
@@ -177,6 +207,12 @@ def plan(files: list[str], event: str) -> dict:
     return {"mode": "none", "reason": "no changed file is a ground-truth input (NON_INPUTS)", "inputs": []}
 
 
+def inventory_moves(files: list[str], event: str) -> bool:
+    """True when a pull request can move a burned estate's feature inventory, or the diff is unreadable (#11156).
+    Other events decide in the workflow: schedule and dispatch always run the nightly checks, push never does."""
+    return event == "pull_request" and (not files or any(matches(f, INVENTORY_INPUTS) for f in files))
+
+
 def deltas_plan(files: list[str], event: str) -> dict:
     """Smoke's evidence-deltas job: `run` unless a pull request changes no ground-truth input (see the module doc)."""
     if event != "pull_request":
@@ -185,7 +221,11 @@ def deltas_plan(files: list[str], event: str) -> dict:
         return {"deltas": "run", "reason": "no changed files found (the diff is unreadable or empty)", "inputs": []}
     inputs = sorted(f for f in files if is_input(f))
     if inputs:
-        return {"deltas": "run", "reason": f"{len(inputs)} changed file(s) can move a level, first: {inputs[0]}", "inputs": inputs[:20]}
+        return {
+            "deltas": "run",
+            "reason": f"{len(inputs)} changed file(s) can move a level, first: {inputs[0]}",
+            "inputs": inputs[:20],
+        }
     return {"deltas": "none", "reason": "no changed file is an input of the evidence report", "inputs": []}
 
 
@@ -205,6 +245,7 @@ def main() -> int:
     ap.add_argument("--github-output", type=Path, help="append mode=none|full for later jobs")
     ap.add_argument("--deltas", action="store_true", help="plan Smoke's evidence-deltas job instead (deltas=run|none)")
     args = ap.parse_args()
+    files: list[str] = []
     try:
         files = (
             args.files if args.files is not None else (changed_files(args.base) if args.event == "pull_request" else [])
@@ -224,6 +265,9 @@ def main() -> int:
             fh.write(f"mode={p['mode']}\n")
             if p.get("tests"):
                 fh.write(f"tests={' '.join(p['tests'])}\n")
+            # a failed diff leaves `files` unset: mode is full, so the inventory checks run too
+            if p["mode"] == "full" and inventory_moves(files, args.event):
+                fh.write("inventory=true\n")
     return 0
 
 

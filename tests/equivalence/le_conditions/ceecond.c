@@ -5,7 +5,7 @@
  *
  * Not yet linked into any program: tests/equivalence/le/ is linked into every batch, call and CICS program, this
  * directory is not. The GnuCOBOL frame source is ggframes.c (same directory); the harness link line is the next slice
- * (L8, "Remaining slices"). Until a frame source is installed every entry point refuses (exit 98), so a stray link
+ * (L8, "Remaining slices"). Until a frame source is installed every entry point that reads a frame refuses (exit 98), so a stray link
  * proves nothing.
  *
  * IBM references (z/OS 2.5):
@@ -19,6 +19,7 @@
  *   CALL "CEEHDLU" USING routine, fc
  *   CALL "CEESGL"  USING cond_rep, q_data_token, fc
  *   handler(c_ctok, token, result_code, new_condition)
+ *   CALL "CEECMI"  USING cond_rep, insert_seq_num, insert_data, fc      (reads no frame; twin of Ceecond.cmi)
  *
  * Modelled (IBM-documented):
  *   - handlers are queued per stack frame and driven LIFO; a frame's queue goes when the frame leaves the stack.
@@ -32,7 +33,14 @@
  * Assumed (L8): the fc of a CEESGL whose condition a handler resumed is CEE000; COBOL's own handler between two
  *   frames percolates a condition CEESGL raised; the token bytes (case 1, control 1, facility "CEE" in EBCDIC, ISI
  *   zero, the L7 layout); ERRCOUNT is its default 0 (unlimited), so the error count never ends the enclave; of two
- *   registrations of one routine, CEEHDLU removes the later.
+ *   registrations of one routine, CEEHDLU removes the later. The result_code is a 4-byte binary item in either byte
+ *   order (GnuCOBOL holds BINARY / COMP big-endian, COMP-5 native), read as the smaller of its two readings.
+ * Resume cursor (#11114, L8): CEE3SRP gives a token for the point after the call (COBOL: SERVICE LABEL; a per-frame serial,
+ *   freed with the frame); CEEMRCE, called from a handler, moves the resume cursor to it (CEE07V, sev 2 msg 255, for a
+ *   token CEE3SRP never gave), and the handler's result 10 resumes there: gg_le_resume_point() names it. Assumed: the
+ *   cursor is per CEESGL and survives percolation to a later handler. Refused by name: CEEMRCE outside a handler, a
+ *   freed point (IBM: unpredictable), a point of an earlier frame (unwinding exit DSA routines), a moved cursor no handler
+ *   resumed at, CEE3SRP inside a handler or with an omitted token, more than 64 live points.
  * Refused by name (exit 98, "... not modelled"): no frame source; an omitted fc on a service that does not succeed
  *   (IBM: the condition is then signalled); result codes 30 / 31 / 32 (promote) and 60 (fix-up and resume) and any
  *   other value; a condition signalled, or a handler (un)registered, inside a handler; T_I_U (severity 4, or an
@@ -52,15 +60,28 @@ static gg_le_frames_fn frames_fn;
 static struct reg {
     void *frame;
     gg_le_handler fn;
-    unsigned char token[4];
+    unsigned char token[8];
 } regs[GG_LE_MAX];
 static int nregs, dispatching;
+/* Recovery points (CEE3SRP, #11114): the token is a serial that is never reused; a frame's points go with the frame. */
+static struct point {
+    void *frame;
+    unsigned serial;
+} points[GG_LE_MAX];
+static int npoints;
+static unsigned next_serial = 1, cursor, last_resume; /* cursor: the resume point CEEMRCE named (0: after the CEESGL) */
 
 /* Called with 4 (c_ctok, token, result_code, new_condition) just before a handler is entered: a runtime whose entry
  * reached through a pointer reads its argument count from global state (GnuCOBOL's cob_call_params) sets it here. */
 static void (*handler_hook)(int nparams);
+/* CEEHDLR's token is 4 bytes, or a POINTER: a runtime that knows the size of the item it was passed says so (GnuCOBOL's
+ * pointer is 8 bytes). NULL: 4. */
+static int (*token_size_hook)(void);
+void gg_le_set_token_size_hook(int (*hook)(void)) { token_size_hook = hook; }
 
-void gg_le_set_frames(gg_le_frames_fn fn) { frames_fn = fn; nregs = 0; dispatching = 0; }
+void gg_le_set_frames(gg_le_frames_fn fn) { frames_fn = fn; nregs = 0; dispatching = 0; npoints = 0; cursor = 0; last_resume = 0; }
+/* The recovery point the last CEESGL resumed at: a CEE3SRP token's serial, or 0 for after the CEESGL. */
+unsigned gg_le_resume_point(void) { return last_resume; }
 void gg_le_set_handler_hook(void (*hook)(int nparams)) { handler_hook = hook; }
 
 static void refuse(const char *service, const char *what) {
@@ -81,6 +102,15 @@ static void token(unsigned char *fc, int sev, int msg) {
     memcpy(fc + 5, cee, 3);
 }
 
+/* The handler's result_code item as a number. BINARY is big-endian under GnuCOBOL and COMP-5 the native int, and every
+ * code of IBM's Table 40 is small, so the smaller of the two readings is the one the handler wrote (L8). */
+static int handler_result(const unsigned char *rc) {
+    unsigned v;
+    memcpy(&v, rc, 4);
+    unsigned swapped = (v >> 24) | ((v >> 8) & 0xff00u) | ((v << 8) & 0xff0000u) | (v << 24);
+    return (int)(swapped < v ? swapped : v);
+}
+
 /* Write the outcome, or refuse when it is not CEE000 and the fc was omitted (IBM: the condition would be signalled). */
 static void feedback(const char *service, unsigned char *fc, int sev, int msg) {
     if (fc) token(fc, sev, msg);
@@ -99,6 +129,13 @@ static int live(const char *service, void **chain) {
         if (on) regs[kept++] = regs[i];
     }
     nregs = kept;
+    kept = 0;
+    for (int i = 0; i < npoints; i++) {
+        int on = 0;
+        for (int j = 0; j < n && !on; j++) on = points[i].frame == chain[j];
+        if (on) points[kept++] = points[i];
+    }
+    npoints = kept;
     return n;
 }
 
@@ -117,8 +154,10 @@ int CEEHDLR(unsigned char *routine, unsigned char *tok, unsigned char *fc) {
     if (nregs == GG_LE_MAX) refuse("CEEHDLR", "more than 64 registered handlers");
     regs[nregs].frame = chain[0];
     regs[nregs].fn = fn;
-    memset(regs[nregs].token, 0, 4);
-    if (tok) memcpy(regs[nregs].token, tok, 4);
+    memset(regs[nregs].token, 0, sizeof regs[nregs].token);
+    int width = token_size_hook ? token_size_hook() : 4;
+    if (width < 0 || width > (int)sizeof regs[nregs].token) width = sizeof regs[nregs].token;
+    if (tok) memcpy(regs[nregs].token, tok, (size_t)width);
     nregs++;
     feedback("CEEHDLR", fc, again ? 1 : 0, again ? 256 : 0); /* CEE080 / CEE000 */
     return 0;
@@ -146,6 +185,7 @@ int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
     (void)qdata; /* placed in the ISI for CEEGQDT, which is not modelled */
     if (dispatching) refuse("CEESGL", "a condition signalled inside a handler");
     int n = live("CEESGL", chain);
+    last_resume = cursor = 0;
     if (!cond) refuse("CEESGL", "an omitted cond_rep");
     int sev = (cond[4] >> 3) & 7, kase = cond[4] >> 6;
     if (kase == 1 && ((cond[0] << 8) | cond[1]) != sev) refuse("CEESGL", "a case-1 token whose two severities differ");
@@ -153,18 +193,24 @@ int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
     for (int f = 0; f < n; f++) {
         for (int i = nregs - 1; i >= 0; i--) {
             if (regs[i].frame != chain[f]) continue;
-            unsigned char ctok[12], tok[4], newc[12], rc[4];
+            unsigned char ctok[12], tok[8], newc[12], rc[4];
             int result = 20; /* IBM: percolate when the handler sets no result_code */
             memcpy(ctok, cond, 12);
-            memcpy(tok, regs[i].token, 4);
+            memcpy(tok, regs[i].token, sizeof tok);
             memset(newc, 0, sizeof newc);
             memcpy(rc, &result, 4);
             dispatching = 1;
             if (handler_hook) handler_hook(4);
             regs[i].fn(ctok, tok, rc, newc);
             dispatching = 0;
-            memcpy(&result, rc, 4);
-            if (result == 10) { /* resume at the resume cursor: after this CEESGL */
+            result = handler_result(rc);
+            if (result == 10) { /* resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it */
+                if (cursor) {
+                    int here = 0;
+                    for (int k = 0; k < npoints; k++) here |= points[k].serial == cursor && points[k].frame == chain[0];
+                    if (!here) refuse("CEESGL", "resuming at a recovery point of an earlier stack frame");
+                }
+                last_resume = cursor;
                 feedback("CEESGL", fc, 0, 0);
                 return 0;
             }
@@ -176,11 +222,75 @@ int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
             }
         }
     }
+    if (cursor) refuse("CEESGL", "a moved resume cursor that no handler resumed at");
     if (fc && sev <= 3) {
         token(fc, 0, 201); /* CEE069: an unhandled condition was returned in a feedback code */
         return 0;
     }
     if (!fc && sev <= 1) return 0; /* a safe condition, ignored */
     refuse("CEESGL", "an unhandled condition promoted to T_I_U (thread termination)");
+    return 0;
+}
+
+/* CEE3SRP (Programming Reference, "CEE3SRP--Set resume point"): resume_token is an INT4 output naming the point after
+ * the call (the COBOL SERVICE LABEL); here a serial in 4 big-endian bytes. CEE390 (stack frame not found) cannot arise:
+ * the frame source always names the caller. */
+int CEE3SRP(unsigned char *resume_token, unsigned char *fc) {
+    void *chain[GG_LE_MAX];
+    if (dispatching) refuse("CEE3SRP", "setting a resume point inside a handler");
+    live("CEE3SRP", chain);
+    if (!resume_token) refuse("CEE3SRP", "an omitted resume_token");
+    if (npoints == GG_LE_MAX) refuse("CEE3SRP", "more than 64 live resume points");
+    points[npoints].frame = chain[0];
+    points[npoints].serial = next_serial;
+    npoints++;
+    for (int k = 0; k < 4; k++) resume_token[k] = (unsigned char)(next_serial >> (8 * (3 - k)));
+    next_serial++;
+    feedback("CEE3SRP", fc, 0, 0);
+    return 0;
+}
+
+/* CEEMRCE (Programming Reference, "CEEMRCE--Move resume cursor explicit"): from a user condition handler, move the
+ * resume cursor to the point CEE3SRP set; the handler's result_code 10 then resumes there. A token no CEE3SRP gave is
+ * CEE07V (severity 2, message 255). */
+int CEEMRCE(unsigned char *resume_token, unsigned char *fc) {
+    void *chain[GG_LE_MAX];
+    live("CEEMRCE", chain);
+    if (!dispatching) refuse("CEEMRCE", "a call outside a condition handler");
+    if (!resume_token) refuse("CEEMRCE", "an omitted resume_token");
+    unsigned serial = 0;
+    for (int k = 0; k < 4; k++) serial = (serial << 8) | resume_token[k];
+    for (int k = 0; k < npoints; k++) {
+        if (points[k].serial != serial) continue;
+        cursor = serial;
+        feedback("CEEMRCE", fc, 0, 0);
+        return 0;
+    }
+    if (serial >= 1 && serial < next_serial) refuse("CEEMRCE", "a resume point whose stack frame has returned (IBM: unpredictable)");
+    feedback("CEEMRCE", fc, 2, 255); /* CEE07V */
+    return 0;
+}
+
+/* CEECMI (IBM: "CEECMI--Store and load message insert data"; #11114, register L8): give a case-1 token whose I_S_info
+ * is zero an instance id (a serial, never a z/OS address); a token holding an id issued here keeps it. The insert data
+ * is checked and not kept (CEEMGET / CEEMSG, its readers, are not modelled). The item widths are the translator's to
+ * check: C sees only addresses. */
+int CEECMI(unsigned char *cond, unsigned char *seq, unsigned char *data, unsigned char *fc) {
+    static unsigned long issued;
+    if (!cond) refuse("CEECMI", "an omitted or short condition token");
+    if (!seq) refuse("CEECMI", "a sequence number that is not a fullword binary item");
+    if (!data) refuse("CEECMI", "omitted or short insert data");
+    if ((cond[4] & 0xC0) != 0x40) refuse("CEECMI", "a token that is not a case-1 condition token");
+    unsigned long isi = ((unsigned long)cond[8] << 24) | ((unsigned long)cond[9] << 16)
+                        | ((unsigned long)cond[10] << 8) | cond[11];
+    if (isi > issued) refuse("CEECMI", "an instance information id this run did not issue");
+    if ((seq[0] & 0x80) || !(seq[0] | seq[1] | seq[2] | seq[3])) refuse("CEECMI", "an insert sequence number below 1");
+    int length = (data[0] << 8) | data[1]; /* a negative halfword reads above 254 */
+    if (length > 254) refuse("CEECMI", "insert data below 0 or above 254 bytes");
+    if (!isi) {
+        issued++;
+        for (int i = 0; i < 4; i++) cond[8 + i] = (unsigned char)(issued >> (24 - 8 * i));
+    }
+    if (fc) token(fc, 0, 0);
     return 0;
 }

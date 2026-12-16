@@ -118,6 +118,33 @@ def test_the_attack_result(base, mutant, want):
     assert sa.judge(base, mutant) == want
 
 
+def _outs(**fired):
+    return {"outputs": {n: ({"fired": f} if f is not None else {}) for n, f in fired.items()}}
+
+
+@pytest.mark.parametrize("report, want", [
+    # an injected fault no side reached: no information, with or without a COMMAREA scenario beside it
+    (_outs(with_ca={"cobol": [], "java": []}), "refused"),
+    (_outs(no_ca={"cobol": [], "java": []}), "refused"),
+    (_outs(a=None, b={"cobol": [], "java": []}), "refused"),
+    # fired on both sides, the port differs elsewhere: a finding
+    (_outs(a={"cobol": ["EXEC READ"], "java": ["EXEC READ"]}), "port-differs"),
+    # fired on one side only: a finding
+    (_outs(a={"cobol": ["EXEC READ"], "java": []}), "port-differs"),
+    (_outs(a={"cobol": [], "java": ["EXEC READ"]}), "port-differs"),
+    # no faults planned at all
+    (_outs(a=None), "port-differs"),
+    ({}, "port-differs"),
+    # a batch fault run
+    ({"faults": [{"name": "f", "fired": {"cobol": [], "java": []}}]}, "refused"),
+    ({"faults": [{"name": "f", "fired": {"cobol": ["x"], "java": ["x"]}}]}, "port-differs"),
+])  # fmt: skip
+def test_an_unfired_fault_is_a_refusal_not_a_port_difference(report, want):
+    for mutant in ({"verdict": "proven"}, {"verdict": "refuted"}):
+        assert sa.judge({"verdict": "refuted", "report": report}, mutant) == want
+    assert sa.judge({"verdict": "proven", "report": report}, {"verdict": "proven"}) == "survived"
+
+
 def test_the_likeliest_wrong_verdicts_rank_first():
     plain = {"id": "b", "op": "CON", "before": "x = 0;", "verdict": "equivalent", "reason": "x" * 50, "tried": ["a"]}
     excuse = {**plain, "id": "a", "verdict": "unreachable", "reason": "never called by the test runner at all, ever"}

@@ -717,9 +717,9 @@
     },
     "go/core": {
       "go/core/main.go": 113,
-      "go/core/mgc.go": 314,
-      "go/core/proc.go": 1554,
-      "go/core/server.go": 656,
+      "go/core/mgc.go": 320,
+      "go/core/proc.go": 1560,
+      "go/core/server.go": 660,
       "go/core/syscall_linux.go": 353,
       "go/core/value.go": 470
     },

@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -923,6 +923,19 @@
    ]
   },
   {
+   "id": "0519c5d303",
+   "op": "DEL",
+   "line": 156,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "runTask's `caBack = () -> { };` is overwritten by `caBack = ca::toCaller;` after CommareaBinding.bind(), and nothing between the two lines (handler and held-key clears, initialState, EIB moves, aid switch, bind) reads caBack.",
+   "tried": [
+    "immediate-again",
+    "link-again"
+   ]
+  },
+  {
    "id": "d7e33bf1f4",
    "op": "DEL",
    "line": 156,
@@ -1232,11 +1245,11 @@
    "line": 182,
    "before": "caBack.run();",
    "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "the tail caBack.run runs only when the task has not ended; the one input that could reach it (a failing RETURN under a DTO entry or LINK bytes) is judged port-differs on the harness, so no scenario separates it yet.",
+   "verdict": "unreachable",
+   "reason": "every path through MAIN-PARA ends at EXEC CICS RETURN, which ends the task, or in an abend that ends it; the GOBACK tail that calls caBack.run() runs only when the task has not ended, so no input reaches it",
    "tried": [
-    "link-bytes-fault",
-    "link-bytes-no-commarea"
+    "probe-commarea-blank-text",
+    "probe-linkage-wq-fail"
    ]
   },
   {

@@ -14,9 +14,9 @@
   "chosen": 101,
   "coverage": "proven on 4 scenarios, covering 2/2 paragraphs and 4/4 branches",
   "counts": {
-   "killed": 44,
+   "killed": 49,
    "timeout": 0,
-   "survived": 56,
+   "survived": 51,
    "stillborn": 1,
    "error": 0,
    "pending": 0
@@ -28,12 +28,15 @@
    "19705c3986",
    "1f9505e291",
    "244a8a680a",
+   "2732911418",
    "29dd9eeff9",
    "2d7d78aab2",
    "307aed5565",
    "3cbf1adc7a",
+   "3d7630e6d8",
    "4bc7f51d8b",
    "4cb2aacaa9",
+   "53bcf01235",
    "5f4dcfd608",
    "685f281cf4",
    "6aa5d8abae",
@@ -53,6 +56,7 @@
    "a68c1995f7",
    "af2065ac43",
    "b25e3f335e",
+   "b4e1357083",
    "bcba11f509",
    "bcf9e92c09",
    "c59ca28c04",
@@ -62,6 +66,7 @@
    "d17cbd32ba",
    "d29ceb24dd",
    "e8e08c0745",
+   "ef394ae645",
    "ef50edb59a",
    "f8093b256b",
    "fbf3717048",
@@ -208,28 +213,12 @@
     "after": "java.util.Map.entry(\"XEAD-PARA\", 1),"
    },
    {
-    "id": "3d7630e6d8",
-    "op": "ROR",
-    "file": "service/CabllService.java",
-    "line": 167,
-    "before": "if (d == null) {",
-    "after": "if (d != null) {"
-   },
-   {
     "id": "045c792a10",
     "op": "DEL",
     "file": "service/CabllService.java",
     "line": 168,
     "before": "return;",
     "after": "/* return; */"
-   },
-   {
-    "id": "2732911418",
-    "op": "ROR",
-    "file": "service/CabllService.java",
-    "line": 170,
-    "before": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 0, 4, false), CS);",
-    "after": "Cobol.move(d.getDfhcommarea() != null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 0, 4, false), CS);"
    },
    {
     "id": "bda827560d",
@@ -240,28 +229,12 @@
     "after": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base - 0, 4, false), CS);"
    },
    {
-    "id": "b4e1357083",
-    "op": "CON",
-    "file": "service/CabllService.java",
-    "line": 170,
-    "before": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 0, 4, false), CS);",
-    "after": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 1, 4, false), CS);"
-   },
-   {
     "id": "7bfb9db817",
     "op": "AOR",
     "file": "service/CabllService.java",
     "line": 174,
     "before": "d.setDfhcommarea(Cobol.text(Field.alphanumeric(s, base + 0, 4, false), CS));",
     "after": "d.setDfhcommarea(Cobol.text(Field.alphanumeric(s, base - 0, 4, false), CS));"
-   },
-   {
-    "id": "53bcf01235",
-    "op": "CON",
-    "file": "service/CabllService.java",
-    "line": 174,
-    "before": "d.setDfhcommarea(Cobol.text(Field.alphanumeric(s, base + 0, 4, false), CS));",
-    "after": "d.setDfhcommarea(Cobol.text(Field.alphanumeric(s, base + 1, 4, false), CS));"
    },
    {
     "id": "82ff334375",
@@ -366,14 +339,6 @@
     "line": 248,
     "before": "Cobol.store(f23_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f23_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);"
-   },
-   {
-    "id": "ef394ae645",
-    "op": "ROR",
-    "file": "service/CabllService.java",
-    "line": 249,
-    "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
-    "after": "switch (task.aid() != null ? \"\" : task.aid()) {"
    },
    {
     "id": "ccf6cad638",
@@ -528,7 +493,7 @@
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "4587bb1b224f9f21999aecf208d3a4770e0bd96e4054cd3f171ab122f98f4117",
    "oracle": "a916a1ff4ce6184fe3c8e81cb44eee2c80cb146873afb2008c52ac5ce1e5a810",
-   "survivors": "f0d997c6f3a60aa8e8973cf7b0786d62fb8d6771f3d1e36bc22b7b447410dc3c"
+   "survivors": "ae6e71968e270a709914b92480cf34276e852d063052b4f8e2d25d3f976779f3"
   },
   "components": {
    "generator": {
@@ -574,6 +539,20 @@
    "stale": [
     "case"
    ]
+  },
+  "siblings": {
+   "cruc-ca-bll-cells-linked": {
+    "case": "ecb2c932577c0e830b7b5b7a1abcafeef3528cc5fa49eeecc92ac127edcd47e9",
+    "ran": 56,
+    "killed": [
+     "2732911418",
+     "3d7630e6d8",
+     "53bcf01235",
+     "b4e1357083",
+     "ef394ae645"
+    ],
+    "date": "2026-12-16"
+   }
   }
  }
 }

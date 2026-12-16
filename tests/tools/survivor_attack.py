@@ -25,7 +25,7 @@ it kills is told apart by them, since the committed step already ran it and saw 
   killed      the port is equal and the mutant differs: the input belongs in case.json;
   survived    both are equal: this input did not separate them;
   port-differs the port itself differs from the COBOL on the input: a real translator or harness finding, stop and report;
-  refused     the oracle refused the input: no information, try another;
+  refused     the oracle refused the input, or an injected fault never fired: no information, try another;
   stillborn   the mutant does not compile.
 
 Runs on the box, never in CI: a proof is one Docker oracle and one JVM. Reading a stated verdict needs nothing else.
@@ -1461,11 +1461,25 @@ def ranked(survivors: dict[str, list[dict[str, Any]]], cases: list[str] | None =
 _NO_BUILD = re.compile(r"maven-compiler-plugin|COMPILATION ERROR|release version \d+ not supported|BUILD FAILURE")
 
 
+def _fault_never_fired(report: dict[str, Any]) -> bool:
+    """True when a run that injected a fault (its `fired` log exists) never fired it on either side: the input does
+    not reach the fault, so the proof tested nothing (a CICS scenario's `outputs`, a batch fault run's `faults`). A
+    fault that fired on one side only is a real difference and stays a finding; a run with no `fired` log planned none."""
+    runs = [*(report.get("outputs") or {}).values(), *(report.get("faults") or [])]
+    for run in runs:
+        fired = run.get("fired") if isinstance(run, dict) else None
+        if isinstance(fired, dict) and not fired.get("cobol") and not fired.get("java"):
+            return True
+    return False
+
+
 def judge(base: dict[str, Any], mutant: dict[str, Any]) -> str:
     """The attack's result from the proof of the port and the proof of the mutant on the same inputs."""
     report = base.get("report") or {}
     if base["verdict"] in ("error", "timeout") or report.get("refused"):
         return "refused"
+    if base["verdict"] != "proven" and _fault_never_fired(report):
+        return "refused"  # an injected fault the input never reaches: no information, not a port difference
     if report.get("java_failed") and _NO_BUILD.search(str(report.get("feedback") or "")):
         return "refused"  # the committed port did not compile here (a JDK, a Maven): the box, not the input
     if base["verdict"] != "proven":

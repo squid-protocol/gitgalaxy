@@ -1,0 +1,115 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWCVS",
+  "program_source": "cases/ghost-tasks/gt-web-converse-status/src/GTWCVS.cbl",
+  "copy_dirs": [],
+  "transid": "GT86",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "http_peers": [
+    {
+      "scheme": "HTTP",
+      "host": "ok.example",
+      "port": 80,
+      "urimap": null,
+      "path": null,
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/gt/status",
+          "query": "",
+          "status": 200,
+          "statustext": "OK",
+          "mediatype": "application/json",
+          "body": "{\"n\":1}"
+        }
+      ]
+    },
+    {
+      "scheme": "HTTP",
+      "host": "missing.example",
+      "port": 80,
+      "urimap": null,
+      "path": null,
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/gt/status",
+          "query": "",
+          "status": 404,
+          "statustext": "Not Found",
+          "mediatype": "text/plain",
+          "body": "no such item"
+        }
+      ]
+    },
+    {
+      "scheme": "HTTP",
+      "host": "busy.example",
+      "port": 80,
+      "urimap": null,
+      "path": null,
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/gt/status",
+          "query": "",
+          "status": 503,
+          "statustext": "Service Unavailable",
+          "mediatype": "text/html",
+          "body": "try later"
+        }
+      ]
+    }
+  ],
+  "notes": "cics-crucible ghost-tasks / gt-web-converse-status (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): WEB OPEN / WEB CONVERSE with STATUSTEXT, STATUSLEN and MEDIATYPE / WEB CLOSE against stated HTTP peers. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "ok",
+      "commarea": null,
+      "terminal": "GT86 A",
+      "why": "GT86 A: ok.example answers 200 OK, application/json; the task shows status, length, reason phrase and media type"
+    },
+    {
+      "name": "notfound",
+      "commarea": null,
+      "terminal": "GT86 B",
+      "why": "GT86 B: missing.example answers 404 Not Found, text/plain: a 404 is a normal response (RESP NORMAL)"
+    },
+    {
+      "name": "fullphrase",
+      "commarea": null,
+      "terminal": "GT86 C",
+      "why": "GT86 C: busy.example answers 503 with a 19-character reason phrase that fills STATUSLEN exactly"
+    },
+    {
+      "name": "body-truncated",
+      "commarea": null,
+      "terminal": "GT86 A",
+      "http_peers": [
+        {
+          "scheme": "HTTP",
+          "host": "ok.example",
+          "port": 80,
+          "urimap": null,
+          "path": null,
+          "exchanges": [
+            {
+              "method": "GET",
+              "path": "/gt/status",
+              "query": "",
+              "status": 200,
+              "statustext": "OK",
+              "mediatype": "application/json",
+              "body": "{\"n\":1};{\"n\":2};{\"n\":3};{\"n\":4};{\"n\":5};"
+            }
+          ]
+        }
+      ],
+      "why": "ok.example answers a 40-byte body into a 32-byte area: LENGERR (RESP2 57), so the task shows no status, phrase or media type"
+    }
+  ]
+}

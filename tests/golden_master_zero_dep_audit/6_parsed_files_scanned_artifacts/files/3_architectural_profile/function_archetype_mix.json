@@ -4967,8 +4967,7 @@
         "Parameter Forwarders": 4
       },
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": {
-        "Many-Argument Workhorses": 3,
-        "State Mutators": 1,
+        "Many-Argument Workhorses": 4,
         "Test Methods": 34
       },
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": {
@@ -5029,8 +5028,7 @@
       "dockerfile/moby/builder/dockerfile/internals_test.go": {
         "Interface Declarations": 1,
         "Parameter Forwarders": 8,
-        "State Mutators": 3,
-        "Test Methods": 5
+        "Test Methods": 8
       },
       "dockerfile/moby/builder/dockerfile/internals_windows.go": {
         "Compute Cores": 1,
@@ -5048,8 +5046,7 @@
         "Type Conversions": 1
       },
       "dockerfile/moby/builder/dockerfile/utils_test.go": {
-        "Defensive Guards": 1,
-        "Test Methods": 1
+        "Defensive Guards": 2
       }
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -5066,8 +5063,7 @@
         "Compute Cores": 1,
         "Defensive Guards": 1,
         "Parameter Forwarders": 4,
-        "State Mutators": 2,
-        "Test Methods": 2
+        "Test Methods": 4
       },
       "dockerfile/moby/builder/remotecontext/filehash.go": {
         "Defensive Guards": 1,
@@ -5091,15 +5087,13 @@
         "Parameter Forwarders": 1
       },
       "dockerfile/moby/builder/remotecontext/remote_test.go": {
-        "Defensive Guards": 4,
-        "Many-Argument Workhorses": 2,
+        "Defensive Guards": 1,
         "Parameter Forwarders": 1,
-        "State Mutators": 1,
-        "Test Methods": 2
+        "Test Methods": 8
       },
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": {
-        "Defensive Guards": 2,
-        "Test Methods": 4
+        "Defensive Guards": 3,
+        "Test Methods": 3
       },
       "dockerfile/moby/builder/remotecontext/utils_test.go": {
         "Defensive Guards": 1
@@ -5113,9 +5107,9 @@
         "Many-Argument Workhorses": 1
       },
       "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": {
-        "Defensive Guards": 2,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 2,
-        "Test Methods": 4
+        "Test Methods": 5
       }
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
@@ -5147,8 +5141,7 @@
         "Callbacks & Closures": 1,
         "Defensive Guards": 7,
         "Many-Argument Workhorses": 2,
-        "State Mutators": 5,
-        "Test Methods": 1
+        "Test Methods": 6
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": {
         "Compute Cores": 4,
@@ -5157,10 +5150,9 @@
         "Type Conversions": 2
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": {
-        "Compute Cores": 1,
         "Defensive Guards": 1,
         "Parameter Forwarders": 1,
-        "Test Methods": 3
+        "Test Methods": 4
       },
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": {
         "Parameter Forwarders": 2
@@ -6009,32 +6001,32 @@
       },
       "go/core/server.go": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 1,
-        "Compute Cores": 43,
+        "Callbacks & Closures": 2,
+        "Compute Cores": 40,
         "Defensive Guards": 13,
-        "Many-Argument Workhorses": 17,
+        "Many-Argument Workhorses": 19,
         "Parameter Forwarders": 41,
-        "State Mutators": 36,
-        "Type Conversions": 9
+        "State Mutators": 34,
+        "Type Conversions": 11
       },
       "go/core/syscall_linux.go": {
         "Annotated / Decorated Methods": 10,
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 5,
+        "Compute Cores": 4,
         "Defensive Guards": 6,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 39,
         "State Mutators": 2,
-        "Type Conversions": 38
+        "Type Conversions": 39
       },
       "go/core/value.go": {
         "Annotated / Decorated Methods": 27,
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 36,
-        "Many-Argument Workhorses": 13,
-        "Parameter Forwarders": 24,
-        "State Mutators": 17,
-        "Type Conversions": 73
+        "Compute Cores": 32,
+        "Many-Argument Workhorses": 11,
+        "Parameter Forwarders": 20,
+        "State Mutators": 15,
+        "Type Conversions": 85
       }
     },
     "go/go_runtime_rand": {
@@ -6101,7 +6093,7 @@
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": {
         "Defensive Guards": 1,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 1
+        "Test Methods": 1
       }
     },
     "groovy": {

@@ -1,0 +1,20 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCFCHA",
+ "program_source": "cases/condition-handling/hc-fetch-child/src/HCFCHA.cbl",
+ "copy_dirs": [],
+ "transid": "HCFE",
+ "clock": "2026/10/01 10:30:15.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-fetch-child (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the HCFE child alone, entered directly: it abends. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "abends",
+   "commarea": null,
+   "why": "ABEND ABCODE('HCFX') with no HANDLE ABEND: the task terminates"
+  }
+ ]
+}

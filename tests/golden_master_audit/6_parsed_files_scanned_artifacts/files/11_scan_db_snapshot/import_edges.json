@@ -245,6 +245,9 @@
       ]
     },
     "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": [
+        "fcall:apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls"
+      ],
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": [
         "fcall:apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls"
       ]

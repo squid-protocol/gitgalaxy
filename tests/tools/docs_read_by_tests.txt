@@ -257,6 +257,7 @@ EmptyProject_galaxy_llm.md	tests/tools_recorders
 GUIDE.md	tests/core_engine
 L1.md	tests/cobol_mainframe
 L3.md	tests/cobol_mainframe
+L8.md	tests/cobol_mainframe
 LICENSE.md	tests/cobol_mainframe
 LINESEQ_port_ticket.md	tests/cobol_mainframe
 NOTES.md	tests/tools/crucible_case.py,tests/tools/crucible_release.py,tests/tools/test_crucible_case.py
@@ -265,6 +266,7 @@ PROVENANCE.md	tests/tools/publish_examples.py
 Q4.md	tests/cobol_mainframe
 README-TEST.md	tests/core_engine
 RELEASING.md	tests/tools/crucible_pins.py,tests/tools/crucible_release.py
+SDL2-2.32.10/README.md	tests/core_engine
 SOURCE.md	tests/cobol_mainframe,tests/tools/mainframe_corpus.py,tests/tools/port_invariance.py
 SOURCES.md	tests/tools/estate4_draw.py
 SPEC.md	gitgalaxy,tests/tools/cics_crucible.py,tests/tools/crucible_case.py,tests/tools/crucible_release.py,tests/tools/equivalence_env.py,tests/tools/evidence.py,tests/tools/test_cics_case_ports.py,tests/tools/test_crucible_case.py,tests/tools/test_crucible_release.py
@@ -488,6 +490,7 @@ docs/language_status/register/C18.md	tests/cobol_mainframe
 docs/language_status/register/C5.md	tests/cobol_mainframe
 docs/language_status/register/L1.md	tests/cobol_mainframe
 docs/language_status/register/L3.md	tests/cobol_mainframe
+docs/language_status/register/L8.md	tests/cobol_mainframe
 docs/language_status/register/Q4.md	tests/cobol_mainframe
 docs/language_status/register/Q5.md	tests/cobol_mainframe
 docs/language_status/register/X17.md	tests/cobol_mainframe
@@ -647,6 +650,7 @@ mutation_equivalent_spot_check.md	tests/cobol_mainframe
 mutation_scores.json	tests/cobol_mainframe,tests/tools/evidence.py,tests/tools/mutation_crucible.py,tests/tools/mutation_scores.py,tests/tools/progress_report.py,tests/tools/strengthen.py
 mutation_testing.md	tests/tools/mutation_scores.py
 my-post.md	tests/core_engine
+node_modules/pkg/README.md	tests/core_engine
 none.md	tests/core_engine
 notes.md	tests/cobol_mainframe,tests/tools/test_activity_sensor.py
 ok.md	tests/tools/test_gate_controls_docs.py
@@ -669,7 +673,7 @@ r.md	tests/cobol_mainframe,tests/tools/test_family_missing_keywords.py,tests/too
 readiness.md	tests/cobol_mainframe
 readme.md	tests/tools/test_readme_network.py
 recorders/README.md	tests/core_engine
-refusal_map.json	tests/tools/support_matrix.py
+refusal_map.json	tests/cobol_mainframe,tests/tools/support_matrix.py
 register/probe_a.md	tests/tools/test_pr_runner_cost.py
 register/probe_b.md	tests/tools/test_pr_runner_cost.py
 repo/b.md	tests/security_auditing
@@ -701,6 +705,7 @@ tests/extraction/how_to_extend_class_start_named_extraction.md	tests/tools/tree_
 tests/golden_master_audit_notes.md	tests/tools/test_rebase_rebless.py,tests/tools/test_rebless_batch.py
 tests/graph_shapes/README.md	tests/tools/test_graph_shapes.py
 tests/tools/referees/README.md	tests/tools/referees
+third_party/expat/README.md	tests/core_engine
 tilde.md	tests/core_engine
 transferability.md	tests/tools/test_status_page_snapshots.py
 translation_fidelity.md	tests/tools/publish_examples.py

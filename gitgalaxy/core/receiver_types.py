@@ -780,3 +780,38 @@ def receiver_types(lang: str, text: str, receivers: Iterable[str], fields: _Foun
                 out[r] = scope[name] or ""
                 break
     return out
+
+
+# ------------------------------------------------------------------------------ Objective-C (#10706)
+# A pointer declarator the unit writes: a local or ivar-style `Helper *h = ...;`, `Helper *h;`, a parameter
+# `(Helper *)h` or `Helper *h,`. `Type<Proto> *x` and `id` carry no class and are not read; qualifiers between the star
+# and the name (`const`, `__weak`, `__strong`, `_Nonnull`) are skipped.
+_OC_QUAL = r"(?:(?:const|__weak|__strong|__unsafe_unretained|__autoreleasing|_Nonnull|_Nullable|restrict)[ \t]+){0,3}"
+_OC_DECL = re.compile(
+    r"\b(?P<t>[A-Z][A-Za-z0-9_]{0,127})[ \t]*\*[ \t]*" + _OC_QUAL + r"(?P<n>[A-Za-z_]\w{0,127})[ \t]*(?=[=;,)])"
+)
+_OC_PARAM = re.compile(
+    r"\([ \t]*(?:const[ \t]+)?(?P<t>[A-Z][A-Za-z0-9_]{0,127})[ \t]*\*[ \t]*\)[ \t]*(?P<n>[A-Za-z_]\w{0,127})"
+)
+_OC_ANY_DECL = re.compile(
+    r"\b(?:id[ \t]+|[A-Za-z_]\w{0,127}(?:[ \t]*\*[ \t]*|[ \t]+))(?P<n>[A-Za-z_]\w{0,127})[ \t]*(?=[=;])"
+)
+
+
+def objc_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
+    """Receiver name -> the class an Objective-C local or parameter is declared as (`Helper *h`, `(Helper *)h`).
+
+    A name declared twice with different types maps to "", so the resolver neither guesses nor falls back to the
+    selector's only definer. `id h` binds the name with no class: "" too. The resolver keeps the answer only when it
+    names a class the repository defines."""
+    wanted = set(receivers)
+    found: _Found = {}
+    for rx in (_OC_PARAM, _OC_DECL):
+        for m in rx.finditer(text):
+            if m.group("n") in wanted:
+                _note(found, m.group("n"), m.group("t"))
+    for m in _OC_ANY_DECL.finditer(text):
+        n = m.group("n")
+        if n in wanted and n not in found:
+            found[n] = None
+    return {n: (c or "") for n, c in found.items()}

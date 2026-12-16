@@ -12,11 +12,16 @@ Four semantics-preserving passes that make generated Java read and classify like
    the item's text ``equals`` the literal padded to the item's width.
 6. ``plain_figurative_equality`` (#10912): the same for SPACES, ZEROS and LOW-VALUES, the character repeated to the
    item's width.
+7. ``plain_byte_copy`` (#10912): a MOVE between alphanumeric, alphabetic or group items of one width is ``putRaw`` of
+   the sender's bytes.
+8. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS or LOW-VALUES into such an item is ``putRaw`` of that
+   byte, repeated to its width.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -381,6 +386,31 @@ def _dc_literals(lines: list[str]) -> dict[str, str]:
     return out
 
 
+def _past_closing_paren(line: str, start: int) -> int | None:
+    """The index just past the ``)`` that closes a call whose arguments begin at ``start``; None if the line has none."""
+    depth = 1
+    in_str: str | None = None
+    j = start
+    while j < len(line) and depth > 0:
+        c = line[j]
+        if in_str is not None:
+            if c == "\\" and j + 1 < len(line):
+                j += 2
+                continue
+            if c == in_str:
+                in_str = None
+            j += 1
+            continue
+        if c in ('"', "'"):
+            in_str = c
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        j += 1
+    return j if depth == 0 else None
+
+
 def _rewrite_binary_call(line: str, call_prefix: str, java_method: str, dc_lits: dict[str, str]) -> tuple[str, bool]:
     """Rewrite `Cobol.add(a, b)` -> `(a).add(b)` using linear-time balanced-paren scanning."""
     pos = 0
@@ -390,27 +420,8 @@ def _rewrite_binary_call(line: str, call_prefix: str, java_method: str, dc_lits:
         if idx < 0:
             return line, changed
         arg_start = idx + len(call_prefix)
-        depth = 1
-        in_str: str | None = None
-        j = arg_start
-        while j < len(line) and depth > 0:
-            c = line[j]
-            if in_str is not None:
-                if c == "\\" and j + 1 < len(line):
-                    j += 2
-                    continue
-                if c == in_str:
-                    in_str = None
-                j += 1
-                continue
-            if c in ('"', "'"):
-                in_str = c
-            elif c == "(":
-                depth += 1
-            elif c == ")":
-                depth -= 1
-            j += 1
-        if depth != 0:
+        j = _past_closing_paren(line, arg_start)
+        if j is None:
             return line, changed
         args = _split_top_level_args(line[arg_start : j - 1])
         if args is not None and len(args) == 2:
@@ -465,66 +476,255 @@ def apply_exit_route(java: str, telemetry_counts: dict[str, int]) -> tuple[str, 
 _ALNUM_DECL = re.compile(
     r"^    private final Field (\w+) = Field\.alphanumeric\([\w.]+(?:\(\))?, \d+, (\d+), (?:true|false)\);"
 )
+# Declarations whose byte width is fixed, for a comparison that reads only bytes: the items with a length argument, and
+# a zoned number (its digits, plus one for a separate sign). A group helper of --groups returns one of them.
+_SIZED_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.(?:group|alphanumeric|alphabetic|numericEdited|alphanumericEdited)"
+    r"\([\w.]+(?:\(\))?, \d+, (\d+)(?:, .*)?\);"
+)
+# The items a MOVE treats as plain bytes: never a number, nor an edited item.
+_BYTE_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.(?:group|alphanumeric|alphabetic)"
+    r"\([\w.]+(?:\(\))?, \d+, (\d+)(?:, .*)?\);"
+)
+_ZONED_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.zoned\([\w.]+(?:\(\))?, \d+, (\d+), \d+, "
+    r"(true|false), (?:true|false), (true|false)\);"
+)
+_PACK_HELPER = re.compile(
+    r"^    private Field (pack_\w+)\(\) \{\n(?:        (?!return ).*\n)*        return (\w+);", re.MULTILINE
+)
+_OPERAND_BASE = re.compile(r"pack_\w+\(\)|\w+")
+_CONSTANT_LENGTH = re.compile(r"Integer\.valueOf\((\d+)\)")
 # The literal: printable ASCII with no quote or backslash, so it needs no Java escape and every single-byte record
-# charset encodes it. `CS)` right after it: no PROGRAM COLLATING SEQUENCE argument.
-_LITERAL_EQ = re.compile(r'\bCobol\.compare\((\w+), "([ !#-\[\]-~]*)", CS\) ([=!])= 0\b')
+# charset encodes it.
+_PLAIN_LITERAL = re.compile(r'"([ !#-\[\]-~]*)"')
+_EQUALS_ZERO = re.compile(r" ([=!])= 0\b")
+
+
+def _rewrite_zero_tests(java: str, call: str, plain: Callable[[list[str]], str | None]) -> tuple[str, int]:
+    """Replace each ``call(a, b, CS) == 0`` (or ``!= 0``) with ``plain([a, b, CS])``, negated for ``!=``, wherever
+    ``plain`` returns a text. Comment lines, other argument counts (a collating sequence) and orderings are kept."""
+    count = 0
+    out: list[str] = []
+    for line in java.splitlines():
+        pos = 0 if not line.lstrip().startswith(("//", "*", "/*")) else len(line)
+        while (idx := line.find(call, pos)) >= 0:
+            start = idx + len(call)
+            pos = start
+            end = _past_closing_paren(line, start)
+            if end is None:
+                break
+            args = _split_top_level_args(line[start : end - 1])
+            test = _EQUALS_ZERO.match(line, end)
+            if args is None or len(args) != 3 or args[2] != "CS" or test is None:
+                continue
+            repl = plain(args)
+            if repl is None:
+                continue
+            repl = f"!{repl}" if test[1] == "!" else repl
+            line = line[:idx] + repl + line[test.end() :]
+            pos = idx + len(repl)
+            count += 1
+        out.append(line)
+    return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
+
+
+def _byte_widths(java: str, sized: re.Pattern[str] = _SIZED_DECL, zoned: bool = True) -> dict[str, int]:
+    """The byte width of each declared item (those ``sized`` matches, and zoned numbers if ``zoned``), and of each
+    ``pack_x()`` group helper, by the operand that names it."""
+    widths: dict[str, int] = {}
+    for line in java.splitlines():
+        if m := sized.match(line):
+            widths[m[1]] = int(m[2])
+        elif zoned and (m := _ZONED_DECL.match(line)):
+            widths[m[1]] = int(m[2]) + (m[3] == "true" and m[4] == "true")
+    for m in _PACK_HELPER.finditer(java):
+        if m[2] in widths:
+            widths[f"{m[1]}()"] = widths[m[2]]
+    return widths
+
+
+def _operand_width(operand: str, widths: dict[str, int]) -> int | None:
+    """The bytes a comparand holds, or None where the text does not fix it. A subscript (``.at``) keeps the item's
+    width; a reference modification (``.ref``) has its constant length, or runs from a constant start to the end."""
+    base = _OPERAND_BASE.match(operand)
+    if base is None or base[0] not in widths:
+        return None
+    width, pos = widths[base[0]], base.end()
+    while pos < len(operand):
+        is_ref = operand.startswith(".ref(", pos)
+        if not is_ref and not operand.startswith(".at(", pos):
+            return None
+        start = operand.index("(", pos) + 1
+        end = _past_closing_paren(operand, start)
+        args = None if end is None else _split_top_level_args(operand[start : end - 1])
+        if end is None or args is None or len(args) != 2:
+            return None
+        if is_ref:
+            if length := _CONSTANT_LENGTH.fullmatch(args[1]):
+                width = int(length[1])
+            elif args[1] == "null" and args[0].isdigit():
+                width -= int(args[0]) - 1
+            else:
+                return None
+        pos = end
+    return width
 
 
 def plain_literal_equality(java: str) -> tuple[str, int]:
-    """Rewrite ``Cobol.compare(item, "lit", CS) == 0`` (or ``!= 0``) to ``Cobol.text(item, CS).equals("lit   ")``.
+    """Rewrite ``Cobol.compare(operand, "lit", CS) == 0`` (or ``!= 0``) to ``Cobol.text(operand, CS).equals("lit   ")``.
 
-    COBOL pads the shorter operand with spaces and compares bytes; for an alphanumeric item of fixed width and a
-    literal no longer than it, that is equality of the item's text with the padded literal (the record charset
-    maps bytes to characters one to one). Exact from the code alone, so it needs no rule telemetry. Anything else
-    (another item category, a subscript or reference modification, a longer literal, an ordering) is kept."""
-    lines = java.splitlines()
-    widths = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, lines) if m}
-    count = 0
+    Against a nonnumeric literal the runtime reads the operand's bytes whatever the item is (a group, a zoned number, a
+    subscript, a reference modification), pads the shorter side with spaces and compares. Where the operand's width is
+    fixed and the literal no longer than it, that is equality of its text with the padded literal (a printable ASCII
+    text decodes only from those bytes). A subscript outside the storage, which IBM leaves undefined, could stop at an
+    early mismatch in the runtime and throws here. Exact from the code alone, so it needs no rule telemetry. Anything
+    else (an unknown width, a longer literal, a numeric literal, an ordering, a collating sequence) is kept."""
+    widths = _byte_widths(java)
 
-    def plain(m: re.Match[str]) -> str:
-        nonlocal count
-        name, literal, op = m[1], m[2], m[3]
-        if len(literal) > widths.get(name, -1):
-            return m[0]
-        count += 1
-        padded = literal.ljust(widths[name])
-        return f'{"!" if op == "!" else ""}Cobol.text({name}, CS).equals("{padded}")'
+    def plain(args: list[str]) -> str | None:
+        literal = _PLAIN_LITERAL.fullmatch(args[1])
+        width = _operand_width(args[0], widths)
+        if literal is None or width is None or width < 1 or len(literal[1]) > width:
+            return None
+        return f'Cobol.text({args[0]}, CS).equals("{literal[1].ljust(width)}")'
 
-    out = [ln if ln.lstrip().startswith(("//", "*", "/*")) else _LITERAL_EQ.sub(plain, ln) for ln in lines]
-    return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
+    return _rewrite_zero_tests(java, "Cobol.compare(", plain)
 
 
 # The figurative constants whose character the record charset decodes the same way in every code page the runtime
 # takes: the space, the digit zero and X'00'. HIGH-VALUES (X'FF') and QUOTES are kept.
 _FIGURATIVE_CHARS = {"SPACES": " ", "ZEROS": "0", "LOW_VALUES": "\\0"}
-_FIGURATIVE_EQ = re.compile(
-    r"\bCobol\.compareFigurative\((\w+), Figurative\.(" + "|".join(_FIGURATIVE_CHARS) + r"), CS\) ([=!])= 0\b"
-)
 
 
 def plain_figurative_equality(java: str) -> tuple[str, int]:
-    """Rewrite ``Cobol.compareFigurative(item, Figurative.SPACES, CS) == 0`` (or ``!= 0``; also ZEROS and LOW_VALUES)
-    to ``Cobol.text(item, CS).equals(" ".repeat(width))``.
+    """Rewrite ``Cobol.compareFigurative(operand, Figurative.SPACES, CS) == 0`` (or ``!= 0``; also LOW_VALUES, and
+    ZEROS on a PIC X item) to an equality of the operand's text.
 
-    A figurative constant is its character repeated to the item's length, so for an alphanumeric item of fixed width
-    (in)equality with it is equality of the item's text. Exact from the code alone, so it needs no rule telemetry.
-    Anything else (another item category, a subscript or reference modification, an ordering, a collating sequence)
-    is kept."""
+    A figurative constant is its character repeated to the operand's length. A fixed-width alphanumeric item named
+    directly gives ``Cobol.text(item, CS).equals(" ".repeat(width))``. For SPACES and LOW_VALUES the runtime compares
+    the raw bytes whatever the operand is (a group, a subscript, a reference modification, a zoned number), so any
+    other operand, evaluated once as before, gives ``Cobol.text(operand, CS).matches(" *")``. ZEROS on such an
+    operand is kept (a numeric item compares as a number), as are HIGH-VALUES, QUOTES, an ordering and a collating
+    sequence. A reference modification of negative length, which IBM leaves undefined, compared equal in the runtime
+    and throws here. Exact from the code alone, so it needs no rule telemetry."""
+    widths = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
+
+    def plain(args: list[str]) -> str | None:
+        operand = args[0]
+        char = _FIGURATIVE_CHARS.get(args[1].removeprefix("Figurative."))
+        if char is None:
+            return None
+        if operand in widths:
+            value = f'"{char}"' if widths[operand] == 1 else f'"{char}".repeat({widths[operand]})'
+            return f"Cobol.text({operand}, CS).equals({value})"
+        if char == "0":
+            return None
+        return f'Cobol.text({operand}, CS).matches("{char}*")'
+
+    return _rewrite_zero_tests(java, "Cobol.compareFigurative(", plain)
+
+
+def _rewrite_statements(java: str, call: str, plain: Callable[[list[str]], str | None]) -> tuple[str, int]:
+    """Replace each statement ``call(a, b, CS);`` with ``plain([a, b, CS]);`` wherever ``plain`` returns a text.
+    Comment lines and other argument counts are kept."""
+    count = 0
+    out: list[str] = []
+    for line in java.splitlines():
+        pos = 0 if not line.lstrip().startswith(("//", "*", "/*")) else len(line)
+        while (idx := line.find(call, pos)) >= 0:
+            start = idx + len(call)
+            pos = start
+            end = _past_closing_paren(line, start)
+            if end is None:
+                break
+            args = _split_top_level_args(line[start : end - 1])
+            if args is None or len(args) != 3 or args[2] != "CS" or not line.startswith(";", end):
+                continue
+            repl = plain(args)
+            if repl is None:
+                continue
+            line = line[:idx] + repl + line[end:]
+            pos = idx + len(repl)
+            count += 1
+        out.append(line)
+    return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
+
+
+def _receiver_width(receiver: str, sender: str, widths: dict[str, int]) -> int | None:
+    """The receiver's fixed width, where ``receiver.putRaw(...)`` may stand for the MOVE. ``putRaw`` evaluates the
+    receiver first and the runtime call the sender first, so a ``pack_x()`` helper (it writes bytes) is kept as a
+    receiver, and as a sender unless the receiver is a bare name."""
+    if "pack_" in receiver or ("pack_" in sender and not receiver.isidentifier()):
+        return None
+    width = _operand_width(receiver, widths)
+    return width if width is not None and width > 0 else None
+
+
+def plain_byte_copy(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.move(a, b, CS);`` to ``b.putRaw(a.raw());`` where both are alphanumeric, alphabetic or group
+    operands of one fixed width (named, subscripted, or reference-modified with a constant length).
+
+    The runtime moves such a pair as bytes, padding or cutting to the receiver, so at equal widths it is the copy
+    (JUSTIFIED does not show). ``raw()`` copies first, so overlapping operands behave as before. A subscript outside
+    the storage, which IBM leaves undefined, may throw without the runtime's part copy. Exact from the code alone, so
+    it needs no rule telemetry. Anything else (a literal, a numeric or edited item, unequal or unknown widths) is
+    kept."""
+    widths = _byte_widths(java, _BYTE_DECL, zoned=False)
+
+    def plain(args: list[str]) -> str | None:
+        sender, receiver = args[0], args[1]
+        width = _receiver_width(receiver, sender, widths)
+        if width is None or _operand_width(sender, widths) != width:
+            return None
+        return f"{receiver}.putRaw({sender}.raw())"
+
+    return _rewrite_statements(java, "Cobol.move(", plain)
+
+
+def plain_figurative_fill(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS and LOW_VALUES) to ``b.putRaw(...)`` of
+    that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of fixed width: the
+    runtime fills such a receiver with the byte. HIGH-VALUES, QUOTES and every other receiver are kept."""
+    widths = _byte_widths(java, _BYTE_DECL, zoned=False)
+
+    def plain(args: list[str]) -> str | None:
+        char = _FIGURATIVE_CHARS.get(args[0].removeprefix("Figurative."))
+        width = _receiver_width(args[1], "", widths)
+        if char is None or width is None:
+            return None
+        if char == "\\0":
+            return f"{args[1]}.putRaw(new byte[{width}])"
+        value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
+        return f"{args[1]}.putRaw({value}.getBytes(CS))"
+
+    return _rewrite_statements(java, "Cobol.moveFigurative(", plain)
+
+
+# Two items by name: `CS)` right after the second, so no PROGRAM COLLATING SEQUENCE argument.
+_FIELD_EQ = re.compile(r"\bCobol\.compare\((\w+), (\w+), CS\) ([=!])= 0\b")
+
+
+def plain_field_equality(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.compare(a, b, CS) == 0`` (or ``!= 0``) to ``java.util.Arrays.equals(a.raw(), b.raw())``.
+
+    For two alphanumeric items of one fixed width the runtime compares exactly their bytes, with no padding. Bytes,
+    not ``Cobol.text(...).equals``: a UTF-8 record charset reads different invalid bytes as the same U+FFFD. Anything
+    else (another item category, unequal widths, a subscript or reference modification, an ordering) is kept."""
     lines = java.splitlines()
     widths = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, lines) if m}
     count = 0
 
     def plain(m: re.Match[str]) -> str:
         nonlocal count
-        name, figure, op = m[1], m[2], m[3]
-        if name not in widths:
+        a, b, op = m[1], m[2], m[3]
+        if a not in widths or widths[a] != widths.get(b):
             return m[0]
         count += 1
-        char, width = _FIGURATIVE_CHARS[figure], widths[name]
-        value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
-        return f"{'!' if op == '!' else ''}Cobol.text({name}, CS).equals({value})"
+        return f"{'!' if op == '!' else ''}java.util.Arrays.equals({a}.raw(), {b}.raw())"
 
-    out = [ln if ln.lstrip().startswith(("//", "*", "/*")) else _FIGURATIVE_EQ.sub(plain, ln) for ln in lines]
+    out = [ln if ln.lstrip().startswith(("//", "*", "/*")) else _FIELD_EQ.sub(plain, ln) for ln in lines]
     return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
 
 

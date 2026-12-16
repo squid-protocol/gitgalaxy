@@ -225,8 +225,21 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   alias (`pack_` before a use, `unpack_` after a write). An 88 on an alias or a synced group packs before its test. A
   pair with no `X` view, or with a signed DISPLAY view (reading it rewrites the sign byte), stays bytes, and so do
   the bytes under a signed DISPLAY alias of a group.
+  DISPLAY of a typed number (`NUM` or `BIN`, not sign-separate, sign-leading or P-scaled) is `Cobol.displayNumber(value,
+  digits, scale, signed, CS)`, the PICTURE's zoned digits with the sign overpunched, from the value: the item stays
+  typed, where it used to fall back to bytes. Measured over the burned estates before the change: DISPLAY of a typed
+  BIN or NUM was the largest same-mechanism lift violation after a written group's typed NUM (`WS-RESP-CD S9(4) COMP`
+  141 times, `SQLCODE-DISPLAY` 34; counts are per translate attempt, so inflated).
   #10912 progress: under `--idiomatic`, (in)equality of an elementary `PIC X` item with a literal, SPACES, ZEROS or
-  LOW-VALUES is `Cobol.text(item, CS).equals(...)`, the value padded or repeated to the item's width.
+  LOW-VALUES is `Cobol.text(item, CS).equals(...)`, the value padded or repeated to the item's width; of two `PIC X` items of one width it is
+  `java.util.Arrays.equals` on their bytes (a lifted `String` operand keeps the runtime). SPACES and LOW-VALUES
+  equality on any other operand (a group, a subscript, a reference modification, a zoned number) is
+  `Cobol.text(operand, CS).matches(...)`; an ordering keeps the runtime. Literal equality on those operands is the
+  same `equals` where the width is fixed (a subscript, a reference modification of constant length, a `--groups`
+  helper); a numeric comparison, a longer literal and a collating sequence keep the runtime.
+  A MOVE between alphanumeric, alphabetic or group operands of one fixed width is `b.putRaw(a.raw())`, and a MOVE of
+  SPACES, ZEROS or LOW-VALUES into one fills it with `putRaw` too. Unequal widths, a literal sender, a numeric or
+  edited item on either side, HIGH-VALUES and QUOTES keep the runtime.
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.
@@ -252,9 +265,12 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
 - **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
   EXEC SQL statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, USING
-  arguments with their BY modes, RETURNING, the condition phrase; none for Assembler sources), FILE-CONTROL files,
-  DISPLAY (SYSOUT). Effects are read from the
-  program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
+  arguments with their BY modes, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the
+  item and its FROM source, such as SYSIN, DATE, DAY or TIME), CANCEL (one per program named) and FUNCTION CURRENT-DATE
+  (a clock read), the file verbs (OPEN and CLOSE one per file, with the open mode; READ, WRITE, REWRITE, DELETE, START),
+  SORT / MERGE with their keys, files and procedures and their RELEASE / RETURN (not an in-memory table SORT), how the
+  program ends (STOP RUN, GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names
+  RETURN-CODE; none of these COBOL statements is read from Assembler sources. Effects are read from the program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
   and line (an Assembler source is read as written);
 - **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
   curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
@@ -271,6 +287,7 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **BMS screens**: each `dto/screen` view model the service names: mapset, map, and each named field's position, length,
   attributes, OCCURS, JUSTIFY, INITIAL and Java property.
 
-Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
+Not yet in it: a file verb's condition phrases (AT END, INVALID KEY, END-OF-PAGE) and FILE STATUS items, the implicit
+end at the last line of a PROCEDURE DIVISION, IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
 programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

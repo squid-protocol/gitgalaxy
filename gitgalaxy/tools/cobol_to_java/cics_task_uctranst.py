@@ -85,6 +85,11 @@ UCTRANST_JAVA = """\
         return new int[] {0, 0};
     }
 
+    /** #9630 (X26): the UCTRANST a successful SET TERMINAL left on the task's terminal; null when the task set none. */
+    public String uctranstLeft() {
+        return root().uctranstSet ? root().uctranst : null;
+    }
+
     /** #6271 (X26): a RECEIVE MAP after a SET reads the input under the terminal's new UCTRANST. NOUCTRAN and TRANIDONLY
      *  (only the transaction id is translated) leave the typed data as recorded; UCTRAN would upper-case it, which is
      *  not modelled (refused). */

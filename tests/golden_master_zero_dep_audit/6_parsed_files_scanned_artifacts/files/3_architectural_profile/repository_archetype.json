@@ -1524,8 +1524,8 @@
       "dockerfile/moby/builder/remotecontext/mimetype.go": "Annotation/Test-Heavy Files",
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/remotecontext/remote.go": "Const/Guard-Heavy Files",
-      "dockerfile/moby/builder/remotecontext/remote_test.go": "Annotation/Test-Heavy Files",
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Const/Guard-Heavy Files",
+      "dockerfile/moby/builder/remotecontext/remote_test.go": "Guard/Test-Heavy Files",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Spiky Guard/Const-Heavy Files",
       "dockerfile/moby/builder/remotecontext/utils_test.go": "Annotation/Test-Heavy Files"
     },
     "dockerfile/moby/builder/remotecontext/git": {
@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": "Spiky Guard/Const-Heavy Files",
       "groovy/spock/SpecParser.java": "Spiky Guard/Const-Heavy Files",
       "groovy/spock/SpecRewriter.java": "Spiky Guard/Const-Heavy Files",
-      "groovy/spock/SpockTransform.java": "Annotation/Test-Heavy Files"
+      "groovy/spock/SpockTransform.java": "Generic/Annotation-Heavy Files"
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": "Const/Guard-Heavy Files",

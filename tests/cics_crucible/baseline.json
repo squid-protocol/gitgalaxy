@@ -299,7 +299,7 @@
   "hc-document-dataonly/dataonly/java": {"status": "fail", "reason": "task 1 (HC89) event 1: WRITEQ-TS expected, the side recorded no further event"},
   "hc-document-dataonly/dataonly/java-facade": {"status": "fail", "reason": "no port of any of its programs"},
   "hc-document-dataonly/dataonly/java-ported": {"status": "fail", "reason": "no port of any of its programs"},
-  "hc-document/valid-forms/cobol-stub": {"status": "unsupported", "reason": "translator: DOCUMENT CREATE DOCSIZE; translator: DOCUMENT RETRIEVE"},
+  "hc-document/valid-forms/cobol-stub": {"status": "unsupported", "reason": "translator: DOCUMENT RETRIEVE"},
   "hc-document/valid-forms/java": {"status": "fail", "reason": "task 1 (HC95) event 1: WRITEQ-TS expected, the side recorded no further event"},
   "hc-document/valid-forms/java-facade": {"status": "fail", "reason": "no port of any of its programs"},
   "hc-document/valid-forms/java-ported": {"status": "fail", "reason": "no port of any of its programs"},

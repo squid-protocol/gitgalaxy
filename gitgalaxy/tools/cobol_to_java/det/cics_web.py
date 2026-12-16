@@ -3,6 +3,9 @@ registry calls `dispatch`. The translator's shared helpers come from det/cics_co
 
 from __future__ import annotations
 
+import dataclasses
+import re
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
@@ -12,9 +15,77 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     _requires,
 )
 from gitgalaxy.tools.cobol_to_java.det.cvda import CVDA
+from gitgalaxy.tools.cobol_to_java.det.source import Line, _outside_literals, expand, logical_lines
 
 # #7525: IBM's bare forms of WEB CONVERSE METHOD(cvda); written out here as the spec's METHOD_FLAGS (a test pins them equal)
 METHOD_WORDS = ("DELETE", "GET", "HEAD", "OPTIONS", "POST", "PUT", "TRACE")
+
+
+# #8331 (register X33): DOCUMENT CREATE DOCSIZE. IBM states only an upper bound for the number CICS returns there, so none
+# is invented: where nothing can read the receiving item, both translators drop the operand; elsewhere it is refused.
+_CREATE_BLOCK = re.compile(r"\bEXEC\s+CICS\s+DOCUMENT\s+CREATE\b.*?\bEND-EXEC\b", re.I | re.S)
+_DOCSIZE = re.compile(r"(?<![A-Z0-9_-])DOCSIZE\s*\(\s*([A-Z0-9-]+)\s*\)", re.I)
+_DOCSIZE_ON_LINE = re.compile(r"(?<![A-Z0-9_-])DOCSIZE[ \t]*\([ \t]*([A-Z0-9-]+)[ \t]*\)", re.I)
+_SECTION = re.compile(r"\b([A-Z-]+)\s+SECTION\s*\.", re.I)
+
+
+def _fullword_alone(text: str, name: str) -> bool:
+    """`name` is declared in WORKING-STORAGE as an elementary 01 / 77 fullword binary with no other clause (so no OCCURS,
+    REDEFINES, EXTERNAL or GLOBAL), and no 88 names its value."""
+    entry = re.search(
+        rf"\.\s+(?:01|1|77)\s+{name}\s+PIC(?:TURE)?\s+(?:IS\s+)?S(?:9\(0*[5-9]\)|9{{5,9}})\s+(?:USAGE\s+(?:IS\s+)?)?"
+        r"(?:COMPUTATIONAL-4|COMPUTATIONAL|COMP-4|COMP|BINARY)(?:\s+VALUE\s+(?:IS\s+)?(?:\+?0+|ZERO(?:ES|S)?))?\s*\."
+        r"(?=\s*(?:(?:01|1|77)\s|LINKAGE\s|LOCAL-STORAGE\s|PROCEDURE\s))",
+        text,
+        re.I,
+    )
+    if not entry:
+        return False
+    sections = _SECTION.findall(text[: entry.start() + 1])
+    return bool(sections) and sections[-1].upper() == "WORKING-STORAGE"
+
+
+def unread_docsize(lines: list[Line]) -> set[str]:
+    """The DOCSIZE receiving items of `lines` (one source, COPY members expanded) that nothing can read: declared alone
+    (`_fullword_alone`), and the name appears nowhere but that declaration and DOCUMENT CREATE's DOCSIZE operands."""
+    text = "\n".join(_outside_literals(ln.text).split("*>")[0] for ln in lines)
+    operands = [m.group(1).upper() for b in _CREATE_BLOCK.finditer(text) for m in _DOCSIZE.finditer(b.group(0))]
+    on_line = [m.group(1).upper() for m in _DOCSIZE_ON_LINE.finditer(text)]
+    out = set()
+    for name in set(operands):
+        mentions = len(re.findall(rf"(?<![A-Z0-9_-]){name}(?![A-Z0-9_-])", text, re.I))
+        # (an operand split over lines cannot be dropped line by line: it stays refused)
+        if mentions == 1 + operands.count(name) and on_line.count(name) >= operands.count(name):
+            if _fullword_alone(text, name):
+                out.add(name)
+    return out
+
+
+def _without(text: str, names: set[str]) -> str:
+    """`text` (one line of code) with each DOCSIZE(name) of `names` blanked, its other columns where they were."""
+    for m in reversed(list(_DOCSIZE_ON_LINE.finditer(_outside_literals(text)))):
+        if m.group(1).upper() in names:
+            text = text[: m.start()] + " " * (m.end() - m.start()) + text[m.end() :]
+    return text
+
+
+def drop_unread_docsize(lines: list[Line]) -> list[Line]:
+    """The det translator's lines without the DOCSIZE operands nothing can read."""
+    names = unread_docsize(lines)
+    return [dataclasses.replace(ln, text=_without(ln.text, names)) for ln in lines] if names else lines
+
+
+def drop_unread_docsize_text(source: str, dirs: list[Path]) -> str:
+    """The equivalence oracle's form of `drop_unread_docsize`, on a fixed-form program's text (COPY members found in
+    `dirs`). Unchanged when a COPY cannot be read: the command is then refused for its DOCSIZE."""
+    if not re.search(r"(?i)\bDOCSIZE\b", source):
+        return source
+    raw = source.split("\n")
+    try:
+        names = unread_docsize(expand(logical_lines(raw, "<program>"), list(dirs)))
+    except ValueError:  # (CopyNotFound and the reader's other refusals)
+        return source
+    return "\n".join(r[:7] + _without(r[7:72], names) + r[72:] if len(r) > 7 and r[6] not in "*/" else r for r in raw)
 
 
 def code_page_pair_refusal(opts: dict[str, str | None], key: str, region_default: bool = False) -> str | None:

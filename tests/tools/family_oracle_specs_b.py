@@ -689,6 +689,167 @@ def _php_test_call(node, file: _PhpTestFile, in_test: bool) -> str | None:
     return site
 
 
+# --------------------------------------------------------------------------------------------------------------------------
+# Ruby `test` (docs/test_rule_contract.md): Minitest, Rails, RSpec and Mocha. One site per declaration or call chain (#11121)
+# --------------------------------------------------------------------------------------------------------------------------
+_RUBY_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a test or fixture method of a test class (`test_x`, `setup`, `teardown`), a "
+        "Minitest or Rails assertion (`assert*`, `refute*`, `flunk`, `must_*` / `wont_*`), an RSpec expectation, double or DSL "
+        "call, a Mocha or Minitest mock or stubbing word, one site per chain (not argument matchers, and not `skip`: test_skip's)"
+    ),
+    "test",
+)
+_RUBY_TEST_BASE = re.compile(r"(TestCase|IntegrationTest|SystemTestCase|Test|Spec)$")
+_RUBY_TEST_NAME = re.compile(r"(Tests?|TestCases?|TestHelpers?|Assertions|Spec)$")
+_RUBY_FIXTURES = _fs("setup", "teardown", "before_setup", "after_setup", "before_teardown", "after_teardown")
+_RUBY_ASSERTIONS = re.compile(r"(assert|refute)(_\w+[?!]?)?$|flunk$")
+# receiverless words of a test context: RSpec's expectations and doubles, Mocha's mocks
+_RUBY_OWN_WORDS = _fs(
+    "expect",
+    "is_expected",
+    "allow",
+    "expect_any_instance_of",
+    "allow_any_instance_of",
+    "double",
+    "instance_double",
+    "class_double",
+    "object_double",
+    "spy",
+    "instance_spy",
+    "class_spy",
+    "object_spy",
+    "stub_const",
+    "it_behaves_like",
+    "include_examples",
+    "include_context",
+    "mock",
+    "stub",
+    "stub_everything",
+    "stub_request",
+)
+# DSL calls: a site only when they open a block (`it "x" do`), so a local or a plain method of that name is not one
+_RUBY_DSL = _fs(
+    "test",
+    "it",
+    "specify",
+    "describe",
+    "context",
+    "shared_examples",
+    "shared_context",
+    "before",
+    "after",
+    "around",
+    "setup",
+    "teardown",
+    "let",
+    "let!",
+    "subject",
+)
+# said on an object under test or on a mock, whatever variable holds it
+_RUBY_RECEIVER_WORDS = re.compile(
+    r"(stubs|expects|expect|stub|stub_any_instance|should|should_not|should_receive|should_not_receive)$|(must|wont)_\w+[?!]?$"
+)
+_RUBY_FRAMEWORKS = re.compile(r"(::)?(RSpec|Mini[Tt]est|Mocha)(::|$)")
+
+
+def _ruby_holds_tests(node) -> bool:
+    """The class or module `node` itself defines a `test_*` method that asserts: shared tests, whatever its name."""
+    body = node.child_by_field_name("body")
+    for method in body.named_children if body is not None else ():
+        if method.type != "method" or not _text(method.child_by_field_name("name")).startswith("test_"):
+            continue
+        for n in _walk(method):
+            word = (
+                n.child_by_field_name("method") if n.type == "call" and not n.child_by_field_name("receiver") else None
+            )
+            if word is not None and _RUBY_ASSERTIONS.match(_text(word)):
+                return True
+    return False
+
+
+def _ruby_in_test_context(fn) -> bool:
+    """`fn` sits in a test class or module (by superclass, name or asserting `test_*` methods) or a `describe` block."""
+    node = fn.parent
+    while node is not None:
+        if node.type in ("class", "module"):
+            base = node.child_by_field_name("superclass")
+            if base is not None and _RUBY_TEST_BASE.search(_text(base).strip()):
+                return True
+            if _RUBY_TEST_NAME.search(_text(node.child_by_field_name("name"))) or _ruby_holds_tests(node):
+                return True
+        elif (
+            node.type == "call"
+            and node.child_by_field_name("block") is not None
+            and _text(node.child_by_field_name("method")) in ("describe", "context")
+        ):
+            return True
+        node = node.parent
+    return False
+
+
+def _ruby_declared(root) -> frozenset[str]:
+    """The method names the file under `root` declares: a call of one is the file's own, not the framework's."""
+    return frozenset(
+        _text(n.child_by_field_name("name")) for n in _walk(root) if n.type in ("method", "singleton_method")
+    )
+
+
+def _ruby_declaration(fn) -> str | None:
+    """The token of a test or fixture declaration."""
+    if fn.type != "method" or not _ruby_in_test_context(fn):
+        return None
+    name = _text(fn.child_by_field_name("name"))
+    if name.startswith("test_"):
+        return "def test_"
+    return f"def {name}" if name in _RUBY_FIXTURES else None
+
+
+def _ruby_test_link(node, declared: frozenset[str], in_test: bool) -> str | None:
+    """The `test` token one call of a chain would be a site of."""
+    if node.type == "identifier":
+        # `flunk` / `is_expected` with no argument is not a `call` node
+        name = _text(node)
+        parent = node.parent
+        if parent is not None and parent.type == "call" and parent.child_by_field_name("method") == node:
+            return None
+        return name if in_test and name in ("flunk", "is_expected") and name not in declared else None
+    if node.type != "call":
+        return None
+    method = node.child_by_field_name("method")
+    if method is None:
+        return None
+    name = _text(method)
+    receiver = node.child_by_field_name("receiver")
+    if receiver is not None:
+        if _RUBY_FRAMEWORKS.match(_text(receiver)):
+            return f"{_text(receiver)}.{name}"
+        return name if in_test and _RUBY_RECEIVER_WORDS.match(name) else None
+    if not in_test or name in declared:
+        return None
+    if _RUBY_ASSERTIONS.match(name) or name in _RUBY_OWN_WORDS:
+        return name
+    return name if name in _RUBY_DSL and node.child_by_field_name("block") is not None else None
+
+
+def _ruby_test_call(node, declared: frozenset[str], in_test: bool) -> str | None:
+    """`_ruby_test_link`, once per chain: a link whose receiver already holds a site is not a second one."""
+    site = _ruby_test_link(node, declared, in_test)
+    inner = node
+    while site is not None and inner is not None:
+        if inner.type == "call":
+            inner = inner.child_by_field_name("receiver")
+        elif inner.type == "parenthesized_statements" and inner.named_children:
+            inner = inner.named_children[-1]
+        else:
+            break
+        if inner is not None and _ruby_test_link(inner, declared, in_test):
+            return None
+    return site
+
+
 class BOracle(TreeSitterOracle):
     """Per-language oracle for ruby / php / lua / bash."""
 
@@ -697,7 +858,10 @@ class BOracle(TreeSitterOracle):
         self.lang = spec.ts_name
         if self.lang == "php":
             self.families += (fts.Family(*_PHP_TEST_FAMILY),)
+        if self.lang == "ruby":
+            self.families += (fts.Family(*_RUBY_TEST_FAMILY),)
         self._php_file: tuple[bytes, _PhpTestFile] | None = None  # the last file read, by its bytes
+        self._ruby_file: tuple[bytes, frozenset[str]] | None = None  # the same, for the names a Ruby file declares
         self.stmt_parents = {
             "ruby": {
                 "body_statement",
@@ -726,6 +890,13 @@ class BOracle(TreeSitterOracle):
         if self._php_file is None or self._php_file[0] != node.text:
             self._php_file = (node.text, _php_test_file(node))
         return self._php_file[1]
+
+    def _ruby_context(self, node) -> frozenset[str]:
+        while node.parent is not None:
+            node = node.parent
+        if self._ruby_file is None or self._ruby_file[0] != node.text:
+            self._ruby_file = (node.text, _ruby_declared(node))
+        return self._ruby_file[1]
 
     # ---------------------------------------------------------------- index
     def _names(self, node) -> list[str]:
@@ -968,6 +1139,10 @@ class BOracle(TreeSitterOracle):
         php_file = self._php_context(fn) if lang == "php" else None
         in_test = php_file is not None and _php_in_test_class(fn)
         declared = _php_declaration(fn) if php_file is not None else None
+        ruby_names = self._ruby_context(fn) if lang == "ruby" else None
+        if ruby_names is not None:
+            in_test = _ruby_in_test_context(fn)
+            declared = _ruby_declaration(fn)
         if declared:
             add("test", declared)
 
@@ -980,6 +1155,10 @@ class BOracle(TreeSitterOracle):
             t = node.type
             if php_file is not None and t in _PHP_CHAIN_LINKS:
                 site = _php_test_call(node, php_file, in_test)
+                if site:
+                    add("test", site)
+            if ruby_names is not None and t in ("call", "identifier"):
+                site = _ruby_test_call(node, ruby_names, in_test)
                 if site:
                     add("test", site)
             if t in spec.branch_types:

@@ -22,23 +22,28 @@ Two empirically validated operating regimes (see `temporal-crucible`,
      same-LOC background rate alongside structural peer adoption and a concrete
      hardened peer blueprint for human/agent inspection.
 
-Read-only on input scan databases; zero source code is uploaded or required.
+Zero required install dependencies: reads/writes standard `.npz` archives (pickle-free)
+and runs queries with Python stdlib alone, automatically accelerating with `numpy` when
+available. Read-only on input scan databases; zero source code is uploaded or required.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import collections
+import importlib
 import json
 import math
+import random
 import re
 import sqlite3
+import struct
 import sys
+import zipfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
-
-import numpy as np
 
 SIGNAL_COLS: tuple[str, ...] = (
     "struct_branch",
@@ -112,14 +117,14 @@ CURE_AXES: tuple[str, ...] = (
     "state_bailout_hits",
     "def_sync_locks",
 )
-CURE_IDX = np.array([IDX[c] for c in CURE_AXES], dtype=np.int32)
+CURE_IDX: tuple[int, ...] = tuple(IDX[c] for c in CURE_AXES)
 _MASKED_EXCLUSIONS = frozenset(CURE_AXES) | {
     "bitwise_ops",
     "def_auth",
     "lazy_evaluation",
     "vectorized_math",
 }
-MASKED_IDX = np.array([i for i, c in enumerate(SIGNAL_COLS) if c not in _MASKED_EXCLUSIONS], dtype=np.int32)
+MASKED_IDX: tuple[int, ...] = tuple(i for i, c in enumerate(SIGNAL_COLS) if c not in _MASKED_EXCLUSIONS)
 
 MUTATION_OPERATORS: tuple[str, ...] = (
     "any",
@@ -183,6 +188,16 @@ _GENERATED_TOKENS: tuple[str, ...] = (
     "/autogen/",
 )
 
+_NPY_MAGIC = b"\x93NUMPY"
+
+
+def _try_import_numpy() -> Any | None:
+    """Return the `numpy` module if installed, else None (zero-dependency fallback)."""
+    try:
+        return importlib.import_module("numpy")
+    except ImportError:
+        return None
+
 
 @dataclass(frozen=True)
 class AtlasPolicy:
@@ -243,14 +258,15 @@ class AtlasBuildStats:
 class BlastAtlas:
     """In-memory compact sidecar atlas loaded from `.npz`."""
 
-    vecs: np.ndarray  # (N, 61) uint16
-    fam: np.ndarray  # (N,) unicode str
-    loc: np.ndarray  # (N,) uint32
-    repo: np.ndarray  # (N,) unicode str
-    path: np.ndarray  # (N,) unicode str
-    fname: np.ndarray  # (N,) unicode str
-    nname: np.ndarray  # (N,) unicode str
+    vecs: list[tuple[int, ...]]  # N rows of 61 uint16 signal counts
+    fam: list[str]
+    loc: list[int]
+    repo: list[str]
+    path: list[str]
+    fname: list[str]
+    nname: list[str]
     policy: dict[str, Any]
+    _np_vecs: Any = None  # optional cached numpy (N, 61) uint16 array
 
 
 @dataclass
@@ -320,6 +336,144 @@ def is_generated_path(fp: str) -> bool:
     return any(tok in low for tok in _GENERATED_TOKENS)
 
 
+# ---------------------------------------------------------------------------
+# Pure-Python `.npy` / `.npz` v1.0/v2.0 codec (zero external dependencies)
+# ---------------------------------------------------------------------------
+
+
+def _encode_npy_header(descr: str, shape: tuple[int, ...]) -> bytes:
+    header_str = f"{{'descr': {descr!r}, 'fortran_order': False, 'shape': {shape!r}, }}"
+    header_bytes = header_str.encode("latin1")
+    # Use v1.0 if header fits in uint16, else v2.0 (uint32 length).
+    if len(header_bytes) + 11 <= 65535:
+        pad = (64 - (10 + len(header_bytes) + 1) % 64) % 64
+        padded = header_bytes + (b" " * pad) + b"\n"
+        return _NPY_MAGIC + b"\x01\x00" + struct.pack("<H", len(padded)) + padded
+    pad = (64 - (12 + len(header_bytes) + 1) % 64) % 64
+    padded = header_bytes + (b" " * pad) + b"\n"
+    return _NPY_MAGIC + b"\x02\x00" + struct.pack("<I", len(padded)) + padded
+
+
+def _encode_npy_uint16_2d(rows: list[tuple[int, ...]], ncols: int) -> bytes:
+    header = _encode_npy_header("<u2", (len(rows), ncols))
+    if not rows:
+        return header
+    flat = [min(max(x, 0), 65535) for r in rows for x in r]
+    return header + struct.pack(f"<{len(flat)}H", *flat)
+
+
+def _encode_npy_uint32_1d(vals: list[int]) -> bytes:
+    header = _encode_npy_header("<u4", (len(vals),))
+    if not vals:
+        return header
+    clamped = [min(max(x, 0), 0xFFFFFFFF) for x in vals]
+    return header + struct.pack(f"<{len(clamped)}I", *clamped)
+
+
+def _encode_npy_str_1d(vals: list[str]) -> bytes:
+    max_len = max((len(s) for s in vals), default=1)
+    max_len = max(max_len, 1)
+    header = _encode_npy_header(f"<U{max_len}", (len(vals),))
+    chunks = [s.ljust(max_len, "\x00").encode("utf-32-le") for s in vals]
+    return header + b"".join(chunks)
+
+
+def _encode_npy_str_scalar(val: str) -> bytes:
+    width = max(len(val), 1)
+    header = _encode_npy_header(f"<U{width}", ())
+    return header + val.ljust(width, "\x00").encode("utf-32-le")
+
+
+def _decode_npy(raw: bytes) -> tuple[str, tuple[int, ...], bytes]:
+    if not raw.startswith(_NPY_MAGIC):
+        raise ValueError("Invalid .npy entry inside .npz archive")
+    major, _minor = raw[6], raw[7]
+    if major == 1:
+        hlen = struct.unpack("<H", raw[8:10])[0]
+        body_start = 10 + hlen
+        hdr_bytes = raw[10:body_start]
+    elif major in (2, 3):
+        hlen = struct.unpack("<I", raw[8:12])[0]
+        body_start = 12 + hlen
+        hdr_bytes = raw[12:body_start]
+    else:
+        raise ValueError(f"Unsupported .npy format version: {major}")
+    meta = ast.literal_eval(hdr_bytes.decode("latin1").strip())
+    return str(meta["descr"]), tuple(meta["shape"]), raw[body_start:]
+
+
+def _decode_npy_str_list(descr: str, shape: tuple[int, ...], body: bytes) -> list[str]:
+    if not descr.startswith("<U"):
+        raise ValueError(f"Expected <U unicode string array in .npz, got {descr!r}")
+    width = int(descr[2:])
+    stride = width * 4
+    if shape == ():
+        return [body[:stride].decode("utf-32-le").rstrip("\x00")]
+    count = shape[0]
+    return [body[i * stride : (i + 1) * stride].decode("utf-32-le").rstrip("\x00") for i in range(count)]
+
+
+def _save_npz_stdlib(
+    out_npz: Path,
+    *,
+    vecs: list[tuple[int, ...]],
+    fam: list[str],
+    loc: list[int],
+    repo: list[str],
+    path: list[str],
+    fname: list[str],
+    nname: list[str],
+    policy_json: str,
+) -> None:
+    with zipfile.ZipFile(out_npz, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("vecs.npy", _encode_npy_uint16_2d(vecs, len(SIGNAL_COLS)))
+        zf.writestr("fam.npy", _encode_npy_str_1d(fam))
+        zf.writestr("loc.npy", _encode_npy_uint32_1d(loc))
+        zf.writestr("repo.npy", _encode_npy_str_1d(repo))
+        zf.writestr("path.npy", _encode_npy_str_1d(path))
+        zf.writestr("fname.npy", _encode_npy_str_1d(fname))
+        zf.writestr("nname.npy", _encode_npy_str_1d(nname))
+        zf.writestr("policy_json.npy", _encode_npy_str_scalar(policy_json))
+
+
+def _load_npz_stdlib(npz_path: Path) -> BlastAtlas:
+    with zipfile.ZipFile(npz_path, mode="r") as zf:
+        v_descr, v_shape, v_body = _decode_npy(zf.read("vecs.npy"))
+        if v_descr != "<u2" or len(v_shape) != 2:
+            raise ValueError(f"Unexpected vecs array format: {v_descr} {v_shape}")
+        nrows, ncols = v_shape
+        if nrows > 0:
+            flat = struct.unpack(f"<{nrows * ncols}H", v_body[: nrows * ncols * 2])
+            vecs = [tuple(flat[i * ncols : (i + 1) * ncols]) for i in range(nrows)]
+        else:
+            vecs = []
+
+        l_descr, l_shape, l_body = _decode_npy(zf.read("loc.npy"))
+        if l_descr != "<u4":
+            raise ValueError(f"Unexpected loc array format: {l_descr}")
+        loc = list(struct.unpack(f"<{l_shape[0]}I", l_body[: l_shape[0] * 4])) if l_shape[0] > 0 else []
+
+        fam = _decode_npy_str_list(*_decode_npy(zf.read("fam.npy")))
+        repo = _decode_npy_str_list(*_decode_npy(zf.read("repo.npy")))
+        path = _decode_npy_str_list(*_decode_npy(zf.read("path.npy")))
+        fname = _decode_npy_str_list(*_decode_npy(zf.read("fname.npy")))
+        nname = _decode_npy_str_list(*_decode_npy(zf.read("nname.npy")))
+        policy_raw = "{}"
+        if "policy_json.npy" in zf.namelist():
+            policy_raw = _decode_npy_str_list(*_decode_npy(zf.read("policy_json.npy")))[0]
+
+        return BlastAtlas(
+            vecs=vecs,
+            fam=fam,
+            loc=loc,
+            repo=repo,
+            path=path,
+            fname=fname,
+            nname=nname,
+            policy=json.loads(policy_raw),
+        )
+
+
 def _open_ro_sqlite(db_path: Path) -> sqlite3.Connection:
     if not db_path.is_file():
         raise FileNotFoundError(f"Scan database not found: {db_path}")
@@ -349,7 +503,16 @@ def _fetch_function_rows(
     parsed: list[tuple[str, str, str, str, int, tuple[int, ...]]] = []
     for r in rows:
         vec = tuple(int(x) for x in r[5:])
-        parsed.append((str(r[0] or ""), str(r[1] or ""), normalize_lang_family(str(r[2] or "")), str(r[3] or ""), int(r[4] or 0), vec))
+        parsed.append(
+            (
+                str(r[0] or ""),
+                str(r[1] or ""),
+                normalize_lang_family(str(r[2] or "")),
+                str(r[3] or ""),
+                int(r[4] or 0),
+                vec,
+            )
+        )
     return parsed
 
 
@@ -400,14 +563,14 @@ def build_atlas_from_db(
             seen_exact.add(key)
         by_repo[repo].append((repo, fp, fam, fname, nname, loc, vec))
 
-    rng = np.random.default_rng(pol.seed)
+    rng = random.Random(pol.seed)  # noqa: S311
     kept_records: list[tuple[str, str, str, str, str, int, tuple[int, ...]]] = []
     repos_capped = 0
     for repo in sorted(by_repo):
         recs = by_repo[repo]
         if pol.max_per_repo > 0 and len(recs) > pol.max_per_repo:
             repos_capped += 1
-            sel = sorted(rng.choice(len(recs), pol.max_per_repo, replace=False).tolist())
+            sel = sorted(rng.sample(range(len(recs)), pol.max_per_repo))
             recs = [recs[i] for i in sel]
         kept_records.extend(recs)
 
@@ -419,49 +582,58 @@ def build_atlas_from_db(
         for lang in sorted(by_lang):
             lrecs = by_lang[lang]
             if len(lrecs) > pol.max_per_lang:
-                sel = sorted(rng.choice(len(lrecs), pol.max_per_lang, replace=False).tolist())
+                sel = sorted(rng.sample(range(len(lrecs)), pol.max_per_lang))
                 lrecs = [lrecs[i] for i in sel]
             balanced.extend(lrecs)
         kept_records = balanced
 
-    n_kept = len(kept_records)
-    if n_kept > 0:
-        vecs_arr = np.array([r[6] for r in kept_records], dtype=np.uint16)
-        loc_arr = np.array([r[5] for r in kept_records], dtype=np.uint32)
-        repo_arr = np.asarray([r[0] for r in kept_records], dtype=str)
-        path_arr = np.asarray([r[1] for r in kept_records], dtype=str)
-        fam_arr = np.asarray([r[2] for r in kept_records], dtype=str)
-        fname_arr = np.asarray([r[3] for r in kept_records], dtype=str)
-        nname_arr = np.asarray([r[4] for r in kept_records], dtype=str)
-    else:
-        vecs_arr = np.zeros((0, len(SIGNAL_COLS)), dtype=np.uint16)
-        loc_arr = np.zeros((0,), dtype=np.uint32)
-        repo_arr = np.asarray([], dtype=str)
-        path_arr = np.asarray([], dtype=str)
-        fam_arr = np.asarray([], dtype=str)
-        fname_arr = np.asarray([], dtype=str)
-        nname_arr = np.asarray([], dtype=str)
-
     out_npz.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        out_npz,
-        vecs=vecs_arr,
-        fam=fam_arr,
-        loc=loc_arr,
-        repo=repo_arr,
-        path=path_arr,
-        fname=fname_arr,
-        nname=nname_arr,
-        policy_json=np.asarray(json.dumps(asdict(pol)), dtype=str),
-    )
+    policy_json = json.dumps(asdict(pol))
+    vecs_list = [r[6] for r in kept_records]
+    fam_list = [r[2] for r in kept_records]
+    loc_list = [r[5] for r in kept_records]
+    repo_list = [r[0] for r in kept_records]
+    path_list = [r[1] for r in kept_records]
+    fname_list = [r[3] for r in kept_records]
+    nname_list = [r[4] for r in kept_records]
 
-    lang_counts = dict(sorted(collections.Counter(r[2] for r in kept_records).items()))
-    repos_kept = len({r[0] for r in kept_records})
+    np_mod = _try_import_numpy()
+    if np_mod is not None:
+        vecs_arr = (
+            np_mod.array(vecs_list, dtype=np_mod.uint16)
+            if vecs_list
+            else np_mod.zeros((0, len(SIGNAL_COLS)), dtype=np_mod.uint16)
+        )
+        np_mod.savez_compressed(
+            out_npz,
+            vecs=vecs_arr,
+            fam=np_mod.asarray(fam_list, dtype=str),
+            loc=np_mod.array(loc_list, dtype=np_mod.uint32),
+            repo=np_mod.asarray(repo_list, dtype=str),
+            path=np_mod.asarray(path_list, dtype=str),
+            fname=np_mod.asarray(fname_list, dtype=str),
+            nname=np_mod.asarray(nname_list, dtype=str),
+            policy_json=np_mod.asarray(policy_json, dtype=str),
+        )
+    else:
+        _save_npz_stdlib(
+            out_npz,
+            vecs=vecs_list,
+            fam=fam_list,
+            loc=loc_list,
+            repo=repo_list,
+            path=path_list,
+            fname=fname_list,
+            nname=nname_list,
+            policy_json=policy_json,
+        )
+
+    lang_counts = dict(sorted(collections.Counter(fam_list).items()))
     return AtlasBuildStats(
         preset=pol.preset,
         rows_scanned=len(raw_rows),
-        rows_kept=n_kept,
-        repos_kept=repos_kept,
+        rows_kept=len(kept_records),
+        repos_kept=len(set(repo_list)),
         dropped_test=dropped_test,
         dropped_vendor=dropped_vendor,
         dropped_generated=dropped_generated,
@@ -477,37 +649,72 @@ def load_atlas(npz_path: Path) -> BlastAtlas:
     """Load a compact `.npz` sidecar atlas without pickle deserialization."""
     if not npz_path.is_file():
         raise FileNotFoundError(f"Atlas sidecar not found: {npz_path}")
-    with np.load(npz_path, allow_pickle=False) as z:
+    np_mod = _try_import_numpy()
+    if np_mod is None:
+        return _load_npz_stdlib(npz_path)
+    with np_mod.load(npz_path, allow_pickle=False) as z:
         policy_raw = str(z["policy_json"].item()) if "policy_json" in z.files else "{}"
+        vecs_np = z["vecs"].astype(np_mod.uint16, copy=False)
         return BlastAtlas(
-            vecs=z["vecs"].astype(np.uint16, copy=False),
-            fam=z["fam"].astype(str, copy=False),
-            loc=z["loc"].astype(np.uint32, copy=False),
-            repo=z["repo"].astype(str, copy=False),
-            path=z["path"].astype(str, copy=False),
-            fname=z["fname"].astype(str, copy=False),
-            nname=z["nname"].astype(str, copy=False),
+            vecs=[tuple(int(x) for x in row) for row in vecs_np.tolist()],
+            fam=[str(x) for x in z["fam"].tolist()],
+            loc=[int(x) for x in z["loc"].tolist()],
+            repo=[str(x) for x in z["repo"].tolist()],
+            path=[str(x) for x in z["path"].tolist()],
+            fname=[str(x) for x in z["fname"].tolist()],
+            nname=[str(x) for x in z["nname"].tolist()],
             policy=json.loads(policy_raw),
+            _np_vecs=vecs_np,
         )
 
 
-def classify_mutation_operators(target_vec: np.ndarray, atlas_vec: np.ndarray) -> list[str]:
+def classify_mutation_operators(
+    target_vec: tuple[int, ...] | list[int], atlas_vec: tuple[int, ...] | list[int]
+) -> list[str]:
     """Evaluate composable multi-axis mutation operators between target and atlas twin."""
-    t = target_vec.astype(np.int32)
-    a = atlas_vec.astype(np.int32)
-    d = a - t  # positive means atlas twin has MORE of that signal than target
     ops: list[str] = []
-    if any(t[IDX[c]] == 0 and a[IDX[c]] > 0 for c in CURE_AXES):
+    if any(int(target_vec[IDX[c]]) == 0 and int(atlas_vec[IDX[c]]) > 0 for c in CURE_AXES):
         ops.append("defense-gain")
-    if d[IDX["def_sync_locks"]] > 0 or d[IDX["arch_concurrency"]] > 0:
+    if (
+        int(atlas_vec[IDX["def_sync_locks"]]) - int(target_vec[IDX["def_sync_locks"]]) > 0
+        or int(atlas_vec[IDX["arch_concurrency"]]) - int(target_vec[IDX["arch_concurrency"]]) > 0
+    ):
         ops.append("lock-gain")
-    if d[IDX["def_cleanup"]] > 0 and d[IDX["struct_branch"]] == 0:
+    if int(atlas_vec[IDX["def_cleanup"]]) - int(target_vec[IDX["def_cleanup"]]) > 0 and int(
+        atlas_vec[IDX["struct_branch"]]
+    ) == int(target_vec[IDX["struct_branch"]]):
         ops.append("leak-cure")
-    if int(d[IDX["struct_branch"]]) * int(d[IDX["bitwise_ops"]]) < 0:
+    d_br = int(atlas_vec[IDX["struct_branch"]]) - int(target_vec[IDX["struct_branch"]])
+    d_bw = int(atlas_vec[IDX["bitwise_ops"]]) - int(target_vec[IDX["bitwise_ops"]])
+    if d_br * d_bw < 0:
         ops.append("branch-bitwise")
-    if d[IDX["state_fragile_debt"]] != 0:
+    if int(atlas_vec[IDX["state_fragile_debt"]]) != int(target_vec[IDX["state_fragile_debt"]]):
         ops.append("warning-fossil")
     return ops
+
+
+def _l1_log1p_dists_for_indices(
+    atlas: BlastAtlas,
+    indices: list[int],
+    query_vec: tuple[int, ...],
+    cols: tuple[int, ...] | None = None,
+) -> list[float]:
+    np_mod = _try_import_numpy()
+    if np_mod is not None and atlas._np_vecs is not None:
+        sub = atlas._np_vecs[indices]
+        if cols is not None:
+            sub = sub[:, cols]
+            qv = np_mod.array([query_vec[c] for c in cols], dtype=np_mod.float32)
+        else:
+            qv = np_mod.array(query_vec, dtype=np_mod.float32)
+        dists = np_mod.abs(np_mod.log1p(sub.astype(np_mod.float32)) - np_mod.log1p(qv)).sum(axis=1)
+        return [float(x) for x in dists.tolist()]
+
+    if cols is None:
+        q_log = [math.log1p(x) for x in query_vec]
+        return [sum(abs(math.log1p(atlas.vecs[i][c]) - q_log[c]) for c in range(len(SIGNAL_COLS))) for i in indices]
+    q_log = [math.log1p(query_vec[c]) for c in cols]
+    return [sum(abs(math.log1p(atlas.vecs[i][c]) - q_log[pos]) for pos, c in enumerate(cols)) for i in indices]
 
 
 def query_twins(
@@ -524,58 +731,53 @@ def query_twins(
     """Mode A: Shared-lineage twin & patch-drift radar using 61-signal log1p L1."""
     if mutation_op not in MUTATION_OPERATORS:
         raise ValueError(f"Unknown mutation operator: {mutation_op!r} (expected one of {MUTATION_OPERATORS})")
-    if len(atlas.vecs) == 0:
+    if not atlas.vecs:
         return []
 
     target_rows = _fetch_function_rows(target_db, min_loc=min_loc)
-    atlas_l1 = np.log1p(atlas.vecs.astype(np.float32))
-    fam_indices: dict[str, np.ndarray] = {}
-    for f in np.unique(atlas.fam):
-        fam_indices[str(f)] = np.where(atlas.fam == f)[0]
+    fam_indices: dict[str, list[int]] = collections.defaultdict(list)
+    for i, f in enumerate(atlas.fam):
+        fam_indices[f].append(i)
 
     hits: list[TwinHit] = []
-    for trepo, tpath, tfam, tname, tloc, tvec_tuple in target_rows:
+    for trepo, tpath, tfam, tname, tloc, tvec in target_rows:
         if is_test_path(tpath):
             continue
-        tvec = np.array(tvec_tuple, dtype=np.uint16)
-        tnz = int(np.sum(tvec > 0))
+        tnz = sum(1 for x in tvec if x > 0)
         if tnz < min_nz:
             continue
         f_idx = fam_indices.get(tfam)
-        if f_idx is None or len(f_idx) == 0:
+        if not f_idx:
             continue
 
-        ql1 = np.log1p(tvec.astype(np.float32))
-        dists = np.abs(atlas_l1[f_idx] - ql1).sum(axis=1)
-        cand_local = np.where(dists <= max_l1)[0]
-        if len(cand_local) == 0:
-            continue
-        cand_local = cand_local[np.argsort(dists[cand_local])]
-
-        for loc_pos in cand_local:
-            ai = int(f_idx[loc_pos])
-            if exclude_same_repo and str(atlas.repo[ai]).lower() == trepo.lower():
+        dists = _l1_log1p_dists_for_indices(atlas, f_idx, tvec, cols=None)
+        ranked = sorted(
+            ((d, f_idx[pos]) for pos, d in enumerate(dists) if d <= max_l1),
+            key=lambda pair: pair[0],
+        )
+        for dist, ai in ranked:
+            if exclude_same_repo and atlas.repo[ai].lower() == trepo.lower():
                 continue
             ops = classify_mutation_operators(tvec, atlas.vecs[ai])
             if mutation_op != "any" and mutation_op not in ops:
                 continue
             deltas = {
-                c: int(atlas.vecs[ai, IDX[c]]) - int(tvec[IDX[c]])
+                c: int(atlas.vecs[ai][IDX[c]]) - int(tvec[IDX[c]])
                 for c in CURE_AXES
-                if int(atlas.vecs[ai, IDX[c]]) != int(tvec[IDX[c]])
+                if int(atlas.vecs[ai][IDX[c]]) != int(tvec[IDX[c]])
             }
             hits.append(
                 TwinHit(
-                    l1_distance=round(float(dists[loc_pos]), 4),
+                    l1_distance=round(float(dist), 4),
                     target_repo=trepo,
                     target_path=tpath,
                     target_func=tname,
                     target_loc=tloc,
                     target_nz=tnz,
-                    atlas_repo=str(atlas.repo[ai]),
-                    atlas_path=str(atlas.path[ai]),
-                    atlas_func=str(atlas.fname[ai]),
-                    atlas_loc=int(atlas.loc[ai]),
+                    atlas_repo=atlas.repo[ai],
+                    atlas_path=atlas.path[ai],
+                    atlas_func=atlas.fname[ai],
+                    atlas_loc=atlas.loc[ai],
                     lang_family=tfam,
                     matched_operators=ops,
                     defense_deltas=deltas,
@@ -599,72 +801,69 @@ def query_outliers(
     top: int = 25,
 ) -> list[OutlierHit]:
     """Mode B: Extreme high-complexity, zero-defense triage against curated same-lang peers."""
-    if len(atlas.vecs) == 0:
+    if not atlas.vecs:
         return []
 
     target_rows = _fetch_function_rows(target_db, min_loc=min_loc)
-    atlas_m52 = np.log1p(atlas.vecs[:, MASKED_IDX].astype(np.float32))
-    atlas_cures = (atlas.vecs[:, CURE_IDX] > 0).astype(np.float32)
-    atlas_loc = atlas.loc.astype(np.int32)
-    fam_indices: dict[str, np.ndarray] = {}
-    for f in np.unique(atlas.fam):
-        fam_indices[str(f)] = np.where(atlas.fam == f)[0]
+    fam_indices: dict[str, list[int]] = collections.defaultdict(list)
+    for i, f in enumerate(atlas.fam):
+        fam_indices[f].append(i)
 
     hits: list[OutlierHit] = []
-    for trepo, tpath, tfam, tname, tloc, tvec_tuple in target_rows:
+    for trepo, tpath, tfam, tname, tloc, tvec in target_rows:
         if is_test_path(tpath):
             continue
-        tvec = np.array(tvec_tuple, dtype=np.uint16)
         tbr = int(tvec[IDX["struct_branch"]])
         if tbr < min_branches:
             continue
         f_idx = fam_indices.get(tfam)
-        if f_idx is None or len(f_idx) == 0:
+        if not f_idx:
             continue
 
-        loc_ok = (atlas_loc[f_idx] <= 1.5 * tloc) & (tloc <= 1.5 * atlas_loc[f_idx])
-        if exclude_same_repo:
-            loc_ok = loc_ok & (np.char.lower(atlas.repo[f_idx]) != trepo.lower())
-        cand = f_idx[loc_ok]
+        cand = [
+            i
+            for i in f_idx
+            if atlas.loc[i] <= 1.5 * tloc
+            and tloc <= 1.5 * atlas.loc[i]
+            and (not exclude_same_repo or atlas.repo[i].lower() != trepo.lower())
+        ]
         if len(cand) < k_peers:
             continue
 
-        q52 = np.log1p(tvec[MASKED_IDX].astype(np.float32))
-        d52 = np.abs(atlas_m52[cand] - q52).sum(axis=1)
-        top_local = np.argpartition(d52, k_peers - 1)[:k_peers]
-        top_local = top_local[np.argsort(d52[top_local])]
-        peers = cand[top_local]
+        d52 = _l1_log1p_dists_for_indices(atlas, cand, tvec, cols=MASKED_IDX)
+        peers = [cand[pos] for pos, _ in sorted(enumerate(d52), key=lambda pair: pair[1])[:k_peers]]
 
-        peer_rates = atlas_cures[peers].mean(axis=0)
-        bg_rates = atlas_cures[cand].mean(axis=0)
-
-        for ci, cname in enumerate(CURE_AXES):
-            if tvec[IDX[cname]] == 0 and float(peer_rates[ci]) >= min_peer_rate:
-                pr = float(peer_rates[ci])
-                bg = float(bg_rates[ci])
-                lift = pr / max(bg, 0.01)
-                has_cure = [int(idx) for idx in peers if atlas_cures[idx, ci] > 0]
-                bp = has_cure[0] if has_cure else int(peers[0])
-                score = pr * lift * math.log1p(tbr)
-                hits.append(
-                    OutlierHit(
-                        triage_score=round(score, 4),
-                        target_repo=trepo,
-                        target_path=tpath,
-                        target_func=tname,
-                        target_loc=tloc,
-                        target_branches=tbr,
-                        lang_family=tfam,
-                        missing_axis=cname,
-                        peer_adoption_pct=round(pr * 100.0, 1),
-                        lang_loc_baseline_pct=round(bg * 100.0, 1),
-                        lift_over_lang_loc=round(lift, 2),
-                        blueprint_repo=str(atlas.repo[bp]),
-                        blueprint_path=str(atlas.path[bp]),
-                        blueprint_func=str(atlas.fname[bp]),
-                        blueprint_loc=int(atlas.loc[bp]),
-                    )
+        for cname in CURE_AXES:
+            c_col = IDX[cname]
+            if tvec[c_col] != 0:
+                continue
+            has_cure = [idx for idx in peers if atlas.vecs[idx][c_col] > 0]
+            pr = len(has_cure) / len(peers)
+            if pr < min_peer_rate:
+                continue
+            bg = sum(1 for idx in cand if atlas.vecs[idx][c_col] > 0) / len(cand)
+            lift = pr / max(bg, 0.01)
+            bp = has_cure[0] if has_cure else peers[0]
+            score = pr * lift * math.log1p(tbr)
+            hits.append(
+                OutlierHit(
+                    triage_score=round(score, 4),
+                    target_repo=trepo,
+                    target_path=tpath,
+                    target_func=tname,
+                    target_loc=tloc,
+                    target_branches=tbr,
+                    lang_family=tfam,
+                    missing_axis=cname,
+                    peer_adoption_pct=round(pr * 100.0, 1),
+                    lang_loc_baseline_pct=round(bg * 100.0, 1),
+                    lift_over_lang_loc=round(lift, 2),
+                    blueprint_repo=atlas.repo[bp],
+                    blueprint_path=atlas.path[bp],
+                    blueprint_func=atlas.fname[bp],
+                    blueprint_loc=atlas.loc[bp],
                 )
+            )
 
     hits.sort(key=lambda h: (-h.triage_score, h.target_path, h.target_func))
     return hits[:top]

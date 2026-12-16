@@ -15,10 +15,10 @@ import json
 import sqlite3
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 from gitgalaxy.cli import main as cli_main
+from gitgalaxy.tools.sensors import blast_atlas
 from gitgalaxy.tools.sensors.blast_atlas import (
     IDX,
     SIGNAL_COLS,
@@ -86,21 +86,84 @@ def test_build_atlas_outliers_curation_gates_and_roundtrip(tmp_path: Path) -> No
     db = tmp_path / "corpus.db"
     rows = [
         # Valid function
-        {"repo": "repoA", "path": "src/parser.py", "lang": "python", "func": "parse_packet", "loc": 60, "sigs": _rich_sigs(def_safety=2)},
+        {
+            "repo": "repoA",
+            "path": "src/parser.py",
+            "lang": "python",
+            "func": "parse_packet",
+            "loc": 60,
+            "sigs": _rich_sigs(def_safety=2),
+        },
         # Exact clone in another repo -> should be deduped in outliers preset
-        {"repo": "repoB", "path": "src/parser.py", "lang": "python", "func": "parse_packet", "loc": 60, "sigs": _rich_sigs(def_safety=2)},
+        {
+            "repo": "repoB",
+            "path": "src/parser.py",
+            "lang": "python",
+            "func": "parse_packet",
+            "loc": 60,
+            "sigs": _rich_sigs(def_safety=2),
+        },
         # Test path -> excluded
-        {"repo": "repoA", "path": "tests/test_parser.py", "lang": "python", "func": "test_parse", "loc": 60, "sigs": _rich_sigs()},
+        {
+            "repo": "repoA",
+            "path": "tests/test_parser.py",
+            "lang": "python",
+            "func": "test_parse",
+            "loc": 60,
+            "sigs": _rich_sigs(),
+        },
         # Vendor path -> excluded in outliers preset
-        {"repo": "repoA", "path": "vendor/lib/util.py", "lang": "python", "func": "vendor_util", "loc": 60, "sigs": _rich_sigs(arch_crypto=1)},
+        {
+            "repo": "repoA",
+            "path": "vendor/lib/util.py",
+            "lang": "python",
+            "func": "vendor_util",
+            "loc": 60,
+            "sigs": _rich_sigs(arch_crypto=1),
+        },
         # Generated path -> excluded
-        {"repo": "repoA", "path": "src/proto_pb2.py", "lang": "python", "func": "gen_msg", "loc": 60, "sigs": _rich_sigs(arch_ipc=1)},
+        {
+            "repo": "repoA",
+            "path": "src/proto_pb2.py",
+            "lang": "python",
+            "func": "gen_msg",
+            "loc": 60,
+            "sigs": _rich_sigs(arch_ipc=1),
+        },
         # Sparse function (nz < 5) -> excluded
-        {"repo": "repoA", "path": "src/tiny.py", "lang": "python", "func": "tiny_fn", "loc": 40, "sigs": {"struct_branch": 2, "state_flux": 1}},
+        {
+            "repo": "repoA",
+            "path": "src/tiny.py",
+            "lang": "python",
+            "func": "tiny_fn",
+            "loc": 40,
+            "sigs": {"struct_branch": 2, "state_flux": 1},
+        },
         # Repo cap test: 3 extra distinct funcs in repoC capped at 2
-        {"repo": "repoC", "path": "src/a.py", "lang": "python", "func": "alpha_worker", "loc": 55, "sigs": _rich_sigs(def_cleanup=1)},
-        {"repo": "repoC", "path": "src/b.py", "lang": "python", "func": "beta_worker", "loc": 58, "sigs": _rich_sigs(def_cleanup=2)},
-        {"repo": "repoC", "path": "src/c.py", "lang": "python", "func": "gamma_worker", "loc": 62, "sigs": _rich_sigs(def_cleanup=3)},
+        {
+            "repo": "repoC",
+            "path": "src/a.py",
+            "lang": "python",
+            "func": "alpha_worker",
+            "loc": 55,
+            "sigs": _rich_sigs(def_cleanup=1),
+        },
+        {
+            "repo": "repoC",
+            "path": "src/b.py",
+            "lang": "python",
+            "func": "beta_worker",
+            "loc": 58,
+            "sigs": _rich_sigs(def_cleanup=2),
+        },
+        {
+            "repo": "repoC",
+            "path": "src/c.py",
+            "lang": "python",
+            "func": "gamma_worker",
+            "loc": 62,
+            "sigs": _rich_sigs(def_cleanup=3),
+        },
     ]
     _create_scan_db(db, rows)
 
@@ -119,7 +182,7 @@ def test_build_atlas_outliers_curation_gates_and_roundtrip(tmp_path: Path) -> No
     atlas = load_atlas(out_npz)
     assert len(atlas.vecs) == 3
     assert atlas.policy["preset"] == "outliers"
-    assert set(atlas.fam.tolist()) == {"python"}
+    assert set(atlas.fam) == {"python"}
 
 
 def test_twins_preset_keeps_vendor_and_mutation_operators(tmp_path: Path) -> None:
@@ -172,13 +235,54 @@ def test_twins_preset_keeps_vendor_and_mutation_operators(tmp_path: Path) -> Non
 
 
 def test_classify_branch_bitwise_swap() -> None:
-    t = np.zeros(len(SIGNAL_COLS), dtype=np.uint16)
-    a = np.zeros(len(SIGNAL_COLS), dtype=np.uint16)
+    t = [0] * len(SIGNAL_COLS)
+    a = [0] * len(SIGNAL_COLS)
     t[IDX["struct_branch"]] = 6
     a[IDX["struct_branch"]] = 4
     a[IDX["bitwise_ops"]] = 3
     ops = classify_mutation_operators(t, a)
     assert "branch-bitwise" in ops
+
+
+def test_stdlib_npz_roundtrip_without_numpy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(blast_atlas, "_try_import_numpy", lambda: None)
+    corpus_db = tmp_path / "corpus.db"
+    target_db = tmp_path / "target.db"
+    atlas_npz = tmp_path / "stdlib_atlas.npz"
+    _create_scan_db(
+        corpus_db,
+        [
+            {
+                "repo": "libZ",
+                "path": "src/z.c",
+                "lang": "c",
+                "func": "inflate_block",
+                "loc": 64,
+                "sigs": _rich_sigs(def_safety=3),
+            }
+        ],
+    )
+    _create_scan_db(
+        target_db,
+        [
+            {
+                "repo": "appQ",
+                "path": "src/z.c",
+                "lang": "c",
+                "func": "inflate_block",
+                "loc": 64,
+                "sigs": _rich_sigs(def_safety=3),
+            }
+        ],
+    )
+    stats = build_atlas_from_db(corpus_db, atlas_npz, preset="twins")
+    assert stats.rows_kept == 1
+    atlas = load_atlas(atlas_npz)
+    assert atlas._np_vecs is None
+    hits = query_twins(atlas, target_db, max_l1=0.1, min_nz=8)
+    assert len(hits) == 1
+    assert hits[0].l1_distance == 0.0
+    assert hits[0].atlas_repo == "libZ"
 
 
 def test_query_outliers_reports_peer_rate_baseline_and_blueprint(tmp_path: Path) -> None:
@@ -243,11 +347,29 @@ def test_cli_blast_end_to_end_json(tmp_path: Path, capsys: pytest.CaptureFixture
     atlas_npz = tmp_path / "atlas.npz"
     _create_scan_db(
         corpus_db,
-        [{"repo": "libX", "path": "src/a.c", "lang": "c", "func": "decode_frame", "loc": 50, "sigs": _rich_sigs(def_safety=2)}],
+        [
+            {
+                "repo": "libX",
+                "path": "src/a.c",
+                "lang": "c",
+                "func": "decode_frame",
+                "loc": 50,
+                "sigs": _rich_sigs(def_safety=2),
+            }
+        ],
     )
     _create_scan_db(
         target_db,
-        [{"repo": "appY", "path": "src/a.c", "lang": "c", "func": "decode_frame", "loc": 50, "sigs": _rich_sigs(def_safety=2)}],
+        [
+            {
+                "repo": "appY",
+                "path": "src/a.c",
+                "lang": "c",
+                "func": "decode_frame",
+                "loc": 50,
+                "sigs": _rich_sigs(def_safety=2),
+            }
+        ],
     )
 
     assert cli_main(["blast", "build", str(corpus_db), "--out", str(atlas_npz), "--preset", "twins", "--json"]) == 0

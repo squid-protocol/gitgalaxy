@@ -374,6 +374,7 @@ nav:
         - 'Security Auditor (classifier removed)': "02-20-security-auditor.md"
         - 'SQLite Record Keeper': "02-21-record-keeper.md"
         - 'State Rehydrator': "02-22-state-rehydrator.md"
+        - 'BLAST Atlas & Twin Radar': "02-23-blast-atlas.md"
     - '3. Validation & Outlook':
         - 'Claim 1 (Search Strategies)': "03-01-claim-1-search-strategies.md"
         - 'Claim 2 (Explicitness)': "03-02-claim-2-explicitness.md"

@@ -495,12 +495,16 @@ def _web_forms(form: str, opts: dict[str, str | None], labels: list[str] | None)
     for o in (kind, "NAMELENGTH", "VALUE", "VALUELENGTH"):
         if not opts.get(o):
             raise ec.Unsupported(ec._rule(key, "required", o), [key])
+    # #8263 (X38): a READ takes the name as a constant, as the translator; VALUE, and READNEXT's areas, are written
+    name = ec._literal(opts[kind]) if form == "READ" else None
     for o in (kind, "VALUE"):
-        if ec._literal(opts[o]):
+        if ec._literal(opts[o]) is not None and (o == "VALUE" or name is None):
             raise ec.Unsupported(f"{key} {o} as a literal: a data area is the COBOL form", [key])
     lines = [item, f"MOVE {opts['NAMELENGTH']} TO GG-LEN", f"MOVE {opts['VALUELENGTH']} TO GG-NUM"]
-    args = [f"BY REFERENCE {opts[kind]}", f"BY VALUE LENGTH OF {opts[kind]}",
-            f"BY REFERENCE {opts['VALUE']}", f"BY VALUE LENGTH OF {opts['VALUE']}"]  # fmt: skip
+    named = [f"BY REFERENCE {opts[kind]}", f"BY VALUE LENGTH OF {opts[kind]}"]
+    if name is not None:
+        named = [f"BY CONTENT {opts[kind]}", f"BY VALUE {len(name)}"]
+    args = named + [f"BY REFERENCE {opts['VALUE']}", f"BY VALUE LENGTH OF {opts['VALUE']}"]
     if form == "READ":
         after = [
             "IF GG-RESP = 0 OR (GG-RESP = 22 AND GG-RESP2 = 5)",
@@ -508,7 +512,8 @@ def _web_forms(form: str, opts: dict[str, str | None], labels: list[str] | None)
             "END-IF",
         ]
         return lines + ec._call("GGCWRDP", args) + after + ec._resp(opts, True, labels)
-    after = ["IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5))",
+    after = ["IF GG-RESP = 0",
+             "    OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5))",
              f"    MOVE GG-LEN TO {opts['NAMELENGTH']}", f"    MOVE GG-NUM TO {opts['VALUELENGTH']}", "END-IF"]  # fmt: skip
     return lines + ec._call("GGCWRNX", args) + after + ec._resp(opts, True, labels)
 

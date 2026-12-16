@@ -855,7 +855,7 @@ def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bo
     COMMAREA through LINKAGE). Raises Unsupported naming each command it cannot model. #5119 (X56): an OS/VS COBOL
     program's BLL cells and SERVICE RELOAD are lowered first, as the det translator lowers them (det/bll.py; its
     COPY members found in `copy_dirs`), so GnuCOBOL runs the program the port was translated from."""
-    from gitgalaxy.tools.cobol_to_java.det import bll, hlasm
+    from gitgalaxy.tools.cobol_to_java.det import bll, cics, cics_web, hlasm
 
     if re.search(
         r"(?mi)^\S+\s+DFHEIENT\b", source
@@ -868,6 +868,7 @@ def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bo
         source = bll.lower_text(source, copy_dirs or [])
     except bll.Refused as e:
         raise Unsupported(str(e), ["BLL cells"]) from None
+    source = cics_web.drop_unread_docsize_text(source, [*(copy_dirs or []), cics.COPY])  # #8331 (X33), as det
     lines = source.splitlines()
     if any(
         len(ln) > 6 and ln[6] not in "*/" and re.search(r"(?i)\bWITH\s+DEBUGGING\s+MODE\b", ln[7:72]) for ln in lines

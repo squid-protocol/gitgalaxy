@@ -76,7 +76,9 @@ _CONDITIONAL = re.compile(
     r"(?<![A-Z0-9-])(?:AT\s+END|INVALID|EXCEPTION|OVERFLOW|SIZE\s+ERROR|END-OF-PAGE)(?![A-Z0-9-])"
 )
 # what may still follow a CALL's arguments: a phrase the inserted statements would split from it
-_CALL_TAIL = re.compile(r"\s*(?:RETURNING|GIVING|NOT\s|(?:ON\s+)?(?:EXCEPTION|OVERFLOW))(?![A-Z0-9-])")
+_CALL_TAIL = re.compile(r"(?:RETURNING|GIVING|NOT\s|(?:ON\s+)?(?:EXCEPTION|OVERFLOW))(?![A-Z0-9-])")
+# the blanks before either are skipped by finding the next non-blank: a leading `\s*` is quadratic under a search (ReDoS audit)
+_NON_BLANK = re.compile(r"\S")
 LE_POINT = "GGC-LE-POINT"  # the item a CEESGL's resume point is told in: 0, or the label's number
 LE_LABEL = "GGC-LE-LABEL-"  # the paragraph that starts at a SERVICE LABEL
 # #5119: a MOVE operand is a name, its OF / IN qualifiers and one parenthesised group (subscripts, or a reference
@@ -507,6 +509,12 @@ def plan(lines: list[Line], records: list, own: str, oracle: bool = False) -> Pl
     return out
 
 
+def _past_blanks(text: str, at: int) -> int:
+    """The first non-blank at or after `at`, else the end of `text`."""
+    m = _NON_BLANK.search(text, at)
+    return m.start() if m else len(text)
+
+
 def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool) -> list[tuple[int, int, str]]:
     """#11114 (register L8, ASSUMED): each `CALL 'CEE3SRP' ... SERVICE LABEL` as (start, end, replacement). The label
     becomes a paragraph of its own, after a CALL that notes the point's token; after each CEESGL a GO TO DEPENDING takes
@@ -546,17 +554,23 @@ def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool) -> li
                 )
         if re.search(rf"(?<![A-Z0-9-])(?:{LE_POINT}|{LE_LABEL}\d+)(?![A-Z0-9-])", text):
             raise refuse(m.start(), "the program declares the names the lowering uses")
-        end = re.compile(r"\s*\.").match(text, m.end())
+        dot = _past_blanks(text, m.end())
         item = before.group(2)
         if item == "OMITTED":
             raise refuse(m.start(), "CEE3SRP with an omitted resume_token, so no handler could name the point")
         out.append(
-            (m.start(), end.end() if end else m.end(), f"CALL 'GGCLESRP{n}' USING {item}.\n{LE_LABEL}{n}.\n    ")
+            (
+                m.start(),
+                dot + 1 if text.startswith(".", dot) else m.end(),
+                f"CALL 'GGCLESRP{n}' USING {item}.\n{LE_LABEL}{n}.\n    ",
+            )
         )
     if len(statements(_SRP_NAME)) != len(labels):
         raise refuse(labels[0].start(), "a CALL 'CEE3SRP' without its own SERVICE LABEL")
     signals = statements(_SGL)
-    if len(signals) != len(statements(_SGL_NAME)) or any(_CALL_TAIL.match(text, m.end()) for m in signals):
+    if len(signals) != len(statements(_SGL_NAME)) or any(
+        _CALL_TAIL.match(text, _past_blanks(text, m.end())) for m in signals
+    ):
         raise refuse(labels[0].start(), "a CALL 'CEESGL' of another form, which a resume could not be taken after")
     targets = " ".join(f"{LE_LABEL}{n}" for n in range(1, len(labels) + 1))
     jump = f"\n    CALL 'GGCLERES' USING {LE_POINT}\n    GO TO {targets}\n      DEPENDING ON {LE_POINT}\n    "

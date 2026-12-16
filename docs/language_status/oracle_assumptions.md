@@ -4030,7 +4030,7 @@ fresh. CUSTCTRL (239), CRDTAGY1 and the 23 unmeasured CBSA programs are open.
   not say when a SET takes effect or whether it outlives the task, so an unformatted terminal RECEIVE after a SET in the same
   task is refused, and so is a RECEIVE MAP while the task's view is UCTRAN (IBM upper-cases typed input then; not
   modelled). A RECEIVE MAP with the view NOUCTRAN or TRANIDONLY (BNK1CCS RM010 SETs NOUCTRAN first) takes the recorded
-  input as typed (ASSUMED, #6271). A SET is the task's view only (the harness does not carry it to a later task). The UCTRANST of a
+  input as typed (ASSUMED, #6271). A SET is the task's view only (the harness does not carry it to a later task). The UCTRANST a successful SET leaves on the terminal is compared at the task's end (`UCTRANST-LEFT`, #9630), an abended one's too (ASSUMED: an abend does not back the SET out). The UCTRANST of a
   terminal other than the task's is refused (its TYPETERM is not stated). Every other option of the two commands is
   refused with a reason.
 - **DFHVALUE(name)** in a program the stub runs is replaced by IBM's CVDA number (det/cvda.py, generated from the API

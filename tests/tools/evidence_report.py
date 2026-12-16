@@ -650,8 +650,9 @@ def level_of(p: dict[str, Any], bars: dict[str, float]) -> tuple[str, list[str]]
 LEVEL_CAPS: dict[tuple[str, str], tuple[str, str]] = {
     ("example-health-apis", "hcprestw.cbl"): (
         "L3",
-        "held below L4 (evidence policy sections 4 and 11; owner, 2026-12-12, #9631): HCP1BU01, which it LINKs, LINKs "
-        "LGUCDB01 and LGSTSQ, which the estate does not hold",
+        "held below L4 (evidence policy sections 4 and 11; #9631, #11192): HCP1BU01, which it LINKs, LINKs LGUCDB01 and "
+        "LGSTSQ, which the estate does not hold; cics-genapp's copies may be borrowed, but LGUCDB01 and the LGUCVS01 it "
+        "LINKs do not yet translate whole in this estate",
     ),
     ("example-health-apis", "hcmrestw.cbl"): (
         "L3",

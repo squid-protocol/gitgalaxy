@@ -34,6 +34,12 @@
       "commarea": null,
       "terminal": "HC74 Z",
       "why": "takes the EVALUATE arm no crucible scenario reaches: a mode no WHEN names (falls through)"
-    }
+    },
+    {"name": "counter-query-invreq-fit", "commarea": null, "terminal": "HC74 F", "faults": [{"cmd": "QUERY-COUNTER", "nth": 1, "resp": "INVREQ", "resp2": 303}, {"cmd": "QUERY-COUNTER", "nth": 2, "resp": "INVREQ", "resp2": 304}, {"cmd": "QUERY-COUNTER", "nth": 3, "resp": "INVREQ", "resp2": 306}], "why": "The first three QUERY COUNTERs of the fit mode fail (INVREQ), so the GET COUNTER, GET DCOUNTER and last QUERY DCOUNTER after each are the only writers of the value the next breadcrumb shows"},
+    {"name": "counter-define-invreq-big", "commarea": null, "terminal": "HC74 B", "faults": [{"cmd": "DEFINE-COUNTER", "nth": 3, "resp": "INVREQ", "resp2": 302}], "why": "The third DEFINE DCOUNTER finds no space in the pool (INVREQ 302): B5 logs RESP and RESP2"},
+    {"name": "counter-query-invreq-dup", "commarea": null, "terminal": "HC74 D", "faults": [{"cmd": "QUERY-COUNTER", "nth": 2, "resp": "INVREQ", "resp2": 303}], "why": "The QUERY COUNTER of HCNSP2 fails (INVREQ), so the following QUERY DCOUNTER is the only writer of the value D8 logs"},
+    {"name": "send-text-invreq", "aid": "DFHENTER", "commarea": null, "terminal": "HC74 F", "faults": [{"cmd": "SEND-TEXT", "nth": 1, "resp": "INVREQ", "resp2": 200}], "why": "SEND TEXT answers INVREQ with no HANDLE CONDITION: the task abends at the planned command"},
+    {"name": "recv-eoc-lutype2", "commarea": null, "terminal": "HC74 F", "device": "LUTYPE2", "why": "RECEIVE on an LU2 terminal answers EOC, ignored by default with no HANDLE CONDITION: the program carries on"},
+    {"name": "counter-getd-invreq-fit", "commarea": null, "terminal": "HC74 F", "faults": [{"cmd": "GET-COUNTER", "nth": 2, "resp": "INVREQ", "resp2": 301}], "why": "GET DCOUNTER fails INVREQ: F5 logs its RESP and RESP2"}
   ]
 }

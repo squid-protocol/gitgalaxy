@@ -72,6 +72,8 @@ the program text).
 seed columns, not #8225); HCV1PL01 gains `inquire-visit-select-fails` (HCIVDB01 SELECT -904 makes HCV1BI01 return 98), 19/20 net
 branches. Open: HCMAPL01 `WHEN 70` at line 179 (9/10; no callee sets 70, but `branch_solver.py` reports a witness, so no infeasible
 entry) and HCV1PL01 `52:true` (needs an incoming COMMAREA: the java-facade refuses one for a program with no DFHCOMMAREA).
+*Since closed:* HCMAPL01's `WHEN 70` is stated infeasible (family C, 9/9 net) and HCV1PL01 takes `52:true` with a
+raw-bytes COMMAREA (#8317, 20/20 net); see "L4 count".
 
 *Threshold add (#9631).* HCATDB01's `130:true` (`EIBCALEN` under 18, return '98') is stated infeasible (family G): every
 such COMMAREA makes line 108 read `CA-PATIENT-ID` past `EIBCALEN` first, which the oracle refuses (register X23). It is
@@ -91,6 +93,14 @@ from recorded measurements with no new proofs. "Net branches" leaves out the rev
 | HCTRESTW | L3 | 12/12 | 19/21 | two outcomes are open: it LINKs HCT1BU01, whose source is in no corpus |
 
 The reasons are set out under "Not here".
+
+## L4 count (#9631)
+
+*2026-12-16.* The published evidence report (`generated` branch `2ca61924f4`, translator commit `3a1822beb9`) reads, of
+29 programs: **L4 25**, L3 3 (HCMRESTW, HCPRESTW, HCTRESTW), L0 1 (HCP1BU01), L5 0, none stale. Of the eight programs
+#9631 named, five are at L4 and three at L3. This is a snapshot with no new proofs; re-read the current counts
+(`summary.histogram`) with
+`python tests/tools/generated_branch.py show docs/language_status/evidence_report/example-health-apis/report.json`.
 
 ## Not here
 
@@ -116,10 +126,13 @@ The reasons are set out under "Not here".
   `LEVEL_CAPS` in `tests/tools/evidence_report.py`), as it does HCPRESTW.
 * L3 and L4 work (paragraph and branch coverage) for these programs is a later slice of #8121. HCT1PL01 gained PF3,
   PF12, CLEAR and MAPFAIL scenarios and now runs every paragraph; its one open branch (`EIBCALEN > 0`) is a harness
-  limit (a `layout_only` COMMAREA cannot state an incoming COMMAREA), not an infeasible outcome. HCM1PL01's medication
+  limit (a `layout_only` COMMAREA cannot state an incoming COMMAREA), not an infeasible outcome (*since closed:* #8317
+  drives it, 18/18 net). HCM1PL01's medication
   list cannot be run by the oracle: `HCIMDB01` stores `CA-MEDICATIONS (n)` while the `OCCURS 0 TO 50 DEPENDING ON`
   count is still 0, which GnuCOBOL refuses (register X8). Levels are read from the generated report, not this page.
   HCM1BI01 gained one-row patients with frequency '1' to '4' and a zero-count scenario, so its `EVALUATE CA-FREQUENCY` arms run.
+  *Since:* HCM1PL01 reads L4, with the four outcomes that need a listed medication stated undefined by IBM (family U),
+  not proven.
 * **The grouping is closed.** Every eligible program sits in one family above and every family has landed. What is
   left of #8121 is not case data: the REST success paths (code or the owner ruling), `det/hfp.py` for the DTO
-  Double / Float programs (#8076), and the L3 / L4 climb.
+  Double / Float programs (#8076), and the L3 / L4 climb. *Since:* #8121 and #8076 are closed; see "L4 count" for where the climb stands.

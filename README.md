@@ -538,7 +538,7 @@ Commands guaranteed with `--offline`:
 - the three supply-chain commands (`vault_sentinel`, `import_policy_gate`, `binary_anomaly_detector`);
 - the two log scanners (`pii_leak_hunter`, `log_scanner`);
 - the ETL unpacker and the microservice slicer (`cobol_etl_unpacker`, `cobol_microservice_slicer`);
-- the `gitgalaxy` sensor subcommands (`reach`, `libsurface`, `activity`, `change`) and the API network map
+- the `gitgalaxy` sensor subcommands (`reach`, `libsurface`, `activity`, `change`, `blast`) and the API network map
   (`full_api_network_map`);
 - the cobol_to_java forges and guardrail (`cobol_to_java_api_contract_forge`, `cobol_to_java_spring_forge`,
   `cobol_to_java_service_forge`, `cobol_to_java_guardrail`), the test forge, the batch harness and proof reach

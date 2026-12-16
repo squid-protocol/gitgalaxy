@@ -165,6 +165,8 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
                         "resp2": int(kv["resp2"])})  # fmt: skip
         elif verb == "DELAYED":  # #9630 (X4, X18): the root task's total DELAY time, as CicsTask.waitedMillis
             out.append({"event": "DELAYED", "millis": int(dict(a.split("=", 1) for a in args.split())["millis"])})
+        elif verb == "UCTRANST-LEFT":  # #9630 (X26): the terminal's UCTRANST after a SET, as CicsTask.uctranstLeft
+            out.append({"event": "UCTRANST-LEFT", "uctranst": dict(a.split("=", 1) for a in args.split())["uctranst"]})
         elif verb == "CHILD":  # #4950: a RUN TRANSID child the task's wait dispatched, its events as a whole
             kv = dict(a.split("=", 1) for a in args.split() if "=" in a)
             out.append({"event": "CHILD", "child": kv["child"], "transid": kv["transid"],
@@ -213,7 +215,7 @@ def _link_as_compared(e: dict[str, Any]) -> dict[str, Any]:
 
 
 _STATE_EVENTS = frozenset(
-    {"COMMAREA", "CONTAINERS", "DELAYED", "DLI-DBS", "MQ-QUEUES"}
+    {"COMMAREA", "CONTAINERS", "DELAYED", "DLI-DBS", "MQ-QUEUES", "UCTRANST-LEFT"}
 )  # end-state snapshots, not commands
 
 
@@ -368,6 +370,8 @@ def compare_events(
             bad += equivalence_mq.compare(c, j)
         if c["event"] == "DELAYED" and int(c["millis"]) != int(j["millis"]):  # #9630: the total DELAY time, both ways
             bad.append({"field": "millis", "cobol": c["millis"], "java": j["millis"]})
+        if c["event"] == "UCTRANST-LEFT" and c["uctranst"] != j["uctranst"]:  # #9630 (X26): the terminal, both ways
+            bad.append({"field": "uctranst", "cobol": c["uctranst"], "java": j["uctranst"]})
         if c["event"] == "CONTAINERS":  # #4270 (X24): the channel's name and every container's bytes, both ways
             if c.get("channel") != j.get("channel"):
                 bad.append({"field": "channel", "cobol": c.get("channel"), "java": j.get("channel")})

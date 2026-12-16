@@ -1194,30 +1194,6 @@
    ]
   },
   {
-   "id": "cf7868438a",
-   "op": "CON",
-   "line": 576,
-   "before": "int[] term19 = task.planned(\"SET-TERMINAL\", \"-\"); if (term19[0] == 0) term19 = task.setUctranst(\"ZZZZ\".strip(), 450);",
-   "after": "int[] term19 = task.planned(\"SET-TERMINAL\", \"-\"); if (term19[0] == 0) term19 = task.setUctranst(\"ZZZZ\".strip(), 451);",
-   "verdict": "harness-gap",
-   "reason": "SET TERMINAL('ZZZZ') UCTRANST 450 becomes 451: when the task's own terminal is ZZZZ this leaves another UCTRANST on the terminal, which the next task sees; the harness does not compare the terminal's final UCTRANST",
-   "tried": [
-    "bad-cvda-unplanned",
-    "bare-transid",
-    "deedit-last-log-ioerr",
-    "deedit-log-ioerr",
-    "entered-with-commarea",
-    "lengerr-log-ioerr",
-    "own-terminal-zzzz",
-    "own-terminal-zzzz-bad-cvda",
-    "send-text-invreq",
-    "terminal-faults-early",
-    "terminal-nouctran",
-    "uctranst-fail-log-ioerr",
-    "uctranst-log-ioerr"
-   ]
-  },
-  {
    "id": "53932d351b",
    "op": "DEL",
    "line": 590,

@@ -5,18 +5,18 @@
  "case": "cruc-pc-immediate-l",
  "entry": {
   "program": "PCIMML",
-  "commit": "527df60265d8c121122a22d5ae0df99dcc2f1842+uncommitted",
-  "date": "2026-12-15",
+  "commit": "25e7b945ce08c50de3d686010a10fcfd4346f164+uncommitted",
+  "date": "2026-12-16",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 161,
-  "out_of_scope": 6,
+  "out_of_scope": 5,
   "chosen": 161,
   "coverage": "proven on 19 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 73,
+   "killed": 72,
    "timeout": 0,
-   "survived": 86,
+   "survived": 87,
    "stillborn": 2,
    "error": 0,
    "pending": 0
@@ -27,7 +27,6 @@
    "03cbeb8466",
    "0422940f12",
    "0470fcba7b",
-   "0519c5d303",
    "072de13487",
    "0a470ab87b",
    "1070fded8e",
@@ -108,6 +107,14 @@
     "line": 42,
     "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
     "after": "public static final String COBOLRT_VERSION = \"X.1.0\";"
+   },
+   {
+    "id": "ef2e3c4be1",
+    "op": "LIT",
+    "file": "service/PcimmlService.java",
+    "line": 43,
+    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
    },
    {
     "id": "e05624cce8",
@@ -462,6 +469,14 @@
     "after": "/* f2_WS_RESP2 = 0L; */"
    },
    {
+    "id": "0519c5d303",
+    "op": "DEL",
+    "file": "service/PcimmlService.java",
+    "line": 156,
+    "before": "caBack = () -> { };",
+    "after": "/* caBack = () -> { }; */"
+   },
+   {
     "id": "44cdb6c1d2",
     "op": "DEL",
     "file": "service/PcimmlService.java",
@@ -590,6 +605,14 @@
     "after": "switch (task.aid() != null ? \"\" : task.aid()) {"
    },
    {
+    "id": "674c2c6b34",
+    "op": "CON",
+    "file": "service/PcimmlService.java",
+    "line": 170,
+    "before": ".typed(PcimmlDfhcommarea.class, 8, (dto, area) -> in_PcimmlDfhcommarea(dto, area, 0), (dto, area) -> fill_PcimmlDfhcommarea(dto, area, 0))",
+    "after": ".typed(PcimmlDfhcommarea.class, 9, (dto, area) -> in_PcimmlDfhcommarea(dto, area, 0), (dto, area) -> fill_PcimmlDfhcommarea(dto, area, 0))"
+   },
+   {
     "id": "6b122e41d5",
     "op": "CON",
     "file": "service/PcimmlService.java",
@@ -620,6 +643,14 @@
     "line": 187,
     "before": "Cobol.swapNumprocPfd(pfdBefore);",
     "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
+   },
+   {
+    "id": "0fc168be22",
+    "op": "CON",
+    "file": "service/PcimmlService.java",
+    "line": 216,
+    "before": "protected int paragraphCount() { return 1; }",
+    "after": "protected int paragraphCount() { return 2; }"
    },
    {
     "id": "311a097183",
@@ -764,45 +795,21 @@
     "line": 257,
     "before": "return 1;",
     "after": "return 2;"
-   },
-   {
-    "id": "ef2e3c4be1",
-    "op": "LIT",
-    "file": "service/PcimmlService.java",
-    "line": 43,
-    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
-    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
-   },
-   {
-    "id": "0fc168be22",
-    "op": "CON",
-    "file": "service/PcimmlService.java",
-    "line": 216,
-    "before": "protected int paragraphCount() { return 1; }",
-    "after": "protected int paragraphCount() { return 2; }"
-   },
-   {
-    "id": "674c2c6b34",
-    "op": "CON",
-    "file": "service/PcimmlService.java",
-    "line": 170,
-    "before": ".typed(PcimmlDfhcommarea.class, 8, (dto, area) -> in_PcimmlDfhcommarea(dto, area, 0), (dto, area) -> fill_PcimmlDfhcommarea(dto, area, 0))",
-    "after": ".typed(PcimmlDfhcommarea.class, 9, (dto, area) -> in_PcimmlDfhcommarea(dto, area, 0), (dto, area) -> fill_PcimmlDfhcommarea(dto, area, 0))"
    }
   ],
   "inputs": {
    "port": "cce7ee537c536a5234b89f35a9bfdbb2a30fa3e57c0ce85c5c4ab680efbeede2",
-   "runtime": "1d701c99bee0d5e2fc6d312e492fce441afa90d887b33aa9defe11d262ce9c9d",
-   "generator": "9fc98d3e44e9225fd96655093d47fa83ea481c4b8c902fc152b5269442fc84d1",
+   "runtime": "95398c03de915b857fcef2bd7ccd84cf0bc46bd6c5e1ceb5489ed4337b4546eb",
+   "generator": "3e4add0cfba3b03e99f7b2ec49cf4aada1ab267651590d2c4cfa061e3c9e8ce3",
    "case": "7b5031f7b969637a31f32f406d5f18485058bddfb7fb4a3cd13519944780a201",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "4587bb1b224f9f21999aecf208d3a4770e0bd96e4054cd3f171ab122f98f4117",
-   "oracle": "a916a1ff4ce6184fe3c8e81cb44eee2c80cb146873afb2008c52ac5ce1e5a810",
-   "survivors": "86f213e5a8ae2dad4dfbdb0abc015e33850e996ac2a61ffcbb20c385d84291a9"
+   "harness": "3b8374b6767888a6388e7a89735e389c80db60885390e70427634e1521909ca5",
+   "oracle": "92f963322afef713649f9d7feb18d81149dcb0202ba5f63bea820bede569e4d6",
+   "survivors": "f92bac2e4b9854c08731d277a381182d6baacd587c443dac342ed82f3ccd94e3"
   },
   "components": {
    "generator": {
-    "generator:core": "d678c30079f98ac5c864add001ca1b15ad6aa701c6de24aeb3a8f4c879dbc006",
+    "generator:core": "8fea2cfaa96f8c2b4e509e37559d4dec52f431df3dfb919db737dbdc70d647ee",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "2c25cea092a11bf76ab7bcccd9e70641d647d84f1ed4a0b6ad5ae18d32596b4d",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -827,8 +834,8 @@
     "generator:det/source": "a1c62d111cd8453c59ae9021efea98b81de45f81dbabd5ea0fdc79a409d7972c"
    },
    "harness": {
-    "harness:cics": "3ed38414bc06cb5d642001e7ebd1b28fb1e713f455a859619447ae245b0c3643",
-    "harness:core": "d6a1eecb6cd8ffcc273dc049d00243cf170291bbcb887468f61baae9475b7f16"
+    "harness:cics": "771c9ddf7ac4f37998435ed6a0b83c82098cf07716c846ce31da761b6d28162a",
+    "harness:core": "d971e9246dd79c16fd40c55d1e756fa5ae406c67aa955bb72e9ab44c5c85f628"
    },
    "oracle": {
     "oracle:cics-stub": "a1f4e4e4ea2f935ec7ef5a6199f8e7cac474d4ba70877d52d7b27e72292a0422",
@@ -836,14 +843,6 @@
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
-  "every": "0175318836 0184becd8f 022a0c60cd 02921010a3 0297802139 03cbeb8466 0422940f12 0470fcba7b 0519c5d303 072de13487 0a470ab87b 0bcea7480f 0d384b7021 0fc168be22 1070fded8e 1137375ad7 1412604331 14e75206a1 1a3cad458c 1a79c912e5 1aa1710a5b 1af526f89c 1b035b6cae 1b4f702baf 1b8efc64e7 1c0e3563d4 1c78514062 1c7b4f9c40 1ecdde8559 2022a0ae26 20e3596201 2397ea5b09 24207b9d80 24432e7c50 251bc68075 2a9c721d9d 2bd17a7602 2c9e23da9b 2cb62565ec 2d35fb47c1 311a097183 33c1b3939b 35aab615c1 36c6d17b59 3c830f1e77 3ca904ee0b 3ec39b2961 425c28a39b 435892fa38 440f58a512 443b646b51 44cdb6c1d2 44e74f87d4 451db5f032 48b295c1e2 4934ebcdfc 494d7ec675 4bcef40590 4bd1437952 4d10a8e54f 529b31406d 54864509e3 551c2d62cb 55215c0929 5668345cfe 5c71d03a70 5d06059c6d 5e09a94d3a 5fcdec9f85 61920f7f99 646a362c6f 66ea2e06d6 674c2c6b34 6b122e41d5 6bb8bde951 6cf27819fb 6d7522a1d1 70e0c615ec 718fb98c57 74eabaa675 7808800a55 7d22b9d4f9 7fdecf480f 8036a04f68 8306f8477d 83656f9a72 86dfc2609e 8830195830 89d279c01d 8b1b949ea7 8ba17132d9 90ece66a04 91f6293a57 9aaf0d186b 9d87e54902 9ecb819718 a1e54f046c a3cdb094f2 a596687858 a5d6429fdf a7461275f2 a88b46b7c8 a9bdd6a263 aa4762f6ae aa64c9ab89 aa7dd07461 ae2290b08c ae6879ddc4 aeb5a2bd2d afae92f3ef b041de5680 b0596a820d b14107a7fd b181b1deeb b21510090c b28318db92 b3cae6522f b3eeceeca9 b4eb9420c2 b5495312fc b6e8d3eb90 bab95b5c6d bb6b5f5e9f bc3e3e636f bd223f5b23 bfcd2e026e c1da03916a c5c625b7b1 c8d4164474 c9c21852e2 cd0ef32b05 cdf971a1c9 ce028725d2 ce2e8d47a4 cf4e259926 d0f499ea07 d13a94f5af d460437257 d6b7e6bd49 d6c4e17c43 d7e33bf1f4 db25f8f7a7 dc94dc22a7 dd83047b8a de0420ebe3 df675d2dfa e05624cce8 e88f684eb2 e8fed1bb5e e921581507 ecdcf95fda ed1c638c63 ef2e3c4be1 f104995348 f39119376b f523ad7ad2 f8931e1c6f fba8e07c08 fc904a4caa fd955c5fda ffe7dce062",
-  "refreshed": {
-   "from": "2026-12-15",
-   "survivors_rerun": 87,
-   "fresh": 0,
-   "stale": [
-    "case"
-   ]
-  }
+  "every": "0175318836 0184becd8f 022a0c60cd 02921010a3 0297802139 03cbeb8466 0422940f12 0470fcba7b 0519c5d303 072de13487 0a470ab87b 0bcea7480f 0d384b7021 0fc168be22 1070fded8e 1137375ad7 1412604331 14e75206a1 1a3cad458c 1a79c912e5 1aa1710a5b 1af526f89c 1b035b6cae 1b4f702baf 1b8efc64e7 1c0e3563d4 1c78514062 1c7b4f9c40 1ecdde8559 2022a0ae26 20e3596201 2397ea5b09 24207b9d80 24432e7c50 251bc68075 2a9c721d9d 2bd17a7602 2c9e23da9b 2cb62565ec 2d35fb47c1 311a097183 33c1b3939b 35aab615c1 36c6d17b59 3c830f1e77 3ca904ee0b 3ec39b2961 425c28a39b 435892fa38 440f58a512 443b646b51 44cdb6c1d2 44e74f87d4 451db5f032 48b295c1e2 4934ebcdfc 494d7ec675 4bcef40590 4bd1437952 4d10a8e54f 529b31406d 54864509e3 551c2d62cb 55215c0929 5668345cfe 5c71d03a70 5d06059c6d 5e09a94d3a 5fcdec9f85 61920f7f99 646a362c6f 66ea2e06d6 674c2c6b34 6b122e41d5 6bb8bde951 6cf27819fb 6d7522a1d1 70e0c615ec 718fb98c57 74eabaa675 7808800a55 7d22b9d4f9 7fdecf480f 8036a04f68 8306f8477d 83656f9a72 86dfc2609e 8830195830 89d279c01d 8b1b949ea7 8ba17132d9 90ece66a04 91f6293a57 9aaf0d186b 9d87e54902 9ecb819718 a1e54f046c a3cdb094f2 a596687858 a5d6429fdf a7461275f2 a88b46b7c8 a9bdd6a263 aa4762f6ae aa64c9ab89 aa7dd07461 ae2290b08c ae6879ddc4 aeb5a2bd2d afae92f3ef b041de5680 b0596a820d b14107a7fd b181b1deeb b21510090c b28318db92 b3cae6522f b3eeceeca9 b4eb9420c2 b5495312fc b6e8d3eb90 bab95b5c6d bb6b5f5e9f bc3e3e636f bd223f5b23 bfcd2e026e c1da03916a c5c625b7b1 c8d4164474 c9c21852e2 cd0ef32b05 cdf971a1c9 ce028725d2 ce2e8d47a4 cf4e259926 d0f499ea07 d13a94f5af d460437257 d6b7e6bd49 d6c4e17c43 d7e33bf1f4 db25f8f7a7 dc94dc22a7 dd83047b8a de0420ebe3 df675d2dfa e05624cce8 e88f684eb2 e8fed1bb5e e921581507 ecdcf95fda ed1c638c63 ef2e3c4be1 f104995348 f39119376b f523ad7ad2 f8931e1c6f fba8e07c08 fc904a4caa fd955c5fda ffe7dce062"
  }
 }

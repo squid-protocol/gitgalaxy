@@ -768,10 +768,11 @@ def sibling(case: str, sib: str, work: Path, jobs: int) -> int:
 
 
 def renew_siblings(entry: dict[str, Any], verdicts: dict[str, list[dict[str, Any]]]) -> list[str]:
-    """Re-judge the recorded sibling kills (#6166) on the moved sibling cases: `verdicts` is {sibling: mutation.py results
-    for its recorded `killed` ids}. A sibling whose every kill still kills gets its fingerprint renewed in `entry`
-    (in place); the ids that no longer die on it are returned as `sibling:id` (the sibling stopped killing them: the
-    entry's kill claim is wrong, so the sibling stays stale and the refresh fails)."""
+    """Take the re-judged sibling kills (#6166): `verdicts` is {sibling: mutation.py results for its recorded `killed`
+    ids}. A sibling whose every kill still kills gets its fingerprint renewed in `entry` (in place); the ids that no
+    longer die on it are returned as `sibling:id` (the entry's kill claim is wrong: the sibling is left stale and the
+    refresh fails). A lost kill on a sibling whose case.json did not move (the port did, #11153) loses its fingerprint,
+    or the next refresh would find nothing stale."""
     lost: list[str] = []
     for name, results in sorted(verdicts.items()):
         rec = entry["siblings"][name]
@@ -779,20 +780,31 @@ def renew_siblings(entry: dict[str, Any], verdicts: dict[str, list[dict[str, Any
         bad = [i for i in rec["killed"] if got.get(i) not in ("killed", "timeout")]
         if bad:
             lost += [f"{name}:{i}" for i in bad]
+            if rec["case"] == fingerprints(name)["case"]["sha256"]:
+                rec["case"] = ""
             continue
         rec["case"] = fingerprints(name)["case"]["sha256"]
         rec["date"] = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     return lost
 
 
-def rejudge_siblings(entry: dict[str, Any], port: Path, work: Path, jobs: int | None = None) -> list[str]:
-    """Run the recorded kills of each moved sibling case against the case's det port; see `renew_siblings`."""
+def siblings_to_rejudge(entry: dict[str, Any], port_moved: bool) -> list[str]:
+    """The sibling cases whose recorded kills must be run again: all of them when the case's det port moved (a kill is
+    a claim about that port, #11153: the change can make a mutant equivalent), else those whose case.json moved."""
+    if port_moved:
+        return sorted(entry.get("siblings") or {})
+    return [tag.removeprefix("sibling:") for tag in sibling_moved(entry)]
+
+
+def rejudge_siblings(
+    entry: dict[str, Any], port: Path, work: Path, names: list[str], jobs: int | None = None
+) -> list[str]:
+    """Run the recorded kills of each of the `names` sibling cases against the case's det port; see `renew_siblings`."""
     import mutation as mu
 
     n_jobs = jobs if jobs is not None else _default_jobs()
     verdicts: dict[str, list[dict[str, Any]]] = {}
-    for tag in sibling_moved(entry):
-        name = tag.removeprefix("sibling:")
+    for name in names:
         ids = set(entry["siblings"][name]["killed"])
         res = mu.run(name, work / name / "rejudge", n_jobs, None, entry["seed"], set(mu.OPERATORS), None, False, False,
                      port=port, files=FILES, select=lambda ms, ids=ids: [m for m in ms if m.id in ids],
@@ -1053,9 +1065,11 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
         info = drifted(entry, now)
         own = [m for m in moved if not m.startswith("sibling:")]  # (a moved sibling re-judges its own kills below)
         again = [s["id"] for s in entry.get("survived", [])] if own else []
-        need = (len(again) + len(fresh)) * SECONDS_PER_MUTANT
-        if budget_min is not None and (fresh or again) and time.monotonic() - start + need >= budget_min * 60:
-            print(f"{case}: left for the next run: re-running {len(again) + len(fresh)} mutant(s) (~{need / 60:.0f} min) "
+        siblings = siblings_to_rejudge(entry, not same_port)
+        kills = sum(len(entry["siblings"][s]["killed"]) for s in siblings)
+        need = (len(again) + len(fresh) + kills) * SECONDS_PER_MUTANT
+        if budget_min is not None and (fresh or again or kills) and time.monotonic() - start + need >= budget_min * 60:
+            print(f"{case}: left for the next run: re-running {len(again) + len(fresh) + kills} mutant(s) (~{need / 60:.0f} min) "
                   f"does not fit what is left of the budget of {budget_min:g} min")  # fmt: skip
             return 0, True, None
         if fresh or again:
@@ -1086,10 +1100,14 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
             if res.get("coverage"):
                 merged["coverage"] = res["coverage"]
             entry = merged
-        lost = rejudge_siblings(entry, port, work, jobs=n_jobs) if sibling_moved(entry) else []
+        try:
+            lost = rejudge_siblings(entry, port, work, siblings, jobs=n_jobs)
+        except SystemExit as e:  # the det port is not proven on the sibling case: its kills cannot be judged
+            print(f"{case}: {e}")
+            return 1, False, None
         for i in lost:
             print(
-                f"{case}: sibling kill {i} no longer dies on the moved sibling case: re-run `run {case}`, then "
+                f"{case}: sibling kill {i} no longer dies: re-run `run {case}`, then "
                 f"`sibling {case} <sibling>` (`sibling` alone only judges survivors)"
             )
         case_rc = 1 if lost else 0

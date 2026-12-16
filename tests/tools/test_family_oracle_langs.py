@@ -147,3 +147,66 @@ def test_go_decorators_are_pragmas_above_and_struct_tags_inside(src, want):
 def test_rust_io_reads_type_path_calls_inside_a_macro_argument_9340(src, want):
     """A macro's arguments are a token tree to the grammar; the call inside `assert_ok!(..)` still opens the socket."""
     assert _count("rust", src, "f", "io") == want
+
+
+_KT_IMPORTS = """
+import io.kotest.matchers.should
+import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.junit.Assert
+import org.junit.jupiter.api.Test
+import org.mockito.Mockito.`when` as whenever
+import org.mockito.BDDMockito.then
+"""
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("body", "want"),
+    [
+        ("@Test fun f() {}", 1),
+        ("@org.junit.Test fun f() {}", 1),
+        ("@[Test BeforeEach] fun f() {}", 2),
+        ("@Test(timeout = 5) fun `f`() {}", 1),
+        ("fun f(@Mock a: A) {}", 1),
+        ("fun f(@param:Mock a: A) {}", 1),
+        ('fun f() { x should startWith("a"); a?.shouldBe(1) }', 2),
+        ("fun f() { kotlin.test.assertEquals(1, a) }", 1),
+        ('fun f() { assertEquals(1, a); assertFailsWith<E> { g() }; Assert.fail("x") }', 3),
+        ("fun f() { org.junit.jupiter.api.assertThrows<E> { g() } }", 1),
+        ("fun f() { assertThat(a).isEqualTo(b).isNotNull() }", 1),
+        ("fun f() { val m = mockk<A>(); every { m.x() } returns 1; verify(exactly = 1) { m.x() } }", 3),
+        ("fun f() { x shouldBe 1; y.shouldBe(2) }", 2),
+        ("fun f() { whenever(a.b()).thenReturn(1); then(a).should().b() }", 2),
+        ("fun f() { Assert.assertEquals(any(), Matchers.eq(1)) }", 1),
+        # not sites
+        ('fun f() { assert(a); check(a) { "x" }; require(a) }', 0),
+        ("fun f() { assertLockNotHeld(); a.assertEquals(1); verifyThing() }", 0),
+        ('fun f() { fail("x"); given(1); x shouldNotBe 1 }', 0),
+        ('fun f() { /* @Test assertEquals( */ val s = "mockk() x shouldBe 1" }', 0),
+    ],
+)
+def test_kotlin_oracle_counts_test_sites(body, want):
+    name = "f"
+    assert _count("kotlin", _KT_IMPORTS + body, name if "`f`" not in body else "`f`", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "name", "want"),
+    [
+        ("class A : TestCase() { fun testOne() {} }", "testOne", 1),
+        ('class A : TestCase() { fun setUp() { fail("x") } }', "setUp", 1),
+        ("class A : TestCase() { fun testOne(a: Int) {} }", "testOne", 0),
+        ("class A : TestCase() { fun testimony() {} }", "testimony", 0),
+        ("class A { fun testOne() {} }", "testOne", 0),
+        ("import a.b.Test\n@Test fun f() {}", "f", 0),
+        ("fun assertEquals(a: Int) {}\nfun f() { assertEquals(1) }", "f", 0),
+        ("import my.util.assertThat\nfun f() { assertThat(1) }", "f", 0),
+        ('import org.junit.Assert.*\nfun f() { fail("x") }', "f", 1),
+    ],
+)
+def test_kotlin_oracle_reads_junit3_methods_and_the_files_own_helpers(src, name, want):
+    assert _count("kotlin", src, name, "test") == want

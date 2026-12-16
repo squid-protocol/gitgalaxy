@@ -1,5 +1,5 @@
-"""#10912: under the idiomatic profile, (in)equality of a PIC X item with a literal or figurative constant is the
-text's `equals`, and with an item of its width `Arrays.equals` on their bytes."""
+"""#10912: under the idiomatic profile, (in)equality of an item of fixed width with a literal, or of an item with a
+figurative constant, is a test of its text, and of two PIC X items of one width `Arrays.equals` on their bytes."""
 
 from __future__ import annotations
 
@@ -45,21 +45,63 @@ def test_every_comparison_on_a_line_is_rewritten() -> None:
     assert count == 2 and "Cobol.compare" not in out
 
 
+SIZED = """    private final Field f7_S = Field.zoned(s_S, 0, 3, 0, true, false, true);
+    private final Field f8_O = Field.zoned(s_O, 0, 3, 0, true, false, false);
+
+    /** G's typed fields, packed into its bytes. */
+    private Field pack_f3_G() {
+        Cobol.putText(Field.alphanumeric(s_G, 0, 4, false), a, CS);
+        return f3_G;
+    }
+
+"""
+
+
+@pytest.mark.parametrize(
+    ("operand", "width"),
+    [
+        ("f2_N", 4),  # zoned number
+        ("f7_S", 4),  # zoned, its separate sign a byte of its own
+        ("f8_O", 3),  # zoned, its sign overpunched
+        ("f3_G", 4),  # group
+        ("f4_E", 4),  # numeric-edited
+        ("pack_f3_G()", 4),  # a group helper of --groups
+        ("f1_A.at(Cobol.num(f2_N, CS).intValue(), 4)", 4),
+        ("f3_G.at(1, 8).at(f(a, b), 4)", 4),
+        ("f1_A.ref(2, Integer.valueOf(2))", 2),
+        ("f1_A.ref(Cobol.num(f2_N, CS).intValue(), Integer.valueOf(3))", 3),
+        ("f1_A.ref(3, null)", 2),
+        ("f3_G.at(i, 45).ref(1, Integer.valueOf(5))", 5),
+    ],
+)
+@pytest.mark.parametrize(("test", "bang"), [("==", ""), ("!=", "!")])
+def test_equality_of_any_operand_of_fixed_width_with_a_literal_is_equals(
+    operand: str, width: int, test: str, bang: str
+) -> None:
+    before = f'{DECLS}{SIZED}        if (Cobol.compare({operand}, "A", CS) {test} 0) {{\n'
+    after = f'{DECLS}{SIZED}        if ({bang}Cobol.text({operand}, CS).equals("{"A".ljust(width)}")) {{\n'
+    assert IDIOM.plain_literal_equality(before) == (after, 1)
+
+
 @pytest.mark.parametrize(
     "expr",
     [
-        'Cobol.compare(f2_N, "0001", CS) == 0',  # numeric
-        'Cobol.compare(f3_G, "ABCD", CS) == 0',  # group
-        'Cobol.compare(f4_E, "   1", CS) == 0',  # numeric-edited
         'Cobol.compare(f9_X, "ABCD", CS) == 0',  # no declaration seen
-        'Cobol.compare(f1_A.at(1), "A", CS) == 0',
-        'Cobol.compare(f1_A.ref(1, 2), "A", CS) == 0',
+        'Cobol.compare(pack_f9_X(), "ABCD", CS) == 0',  # no helper seen
+        'Cobol.compare(f1_A.at(1), "A", CS) == 0',  # not a subscript as generated
+        'Cobol.compare(f1_A.ref(1, 2), "A", CS) == 0',  # length not the generated constant
+        'Cobol.compare(f1_A.ref(1, Integer.valueOf(Cobol.num(f2_N, CS).intValue())), "A", CS) == 0',
+        'Cobol.compare(f1_A.ref(Cobol.num(f2_N, CS).intValue(), null), "A", CS) == 0',  # to the end from where?
+        'Cobol.compare(f1_A.ref(1, Integer.valueOf(0)), "", CS) == 0',  # no bytes
+        'Cobol.compare(f1_A.ref(1, Integer.valueOf(2)), "ABC", CS) == 0',  # longer than the part
+        'Cobol.compare(f1_A.raw(), "A", CS) == 0',  # not a view
         'Cobol.compare(f1_A, "ABCDE", CS) == 0',  # longer than the item
         'Cobol.compare(f1_A, "A\\u0000", CS) == 0',  # an escape
-        'Cobol.compare(f1_A, "é", CS) == 0',  # not ASCII
-        'Cobol.compare(f1_A, "A", CS, COLL) == 0',  # collating sequence
-        'Cobol.compare(f1_A, "A", CS) > 0',
-        'Cobol.compare(f1_A, "A", CS) <= 0',
+        'Cobol.compare(f1_A, "\u00e9", CS) == 0',  # not ASCII
+        "Cobol.compare(f2_N, DC_1, CS) == 0",  # a numeric comparison is by value
+        'Cobol.compare(f3_G, "A", CS, COLL) == 0',  # collating sequence
+        'Cobol.compare(f3_G, "A", CS) > 0',
+        'Cobol.compare(f3_G, "A", CS) <= 0',
     ],
 )
 def test_everything_else_keeps_the_runtime(expr: str) -> None:
@@ -209,6 +251,8 @@ COBOL = """       IDENTIFICATION DIVISION.
            IF WS-LEFT NOT = WS-RIGHT MOVE "4" TO WS-OUT END-IF
            IF WS-GROUP = LOW-VALUES MOVE "5" TO WS-OUT END-IF
            IF WS-CODE(2:2) NOT = SPACES MOVE "6" TO WS-OUT END-IF
+           IF WS-GROUP = "ABCD" MOVE "7" TO WS-OUT END-IF
+           IF WS-CODE(2:2) = "B" MOVE "8" TO WS-OUT END-IF
            GOBACK.
 """
 
@@ -223,7 +267,7 @@ def test_translation_rewrites_only_in_the_idiomatic_profile(tmp_path: Path, idio
     assert ("Cobol.compare(" in res.java) is not idiomatic
     assert ("Cobol.compareFigurative(" in res.java) is not idiomatic
     if idiomatic:
-        assert res.stats["idiomatic"]["literal_equals"] == 2  # the IF and the 88-level condition-name
+        assert res.stats["idiomatic"]["literal_equals"] == 4  # the IF, the 88-level condition-name, the group, the part
         assert res.stats["idiomatic"]["figurative_equals"] == 3  # the item, the group, the reference modification
         assert res.stats["idiomatic"]["field_equals"] == 1
         assert "!(java.util.Arrays.equals(" in res.java
@@ -317,6 +361,37 @@ public class Diff {
                             boolean old = Cobol.compareFigurative(v, fig, cs) == 0;
                             if (old != Cobol.text(v, cs).matches(regex)) {
                                 throw new AssertionError(name + " " + fig + " byte " + b + " at " + at);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // any view of fixed width against a literal no longer than it
+        for (String name : new String[] {"ISO-8859-1", "IBM037", "IBM1047", "UTF-8"}) {
+            Charset cs = Cobol.recordCharset(Charset.forName(name));
+            Storage s = new Storage(8);
+            Field[] views = {
+                Field.group(s, 0, 3),
+                Field.zoned(s, 0, 3, 0, false, false, false),
+                Field.zoned(s, 0, 2, 0, true, false, true),
+                Field.zoned(s, 0, 3, 1, true, false, false),
+                Field.alphanumeric(s, 0, 8, false).ref(3, 3),
+                Field.alphanumeric(s, 0, 8, false).ref(6, null),
+                Field.alphanumeric(s, 0, 3, false).at(2, 3),
+            };
+            for (Field v : views) {
+                for (String lit : new String[] {"", "0", "00", "ISA", "{}"}) {
+                    String padded = (lit + "   ").substring(0, 3);
+                    for (int at = 0; at < s.bytes.length; at++) {
+                        for (int b = 0; b < 256; b++) {
+                            java.util.Arrays.fill(s.bytes, (byte) 0);
+                            byte[] want = padded.getBytes(cs);
+                            System.arraycopy(want, 0, s.bytes, v.offset(), 3);
+                            s.bytes[at] = (byte) b;
+                            boolean old = Cobol.compare(v, lit, cs) == 0;
+                            if (v.length() != 3 || old != Cobol.text(v, cs).equals(padded)) {
+                                throw new AssertionError(name + " '" + lit + "' byte " + b + " at " + at);
                             }
                         }
                     }

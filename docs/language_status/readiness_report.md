@@ -13,8 +13,8 @@ the charter in `definition_of_done.md`. Counts only; a level is an evidence leve
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 33 |
-| L5 mutants accounted for | 9 |
+| L4 branch coverage | 32 |
+| L5 mutants accounted for | 10 |
 
 - translated whole: 42 / 44 (95%); with holes: 2; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -261,17 +261,15 @@ Era evidence (programs by latest era a tell reaches):
 
 era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 
-### Rules to land (7 gap classes; top 7, the `cics_census.py blockers` order)
+### Rules to land (5 gap classes; top 5, the `cics_census.py blockers` order)
 
 | rank | rule (gap class) | makes whole alone | one rule away | touched | era mix of the alone-set |
 |---|---|---|---|---|---|
 | 1 | <name> ADDRESS OF <name>: not an item of <name> or LINKAGE | 0 | 0 | 1 | - |
-| 2 | CEEHDLR: registering an LE user condition handler is not modelled | 0 | 0 | 1 | - |
-| 3 | CEEHDLU: unregistering an LE user condition handler is not modelled | 0 | 0 | 1 | - |
-| 4 | EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (…) is not modelled | 0 | 0 | 1 | - |
-| 5 | EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (…): the resume  | 0 | 0 | 1 | - |
-| 6 | EXEC CICS SOAPFAULT CREATE | 0 | 0 | 1 | - |
-| 7 | SET TO ENTRY: procedure / function pointers are not modelled | 0 | 0 | 1 | - |
+| 2 | CALL CEEHDLR: the token TOKEN is not a N-byte data item | 0 | 0 | 1 | - |
+| 3 | EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (…) is not modelled | 0 | 0 | 1 | - |
+| 4 | EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (…): the resume  | 0 | 0 | 1 | - |
+| 5 | SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY '…': | 0 | 0 | 1 | - |
 
 ### Proof blockers (5 programs translated whole, 5 with no proof gap; top 0 of 0 classes, `proof_blockers.py` statistics)
 
@@ -295,7 +293,7 @@ era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 | X20 | MATCHED (REFUSED where the region cannot decide) | CICS | 1 | 1 |
 | X47 | ASSUMED (REFUSED where IBM is silent) | CICS | 1 | 1 |
 | X52 | ASSUMED (REFUSED where IBM is silent) | CICS | 1 | 1 |
-| X65 | REFUSED | CICS | 1 | 1 |
+| X84 | ASSUMED | CICS | 1 | 1 |
 
 ## example-health-apis
 
@@ -306,8 +304,8 @@ era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 | L0 inventoried | 1 |
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
-| L3 paragraph coverage | 2 |
-| L4 branch coverage | 26 |
+| L3 paragraph coverage | 3 |
+| L4 branch coverage | 25 |
 | L5 mutants accounted for | 0 |
 
 - translated whole: 28 / 29 (97%); with holes: 0; refused: 1
@@ -329,12 +327,13 @@ era 0: 0, era 1: 2, era 2: 24, era 3: 0, era 4: 3, era none: 0
 |---|---|---|---|---|---|
 | 1 | missing copybook LGCMAREA (refuses the whole program: upper bound) | 1 | 0 | 1 | era 2: 1 |
 
-### Proof blockers (28 programs translated whole, 26 with no proof gap; top 2 of 2 classes, `proof_blockers.py` statistics)
+### Proof blockers (28 programs translated whole, 25 with no proof gap; top 3 of 3 classes, `proof_blockers.py` statistics)
 
 | rank | what stops the proof | alone | one gap away | touched |
 |---|---|---|---|---|
 | 1 | coverage: branch outcomes below the bar | 1 | 0 | 1 |
-| 2 | held below LN (evidence policy sections N and N; owner, N-N-N, #N): HCPNBUN, which it LINKs, LINKs LGUCDBN and | 1 | 0 | 1 |
+| 2 | held below LN (evidence policy section N, callee holes, #N; #N): it LINKs HCMNBAN and HCMNBUN, which the estat | 1 | 0 | 1 |
+| 3 | held below LN (evidence policy sections N and N; owner, N-N-N, #N): HCPNBUN, which it LINKs, LINKs LGUCDBN and | 1 | 0 | 1 |
 
 ### Missing inputs
 

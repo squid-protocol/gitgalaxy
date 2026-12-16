@@ -1,5 +1,5 @@
 {
- "commit": "ff2d4db5c",
+ "commit": "3f8d998dc",
  "components": {
   "capabilities": {
    "groups": [
@@ -724,11 +724,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 5933,
-     "closed": 9,
-     "closed_caught": 2594,
-     "closed_survived": 1817,
+     "closed": 10,
+     "closed_caught": 2667,
+     "closed_survived": 1875,
      "equivalent": 2211,
-     "l5": 9,
+     "l5": 10,
      "measured": 25,
      "mutants": 28724,
      "programs": 44,
@@ -844,30 +844,30 @@
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 6126,
-     "closed": 6,
-     "closed_caught": 838,
-     "closed_survived": 941,
+     "caught": 6209,
+     "closed": 8,
+     "closed_caught": 958,
+     "closed_survived": 1070,
      "equivalent": 4336,
-     "l5": 6,
+     "l5": 8,
      "measured": 69,
      "mutants": 32796,
      "programs": 139,
-     "raw_pct": 31.2,
+     "raw_pct": 31.6,
      "ready": 0,
      "sampled": 19877,
      "sampled_pct": 60.6,
-     "survived": 13537,
+     "survived": 13465,
      "unreachable": 353
     }
    },
    "total": {
     "caught": 16565,
-    "closed": 28,
-    "closed_caught": 5808,
-    "closed_survived": 4742,
+    "closed": 29,
+    "closed_caught": 5881,
+    "closed_survived": 4800,
     "equivalent": 7777,
-    "l5": 28,
+    "l5": 29,
     "measured": 75,
     "mutants": 92183,
     "programs": 158,
@@ -915,7 +915,7 @@
   },
   "4": {
    "l2_plus": 23,
-   "l4_plus": 21,
+   "l4_plus": 20,
    "programs": 24
   },
   "none": {
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-15T23:53:56Z",
+  "as_of": "2026-12-16T00:02:10Z",
   "core": {
    "closed": 281,
    "open": 13,
@@ -1600,6 +1600,14 @@
     "issue": null,
     "kind": "open",
     "level": "L3",
+    "program": "HCMRESTW",
+    "why": "15 of 15 branch outcomes run (100.0%); L4 needs all"
+   },
+   {
+    "estate": "example-health-apis",
+    "issue": null,
+    "kind": "open",
+    "level": "L3",
     "program": "HCPRESTW",
     "why": "21 of 21 branch outcomes run (100.0%); L4 needs all"
    },
@@ -1626,14 +1634,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 9,
+    "l5": 10,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 33,
-     "L5": 9
+     "L4": 32,
+     "L5": 10
     },
     "netted": {
      "infeasible_netted": 157,
@@ -2164,15 +2172,15 @@
    "example-health-apis": {
     "l2_plus": 28,
     "l2_plus_pct": 96.6,
-    "l4_plus": 26,
-    "l4_plus_pct": 89.7,
+    "l4_plus": 25,
+    "l4_plus_pct": 86.2,
     "l5": 0,
     "levels": {
      "L0": 1,
      "L1": 0,
      "L2": 0,
-     "L3": 2,
-     "L4": 26,
+     "L3": 3,
+     "L4": 25,
      "L5": 0
     },
     "netted": {
@@ -2319,14 +2327,14 @@
     "l2_plus_pct": 61.2,
     "l4_plus": 85,
     "l4_plus_pct": 61.2,
-    "l5": 6,
+    "l5": 8,
     "levels": {
      "L0": 3,
      "L1": 51,
      "L2": 0,
      "L3": 0,
-     "L4": 79,
-     "L5": 6
+     "L4": 77,
+     "L5": 8
     },
     "netted": {
      "infeasible_netted": 23,
@@ -2341,16 +2349,16 @@
   "total": {
    "l2_plus": 154,
    "l2_plus_pct": 97.5,
-   "l4_plus": 152,
-   "l4_plus_pct": 96.2,
-   "l5": 28,
+   "l4_plus": 151,
+   "l4_plus_pct": 95.6,
+   "l5": 29,
    "levels": {
     "L0": 4,
     "L1": 0,
     "L2": 0,
-    "L3": 2,
-    "L4": 124,
-    "L5": 28
+    "L3": 3,
+    "L4": 122,
+    "L5": 29
    },
    "netted": {
     "infeasible_netted": 504,

@@ -1,0 +1,89 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCFPAR",
+ "program_source": "cases/condition-handling/hc-fetch-child/src/HCFPAR.cbl",
+ "copy_dirs": [],
+ "transid": "HCFT",
+ "clock": "2026/10/01 10:30:15.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "programs": [
+  {
+   "program": "HCFCHD",
+   "program_source": "cases/condition-handling/hc-fetch-child/src/HCFCHD.cbl"
+  },
+  {
+   "program": "HCFCHA",
+   "program_source": "cases/condition-handling/hc-fetch-child/src/HCFCHA.cbl"
+  }
+ ],
+ "transactions": [
+  "HCFD",
+  "HCFE",
+  "HCFT"
+ ],
+ "child_programs": {
+  "HCFD": "HCFCHD",
+  "HCFE": "HCFCHA"
+ },
+ "notes": "cics-crucible condition-handling / hc-fetch-child (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the parent with its two RUN TRANSID children linked. Modes that wait on HCFD (which writes a TS queue, refused in a dispatched child, X18) run only where a planned fault keeps the child from being dispatched. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "child-abend",
+   "commarea": null,
+   "terminal": "HCFT A",
+   "why": "RUN HCFE CHILD, FETCH CHILD: NORMAL, COMPSTATUS ABEND, ABCODE HCFX"
+  },
+  {
+   "name": "bad-token",
+   "commarea": null,
+   "terminal": "HCFT B",
+   "why": "FETCH ANY with no children (INVREQ 52), FETCH CHILD of a token never issued (INVREQ 50)"
+  },
+  {
+   "name": "unknown-mode",
+   "commarea": null,
+   "terminal": "HCFT X",
+   "why": "a mode no WHEN names (no OTHER): SEND TEXT and RETURN"
+  },
+  {
+   "name": "fetch-any-nothing",
+   "commarea": null,
+   "terminal": "HCFT Y",
+   "faults": [
+    {
+     "cmd": "FETCH-ANY",
+     "nth": 1,
+     "resp": "NOTFND",
+     "resp2": 1,
+     "why": "the first FETCH ANY takes no child (X18)"
+    },
+    {
+     "cmd": "FETCH-ANY",
+     "nth": 2,
+     "resp": "NOTFND",
+     "resp2": 1,
+     "why": "nor does the second"
+    }
+   ],
+   "why": "both FETCH ANY answer a planned NOTFND 1, so none takes the child: the token differs from RUN's and the child is never dispatched"
+  },
+  {
+   "name": "delay-invreq",
+   "commarea": null,
+   "terminal": "HCFT F",
+   "faults": [
+    {
+     "cmd": "DELAY",
+     "nth": 1,
+     "resp": "INVREQ",
+     "resp2": 4,
+     "why": "the DELAY fails; no RESP on it"
+    }
+   ],
+   "why": "DELAY INVREQ planned (X72), no RESP / HANDLE: AEIP before the child is dispatched"
+  }
+ ]
+}

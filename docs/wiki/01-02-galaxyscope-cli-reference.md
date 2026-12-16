@@ -83,6 +83,7 @@ Gates are off by default. A gate that trips makes the scan exit `1` after every 
 | `--shadow-patch-detected` | A manual flag: you assert that a shadow patch happened. GitGalaxy compares no hashes or versions. When set, every file with `file_impact` above 0.5 gets an alert ("SHADOW PATCH (manually asserted ...)"). It assigns no threat class, no score and no `is_ml_threat`, and it works without a model (`gitgalaxy/security/security_auditor.py`). |
 | `--shadow-patch-base REF` | Real shadow-patch detection against a git ref (#8431): a tracked file whose content changed since `REF` while the `version` of its nearest `package.json`, `pyproject.toml` (`[project]`) or `Cargo.toml` stayed the same is recorded in its `telemetry["shadow_patch"]`. No report or database output carries that field yet, and an `--incremental` scan does not run the check. It needs no model and assigns no threat class or score (`gitgalaxy/security/shadow_patch.py`). |
 | `--spec-alignment` | Measures and reports the Spec Alignment vector. Off by default; only useful if your code carries spec tags. |
+| `--include-vendor` | Includes source-level vendored directories (`vendor/`, `third_party/`, `thirdparty/`, `3rdparty/`, and directories flagged by `VendorDirectoryDetector`) in the scan for Structural Fingerprint Search (SFS) security auditing. Build outputs, VCS metadata, virtualenvs, and package-manager install trees (`.git`, `node_modules`, `venv`, `build`, `dist`) remain excluded. |
 
 ### Mainframe and estate inputs
 

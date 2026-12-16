@@ -399,6 +399,7 @@ nav:
         - 'Binary Anomaly Detector': "04-05-binary-anomaly-detector.md"
         - 'PII Leak Hunter': "04-06-pii-leak-hunter.md"
         - 'Log Scanner': "04-07-log-scanner.md"
+        - 'Structural Fingerprint Search': "04-08-structural-fingerprint-search.md"
     - '5. Legacy Modernization':
         - 'Legacy Refraction Controller': "05-01-legacy-refraction-controller.md"
         - 'Spring Boot Scaffolding': "05-02-spring-boot-scaffolding.md"

@@ -77,6 +77,21 @@ entry) and HCV1PL01 `52:true` (needs an incoming COMMAREA: the java-facade refus
 such COMMAREA makes line 108 read `CA-PATIENT-ID` past `EIBCALEN` first, which the oracle refuses (register X23). It is
 not claimed that z/OS stops there.
 
+## L2 on the health programs (#9631)
+
+*2026-12-15.* The owner accepted the #9631 item "L2 on the health programs" as done with three of these four programs
+still below L4. The levels are those of the published evidence report (`generated` branch, `2ef3596978`), a snapshot
+from recorded measurements with no new proofs. "Net branches" leaves out the reviewed infeasible outcomes.
+
+| program | level | paragraphs | net branches | why not higher |
+|---|---|---|---|---|
+| HCM1PL01 | L4 | 11/11 | 8/8 | n/a |
+| HCMRESTW | L3 | 10/12 | 15/15 | LINKs HCM1BA01 and HCM1BU01, which the estate does not hold |
+| HCPRESTW | L3 | 12/12 | 21/21 | its LINK target HCP1BU01 LINKs the absent LGUCDB01 and LGSTSQ |
+| HCTRESTW | L3 | 12/12 | 19/21 | two outcomes are open: it LINKs HCT1BU01, whose source is in no corpus |
+
+The reasons are set out under "Not here".
+
 ## Not here
 
 * **HCP1BU01** (patient update): out of scope as a program in the ladder (it does not build as published: `LGCMAREA` is

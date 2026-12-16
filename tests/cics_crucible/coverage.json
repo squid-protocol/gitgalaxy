@@ -1291,7 +1291,19 @@
   "gt-web-send-notfnd/GTWNFS": {
    "live": 1,
    "outcomes": 4,
-   "scenarios": {}
+   "scenarios": {
+    "send": {
+     "units": [
+      "MAIN-PARA"
+     ],
+     "outcomes": [
+      "46:false",
+      "46:true",
+      "62:false",
+      "62:true"
+     ]
+    }
+   }
   },
   "gt-web-server-receive/GTWRECV": {
    "live": 1,
@@ -1361,7 +1373,22 @@
   "gt-web-write-header/GTWWHL": {
    "live": 1,
    "outcomes": 7,
-   "scenarios": {}
+   "scenarios": {
+    "send": {
+     "units": [
+      "MAIN-PARA"
+     ],
+     "outcomes": [
+      "48:WHEN@49",
+      "48:WHEN@51",
+      "48:WHEN@53",
+      "48:WHEN@55",
+      "48:none",
+      "63:false",
+      "63:true"
+     ]
+    }
+   }
   },
   "hc-abend-cancel/HCABCN": {
    "live": 2,

@@ -2476,10 +2476,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "442745044f290bfceffe19725ac8e058e853b4fe",
+   "sha": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
    "translator": {
     "files": 225,
-    "sha256": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
+    "sha256": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
    }
   },
   "sweeps": {}
@@ -4019,20 +4019,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 4,
-    "chosen": 273,
+    "accounted": 1,
+    "chosen": 271,
     "current": true,
-    "det_port": "raw 46% (124/268 caught; 273 of 273 mutants, seed 0); 140 of 144 survivors unaccounted",
-    "killed": 124,
+    "det_port": "raw 46% (123/266 caught; 271 of 271 mutants, seed 0); 142 of 143 survivors unaccounted",
+    "killed": 123,
     "l5": false,
-    "mutants": 273,
-    "score": 0.4627,
+    "mutants": 271,
+    "score": 0.4624,
     "stale_inputs": [],
-    "survived": 144,
-    "unaccounted": 140
+    "survived": 143,
+    "unaccounted": 142
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 46% (124/268 caught; 273 of 273 mutants, seed 0); 140 of 144 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 46% (123/266 caught; 271 of 271 mutants, seed 0); 142 of 143 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -4929,8 +4929,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe",
+   "python tests/tools/cics_census.py survey --baseline --sha 3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 3a1822beb9e8d0a67acd05a043e70a345bef42e1",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -4951,13 +4951,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "442745044f290bfceffe19725ac8e058e853b4fe",
+   "sha": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
    "translator": {
     "files": 225,
-    "sha256": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
+    "sha256": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
    }
   },
-  "translator_commit": "442745044f290bfceffe19725ac8e058e853b4fe",
+  "translator_commit": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5000,6 +5000,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
+  "fingerprint": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
  }
 }

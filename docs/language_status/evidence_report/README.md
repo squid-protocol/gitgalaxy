@@ -12,15 +12,15 @@ These files are derived output, published on the `generated` branch and not comm
 
 | estate | programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 32 | 10 |
+| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 36 | 6 |
 | [cics-async-api-credit-card-application-example](cics-async-api-credit-card-application-example/report.md) | 10 | 0 | 0 | 0 | 0 | 3 | 7 |
-| [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 23 | 8 |
-| [cics-crucible](cics-crucible/report.md) | 139 | 3 | 51 | 0 | 0 | 77 | 8 |
+| [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 25 | 6 |
+| [cics-crucible](cics-crucible/report.md) | 139 | 3 | 51 | 0 | 0 | 75 | 10 |
 | [cics-genapp](cics-genapp/report.md) | 31 | 0 | 0 | 0 | 0 | 31 | 0 |
 | [dbb-mortgage-application](dbb-mortgage-application/report.md) | 6 | 1 | 0 | 0 | 0 | 5 | 0 |
 | [example-health-apis](example-health-apis/report.md) | 29 | 1 | 0 | 0 | 3 | 25 | 0 |
 | [zecs](zecs/report.md) | 7 | 0 | 0 | 0 | 0 | 3 | 4 |
-| total | 297 | 7 | 51 | 0 | 3 | 199 | 37 |
+| total | 297 | 7 | 51 | 0 | 3 | 203 | 33 |
 
 ## Non-burned estates
 

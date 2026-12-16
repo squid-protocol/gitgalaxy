@@ -10,8 +10,11 @@ module derives the part of that contract the translator and the COBOL source alr
   statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, each USING
   argument with its BY mode, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
   and its FROM source: SYSIN, the date, day or time, ...), CANCEL (one per program named) and each FUNCTION CURRENT-DATE
-  (a read of the run's clock). An Assembler source is read as written (its lowered lines do not number like the
-  source), and no COBOL CALL, ACCEPT, CANCEL or FUNCTION is read from it;
+  (a read of the run's clock); the file verbs (OPEN and CLOSE one per file, READ, WRITE, REWRITE, DELETE, START),
+  SORT / MERGE and their RELEASE / RETURN (an in-memory table SORT is no effect), how the program ends (STOP RUN,
+  GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names RETURN-CODE. An Assembler
+  source is read as written (its lowered lines do not number like the source), and none of the COBOL statements is read
+  from it (only its EXEC blocks, FILE-CONTROL and DISPLAY);
 - ``quirks``: byte-exact behaviour the port reproduces on purpose, from a curated file, each with its COBOL line and a
   case that compares it. A quirk whose quoted line no longer matches the source is refused by name;
 - ``rulings``: the owner rulings that apply to the program, from a register;
@@ -36,9 +39,9 @@ from typing import Any
 from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
-from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS
+from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -61,6 +64,15 @@ _TOKEN = re.compile(r"""(?:NX|BX|[XNZGB])?(?:'[^'\n]*'?|"[^"\n]*"?)|[()]|\.(?!\S
 # the words that end a CALL's argument list: the next statement, or a phrase of this one or of an enclosing one
 _CALL_ENDS = _STATEMENT_WORDS | {".", "ON", "OVERFLOW", "EXCEPTION", "RETURNING", "GIVING", "THEN", "XML", "JSON",
                                  "ALLOCATE", "FREE", "INVOKE", "GENERATE", "INITIATE", "TERMINATE", "SERVICE"}  # fmt: skip
+# a file verb's operands end as a CALL's arguments do, and at a condition phrase written without AT
+_IO_ENDS = _CALL_ENDS | {"END", "END-OF-PAGE", "EOP"}
+_FILE_VERBS = ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "DELETE", "START", "RELEASE", "RETURN")
+_OPEN_MODES = ("INPUT", "OUTPUT", "I-O", "EXTEND")
+# OPEN / CLOSE options (reserved words, so never a file's name)
+_FILE_OPTIONS = {"WITH", "NO", "REWIND", "LOCK", "REVERSED", "REEL", "UNIT", "FOR", "REMOVAL"}
+_RELATION = {"=", ">", "<", ">=", "<=", "EQUAL", "GREATER", "LESS", "THAN", "OR", "TO", "NOT"}
+# the words a statement that names RETURN-CODE starts at (the rest of _STATEMENT_WORDS only goes inside one)
+_VERBS = _STATEMENT_WORDS - {"ELSE", "NOT", "AT", "INVALID", "NEXT"}
 
 
 def _joined(bodies: list[str]) -> tuple[str, list[int]]:
@@ -210,28 +222,166 @@ def _cancel_effects(line: int, words: list[str], upper: list[str], i: int) -> li
     return out
 
 
+def _ends(upper: list[str], i: int) -> bool:
+    return i >= len(upper) or upper[i] in _IO_ENDS or upper[i].startswith("END-")
+
+
+def _file_list(verb: str, line: int, words: list[str], upper: list[str], i: int) -> list[dict[str, Any]]:
+    """One effect for each file the OPEN or CLOSE whose first word is token `i` names."""
+    out: list[dict[str, Any]] = []
+    mode = None
+    while i < len(words) and (upper[i] in _OPEN_MODES or not _ends(upper, i)):
+        if upper[i] in _OPEN_MODES:
+            mode = upper[i]
+        elif upper[i] not in _FILE_OPTIONS:
+            entry = {"kind": verb.lower(), "line": line, "file": upper[i]}
+            out.append({**entry, "mode": mode} if verb == "OPEN" else entry)
+        i += 1
+    return out
+
+
+def _file_effect(verb: str, line: int, words: list[str], upper: list[str], i: int) -> dict[str, Any]:
+    """The READ / WRITE / REWRITE / DELETE / START / RELEASE / RETURN whose file or record is token `i`."""
+    target, i = _operand(words, upper, i)
+    record = verb in ("WRITE", "REWRITE", "RELEASE")
+    effect: dict[str, Any] = {"kind": verb.lower(), "line": line, ("record" if record else "file"): target.upper()}
+    # NEXT is READ's phrase here, not the start of NEXT SENTENCE
+    while not _ends(upper, i) or (upper[i : i + 1] == ["NEXT"] and upper[i + 1 : i + 2] != ["SENTENCE"]):
+        word = upper[i]
+        if word in ("NEXT", "PREVIOUS"):
+            effect["direction"] = word
+        elif word in ("INTO", "FROM"):
+            effect[word.lower()], i = _operand(words, upper, i + 1)
+            continue
+        elif word in ("BEFORE", "AFTER"):
+            start = i
+            while not _ends(upper, i):
+                i += 1
+            effect["advancing"] = " ".join(upper[start:i])
+            continue
+        elif word == "KEY":
+            i += 1 + (upper[i + 1 : i + 2] == ["IS"])
+            start = i
+            while i < len(words) and upper[i] in _RELATION:
+                i += 1
+            if i > start:
+                effect["relation"] = " ".join(upper[start:i])
+            effect["key"], i = _operand(words, upper, i)
+            continue
+        i += 1
+    return effect
+
+
+def _end_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[str, Any] | None:
+    """The program end at token `i` (GOBACK, STOP RUN, EXIT PROGRAM), a STOP literal's operator message, or None
+    (a paragraph's or a PERFORM's EXIT)."""
+    verb, after = upper[i], upper[i + 1] if i + 1 < len(upper) else ""
+    if verb == "STOP" and after != "RUN":
+        return {"kind": "operator", "line": line, "literal": words[i + 1] if after else ""}
+    if verb == "EXIT" and after != "PROGRAM":
+        return None
+    effect: dict[str, Any] = {"kind": "end", "line": line, "verb": verb if verb == "GOBACK" else f"{verb} {after}"}
+    i += 1 if verb == "GOBACK" else 2
+    if i < len(words) and upper[i] in ("RETURNING", "GIVING"):
+        effect["returning"], _ = _operand(words, upper, i + 1)
+    return effect
+
+
+def _statement_span(upper: list[str], i: int, body: int) -> tuple[int, int]:
+    """The first token of the statement that holds token `i` and the one after its last."""
+    first = i
+    while first > body and upper[first] not in _VERBS and upper[first - 1] != ".":
+        first -= 1
+    last = i + 1
+    while last < len(upper):
+        word = upper[last]
+        phrase = word == "NOT" and upper[last + 1 : last + 2][:1] in (["AT"], ["INVALID"], ["ON"], ["END"])
+        if word in _VERBS or word in (".", "ELSE", "THEN", "NEXT", "AT", "INVALID") or word.startswith("END-"):
+            break
+        if phrase:
+            break
+        last += 1
+    return first, last
+
+
+def _sort_effect(line: int, text: str) -> dict[str, Any] | None:
+    """The SORT / MERGE statement `text`, read as the translator reads it; None for a SORT of a table in memory."""
+    verb = text.split(None, 1)[0].upper()
+    try:
+        stmt = _sort_merge(text, line)
+        why = stmt.data.get("why")
+    except Exception as e:  # an unreadable statement is still an effect the cleanup must not lose
+        why = type(e).__name__
+    if why:
+        return {"kind": verb.lower(), "line": line, "unparsed": why, "text": " ".join(text.split())}
+    d = stmt.data
+    if d["table"]:
+        return None
+    return {
+        "kind": verb.lower(),
+        "line": line,
+        "file": d["file"],
+        "keys": [{"key": " OF ".join([r.name, *r.qualifiers]), "ascending": asc} for r, asc in d["keys"]],
+        "duplicates": d["duplicates"],
+        "collating": d["collating"],
+        "using": d["using"],
+        "giving": d["giving"],
+        "input_procedure": [p for p in d["input"] or () if p],
+        "output_procedure": [p for p in d["output"] or () if p],
+    }
+
+
+def _sorts(rest: str, starts: list[int], at: int) -> list[tuple[int, int, dict[str, Any]]]:
+    """Every SORT / MERGE of `rest` from offset `at`, as (line, offset, effect)."""
+    texts: dict[int, str] = {}
+    _sort_placeholders(rest[at:], texts)
+    out = []
+    for text in texts.values():
+        at = rest.find(text, at)
+        line = _line_of(starts, at)
+        if effect := _sort_effect(line, text):
+            out.append((line, at, effect))
+        at += len(text)
+    return out
+
+
 def _statements(rest: str, starts: list[int]) -> list[tuple[int, int, dict[str, Any]]]:
-    """Every CALL, ACCEPT, CANCEL and FUNCTION CURRENT-DATE of `rest` (EXEC blocks blanked) as (line, offset,
-    effect). The last three are read after PROCEDURE DIVISION when the text has one (an identification paragraph is
-    free text)."""
+    """Every COBOL statement effect of `rest` (EXEC blocks blanked) as (line, offset, effect). All but CALL are read
+    after PROCEDURE DIVISION when the text has one (an identification paragraph is free text)."""
     tokens = list(_TOKEN.finditer(rest))
     words = [m.group(0) for m in tokens]
     upper = [w.upper() for w in words]
     body = next((i for i in range(len(upper) - 1) if upper[i : i + 2] == ["PROCEDURE", "DIVISION"]), 0)
-    out = []
-    for i, word in enumerate(upper[:-1]):
-        if word != "CALL" and (i < body or word not in ("ACCEPT", "CANCEL", "FUNCTION")):
+    out = _sorts(rest, starts, tokens[body].start() if tokens else 0)
+    named: set[int] = set()  # the statements already listed for RETURN-CODE
+    for i, word in enumerate(upper):
+        if word != "CALL" and i < body:
             continue
         at = tokens[i].start()
         line = _line_of(starts, at)
-        if word == "CALL":
+        if word == "CALL" and i + 1 < len(upper):
             found = [_call_effect(line, words, upper, i + 1)]
-        elif word == "ACCEPT":
+        elif word == "ACCEPT" and i + 1 < len(upper):
             found = [_accept_effect(line, words, upper, i + 1)]
         elif word == "CANCEL":
             found = _cancel_effects(line, words, upper, i + 1)
-        elif upper[i + 1] == "CURRENT-DATE":
+        elif word == "FUNCTION" and upper[i + 1 : i + 2] == ["CURRENT-DATE"]:
             found = [{"kind": "clock", "line": line, "function": "CURRENT-DATE"}]
+        elif word in ("OPEN", "CLOSE"):
+            found = _file_list(word, line, words, upper, i + 1)
+        elif word in _FILE_VERBS and i + 1 < len(upper):
+            found = [_file_effect(word, line, words, upper, i + 1)]
+        elif word in ("GOBACK", "STOP", "EXIT"):
+            found = [e] if (e := _end_effect(line, words, upper, i)) else []
+        elif word == "RETURN-CODE":
+            first, last = _statement_span(upper, i, body)
+            if first in named:
+                continue
+            named.add(first)
+            at = tokens[first].start()
+            line = _line_of(starts, at)
+            text = " ".join(rest[at : tokens[last - 1].end()].split())
+            found = [{"kind": "return_code", "line": line, "text": text}]
         else:
             continue
         out += [(line, at, effect) for effect in found]
@@ -240,7 +390,7 @@ def _statements(rest: str, starts: list[int]) -> list[tuple[int, int, dict[str, 
 
 def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, Any]]:
     """Every external effect in `text`, in text order; ``line`` is the 1-based line of `text`. `cobol` False (an
-    Assembler source) reads no CALL, ACCEPT, CANCEL or FUNCTION: its CALL is a macro, not the COBOL statement."""
+    Assembler source) reads no COBOL statement: its CALL or OPEN is a macro, not the COBOL one."""
     found: list[tuple[int, int, dict[str, Any]]] = []
     masked = list(text)
     for m in _EXEC.finditer(text):
@@ -272,7 +422,7 @@ def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, An
 
 def source_effects(source: str, cobol: bool = True) -> list[dict[str, Any]]:
     """Every external effect in one fixed-format COBOL source text, in source order (no COPY is expanded). `cobol`
-    False for an Assembler source (no CALL, ACCEPT, CANCEL or FUNCTION is read)."""
+    False for an Assembler source (no COBOL statement is read)."""
     return _scan(*_code_text(source), cobol=cobol)
 
 
@@ -606,9 +756,56 @@ def _effect_line(e: dict[str, Any]) -> str:
         return f"- {where}: CANCEL {target} (its next CALL starts it in its initial state)"
     if e["kind"] == "clock":
         return f"- {where}: reads the run's clock (`FUNCTION {e['function']}`)"
+    if e["kind"] in ("open", "close"):
+        mode = f" {e['mode']}" if e.get("mode") else ""
+        return f"- {where}: {e['kind'].upper()}{mode} `{e['file']}`"
+    if e["kind"].upper() in _FILE_VERBS:
+        return f"- {where}: {_io_text(e)}"
+    if e["kind"] in ("sort", "merge"):
+        return f"- {where}: {_sort_text(e)}"
+    if e["kind"] == "end":
+        returning = f", RETURNING `{e['returning']}`" if "returning" in e else ""
+        return f"- {where}: the program ends here (`{e['verb']}`{returning})"
+    if e["kind"] == "operator":
+        return f"- {where}: operator message `STOP {e['literal']}` (the run waits for a reply)"
+    if e["kind"] == "return_code":
+        return f"- {where}: RETURN-CODE `{e['text']}`"
     if e["kind"] == "file":
         return f"- {where}: file `{e['select']}` assigned to `{e['assign']}`, {e['organization']}"
     return f"- {where}: SYSOUT `DISPLAY {e['operand']}`"
+
+
+def _io_text(e: dict[str, Any]) -> str:
+    out = f"{e['kind'].upper()} `{e['record'] if 'record' in e else e['file']}`"
+    if "direction" in e:
+        out += f" {e['direction']}"
+    for key, label in (("into", "INTO"), ("from", "FROM")):
+        if key in e:
+            out += f" {label} `{e[key]}`"
+    if "key" in e:
+        out += f" KEY {e['relation'] + ' ' if 'relation' in e else ''}`{e['key']}`"
+    if "advancing" in e:
+        out += f" {e['advancing']}"
+    return out
+
+
+def _sort_text(e: dict[str, Any]) -> str:
+    verb = e["kind"].upper()
+    if "unparsed" in e:
+        return f"{verb} (unparsed, keep as is: {e['unparsed']}): `{e['text']}`"
+    keys = ", ".join(f"{'ascending' if k['ascending'] else 'descending'} `{k['key']}`" for k in e["keys"])
+    out = f"{verb} `{e['file']}` on {keys}"
+    out += ", WITH DUPLICATES IN ORDER" if e["duplicates"] else ""
+    out += f", COLLATING SEQUENCE `{e['collating']}`" if e["collating"] else ""
+    for key, label in (
+        ("using", "USING"),
+        ("input_procedure", "INPUT PROCEDURE"),
+        ("giving", "GIVING"),
+        ("output_procedure", "OUTPUT PROCEDURE"),
+    ):
+        if e[key]:
+            out += f", {label} " + (" THRU " if "procedure" in key else ", ").join(f"`{n}`" for n in e[key])
+    return out
 
 
 def _call_text(e: dict[str, Any]) -> str:

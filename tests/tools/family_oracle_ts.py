@@ -1322,8 +1322,9 @@ def _rust_test_file(root) -> _RustTestFile:
             declared.add(_text(node.child_by_field_name("name")))
         if node.type == "extern_crate_declaration":
             name = _text(node.child_by_field_name("name"))
-            prev = node.prev_named_sibling
-            wildcard |= name in _RUST_TEST_CRATES and prev is not None and "macro_use" in _text(prev)
+            # `#[macro_use]` is the declaration's own child in newer packs, its preceding sibling in older ones
+            attrs = [c for c in (node.prev_named_sibling, node.child_by_field_name("attributes")) if c is not None]
+            wildcard |= name in _RUST_TEST_CRATES and any("macro_use" in _text(a) for a in attrs)
         if node.type != "use_declaration":
             stack.extend(node.children)
             continue
@@ -1354,7 +1355,10 @@ def _rust_cfg_test(tree) -> bool:
 
 def _rust_test_attribute(item) -> str | None:
     """The `test` token an `attribute_item` is a site of. A parameter's marker (`#[case] x: u8`) declares nothing."""
-    if item.parent is not None and item.parent.type == "parameters":
+    owner = item.parent
+    if owner is not None and owner.type == "attributes":  # the field wrapper newer packs add
+        owner = owner.parent
+    if owner is not None and owner.type in ("parameter", "parameters"):
         return None
     attr = next((c for c in item.named_children if c.type == "attribute"), None)
     if attr is None or not attr.named_children:
@@ -1466,6 +1470,8 @@ class TreeSitterOracle:
                     while prev is not None and (prev.type in ("attribute_item", "decorator") or "comment" in prev.type):
                         index.setdefault((name, prev.start_point[0] + 1), node)
                         prev = prev.prev_named_sibling
+                    for own in _own_attributes(node):  # newer packs: those lines are inside the node
+                        index.setdefault((name, own.start_point[0] + 1), node)
             elif node.type in self.spec.closure_types and self.spec.ts_name in ("javascript", "typescript"):
                 name, lines = _assigned_name(node)
                 if not name:

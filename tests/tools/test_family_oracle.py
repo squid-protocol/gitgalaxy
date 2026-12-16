@@ -536,6 +536,14 @@ def test_rust_oracle_counts_test_sites(imports, items, want):
     assert _ts_counts("rust", f"{imports}\n{items}\n", "f").get("test", 0) == want
 
 
+@needs_ts
+def test_rust_function_is_indexed_by_every_attribute_and_doc_comment_line():
+    """A scan may key a function by any of these lines; the grammar packs hang them as siblings or as children."""
+    oracle = ts_oracle.get_oracle("rust")
+    keys = oracle.index("/// doc\n#[inline]\n#[must_use]\nfn f() {}\n")
+    assert {("f", line) for line in (1, 2, 3, 4)} <= set(keys)
+
+
 def test_only_go_java_javascript_rust_and_typescript_have_a_tree_sitter_test_family():
     have = {
         lang for lang in ts_oracle.languages() if "def_test" in {f.column for f in ts_oracle.get_oracle(lang).families}

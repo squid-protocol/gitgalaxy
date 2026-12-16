@@ -8,8 +8,10 @@ module derives the part of that contract the translator and the COBOL source alr
 - ``effects``: every external effect in the program as the translator expanded it (COPY and EXEC SQL INCLUDE members
   included), each with its line and, from a member, the member's file: EXEC CICS commands with their options, EXEC SQL
   statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, each USING
-  argument with its BY mode, RETURNING, the condition phrase), FILE-CONTROL files, and DISPLAY (SYSOUT). An Assembler
-  source is read as written (its lowered lines do not number like the source), and no COBOL CALL is read from it;
+  argument with its BY mode, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
+  and its FROM source: SYSIN, the date, day or time, ...), CANCEL (one per program named) and each FUNCTION CURRENT-DATE
+  (a read of the run's clock). An Assembler source is read as written (its lowered lines do not number like the
+  source), and no COBOL CALL, ACCEPT, CANCEL or FUNCTION is read from it;
 - ``quirks``: byte-exact behaviour the port reproduces on purpose, from a curated file, each with its COBOL line and a
   case that compares it. A quirk whose quoted line no longer matches the source is refused by name;
 - ``rulings``: the owner rulings that apply to the program, from a register;
@@ -36,7 +38,7 @@ from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -185,22 +187,60 @@ def _call_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[
     return {**effect, "using": using, "returning": returning, "condition_phrase": phrase}
 
 
-def _calls(rest: str, starts: list[int]) -> list[tuple[int, int, dict[str, Any]]]:
-    """Every CALL statement of `rest` (EXEC blocks blanked) as (line, offset, effect)."""
+def _accept_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[str, Any]:
+    """The ACCEPT whose receiving item is token `i`; ``from`` is None without a FROM phrase."""
+    target, i = _operand(words, upper, i)
+    source = None
+    if i + 1 < len(words) and upper[i] == "FROM":
+        source = upper[i + 1]
+        if upper[i + 2 : i + 3] in (["YYYYMMDD"], ["YYYYDDD"]):
+            source += " " + upper[i + 2]
+    return {"kind": "accept", "line": line, "target": target, "from": source}
+
+
+def _cancel_effects(line: int, words: list[str], upper: list[str], i: int) -> list[dict[str, Any]]:
+    """One effect for each program the CANCEL whose first operand is token `i` names."""
+    out: list[dict[str, Any]] = []
+    while i < len(words) and upper[i] not in _CALL_ENDS and not upper[i].startswith("END-"):
+        target, i = _operand(words, upper, i)
+        if target.endswith(("'", '"')):
+            out.append({"kind": "cancel", "line": line, "program": target[target.index(target[-1]) + 1 : -1]})
+        else:
+            out.append({"kind": "cancel", "line": line, "identifier": target})
+    return out
+
+
+def _statements(rest: str, starts: list[int]) -> list[tuple[int, int, dict[str, Any]]]:
+    """Every CALL, ACCEPT, CANCEL and FUNCTION CURRENT-DATE of `rest` (EXEC blocks blanked) as (line, offset,
+    effect). The last three are read after PROCEDURE DIVISION when the text has one (an identification paragraph is
+    free text)."""
     tokens = list(_TOKEN.finditer(rest))
     words = [m.group(0) for m in tokens]
     upper = [w.upper() for w in words]
+    body = next((i for i in range(len(upper) - 1) if upper[i : i + 2] == ["PROCEDURE", "DIVISION"]), 0)
     out = []
     for i, word in enumerate(upper[:-1]):
+        if word != "CALL" and (i < body or word not in ("ACCEPT", "CANCEL", "FUNCTION")):
+            continue
+        at = tokens[i].start()
+        line = _line_of(starts, at)
         if word == "CALL":
-            line = _line_of(starts, tokens[i].start())
-            out.append((line, tokens[i].start(), _call_effect(line, words, upper, i + 1)))
+            found = [_call_effect(line, words, upper, i + 1)]
+        elif word == "ACCEPT":
+            found = [_accept_effect(line, words, upper, i + 1)]
+        elif word == "CANCEL":
+            found = _cancel_effects(line, words, upper, i + 1)
+        elif upper[i + 1] == "CURRENT-DATE":
+            found = [{"kind": "clock", "line": line, "function": "CURRENT-DATE"}]
+        else:
+            continue
+        out += [(line, at, effect) for effect in found]
     return out
 
 
 def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, Any]]:
     """Every external effect in `text`, in text order; ``line`` is the 1-based line of `text`. `cobol` False (an
-    Assembler source) reads no CALL: its CALL is a macro, not the COBOL statement."""
+    Assembler source) reads no CALL, ACCEPT, CANCEL or FUNCTION: its CALL is a macro, not the COBOL statement."""
     found: list[tuple[int, int, dict[str, Any]]] = []
     masked = list(text)
     for m in _EXEC.finditer(text):
@@ -226,13 +266,13 @@ def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, An
         line = _line_of(starts, m.start())
         found.append((line, m.start(), {"kind": "sysout", "line": line, "operand": operand[:120]}))
     if cobol:
-        found += _calls(rest, starts)
+        found += _statements(rest, starts)
     return [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
 
 
 def source_effects(source: str, cobol: bool = True) -> list[dict[str, Any]]:
     """Every external effect in one fixed-format COBOL source text, in source order (no COPY is expanded). `cobol`
-    False for an Assembler source (no CALL is read)."""
+    False for an Assembler source (no CALL, ACCEPT, CANCEL or FUNCTION is read)."""
     return _scan(*_code_text(source), cobol=cobol)
 
 
@@ -558,6 +598,14 @@ def _effect_line(e: dict[str, Any]) -> str:
         return f"- {where}: DLI {e['verb']}: `{e['text']}`"
     if e["kind"] == "call":
         return f"- {where}: {_call_text(e)}"
+    if e["kind"] == "accept":
+        source = f" FROM {e['from']}" if e["from"] else ""
+        return f"- {where}: input `ACCEPT {e['target']}{source}`"
+    if e["kind"] == "cancel":
+        target = f"`'{e['program']}'`" if "program" in e else f"the program named in `{e['identifier']}`"
+        return f"- {where}: CANCEL {target} (its next CALL starts it in its initial state)"
+    if e["kind"] == "clock":
+        return f"- {where}: reads the run's clock (`FUNCTION {e['function']}`)"
     if e["kind"] == "file":
         return f"- {where}: file `{e['select']}` assigned to `{e['assign']}`, {e['organization']}"
     return f"- {where}: SYSOUT `DISPLAY {e['operand']}`"

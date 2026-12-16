@@ -378,7 +378,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 11
+   "tests": 15
   },
   {
    "corpus": "cics-banking-sample-application-cbsa",
@@ -387,7 +387,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 11
+   "tests": 15
   },
   {
    "corpus": "cics-banking-sample-application-cbsa",
@@ -396,7 +396,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 13
+   "tests": 16
   },
   {
    "corpus": "cics-banking-sample-application-cbsa",
@@ -405,7 +405,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 12
+   "tests": 13
   },
   {
    "corpus": "cics-banking-sample-application-cbsa",
@@ -1989,7 +1989,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 11
+   "tests": 15
   },
   "cbsa-crdtagy3": {
    "generated": [],
@@ -1998,7 +1998,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 11
+   "tests": 15
   },
   "cbsa-crdtagy4": {
    "generated": [],
@@ -2007,7 +2007,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 13
+   "tests": 16
   },
   "cbsa-crdtagy5": {
    "generated": [],
@@ -2016,7 +2016,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 12
+   "tests": 13
   },
   "cbsa-custctrl": {
    "generated": [],
@@ -3426,7 +3426,7 @@
     "zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
    ],
    "items": [
-    "zBuilder/MortgageApplication/cobol/epscsmrd.cbl: <name> ADDRESS OF <name>: not an item of <name> or LINKAGE; CALL CEEHDLR: the token TOKEN is not a N-byte data item; EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (\u2026) is not modelled (\u2026): the translator reads one byte a character; EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (\u2026): the resume point after <name>, not BLL addressing: not modelled; SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY '\u2026': the sibling program's USING items are not plain data (\u2026)"
+    "zBuilder/MortgageApplication/cobol/epscsmrd.cbl: EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (\u2026) is not modelled (\u2026): the translator reads one byte a character"
    ]
   },
   {

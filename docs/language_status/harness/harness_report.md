@@ -399,7 +399,7 @@ Counts: proven 98, differs 0, ran, coverage open 33, couldn't run 0, not attempt
 ## Programs with no translation yet (no case can run them)
 
 1. Teach the translator the construct it leaves a hole for: zBuilder/MortgageApplication/cobol/epscsmrd.cbl. Frees 1 programs to get a case.
-   - zBuilder/MortgageApplication/cobol/epscsmrd.cbl: <name> ADDRESS OF <name>: not an item of <name> or LINKAGE; CALL CEEHDLR: the token TOKEN is not a N-byte data item; EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (…) is not modelled (…): the translator reads one byte a character; EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (…): the resume point after <name>, not BLL addressing: not modelled; SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY '…': the sibling program's USING items are not plain data (…)
+   - zBuilder/MortgageApplication/cobol/epscsmrd.cbl: EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (…) is not modelled (…): the translator reads one byte a character
 2. Connect the unresolved or ambiguous COPY member(s) so the programs translate whole: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl. Frees 1 programs to get a case.
    - HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl: missing copybook LGCMAREA [COPY LGCMAREA: found in none of ['/home/runner/work/gitgalaxy/gitgalaxy/.mainframe_corpora/example-health-apis/HCAZ_Source/IBMUSER.Z...]
 

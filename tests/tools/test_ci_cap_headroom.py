@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -146,3 +147,64 @@ def test_coverage_map_cap_clears_the_suite_under_coverage():  # #10723: 82.5 min
     name = "build the engine coverage map"
     cap = chr_.literal_caps(text)[name]
     assert chr_.tight({name: (cap, 82.5, cap / 82.5)}) == []
+
+
+# ---- #11163: one stalled run is not a tight cap ---------------------------------------------------
+def _run_main(monkeypatch, tmp_path, first: list[dict], deep: list[dict] | None = None) -> int:
+    (tmp_path / "w.yml").write_text("jobs:\n  compile:\n    timeout-minutes: 40\n", encoding="utf-8")
+    monkeypatch.setattr(chr_, "WORKFLOWS", tmp_path)
+    monkeypatch.setattr(chr_, "sample_jobs", lambda _w, _s, n: (first if n == 4 or deep is None else deep, []))
+    return chr_.main(["--since", "2026-01-01", "--workflow", "w.yml", "--max-runs", "4"])
+
+
+# the real ports-compile walls of run 49706526018, whole minutes
+STALL = [28, 10, 8, 5, 5]
+
+
+def test_one_stalled_run_is_reported_not_failed(monkeypatch, tmp_path, capsys):
+    assert _run_main(monkeypatch, tmp_path, [_job("compile", m) for m in STALL]) == 0
+    out = capsys.readouterr().out
+    assert "STALLED once (28.0 min, next slowest 10.0 min)" in out and "TIGHT" not in out
+
+
+@pytest.mark.parametrize(
+    "walls",
+    [
+        [28, 28, 8, 5, 5],  # two slow runs
+        [30, 29, 28, 28],  # steadily slow
+        [28, 15, 8, 5],  # the odd one out is under STALL_FACTOR x the next
+        [39, 10, 8],  # too few samples to call one odd
+        [35],  # one sample
+    ],
+)
+def test_a_cap_that_is_really_tight_still_fails(monkeypatch, tmp_path, capsys, walls):
+    assert _run_main(monkeypatch, tmp_path, [_job("compile", m) for m in walls]) == 1
+    out = capsys.readouterr().out
+    assert "TIGHT" in out and "STALLED" not in out
+
+
+def test_a_second_slow_run_in_the_deeper_sample_is_tight(monkeypatch, tmp_path, capsys):
+    first = [_job("compile", m) for m in STALL]
+    assert _run_main(monkeypatch, tmp_path, first, [*first, _job("compile", 29)]) == 1
+    assert "TIGHT" in capsys.readouterr().out
+
+
+def test_the_deeper_sample_can_supply_the_missing_runs(monkeypatch, tmp_path):
+    first = [_job("compile", 28), _job("compile", 5)]
+    assert _run_main(monkeypatch, tmp_path, first, [*first, _job("compile", 6), _job("compile", 4)]) == 0
+
+
+def test_only_successful_runs_of_the_job_count_toward_a_stall():
+    caps = {"compile": 40}
+    jobs = [_job("compile", 28), _job("compile", 5), _job("compile", 5)]
+    noise = [_job("compile", 5, "failure"), _job("compile", 5, "cancelled"), _job("other", 5), _job("compile", 0)]
+    assert chr_.stalled_once(jobs + noise, caps, "compile") is None
+    assert chr_.stalled_once([*jobs, _job("compile", 4)], caps, "compile") == (28.0, 5.0)
+
+
+def test_matrix_legs_are_judged_by_name_and_counted_by_run():
+    caps = {"leg": 40}
+    jobs = [{**_job(f"leg ({i})", m), "run_id": 1} for i, m in enumerate([28, 5, 5, 5])]
+    assert chr_.stalled_once(jobs, caps, "leg") is None  # four legs of one run: the slow leg may always be slow
+    jobs += [{**_job("leg (1)", 5), "run_id": r} for r in (2, 3, 4)]
+    assert chr_.stalled_once(jobs, caps, "leg") == (28.0, 5.0)

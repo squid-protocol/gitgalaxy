@@ -17,7 +17,8 @@ Rules, all in decide() (pure: a snapshot in, actions out):
     no run of it has succeeded on main since it was opened -> reopen it instead of opening a duplicate. A merged PR's
     closing keyword closes the issue before any run proves the fix, and GitHub reads the keyword even in a sentence
     that negates it (#9746 closed that way, and #9906 was its duplicate);
-  * success with an open issue -> comment and close, but only for a run that finished after the issue was opened.
+  * success with an open issue -> comment and close, but only for a run that finished after the issue was opened, and
+    (#11156) not for a push run of a PUSH_RUNS_FEWER workflow whose issue reports a schedule / dispatch failure;
     A rerun keeps the run's URL, so a green run the issue already lists as a FAILURE still closes it (#9981: attempt 2
     went green and the issue stayed open); only a URL named by a "Green again" comment is not acted on twice (an issue
     reopened by hand stays open until another run);
@@ -70,6 +71,11 @@ REOPEN_WITHIN_H = 72  # an issue closed longer ago than this is history: a new r
 ROLLUPS: dict[str, dict[str, str]] = {
     "Evidence Refresh": {"db2": r"^db2 (\d+/\d+|records)$", "refresh": r"^db2( (\d+/\d+|records))?$"},
 }
+
+
+# #11156: workflows whose push run skips tests that the schedule / dispatch run has (GITGALAXY_NIGHTLY). A red from the
+# fuller run is not ended by a green push run, which never ran the failing test (#11077 closed that way, still red).
+PUSH_RUNS_FEWER = ("Mainframe Ground Truth",)
 
 
 def title_of(wf: str) -> str:
@@ -171,6 +177,16 @@ def already_reported(text: str, conclusion: str, url: str) -> bool:
     return re.search(run, text) is not None
 
 
+def push_cannot_end(wf: str, event: str, issue_text: str) -> bool:
+    """True when this green run is a push that ran less than a schedule / dispatch run the issue reports as failed."""
+    return (
+        wf in PUSH_RUNS_FEWER
+        and event == "push"
+        and re.search(r"(?:failed on main|^Failed again) \((?:schedule|workflow_dispatch)\)", issue_text, re.M)
+        is not None
+    )
+
+
 def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     """snapshot -> actions. s: wf, conclusion, event, sha, run_url, via ('event'|'reconcile'), failed, cancelled,
     issue (None | {number, text}), after_issue (the run finished after the issue was opened), reopen (None | the
@@ -212,6 +228,8 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         )
         return [{"op": "create", "title": title_of(wf), "body": body}]
     if s["conclusion"] == "success" and issue and s.get("after_issue", True):
+        if push_cannot_end(wf, ev, issue["text"]):
+            return []
         return [{"op": "close", "number": issue["number"], "body": f"Green again ({ev}) at `{sha}`: {url}{via}"}]
     return []
 

@@ -717,13 +717,13 @@
    "cbsa-crdtagy2": [
     7,
     7,
-    5,
+    6,
     6
    ],
    "cbsa-crdtagy3": [
     7,
     7,
-    5,
+    6,
     6
    ],
    "cbsa-crdtagy4": [
@@ -735,7 +735,7 @@
    "cbsa-crdtagy5": [
     7,
     7,
-    5,
+    6,
     6
    ],
    "cbsa-creacc": [
@@ -946,6 +946,12 @@
     2,
     2,
     4,
+    4
+   ],
+   "cruc-ca-bll-cells-linked": [
+    1,
+    2,
+    2,
     4
    ],
    "cruc-ca-channel-browse": [
@@ -2177,15 +2183,11 @@
     "program": "zBuilder/MortgageApplication/cobol/epscsmrd.cbl",
     "row": {
      "holes": [
-      "line 282: CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character",
-      "line 293: CALL EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (line 3332): the resume point after CEE3SRP, not BLL addressing: not modelled",
-      "line 304: SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY 'EPSCSMRF': the sibling program's USING items are not plain data (a pointer, BY VALUE, OCCURS ...) (register L8)",
-      "line 305: SET-POINTER ADDRESS OF ERROR-RESPONSE: not an item of WORKING-STORAGE or LINKAGE (not modelled)",
-      "line 306: CALL CALL CEEHDLR: the token TOKEN is not a 4-byte data item"
+      "line 282: CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character"
      ],
      "kind": "cics",
      "statements": 59,
-     "translated": 54
+     "translated": 58
     },
     "source_read": true
    },
@@ -2476,10 +2478,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
    "translator": {
     "files": 225,
-    "sha256": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
+    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
    }
   },
   "sweeps": {}
@@ -4524,7 +4526,7 @@
     "score": null
    },
    "next": [
-    "translated whole (5 holes left)"
+    "translated whole (1 holes left)"
    ],
    "options": {
     "assumed": 3,
@@ -4896,7 +4898,7 @@
      "STARTBROWSE CONTAINER"
     ],
     "facts_unstated": 0,
-    "holes": 5,
+    "holes": 1,
     "paragraphs_unrun": null,
     "refused": null
    },
@@ -4905,32 +4907,24 @@
    "survey_stale": false,
    "translation": {
     "gap_classes": [
-     "<name> ADDRESS OF <name>: not an item of <name> or LINKAGE",
-     "CALL CEEHDLR: the token TOKEN is not a N-byte data item",
-     "EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (\u2026) is not modelled (\u2026): the translator reads one byte a character",
-     "EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (\u2026): the resume point after <name>, not BLL addressing: not modelled",
-     "SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY '\u2026': the sibling program's USING items are not plain data (\u2026)"
+     "EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (\u2026) is not modelled (\u2026): the translator reads one byte a character"
     ],
-    "hole_count": 5,
+    "hole_count": 1,
     "holes": [
-     "CALL CALL CEEHDLR: the token TOKEN is not a 4-byte data item",
-     "CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character",
-     "CALL EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (line 3332): the resume point after CEE3SRP, not BLL addressing: not modelled",
-     "SET-POINTER ADDRESS OF ERROR-RESPONSE: not an item of WORKING-STORAGE or LINKAGE (not modelled)",
-     "SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY 'EPSCSMRF': the sibling program's USING items are not plain data (a pointer, BY VALUE, OCCURS ...) (register L8)"
+     "CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character"
     ],
     "refused": null,
     "source_defects": [],
     "statements": 59,
-    "translated": 54,
+    "translated": 58,
     "whole": false
    }
   }
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 3a1822beb9e8d0a67acd05a043e70a345bef42e1",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+   "python tests/tools/cics_census.py survey --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -4951,13 +4945,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
    "translator": {
     "files": 225,
-    "sha256": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
+    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
    }
   },
-  "translator_commit": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+  "translator_commit": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -4987,7 +4981,7 @@
    "L4": 0,
    "L5": 0
   },
-  "holes": 5,
+  "holes": 1,
   "levels_stale": 0,
   "levels_stale_survey": 0,
   "programs": 6,
@@ -5000,6 +4994,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
+  "fingerprint": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
  }
 }

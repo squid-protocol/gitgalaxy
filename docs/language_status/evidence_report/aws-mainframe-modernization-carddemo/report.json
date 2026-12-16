@@ -753,13 +753,13 @@
    "cbsa-crdtagy2": [
     7,
     7,
-    5,
+    6,
     6
    ],
    "cbsa-crdtagy3": [
     7,
     7,
-    5,
+    6,
     6
    ],
    "cbsa-crdtagy4": [
@@ -771,7 +771,7 @@
    "cbsa-crdtagy5": [
     7,
     7,
-    5,
+    6,
     6
    ],
    "cbsa-creacc": [
@@ -982,6 +982,12 @@
     2,
     2,
     4,
+    4
+   ],
+   "cruc-ca-bll-cells-linked": [
+    1,
+    2,
+    2,
     4
    ],
    "cruc-ca-channel-browse": [
@@ -3153,10 +3159,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
    "translator": {
     "files": 225,
-    "sha256": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
+    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
    }
   },
   "sweeps": {}
@@ -9850,7 +9856,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:adf915bfa79cf2fdd2d2c2e30667e1d08ff8f099a6e6456fb0f1cd5f983d477d",
+       "oracle_image": "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -9957,7 +9963,7 @@
       "fault_runs": 14,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:adf915bfa79cf2fdd2d2c2e30667e1d08ff8f099a6e6456fb0f1cd5f983d477d",
+      "oracle_image": "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
       "oracle_matches_pin": true,
       "records_compared": 175,
       "records_equal": 175,
@@ -10611,7 +10617,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:adf915bfa79cf2fdd2d2c2e30667e1d08ff8f099a6e6456fb0f1cd5f983d477d",
+       "oracle_image": "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -16500,19 +16506,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 1,
-    "chosen": 3683,
+    "chosen": 3705,
     "current": true,
-    "det_port": "raw 42% (1435/3442 caught; 3683 of 3683 mutants, seed 0); 2006 of 2007 survivors unaccounted",
+    "det_port": "raw 41% (1435/3464 caught; 3705 of 3705 mutants, seed 0); 2028 of 2029 survivors unaccounted",
     "killed": 1435,
     "l5": false,
-    "mutants": 3683,
-    "score": 0.4169,
+    "mutants": 3705,
+    "score": 0.4143,
     "stale_inputs": [],
-    "survived": 2007,
-    "unaccounted": 2006
+    "survived": 2029,
+    "unaccounted": 2028
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (1435/3442 caught; 3683 of 3683 mutants, seed 0); 2006 of 2007 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (1435/3464 caught; 3705 of 3705 mutants, seed 0); 2028 of 2029 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -27196,8 +27202,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 3a1822beb9e8d0a67acd05a043e70a345bef42e1",
-   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+   "python tests/tools/cics_census.py survey --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases carddemo-acctupdate,carddemo-acctview,carddemo-acctview-generated,carddemo-adminmenu,carddemo-adminmenu-generated,carddemo-adminmenu-linked,carddemo-billpay,carddemo-billpay-generated,carddemo-billpay-linked,carddemo-cardlist,carddemo-cardupdate,carddemo-cardview,carddemo-cardview-generated,carddemo-cbpaup0c,carddemo-cbstm03a,carddemo-cbstm03b,carddemo-coacct01,carddemo-cobswait,carddemo-cobtupdt,carddemo-cobtupdt-generated,carddemo-codate01,carddemo-copaua0c,carddemo-copaus0c,carddemo-copaus1c,carddemo-copaus2c,carddemo-copaus2c-generated,carddemo-cotrtlic,carddemo-cotrtlic-generated,carddemo-cotrtupc,carddemo-dailyval,carddemo-dateutil,carddemo-dbunldgs,carddemo-intcalc,carddemo-intcalc-generated,carddemo-menu,carddemo-menu-generated,carddemo-paudblod,carddemo-paudbunl,carddemo-posttran,carddemo-posttran-generated,carddemo-readacct,carddemo-readcard,carddemo-readcard-generated,carddemo-readcust,carddemo-readcust-generated,carddemo-readxref,carddemo-readxref-generated,carddemo-report,carddemo-report-generated,carddemo-signon,carddemo-signon-generated,carddemo-tranadd,carddemo-tranlist,carddemo-tranview,carddemo-tranview-generated,carddemo-tranview-linked,carddemo-trnrpt,carddemo-useradd,carddemo-useradd-generated,carddemo-userdel,carddemo-userdel-generated,carddemo-userlist,carddemo-userlist-linked,carddemo-userupd,carddemo-userupd-generated  # Db2 cases (8) need the Db2 container",
    "python tests/tools/evidence.py prove carddemo-acctview carddemo-acctview-generated carddemo-adminmenu carddemo-adminmenu-generated carddemo-billpay carddemo-billpay-generated carddemo-cardlist carddemo-cardview carddemo-cbpaup0c carddemo-cbstm03a carddemo-copaua0c carddemo-copaus0c carddemo-copaus1c carddemo-dailyval carddemo-dateutil carddemo-intcalc carddemo-menu carddemo-menu-generated carddemo-posttran carddemo-readacct carddemo-readcard carddemo-readcust carddemo-readxref carddemo-report carddemo-signon carddemo-signon-generated carddemo-tranadd carddemo-tranlist carddemo-tranview carddemo-tranview-generated carddemo-trnrpt carddemo-useradd carddemo-userdel carddemo-userlist carddemo-userupd",
@@ -27215,7 +27221,7 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:adf915bfa79cf2fdd2d2c2e30667e1d08ff8f099a6e6456fb0f1cd5f983d477d",
+   "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
@@ -27223,13 +27229,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
    "translator": {
     "files": 225,
-    "sha256": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
+    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
    }
   },
-  "translator_commit": "3a1822beb9e8d0a67acd05a043e70a345bef42e1",
+  "translator_commit": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -27272,6 +27278,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "7f51348a4f72a8cbd6f9cf3b8d3771358a9c055eb603599f65c5342cca112670"
+  "fingerprint": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
  }
 }

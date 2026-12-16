@@ -561,12 +561,23 @@ static void delay_end(void) {
     event(line, NULL, 0);
 }
 
+/* #9630 (X26): the UCTRANST a successful SET TERMINAL left on the task's terminal (ASSUMED not backed out by an
+ * abend): one UCTRANST-LEFT event at its end, as CicsTask.uctranstLeft. A RUN child has no terminal. */
+static void uctranst_left(void) {
+    static const char *const names[] = {"UCTRAN", "NOUCTRAN", "TRANIDONLY"}; /* CVDAs 450, 451, 452 */
+    char line[64];
+    if (!uctranst_set) return;
+    snprintf(line, sizeof line, "UCTRANST-LEFT uctranst=%s", names[uctranst_cvda - 450]);
+    event(line, NULL, 0);
+}
+
 /* #4950: in a child ($GGCICS_CHILDOF), at its end: end.txt (NORMAL | ABEND | RECOVERED, the abend code, its own
  * waits in ms) and reply.cfg, the current channel it leaves its parent (none: no file). */
 static void child_end(void) {
     char path[4096];
     if (!getenv("GGCICS_CHILDOF")) {
         delay_end(); /* the root: its total is an event (GGCEND calls this last) */
+        uctranst_left();
         return;
     }
     snprintf(path, sizeof path, "%s/end.txt", dir_out());

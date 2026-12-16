@@ -2069,6 +2069,20 @@ def test_web_read_formfield_and_queryparm_are_the_requests_pairs():
                 c.command(f"WEB READ {kind}(REC) NAMELENGTH(R) VALUE(REC) VALUELENGTH(R2) {bad}", "")
 
 
+def test_a_web_read_takes_its_name_as_a_constant():
+    """#8263 (register X38): IBM's READ QUERYPARM(data-value) takes a constant; a constant FORMFIELD name is ASSUMED
+    accepted (GTWFRM). A figurative constant is still refused."""
+    c = _ChanCics()
+    c.g.text = lambda e: f"TEXT({e.value})"  # a constant's text, as the generator renders it
+    for kind in ("FORMFIELD", "QUERYPARM"):
+        rest = "NAMELENGTH(R) VALUE(REC) VALUELENGTH(R2) NOHANDLE"
+        got = " ".join(c.command(f"WEB READ {kind}('name') {rest}", ""))
+        assert f'.webReadParam("{kind}", TEXT(name), ' in got
+        assert "Cobol.text(" in " ".join(c.command(f"WEB READ {kind}(REC) {rest}", ""))
+        with pytest.raises(C.CicsError, match="figurative"):
+            c.command(f"WEB READ {kind}(SPACES) {rest}", "")
+
+
 def test_web_browse_forms_are_the_requests_pairs():
     """#4940 (register X38), IBM WEB STARTBROWSE / READNEXT / ENDBROWSE HTTPHEADER, FORMFIELD, QUERYPARM (server): STARTBROWSE
     takes the kind and, for FORMFIELD / QUERYPARM, a start name with its NAMELENGTH (null for none); READNEXT takes both

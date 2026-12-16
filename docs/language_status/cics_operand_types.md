@@ -26,7 +26,8 @@ done in #8066 (IBM topic names below are `summary-<command>` under CICS TS 6.x);
 | WEB READ HTTPHEADER | HTTPHEADER | data-area | literal accepted: looser than IBM, see gaps |
 | WEB READ HTTPHEADER | VALUE, VALUELENGTH (receivers) | data-area | `field` / `ref` |
 | WEB READ QUERYPARM | QUERYPARM | data-value | `value_text` |
-| WEB READ FORMFIELD, WEB STARTBROWSE FORMFIELD / QUERYPARM | FORMFIELD, QUERYPARM | data-area | `read_field` |
+| WEB READ FORMFIELD | FORMFIELD | data-area | `value_text`: constant ASSUMED accepted, looser than IBM, see gaps |
+| WEB STARTBROWSE FORMFIELD / QUERYPARM | FORMFIELD, QUERYPARM | data-area | `read_field` |
 | WEB READNEXT / EXTRACT / RECEIVE / RETRIEVE, EXTRACT TCPIP | every operand read through `field` / `ref` | receivers | `field` / `ref` |
 | DOCUMENT CREATE | TEXT, BINARY; DOCTOKEN (receiver) | data-area | `read_field` / `field` |
 | DOCUMENT RETRIEVE | DOCTOKEN; INTO, LENGTH (receivers) | data-area | `read_field` / `field` / `ref` |
@@ -58,6 +59,8 @@ done in #8066 (IBM topic names below are `summary-<command>` under CICS TS 6.x);
 - **WEB WRITE / READ HTTPHEADER** `HTTPHEADER` and `VALUE`: IBM declares them data-areas, det accepts a literal
   (#6876). The opposite direction (det looser than IBM); tightening could change burned ports, so it waits for an
   owner ruling.
+- **WEB READ FORMFIELD** name: IBM declares a data-area, det and the cobol-stub accept a constant (#8263, register
+  X38; GTWFRM). Reverting it returns GTWFRM to L0.
 - **Figurative constant as a data-value** (`TEXT(SPACES)`): refused by name; its length at each option is not modelled.
 - **GETMAIN INITIMG**: refusal is right (IBM's COBOL rule).
 

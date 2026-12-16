@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -169,6 +169,18 @@
    "after": "\"XDAwMDAwMDAwMDB7\"));",
    "verdict": "equivalent",
    "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
+  },
+  {
+   "id": "9e67672ba2",
+   "op": "LIT",
+   "line": 65,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "The CobolProfile PROFILE constant is declared and never read by the port, so its value is never seen.",
+   "tried": [
+    "constant-unused"
+   ]
   },
   {
    "id": "179bab7216",
@@ -1302,6 +1314,21 @@
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
   },
   {
+   "id": "d86d3e822c",
+   "op": "LIT",
+   "line": 331,
+   "before": "f51_ACCOUNT_EYE_CATCHER = \"    \";",
+   "after": "f51_ACCOUNT_EYE_CATCHER = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f51_ACCOUNT_EYE_CATCHER is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
    "id": "31eb641104",
    "op": "DEL",
    "line": 332,
@@ -1327,6 +1354,21 @@
    "after": "/* System.arraycopy(IMAGE_s_REJ_REASON, 0, s_REJ_REASON.bytes, 0, IMAGE_s_REJ_REASON.length); */",
    "verdict": "equivalent",
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
+  },
+  {
+   "id": "21070128c8",
+   "op": "LIT",
+   "line": 335,
+   "before": "f56_ACCOUNT_TYPE = \"        \";",
+   "after": "f56_ACCOUNT_TYPE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "f56_ACCOUNT_TYPE is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
   },
   {
    "id": "8244676a1f",
@@ -1401,6 +1443,18 @@
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
   },
   {
+   "id": "8d04fadf8e",
+   "op": "DEL",
+   "line": 344,
+   "before": "f83_WS_ACC_REC_LEN = 0L;",
+   "after": "/* f83_WS_ACC_REC_LEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f83_WS_ACC_REC_LEN follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "9684142e08",
    "op": "DEL",
    "line": 344,
@@ -1410,6 +1464,21 @@
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
   },
   {
+   "id": "9424caeb04",
+   "op": "LIT",
+   "line": 345,
+   "before": "f93_WS_ORIG_DATE_DD_X = \"  \";",
+   "after": "f93_WS_ORIG_DATE_DD_X = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f93_WS_ORIG_DATE_DD_X is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
    "id": "9fe31eacb9",
    "op": "DEL",
    "line": 345,
@@ -1417,6 +1486,171 @@
    "after": "/* f42_WS_CICS_RESP2 = 0L; */",
    "verdict": "equivalent",
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
+  },
+  {
+   "id": "399eede90e",
+   "op": "LIT",
+   "line": 346,
+   "before": "f95_WS_ORIG_DATE_MM_X = \"  \";",
+   "after": "f95_WS_ORIG_DATE_MM_X = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f95_WS_ORIG_DATE_MM_X is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "e3dddebbc5",
+   "op": "LIT",
+   "line": 347,
+   "before": "f97_WS_ORIG_DATE_YYYY_X = \"    \";",
+   "after": "f97_WS_ORIG_DATE_YYYY_X = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f97_WS_ORIG_DATE_YYYY_X is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "1e9eb3d767",
+   "op": "LIT",
+   "line": 348,
+   "before": "f98_REJ_REASON = \"  \";",
+   "after": "f98_REJ_REASON = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f98_REJ_REASON is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "0556778f13",
+   "op": "LIT",
+   "line": 351,
+   "before": "f102_STORM_DRAIN_CONDITION = \"                    \";",
+   "after": "f102_STORM_DRAIN_CONDITION = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "f102_STORM_DRAIN_CONDITION is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "1ce800af09",
+   "op": "LIT",
+   "line": 352,
+   "before": "f109_WS_ABEND_PGM = \"ABNDPROC\";",
+   "after": "f109_WS_ABEND_PGM = \"XBNDPROC\";",
+   "verdict": "equivalent",
+   "reason": "f109_WS_ABEND_PGM is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "31d2f5bac5",
+   "op": "LIT",
+   "line": 355,
+   "before": "f114_ABND_APPLID = \"        \";",
+   "after": "f114_ABND_APPLID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "f114_ABND_APPLID is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "14636b3b83",
+   "op": "LIT",
+   "line": 356,
+   "before": "f115_ABND_TRANID = \"    \";",
+   "after": "f115_ABND_TRANID = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f115_ABND_TRANID is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "e242bf814a",
+   "op": "LIT",
+   "line": 357,
+   "before": "f116_ABND_DATE = \"          \";",
+   "after": "f116_ABND_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "f116_ABND_DATE is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "c2eec258d8",
+   "op": "LIT",
+   "line": 358,
+   "before": "f117_ABND_TIME = \"        \";",
+   "after": "f117_ABND_TIME = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "f117_ABND_TIME is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "0887637110",
+   "op": "LIT",
+   "line": 359,
+   "before": "f118_ABND_CODE = \"    \";",
+   "after": "f118_ABND_CODE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f118_ABND_CODE is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
+   "id": "06df5600a7",
+   "op": "LIT",
+   "line": 360,
+   "before": "f119_ABND_PROGRAM = \"        \";",
+   "after": "f119_ABND_PROGRAM = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "f119_ABND_PROGRAM is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
   },
   {
    "id": "a932c73683",
@@ -1444,6 +1678,21 @@
     "short-calen-4-try",
     "short-calen-50-try",
     "short-calen-98-try"
+   ]
+  },
+  {
+   "id": "6f50be32ec",
+   "op": "LIT",
+   "line": 364,
+   "before": "f123_ABND_FREEFORM = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f123_ABND_FREEFORM = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "f123_ABND_FREEFORM is only assigned (initialState) and never read in the port: its initial value is never seen.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
    ]
   },
   {
@@ -1619,6 +1868,21 @@
    "reason": "calen starts at 0 and only a scenario with no COMMAREA keeps it: EIBCALEN is never read, and a cut at 0 or at 1 byte (when exactCommarea holds) raises the same PastFrom refusal on the first COMMAREA access at byte 14 or later"
   },
   {
+   "id": "3d3e1d8517",
+   "op": "DEL",
+   "line": 387,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "runTask's `caBack = () -> { };` is overwritten by `caBack = ca::toCaller;` after CommareaBinding.bind(), and nothing between the two lines reads caBack.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
+  },
+  {
    "id": "b7197a0ba1",
    "op": "DEL",
    "line": 391,
@@ -1647,6 +1911,30 @@
    ]
   },
   {
+   "id": "84ca3148b2",
+   "op": "CON",
+   "line": 401,
+   "before": ".typed(UpdaccDfhcommarea.class, 99, (dto, area) -> in_UpdaccDfhcommarea(dto, area, 0), (dto, area) -> fill_UpdaccDfhcommarea(dto, area, 0))",
+   "after": ".typed(UpdaccDfhcommarea.class, 100, (dto, area) -> in_UpdaccDfhcommarea(dto, area, 0), (dto, area) -> fill_UpdaccDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "964be0d3b0",
+   "op": "DEL",
+   "line": 404,
+   "before": "Cobol.store(f158_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+   "after": "/* Cobol.store(f158_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f158_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "8aa227952a",
    "op": "ROR",
    "line": 406,
@@ -1654,6 +1942,21 @@
    "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
    "verdict": "equivalent",
    "reason": "`calen <= length` enters the cut path when calen equals the record (99): the copy is the whole record, so storage, write-back and refusal are unchanged"
+  },
+  {
+   "id": "2f3c754097",
+   "op": "DEL",
+   "line": 413,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "runTask's `caBack.run()` runs only when perform(0, 11) returns with the task not ended; A010 always ends in PERFORM GET-ME-OUT-OF-HERE, whose GMOOH010 returns the task and throws Goback.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
   },
   {
    "id": "ff008f74f8",
@@ -1726,6 +2029,21 @@
    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
    "verdict": "equivalent",
    "reason": "the restore of the compile mode in runTask's finally matters only to code that runs after the task in the same JVM; every entry point sets the mode itself before it runs a program"
+  },
+  {
+   "id": "5d7799109b",
+   "op": "CON",
+   "line": 470,
+   "before": "protected int paragraphCount() { return 12; }",
+   "after": "protected int paragraphCount() { return 13; }",
+   "verdict": "equivalent",
+   "reason": "paragraphCount() only bounds the next paragraph after a fall-through; it differs for next == 12, which needs control to fall off paragraph 11 in a range not ending there, and A010 always leaves through GMOOH010's Goback.",
+   "tried": [
+    "again-leap-day-opened",
+    "again-update-max-values",
+    "again-update-negative-balance-account",
+    "again-update-type-overdraft-rate"
+   ]
   },
   {
    "id": "2b0d6aa9ad",

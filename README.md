@@ -75,6 +75,7 @@ its real wall clock.
 | *Where should I read first?* | The heaviest functions and files, ranked, with the ranking formula printed in the report. |
 | *Where are secrets, unsafe calls, dynamic execution, I/O, concurrency?* | The Structural Surface Profile, 13 per-file vectors that show where each pattern concentrates. [Vectors](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vectors.md) |
 | *What dependencies are actually on disk?* | A CycloneDX SBOM from the scan itself, plus supply-chain audits. [SBOM](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/04-02-sbom-generator.md) |
+| *Is vendored or copy-pasted code missing an upstream patch?* | Scan `vendor/` and `third_party/` with `--include-vendor --db-only` and run BLAST-style Structural Fingerprint Search over the SQLite graph. [Structural Fingerprint Search](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/04-08-structural-fingerprint-search.md) |
 | *Which code is high-churn, or owned by one person?* | Refactoring targets ranked by change history and authorship concentration. |
 | *Can I query it myself?* | A SQLite knowledge graph of every file, function and edge. |
 | *What did the scan skip?* | A list of every file it set aside, and why. Nothing is dropped silently. |

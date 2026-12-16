@@ -5114,6 +5114,23 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MVS-SET-ADDRESS-OF",
+   "family": "MVS",
+   "title": "A batch program's SET ADDRESS OF record TO ADDRESS OF item: the LINKAGE record and the item are one storage from the item on, until the program's initial state; a record longer than what is left of that storage is refused",
+   "methods": [
+    "setAddressOfItem"
+   ],
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "SET statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL Language Reference, SET statement, the ADDRESS OF special register formats). The manual text was not read for this rule. The behaviour is compared with GnuCOBOL (test_det_batch_set_address_11114.py). ASSUMED: the refusals (a LINKAGE source, a USING or RETURNING record, a record longer than the storage after the item) are the runtime's limits, not IBM's",
+   "options": [],
+   "register": [],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-IDC-COMMAND-STREAM",
    "family": "IDC",
    "title": "A SYSIN deck read as commands (continuation, comments, SET MAXCC, IF/THEN/ELSE condition codes); a verb or operand the step does not model is refused by name",

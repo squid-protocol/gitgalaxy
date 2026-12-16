@@ -1,5 +1,5 @@
 {
- "commit": "b2814e450",
+ "commit": "0ac6519b7",
  "components": {
   "capabilities": {
    "groups": [
@@ -74,7 +74,7 @@
      "done": null,
      "found": "",
      "group": "COBOL language",
-     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v6",
+     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v7",
      "name": "Idiomatic Java & Spring",
      "note": "",
      "of": null,
@@ -761,7 +761,7 @@
      "closed": 6,
      "closed_caught": 1237,
      "closed_survived": 1176,
-     "equivalent": 2928,
+     "equivalent": 3213,
      "l5": 6,
      "measured": 23,
      "mutants": 46743,
@@ -771,7 +771,7 @@
      "sampled": 8251,
      "sampled_pct": 17.7,
      "survived": 4634,
-     "unreachable": 830
+     "unreachable": 892
     },
     "cics-genapp": {
      "caught": 2468,
@@ -866,7 +866,7 @@
     "closed": 23,
     "closed_caught": 4022,
     "closed_survived": 3374,
-    "equivalent": 7805,
+    "equivalent": 8090,
     "l5": 23,
     "measured": 75,
     "mutants": 92190,
@@ -876,7 +876,7 @@
     "sampled": 36566,
     "sampled_pct": 39.7,
     "survived": 19201,
-    "unreachable": 1432
+    "unreachable": 1494
    }
   },
   "mutation": {
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T07:54:53Z",
+  "as_of": "2026-12-16T09:12:32Z",
   "core": {
    "closed": 282,
    "open": 12,

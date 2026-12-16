@@ -875,7 +875,7 @@
    "before": "f20_WS_CICS_RESP2 = 0L;",
    "after": "/* f20_WS_CICS_RESP2 = 0L; */",
    "verdict": "equivalent",
-   "reason": "WS-CICS-RESP2's initial zero deleted: the DELAY's RESP2 store assigns it before any statement reads it (the reads are the ABNDINFO move in the DELAY failure path and the two DISPLAYs, all after a command's store), and a Java long field starts at 0 anyway.",
+   "reason": "WS-CICS-RESP2's initial zero deleted: the DELAY's RESP2 store assigns it before any statement reads it (its only reads are the two DISPLAYs in the GET and PUT CONTAINER failure paths, each after that command's store; the DELAY failure path's ABNDINFO move reads EIBRESP2), and a Java long field starts at 0 anyway.",
    "tried": [
     "delay-invreq-resp2-22",
     "get-container-invreq"
@@ -1605,7 +1605,7 @@
    "before": "f20_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont9.resp2()), 8, true, false, CS);",
    "after": "f20_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont9.resp2()), 9, true, false, CS);",
    "verdict": "equivalent",
-   "reason": "Width 8 to 9 on the store of GET CONTAINER's RESP into WS-CICS-RESP: binary truncation to 8 or 9 digits differs only from 100000000 up, and the store takes a CICS condition number (here NORMAL, or the GET's CHANNELERR 110s, CONTAINERERR 110s, INVREQ 16). The planned GET-CONTAINER INVREQ and the case's missing-container inputs end the same.",
+   "reason": "Width 8 to 9 on the store of GET CONTAINER's RESP2 into WS-CICS-RESP2: binary truncation to 8 or 9 digits differs only from 100000000 up, and IBM's RESP2 values for GET CONTAINER (CHANNEL) run from 1 to 12 (CCSIDERR and CODEPAGEERR 1-5, CHANNELERR 2, CONTAINERERR 10, INVREQ 2, 4, 5, LENGERR 11, 12; CICS TS 6.x, GET CONTAINER (CHANNEL)). The planned GET-CONTAINER INVREQ and the case's missing-container inputs end the same.",
    "tried": [
     "delay-invreq-resp2-22",
     "get-container-invreq"

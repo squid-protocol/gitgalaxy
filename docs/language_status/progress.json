@@ -1,5 +1,5 @@
 {
- "commit": "232b5cb63",
+ "commit": "48351f6c7",
  "components": {
   "capabilities": {
    "groups": [
@@ -507,9 +507,9 @@
   },
   "crucibles": {
    "cics_crucible": {
-    "programs": 127,
+    "programs": 130,
     "ref": "v0.19.0 (d0e7ebe9)",
-    "scenarios": 309
+    "scenarios": 311
    },
    "estate_crucible": {
     "horrors": 144,
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T19:43:53Z",
+  "as_of": "2026-12-16T20:31:42Z",
   "core": {
    "closed": 282,
    "open": 20,
@@ -1218,15 +1218,15 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 163,
+   "closed": 164,
    "found_last_window": 1,
-   "open": 74,
+   "open": 73,
    "total": 237
   },
   "frontier_milestone": {
-   "closed": 14,
+   "closed": 15,
    "number": 30,
-   "open": 25,
+   "open": 24,
    "total": 39
   },
   "infra": {
@@ -1419,9 +1419,9 @@
     "total": 1
    },
    {
-    "closed": 14,
+    "closed": 15,
     "number": 30,
-    "open": 25,
+    "open": 24,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
     "total": 39
    },

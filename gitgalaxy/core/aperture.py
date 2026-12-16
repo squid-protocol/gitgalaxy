@@ -689,6 +689,7 @@ class ApertureFilter:
         self._noise_dir_cache: dict[str, bool] = {}
         # #4545: vendored copies of other projects under non-reserved names.
         # One scandir per directory for every directory gate below (the vendor, docs and source probes).
+        self.include_vendor: bool = bool(self.config.get("INCLUDE_VENDOR", False))
         self._listings = DirectoryListings()
         self._vendor_dirs = VendorDirectoryDetector(self.root, self._listings)
         # #4543: extension -> the comment syntax every language claiming it agrees on.
@@ -1584,7 +1585,7 @@ class ApertureFilter:
         if low_part in VIRTUALENV_CANDIDATE_NAMES and self._is_virtualenv("/".join(parts[: i + 1])):
             return _GENERIC_IGNORE_REASON
         # the last part is the file itself: only directories are probed (no stat per file)
-        if i < len(parts) - 1 and self._vendor_dirs.is_vendored("/".join(parts[: i + 1])):
+        if not self.include_vendor and i < len(parts) - 1 and self._vendor_dirs.is_vendored("/".join(parts[: i + 1])):
             return _GENERIC_IGNORE_REASON
 
         if (

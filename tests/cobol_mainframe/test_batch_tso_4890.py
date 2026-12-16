@@ -52,6 +52,8 @@ def test_the_parser_reads_every_operand():
         (f"DSN SYSTEM(D)\n{RUN}\n{RUN}\n", "more than one RUN PROGRAM"),
         ("DSN SYSTEM(D)\nBIND PLAN(P)\n", "the BIND command"),
         ("DSN SYSTEM(D)\nFREE PLAN(P)\n", "the FREE command"),
+        ("DSN SYSTEM(D)\nREBIND PLAN(P)\n", "the REBIND command"),
+        (f"DSN SYSTEM(D)\n{RUN}\nFREE PACKAGE(G.*)\nFREE PLAN(P)\n", "the FREE command"),
         (f"DSN SYSTEM(D)\n{RUN} CP\n", "the RUN CP keyword"),
         ("RUN PROGRAM(POSTIT)\n", "a RUN without a DSN command before it"),
         ("DSN SYSTEM(D)\nRUN PROGRAM(POSTIT) PARMS(ABC)\n", "a RUN PARMS that is not one quoted string"),
@@ -64,3 +66,22 @@ def test_other_commands_are_refused_by_name(deck, named):
     line = _tasklet(_forge(deck))
     assert "steps.utility" in line and "IKJEFT01 model refuses" in line
     assert "1 utility steps to port" in _forge(deck).audit_line()
+
+
+@pytest.mark.parametrize(
+    ("verb", "text"),
+    [
+        ("BIND", "BIND PACKAGE / BIND PLAN (DSN)"),
+        ("REBIND", "REBIND PACKAGE / REBIND PLAN (DSN)"),
+        ("FREE", "SYSIBM.SYSPLAN"),
+    ],
+)
+def test_bind_rebind_free_state_the_missing_text(verb, text):
+    with pytest.raises(dfsort.Refused) as e:
+        tso.parse(f"DSN SYSTEM(D)\n{verb} PLAN(P)\n")
+    assert text in str(e.value) and "no Db2 catalog" in str(e.value)
+
+
+def test_a_second_run_states_what_ibm_leaves_unsaid():
+    with pytest.raises(dfsort.Refused, match="does not say what the first program leaves"):
+        tso.parse(f"DSN SYSTEM(D)\n{RUN}\n{RUN}\n")

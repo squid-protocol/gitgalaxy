@@ -566,6 +566,9 @@ def test_tranadd_survivors_are_all_stated_and_none_is_a_gap():
     assert len(survivors) >= 36
     assert {s["verdict"] for s in survivors} <= set(dm.ACCOUNTED)
     assert all(s["reason"].strip() for s in survivors)
+    # #11193: a re-run can bring in a survivor nothing states; the file alone does not show that
+    survived = dm.load()["carddemo-tranadd"]["survived"]
+    assert {m["id"] for m in survived} <= {s["id"] for s in survivors}
 
 
 DRIFT = {**FP, "generator": "g2"}  # a translated port or runtime only moves with the generator

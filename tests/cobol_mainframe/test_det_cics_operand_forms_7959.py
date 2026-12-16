@@ -202,8 +202,8 @@ def test_a_figurative_constant_data_value_is_refused_by_name(tmp_path):
 @pytest.mark.parametrize(
     "cmd",
     [
-        # IBM WEB READ FORMFIELD(data-area) (QUERYPARM beside it is a data-value)
-        "WEB READ FORMFIELD('FIELD001') NAMELENGTH(8)\n               VALUE(WS-VAL) VALUELENGTH(WS-LEN)",
+        # WEB READ FORMFIELD is IBM's data-area too, but #8263 accepts its constant as ASSUMED (register X38):
+        # test_det_translate.py::test_a_web_read_takes_its_name_as_a_constant pins that one exception.
         # IBM DOCUMENT RETRIEVE DOCTOKEN(data-area)
         "DOCUMENT RETRIEVE\n               DOCTOKEN('ABCDEFGHABCDEFGH') INTO(WS-VAL)\n               MAXLENGTH(20) DATAONLY",
         # IBM WEB SEND STATUSTEXT(data-area)

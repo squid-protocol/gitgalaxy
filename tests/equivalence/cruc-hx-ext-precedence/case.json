@@ -1,0 +1,54 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HXPRC",
+  "program_source": "cases/hex-attributes/hx-ext-precedence/src/HXPRC.cbl",
+  "copy_dirs": [
+    "cases/hex-attributes/hx-ext-precedence/copy"
+  ],
+  "transid": "HX04",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "commarea": {
+    "segments": [
+      {
+        "copybook": "cases/hex-attributes/hx-ext-precedence/src/HXPRC.cbl",
+        "record": "WS-CA"
+      }
+    ]
+  },
+  "screens": {
+    "HXM4": {
+      "copybook": "cases/hex-attributes/hx-ext-precedence/copy/HXSET4.cpy",
+      "input": "HXM4I",
+      "output": "HXM4O"
+    }
+  },
+  "notes": "cics-crucible hex-attributes / hx-ext-precedence (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): colour and highlight from the program byte, field, map or mapset; X'00' is not a colour; DATAONLY applies no map default. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "first-display",
+      "commarea": null,
+      "terminal": "HX04 A",
+      "why": "EIBCALEN 0: SEND MAP ERASE with every default, RETURN TRANSID"
+    },
+    {
+      "name": "pf1-override",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX04 A",
+      "aid": "DFHPF1",
+      "why": "OVERRIDE-SOME: program colour and highlight beat the field's, X'00' leaves the map's"
+    },
+    {
+      "name": "pf2-dataonly",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX04 A",
+      "aid": "DFHPF2",
+      "why": "not PF1, DATAONLY-SEND: only what the program supplies is sent"
+    }
+  ]
+}

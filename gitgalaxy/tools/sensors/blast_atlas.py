@@ -342,7 +342,8 @@ def is_generated_path(fp: str) -> bool:
 
 
 def _encode_npy_header(descr: str, shape: tuple[int, ...]) -> bytes:
-    header_str = f"{{'descr': {descr!r}, 'fortran_order': False, 'shape': {shape!r}, }}"
+    header_meta = {"descr": descr, "fortran_order": False, "shape": shape}
+    header_str = repr(header_meta)
     header_bytes = header_str.encode("latin1")
     # Use v1.0 if header fits in uint16, else v2.0 (uint32 length).
     if len(header_bytes) + 11 <= 65535:
@@ -604,17 +605,17 @@ def build_atlas_from_db(
             if vecs_list
             else np_mod.zeros((0, len(SIGNAL_COLS)), dtype=np_mod.uint16)
         )
-        np_mod.savez_compressed(
-            out_npz,
-            vecs=vecs_arr,
-            fam=np_mod.asarray(fam_list, dtype=str),
-            loc=np_mod.array(loc_list, dtype=np_mod.uint32),
-            repo=np_mod.asarray(repo_list, dtype=str),
-            path=np_mod.asarray(path_list, dtype=str),
-            fname=np_mod.asarray(fname_list, dtype=str),
-            nname=np_mod.asarray(nname_list, dtype=str),
-            policy_json=np_mod.asarray(policy_json, dtype=str),
-        )
+        payload = {
+            "vecs": vecs_arr,
+            "fam": np_mod.asarray(fam_list, dtype=str),
+            "loc": np_mod.array(loc_list, dtype=np_mod.uint32),
+            "repo": np_mod.asarray(repo_list, dtype=str),
+            "path": np_mod.asarray(path_list, dtype=str),
+            "fname": np_mod.asarray(fname_list, dtype=str),
+            "nname": np_mod.asarray(nname_list, dtype=str),
+            "policy_json": np_mod.asarray(policy_json, dtype=str),
+        }
+        np_mod.savez_compressed(out_npz, **payload)
     else:
         _save_npz_stdlib(
             out_npz,

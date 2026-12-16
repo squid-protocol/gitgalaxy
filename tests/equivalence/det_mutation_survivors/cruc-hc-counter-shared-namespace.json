@@ -5,34 +5,392 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "cruc-hc-counter-shared-namespace",
  "survivors": [
   {
-   "id": "187145a407",
+   "id": "8e0d88ee83",
    "op": "LIT",
-   "line": 133,
-   "before": "@SuppressWarnings(\"unchecked\")",
-   "after": "@SuppressWarnings(\"Xnchecked\")",
+   "line": 56,
+   "before": "\"AAAAAAAAAAA=\"));",
+   "after": "\"XAAAAAAAAAA=\"));",
    "verdict": "equivalent",
-   "reason": "a @SuppressWarnings value only silences javac lint warnings: it has no runtime effect (annotation-text)",
+   "reason": "byte 0 of WS-DV's initial image: WS-DV is read only by HEX-VAL, and every path there has first stored all of it (a successful DCOUNTER command, or LOG-FW's MOVE LOW-VALUES)",
    "tried": [
-    "annotation-text"
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
    ]
   },
   {
-   "id": "25b627a2a0",
+   "id": "64a99fb607",
    "op": "LIT",
-   "line": 152,
-   "before": "java.util.Map.entry(\"DEF-C2\", 5),",
-   "after": "java.util.Map.entry(\"XEF-C2\", 5),",
-   "verdict": "unreachable",
-   "reason": "paragraph() is reached from no entry point of the program (no-entry-path)",
+   "line": 72,
+   "before": "\"ICAgIFI9MDAgUz0wMDAgVj0wMDAwMDAwMDAwMDAwMDAw\"));",
+   "after": "\"XCAgIFI9MDAgUz0wMDAgVj0wMDAwMDAwMDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "byte 0 of CLOG-TAG's initial image: every WRITEQ TS follows a MOVE of a three-byte tag to CLOG-TAG",
    "tried": [
-    "no-entry-path"
+    "commarea-hex-fit",
+    "counter-define-invreq-big",
+    "counter-getd-invreq-fit",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "9b1f9ae32f",
+   "op": "LIT",
+   "line": 74,
+   "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "verdict": "equivalent",
+   "reason": "byte 0 of the EIB image is the first byte of EIBTIME, overwritten by the EIBTIME store before anything runs, and the COBOL never names it",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "b0cb0e80ba",
+   "op": "CON",
+   "line": 107,
+   "before": "private final Field f37_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f37_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "changes the scale of EIBTIME, a field the COBOL never names",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "e667239747",
+   "op": "CON",
+   "line": 109,
+   "before": "private final Field f39_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f39_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
+   "verdict": "equivalent",
+   "reason": "EIBTRNID is never named by the COBOL; the shifted byte lands in EIBTASKN, which the next statement stores and nothing reads",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "093cb30272",
+   "op": "CON",
+   "line": 144,
+   "before": "java.util.Map.entry(\"LOG-R\", 13),",
+   "after": "java.util.Map.entry(\"LOG-R\", 14),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only to resolve a HANDLE CONDITION / HANDLE ABEND label, and HCCNSP has neither, so no input consults this entry",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "511ef53e8a",
+   "op": "LIT",
+   "line": 148,
+   "before": "java.util.Map.entry(\"QUERY-FW-C3\", 9),",
+   "after": "java.util.Map.entry(\"XUERY-FW-C3\", 9),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only to resolve a HANDLE CONDITION / HANDLE ABEND label, and HCCNSP has neither, so no input consults this entry",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "a24d3ce7ff",
+   "op": "LIT",
+   "line": 151,
+   "before": "java.util.Map.entry(\"DEF-C3\", 6),",
+   "after": "java.util.Map.entry(\"XEF-C3\", 6),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only to resolve a HANDLE CONDITION / HANDLE ABEND label, and HCCNSP has neither, so no input consults this entry",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "21f40d34c0",
+   "op": "LIT",
+   "line": 153,
+   "before": "java.util.Map.entry(\"DEF-C1\", 4),",
+   "after": "java.util.Map.entry(\"XEF-C1\", 4),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only to resolve a HANDLE CONDITION / HANDLE ABEND label, and HCCNSP has neither, so no input consults this entry",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "51cdec0aae",
+   "op": "LIT",
+   "line": 154,
+   "before": "java.util.Map.entry(\"DUP-PARA\", 3),",
+   "after": "java.util.Map.entry(\"XUP-PARA\", 3),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only to resolve a HANDLE CONDITION / HANDLE ABEND label, and HCCNSP has neither, so no input consults this entry",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "d2c2eb6db3",
+   "op": "CON",
+   "line": 154,
+   "before": "java.util.Map.entry(\"DUP-PARA\", 3),",
+   "after": "java.util.Map.entry(\"DUP-PARA\", 4),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only to resolve a HANDLE CONDITION / HANDLE ABEND label, and HCCNSP has neither, so no input consults this entry",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "85919ddf44",
+   "op": "LIT",
+   "line": 156,
+   "before": "java.util.Map.entry(\"BIG-PARA\", 1),",
+   "after": "java.util.Map.entry(\"XIG-PARA\", 1),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only to resolve a HANDLE CONDITION / HANDLE ABEND label, and HCCNSP has neither, so no input consults this entry",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "d974bdfd86",
+   "op": "LIT",
+   "line": 157,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only to resolve a HANDLE CONDITION / HANDLE ABEND label, and HCCNSP has neither, so no input consults this entry",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "ecd7a742b0",
+   "op": "DEL",
+   "line": 191,
+   "before": "f5_WS_RESP2 = 0L;",
+   "after": "/* f5_WS_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "the initial zero of WS-RESP2 is never read: every LOG paragraph follows a command that stores RESP2, and LOG-W reads it only when RESP is not 0",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "66dcc13f35",
+   "op": "DEL",
+   "line": 197,
+   "before": "f24_WS_HI = 0L;",
+   "after": "/* f24_WS_HI = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-HI is assigned by the DIVIDE in HEX-VAL before every read of it",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "69db7ca656",
+   "op": "NEG",
+   "line": 237,
+   "before": "if (ca instanceof CaaddrWsArea) {",
+   "after": "if (!(ca instanceof CaaddrWsArea)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CaaddrWsArea test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "607694a116",
+   "op": "NEG",
+   "line": 239,
+   "before": "} else if (ca instanceof CabllDfhcommarea) {",
+   "after": "} else if (!(ca instanceof CabllDfhcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CabllDfhcommarea test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "a371f835d7",
+   "op": "NEG",
+   "line": 241,
+   "before": "} else if (ca instanceof CaboffWsOut) {",
+   "after": "} else if (!(ca instanceof CaboffWsOut)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CaboffWsOut test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "44ea0f9850",
+   "op": "DEL",
+   "line": 244,
+   "before": "calen = DetCics.eibCalen(task, 2);",
+   "after": "/* calen = DetCics.eibCalen(task, 2); */",
+   "verdict": "equivalent",
+   "reason": "deleting the assignment at line 244 changes only the local calen, whose one use is the store into EIBCALEN; HCCNSP takes no COMMAREA and never names EIBCALEN",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "58146a51bc",
+   "op": "NEG",
+   "line": 247,
+   "before": "} else if (ca instanceof CabrerrWsData) {",
+   "after": "} else if (!(ca instanceof CabrerrWsData)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CabrerrWsData test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "3d3b479ceb",
+   "op": "NEG",
+   "line": 251,
+   "before": "} else if (ca instanceof CachanWsBin) {",
+   "after": "} else if (!(ca instanceof CachanWsBin)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CachanWsBin test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "2f71d4776e",
+   "op": "NEG",
+   "line": 253,
+   "before": "} else if (ca instanceof CachanWsMore) {",
+   "after": "} else if (!(ca instanceof CachanWsMore)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CachanWsMore test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "16d50ddea9",
+   "op": "NEG",
+   "line": 255,
+   "before": "} else if (ca instanceof CachanWsReq) {",
+   "after": "} else if (!(ca instanceof CachanWsReq)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CachanWsReq test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "commarea-hex-fit",
+    "counter-define-invreq-big",
+    "counter-getd-invreq-fit",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
    ]
   },
   {
@@ -120,123 +478,622 @@
    ]
   },
   {
-   "id": "5efba6de52",
+   "id": "7d95202e21",
+   "op": "NEG",
+   "line": 261,
+   "before": "} else if (ca instanceof CachxbWsOwn) {",
+   "after": "} else if (!(ca instanceof CachxbWsOwn)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CachxbWsOwn test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "commarea-hex-fit",
+    "counter-define-invreq-big",
+    "counter-getd-invreq-fit",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "ba475d1911",
    "op": "DEL",
-   "line": 283,
-   "before": "calen = cx(task, 10);",
-   "after": "/* calen = cx(task, 10); */",
+   "line": 262,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
    "verdict": "equivalent",
-   "reason": "local calen assigned at line 283 is never read in the rest of its method (local-unread)",
+   "reason": "deleting the assignment at line 262 changes only the local calen, whose one use is the store into EIBCALEN; HCCNSP takes no COMMAREA and never names EIBCALEN",
    "tried": [
-    "local-unread"
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
    ]
   },
   {
-   "id": "16df06ae3a",
-   "op": "CON",
-   "line": 297,
-   "before": "calen = cx(task, 10);",
-   "after": "calen = cx(task, 11);",
+   "id": "9093a7a44a",
+   "op": "NEG",
+   "line": 265,
+   "before": "} else if (ca instanceof CagcstWsSrc2) {",
+   "after": "} else if (!(ca instanceof CagcstWsSrc2)) {",
    "verdict": "equivalent",
-   "reason": "local calen assigned at line 297 is never read in the rest of its method (local-unread)",
+   "reason": "negating the CagcstWsSrc2 test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
    "tried": [
-    "local-unread"
+    "commarea-hex-fit",
+    "counter-define-invreq-big",
+    "counter-getd-invreq-fit",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
    ]
   },
   {
-   "id": "c78be7ff91",
-   "op": "AOR",
-   "line": 383,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
+   "id": "ef548fa89e",
+   "op": "NEG",
+   "line": 269,
+   "before": "} else if (ca instanceof HcrparWsV1) {",
+   "after": "} else if (!(ca instanceof HcrparWsV1)) {",
    "verdict": "equivalent",
-   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 17 (flow-plumbing)",
+   "reason": "negating the HcrparWsV1 test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
    "tried": [
-    "flow-plumbing"
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
    ]
   },
   {
-   "id": "c2b829233e",
+   "id": "47cf91f8c9",
+   "op": "NEG",
+   "line": 271,
+   "before": "} else if (ca instanceof HcrparWsV2) {",
+   "after": "} else if (!(ca instanceof HcrparWsV2)) {",
+   "verdict": "equivalent",
+   "reason": "negating the HcrparWsV2 test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "e5d5805a27",
    "op": "DEL",
-   "line": 622,
-   "before": "Cobol.store(f66_EIBRESP2, BigDecimal.valueOf((int) counter7[1]), false, CS);",
-   "after": "/* Cobol.store(f66_EIBRESP2, BigDecimal.valueOf((int) counter7[1]), false, CS); */",
+   "line": 272,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
    "verdict": "equivalent",
-   "reason": "f66_EIBRESP2 at line 622 is unconditionally overwritten by f66_EIBRESP2 at line 624 before any read (store-dominates-read)",
+   "reason": "deleting the assignment at line 272 changes only the local calen, whose one use is the store into EIBCALEN; HCCNSP takes no COMMAREA and never names EIBCALEN",
    "tried": [
-    "store-dominates-read"
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
    ]
   },
   {
-   "id": "f40bbb48a9",
-   "op": "CON",
-   "line": 656,
-   "before": "Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter9[0]), false, CS);",
-   "after": "Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter9[1]), false, CS);",
+   "id": "6293f63009",
+   "op": "NEG",
+   "line": 273,
+   "before": "} else if (ca instanceof PcconfWsState) {",
+   "after": "} else if (!(ca instanceof PcconfWsState)) {",
    "verdict": "equivalent",
-   "reason": "f65_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "negating the PcconfWsState test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
    "tried": [
-    "eib-resp-unread"
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
    ]
   },
   {
-   "id": "a919576270",
-   "op": "DEL",
-   "line": 744,
-   "before": "Cobol.store(f66_EIBRESP2, BigDecimal.valueOf(counter15[1]), false, CS);",
-   "after": "/* Cobol.store(f66_EIBRESP2, BigDecimal.valueOf(counter15[1]), false, CS); */",
+   "id": "a8cdded078",
+   "op": "NEG",
+   "line": 275,
+   "before": "} else if (ca instanceof PcrcaWsCarry) {",
+   "after": "} else if (!(ca instanceof PcrcaWsCarry)) {",
    "verdict": "equivalent",
-   "reason": "f66_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "negating the PcrcaWsCarry test only picks which constant feeds calen, and calen only reaches the EIBCALEN store, which nothing reads",
    "tried": [
-    "eib-resp-unread"
+    "commarea-hex-fit",
+    "counter-define-invreq-big",
+    "counter-getd-invreq-fit",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
    ]
   },
   {
-   "id": "02ffff4776",
-   "op": "DEL",
-   "line": 771,
-   "before": "Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter17[0]), false, CS);",
-   "after": "/* Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter17[0]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f65_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "9cf55abc87",
-   "op": "DEL",
-   "line": 811,
-   "before": "Cobol.store(f66_EIBRESP2, BigDecimal.valueOf((int) counter19[1]), false, CS);",
-   "after": "/* Cobol.store(f66_EIBRESP2, BigDecimal.valueOf((int) counter19[1]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f66_EIBRESP2 at line 811 is unconditionally overwritten by f66_EIBRESP2 at line 821 before any read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
-   "id": "08867290e6",
-   "op": "DEL",
-   "line": 854,
-   "before": "Cobol.store(f66_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
-   "after": "/* Cobol.store(f66_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f66_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "0850fa8ebc",
+   "id": "46e4aa842b",
    "op": "ROR",
-   "line": 857,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to > 0) return GOTO | to;",
+   "line": 288,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
    "verdict": "equivalent",
-   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "reason": "the condition only chooses the local calen, whose one use is the store into EIBCALEN; HCCNSP takes no COMMAREA and never names EIBCALEN",
    "tried": [
-    "flow-plumbing"
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "e8f8f74d66",
+   "op": "CON",
+   "line": 293,
+   "before": "perform(0, 15);",
+   "after": "perform(0, 16);",
+   "verdict": "equivalent",
+   "reason": "MAIN-PARA ends the task by Goback, so the upper bound of the outer perform range is never compared (flow-plumbing)",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "f808dec69c",
+   "op": "LIT",
+   "line": 310,
+   "before": "region.run(task, \"HCCNSP\", this::runTask);",
+   "after": "region.run(task, \"XCCNSP\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "the program name handed to region.run is read only by LINK, XCTL, ASSIGN PROGRAM and ABEND handling, none of which HCCNSP issues; the harness enters runTask directly",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "3b8e0528b3",
+   "op": "ROR",
+   "line": 387,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "compared only after a failed SEND TEXT, where condition() throws first (no HANDLE CONDITION or IGNORE); the send-text-invreq scenario abends there",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "c2025f39b4",
+   "op": "NEG",
+   "line": 387,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "compared only after a failed SEND TEXT, where condition() throws first (no HANDLE CONDITION or IGNORE); the send-text-invreq scenario abends there",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "358c844590",
+   "op": "DEL",
+   "line": 400,
+   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f9_WS_START, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f9_WS_START, CS); */",
+   "verdict": "equivalent",
+   "reason": "BIG-PARA's MOVE LOW-VALUES TO WS-START finds WS-START still at its initial LOW-VALUES: BIG-PARA is performed once, first in its mode",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "09824b3b54",
+   "op": "ROR",
+   "line": 450,
+   "before": "if (counter4[0] == 0 || counter4[0] == 22) {",
+   "after": "if (counter4[0] == 0 || counter4[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-FW is printed only by LOG-FW and only when the latest command's RESP is 0, and a successful command has just stored it; the mutant only swaps which failing RESPs store after B7's GET COUNTER of HCNSP2",
+   "tried": [
+    "commarea-hex-fit",
+    "counter-define-12-invreq-big",
+    "counter-define-invreq-big",
+    "counter-get-invreq-big",
+    "counter-get-invreq-fit",
+    "counter-getd-invreq-fit",
+    "counter-query-13-invreq-dup",
+    "counter-query-c1-invreq-big",
+    "counter-query-c23-invreq-big",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counter-query-last-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "b296efbac8",
+   "op": "ROR",
+   "line": 463,
+   "before": "if (counter5[0] == 0 || counter5[0] == 22) {",
+   "after": "if (counter5[0] == 0 || counter5[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-DV is printed only when RESP is 0, and a successful command has just stored it; the mutant only changes stores made when B8's QUERY DCOUNTER fails",
+   "tried": [
+    "commarea-hex-fit",
+    "counter-define-12-invreq-big",
+    "counter-define-invreq-big",
+    "counter-get-invreq-big",
+    "counter-get-invreq-fit",
+    "counter-getd-invreq-fit",
+    "counter-query-13-invreq-dup",
+    "counter-query-c1-invreq-big",
+    "counter-query-c23-invreq-big",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counter-query-last-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "e6c4cb056e",
+   "op": "ROR",
+   "line": 505,
+   "before": "if (counter6[0] == 0 || counter6[0] == 22) {",
+   "after": "if (counter6[0] == 0 || counter6[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-FW is printed only by LOG-FW and only when the latest command's RESP is 0, and a successful command has just stored it; the mutant only changes which failing RESPs store after F3's GET COUNTER of HCNSP1",
+   "tried": [
+    "commarea-hex-fit",
+    "counter-define-12-invreq-big",
+    "counter-define-invreq-big",
+    "counter-get-invreq-big",
+    "counter-get-invreq-fit",
+    "counter-getd-invreq-fit",
+    "counter-query-13-invreq-dup",
+    "counter-query-c1-invreq-big",
+    "counter-query-c23-invreq-big",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counter-query-last-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "079d225a7b",
+   "op": "CON",
+   "line": 536,
+   "before": "if (counter7[0] == 0 || counter7[0] == 22) {",
+   "after": "if (counter7[0] == 0 || counter7[1] == 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-DV is printed only when RESP is 0, and a successful command has just stored it; the mutant tests RESP2 for 22 in place of RESP in F6's QUERY DCOUNTER, which changes only stores made on a failure",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "e4fcf37516",
+   "op": "DEL",
+   "line": 566,
+   "before": "Cobol.store(f66_EIBRESP2, BigDecimal.valueOf(counter8[1]), false, CS);",
+   "after": "/* Cobol.store(f66_EIBRESP2, BigDecimal.valueOf(counter8[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the mutated store at line 566 writes EIBRESP2, which the COBOL never names (it reads RESP and RESP2 through WS-RESP and WS-RESP2)",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "d9c656716b",
+   "op": "CON",
+   "line": 578,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(counter9[1]), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(counter9[1]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "line 578: a fullword holds RESP2 the same at 8 or 9 digits, and every RESP2 value here (at most 311) fits both",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "f787fb3460",
+   "op": "ROR",
+   "line": 585,
+   "before": "if (counter10[0] == 0 || counter10[0] == 22) {",
+   "after": "if (counter10[0] == 0 || counter10[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-DV is printed only when RESP is 0, and a successful command has just stored it; the mutant only changes stores made when D4's QUERY DCOUNTER fails",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "32e6fc0561",
+   "op": "DEL",
+   "line": 599,
+   "before": "Cobol.store(f66_EIBRESP2, BigDecimal.valueOf(counter11[1]), false, CS);",
+   "after": "/* Cobol.store(f66_EIBRESP2, BigDecimal.valueOf(counter11[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the mutated store at line 599 writes EIBRESP2, which the COBOL never names (it reads RESP and RESP2 through WS-RESP and WS-RESP2)",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "466e8191ac",
+   "op": "CON",
+   "line": 601,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(counter11[1]), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(counter11[1]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "line 601: a fullword holds RESP2 the same at 8 or 9 digits, and every RESP2 value here (at most 311) fits both",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "53e43dfcfd",
+   "op": "CON",
+   "line": 622,
+   "before": "if (counter12[0] == 0 || counter12[0] == 22) {",
+   "after": "if (counter12[0] == 0 || counter12[1] == 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-DV is printed only when RESP is 0, and a successful command has just stored it; the mutant reads RESP2 for one test of D8's QUERY DCOUNTER, the last read; success has RESP2 0, so only stores made on a failure change",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "f5b7d53e15",
+   "op": "CON",
+   "line": 622,
+   "before": "if (counter12[0] == 0 || counter12[0] == 22) {",
+   "after": "if (counter12[1] == 0 || counter12[0] == 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-DV is printed only when RESP is 0, and a successful command has just stored it; the mutant reads RESP2 for one test of D8's QUERY DCOUNTER, the last read; success has RESP2 0, so only stores made on a failure change",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "ad2762c9d4",
+   "op": "CON",
+   "line": 640,
+   "before": "Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter13[0]), false, CS);",
+   "after": "Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter13[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the mutated store at line 640 writes EIBRESP, which the COBOL never names (it reads RESP and RESP2 through WS-RESP and WS-RESP2)",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "008ddf0ddf",
+   "op": "DEL",
+   "line": 651,
+   "before": "Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter14[0]), false, CS);",
+   "after": "/* Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter14[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the mutated store at line 651 writes EIBRESP, which the COBOL never names (it reads RESP and RESP2 through WS-RESP and WS-RESP2)",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "2278bd164b",
+   "op": "CON",
+   "line": 676,
+   "before": "Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter16[0]), false, CS);",
+   "after": "Cobol.store(f65_EIBRESP, BigDecimal.valueOf(counter16[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the mutated store at line 676 writes EIBRESP, which the COBOL never names (it reads RESP and RESP2 through WS-RESP and WS-RESP2)",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "653623307d",
+   "op": "ROR",
+   "line": 687,
+   "before": "if (counter17[0] == 0 || counter17[0] == 22) {",
+   "after": "if (counter17[0] == 0 || counter17[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-FW is printed only by LOG-FW and only when the latest command's RESP is 0, and a successful command has just stored it; the mutant only changes which failing RESPs of QUERY-FW-C2's QUERY COUNTER store",
+   "tried": [
+    "commarea-hex-fit",
+    "counter-define-12-invreq-big",
+    "counter-define-invreq-big",
+    "counter-get-invreq-big",
+    "counter-get-invreq-fit",
+    "counter-getd-invreq-fit",
+    "counter-query-13-invreq-dup",
+    "counter-query-c1-invreq-big",
+    "counter-query-c23-invreq-big",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counter-query-last-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "274cee8a95",
+   "op": "ROR",
+   "line": 701,
+   "before": "if (counter18[0] == 0 || counter18[0] == 22) {",
+   "after": "if (counter18[0] == 0 || counter18[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "WS-FW is printed only by LOG-FW and only when the latest command's RESP is 0, and a successful command has just stored it; the mutant only changes which failing RESPs of QUERY-FW-C3's QUERY COUNTER store",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "3550450797",
+   "op": "CON",
+   "line": 733,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter19[1]), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter19[1]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "line 733: a fullword holds RESP2 the same at 8 or 9 digits, and every RESP2 value here (at most 311) fits both",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "57953c86c4",
+   "op": "NEG",
+   "line": 777,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "compared only after a failed WRITEQ TS, where condition() throws first (no HANDLE CONDITION label or IGNORE)",
+   "tried": [
+    "counter-getd-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "84f8af997d",
+   "op": "ROR",
+   "line": 777,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "compared only after a failed WRITEQ TS, where condition() throws first (no HANDLE CONDITION label or IGNORE)",
+   "tried": [
+    "commarea-hex-fit",
+    "counter-define-12-invreq-big",
+    "counter-define-invreq-big",
+    "counter-get-invreq-big",
+    "counter-get-invreq-fit",
+    "counter-getd-invreq-fit",
+    "counter-query-13-invreq-dup",
+    "counter-query-c1-invreq-big",
+    "counter-query-c23-invreq-big",
+    "counter-query-invreq-dup",
+    "counter-query-invreq-fit",
+    "counter-query-last-invreq-fit",
+    "counters-exist-big",
+    "counters-exist-dup",
+    "counters-exist-fit",
+    "pf3-fit",
+    "recv-eoc-lutype2",
+    "send-text-invreq",
+    "short-input"
    ]
   }
  ]

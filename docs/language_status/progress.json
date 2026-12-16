@@ -1,5 +1,5 @@
 {
- "commit": "527480c78",
+ "commit": "0cd2d311e",
  "components": {
   "capabilities": {
    "groups": [
@@ -848,7 +848,7 @@
      "closed": 10,
      "closed_caught": 1070,
      "closed_survived": 1216,
-     "equivalent": 4378,
+     "equivalent": 4380,
      "l5": 10,
      "measured": 69,
      "mutants": 32796,
@@ -858,7 +858,7 @@
      "sampled": 19888,
      "sampled_pct": 60.6,
      "survived": 13450,
-     "unreachable": 363
+     "unreachable": 364
     }
    },
    "total": {
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T13:16:00Z",
+  "as_of": "2026-12-16T14:12:14Z",
   "core": {
    "closed": 282,
    "open": 20,
@@ -1597,11 +1597,11 @@
    },
    {
     "estate": "example-health-apis",
-    "issue": null,
-    "kind": "open",
+    "issue": "#11192",
+    "kind": "clone_defect",
     "level": "L3",
     "program": "HCMRESTW",
-    "why": "15 of 15 branch outcomes run (100.0%); L4 needs all"
+    "why": "LINKs HCM1BA01 and HCM1BU01, which were never published"
    },
    {
     "estate": "example-health-apis",
@@ -1613,11 +1613,11 @@
    },
    {
     "estate": "example-health-apis",
-    "issue": null,
-    "kind": "open",
+    "issue": "#11192",
+    "kind": "clone_defect",
     "level": "L3",
     "program": "HCTRESTW",
-    "why": "19 of 21 branch outcomes run (90.5%); L4 needs all"
+    "why": "LINKs HCT1BU01, which was never published"
    },
    {
     "estate": "example-health-apis",

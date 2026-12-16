@@ -1,5 +1,5 @@
 {
- "commit": "552ab25de",
+ "commit": "b2814e450",
  "components": {
   "capabilities": {
    "groups": [
@@ -761,7 +761,7 @@
      "closed": 6,
      "closed_caught": 1237,
      "closed_survived": 1176,
-     "equivalent": 2921,
+     "equivalent": 2928,
      "l5": 6,
      "measured": 23,
      "mutants": 46743,
@@ -866,7 +866,7 @@
     "closed": 23,
     "closed_caught": 4022,
     "closed_survived": 3374,
-    "equivalent": 7798,
+    "equivalent": 7805,
     "l5": 23,
     "measured": 75,
     "mutants": 92190,
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T07:02:19Z",
+  "as_of": "2026-12-16T07:54:53Z",
   "core": {
    "closed": 282,
    "open": 12,
@@ -1219,15 +1219,15 @@
   "eta": "28 days",
   "frontier": {
    "closed": 162,
-   "found_last_window": 0,
-   "open": 74,
-   "total": 236
+   "found_last_window": 1,
+   "open": 75,
+   "total": 237
   },
   "frontier_milestone": {
    "closed": 14,
    "number": 30,
-   "open": 24,
-   "total": 38
+   "open": 25,
+   "total": 39
   },
   "infra": {
    "closed": 577,
@@ -1421,9 +1421,9 @@
    {
     "closed": 14,
     "number": 30,
-    "open": 24,
+    "open": 25,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
-    "total": 38
+    "total": 39
    },
    {
     "closed": 51,

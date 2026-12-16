@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://gitgalaxy.io/</loc></url>
-<url><loc>https://gitgalaxy.io/blog/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/</loc><lastmod>2026-12-16</lastmod></url>
 <url><loc>https://gitgalaxy.io/about/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/structural-analysis-zecs/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/structural-analysis-dbb-mortgageapplication/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/structural-analysis-cics-genapp/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/structural-analysis-cics-banking-sample-application-cbsa/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/structural-analysis-cics-async-api-credit-card-application-example/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/cics-structural-analysis/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/carddemo/</loc><lastmod>2026-12-16</lastmod></url>
 <url><loc>https://gitgalaxy.io/blog/carddemo-08-architectural-comparisons/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://gitgalaxy.io/blog/carddemo-07-the-hard-14/</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://gitgalaxy.io/blog/carddemo-06-proving-equivalence/</loc><lastmod>2026-12-14</lastmod></url>

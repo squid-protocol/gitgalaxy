@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structural Analysis of dbb MortgageApplication | GitGalaxy</title>
+<meta name="description" content="The CICS sample app in IBM&#x27;s Dependency Based Build repo is small and mostly fine. One display bug: the loan-amount check is ignored, so typing 1 500 is quoted as $500.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/structural-analysis-dbb-mortgageapplication/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Structural Analysis of dbb MortgageApplication | GitGalaxy">
+<meta property="og:description" content="The CICS sample app in IBM&#x27;s Dependency Based Build repo is small and mostly fine. One display bug: the loan-amount check is ignored, so typing 1 500 is quoted as $500.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/structural-analysis-dbb-mortgageapplication/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Structural Analysis of dbb MortgageApplication","datePublished":"2026-12-16","description":"The CICS sample app in IBM's Dependency Based Build repo is small and mostly fine. One display bug: the loan-amount check is ignored, so typing 1 500 is quoted as $500.","mainEntityOfPage":"https://gitgalaxy.io/blog/structural-analysis-dbb-mortgageapplication/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<p class="track"><a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a> &middot; 4 of 5</p>
+<h1>Structural Analysis of dbb MortgageApplication</h1>
+<p class="meta"><time datetime="2026-12-16">2026-12-16</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> Estate: the MortgageApplication sample in <a href="https://github.com/IBM/dbb/tree/ce2c1be58eb049e000c6627bd8273263fef0c606"><code>IBM/dbb</code></a> at <code>ce2c1be</code>, re-checked at <code>783f31e</code>. Not filed: display-only, in a build-tool repository.
+</div>
+
+<p><a href="https://github.com/IBM/dbb">IBM Dependency Based Build</a> is a build tool for z/OS. Its repository carries a small CICS mortgage calculator, MortgageApplication, as the sample app the build scripts compile. The calculator has a menu screen, a payment calculation, a list of mortgage companies read from VSAM, and a web-service converter. It is the smallest estate in this series, and most of the repository is Groovy and shell build scripts, which we skipped.</p>
+<h2 id="process">Process</h2>
+<p>The method is described in the <a href="/blog/cics-structural-analysis/">series landing page</a>. For the COBOL part of dbb:</p>
+<ul>
+<li>We read 33 leads. Result: 1 confirmed, 6 by design, 26 noise.</li>
+<li>142 more leads were in build scripts and were not read.</li>
+<li>23 of the noise leads are in epscsmrd. That is IBM-generated web-service converter code, which reports errors as SOAP faults rather than through the checks the method looks for.</li>
+</ul>
+<p>The source counts flagged epscmort: 13 CICS commands and none with RESP. On reading, that is by design. Without RESP, a failing command abends the task, which is a visible failure, and the program holds no updates that need undoing.</p>
+<h2 id="finding-the-loan-amount-check-is-ignored">Finding: the loan amount check is ignored</h2>
+<p><strong>Where:</strong> epscmort, <a href="https://github.com/IBM/dbb/blob/783f31e4dd5b3fae21f144b59ff9bbd024ea864b/zBuilder/MortgageApplication/cobol/epscmort.cbl#L194-L214">A400-RECEIVE-MAP</a>. <strong>Severity:</strong> low (display only).</p>
+<p>epscmort passes each screen field (loan amount, years, rate) to a validator, EPSNBRVL. The validator parses the number and sets EPSPARM-RETURN-ERROR when the input is not a valid number. epscmort never looks at that error and uses whatever was parsed:</p>
+<pre><code class="language-cobol">           MOVE EPLOANI        TO EPSPARM-VALIDATE-DATA.
+           MOVE LENGTH OF EPLOANI
+                               TO EPSPARM-MAX-LENGTH.
+           CALL 'EPSNBRVL' USING EPS-NUMBER-VALIDATION.
+           COMPUTE EPSPCOM-PRINCIPLE-DATA
+                OF W-COMMUNICATION-AREA
+                = EPSPARM-NUMBER + EPSPARM-DECIMAL.
+</code></pre>
+<p>So typing <code>1 500</code> as the loan amount shows the payment for a $500 loan, with no error, and <code>1.500.00</code> is computed as 1.50. Letters after the decimal point are never flagged. Nothing is stored, so the damage is a wrong number on the screen.</p>
+<p><strong>Fix:</strong> after each CALL, check EPSPARM-RETURN-ERROR and send the map back with the message if it is not spaces.</p>
+<p>The same code is in both copies at the current HEAD: zBuilder/MortgageApplication, and the newer zBuilder/Cross-Application-Dependencies sample. We have not filed it. The app is a fixture for a build tool, and the defect only affects a screen. It is here for completeness.</p>
+<h2 id="what-we-read-and-left-alone">What we read and left alone</h2>
+<ul>
+<li><strong>MAPFAIL</strong> on the menu can't really happen: the input fields are defined with FSET, so they are always sent.</li>
+<li><strong>epsmlist</strong> always pairs ENDBR with a successful STARTBR. A read error other than end-of-file never leaves its loop, but the worst case is a runaway-task abend, which is visible.</li>
+<li><strong>The one SQL call</strong> is a read-only dummy, and its SQLCODE is tested.</li>
+<li><strong>Open, not counted:</strong> epscmort copies the COMMAREA before it tests EIBCALEN. On first entry this either abends or copies junk harmlessly, depending on what CICS passes when there is no COMMAREA. That needs a runtime check before we call it a defect.</li>
+<li><strong>Observation:</strong> the payment routine divides by the number of years. A zero is never rejected, so it abends.</li>
+</ul>
+<h2 id="counts">Counts</h2>
+<p>33 COBOL leads read → 1 confirmed / 6 by design / 0 handled elsewhere / 26 noise → not filed.</p>
+<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate; every finding traced by hand in the source. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
+<nav class="pager" aria-label="Series"><a class="prev" href="/blog/structural-analysis-zecs/"><small>Previous</small>Structural Analysis of zECS</a><a class="map" href="/blog/cics-structural-analysis/"><small>Series map</small>Structural Analysis of CICS Samples</a><a class="next" href="/blog/structural-analysis-cics-async-api-credit-card-application-example/"><small>Next</small>Structural Analysis of cics-async-api-credit-card-application-example</a></nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

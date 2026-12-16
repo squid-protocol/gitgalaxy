@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structural Analysis of cics-async-api-credit-card-application-example | GitGalaxy</title>
+<meta name="description" content="IBM&#x27;s CICS async API demo writes one credit check twice, in parallel and in sequence. Each version reports SUCCESS with blank data on a different failure, and the README&#x27;s setup triggers one of them.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/structural-analysis-cics-async-api-credit-card-application-example/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Structural Analysis of cics-async-api-credit-card-application-example | GitGalaxy">
+<meta property="og:description" content="IBM&#x27;s CICS async API demo writes one credit check twice, in parallel and in sequence. Each version reports SUCCESS with blank data on a different failure, and the README&#x27;s setup triggers one of them.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/structural-analysis-cics-async-api-credit-card-application-example/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Structural Analysis of cics-async-api-credit-card-application-example","datePublished":"2026-12-16","description":"IBM's CICS async API demo writes one credit check twice, in parallel and in sequence. Each version reports SUCCESS with blank data on a different failure, and the README's setup triggers one of them.","mainEntityOfPage":"https://gitgalaxy.io/blog/structural-analysis-cics-async-api-credit-card-application-example/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<p class="track"><a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a> &middot; 5 of 5</p>
+<h1>Structural Analysis of cics-async-api-credit-card-application-example</h1>
+<p class="meta"><time datetime="2026-12-16">2026-12-16</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> Estate: <a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/tree/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb"><code>cicsdev/cics-async-api-credit-card-application-example</code></a> at <code>c32c52f</code> (the current HEAD). The repository is archived, so nothing here can be filed.
+</div>
+
+<p>This sample shows off the CICS asynchronous API. One credit-card application check is written twice:</p>
+<ul>
+<li><strong>SEQPNT</strong> calls each step in turn with LINK: get the name, get the address, run the credit check, look up the customer's importance, update a cache.</li>
+<li><strong>ASYNCPNT</strong> starts the same steps as child tasks with RUN TRANSID and collects their results with FETCH CHILD.</li>
+</ul>
+<p>The child programs are stubs that wait a moment and return canned data, so the parallel version visibly finishes faster.</p>
+<p>Two programs written to do the same job, side by side, are exactly what sibling comparison needs.</p>
+<h2 id="process">Process</h2>
+<p>The method is described in the <a href="/blog/cics-structural-analysis/">series landing page</a>. The estate is tiny (10 COBOL programs), so we read all of them, the README, the companion article and the CICS bundle definitions:</p>
+<ul>
+<li>9 paragraphs were rich enough to compare, all under CICS, and 8 were flagged.</li>
+<li>Result: 1 confirmed, 3 by design, 4 noise. One more defect turned up while reading, outside the lead list.</li>
+</ul>
+<p>The source counts showed RUN TRANSID and LINK without RESP. On reading, those are fine: if a child can't be started, the parent abends there and then. The real gaps were in what happens after a child has run.</p>
+<h2 id="finding-1-a-child-that-fails-is-reported-as-success">Finding 1: a child that fails is reported as SUCCESS</h2>
+<p><strong>Where:</strong> ASYNCPNT, <a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/src/ASYNCPNT.cbl#L246-L368">MAINLINE</a>.</p>
+<p>Every FETCH CHILD asks CICS for the child's completion status, which can be normal, abend, security failure and so on. The status is stored in CHILD-RETURN-STATUS and never read. If a child abends before it writes its result container, the FETCH still completes normally. The GET CONTAINER that follows fails, but its RESP is not tested either. The result field keeps its initial spaces, and the program ends with:</p>
+<pre><code class="language-cobol">      * Would normally check completion status of the child here
+           ...
+           MOVE APPLICATION-SUCCESS TO APPLICATION-RESULT
+           MOVE APPLICATION-SUCCESS TO RESULT-TEXT
+</code></pre>
+<p>Both the terminal and the web service report a credit application as successful, with no credit score.</p>
+<p>The authors say up front that this is deliberate. The program header reads "FOR SIMPLICITY OF EXPLANATION, ALL ERROR HANDLING IS REMOVED" (<a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/src/ASYNCPNT.cbl#L62">line 62</a>), and the field APPLICATION-FAILED is declared but never used. We count it as confirmed because the behaviour is real. But it is documented, and the README doesn't promise more.</p>
+<p><strong>Fix:</strong> after each FETCH CHILD, test COMPSTATUS against DFHVALUE(NORMAL), and test the GET CONTAINER RESP. On either failure, set APPLICATION-FAILED and say which step failed.</p>
+<h2 id="finding-2-the-sequential-version-fails-silently-the-other-way-round">Finding 2: the sequential version fails silently the other way round</h2>
+<p><strong>Where:</strong> SEQPNT, <a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/src/SEQPNT.cbl#L254-L292">lines 254-292</a>. Not in the lead list; found by comparing the two parents.</p>
+<p>SEQPNT is the mirror image. A child that abends is visible here, because the abend comes back through the LINK. But a LINK that can't run at all (program not defined, not authorised) only sets the RESP field, and nothing tests it:</p>
+<pre><code class="language-cobol">           EXEC CICS LINK PROGRAM ( CSSTATUS )
+                          CHANNEL ( MYCHANNEL )
+                          RESP    ( COMMAND-RESP )
+                          RESP2   ( COMMAND-RESP2 )
+           END-EXEC
+</code></pre>
+<p>The program carries on and reports SUCCESS with a blank field.</p>
+<p>This one has a concrete trigger. The README's hand-written resource definitions define <code>PROGRAM(CSSTATS)</code> (<a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/README.md">README line 35</a>), but SEQPNT links to <code>CSSTATUS</code>. Anyone who sets the sample up from the README, with program autoinstall off, gets SUCCESS and a blank customer importance on every run of the sequential transaction. The CICS bundle in the repo defines the name correctly, so installing from the bundle works.</p>
+<p><strong>Fix:</strong> correct the README definition to CSSTATUS, and test COMMAND-RESP after each LINK and GET CONTAINER.</p>
+<h2 id="the-comparison-in-one-table">The comparison in one table</h2>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>ASYNCPNT (parallel)</th>
+<th>SEQPNT (sequential)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Child can't be started or linked to</td>
+<td>abends (visible)</td>
+<td><strong>SUCCESS, blank field</strong></td>
+</tr>
+<tr>
+<td>Child abends while running</td>
+<td><strong>SUCCESS, blank field</strong></td>
+<td>abend comes back through LINK (visible)</td>
+</tr>
+</tbody>
+</table>
+<p>Neither parent handles child failure, and each is silent on the case the other one makes visible. A demo of the async API is a good place to show how its error statuses are meant to be used.</p>
+<h2 id="what-we-read-and-left-alone">What we read and left alone</h2>
+<ul>
+<li><strong>CSSTATS2</strong> starts two children and never fetches them. That is allowed, and the stub never uses their results.</li>
+<li><strong>Account numbers are never validated:</strong> by design. Any ID maps to the same stub customer, as the README says.</li>
+<li><strong>The child programs:</strong> the parent always supplies their input container, and they hold no locks or other resources.</li>
+</ul>
+<h2 id="counts">Counts</h2>
+<p>8 leads read → 1 confirmed / 3 by design / 0 handled elsewhere / 4 noise, plus 1 defect found outside the lead list → not filed (archived).</p>
+<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate; every finding traced by hand in the source. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
+<nav class="pager" aria-label="Series"><a class="prev" href="/blog/structural-analysis-dbb-mortgageapplication/"><small>Previous</small>Structural Analysis of dbb MortgageApplication</a><a class="map" href="/blog/cics-structural-analysis/"><small>Series map</small>Structural Analysis of CICS Samples</a><span class="next"></span></nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

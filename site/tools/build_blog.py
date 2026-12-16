@@ -142,7 +142,44 @@ def shell(
 """
 
 
-def render_post(p: Post) -> str:
+def _series_parts(p: Post, siblings: list[Post]) -> tuple[str, str]:
+    """Track label above a series post and the previous / series map / next pager below it.
+
+    The post with the lowest series_order (0 by convention) is the series landing page: the
+    track label and the pager's middle cell link to it. Other posts are numbered 1..N.
+    """
+    if not p.series or not siblings:
+        return "", ""
+    ordered = sorted(siblings, key=lambda x: (x.series_order, x.slug))
+    landing = ordered[0] if ordered[0].series_order == 0 else None
+    numbered = [x for x in ordered if x is not landing]
+    series_link = f'<a href="/blog/{esc(landing.slug)}/">{esc(p.series)}</a>' if landing else esc(p.series)
+    if p is landing:
+        track = f'<p class="track">{series_link} &middot; start here</p>\n'
+    else:
+        track = f'<p class="track">{series_link} &middot; {numbered.index(p) + 1} of {len(numbered)}</p>\n'
+    i = ordered.index(p)
+    prev_p = ordered[i - 1] if i > 0 else None
+    next_p = ordered[i + 1] if i + 1 < len(ordered) else None
+
+    def cell(post: Post | None, label: str, cls: str) -> str:
+        if post is None:
+            return f'<span class="{cls}"></span>'
+        return f'<a class="{cls}" href="/blog/{esc(post.slug)}/"><small>{label}</small>{esc(post.title)}</a>'
+
+    map_cell = (
+        f'<a class="map" href="/blog/{esc(landing.slug)}/"><small>Series map</small>{esc(p.series)}</a>'
+        if landing and p is not landing
+        else '<a class="map" href="/blog/"><small>All posts</small>GitGalaxy blog</a>'
+    )
+    pager = (
+        f'<nav class="pager" aria-label="Series">{cell(prev_p, "Previous", "prev")}'
+        f"{map_cell}{cell(next_p, 'Next', 'next')}</nav>\n"
+    )
+    return track, pager
+
+
+def render_post(p: Post, siblings: list[Post] | None = None) -> str:
     ld = (
         '{"@context":"https://schema.org","@type":"BlogPosting",'
         f'"headline":{_json(p.title)},"datePublished":"{p.date.isoformat()}",'
@@ -151,10 +188,11 @@ def render_post(p: Post) -> str:
     )
     head = f'<script type="application/ld+json">{ld}</script>\n'
     badge = ' <span class="badge-draft">Draft</span>' if p.status == "draft" else ""
+    track, pager = _series_parts(p, siblings or [])
     body = (
-        f"<article>\n<h1>{esc(p.title)}</h1>\n"
+        f"<article>\n{track}<h1>{esc(p.title)}</h1>\n"
         f'<p class="meta"><time datetime="{p.date.isoformat()}">{p.date.isoformat()}</time>{badge}</p>\n'
-        f"{p.body_html}\n</article>\n"
+        f"{p.body_html}\n{pager}</article>\n"
     )
     return shell(
         f"{p.title} | GitGalaxy",
@@ -196,7 +234,10 @@ def render_index(posts: list[Post], groups: list[dict], base: str) -> str:
         sp_sorted = sorted(sp, key=lambda x: (x.series_order, x.slug))
         has_draft = any(x.status == "draft" for x in sp_sorted)
         s_badge = ' <span class="badge-draft">Draft</span>' if has_draft else ""
-        parts.append(f'<h2>{esc(series_name)}{s_badge}</h2>\n<ul class="entries">\n')
+        head = esc(series_name)
+        if sp_sorted[0].series_order == 0:
+            head = f'<a href="/blog/{esc(sp_sorted[0].slug)}/">{head}</a>'
+        parts.append(f'<h2 class="series">{head}{s_badge}</h2>\n<ul class="entries">\n')
         parts.extend(_entry_li(p) for p in sp_sorted)
         parts.append("</ul>\n")
     for g in groups:
@@ -263,8 +304,12 @@ def build() -> dict[Path, str]:
         SITE / "sitemap.xml": render_sitemap(posts),
         SITE / "robots.txt": render_robots(),
     }
+    by_series: dict[str, list[Post]] = {}
     for p in posts:
-        out[SITE / "blog" / p.slug / "index.html"] = render_post(p)
+        if p.series:
+            by_series.setdefault(p.series, []).append(p)
+    for p in posts:
+        out[SITE / "blog" / p.slug / "index.html"] = render_post(p, by_series.get(p.series))
     return out
 
 

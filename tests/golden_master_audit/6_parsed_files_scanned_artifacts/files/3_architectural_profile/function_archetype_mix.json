@@ -10629,12 +10629,12 @@
       },
       "php/laravel_core/Facade.php": {
         "Callbacks & Closures": 1,
-        "Compute Cores": 3,
+        "Compute Cores": 2,
         "Defensive Guards": 5,
         "Encapsulated Accessors": 4,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 4,
-        "Test Methods": 2
+        "Test Methods": 3
       },
       "php/laravel_core/LICENSE.md": {},
       "php/laravel_core/Model.php": {

@@ -122,8 +122,44 @@ CASES = {
         ["if (test(element)) {", "for (final g in group) {", "testMode = true;", "regroup(items);"],
     ),
     "php": (
-        ["PHPUnit::run($kit);", "assertTrue($kit);", "test('adds', function () {", "$this->expects($this->once())"],
-        ["$this->stream->current->test(Token::STRING_TYPE)", "$mock = static::isMock()", "unit test notes"],
+        [
+            "PHPUnit::run($kit);",
+            "assertTrue($kit);",
+            "test('adds', function () {",
+            "$this->expects($this->once())",
+            # #11121: declarations, fixtures, the Assert vocabulary, expectations, mock builders, Mockery
+            "public function testAdds(): void {",
+            "public function test_adds( $a, $b = [] ) {",
+            "protected function setUp(): void {",
+            "public static function tearDownAfterClass() {",
+            "#[Test]",
+            "$this->assertStringContainsString('a', $b);",
+            "self::assertCount(2, $rows);",
+            "static::assertArrayHasKey('id', $row);",
+            "Assert::assertInstanceOf(Kit::class, $kit);",
+            "$this->expectException(Boom::class);",
+            "$this->markTestSkipped('no db');",
+            "$kit = $this->createMock(Kit::class);",
+            "$kit = $this->getMockBuilder(Kit::class)",
+            "$kit->shouldReceive('run');",
+            "->willReturnCallback($fn);",
+        ],
+        [
+            "$this->stream->current->test(Token::STRING_TYPE)",
+            "$mock = static::isMock()",
+            "unit test notes",
+            # #11121: an ordinary method, an interface's signature, a private helper
+            "public function testimony($a) {",
+            "function testForAccountLink( $user );",
+            "function tearDown( $status );",
+            "private function testBit( $value ) {",
+            # C1: a project's own guard is not PHPUnit's vocabulary
+            "$this->assertValidState();",
+            "Assert::notNull($kit);",
+            "$job->fail($e);",
+            "$builder->method('x');",
+            "return tap(static::createMock(), $fn);",
+        ],
     ),
     "cobol": (
         ["ASSERT RESULT-ONE.", "ZUNIT RESULT-TWO.", "READY TRACE."],
@@ -238,6 +274,13 @@ COUNTS = [
     ("lua", "function probe_test(kit)\n  busted(kit)\n  luassert(kit)\nend", 2),
     ("cobol", "       PROBE-TEST.\n           ASSERT RESULT-ONE.\n           ZUNIT RESULT-TWO.", 2),
     ("php", "public function probe_test($kit) {\n    PHPUnit::run($kit);\n    assertTrue($kit);\n}", 2),
+    # #11121: one mock chain is one hit; the next statement is its own
+    (
+        "php",
+        "$kit->expects($this->once())\n    ->method('run')\n    ->willReturn(1);\n$this->assertSame(1, $kit->run());",
+        2,
+    ),
+    ("php", "public function testRun() {\n    $kit = $this->createMock(Kit::class);\n}", 2),
     ("cpp", "TEST_P(S, N) {\n  EXPECT_CALL(m, f());\n  EXPECT_PRED3(p, a, b, c);\n}", 3),  # #11121
     # #2853
     ("ruby", "def probe\n  assert_equal a, b\n  refute_nil x\nend", 2),

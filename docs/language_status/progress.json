@@ -1,5 +1,5 @@
 {
- "commit": "ed9e73e37",
+ "commit": "ee8395507",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T22:48:29Z",
+  "as_of": "2026-12-17T22:52:09Z",
   "core": {
    "closed": 288,
    "open": 20,
@@ -1963,9 +1963,9 @@
     "system": {
      "chain_proven": [],
      "classes": {
-      "build": 39,
+      "build": 44,
       "operating": 2,
-      "unclassified": 5
+      "unclassified": 0
      },
      "denominator": "operating",
      "job_cases": [],
@@ -2043,9 +2043,9 @@
     "system": {
      "chain_proven": [],
      "classes": {
-      "build": 20,
+      "build": 27,
       "operating": 2,
-      "unclassified": 7
+      "unclassified": 0
      },
      "denominator": "operating",
      "job_cases": [],
@@ -2120,9 +2120,9 @@
     "system": {
      "chain_proven": [],
      "classes": {
-      "build": 1,
+      "build": 3,
       "operating": 0,
-      "unclassified": 2
+      "unclassified": 0
      },
      "denominator": "operating",
      "job_cases": [],
@@ -2272,9 +2272,9 @@
     "system": {
      "chain_proven": [],
      "classes": {
-      "build": 7,
+      "build": 10,
       "operating": 0,
-      "unclassified": 3
+      "unclassified": 0
      },
      "denominator": "operating",
      "job_cases": [],

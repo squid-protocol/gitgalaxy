@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `ed9e73e37` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `ee8395507` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -48,11 +48,11 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 |---|---|---|---|---|---|---|---|---|---|---|
 | `aws-mainframe-modernization-carddemo` | 55 | 14 | 4 | 37 | 2 | 4 | 43/55 no hole, 55/55 flow | 31 | not measured | not measured |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
-| `cics-banking-sample-application-cbsa` | 46 | 39 | 5 | 2 | 2 | 0 | 0/46 no hole, 41/46 flow | 0 | not measured | not measured |
-| `cics-genapp` | 29 | 20 | 7 | 2 | 2 | 0 | 0/29 no hole, 29/29 flow | 0 | not measured | not measured |
-| `dbb-mortgage-application` | 3 | 1 | 2 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | not measured | not measured |
+| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 2 | 0 | 0/46 no hole, 41/46 flow | 0 | not measured | not measured |
+| `cics-genapp` | 29 | 27 | 0 | 2 | 2 | 0 | 0/29 no hole, 29/29 flow | 0 | not measured | not measured |
+| `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | not measured | not measured |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 2 | 0 | 0/8 no hole, 8/8 flow | 0 | not measured | not measured |
-| `zecs` | 10 | 7 | 3 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | not measured | not measured |
+| `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | not measured | not measured |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497); `aws-mainframe-modernization-carddemo` FTPJCLS (`FTP`: no oracle runs its remote server, #10493).
 
@@ -161,7 +161,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-17T22:48:29Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-17T22:52:09Z.
 
 - `scope:core`: 20 open, 288 closed.
 - Milestone 28: 0 open, 51 closed.

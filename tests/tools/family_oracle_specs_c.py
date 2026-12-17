@@ -420,7 +420,223 @@ class CppOracle(TreeSitterOracle):
         return n, tokens
 
 
+# Dart: the `test` family only (#11125). Every common family is skipped, so no unreviewed dart cell appears.
+_DART = Spec(
+    "dart",
+    (".dart",),
+    _fs("function_body"),
+    _fs(),
+    _fs(),
+    _fs(),
+    _fs(),
+    {},
+    skip_families=_fs(*(f[0] for f in fts._COMMON_FAMILIES)),
+)
+_DART_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework, in a file that imports `package:test`, `flutter_test`, mockito or mocktail: "
+        "a `test` / `testWidgets` / `group` case, a `setUp` / `tearDown` hook, an `expect*` or `fail` assertion, a mockito "
+        "`when` / `verify*`, a `find.x(` finder or a `WidgetTester` action; one site per chain and the calls inside its "
+        "arguments, a closure body starts over (not `assert`: safety's, corollary 1)"
+    ),
+    "test",
+)
+_DART_WORDS = re.compile(
+    r"test|testWidgets|group|setUp|tearDown|setUpAll|tearDownAll|addTearDown|expect|expectLater|expectAsync[0-6]?"
+    r"|expectAsyncUntil[0-6]|fail|when|verify|verifyNever|verifyInOrder|verifyNoMoreInteractions|verifyZeroInteractions"
+    r"|untilCalled"
+)
+_DART_TESTER = frozenset(
+    [
+        "pump",
+        "pumpWidget",
+        "pumpAndSettle",
+        "pumpFrames",
+        "pumpBenchmark",
+        "tap",
+        "tapAt",
+        "tapOnText",
+        "longPress",
+        "longPressAt",
+        "press",
+        "drag",
+        "dragFrom",
+        "dragUntilVisible",
+        "timedDrag",
+        "timedDragFrom",
+        "fling",
+        "flingFrom",
+        "trackpadFling",
+        "enterText",
+        "showKeyboard",
+        "ensureVisible",
+        "scrollUntilVisible",
+        "startGesture",
+        "createGesture",
+        "sendKeyEvent",
+        "sendKeyDownEvent",
+        "sendKeyUpEvent",
+        "simulateKeyDownEvent",
+        "takeException",
+        "runAsync",
+        "idle",
+        "widget",
+        "widgetList",
+        "firstWidget",
+        "element",
+        "elementList",
+        "firstElement",
+        "state",
+        "stateList",
+        "firstState",
+        "renderObject",
+        "renderObjectList",
+        "firstRenderObject",
+        "getCenter",
+        "getSize",
+        "getTopLeft",
+        "getTopRight",
+        "getBottomLeft",
+        "getBottomRight",
+        "getRect",
+        "pageBack",
+        "printToConsole",
+    ]
+)
+_DART_IMPORT = re.compile(r"""['"]package:(?:test|flutter_test|test_api|mockito|mocktail|integration_test)/""")
+
+
+class _DartTestFile(NamedTuple):
+    framework: bool  # imports a test framework
+    defined: frozenset[str]  # the function names the file declares itself
+    testers: frozenset[str]  # `tester` and every parameter typed `WidgetTester`
+
+
+def _dart_name(signature):
+    """The name identifier of a `..._signature` node (under `method_signature` the inner one)."""
+    if signature.type == "method_signature":
+        signature = next((c for c in signature.named_children if c.type.endswith("signature")), signature)
+    before: list[Any] = []
+    for c in signature.children:
+        if c.type in ("formal_parameter_list", "formal_parameter_part", "type_parameters"):
+            break
+        if c.type == "identifier":
+            before.append(c)
+    return before[-1] if before else None
+
+
+def _dart_test_file(root) -> _DartTestFile:
+    framework = False
+    defined: set[str] = set()
+    testers = {"tester"}
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        stack.extend(node.children)
+        if node.type == "library_import":
+            framework = framework or _DART_IMPORT.search(_text(node)) is not None
+        elif node.type == "function_signature":
+            name = _dart_name(node)
+            if name is not None:
+                defined.add(_text(name))
+        elif node.type == "formal_parameter":
+            words = [_text(c) for c in node.named_children if c.type in ("type_identifier", "identifier")]
+            if len(words) == 2 and words[0] == "WidgetTester":
+                testers.add(words[1])
+    return _DartTestFile(framework, frozenset(defined), frozenset(testers))
+
+
+def _dart_site(node, file: _DartTestFile) -> str | None:
+    """The `test` token of the chain that starts at the identifier `node` (the chain is its following `selector` siblings)."""
+    if node.type != "identifier":
+        return None
+    base = _text(node)
+    member, sel = "", node.next_named_sibling
+    if sel is not None and sel.type == "selector" and sel.named_child_count:
+        head = sel.named_children[0]
+        if head.type == "unconditional_assignable_selector":
+            member, sel = _text(head).lstrip("."), sel.next_named_sibling
+    if sel is None or sel.type != "selector" or not any(c.type == "argument_part" for c in sel.named_children):
+        return None
+    if base == "find" and member:
+        return f"find.{member}" if "find" not in file.defined else None
+    if member:
+        return f".{member}" if base in file.testers and member in _DART_TESTER else None
+    return base if _DART_WORDS.fullmatch(base) and base not in file.defined else None
+
+
+def _dart_test_sites(body, file: _DartTestFile) -> list[str]:
+    """One site per chain: a chain inside another site's arguments is not a second one, a closure body starts over."""
+    sites: list[str] = []
+    stack = [(body, False)]
+    while stack:
+        node, held = stack.pop()
+        if node.type == "function_expression_body":
+            held = False
+        children = node.children
+        inside = held
+        for child in children:
+            if child.type == "identifier" and not held:
+                site = _dart_site(child, file)
+                if site:
+                    sites.append(site)
+                    inside = True
+            # the selectors that follow a site in the same parent are its chain
+            stack.append((child, inside if child.type == "selector" else held))
+            if child.type not in ("identifier", "selector"):
+                inside = held
+    return sites
+
+
+class DartOracle(TreeSitterOracle):
+    """tree-sitter-dart puts a signature and its `function_body` side by side: the body is the function node."""
+
+    def __init__(self, spec: Spec) -> None:
+        super().__init__(spec)
+        self.families = (fts.Family(*_DART_TEST_FAMILY),)
+
+    def index(self, text: str) -> dict:
+        if self._parser is None:
+            self._parser = fts.get_parser("dart")
+        root = self._parser.parse(text.encode("utf-8", "surrogateescape")).root_node
+        index: dict = {}
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            stack.extend(node.children)
+            if node.type != "function_body":
+                continue
+            sig = node.prev_named_sibling
+            while sig is not None and "comment" in sig.type:
+                sig = sig.prev_named_sibling
+            name = _dart_name(sig) if sig is not None and sig.type.endswith("signature") else None
+            if name is None:
+                continue
+            lines = {sig.start_point[0] + 1, name.start_point[0] + 1}
+            prev = sig.prev_named_sibling  # a scan may key a function by its annotation or doc-comment line
+            while prev is not None and (prev.type == "annotation" or "comment" in prev.type):
+                lines.add(prev.start_point[0] + 1)
+                prev = prev.prev_named_sibling
+            for line in lines:
+                index.setdefault((_text(name), line), node)
+        return index
+
+    def count(self, fn):
+        file = self._file_context(fn, _dart_test_file)
+        n: collections.Counter[str] = collections.Counter()
+        tokens: dict = collections.defaultdict(collections.Counter)
+        if file.framework:
+            for site in _dart_test_sites(fn, file):
+                n["test"] += 1
+                tokens["test"][site] += 1
+        return n, tokens
+
+
 def register() -> None:
-    """Add C++ to family_oracle_ts (idempotent)."""
+    """Add C++ and Dart to family_oracle_ts (idempotent)."""
+    fts.SPECS["dart"] = _DART
+    fts._ORACLES["dart"] = DartOracle(_DART)
     fts.SPECS["cpp"] = CPP
     fts._ORACLES["cpp"] = CppOracle(CPP)

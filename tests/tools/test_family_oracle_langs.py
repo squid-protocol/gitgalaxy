@@ -593,3 +593,68 @@ def test_javascript_qunit_test_sites(body: str, want: int) -> None:
         sites.append(ts._js_test_site(node))
         stack.extend(node.children)
     assert len([s for s in sites if s]) == want, sites
+
+
+_DART_HEAD = "import 'package:flutter_test/flutter_test.dart';\n"
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("body", "want"),
+    [
+        ("group('g', () { setUp(() {}); test('t', () { expect(a, 1); fail('no'); }); });", 5),
+        ("testWidgets('x', (WidgetTester t) async { await t.pumpWidget(w); await tester.tap(find.byType(W)); });", 3),
+        ("expect(find.text('a'), findsOneWidget); find.byKey(k);", 2),
+        ("when(m.f()).thenReturn(1); verify(m.f()).called(1); verifyNever(m.g()); tearDownAll(() => expect(a, b));", 5),
+        # not sites: a member of another object, a switch guard, safety's assert, mentions
+        ("obj.test(1); this.setUp(); obj.expect(a); rect.widget(); assert(a);", 0),
+        ("switch (a) { case int x when x > 0: break; } log('expect(1)'); // group('g')", 0),
+    ],
+)
+def test_dart_test_sites(body: str, want: int) -> None:
+    assert _count("dart", f"{_DART_HEAD}void main() {{\n{body}\n}}\n", "main", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "body", "want"),
+    [
+        ("", "test(x); expect(a, b); group('g', f);", 0),  # no framework import
+        (
+            "import 'package:test/test.dart';\nbool test(int x) => true;\n",
+            "test(1); expect(a, 1);",
+            1,
+        ),  # its own `test`
+        ("import 'package:mockito/mockito.dart';\n", "verify(m.f());", 1),
+    ],
+)
+def test_dart_test_words_follow_the_file(head: str, body: str, want: int) -> None:
+    assert _count("dart", f"{head}void run() {{\n{body}\n}}\n", "run", "test") == want
+
+
+@needs_ts
+def test_dart_body_is_found_at_its_signature_and_annotation_lines() -> None:
+    index = ts.get_oracle("dart").index("class A {\n  @override\n  void setUp() {}\n  int get x => 1;\n}\n")
+    assert {("setUp", 2), ("setUp", 3), ("x", 4)} <= set(index)
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "name", "want"),
+    [
+        # shunit2: the declaration, the asserts, `fail`, the source command; gated words need the source command
+        ('testAdd() {\n assertEquals 1 1\n [ -n "$x" ] || fail "no"\n}\n. ./shunit2\n', "testAdd", 3),
+        ("setUp() {\n :\n}\n. ${TH_SHUNIT}\n", "setUp", 1),
+        ('run_all() {\n . "${SHUNIT2_DIR}/shunit2"\n}\n', "run_all", 1),
+        ('check() {\n assertNotNull "$a"; assertContains a b; failNotEquals a b\n}\n', "check", 3),
+        ("testAdd() {\n fail no\n}\n. ./lib.sh\n", "testAdd", 0),
+        ("assertTrue() { :; }\ncheck() {\n assertTrue 1\n}\n", "check", 0),  # its own helper
+        # bats
+        ("#!/usr/bin/env bats\nsetup() {\n load helper\n run foo\n assert_success\n}\n", "setup", 4),
+        ("load test_helper\ncheck() {\n run foo; refute_output x; bats_require_minimum_version 1.5.0\n}\n", "check", 3),
+        ("setup() {\n run foo\n load x\n docker run img\n}\n", "setup", 0),  # not a bats file
+        ("check() {\n echo 'assertEquals'; # fail\n}\n. ./shunit2\n", "check", 0),
+    ],
+)
+def test_shell_test_sites(src: str, name: str, want: int) -> None:
+    assert _count("shell", src, name, "test") == want

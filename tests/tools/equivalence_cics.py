@@ -850,6 +850,14 @@ def as_load_module(source: str, name: str) -> str:
     return re.sub(r"(?im)^(.{6} +PROGRAM-ID\.?\s+['\"]?)[A-Z0-9#@$-]+", lambda m: m.group(1) + name, source, count=1)
 
 
+def with_program_id(case: dict, source: Path) -> dict:
+    """`case` with `program_id` set when the root program's PROGRAM-ID is not its load module name: the port's facade asks
+    the region for its level by PROGRAM-ID (#11318)."""
+    found = re.search(r"(?im)^.{6} +PROGRAM-ID\.?\s+['\"]?([A-Z0-9#@$-]+)", source.read_text(encoding="latin-1"))
+    name = found.group(1).upper() if found else ""
+    return {**case, "program_id": name} if name and name != case["program"].upper() else case
+
+
 def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bool]:
     """A fixed-format CICS program -> (the program the stub runtime runs, whether it takes a
     COMMAREA through LINKAGE). Raises Unsupported naming each command it cannot model. #5119 (X56): an OS/VS COBOL
@@ -2163,7 +2171,8 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     # #3815: read by the engine's ladder (or the declared page), staged in the encoding it was read in
     program, staged = common.read_program(case, common.program_file(case, corpus))
     source, option_flags = common.compile_options(case, program)
-    source = inline_exec_copies(source, src)
+    # the driver calls the load module's name, which a root program's PROGRAM-ID need not be, as a linked one's (below)
+    source = as_load_module(inline_exec_copies(source, src), case["program"])
     db2 = case.get("db2")
     dumps: list[tuple[str, str, list[str]]] = []
     if db2:  # a Db2 program: its EXEC SQL precompiled into calls of the SQL stub, before the EXEC CICS translation
@@ -2569,7 +2578,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     # #4023: how much of the program the scenarios execute, together (work/coverage.json)
     def coverage(names: list[str]) -> None:  # (again after the Java side, without tasks it could not judge: #4173)
         cov.write_run_coverage(work / "coverage.json", extras=linked_programs_cov, source=common.program_file(case, corpus),
-                               original=program, compiled=text, copybooks=corpus, encoding=staged,
+                               original=as_load_module(program, case["program"]), compiled=text, copybooks=corpus, encoding=staged,
                                traces=[work / "scenarios" / n / cov.TRACE_NAME for n in names],
                                compiled_name="PROGRAM.cbl")  # fmt: skip
 
@@ -3294,6 +3303,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         final CicsTask scenario;
         final Object commarea;
         final String program;
+        String programId;  // #11318: the program's PROGRAM-ID, when it is not the load module name `program`
         final boolean linkedEntry;
         boolean rawArea;  // #6166: a scenario's "link_bytes": the LINK caller passes its COMMAREA as raw bytes (byte[], no DTO)
         boolean plainEntry;  // #9630
@@ -3339,7 +3349,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         @Override
         public CicsTask linked(String p, Object ca) {
             CicsTask t = linked;
-            if (t == null || !p.equals(linkedProgram) || (area(t) != ca && linkedArea != ca)) {
+            if (t == null || !named(p, linkedProgram) || (area(t) != ca && linkedArea != ca)) {
                 throw new FacadeRefused("a facade asked the region for a level of " + p
                         + " that is not the LINK the scenario made");
             }
@@ -3350,7 +3360,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         @Override
         public void run(CicsTask task, String p, Consumer<CicsTask> self) {
             if (task == scenario && !started) {
-                if (!p.equals(program)) {
+                if (!named(p, program)) {
                     throw new FacadeRefused("the facade of " + program + " ran program " + p);
                 }
                 started = true;
@@ -3359,6 +3369,10 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
                 return;
             }
             self.accept(task);
+        }
+
+        private boolean named(String p, String loadModule) {
+            return p.equals(loadModule) || (programId != null && p.equals(programId) && program.equals(loadModule));
         }
 
         /** The scenario's program, entered through its facade. */
@@ -3554,12 +3568,19 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
                 return;
             }
             Object passed = ca;
-            if (ca != null && !m.getParameterTypes()[0].isInstance(ca)) {
+            // #11318: raw bytes for a DTO with no layout (LGSTSQ's) go by the byte overload, as start() enters one
+            Class<?> dto = m.getParameterTypes()[0];
+            Method bytesEntry = ca instanceof byte[] && !dto.isInstance(ca) && task.linkAreaView() != null
+                    && java.util.Arrays.stream(dto.getMethods()).noneMatch(x -> x.getName().equals("fromCommarea"))
+                    ? facade(service, "handleLink", 2, true) : null;
+            if (bytesEntry != null) {
+                passed = null;
+            } else if (ca != null && !dto.isInstance(ca)) {
                 // #4803: LINK passes bytes. A caller's COMMAREA of another DTO class (EPSCMORT's EPSMTCOM, EPSCSMRT's own
                 // DFHCOMMAREA) is read through the linked program's DTO by layout, as CicsTask.returned does for a RETURN;
                 // the program still runs on the task's own area, so what it changes the caller sees. No layout, or fewer
                 // bytes than the target's record: refused, never guessed.
-                passed = convertLayout(p, ca, m.getParameterTypes()[0]);
+                passed = convertLayout(p, ca, dto);
             }
             Object outerArea = linkedArea;
             CicsTask outer = linked;
@@ -3567,9 +3588,13 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
             linked = task;
             linkedProgram = p;
             linkedArea = passed;
-            entry(p, "handleLink");
+            entry(p, bytesEntry != null ? "handleLink (bytes)" : "handleLink");
             try {
-                call(m, service, passed);
+                if (bytesEntry != null) {
+                    call(bytesEntry, service, null, task.linkAreaView());
+                } else {
+                    call(m, service, passed);
+                }
             } catch (RuntimeException e) {
                 if (linked == task && !(e instanceof FacadeRefused)) {  // it never asked the region for its level
                     throw new FacadeRefused("handleLink of " + p + " threw before it ran its level: " + e);
@@ -3782,6 +3807,7 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
     )
     svc = ej._service_class(case["program"])
     var = svc[0].lower() + svc[1:]
+    program_id = f'            region.programId = "{case["program_id"]}";\n' if case.get("program_id") else ""
     ca = commarea_class(case, src, next(src.rglob(f"{svc}.java")))
     commarea_java = ("null" if ca is None else 'sc.get("commarea").isNull() ? null\n                    : '
                      f'json.treeToValue(sc.get("commarea"), {pkg}.dto.contract.{ca}.class)')  # fmt: skip
@@ -4330,7 +4356,7 @@ class EquivalenceRunTest {{
                 task.withChannel(channel);
             }}
             FacadeRegion region = new FacadeRegion(task, commarea, "{case["program"]}", {"true" if case.get("linked") else "false"});
-            // #7954: a typed LINK given no area (dto_entry) enters the same byte overload with a null area, so
+{program_id}            // #7954: a typed LINK given no area (dto_entry) enters the same byte overload with a null area, so
             // lastLinkBytes() must answer null (the one-argument handleLink never reaches it)
             region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false);
             region.plainEntry = sc.path("plain_entry").asBoolean(false);
@@ -5684,6 +5710,42 @@ def evaluate_cics_outputs(case: dict[str, Any], corpus: Path, cobol_work: Path, 
     return ok, outputs
 
 
+def program_files(case: dict[str, Any], corpus: Path, facts: Any, symbols: dict[str, str]) -> list[dict[str, Any]]:
+    """The files the case's programs use (the program's own, then the LINK targets'), each file once. A program
+    borrowed from another corpus (`../<corpus>/...`, #11318) takes them from THAT corpus's scan (`facts(checkout,
+    scan directory)`): the home corpus's scan has no lineage for it. A program the case carries (`@case/<file>`,
+    #9630: a stand-in caller) is in no scan and uses none."""
+    import det_port
+
+    files: list[dict[str, Any]] = []
+    for rel in [case["program_source"], *(x["program_source"] for x in case.get("programs", []))]:
+        if rel.startswith("@case/"):
+            continue
+        owner, inside = det_port.borrowed(corpus, rel) or (corpus, rel)
+        ir = facts(owner, "scan" if owner == corpus else f"scan-{owner.name}")
+        have = {f["file"] for f in files}
+        files += [f for f in stub_files(ir, inside, case.get("datasets"), symbols) if f["file"] not in have]
+    return files
+
+
+def areas_as_bytes(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
+    """#11318: a `layout_only` COMMAREA has no DTO, so a scenario of a LINKed case that states one passes it as the
+    bytes its layout gives (`commarea_hex`): both sides get those bytes, and the area each left is compared whole. It
+    is the case of a program whose DFHCOMMAREA COPYs a borrowed member: its own estate's skeleton types no COMMAREA."""
+    if not (layout_only(case) and case.get("linked")):
+        return case
+    fields = commarea_fields(corpus, case, occurrences=True)
+    enc = common.data_encoding(case)
+
+    def as_bytes(sc: dict[str, Any]) -> dict[str, Any]:
+        if sc.get("commarea") is None:
+            return sc
+        record = commarea_record(fields, sc["commarea"], enc)
+        return {**{k: v for k, v in sc.items() if k != "commarea"}, "commarea_hex": record.hex().upper()}
+
+    return {**case, "scenarios": [as_bytes(sc) for sc in case["scenarios"]]}
+
+
 def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, port_dir: Path | None = None,
              cobol_only: bool = False, sql_faults: str = "auto", facades: bool = False,
              one_jvm: bool = False) -> int:  # fmt: skip
@@ -5697,18 +5759,15 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
 
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir
 
-    ir = load_galaxy_ir(equivalence_cache.scan_db(corpus, work / "scan"))  # (once per corpus and engine)
     symbols = install_symbols(case.get("install_symbols"))  # #5089: stated, never guessed
-    # #9630: a program the case carries (`@case/<file>`, a stand-in caller) is in no corpus scan: it has no engine facts
-    carried = lambda rel: rel.startswith("@case/")  # noqa: E731
-    files = (
-        [] if carried(case["program_source"]) else stub_files(ir, case["program_source"], case.get("datasets"), symbols)
-    )
-    for extra in case.get("programs", []):  # the programs the task LINKs to use files of their own
-        if carried(extra["program_source"]):
-            continue
-        files += [f for f in stub_files(ir, extra["program_source"], case.get("datasets"), symbols)
-                  if f["file"] not in {x["file"] for x in files}]  # fmt: skip
+
+    @functools.lru_cache(maxsize=None)
+    def facts(owner: Path, scan: str) -> Any:
+        return load_galaxy_ir(equivalence_cache.scan_db(owner, work / scan))  # (once per corpus and engine)
+
+    files = program_files(case, corpus, facts, symbols)
+    case = areas_as_bytes(case, corpus)
+    case = with_program_id(case, common.program_file(case, corpus))
     case = equivalence_inputs.prepare_cics_case(case, corpus, files)  # #3804: generated files and scenarios
     # #4173: SQL faults -- `auto` adds a task per SQL statement the tasks executed (enumerated_sql_faults), each run
     # on both sides; `declared` runs only the scenarios' own sql_faults; `none` drops those too

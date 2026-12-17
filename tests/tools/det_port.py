@@ -134,9 +134,10 @@ def borrowed(corpus: Path, source: str) -> tuple[Path, str] | None:
 
 
 def borrowed_corpora(case: dict[str, Any]) -> list[str]:
-    """The other corpora `case` reads from: its program sources and copy libraries under `../<corpus>/`."""
+    """The other corpora `case` reads from: program sources, copy libraries and Db2 members under `../<corpus>/`."""
+    db2 = case.get("db2") or {}
     paths = [case.get("program_source", ""), *(x["program_source"] for x in _extra_programs(case))]
-    paths += [*case.get("copy_dirs", []), *(case.get("db2") or {}).get("include_dirs", [])]
+    paths += [*case.get("copy_dirs", []), *db2.get("include_dirs", []), *db2.get("ddl", []), db2.get("seed", "")]
     return sorted({Path(p).parts[1] for p in paths if Path(p).parts[:1] == ("..",) and len(Path(p).parts) > 2})
 
 

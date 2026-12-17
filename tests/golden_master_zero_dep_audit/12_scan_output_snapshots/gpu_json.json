@@ -480,7 +480,7 @@
       "c/micropython/vm.c": "78673fa34a37",
       "c/sqlite/LICENSE.md": "e50e664d1415",
       "c/sqlite/README.md": "c7346ea8d286",
-      "c/sqlite/lemon.c": "9927ef65cb43",
+      "c/sqlite/lemon.c": "ec46712b2b61",
       "c/sqlite/parse.y": "527a3228d35d",
       "cobol/CICS-Cobol/CBL0102v01DivisionAmbiente.cbl": "0b864a2ffb1f",
       "cobol/CICS-Cobol/CBL0103v01DivisionData.cbl": "60334b38430d",

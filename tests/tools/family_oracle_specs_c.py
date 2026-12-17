@@ -231,9 +231,7 @@ _GTEST_BARE = frozenset({"FAIL", "SUCCEED"})
 _CATCH_INCLUDE = re.compile(r"(?:^|/)(?:catch2?(?:/|\.h|_)|doctest)")
 _TEST_INCLUDE = re.compile(r"(?:^|/)(?:gtest|gmock|googletest|LibTest|boost/test|cppunit|CUnit)(?:/|\.h)")
 _GTEST_BASE = re.compile(r"\btesting::\w*Test\w*")
-_FIXTURES = frozenset(
-    {"SetUp", "TearDown", "SetUpTestSuite", "TearDownTestSuite", "SetUpTestCase", "TearDownTestCase"}
-)
+_FIXTURES = frozenset({"SetUp", "TearDown", "SetUpTestSuite", "TearDownTestSuite", "SetUpTestCase", "TearDownTestCase"})
 
 
 class _CppTestFile(NamedTuple):
@@ -335,9 +333,10 @@ def _cpp_test_sites(fn, file: _CppTestFile) -> list[str]:
                 statement = _statement(node)
                 if statement is not None:
                     held.add(statement.start_byte)
-        elif node.type in ("qualified_identifier", "scoped_type_identifier"):
-            if _text(node).removeprefix("::").startswith("testing::"):
-                named.append(node)
+        elif node.type in ("qualified_identifier", "scoped_type_identifier") and _text(node).removeprefix(
+            "::"
+        ).startswith("testing::"):
+            named.append(node)
     for node in named:
         statement = _statement(node)
         if statement is not None and statement.type != "compound_statement" and statement.start_byte not in held:

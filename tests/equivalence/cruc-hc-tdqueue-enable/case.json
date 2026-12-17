@@ -1,0 +1,46 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCTDEN",
+ "program_source": "cases/condition-handling/hc-tdqueue-enable/src/HCTDEN.cbl",
+ "copy_dirs": [],
+ "transid": "HCTD",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "csd": "cases/condition-handling/hc-tdqueue-enable/csd/hc-tdqueue-enable.csd",
+ "notes": "cics-crucible condition-handling / hc-tdqueue-enable (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): INQUIRE / SET TDQUEUE ENABLESTATUS; the CSD defines HCQ1 (intrapartition, not recoverable) and not HCNQ. Plus a mode no WHEN names. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "inquire",
+   "commarea": null,
+   "terminal": "HCTD I",
+   "why": "INQUIRE HCQ1, then the undefined HCNQ (QIDERR)"
+  },
+  {
+   "name": "toggle",
+   "commarea": null,
+   "terminal": "HCTD S",
+   "why": "SET DISABLED, INQUIRE, SET ENABLED, INQUIRE"
+  },
+  {
+   "name": "undefined",
+   "commarea": null,
+   "terminal": "HCTD U",
+   "why": "SET of the undefined queue is QIDERR"
+  },
+  {
+   "name": "badcvda",
+   "commarea": null,
+   "terminal": "HCTD V",
+   "why": "ENABLESTATUS(OPEN) is INVREQ RESP2 10, the queue stays ENABLED"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HCTD Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

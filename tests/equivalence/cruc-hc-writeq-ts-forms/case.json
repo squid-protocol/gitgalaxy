@@ -1,0 +1,21 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCWQTS",
+ "program_source": "cases/condition-handling/hc-writeq-ts-forms/src/HCWQTS.cbl",
+ "copy_dirs": [],
+ "transid": "HC97",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-writeq-ts-forms (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): seven WRITEQ TS forms (NOSUSPEND, ITEM, NUMITEMS, AUXILIARY, MAIN, REWRITE, ITEMERR, QIDERR), each logged. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "forms",
+   "commarea": null,
+   "terminal": "HC97",
+   "why": "all seven commands in one task"
+  }
+ ]
+}

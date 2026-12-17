@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 1,
+      "c/sqlite/lemon.c": 0,
       "c/sqlite/parse.y": 0
     },
     "cobol": {

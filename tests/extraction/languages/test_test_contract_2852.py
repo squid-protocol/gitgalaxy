@@ -63,8 +63,38 @@ def _rule(lang, signal="test"):
 CASES = {
     # --- C1: the runtime guard is safety's ---------------------------------------
     "c": (
-        ["TEST(kit);", "RUN_TEST(kit);", "CU_ASSERT(x);", "EXPECT_EQ(a, b);", "ASSERT_TYPE_LOCK_HELD();"],
-        ["assert(value);", "assert (x > 0);", "static_assert(sizeof(int) == 4);"],
+        [
+            "TEST(kit);",
+            "RUN_TEST(kit);",
+            "CU_ASSERT(x);",
+            "CU_ASSERT_PTR_NOT_NULL(x);",
+            "EXPECT_EQ(a, b);",
+            "ASSERT_TYPE_LOCK_HELD();",
+            "assert_int_equal(a, b);",  # cmocka
+            "will_return(f, 2);",
+            "value = mock();",
+            "static void kit(void **state)",
+            "ck_assert_msg(x, y);",  # Check
+            "START_TEST(kit)",
+            "tcase_add_loop_test(tc, kit, 0, 4);",
+            "TEST_ASSERT_EQUAL_INT8(1, x);",  # Unity
+            "TEST_IGNORE();",
+            "void setUp(void)",
+            "Test(suite, kit)",  # Criterion
+            "cr_assert_eq(a, b);",
+        ],
+        [
+            "assert(value);",
+            "assert (x > 0);",
+            "static_assert(sizeof(int) == 4);",
+            "tcase_send(msg);",
+            "srunner_register_lfun(sr, f);",
+            'fail("bad header");',
+            "void test_mode(void)",
+            "enum { ASSERT_OK, EXPECT_MORE };",
+            "Test(value);",
+            "if (mock) return TEST_MODE;",
+        ],
     ),
     "embedded_python": (
         ["suite = unittest", "bench = pytest", "def test_boot():", "m = Mock()"],

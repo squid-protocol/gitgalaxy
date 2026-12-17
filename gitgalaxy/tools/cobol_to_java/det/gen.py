@@ -287,7 +287,7 @@ class Gen:
         self.alias_of: dict[int, L.Item] = {}
         self.alias_group: dict[str, int] = {}
         self.alias_helpers: dict[str, str] = {}
-        self.initialized: set[int] = set()  # #10822: synced groups an INITIALIZE wrote (their numbers are unpacked)
+        self.initialized: set[int] = set()  # #10822: synced numbers to unpack (INITIALIZE, a counter)
         # proto `variants` (program.record_variants): id(01 view) -> (id(family target), view index); family -> {k: view}
         self.variant: dict[int, tuple[int, int]] = {}
         self.variant_views: dict[int, dict[int, L.Item]] = {}
@@ -3955,9 +3955,10 @@ class Gen:
                     b = self.str_arg(delim)
                     tail = "" if a_field and isinstance(delim, E.Ref) else ", CS"
                     parts.append(f"Cobol.StringPart.delimited({a}, {b}{tail})")
-        pointer = self.field_expr(d["pointer"]) if d.get("pointer") is not None else "null"
-        call = f"Cobol.string({self.field_expr(d['into'])}, {pointer}, CS, {', '.join(parts)})"
-        return self.overflow(s, call, ind)
+        unpacks: dict[str, None] = {}
+        pointer = self.receiver(d["pointer"], unpacks, counter=True) if d.get("pointer") is not None else "null"
+        call = f"Cobol.string({self.receiver(d['into'], unpacks)}, {pointer}, CS, {', '.join(parts)})"
+        return self.overflow(s, call, ind, unpacks)
 
     def json_tree(self, d: dict, cls: str, what: str, src_ref: E.Ref) -> str:
         """#7524: the `cls` node tree (JsonGenerate / JsonParse) of the group `src_ref` names, as Java text: its non-ignored
@@ -4381,12 +4382,47 @@ class Gen:
             out += [f"{ind}if ({v} == 0) {{", *self.block(s.phrases["NOT-EXCEPTION"], ind + "    "), f"{ind}}}"]
         return out
 
-    def overflow(self, s: S.Stmt, call: str, ind: str) -> list[str]:
-        """A STRING / UNSTRING call (true: OVERFLOW) and its ON OVERFLOW / NOT ON OVERFLOW phrases."""
+    def receiver(self, ref: E.Ref, unpacks: dict[str, None], counter: bool = False) -> str:
+        """The Field a STRING / UNSTRING writes (#10822). A typed String, or a plain alias of one, stays typed: packed
+        into its bytes as the call's operand (what the statement leaves alone keeps its value), its unpack added to
+        `unpacks` for overflow() to run before the ON OVERFLOW phrases. A `counter` (POINTER, TALLYING IN, COUNT IN)
+        may be a typed number too: only integers are stored in it. A typed number that receives text stays bytes."""
+        it = self.resolve(ref)
+        holder = self.alias_of.get(id(it))
+        typed = it if id(it) in self.lifted else holder
+        kinds = ("X", "BIN", "NUM") if counter else ("X",)
+        if (
+            typed is None
+            or self.lifted.get(id(typed)) not in kinds
+            or ref.subscripts
+            or (counter and ref.refmod is not None)
+            or self._family_of(typed) is not None
+        ):
+            return self.field_expr(ref)
+        name = self.ids[id(typed)]
+        self.synced[id(typed)] = typed
+        if self.lifted[id(typed)] == "NUM":
+            self.initialized.add(id(typed))  # its bytes are a number after the call: sync_code unpacks it
+        unpacks[f"unpack_{name}();"] = None
+        if typed is it:
+            out = f"pack_{name}()"
+        else:
+            alias = self.ids[id(it)]
+            self.alias_group[alias], self.alias_helpers[alias] = id(typed), name
+            out = f"packed_{alias}()"
+        if ref.refmod is not None:
+            start, length = ref.refmod
+            out += f".ref({self.int_expr(start)}, {('Integer.valueOf(' + self.int_expr(length) + ')') if length is not None else 'null'})"
+        return out
+
+    def overflow(self, s: S.Stmt, call: str, ind: str, unpacks: dict[str, None]) -> list[str]:
+        """A STRING / UNSTRING call (true: OVERFLOW), its typed receivers read back, and its ON OVERFLOW / NOT ON
+        OVERFLOW phrases."""
+        after = [f"{ind}{u}" for u in unpacks]
         if not ("OVERFLOW" in s.phrases or "NOT-OVERFLOW" in s.phrases):
-            return [f"{ind}{call};"]
+            return [f"{ind}{call};", *after]
         v = self.tmpname("overflow")
-        out = [f"{ind}boolean {v} = {call};"]
+        out = [f"{ind}boolean {v} = {call};", *after]
         if "OVERFLOW" in s.phrases:
             out += [f"{ind}if ({v}) {{", *self.block(s.phrases["OVERFLOW"], ind + "    "), f"{ind}}}"]
         if "NOT-OVERFLOW" in s.phrases:
@@ -4402,18 +4438,19 @@ class Gen:
             delims.append(f"Cobol.Delim.of({a}, {_b(every)})" if isinstance(operand, E.Ref)
                           else f"Cobol.Delim.of({a}, {_b(every)}, CS)")  # fmt: skip
         intos = []
+        unpacks: dict[str, None] = {}
         for target, dl, cnt in d["intos"]:
-            x = f"Cobol.Into.of({self.field_expr(target)})"
+            x = f"Cobol.Into.of({self.receiver(target, unpacks)})"
             if dl is not None:
-                x += f".delimiterIn({self.field_expr(dl)})"
+                x += f".delimiterIn({self.receiver(dl, unpacks)})"
             if cnt is not None:
-                x += f".countIn({self.field_expr(cnt)})"
+                x += f".countIn({self.receiver(cnt, unpacks, counter=True)})"
             intos.append(x)
-        ptr = self.field_expr(d["pointer"]) if d.get("pointer") is not None else "null"
-        tal = self.field_expr(d["tallying"]) if d.get("tallying") is not None else "null"
+        ptr = self.receiver(d["pointer"], unpacks, counter=True) if d.get("pointer") is not None else "null"
+        tal = self.receiver(d["tallying"], unpacks, counter=True) if d.get("tallying") is not None else "null"
         call = (f"Cobol.unstring({self.field_expr(d['src'])}, {ptr}, {tal}, java.util.List.of({', '.join(delims)}), "
                 f"CS, {', '.join(intos)})")  # fmt: skip
-        return self.overflow(s, call, ind)
+        return self.overflow(s, call, ind, unpacks)
 
     def unstring_operands(self, d: dict) -> None:
         """Refuse the numeric UNSTRING operands the port does not model (#5032, sibling of string_sender), each by name.

@@ -242,10 +242,13 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   the bytes under a signed DISPLAY alias of a group.
   The same pair at the 01 level (`01 SEED PIC X(16)` / `01 SEED-N REDEFINES SEED PIC 9(16)`) types the same way, when
   every named view of the family is a plain item of one size. No case program's Java moves yet (367 cases, translate only):
-  the one burned candidate, CBSA BANKDATA `RANDOM-SEED`, is an `UNSTRING INTO` target and stays bytes. 01 families of group views are the `variants` switch
+  the one burned candidate, CBSA BANKDATA `RANDOM-SEED`, is an `UNSTRING INTO` target. 01 families of group views are the `variants` switch
   above, re-measured 2026-12-17 and still MIXED, so not promoted (13 spot cases, translate only, no proof: typed share
   0.304 → 0.603, lines +20%, runtime calls per 100 lines +11%). Under the switch, a program entered by CALL types no
   LOCAL-STORAGE view family.
+  `STRING` / `UNSTRING` receivers stay typed: a typed `X` item (reference-modified too, or a plain alias of one) as
+  `INTO` or `DELIMITER IN`, and a typed `X` or number as `POINTER`, `TALLYING IN` or `COUNT IN`, is packed as the call's
+  operand and unpacked right after it, before `ON OVERFLOW`. A typed number that receives text stays bytes.
   A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
   group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
   its own and a typed number in a written group still do.

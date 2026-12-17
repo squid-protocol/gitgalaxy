@@ -1076,9 +1076,9 @@
 <rect x="330" y="580" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="350.0" y="593">94</text>
 <text class="side" x="333" y="588">R</text>
-<rect x="372" y="580" width="40" height="18" fill="#1f3b5c"/>
-<text class="num" x="392.0" y="593">63†</text>
-<text class="side" x="375" y="588">R</text>
+<rect x="372" y="580" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="392.0" y="593">99†</text>
+<text class="sided" x="375" y="588">R</text>
 <rect x="414" y="580" width="40" height="18" fill="#2f6aa8"/>
 <text class="num" x="434.0" y="593">83†</text>
 <text class="side" x="417" y="588">R</text>

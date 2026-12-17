@@ -2,6 +2,7 @@ package __PACKAGE__.cobolrt.le;
 
 import __PACKAGE__.cobolrt.DetMvs;
 import __PACKAGE__.cobolrt.Field;
+import java.nio.charset.Charset;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -9,13 +10,14 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * LE condition handling -- CEEHDLR, CEEHDLU, CEESGL and CEECMI (IBM z/OS Language Environment Programming Reference, "CEEHDLR
+ * LE condition handling -- CEEHDLR, CEEHDLU, CEESGL, CEECMI and CEEMGET (IBM z/OS Language Environment Programming Reference, "CEEHDLR
  * -- Register user-written condition handler", "CEEHDLU -- Unregister user-written condition handler", "CEESGL --
  * Signal a condition"; Programming Guide, "User-written condition handler interface"), the Java twin of the harness's
  * model tests/equivalence/le_conditions/ceecond.c (register L8). Written from IBM's manuals, ASSUMED, never z/OS-observed.
  *
  *   CALL "CEEHDLR" USING routine, token, fc      CALL "CEEHDLU" USING routine, fc      CALL "CEESGL" USING cond_rep, q_data, fc
  *   CALL "CEECMI" USING cond_rep, insert_seq_num, insert_data, fc   ({@link #cmi})
+ *   CALL "CEEMGET" USING cond_token, message_area, msg_ptr, fc   ({@link #mget})
  *
  * Handlers are queued per stack frame and driven last-registered first; a frame's queue goes when the frame leaves the
  * stack. CEEHDLR gives CEE000, or CEE080 (already registered for this frame; registered again) or CEE081 (a null
@@ -398,7 +400,7 @@ public final class Ceecond {
      * copies the insert data and puts the address of its instance information into the token's I_S_info (bytes 9 to
      * 12), allocating one if the token has none. Here a token with I_S_info zero is given a serial number as its
      * instance id (never a z/OS address), a token holding an id this thread issued keeps it, and fc is CEE000. The
-     * insert data is checked and not kept: its readers (CEEMGET, CEEMSG) are not modelled, so neither is the reuse of
+     * insert data is checked and not kept: its readers (CEEMGET, CEEMSG) do not read it (CEEMSG is not modelled; {@link #mget} is a stand-in), so neither is the reuse of
      * the least recently used instance information (MSGQ). Refused by name: a token that is not case 1 (CEE000
      * included), an I_S_info this thread did not issue, a sequence number below 1, a length below 0, above 254 or past
      * the item, an argument that is not of IBM's documented width, and an omitted argument other than fc. ASSUMED from
@@ -443,6 +445,80 @@ public final class Ceecond {
             for (int i = 0; i < 4; i++) {
                 b[o + 8 + i] = (byte) (id >> (24 - 8 * i));
             }
+        }
+        if (fc != null) {
+            java.util.Arrays.fill(fc.storage().bytes, fc.offset(), fc.offset() + 12, (byte) 0);
+        }
+    }
+
+    /** The EBCDIC facility ID character `b` (A to Z or 0 to 9), or 0. */
+    private static char facility(int b) {
+        for (int[] r : new int[][] {{0xC1, 'A', 9}, {0xD1, 'J', 9}, {0xE2, 'S', 8}, {0xF0, '0', 10}}) {
+            if (b >= r[0] && b < r[0] + r[2]) {
+                return (char) (r[1] + b - r[0]);
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * CEEMGET -- IBM Language Environment Programming Reference, "CEEMGET--Get a message":
+     * {@code CALL "CEEMGET" USING cond_token message_area msg_ptr fc}, with cond_token a 12-byte condition token,
+     * message_area 80 characters (the message left-justified, blank-padded), msg_ptr a 4-byte binary integer passed as
+     * zero on the first call and returned as zero once the whole message is out, and fc FEEDBACK. IBM's message text is
+     * not shipped: the message written is a stand-in, the facility ID, four-digit message number and severity letter
+     * (I, W, E, S, C) of the token followed by our own words, so it differs from z/OS by construction. It always fits,
+     * so fc is CEE000. Refused by name: a token that is not case 1 (CEE000 included), whose two severities differ, with
+     * a severity above 4, a message number above 9999 or a facility ID that is not letters and digits; a msg_ptr that
+     * is not zero; an argument that is not of IBM's documented width; an omitted argument other than fc. ASSUMED from
+     * the manual, never z/OS-observed (register L8).
+     */
+    // [rule RT-LE-MESSAGE-GET]
+    public static void mget(Field token, Field area, Field msgPtr, Field fc, Charset cs) {
+        if (token == null || token.length() != 12) {
+            throw refusal("CEEMGET", "an omitted or short condition token");
+        }
+        if (area == null || area.length() != 80) {
+            throw refusal("CEEMGET", "a message area that is not 80 characters");
+        }
+        if (msgPtr == null || msgPtr.length() != 4) {
+            throw refusal("CEEMGET", "a msg_ptr that is not a fullword binary item");
+        }
+        if (fc != null && fc.length() != 12) {
+            throw refusal("CEEMGET", "a feedback code that is not 12 bytes");
+        }
+        int flags = binary(token, 4, 1) & 0xFF;
+        if (flags >> 6 != 1) {
+            throw refusal("CEEMGET", "a token that is not a case-1 condition token");
+        }
+        int sev = (flags >> 3) & 7;
+        if (binary(token, 0, 2) != sev) {
+            throw refusal("CEEMGET", "a case-1 token whose two severities differ");
+        }
+        if (sev > 4) {
+            throw refusal("CEEMGET", "a severity above 4");
+        }
+        int number = binary(token, 2, 2) & 0xFFFF;
+        if (number > 9999) {
+            throw refusal("CEEMGET", "a message number above 9999");
+        }
+        StringBuilder text = new StringBuilder();
+        for (int i = 5; i < 8; i++) {
+            char c = facility(binary(token, i, 1) & 0xFF);
+            if (c == 0) {
+                throw refusal("CEEMGET", "a facility ID that is not letters and digits");
+            }
+            text.append(c);
+        }
+        if (binary(msgPtr, 0, 4) != 0) {
+            throw refusal("CEEMGET", "a msg_ptr that is not zero (a later segment of a message)");
+        }
+        text.append(String.format(java.util.Locale.ROOT, "%04d", number)).append("IWESC".charAt(sev));
+        text.append(" Stand-in: IBM message text is not modelled.");
+        byte[] written = text.toString().getBytes(cs);
+        byte blank = " ".getBytes(cs)[0];
+        for (int i = 0; i < 80; i++) {
+            area.storage().bytes[area.offset() + i] = i < written.length ? written[i] : blank;
         }
         if (fc != null) {
             java.util.Arrays.fill(fc.storage().bytes, fc.offset(), fc.offset() + 12, (byte) 0);

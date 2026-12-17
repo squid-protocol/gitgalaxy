@@ -6781,6 +6781,9 @@ _KIDS = {
     "KG": "K300a", "KH": "K100aw", "KI": "K0abww", "KJ": "K0er", "KU": "K0uw", "KV": "K0cw",
     "KK": "K0abn", "KL": "K0at", "KM": "K0zMn", "KQ": "K0aq", "KR": "K0afn",
     "KY1": "K0iw", "KY2": "K0jw", "KY3": "K0xw",
+    # #11188, temporary storage: W write Q (its EIBTASKN), N READQ NEXT Q and write it to E, Z delete Q, V rewrite item 1
+    # of Q, k run TW, T write transient data
+    "TW": "K0W", "TN": "K0N", "TZ": "K0Z", "TV": "K0V", "TG": "K0WkwW", "TT": "K0T",
 }  # fmt: skip
 
 _SCHED_MAIN = r"""
@@ -6793,8 +6796,17 @@ typedef struct { int resp; int resp2; char name1[8]; char name2[8]; char flags[4
 int GGCRUNT(gg_cics *c, char *child); int GGCFETCH(gg_cics *c); int GGCDLAY(gg_cics *c); int GGCFREE(gg_cics *c);
 int GGCCHIN(gg_cics *c); int GGCCHLD(gg_cics *c); int GGCEND(gg_cics *c); int GGCPUTC(gg_cics *c, char *from);
 int GGCGETC(gg_cics *c, char *into); int GGCABND(gg_cics *c);
+int GGCWRTQ(gg_cics *c, char *from); int GGCREADQ(gg_cics *c, char *into); int GGCDELQ(gg_cics *c);
+int GGCWRTD(gg_cics *c, char *from); int GGCCOND(gg_cics *c);
 static gg_cics c;
 static void pad(char *dst, int n, const char *src) { memset(dst, ' ', n); memcpy(dst, src, strlen(src)); }
+static void writeq(const char *q, const char *data, int item) {
+    pad(c.flags, 40, item ? "REWRITE" : ""); pad(c.qname, 16, q); c.item = item; c.len = (int)strlen(data);
+    GGCWRTQ(&c, (char *)data);
+}
+static void readq_next(const char *q, char *buf) {
+    memset(buf, 0, 64); pad(c.flags, 40, ""); pad(c.qname, 16, q); c.item = 0; c.len = 60; GGCREADQ(&c, buf);
+}
 static void delay_ms(int ms) {
     pad(c.flags, 40, "FOR"); c.hours = c.mins = c.secs = -999999999; c.len = ms; GGCDLAY(&c);
 }
@@ -6812,8 +6824,8 @@ int main(int argc, char **argv) {
         while (*q >= '0' && *q <= '9') q++;
         for (; *q && *q != ' '; q++) {
             char child[17] = "-               ";
-            const char *runs = "abcdzeixju";
-            const char *trs[] = {"KA", "KB", "KC", "KD", "KZ", "KA", "KY2", "KZ", "KY3", "NONE"};
+            const char *runs = "abcdzeixjuk";
+            const char *trs[] = {"KA", "KB", "KC", "KD", "KZ", "KA", "KY2", "KZ", "KY3", "NONE", "TW"};
             const char *at = strchr(runs, *q);
             if (at && *q) {
                 pad(c.name1, 8, trs[at - runs]); pad(c.flags, 40, *q == 'e' ? "CHANNEL" : "");
@@ -6837,6 +6849,11 @@ int main(int argc, char **argv) {
                     pad(c.flags, 40, ""); pad(c.qname, 16, "G"); c.len = (int)strlen(buf); GGCPUTC(&c, buf);
                 }
             } else if (*q == 'A') { pad(c.name1, 8, "KIDA"); pad(c.flags, 40, ""); GGCABND(&c); }
+            else if (*q == 'W') writeq("Q", getenv("GGCICS_TASKN"), 0);
+            else if (*q == 'V') { snprintf(buf, sizeof buf, "v%s", getenv("GGCICS_TASKN")); writeq("Q", buf, 1); }
+            else if (*q == 'N') { readq_next("Q", buf); writeq("E", buf, 0); }
+            else if (*q == 'Z') { pad(c.qname, 16, "Q"); GGCDELQ(&c); }
+            else if (*q == 'T') { pad(c.qname, 16, "TDQ1"); c.len = 1; GGCWRTD(&c, "x"); }
         }
         GGCEND(&c);
         return 0;
@@ -6869,6 +6886,14 @@ int main(int argc, char **argv) {
                 printf("F %d/%d\n", c.resp, c.resp2);
         } else if (f[0][0] == 'X') {
             token(atoi(f[1]), tok); memcpy(c.qname, tok, 16); GGCFREE(&c); printf("X %d/%d\n", c.resp, c.resp2);
+        } else if (f[0][0] == 'U') {
+            char child[17] = "";
+            pad(c.name1, 8, f[1]); pad(c.flags, 40, ""); GGCRUNT(&c, child); GGCCOND(&c);
+            break;
+        } else if (f[0][0] == 'W') {
+            writeq(f[1], f[2], 0); printf("W %d\n", c.resp);
+        } else if (f[0][0] == 'N') {
+            readq_next(f[1], buf); printf("N %d/%s\n", c.resp, c.resp == 0 ? buf : "");
         } else if (f[0][0] == 'G') {
             pad(c.flags, 40, "CHANNEL"); pad(c.chan, 16, f[1]); pad(c.qname, 16, f[2]); c.len = 60; memset(buf, 0, sizeof buf);
             GGCGETC(&c, buf); printf("G %d/%s\n", c.resp, buf);
@@ -6907,8 +6932,8 @@ _SCHED_JAVA = """
                 if (ms > 0) {
                     s.delay(CicsTask.delayMillis(null, null, null, null, Long.valueOf(ms)), "x");
                 }
-                String runs = "abcdzeixju";
-                String[] trs = {"KA", "KB", "KC", "KD", "KZ", "KA", "KY2", "KZ", "KY3", "NONE"};
+                String runs = "abcdzeixjuk";
+                String[] trs = {"KA", "KB", "KC", "KD", "KZ", "KA", "KY2", "KZ", "KY3", "NONE", "TW"};
                 for (char op : p.substring(at).toCharArray()) {
                     int r = runs.indexOf(op);
                     if (r >= 0) {
@@ -6941,13 +6966,23 @@ _SCHED_JAVA = """
                     } else if (op == 'A') {
                         s.abend("KIDA");
                         return;
+                    } else if (op == 'W') {
+                        s.writeqTs("Q", Long.toString(s.taskNumber()).getBytes());
+                    } else if (op == 'V') {
+                        s.rewriteqTs("Q", 1, ("v" + s.taskNumber()).getBytes());
+                    } else if (op == 'N') {
+                        s.writeqTs("E", s.readqTsNext("Q", 60).data());
+                    } else if (op == 'Z') {
+                        s.deleteqTs("Q");
+                    } else if (op == 'T') {
+                        s.writeqTd("TDQ1", "x");
                     }
                 }
                 s.returnTransid(null, null);
             }
         });
         try {
-            for (String step : "%STEPS%".split("~")) {
+            steps: for (String step : "%STEPS%".split("~")) {
                 String[] f = step.split(":");
                 switch (f[0]) {
                     case "P" -> System.out.println("P " + t.putContainer(f[1], f[2], f[3].getBytes(), f[3].length(), null, false).resp());
@@ -6971,6 +7006,15 @@ _SCHED_JAVA = """
                     case "X" -> {
                         CicsTask.FetchResult r = t.freeChild(String.format("GGCHILD%09d", Integer.parseInt(f[1])));
                         System.out.println("X " + r.resp() + "/" + r.resp2());
+                    }
+                    case "U" -> {
+                        t.abendOnCondition(t.runTransid(f[1]).resp());
+                        break steps;
+                    }
+                    case "W" -> System.out.println("W " + t.writeqTs(f[1], f[2].getBytes()).resp());
+                    case "N" -> {
+                        CicsTask.TsResult r = t.readqTsNext(f[1], 60);
+                        System.out.println("N " + r.resp() + "/" + (r.data() == null ? "-" : new String(r.data())));
                     }
                     case "G" -> {
                         CicsTask.ContainerResult r = t.getContainer(f[1], f[2], 60);
@@ -6997,6 +7041,8 @@ _SCHED_JAVA = """
                             + (e.get("abcode") == null ? "-" : e.get("abcode"))));
                 } else if ("FREE-CHILD".equals(k)) {
                     System.out.println(ind + "FREE-CHILD " + e.get("resp") + "/" + e.get("resp2"));
+                } else if (k.endsWith("Q-TS")) {
+                    System.out.println(ind + k + " " + e.get("resp"));
                 }
             }
         };
@@ -7004,6 +7050,8 @@ _SCHED_JAVA = """
             if ("CHILD".equals(e.get("event"))) {
                 System.out.println("CHILD " + e.get("child") + " " + e.get("transid"));
                 show[0].accept("  ", (java.util.List<java.util.Map<String, Object>>) e.get("events"));
+            } else if ("ABEND".equals(e.get("event"))) {
+                System.out.println("ABEND " + e.get("abcode") + " " + e.get("condition"));
             }
         }"""
 
@@ -7043,7 +7091,8 @@ def _sched_stub(tmp_path: Path, steps: list[str]) -> list[str]:
                 out.append(f"{ind}CHILD {kv['child']} {kv['transid']}")
                 show(outdir / kv["dir"] / "out", ind + "  ", False)
             elif top:
-                continue
+                if parts[1] == "ABEND":  # the parent's own: an unhandled condition ends it
+                    out.append(f"ABEND {kv['abcode']} {RESP_NAMES[int(kv['condition'])]}")
             elif parts[1] == "RUN":
                 out.append(f"{ind}RUN {kv['transid']} {RESP_NAMES[int(kv['resp'])]}")
             elif parts[1] == "FETCH":
@@ -7051,6 +7100,8 @@ def _sched_stub(tmp_path: Path, steps: list[str]) -> list[str]:
                 out.append(f"{ind}FETCH {RESP_NAMES[int(kv['resp'])]}/{kv['resp2']}{tail}")
             elif parts[1] == "FREE-CHILD":
                 out.append(f"{ind}FREE-CHILD {RESP_NAMES[int(kv['resp'])]}/{kv['resp2']}")
+            elif parts[1].endswith("Q-TS"):
+                out.append(f"{ind}{parts[1]} {RESP_NAMES[int(kv['resp'])]}")
 
     show(work / "out", "", True)
     return out
@@ -7298,7 +7349,119 @@ _SCHEDULES = {
         ],
     ),
     "nested-depth-cap": (["R:KY1", "F:1:WAIT"], ["R NORMAL/0/GGCHILD000000001", "REFUSED"]),
+    # #11188: a temporary storage queue is the region's. Children write it in the order they are dispatched (X18)
+    "ts-child-writes": (
+        ["W:Q:p0", "R:TW", "R:TW", "D:100", "N:Q", "N:Q", "N:Q", "N:Q"],
+        [
+            "W NORMAL",
+            "R NORMAL/0/GGCHILD000000001",
+            "R NORMAL/0/GGCHILD000000002",
+            "D NORMAL",
+            "N NORMAL/p0",
+            "N NORMAL/101",
+            "N NORMAL/102",
+            "N ITEMERR/-",
+            "CHILD GGCHILD000000001 TW",
+            "  WRITEQ-TS NORMAL",
+            "CHILD GGCHILD000000002 TW",
+            "  WRITEQ-TS NORMAL",
+        ],
+    ),
+    # the child reads the parent's queue, from the position any task left: the parent's NEXT is then past the end
+    "ts-child-reads": (
+        ["W:Q:p0", "W:Q:p1", "N:Q", "R:TN", "F:1:WAIT", "N:E", "N:Q"],
+        [
+            "W NORMAL",
+            "W NORMAL",
+            "N NORMAL/p0",
+            "R NORMAL/0/GGCHILD000000001",
+            "F NORMAL/0/GGCHILD000000001/-/-/1016",
+            "N NORMAL/p1",
+            "N ITEMERR/-",
+            "CHILD GGCHILD000000001 TN",
+            "  READQ-TS NORMAL",
+            "  WRITEQ-TS NORMAL",
+        ],
+    ),
+    "ts-child-rewrite-delete": (
+        ["W:Q:p0", "R:TV", "D:100", "N:Q", "R:TZ", "D:100", "N:Q"],
+        [
+            "W NORMAL",
+            "R NORMAL/0/GGCHILD000000001",
+            "D NORMAL",
+            "N NORMAL/v101",
+            "R NORMAL/0/GGCHILD000000002",
+            "D NORMAL",
+            "N QIDERR/-",
+            "CHILD GGCHILD000000001 TV",
+            "  WRITEQ-TS NORMAL",
+            "CHILD GGCHILD000000002 TZ",  # (DELETEQ TS records no event, in a child as at the root)
+        ],
+    ),
+    "ts-grandchild": (
+        ["R:TG", "F:1:WAIT", "N:Q", "N:Q", "N:Q"],
+        [
+            "R NORMAL/0/GGCHILD000000001",
+            "F NORMAL/0/GGCHILD000000001/-/-/1016",
+            "N NORMAL/101",
+            "N NORMAL/102",
+            "N NORMAL/101",
+            "CHILD GGCHILD000000001 TG",
+            "  WRITEQ-TS NORMAL",
+            "  RUN TW NORMAL",
+            "  CHILD GGCHILD000000001 TW",
+            "    WRITEQ-TS NORMAL",
+            "  FETCH NORMAL/0/GGCHILD000000001/NORMAL/-",
+            "  WRITEQ-TS NORMAL",
+        ],
+    ),
+    # transient data stays refused
+    # #11188: TRANSIDERR neither handled nor ignored abends the task with IBM's AEI1
+    "unhandled-transiderr": (["U:NONE", "D:100"], ["ABEND AEI1 TRANSIDERR"]),
+    "ts-child-td": (["R:TT", "F:1:WAIT"], ["R NORMAL/0/GGCHILD000000001", "REFUSED"]),
 }
+
+
+def test_an_unhandled_condition_abends_with_ibms_code():
+    """#11188: IBM's AEIA table, for the conditions the modelled commands raise; SUPPRESSED, ENQBUSY and EOC have no row."""
+    from gitgalaxy.standards.cics.resp import CONDITION_ABEND
+
+    ibm = {
+        "TRANSIDERR": "AEI1", "TERMIDERR": "AEIK", "ENVDEFERR": "AEYT", "CCSIDERR": "AEZW", "DISABLED": "AEXL",
+        "DUPKEY": "AEIO", "DUPREC": "AEIN", "ENDFILE": "AEIT", "EXPIRED": "AEI4", "NOTFINISHED": "AEZM",
+        "NOTOPEN": "AEIS", "QZERO": "AEIW", "USERIDERR": "AEYX",
+    }  # fmt: skip
+    assert {c: CONDITION_ABEND.get(c) for c in ibm} == ibm
+    assert not {"SUPPRESSED", "ENQBUSY", "EOC"} & set(CONDITION_ABEND)
+
+
+@pytest.mark.parametrize(
+    "command",
+    ["SET TDQUEUE('Q') OPEN", "INQUIRE TDQUEUE('Q') OPENSTATUS(X)", "DELETEQ TD QUEUE('Q')"],
+)
+def test_a_childs_eventless_td_command_is_refused_at_case_build(command):
+    """#11188: the child shares its parent's store, which holds transient data's state too."""
+    from equivalence_cics import child_region_resource
+
+    assert child_region_resource(f"           EXEC CICS {command} END-EXEC.")
+    assert not child_region_resource("           EXEC CICS DELETEQ TS QUEUE('Q') END-EXEC.")
+
+
+def test_a_childs_queue_bytes_are_compared_as_the_roots_are(tmp_path):
+    """#11188: CicsTask's TS data is base64 of the region's page, at the root and in a child or grandchild alike."""
+    import base64
+    import json
+
+    from equivalence_cics import _java_events
+
+    data = base64.b64encode("CHILD RAN".encode("cp037")).decode()
+    ts = [{"event": v, "queue": "Q", "data": data, "resp": "NORMAL", "item": 1} for v in ("WRITEQ-TS", "READQ-TS")]
+    nested = [*ts, {"event": "CHILD", "events": [dict(e) for e in ts]}]
+    events = [{"event": "CHILD", "events": [dict(e) for e in nested]}]
+    (tmp_path / "s.json").write_text(json.dumps(events), encoding="utf-8")
+    child = _java_events({"scenarios": [{"name": "s"}]}, tmp_path, {})["s"][0]
+    seen = child["events"][:2] + child["events"][2]["events"]
+    assert [e["data"] for e in seen] == ["CHILD RAN"] * 4
 
 
 def _no_why(lines: list[str]) -> list[str]:

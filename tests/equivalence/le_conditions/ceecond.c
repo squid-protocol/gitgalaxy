@@ -20,6 +20,7 @@
  *   CALL "CEESGL"  USING cond_rep, q_data_token, fc
  *   handler(c_ctok, token, result_code, new_condition)
  *   CALL "CEECMI"  USING cond_rep, insert_seq_num, insert_data, fc      (reads no frame; twin of Ceecond.cmi)
+ *   CALL "CEEMGET" USING cond_token, message_area, msg_ptr, fc         (reads no frame; twin of Ceecond.mget)
  *
  * Modelled (IBM-documented):
  *   - handlers are queued per stack frame and driven LIFO; a frame's queue goes when the frame leaves the stack.
@@ -273,7 +274,7 @@ int CEEMRCE(unsigned char *resume_token, unsigned char *fc) {
 
 /* CEECMI (IBM: "CEECMI--Store and load message insert data"; #11114, register L8): give a case-1 token whose I_S_info
  * is zero an instance id (a serial, never a z/OS address); a token holding an id issued here keeps it. The insert data
- * is checked and not kept (CEEMGET / CEEMSG, its readers, are not modelled). The item widths are the translator's to
+ * is checked and not kept (CEEMSG is not modelled; CEEMGET's text is a stand-in). The item widths are the translator's to
  * check: C sees only addresses. */
 int CEECMI(unsigned char *cond, unsigned char *seq, unsigned char *data, unsigned char *fc) {
     static unsigned long issued;
@@ -291,6 +292,38 @@ int CEECMI(unsigned char *cond, unsigned char *seq, unsigned char *data, unsigne
         issued++;
         for (int i = 0; i < 4; i++) cond[8 + i] = (unsigned char)(issued >> (24 - 8 * i));
     }
+    if (fc) token(fc, 0, 0);
+    return 0;
+}
+
+/* CEEMGET (IBM: "CEEMGET--Get a message"; #11114, register L8): message_area is 80 characters, msg_ptr a 4-byte binary
+ * integer, zero on the first call and returned zero. IBM's message text is not shipped: the stand-in is the token's
+ * facility ID, four-digit message number and severity letter, then our own words; it always fits, so fc is CEE000. The
+ * item widths are the translator's and the Java runtime's to check. */
+int CEEMGET(unsigned char *cond, unsigned char *area, unsigned char *ptr, unsigned char *fc) {
+    if (!cond) refuse("CEEMGET", "an omitted or short condition token");
+    if (!area) refuse("CEEMGET", "a message area that is not 80 characters");
+    if (!ptr) refuse("CEEMGET", "a msg_ptr that is not a fullword binary item");
+    if ((cond[4] & 0xC0) != 0x40) refuse("CEEMGET", "a token that is not a case-1 condition token");
+    int sev = (cond[4] >> 3) & 7;
+    if (((cond[0] << 8) | cond[1]) != sev) refuse("CEEMGET", "a case-1 token whose two severities differ");
+    if (sev > 4) refuse("CEEMGET", "a severity above 4");
+    int number = (cond[2] << 8) | cond[3];
+    if (number > 9999) refuse("CEEMGET", "a message number above 9999");
+    char facility[4] = {0};
+    for (int i = 0; i < 3; i++) {
+        unsigned b = cond[5 + i];
+        if (b >= 0xC1 && b <= 0xC9) facility[i] = (char)('A' + b - 0xC1);
+        else if (b >= 0xD1 && b <= 0xD9) facility[i] = (char)('J' + b - 0xD1);
+        else if (b >= 0xE2 && b <= 0xE9) facility[i] = (char)('S' + b - 0xE2);
+        else if (b >= 0xF0 && b <= 0xF9) facility[i] = (char)('0' + b - 0xF0);
+        else refuse("CEEMGET", "a facility ID that is not letters and digits");
+    }
+    if (ptr[0] | ptr[1] | ptr[2] | ptr[3]) refuse("CEEMGET", "a msg_ptr that is not zero (a later segment of a message)");
+    char text[81];
+    int n = snprintf(text, sizeof text, "%s%04d%c Stand-in: IBM message text is not modelled.", facility, number, "IWESC"[sev]);
+    memset(area, ' ', 80);
+    memcpy(area, text, (size_t)n);
     if (fc) token(fc, 0, 0);
     return 0;
 }

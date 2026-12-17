@@ -1,0 +1,27 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCASGA",
+  "program_source": "cases/condition-handling/hc-assign-region/src/HCASGA.cbl",
+  "copy_dirs": [],
+  "transid": "HC97",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "programs": [
+    {
+      "program": "HCASGB",
+      "program_source": "cases/condition-handling/hc-assign-region/src/HCASGB.cbl"
+    }
+  ],
+  "notes": "cics-crucible condition-handling / hc-assign-region (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): ASSIGN PROGRAM and INVOKINGPROG before and after a LINK, and in the LINKed program; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "link-chain",
+      "commarea": null,
+      "terminal": "HC97",
+      "why": "ASSIGN at the top level (INVOKINGPROG blank), LINK HCASGB (INVOKINGPROG is HCASGA), ASSIGN again; values and RESP go to TS queue HCLOG"
+    }
+  ]
+}

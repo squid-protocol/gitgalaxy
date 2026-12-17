@@ -491,12 +491,14 @@ class Gen:
             raise Untranslatable(f"ADDRESS OF {name}: not a LINKAGE 01 record (not modelled)")
         return self.field_expr(E.Ref(name.upper()))
 
-    def address_item(self, name: str, le_token: bool = False) -> tuple[str, bool]:
+    def address_item(self, of: str | E.Ref, le_token: bool = False) -> tuple[str, bool]:
         """#4771 (X47): `ADDRESS OF name` as a source of SET: (the Field, whether it is a windowed item). A LINKAGE 01
         record is its own storage (address_record); any other single item of WORKING-STORAGE or LINKAGE (ZECS001's
         ZF-DATA, or a WORKING-STORAGE record) is an offset into its section's or record's storage, which a record set
         onto it views through a Storage window (Storage.base). Refused: a table element, another section's item."""
-        it = self.resolve(E.Ref(name.upper()))
+        ref = of if isinstance(of, E.Ref) else E.Ref(of.upper())  # a Ref: a qualified name (#11114)
+        name = ref.name
+        it = self.resolve(ref)
         if getattr(it, "section", None) == "LINKAGE" and getattr(it, "level", None) == 1:
             return self.address_record(name), False
         sections: tuple[str, ...] = ("WORKING-STORAGE", "LINKAGE")
@@ -512,19 +514,20 @@ class Gen:
             walker = walker.parent
         if in_table:
             raise Untranslatable(f"ADDRESS OF {name}: a table element (not modelled)")
-        return self.field_expr(E.Ref(name.upper())), True
+        return self.field_expr(ref), True
 
-    def batch_set_address(self, record: str, of: str) -> str:
+    def batch_set_address(self, record: str, of: str | E.Ref) -> list[str]:
         """#11114: `SET ADDRESS OF record TO ADDRESS OF item` in a batch program: the LINKAGE record views the item's
-        storage (DetMvs.setAddressOfItem) until initialState() undoes it. Refused: a LINKAGE item (no storage of its
-        own here), and a USING / RETURNING record as the target (the CALL entry writes its own bytes)."""
-        it = self.resolve(E.Ref(of.upper()))
-        if getattr(it, "section", None) == "LINKAGE":
-            raise Untranslatable(f"SET ADDRESS OF (pointers): {of} is a LINKAGE item (not modelled in a batch program)")
+        storage (DetMvs.setAddressOfItem) until initialState() undoes it. An item of LINKAGE is at the address its 01
+        record has: a USING / RETURNING record's own bytes (an OMITTED one stops by name), else the one a SET ADDRESS
+        OF gave it (a record with none stops by name). Refused: a USING / RETURNING record as the target (the CALL
+        entry writes its own bytes)."""
+        ref = of if isinstance(of, E.Ref) else E.Ref(of.upper())
+        it = self.resolve(ref)
         if record in self.p.proc.using or record == self.p.proc.returning:
             raise Untranslatable(f"SET ADDRESS OF {record}: a USING or RETURNING item (not modelled)")
         rec = self.address_record(record)
-        source, _ = self.address_item(of)
+        source, _ = self.address_item(ref)
         root = it
         while root.parent is not None:
             root = root.parent
@@ -532,7 +535,19 @@ class Gen:
             if id(x) in self.lifted:
                 self.violate(x)
         self.uses_mvs = self.uses_set_address = True
-        return f"DetMvs.setAddressOfItem({rec}, {source});"
+        guard: list[str] = []
+        if root.section == "LINKAGE":
+            missing = None
+            if root.name in self.entry_items:  # a sibling's USING item: the caller may have passed OMITTED
+                self.entry_tested = True
+                k = self.entry_items[root.name]
+                missing = f"present.length > {k} && !present[{k}]"
+            elif root.name not in self.p.proc.using and root.name != self.p.proc.returning:
+                missing = f"!{source}.storage().aliased()"
+            if missing:
+                why = f"SET ADDRESS OF an item of LINKAGE record {root.name}, which has no address here: not modelled"
+                guard = [f"if ({missing}) {{", f'    throw new UnsupportedOperationException("{why}");', "}"]
+        return [*guard, f"DetMvs.setAddressOfItem({rec}, {source});"]
 
     def field_expr(self, ref: E.Ref) -> str:
         it = self.resolve(ref)
@@ -3048,14 +3063,15 @@ class Gen:
             ptr = self.pointer_item(s.data["target"], s.data.get("target_ref"))
             target = s.data["target"]
             token = target in self.le_token_ptrs and self.le_token_ptrs[target] is None
-            of, windowed = self.address_item(s.data["of"], le_token=token)
+            of, windowed = self.address_item(s.data.get("of_ref") or s.data["of"], le_token=token)
             if token or self.cics is None:  # #11114 (L8): a handle of the item's bytes, for a handler to SET ADDRESS OF
                 self.uses_mvs = True
                 return [c, f"{ind}DetMvs.addressOf({ptr}, {of});"]
             return [c, f"{ind}DetCics.{'setPointerToItem' if windowed else 'setPointerToRecord'}(task, {ptr}, {of});"]
         if k == "SET-ADDRESS":  # #4771 (X47): the record's storage becomes the pointer's / another record's
             if self.cics is None and not s.data["pointer"]:
-                return [c, ind + self.batch_set_address(s.data["record"], s.data["of"])]
+                lines = self.batch_set_address(s.data["record"], s.data.get("of_ref") or s.data["of"])
+                return [c, *(ind + x for x in lines)]
             rec = self.address_record(s.data["record"])
             if self.cics is None:  # #5856 (A2): the z/OS control block the pointer addresses (PSA / TCB / TIOT)
                 self.uses_mvs = True
@@ -3073,7 +3089,7 @@ class Gen:
                     c,
                     f"{ind}DetCics.setAddress(task, {rec}, {self.pointer_item(s.data['pointer'], s.data.get('pointer_ref'))});",
                 ]
-            of, windowed = self.address_item(s.data["of"])
+            of, windowed = self.address_item(s.data.get("of_ref") or s.data["of"])
             return [c, f"{ind}DetCics.{'setAddressOfItem' if windowed else 'setAddressOfRecord'}(task, {rec}, {of});"]
         if k == "INITIALIZE":
             out = [c]

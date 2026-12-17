@@ -1,0 +1,20 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCNSCH",
+ "program_source": "cases/condition-handling/hc-fetch-nosuspend/src/HCNSCH.cbl",
+ "copy_dirs": [],
+ "transid": "HCNC",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-fetch-nosuspend (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the HCNC child alone, entered directly: a DELAY and one TS write. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "ran",
+   "commarea": null,
+   "why": "the child waits, logs CHILD RAN and RETURNs"
+  }
+ ]
+}

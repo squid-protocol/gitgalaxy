@@ -49,6 +49,7 @@ def test_the_cases_with_children_are_the_known_ones():
         "cbsa-crecust",
         "cbsa-crecust-generated",
         "cruc-hc-fetch-child",
+        "cruc-hc-fetch-nosuspend",
         "cruc-hc-run-channel",
     ]
 

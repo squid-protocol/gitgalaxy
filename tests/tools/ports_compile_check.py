@@ -43,6 +43,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 import cics_crucible as cx  # noqa: E402
 import cics_crucible_compare as cc  # noqa: E402
 import equivalence_java as ej  # noqa: E402
+from maven_exe import DEPENDENCY_CLASSPATH_GOAL  # noqa: E402
 
 EQUIVALENCE = HERE.parent / "equivalence"
 
@@ -123,10 +124,14 @@ def generate(corpus_name: str, culture: dict[str, Any] | None, work: Path) -> Pa
 def estate(corpus_name: str, culture: dict[str, Any] | None, work: Path,
            offline: bool) -> tuple[Path | None, str | None, str]:  # fmt: skip
     """The corpus's generated project, built: (target/classes, its compile classpath, '') or (None, None, errors)."""
+    start = time.monotonic()
     project = generate(corpus_name, culture, work)
+    built_from = time.monotonic()
     cp_file = work / "classpath.txt"
-    ok, errors = cx.maven(project, ["compile", "dependency:build-classpath", f"-Dmdep.outputFile={cp_file}"],
+    ok, errors = cx.maven(project, ["compile", DEPENDENCY_CLASSPATH_GOAL, f"-Dmdep.outputFile={cp_file}"],
                           offline, work / "compile.log")  # fmt: skip
+    # #11211: the two phases apart, so a slow estate build says which one stalled
+    print(f"     {corpus_name}: generate {built_from - start:.0f}s, maven {time.monotonic() - built_from:.0f}s")
     if not ok:
         return None, None, errors
     return project / "target" / "classes", cp_file.read_text(encoding="utf-8").strip(), ""

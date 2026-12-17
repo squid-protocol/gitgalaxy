@@ -37,7 +37,7 @@ TOOLS = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS.parent.parent
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO_ROOT))
-from maven_exe import maven_utf8_env, mvn_executable  # noqa: E402
+from maven_exe import DEPENDENCY_CLASSPATH_GOAL, maven_utf8_env, mvn_executable  # noqa: E402
 
 PKG = "com.gitgalaxy.modernized"
 PKG_DIR = PKG.replace(".", "/")
@@ -140,7 +140,7 @@ def classpath(project: Path) -> str:
     out = project / "target" / "survey-classpath.txt"
     if not out.is_file():
         env = maven_utf8_env(dict(os.environ, JAVA_HOME=jdk()))
-        goal = "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath"
+        goal = DEPENDENCY_CLASSPATH_GOAL
         argv = [mvn_executable(env), "-q", goal, "-Dmdep.includeScope=compile", f"-Dmdep.outputFile={out}"]
         try:
             res = subprocess.run([argv[0], "-o", *argv[1:]], cwd=project, env=env, capture_output=True, text=True, encoding="utf-8",  # noqa: S603, S607

@@ -1127,6 +1127,11 @@ COSGN00C (5), COUSR03C (1) and the CBSA ports ABNDPROC (34), UPDCUST (32), UPDAC
 the per-task re-run of `WS-RESP-CD VALUE ZEROS`. It survived two attacks (a STARTBR file fault and a PF4 task that runs no
 file command) and is stated `equivalent`: every read of `WS-RESP-CD` follows an `EXEC CICS ... RESP(WS-RESP-CD)` that writes it.
 
+**COBIL00C back to 0 unaccounted (2026-12-16, #11193).** Two survivors had no stated reason: `098a895ff7` and
+`081550f0c5`, which widen the `WS-RESP-CD` store from 9 to 10 digits after the ACCTDAT `READ UPDATE` and `REWRITE`. Both
+survived four fault inputs (`READ` answering DISABLED and NOTAUTH, `REWRITE` answering INVREQ and NOSPACE) and are stated
+`equivalent`: the widths differ only for a RESP of 10^9 or more, and the `DISPLAY` formats at its own 9 digits.
+
 **#4628 slice 4 closes (2026-10-21): COCRDSLC and COTRN01C reach L5 with no new scenario.** Both ledgers predated the later scenarios and
 translator changes (`det_mutation.py refresh` reported "the det port changed"), so each was re-run from scratch at current main (seed 0,
 sample 150, fast mode). COCRDSLC (carddemo-cardview): 146 killed, 0 survived, 4 stillborn (before: 72 killed, 74 survived, 41 unaccounted).

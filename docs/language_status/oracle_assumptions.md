@@ -4566,7 +4566,7 @@ cics-crucible case exists (its SPEC has no client URIMAP), and the det port is a
   be text per IANA", else INVREQ RESP2 46. Conditions modelled: INVREQ RESP2 11 "Action code invalid", INVREQ RESP2 72 "Status
   code does not support a message body". Modelled (`CicsTask.webSend`, the stub's `GGCWSND`): the response sent is recorded
   (event WEB-SEND: status, reason phrase, media type, body, action, RESP / RESP2) and compared; a send with a condition records
-  nothing.
+  the same event with its RESP / RESP2 and no body (nothing was delivered; cics-crucible SPEC 6.2, #8329).
 - **What IBM leaves open, and what we do.** (1) The inbound request: STATED, never guessed (the case's or scenario's
   `http_request`, `CicsTask.withHttpRequest` / `$GGCICS_WEBREQ`); a WEB SEND without it is refused (IBM's INVREQ RESP2 1, "issued
   in a non-CICS Web support application", is not what an unstated fact means). Only that a request is stated is read today: WEB
@@ -4629,8 +4629,8 @@ cics-crucible case exists (its SPEC has no client URIMAP), and the det port is a
   "Socket error." and INVREQ RESP2 41 "The connection has been closed.", beside the program's own operands (INVREQ 11, 13, 14, 32,
   46, 72, 143 ...), chunking, code pages, CHANNELERR, CONTAINERERR and NOTFND. A scenario may plan exactly one:
   `faults: [{"cmd": "WEB-SEND", "resp": "IOERR"}]` (nameless, counted on every WEB SEND, `CicsTask.webSendBody` and the stub's
-  `web_send_body` alike): the connection failed under the response. Modelled: nothing is sent or held (no WEB-SEND event, as for
-  any send that ends in a condition), RESP IOERR / RESP2 42. REFUSED: a later WEB SEND on the task (IBM's INVREQ RESP2 89
+  `web_send_body` alike): the connection failed under the response. Modelled: nothing is sent or held, the failed send is recorded
+  (WEB-SEND with no body, as for any send that ends in a condition), RESP IOERR / RESP2 42. REFUSED: a later WEB SEND on the task (IBM's INVREQ RESP2 89
   "Previous send over this connection failed. No further sends permitted."; not modelled), a plan on a send the operands fail
   too (IBM does not order conditions, (5) above), and INVREQ 41 (IBM does not say who closed the connection; no model of the
   client side). ASSUMED: a WEB RETRIEVE after the failed send stays refused as after any condition (X41). zECS ZECS003's 1000
@@ -4675,7 +4675,7 @@ cics-crucible case exists (its SPEC has no client URIMAP), and the det port is a
   generated skeleton's missing events, not on "the side ran none". Left: that ruling. (The pin is v0.10.0, #6230; `gt-web-*` are ledger rows, see below.)
 - **Response headers and the server `gt-web-server-*` cases (#4767 `[c:0cbe6ac6]`, checked 2026-10-23 against crucible main `ead5bf4`, past the
   v0.9.0 pin).** Both runtimes record a `WEB WRITE HTTPHEADER` as `WEB-HEADER`; the runner maps it to SPEC's `WEB-WRITE-HTTPHEADER` (name, value,
-  RESP; nothing is recorded for a refused or failed write) and `http_peer_log` compares the headers the task wrote with the response's stated
+  RESP; nothing is recorded for a refused write; a write failed with LENGERR RESP2 35 / 55 records WEB-HEADER with its RESP / RESP2, cics-crucible SPEC 6.2, #8329) and `http_peer_log` compares the headers the task wrote with the response's stated
   `headers` as a multiset of (name, value) pairs (order is not compared, a header written twice is two headers, a response that states none
   expects none). `WEB EXTRACT` and `WEB READ HTTPHEADER` are no events: they show in the response body the case echoes. **Both server cases stay
   `unsupported`** (stub cells; nothing moved in the ledger): `GTWRECV` / `GTWSEND` WEB SEND with `SRVCONVERT CHARACTERSET('iso-8859-1')` (and

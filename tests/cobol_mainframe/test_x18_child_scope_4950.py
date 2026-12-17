@@ -58,7 +58,7 @@ def test_every_burned_child_program_holds_no_region_resource():
         pytest.skip("no mainframe corpora")
     checked = 0
     for name, case in _cases_with_children():
-        # cics-crucible is not a mainframe corpus: its child that writes a TS queue is refused at run time (#11188)
+        # cics-crucible is a sibling checkout, not a mainframe corpus: its cases prove their own children (#11188)
         if case["corpus"] == "cics-crucible":
             continue
         corpus = root / case["corpus"]

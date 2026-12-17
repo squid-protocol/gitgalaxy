@@ -284,7 +284,31 @@ DEFINITION: dict[str, Any] = {
         "test": re.compile(
             # #2852 contract C3: everyday words anchor to their call form; ->test( is an ordinary method
             # call (Twig's Token.test) and $mock an ordinary variable, measured in the crucible
-            r"\b(?:PHPUnit|TestCase|assertSame|assertEquals|assertTrue|assertFalse)\b|\b(?:mock|spy|expects|toBe)\s*\(|(?<!->)\b(?:test|it)\s*\(|#\[Test\]"
+            # #11121: PHPUnit declarations and fixtures
+            # (not private, with a body: an interface's `function tearDown($status);` declares no test)
+            r"(?<!private )\bfunction\s+&?(?:test[A-Z0-9_]\w*"
+            r"|setUp|tearDown|setUpBeforeClass|tearDownAfterClass)\s*\((?=[^;{]{0,400}\{)"
+            r"|#\[(?:Test|Before|After|BeforeClass|AfterClass)\]"
+            # #11121: PHPUnit's Assert vocabulary on the test case. A project's own `$this->assertValidState()`
+            # is a runtime guard (C1), so the names are spelled out, never `assert\w*`
+            r"|(?:\$this->|\b(?:self|static|Assert|TestCase)::)(?:assert(?:"
+            r"(?:Not)?(?:Contains\w*|Count|Empty|Equals\w*|False|InstanceOf|Null|Same(?:Size)?|True|RegExp)"
+            r"|Array(?:NotHasKey|HasKey|Subset|sAre\w+|IsEqualTo\w+|IsIdenticalTo\w+)|IsList|Finite|Infinite|Nan|That"
+            r"|Is(?:Not)?(?:Array|Bool|Callable|ClosedResource|Float|Int|Iterable|Numeric|Object|Readable|Resource"
+            r"|Scalar|String|Writable)|(?:Greater|Less)Than(?:OrEqual)?|(?:DoesNotMatch|Matches)RegularExpression"
+            r"|Object(?:Not)?(?:Equals|HasAttribute|HasProperty)|String(?:Not)?(?:Contains|Equals|Matches|Starts|Ends)\w*"
+            r"|(?:Directory|File|Json|Xml)\w*)|fail|markTestSkipped|markTestIncomplete"
+            r"|expect(?:Exception(?:Message(?:Matches)?|Code|Object)?|Output(?:String|Regex)|NotToPerformAssertions"
+            r"|(?:Deprecation|Error|Notice|Warning)(?:Message(?:Matches)?)?))\s*\("
+            # #11121: mock builders and stubbing words. One chain is one hit, so each takes the rest of its
+            # statement (bounded; it stops at `;` and at a closure's brace)
+            r"|(?:(?:\$this->|\b(?:self|static)::)(?:create(?:Mock|Stub|PartialMock|ConfiguredMock|ConfiguredStub"
+            r"|MockForIntersectionOfInterfaces|StubForIntersectionOfInterfaces|TestProxy)|getMockBuilder"
+            r"|getMockForAbstractClass|getMockForTrait|getMockFromWsdl|prophesize)"
+            r"|->(?:expects|willReturn\w{0,30}|willThrowException|should(?:Not)?(?:Receive|HaveReceived)"
+            r"|should(?:Not)?BeCalled\w{0,30}))\s*\([^;{}]{0,400}"
+            r"|\b(?:PHPUnit|TestCase|assertSame|assertEquals|assertTrue|assertFalse)\b"
+            r"|\b(?:mock|spy|expects|toBe)\s*\(|(?<!->)\b(?:test|it)\s*\("
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

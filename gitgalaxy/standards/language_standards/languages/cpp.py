@@ -641,8 +641,16 @@ DEFINITION: dict[str, Any] = {
         ),
         # 14. test (Testing & Assertions)
         # Triggers indicating internal verification. Anchors explicit GTest/Catch2 macros and prevents prose collisions.
+        # #11121: the GoogleTest, Catch2 / doctest, Boost.Test, CppUnit and CUnit macros the contract names. `FAIL` /
+        # `SUCCEED` and `SetUp` / `TearDown` are everyday words, so only the empty call and the declaration count.
         "test": re.compile(
-            r"\b(?:TEST|TEST_F|TEST_CASE|SECTION|REQUIRE|CHECK|EXPECT_[A-Z_]+|ASSERT_[A-Z_]+|Catch::|GTest)\b"
+            r"\b(?:TEST(?:_F|_P|_CASE(?:_METHOD)?|_METHOD)?|TYPED_TEST(?:_P)?"
+            r"|(?:TEMPLATE|DOCTEST)_\w{0,60}TEST_CASE\w{0,40}|BOOST_(?:\w{1,40}_)?TEST_CASE(?:_TEMPLATE)?"
+            r"|BOOST_(?:WARN|CHECK|REQUIRE|TEST)(?:_\w{1,60})?|CPPUNIT_(?:ASSERT\w{0,40}|FAIL)"
+            r"|CU_(?:ASSERT|PASS|FAIL)\w{0,40}|ADD_FAILURE(?:_AT)?|ON_CALL|MOCK_(?:CONST_)?METHOD\w{0,20}"
+            r"|SECTION|REQUIRE|CHECK|EXPECT_[A-Z0-9_]+|ASSERT_[A-Z0-9_]+|Catch::|GTest)\b"
+            r"|\b(?:FAIL|SUCCEED)\s*\(\s*\)"
+            r"|\bvoid\s+(?:\w{1,60}::)?(?:SetUp|TearDown)(?:TestSuite|TestCase)?\s*\(\s*(?:void\s*)?\)(?=\s*(?:override\b|\{))"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

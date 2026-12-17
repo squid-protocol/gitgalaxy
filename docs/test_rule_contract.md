@@ -146,7 +146,7 @@ morphology.
 | assembly | 284 → 275 | 2 | validated (#2853): kept the `testcase` macro + `it(`; dropped the `(?i)` prose menu and the linker `ASSERT(` guard (safety's) |
 | c | 1052 → 97 | 3 → 2 | **C1**: `assert(` → safety's; uppercase `ASSERT_*` macros stay (framework form) |
 | cobol | 51 → 0 | 2 | **C3**: hyphen guards; `UT-TEST-CASE-COUNT` was an identifier (#2622 shape) |
-| cpp | 0 | 2 | conforms (framework macros only, no bare assert() alternative) |
+| cpp | 0 | 2 | conforms (framework macros only, no bare assert() alternative); #11121 added the missing ones, below |
 | csharp | 0 | 2 | conforms (attribute-anchored `[Test]`/`[Fact]`) |
 | css | 0 | 2 | conforms (`data-testid` attribute form) |
 | dart | 38 → 2 | 2 | **C3**: `test`/`group` anchored to description-string call; probe re-planted |
@@ -205,6 +205,13 @@ Golden-master movement is confined to the `test` signal and the formulas that
 read it (`risk_verification`, the fidelity-weighted verification term);
 newly parsed/excluded: none. The large crucible deltas (c −955, lua −3337,
 php −46, cobol −51, dart −36) are the C1/C3 misfires leaving the count.
+
+## C++ framework forms (#11121)
+
+The declarations, assertions and mocks of GoogleTest / GoogleMock, Catch2, doctest, Boost.Test, CppUnit and CUnit are
+sites. `FAIL` / `SUCCEED` count only as the empty call, and `SetUp` / `TearDown` only as a declaration followed by
+`override` or a body, so a call of either name is not counted. `testing::` is not matched: one statement often names it
+several times (C2).
 
 ## JavaScript declaration shapes (holdout, 2026-12-02)
 

@@ -1,0 +1,52 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCPGMI",
+  "program_source": "cases/condition-handling/hc-handle-pgmiderr/src/HCPGMI.cbl",
+  "copy_dirs": [],
+  "transid": "HP01",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "programs": [
+    {
+      "program": "HCPGMT",
+      "program_source": "cases/condition-handling/hc-handle-pgmiderr/src/HCPGMT.cbl"
+    }
+  ],
+  "undefined_programs": [
+    "HCGONE"
+  ],
+  "notes": "cics-crucible condition-handling / hc-handle-pgmiderr (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): HANDLE CONDITION PGMIDERR on LINK and XCTL to HCGONE, which has no definition: the label, the default abend AEI0, and a LINK to HCPGMT that works. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "link-handler",
+      "commarea": null,
+      "terminal": "HP01",
+      "transid": "HP01",
+      "why": "LINK to an undefined program: control goes to NO-PROG"
+    },
+    {
+      "name": "xctl-handler",
+      "commarea": null,
+      "terminal": "HP02",
+      "transid": "HP02",
+      "why": "the failed XCTL leaves control in HCPGMI, which goes to NO-PROG"
+    },
+    {
+      "name": "link-unhandled",
+      "commarea": null,
+      "terminal": "HP03",
+      "transid": "HP03",
+      "why": "no handler and no RESP: the default action, abend AEI0"
+    },
+    {
+      "name": "link-defined",
+      "commarea": null,
+      "terminal": "HP04",
+      "transid": "HP04",
+      "why": "the handler is set but HCPGMT is defined: the LINK returns"
+    }
+  ]
+}

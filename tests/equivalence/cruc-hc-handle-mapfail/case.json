@@ -1,0 +1,124 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCMAPF",
+  "program_source": "cases/condition-handling/hc-handle-mapfail/src/HCMAPF.cbl",
+  "copy_dirs": [
+    "cases/condition-handling/hc-handle-mapfail/copy"
+  ],
+  "transid": "HM01",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": {
+    "segments": [
+      {
+        "copybook": "cases/condition-handling/hc-handle-mapfail/src/HCMAPF.cbl",
+        "record": "DFHCOMMAREA"
+      }
+    ]
+  },
+  "screens": {
+    "HMAP": {
+      "copybook": "cases/condition-handling/hc-handle-mapfail/copy/HMSET.cpy",
+      "input": "HMAPI",
+      "output": "HMAPO"
+    }
+  },
+  "maps": {
+    "HMAP": {
+      "mapset": "HMSET"
+    }
+  },
+  "notes": "cics-crucible condition-handling / hc-handle-mapfail (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): RECEIVE MAP MAPFAIL three ways: HANDLE CONDITION label, RESP, and the default abend AEI9, with and without input. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "first-leg",
+      "commarea": null,
+      "terminal": "HM01",
+      "why": "no COMMAREA (EIBCALEN 0): SEND MAP ERASE and RETURN TRANSID with the one-byte COMMAREA"
+    },
+    {
+      "name": "handle-empty",
+      "commarea": {
+        "DFHCOMMAREA": "S"
+      },
+      "terminal": "HM01",
+      "transid": "HM01",
+      "aid": "DFHENTER",
+      "why": "empty ENTER: MAPFAIL goes to NO-INPUT"
+    },
+    {
+      "name": "handle-input",
+      "commarea": {
+        "DFHCOMMAREA": "S"
+      },
+      "terminal": "HM01",
+      "transid": "HM01",
+      "aid": "DFHENTER",
+      "receive": {
+        "HMAP": {
+          "OPTI": "A"
+        }
+      },
+      "why": "OPT typed: no condition, the handler is not taken"
+    },
+    {
+      "name": "resp-empty",
+      "commarea": {
+        "DFHCOMMAREA": "S"
+      },
+      "terminal": "HM02",
+      "transid": "HM02",
+      "aid": "DFHENTER",
+      "why": "RESP: MAPFAIL comes back as a return code"
+    },
+    {
+      "name": "resp-input",
+      "commarea": {
+        "DFHCOMMAREA": "S"
+      },
+      "terminal": "HM02",
+      "transid": "HM02",
+      "aid": "DFHENTER",
+      "receive": {
+        "HMAP": {
+          "OPTI": "A"
+        }
+      },
+      "why": "RESP is NORMAL"
+    },
+    {
+      "name": "resp-other",
+      "commarea": {
+        "DFHCOMMAREA": "S"
+      },
+      "terminal": "HM02",
+      "transid": "HM02",
+      "aid": "DFHENTER",
+      "receive": {
+        "HMAP": {
+          "OPTI": "A"
+        }
+      },
+      "faults": [
+        {
+          "cmd": "RECEIVE-MAP",
+          "map": "HMAP",
+          "nth": 1,
+          "resp": "INVMPSZ"
+        }
+      ],
+      "why": "planned RECEIVE MAP INVMPSZ (register X71): neither NORMAL nor MAPFAIL, the WHEN OTHER arm"
+    },
+    {
+      "name": "unhandled-empty",
+      "commarea": {
+        "DFHCOMMAREA": "S"
+      },
+      "terminal": "HM03",
+      "transid": "HM03",
+      "aid": "DFHENTER",
+      "why": "no handler and no RESP: MAPFAIL's default action, abend AEI9"
+    }
+  ]
+}

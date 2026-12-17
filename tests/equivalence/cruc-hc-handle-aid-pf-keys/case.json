@@ -1,0 +1,52 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCAIDK",
+  "program_source": "cases/condition-handling/hc-handle-aid-pf-keys/src/HCAIDK.cbl",
+  "copy_dirs": [],
+  "transid": "HK01",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-handle-aid-pf-keys (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): HANDLE AID PF8 and PF12 labels, set in one command and in two: each key takes its own label and a later command does not cancel an earlier key. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "two-keys-pf8",
+      "commarea": null,
+      "terminal": "HK01 A",
+      "aid": "DFHPF8",
+      "why": "PF8 pressed: PF8's label of a two-key HANDLE AID"
+    },
+    {
+      "name": "two-keys-pf12",
+      "commarea": null,
+      "terminal": "HK01 B",
+      "aid": "DFHPF12",
+      "why": "PF12 pressed: PF12's label of the same command"
+    },
+    {
+      "name": "two-keys-pf7-none",
+      "commarea": null,
+      "terminal": "HK01 C",
+      "aid": "DFHPF7",
+      "why": "PF7 pressed: no label for PF7, control goes on after the RECEIVE"
+    },
+    {
+      "name": "separate-commands-pf12",
+      "commarea": null,
+      "terminal": "HK02 D",
+      "transid": "HK02",
+      "aid": "DFHPF12",
+      "why": "the later HANDLE AID PF8 does not cancel PF12's label"
+    },
+    {
+      "name": "separate-commands-pf8",
+      "commarea": null,
+      "terminal": "HK02 E",
+      "transid": "HK02",
+      "aid": "DFHPF8",
+      "why": "PF8 pressed: the later command's label"
+    }
+  ]
+}

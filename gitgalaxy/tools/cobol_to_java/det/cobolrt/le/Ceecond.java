@@ -2,11 +2,13 @@ package __PACKAGE__.cobolrt.le;
 
 import __PACKAGE__.cobolrt.DetMvs;
 import __PACKAGE__.cobolrt.Field;
+import __PACKAGE__.cobolrt.Funcs;
 import java.nio.charset.Charset;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Supplier;
 
 /**
@@ -280,6 +282,25 @@ public final class Ceecond {
         if (sev > 4) {
             throw refusal("CEESGL", "a severity above 4");
         }
+        if (drive("CEESGL", chain, c)) {
+            feedback("CEESGL", fc, 0, 0);
+            return;
+        }
+        if (cursor != 0) {
+            throw refusal("CEESGL", "a moved resume cursor that no handler resumed at");
+        }
+        if (fc != null && sev <= 3) {
+            putToken(fc, 0, 201); // CEE069: an unhandled condition was returned in a feedback code
+            return;
+        }
+        if (fc == null && sev <= 1) {
+            return; // a safe condition, ignored
+        }
+        throw refusal("CEESGL", "an unhandled condition promoted to T_I_U (thread termination)");
+    }
+
+    /** The handlers, the frame `chain` names first; true when one resumed (at {@code lastResume}). */
+    private boolean drive(String service, Object[] chain, byte[] c) {
         for (Object frame : chain) {
             for (int i = regs.size() - 1; i >= 0; i--) {
                 if (regs.get(i).frame != frame) {
@@ -300,32 +321,49 @@ public final class Ceecond {
                             here |= p.serial == cursor && p.frame == chain[0];
                         }
                         if (!here) {
-                            throw refusal("CEESGL", "resuming at a recovery point of an earlier stack frame");
+                            throw refusal(service, "resuming at a recovery point of an earlier stack frame");
                         }
                     }
                     lastResume = cursor;
-                    feedback("CEESGL", fc, 0, 0);
-                    return;
+                    return true;
                 }
                 if (result[0] == 21) { // the first handler of the frame before
                     break;
                 }
                 if (result[0] != 20) {
-                    throw refusal("CEESGL", "handler result_code " + result[0] + " (only 10, 20 and 21 are)");
+                    throw refusal(service, "handler result_code " + result[0] + " (only 10, 20 and 21 are)");
                 }
             }
         }
-        if (cursor != 0) {
-            throw refusal("CEESGL", "a moved resume cursor that no handler resumed at");
-        }
-        if (fc != null && sev <= 3) {
-            putToken(fc, 0, 201); // CEE069: an unhandled condition was returned in a feedback code
+        return false;
+    }
+
+    /**
+     * FUNCTION NUMVAL / NUMVAL-C (`currency`) on `text` in a program that registers a handler (#11114, register L8,
+     * ASSUMED): an invalid argument raises a severity-3 IGZ condition. IBM's messages for it are IGZ0097S, 0151S,
+     * 0152S, 0155S and 0196S (APAR PI92521); which cause gives which is not documented, so 0151 stands for all. A
+     * handler must resume with CEEMRCE; an unhandled condition, and a resume into the statement, are refused.
+     */
+    public void numval(String text, boolean currency, Charset cs) {
+        lastResume = cursor = 0;
+        String s = text.toUpperCase(Locale.ROOT); // CR / DB in either case
+        if ((currency ? Funcs.testNumvalC(s) : Funcs.testNumval(s)).signum() == 0) {
             return;
         }
-        if (fc == null && sev <= 1) {
-            return; // a safe condition, ignored
+        String service = currency ? "FUNCTION NUMVAL-C" : "FUNCTION NUMVAL";
+        if (dispatching) {
+            throw refusal(service, "an invalid argument inside a handler");
         }
-        throw refusal("CEESGL", "an unhandled condition promoted to T_I_U (thread termination)");
+        // severity 3, message 151, case 1. The facility is in the program's record charset, so a handler's
+        // `FACILITY = 'IGZ'` is true as on z/OS (register L8); CEENCOD's tokens carry it in EBCDIC
+        byte[] c = {0, 3, 0, (byte) 151, 0x59, 0, 0, 0, 0, 0, 0, 0};
+        System.arraycopy("IGZ".getBytes(cs), 0, c, 5, 3);
+        if (!drive(service, live(service), c)) {
+            throw refusal(service, "an unhandled invalid argument (LE ends the thread)");
+        }
+        if (cursor == 0) {
+            throw refusal(service, "a handler resuming into the statement with the invalid argument (no CEEMRCE)");
+        }
     }
 
     // [rule RT-LE-CONDITION-HANDLING] (the resume-cursor pair, #11114)

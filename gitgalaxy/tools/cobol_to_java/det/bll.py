@@ -90,6 +90,16 @@ _NON_BLANK = re.compile(r"\S")
 LE_POINT = "GGC-LE-POINT"  # the item a CEESGL's resume point is told in: 0, or the label's number
 LE_LABEL = "GGC-LE-LABEL-"  # the paragraph that starts at a SERVICE LABEL
 LE_AFTER = "GGC-LE-AFTER-"  # what follows the IF / EVALUATE a SERVICE LABEL stood in
+# #11114 (register L8): in a unit that registers an LE handler, LE raises a condition for an invalid NUMVAL argument
+_HDLR = re.compile(r"\bCALL\s+(['\"])CEEHDLR\1", re.I)
+_NUMVAL = re.compile(r"(?<![A-Z0-9-])FUNCTION\s+(NUMVAL(?:-C)?)(?![A-Z0-9-])", re.I)
+# the words that say which statement or phrase a function stands in: the nearest one before it
+_STATEMENT = re.compile(
+    "(?<![A-Z0-9-])(COMPUTE|MOVE|IF|EVALUATE|WHEN|UNTIL|VARYING|PERFORM|SEARCH|ADD|SUBTRACT|MULTIPLY|DIVIDE|DISPLAY"
+    "|CALL|SET|STRING|UNSTRING|INITIALIZE|WRITE|REWRITE|RELEASE|INVOKE)(?![A-Z0-9-])"
+)
+_GROUP = r"(?:\s*\([^()]*\))?"
+_IDENTIFIER = re.compile(rf"(?!FUNCTION(?![A-Z0-9-])){_DATA_REF}{_GROUP}{_GROUP}")
 # #5119: a MOVE operand is a name, its OF / IN qualifiers and one parenthesised group (subscripts, or a reference
 # modification when it holds a colon)
 _OPERAND = rf"{_NAME}(?:\s+(?:OF|IN)\s+{_NAME})*(?:\s*\([^()]*\))?"
@@ -159,6 +169,12 @@ class Cells:
     base: dict[str, str]
     extra: dict[str, list[str]]
     of: dict[str, tuple[str, int]]
+
+
+def _numval_guarded(texts: list[str]) -> bool:
+    """Whether a unit both registers an LE handler and takes FUNCTION NUMVAL / NUMVAL-C (det only: _le_numvals)."""
+    joined = "\n".join(texts)
+    return bool(_HDLR.search(joined) and _NUMVAL.search(joined))
 
 
 def needed(texts: list[str]) -> bool:
@@ -364,6 +380,7 @@ def plan(lines: list[Line], records: list, own: str, oracle: bool = False) -> Pl
     # ---- the statements: (start, end, replacement, event) in text order ----------------------------------------
     found: list[tuple[int, int, str, tuple]] = []
     resumes = _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle, cells is not None)
+    resumes += _le_numvals(lines, proc, text, line_of, in_exec, oracle)
     for m in _RELOAD.finditer(text):
         if in_exec(m.start()):
             continue
@@ -509,7 +526,7 @@ def plan(lines: list[Line], records: list, own: str, oracle: bool = False) -> Pl
         if through:
             _paragraph_reloads(lines, proc, starts, text, cells, through, own, oracle, out)
         _data_edits(lines, cells, own, proc_at, out)
-    if resumes:
+    if any(LE_POINT in row[2] for row in resumes):
         ws = next((i for i in range(proc_at) if _WS.match(lines[i].text)), None)
         if ws is None:
             raise Refused("SERVICE LABEL in a program with no WORKING-STORAGE SECTION", LE_REFUSED_PREFIX)
@@ -630,6 +647,10 @@ def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool, bll: 
             raise refuse(m.start(), "its paragraph holds NEXT SENTENCE, whose sentence the lowering would end early")
         if re.search("CEE3SRP|CEESGL", raw[m.end() : arm]) or "SERVICE" in _WORD.findall(text[m.end() : arm]):
             raise refuse(m.start(), "the rest of its arm, run again on a resume, calls an LE recovery service")
+        if _HDLR.search(raw) and _NUMVAL.search(text, m.end(), arm):
+            raise refuse(
+                m.start(), "the rest of its arm, run again on a resume, takes NUMVAL, whose condition it would miss"
+            )
         out.append((m.start(), m.end(), note))
         dot = _past_blanks(text, close)
         period = text.startswith(".", dot)
@@ -645,10 +666,60 @@ def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool, bll: 
         _CALL_TAIL.match(text, _past_blanks(text, m.end())) for m in signals
     ):
         raise refuse(labels[0].start(), "a CALL 'CEESGL' of another form, which a resume could not be taken after")
-    targets = " ".join(f"{LE_LABEL}{n}" for n in range(1, len(labels) + 1))
-    jump = f"\n    CALL 'GGCLERES' USING {LE_POINT}\n    GO TO {targets}\n      DEPENDING ON {LE_POINT}\n    "
+    jump = f"\n    {_le_jump(len(labels))}\n    "
     out += [(m.end(), m.end(), jump) for m in signals]
     return out
+
+
+def _le_jump(labels: int) -> str:
+    """What takes the control to the SERVICE LABEL a handler resumed at."""
+    targets = " ".join(f"{LE_LABEL}{n}" for n in range(1, labels + 1))
+    return f"CALL 'GGCLERES' USING {LE_POINT}\n    GO TO {targets}\n      DEPENDING ON {LE_POINT}"
+
+
+def _argument(text: str, at: int) -> str | None:
+    """The one identifier inside the parentheses that open at or after `at`, else None."""
+    a = _past_blanks(text, at)
+    if not text.startswith("(", a):
+        return None
+    depth = 0
+    for k in range(a, len(text)):
+        depth += {"(": 1, ")": -1}.get(text[k], 0)
+        if depth == 0:
+            inner = " ".join(text[a + 1 : k].split())
+            return inner if _IDENTIFIER.fullmatch(inner) else None
+    return None
+
+
+def _le_numvals(lines, proc, text, line_of, in_exec, oracle: bool) -> list[tuple[int, int, str]]:
+    """#11114 (register L8, ASSUMED): in a unit that calls CEEHDLR, each COMPUTE / MOVE holding FUNCTION NUMVAL or
+    NUMVAL-C gets, before it, a CALL that raises LE's condition for an invalid argument, then the SERVICE LABEL jump.
+    Any other place for the function is refused. GnuCOBOL raises no such condition: the oracle's text is unchanged."""
+    raw = "\n".join(lines[i].text.upper() for i in proc)
+    if oracle or not any(text.startswith("CALL", m.start()) for m in _HDLR.finditer(raw)):
+        return []
+    labels = sum(not in_exec(m.start()) for m in _LABEL.finditer(text))
+    calls: dict[int, list[str]] = {}
+    for m in _NUMVAL.finditer(text):
+        name = m.group(1).upper()
+
+        def refuse(why: str, at: int = m.start(), name: str = name) -> Refused:
+            return Refused(f"FUNCTION {name} under CEEHDLR (line {lines[line_of(at)].line}): {why}", LE_REFUSED_PREFIX)
+
+        verb = None
+        for found in _STATEMENT.finditer(text, 0, m.start()):
+            verb = found
+        if verb is None or verb.group(1) not in ("COMPUTE", "MOVE"):
+            raise refuse("only a COMPUTE or MOVE is guarded for LE's condition on an invalid argument")
+        arg = _argument(text, m.end())
+        if arg is None:
+            raise refuse("its argument is not one data item, so LE's condition cannot be raised")
+        service = "GGCLENVC" if name == "NUMVAL-C" else "GGCLENV"
+        rows = calls.setdefault(verb.start(), [])
+        rows.append(f"CALL '{service}' USING {arg}")
+        if labels:
+            rows.append(_le_jump(labels))
+    return [(at, at, "".join(f"{row}\n    " for row in rows)) for at, rows in calls.items()]
 
 
 def _range_runs_on(text: str, name: str, at: int, heads: list[int], starts: list[int]) -> bool:
@@ -765,7 +836,8 @@ def _records(lines: list[Line]) -> list:
 def lower(lines: list[Line], own: str | None = None) -> list[Line]:
     """The det translator's lowering of its logical lines (COPY members expanded): unchanged when the program needs none.
     Raises Refused."""
-    if not lines or not needed([ln.text for ln in lines]):
+    texts = [ln.text for ln in lines]
+    if not lines or not (needed(texts) or _numval_guarded(texts)):
         return lines
     own = own or lines[0].file
     p = plan(lines, _records(lines), own)

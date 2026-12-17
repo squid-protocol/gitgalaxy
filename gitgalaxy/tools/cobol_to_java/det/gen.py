@@ -2359,6 +2359,12 @@ class Gen:
     def le_call(self, prog: str, s: S.Stmt, ind: str) -> list[str]:
         """#11114: CEEHDLR / CEEHDLU / CEESGL on Ceecond (register L8, ASSUMED: IBM's text, the C model the twin of)."""
         args = s.data["args"]
+        if prog.startswith("GGCLENV"):  # det/bll.py's guard before FUNCTION NUMVAL / NUMVAL-C
+            self.le_frame = True
+            currency = _b(prog == "GGCLENVC")
+            return [
+                f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().numval({self.numval_arg(args[0][1])}, {currency}, CS);"
+            ]
         if prog.startswith("GGC"):  # det/bll.py's lowering of SERVICE LABEL
             return self.le_resume(prog, args[0][1], ind)
         if prog == "CEECMI":  # reads no handler frame; here so it sits with the other Ceecond services
@@ -3806,7 +3812,7 @@ class Gen:
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
         if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE", "CEECMI", "CEEMGET") or prog.startswith(
-            ("GGCLESRP", "GGCLERES")
+            ("GGCLESRP", "GGCLERES", "GGCLENV")
         ):  # #11114: LE condition handling (register L8, ASSUMED)
             return self.le_call(prog, s, ind)
         if prog in (*dli.CALLS, *dli.REFUSED_BY_NAME):  # #4893: IMS DL/I (det/dli.py, register family I)

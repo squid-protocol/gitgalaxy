@@ -1,5 +1,5 @@
 {
- "commit": "a2863ee30",
+ "commit": "3a5b0952c",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T16:46:24Z",
+  "as_of": "2026-12-17T17:46:26Z",
   "core": {
-   "closed": 285,
-   "open": 17,
+   "closed": 286,
+   "open": 16,
    "total": 302
   },
   "core_last_window": {
-   "closed": 6,
-   "net_closed": -4,
+   "closed": 7,
+   "net_closed": -3,
    "opened": 10
   },
   "core_milestone": {
@@ -1559,7 +1559,7 @@
   },
   "title_counts": {
    "cics": {
-    "closed": 148,
+    "closed": 149,
     "total": 161
    },
    "cobol": {

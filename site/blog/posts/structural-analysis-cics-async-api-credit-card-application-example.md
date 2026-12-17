@@ -2,13 +2,12 @@
 title: "Structural Analysis of cics-async-api-credit-card-application-example"
 date: 2026-12-16
 description: "IBM's CICS async API demo writes one credit check twice, in parallel and in sequence, with error handling removed on purpose. A typo in the README's setup makes the sequential version report SUCCESS with a blank field on every run."
-status: draft
 series: "Structural Analysis of CICS Samples"
 series_order: 5
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> Estate: <a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/tree/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb"><code>cicsdev/cics-async-api-credit-card-application-example</code></a> at <code>c32c52f</code> (the current HEAD). The repository is archived, so nothing here can be filed.
+<div class="source-note">
+Source: <a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/tree/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb"><code>cicsdev/cics-async-api-credit-card-application-example</code></a> at <code>c32c52f</code> (the current HEAD). The repository is archived, so nothing here can be filed.
 </div>
 
 ## What we scanned

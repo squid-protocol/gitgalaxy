@@ -2,13 +2,12 @@
 title: "Structural Analysis of dbb MortgageApplication"
 date: 2026-12-16
 description: "The CICS sample app in IBM's Dependency Based Build repo is small and mostly fine. One display bug: the loan-amount check is ignored, so typing 1 500 is quoted as $500."
-status: draft
 series: "Structural Analysis of CICS Samples"
 series_order: 4
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> Estate: the MortgageApplication sample in <a href="https://github.com/IBM/dbb/tree/ce2c1be58eb049e000c6627bd8273263fef0c606"><code>IBM/dbb</code></a> at <code>ce2c1be</code>, re-checked at <code>783f31e</code>. Not filed: display only, in a build-tool repository.
+<div class="source-note">
+Source: the MortgageApplication sample in <a href="https://github.com/IBM/dbb/tree/ce2c1be58eb049e000c6627bd8273263fef0c606"><code>IBM/dbb</code></a> at <code>ce2c1be</code>, re-checked at <code>783f31e</code>. Not filed: display only, in a build-tool repository.
 </div>
 
 ## What we scanned

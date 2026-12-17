@@ -2,13 +2,12 @@
 title: "Structural Analysis of cics-genapp"
 date: 2026-12-16
 description: "IBM's CICS general insurance sample has seven new error-handling defects: unchecked updates, a VSAM copy that drifts from Db2, a request that runs after being rejected, a loop that never ends. Filed as cicsdev/cics-genapp#24."
-status: draft
 series: "Structural Analysis of CICS Samples"
 series_order: 2
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> Estate: <a href="https://github.com/cicsdev/cics-genapp/tree/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa"><code>cicsdev/cics-genapp</code></a> at <code>f6f3f4b</code> (current HEAD). Upstream issue: <a href="https://github.com/cicsdev/cics-genapp/issues/24"><code>cicsdev/cics-genapp#24</code></a>. Related existing issue: <a href="https://github.com/cicsdev/cics-genapp/issues/21"><code>#21</code></a>.
+<div class="source-note">
+Source: <a href="https://github.com/cicsdev/cics-genapp/tree/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa"><code>cicsdev/cics-genapp</code></a> at <code>f6f3f4b</code> (current HEAD). Upstream issue: <a href="https://github.com/cicsdev/cics-genapp/issues/24"><code>cicsdev/cics-genapp#24</code></a>. Related existing issue: <a href="https://github.com/cicsdev/cics-genapp/issues/21"><code>#21</code></a>.
 </div>
 
 ## What we scanned

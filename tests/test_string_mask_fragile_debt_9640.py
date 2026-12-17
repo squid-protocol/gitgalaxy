@@ -61,6 +61,7 @@ PROBES: dict[str, tuple[str, str]] = {
     "hlasm": (f"X DC C'{T}'\n", f"* {T}\n"),
     "jcl": (f"//S1 EXEC PGM=X,PARM='{T}'\n", f"//* {T}\n"),
     "html": (f'<a title="{T}">x</a>\n', f"<!-- {T} -->\n"),
+    "agc_assembly": ("COUNT'EM\tCAF\tBIT13\n", f"\t\tCAF\tBIT13\t# {T}\n"),
     "bms": (f"  DFHMDF POS=(1,1),INITIAL='{T}'\n", f"* {T}\n"),
     "assembly": (f'msg db "{T}"\n', f"; {T}\n"),
 }
@@ -69,7 +70,7 @@ PROBES: dict[str, tuple[str, str]] = {
 NO_RULE = frozenset({"nix"})
 
 # Languages outside STRING_MASKED_LANGS whose `fragile_debt` still reads a quoted value: no verified literal shield yet.
-UNMASKED_GAPS = frozenset({"agc_assembly", "clist", "m4", "csd"})
+UNMASKED_GAPS = frozenset({"clist", "m4", "csd"})
 
 
 def _masked_with_rule() -> list[str]:

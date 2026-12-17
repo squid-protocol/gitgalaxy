@@ -35,12 +35,13 @@ OWNER_LINE_PROBES: dict[str, tuple[str, str]] = {
     "yaml": ('x: "a\n  author: joe"\n', "author: joe\n"),
     "jcl": ("//S1 EXEC PGM=X,PARM='Author: joe'\n", "//* Author: joe\n"),
     "html": ('<a title="Author: joe">x</a>\n', "<!-- Author: joe -->\n"),
+    "agc_assembly": ("COUNT'EM\tCAF\tBIT13\n", "\t\tCAF\tBIT13\t# Author: joe\n"),
     "bms": ("  DFHMDF POS=(1,1),INITIAL='Author: joe'\n", "* Author: joe\n"),
     # COBOL has no multi-line literal; its `*>` inline comment carries `@author`.
     "cobol": ('       01 X PIC X(20) VALUE "@author joe".\n', "       01 X PIC X(20). *> @author joe\n"),
 }
 # The fortran `spec_exposure` rule takes only `[SPEC-n]` / `[AUDIT-x]`.
-SPEC_OVERRIDE = {"fortran": "[SPEC-1]"}
+SPEC_OVERRIDE = {"agc_assembly": "GSOP", "fortran": "[SPEC-1]"}
 
 # Stated: the shield does not apply, with why (`string_evidence.READS_STRINGS_RULES` holds the perl one).
 READS_STRINGS = {
@@ -52,7 +53,7 @@ READS_STRINGS = {
 }
 
 # Languages outside STRING_MASKED_LANGS that still read a quoted value (no verified literal shield yet).
-UNMASKED_GAPS = frozenset({"agc_assembly", "clist", "m4", "csd"})
+UNMASKED_GAPS = frozenset({"clist", "m4", "csd"})
 
 
 def _probe(family: str, lang: str) -> tuple[str, str]:

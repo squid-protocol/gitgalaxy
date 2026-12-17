@@ -915,9 +915,13 @@ DEFINITION: dict[str, Any] = {
         "test": re.compile(
             r"\b(?=[abcdeijptvx])(?:"  # every form opens a word with one of these: skip other positions cheaply
             r"(?:jest|vitest)\b|(?<![.\w$])(?:cy|vi)\."
-            r"|(?<![.\w$])" + _TS_NOT_MEMBER + r"(?:beforeEach|afterEach|beforeAll|afterAll|expect|playwright)[ \t]*\("
+            r"|(?<![.\w$])"
+            + _TS_NOT_MEMBER
+            + r"(?:beforeEach|afterEach|beforeAll|afterAll|expect|playwright)[ \t]*\("
             + _TS_NOT_DECL
-            + r"|(?<![.\w$])" + _TS_NOT_MEMBER + r"(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
+            + r"|(?<![.\w$])"
+            + _TS_NOT_MEMBER
+            + r"(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
             r"|(?:runIf|skipIf|todoIf)\([^()\n]*\)))*[ \t]*(?:`|\(" + _TS_NOT_DECL + r")"
             r"|(?<![.\w$])expect\.|(?<![.\w$])assert[ \t]*\.)"
         ),

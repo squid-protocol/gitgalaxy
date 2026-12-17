@@ -508,3 +508,65 @@ def test_swift_extension_of_a_test_class_and_a_declared_test_type() -> None:
     assert _count("swift", src, "testA", "test") == 1
     src = "struct Test {}\n@Test func a() {}\n"
     assert _count("swift", src, "a", "test") == 0
+
+
+_CPP_SITES = [
+    ("EXPECT_EQ(a, b); ASSERT_TRUE(c) << d; EXPECT_PRED2(f, a, b); ADD_FAILURE();", 4),
+    ("EXPECT_CALL(m, f()).Times(1); ON_CALL(m, f()).WillByDefault(testing::Return(1));", 2),
+    ("BOOST_CHECK_EQUAL(a, b); BOOST_TEST(a); CPPUNIT_ASSERT(a); CU_ASSERT_EQUAL(a, b);", 4),
+    # `testing::`: once for a statement that holds no other site
+    ("testing::InitGoogleTest(&argc, argv); auto v = ::testing::Values(testing::Bool());", 2),
+    ("EXPECT_THAT(v, testing::ElementsAre(testing::_));", 1),
+    # not sites: safety's guards, glog's CHECK, words bound to an include, an unknown ASSERT_
+    ('assert(a); static_assert(true, ""); CHECK(a); REQUIRE(a); EXPECT(a); FAIL(); ASSERT_NOT_REACHED();', 0),
+    ('log("EXPECT_EQ(a, b)"); /* TEST(a, b) */ mine.ASSERT_TRUE_ISH(); expect(a);', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("body", "want"), _CPP_SITES)
+def test_cpp_test_sites(body: str, want: int) -> None:
+    assert _count("cpp", f"void run() {{\n{body}\n}}\n", "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "body", "want"),
+    [
+        ("#include <catch2/catch_test_macros.hpp>", 'CHECK(a); REQUIRE_FALSE(b); SECTION("x") { }', 3),
+        ('#include "doctest.h"', "CHECK_EQ(a, b);", 1),
+        ("#include <LibTest/TestCase.h>", "EXPECT(a); EXPECT_APPROXIMATE(a, b);", 2),
+        ("#include <gtest/gtest.h>", "FAIL(); SUCCEED();", 2),
+        ("#define ASSERT_EQ(a, b) assert(a == b)", "ASSERT_EQ(1, 1);", 0),
+        ("#include <gtest/gtest.h>", "EXPECT_MAT_NEAR(a, b, 0); ASSERT_NOT_REACHED();", 1),
+    ],
+)
+def test_cpp_test_words_follow_the_file(head: str, body: str, want: int) -> None:
+    assert _count("cpp", f"{head}\nvoid run() {{\n{body}\n}}\n", "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "name", "want"),
+    [
+        ("TEST(S, n) { }", "TEST", 1),
+        ("TEST_F(S, n) { EXPECT_TRUE(a); }", "TEST_F", 2),
+        ("TEST_P(S, n) { }", "TEST_P", 1),
+        ("namespace { TYPED_TEST(S, n) { } }", "TYPED_TEST", 1),
+        ("BOOST_AUTO_TEST_CASE(n) { }", "BOOST_AUTO_TEST_CASE", 1),
+        ("TEST_CASE(n) { }", "TEST_CASE", 1),
+        ("class F : public ::testing::Test { void SetUp() override { } };", "SetUp", 1),
+        ("class F : public testing::TestWithParam<int> {}; void F::TearDown() { }", "F::TearDown", 1),
+        ("class B : public testing::Test {}; class F : public B { void SetUp() { } };", "SetUp", 1),
+        ("class Server { void SetUp() { } };", "SetUp", 0),
+        ("void testConnection() { }", "testConnection", 0),
+    ],
+)
+def test_cpp_test_declarations(src: str, name: str, want: int) -> None:
+    assert _count("cpp", src + "\n", name, "test") == want
+
+
+@needs_ts
+def test_cpp_test_body_is_found_under_the_name_the_engine_gives_it() -> None:
+    index = ts.get_oracle("cpp").index("TEST_F(Suite, adds)\n{\n}\nBOOST_AUTO_TEST_CASE(subtracts) { }\n")
+    assert {("adds", 1), ("subtracts", 4)} <= set(index)

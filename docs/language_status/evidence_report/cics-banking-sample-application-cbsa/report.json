@@ -26,7 +26,7 @@
   },
   {
    "area": "CICS",
-   "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+   "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
    "id": "X18",
    "status": "ASSUMED (REFUSED where IBM is silent)"
   },
@@ -1248,11 +1248,53 @@
     4,
     4
    ],
+   "cruc-gt-web-converse-status": [
+    1,
+    1,
+    6,
+    6
+   ],
+   "cruc-gt-web-extract-scheme-type": [
+    1,
+    1,
+    4,
+    6
+   ],
+   "cruc-gt-web-header-browse": [
+    3,
+    3,
+    7,
+    7
+   ],
+   "cruc-gt-web-open-port": [
+    1,
+    1,
+    4,
+    4
+   ],
    "cruc-gt-web-parse-url": [
     5,
     5,
     8,
     10
+   ],
+   "cruc-gt-web-query-form": [
+    2,
+    2,
+    6,
+    6
+   ],
+   "cruc-gt-web-receive-set": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "cruc-gt-web-send-notfnd": [
+    1,
+    1,
+    4,
+    4
    ],
    "cruc-gt-web-server-receive": [
     1,
@@ -1266,11 +1308,23 @@
     7,
     7
    ],
+   "cruc-gt-web-write-header": [
+    1,
+    1,
+    7,
+    7
+   ],
    "cruc-gt-work": [
     1,
     1,
     2,
     2
+   ],
+   "cruc-hc-abend-cancel": [
+    2,
+    2,
+    5,
+    5
    ],
    "cruc-hc-abend-link": [
     4,
@@ -1284,11 +1338,53 @@
     5,
     5
    ],
+   "cruc-hc-assign-identity": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-identity-sub": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-prinsysid": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-assign-prinsysid-sub": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-assign-region": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-region-sub": [
+    1,
+    1,
+    0,
+    0
+   ],
    "cruc-hc-counter-increment-wrap": [
     10,
     10,
     8,
     8
+   ],
+   "cruc-hc-counter-rewind-update": [
+    14,
+    14,
+    10,
+    10
    ],
    "cruc-hc-counter-shared-namespace": [
     16,
@@ -1308,11 +1404,95 @@
     4,
     4
    ],
+   "cruc-hc-delay": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-delay-range": [
+    5,
+    5,
+    3,
+    3
+   ],
+   "cruc-hc-document-dataonly": [
+    3,
+    3,
+    0,
+    0
+   ],
+   "cruc-hc-enq-deq": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-enq-scope": [
+    2,
+    2,
+    0,
+    0
+   ],
    "cruc-hc-eoc-error": [
     4,
     4,
     2,
     2
+   ],
+   "cruc-hc-fetch-child": [
+    3,
+    3,
+    14,
+    14
+   ],
+   "cruc-hc-fetch-child-cha": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-fetch-child-chd": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-fetch-nosuspend": [
+    4,
+    4,
+    13,
+    14
+   ],
+   "cruc-hc-fetch-nosuspend-sch": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-file-dataset-synonym": [
+    10,
+    10,
+    8,
+    8
+   ],
+   "cruc-hc-file-delete": [
+    10,
+    10,
+    8,
+    8
+   ],
+   "cruc-hc-file-into-browse": [
+    7,
+    7,
+    10,
+    10
+   ],
+   "cruc-hc-file-read-gteq": [
+    4,
+    4,
+    7,
+    7
    ],
    "cruc-hc-file-read-set": [
     8,
@@ -1320,17 +1500,77 @@
     9,
     9
    ],
+   "cruc-hc-file-token": [
+    8,
+    8,
+    7,
+    7
+   ],
    "cruc-hc-file-unlock": [
     9,
     9,
     9,
     9
    ],
+   "cruc-hc-file-write": [
+    9,
+    9,
+    6,
+    6
+   ],
+   "cruc-hc-file-write-keylength": [
+    10,
+    10,
+    6,
+    6
+   ],
+   "cruc-hc-formattime-forms": [
+    9,
+    9,
+    4,
+    4
+   ],
+   "cruc-hc-freemain-datapointer": [
+    2,
+    2,
+    1,
+    2
+   ],
+   "cruc-hc-freemain-datapointer-invreq": [
+    2,
+    2,
+    2,
+    2
+   ],
    "cruc-hc-handle-aid": [
     6,
     6,
     7,
     7
+   ],
+   "cruc-hc-handle-aid-pf-keys": [
+    5,
+    5,
+    2,
+    2
+   ],
+   "cruc-hc-handle-mapfail": [
+    3,
+    3,
+    8,
+    8
+   ],
+   "cruc-hc-handle-pgmiderr": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "cruc-hc-handle-pgmiderr-callee": [
+    1,
+    1,
+    0,
+    0
    ],
    "cruc-hc-ignore-error": [
     5,
@@ -1343,6 +1583,12 @@
     7,
     6,
     6
+   ],
+   "cruc-hc-inquire-program": [
+    3,
+    3,
+    2,
+    2
    ],
    "cruc-hc-map-not-in-mapset": [
     2,
@@ -1374,6 +1620,42 @@
     6,
     6
    ],
+   "cruc-hc-run-channel": [
+    2,
+    2,
+    4,
+    4
+   ],
+   "cruc-hc-run-channel-chd": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "cruc-hc-send-map-freekb": [
+    1,
+    1,
+    7,
+    7
+   ],
+   "cruc-hc-syncpoint-rollback": [
+    10,
+    10,
+    6,
+    6
+   ],
+   "cruc-hc-syncpoint-rollback-callee": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-tdqueue-enable": [
+    10,
+    10,
+    5,
+    5
+   ],
    "cruc-hc-terminal-eoc": [
     4,
     4,
@@ -1385,6 +1667,12 @@
     10,
     6,
     6
+   ],
+   "cruc-hc-writeq-ts-forms": [
+    2,
+    2,
+    0,
+    0
    ],
    "cruc-hx-attr-bytes": [
     4,
@@ -1398,6 +1686,18 @@
     5,
     6
    ],
+   "cruc-hx-cursor-offset": [
+    4,
+    4,
+    5,
+    5
+   ],
+   "cruc-hx-ext-precedence": [
+    3,
+    3,
+    4,
+    4
+   ],
    "cruc-hx-extended-cursor": [
     3,
     3,
@@ -1409,6 +1709,12 @@
     3,
     5,
     6
+   ],
+   "cruc-hx-mdt-reset": [
+    4,
+    4,
+    8,
+    8
    ],
    "cruc-pc-aid-menu": [
     4,
@@ -3734,10 +4040,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "sha": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "translator": {
     "files": 225,
-    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+    "sha256": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
    }
   },
   "sweeps": {}
@@ -4382,7 +4688,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
+       "oracle_image": "sha256:f7f58c83b2ece5021ef1328edd5b7ba6444cda8e66c474e012e0165916b62d52",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -5340,7 +5646,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -5952,7 +6258,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -6564,7 +6870,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -7176,7 +7482,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -7788,7 +8094,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -8395,7 +8701,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -9762,7 +10068,7 @@
        "fault_runs": 0,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
+       "oracle_image": "sha256:f7f58c83b2ece5021ef1328edd5b7ba6444cda8e66c474e012e0165916b62d52",
        "oracle_matches_pin": true,
        "records_compared": 54,
        "records_equal": 54,
@@ -9874,7 +10180,7 @@
       "fault_runs": 0,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
+      "oracle_image": "sha256:f7f58c83b2ece5021ef1328edd5b7ba6444cda8e66c474e012e0165916b62d52",
       "oracle_matches_pin": true,
       "records_compared": 54,
       "records_equal": 54,
@@ -19082,7 +19388,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -21031,7 +21337,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -21813,7 +22119,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
+       "oracle_image": "sha256:f7f58c83b2ece5021ef1328edd5b7ba6444cda8e66c474e012e0165916b62d52",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -21948,7 +22254,7 @@
       "fault_runs": 12,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04",
+      "oracle_image": "sha256:f7f58c83b2ece5021ef1328edd5b7ba6444cda8e66c474e012e0165916b62d52",
       "oracle_matches_pin": true,
       "records_compared": 73,
       "records_equal": 73,
@@ -23287,7 +23593,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -24078,7 +24384,7 @@
      },
      {
       "area": "CICS",
-      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused",
+      "entry": "Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused",
       "id": "X18",
       "status": "ASSUMED (REFUSED where IBM is silent)"
      },
@@ -24714,8 +25020,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
-   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "python tests/tools/cics_census.py survey --baseline --sha 52591efa48d45eefe26e64219d9da9c9d3d61bc3",
+   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha 52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cbsa-abndproc,cbsa-acctctrl,cbsa-acctctrl-count,cbsa-acctctrl-generated,cbsa-bankdata,cbsa-bnk1cac,cbsa-bnk1cac-generated,cbsa-bnk1cca,cbsa-bnk1cca-generated,cbsa-bnk1ccs,cbsa-bnk1ccs-generated,cbsa-bnk1cra,cbsa-bnk1cra-generated,cbsa-bnk1dac,cbsa-bnk1dac-generated,cbsa-bnk1dcs,cbsa-bnk1dcs-generated,cbsa-bnk1tfn,cbsa-bnk1tfn-generated,cbsa-bnk1uac,cbsa-bnk1uac-generated,cbsa-bnkmenu,cbsa-crdtagy1,cbsa-crdtagy2,cbsa-crdtagy3,cbsa-crdtagy4,cbsa-crdtagy5,cbsa-creacc,cbsa-creacc-generated,cbsa-crecust,cbsa-crecust-generated,cbsa-custctrl,cbsa-custctrl-caller,cbsa-dbcrfun,cbsa-dbcrfun-generated,cbsa-delacc,cbsa-delacc-generated,cbsa-delcus,cbsa-delcus-generated,cbsa-getcompy,cbsa-getscode,cbsa-inqacc,cbsa-inqacc-generated,cbsa-inqacccu,cbsa-inqacccu-generated,cbsa-inqcust,cbsa-updacc,cbsa-updacc-beyond,cbsa-updacc-faults,cbsa-updacc-generated,cbsa-updcust,cbsa-xfrfun,cbsa-xfrfun-generated  # Db2 cases (42) need the Db2 container",
    "python tests/tools/evidence.py prove cbsa-inqacc cbsa-updacc cbsa-updacc-generated",
@@ -24733,20 +25039,20 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
-   "sha256:49af3d474fe525c1d446017af4b751dd1411940536ab9d1d339d6b55530e0b04"
+   "sha256:f7f58c83b2ece5021ef1328edd5b7ba6444cda8e66c474e012e0165916b62d52"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "sha": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "translator": {
     "files": 225,
-    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+    "sha256": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
    }
   },
-  "translator_commit": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+  "translator_commit": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -24789,6 +25095,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+  "fingerprint": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
  }
 }

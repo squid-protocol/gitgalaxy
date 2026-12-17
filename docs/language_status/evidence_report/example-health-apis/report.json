@@ -1206,11 +1206,53 @@
     4,
     4
    ],
+   "cruc-gt-web-converse-status": [
+    1,
+    1,
+    6,
+    6
+   ],
+   "cruc-gt-web-extract-scheme-type": [
+    1,
+    1,
+    4,
+    6
+   ],
+   "cruc-gt-web-header-browse": [
+    3,
+    3,
+    7,
+    7
+   ],
+   "cruc-gt-web-open-port": [
+    1,
+    1,
+    4,
+    4
+   ],
    "cruc-gt-web-parse-url": [
     5,
     5,
     8,
     10
+   ],
+   "cruc-gt-web-query-form": [
+    2,
+    2,
+    6,
+    6
+   ],
+   "cruc-gt-web-receive-set": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "cruc-gt-web-send-notfnd": [
+    1,
+    1,
+    4,
+    4
    ],
    "cruc-gt-web-server-receive": [
     1,
@@ -1224,11 +1266,23 @@
     7,
     7
    ],
+   "cruc-gt-web-write-header": [
+    1,
+    1,
+    7,
+    7
+   ],
    "cruc-gt-work": [
     1,
     1,
     2,
     2
+   ],
+   "cruc-hc-abend-cancel": [
+    2,
+    2,
+    5,
+    5
    ],
    "cruc-hc-abend-link": [
     4,
@@ -1242,11 +1296,53 @@
     5,
     5
    ],
+   "cruc-hc-assign-identity": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-identity-sub": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-prinsysid": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-assign-prinsysid-sub": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-assign-region": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-region-sub": [
+    1,
+    1,
+    0,
+    0
+   ],
    "cruc-hc-counter-increment-wrap": [
     10,
     10,
     8,
     8
+   ],
+   "cruc-hc-counter-rewind-update": [
+    14,
+    14,
+    10,
+    10
    ],
    "cruc-hc-counter-shared-namespace": [
     16,
@@ -1266,11 +1362,95 @@
     4,
     4
    ],
+   "cruc-hc-delay": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-delay-range": [
+    5,
+    5,
+    3,
+    3
+   ],
+   "cruc-hc-document-dataonly": [
+    3,
+    3,
+    0,
+    0
+   ],
+   "cruc-hc-enq-deq": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-enq-scope": [
+    2,
+    2,
+    0,
+    0
+   ],
    "cruc-hc-eoc-error": [
     4,
     4,
     2,
     2
+   ],
+   "cruc-hc-fetch-child": [
+    3,
+    3,
+    14,
+    14
+   ],
+   "cruc-hc-fetch-child-cha": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-fetch-child-chd": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-fetch-nosuspend": [
+    4,
+    4,
+    13,
+    14
+   ],
+   "cruc-hc-fetch-nosuspend-sch": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-file-dataset-synonym": [
+    10,
+    10,
+    8,
+    8
+   ],
+   "cruc-hc-file-delete": [
+    10,
+    10,
+    8,
+    8
+   ],
+   "cruc-hc-file-into-browse": [
+    7,
+    7,
+    10,
+    10
+   ],
+   "cruc-hc-file-read-gteq": [
+    4,
+    4,
+    7,
+    7
    ],
    "cruc-hc-file-read-set": [
     8,
@@ -1278,17 +1458,77 @@
     9,
     9
    ],
+   "cruc-hc-file-token": [
+    8,
+    8,
+    7,
+    7
+   ],
    "cruc-hc-file-unlock": [
     9,
     9,
     9,
     9
    ],
+   "cruc-hc-file-write": [
+    9,
+    9,
+    6,
+    6
+   ],
+   "cruc-hc-file-write-keylength": [
+    10,
+    10,
+    6,
+    6
+   ],
+   "cruc-hc-formattime-forms": [
+    9,
+    9,
+    4,
+    4
+   ],
+   "cruc-hc-freemain-datapointer": [
+    2,
+    2,
+    1,
+    2
+   ],
+   "cruc-hc-freemain-datapointer-invreq": [
+    2,
+    2,
+    2,
+    2
+   ],
    "cruc-hc-handle-aid": [
     6,
     6,
     7,
     7
+   ],
+   "cruc-hc-handle-aid-pf-keys": [
+    5,
+    5,
+    2,
+    2
+   ],
+   "cruc-hc-handle-mapfail": [
+    3,
+    3,
+    8,
+    8
+   ],
+   "cruc-hc-handle-pgmiderr": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "cruc-hc-handle-pgmiderr-callee": [
+    1,
+    1,
+    0,
+    0
    ],
    "cruc-hc-ignore-error": [
     5,
@@ -1301,6 +1541,12 @@
     7,
     6,
     6
+   ],
+   "cruc-hc-inquire-program": [
+    3,
+    3,
+    2,
+    2
    ],
    "cruc-hc-map-not-in-mapset": [
     2,
@@ -1332,6 +1578,42 @@
     6,
     6
    ],
+   "cruc-hc-run-channel": [
+    2,
+    2,
+    4,
+    4
+   ],
+   "cruc-hc-run-channel-chd": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "cruc-hc-send-map-freekb": [
+    1,
+    1,
+    7,
+    7
+   ],
+   "cruc-hc-syncpoint-rollback": [
+    10,
+    10,
+    6,
+    6
+   ],
+   "cruc-hc-syncpoint-rollback-callee": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-tdqueue-enable": [
+    10,
+    10,
+    5,
+    5
+   ],
    "cruc-hc-terminal-eoc": [
     4,
     4,
@@ -1343,6 +1625,12 @@
     10,
     6,
     6
+   ],
+   "cruc-hc-writeq-ts-forms": [
+    2,
+    2,
+    0,
+    0
    ],
    "cruc-hx-attr-bytes": [
     4,
@@ -1356,6 +1644,18 @@
     5,
     6
    ],
+   "cruc-hx-cursor-offset": [
+    4,
+    4,
+    5,
+    5
+   ],
+   "cruc-hx-ext-precedence": [
+    3,
+    3,
+    4,
+    4
+   ],
    "cruc-hx-extended-cursor": [
     3,
     3,
@@ -1367,6 +1667,12 @@
     3,
     5,
     6
+   ],
+   "cruc-hx-mdt-reset": [
+    4,
+    4,
+    8,
+    8
    ],
    "cruc-pc-aid-menu": [
     4,
@@ -2458,7 +2764,10 @@
     },
     "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
     "row": {
-     "error": "CopyNotFound: /home/runner/work/gitgalaxy/gitgalaxy/.mainframe_corpora/example-health-apis/HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl:106: COPY LGCMAREA found in none of ['/home/runner/work/gitgalaxy/gitgalaxy/.mainframe_corpora/example-health-apis/HCAZ_Source/IBMUSER.ZMOBILE.COBOL', '/home/runner/work/gitgal"
+     "holes": [],
+     "kind": "cics",
+     "statements": 33,
+     "translated": 33
     },
     "source_read": true
    },
@@ -2856,10 +3165,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "sha": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "translator": {
     "files": 225,
-    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+    "sha256": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
    }
   },
   "sweeps": {}
@@ -11480,6 +11789,523 @@
   },
   {
    "assumptions": {
+    "facts_stated": [
+     "facility",
+     "screen",
+     "startcode",
+     "userid"
+    ],
+    "facts_unstated": [],
+    "named_by_commands": [
+     {
+      "area": "CICS",
+      "entry": "Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44)",
+      "id": "X17",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
+      "id": "X19",
+      "status": "ASSUMED (REFUSED where the harness cannot decide)"
+     },
+     {
+      "area": "CICS",
+      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
+      "id": "X27",
+      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
+      "id": "X42",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     }
+    ],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 87.5,
+    "branches": {
+     "covered": 21,
+     "total": 24
+    },
+    "branches_net": {
+     "covered": 21,
+     "total": 21
+    },
+    "current": true,
+    "infeasible_netted": [
+     "MAINLINE:94:false",
+     "MAINLINE:94:true",
+     "INITIALISE-TEST:114:true"
+    ],
+    "infeasible_refuted": [],
+    "infeasible_stated": [
+     {
+      "family": "R",
+      "key": "MAINLINE:94:false",
+      "kind": "IF",
+      "line": 94,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAINLINE"
+     },
+     {
+      "family": "R",
+      "key": "MAINLINE:94:true",
+      "kind": "IF",
+      "line": 94,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAINLINE"
+     },
+     {
+      "family": "R",
+      "key": "INITIALISE-TEST:114:true",
+      "kind": "IF",
+      "line": 114,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign).",
+      "unit": "INITIALISE-TEST"
+     }
+    ],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 12,
+     "live": 12
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "health-hcprestw",
+      "case_scenarios": 15,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "health-hcprestw",
+     "case_scenarios": 15,
+     "db2": true,
+     "det": {
+      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L4",
+   "level_current": true,
+   "mutation": {
+    "current": false,
+    "det_port": "not measured (no det_mutation/ entry)",
+    "l5": false,
+    "score": null
+   },
+   "next": [
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31",
+      "value": "CICS('SP') via the compile PARM"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [
+    {
+     "backed": true,
+     "command": "ABEND",
+     "crucible_cases": [
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "ASSIGN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [
+      "startcode",
+      "userid",
+      "facility",
+      "screen"
+     ],
+     "registers": [
+      "X19"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "GET CONTAINER",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X17"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "LINK",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "PUT CONTAINER",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X17",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETURN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "WRITEQ TS",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    }
+   ],
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+   "residual": {
+    "assumed_or_differs_named": [
+     "X17",
+     "X19",
+     "X27",
+     "X42"
+    ],
+    "branch_outcomes_unrun": 3,
+    "commands": 7,
+    "commands_backed": 5,
+    "commands_not_backed": [
+     "GET CONTAINER",
+     "PUT CONTAINER"
+    ],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 110,
+    "translated": 110,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
     "facts_stated": [],
     "facts_unstated": [],
     "named_by_commands": [
@@ -14814,523 +15640,6 @@
     "source_read": true
    },
    "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 87.5,
-    "branches": {
-     "covered": 21,
-     "total": 24
-    },
-    "branches_net": {
-     "covered": 21,
-     "total": 21
-    },
-    "current": true,
-    "infeasible_netted": [
-     "MAINLINE:94:false",
-     "MAINLINE:94:true",
-     "INITIALISE-TEST:114:true"
-    ],
-    "infeasible_refuted": [],
-    "infeasible_stated": [
-     {
-      "family": "R",
-      "key": "MAINLINE:94:false",
-      "kind": "IF",
-      "line": 94,
-      "outcome": "false",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
-      "unit": "MAINLINE"
-     },
-     {
-      "family": "R",
-      "key": "MAINLINE:94:true",
-      "kind": "IF",
-      "line": 94,
-      "outcome": "true",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
-      "unit": "MAINLINE"
-     },
-     {
-      "family": "R",
-      "key": "INITIALISE-TEST:114:true",
-      "kind": "IF",
-      "line": 114,
-      "outcome": "true",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign).",
-      "unit": "INITIALISE-TEST"
-     }
-    ],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 12,
-     "live": 12
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "health-hcprestw",
-      "case_scenarios": 15,
-      "db2": true,
-      "det": {
-       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "health-hcprestw",
-     "case_scenarios": 15,
-     "db2": true,
-     "det": {
-      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L3",
-   "level_current": true,
-   "mutation": {
-    "current": false,
-    "det_port": "not measured (no det_mutation/ entry)",
-    "l5": false,
-    "score": null
-   },
-   "next": [
-    "held below L4 (evidence policy sections 4 and 11; owner, 2026-12-12, #9631): HCP1BU01, which it LINKs, LINKs LGUCDB01 and LGSTSQ, which the estate does not hold"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31",
-      "value": "CICS('SP') via the compile PARM"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [
-    {
-     "backed": true,
-     "command": "ABEND",
-     "crucible_cases": [
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "ASSIGN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [
-      "startcode",
-      "userid",
-      "facility",
-      "screen"
-     ],
-     "registers": [
-      "X19"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "GET CONTAINER",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X17"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "LINK",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "PUT CONTAINER",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X17",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETURN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "WRITEQ TS",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    }
-   ],
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
-   "residual": {
-    "assumed_or_differs_named": [
-     "X17",
-     "X19",
-     "X27",
-     "X42"
-    ],
-    "branch_outcomes_unrun": 3,
-    "commands": 7,
-    "commands_backed": 5,
-    "commands_not_backed": [
-     "GET CONTAINER",
-     "PUT CONTAINER"
-    ],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 110,
-    "translated": 110,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [
-     "facility",
-     "screen",
-     "startcode",
-     "userid"
-    ],
-    "facts_unstated": [],
-    "named_by_commands": [
-     {
-      "area": "CICS",
-      "entry": "Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44)",
-      "id": "X17",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
-      "id": "X19",
-      "status": "ASSUMED (REFUSED where the harness cannot decide)"
-     },
-     {
-      "area": "CICS",
-      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
-      "id": "X27",
-      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
-      "id": "X42",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     }
-    ],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
     "branch_net_pct": 90.5,
     "branch_pct": 79.2,
     "branches": {
@@ -15879,14 +16188,7 @@
      "role": "linked"
     }
    },
-   "ladder_exclusion": {
-    "issue": "#8073",
-    "kind": "clone_defect",
-    "kind_label": "clone defect (a member the published repository does not hold)",
-    "reason": "its COPY member LGCMAREA is not in the published repository: a plain case-insensitive file search of the pinned clone, any extension, finds no member (docs/language_status/blind1_remeasure.md), so no compiler can build it as published; out of scope since trial-001 started (tests/cobol_mainframe/trials.json)",
-    "short": "COPY member LGCMAREA is not in the published repository"
-   },
-   "level": "L0",
+   "level": "L2",
    "level_current": true,
    "mutation": {
     "current": false,
@@ -15895,7 +16197,7 @@
     "score": null
    },
    "next": [
-    "translated whole (refused whole by the translator)"
+    "paragraph coverage >= 100.0 (coverage not measured for a LINKed program: the case's coverage is its main program's)"
    ],
    "options": {
     "assumed": 6,
@@ -16174,29 +16476,27 @@
     "facts_unstated": 0,
     "holes": 0,
     "paragraphs_unrun": null,
-    "refused": "missing copybook LGCMAREA"
+    "refused": null
    },
    "stale_inputs": [],
    "stale_since": null,
    "survey_stale": false,
    "translation": {
-    "gap_classes": [
-     "missing copybook LGCMAREA"
-    ],
+    "gap_classes": [],
     "hole_count": 0,
     "holes": [],
-    "refused": "missing copybook LGCMAREA",
+    "refused": null,
     "source_defects": [],
-    "statements": null,
-    "translated": null,
-    "whole": false
+    "statements": 33,
+    "translated": 33,
+    "whole": true
    }
   }
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "python tests/tools/cics_census.py survey --baseline --sha 52591efa48d45eefe26e64219d9da9c9d3d61bc3",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (26) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -16217,24 +16517,24 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "sha": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "translator": {
     "files": 225,
-    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+    "sha256": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
    }
   },
-  "translator_commit": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+  "translator_commit": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
   "cics_programs": 29,
   "det_equal": 29,
   "histogram": {
-   "L0": 1,
+   "L0": 0,
    "L1": 0,
-   "L2": 0,
-   "L3": 3,
-   "L4": 25,
+   "L2": 1,
+   "L3": 2,
+   "L4": 26,
    "L5": 0
   },
   "histogram_stale": {
@@ -16258,14 +16558,14 @@
   "levels_stale_survey": 0,
   "programs": 29,
   "records_current": 0,
-  "refused_whole": 1,
+  "refused_whole": 0,
   "source_unread": 0,
-  "translated_whole": 28,
+  "translated_whole": 29,
   "with_case": 29,
   "with_record": 0
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+  "fingerprint": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
  }
 }

@@ -1194,11 +1194,53 @@
     4,
     4
    ],
+   "cruc-gt-web-converse-status": [
+    1,
+    1,
+    6,
+    6
+   ],
+   "cruc-gt-web-extract-scheme-type": [
+    1,
+    1,
+    4,
+    6
+   ],
+   "cruc-gt-web-header-browse": [
+    3,
+    3,
+    7,
+    7
+   ],
+   "cruc-gt-web-open-port": [
+    1,
+    1,
+    4,
+    4
+   ],
    "cruc-gt-web-parse-url": [
     5,
     5,
     8,
     10
+   ],
+   "cruc-gt-web-query-form": [
+    2,
+    2,
+    6,
+    6
+   ],
+   "cruc-gt-web-receive-set": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "cruc-gt-web-send-notfnd": [
+    1,
+    1,
+    4,
+    4
    ],
    "cruc-gt-web-server-receive": [
     1,
@@ -1212,11 +1254,23 @@
     7,
     7
    ],
+   "cruc-gt-web-write-header": [
+    1,
+    1,
+    7,
+    7
+   ],
    "cruc-gt-work": [
     1,
     1,
     2,
     2
+   ],
+   "cruc-hc-abend-cancel": [
+    2,
+    2,
+    5,
+    5
    ],
    "cruc-hc-abend-link": [
     4,
@@ -1230,11 +1284,53 @@
     5,
     5
    ],
+   "cruc-hc-assign-identity": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-identity-sub": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-prinsysid": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-assign-prinsysid-sub": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-assign-region": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-assign-region-sub": [
+    1,
+    1,
+    0,
+    0
+   ],
    "cruc-hc-counter-increment-wrap": [
     10,
     10,
     8,
     8
+   ],
+   "cruc-hc-counter-rewind-update": [
+    14,
+    14,
+    10,
+    10
    ],
    "cruc-hc-counter-shared-namespace": [
     16,
@@ -1254,11 +1350,95 @@
     4,
     4
    ],
+   "cruc-hc-delay": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-delay-range": [
+    5,
+    5,
+    3,
+    3
+   ],
+   "cruc-hc-document-dataonly": [
+    3,
+    3,
+    0,
+    0
+   ],
+   "cruc-hc-enq-deq": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-enq-scope": [
+    2,
+    2,
+    0,
+    0
+   ],
    "cruc-hc-eoc-error": [
     4,
     4,
     2,
     2
+   ],
+   "cruc-hc-fetch-child": [
+    3,
+    3,
+    14,
+    14
+   ],
+   "cruc-hc-fetch-child-cha": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-fetch-child-chd": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-fetch-nosuspend": [
+    4,
+    4,
+    13,
+    14
+   ],
+   "cruc-hc-fetch-nosuspend-sch": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "cruc-hc-file-dataset-synonym": [
+    10,
+    10,
+    8,
+    8
+   ],
+   "cruc-hc-file-delete": [
+    10,
+    10,
+    8,
+    8
+   ],
+   "cruc-hc-file-into-browse": [
+    7,
+    7,
+    10,
+    10
+   ],
+   "cruc-hc-file-read-gteq": [
+    4,
+    4,
+    7,
+    7
    ],
    "cruc-hc-file-read-set": [
     8,
@@ -1266,17 +1446,77 @@
     9,
     9
    ],
+   "cruc-hc-file-token": [
+    8,
+    8,
+    7,
+    7
+   ],
    "cruc-hc-file-unlock": [
     9,
     9,
     9,
     9
    ],
+   "cruc-hc-file-write": [
+    9,
+    9,
+    6,
+    6
+   ],
+   "cruc-hc-file-write-keylength": [
+    10,
+    10,
+    6,
+    6
+   ],
+   "cruc-hc-formattime-forms": [
+    9,
+    9,
+    4,
+    4
+   ],
+   "cruc-hc-freemain-datapointer": [
+    2,
+    2,
+    1,
+    2
+   ],
+   "cruc-hc-freemain-datapointer-invreq": [
+    2,
+    2,
+    2,
+    2
+   ],
    "cruc-hc-handle-aid": [
     6,
     6,
     7,
     7
+   ],
+   "cruc-hc-handle-aid-pf-keys": [
+    5,
+    5,
+    2,
+    2
+   ],
+   "cruc-hc-handle-mapfail": [
+    3,
+    3,
+    8,
+    8
+   ],
+   "cruc-hc-handle-pgmiderr": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "cruc-hc-handle-pgmiderr-callee": [
+    1,
+    1,
+    0,
+    0
    ],
    "cruc-hc-ignore-error": [
     5,
@@ -1289,6 +1529,12 @@
     7,
     6,
     6
+   ],
+   "cruc-hc-inquire-program": [
+    3,
+    3,
+    2,
+    2
    ],
    "cruc-hc-map-not-in-mapset": [
     2,
@@ -1320,6 +1566,42 @@
     6,
     6
    ],
+   "cruc-hc-run-channel": [
+    2,
+    2,
+    4,
+    4
+   ],
+   "cruc-hc-run-channel-chd": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "cruc-hc-send-map-freekb": [
+    1,
+    1,
+    7,
+    7
+   ],
+   "cruc-hc-syncpoint-rollback": [
+    10,
+    10,
+    6,
+    6
+   ],
+   "cruc-hc-syncpoint-rollback-callee": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "cruc-hc-tdqueue-enable": [
+    10,
+    10,
+    5,
+    5
+   ],
    "cruc-hc-terminal-eoc": [
     4,
     4,
@@ -1331,6 +1613,12 @@
     10,
     6,
     6
+   ],
+   "cruc-hc-writeq-ts-forms": [
+    2,
+    2,
+    0,
+    0
    ],
    "cruc-hx-attr-bytes": [
     4,
@@ -1344,6 +1632,18 @@
     5,
     6
    ],
+   "cruc-hx-cursor-offset": [
+    4,
+    4,
+    5,
+    5
+   ],
+   "cruc-hx-ext-precedence": [
+    3,
+    3,
+    4,
+    4
+   ],
    "cruc-hx-extended-cursor": [
     3,
     3,
@@ -1355,6 +1655,12 @@
     3,
     5,
     6
+   ],
+   "cruc-hx-mdt-reset": [
+    4,
+    4,
+    8,
+    8
    ],
    "cruc-pc-aid-menu": [
     4,
@@ -2478,10 +2784,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "sha": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "translator": {
     "files": 225,
-    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+    "sha256": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
    }
   },
   "sweeps": {}
@@ -4923,8 +5229,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "python tests/tools/cics_census.py survey --baseline --sha 52591efa48d45eefe26e64219d9da9c9d3d61bc3",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -4945,13 +5251,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+   "sha": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
    "translator": {
     "files": 225,
-    "sha256": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+    "sha256": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
    }
   },
-  "translator_commit": "0cd2d311e9f4ac071c3422429ce4645d2ebbabd5",
+  "translator_commit": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -4994,6 +5300,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "560057aea05540c951804151254e270645b02cb735567da456ee601ce22e9567"
+  "fingerprint": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
  }
 }

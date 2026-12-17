@@ -2,14 +2,14 @@
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "counts": {
-        "build": 13,
+        "build": 14,
         "jcl_elsewhere": 1,
         "jcl_ext_without_jcl": 0,
         "jcl_fragments": 0,
         "jobs": 55,
         "mixed": 6,
         "operating": 37,
-        "unclassified": 5
+        "unclassified": 4
       },
       "jcl_elsewhere": [
         "scripts/compile_batch.jcl.template"
@@ -94,11 +94,6 @@
         "samples/jcl/SORTTEST.jcl#0": "SORTTEST"
       },
       "unclassified": [
-        {
-          "file": "app/app-transaction-type-db2/jcl/CREADB21.jcl",
-          "job": "CREADB2",
-          "reason": "IKJEFT01: SYSTSIN is not in-stream"
-        },
         {
           "file": "app/jcl/CLOSEFIL.jcl",
           "job": "CLOSEFIL",

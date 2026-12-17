@@ -1,0 +1,31 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCPSA",
+  "program_source": "cases/condition-handling/hc-assign-prinsysid/src/HCPSA.cbl",
+  "copy_dirs": [],
+  "transid": "HCPS",
+  "clock": "2026/10/01 10:30:15.00",
+  "region": {
+    "applid": "CRUCAPP1",
+    "sysid": "CRU1"
+  },
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "programs": [
+    {
+      "program": "HCPSB",
+      "program_source": "cases/condition-handling/hc-assign-prinsysid/src/HCPSB.cbl"
+    }
+  ],
+  "notes": "cics-crucible condition-handling / hc-assign-prinsysid (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): ASSIGN PRINSYSID on a terminal task with no intersystem session (INVREQ RESP2 5 under RESP) in the task and in a LINKed program, then ASSIGN SYSID NORMAL. The region identity is the crucible case's; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "principal",
+      "commarea": null,
+      "terminal": "HCPS",
+      "why": "ASSIGN PRINSYSID, LINK HCPSB, ASSIGN SYSID; RESP / RESP2 go to TS queue HCLOG"
+    }
+  ]
+}

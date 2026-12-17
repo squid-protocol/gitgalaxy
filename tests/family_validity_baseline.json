@@ -280,12 +280,12 @@
    "test": {
     "corpus": "OpenCV 69bdcc9386 core/imgproc/calib3d/dnn tests",
     "functions": 3762,
-    "n_family": 1330,
+    "n_family": 2059,
     "n_oracle": 1986,
     "pinned": false,
-    "precision": 0.992,
-    "recall": 0.664,
-    "status": "misses"
+    "precision": 0.962,
+    "recall": 0.997,
+    "status": "ok"
    },
    "thread_sleeps": {
     "corpus": "language-crucible v1.9.0",

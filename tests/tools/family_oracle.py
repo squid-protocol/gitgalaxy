@@ -729,6 +729,8 @@ def update_baseline(path: Path, result: dict, corpus: str, *, pinned: bool) -> i
             "corpus": corpus,
             "pinned": pinned,
         }
+        if result.get("unit"):  # what n_oracle counts, where it is not functions (family_oracle_declarations.py)
+            cell["unit"] = result["unit"]
         if _keeps_old(cells.get(fam["rule"]), cell):
             continue
         cells[fam["rule"]] = cell

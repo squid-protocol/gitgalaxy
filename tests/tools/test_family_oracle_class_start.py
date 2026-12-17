@@ -1,0 +1,167 @@
+# ruff: noqa: S101
+"""#11122: the per-file `class_start` parser oracle -- what counts as a named type declaration, and how a file scores."""
+
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS.parents[1]))
+sys.path.insert(0, str(TOOLS))
+pytest.importorskip("tree_sitter_language_pack")
+import family_oracle as fo  # noqa: E402
+import family_oracle_declarations as fod  # noqa: E402
+import family_oracle_sweep as sweep  # noqa: E402
+import family_validity_chart as fvc  # noqa: E402
+
+# (language, source, declarations). Each zero row is an exclusion the reading states.
+CASES = [
+    ("c", "struct A { int x; };", 1),
+    ("c", "union U { int a; }; enum E { X };", 2),
+    ("c", "typedef struct { int a; } Name; typedef enum { Y } Kind;", 2),
+    ("c", "typedef struct Tag { int a; } Name;", 1),
+    ("c", "void f(void) { struct Local { int a; } l; }", 1),
+    ("c", "struct F;", 0),
+    ("c", "struct F x; struct F *g(struct F y);", 0),
+    ("c", "struct { int b; } v;", 0),
+    ("c", "typedef struct F Alias;", 0),
+    ("c", '/* struct C { int a; }; */ const char *s = "struct S { };";', 0),
+    ("cpp", "class G { class Inner {}; };", 2),
+    ("cpp", "enum class E { A }; struct S {}; union U { int a; };", 3),
+    ("cpp", "template <> struct Trait<int> {};", 1),
+    ("cpp", "class F; friend class G;", 0),
+    ("java", "class A { enum C { X } record R(int a) {} interface I {} } @interface N {}", 5),
+    ("java", "class A { Object o = new Object() {}; A field; }", 1),
+    ("csharp", "class B {} struct V {} interface I {} enum E { A }", 4),
+    ("csharp", "record R(int a); record struct S(int a); record class T(int a);", 3),
+    ("csharp", "delegate void D();", 0),
+    ("javascript", "class A {} const x = class B {};", 2),
+    ("javascript", "const y = class {}; const s = 'class Z {}'; // class Y {}", 0),
+    ("typescript", "abstract class A {} interface I {} declare class D {}", 3),
+    ("typescript", "enum E { A } const enum F { B } const x = class B {};", 3),
+    ("typescript", "type T = { a: number }; const y = class {}; let v: T;", 0),
+    ("kotlin", "class A\ninterface I\nenum class E { X }\nobject O\ndata class D(val a: Int)\nsealed class S", 6),
+    ("kotlin", "class B { companion object }", 2),
+    ("kotlin", "val x = object : I {}\ntypealias N = String", 0),
+    ("rust", "struct A; enum B { X } union C { a: u8 } trait D {} fn f() { struct L; }", 5),
+    ("rust", "impl A {} type T = u8; fn g(a: A) {}", 0),
+    ("php", "<?php class A {} interface B {} trait C {} enum D { case X; }", 4),
+    ("php", "<?php $x = new class {}; $n = A::class;", 0),
+    ("go", "package p\ntype A struct{}\ntype B interface{}\ntype (\n E struct{}\n F[T any] struct{}\n)", 4),
+    ("go", "package p\nfunc f() {\n type L struct{}\n _ = L{}\n}", 1),
+    ("go", "package p\ntype C int\ntype D = struct{}\nvar v struct{ a int }", 0),
+    ("python", "class A:\n    class B: pass\ndef f():\n    class C: pass\n", 3),
+    ("python", "x = 'class Z:'\n# class Y:\nT = type('T', (), {})\n", 0),
+]
+
+
+@pytest.mark.parametrize(("lang", "source", "want"), CASES, ids=[f"{c[0]}-{i}" for i, c in enumerate(CASES)])
+def test_the_parser_counts_named_type_declarations(lang, source, want):
+    assert fod.count_declarations(source, lang) == want
+
+
+def test_a_tsx_file_is_read_with_the_tsx_grammar():
+    assert (
+        fod.count_declarations("class A { r() { return <div>x</div>; } }\ninterface P {}", "typescript", "a.tsx") == 2
+    )
+
+
+def test_every_language_of_the_slice_is_covered_and_swept():
+    assert {c[0] for c in CASES} == set(fod.LANGUAGES)
+    assert set(fod.LANGUAGES) <= set(sweep.languages())
+
+
+def _db(tmp_path, rows):
+    db = tmp_path / "x_master.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE file_data (file_path TEXT, language TEXT, struct_class_start INTEGER)")
+    con.executemany("INSERT INTO file_data VALUES (?, ?, ?)", rows)
+    con.commit()
+    con.close()
+    return db
+
+
+def _sources(tmp_path, files):
+    src = tmp_path / "src"
+    src.mkdir()
+    for name, text in files.items():
+        (src / name).write_text(text, encoding="utf-8")
+    return src
+
+
+def test_a_file_scores_the_smaller_of_the_two_counts(tmp_path):
+    src = _sources(tmp_path, {"a.py": "class A: pass\nclass B: pass\nclass C: pass\n", "b.py": "x = 1\n"})
+    result = fod.score(_db(tmp_path, [("a.py", "python", 1), ("b.py", "python", 2)]), src, "python")
+    (row,) = result["families"]
+    assert (row["oracle_functions"], row["family_functions"]) == (3, 3)
+    assert (row["recall"], row["precision"], row["status"]) == (
+        0.333,
+        0.333,
+        "both",
+    )  # the totals agreeing is not a pass
+    assert (result["matched"], result["unit"]) == (2, "declarations")
+
+
+def test_other_languages_extensions_and_unreadable_files_are_left_out(tmp_path):
+    src = _sources(tmp_path, {"a.py": "class A: pass\n", "bad.py": "print 'py2'\n", "a.c": "struct S { int a; };"})
+    rows = [
+        ("a.py", "python", 1),
+        ("bad.py", "python", 4),
+        ("gone.py", "python", 4),
+        ("a.c", "c", 1),
+        ("a.c", "python", 9),
+    ]
+    result = fod.score(_db(tmp_path, rows), src, "python")
+    assert (result["matched"], result["unmatched"]) == (1, 2)
+    assert result["families"][0]["family_functions"] == 1
+
+
+@pytest.mark.parametrize(
+    ("source", "engine", "status"),
+    [("x = 1\n", 0, "no-instances"), ("x = 1\n", 2, "over-counts"), ("class A: pass\n", 0, "dead")],
+)
+def test_the_status_of_an_empty_side(tmp_path, source, engine, status):
+    src = _sources(tmp_path, {"a.py": source})
+    result = fod.score(_db(tmp_path, [("a.py", "python", engine)]), src, "python")
+    assert result["families"][0]["status"] == status
+
+
+def test_only_the_class_start_cell_is_written_and_it_names_its_unit(tmp_path):
+    src = _sources(tmp_path, {"a.py": "class A: pass\n"})
+    baseline = tmp_path / "b.json"
+    other = {"recall": 1.0}
+    baseline.write_text(json.dumps({"schema": 1, "cells": {"python": {"branch": other}}}), encoding="utf-8")
+    result = fod.score(_db(tmp_path, [("a.py", "python", 1)]), src, "python")
+    assert fo.update_baseline(baseline, result, "corpus", pinned=True) == 1
+    cells = json.loads(baseline.read_text(encoding="utf-8"))["cells"]["python"]
+    assert cells["branch"] == other
+    assert cells["class_start"]["unit"] == "declarations"
+
+
+def test_the_family_filter_scores_no_per_function_family(tmp_path, monkeypatch):
+    monkeypatch.setattr(fo, "score", lambda *_a, **_k: pytest.fail("per-function scorer ran"))
+    results = sweep.sweep(_db(tmp_path, []), tmp_path, None, "class_start")
+    assert set(results) == {f"{lang} class_start" for lang in fod.LANGUAGES}
+
+
+@pytest.mark.parametrize(("extra", "noun"), [({}, "functions"), ({"unit": "declarations"}, "declarations")])
+def test_the_cell_card_names_what_was_counted(extra, noun):
+    families, _, _ = fvc.engine_grid()
+    fam = next(f for f in families if f.key == fod.FAMILY)
+    cell = {
+        "recall": 1.0,
+        "precision": 1.0,
+        "n_oracle": 3,
+        "n_family": 3,
+        "corpus": "c",
+        "pinned": True,
+        "status": "ok",
+        **extra,
+    }
+    _, card = fvc._cell_card("go", fam, "scored", cell, None, None)
+    rows = dict(card.rows)
+    assert rows["Parser sample"].startswith(f"3 {noun} the parser saw")
+    assert rows["Caution"].startswith(f"under {fvc.SMALL_N} parser {noun}")

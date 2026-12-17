@@ -2503,6 +2503,11 @@ SPECS: dict[str, LitSpec] = {
     # JCL (#9640): a parameter value `'...'` doubles its quote (`''`) and is one statement line (a longer value continues on
     # the next `//` line, each piece quoted on its own). `//*` in column 1 is a comment statement.
     "jcl": LitSpec(quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("//*", "col1"),)),
+    # BMS (#9640): an operand value `'...'` doubles its quote (`''`); a longer value continues on the next line (column 16, the
+    # first line ends in a column-72 `*`), each piece closed or left unterminated on its own line. `*` / `.*` in column 1 is a comment.
+    "bms": LitSpec(
+        quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("*", "col1"), (".*", "col1"))
+    ),
     # HTML (#9640): markup has no free-standing strings: only a start tag's quoted attribute values and `<!-- -->`.
     "html": LitSpec(features=("html_tag",)),
 }

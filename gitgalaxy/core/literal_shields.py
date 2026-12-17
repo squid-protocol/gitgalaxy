@@ -1880,6 +1880,47 @@ class _Scanner:
             return None
         return self.read_quote(i, Q("'", esc=None, doubled=True, multiline=False), strict=True)
 
+    # ---- html: only a tag's quoted attribute values and `<!-- -->` are literals; text content is not ----
+
+    _HTML_TAG_OPEN = re.compile(r"<[A-Za-z]")
+    _HTML_ATTR_Q = Q('"', esc=None, multiline=True, maxlines=40)
+    _HTML_ATTR_Q1 = Q("'", esc=None, multiline=True, maxlines=40)
+
+    def f_html_tag(self, i: int) -> int | None:
+        """`<!-- ... -->` is a comment (unterminated: to the end of the file, as a browser reads it). Inside a start tag
+        (`<name ...>`) a `"..."` or `'...'` attribute value is a literal, so a `>` or a marker in it is data; the tag
+        ends at the first `>` outside a value. Text content (`it's`) is never a string: a lone quote there opens
+        nothing. A value with no closing quote within 40 lines is not one (the tag stays code)."""
+        s, n = self.s, self.n
+        if s.startswith("<!--", i):
+            e = s.find("-->", i + 4)
+            e = n if e < 0 else e + 3
+            self.mark(i, e, MASK_COMMENT)
+            return e
+        if not self._HTML_TAG_OPEN.match(s, i):
+            return None
+        j = i + 1
+        while j < n and not self.halt:
+            self.steps += 1
+            if self.steps > self.max_steps:
+                self.halt = True
+                break
+            c = s[j]
+            if c == ">":
+                return j + 1
+            if c in "\"'" and s[:j].rstrip(" \t\r\n")[-1:] == "=":
+                q = self._HTML_ATTR_Q if c == '"' else self._HTML_ATTR_Q1
+                e = self.read_quote(j, q, strict=True)
+                if e is None:
+                    j += 1
+                    continue
+                j = e
+                continue
+            if c == "<" and s.startswith("<!--", j):
+                return j  # a tag that never closed before the next comment
+            j += 1
+        return n
+
     # ---- pl/i, rexx: a quoted string may carry a type suffix (`'0'B`, `'C1'X`, `'41'x`) ----
 
     def _suffixed_quote(self, i: int, suffix: re.Pattern[str]) -> int | None:
@@ -2171,6 +2212,7 @@ _DOCKER_SHELL = re.compile(r"[ \t]*SHELL[ \t]*\[[ \t]*\"(?:(?:[^\"]*[\\/])?(powe
 
 
 _FEATURE_TRIGGERS = {
+    "html_tag": r"<",
     "ruby_char": r"\?",
     "ruby_gvar": r"\$",
     "ruby_symbol": r":",
@@ -2461,6 +2503,8 @@ SPECS: dict[str, LitSpec] = {
     # JCL (#9640): a parameter value `'...'` doubles its quote (`''`) and is one statement line (a longer value continues on
     # the next `//` line, each piece quoted on its own). `//*` in column 1 is a comment statement.
     "jcl": LitSpec(quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("//*", "col1"),)),
+    # HTML (#9640): markup has no free-standing strings: only a start tag's quoted attribute values and `<!-- -->`.
+    "html": LitSpec(features=("html_tag",)),
 }
 
 

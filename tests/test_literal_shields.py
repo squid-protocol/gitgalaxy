@@ -469,6 +469,16 @@ TRAPS: dict[str, dict[str, str]] = {
         "an SQL string in the instream data": "//SYSIN DD *\nSET X = ⟦'A,B'⟧;\n/*",
         "unterminated string stays on its line": "//S1 EXEC PGM=X,PARM=⟦'ABC⟧\n//S2 EXEC PGM=Y",
     },
+    "html": {
+        "a marker and a `>` inside a double-quoted value": '<p title=⟦"a > TODO"⟧>it\'s TODO</p>',
+        "a single-quoted value holding a double quote": "<a href = ⟦'x\"y'⟧>z</a>",
+        "a value continued over lines": '<div class=⟦"a\nb"⟧>q</div>',
+        "a comment holds markup and quotes": '⟦<!-- <b title="x"> it\'s TODO -->⟧\n<p>ok</p>',
+        "text content apostrophe is no string": "<p>don't TODO 'x'</p>\n<i title=⟦\"y\"⟧>",
+        "a quote with no `=` before it is no value": '<p "x">TODO</p>',
+        "unterminated string stays code": '<a b="unterminated>\n<p>hi</p>',
+        "unterminated comment runs to the end": "⟦<!-- TODO never closed\n<p>x</p>⟧",
+    },
     "clist": {
         "doubled quote and comment marker in a quoted string": "SET &S = ⟦'IT''S /* X */'⟧",
         "&STR is data, its variables stay code": "SET &A = ⟦&STR(IF (B) ⟧&VAR⟦ END)⟧",
@@ -668,6 +678,18 @@ def test_jcl_is_specced_trapped_and_shipped() -> None:
     in_string, in_comment = "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"
     assert _family_hits("jcl", "planned_debt", in_string) == 0
     assert _family_hits("jcl", "planned_debt", in_comment) >= 1
+
+
+def test_html_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The html spec (a start tag's quoted attribute values, `<!-- -->`) is registered here to show the engine effect; it
+    is not in `LITERAL_SHIELD_LANGS` until the `tests/test_string_mask_*_9640.py` pins carry an html probe (#9640)."""
+    assert "html" in ls.SPECS
+    assert "html" not in se.LITERAL_SHIELD_LANGS
+    in_string, in_comment = '<a title="TODO fix">x</a>\n', "<!-- TODO fix -->\n"
+    assert _family_hits("html", "planned_debt", in_string) >= 1  # unmasked today
+    _register_heldback("html", monkeypatch)
+    assert _family_hits("html", "planned_debt", in_string) == 0
+    assert _family_hits("html", "planned_debt", in_comment) >= 1
 
 
 def test_easytrieve_and_clist_are_held_back() -> None:

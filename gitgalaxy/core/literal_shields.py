@@ -1910,11 +1910,11 @@ class _Scanner:
                 return j + 1
             if c in "\"'" and s[:j].rstrip(" \t\r\n")[-1:] == "=":
                 q = self._HTML_ATTR_Q if c == '"' else self._HTML_ATTR_Q1
-                e = self.read_quote(j, q, strict=True)
-                if e is None:
+                val_end = self.read_quote(j, q, strict=True)
+                if val_end is None:
                     j += 1
                     continue
-                j = e
+                j = val_end
                 continue
             if c == "<" and s.startswith("<!--", j):
                 return j  # a tag that never closed before the next comment

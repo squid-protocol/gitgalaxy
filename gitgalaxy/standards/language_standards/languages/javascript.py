@@ -52,6 +52,12 @@ _ARG_GAP = r"(?:\s{0,200}(?:/\*(?:(?!\*/)[\s\S]){0,500}\*/|//[^\n]{0,500}(?:\n|$
 _NOT_DECL = r"(?![ \t]*\([^()\n]*\)[ \t]*\{)"
 # the same test once the `(` is already consumed
 _NOT_DECL_OPENED = r"(?![^()\n]*\)[ \t]*\{)"
+# #11125: a method header spelled like a call (`test(a = f()) {`): a `{` follows the `)`, one level of parens inside.
+# A real call is never followed by `{`. TypeScript builds its own from the same body, adding the `:` return type.
+_JS_PARAMS = r"(?:[^()\n]|\([^()\n]{0,80}\)){0,200}\)[ \t]*"
+_JS_NOT_DECL = rf"(?!{_JS_PARAMS}\{{)"
+# A name behind a member modifier is a declaration whatever its parameters look like.
+_JS_NOT_MEMBER = "".join(rf"(?<!\b{m} )" for m in ("static", "async"))
 # #9838: a regex literal's closing `/` plus up to three flags: a `.replace(` / `.split(` / `.match(` after it is not a
 # second site (`.test(` / `.exec(` are the other way round, #9915: the call is the site and the literal arm yields)
 _NOT_AFTER_LITERAL = r"(?<!/)(?<!/[dgimsuvy])(?<!/[dgimsuvy]{2})(?<!/[dgimsuvy]{3})"
@@ -485,10 +491,15 @@ DEFINITION: dict[str, Any] = {
             # modifiers chained (`.only` `.skip` `.todo` `.each` `.concurrent` `.sequential` `.shuffle` `.failing` `.fails`
             # `.runIf(c)` `.skipIf(c)` `.todoIf(c)`, in jest, mocha, vitest and node:test), opened by `(` or by the
             # tagged-template table of `.each`.
-            r"\b(?:jest|mocha|vitest|beforeEach|afterEach|beforeAll|afterAll)\b|\bcy\."
-            r"|(?<![.\w$])(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
-            r"|(?:runIf|skipIf|todoIf)\([^()\n]*\)))*[ \t]*[(`]"
-            r"|\bexpect\s*\(|\bassert\s*\."
+            # #11125: QUnit is a framework name too, and `QUnit.assert.x(` is that one site, not a second `assert.`. A method
+            # header spelled like a call (`static test(a) {}`, `async it(cb) {`) declares, and `this.expect(` is a parser's
+            # own method. The hooks stay bare: `beforeEach() {` in a module's hooks object is a fixture declaration.
+            r"\b(?:jest|mocha|vitest|QUnit|beforeEach|afterEach|beforeAll|afterAll)\b|\bcy\."
+            r"|(?<![.\w$])"
+            + _JS_NOT_MEMBER
+            + r"(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
+            r"|(?:runIf|skipIf|todoIf)\([^()\n]*\)))*[ \t]*(?:`|\(" + _JS_NOT_DECL + r")"
+            r"|(?<!\bthis\.)" + _JS_NOT_MEMBER + r"\bexpect\s*\(" + _JS_NOT_DECL + r"|(?<!\bQUnit\.)\bassert\s*\."
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

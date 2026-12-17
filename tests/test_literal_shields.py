@@ -477,6 +477,15 @@ TRAPS: dict[str, dict[str, str]] = {
         "a continued value: the first piece is a literal, the continuation text stays code (stated limit)": "  DFHMDF INITIAL=⟦'AB *⟧\nCD⟦'⟧",
         "unterminated string stays on its line": "  DFHMDF INITIAL=⟦'ABC⟧\n  DFHMDF POS=(2,1)",
     },
+    "agc_assembly": {
+        "a remark holds quotes and a marker": '\t\tTCF\tP63SPOT3\t⟦# PROCEED\tSEE IF HE\'S LYING "TODO"⟧\n\t\tTC\tQ',
+        "a full-line remark": "⟦# IT'S TODO 'X'⟧\n\t\tCA\tBANKSET",
+        "an apostrophe in a label is no string": "COUNT'EM\tCAF\tBIT13\t⟦# ARE WE IN ATTITUDE-HOLD?⟧",
+        "an interpretive operand line with a remark": "\t\tDLOAD\tDSU\t⟦# 'X' - \"Y\"⟧\n\t\tTC\tQ",
+        "a remark after a tab-only field": "\t\t\t\t\t⟦#   OUT OF LM'S ORBITAL PLANE⟧",
+        "an unterminated quote in a remark is still a comment": "\t\tTS\tL\t⟦# SET'S \"OPEN⟧\n\t\tTC\tQ",
+        "a remark with no text ends at its line": "\t\tTS\tL\t⟦#⟧\n\t\tTC\tQ",
+    },
     "html": {
         "a marker and a `>` inside a double-quoted value": '<p title=⟦"a > TODO"⟧>it\'s TODO</p>',
         "a single-quoted value holding a double quote": "<a href = ⟦'x\"y'⟧>z</a>",
@@ -706,6 +715,18 @@ def test_html_is_specced_trapped_and_shipped() -> None:
     in_string, in_comment = '<a title="TODO fix">x</a>\n', "<!-- TODO fix -->\n"
     assert _family_hits("html", "planned_debt", in_string) == 0
     assert _family_hits("html", "planned_debt", in_comment) >= 1
+
+
+def test_agc_assembly_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AGC has no string literal: the spec is the `#` remark only (a `'` is a label character). It is registered here to
+    show the engine effect; it is not in `LITERAL_SHIELD_LANGS` until the `tests/test_string_mask_*_9640.py` pins carry
+    an agc probe (#9640)."""
+    assert "agc_assembly" in ls.SPECS
+    assert "agc_assembly" not in se.LITERAL_SHIELD_LANGS
+    label, remark = "COUNT'EM\tCAF\tBIT13\n", "\t\tCAF\tBIT13\t# TODO fix\n"
+    _register_heldback("agc_assembly", monkeypatch)
+    assert _family_hits("agc_assembly", "planned_debt", label) == 0
+    assert _family_hits("agc_assembly", "planned_debt", remark) >= 1
 
 
 def test_easytrieve_and_clist_are_held_back() -> None:

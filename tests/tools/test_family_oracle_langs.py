@@ -570,3 +570,26 @@ def test_cpp_test_declarations(src: str, name: str, want: int) -> None:
 def test_cpp_test_body_is_found_under_the_name_the_engine_gives_it() -> None:
     index = ts.get_oracle("cpp").index("TEST_F(Suite, adds)\n{\n}\nBOOST_AUTO_TEST_CASE(subtracts) { }\n")
     assert {("adds", 1), ("subtracts", 4)} <= set(index)
+
+
+@pytest.mark.parametrize(
+    "body,want",
+    [
+        ("QUnit.module('a', { beforeEach: function () {}, afterEach() {} });", 3),
+        ("QUnit.module('a', env({ beforeEach() {} }));", 2),
+        ("QUnit.module('a', (hooks) => { hooks.beforeEach(() => {}); hooks.after(f); });", 3),
+        ("QUnit.module.only('a', function (h) { h.before(f); });", 2),
+        ("QUnit.test('t', (assert) => { assert.ok(1); });", 2),
+        ("localEnv.beforeEach = function () {}; x.beforeEach(f);", 0),
+        ("run('a', { beforeEach() {} });", 0),
+        ("QUnit.module('a', (hooks) => { other.beforeEach(f); });", 1),
+    ],
+)
+def test_javascript_qunit_test_sites(body: str, want: int) -> None:
+    parser = ts.get_parser("javascript")
+    stack, sites = [parser.parse(body.encode()).root_node], []
+    while stack:
+        node = stack.pop()
+        sites.append(ts._js_test_site(node))
+        stack.extend(node.children)
+    assert len([s for s in sites if s]) == want, sites

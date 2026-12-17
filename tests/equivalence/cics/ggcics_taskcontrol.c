@@ -508,11 +508,6 @@ static void dispatch_children(void) {
             snprintf(out, sizeof out, "%s/out", dir);
             snprintf(eibin, sizeof eibin, "%s/eib.in", dir);
             snprintf(trace, sizeof trace, "%s/trace.txt", dir);
-            if (!getenv("GGCICS_TS")) { /* #11188: a temporary storage queue is the region's: the child uses its parent's */
-                char ts[4300];
-                snprintf(ts, sizeof ts, "%s/ts", dir_in());
-                setenv("GGCICS_TS", ts, 1);
-            }
             setenv("GGCICS_DIR", dir, 1);
             setenv("GGCICS_OUT", out, 1);
             setenv("EIBIN", eibin, 1);

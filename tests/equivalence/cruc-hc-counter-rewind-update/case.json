@@ -1,0 +1,44 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCCRWU",
+  "program_source": "cases/condition-handling/hc-counter-rewind-update/src/HCCRWU.cbl",
+  "copy_dirs": [],
+  "transid": "HC75",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-counter-rewind-update (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): REWIND DCOUNTER / COUNTER resets a counter only at its limit (SUPPRESSED RESP2 102 before it), UPDATE DCOUNTER / COUNTER sets the value within minimum and maximum plus 1 (INVREQ 406 outside), and a missing counter (201), a bad pool (403) and a bad name (404). Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "rewind",
+      "commarea": null,
+      "terminal": "HC75 R",
+      "why": "REWIND DCOUNTER (limits 1 and 3) of a missing counter, before the limit, at the limit, with a bad pool and a bad name"
+    },
+    {
+      "name": "update",
+      "commarea": null,
+      "terminal": "HC75 U",
+      "why": "UPDATE DCOUNTER VALUE (limits 10 and 20): missing counter, inside and outside the limits, bad pool and bad name"
+    },
+    {
+      "name": "fullword",
+      "commarea": null,
+      "terminal": "HC75 C",
+      "why": "the fullword forms, REWIND COUNTER and UPDATE COUNTER, with the default limits"
+    },
+    {
+      "name": "unmatched-mode",
+      "commarea": null,
+      "terminal": "HC75 Z",
+      "why": "a mode no WHEN names: the EVALUATE falls through"
+    },
+    {"name": "get-invreq-rewind", "commarea": null, "terminal": "HC75 R", "faults": [{"cmd": "GET-COUNTER", "nth": 2, "resp": "INVREQ", "resp2": 301}], "why": "the second GET DCOUNTER fails INVREQ: R5 logs RESP and RESP2 and no value"},
+    {"name": "query-invreq-update", "commarea": null, "terminal": "HC75 U", "faults": [{"cmd": "QUERY-COUNTER", "nth": 1, "resp": "INVREQ", "resp2": 303}], "why": "QUERY DCOUNTER fails INVREQ: U4 logs RESP and RESP2 and no value"},
+    {"name": "query-invreq-fullword", "commarea": null, "terminal": "HC75 C", "faults": [{"cmd": "QUERY-COUNTER", "nth": 1, "resp": "INVREQ", "resp2": 303}], "why": "the first QUERY COUNTER fails INVREQ: C6 logs RESP and RESP2 and no value"},
+    {"name": "send-text-invreq", "aid": "DFHENTER", "commarea": null, "terminal": "HC75 C", "faults": [{"cmd": "SEND-TEXT", "nth": 1, "resp": "INVREQ", "resp2": 200}], "why": "SEND TEXT answers INVREQ with no HANDLE CONDITION: the task abends at the planned command"},
+    {"name": "recv-eoc-lutype2", "commarea": null, "terminal": "HC75 U", "device": "LUTYPE2", "why": "RECEIVE on an LU2 terminal answers EOC, ignored by default with no HANDLE CONDITION: the program carries on"}
+  ]
+}

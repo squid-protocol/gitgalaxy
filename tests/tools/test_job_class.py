@@ -42,6 +42,10 @@ JOBS = {
     "MIXED": "//A EXEC PGM=IEFBR14\n//B EXEC PGM=HELLO\n",
     "CALLMEM": "//S1 EXEC BUILDX\n",
     "CALLNONE": "//S1 EXEC NOSUCH\n",
+    # #11320: a deck coded as LIB(MEMBER) is read from the estate's control member
+    "CTLDDL": "//T EXEC PGM=IKJEFT01\n//SYSTSIN DD DSN=A.CNTL(RUNTIAD),DISP=SHR\n//SYSIN DD DSN=A.CNTL(MAKETAB),DISP=SHR\n",
+    "CTLDML": "//T EXEC PGM=IKJEFT01\n//SYSTSIN DD DSN=A.CNTL(RUNTIAD),DISP=SHR\n//SYSIN DD DSN=A.CNTL(LOADTAB),DISP=SHR\n",
+    "CTLNONE": "//T EXEC PGM=IKJEFT01\n//SYSTSIN DD DSN=A.CNTL(ABSENT),DISP=SHR\n",
 }
 EXPECT = {
     "RUNHELLO": ("operating", False),
@@ -60,6 +64,9 @@ EXPECT = {
     "MIXED": ("operating", True),
     "CALLMEM": ("build", False),  # BUILDX.prc's PROC is labelled OTHER: found by member name; &ASM from its default
     "CALLNONE": ("unclassified", False),
+    "CTLDDL": ("build", False),  # RUNTIAD runs DSNTIAD over MAKETAB's CREATE TABLE
+    "CTLDML": ("operating", False),  # the same runner over LOADTAB's INSERT
+    "CTLNONE": ("unclassified", False),  # a member the estate does not ship stays unread
 }
 # a cataloged proc whose PROC label is not its member name, with a symbolic program defaulted on the PROC statement
 CATPROC = "//OTHER PROC ASM=ASMA90\n//A EXEC PGM=&ASM\n//L EXEC PGM=IEWL\n"
@@ -72,6 +79,13 @@ def estate(tmp_path_factory):
     (root / "jcl").mkdir()
     (root / "proc").mkdir()
     (root / "cbl" / "HELLO.cbl").write_text(PROG, encoding="utf-8")
+    (root / "ctl").mkdir()
+    for member, deck in {
+        "RUNTIAD": "/* licence */\n  DSN SYSTEM(X)\n  RUN PROGRAM(DSNTIAD) -\n  PARMS('RC0')\n",
+        "MAKETAB": "/* a RUN PROGRAM(HELLO) comment must not count */\nCREATE TABLE T (C INT);\n",
+        "LOADTAB": "INSERT INTO T VALUES (1);\n",
+    }.items():
+        (root / "ctl" / f"{member}.ctl").write_text(deck, encoding="utf-8")
     for name, body in JOBS.items():
         (root / "jcl" / f"{name}.jcl").write_text(_job(name, body), encoding="utf-8")
     (root / "proc" / "BUILDX.prc").write_text(CATPROC, encoding="utf-8")

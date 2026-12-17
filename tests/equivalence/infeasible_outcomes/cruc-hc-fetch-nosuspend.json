@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "cruc-hc-fetch-nosuspend",
+  "entries": [
+    {
+      "unit": "FETCH-ANY-NOS",
+      "line": 81,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "G",
+      "reason": "Mode A runs exactly one child (HCNC, its token in WS-TOK) before any FETCH ANY, and a NORMAL FETCH ANY returns the token of a child this task ran, so WS-TOK2 = WS-TOK whenever the IF is reached. Mode N runs no child: FETCH ANY answers INVREQ and the IF is not reached."
+    }
+  ]
+}

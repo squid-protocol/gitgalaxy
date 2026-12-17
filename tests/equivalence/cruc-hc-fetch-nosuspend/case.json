@@ -1,0 +1,83 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCNSPR",
+ "program_source": "cases/condition-handling/hc-fetch-nosuspend/src/HCNSPR.cbl",
+ "copy_dirs": [],
+ "transid": "HCNS",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "programs": [
+  {
+   "program": "HCNSCH",
+   "program_source": "cases/condition-handling/hc-fetch-nosuspend/src/HCNSCH.cbl"
+  }
+ ],
+ "transactions": [
+  "HCNC",
+  "HCNS"
+ ],
+ "child_programs": {
+  "HCNC": "HCNSCH"
+ },
+ "notes": "cics-crucible condition-handling / hc-fetch-nosuspend (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the parent with its RUN TRANSID child linked. FETCH NOSUSPEND before the parent has waited answers NOTFINISHED (register X18, ASSUMED). The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "child-nosuspend",
+   "commarea": null,
+   "terminal": "HCNS C",
+   "why": "FETCH CHILD NOSUSPEND right after RUN: NOTFINISHED 52; after DELAY the same FETCH is NORMAL, COMPSTATUS NORMAL"
+  },
+  {
+   "name": "any-nosuspend",
+   "commarea": null,
+   "terminal": "HCNS A",
+   "why": "FETCH ANY NOSUSPEND: NOTFINISHED, then NORMAL with the child's token, then NOTFND 1"
+  },
+  {
+   "name": "no-children",
+   "commarea": null,
+   "terminal": "HCNS N",
+   "why": "FETCH ANY NOSUSPEND by a task with no children: INVREQ 52"
+  },
+  {
+   "name": "unknown-mode",
+   "commarea": null,
+   "terminal": "HCNS X",
+   "why": "a mode no WHEN names (no OTHER): SEND TEXT and RETURN"
+  },
+  {
+   "name": "child-abend",
+   "commarea": null,
+   "terminal": "HCNS C",
+   "faults": [
+    {
+     "cmd": "DELAY",
+     "child": "HCNC",
+     "nth": 1,
+     "resp": "INVREQ",
+     "resp2": 4,
+     "why": "the child's DELAY fails; no RESP on it"
+    }
+   ],
+   "why": "the child abends AEIP on its DELAY, so the second FETCH is NORMAL with COMPSTATUS ABEND"
+  },
+  {
+   "name": "child-secerror",
+   "commarea": null,
+   "terminal": "HCNS C",
+   "faults": [
+    {
+     "cmd": "FETCH-STATUS",
+     "nth": 1,
+     "resp": "SECERROR",
+     "resp2": 0,
+     "why": "the fetched child could not be attached (X18)"
+    }
+   ],
+   "why": "the completed child's COMPSTATUS is SECERROR: neither NORMAL nor ABEND"
+  }
+ ]
+}

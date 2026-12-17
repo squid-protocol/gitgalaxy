@@ -1,5 +1,5 @@
 {
- "commit": "ac268a794",
+ "commit": "5c8bb415f",
  "components": {
   "capabilities": {
    "groups": [
@@ -176,7 +176,7 @@
      "have": "date, time and condition services",
      "name": "LE callable services",
      "note": "",
-     "of": 22,
+     "of": 23,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 211
+    "of": 212
    }
   },
   "cics": {
@@ -468,7 +468,7 @@
      "MATCHED": 6
     },
     "LE": {
-     "ASSUMED": 9,
+     "ASSUMED": 10,
      "MATCHED": 13
     },
     "MQ": {
@@ -497,9 +497,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 211,
+   "rules": 212,
    "status": {
-    "ASSUMED": 63,
+    "ASSUMED": 64,
     "DIFFERS": 29,
     "MATCHED": 105,
     "REFUSED": 14
@@ -727,7 +727,7 @@
      "closed": 6,
      "closed_caught": 1078,
      "closed_survived": 712,
-     "equivalent": 2212,
+     "equivalent": 2214,
      "l5": 6,
      "measured": 25,
      "mutants": 28803,
@@ -866,7 +866,7 @@
     "closed": 29,
     "closed_caught": 5460,
     "closed_survived": 5954,
-    "equivalent": 8206,
+    "equivalent": 8208,
     "l5": 29,
     "measured": 75,
     "mutants": 92212,
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T00:24:59Z",
+  "as_of": "2026-12-17T02:27:31Z",
   "core": {
-   "closed": 282,
-   "open": 20,
+   "closed": 283,
+   "open": 19,
    "total": 302
   },
   "core_last_window": {
-   "closed": 3,
-   "net_closed": -7,
+   "closed": 4,
+   "net_closed": -6,
    "opened": 10
   },
   "core_milestone": {
@@ -1538,9 +1538,9 @@
     "total": 195
    },
    {
-    "closed": 13,
+    "closed": 14,
     "number": 47,
-    "open": 12,
+    "open": 11,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 25
    },
@@ -1553,13 +1553,13 @@
    }
   ],
   "sweep": {
-   "closed": 129,
-   "open": 12,
+   "closed": 130,
+   "open": 11,
    "total": 141
   },
   "title_counts": {
    "cics": {
-    "closed": 144,
+    "closed": 145,
     "total": 161
    },
    "cobol": {

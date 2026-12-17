@@ -15,7 +15,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | FUNC: intrinsic functions | `Funcs.java`, `Accept.java`, `FuncSpec.java` | 12 | yes |
 | CICS: EXEC CICS data movement | `cics/CommareaBinding.java`, `cics/DetCics.java`, `cics/DetJustify.java` | 27 | yes |
 | SQL: embedded SQL | `sql/DetSql.java` | 14 | yes |
-| LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 22 | yes |
+| LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 23 | yes |
 | DLI: IMS DL/I database calls | `dli/DetDli.java` | 17 | yes |
 | MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 8 | yes |
 | DATA: items and storage | `Field.java`, `Storage.java`, `Lossless.java`, `Figurative.java`, `Hole.java`, `RuleTelemetry.java`, `CobolProfile.java`, `CobolRuntime.java` | 5 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-211 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 63 ASSUMED; 0 measured on z/OS (#4702).
+212 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 64 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -258,6 +258,7 @@ The date / time services, COBDATFT and MVSWAIT, as the harness's C models do the
 | RT-LE-FEEDBACK-CODE | The 12-byte feedback code: all zero for success, else severity 3, the message number, case / severity / control and 'CEE'; what the model does not model refused by name | `le-pr` Feedback codes and conditions | - | L6 (MATCHED / ASSUMED / REFUSED) | MATCHED | uncalibrated |
 | RT-LE-CONDITION-TOKEN | CEENCOD: a case-1 condition token (severity, message number, case / severity / control, facility id in EBCDIC, ISI); case 2, a severity above 4, mismatched severities, a control other than 0 / 1 and a facility id that is not three letters or digits refused by name | `le-pr` CEENCOD--Construct a condition token | - | L8 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-LE-MESSAGE-INSERT | CEECMI: a case-1 condition token is given an instance id and keeps it; the insert data is checked, not kept; other tokens, unissued ids, bad sequence numbers, lengths and widths refused by name | `le-pr` CEECMI--Store and load message insert data | - | L8 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-LE-MESSAGE-GET | CEEMGET: a case-1 condition token's message is written as a stand-in (facility, number, severity letter, our words; IBM's text is not shipped), blank-padded to 80, msg_ptr 0, CEE000; other tokens, a later segment, numbers above 9999 and widths refused by name | `le-pr` CEEMGET--Get a message | - | L8 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-LE-CONDITION-HANDLING | CEEHDLR / CEEHDLU / CEESGL (and CEE3SRP / CEEMRCE, CEE07V): handlers queued per stack frame and driven last-registered first, result codes 10 / 20 / 21, CEE080 / CEE081 / CEE07S / CEE069 feedback; promote, fix-up, nested conditions, T_I_U and an omitted fc on a failing service refused by name | `le-pr` CEEHDLR--Register user-written condition handler; CEEHDLU--Unregister user-written condition handler; CEESGL--Signal a condition | - | L8 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-LE-LILIAN | Lilian day 1 is 15 October 1582 (Gregorian leap years); Lilian second 86400 is 00:00:00 on that day; a seconds item travels by value in its own usage (COMP-2: HFP on z/OS) | `le-pr` CEEDAYS: Lilian date | - | L6 (MATCHED / ASSUMED / REFUSED); C6 (MODELLED in the det runtime (HFP, #4271 slice 1); the oracle DIFFERS (IEEE, decimal evaluation): proven by IBM-cited vectors and on exact values; what the oracle cannot decide REFUSED by name) | MATCHED | uncalibrated |
 | RT-LE-PICTURE-STRING | Picture strings: the date / time terms LE documents, formatted and parsed; any other term refused by name | `le-pr` Picture character terms and picture strings | - | L6 (MATCHED / ASSUMED / REFUSED) | MATCHED | uncalibrated |

@@ -7050,7 +7050,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   program gets it. The files are the evidence component `oracle:le-conditions`, used by a port that names `Ceecond` and
   by the CALL-interface cases. No proof rests on it yet: epscsmrd stays refused.
 - **Remaining slices.** A nested `SERVICE LABEL` (EPSCSMRI);
-  the resume into an XML PARSE processing procedure, CEEMGET (IGZ message text is IBM's),
+  the resume into an XML PARSE processing procedure, a message longer than 80 characters (CEEMGET segments), CEEMSG,
   dynamic calls of the services, promote and fix-up, nested conditions and ERRCOUNT.
   Other epscsmrd holes, not LE: its two GETMAINs without INITIMG (X47: refused, IBM gives no default contents) and EPSCSMRI's
   national text (refused at the source, #4462; C11). `SOAPFAULT CREATE` is modelled by #11071 (X84).
@@ -7070,9 +7070,19 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   The det translator calls it (`gen.le_call`: four items BY REFERENCE, no native-order item). It returns
   CEE000. Assumed: (17) a case-1 token with I_S_info zero gets a serial number as its instance id, and a token holding
   an id so issued keeps it (IBM: an address of the instance information); (18) the insert data is not kept and the reuse
-  of the least recently used instance information (MSGQ) is not observable, because its readers (CEEMGET, CEEMSG) are
-  refused. Refused by name (exit 98): a token that is not case 1, an I_S_info not issued here, a sequence number below
+  of the least recently used instance information (MSGQ) is not observable, because its readers print IBM's text
+  (CEEMGET below writes a stand-in that uses no inserts; CEEMSG is refused). Refused by name (exit 98): a token that is not case 1, an I_S_info not issued here, a sequence number below
   1, insert data below 0, above 254 or past its item, a wrong argument width.
+- **CEEMGET** (#11114; `Ceecond.mget` in `cobolrt/le/Ceecond.java`, rule `RT-LE-MESSAGE-GET`, twin in
+  `tests/equivalence/le_conditions/ceecond.c`; Programming Reference, "CEEMGET--Get a message": an 80-character
+  message area, left-justified and blank-padded; msg_ptr zero on the first call and zero when the whole message was
+  returned). The det translator calls it (four items BY REFERENCE). Assumed: (19) IBM's message text is not shipped, so
+  the message is a stand-in: the facility ID, the message number in four digits, a severity letter (I, W, E, S, C) and
+  our own words, ` Stand-in: IBM message text is not modelled.` It fits in 80, so msg_ptr stays 0 and the feedback code
+  is CEE000. The text differs from z/OS by construction. The area is written in the program's record charset. Refused
+  by name (exit 98): a token that is not case 1 or whose two severities differ (IBM answers an unrecognized token with
+  CEE036), a severity above 4, a message number above 9999, a facility ID that is not letters and digits, a msg_ptr
+  that is not zero (a later segment), a message area that is not 80 characters, a wrong argument width.
 - **Not calibrated on z/OS.** No z/OS run has compared any outcome; a proof that rested on this model would be
   labelled assumed (IBM-documented), never proven (mainframe evidence policy rule 8).
 

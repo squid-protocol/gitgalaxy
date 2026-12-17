@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `ac268a794` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `5c8bb415f` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -78,14 +78,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 25 | 6 | 0 | 52.8% (5933 of 11247) | 40.5% (11671 of 28803) | 2212 | 208 |
+| `aws-mainframe-modernization-carddemo` | 44 | 25 | 6 | 0 | 52.8% (5933 of 11247) | 40.5% (11671 of 28803) | 2214 | 208 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 71.7% (3282 of 4575) | 100.0% (4605 of 4605) | 787 | 69 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.8% (3430 of 8010) | 17.7% (8251 of 46743) | 3328 | 863 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.9% (2468 of 9172) | 100.0% (9285 of 9285) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 53.5% (303 of 566) | 100.0% (574 of 574) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 4 | 0 | 52.2% (1109 of 2124) | 100.0% (2202 of 2202) | 859 | 325 |
-| **Total** | 158 | 75 | 29 | 0 | 46.3% (16525 of 35694) | 39.7% (36588 of 92212) | 8206 | 1465 |
+| **Total** | 158 | 75 | 29 | 0 | 46.3% (16525 of 35694) | 39.7% (36588 of 92212) | 8208 | 1465 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 13 | 0 | 31.8% (6265 of 19686) | 60.6% (19888 of 32796) | 4427 | 365 |
 
 ## Capability ledger
@@ -109,7 +109,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | CICS | Command options | Partial | 1000 of 1169 accepted | 169 refused by name |
 | CICS | Macro resource tables | Reads only | no denominator | FCT, PCT, PPT, DCT, TST, SIT, SRT, JCT, TCT, MCT, PLT, DSNCRCT (12 tables read into the resource map; not run) |
 | Data and messaging | Db2 embedded SQL | Partial | 12 of 14 rules match IBM | 8 verbs refused by name (18 more IBM statement keywords, beyond the modelled ones, each refused by name, never dropped) |
-| Data and messaging | LE callable services | Partial | 13 of 22 rules match IBM | date, time and condition services |
+| Data and messaging | LE callable services | Partial | 13 of 23 rules match IBM | date, time and condition services |
 | Data and messaging | VSAM KSDS | Works | no denominator | keyed read, write and browse, in 16 equivalence cases |
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO |
@@ -130,7 +130,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 211 rules measured. Register of named limits: 165 entries, 75 refuse by name.
+z/OS: 0 of 212 rules measured. Register of named limits: 165 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -138,7 +138,7 @@ z/OS: 0 of 211 rules measured. Register of named limits: 165 entries, 75 refuse 
 |---|---|---|---|
 | Translator | 154 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
-| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 63 ASSUMED, 14 REFUSED; 0 measured on z/OS | 211 rules | docs/language_status/cobolrt_rules.json |
+| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 64 ASSUMED, 14 REFUSED; 0 measured on z/OS | 212 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 130 programs, 313 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 142 of 144 horrors pass | pinned at `v0.11.0` | tests/estate_crucible/baseline.json |
@@ -162,11 +162,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-17T00:24:59Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-17T02:27:31Z.
 
-- `scope:core`: 20 open, 282 closed.
+- `scope:core`: 19 open, 283 closed.
 - Milestone 28: 0 open, 51 closed.
-- Last 7 days: 10 opened, 3 closed, net -7 closed.
+- Last 7 days: 10 opened, 4 closed, net -6 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas
@@ -175,5 +175,5 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 
 - `scope:frontier`: 1 found in the last 7 days, 237 in total (70 open, 167 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
-- `scope:sweep`: 12 open, 129 closed.
+- `scope:sweep`: 11 open, 130 closed.
 - `scope:infra`: 46 open, 577 closed.

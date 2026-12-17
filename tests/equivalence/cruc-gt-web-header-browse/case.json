@@ -1,0 +1,287 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWHBR",
+  "program_source": "cases/ghost-tasks/gt-web-header-browse/src/GTWHBR.cbl",
+  "copy_dirs": [],
+  "transid": "GT91",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible ghost-tasks / gt-web-header-browse (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB STARTBROWSE / READNEXT / ENDBROWSE HTTPHEADER and their conditions (X38); one request per scenario. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "mode-1",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/hb",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "1"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "browse to ENDFILE"
+    },
+    {
+      "name": "mode-3",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/hb",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "3"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "NAMELENGTH 0: LENGERR RESP2 1"
+    },
+    {
+      "name": "mode-4",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/hb",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "4"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "VALUELENGTH 0: LENGERR RESP2 1"
+    },
+    {
+      "name": "mode-5",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/hb",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "5"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "NAMELENGTH -1: LENGERR RESP2 1"
+    },
+    {
+      "name": "mode-2-short-name",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/hb",
+        "query": "",
+        "headers": [
+          [
+            "A",
+            "v"
+          ],
+          [
+            "X-Crucible-Mode",
+            "2"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "NAMELENGTH 1 with a one-character first header, which fits (the crucible truncates a longer name; truncation on READNEXT is not modelled, X38)"
+    },
+    {
+      "name": "many-headers",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/hb",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "1"
+          ],
+          [
+            "X-Gt-01",
+            "v"
+          ],
+          [
+            "X-Gt-02",
+            "v"
+          ],
+          [
+            "X-Gt-03",
+            "v"
+          ],
+          [
+            "X-Gt-04",
+            "v"
+          ],
+          [
+            "X-Gt-05",
+            "v"
+          ],
+          [
+            "X-Gt-06",
+            "v"
+          ],
+          [
+            "X-Gt-07",
+            "v"
+          ],
+          [
+            "X-Gt-08",
+            "v"
+          ],
+          [
+            "X-Gt-09",
+            "v"
+          ],
+          [
+            "X-Gt-10",
+            "v"
+          ],
+          [
+            "X-Gt-11",
+            "v"
+          ],
+          [
+            "X-Gt-12",
+            "v"
+          ],
+          [
+            "X-Gt-13",
+            "v"
+          ],
+          [
+            "X-Gt-14",
+            "v"
+          ],
+          [
+            "X-Gt-15",
+            "v"
+          ],
+          [
+            "X-Gt-16",
+            "v"
+          ],
+          [
+            "X-Gt-17",
+            "v"
+          ],
+          [
+            "X-Gt-18",
+            "v"
+          ],
+          [
+            "X-Gt-19",
+            "v"
+          ],
+          [
+            "X-Gt-20",
+            "v"
+          ],
+          [
+            "X-Gt-21",
+            "v"
+          ],
+          [
+            "X-Gt-22",
+            "v"
+          ],
+          [
+            "X-Gt-23",
+            "v"
+          ],
+          [
+            "X-Gt-24",
+            "v"
+          ],
+          [
+            "X-Gt-25",
+            "v"
+          ],
+          [
+            "X-Gt-26",
+            "v"
+          ],
+          [
+            "X-Gt-27",
+            "v"
+          ],
+          [
+            "X-Gt-28",
+            "v"
+          ],
+          [
+            "X-Gt-29",
+            "v"
+          ],
+          [
+            "X-Gt-30",
+            "v"
+          ],
+          [
+            "X-Gt-31",
+            "v"
+          ],
+          [
+            "X-Gt-32",
+            "v"
+          ],
+          [
+            "X-Gt-33",
+            "v"
+          ],
+          [
+            "X-Gt-34",
+            "v"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 1 with 35 headers: the browse loop stops at WS-COUNT = 30, before ENDFILE"
+    }
+  ]
+}

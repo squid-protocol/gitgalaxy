@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 import sys
 
@@ -10,9 +11,12 @@ import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "tests" / "tools"))
+TOOLS = REPO_ROOT / "tests" / "tools"
+sys.path.insert(0, str(TOOLS))
 
 import ci_cap_headroom as chr_
+import ports_compile_check as pcc
+from maven_exe import DEPENDENCY_CLASSPATH_GOAL
 
 
 def _job(name: str, minutes: float, conclusion: str = "success") -> dict:
@@ -142,6 +146,13 @@ def test_det_sweep_plan_cap_clears_its_port_diff_run():  # #9897: 23.7 min measu
     assert chr_.tight({"plan": (cap, 23.7, cap / 23.7)}) == []
 
 
+def test_ports_compile_cap_clears_its_slow_estate_builds():  # #11211: 30.9 min measured against a 40 min cap
+    text = (chr_.WORKFLOWS / "ports-compile.yml").read_text(encoding="utf-8")
+    name = "committed ports compile"
+    cap = chr_.literal_caps(text)[name]
+    assert chr_.tight({name: (cap, 30.9, cap / 30.9)}) == []
+
+
 def test_coverage_map_cap_clears_the_suite_under_coverage():  # #10723: 82.5 min measured against a 120 min cap
     text = (chr_.WORKFLOWS / "engine-coverage-map.yml").read_text(encoding="utf-8")
     name = "build the engine coverage map"
@@ -208,3 +219,42 @@ def test_matrix_legs_are_judged_by_name_and_counted_by_run():
     assert chr_.stalled_once(jobs, caps, "leg") is None  # four legs of one run: the slow leg may always be slow
     jobs += [{**_job("leg (1)", 5), "run_id": r} for r in (2, 3, 4)]
     assert chr_.stalled_once(jobs, caps, "leg") == (28.0, 5.0)
+
+
+# #11211: the classpath goal, which the Ports Compile cap above was tripped by, is written once, in full.
+SHORT_GOAL = "dependency:build-classpath"
+# Builds of a third party's project, run by hand: its own plugin version applies.
+SHORT_GOAL_ALLOWED = {"devin_port.py", "scip_callgraph.py", "thirdparty_port.py"}
+
+
+def test_the_goal_is_fully_qualified_at_the_spring_boot_managed_version():
+    group, artifact, version, goal = DEPENDENCY_CLASSPATH_GOAL.split(":")
+    assert (group, artifact, goal) == ("org.apache.maven.plugins", "maven-dependency-plugin", "build-classpath")
+    assert version == "3.6.1"  # managed by spring-boot-dependencies 3.2.4, the generated project's parent
+
+
+def test_estate_build_uses_the_goal_and_times_both_phases(monkeypatch, tmp_path, capsys):
+    seen: list[list[str]] = []
+
+    def maven(project: Path, args: list[str], offline: bool, log: Path) -> tuple[bool, str]:
+        seen.append(args)
+        (tmp_path / "classpath.txt").write_text("a.jar\n", encoding="utf-8")
+        return True, ""
+
+    monkeypatch.setattr(pcc, "generate", lambda *_: tmp_path / "project")
+    monkeypatch.setattr(pcc.cx, "maven", maven)
+    classes, classpath, errors = pcc.estate("carddemo", None, tmp_path, False)
+    assert (classes, classpath, errors) == (tmp_path / "project" / "target" / "classes", "a.jar", "")
+    assert seen[0][:2] == ["compile", DEPENDENCY_CLASSPATH_GOAL]
+    assert "carddemo: generate 0s, maven 0s" in capsys.readouterr().out
+
+
+def test_no_tool_asks_for_the_classpath_by_the_short_form():
+    short = {
+        path.name
+        for path in TOOLS.glob("*.py")
+        if not path.name.startswith("test_")
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(node, ast.Constant) and node.value == SHORT_GOAL
+    }
+    assert short == SHORT_GOAL_ALLOWED  # both ways: a new use fails, and so does a stale allowance

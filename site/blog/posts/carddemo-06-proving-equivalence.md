@@ -2,13 +2,12 @@
 title: "06. Proving Equivalence Without a Mainframe (GnuCOBOL, Fault Injection, and Mutation Testing)"
 date: 2026-12-14
 description: "How we prove COBOL-to-Java equivalence locally using pinned GnuCOBOL and Db2 containers, a CICS stub, fault injection, mutation testing, and a published oracle-assumptions register."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 6
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> These posts are drafts and still changing. Oracle pins, coverage mechanics, and mutation numbers come from <a href="https://github.com/squid-protocol/gitgalaxy"><code>gitgalaxy</code></a> running against <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e">CardDemo</a> (commit <code>59cc6c2</code>).
+<div class="source-note">
+Oracle pins, coverage mechanics, and mutation numbers come from <a href="https://github.com/squid-protocol/gitgalaxy"><code>gitgalaxy</code></a> running against <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e">CardDemo</a> (commit <code>59cc6c2</code>).
 </div>
 
 If you translate a COBOL program to Java and run a few unit tests you wrote yourself, all you have proved is that your Java agrees with your memory of the COBOL.

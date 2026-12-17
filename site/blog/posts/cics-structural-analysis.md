@@ -2,14 +2,9 @@
 title: "Structural Analysis of CICS Samples: how we looked for missing error handling in five public estates"
 date: 2026-12-16
 description: "We took the comparison method from CardDemo Post 8 to five more public CICS samples. 165 leads read, 21 distinct defects confirmed, 2 issues filed. The process, which steps found what, and the mistake we corrected."
-status: draft
 series: "Structural Analysis of CICS Samples"
 series_order: 0
 ---
-
-<div class="draft-banner">
-<strong>Draft.</strong> Landing page for the CICS structural analysis series. Each estate has its own post with line-level links to a pinned commit.
-</div>
 
 Where does a mainframe program write to a database, hit a failure, and carry on as if nothing happened? We asked that of five public CICS sample applications from IBM and Walmart Labs. In IBM's banking sample, deleting a customer can report success while every one of their accounts stays in the database. That one is now [IBM/Bank-of-Z#381](https://github.com/IBM/Bank-of-Z/issues/381). Seven more, in IBM's insurance sample, are [cicsdev/cics-genapp#24](https://github.com/cicsdev/cics-genapp/issues/24).
 

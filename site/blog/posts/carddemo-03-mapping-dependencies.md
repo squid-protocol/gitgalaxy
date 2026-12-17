@@ -2,13 +2,12 @@
 title: "03. Mapping Mainframe Dependencies by Example: Calls, Copybooks, JCL, Orphans, and Dynamic Dispatch"
 date: 2026-12-14
 description: "Concrete CardDemo examples of program-to-program calls, shared copybooks, JCL-to-dataset-to-program wiring, indirect data coupling, orphaned paragraphs, and dynamic dispatch."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 3
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> These posts are drafts and still changing. Every file path, line number, and query result comes from <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>) and a full-precision GitGalaxy scan.
+<div class="source-note">
+Every file path, line number, and query result comes from <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>) and a full-precision GitGalaxy scan.
 </div>
 
 In a modern TypeScript or Java codebase, finding dependencies mostly means reading `import` statements and method calls.

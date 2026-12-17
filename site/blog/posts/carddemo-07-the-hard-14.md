@@ -2,13 +2,12 @@
 title: "07. The Hard 14: Assembler, Control Blocks, IMS, and MQ"
 date: 2026-12-14
 description: "A line-by-line look at the 14 CardDemo programs that stayed at L0: 6 IMS DB programs, 3 MQ services missing vendor copybooks, 3 z/OS control-block and Assembler programs, and 2 single-hole near-misses."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 7
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> These posts are drafts and still changing. Every hole count, refusal reason, and file link comes from GitGalaxy's evidence report on <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
+<div class="source-note">
+Every hole count, refusal reason, and file link comes from GitGalaxy's evidence report on <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
 </div>
 
 In Post 5, we saw that **30 of CardDemo's 44 COBOL programs** translate whole with zero holes—and **26** already run equivalent against our GnuCOBOL + CICS + Db2 oracle.

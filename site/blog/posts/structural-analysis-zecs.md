@@ -2,13 +2,12 @@
 title: "Structural Analysis of zECS"
 date: 2026-12-16
 description: "The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues."
-status: draft
 series: "Structural Analysis of CICS Samples"
 series_order: 3
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> Estate: <a href="https://github.com/walmartlabs/zECS/tree/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02"><code>walmartlabs/zECS</code></a> at <code>6d6bcbb</code> (2017, the current HEAD). The repository has issues turned off, so nothing here has been filed.
+<div class="source-note">
+Source: <a href="https://github.com/walmartlabs/zECS/tree/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02"><code>walmartlabs/zECS</code></a> at <code>6d6bcbb</code> (2017, the current HEAD). The repository has issues turned off, so nothing here has been filed.
 </div>
 
 ## What we scanned

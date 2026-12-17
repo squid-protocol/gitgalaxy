@@ -3813,12 +3813,18 @@ class Gen:
             types = self.callee_types.get(prog, [])
             pointers = self.callee_pointers.get(prog, []) if self.cics is None else []
             copies, passed, unchanged = [], [], []  # #11114: the checks a CALL carrying pointers takes
+            unpacks: dict[str, None] = {}
             for k, (mode, a) in enumerate(args):
                 v = self.tmpname("arg")
                 refs.append(v)
                 typ = types[k] if k < len(types) else "CobolRef<String>"
                 if a is None:  # OMITTED: no storage behind the parameter (the sibling never names it, program._fits)
                     out.append(f"{ind}{typ} {v} = null;")
+                    continue
+                if typ == "CobolRef<String>":  # a typed text item stays typed: packed in, read back after the copy-back
+                    f = self.receiver(a, unpacks)
+                    out.append(f"{ind}CobolRef<String> {v} = CobolRef.of(Cobol.text({f}, CS));")
+                    back.append(f"{ind}Cobol.move({v}.get(), {f}, CS);")
                     continue
                 f = self.field_expr(a)
                 if typ == "CobolRef<byte[]>":  # #5106: a sibling's item: its bytes in and, BY REFERENCE, out again
@@ -3858,10 +3864,6 @@ class Gen:
                             f"Math.min({v}.get().length, {length}));"
                         )
                     continue
-                if typ == "CobolRef<String>":
-                    out.append(f"{ind}CobolRef<String> {v} = CobolRef.of(Cobol.text({f}, CS));")
-                    back.append(f"{ind}Cobol.move({v}.get(), {f}, CS);")
-                    continue
                 # a group USING item the callee takes as its contract DTO: built from the item's bytes, and the
                 # object the callee filled written back (BY REFERENCE) -- the codec a LINKed COMMAREA crosses with
                 cls = self.codec_for(typ)
@@ -3880,6 +3882,7 @@ class Gen:
             out.append(f"{ind}int {rc} = {callee}.getObject().handleCall({', '.join(refs)});")
             out += unchanged  # before any copy back: the same item may be passed twice
             out += back
+            out += [f"{ind}{u}" for u in unpacks]
             ret_ref = ret if (self.callee_returns.get(prog) and ret is not None) else E.Ref("RETURN-CODE")
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
@@ -3899,8 +3902,10 @@ class Gen:
             if prog == "CEENCOD":  # #8062: both twins read the number's bytes big-endian
                 self.le_big_endian(prog, args)
             floats = LIBRARY_FLOATS.get(prog, ())
-            refs = [self.value_field(a) if i in floats else self.field_expr(a)
+            lib_unpacks: dict[str, None] = {}  # #10822: a typed text / binary argument is packed in, read back after
+            refs = [self.value_field(a) if i in floats else self.receiver(a, lib_unpacks, kinds=("X", "BIN"))
                     for i, (_, a) in enumerate(args)]  # fmt: skip
+            after = [f"{ind}{u}" for u in lib_unpacks]
             # a COMP-2 argument (CEELOCT's output_seconds, CEEDATM's input) is a float the runtime reads and stores by
             # value (Cobol.num / Cobol.store, as MOVE does), never by bytes: HFP on z/OS, IEEE on the oracle (C6)
             if prog in LIBRARY_CLOCK:
@@ -3910,7 +3915,7 @@ class Gen:
             if prog in LIBRARY_RC:
                 rc = self.tmpname("rc")
                 target = self.field_expr(E.Ref("RETURN-CODE"))
-                return [f"{ind}int {rc} = {lib[0]}({', '.join(refs)});",
+                return [f"{ind}int {rc} = {lib[0]}({', '.join(refs)});", *after,
                         f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);"]  # fmt: skip
             if (
                 prog == "CEELOCT" and self.cics is not None
@@ -3918,8 +3923,8 @@ class Gen:
                 plan = self.tmpname("plan")
                 return [f"{ind}int[] {plan} = task.planned(\"CALL-CEELOCT\", \"-\");",
                         f"{ind}if ({plan}[0] != 0) {{ {lib[0].rpartition('.')[0]}.fail({refs[-2]}, {plan}[0]); }}",
-                        f"{ind}else {{ {lib[0]}({', '.join(refs)}); }}"]  # fmt: skip
-            return [f"{ind}{lib[0]}({', '.join(refs)});"]
+                        f"{ind}else {{ {lib[0]}({', '.join(refs)}); }}", *after]  # fmt: skip
+            return [f"{ind}{lib[0]}({', '.join(refs)});", *after]
         from gitgalaxy.tools.cobol_to_java.det import mq
 
         if mq.handles(prog):  # #4892: an MQI call, on the task's queue manager (det/mq.py, register W)
@@ -4382,15 +4387,18 @@ class Gen:
             out += [f"{ind}if ({v} == 0) {{", *self.block(s.phrases["NOT-EXCEPTION"], ind + "    "), f"{ind}}}"]
         return out
 
-    def receiver(self, ref: E.Ref, unpacks: dict[str, None], counter: bool = False) -> str:
+    def receiver(
+        self, ref: E.Ref, unpacks: dict[str, None], counter: bool = False, kinds: tuple[str, ...] | None = None
+    ) -> str:
         """The Field a STRING / UNSTRING writes (#10822). A typed String, or a plain alias of one, stays typed: packed
         into its bytes as the call's operand (what the statement leaves alone keeps its value), its unpack added to
         `unpacks` for overflow() to run before the ON OVERFLOW phrases. A `counter` (POINTER, TALLYING IN, COUNT IN)
-        may be a typed number too: only integers are stored in it. A typed number that receives text stays bytes."""
+        may be a typed number too: only integers are stored in it. A typed number that receives text stays bytes.
+        `kinds` names the typed kinds the caller's writer may leave in the item (INSPECT / SQL INTO / CALL, #10822)."""
         it = self.resolve(ref)
         holder = self.alias_of.get(id(it))
         typed = it if id(it) in self.lifted else holder
-        kinds = ("X", "BIN", "NUM") if counter else ("X",)
+        kinds = kinds or (("X", "BIN", "NUM") if counter else ("X",))
         if (
             typed is None
             or self.lifted.get(id(typed)) not in kinds
@@ -4541,7 +4549,12 @@ class Gen:
 
     def inspect(self, s: S.Stmt, ind: str) -> list[str]:
         d = s.data
-        f = self.field_expr(d["target"])
+        unpacks: dict[str, None] = {}
+        writes = any(c[0] != "tally" for c in d["clauses"])
+        f = self.receiver(d["target"], unpacks)
+        if not writes:  # TALLYING alone only reads the target
+            unpacks.clear()
+        counters: dict[str, None] = {}  # (a TALLYING counter is read and written: it counts on from its value)
 
         def txt(e, like=None) -> str:
             """An INSPECT operand as text; a figurative as long as the operand it stands against."""
@@ -4557,7 +4570,7 @@ class Gen:
         for c in d["clauses"]:
             if c[0] == "tally":
                 _, counter, mode, pat, bounds = c
-                expr = (f"Cobol.Clause.tally({self.field_expr(counter)}, Cobol.Mode.{mode}, "
+                expr = (f"Cobol.Clause.tally({self.receiver(counter, counters, counter=True)}, Cobol.Mode.{mode}, "
                         f"{'null' if pat is None else txt(pat)}, CS)")  # fmt: skip
             elif c[0] == "replace":
                 _, mode, pat, by, bounds = c
@@ -4569,7 +4582,7 @@ class Gen:
             for which, x in bounds:
                 expr += f".{which.lower()}({txt(x)}, CS)"
             clauses.append(expr)
-        return [f"{ind}Cobol.inspect({f}, CS, {', '.join(clauses)});"]
+        return [f"{ind}Cobol.inspect({f}, CS, {', '.join(clauses)});", *(f"{ind}{u}" for u in (*unpacks, *counters))]
 
     # ---- files --------------------------------------------------------------------------------------------------
     def io(self, s: S.Stmt, ind: str) -> list[str]:

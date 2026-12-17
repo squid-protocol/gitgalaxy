@@ -1,0 +1,22 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCASGB",
+  "program_source": "cases/condition-handling/hc-assign-region/src/HCASGB.cbl",
+  "copy_dirs": [],
+  "transid": "HC97",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "linked": true,
+  "notes": "cics-crucible condition-handling / hc-assign-region, HCASGB entered directly with no COMMAREA, as HCASGA LINKs it (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): so its own paragraph coverage is measured. Entered directly it has no invoker, so INVOKINGPROG is blank here (register X7); the value under HCASGA's LINK is compared by cruc-hc-assign-region. The oracle is GnuCOBOL plus the stub.",
+  "scenarios": [
+    {
+      "name": "linked",
+      "commarea": null,
+      "aid": "DFHENTER",
+      "why": "ASSIGN PROGRAM and INVOKINGPROG with no invoker (blanks over the preset XXXXXXXX), logged to TS queue HCLOG"
+    }
+  ]
+}

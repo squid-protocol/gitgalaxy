@@ -1116,14 +1116,14 @@ public class Driver {
     public static void main(String[] args) {
         Storage st = new Storage(2);
         Field n = Field.group(st, 0, 2);
-        Funcs.nationalSpaces(n);
+        n.putRaw(Funcs.nationalSpaces(n.length()));
         System.out.println("RAW=" + n.raw()[0] + "," + n.raw()[1]);
-        System.out.println("SPACE=[" + Funcs.displayOf(n, StandardCharsets.US_ASCII) + "]");
+        System.out.println("SPACE=[" + Funcs.displayOf(n.raw(), StandardCharsets.US_ASCII) + "]");
         n.putRaw(new byte[] {0, 'A'});
-        System.out.println("A=[" + Funcs.displayOf(n, StandardCharsets.US_ASCII) + "]");
+        System.out.println("A=[" + Funcs.displayOf(n.raw(), StandardCharsets.US_ASCII) + "]");
         n.putRaw(new byte[] {0x65, (byte) 0xE5});
         try {
-            Funcs.displayOf(n, StandardCharsets.US_ASCII);
+            Funcs.displayOf(n.raw(), StandardCharsets.US_ASCII);
         } catch (RuntimeException e) {
             System.out.println("WIDE=" + e.getClass().getSimpleName());
         }
@@ -1142,7 +1142,7 @@ public class Driver {
         encoding="utf-8",
         check=True,
     ).stdout.splitlines()  # fmt: skip
-    assert out == ["RAW=0,32", "SPACE=[ ]", "A=[A]", "WIDE=Hole"]
+    assert out == ["RAW=0,32", "SPACE=[ ]", "A=[A]", "WIDE=UnsupportedOperationException"]
 
 
 def test_a_huge_uniform_storage_image_is_built_not_spelled_out():

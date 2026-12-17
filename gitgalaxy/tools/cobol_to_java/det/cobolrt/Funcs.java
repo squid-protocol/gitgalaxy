@@ -50,23 +50,25 @@ public final class Funcs {
         return s.substring(0, j);
     }
 
-    /** MOVE SPACE to a national item: U+0020 in UTF-16BE at every position. */
+    /** MOVE SPACE to a national item of that many bytes: U+0020 in UTF-16BE at every position. */
     // [rule RT-FUNC-DISPLAY-OF]
-    public static void nationalSpaces(Field to) {
-        byte[] b = new byte[to.length()];
+    public static byte[] nationalSpaces(int length) {
+        byte[] b = new byte[length];
         for (int i = 1; i < b.length; i += 2) {
             b[i] = ' ';
         }
-        to.putRaw(b);
+        return b;
     }
 
     /** FUNCTION DISPLAY-OF with no code page argument: the item's UTF-16BE characters in the record charset. A
-     *  character it has no byte for is a Hole, not IBM's substitution character (register X86). */
+     *  character it has no byte for is refused, not IBM's substitution character (register X86). No sibling runtime
+     *  class is named here: Funcs.java compiles on its own (test_det_funcs). */
     // [rule RT-FUNC-DISPLAY-OF]
-    public static String displayOf(Field national, Charset cs) {
-        String s = new String(national.raw(), StandardCharsets.UTF_16BE);
+    public static String displayOf(byte[] national, Charset cs) {
+        String s = new String(national, StandardCharsets.UTF_16BE);
         if (!cs.newEncoder().canEncode(s)) {
-            throw new Hole("FUNCTION DISPLAY-OF: a character outside " + cs.name() + " is not modelled");
+            throw new UnsupportedOperationException(
+                    "FUNCTION DISPLAY-OF: a character outside " + cs.name() + " is not modelled");
         }
         return s;
     }

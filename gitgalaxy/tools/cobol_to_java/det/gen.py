@@ -1785,7 +1785,7 @@ class Gen:
         if name == "DISPLAY-OF" and len(args) == 1:  # #11114: no code page argument (the record charset)
             national = self.national_field(args[0])
             if national is not None:
-                return f"Funcs.displayOf({national}, CS)"
+                return f"Funcs.displayOf({national}.raw(), CS)"
         if name == "LENGTH" and len(args) == 1:
             if self.is_xml_ntext(args[0]):
                 return "BigDecimal.ZERO"
@@ -2567,7 +2567,7 @@ class Gen:
         if national is not None:
             # #11114: national spaces -- of SPACE, or of the zero-length XML-NTEXT (IBM: treated as SPACE)
             if (isinstance(src, E.Fig) and src.kind == "SPACES") or self.is_xml_ntext(src):
-                return f"Funcs.nationalSpaces({national});"
+                return f"{national}.putRaw(Funcs.nationalSpaces({national}.length()));"
             raise Untranslatable(f"MOVE to the national item {target.name}: of SPACE or XML-NTEXT only (#4272)")
         if self.float_item(target) is not None or self.float_item(src) is not None:
             return self.move_float(src, target)

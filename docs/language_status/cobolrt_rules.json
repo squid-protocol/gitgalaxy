@@ -2554,7 +2554,7 @@
   {
    "id": "RT-FUNC-DISPLAY-OF",
    "family": "FUNC",
-   "title": "FUNCTION DISPLAY-OF of a national item with no code page, and national spaces MOVEd into one; a character the record charset lacks is a Hole",
+   "title": "FUNCTION DISPLAY-OF of a national item with no code page, and national spaces MOVEd into one; a character the record charset lacks is refused",
    "methods": [
     "nationalSpaces",
     "displayOf"

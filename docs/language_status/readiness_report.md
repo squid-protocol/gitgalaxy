@@ -13,8 +13,8 @@ the charter in `definition_of_done.md`. Counts only; a level is an evidence leve
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 26 |
-| L5 mutants accounted for | 16 |
+| L4 branch coverage | 25 |
+| L5 mutants accounted for | 17 |
 
 - translated whole: 42 / 44 (95%); with holes: 2; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -245,14 +245,14 @@ era 0: 0, era 1: 4, era 2: 24, era 3: 0, era 4: 3, era none: 0
 
 | level | programs at exactly this level |
 |---|---|
-| L0 inventoried | 1 |
-| L1 translated whole | 0 |
+| L0 inventoried | 0 |
+| L1 translated whole | 1 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
 | L4 branch coverage | 5 |
 | L5 mutants accounted for | 0 |
 
-- translated whole: 5 / 6 (83%); with holes: 1; refused: 0
+- translated whole: 6 / 6 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
 - executed equivalent (L2 and above): 5 / 6
 - charter bars for L3 / L4: paragraphs 100.0%, branches 100.0%
@@ -261,16 +261,16 @@ Era evidence (programs by latest era a tell reaches):
 
 era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 
-### Rules to land (1 gap classes; top 1, the `cics_census.py blockers` order)
+### Rules to land (0 gap classes; top 0, the `cics_census.py blockers` order)
 
 | rank | rule (gap class) | makes whole alone | one rule away | touched | era mix of the alone-set |
 |---|---|---|---|---|---|
-| 1 | EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (…) is not modelled | 1 | 0 | 1 | era 4: 1 |
 
-### Proof blockers (5 programs translated whole, 5 with no proof gap; top 0 of 0 classes, `proof_blockers.py` statistics)
+### Proof blockers (6 programs translated whole, 5 with no proof gap; top 1 of 1 classes, `proof_blockers.py` statistics)
 
 | rank | what stops the proof | alone | one gap away | touched |
 |---|---|---|---|---|
+| 1 | no case | 1 | 0 | 1 |
 
 ### Missing inputs
 

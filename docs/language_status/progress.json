@@ -1,5 +1,5 @@
 {
- "commit": "2b7bc8b59",
+ "commit": "8d8880aea",
  "components": {
   "capabilities": {
    "groups": [
@@ -724,11 +724,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 5941,
-     "closed": 16,
-     "closed_caught": 3180,
-     "closed_survived": 2108,
+     "closed": 17,
+     "closed_caught": 3285,
+     "closed_survived": 2134,
      "equivalent": 2408,
-     "l5": 16,
+     "l5": 17,
      "measured": 25,
      "mutants": 28803,
      "programs": 44,
@@ -863,11 +863,11 @@
    },
    "total": {
     "caught": 16533,
-    "closed": 39,
-    "closed_caught": 7562,
-    "closed_survived": 7350,
+    "closed": 40,
+    "closed_caught": 7667,
+    "closed_survived": 7376,
     "equivalent": 8402,
-    "l5": 39,
+    "l5": 40,
     "measured": 75,
     "mutants": 92212,
     "programs": 158,
@@ -889,7 +889,7 @@
   },
   "translator": {
    "of": 158,
-   "whole": 155
+   "whole": 156
   }
  },
  "eras": {
@@ -1192,16 +1192,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T20:34:44Z",
+  "as_of": "2026-12-17T20:43:43Z",
   "core": {
-   "closed": 287,
-   "open": 15,
-   "total": 302
+   "closed": 288,
+   "open": 20,
+   "total": 308
   },
   "core_last_window": {
-   "closed": 8,
-   "net_closed": -2,
-   "opened": 10
+   "closed": 9,
+   "net_closed": -7,
+   "opened": 16
   },
   "core_milestone": {
    "closed": 51,
@@ -1316,9 +1316,9 @@
    {
     "closed": 117,
     "number": 14,
-    "open": 21,
+    "open": 22,
     "title": "Compiler call-graph comparison",
-    "total": 138
+    "total": 139
    },
    {
     "closed": 62,
@@ -1442,9 +1442,9 @@
    {
     "closed": 7,
     "number": 33,
-    "open": 6,
+    "open": 11,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
-    "total": 13
+    "total": 18
    },
    {
     "closed": 35,
@@ -1559,7 +1559,7 @@
   },
   "title_counts": {
    "cics": {
-    "closed": 149,
+    "closed": 150,
     "total": 161
    },
    "cobol": {
@@ -1591,7 +1591,7 @@
     "estate": "dbb-mortgage-application",
     "issue": "#5106",
     "kind": "refused_by_design",
-    "level": "L0",
+    "level": "L1",
     "program": "epscsmrd",
     "why": "LE condition handling and SOAP faults that no oracle can back"
    },
@@ -1626,14 +1626,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 16,
+    "l5": 17,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 26,
-     "L5": 16
+     "L4": 25,
+     "L5": 17
     },
     "netted": {
      "infeasible_netted": 157,
@@ -2092,8 +2092,8 @@
     "l4_plus_pct": 83.3,
     "l5": 0,
     "levels": {
-     "L0": 1,
-     "L1": 0,
+     "L0": 0,
+     "L1": 1,
      "L2": 0,
      "L3": 0,
      "L4": 5,
@@ -2159,7 +2159,7 @@
      "s2_without_s1": [],
      "wired_jobs": []
     },
-    "translated_whole": 5
+    "translated_whole": 6
    },
    "example-health-apis": {
     "l2_plus": 29,
@@ -2315,17 +2315,17 @@
   },
   "test_estates": {
    "cics-crucible": {
-    "l2_plus": 136,
-    "l2_plus_pct": 97.8,
-    "l4_plus": 135,
-    "l4_plus_pct": 97.1,
+    "l2_plus": 138,
+    "l2_plus_pct": 99.3,
+    "l4_plus": 138,
+    "l4_plus_pct": 99.3,
     "l5": 14,
     "levels": {
-     "L0": 2,
+     "L0": 0,
      "L1": 1,
      "L2": 0,
-     "L3": 1,
-     "L4": 121,
+     "L3": 0,
+     "L4": 124,
      "L5": 14
     },
     "netted": {
@@ -2335,7 +2335,7 @@
     },
     "programs": 139,
     "stale": 0,
-    "translated_whole": 137
+    "translated_whole": 139
    }
   },
   "total": {
@@ -2343,14 +2343,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 152,
    "l4_plus_pct": 96.2,
-   "l5": 39,
+   "l5": 40,
    "levels": {
-    "L0": 3,
-    "L1": 0,
+    "L0": 2,
+    "L1": 1,
     "L2": 1,
     "L3": 2,
-    "L4": 113,
-    "L5": 39
+    "L4": 112,
+    "L5": 40
    },
    "netted": {
     "infeasible_netted": 501,
@@ -2358,7 +2358,7 @@
     "undefined_by_ibm": 20
    },
    "programs": 158,
-   "reachable": 155,
+   "reachable": 156,
    "size": {
     "copybook_lines": 12172,
     "copybooks": 125,
@@ -2369,22 +2369,10 @@
     "program_lines": 82505
    },
    "stale": 0,
-   "translated_whole": 155,
+   "translated_whole": 156,
    "unreachable": {
-    "count": 3,
+    "count": 2,
     "kinds": {
-     "refused_by_design": {
-      "count": 1,
-      "issues": [
-       "#5106"
-      ],
-      "programs": [
-       "dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
-      ],
-      "reasons": [
-       "its 7 holes are Language Environment condition handling (CEEHDLR / CEEHDLU and the CEE3SRP recovery point, refused by the owner's 2026-10-21 ruling) and CICS web services (SOAPFAULT CREATE), which no oracle backs, plus procedure pointers (SET TO ENTRY) and national / DBCS text, breadth work no ladder program needs (#5042, #4664); owner ruling 2026-11-03: no model built on assumptions alone, the program stays at L0"
-      ]
-     },
      "source_defect": {
       "count": 2,
       "issues": [
@@ -2400,6 +2388,7 @@
      }
     },
     "stale": [
+     "dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epscsmrd.cbl",
      "dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epsmpmt.cbl",
      "zecs/Source/ZECS002.asm"
     ]

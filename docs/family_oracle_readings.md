@@ -87,6 +87,26 @@ Per-language readings that differ from the shared sentence:
 The non-Python `branch` cells in `tests/family_validity_baseline.json` were measured before this realignment and there is no
 `short_circuit` cell yet: they are rescanned per corpus (`family_oracle.py --lang X --corpus NAME --update-baseline`), not here.
 
+## `class_start` (scored per file)
+
+`family_oracle_declarations.py` (#11122). A type declaration usually encloses functions, so this family is scored per file
+against `file_data.struct_class_start`, not per function: each file scores the smaller of the parser's and the engine's
+count. Counts cannot show that a hit is the same declaration, so recall and precision are upper bounds.
+
+| family | contract status | contract | oracle reading | verdict | note |
+|---|---|---|---|---|---|
+| `class_start` | stated | The declaration of a named type (class, struct, record, interface, enum, object), or the file's compilation-unit container where that is the language's only named-entity declaration (`class_start_rule_contract.md`, corollary C1) | declarations of a named type (definitions, not forward declarations, type uses, aliases or unnamed types) | added | Python (`ast`), C, C++, C#, Go, Java, JavaScript, Kotlin, PHP, Rust and TypeScript (tree-sitter). Three points the contract does not spell out, read this way: a forward declaration and an unnamed type are not counted, a Java annotation type is, and a Go defined type that is neither struct nor interface is not. |
+
+Disagreements on the pinned crucible (v1.9.0), read against the source:
+
+| language | what differs | whose |
+|---|---|---|
+| C | the engine also counts `struct X` / `union X` used as the type of a variable, field, parameter or return value (precision 0.18) | engine |
+| C++ | one one-line `enum` the engine does not count | engine |
+| Kotlin | the engine counts declarations written inside a multi-line string (test fixtures) | engine |
+| C# | one file the grammar cannot fully parse: nine real declarations the oracle does not see | oracle |
+| Rust | declarations written inside a macro's token tree, which the grammar does not parse | oracle |
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

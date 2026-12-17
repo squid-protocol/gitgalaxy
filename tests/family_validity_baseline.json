@@ -31,6 +31,17 @@
     "recall": 0.999,
     "status": "ok"
    },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 42,
+    "n_family": 732,
+    "n_oracle": 133,
+    "pinned": true,
+    "precision": 0.182,
+    "recall": 1.0,
+    "status": "over-counts",
+    "unit": "declarations"
+   },
    "debug_prints": {
     "corpus": "language-crucible v1.9.0",
     "functions": 2599,
@@ -185,6 +196,17 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 23,
+    "n_family": 20,
+    "n_oracle": 21,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.952,
+    "status": "ok",
+    "unit": "declarations"
+   },
    "debug_prints": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1075,
@@ -316,6 +338,17 @@
     "precision": 0.941,
     "recall": 1.0,
     "status": "ok"
+   },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 44,
+    "n_family": 99,
+    "n_oracle": 90,
+    "pinned": true,
+    "precision": 0.909,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    },
    "closures": {
     "corpus": "language-crucible v1.9.0",
@@ -458,6 +491,17 @@
     "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
+   },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 71,
+    "n_family": 121,
+    "n_oracle": 121,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    },
    "closures": {
     "corpus": "language-crucible v1.9.0",
@@ -653,6 +697,17 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 17,
+    "n_family": 53,
+    "n_oracle": 53,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 802,
@@ -794,6 +849,17 @@
     "precision": 0.997,
     "recall": 1.0,
     "status": "ok"
+   },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 29,
+    "n_oracle": 29,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    },
    "closures": {
     "corpus": "language-crucible v1.9.0",
@@ -1008,6 +1074,17 @@
     "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
+   },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 36,
+    "n_family": 128,
+    "n_oracle": 113,
+    "pinned": true,
+    "precision": 0.883,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    },
    "closures": {
     "corpus": "language-crucible v1.9.0",
@@ -1273,6 +1350,17 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 38,
+    "n_family": 30,
+    "n_oracle": 30,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1722,
@@ -1414,6 +1502,17 @@
     "precision": 0.999,
     "recall": 1.0,
     "status": "ok"
+   },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 289,
+    "n_family": 538,
+    "n_oracle": 538,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    },
    "cleanup": {
     "corpus": "language-crucible v1.9.0",
@@ -1798,6 +1897,17 @@
     "precision": 0.989,
     "recall": 1.0,
     "status": "ok"
+   },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 49,
+    "n_family": 329,
+    "n_oracle": 303,
+    "pinned": true,
+    "precision": 0.921,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    },
    "closures": {
     "corpus": "language-crucible v1.9.0",
@@ -2316,6 +2426,17 @@
     "precision": 0.921,
     "recall": 0.996,
     "status": "ok"
+   },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 37,
+    "n_family": 1491,
+    "n_oracle": 1491,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    },
    "closures": {
     "corpus": "language-crucible v1.9.0",

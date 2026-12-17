@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -393,6 +393,21 @@
    "reason": "RETURN-TO-PREV-SCREEN is entered with CDEMO-TO-PROGRAM just set to 'COSGN00C', 'COMEN01C' or a CDEMO-FROM-PROGRAM that is neither SPACES nor LOW-VALUES, so both operands are false and `||` and `&&` agree"
   },
   {
+   "id": "098a895ff7",
+   "op": "CON",
+   "line": 1160,
+   "before": "f9_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read13.resp()), 9, true, false, CS);",
+   "after": "f9_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read13.resp()), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "READ-ACCTDAT-FILE: WS-RESP-CD from EXEC CICS READ UPDATE of ACCTDAT; its EVALUATE tests it against NORMAL and NOTFND and the other branch DISPLAYs it with a fixed width of 9, not the mutated one. The new argument only picks the scratch item's width (4 bytes at 9 digits, 8 at 10) before the value is read back into the long, so the two differ only for |value| >= 10^9; a CICS RESP is a small DFHRESP number.",
+   "tried": [
+    "attack-read-disabled",
+    "attack-read-notauth",
+    "attack-rewrite-invreq",
+    "attack-rewrite-nospace"
+   ]
+  },
+  {
    "id": "010617fd02",
    "op": "DEL",
    "line": 1173,
@@ -400,6 +415,21 @@
    "after": "/* Cobol.store(f390_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
    "verdict": "equivalent",
    "reason": "COBIL00C never references EIBRESP or EIBRESP2 (its commands use RESP(WS-RESP-CD) / RESP2(WS-REAS-CD)), so the store's value or absence cannot show"
+  },
+  {
+   "id": "081550f0c5",
+   "op": "CON",
+   "line": 1196,
+   "before": "f9_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp15), 9, true, false, CS);",
+   "after": "f9_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp15), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "UPDATE-ACCTDAT-FILE: WS-RESP-CD from EXEC CICS REWRITE of ACCTDAT, read by the EVALUATE that follows (NORMAL, NOTFND, WHEN OTHER) and the WHEN OTHER DISPLAY, which formats it at its own 9 digits. The new argument only picks the scratch item's width (4 bytes at 9 digits, 8 at 10) before the value is read back into the long, so the two differ only for |value| >= 10^9; a CICS RESP is a small DFHRESP number.",
+   "tried": [
+    "attack-read-disabled",
+    "attack-read-notauth",
+    "attack-rewrite-invreq",
+    "attack-rewrite-nospace"
+   ]
   },
   {
    "id": "0af840d00e",

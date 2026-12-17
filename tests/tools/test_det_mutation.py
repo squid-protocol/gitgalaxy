@@ -558,16 +558,18 @@ def test_updcust_non_digit_mutants_are_undefined_by_ibm():
     assert not [s for s in ledger if s["verdict"] == "case-gap"]
 
 
-def test_tranadd_survivors_are_all_stated_and_none_is_a_gap():
-    """#5862: COTRN02C's committed survivors are all stated `equivalent` / `unreachable` with a reason, so the case is L5."""
+@pytest.mark.parametrize(("case", "at_least"), [("carddemo-tranadd", 36), ("carddemo-billpay", 53)])
+def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
+    """#5862, #11193: COTRN02C's and COBIL00C's committed survivors are all stated `equivalent` / `unreachable` with a
+    reason, so the cases are L5."""
     import json
 
-    survivors = json.loads((dm.CASES / "det_mutation_survivors" / "carddemo-tranadd.json").read_text())["survivors"]
-    assert len(survivors) >= 36
+    survivors = json.loads((dm.CASES / "det_mutation_survivors" / f"{case}.json").read_text())["survivors"]
+    assert len(survivors) >= at_least
     assert {s["verdict"] for s in survivors} <= set(dm.ACCOUNTED)
     assert all(s["reason"].strip() for s in survivors)
     # #11193: a re-run can bring in a survivor nothing states; the file alone does not show that
-    survived = dm.load()["carddemo-tranadd"]["survived"]
+    survived = dm.load()[case]["survived"]
     assert {m["id"] for m in survived} <= {s["id"] for s in survivors}
 
 

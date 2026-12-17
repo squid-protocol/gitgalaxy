@@ -569,9 +569,14 @@ def equivalence_target(case: str) -> Target:
         "oracle": {"paths": list(ORACLE), "exclude": []},
         "generator": {"paths": list(GENERATOR), "exclude": ["*/__pycache__/*"]},
     }  # fmt: skip
+    pinned = {"name": corpus, "ref": _corpus_refs().get(corpus, "")}
+    import det_port  # noqa: PLC0415 -- it is also the module that translates what is borrowed
+
+    if others := det_port.borrowed_corpora(data):  # #11192: their pins too (added only when the case borrows)
+        pinned["borrowed"] = {name: _corpus_refs().get(name, "") for name in others}
     return Target(key=case, kind=data.get("kind", "batch"), case=case, program=data["program"].upper(),
                   record=CASES / case / RECORD_NAME, port_dir=CASES / port_case / "port", specs=specs,
-                  corpus={"name": corpus, "ref": _corpus_refs().get(corpus, "")}, db2=bool(data.get("db2")),
+                  corpus=pinned, db2=bool(data.get("db2")),
                   ims=bool(data.get("ims")), programs=bool(data.get("programs")))  # fmt: skip
 
 

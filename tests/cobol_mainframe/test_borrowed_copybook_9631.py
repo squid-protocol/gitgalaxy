@@ -1,6 +1,6 @@
-"""#9631: a case that borrows a copybook from another corpus (evidence policy section 11, register X81), and the two
-things its LINKed program needs: a load module name that is not its PROGRAM-ID, and a record the engine's scan of the
-estate cannot lay out."""
+"""#9631, #11192: a case that borrows from another corpus (evidence policy section 11, register X81), and what its
+LINKed programs need: a load module name that is not its PROGRAM-ID, a record the engine's scan of the estate cannot lay
+out, and a translation against the project of the corpus they come from."""
 
 from __future__ import annotations
 
@@ -14,8 +14,10 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tests" / "tools"))
-import det_survey  # noqa: E402  (bare import: tests/ has no __init__.py)
+import det_port  # noqa: E402  (bare import: tests/ has no __init__.py)
+import det_survey  # noqa: E402
 import equivalence_cics  # noqa: E402
+import evidence  # noqa: E402
 import evidence_report as er  # noqa: E402
 import ladder_exclusions as lx  # noqa: E402
 
@@ -24,8 +26,94 @@ from gitgalaxy.tools.cobol_to_java.det.layout import Item  # noqa: E402
 
 # the owner's rulings: a new borrow needs one, and a line here
 RULED = {"health-hcprestw": ["../cics-genapp/base/src"]}
+RULED_SOURCES = {
+    "health-hcprestw": [f"../cics-genapp/base/src/{name}.cbl" for name in ("lgucdb01", "lgucvs01", "lgstsq")]
+}
 # the same for the ladder's translation survey (#11170)
 RULED_SURVEY = {("example-health-apis", "hcp1bu01.cbl"): ("../cics-genapp/base/src",)}
+
+
+def _outside(path: str) -> bool:
+    return ".." in Path(path).parts or Path(path).is_absolute()
+
+
+def test_only_the_ruled_cases_borrow_program_source():
+    borrows = {}
+    for path in sorted((REPO / "tests" / "equivalence").glob("*/case.json")):
+        case = json.loads(path.read_text(encoding="utf-8"))
+        sources = [e.get("program_source", "") for e in (case, *case.get("programs", []))]
+        out = [s for s in (*sources, *case.get("subprograms", [])) if _outside(s)]
+        if out:
+            borrows[path.parent.name] = out
+    assert borrows == RULED_SOURCES
+
+
+@pytest.mark.parametrize(
+    "path, other",
+    [
+        ("../other/base/src/p.cbl", ("other", "base/src/p.cbl")),
+        ("../other/lib", ("other", "lib")),
+        ("src/p.cbl", None),
+        ("@case/p.cbl", None),
+        ("../p.cbl", None),
+        ("", None),
+    ],
+)
+def test_only_a_sibling_corpus_path_is_borrowed(tmp_path, path, other):
+    got = det_port.borrowed(tmp_path / "estate", path)
+    assert got == (None if other is None else (tmp_path / other[0], other[1]))
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"programs": [{"program": "A", "program_source": "../b/a.cbl"}]},
+        {"subprograms": ["../b/a.cbl", "src/b.cbl"]},  # a subprogram is named by its path alone
+    ],
+)
+def test_every_borrowed_corpus_of_a_case_is_named_once(extra):
+    case = {
+        "program": "MAIN",
+        "program_source": "src/main.cbl",
+        "copy_dirs": ["src", "../a/copy", "../b/copy"],
+        "db2": {"include_dirs": ["../c/include"]},
+    }
+    assert det_port.borrowed_corpora({**case, **extra}) == ["a", "b", "c"]
+    assert det_port.borrowed_corpora({"program": "MAIN", "program_source": "src/main.cbl", "copy_dirs": ["src"]}) == []
+
+
+def _java(root: Path, rel: str, text: str) -> Path:
+    path = root / "src/main/java" / det_port.PKG_DIR / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_a_borrowed_programs_classes_come_with_what_they_name_in_turn(tmp_path):
+    owner, home, port = tmp_path / "owner", tmp_path / "home", tmp_path / "port"
+    _java(owner, "repository/ARepo.java", "class ARepo { AnEntity find(); }")
+    _java(owner, "entity/AnEntity.java", "class AnEntity { AShared key; }")
+    _java(owner, "dto/AShared.java", "class AShared {}")
+    _java(owner, "entity/Unused.java", "class Unused {}")
+    _java(home, "dto/AShared.java", "class AShared {}")  # the home project's own, identical
+    det_port._lend_classes(home, owner, ["ARepo repo;"], port)
+    lent = sorted(p.relative_to(port).as_posix() for p in port.rglob("*.java"))
+    assert lent == ["entity/AnEntity.java", "repository/ARepo.java"]
+
+
+def test_a_borrowed_class_that_differs_from_the_homes_is_refused_not_overwritten(tmp_path):
+    owner, home, port = tmp_path / "owner", tmp_path / "home", tmp_path / "port"
+    _java(owner, "entity/AnEntity.java", "class AnEntity { int a; }")
+    mine = _java(home, "entity/AnEntity.java", "class AnEntity { int b; }")
+    with pytest.raises(ValueError, match="AnEntity"):
+        det_port._lend_classes(home, owner, ["AnEntity e;"], port)
+    assert mine.read_text(encoding="utf-8") == "class AnEntity { int b; }" and not list(port.rglob("*.java"))
+
+
+def test_a_borrowed_corpus_pin_is_part_of_the_evidence_target_and_only_of_a_case_that_borrows():
+    pinned = evidence.equivalence_target("health-hcprestw").corpus
+    assert pinned["borrowed"] == {"cics-genapp": evidence._corpus_refs()["cics-genapp"]}
+    assert "borrowed" not in evidence.equivalence_target("health-hctrestw").corpus
 
 
 def test_only_the_ruled_cases_borrow_and_the_borrowed_library_is_searched_last():
@@ -33,7 +121,7 @@ def test_only_the_ruled_cases_borrow_and_the_borrowed_library_is_searched_last()
     for path in sorted((REPO / "tests" / "equivalence").glob("*/case.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
         for dirs in (case.get("copy_dirs", []), (case.get("db2") or {}).get("include_dirs", [])):
-            out = [d for d in dirs if ".." in Path(d).parts or Path(d).is_absolute()]
+            out = [d for d in dirs if _outside(d)]
             if out:
                 assert dirs[-len(out) :] == out, f"{path.parent.name}: the estate's own members must win"
                 borrows.setdefault(path.parent.name, []).extend(out)
@@ -109,15 +197,15 @@ def test_an_estate_member_or_a_different_name_is_still_refused(tmp_path, member)
         _layouts(root).apply(records, lines)
 
 
-def test_hcprestw_and_hcmrestw_are_held_below_l4_whatever_their_own_coverage_reaches(monkeypatch):
-    """Policy sections 11 and 4: the report says L3 even when every bar of its own is met; no other program is held."""
+def test_only_hcmrestw_is_held_below_l4_whatever_its_own_coverage_reaches(monkeypatch):
+    """Policy section 4: the report says L3 even when every bar of its own is met; no other program is held."""
     estate = "example-health-apis"
     monkeypatch.setattr(er, "level_of", lambda p, bars: ("L4", []))
     monkeypatch.setattr(
         er.pb, "equivalence_runs", dict
     )  # no level is computed from them here, and reading them is slow
     monkeypatch.setattr(er.pb, "ledger_linked", lambda cases: {})
-    # the two rows under test, built here: the estate's report is generated, git-ignored and absent in test CI
+    # the rows under test, built here: the estate's report is generated, git-ignored and absent in test CI
     row = {"statements": 1, "translated": 1, "holes": []}
     measured = {
         "survey": {},
@@ -125,10 +213,10 @@ def test_hcprestw_and_hcmrestw_are_held_below_l4_whatever_their_own_coverage_rea
     }
     built = er.build(measured, estate, {"paragraphs": 100, "branches": 100})
     rows = {Path(p["program"]).stem: p for p in built["programs"]}
-    assert rows["HCPRESTW"]["level"] == "L3" and "LGUCDB01" in rows["HCPRESTW"]["next"][0]
+    assert rows["HCPRESTW"]["level"] == "L4"
     assert rows["HCMRESTW"]["level"] == "L3" and "HCM1BA01" in rows["HCMRESTW"]["next"][0]
     assert rows["HCTRESTW"]["level"] == "L4"
 
 
 def test_the_cap_never_raises_a_level():
-    assert er.capped("example-health-apis", "x/HCPRESTW.cbl", "L1", ["a case"]) == ("L1", ["a case"])
+    assert er.capped("example-health-apis", "x/HCMRESTW.cbl", "L1", ["a case"]) == ("L1", ["a case"])

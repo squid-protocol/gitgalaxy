@@ -857,7 +857,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
-        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !((gu || gn || is_gnp) && !has_uv(s, k)) && !(is && !s[i].path)) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is && i == k - 1)))
+        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !((gu || gn || is_gnp) && !has_uv(s, k)) && !is) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is && i == k - 1)))
             refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
     }
 }

@@ -2400,12 +2400,12 @@
    "test": {
     "corpus": "language-crucible v1.9.0",
     "functions": 6274,
-    "n_family": 140,
+    "n_family": 0,
     "n_oracle": 0,
     "pinned": true,
-    "precision": 0.0,
+    "precision": null,
     "recall": null,
-    "status": "over-counts"
+    "status": "no-instances"
    },
    "thread_sleeps": {
     "corpus": "language-crucible v1.9.0",

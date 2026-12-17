@@ -1,0 +1,125 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWWHL",
+  "program_source": "cases/ghost-tasks/gt-web-write-header/src/GTWWHL.cbl",
+  "copy_dirs": [],
+  "transid": "GT90",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible ghost-tasks / gt-web-write-header (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB WRITE HTTPHEADER with zero or negative lengths, then WEB SEND (X37, X38); one request per scenario. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "valid",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/wh",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "1"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 1: the header is written (NORMAL), nothing is logged, 200 is sent"
+    },
+    {
+      "name": "name-zero",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/wh",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "2"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 2: NAMELENGTH 0 is LENGERR RESP2 35; logged to GTWHLOG, then 200"
+    },
+    {
+      "name": "name-negative",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/wh",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "3"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 3: NAMELENGTH -1 is LENGERR RESP2 35"
+    },
+    {
+      "name": "value-zero",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/wh",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "4"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 4: VALUELENGTH 0 is LENGERR RESP2 55"
+    },
+    {
+      "name": "value-negative",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/wh",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "5"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 5: VALUELENGTH -1 is LENGERR RESP2 55"
+    }
+  ]
+}

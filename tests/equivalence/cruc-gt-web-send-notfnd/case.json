@@ -1,0 +1,59 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWNFS",
+  "program_source": "cases/ghost-tasks/gt-web-send-notfnd/src/GTWNFS.cbl",
+  "copy_dirs": [],
+  "transid": "GT89",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible ghost-tasks / gt-web-send-notfnd (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB SEND DOCTOKEN of a created and of a never-created document (X37, X38); one request per scenario. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "created",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/nf",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "1"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 1: DOCUMENT CREATE, then WEB SEND DOCTOKEN is NORMAL and nothing else is sent"
+    },
+    {
+      "name": "never-created",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/nf",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "2"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 2: the DOCTOKEN was never created, NOTFND RESP2 1; logged to GTNFLOG, then 404 is sent FROM"
+    }
+  ]
+}

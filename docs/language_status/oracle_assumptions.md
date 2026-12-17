@@ -2981,6 +2981,10 @@ The length READQ TS returns on ITEMERR or QIDERR is not documented, so it is not
   its 7 bytes (`rate-three-places`); 717:true only through a zero-length INSPECT of `OVERDRI` (`overdraft-missing`, "length of
   OVERDRI out of bounds: 0"). Owner ruling 2026-10-29: undefined by IBM (family U), so BNK1CAC stays at L3 by name. 437:true is
   not one of them: it is taken since #6940 (DEEDIT with no digit left, X26).
+- **CBACT04C with an empty PARM: undefined by IBM, neither refused nor followed (owner ruling 2026-12-17, o545, #11193).**
+  With `PARM-LENGTH` 0 the STRING into `TRAN-ID` reads `PARM-DATE` past the data passed to the program. cobc yields
+  whatever the driver's storage holds (mostly NULs), the det port spaces; neither is claimed, and the input stays out of
+  `carddemo-intcalc`. The one det-port mutant it alone shows, `8b0eeee56a`, is stated `undefined-by-ibm`.
 
 ### X9. Named counters — MATCHED
 - GET COUNTER returns the counter's value and then adds one (IBM CICS TS, GET COUNTER, ibm.com/docs/en/cics-ts/6.x?topic=summary-get-counter-get-dcounter); a counter the region does not

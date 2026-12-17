@@ -3045,6 +3045,26 @@ def test_command_code_l_before_the_last_ssa_of_a_gnp_that_has_read_under_its_par
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
+# #4893: L before the last SSA of a GN / GNP beside U / V is refused by name on both runtimes. It is a stated boundary, not a
+# gap a fixture could fill: a GN's mid-SSA L is modelled only from the start of the database, where no position exists for U / V
+# to take, and a GNP's only with position at the parent itself, where no level of the call is one the position is on.
+@E2E
+@pytest.mark.parametrize("fn, ssas", [("GNP", "C-EL S-SKU"), ("GNP", "C-EL S-SKV"), ("GN", "C-EL S-SKU")])
+def test_command_code_l_before_u_v_on_a_gn_or_gnp_is_refused_by_name_on_both_runtimes(tmp_path, fn, ssas):
+    why = "the command code L other than"
+
+    def edit(s: str) -> str:
+        s = _appended([("GU", "C-DQ", "IOA", "SHOW1", ""), (fn, ssas, "IOA", "SHOW1", "")])(s)
+        s = _swap("       LINKAGE SECTION.", CUV_LOW_ITEMS + "       LINKAGE SECTION.")(s)
+        return _swap("       LINKAGE SECTION.", L_MID_SSAS + "       LINKAGE SECTION.")(s)
+
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s

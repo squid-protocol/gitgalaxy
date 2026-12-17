@@ -6371,7 +6371,7 @@
     },
     "html/jquery_test_fixtures": {
       "Average Risk Exposures": {
-        "API Exposure": "4.83%",
+        "API Exposure": "4.82%",
         "Cognitive Load Exposure": "6.57%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
@@ -6500,7 +6500,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "0.0%",
-        "Error & Exception Exposure": "21.18%",
+        "Error & Exception Exposure": "22.9%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "25.0%",
         "Specification Exposure": "0.0%",

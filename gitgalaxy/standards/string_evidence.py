@@ -59,7 +59,7 @@ LITERAL_SHIELD_LANGS: frozenset[str] = frozenset(
         # batch 2 (2026-11-30), tree-sitter agreement
         "ada", "cobol", "css", "fortran", "hcl", "yaml",
         # batch 2, no usable tree-sitter oracle (owner 2026-11-30, policy (a): traps + a 30-literal hand read)
-        "abap", "acs", "assembly", "bms", "crystal", "db2_sql", "dockerfile", "hlasm", "jcl", "livecode", "makefile", "nim", "nix",
+        "abap", "acs", "assembly", "bms", "crystal", "db2_sql", "dockerfile", "hlasm", "html", "jcl", "livecode", "makefile", "nim", "nix",
         "pli", "postgresql", "rexx", "sqlite", "tcl", "yacc", "zscript",
     }
 )  # fmt: skip
@@ -108,6 +108,14 @@ READS_STRINGS_RULES: dict[tuple[str, str], str] = {
         "regex_execution",
     ): 'a `"..."\\.r` regex is a string literal followed by `.r`; the match begins at the quote',
     ("typescript", "ui_framework"): "the `'use client'` / `'use server'` directive is a string literal",
+    (
+        "html",
+        "panics_and_aborts",
+    ): 'an inline handler value (`onclick="window.close()"`) is JavaScript code; the match sits inside the attribute value',
+    (
+        "html",
+        "thread_sleeps",
+    ): 'an inline handler value (`onclick="setTimeout(f, 1)"`) is JavaScript code; the match sits inside the attribute value',
     ("elixir", "regex_execution"): "the `~r/.../` sigil is the regex literal; the match begins at the `~r`",
     (
         "julia",

@@ -2278,9 +2278,9 @@
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0.0,
-      "html/cpython_jinja/download.html": 6.318,
-      "html/cpython_jinja/layout.html": 8.086,
-      "html/cpython_jinja/search.html": 5.456
+      "html/cpython_jinja/download.html": 6.14,
+      "html/cpython_jinja/layout.html": 7.937,
+      "html/cpython_jinja/search.html": 5.289
     },
     "html/html5_boilerplate": {
       "html/html5_boilerplate/LICENSE.txt": 0.0,
@@ -2294,7 +2294,7 @@
       "html/jquery_test_fixtures/csp-nonce.html": 4.186,
       "html/jquery_test_fixtures/iframe.html": 2.942,
       "html/jquery_test_fixtures/name.html": 4.607,
-      "html/jquery_test_fixtures/qunit-fixture.html": 6.792,
+      "html/jquery_test_fixtures/qunit-fixture.html": 5.829,
       "html/jquery_test_fixtures/table.html": 4.431,
       "html/jquery_test_fixtures/trusted-html.html": 5.374
     },
@@ -2318,7 +2318,7 @@
     },
     "html/polyglot_odoo": {
       "html/polyglot_odoo/LICENSE.txt": 0.0,
-      "html/polyglot_odoo/database_manager.qweb.html": 6.752
+      "html/polyglot_odoo/database_manager.qweb.html": 6.136
     },
     "html/polyglot_vscode": {
       "html/polyglot_vscode/LICENSE.txt": 0.0,
@@ -2328,7 +2328,7 @@
       "html/revealjs_decks/500-slides.html": 3.347,
       "html/revealjs_decks/auto-animate.html": 4.461,
       "html/revealjs_decks/barebones.html": 3.955,
-      "html/revealjs_decks/demo.html": 4.835,
+      "html/revealjs_decks/demo.html": 4.83,
       "html/revealjs_decks/math.html": 2.885
     },
     "html/threejs_shader_examples": {
@@ -2344,7 +2344,7 @@
       "html/vscode_webviews/github_auth_media_index.html": 6.234,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.057,
       "html/vscode_webviews/webview_pre_index.html": 2.923,
-      "html/vscode_webviews/workbench.html": 5.704
+      "html/vscode_webviews/workbench.html": 4.606
     },
     "html/wordpress_blocks": {
       "html/wordpress_blocks/LICENSE.txt": 0.0,

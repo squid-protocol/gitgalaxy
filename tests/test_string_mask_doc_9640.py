@@ -32,7 +32,7 @@ READS_STRING = frozenset("apex c cpp dart groovy kotlin objective-c php scala so
 # document through another form (a block, a docstring, a `description` key, a label), not through `@param`.
 OTHER_DOC_FORM = frozenset(
     (
-        "abap cobol crystal csharp dockerfile elixir embedded_python erlang fsharp go hcl hlasm java javascript julia "
+        "abap cobol crystal csharp dockerfile elixir embedded_python erlang fsharp go hcl hlasm html java javascript julia "
         "livecode lua makefile nim ocaml perl pli powershell python r rexx rust swift yaml zig"
     ).split()
 )

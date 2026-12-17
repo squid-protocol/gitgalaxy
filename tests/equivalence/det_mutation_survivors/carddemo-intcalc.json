@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -24,6 +24,48 @@
    ]
   },
   {
+   "id": "4288d00b77",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT04C's initial FD-XREFFILE-REC storage; a successful READ fills the whole record, and a failed READ abends before anything reads it",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "ccb7ca9bda",
+   "op": "LIT",
+   "line": 75,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT04C's initial FD-TRANFILE-REC storage; WRITE FROM TRAN-RECORD moves all 350 bytes over it before each write",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
    "id": "6afaed65d6",
    "op": "LIT",
    "line": 78,
@@ -33,6 +75,69 @@
    "reason": "every read of image byte(s) [0] of s_TRANFILE_STATUS follows a top-level Cobol.store in its own method (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "76d35193f8",
+   "op": "LIT",
+   "line": 94,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT04C's initial TRAN-RECORD storage; the byte is in TRAN-ORIG-TS, which 1300-B-WRITE-TX moves a timestamp into before every WRITE",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "9842e7ea32",
+   "op": "CON",
+   "line": 209,
+   "before": "private final Field f120_DB2_MIN = Field.alphanumeric(s_DB2_FORMAT_TS, 14, 2, false);",
+   "after": "private final Field f120_DB2_MIN = Field.alphanumeric(s_DB2_FORMAT_TS, 14, 3, false);",
+   "verdict": "equivalent",
+   "reason": "DB2-MIN grows from 2 to 3 bytes; the third byte is DB2-DOT-2, which is moved after DB2-MIN and overwrites it",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "9b66600274",
+   "op": "CON",
+   "line": 239,
+   "before": "return Cobol.text(Field.alphanumeric(s, 0, 16, false), CS);",
+   "after": "return Cobol.text(Field.alphanumeric(s, 1, 16, false), CS);",
+   "verdict": "unreachable",
+   "reason": "this offset is in the repository key of a primary-key lookup of XREFFILE; CBACT04C reads XREFFILE only by its alternate key",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
    ]
   },
   {
@@ -57,6 +162,73 @@
    "reason": "every read of s_COBOL_TS's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "a3932067b5",
+   "op": "CON",
+   "line": 324,
+   "before": "perform(0, 22);",
+   "after": "perform(1, 22);",
+   "verdict": "unreachable",
+   "reason": "CBACT04C runs as a JCL step, which enters through runBatch; runProgram, the entry with no JCL, is never called by the step",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "f93124fa95",
+   "op": "AOR",
+   "line": 345,
+   "before": "System.arraycopy(parmText, 0, s_EXTERNAL_PARMS.bytes, 2, Math.min(parmText.length, s_EXTERNAL_PARMS.bytes.length - 2));",
+   "after": "System.arraycopy(parmText, 0, s_EXTERNAL_PARMS.bytes, 2, Math.min(parmText.length, s_EXTERNAL_PARMS.bytes.length + 2));",
+   "verdict": "undefined-by-ibm",
+   "reason": "the copy of the PARM into EXTERNAL-PARMS is bounded differently only for a PARM longer than PARM-DATE, which is a reference past the item",
+   "undefined": {
+    "item": "PARM-DATE PIC X(10) (CBACT04C EXTERNAL-PARMS)",
+    "input": "over-long PARM of 16 characters `2022071800ABCDEF` (reference past the item)"
+   },
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "f599cef95f",
+   "op": "CON",
+   "line": 347,
+   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
+   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 1, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
+   "verdict": "equivalent",
+   "reason": "XREFFILE's primary key offset moves from 0 to 1; CBACT04C reads the file only by the alternate key at offset 25 and never writes it",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
    ]
   },
   {
@@ -120,6 +292,27 @@
    ]
   },
   {
+   "id": "5a9eb37bb2",
+   "op": "LIT",
+   "line": 392,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "the dispatcher's default arm: CBACT04C only performs paragraph numbers that have a case label, so its message is never built",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
    "id": "bf59c18f12",
    "op": "ROR",
    "line": 393,
@@ -153,6 +346,258 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8d143efc03",
+   "op": "BDM",
+   "line": 420,
+   "before": "f132_WS_RECORD_COUNT = Cobol.zoned(f132_WS_RECORD_COUNT.add(t1), 9, 0, false, false, CS);",
+   "after": "f132_WS_RECORD_COUNT = Cobol.zoned(f132_WS_RECORD_COUNT.subtract(t1), 9, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RECORD-COUNT is only added to; no statement reads or displays it",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "be6d242e7d",
+   "op": "DEL",
+   "line": 532,
+   "before": "f97_APPL_RESULT = 12L;",
+   "after": "/* f97_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "the failed OPEN of XREFFILE leaves APPL-RESULT 8 instead of 12; CBACT04C only tests it for AOK (0) and EOF (16), so both values abend alike",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "730a325f92",
+   "op": "DEL",
+   "line": 618,
+   "before": "f97_APPL_RESULT = 8L;",
+   "after": "/* f97_APPL_RESULT = 8L; */",
+   "verdict": "equivalent",
+   "reason": "the MOVE 8 TO APPL-RESULT before the OPEN of TRANSACT: both arms of the status IF that follows assign APPL-RESULT again before APPL-AOK is tested",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "b5eebec6bc",
+   "op": "DEL",
+   "line": 628,
+   "before": "f97_APPL_RESULT = 12L;",
+   "after": "/* f97_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "the failed OPEN of TRANSACT leaves APPL-RESULT 8 instead of 12; CBACT04C only tests it for AOK (0) and EOF (16), so both values abend alike",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "0a259f59b8",
+   "op": "CON",
+   "line": 725,
+   "before": "perform(21, 21);",
+   "after": "perform(21, 22);",
+   "verdict": "equivalent",
+   "reason": "CBACT04C's PERFORM of 9999-ABEND-PROGRAM is widened by one: the abend ends the run inside it, so the range end is never tested (paragraph 7)",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "29cdd39887",
+   "op": "CON",
+   "line": 878,
+   "before": "perform(21, 21);",
+   "after": "perform(21, 22);",
+   "verdict": "equivalent",
+   "reason": "CBACT04C's PERFORM of 9999-ABEND-PROGRAM is widened by one: the abend ends the run inside it, so the range end is never tested (paragraph 11)",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "db5915a8a4",
+   "op": "CON",
+   "line": 895,
+   "before": "return 13;",
+   "after": "return 14;",
+   "verdict": "equivalent",
+   "reason": "CBACT04C's paragraph 12 is only performed on its own (PERFORM n THRU n), so the PERFORM returns before the next-paragraph number is used",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "80740c131d",
+   "op": "DEL",
+   "line": 920,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, f78_TRAN_MERCHANT_CITY, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f78_TRAN_MERCHANT_CITY, CS); */",
+   "verdict": "equivalent",
+   "reason": "TRAN-MERCHANT-CITY already holds spaces from TRAN-RECORD's initial image, and this MOVE SPACES is its only writer",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "f7d3aac939",
+   "op": "DEL",
+   "line": 980,
+   "before": "f97_APPL_RESULT = 12L;",
+   "after": "/* f97_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "the failed CLOSE of TCATBALF leaves APPL-RESULT 8 instead of 12; CBACT04C only tests it for AOK (0) and EOF (16), so both values abend alike",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "31134d1331",
+   "op": "DEL",
+   "line": 1034,
+   "before": "f97_APPL_RESULT = 8L;",
+   "after": "/* f97_APPL_RESULT = 8L; */",
+   "verdict": "equivalent",
+   "reason": "the MOVE 8 TO APPL-RESULT before the CLOSE of DISCGRP: both arms of the status IF that follows assign APPL-RESULT again before APPL-AOK is tested",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "5ccd254085",
+   "op": "DEL",
+   "line": 1044,
+   "before": "f97_APPL_RESULT = 12L;",
+   "after": "/* f97_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "the failed CLOSE of DISCGRP leaves APPL-RESULT 8 instead of 12; CBACT04C only tests it for AOK (0) and EOF (16), so both values abend alike",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "7e8e8d5d59",
+   "op": "CON",
+   "line": 1060,
+   "before": "return 18;",
+   "after": "return 19;",
+   "verdict": "equivalent",
+   "reason": "CBACT04C's paragraph 17 is only performed on its own (PERFORM n THRU n), so the PERFORM returns before the next-paragraph number is used",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "discgrp-read-21",
+    "discgrp-read-22",
+    "discgrp-read-24",
+    "long-parm",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
    ]
   }
  ]

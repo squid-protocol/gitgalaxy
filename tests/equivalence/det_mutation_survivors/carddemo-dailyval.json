@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -21,6 +21,40 @@
    "reason": "image byte(s) [0] of s_FD_TRANFILE_REC lie in no item the program names (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "e1cfe65482",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBTRN01C's initial FD-TRAN-RECORD storage; READ fills the whole record before it is moved or displayed",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "998d1f31d0",
+   "op": "LIT",
+   "line": 74,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBTRN01C's initial FD-CUSTFILE-REC storage; CBTRN01C opens and closes CUSTFILE and never reads or displays the record",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
    ]
   },
   {
@@ -45,6 +79,159 @@
    "reason": "image byte(s) [300] of s_TRAN_RECORD lie in no item the program names (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "68d1fca243",
+   "op": "LIT",
+   "line": 117,
+   "before": "\"MDAwMA==\"));",
+   "after": "\"XDAwMA==\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBTRN01C's initial IO-STATUS-04 storage; both branches of Z-DISPLAY-IO-STATUS write all four bytes before the DISPLAY",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "5451a46aa2",
+   "op": "CON",
+   "line": 230,
+   "before": "return Cobol.text(Field.alphanumeric(s, 0, 16, false), CS);",
+   "after": "return Cobol.text(Field.alphanumeric(s, 0, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "this length is in the repository key of a keyed lookup of CARDFILE; CBTRN01C opens and closes the file and never reads it",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "06f67aa41a",
+   "op": "DEL",
+   "line": 284,
+   "before": "System.arraycopy(IMAGE_s_TWO_BYTES_BINARY, 0, s_TWO_BYTES_BINARY.bytes, 0, IMAGE_s_TWO_BYTES_BINARY.length);",
+   "after": "/* System.arraycopy(IMAGE_s_TWO_BYTES_BINARY, 0, s_TWO_BYTES_BINARY.bytes, 0, IMAGE_s_TWO_BYTES_BINARY.length); */",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-BINARY loses its initial image; MOVE 0 writes both bytes before either is read",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "87d74ab4d6",
+   "op": "LIT",
+   "line": 290,
+   "before": "f40_CUST_MIDDLE_NAME = \"                         \";",
+   "after": "f40_CUST_MIDDLE_NAME = \"X                        \";",
+   "verdict": "equivalent",
+   "reason": "the initial value of CBTRN01C's CUST-MIDDLE-NAME: no statement reads this item",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "98ed8340ae",
+   "op": "LIT",
+   "line": 295,
+   "before": "f45_CUST_ADDR_STATE_CD = \"  \";",
+   "after": "f45_CUST_ADDR_STATE_CD = \"X \";",
+   "verdict": "equivalent",
+   "reason": "the initial value of CBTRN01C's CUST-ADDR-STATE-CD: no statement reads this item",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "60f509c9af",
+   "op": "LIT",
+   "line": 321,
+   "before": "f106_TRAN_MERCHANT_ZIP = \"          \";",
+   "after": "f106_TRAN_MERCHANT_ZIP = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "the initial value of CBTRN01C's TRAN-MERCHANT-ZIP: no statement reads this item",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "334a5fd67f",
+   "op": "LIT",
+   "line": 322,
+   "before": "f107_TRAN_CARD_NUM = \"                \";",
+   "after": "f107_TRAN_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "the initial value of CBTRN01C's TRAN-CARD-NUM: no statement reads this item",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "f983622e7e",
+   "op": "CON",
+   "line": 358,
+   "before": "CUSTOMER_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "after": "CUSTOMER_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 1, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "verdict": "equivalent",
+   "reason": "CUSTFILE's key offset moves from 0 to 1; CBTRN01C opens and closes the file and never reads it by key",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "eda6bb9dc1",
+   "op": "CON",
+   "line": 359,
+   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
+   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 1, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
+   "verdict": "equivalent",
+   "reason": "XREFFILE's declared key offset moves from 0 to 1; the keyed READ passes offset 0, which then no longer takes the key shortcut and finds the same record by its bytes",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
    ]
   },
   {
@@ -153,6 +340,261 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "f5800ddebc",
+   "op": "CON",
+   "line": 431,
+   "before": "f129_WS_XREF_READ_STATUS = Cobol.zoned(D0, 4, 0, false, false, CS);",
+   "after": "f129_WS_XREF_READ_STATUS = Cobol.zoned(D0, 5, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-XREF-READ-STATUS is stored as 0 in 5 digits instead of 4: the same value, and it is only compared with 0",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "5f18e23f83",
+   "op": "CON",
+   "line": 534,
+   "before": "f129_WS_XREF_READ_STATUS = Cobol.zoned(D4, 4, 0, false, false, CS);",
+   "after": "f129_WS_XREF_READ_STATUS = Cobol.zoned(D4, 5, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-XREF-READ-STATUS is stored as 4 in 5 digits instead of 4: the same value, and it is only compared with 0",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "ace2102ded",
+   "op": "CON",
+   "line": 569,
+   "before": "return 4;",
+   "after": "return 5;",
+   "verdict": "equivalent",
+   "reason": "CBTRN01C's paragraph 3 is only performed on its own (PERFORM n THRU n), so the PERFORM returns before the next-paragraph number is used",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "ca5b16d509",
+   "op": "LIT",
+   "line": 609,
+   "before": "String st5 = CUSTOMER_FILE.open(\"INPUT\");",
+   "after": "String st5 = CUSTOMER_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBTRN01C opens CUSTFILE, a VSAM file held in a repository; that store's open takes the mode and never reads it, so the status is the same",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "852640edae",
+   "op": "CON",
+   "line": 761,
+   "before": "return 10;",
+   "after": "return 11;",
+   "verdict": "equivalent",
+   "reason": "CBTRN01C's paragraph 9 is only performed on its own (PERFORM n THRU n), so the PERFORM returns before the next-paragraph number is used",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "48f6a1c8f1",
+   "op": "BDM",
+   "line": 767,
+   "before": "BigDecimal v10 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v10 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBTRN01C's CLOSE paragraph, 8 plus zero and 8 minus zero are the same value",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "9b0f24d93a",
+   "op": "BDM",
+   "line": 800,
+   "before": "BigDecimal v12 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v12 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBTRN01C's CLOSE paragraph, 8 plus zero and 8 minus zero are the same value",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "8695b912bd",
+   "op": "CON",
+   "line": 827,
+   "before": "return 12;",
+   "after": "return 13;",
+   "verdict": "equivalent",
+   "reason": "CBTRN01C's paragraph 11 is only performed on its own (PERFORM n THRU n), so the PERFORM returns before the next-paragraph number is used",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "fc066a0063",
+   "op": "BDM",
+   "line": 833,
+   "before": "BigDecimal v14 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v14 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBTRN01C's CLOSE paragraph, 8 plus zero and 8 minus zero are the same value",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "43bda0d4ba",
+   "op": "DEL",
+   "line": 834,
+   "before": "f124_APPL_RESULT = Cobol.binary(v14, 9, true, false, CS);",
+   "after": "/* f124_APPL_RESULT = Cobol.binary(v14, 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "CBTRN01C drops ADD 8 TO ZERO GIVING APPL-RESULT before closing XREFFILE: both arms of the status IF after the CLOSE assign APPL-RESULT again before APPL-AOK is tested",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "a522447f35",
+   "op": "BDM",
+   "line": 866,
+   "before": "BigDecimal v16 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v16 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBTRN01C's CLOSE paragraph, 8 plus zero and 8 minus zero are the same value",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "027ee6c38f",
+   "op": "BDM",
+   "line": 899,
+   "before": "BigDecimal v18 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v18 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBTRN01C's CLOSE paragraph, 8 plus zero and 8 minus zero are the same value",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "4a16234fe0",
+   "op": "DEL",
+   "line": 900,
+   "before": "f124_APPL_RESULT = Cobol.binary(v18, 9, true, false, CS);",
+   "after": "/* f124_APPL_RESULT = Cobol.binary(v18, 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "CBTRN01C drops ADD 8 TO ZERO GIVING APPL-RESULT before closing ACCTFILE: both arms of the status IF after the CLOSE assign APPL-RESULT again before APPL-AOK is tested",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "9cf75cc55e",
+   "op": "BDM",
+   "line": 932,
+   "before": "BigDecimal v20 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v20 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBTRN01C's CLOSE paragraph, 8 plus zero and 8 minus zero are the same value",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "ef8eaed365",
+   "op": "DEL",
+   "line": 982,
+   "before": "Cobol.move(D0, f117_TWO_BYTES_BINARY, CS);",
+   "after": "/* Cobol.move(D0, f117_TWO_BYTES_BINARY, CS); */",
+   "verdict": "equivalent",
+   "reason": "MOVE 0 TO TWO-BYTES-BINARY is dropped: the next MOVE sets the right byte, and nothing else writes the left byte, which keeps its initial zero",
+   "tried": [
+    "acctfile-read-21",
+    "acctfile-read-22",
+    "acctfile-read-24",
+    "xreffile-read-21",
+    "xreffile-read-22",
+    "xreffile-read-24"
    ]
   }
  ]

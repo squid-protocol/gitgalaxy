@@ -42,6 +42,30 @@
     {"name": "close-xreffile", "plan": [{"dd": "XREFFILE", "op": "CLOSE", "nth": 1, "status": "30"}], "why": "30: permanent I/O error (IBM Enterprise COBOL for z/OS Language Reference, File status key values) closing XREFFILE: 9200-XREFFILE-CLOSE -> ABEND U0999"},
     {"name": "close-cardfile", "plan": [{"dd": "CARDFILE", "op": "CLOSE", "nth": 1, "status": "30"}], "why": "30: permanent I/O error (IBM Enterprise COBOL for z/OS Language Reference, File status key values) closing CARDFILE: 9300-CARDFILE-CLOSE -> ABEND U0999"},
     {"name": "close-acctfile", "plan": [{"dd": "ACCTFILE", "op": "CLOSE", "nth": 1, "status": "30"}], "why": "30: permanent I/O error (IBM Enterprise COBOL for z/OS Language Reference, File status key values) closing ACCTFILE: 9400-ACCTFILE-CLOSE -> ABEND U0999"},
-    {"name": "close-tranfile", "plan": [{"dd": "TRANFILE", "op": "CLOSE", "nth": 1, "status": "30"}], "why": "30: permanent I/O error (IBM Enterprise COBOL for z/OS Language Reference, File status key values) closing TRANFILE: 9500-TRANFILE-CLOSE -> ABEND U0999"}
+    {"name": "close-tranfile", "plan": [{"dd": "TRANFILE", "op": "CLOSE", "nth": 1, "status": "30"}], "why": "30: permanent I/O error (IBM Enterprise COBOL for z/OS Language Reference, File status key values) closing TRANFILE: 9500-TRANFILE-CLOSE -> ABEND U0999"},
+    {
+      "name": "xreffile-read-21",
+      "plan": [
+        {
+          "dd": "XREFFILE",
+          "op": "READ",
+          "nth": 1,
+          "status": "21"
+        }
+      ],
+      "why": "21: a keyed READ of XREFFILE takes INVALID KEY: the transaction is reported and skipped (IBM Enterprise COBOL for z/OS Language Reference, File status key values)"
+    },
+    {
+      "name": "acctfile-read-21",
+      "plan": [
+        {
+          "dd": "ACCTFILE",
+          "op": "READ",
+          "nth": 1,
+          "status": "21"
+        }
+      ],
+      "why": "21: a keyed READ of ACCTFILE takes INVALID KEY: the account is reported as not found (IBM Enterprise COBOL for z/OS Language Reference, File status key values)"
+    }
   ]
 }

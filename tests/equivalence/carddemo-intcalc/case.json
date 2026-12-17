@@ -319,6 +319,66 @@
         }
       ],
       "why": "30: permanent I/O error (IBM Enterprise COBOL for z/OS Language Reference, File status key values) closing TRANSACT: its 9x00 CLOSE paragraph -> ABEND U0999"
+    },
+    {
+      "name": "acctfile-read-21",
+      "plan": [
+        {
+          "dd": "ACCTFILE",
+          "op": "READ",
+          "nth": 1,
+          "status": "21"
+        }
+      ],
+      "why": "21: a keyed READ of ACCTFILE takes INVALID KEY with a status other than '00' -> ABEND U0999 (IBM Enterprise COBOL for z/OS Language Reference, File status key values)"
+    },
+    {
+      "name": "xreffile-read-21",
+      "plan": [
+        {
+          "dd": "XREFFILE",
+          "op": "READ",
+          "nth": 1,
+          "status": "21"
+        }
+      ],
+      "why": "21: the first keyed READ of XREFFILE takes INVALID KEY with an invalid-key status, and the status then fails the '00' check -> ABEND U0999 (IBM Enterprise COBOL for z/OS Language Reference, File status key values)"
+    },
+    {
+      "name": "xreffile-read-22",
+      "plan": [
+        {
+          "dd": "XREFFILE",
+          "op": "READ",
+          "nth": 1,
+          "status": "22"
+        }
+      ],
+      "why": "22: the first keyed READ of XREFFILE takes INVALID KEY with an invalid-key status, and the status then fails the '00' check -> ABEND U0999 (IBM Enterprise COBOL for z/OS Language Reference, File status key values)"
+    },
+    {
+      "name": "discgrp-read-21",
+      "plan": [
+        {
+          "dd": "DISCGRP",
+          "op": "READ",
+          "nth": 1,
+          "status": "21"
+        }
+      ],
+      "why": "21: a keyed READ of DISCGRP ends neither '00' nor '23' -> ABEND U0999 (IBM Enterprise COBOL for z/OS Language Reference, File status key values)"
+    },
+    {
+      "name": "discgrp-read-24",
+      "plan": [
+        {
+          "dd": "DISCGRP",
+          "op": "READ",
+          "nth": 1,
+          "status": "24"
+        }
+      ],
+      "why": "24: a keyed READ of DISCGRP ends neither '00' nor '23' -> ABEND U0999 (IBM Enterprise COBOL for z/OS Language Reference, File status key values)"
     }
   ]
 }

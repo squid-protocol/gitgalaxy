@@ -15,11 +15,17 @@ sorts every job in the S1 census (`s1_wired.census_jobs`, the same count as `est
                 BIND, an IBM build proc) or setup step (`SETUP`, an IDCAMS that only DEFINEs / DELETEs, Db2 DDL or
                 GRANT, RACF commands). A data utility in a job with a code-build step copies build output (a link
                 deck, a map), so that job is build.
+  (build also holds environment lifecycle, #11321: a job whose only steps start or stop a region or server, a console
+  START / STOP, or drive test traffic. It brings the runtime up or down and touches no business data.)
   unclassified  a step this rule cannot read (a program that is neither named here nor in the estate, a proc not in
                 the estate, a TSO step whose SYSTSIN is not in-stream or runs a REXX / CLIST, a Db2 runner whose
                 SQL is not in-stream) and no business step to decide the job; or a job whose steps are all neutral
-                (display, wait, operator command, region / server start, workload simulator). Unclassified is its
+                (display, wait). Unclassified is its
                 own number and is never folded into either side.
+
+Named by reading the source (#11321): REXXREPL (zECS's `Source/REXXREPL.exec`) replaces @tokens@ in an install template,
+so a TSO step that EXECs it, with the member in the estate, is a code-build step; OGETX / OPUTX (the DBB ISPF Git client)
+copy a Git clone to or from PDS libraries, a library copy like IEBCOPY; BPXBATCH counts only for a chmod / chown.
 
 A step that calls a proc is classified through the proc's steps. Procs are found among the estate's in-stream and
 cataloged procs (`job_flow` rows with `in_proc`), by PROC label and, for a cataloged proc, by member name (a job
@@ -70,6 +76,7 @@ ESTATES = (
 
 # Step verdicts. A job takes its class from them as `classify_job` says.
 BUSINESS, CODE_STEP, SETUP_STEP, DATA, UNKNOWN, NEUTRAL = "business", "code", "setup", "data", "unknown", "neutral"
+ENV = "environment"  # starts / stops the runtime or drives test traffic: no business data, so a job of only these is build
 
 CODE: dict[str, str] = {
     "IGYCRCTL": "Enterprise COBOL compiler",
@@ -85,6 +92,11 @@ CODE: dict[str, str] = {
     "DFHCSDUP": "CICS CSD resource definition",
     "EYU9XDUT": "CICSPlex SM data repository setup",
     "IEBCOPY": "library member copy (load / source libraries)",
+}
+# A REXX the estate ships (source read, #11321): it rewrites a template member, replacing @token@ words with values from
+# the STRINGS DD, and writes the result to OUTPUT. It generates JCL / CSD / IDCAMS text for the install: a build step.
+REXX_BUILD: dict[str, str] = {
+    "REXXREPL": "install template customization (REXX replaces @tokens@ in a JCL / CSD / IDCAMS member)",
 }
 SETUP: dict[str, str] = {
     "IEFBR14": "allocation / deletion only (the DD dispositions do the work)",
@@ -108,6 +120,10 @@ DATA_UTILS: dict[str, str] = {
 NEUTRAL_UTILS: dict[str, str] = {
     "SDSF": "operator display",
     "COBSWAIT": "wait",
+}
+# Environment lifecycle and test traffic (#11321): no business step and no business data, so a job of only these is
+# build (it brings the runtime up or down, or exercises it), never operating and never left unclassified.
+ENV_UTILS: dict[str, str] = {
     "DFHSIP": "starts a CICS region (a started task, not batch)",
     "EYU9XECS": "starts a CICSPlex SM CMAS (a started task, not batch)",
     "DFHNCMN": "starts a CICS named counter server",
@@ -116,6 +132,8 @@ NEUTRAL_UTILS: dict[str, str] = {
     "ITPLL": "IBM Workload Simulator (test traffic)",
     "ITPSTL": "IBM Workload Simulator (test traffic)",
 }
+# BPXBATCH runs a shell command: only a permission change is read (the PARM is in the JCL), anything else stays unknown.
+_BPX_PERM = re.compile(r"^\s*(?:SH\s+)?(?:/bin/)?(?:chmod|chown|chgrp)\b", re.I)
 IMS = frozenset({"DFSRRC00"})
 TSO = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B"})
 SQL_RUNNERS = frozenset({"DSNTEP2", "DSNTEP4", "DSNTIAD"})  # IBM's dynamic-SQL samples: classified by their SQL
@@ -128,6 +146,8 @@ _RUN = re.compile(r"\bRUN\s+PROG(?:RAM)?\s*\(\s*([A-Z0-9#@$]+)", re.I)
 _BIND = re.compile(r"^\s*(?:BIND|REBIND|FREE)\s+(?:PLAN|PACKAGE)\b", re.I | re.M)
 _RACF = re.compile(r"^\s*(?:ADDUSER|ALTUSER|DELUSER|ADDGROUP|CONNECT|REMOVE|RDEFINE|RALTER|PERMIT|SETROPTS|ADDSD)\b",
                    re.I | re.M)  # fmt: skip
+_OCOPY = re.compile(r"^\s*(?:OGETX?|OPUTX?)\b", re.I | re.M)  # ISPF Git client: copy USS files to / from PDS libraries
+_EXEC_MEMBER = re.compile(r"^\s*EXEC\s+'[^']*\(([A-Z0-9#@$]+)\)'", re.I | re.M)
 _CONSOLE = re.compile(r"^\s*CONSOLE\b.*\bSYSCMD\b", re.I | re.S)
 _REXX = re.compile(r"^\s*(?:EXEC\s|%)", re.I | re.M)
 _SQL_DML = re.compile(r"^\s*(?:INSERT|UPDATE|DELETE|SELECT|MERGE|TRUNCATE|LOAD)\b", re.I | re.M)
@@ -280,13 +300,20 @@ def _tso(d: _Def, program: str, programs: frozenset[str]) -> tuple[str, str]:
         verdicts.append((CODE_STEP, "Db2 BIND / FREE"))
     if _RACF.search(deck):
         verdicts.append((SETUP_STEP, "RACF security definitions"))
+    if _OCOPY.search(deck):
+        verdicts.append((CODE_STEP, "library member copy between a Git clone and PDS libraries (OGETX / OPUTX)"))
+    verdicts.extend(
+        (CODE_STEP, f"{m}: {REXX_BUILD[m]}")
+        for m in dict.fromkeys(x.upper() for x in _EXEC_MEMBER.findall(deck))
+        if m in REXX_BUILD and m in programs
+    )
     if not verdicts and _CONSOLE.search(deck):
-        verdicts.append((NEUTRAL, "operator command (start / stop a region)"))
+        verdicts.append((ENV, "operator command (start / stop a region or server)"))
     if not verdicts and _REXX.search(deck):
         verdicts.append((UNKNOWN, f"{program} runs a REXX / CLIST; what it does is not read"))
     if not verdicts:
         return UNKNOWN, f"{program}: SYSTSIN has no RUN PROGRAM, BIND, RACF or operator command"
-    order = (BUSINESS, UNKNOWN, DATA, CODE_STEP, SETUP_STEP, NEUTRAL)
+    order = (BUSINESS, UNKNOWN, DATA, CODE_STEP, SETUP_STEP, ENV, NEUTRAL)
     return min(verdicts, key=lambda v: order.index(v[0]))
 
 
@@ -326,6 +353,10 @@ def classify_program(d: _Def, program: str, programs: frozenset[str]) -> tuple[s
         return DATA, DATA_UTILS[program]
     if program in NEUTRAL_UTILS:
         return NEUTRAL, NEUTRAL_UTILS[program]
+    if program in ENV_UTILS:
+        return ENV, ENV_UTILS[program]
+    if program == "BPXBATCH" and _BPX_PERM.search(d.parm.replace("'", "").replace("+", "").strip()):
+        return SETUP_STEP, "BPXBATCH shell command changes file permissions (chmod / chown)"
     if program in programs:
         return BUSINESS, f"program {program}, source in the estate"
     return UNKNOWN, f"program {program} is neither named here nor in the estate"
@@ -365,6 +396,8 @@ def classify_job(steps: list[Step]) -> tuple[str, bool, str]:
         return "build", False, first(CODE_STEP) + (" (its data utilities copy build output)" if v[DATA] else "")
     if v[SETUP_STEP]:
         return "build", False, f"setup only: {first(SETUP_STEP)}"
+    if v[ENV]:
+        return "build", False, f"environment lifecycle or test traffic, no business data: {first(ENV)}"
     return "unclassified", False, f"only neutral steps: {first(NEUTRAL)}" if v[NEUTRAL] else "no steps"
 
 

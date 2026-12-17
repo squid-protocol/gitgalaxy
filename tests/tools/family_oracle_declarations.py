@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""The `class_start` parser oracle (#11122): named type declarations per FILE, against `file_data.struct_class_start`.
+"""The `class_start` and `func_start` parser oracles (#11122): declarations per FILE, against `file_data.struct_*`.
 
-The other families are scored per function (family_oracle.score). A type declaration usually encloses functions instead of
-sitting inside one, so this family is scored per file. A parser counts the declarations and each file scores
+The other families are scored per function (family_oracle.score). A declaration opens a unit instead of sitting inside
+one (and `function_data` holds the engine's own units), so these two are scored per file. A parser counts the declarations and each file scores
 `min(parser, engine)` hits: recall = hits / parser total, precision = hits / engine total. Counts cannot show that a hit is
 the same declaration, so both figures are upper bounds.
 
-The reading (the class_start rule contract, corollary C1): one declaration of a named type, at its defining keyword.
+The `class_start` reading (its rule contract, corollary C1): one declaration of a named type, at its defining keyword.
 A forward declaration, a type use, a variable of a type, an alias and an unnamed type are not counted. Grammar node
-types only; the engine's rule is never read here. Scored by `family_oracle_sweep.py` (`--family class_start`).
+types only; the engine's rule is never read here. Scored by `family_oracle_sweep.py` (`--family`).
+
+The `func_start` reading (its rule contract: syntax that opens a block of logic under its own name): one named function,
+method, constructor, destructor or operator that has a body; in JavaScript / TypeScript also a function or arrow
+expression bound to a name. Prototypes, abstract / interface / deleted / defaulted signatures, function types, unnamed
+closures, accessors without a `function` form and initializer blocks are not counted.
 """
 
 from __future__ import annotations
@@ -65,6 +70,37 @@ NODE_TYPES: dict[str, frozenset[str]] = {
 }
 LANGUAGES = ("python", *NODE_TYPES)
 
+FUNC_FAMILY = "func_start"
+FUNC_COLUMN = "struct_func_start"
+FUNC_SENTENCE = (
+    "named functions, methods and constructors that open a body (not prototypes, signatures or unnamed closures)"
+)
+FAMILIES = {FAMILY: (COLUMN, SENTENCE), FUNC_FAMILY: (FUNC_COLUMN, FUNC_SENTENCE)}
+
+_JS_FUNCS = frozenset({"function_declaration", "generator_function_declaration", "method_definition"})
+_JS_CLOSURES = frozenset({"arrow_function", "function_expression", "generator_function"})  # counted only when named
+FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
+    "c": frozenset({"function_definition"}),
+    "cpp": frozenset({"function_definition"}),
+    "java": frozenset({"method_declaration", "constructor_declaration", "compact_constructor_declaration"}),
+    "csharp": frozenset(
+        {
+            "method_declaration",
+            "constructor_declaration",
+            "destructor_declaration",
+            "operator_declaration",
+            "conversion_operator_declaration",
+            "local_function_statement",
+        }
+    ),
+    "javascript": _JS_FUNCS | _JS_CLOSURES,
+    "typescript": _JS_FUNCS | _JS_CLOSURES,
+    "kotlin": frozenset({"function_declaration", "secondary_constructor"}),
+    "rust": frozenset({"function_item"}),
+    "php": frozenset({"function_definition", "method_declaration"}),
+    "go": frozenset({"function_declaration", "method_declaration"}),
+}
+
 
 def _declares(node, lang: str) -> bool:
     if not node.is_named or node.type not in NODE_TYPES[lang]:
@@ -83,31 +119,45 @@ def _declares(node, lang: str) -> bool:
     return True
 
 
+def _opens_a_function(node, lang: str) -> bool:
+    if not node.is_named or node.type not in FUNC_NODE_TYPES[lang]:
+        return False
+    if node.type in _JS_CLOSURES:
+        return node.child_by_field_name("name") is not None or bool(family_oracle_ts._assigned_name(node)[0])
+    if lang == "kotlin":  # the grammar has no `body` field
+        opener = "function_body" if node.type == "function_declaration" else "{"
+        return any(c.type == opener for c in node.children)
+    return node.child_by_field_name("body") is not None
+
+
 def exts(lang: str) -> tuple[str, ...]:
     return fo.get_oracle(lang).exts
 
 
-def count_declarations(text: str, lang: str, path: str = "") -> int:
-    """How many named type declarations a parser reads in `text`. Raises SyntaxError / ValueError where `ast` cannot read
+def count_declarations(text: str, lang: str, path: str = "", family: str = FAMILY) -> int:
+    """How many declarations of `family` a parser reads in `text`. Raises SyntaxError / ValueError where `ast` cannot read
     Python."""
     if lang == "python":
-        return sum(isinstance(n, ast.ClassDef) for n in ast.walk(ast.parse(text)))
+        kinds = ast.ClassDef if family == FAMILY else (ast.FunctionDef, ast.AsyncFunctionDef)
+        return sum(isinstance(n, kinds) for n in ast.walk(ast.parse(text)))
+    counts = _declares if family == FAMILY else _opens_a_function
     ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
     root = family_oracle_ts.get_parser(ts_name).parse(text.encode("utf-8", "surrogateescape")).root_node
     total = 0
     stack = [root]
     while stack:
         node = stack.pop()
-        total += _declares(node, lang)
+        total += counts(node, lang)
         stack.extend(node.children)
     return total
 
 
-def score(db: Path, src: Path, lang: str) -> dict:
-    """The `class_start` row for one language, in the shape `family_oracle.update_baseline` takes. `matched` = files."""
+def score(db: Path, src: Path, lang: str, family: str = FAMILY) -> dict:
+    """The `family` row for one language, in the shape `family_oracle.update_baseline` takes. `matched` = files."""
     suffixes = exts(lang)
+    column, sentence = FAMILIES[family]
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-    rows = con.execute(f"SELECT file_path, {COLUMN} FROM file_data WHERE language = ?", (lang,)).fetchall()  # noqa: S608
+    rows = con.execute(f"SELECT file_path, {column} FROM file_data WHERE language = ?", (lang,)).fetchall()  # noqa: S608
     con.close()
     matched = unmatched = n_oracle = n_family = hits = 0
     for rel, value in rows:
@@ -115,7 +165,7 @@ def score(db: Path, src: Path, lang: str) -> dict:
             continue
         path = fo.resolve_source(str(rel), src)
         try:
-            want = count_declarations(read_source(path).text, lang, str(rel)) if path else None
+            want = count_declarations(read_source(path).text, lang, str(rel), family) if path else None
         except (SyntaxError, ValueError):
             want = None
         if want is None:
@@ -128,10 +178,10 @@ def score(db: Path, src: Path, lang: str) -> dict:
         hits += min(want, got)
     recall = hits / n_oracle if n_oracle else None
     precision = hits / n_family if n_family else None
-    family = {
-        "family": COLUMN,
-        "rule": FAMILY,
-        "definition": SENTENCE,
+    row = {
+        "family": column,
+        "rule": family,
+        "definition": sentence,
         "oracle_functions": n_oracle,
         "family_functions": n_family,
         "recall": None if recall is None else round(recall, 3),
@@ -145,5 +195,5 @@ def score(db: Path, src: Path, lang: str) -> dict:
         "matched": matched,
         "unmatched": unmatched,
         "unit": "declarations",
-        "families": [family],
+        "families": [row],
     }

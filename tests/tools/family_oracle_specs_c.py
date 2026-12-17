@@ -420,6 +420,168 @@ class CppOracle(TreeSitterOracle):
         return n, tokens
 
 
+# The C `test` family (docs/test_rule_contract.md, #11121): cmocka, Unity, Check, CUnit, Criterion and the GoogleTest spellings.
+_C_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a test or fixture declaration (`TEST`, `START_TEST`, Criterion `Test`, a "
+        "cmocka `void f(void **state)`, a Unity `setUp` / `tearDown`), or a call into cmocka, Unity, "
+        "Check, CUnit or Criterion (assertion, mock, registration or runner), an `EXPECT_*` / `ASSERT_*` macro of a test "
+        "file, one site per call (not `assert`: safety's, corollary 1; not a name the file itself defines)"
+    ),
+    "test",
+)
+# cmocka.h's public names (its casts and `test_malloc` family aside), Check's, and Unity's, CUnit's and Criterion's prefixes.
+_C_FRAMEWORK_CALL = re.compile(
+    r"cmocka_\w+|assert_(?:true|false|return_code|function_not_called)|assert_(?:non_)?null(?:_msg)?"
+    r"|assert_ptr_(?:not_)?equal(?:_msg)?|assert_(?:int|uint|float|double|string|memory)_(?:not_)?equal"
+    r"|assert_(?:(?:int|uint|float)_)?(?:not_)?(?:in_range|in_set)"
+    r"|will_(?:return|set_parameter|set_errno)\w*"
+    r"|expect_(?:(?:(?:int|uint|float)_)?(?:not_)?(?:in_set|in_range)|(?:(?:int|uint)_)?(?:not_)?value"
+    r"|(?:not_)?(?:string|memory|float|double)|check(?:_data)?|any|function_calls?|assert_failure)(?:_count|_always|_any)?"
+    r"|check_expected(?:_any|_ptr|_int|_uint|_float|_double)?|mock_(?:type|int|uint|float|double|errno|ptr_type(?:_checked)?"
+    r"|parameter(?:_\w+)?)|has_mock|function_called|ignore_function_calls|fail_msg"
+    r"|ck_(?:assert|abort)\w*|suite_(?:create|add_tcase|tcase)|fail_unless|fail_if|mark_point"
+    r"|tcase_(?:create|name|set_tags|set_timeout|add_(?:loop_)?(?:exit_)?test(?:_raise_signal)?|add_(?:un)?checked_fixture)"
+    r"|srunner_(?:create|add_suite|free|run|run_all|run_tagged|ntests_failed|ntests_run|failures|results|print"
+    r"|set_(?:log|xml|tap|fork_status)|has_(?:log|xml|tap)|(?:log|xml|tap)_fname|fork_status)"
+    r"|TEST_(?:ASSERT|EXPECT|FAIL|IGNORE|PASS)\w*|TEST_(?:MESSAGE|PRINTF|PROTECT|ABORT|SETUP|TEAR_DOWN|GROUP(?:_RUNNER)?)"
+    r"|UNITY_(?:BEGIN|END)|RUN_TEST(?:_CASE|_GROUP)?|IGNORE_TEST"
+    r"|CU_(?:ASSERT|PASS|FAIL|TEST|add|basic|automated|console|curses|get|set|initialize|cleanup|register)\w*|cr_(?:assert|expect|fail|fatal|skip)\w*"
+)
+# A block macro on its own line (`END_TEST`, Unity's `EXPECT_ABORT_BEGIN`) has no `;`, and the grammar then swallows the
+# next call into an error node: the line is blanked, which keeps every line number.
+_C_BLOCK_MACRO = re.compile(r"(?m)^[ \t]*(?:\w+_(?:BEGIN|END)|END_TEST)[ \t]*$")
+# `Test(suite, name) {` has no return type, so the grammar reads a call and a loose block: give it one (#11121)
+_C_BARE_CASE = re.compile(r"(?m)^(?=(?:Test|TEST|TEST_F)[ \t]*\([ \t]*\w+[ \t]*,[ \t]*\w+[^;{}]*\)\s*\{)")
+_C_EMPTY_CALL = _fs("mock", "fail")  # everyday words: cmocka's / Check's only as the empty call
+_C_HELPER = re.compile(r"(?:EXPECT|ASSERT)_[A-Z0-9_]+")
+_C_TEST_MACRO = _fs("TEST", "TEST_F", "TEST_CASE", "Test", "ParameterizedTest", "Theory")
+_C_UNITY_HOOK = _fs("setUp", "tearDown", "suiteSetUp")  # a `test_x` name alone is not framework evidence
+_C_CMOCKA_PARAMS = re.compile(r"\(\s*void\s*\*\s*\*\s*state\s*\)")
+_C_TEST_INCLUDE = re.compile(r"(?:^|/)(?:cmocka|unity|unity_fixture|check|gtest|gmock|criterion|CUnit)(?:/|\.h)")
+
+
+class _CTestFile(NamedTuple):
+    tested: bool  # includes a test framework
+    own: frozenset[str]  # names that are this file's, not a framework's
+
+
+def _c_test_file(root) -> _CTestFile:
+    includes: list[str] = []
+    macros: set[str] = set()
+    functions: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        stack.extend(node.children)
+        if node.type == "preproc_include":
+            includes.append(_text(node.child_by_field_name("path")).strip('<>"'))
+        elif node.type in ("preproc_def", "preproc_function_def"):
+            macros.add(_text(node.child_by_field_name("name")))
+        elif node.type == "function_definition":
+            functions.add(fts._name(fts.SPECS["c"], node))
+    tested = any(_C_TEST_INCLUDE.search(i) for i in includes)
+    # In a test file the grammar recovers a macro block (`EXPECT_ABORT_BEGIN`) as a "function" named for the next call.
+    return _CTestFile(tested, frozenset(macros if tested else macros | functions))
+
+
+def _start_test_case(node) -> tuple[str, int] | None:
+    """Check's `START_TEST(name) {...} END_TEST`: the grammar reads the macro as the return type of the first case, and as
+    the function's name after a previous `END_TEST`. Returns the case's name and the macro's line."""
+    declarator = node.child_by_field_name("declarator")
+    if declarator is None:
+        return None
+    if _text(node.child_by_field_name("type")) == "START_TEST" and declarator.type == "parenthesized_declarator":
+        return _text(declarator).strip("() "), node.start_point[0] + 1
+    if declarator.type == "function_declarator" and _text(declarator.child_by_field_name("declarator")) == "START_TEST":
+        params = declarator.child_by_field_name("parameters")
+        if params is not None and params.named_child_count:
+            return _text(params.named_children[0]), declarator.start_point[0] + 1
+    return None
+
+
+def _c_test_declaration(fn) -> str | None:
+    """A test-case macro that opens a body, or a function with a framework's test signature."""
+    if _start_test_case(fn):
+        return "START_TEST"
+    name = fts._name(fts.SPECS["c"], fn)
+    if name in _C_TEST_MACRO:
+        return name
+    declarator = fn.child_by_field_name("declarator")
+    params = declarator.child_by_field_name("parameters") if declarator is not None else None
+    if params is None or _text(fn.child_by_field_name("type")) != "void":
+        return None
+    if _C_CMOCKA_PARAMS.fullmatch(_text(params)):
+        return "(void **state)"
+    empty = "".join(_text(params).split()) in ("()", "(void)")
+    return f"{name}(void)" if empty and name in _C_UNITY_HOOK else None
+
+
+def _c_test_call(node, file: _CTestFile) -> str | None:
+    name = _text(node.child_by_field_name("function"))
+    if name in file.own:
+        return None
+    if _C_FRAMEWORK_CALL.fullmatch(name):
+        return name
+    if name in _C_EMPTY_CALL:
+        args = node.child_by_field_name("arguments")
+        return name if args is not None and not args.named_child_count else None
+    return name if file.tested and _C_HELPER.fullmatch(name) else None
+
+
+class COracle(TreeSitterOracle):
+    def __init__(self, spec: Spec) -> None:
+        super().__init__(spec)
+        self.families += (fts.Family(*_C_TEST_FAMILY),)
+
+    def index(self, text: str) -> dict:
+        """The engine names `TEST(Suite, name)` for its last argument and `START_TEST(name)` for the name."""
+        blanked = {text.count("\n", 0, m.start()) + 1 for m in _C_BLOCK_MACRO.finditer(text)}
+        text = _C_BARE_CASE.sub("void ", _C_BLOCK_MACRO.sub("", text))
+        index = super().index(text)
+        lines = text.split("\n")
+        for (name, line), node in list(index.items()):  # a scan may start the next function on the blanked line
+            above = line - 1
+            while above and not lines[above - 1].strip():
+                if above in blanked:
+                    index.setdefault((name, above), node)
+                above -= 1
+        stack = [fts.get_parser(self.spec.ts_name).parse(text.encode("utf-8", "surrogateescape")).root_node]
+        while stack:
+            node = stack.pop()
+            stack.extend(node.children)
+            case = _start_test_case(node) if node.type == "function_definition" else None
+            if case:
+                index.setdefault(case, node)
+        for (name, line), node in list(index.items()):
+            if name in _C_TEST_MACRO:
+                declarator = node.child_by_field_name("declarator")
+                params = declarator.child_by_field_name("parameters") if declarator is not None else None
+                if params is not None and params.named_child_count:
+                    index.setdefault((_text(params.named_children[-1]), line), node)
+        return index
+
+    def count(self, fn):
+        n, tokens = super().count(fn)
+        file = self._file_context(fn, _c_test_file)
+        declared = _c_test_declaration(fn)
+        sites = [declared] if declared else []
+        stack = list(fn.children)
+        while stack:
+            node = stack.pop()
+            stack.extend(node.children)
+            if node.type == "call_expression":
+                site = _c_test_call(node, file)
+                if site:
+                    sites.append(site)
+        for site in sites:
+            n["test"] += 1
+            tokens["test"][site] += 1
+        return n, tokens
+
+
 # Dart: the `test` family only (#11125). Every common family is skipped, so no unreviewed dart cell appears.
 _DART = Spec(
     "dart",
@@ -635,7 +797,8 @@ class DartOracle(TreeSitterOracle):
 
 
 def register() -> None:
-    """Add C++ and Dart to family_oracle_ts (idempotent)."""
+    """Add C++ and Dart to family_oracle_ts, and give C its `test` family (idempotent)."""
+    fts._ORACLES["c"] = COracle(fts.SPECS["c"])
     fts.SPECS["dart"] = _DART
     fts._ORACLES["dart"] = DartOracle(_DART)
     fts.SPECS["cpp"] = CPP

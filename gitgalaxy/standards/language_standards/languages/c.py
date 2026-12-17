@@ -380,7 +380,35 @@ DEFINITION: dict[str, Any] = {
         ),
         # 14. test (Testing & Assertions)
         # #2852 contract C1: bare assert( is the C runtime guard -- safety's hit (python precedent #2626)
-        "test": re.compile(r"\b(?:TEST|TEST_F|TEST_CASE|CU_ASSERT|RUN_TEST|EXPECT_[A-Z_]+|ASSERT_[A-Z_]+)\b"),
+        # #11121: the calls of cmocka, Unity, Check, CUnit and Criterion, and the declarations only a framework writes.
+        "test": re.compile(
+            r"\b(?:(?:TEST|TEST_F|TEST_CASE|CU_ASSERT|RUN_TEST|EXPECT_[A-Z_]+|ASSERT_[A-Z_]+"
+            r"|cmocka_\w+|assert_(?:true|false|return_code|function_not_called|(?:non_)?null(?:_msg)?"
+            r"|ptr_(?:not_)?equal(?:_msg)?|(?:int|uint|float|double|string|memory)_(?:not_)?equal"
+            r"|(?:(?:int|uint|float)_)?(?:not_)?(?:in_range|in_set))"
+            r"|will_(?:return|set_parameter|set_errno)\w*"
+            r"|expect_(?:(?:(?:int|uint|float)_)?(?:not_)?(?:in_set|in_range)|(?:(?:int|uint)_)?(?:not_)?value"
+            r"|(?:not_)?(?:string|memory|float|double)|check(?:_data)?|any|function_calls?|assert_failure)"
+            r"(?:_count|_always|_any)?"
+            r"|check_expected(?:_any|_ptr|_int|_uint|_float|_double)?"
+            r"|mock_(?:type|int|uint|float|double|errno|ptr_type(?:_checked)?|parameter(?:_\w+)?)"
+            r"|has_mock|function_called|ignore_function_calls|fail_msg"
+            r"|ck_(?:assert|abort)\w*|suite_(?:create|add_tcase|tcase)|fail_unless|fail_if|mark_point"
+            r"|tcase_(?:create|name|set_tags|set_timeout|add_(?:un)?checked_fixture"
+            r"|add_(?:loop_)?(?:exit_)?test(?:_raise_signal)?)"
+            r"|srunner_(?:create|add_suite|free|run|run_all|run_tagged|ntests_failed|ntests_run|failures|results|print"
+            r"|set_(?:log|xml|tap|fork_status)|has_(?:log|xml|tap)|(?:log|xml|tap)_fname|fork_status)"
+            r"|TEST_(?:ASSERT|EXPECT|FAIL|IGNORE|PASS)\w*"
+            r"|TEST_(?:MESSAGE|PRINTF|PROTECT|ABORT|SETUP|TEAR_DOWN|GROUP(?:_RUNNER)?)"
+            r"|UNITY_(?:BEGIN|END)|RUN_TEST_(?:CASE|GROUP)|IGNORE_TEST"
+            r"|CU_(?:ASSERT|PASS|FAIL|TEST|add|basic|automated|console|curses|get|set|initialize|cleanup|register)\w*"
+            r"|cr_(?:assert|expect|fail|fatal|skip)\w*|START_TEST|ParameterizedTest)(?=\s*\()"
+            r"|(?:mock|fail)(?=\s*\(\s*\))"  # everyday words: only as the empty call
+            r"|Test(?=\s*\(\s*\w+\s*,\s*\w+\s*[,)])"  # Criterion: Test(suite, name)
+            r"|Theory(?=\s*\(\s*\())"
+            r"|\bvoid\s+\w+\s*\(\s*void\s*\*\s*\*\s*state\s*\)"  # cmocka's test signature
+            r"|\bvoid\s+(?:setUp|tearDown|suiteSetUp)\s*\(\s*(?:void\s*)?\)"  # Unity's hooks
+        ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(

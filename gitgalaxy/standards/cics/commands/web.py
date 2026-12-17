@@ -574,6 +574,12 @@ WEB_EXTRACT = Command(
                 "REQUESTTYPE",
             ),
         ),
+        Outcome(
+            "INVREQ",
+            3,
+            "The command is issued for a non-HTTP request with HTTPMETHOD, HTTPVERSION or PATH",
+            raised_by=("HTTPMETHOD", "HTTPVERSION", "PATH"),
+        ),
         Outcome("LENGERR", 4, "The method is longer than METHODLENGTH", raised_by=("METHODLENGTH",)),
         Outcome("LENGERR", 5, "PATHLENGTH not greater than zero", raised_by=("PATHLENGTH",)),
         Outcome("LENGERR", 6, "The HTTP version is longer than VERSIONLEN", raised_by=("VERSIONLEN",)),
@@ -588,6 +594,12 @@ WEB_EXTRACT = Command(
     ),
     runtime_refusals=(
         _NO_REQUEST_READ,
+        RuntimeRefusal(
+            "HOST or QUERYSTRING of a non-HTTP request",
+            "X38",
+            java="WEB EXTRACT HOST or QUERYSTRING of a non-HTTP request",
+            c="WEB EXTRACT HOST or QUERYSTRING of a non-HTTP request",
+        ),
         RuntimeRefusal(
             "a LENGERR on a piece longer than its length (IBM truncates but does not say what the length option then "
             "holds), a METHODLENGTH or QUERYSTRLEN not above zero (IBM lists no condition), more than one condition at once",
@@ -749,7 +761,7 @@ WEB_RECEIVE = Command(
         "CLNTCODEPAGE": Refusal("code-page conversion is not modelled: the body is in the program's characters", "X38"),
         "SERVERCONV": Refusal("the values of SERVERCONV are not documented", "X38"),
         "BODYCHARSET": Refusal("the body's character set is not stated", "X38"),
-        "TYPE": Refusal("TYPE (HTTPYES / HTTPNO) is not modelled: a stated request is always an HTTP request", "X38"),
+        "TYPE": Refusal("TYPE (HTTPYES / HTTPNO) is not modelled", "X38"),
     },
     default_refusal=Refusal(
         "only INTO / SET, LENGTH / MAXLENGTH, MEDIATYPE, NOTRUNCATE and SRVCONVERT / NOSRVCONVERT are modelled", "X38"

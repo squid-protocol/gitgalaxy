@@ -77,7 +77,8 @@ def http_request(case: dict[str, Any], sc: dict[str, Any]) -> dict[str, Any] | N
     "HTTP" | "HTTPS", "host", "port", "method", "version" ("HTTP/1.1"), "path" ("" for none), "query" ("" for none), "headers": [[name,
     value], ...], "mediatype" and "body" (both null: no body)}. Stated on both sides (the stub's $GGCICS_WEBREQ,
     CicsTask.withHttpRequest); WEB SEND, WEB RECEIVE, WEB EXTRACT and WEB READ / WRITE HTTPHEADER need it (X37, X38).
-    Unstated, None: both runtimes refuse them by name."""
+    A non-HTTP request (REQUESTTYPE HTTPNO) is one with no "method", "version", "path" (all "") or "headers" ([]): all
+    four or none. Unstated, None: both runtimes refuse them by name."""
     req = sc.get("http_request", case.get("http_request"))
     if req is None:
         return None
@@ -85,10 +86,13 @@ def http_request(case: dict[str, Any], sc: dict[str, Any]) -> dict[str, Any] | N
     def text(v: Any, blank: bool = False) -> bool:
         return isinstance(v, str) and (blank or bool(v)) and not any(c.isspace() for c in v)
 
-    ok = (isinstance(req, dict) and set(req) == _HTTP_REQ_KEYS and req["scheme"] in ("HTTP", "HTTPS")
+    ok = isinstance(req, dict) and set(req) == _HTTP_REQ_KEYS
+    non_http = ok and (req["method"], req["version"], req["path"], req["headers"]) == ("", "", "", [])
+    ok = (ok and req["scheme"] in ("HTTP", "HTTPS")
           and text(req["host"]) and isinstance(req["port"], int) and 0 < req["port"] <= 65535
-          and req["method"] in ("GET", "HEAD", "DELETE", "POST", "PUT", "PATCH") and text(req["version"])
-          and text(req["path"], True) and isinstance(req["query"], str) and not any(c.isspace() for c in req["query"])
+          and (non_http or (req["method"] in ("GET", "HEAD", "DELETE", "POST", "PUT", "PATCH") and text(req["version"])
+                            and text(req["path"], True)))
+          and isinstance(req["query"], str) and not any(c.isspace() for c in req["query"])
           and isinstance(req["headers"], list)
           and all(isinstance(h, list) and len(h) == 2 and text(h[0]) and isinstance(h[1], str) for h in req["headers"])
           and (req["mediatype"] is None) == (req["body"] is None)
@@ -102,12 +106,12 @@ def http_request(case: dict[str, Any], sc: dict[str, Any]) -> dict[str, Any] | N
 def http_request_cfg(req: dict[str, Any], enc: str) -> str:
     """#4767 (X37, X38): the stub's $GGCICS_WEBREQ file (ggcics.c webreq_load): `R SCHEME HOSTHEX PORT METHOD PATHHEX
     QUERYHEX|-`, `V VERSIONHEX`, `B MEDIAHEX BODYHEX|-` (a request with a body) and a `H NAMEHEX VALUEHEX|-` line per header,
-    hex in the data's page."""
+    hex in the data's page. A METHOD of '-' states a non-HTTP request."""
 
     def hx(v: str | None) -> str:
         return v.encode(enc).hex().upper() if v else "-"
 
-    lines = [f"R {req['scheme']} {hx(req['host'])} {req['port']} {req['method']} {hx(req['path'])} {hx(req['query'])}",
+    lines = [f"R {req['scheme']} {hx(req['host'])} {req['port']} {req['method'] or '-'} {hx(req['path'])} {hx(req['query'])}",
              f"V {hx(req['version'])}"]  # fmt: skip
     if req["body"] is not None:  # (#4767 X38: WEB RECEIVE reads the body and its media type)
         lines.append(f"B {hx(req['mediatype'])} {hx(req['body'])}")
@@ -265,7 +269,8 @@ def _web_extract(opts: dict[str, str | None], labels: list[str] | None, key: str
     """#4767 zECS (register X38): WEB EXTRACT (server) -> GGCWEXT (HOSTLENGTH / METHODLENGTH / VERSIONLEN / PATHLENGTH /
     QUERYSTRLEN in GG-LEN / GG-HOURS / GG-MINS / GG-SECS / GG-ITEM, each moved back as the piece's length; GG-FLAGS names HOST
     METHOD VERSION PATH QUERY given; the stub writes the pieces, the port in GG-NUM and the scheme in GG-NAME1), then on NORMAL
-    the lengths, PORTNUMBER, SCHEME (a CVDA: 1096 HTTP, 1029 HTTPS) and REQUESTTYPE (1033 HTTPYES) moved to the program's
+    the lengths, PORTNUMBER, SCHEME (a CVDA: 1096 HTTP, 1029 HTTPS) and REQUESTTYPE (1033 HTTPYES; 1034 HTTPNO when
+    GG-NAME2 says so) moved to the program's
     fields. The option rules as the det translator's. #4972: EXTRACT WEB (`key`) is the same command, IBM's synonym."""
     ec._check_spec(key, opts, tuple(key.split()), lambda bad: [f"{key} {o}" for o in bad])
     pieces = (("HOST", "HOSTLENGTH", "GG-LEN"), ("HTTPMETHOD", "METHODLENGTH", "GG-HOURS"),
@@ -296,7 +301,8 @@ def _web_extract(opts: dict[str, str | None], labels: list[str] | None, key: str
         back += [f"    MOVE 1096 TO {opts['SCHEME']}", "    IF GG-NAME1(1:5) = 'HTTPS'", f"        MOVE 1029 TO {opts['SCHEME']}",
                  "    END-IF"]  # fmt: skip
     if opts.get("REQUESTTYPE"):
-        back.append(f"    MOVE 1033 TO {opts['REQUESTTYPE']}")
+        back += [f"    MOVE 1033 TO {opts['REQUESTTYPE']}", "    IF GG-NAME2(1:6) = 'HTTPNO'",
+                 f"        MOVE 1034 TO {opts['REQUESTTYPE']}", "    END-IF"]  # fmt: skip
     after = ["IF GG-RESP = 0", *back, "END-IF"] if back else []
     return lines + ec._call("GGCWEXT", args) + after + ec._resp(opts, True, labels)
 

@@ -550,6 +550,7 @@ def test_only_the_covered_languages_have_a_tree_sitter_test_family():
     }
     assert have == {
         "bash",
+        "c",
         "cpp",
         "csharp",
         "dart",

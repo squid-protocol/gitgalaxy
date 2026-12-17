@@ -1,0 +1,68 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCSYNC",
+ "program_source": "cases/condition-handling/hc-syncpoint-rollback/src/HCSYNC.cbl",
+ "copy_dirs": [],
+ "transid": "HC91",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {
+  "CRUCIBLE.HC.SFILE": {
+   "input": "@case/hcsf.txt",
+   "entity": "SfileWsRec",
+   "recovery": "NONE",
+   "why": "the CSD's DEFINE FILE(HCSF) states no RECOVERY, so RECOVERY(NONE) applies: ROLLBACK backs nothing out"
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "programs": [
+  {
+   "program": "HCSYNB",
+   "program_source": "cases/condition-handling/hc-syncpoint-rollback/src/HCSYNB.cbl"
+  }
+ ],
+ "notes": "cics-crucible condition-handling / hc-syncpoint-rollback (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): SYNCPOINT and SYNCPOINT ROLLBACK on a non-recoverable KSDS, also in a LINKed program. hcsf.txt is the case's data/HCSF.dat. Plus a mode no WHEN names and a planned READ fault. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "rollback-keeps",
+   "commarea": null,
+   "terminal": "HC91 R",
+   "why": "READ UPDATE, REWRITE, SYNCPOINT ROLLBACK, READ: the record keeps 0099"
+  },
+  {
+   "name": "commit-ends-hold",
+   "commarea": null,
+   "terminal": "HC91 C",
+   "why": "SYNCPOINT ends the hold: REWRITE is INVREQ RESP2 30"
+  },
+  {
+   "name": "link-rollback",
+   "commarea": null,
+   "terminal": "HC91 L",
+   "why": "the LINKed HCSYNB issues SYNCPOINT ROLLBACK"
+  },
+  {
+   "name": "read-back-fails",
+   "commarea": null,
+   "terminal": "HC91 R",
+   "why": "the READ back answers NOTFND, so LOG-D takes its RESP not zero arm",
+   "faults": [
+    {
+     "cmd": "READ",
+     "file": "HCSF",
+     "nth": 2,
+     "resp": "NOTFND",
+     "resp2": 80,
+     "why": "the READ after the ROLLBACK finds no record"
+    }
+   ]
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC91 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

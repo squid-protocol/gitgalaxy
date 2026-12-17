@@ -1,0 +1,16 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCDOCU",
+  "program_source": "cases/condition-handling/hc-document/src/HCDOCU.cbl",
+  "copy_dirs": [],
+  "transid": "HC95",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-document (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): two DOCUMENT CREATE TEXT documents (the second with a DOCSIZE nothing reads, dropped by the translators, #8331), then DOCUMENT RETRIEVE without DATAONLY of each by its token, RESP, LENGTH and data written to TS queue HCLOG, then SEND TEXT. RETRIEVE without DATAONLY is ASSUMED the same as with it (control information taken as zero bytes; register X33, owner ruling 2026-12-17, o544): z/OS would likely return more bytes. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {"name": "valid-forms", "commarea": null, "terminal": "HC95", "why": "both documents created and retrieved NORMAL, each by its own token, LENGTH the text's length"}
+  ]
+}

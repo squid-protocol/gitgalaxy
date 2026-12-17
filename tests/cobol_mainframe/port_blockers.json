@@ -2161,6 +2161,7 @@
       "class": "ci-gate",
       "programs": [],
       "issue": 11266,
+      "fixed_by": "#11270",
       "refused_by_name": false,
       "new_class": false,
       "summary": "The CICS C stub called setenv, which MinGW does not have, so it did not compile on Windows and main's full suite went red (all 10 Windows jobs). PR CI is Linux only. region_ts now uses _putenv there, and a static test reads the preprocessor branches of every equivalence C source for POSIX-only calls live on Windows."

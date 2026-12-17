@@ -335,3 +335,80 @@ status = "supported"
 expect = []
 [case.files]
 "Main.java" = "public class Main {\n    static void helper() {}\n    int helperCount = 1;\n    int x = helperCount;\n}\n"
+
+[[case]]
+id = "CALL-JV-022"
+kind = "call"
+title = "a JDK static method named through its class draws an edge to a same-named repo method (false edge today)"
+shape = "call:selector+in-method"
+status = "gap"
+issue = 10712
+expect = []
+observed = ["app/Main.java:main -> util/Util.java:valueOf"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    public static Object main(String[] a) { return java.math.BigDecimal.valueOf(1.5); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-023"
+kind = "call"
+title = "an enum's implicit valueOf draws an edge to a same-named repo method (false edge today)"
+shape = "call:selector+in-method"
+status = "gap"
+issue = 10711
+expect = []
+observed = ["app/Main.java:main -> util/Util.java:valueOf"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    enum Mode { A, B }\n    public static Mode main(String[] a) { return Mode.valueOf(\"A\"); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-024"
+kind = "call"
+title = "a method called on the result of a JDK call draws an edge to a same-named repo method (false edge today)"
+shape = "call:chained+in-method"
+status = "gap"
+issue = 10711
+expect = []
+observed = ["app/Main.java:main -> util/Util.java:clone"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static Object main(String[] a) { return java.util.TimeZone.getDefault().clone(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static Object clone(Object o) { return o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-025"
+kind = "call"
+title = "a method inherited from a JDK collection class draws an edge to a same-named repo method (false edge today)"
+shape = "call:selector+in-method"
+status = "gap"
+issue = 10711
+expect = []
+observed = ["app/Names.java:count -> util/Walker.java:iterator"]
+[case.files]
+"app/Names.java" = "package app;\n\nimport util.Walker;\n\npublic class Names extends java.util.ArrayList<String> {\n    public int count() {\n        int n = 0;\n        for (java.util.Iterator<String> it = this.iterator(); it.hasNext(); it.next()) { n++; }\n        return n;\n    }\n}\n"
+"util/Walker.java" = "package util;\n\npublic class Walker {\n    public java.util.Iterator<String> iterator() { return null; }\n}\n"
+
+[[case]]
+id = "CALL-JV-026"
+kind = "call"
+title = "a method on a JDK-typed variable draws no edge to a same-named repo method"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    public static void main(java.io.Closeable c) throws Exception { c.close(); }\n}\n"
+"util/Sink.java" = "package util;\n\npublic class Sink {\n    public void close() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-027"
+kind = "call"
+title = "a method declared on a repo interface draws an edge to a same-named static method of an imported class (false edge today)"
+shape = "call:selector+in-method"
+status = "gap"
+issue = 10711
+expect = ["app/Main.java:main -> app/Fn.java:apply"]
+observed = ["app/Main.java:main -> util/Failable.java:apply"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    public static int main(Fn f) { return f.apply(1); }\n}\n"
+"app/Fn.java" = "package app;\n\npublic interface Fn {\n    int apply(int x);\n}\n"
+"util/Failable.java" = "package util;\n\npublic class Failable {\n    public static int apply(app.Fn f, int x) { return f.apply(x); }\n}\n"

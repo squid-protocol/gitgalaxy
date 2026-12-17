@@ -431,14 +431,36 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-17",
+      "engine_commit": "3b422656",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 1.0,
-      "eroding": {},
+      "agreement": 0.9954,
+      "eroding": {
+        "Test Methods Files": {
+          "files": 119,
+          "mostly_to": "Interface Declarations Files",
+          "retained": 0.9244
+        }
+      },
       "files_compared": 3889,
-      "fit_shift": 0.0
+      "fit_shift": -0.015
     },
     "composition_repo": {
       "crucible_label": {
@@ -448,21 +470,32 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 1.0,
-      "eroding": {},
+      "agreement": 0.9964,
+      "eroding": {
+        "Guard/Test-Heavy Files": {
+          "files": 153,
+          "mostly_to": "State Mutators-Led Files",
+          "retained": 0.9608
+        }
+      },
       "files_compared": 3889
     },
     "function": {
-      "agreement": 1.0,
-      "eroding": {},
+      "agreement": 0.9977,
+      "eroding": {
+        "Test Methods": {
+          "functions": 1012,
+          "retained": 0.9723
+        }
+      },
       "functions_compared": 62213
     }
   },
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "125b341b",
-    "measured_at": "2026-12-13"
+    "engine_commit": "3b422656",
+    "measured_at": "2026-12-17"
   },
   "retrain_issue": null,
   "schema": 1,

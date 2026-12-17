@@ -571,10 +571,18 @@ def _national_pic(pic: str) -> str | None:
     return None
 
 
+# #11114: the one national data entry that is modelled, on one line: `PIC N [USAGE [IS]] NATIONAL.`, one character (register X86).
+# layout holds it to an elementary 01 / 77, and gen to a closed list of statements.
+_NATIONAL_ITEM = re.compile(
+    r"(?<![\w-])PIC(?:TURE)?(?:\s++IS)?\s++N(?:\(1\))?\s++(?:USAGE\s++(?:IS\s++)?)?NATIONAL(?=\s*+\.)", re.I
+)
+
+
 def _national_data(bare: str) -> str | None:
     """#4664, #4272: what national / DBCS / UTF-8 data `bare` (a line without its literals' content or its comment)
     declares, or None: a PICTURE with an N, G or U symbol, USAGE NATIONAL / DISPLAY-1 / UTF-8, IS [NOT] DBCS / KANJI,
-    or a N / NX / G / GX / U / UX literal."""
+    or a N / NX / G / GX / U / UX literal. #11114: a `PIC N USAGE NATIONAL` entry (_NATIONAL_ITEM) is not one."""
+    bare = _NATIONAL_ITEM.sub(lambda m: " " * len(m.group(0)), bare)
     for m in _PICTURE.finditer(bare):
         why = _national_pic(m.group(0).split()[-1].rstrip("."))
         if why is not None:

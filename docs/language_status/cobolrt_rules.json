@@ -2552,6 +2552,28 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-FUNC-DISPLAY-OF",
+   "family": "FUNC",
+   "title": "FUNCTION DISPLAY-OF of a national item with no code page, and national spaces MOVEd into one; a character the record charset lacks is refused",
+   "methods": [
+    "nationalSpaces",
+    "displayOf"
+   ],
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "Intrinsic functions: DISPLAY-OF; National data items; MOVE statement"
+   },
+   "options": [],
+   "features": [
+    "intrinsic_functions: DISPLAY-OF"
+   ],
+   "register": [
+    "X86"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-FUNC-NUMVAL",
    "family": "FUNC",
    "title": "FUNCTION NUMVAL / NUMVAL-C: the number in a text (spaces, one sign + - CR DB, a decimal point; NUMVAL-C a currency sign and commas)",

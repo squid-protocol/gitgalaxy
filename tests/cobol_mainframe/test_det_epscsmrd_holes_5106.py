@@ -7,6 +7,7 @@ refusal: #4447 / #4404). A handler call is never a silent no-op: it translates t
 
 from __future__ import annotations
 
+import base64
 import os
 import re
 import shutil
@@ -496,10 +497,10 @@ def test_a_refused_sibling_call_text_maps_to_exactly_one_entry(text, owner):
     assert [e["id"] for e in sm.classify(text, sm.load_map())] == [owner]
 
 
-def test_the_real_epscsmrd_resolves_its_translatable_sibling_and_names_the_others_owner():
-    """DBB epscsmrd.cbl itself (the only burned multi-program source): EPSCSMRX is a service of its own; EPSCSMRI is
-    refused for its own reason. EPSCSMRO's SERVICE LABEL translates (#11114, ASSUMED), so it has a service of its own,
-    but the CALL passes OMITTED for an item that service names, which stays `multi-program-call`."""
+@pytest.mark.slow(reason="#11114: translates epscsmrd and every sibling program of its source")
+def test_the_real_epscsmrd_resolves_every_sibling_call():
+    """DBB epscsmrd.cbl itself (the only burned multi-program source): every CALL of a sibling program of the source
+    reaches a service of its own (#11114; a sibling may still hold holes of its own)."""
     import os
 
     pytest.importorskip("tree_sitter_language_pack")
@@ -513,17 +514,8 @@ def test_the_real_epscsmrd_resolves_its_translatable_sibling_and_names_the_other
     project = Path(tempfile.mkdtemp(prefix="t5106r")) / "project"
     (project / "src/main/java" / PKG / "service").mkdir(parents=True)
     holes = P.translate(src, [], "public class EpscsmrdService {\n}\n", PKG, None, project).stats["holes"]
-    calls = {}
-    for h in holes:
-        m = re.match(r"line \d+: (CALL \w+): no service of its own", h)
-        if m:
-            calls[m.group(1)] = h.split(": ", 1)[1]
-    assert not any("EPSCSMRX" in h for h in holes), holes
-    assert sorted(calls) == ["CALL EPSCSMRI"], calls
-    owners = {k: [e["id"] for e in sm.classify(v, sm.load_map())] for k, v in calls.items()}
-    assert owners == {"CALL EPSCSMRI": ["national-text"]}, owners
-    # #11114: CALL EPSCSMRO passes OMITTED (its null test guards the ELSE) and the DFH-BODY anchor
-    assert not [h for h in holes if "a sibling program of this source" in h], holes
+    # #11114 (register X86): EPSCSMRI's one PIC N item is modelled, so every sibling has a service of its own
+    assert not [h for h in holes if "no service of its own" in h or "a sibling program of this source" in h], holes
 
 
 def _real_epscsmrd(unit: str | None = None) -> list[str]:
@@ -546,6 +538,7 @@ def _real_epscsmrd(unit: str | None = None) -> list[str]:
     return r.stats["holes"]
 
 
+@pytest.mark.slow(reason="#11114: translates epscsmrd and every sibling program of its source")
 def test_the_real_epscsmrd_registration_translates_on_the_batch_lane():
     """The main program: SET TO ENTRY (line 304), SET TOKEN TO ADDRESS OF a LOCAL-STORAGE record (305), CEEHDLR with
     that POINTER (306) and CEEHDLU (310) translate onto the L8 model (#11114, ASSUMED)."""
@@ -556,10 +549,11 @@ def test_the_real_epscsmrd_registration_translates_on_the_batch_lane():
 def test_the_real_epscsmrd_handler_program_translates_whole():
     """EPSCSMRF translated as its own unit: CEEMGET at lines 406 and 422 (#11114, a stand-in message, ASSUMED), SET
     ADDRESS OF ... TO TOKEN and SET RESUME TO TRUE all translate. CEE3SRP / CEENCOD (EPSCSMRI, EPSCSMRO) are in other
-    units; EPSCSMRI is refused for its national text."""
+    units."""
     assert _real_epscsmrd("EPSCSMRF") == []
 
 
+@pytest.mark.slow(reason="#11114: translates epscsmrd and every sibling program of its source")
 def test_the_real_epscsmrd_soapfault_hole_is_owned_by_soap_only():
     """The CICS lane (a stub with `runTask(CicsTask)`, as the forge's has) on DBB epscsmrd.cbl: SEND-SOAP-FAULT's
     `EXEC CICS SOAPFAULT CREATE CLIENT FAULTSTRING ...` (line 276) is now modelled (register X84, ASSUMED, #6492),
@@ -1037,3 +1031,127 @@ def test_the_handler_reaches_the_caller_s_storage_as_on_the_oracle():
                           str(work / "classes"), "Main"], capture_output=True, check=False)  # fmt: skip
     assert out.returncode == 0, out.stderr.decode("utf-8", "backslashreplace")
     assert out.stdout.decode("utf-8") == oracle
+
+
+# ---- #11114 (register X86, ASSUMED): one PIC N USAGE NATIONAL item, MOVE SPACE / XML-NTEXT, DISPLAY-OF -------------
+def _national(entries: str, *stmts: str):
+    src = _program(*stmts).replace("01 ROUTINE PROCEDURE-POINTER.", entries.replace("|", "\n" + " " * 7))
+    return _translated(src)
+
+
+@pytest.mark.parametrize(
+    "entry", ["01 N PIC N USAGE NATIONAL.", "77 N PIC N(1) NATIONAL.", "01 N PICTURE IS N USAGE IS NATIONAL."]
+)
+def test_the_one_character_national_item_is_read_by_the_three_statements(entry):
+    r = _national(
+        entry,
+        "MOVE SPACE TO N",
+        "MOVE XML-NTEXT TO N",
+        "MOVE FUNCTION DISPLAY-OF (N) TO TOK",
+        "IF FUNCTION LENGTH (XML-NTEXT)",
+        "    < FUNCTION LENGTH (FUNCTION DISPLAY-OF (N))",
+        "    CONTINUE",
+        "END-IF",
+    )
+    assert r.stats["holes"] == [], r.stats["holes"]
+    assert r.java.count("Funcs.nationalSpaces(") == 2
+    assert r.java.count("Funcs.displayOf(") == 2
+
+
+@pytest.mark.parametrize(
+    "stmt",
+    [
+        "MOVE TOK TO N",
+        "MOVE N TO TOK",
+        "MOVE ZERO TO N",
+        "DISPLAY N",
+        "IF N = SPACE CONTINUE END-IF",
+        "INITIALIZE N",
+        "MOVE FUNCTION DISPLAY-OF (N, 1208) TO TOK",
+        "MOVE N (1:1) TO TOK",
+    ],
+)
+def test_every_other_reference_to_the_national_item_is_a_named_hole(stmt):
+    holes = _national("01 N PIC N USAGE NATIONAL.", stmt).stats["holes"]
+    assert len(holes) == 1 and ("national" in holes[0] or "DISPLAY-OF" in holes[0]), holes
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [
+        "01 N PIC N.",
+        "01 N PIC N(4) USAGE NATIONAL.",
+        "01 N PIC X(4) USAGE NATIONAL.",
+        "01 N PIC G USAGE NATIONAL.",
+        "01 N PIC N USAGE NATIONAL VALUE SPACE.",
+        "01 G.|    05 N PIC N USAGE NATIONAL.",
+        "01 N PIC N USAGE NATIONAL.|01 R REDEFINES N PIC XX.",
+        "01 T PIC XX.|01 N REDEFINES T PIC N USAGE NATIONAL.",
+        "01 N PIC N USAGE NATIONAL.|    88 BLANK-N VALUE SPACE.",
+    ],
+)
+def test_every_other_national_declaration_refuses_the_program_by_name(entries):
+    from gitgalaxy.tools.cobol_to_java.det.layout import LayoutError
+
+    with pytest.raises(LayoutError, match=r"(?i)national"):
+        _national(entries, "CONTINUE")
+
+
+def test_the_runtime_writes_national_spaces_and_reads_them_in_the_record_charset(tmp_path):
+    from javac_server import javac
+
+    home = os.environ.get("JDK_17") or os.environ.get("JAVA_HOME")
+    if not home or not (Path(home) / "bin/javac").is_file():
+        pytest.skip("no JDK_17 or JAVA_HOME")
+    pkg = tmp_path / "t" / "cobolrt"
+    pkg.mkdir(parents=True)
+    for f in (ROOT / "gitgalaxy/tools/cobol_to_java/det/cobolrt").glob("*.java"):
+        (pkg / f.name).write_text(f.read_text(encoding="utf-8").replace("__PACKAGE__", "t"), encoding="utf-8")
+    driver = tmp_path / "Driver.java"
+    driver.write_text(
+        """import java.nio.charset.StandardCharsets;
+import t.cobolrt.*;
+
+public class Driver {
+    public static void main(String[] args) {
+        Storage st = new Storage(2);
+        Field n = Field.group(st, 0, 2);
+        n.putRaw(Funcs.nationalSpaces(n.length()));
+        System.out.println("RAW=" + n.raw()[0] + "," + n.raw()[1]);
+        System.out.println("SPACE=[" + Funcs.displayOf(n.raw(), StandardCharsets.US_ASCII) + "]");
+        n.putRaw(new byte[] {0, 'A'});
+        System.out.println("A=[" + Funcs.displayOf(n.raw(), StandardCharsets.US_ASCII) + "]");
+        n.putRaw(new byte[] {0x65, (byte) 0xE5});
+        try {
+            Funcs.displayOf(n.raw(), StandardCharsets.US_ASCII);
+        } catch (RuntimeException e) {
+            System.out.println("WIDE=" + e.getClass().getSimpleName());
+        }
+    }
+}
+""",
+        encoding="utf-8",
+    )
+    java = [str(f) for f in [*sorted(pkg.glob("*.java")), driver]]
+    javac([str(Path(home) / "bin/javac"), "-encoding", "UTF-8", *java], cwd=tmp_path, check=True)
+    out = subprocess.run(
+        [str(Path(home) / "bin/java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp_path),
+         "Driver"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout.splitlines()  # fmt: skip
+    assert out == ["RAW=0,32", "SPACE=[ ]", "A=[A]", "WIDE=UnsupportedOperationException"]
+
+
+def test_a_huge_uniform_storage_image_is_built_not_spelled_out():
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    huge = base64.b64encode(b"\x40" * (P.UNIFORM_IMAGE_FROM + 8)).decode("ascii")
+    decl = P._image_decl("s_X", huge)
+    assert f"String.valueOf((char) 0x40).repeat({P.UNIFORM_IMAGE_FROM + 8})" in decl and len(decl) < 300
+    # a small image, or a long one of more than one byte, stays the literal it was
+    for img in (b"\x40" * 64, b"\x00" + b"\x40" * P.UNIFORM_IMAGE_FROM):
+        decl = P._image_decl("s_X", base64.b64encode(img).decode("ascii"))
+        assert "Base64.getDecoder().decode(" in decl and ".repeat(" not in decl

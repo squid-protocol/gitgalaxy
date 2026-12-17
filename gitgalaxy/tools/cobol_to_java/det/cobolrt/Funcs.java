@@ -2,6 +2,8 @@ package __PACKAGE__.cobolrt;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /** Intrinsic functions (IBM Enterprise COBOL Language Reference, Intrinsic functions) the translator uses. */
@@ -46,6 +48,29 @@ public final class Funcs {
             j--;
         }
         return s.substring(0, j);
+    }
+
+    /** MOVE SPACE to a national item of that many bytes: U+0020 in UTF-16BE at every position. */
+    // [rule RT-FUNC-DISPLAY-OF]
+    public static byte[] nationalSpaces(int length) {
+        byte[] b = new byte[length];
+        for (int i = 1; i < b.length; i += 2) {
+            b[i] = ' ';
+        }
+        return b;
+    }
+
+    /** FUNCTION DISPLAY-OF with no code page argument: the item's UTF-16BE characters in the record charset. A
+     *  character it has no byte for is refused, not IBM's substitution character (register X86). No sibling runtime
+     *  class is named here: Funcs.java compiles on its own (test_det_funcs). */
+    // [rule RT-FUNC-DISPLAY-OF]
+    public static String displayOf(byte[] national, Charset cs) {
+        String s = new String(national, StandardCharsets.UTF_16BE);
+        if (!cs.newEncoder().canEncode(s)) {
+            throw new UnsupportedOperationException(
+                    "FUNCTION DISPLAY-OF: a character outside " + cs.name() + " is not modelled");
+        }
+        return s;
     }
 
     /** FUNCTION MOD: a - b * FLOOR(a / b); a zero b gives 0, no size error (the oracle, #4655). */

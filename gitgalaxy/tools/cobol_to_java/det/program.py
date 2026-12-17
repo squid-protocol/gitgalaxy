@@ -89,6 +89,25 @@ class Result:
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
+UNIFORM_IMAGE_FROM = 1 << 20  # #11114: a longer image of one repeated byte is built by Java, not spelled out
+
+
+def _image_decl(name: str, b64: str) -> str:
+    """The Java declaration of a storage's initial bytes. A huge buffer of one byte (DBB EPSCSMRI's 32 MB XML
+    buffer) spelled as literals overflows the class initialiser and its constant pool: javac refuses it."""
+    if len(b64) * 3 // 4 > UNIFORM_IMAGE_FROM:
+        img = base64.b64decode(b64)
+        if img.count(img[0]) == len(img):
+            return (
+                f"    private static final byte[] IMAGE_{name} = String.valueOf((char) 0x{img[0]:02X}).repeat({len(img)})\n"
+                "            .getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);"
+            )
+    pieces = ",\n            ".join(f'"{b64[i : i + IMAGE_PIECE]}"' for i in range(0, max(len(b64), 1), IMAGE_PIECE))
+    return (
+        f'    private static final byte[] IMAGE_{name} = Base64.getDecoder().decode(String.join("",\n            '
+        + pieces
+        + "));"
+    )
 
 
 def has_batch(project: Path | None) -> bool:
@@ -2412,12 +2431,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "",
         # (a string constant holds at most 65535 bytes: a large image is joined from pieces at class load; the
         # pieces sit one per line so no line outgrows a reader's or a scanner's line limit)
-        *[
-            f'    private static final byte[] IMAGE_{n} = Base64.getDecoder().decode(String.join("",\n            '
-            + ",\n            ".join(f'"{b[i : i + IMAGE_PIECE]}"' for i in range(0, max(len(b), 1), IMAGE_PIECE))
-            + "));"
-            for n, b in storages
-        ],
+        *[_image_decl(n, b) for n, b in storages],
         *[f"    private final Storage {n} = new Storage(IMAGE_{n}.length);" for n, _ in storages],
         "",
         # each item declared and bound to its storage in one line, in record order (the storages are declared above)

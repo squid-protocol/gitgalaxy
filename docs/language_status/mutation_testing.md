@@ -1132,6 +1132,24 @@ file command) and is stated `equivalent`: every read of `WS-RESP-CD` follows an 
 survived four fault inputs (`READ` answering DISABLED and NOTAUTH, `REWRITE` answering INVREQ and NOSPACE) and are stated
 `equivalent`: the widths differ only for a RESP of 10^9 or more, and the `DISPLAY` formats at its own 9 digits.
 
+**CardDemo's small batch programs (2026-12-16, #11193).** Det-port ledgers, seed 0, each on its recorded sample. Five
+programs now have 0 unaccounted survivors. CBACT04C has one left.
+
+| program (case) | unaccounted before | newly killed | newly stated | unaccounted now |
+|---|---|---|---|---|
+| CBACT01C (carddemo-readacct) | 23 | 0 | 23 | 0 |
+| CBACT03C (carddemo-readxref) | 28 | 0 | 28 | 0 |
+| CBACT02C (carddemo-readcard) | 29 | 0 | 29 | 0 |
+| CBCUS01C (carddemo-readcust) | 31 | 1 (sibling case) | 30 | 0 |
+| CBTRN01C (carddemo-dailyval) | 28 | 2 | 26 | 0 |
+| CBACT04C (carddemo-intcalc) | 27 | 5 | 21 | 1 |
+
+The new kills in CBTRN01C and CBACT04C come from a keyed `READ` ending in status 21, 22 or 24, which the cases did not
+inject before. One CBACT04C mutant is caught only by a PARM longer than `PARM-DATE` and is stated `undefined-by-ibm`
+(#9630). The one left, `8b0eeee56a`, writes the PARM length into `PARM-DATE`'s first byte, which shows only with an empty
+PARM. On that input the unmutated port already differs from the COBOL run: the program reads `PARM-DATE` past a
+zero-length PARM, and that storage is not the program's. No verdict is stated for it.
+
 **#4628 slice 4 closes (2026-10-21): COCRDSLC and COTRN01C reach L5 with no new scenario.** Both ledgers predated the later scenarios and
 translator changes (`det_mutation.py refresh` reported "the det port changed"), so each was re-run from scratch at current main (seed 0,
 sample 150, fast mode). COCRDSLC (carddemo-cardview): 146 killed, 0 survived, 4 stillborn (before: 72 killed, 74 survived, 41 unaccounted).

@@ -173,7 +173,7 @@ public class Cbact04cService {
                 lastAcctNum = acctId;
                 CobolFiles.Read<AccountRecord> acct = files.read("ACCTFILE",   // 1100-GET-ACCT-DATA
                         () -> accountRecordRepository.findById(acctId));
-                if ("23".equals(acct.status())) {        // INVALID KEY
+                if (acct.status().startsWith("2")) {   // INVALID KEY: any class-2 status
                     Sysout.display("ACCOUNT NOT FOUND: ", String.format(Locale.ROOT, "%011d", acctId));
                 }
                 check(acct.status(), "ERROR READING ACCOUNT FILE");
@@ -181,7 +181,7 @@ public class Cbact04cService {
                 CobolFiles.Read<CardXrefRecord> x = files.read("XREFFILE",     // 1110-GET-XREF-DATA
                         () -> cardXrefRecordRepository.findByXrefAcctId(acctId).stream()
                                 .min(Comparator.comparing((CardXrefRecord c) -> CobolRecords.sortKey(c.getXrefCardNum(), "cp037"))));
-                if ("23".equals(x.status())) {           // INVALID KEY
+                if (x.status().startsWith("2")) {   // INVALID KEY: any class-2 status
                     Sysout.display("ACCOUNT NOT FOUND: ", String.format(Locale.ROOT, "%011d", acctId));
                 }
                 check(x.status(), "ERROR READING XREF FILE");
@@ -219,10 +219,11 @@ public class Cbact04cService {
     private BigDecimal interestRate(String groupId, String typeCd, int catCd) {
         CobolFiles.Read<FdDiscgrpRec> group = files.read("DISCGRP",
                 () -> fdDiscgrpRecRepository.findById(discKey(groupId, typeCd, catCd)));
-        if ("23".equals(group.status())) {               // INVALID KEY
+        if (group.status().startsWith("2")) {            // INVALID KEY: any class-2 status
             Sysout.display("DISCLOSURE GROUP RECORD MISSING");
             Sysout.display("TRY WITH DEFAULT GROUP CODE");
-        } else {
+        }
+        if (!"23".equals(group.status())) {
             check(group.status(), "ERROR READING DISCLOSURE GROUP FILE");  // '00' OR '23' is APPL-AOK
         }
         if ("23".equals(group.status())) {               // 1200-A-GET-DEFAULT-INT-RATE

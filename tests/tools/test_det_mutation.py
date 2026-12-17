@@ -573,6 +573,20 @@ def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
     assert {m["id"] for m in survived} <= {s["id"] for s in survivors}
 
 
+@pytest.mark.parametrize(
+    ("case", "at_least"),
+    [
+        ("carddemo-readacct", 34),
+        ("carddemo-readxref", 46),
+        ("carddemo-readcard", 46),
+        ("carddemo-readcust", 47),
+        ("carddemo-dailyval", 38),
+    ],
+)
+def test_batch_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
+    """#11193: CBACT01C, CBACT03C, CBACT02C, CBCUS01C and CBTRN01C have 0 unaccounted survivors, so the cases are L5."""
+    test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least)
+
 DRIFT = {**FP, "generator": "g2"}  # a translated port or runtime only moves with the generator
 
 

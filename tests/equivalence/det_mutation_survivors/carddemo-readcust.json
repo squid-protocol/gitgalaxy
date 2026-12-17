@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -24,6 +24,134 @@
    ]
   },
   {
+   "id": "3364a2ea7e",
+   "op": "LIT",
+   "line": 53,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "a version string constant in CBCUS01C's service that no statement reads",
+   "tried": [
+    "close-9x",
+    "constant-unused",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "955b3d3290",
+   "op": "LIT",
+   "line": 54,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "the code page name in the PROFILE constant of CBCUS01C's service: the service declares PROFILE and no statement reads it",
+   "tried": [
+    "close-9x",
+    "constant-unused",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "8d371156c1",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBCUS01C's initial FD-CUSTFILE-REC storage; READ fills the whole FD record, and it is moved on only when the file status starts with 0",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "9b0c95e2a6",
+   "op": "LIT",
+   "line": 61,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBCUS01C's initial FD-CUSTFILE-REC storage; READ fills the whole FD record, and it is moved on only when the file status starts with 0",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "c0c0276c14",
+   "op": "LIT",
+   "line": 63,
+   "before": "\"MDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwICAgICAgICAgICAg\",",
+   "after": "\"XDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBCUS01C's initial CUSTOMER-RECORD storage; READ INTO overwrites the whole record before the DISPLAY, which runs only after a successful read",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "95a9b94db9",
+   "op": "LIT",
+   "line": 64,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBCUS01C's initial CUSTOMER-RECORD storage; READ INTO overwrites the whole record before the DISPLAY, which runs only after a successful read",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "5de21f56f0",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"ICA=\"));",
+   "after": "\"XCA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBCUS01C's initial IO-STATUS storage; the failing file status is moved over both bytes before 9910 reads them",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "9cfc0006ad",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBCUS01C's initial TWO-BYTES-BINARY storage; 9910 moves 0 to TWO-BYTES-BINARY, writing both bytes, before reading it",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "65f59fb807",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"MDAwMA==\"));",
+   "after": "\"XDAwMA==\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBCUS01C's initial IO-STATUS-04 storage; both branches of 9910 write all four bytes before the DISPLAY",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
    "id": "9c964721bd",
    "op": "CON",
    "line": 75,
@@ -33,6 +161,20 @@
    "reason": "f41_GG_RETURN_CODE is only read, from s_GG_RETURN_CODE, which nothing writes after its all-zero image: any window inside it reads 0 (zero-image-read)",
    "tried": [
     "zero-image-read"
+   ]
+  },
+  {
+   "id": "f534b923b7",
+   "op": "CON",
+   "line": 101,
+   "before": "return Cobol.num(Field.zoned(s, 0, 9, 0, false, false, false), CS).intValue();",
+   "after": "return Cobol.num(Field.zoned(s, 1, 9, 0, false, false, false), CS).intValue();",
+   "verdict": "unreachable",
+   "reason": "this offset is in the repository key of a keyed lookup; CBCUS01C reads the file sequentially only and never asks for a record by key",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
    ]
   },
   {
@@ -60,6 +202,118 @@
    ]
   },
   {
+   "id": "3c91f0e381",
+   "op": "DEL",
+   "line": 120,
+   "before": "System.arraycopy(IMAGE_s_FD_CUSTFILE_REC, 0, s_FD_CUSTFILE_REC.bytes, 0, IMAGE_s_FD_CUSTFILE_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FD_CUSTFILE_REC, 0, s_FD_CUSTFILE_REC.bytes, 0, IMAGE_s_FD_CUSTFILE_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's FD-CUSTFILE-REC loses its initial image; READ fills the whole FD record, and it is moved on only when the file status starts with 0",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "97c159f03b",
+   "op": "DEL",
+   "line": 121,
+   "before": "System.arraycopy(IMAGE_s_CUSTOMER_RECORD, 0, s_CUSTOMER_RECORD.bytes, 0, IMAGE_s_CUSTOMER_RECORD.length);",
+   "after": "/* System.arraycopy(IMAGE_s_CUSTOMER_RECORD, 0, s_CUSTOMER_RECORD.bytes, 0, IMAGE_s_CUSTOMER_RECORD.length); */",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's CUSTOMER-RECORD loses its initial image; READ INTO overwrites the whole record before the DISPLAY, which runs only after a successful read",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "7e899863f2",
+   "op": "DEL",
+   "line": 123,
+   "before": "System.arraycopy(IMAGE_s_IO_STATUS, 0, s_IO_STATUS.bytes, 0, IMAGE_s_IO_STATUS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_IO_STATUS, 0, s_IO_STATUS.bytes, 0, IMAGE_s_IO_STATUS.length); */",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's IO-STATUS loses its initial image; the failing file status is moved over both bytes before 9910 reads them",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "bce8a2d383",
+   "op": "DEL",
+   "line": 125,
+   "before": "System.arraycopy(IMAGE_s_IO_STATUS_04, 0, s_IO_STATUS_04.bytes, 0, IMAGE_s_IO_STATUS_04.length);",
+   "after": "/* System.arraycopy(IMAGE_s_IO_STATUS_04, 0, s_IO_STATUS_04.bytes, 0, IMAGE_s_IO_STATUS_04.length); */",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's IO-STATUS-04 loses its initial image; both branches of 9910 write all four bytes before the DISPLAY",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "8faf28a0c4",
+   "op": "DEL",
+   "line": 127,
+   "before": "f37_APPL_RESULT = 0L;",
+   "after": "/* f37_APPL_RESULT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "APPL-RESULT of CBCUS01C starts at 0 either way (the field's default), and the OPEN paragraph moves 8 to it before any test",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "a906011be3",
+   "op": "DEL",
+   "line": 136,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "CBCUS01C runs as a JCL step, which enters through runBatch; this statement (initialState();) is in runProgram, the entry for a run with no JCL, which the step never calls",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "18ac7cd55c",
+   "op": "DEL",
+   "line": 137,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "CBCUS01C runs as a JCL step, which enters through runBatch; this statement (resetPerform();) is in runProgram, the entry for a run with no JCL, which the step never calls",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "3bc40afb19",
+   "op": "CON",
+   "line": 139,
+   "before": "perform(0, 5);",
+   "after": "perform(1, 5);",
+   "verdict": "unreachable",
+   "reason": "CBCUS01C runs as a JCL step, which enters through runBatch; this statement (perform(0, 5);) is in runProgram, the entry for a run with no JCL, which the step never calls",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
    "id": "574f7a078d",
    "op": "DEL",
    "line": 171,
@@ -69,6 +323,20 @@
    "reason": "PerformExit is never thrown (perform()'s tail is dead), so how it is built is never seen (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a1e714988c",
+   "op": "LIT",
+   "line": 182,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "the dispatcher's default arm: CBCUS01C only performs paragraph numbers that have a case label, so its message is never built",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
    ]
   },
   {
@@ -201,6 +469,160 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1028a3bcf3",
+   "op": "DEL",
+   "line": 226,
+   "before": "f37_APPL_RESULT = 0L;",
+   "after": "/* f37_APPL_RESULT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's get-next moves 0 to APPL-RESULT on status 00, but the OPEN and every earlier successful READ already left it 0",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "971a1618df",
+   "op": "CON",
+   "line": 259,
+   "before": "return 2;",
+   "after": "return 3;",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's get-next paragraph is performed on its own (PERFORM 1000), so the PERFORM returns before the next-paragraph number is used",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "5095204754",
+   "op": "LIT",
+   "line": 267,
+   "before": "String st2 = CUSTFILE_FILE.open(\"INPUT\");",
+   "after": "String st2 = CUSTFILE_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C opens a VSAM file held in a repository; that store's open takes the mode and never reads it, so the status is the same",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "b35c1eca00",
+   "op": "DEL",
+   "line": 275,
+   "before": "f37_APPL_RESULT = 12L;",
+   "after": "/* f37_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "the failed OPEN leaves APPL-RESULT 8 instead of 12; CBCUS01C only tests it for AOK (0) and EOF (16), so both values abend alike",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "34c544d22e",
+   "op": "CON",
+   "line": 288,
+   "before": "perform(4, 4);",
+   "after": "perform(4, 5);",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's PERFORM of its abend paragraph (perform(4, 4)) is widened by one: the abend ends the run inside it, so the range end is never tested",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "c9771a50a4",
+   "op": "BDM",
+   "line": 297,
+   "before": "BigDecimal v3 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v3 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBCUS01C's CLOSE paragraph, D8 plus zero and minus zero are the same value",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "9ba9930b96",
+   "op": "DEL",
+   "line": 298,
+   "before": "f37_APPL_RESULT = Cobol.binary(v3, 9, true, false, CS);",
+   "after": "/* f37_APPL_RESULT = Cobol.binary(v3, 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's CLOSE drops ADD 8 TO ZERO GIVING APPL-RESULT: APPL-RESULT is already 16 at end of file, and both arms of the status IF assign it again (0 by self-subtraction, or 12)",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "728a10da94",
+   "op": "BDM",
+   "line": 309,
+   "before": "BigDecimal v7 = D12.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v7 = D12.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBCUS01C's CLOSE paragraph, D12 plus zero and minus zero are the same value",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "bbc2934382",
+   "op": "DEL",
+   "line": 310,
+   "before": "f37_APPL_RESULT = Cobol.binary(v7, 9, true, false, CS);",
+   "after": "/* f37_APPL_RESULT = Cobol.binary(v7, 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's failed CLOSE leaves APPL-RESULT 8 instead of 12; neither is APPL-AOK, so the same error display and abend follow",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "927387e0fa",
+   "op": "LIT",
+   "line": 338,
+   "before": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f39_ABCODE).intValue(), \"CEE3ABD\");",
+   "after": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f39_ABCODE).intValue(), \"XEE3ABD\");",
+   "verdict": "equivalent",
+   "reason": "the text argument of 9999-ABEND-PROGRAM's abend is only the Java exception's message; the step still ends with user code U0999",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "247251bb8e",
+   "op": "DEL",
+   "line": 349,
+   "before": "Cobol.move(D0, f30_TWO_BYTES_BINARY, CS);",
+   "after": "/* Cobol.move(D0, f30_TWO_BYTES_BINARY, CS); */",
+   "verdict": "equivalent",
+   "reason": "CBCUS01C's MOVE 0 TO TWO-BYTES-BINARY: the next MOVE sets the right byte and nothing else ever writes the left byte, which keeps its initial zero",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
    ]
   },
   {

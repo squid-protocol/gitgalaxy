@@ -1404,8 +1404,8 @@ def test_command_code_u_v_on_a_lower_ssa_after_c_answers_the_same_on_both_runtim
     assert cobol_db == java_db
 
 
-# #4893: U or V on a lower SSA after an ISRT's C SSA stays refused by name on both runtimes (an insert's SSAs below the C SSA
-# are path SSAs; U / V are modelled only on a get's).
+# #4893: U or V on the object SSA after an ISRT's C SSA (here beside D too) stays refused by name on both runtimes (the object
+# SSA must be unqualified; U / V on an ISRT's parent SSAs after C are accepted, CUV_LOW_ISRT_STEPS).
 @E2E
 @pytest.mark.parametrize("code", ["U", "V"])
 def test_command_code_u_v_on_a_lower_ssa_after_an_isrts_c_is_refused_by_name_on_both_runtimes(tmp_path, code):
@@ -1425,6 +1425,42 @@ def test_command_code_u_v_on_a_lower_ssa_after_an_isrts_c_is_refused_by_name_on_
     with pytest.raises(subprocess.CalledProcessError) as e:
         _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
     assert why in (e.value.stderr or b"").decode("utf-8")
+
+
+# #4893: U and V on a lower parent SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *U` / `EMP *V`, `SKILL`), appended to DLICMD (so
+# after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks C, U and V for ISRT; "U command code": the search is
+# restricted to the dependents of the segment at the level of the U SSA that the current position is on; "V command code": the
+# same for that level and every level above it; "C command code": the SSAs after the C SSA keep their own codes. So the skill
+# goes in under the EMP the position is on, not the first EMP. Written from that text before either runtime ran it.
+CUV_LOW_ISRT_STEPS = [
+    ("GU", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # the position is on E001
+    ("ISRT", "C-DC1 S-EMPU S-SKL", "N-SK3", "SHOWC", "[  ]"),  # U: under E001
+    ("ISRT", "C-DC1 S-EMPU S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill again
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[GE]"),  # E002 still has no skill
+    ("GU", "C-CE2", "IOA", "SHOW1", "[  ] E002BOB"),  # the position is on E002
+    ("ISRT", "C-DC1 S-EMPV S-SKL", "N-SK3", "SHOWC", "[  ]"),  # V: under E002, the DEPT above it is the C key's too
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+]
+CUV_LOW_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CUV_LOW_ISRT_STEPS, 83)]
+CUV_LOW_ISRT_ITEMS = """       01  S-EMPU.
+           05 FILLER             PIC X(11) VALUE 'EMP     *U '.
+       01  S-EMPV.
+           05 FILLER             PIC X(11) VALUE 'EMP     *V '.
+"""
+
+
+@E2E
+def test_command_codes_u_v_on_a_lower_ssa_after_an_isrts_c_answer_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CUV_LOW_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CUV_LOW_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CUV_LOW_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CUV_LOW_ISRT_EXPECTED
+    assert cobol_db == java_db
 
 
 # #4893: command code D on a lone C SSA of a get (`EMP *CD(key)`), calls appended to DLICMD (so after Q82). IBM IMS 15.4

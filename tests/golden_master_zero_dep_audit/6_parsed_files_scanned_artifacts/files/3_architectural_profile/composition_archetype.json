@@ -4838,7 +4838,7 @@
       "typescript/assemblyscript/asconfig.json": "Data / Markup / Trivial",
       "typescript/assemblyscript/ast.ts": "Large Core Modules",
       "typescript/assemblyscript/builtins.ts": "Parameter Forwarders Files",
-      "typescript/assemblyscript/compiler.ts": "Many-Argument Workhorses Files",
+      "typescript/assemblyscript/compiler.ts": "Large Core Modules",
       "typescript/assemblyscript/package.json": "Data / Markup / Trivial",
       "typescript/assemblyscript/parser.ts": "Many-Argument Workhorses Files"
     },

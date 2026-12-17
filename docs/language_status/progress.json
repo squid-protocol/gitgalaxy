@@ -1,5 +1,5 @@
 {
- "commit": "8d8880aea",
+ "commit": "8d512f744",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T20:43:43Z",
+  "as_of": "2026-12-17T21:12:51Z",
   "core": {
    "closed": 288,
    "open": 20,
@@ -1711,9 +1711,9 @@
       "XREFFILE"
      ],
      "classes": {
-      "build": 13,
+      "build": 14,
       "operating": 37,
-      "unclassified": 5
+      "unclassified": 4
      },
      "denominator": "operating",
      "job_cases": [

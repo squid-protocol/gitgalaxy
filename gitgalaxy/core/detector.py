@@ -6605,7 +6605,8 @@ def _blank_shell_heredoc_bodies(text: str) -> str:
 
 # #11121: which shell `test` words mean a framework depends on the file (docs/test_rule_contract.md, "Shell framework forms")
 _SHELL_SOURCES_SHUNIT = re.compile(
-    r"(?:^|[;&|{])[ \t]{0,200}(?:\.|source)[ \t]{1,20}(?![^\n;&|]{0,200}helper)[^\n;&|]{0,200}?(?:shunit|SHUNIT|shUnit)", re.M
+    r"(?:^|[;&|{])[ \t]{0,200}(?:\.|source)[ \t]{1,20}(?![^\n;&|]{0,200}helper)[^\n;&|]{0,200}?(?:shunit|SHUNIT|shUnit)",
+    re.M,
 )
 _SHELL_IS_BATS = re.compile(
     r"\A#![^\n]{0,200}\bbats\b|^[ \t]{0,200}(?:@test[ \t]|bats_load_library\b|bats_require_minimum_version\b"

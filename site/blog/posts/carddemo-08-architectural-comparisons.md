@@ -2,13 +2,12 @@
 title: "08. Architectural Comparisons: 4 Novel Gaps in CardDemo Without Compiling COBOL"
 date: 2026-12-15
 description: "Projecting AWS CardDemo into a Universal Basal Configuration against 990,624 functions across five modern languages surfaced 4 undocumented IMS, Db2, and MQ defects in 18 seconds."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 8
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> Post 8 of the CardDemo Modernization Series. Every file link and line number below points to <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> at live <code>HEAD</code> commit <code>59cc6c2</code>. Upstream tracking issue: <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/issues/156"><code>aws-samples/aws-mainframe-modernization-carddemo#156</code></a>.
+<div class="source-note">
+Every file link and line number below points to <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> at live <code>HEAD</code> commit <code>59cc6c2</code>. Upstream tracking issue: <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/issues/156"><code>aws-samples/aws-mainframe-modernization-carddemo#156</code></a>.
 </div>
 
 In <a href="/blog/carddemo-04-quirks-and-bugs/">Post 4</a>, we documented 12 quirks and edge-case bugs in AWS CardDemo. Finding those 12 took a heavy runtime stack: translating the COBOL to Java, compiling under GnuCOBOL, wiring up a CICS stub and a real Db2 instance, injecting CICS/VSAM faults, and running mutation testing. Every single one of those 12 findings lived in the base VSAM/CICS module (`app/cbl/`).

@@ -2,13 +2,12 @@
 title: "01. CardDemo Teardown: Inside AWS's Mainframe Sample App"
 date: 2026-12-14
 description: "Putting AWS CardDemo on the workbench: 329 artifacts across 9 languages, online CICS screens, nightly batch, shared-data interdependencies, and what GitGalaxy recovers in 2.4 seconds without a compiler."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 1
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> These posts are drafts and still changing. Every file count, line number, and scan metric comes from <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>) and a full-precision GitGalaxy scan.
+<div class="source-note">
+Every file count, line number, and scan metric comes from <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>) and a full-precision GitGalaxy scan.
 </div>
 
 If you want to test a mainframe modernization tool—a scanner, a COBOL-to-Java translator, or an equivalence harness—you eventually land on **AWS CardDemo**.

@@ -32,11 +32,7 @@
 <article>
 <p class="track"><a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a> &middot; start here</p>
 <h1>Structural Analysis of CICS Samples: how we looked for missing error handling in five public estates</h1>
-<p class="meta"><time datetime="2026-12-16">2026-12-16</time> <span class="badge-draft">Draft</span></p>
-<div class="draft-banner">
-<strong>Draft.</strong> Landing page for the CICS structural analysis series. Each estate has its own post with line-level links to a pinned commit.
-</div>
-
+<p class="meta"><time datetime="2026-12-16">2026-12-16</time></p>
 <p>Where does a mainframe program write to a database, hit a failure, and carry on as if nothing happened? We asked that of five public CICS sample applications from IBM and Walmart Labs. In IBM's banking sample, deleting a customer can report success while every one of their accounts stays in the database. That one is now <a href="https://github.com/IBM/Bank-of-Z/issues/381">IBM/Bank-of-Z#381</a>. Seven more, in IBM's insurance sample, are <a href="https://github.com/cicsdev/cics-genapp/issues/24">cicsdev/cics-genapp#24</a>.</p>
 <p>The method comes from <a href="/blog/carddemo-08-architectural-comparisons/">CardDemo Post 8</a>, where it found four error-handling gaps in AWS CardDemo (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/issues/156">#156</a>). This page covers what we changed, which steps found what, and what we got wrong on the way.</p>
 <h2 id="the-five-estates">The five estates</h2>

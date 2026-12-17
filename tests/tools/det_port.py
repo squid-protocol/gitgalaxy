@@ -121,6 +121,54 @@ NOT_TRANSLATED = ("scenarios", "notes")
 _TOOL_FILES = ("det_port.py", "equivalence_common.py", "equivalence_java.py", "det_parity.py")
 
 
+# #11192: the generated data classes a borrowed program's Java may need from its own corpus's project
+LENT_PACKAGES = ("entity", "repository", "dto")
+
+
+def borrowed(corpus: Path, source: str) -> tuple[Path, str] | None:
+    """(the other corpus's checkout, the path in it) of a `../<corpus>/` path (evidence policy section 11), else None."""
+    parts = Path(source).parts
+    if len(parts) > 2 and parts[0] == "..":
+        return corpus.parent / parts[1], Path(*parts[2:]).as_posix()
+    return None
+
+
+def borrowed_corpora(case: dict[str, Any]) -> list[str]:
+    """The other corpora `case` reads from: its program sources and copy libraries under `../<corpus>/`."""
+    paths = [case.get("program_source", ""), *(x["program_source"] for x in _extra_programs(case))]
+    paths += [*case.get("copy_dirs", []), *(case.get("db2") or {}).get("include_dirs", [])]
+    return sorted({Path(p).parts[1] for p in paths if Path(p).parts[:1] == ("..",) and len(Path(p).parts) > 2})
+
+
+def _borrowed_estate(corpus: Path, work: Path) -> Path:
+    """The generated project of a corpus a program is borrowed from, at its pinned ref."""
+    import mainframe_corpus as mc
+
+    (entry,) = mc.select([corpus.name])
+    return estate(mc.require_clone(entry), work / corpus.name)
+
+
+def _lend_classes(project: Path, owner: Path, java: list[str], port: Path) -> None:
+    """#11192: a borrowed program is translated on its own corpus's project (`owner`), so the entity, repository and
+    DTO classes its Java names that the home `project` has not are part of the port, and theirs in turn. A class both
+    have is the home's when they are the same file; a different one is refused, never overwritten."""
+    root = owner / "src/main/java"
+    pool = {f.relative_to(root): f.read_text(encoding="utf-8")
+            for pkg in LENT_PACKAGES for f in sorted((root / PKG_DIR / pkg).rglob("*.java"))}  # fmt: skip
+    words = set(re.findall(r"\w+", " ".join(java)))
+    while wanted := [rel for rel in pool if rel.stem in words]:
+        for rel in wanted:
+            text = pool.pop(rel)
+            words |= set(re.findall(r"\w+", text))
+            home, dest = project / "src/main/java" / rel, port / rel.relative_to(PKG_DIR)
+            have = next((f for f in (home, dest) if f.is_file()), None)
+            if have is None:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(text, encoding="utf-8")
+            elif have.read_text(encoding="utf-8") != text:
+                raise ValueError(f"borrowed class {rel.as_posix()} differs from the one the port already has")
+
+
 class _NotCached(Exception):
     """A translation that failed: its result is returned, never cached."""
 
@@ -147,7 +195,10 @@ def port_case(name: str, work: Path, project: Path, corpus: Path, style: str = "
 
     if ec.root() is None:
         return _port_case(name, work, project, corpus, style, typed, groups)
-    extra = translate_key(eq.load_case(name), style, typed, groups)
+    case = eq.load_case(name)
+    extra = translate_key(case, style, typed, groups)
+    for other in borrowed_corpora(case):  # #11192: what a borrowed program is translated from keys the port too
+        extra += "\0" + ec._corpus_state(corpus.parent / other)
 
     def build(entry: Path) -> None:
         res = _port_case(name, entry, project, corpus, style, typed, groups)
@@ -216,14 +267,24 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         r.stats["holes"] = [*r.stats["holes"], *x.stats["holes"]]
         called_holes += [f"{x.stats['program']}: {h}" for h in x.stats["holes"]]  # (#4803: counted for the caller)
         translated.append(x)
+    lent: list[tuple[str, str]] = []  # #11192: (service, stub) of each borrowed program, for the snapshot
+    scratch = work / name / "borrowed"
+    shutil.rmtree(scratch, ignore_errors=True)
     for extra in _extra_programs(case):  # the programs the task LINKs to, and those it CALLs: translated the same way
-        x_stub = _service_stub(project, extra["program"], extra["program_source"])  # #6839: an HLASM LINK target too
+        away = borrowed(corpus, extra["program_source"])  # #11192: from another corpus, on that corpus's own project
+        x_corpus, x_source = away or (corpus, extra["program_source"])
         try:
-            x = P.translate(program_file(case, corpus, extra["program_source"]), dirs, x_stub, PKG, P.estate_files(project), project,
-                            style, typed, groups, effective_options(case, program=extra["program"]).layers,
+            x_project = _borrowed_estate(x_corpus, scratch) if away else project
+            x_stub = _service_stub(x_project, extra["program"], x_source)  # #6839: an HLASM LINK target too
+            x = P.translate(program_file(case, corpus, extra["program_source"]), dirs, x_stub, PKG,
+                            P.estate_files(x_project), x_project, style, typed, groups,
+                            effective_options(case, program=extra["program"]).layers,
                             strict_copy=bool(case.get("strict_copy")),
-                            layouts=engine_layouts(project, corpus, extra["program_source"]),
+                            layouts=engine_layouts(x_project, x_corpus, x_source),
                             **profile_kwargs(extra["program"]))  # fmt: skip
+            if away:
+                _lend_classes(project, x_project, [x.java, *(c.java for c in getattr(x, "extra", []))], port)
+                lent.append((x.service, x_stub))
         except Exception as e:
             out.update({"translated": False, "error": f"{extra['program']}: {type(e).__name__}: {e}"})
             return out
@@ -231,7 +292,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
         if PROFILE.get("emit_contract"):
             src = program_file(case, corpus, extra["program_source"])
-            write_contract(port, x, src, case["corpus"], extra["program_source"], project)
+            write_contract(port, x, src, x_corpus.name if away else case["corpus"], x_source, x_project)
         for c in getattr(x, "extra", []):
             if c.stats.get("companion"):
                 (port / "service" / f"{c.service}.java").write_text(c.java, encoding="utf-8")
@@ -246,6 +307,11 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         (port / rel).write_text(text, encoding="utf-8")
     beans.apply_dir(port / "service", style == "structured")  # #10913 (`beans`): Spring wiring; dispatch: no-op
     _snapshot_generated(port.parent / "generated", project, stub, [t.java for t in translated])
+    for service, text in lent:  # a forge change to a borrowed program's stub moves the port too (`check`)
+        dest = port.parent / "generated" / PKG_DIR / "service" / f"{service}.java"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text, encoding="utf-8")
+    shutil.rmtree(scratch, ignore_errors=True)
     out.update({"statements": r.stats["statements"], "translated_statements": r.stats["translated"],
                 "holes": r.stats["holes"]})  # fmt: skip
     called_holes += unlisted_callees(case, [t.stats for t in translated])

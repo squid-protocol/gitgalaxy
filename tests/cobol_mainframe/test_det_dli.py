@@ -2062,6 +2062,48 @@ def test_command_code_l_on_an_uncoded_parent_of_a_path_insert_answers_the_same_o
     assert cobol_db == java_db
 
 
+# #4893: L on a D-coded parent SSA of a path insert (`DEPT *D`, `EMP *DL`, then the unqualified object SKILL), calls appended to DLICMD
+# (so after Q82; D200 holds E003 with S1DB2, E004 and E030 with S8X). IBM IMS 15.4 Application Programming APIs: Table 57 allows L and D
+# on the ISRT call; "D command code": on a path insert the area holds each D-coded segment, then the last one; "L command code": L
+# picks the last occurrence that satisfies the SSA. A D-coded segment is found by its unique sequence field in its slice (register I5), so
+# there is one occurrence to pick and L changes nothing: the skill goes under E003 (the slice's EMP), not under E030, the last EMP of D200.
+# Written from that text before either runtime ran it; the same ASSUMPTION as for D on any parent SSA. The area holds the DEPT slice
+# (20 bytes), the EMP slice (20 bytes) and the SKILL (8 bytes).
+LDL_ISRT_ITEMS = """       01  N-DLP.
+           05 FILLER             PIC X(20) VALUE 'D200'.
+           05 FILLER             PIC X(20) VALUE 'E003'.
+           05 FILLER             PIC X(8) VALUE 'S0AA'.
+           05 FILLER             PIC X(32) VALUE SPACES.
+       01  N-DLX.
+           05 FILLER             PIC X(20) VALUE 'D200'.
+           05 FILLER             PIC X(20) VALUE 'E040NEW'.
+           05 FILLER             PIC X(8) VALUE 'S5X'.
+           05 FILLER             PIC X(32) VALUE SPACES.
+"""
+LDL_ISRT_STEPS = [
+    ("ISRT", "C-DD C-EDL S-SKL", "N-DLP", "SHOWC", "[  ]"),  # E003 kept: the skill goes under it, not E030
+    ("GU", "C-DQ S-EMP S-SKL", "IOA", "SHOW1", "[  ] S0AA"),  # E003's first skill is now S0AA (S0AA sorts before S1DB2)
+    ("ISRT", "C-DD C-EDL S-SKL", "N-DLP", "SHOWC", "[II]"),  # the same skill under the same parent
+    ("ISRT", "C-DD C-EDL S-SKL", "N-DLX", "SHOWC", "[  ]"),  # E040 is missing: inserted from its slice, then the skill
+    ("ISRT", "C-DD C-EDL S-SKL", "N-DLX", "SHOWC", "[II]"),
+]
+LDL_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(LDL_ISRT_STEPS, 83)]
+
+
+@E2E
+def test_command_code_l_on_a_d_coded_parent_of_a_path_insert_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(LDL_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", QL + L_ISRT_D9 + LDL_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + LDL_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + LDL_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: *CF on the C SSA of an ISRT, appended to DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs: Table 57
 # allows C on the ISRT call and F on it too; "F command code": start the search at the first occurrence under the parent. The
 # C SSA names the parent by its whole key path, so it is unique and F changes nothing: each call answers what the same call
@@ -3025,8 +3067,7 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),
          "the command code L other than"),  # L on a path SSA of a GNP
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EU"), "the command code L other than"),  # L before an SSA with U
-        # L on a parent SSA of an ISRT is modelled (#4893, L_ISRT_STEPS), and on an uncoded one of a path insert (LD_ISRT_STEPS), but not beside D on the same SSA
-        (_swap("F-ISRT PCB1 IOP C-DD S-EMP", "F-ISRT PCB1 IOP C-DD C-EDL S-SKL"), "the command code L other than"),
+        # L on a parent SSA of an ISRT is modelled (#4893, L_ISRT_STEPS), on an uncoded one of a path insert (LD_ISRT_STEPS) and on a D-coded one (LDL_ISRT_STEPS)
         # a qualified L on an ISRT
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
     ],

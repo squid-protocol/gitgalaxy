@@ -89,7 +89,7 @@ from recorded measurements with no new proofs. "Net branches" leaves out the rev
 |---|---|---|---|---|
 | HCM1PL01 | L4 | 11/11 | 8/8 | n/a |
 | HCMRESTW | L3 | 10/12 | 15/15 | LINKs HCM1BA01 and HCM1BU01, which the estate does not hold |
-| HCPRESTW | L3 | 12/12 | 21/21 | its LINK target HCP1BU01 LINKs the absent LGUCDB01 and LGSTSQ |
+| HCPRESTW | L4 | 12/12 | 21/21 | n/a (its callees are borrowed, #11192) |
 | HCTRESTW | L3 | 12/12 | 19/21 | two outcomes are open: it LINKs HCT1BU01, whose source is in no corpus |
 
 The reasons are set out under "Not here".
@@ -101,6 +101,7 @@ The reasons are set out under "Not here".
 #9631 named, five are at L4 and three at L3. This is a snapshot with no new proofs; re-read the current counts
 (`summary.histogram`) with
 `python tests/tools/generated_branch.py show docs/language_status/evidence_report/example-health-apis/report.json`.
+That snapshot predates #11192, which lifts HCPRESTW to L4.
 
 ## Not here
 
@@ -110,29 +111,31 @@ The reasons are set out under "Not here".
   | member | source repo | commit | path | licence | used by |
   |---|---|---|---|---|---|
   | `LGCMAREA` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgcmarea.cpy` | EPL-2.0 (checked 2026-12-15) | case `health-hcprestw` (last `copy_dirs` entry, register X81); the translation survey of HCP1BU01 (register X85) |
+  | `LGUCDB01` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgucdb01.cbl` | EPL-2.0 | case `health-hcprestw` (register X81) |
+  | `LGUCVS01` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgucvs01.cbl` | EPL-2.0 | case `health-hcprestw` (register X81) |
+  | `LGSTSQ` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgstsq.cbl` | EPL-2.0 | case `health-hcprestw` (register X81) |
+  | `LGPOLICY` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgpolicy.cpy` | EPL-2.0 | case `health-hcprestw` (register X81) |
 
-  It is read from the sibling checkout at run time and never copied into this repo. Nothing else is borrowed
-  (`test_borrowed_copybook_9631.py`). With it the survey translates HCP1BU01 whole and the port compiles. Its LINKs
-  (`LGUCDB01`, `LGSTSQ`, neither in the estate) are open under #11192. The "L4 count" above predates this.
+  They are read from the sibling checkout at run time and never copied into this repo. Nothing else is borrowed
+  (`test_borrowed_copybook_9631.py`). With `LGCMAREA` the survey translates HCP1BU01 whole and the port compiles. The
+  other four are its LINK chain (owner ruling 2026-12-16, #11192): HCP1BU01 LINKs `LGUCDB01` and `LGSTSQ`, `LGUCDB01`
+  LINKs `LGUCVS01` and includes `LGPOLICY`. They are not ladder programs of this estate. The "L4 count" above predates
+  this.
 * **REST wrapper PUT paths** (HCPRESTW, HCTRESTW): GET and POST succeed against the seeded tables and both programs run
   every paragraph (three arms each are stated infeasible, family R: the `IF` after the closing `RETURN` and after
   `ASSIGN CHANNEL`). HCPRESTW's case now runs the PUT update too and takes all 21 net branch outcomes: HCP1BU01 builds
   with `LGCMAREA` borrowed from cics-genapp for that case only (owner ruling 2026-12-12, evidence policy section 11,
   register X81). That program accepts only request id `01UCUS` and HCPRESTW sends `01UPAT`, so the update returns a code
-  HCPRESTW ignores and changes no row; its own LINKs (`LGUCDB01`, `LGSTSQ`, neither in the estate) are not reached.
-  **HCPRESTW stays below L4** even so: the callee-holes rule (evidence policy section 4) counts those two absent programs,
-  reached or not, and the owner gave no waiver (2026-12-12). The owner ruled on 2026-12-16 (#11192) that a callee held in
-  a corpus we already hold is borrowed. Tried on 2026-12-16 with cics-genapp's `LGUCDB01`, `LGUCVS01` (which LGUCDB01
-  LINKs) and `LGSTSQ`: every event of the 18 scenarios was equal, but two borrowed programs have one hole each, so the case
-  is not proven with them and nothing is borrowed yet. LGUCDB01's `UPDATE CUSTOMER` gets no Db2 repository method and
-  LGUCVS01's `KEYLENGTH(10)` read has no known `KSDSCUST` file, because the forge scans only this estate.
+  HCPRESTW ignores and changes no row; its own LINKs (`LGUCDB01`, `LGSTSQ`) are not reached. Both are borrowed (see
+  HCP1BU01 above) and the case translates them with no hole, so the callee-holes rule (evidence policy section 4) no
+  longer holds HCPRESTW below L4. No scenario reaches them.
   HCTRESTW LINKs HCT1BU01, whose source is in no corpus, so nothing can be borrowed: 19 of 21 net branches, a stated
   L3 boundary (#9631). HCMRESTW now
   has every net branch outcome taken, but the net bar leaves out two paragraphs and 8 branch outcomes stated undefined by
   IBM (family U: its POST and PUT paths read the medication list at subscript 0, and its GET path needs the `HCIMDB01`
   store below) and 3 stated unreachable (family R). Those are not proven runs. It LINKs HCM1BA01 and HCM1BU01, which the
   estate does not hold, so the report holds it at L3 under the callee-holes rule (evidence policy section 4, #4803;
-  `LEVEL_CAPS` in `tests/tools/evidence_report.py`), as it does HCPRESTW.
+  `LEVEL_CAPS` in `tests/tools/evidence_report.py`).
 * L3 and L4 work (paragraph and branch coverage) for these programs is a later slice of #8121. HCT1PL01 gained PF3,
   PF12, CLEAR and MAPFAIL scenarios and now runs every paragraph; its one open branch (`EIBCALEN > 0`) is a harness
   limit (a `layout_only` COMMAREA cannot state an incoming COMMAREA), not an infeasible outcome (*since closed:* #8317

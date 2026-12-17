@@ -21,6 +21,9 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
    class, field and enum names and the programs that share them. It also lists one adapter interface per external
    resource they use (file, queue, Db2 table, LINKed program, BMS map) with its operations: write each once, and share it. They are a seed a person reviews: edit
    `W/shared_domain/<corpus>/glossary.json` to rename, and run `brief` again.
+   An enum marked "no 88" was seeded from the literals the code moves into the field and tests it against (#10907).
+   Treat its values as the set the code uses today, not a closed domain: when marked open, a group that holds the
+   field is also moved or passed whole, so keep the byte-exact value and let the proof decide.
 5. **Worked examples:** `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), `carddemo-readacct/` (batch),
    `genapp-lgucus01/` (CICS, Db2, LINK chain), each with a README and a stage map.
 

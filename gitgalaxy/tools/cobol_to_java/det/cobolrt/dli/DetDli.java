@@ -1291,8 +1291,8 @@ public final class DetDli {
             // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root
             // #4893: on a GN / GNP it is the first one found going forward
             // #4893: before the last SSA, L is modelled on a GU / GHU only (below the root; at the root IBM disregards it)
-            // #4893: on an ISRT's parent SSAs L is modelled too, qualified or not (the parent is the last twin that satisfies the path), but not beside D (a path insert)
-            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !((gu || gn || gnp) && !hasUV(s)) && !(isrt && !hasPath(s))
+            // #4893: on an ISRT's parent SSAs L is modelled too, qualified or not (the parent is the last twin that satisfies the path), but not on a D-coded SSA of a path insert (an L on an uncoded parent SSA of a path insert takes the last twin that satisfies it)
+            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !((gu || gn || gnp) && !hasUV(s)) && !(isrt && !s[i].path)
                     || gnp && SEGS.get(s[i].seg).parent < 0
                     || s[i].fld >= 0 && isrt && i == s.length - 1)) {
                 throw refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
@@ -1914,10 +1914,14 @@ public final class DetDli {
                 throw refuse("a path ISRT whose I/O area is shorter than the segments it names");
             }
             Node found = null;
+            // #4893: L on an uncoded parent SSA of a path insert (checkCodes) takes the last twin that satisfies it; the root disregards L
+            boolean lastTwin = s[i].last && !coded && i > 0;
             for (Node c : parent.kids) {
                 if (c.seg == t && (coded ? keyCmp(c, b, key) == 0 : satisfies(c, s, i + 1))) {
                     found = c;
-                    break;
+                    if (!lastTwin) {
+                        break;
+                    }
                 }
             }
             if (i == k - 1) {

@@ -1,0 +1,17 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCENQD",
+  "program_source": "cases/condition-handling/hc-enq-deq/src/HCENQD.cbl",
+  "copy_dirs": [],
+  "transid": "HC94",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-enq-deq (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): ENQ / DEQ with RESP in five forms (RESOURCE, LENGTH(8), NOSUSPEND, MAXLIFETIME UOW and TASK; register X60), each RESP written to TS queue HCLOG. One scenario adds a planned ENQBUSY. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {"name": "valid-forms", "commarea": null, "terminal": "HC94", "why": "all five ENQ / DEQ pairs answer NORMAL"},
+    {"name": "nosuspend-busy", "commarea": null, "terminal": "HC94", "faults": [{"cmd": "ENQ", "resource": "WS-RES", "nth": 3, "resp": "ENQBUSY"}], "why": "the third ENQ (NOSUSPEND) answers ENQBUSY: its RESP is logged and the task goes on"}
+  ]
+}

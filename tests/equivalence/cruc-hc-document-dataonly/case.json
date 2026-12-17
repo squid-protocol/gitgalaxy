@@ -1,0 +1,16 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCDOCD",
+  "program_source": "cases/condition-handling/hc-document-dataonly/src/HCDOCD.cbl",
+  "copy_dirs": [],
+  "transid": "HC89",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-document-dataonly (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): two DOCUMENT CREATE TEXT documents, then DOCUMENT RETRIEVE DATAONLY four ways (whole, INTO too short, MAXLENGTH(0), the other document; register X33), RESP, RESP2, LENGTH and bytes written to TS queue HCLOG. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {"name": "dataonly", "commarea": null, "terminal": "HC89", "why": "whole document NORMAL; MAXLENGTH 5 and 0 answer LENGERR RESP2 2 with the length needed; the second token retrieves its own text"}
+  ]
+}

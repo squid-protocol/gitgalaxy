@@ -2151,6 +2151,19 @@
       "refused_by_name": true,
       "new_class": false,
       "summary": "A RUN TRANSID child that writes a TS queue could not be dispatched (register X18), and CicsSpec had no default abend code for TRANSIDERR (cics-crucible hc-fetch-child). Both are fixed (#11188: a child's WRITEQ / READQ TS run on the region's queues, in dispatch order, ASSUMED; unhandled TRANSIDERR is AEI1). HCFPAR's case now runs the child to completion and mode N's TRANSIDERR: 14/14 branches."
+    },
+    {
+      "id": "P143",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 9,
+      "side": "harness",
+      "class": "ci-gate",
+      "programs": [],
+      "issue": 11266,
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The CICS C stub called setenv, which MinGW does not have, so it did not compile on Windows and main's full suite went red (all 10 Windows jobs). PR CI is Linux only. region_ts now uses _putenv there, and a static test reads the preprocessor branches of every equivalence C source for POSIX-only calls live on Windows."
     }
   ]
 }

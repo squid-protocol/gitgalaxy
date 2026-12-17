@@ -42,7 +42,9 @@ def _win32(kind: str, condition: str) -> bool | None:
 def windows_lines(source: str):
     """(line number, line, under an explicit `_WIN32` branch) for every line MinGW may compile."""
     code = SKIPPED.sub(lambda m: "\n" * m.group().count("\n") or " ", source)
-    stack: list[list[bool]] = []  # per open #if: [live, _WIN32 branch, an earlier arm was certainly taken]
+    stack: list[
+        list[bool]
+    ] = []  # per open #if: [live, on Windows arm, an arm was taken, every arm so far was not Windows]
     for number, line in enumerate(code.splitlines(), 1):
         found = DIRECTIVE.match(line)
         if not found:
@@ -69,7 +71,10 @@ def posix_calls(sources: dict[str, str]) -> list[str]:
     """Unshimmed POSIX-only calls. A `#define` in a `_WIN32` branch of any file shims the name for them all: the
     stubs' family files are `#include`d into one translation unit."""
     shimmed = {
-        m.group(1) for text in sources.values() for _, line, win in windows_lines(text) if win and (m := SHIM.match(line))
+        m.group(1)
+        for text in sources.values()
+        for _, line, win in windows_lines(text)
+        if win and (m := SHIM.match(line))
     }
     return [
         f"{name}:{number}: {call}"

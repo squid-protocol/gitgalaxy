@@ -4573,16 +4573,30 @@ _X37_CASES = [  # (steps, what both runtimes answer, the events they record: sta
     # NULs, as ZECS001's INSPECT ... REPLACING ALL SPACES BY LOW-VALUES leaves it) is the type before the padding
     (["abc 3 text/plain# 2 - - - 0"], ["send 0/0"], [(200, None, "text/plain", "abc", "IMMEDIATE")]),
     (["abc 3 text/plain# 2 - - - 1"], ["send 0/0"], [(200, None, "text/plain", "abc", "IMMEDIATE")]),
-    (["x 1 - 7 - - - 0"], ["send 16/11"], []),
-    (["x 1 - 2 204 - - 0"], ["send 16/72"], []),
-    (["x 1 - 0 304 - - 0"], ["send 16/72"], []),
+    # #8329: a send with a condition is recorded with its RESP / RESP2 and no body (cics-crucible SPEC 6.2)
+    (["x 1 - 7 - - - 0"], ["send 16/11"], [(200, None, None, "", "EVENTUAL", "16/11")]),
+    (["x 1 - 2 204 - - 0"], ["send 16/72"], [(204, None, None, "", "IMMEDIATE", "16/72")]),
+    (["x 1 - 0 304 - - 0"], ["send 16/72"], [(304, None, None, "", "EVENTUAL", "16/72")]),
+    (
+        ["x 1 - 7 - - - 0", "y 1 - 2 - - - 0"],
+        ["send 16/11", "send 0/0"],
+        [(200, None, None, "", "EVENTUAL", "16/11"), (200, None, None, "y", "IMMEDIATE")],
+    ),
     # #4941 (X37): ACTION(EVENTUAL), and an omitted ACTION (EVENTUAL for a send that is not chunked), is held for the end of
     # the task; a second send replaces it; a send that ended in a condition leaves it as it was
     (["x 1 - 3 - - - 0"], ["send 0/0"], [(200, None, None, "x", "EVENTUAL")]),
     (["x 1 - 0 - - - 0"], ["send 0/0"], [(200, None, None, "x", "EVENTUAL")]),
     (["a 1 - 3 - - - 0", "b 1 - 0 201 - - 0"], ["send 0/0", "send 0/0"], [(201, None, None, "b", "EVENTUAL")]),
-    (["a 1 - 3 - - - 0", "x 1 - 7 - - - 0"], ["send 0/0", "send 16/11"], [(200, None, None, "a", "EVENTUAL")]),
-    (["a 1 - 3 - - - 0", "b 1 - 3 204 - - 0"], ["send 0/0", "send 16/72"], [(200, None, None, "a", "EVENTUAL")]),
+    (
+        ["a 1 - 3 - - - 0", "x 1 - 7 - - - 0"],
+        ["send 0/0", "send 16/11"],
+        [(200, None, None, "", "EVENTUAL", "16/11"), (200, None, None, "a", "EVENTUAL")],
+    ),
+    (
+        ["a 1 - 3 - - - 0", "b 1 - 3 204 - - 0"],
+        ["send 0/0", "send 16/72"],
+        [(204, None, None, "", "EVENTUAL", "16/72"), (200, None, None, "a", "EVENTUAL")],
+    ),
 ]
 _X37_REFUSED = [  # (steps, what both runtimes stop with)
     (["x 1 - 9 204 - - 0"], "more than one condition at once"),
@@ -4663,6 +4677,7 @@ def _x37_stub_events(out: Path) -> list[tuple]:
                 (out / f"{seq}.bin").read_bytes().decode("latin-1") if (out / f"{seq}.bin").exists() else "",
                 kv["action"],
             )
+            + (() if int(kv["resp"]) == 0 else (f"{kv['resp']}/{kv['resp2']}",))
         )
     return got
 
@@ -4704,7 +4719,8 @@ _X9630_SEND_REFUSED = [
 @needs_cc
 def test_a_planned_web_send_fault_fails_the_send_on_both_runtimes(tmp_path):
     """#9630 (X37), IBM WEB SEND (server) Conditions: IOERR 42 "Socket error." planned on a send: RESP / RESP2 as planned,
-    nothing recorded; a later send (IBM INVREQ 89) or an operand condition at once is refused. The stub and CicsTask agree."""
+    the failed send recorded with them and no body (#8329); a later send (IBM INVREQ 89) or an operand condition at once is
+    refused. The stub and CicsTask agree."""
     exe = _stub(tmp_path, _X37_MAIN)
     req = tmp_path / "webreq.cfg"
     req.write_text("R HTTP 7A656373 80 PUT 2F6B -\n", encoding="ascii")
@@ -4714,7 +4730,7 @@ def test_a_planned_web_send_fault_fails_the_send_on_both_runtimes(tmp_path):
     env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(out), "GGCICS_WEBREQ": str(req)}
     run = subprocess.run([str(exe), "x 1 - 2 - - - 0"], env=env, capture_output=True, text=True, check=True)  # noqa: S603
     assert run.stdout.splitlines() == ["send 17/42"]
-    assert _x37_stub_events(out) == []
+    assert _x37_stub_events(out) == [(200, None, None, "", "IMMEDIATE", "17/42")]
     for steps, why in _X9630_SEND_REFUSED:
         bad = subprocess.run([str(exe), *steps], env=env, capture_output=True, text=True, check=False)  # noqa: S603
         assert bad.returncode == 98 and why in bad.stdout, (steps, bad.stdout)
@@ -4746,7 +4762,7 @@ def test_cics_task_plans_a_web_send_fault_as_the_stub_does(tmp_path):
         )
     out = _cics_task(tmp_path, "\n".join(parts) + "\n    }\n" + helpers + "\n    static void unused() {")
     lines = out.splitlines()
-    assert lines[:2] == ["send 17/42", "events 0"]
+    assert lines[:2] == ["send 17/42", "events 1"]
     refusals = [ln for ln in lines[2:] if not ln.startswith("send ")]
     assert len(refusals) == len(_X9630_SEND_REFUSED)
     for got, (_steps, why) in zip(refusals, _X9630_SEND_REFUSED):
@@ -4895,9 +4911,10 @@ def test_cics_task_web_send_as_the_stub_does(tmp_path):
         end = lines.index("--", pos)
         got = lines[pos:end]
         want = list(answers)
-        for status, stext, media, body, action in events:
+        for status, stext, media, body, action, *failed in events:
+            resp = failed[0] if failed else "0/0"
             want.append(
-                f"ev {status}|{'null' if stext is None else stext}|{'null' if media is None else media}|{body}|{action}|0/0"
+                f"ev {status}|{'null' if stext is None else stext}|{'null' if media is None else media}|{body}|{action}|{resp}"
             )
         assert got == want, (steps, got, want)
         pos = end + 1
@@ -5000,9 +5017,13 @@ _X38_CASES = [  # (fixture, steps, what both runtimes answer, the WEB-HEADER eve
     ("full", ["wrh X-Zecs 6 abc 3", "wrh X-Zecs 6 abd 3"], ["wrh 0/0", "wrh 0/0"], [("X-Zecs", "abc"), ("X-Zecs", "abd")]),
     ("full", ["wrh Access-Control-Allow-Origin 27 * 1"], ["wrh 0/0"], [("Access-Control-Allow-Origin", "*")]),
     ("full", ["wrh X-Zecs 3 abc 3"], ["wrh 0/0"], [("X-Z", "abc")]),
-    ("full", ["wrh X-A 0 v 1"], ["wrh 22/35"], []),
-    ("full", ["wrh X-A 3 v 0"], ["wrh 22/55"], []),
-    ("full", ["wrh X-A 3 v 32001"], ["wrh 22/55"], []),
+    # #8329: a header write with a condition is recorded too, naming the areas passed, trailing spaces cut
+    ("full", ["wrh X-A 0 v 1"], ["wrh 22/35"], [("X-A", "v", "22/35")]),
+    ("full", ["wrh X-A -1 v 1"], ["wrh 22/35"], [("X-A", "v", "22/35")]),
+    ("full", ["wrh X-A 3 v 0"], ["wrh 22/55"], [("X-A", "v", "22/55")]),
+    ("full", ["wrh X-A 3 v -1"], ["wrh 22/55"], [("X-A", "v", "22/55")]),
+    ("full", ["wrh X-A 3 v 32001"], ["wrh 22/55"], [("X-A", "v", "22/55")]),
+    ("full", ["wrh X-A 0 v 1", "wrh X-A 3 ok 2"], ["wrh 22/35", "wrh 0/0"], [("X-A", "v", "22/35"), ("X-A", "ok")]),
     ("full", ["wrh X-A 0 v 0"], ["WEB WRITE HTTPHEADER with more than one condition at once"], []),
     ("full", ["wrh X-A 4 v 1"], ["WEB WRITE HTTPHEADER name blank or holding a blank or a colon"], []),
     ("full", ["wrh X:A 3 v 1"], ["WEB WRITE HTTPHEADER name blank or holding a blank or a colon"], []),
@@ -5147,7 +5168,8 @@ def _x38_stub_events(out: Path) -> list[tuple]:
         if verb != "WEB-HEADER":  # (the "snd" step's WEB-SEND is X37's)
             continue
         kv = dict(a.split("=", 1) for a in rest[1:])
-        got.append((bytes.fromhex(kv["name"]).decode("latin-1"), bytes.fromhex(kv["value"]).decode("latin-1")))
+        header = (bytes.fromhex(kv["name"]).decode("latin-1"), bytes.fromhex(kv["value"]).decode("latin-1"))
+        got.append(header if int(kv.get("resp", 0)) == 0 else (*header, f"{kv['resp']}/{kv['resp2']}"))
     return got
 
 
@@ -5260,7 +5282,10 @@ def test_cics_task_serves_the_stated_request_as_the_stub_does(tmp_path):
     }
     static void events(CicsTask t) {
         for (java.util.Map<String, Object> e : t.events()) {
-            if (e.get("event").equals("WEB-HEADER")) System.out.println("ev " + e.get("name") + "|" + e.get("value"));
+            if (!e.get("event").equals("WEB-HEADER")) continue;
+            Object resp = e.get("resp");
+            System.out.println("ev " + e.get("name") + "|" + e.get("value")
+                    + (resp == null || resp.equals(0) ? "" : "|" + resp + "/" + e.get("resp2")));
         }
     }
 """
@@ -5286,7 +5311,7 @@ def test_cics_task_serves_the_stated_request_as_the_stub_does(tmp_path):
             want.append(
                 a if head in ("ext", "rcv", "rcn", "rdh", "wrh", "snd", "rtv") else f"refused {a}: not modelled"
             )
-        want += [f"ev {n}|{v}" for n, v in events]
+        want += ["ev " + "|".join(header) for header in events]
         assert got == want, (fixture, steps, got, want)
         pos = end + 1
     unstated = lines[pos:]
@@ -6067,14 +6092,14 @@ def test_cics_task_defines_queries_and_wraps_a_doubleword_counter_as_the_stub_do
 # ---- #4767 zECS (register X37): WEB SEND DOCTOKEN ------------------------------------------------------------------------------
 # a step a line: DOC MEDIATYPE|- ACTION STATUSCODE|- STATUSTEXT|- STATUSLEN|- CONV; DOC "empty" (DOCUMENT CREATE), "text" (a
 # document of "ab"), "none" (a token that names no document). What both runtimes answer and the WEB-SEND body they record.
-_X37_DOC_CASES = [  # (steps, answers, bodies of the events)
+_X37_DOC_CASES = [  # (steps, answers, bodies of the events; a failed send's event has none, #8329)
     (["empty text/plain 2 204 No_Content 10 1"], ["send 0/0"], [""]),
     (["empty - 2 - - - 0"], ["send 0/0"], [""]),
     (["text text/plain 2 200 OK 2 1"], ["send 0/0"], ["ab"]),
-    (["text - 2 204 - - 0"], ["send 16/72"], []),
-    (["text - 7 - - - 0"], ["send 16/11"], []),
+    (["text - 2 204 - - 0"], ["send 16/72"], [""]),
+    (["text - 7 - - - 0"], ["send 16/11"], [""]),
     # #4941 (X37): a token that names no document (not created, or deleted) is NOTFND RESP2 1; EVENTUAL sends at the task's end
-    (["none - 2 - - - 0"], ["send 13/1"], []),
+    (["none - 2 - - - 0"], ["send 13/1"], [""]),
     (["empty - 3 - - - 0"], ["send 0/0"], [""]),
     (["text - 0 - - - 0"], ["send 0/0"], ["ab"]),
 ]
@@ -6233,8 +6258,13 @@ _X41_CASES = [  # (steps, what both runtimes answer, the events they record: RET
         ["RETURN", "WEB-SEND EVENTUAL 200 ab"],
     ),
     (["mk", "sd 0 3 0", "sd 0 3 295", "rtv"], ["sd 0/0", "sd 0/0", "rtv 13/1"], ["RETURN", "WEB-SEND EVENTUAL 200 ab"]),
-    (["mk", "sd 0 3 295", "sd 0 3 0"], ["sd 0/0", "sd 13/1"], ["RETURN", "WEB-SEND EVENTUAL 200 ab"]),
-    (["mk", "sd 0 3 7"], ["sd 16/143"], ["RETURN"]),
+    # #8329: a failed document send is recorded at once, with no body; the held one still goes after the RETURN
+    (
+        ["mk", "sd 0 3 295", "sd 0 3 0"],
+        ["sd 0/0", "sd 13/1"],
+        ["WEB-SEND EVENTUAL 200 ", "RETURN", "WEB-SEND EVENTUAL 200 ab"],
+    ),
+    (["mk", "sd 0 3 7"], ["sd 16/143"], ["WEB-SEND EVENTUAL 200 ", "RETURN"]),
     (["mk", "sd 0 3 7", "rtv"], ["sd 16/143", "WEB RETRIEVE after a WEB SEND that ended in a condition"], []),
     (
         ["mk", "sd 0 3 0", "abend"],
@@ -7810,17 +7840,17 @@ def test_cics_task_refuses_what_ibm_leaves_open_on_container_names(tmp_path, ste
 # a step a line: KIND MEDIATYPE|- ACTION STATUSCODE|- CONV. KIND: chtext / chbit / chempty (CH's container CN holding "ab" CHAR, "ab"
 # BIT, nothing; sent with CHANNEL(CH)), chmiss (CH holds only CX), nochan (CHANNEL(ZZ), a channel nobody made), nocur (no
 # CHANNEL, no current channel). What both runtimes answer and the WEB-SEND body they record.
-_X37_CT_CASES = [  # (steps, answers, bodies of the events)
+_X37_CT_CASES = [  # (steps, answers, bodies of the events; a failed send's event has none, #8329)
     (["chtext - 2 - 0"], ["send 0/0"], ["ab"]),
     (["chtext text/plain 2 200 1"], ["send 0/0"], ["ab"]),
     (["chtext - 3 - 0"], ["send 0/0"], ["ab"]),
     (["chtext - 0 - 0"], ["send 0/0"], ["ab"]),
-    (["chtext - 2 204 0"], ["send 16/72"], []),
-    (["chtext - 7 - 0"], ["send 16/11"], []),
-    (["chbit text/plain 2 - 1"], ["send 16/150"], []),
-    (["chmiss - 2 - 0"], ["send 110/2"], []),
-    (["nochan - 2 - 0"], ["send 122/2"], []),
-    (["nocur - 2 - 0"], ["send 16/145"], []),
+    (["chtext - 2 204 0"], ["send 16/72"], [""]),
+    (["chtext - 7 - 0"], ["send 16/11"], [""]),
+    (["chbit text/plain 2 - 1"], ["send 16/150"], [""]),
+    (["chmiss - 2 - 0"], ["send 110/2"], [""]),
+    (["nochan - 2 - 0"], ["send 122/2"], [""]),
+    (["nocur - 2 - 0"], ["send 16/145"], [""]),
 ]
 _X37_CT_REFUSED = [
     (["chbit - 2 - 0"], "WEB SEND of a DATATYPE BIT container"),

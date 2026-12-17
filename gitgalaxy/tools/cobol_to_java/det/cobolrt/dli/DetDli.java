@@ -1256,8 +1256,8 @@ public final class DetDli {
         boolean gnp = fn.equals("GNP ") || fn.equals("GHNP");
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
-                // #4893: P on a lower SSA of a GU / GHU / GN / GHN / GNP / GHNP is accepted too (the expanded path is an ordinary SSA list: the lowest P sets parentage). L, P, and on a get Q, U and V, on the C SSA itself are accepted (Q on a lower SSA of a get too: it changes nothing modelled) (P on an ISRT's C too: it changes nothing modelled) (D on an ISRT's lower SSA too: a path insert's D-coded parent, its slice in the area) (a unique key: expandCat drops L; P sets parentage at the C segment; Q changes nothing modelled; U / V are ignored on a qualified SSA, expandCat builds fresh SSAs), D on a lower SSA of a get too (an ordinary path SSA: its segment joins the area), N beside D on a lower SSA of a get-hold too (an ordinary path SSA: the later N check keeps it to a path get-hold), L on the last lower SSA of a GU / GHU / GN / GHN too (the ordinary last-SSA L: the walk of descendL on a GU, the first twin found going forward then the last under its parent on a GN, the last twin under the parent on a GNP, and on an ISRT the object segment's own L, as without the C), F on a lower SSA of a GU / GHU too (it starts from the first twin, as the call does anyway), F on a lower SSA of an ISRT too (an ordinary path-insert SSA: F changes nothing there), D too on an ISRT (the C segment's own level joins the path insert, its slice in the area), F too on a GU and an ISRT (it starts from the first twin, and the key is unique), U / V on a lower SSA of a get too (an ordinary path SSA: the current position qualifies its level, and V the levels above it as well as the C key); on a lower SSA the rest stay refused
-                if (x.par && x != s[0] && !(gu || gn || gnp) || x.first && !(gu || isrt) || x.last && x != s[0] && !((gu || gn || gnp || isrt) && x == s[s.length - 1]) || x.path && x != s[0] && !(gu || gn || gnp || isrt) || x.enq && isrt || (x.up || x.vee) && x != s[0] && !(gu || gn || gnp)) {
+                // #4893: P on a lower SSA of a GU / GHU / GN / GHN / GNP / GHNP is accepted too (the expanded path is an ordinary SSA list: the lowest P sets parentage). L, P, and on a get Q, U and V, on the C SSA itself are accepted (Q on a lower SSA of a get too: it changes nothing modelled) (P on an ISRT's C too: it changes nothing modelled) (D on an ISRT's lower SSA too: a path insert's D-coded parent, its slice in the area) (a unique key: expandCat drops L; P sets parentage at the C segment; Q changes nothing modelled; U / V are ignored on a qualified SSA, expandCat builds fresh SSAs), D on a lower SSA of a get too (an ordinary path SSA: its segment joins the area), N beside D on a lower SSA of a get-hold too (an ordinary path SSA: the later N check keeps it to a path get-hold), L on the last lower SSA of a GU / GHU / GN / GHN too (the ordinary last-SSA L: the walk of descendL on a GU, the first twin found going forward then the last under its parent on a GN, the last twin under the parent on a GNP, and on an ISRT the object segment's own L, as without the C), F on a lower SSA of a GU / GHU too (it starts from the first twin, as the call does anyway), F on a lower SSA of an ISRT too (an ordinary path-insert SSA: F changes nothing there), D too on an ISRT (the C segment's own level joins the path insert, its slice in the area), F too on a GU and an ISRT (it starts from the first twin, and the key is unique), U / V on a lower SSA of a get too (an ordinary path SSA: the current position qualifies its level, and V the levels above it as well as the C key); U / V on a lower parent SSA of an ISRT too (an ordinary path-insert SSA: the current position qualifies its level, and V the levels above it; not beside D or L; not on the object SSA); on a lower SSA the rest stay refused
+                if (x.par && x != s[0] && !(gu || gn || gnp) || x.first && !(gu || isrt) || x.last && x != s[0] && !((gu || gn || gnp || isrt) && x == s[s.length - 1]) || x.path && x != s[0] && !(gu || gn || gnp || isrt) || x.enq && isrt || (x.up || x.vee) && x != s[0] && !(gu || gn || gnp || isrt && x != s[s.length - 1])) {
                     throw refuse("the command code C beside another SSA with a command code");
                 }
             }
@@ -1279,7 +1279,7 @@ public final class DetDli {
             if (s[i].enq && fn.charAt(0) != 'G') {
                 throw refuse("the command code Q on a " + fn.trim()); // #5233: Q (enqueue) is modelled on the gets, where it changes nothing
             }
-            if ((s[i].up || s[i].vee) && fn.charAt(0) != 'G' && !(isrt && s[i].cat != null)) { // #4893: U / V on an ISRT's C SSA (Table 57 allows them on ISRT): ignored, the C SSA is qualified
+            if ((s[i].up || s[i].vee) && fn.charAt(0) != 'G' && !(isrt && (s[i].cat != null || s[0].cat != null && i > 0 && i < s.length - 1 && !hasPath(s) && !hasLast(s)))) { // #4893: U / V on a lower parent SSA after an ISRT's C (Table 57): the position qualifies that level (isrt sets the anchors) // #4893: U / V on an ISRT's C SSA (Table 57 allows them on ISRT): ignored, the C SSA is qualified
                 throw refuse("the command code " + (s[i].up ? "U" : "V") + " on a " + fn.trim());
             }
             if (s[i].par && !(gu || gn || isrt || fn.equals("GNP ") || fn.equals("GHNP"))) { // #4893: P on an ISRT is accepted, parentage stays open as after any ISRT
@@ -1298,6 +1298,26 @@ public final class DetDli {
                 throw refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
             }
         }
+    }
+
+    /** Any SSA of the call carries D (a path call). */
+    private static boolean hasPath(Ssa[] s) {
+        for (Ssa x : s) {
+            if (x.path) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Any SSA after the first carries L. */
+    private static boolean hasLast(Ssa[] s) {
+        for (int i = 1; i < s.length; i++) {
+            if (s[i].last) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Any SSA of the call carries U or V (the current position qualifies it: #5233). */
@@ -1738,6 +1758,25 @@ public final class DetDli {
         if (p.load) {
             loadIsrt(p, io, s);
             return;
+        }
+        // #4893: U / V on a lower parent SSA after an ISRT's C (checkCodes): as on a get, U at its own level and V at its level and every level above
+        int vee = -1;
+        for (int i = 0; i < k; i++) {
+            if (s[i].vee) {
+                vee = i;
+            }
+        }
+        for (int i = 0; i < k; i++) {
+            s[i].anchor = null;
+            if (s[i].up || i <= vee) {
+                if (p.pos != POS_AT) {
+                    throw refuse("the command code " + (i <= vee ? "V" : "U") + " with no established position");
+                }
+                s[i].anchor = ancestorOfType(p.at, s[i].seg);
+                if (s[i].anchor == null) {
+                    throw refuse("the command code " + (i <= vee ? "V" : "U") + " at a level the current position is not on");
+                }
+            }
         }
         for (int i = 0; i < k - 1; i++) {
             if (s[i].path) {

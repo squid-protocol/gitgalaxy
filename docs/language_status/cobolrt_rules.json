@@ -4241,6 +4241,8 @@
     "isCode",
     "checkCodes",
     "hasUV",
+    "hasLast",
+    "hasPath",
     "descendL"
    ],
    "ibm": {

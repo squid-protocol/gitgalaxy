@@ -301,3 +301,61 @@ What JCL cannot tell you:
   report asks for a scheduler export whenever a repository has more than one job.
 - **Symbolics set outside the repository** (installation PROCLIBs, the JES configuration) stay
   unresolved and are reported as such.
+
+## 12. Reach of JCL constructs in the burned estates (#4891, 2026-12-16)
+
+Command: `python tests/tools/jcl_reach.py` (reads `$GITGALAXY_MAINFRAME_CORPORA`, the burned estates only; `--json` for the raw counts).
+Corpus commits: carddemo `59cc6c2`, cbsa `4173345`, genapp `f6f3f4b`, dbb-mortgage `ce2c1be`, example-health-apis `2e84b0d`, zecs `6d6bcbb`; the async credit-card estate holds no JCL.
+A member counts once per construct. A text-level reader: columns 1-71, `//*` comments dropped, continuations joined. "Symbolic" counts any `SET` or `&NAME` (including `&SYSUID` on a JOB card), so it is an upper bound.
+
+**Jobs (members holding a JOB statement)**
+
+| Construct | carddemo | cbsa | cics-genapp | zecs | dbb-mortgage-application | cics-async-api-credit-card-application-example | example-health-apis | Total |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| members | 55 | 46 | 27 | 10 | 3 | 0 | 16 | 157 |
+| PROC call (EXEC name / PROC=) | 8 | 3 | 11 | 1 | 1 | 0 | 2 | 26 |
+| PROC / PEND definition | 0 | 0 | 2 | 0 | 1 | 0 | 2 | 5 |
+| INCLUDE / JCLLIB | 8 | 33 | 9 | 1 | 0 | 0 | 0 | 51 |
+| IF / THEN / ELSE | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| COND= (EXEC or JOB) | 9 | 2 | 5 | 0 | 2 | 0 | 8 | 26 |
+| GDG generation DSN | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
+| DD DUMMY / NULLFILE | 11 | 5 | 5 | 5 | 0 | 0 | 4 | 30 |
+| DD SYSOUT | 50 | 37 | 18 | 9 | 2 | 0 | 16 | 132 |
+| DD * / DATA (in-stream) | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| temporary dataset (&&name) | 1 | 2 | 2 | 3 | 0 | 0 | 4 | 12 |
+| DD concatenation (unnamed DD) | 10 | 4 | 5 | 0 | 3 | 0 | 4 | 26 |
+| DD DISP= | 40 | 36 | 17 | 9 | 3 | 0 | 16 | 121 |
+| DDNAME= / SUBSYS= / PATH= | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| PARM= | 9 | 3 | 6 | 0 | 1 | 0 | 4 | 23 |
+| RESTART= / RD= | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| CHKPT= / SYSCKEOV / CHKPT call | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| SET / symbolic (&NAME) | 55 | 46 | 25 | 1 | 1 | 0 | 16 | 144 |
+
+**Proc / step members (no JOB statement)**
+
+| Construct | carddemo | cbsa | cics-genapp | zecs | dbb-mortgage-application | cics-async-api-credit-card-application-example | example-health-apis | Total |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| members | 6 | 63 | 2 | 0 | 0 | 0 | 0 | 71 |
+| PROC call (EXEC name / PROC=) | 1 | 47 | 0 | 0 | 0 | 0 | 0 | 48 |
+| PROC / PEND definition | 6 | 3 | 0 | 0 | 0 | 0 | 0 | 9 |
+| INCLUDE / JCLLIB | 0 | 47 | 0 | 0 | 0 | 0 | 0 | 47 |
+| IF / THEN / ELSE | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| COND= (EXEC or JOB) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 4 |
+| GDG generation DSN | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| DD DUMMY / NULLFILE | 5 | 11 | 0 | 0 | 0 | 0 | 0 | 16 |
+| DD SYSOUT | 6 | 11 | 2 | 0 | 0 | 0 | 0 | 19 |
+| DD * / DATA (in-stream) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| temporary dataset (&&name) | 4 | 3 | 0 | 0 | 0 | 0 | 0 | 7 |
+| DD concatenation (unnamed DD) | 4 | 3 | 2 | 0 | 0 | 0 | 0 | 9 |
+| DD DISP= | 6 | 15 | 2 | 0 | 0 | 0 | 0 | 23 |
+| DDNAME= / SUBSYS= / PATH= | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 3 |
+| PARM= | 4 | 3 | 2 | 0 | 0 | 0 | 0 | 9 |
+| RESTART= / RD= | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| CHKPT= / SYSCKEOV / CHKPT call | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| SET / symbolic (&NAME) | 5 | 16 | 0 | 0 | 0 | 0 | 0 | 21 |
+
+
+Reading:
+- **Not reached by any burned job:** `RESTART=` / `RD=` and `CHKPT=` / `SYSCKEOV` (0 of 157 jobs and 71 proc members), `DD *` in-stream data outside one GenApp job, and `IF / THEN / ELSE` outside one CardDemo procedure member (`samples/proc/BLDCIDB2.prc`). The restart and checkpoint rows of the #4891 epic are frontier work by this count.
+- **Reached:** SYSOUT (132 of 157 jobs), DISP (121), INCLUDE / JCLLIB (51, mostly CBSA), DUMMY (30), COND= (26), PROC calls (26), unnamed-DD concatenation (26), PARM= (23), `&&` temporaries (12), and GDG generations (8, all CardDemo).
+- Only `.jcl`, `.prc` and `.proc` members are read.

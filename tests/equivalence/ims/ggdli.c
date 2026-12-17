@@ -749,6 +749,13 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
     return 0;
 }
 
+/* #4893: any SSA after the first carries L */
+static int has_last_low(const Ssa *s, int k) {
+    for (int i = 1; i < k; i++)
+        if (s[i].last) return 1;
+    return 0;
+}
+
 /* #4893: any SSA of the call carries U or V (the current position qualifies it: #5233) */
 static int has_uv(const Ssa *s, int k) {
     for (int i = 0; i < k; i++)
@@ -805,7 +812,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if ((s[i].par && i > 0 && !(gu || gn || is_gnp)) || (s[i].first && !(gu || is)) || (s[i].last && i > 0 && !((gu || gn || is_gnp || is) && i == k - 1)) || (s[i].path && i > 0 && !(gu || gn || is_gnp || is)) || (s[i].enq && is) || ((s[i].up || s[i].vee) && i > 0 && !(gu || gn || is_gnp))) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU and an ISRT, U and V on a lower SSA of a get */
+            if ((s[i].par && i > 0 && !(gu || gn || is_gnp)) || (s[i].first && !(gu || is)) || (s[i].last && i > 0 && !((gu || gn || is_gnp || is) && i == k - 1)) || (s[i].path && i > 0 && !(gu || gn || is_gnp || is)) || (s[i].enq && is) || ((s[i].up || s[i].vee) && i > 0 && !(gu || gn || is_gnp || (is && i < k - 1)))) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU and an ISRT, U and V on a lower SSA of a get or an ISRT's parent */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get or ISRT is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */
@@ -827,7 +834,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code Q on a %.4s", fn);
             refuse(what);
         }
-        if ((s[i].up || s[i].vee) && fn[0] != 'G' && !(is && s[i].cat)) { /* #4893: U / V on an ISRT's C SSA (Table 57 allows them on ISRT): ignored, the C SSA is qualified */
+        if ((s[i].up || s[i].vee) && fn[0] != 'G' && !(is && (s[i].cat || (s[0].cat && i > 0 && i < k - 1 && !has_path(s, k) && !has_last_low(s, k))))) { /* #4893: U / V on a lower parent SSA after an ISRT's C: the position qualifies that level */ /* #4893: U / V on an ISRT's C SSA (Table 57 allows them on ISRT): ignored, the C SSA is qualified */
             char what[48];
             snprintf(what, sizeof what, "the command code %c on a %.4s", s[i].up ? 'U' : 'V', fn);
             refuse(what);
@@ -1308,6 +1315,18 @@ static void isrt(Pcb *p, unsigned char *io, Ssa *s, int k) {
     if (p->load) {
         load_isrt(p, io, s, k);
         return;
+    }
+    /* #4893: U / V on a lower parent SSA after an ISRT's C (check_codes): as on a get, U at its own level, V at its level and every level above */
+    int vee = -1;
+    for (int i = 0; i < k; i++)
+        if (s[i].vee) vee = i;
+    for (int i = 0; i < k; i++) {
+        s[i].anchor = NULL;
+        if (s[i].up || i <= vee) {
+            if (p->pos != POS_AT) refuse(i <= vee ? "the command code V with no established position" : "the command code U with no established position");
+            s[i].anchor = ancestor_of_type(p->at, s[i].seg);
+            if (!s[i].anchor) refuse(i <= vee ? "the command code V at a level the current position is not on" : "the command code U at a level the current position is not on");
+        }
     }
     for (int i = 0; i < k - 1; i++)
         if (s[i].path) {

@@ -2822,15 +2822,15 @@ def _web_send_event(status: Any, statustext: str | None, mediatype: str | None, 
                     resp2: Any) -> dict[str, Any]:  # fmt: skip
     """The WEB-SEND event of SPEC 6.2 from what either side recorded (FROM's bytes in the stub's page)."""
     ev: dict[str, Any] = {"status": status, "statustext": statustext, "mediatype": mediatype,
-                          "from": cc.RawArea(body, "latin-1"), "resp": _resp_name(resp)}  # fmt: skip
+                          "from": None if resp else cc.RawArea(body, "latin-1"), "resp": _resp_name(resp)}  # fmt: skip
     if resp2:
         ev["resp2"] = resp2
     return ev
 
 
 def _web_header_event(name: Any, value: Any, resp: Any, resp2: Any) -> dict[str, Any]:
-    """#4767 (X38): the WEB-WRITE-HTTPHEADER event of SPEC 6.2 from what either side recorded (a header is recorded only
-    when the command is NORMAL). Both runtimes name the event WEB-HEADER; SPEC's name replaces it here."""
+    """#4767 (X38): the WEB-WRITE-HTTPHEADER event of SPEC 6.2 from what either side recorded (a failed write too).
+    Both runtimes name the event WEB-HEADER; SPEC's name replaces it here."""
     ev: dict[str, Any] = {"event": "WEB-WRITE-HTTPHEADER", "name": name, "value": value, "resp": _resp_name(resp)}
     if resp2:
         ev["resp2"] = resp2
@@ -2942,7 +2942,7 @@ def http_order(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def http_peer_log(case: cc.Case, sc: dict[str, Any], tasks: list[dict[str, Any]]) -> dict[str, Any]:
     """{"http_peer": why} when an `http` task's response is not the one its client peer states (SPEC section 2): each peer
-    states one response per request it sends, in order; the task must send exactly one `WEB-SEND`, equal to it in status,
+    states one response per request it sends, in order; the task must send exactly one NORMAL `WEB-SEND`, equal to it in status,
     media type and body. A response with no stated counterpart or a second response is the `http-peer` failure. {} when
     every response is the peer's."""
     peers = case.data.get("peers") or {}
@@ -2954,7 +2954,8 @@ def http_peer_log(case: cc.Case, sc: dict[str, Any], tasks: list[dict[str, Any]]
         i = trig["request"]
         peer = sc["requests"][i]["peer"]
         k = seen[peer] = seen.get(peer, -1) + 1
-        sent = [e for e in t["events"] if e["event"] == "WEB-SEND"]
+        done = [e for e in t["events"] if e.get("resp") == "NORMAL"]  # a failed command delivers nothing
+        sent = [e for e in done if e["event"] == "WEB-SEND"]
         where = f"request {i} (peer {peer})"
         if len(sent) != 1:
             return {"http_peer": f"{where}: the task sent {len(sent)} responses, SPEC allows exactly one"}
@@ -2963,7 +2964,7 @@ def http_peer_log(case: cc.Case, sc: dict[str, Any], tasks: list[dict[str, Any]]
             return {"http_peer": f"{where}: the task answered, the peer states no response #{k + 1}"}
         got = {"status": sent[0]["status"], "mediatype": sent[0]["mediatype"],
                "body": sent[0]["from"].data.decode("latin-1"),
-               "headers": sorted((e["name"], e["value"]) for e in t["events"] if e["event"] == "WEB-WRITE-HTTPHEADER")}  # fmt: skip
+               "headers": sorted((e["name"], e["value"]) for e in done if e["event"] == "WEB-WRITE-HTTPHEADER")}  # fmt: skip
         want_all = {"headers": {}, **stated[k]}  # a peer that states no headers expects none (SPEC section 2)
         want_all["headers"] = sorted(want_all["headers"].items())  # a header written twice is two headers
         for key, want in want_all.items():

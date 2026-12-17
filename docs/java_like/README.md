@@ -64,7 +64,7 @@ instead of byte storage) and recurring house idioms.
 
 **The biggest single piece is separating rules from I/O.** In all three targets the rules read and write domain
 fields only, and every EXEC CICS / EXEC SQL / file verb sits behind a small interface whose adapter keeps the exact
-command. The `ports` prototype scaffolds those interfaces (#10906); the rules still work on the det data items.
+command. The `ports` stage scaffolds those interfaces (#10906); the rules still work on the det data items.
 
 **Stages compound.** A stage is a translator rule, so it lands on every proven case at once and is re-proved:
 - `jumps` was designed backwards from INQCUST and cut dispatcher programs from 62 to 30 of 244;
@@ -103,11 +103,15 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | forward skips (labelled block break) | `jumps` (promoted, default of `structured`, #10901) | 13/13 proved; CardDemo THRU-EXIT skips lowered |
 | ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
 | GO TO out of a nested PERFORM (`Leave` caught at the outer PERFORM, #10902) | `jumps` + `det/leaves.py` | a GO TO to the last paragraph (exit) or first (restart, a Db2 deadlock retry) of an outer active PERFORM range, proved static; also a GO TO a SECTION whose first paragraph ends the program is a tail call. COACTUPC, COCRDUPC, XFRFUN leave the dispatcher; the three proved |
-| ports scaffold: every EXEC CICS command but flow control (`CicsPorts`), DL/I (`DliPorts`), MQI (`MqPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; where a condition leaves the method (`return`, or a HANDLE label's jump) the adapter takes the command and the dispatch stays at the call site; a command with nothing before that point stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
-| file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port, off by default. A store that reads program state stays in the service |
+| ports scaffold: every EXEC CICS command but flow control (`CicsPorts`), DL/I (`DliPorts`), MQI (`MqPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` (promoted, default of `structured`, #10913) | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; where a condition leaves the method (`return`, or a HANDLE label's jump) the adapter takes the command and the dispatch stays at the call site; a command with nothing before that point stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
+| file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` (promoted, default of `structured`, #10913) | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port. A store that reads program state stays in the service |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
-residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too).
+residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too). Measured 2026-12-16 with
+`det_dispatch_reasons.py` over all 325 equivalence cases (translate only): all 25 CardDemo, CBSA, GenApp, DBB, Health and
+zECS programs with a HANDLE ABEND / CONDITION / AID or PUSH / POP HANDLE have no dispatcher. The one program that
+still has one is the crucible's `HCQREAD` (two GO TOs, no HANDLE reason). The shapes `handle_exits` still refuses (a
+label that names no paragraph, or whose path can reach a PERFORM range's end) occur in none of them.
 A recursive PERFORM is structured (#10904 slice 3): each PERFORM is counted (`enterPerform` / `exitPerform`) so the
 port stops at the same 255 as the dispatcher (register C20). It still dispatches when the program also has a GO TO, ALTER
 or HANDLE, or when control can pass the end of an outer PERFORM range from inside a nested one.
@@ -115,6 +119,17 @@ A GO TO DEPENDING whose every target returns, ends the task or is a terminal par
 slice 1); one with a target that comes back still dispatches.
 ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO TO loop head whose arms all come back
 (`while (true)`) are structured too (slice 2, CBSTM03A).
+
+## The Spring wiring is the default (#10913)
+
+`beans` and `ports` are on wherever `--style structured` is asked for. `GITGALAXY_DET_PROTO=-beans` leaves the
+services unwired; `-ports` also drops the port interfaces (`-beans,-ports` is the shape before the promotion). The
+dispatch style is translated as before, forged DFSORT sort steps included, since they are translated in that style.
+`DatasetResolver` and `application.yml` belong to the project, not to one style, so they read the configured
+datasets unless `-beans` is set.
+
+The likeness scores and the full proof below were measured before this promotion. To repeat them on current main, set
+`GITGALAXY_DET_PROTO=-beans,-ports`.
 
 ## CICS task factory (`beans`, #10913 slice 2)
 

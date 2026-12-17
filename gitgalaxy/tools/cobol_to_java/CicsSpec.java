@@ -259,6 +259,19 @@ public final class CicsSpec {
             case "INVMPSZ" -> "AEYB";
             case "TSIOERR" -> "AEI8";
             case "NOSPACE" -> "AEIR";
+            case "TRANSIDERR" -> "AEI1";
+            case "TERMIDERR" -> "AEIK";
+            case "ENVDEFERR" -> "AEYT";
+            case "CCSIDERR" -> "AEZW";
+            case "DISABLED" -> "AEXL";
+            case "DUPKEY" -> "AEIO";
+            case "DUPREC" -> "AEIN";
+            case "ENDFILE" -> "AEIT";
+            case "EXPIRED" -> "AEI4";
+            case "NOTFINISHED" -> "AEZM";
+            case "NOTOPEN" -> "AEIS";
+            case "QZERO" -> "AEIW";
+            case "USERIDERR" -> "AEYX";
             default -> throw new IllegalArgumentException("no abend code known for condition " + condition);
         };
     }

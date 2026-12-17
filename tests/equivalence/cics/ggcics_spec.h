@@ -134,6 +134,19 @@ static const char *condition_abcode(int resp) {
     case DFHRESP_INVMPSZ: return "AEYB";
     case DFHRESP_TSIOERR: return "AEI8";
     case DFHRESP_NOSPACE: return "AEIR";
+    case DFHRESP_TRANSIDERR: return "AEI1";
+    case DFHRESP_TERMIDERR: return "AEIK";
+    case DFHRESP_ENVDEFERR: return "AEYT";
+    case DFHRESP_CCSIDERR: return "AEZW";
+    case DFHRESP_DISABLED: return "AEXL";
+    case DFHRESP_DUPKEY: return "AEIO";
+    case DFHRESP_DUPREC: return "AEIN";
+    case DFHRESP_ENDFILE: return "AEIT";
+    case DFHRESP_EXPIRED: return "AEI4";
+    case DFHRESP_NOTFINISHED: return "AEZM";
+    case DFHRESP_NOTOPEN: return "AEIS";
+    case DFHRESP_QZERO: return "AEIW";
+    case DFHRESP_USERIDERR: return "AEYX";
     default: return "????";
     }
 }

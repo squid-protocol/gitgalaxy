@@ -4008,7 +4008,6 @@ def test_document_create_each_source_and_retrieve_as_cicstask_answers():
         ("DOCUMENT RETRIEVE INTO(A) MAXLENGTH(9) DATAONLY", "without DOCTOKEN"),
         ("DOCUMENT RETRIEVE DOCTOKEN(T) MAXLENGTH(9) DATAONLY", "without INTO"),
         ("DOCUMENT RETRIEVE DOCTOKEN(T) INTO(A) DATAONLY", "without MAXLENGTH"),
-        ("DOCUMENT RETRIEVE DOCTOKEN(T) INTO(A) MAXLENGTH(9)", "without DATAONLY"),
         ("DOCUMENT RETRIEVE DOCTOKEN(T) INTO(A) MAXLENGTH(9) DATAONLY CHARACTERSET(CS)", "code-page conversion"),
         ("DOCUMENT RETRIEVE DOCTOKEN(T) INTO(A) MAXLENGTH(9) DATAONLY CLNTCODEPAGE(CS)", "code-page conversion"),
         ("DOCUMENT INSERT DOCTOKEN(T) TEXT(A) LENGTH(3)", "DOCUMENT INSERT / SET / DELETE"),
@@ -4018,11 +4017,26 @@ def test_document_create_each_source_and_retrieve_as_cicstask_answers():
     ],
 )
 def test_document_options_ibm_leaves_open_are_refused_by_name(text, why):
-    """#4769 (X33): FROM / FROMDOC, the symbol table, DOCSIZE, code pages, a RETRIEVE without DATAONLY or MAXLENGTH, a CREATE
+    """#4769 (X33): FROM / FROMDOC, the symbol table, DOCSIZE, code pages, a RETRIEVE without MAXLENGTH, a CREATE
     of TEXT / BINARY without LENGTH, and INSERT / SET / DELETE are refused with their cause -- never translated as
     something else."""
     with pytest.raises(C.CicsError, match=re.escape(why)):
         _ChanCics().command(text, "")
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        "INTO(A) MAXLENGTH(9) NOHANDLE",
+        "INTO(A) MAXLENGTH(9) LENGTH(L) RESP(R)",
+        "INTO(A) MAXLENGTH(L) LENGTH(L)",
+    ],
+)
+def test_document_retrieve_without_dataonly_translates_as_with_it(options):
+    """#8330 (X33, ASSUMED): the control information IBM does not lay out is taken as zero bytes, so DATAONLY or not is
+    the same Java."""
+    text = f"DOCUMENT RETRIEVE DOCTOKEN(T) {options}"
+    assert _ChanCics().command(text, "") == _ChanCics().command(f"{text} DATAONLY", "")
 
 
 def test_a_program_with_zecs_shaped_document_commands_translates_with_no_hole(tmp_path):

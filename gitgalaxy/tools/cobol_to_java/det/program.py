@@ -89,6 +89,25 @@ class Result:
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
+UNIFORM_IMAGE_FROM = 1 << 20  # #11114: a longer image of one repeated byte is built by Java, not spelled out
+
+
+def _image_decl(name: str, b64: str) -> str:
+    """The Java declaration of a storage's initial bytes. A huge buffer of one byte (DBB EPSCSMRI's 32 MB XML
+    buffer) spelled as literals overflows the class initialiser and its constant pool: javac refuses it."""
+    if len(b64) * 3 // 4 > UNIFORM_IMAGE_FROM:
+        img = base64.b64decode(b64)
+        if img.count(img[0]) == len(img):
+            return (
+                f"    private static final byte[] IMAGE_{name} = String.valueOf((char) 0x{img[0]:02X}).repeat({len(img)})\n"
+                "            .getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);"
+            )
+    pieces = ",\n            ".join(f'"{b64[i : i + IMAGE_PIECE]}"' for i in range(0, max(len(b64), 1), IMAGE_PIECE))
+    return (
+        f'    private static final byte[] IMAGE_{name} = Base64.getDecoder().decode(String.join("",\n            '
+        + pieces
+        + "));"
+    )
 
 
 def has_batch(project: Path | None) -> bool:
@@ -875,12 +894,34 @@ def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set
         if id(t) not in dead and id(x) not in dead:
             families.setdefault(id(t), [t]).append(x)
 
+    return _pair_views(families.values())
+
+
+def _record_pair_aliases(records: list, dead: set[int]) -> tuple[set[int], set[int]]:
+    """:func:`_elementary_pair_aliases` for 01 records (#10822): a plain 01 item and the 01 records REDEFINING it, when
+    every named view of the family is a plain item of one size. A family with any other named view (a group, a shorter
+    item) is left to the other REDEFINES rules: a holder typed here would not see that view's writes."""
+    by_name = {r.name: r for r in records if not r.redefines}
+    families: dict[str, list] = {}
+    for r in records:
+        if r.redefines and r.redefines in by_name:
+            families.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
+    named = [[v for v in views if id(v) not in dead] for views in families.values()]
+    return _pair_views(
+        [vs for vs in named if len(vs) > 1 and all(_alias_view(v) and v.pic and v.size == vs[0].size for v in vs)]
+    )
+
+
+def _pair_views(families) -> tuple[set[int], set[int]]:
+    """(aliases, holders) of families of same-size plain views (#10822): see :func:`_elementary_pair_aliases`. A
+    redefined item no word names is not in its list, so a redefiner may come first."""
+
     def text(v: L.Item) -> bool:
         return v.category in ("ALPHANUMERIC", "ALPHABETIC") and v.usage == "DISPLAY"
 
     aliases: set[int] = set()
     holders: set[int] = set()
-    for views in families.values():
+    for views in families:
         t = views[0]
         if any(_signed_zoned(v) for v in views):
             continue
@@ -959,10 +1000,12 @@ def proto(name: str, structured: bool = False) -> bool:
     return f"-{name}" not in words and (name in words or (structured and name in _PROMOTED))
 
 
-def record_variants(records: list, used: set[str] | None) -> dict[int, tuple[int, int]]:
+def record_variants(records: list, used: set[str] | None, entered: bool = False) -> dict[int, tuple[int, int]]:
     """{id(record): (id(family target), view index)} (proto `variants`): a WORKING-STORAGE / LOCAL-STORAGE 01 record and
     the 01 records REDEFINING it, two or more of them named by the procedure division, every named one a group. Their
-    items are typed per view; one view's typed fields are current at a time (gen: as<View>() / release<Family>())."""
+    items are typed per view; one view's typed fields are current at a time (gen: as<View>() / release<Family>()).
+    A program `entered` by CALL gets none for LOCAL-STORAGE: a CALL sets it afresh (handleCall) and a view's cached
+    state is not reset (#11114)."""
     if used is None or not proto("variants"):
         return {}
     dead = _dead_views(records, used)
@@ -978,6 +1021,7 @@ def record_variants(records: list, used: set[str] | None) -> dict[int, tuple[int
             len(named) < 2
             or any(not v.children for v in named)
             or views[0].section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
+            or (entered and views[0].section == "LOCAL-STORAGE")
             or any(v.section != views[0].section for v in views)
         ):
             continue
@@ -988,7 +1032,7 @@ def record_variants(records: list, used: set[str] | None) -> dict[int, tuple[int
 
 
 def liftable_with_reasons(
-    records: list, excluded: set[str], rc: L.Item, used: set[str] | None = None
+    records: list, excluded: set[str], rc: L.Item, used: set[str] | None = None, entered: bool = False
 ) -> tuple[dict[int, str], dict[int, str]]:
     """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (#4715): elementary, named, its name its own,
     no OCCURS above or at it, no REDEFINES at, above or overlapping it, not JUSTIFIED -- PIC X/A (a String), an
@@ -1010,12 +1054,17 @@ def liftable_with_reasons(
     # bytes [0, max_redef_end) of `rec`; items strictly past that span are provably disjoint (#4715).
     top_redef_end: dict[str, int] = {}
     redefiners: dict[str, list] = {}
-    variants = record_variants(records, used)  # proto: 01 views of one family, each typed (one current at a time)
+    top_alias, top_holder = _record_pair_aliases(records, dead) if used is not None else (set(), set())
+    variants = record_variants(
+        records, used, entered
+    )  # proto: 01 views of one family, each typed (one current at a time)
     for r in records:
         if r.redefines:
             redefiners.setdefault(r.redefines, []).append(r)
             if id(r) in variants:
                 continue  # (proto `variants`: a named view of a variant family does not block the other views)
+            if id(r) in top_alias or id(r) in top_holder:
+                continue  # (#10822: a plain 01 pair: one view typed, the others synced aliases of its bytes)
             if used is not None and id(r) in dead:
                 continue  # (#10822: an unnamed redefining record does not block its target's items)
             if used is not None and _synced_alias(r) and any(t.name == r.redefines and t.children for t in records):
@@ -1035,8 +1084,8 @@ def liftable_with_reasons(
             # a redefiner record shares storage with its target: typed only when it is the one named view of those
             # bytes -- its target and every other record redefining it unnamed (#10822)
             others = [target_of.get(rec.redefines), *(r for r in redefiners[rec.redefines] if r is not rec)]
-            if id(rec) in variants:
-                pass  # proto `variants`: every named view typed; gen keeps one current at a time
+            if id(rec) in variants or id(rec) in top_holder:
+                pass  # proto `variants`: every named view typed; gen keeps one current. Or a plain 01 pair's holder
             elif (
                 used is None
                 or id(rec) in dead
@@ -1073,7 +1122,7 @@ def liftable_with_reasons(
             if any(x.occurs > 1 for x in chain) or (used is None and any(x.redefines for x in chain)):
                 continue
             mine = {id(x) for x in chain}
-            if id(it) in ee_alias:
+            if id(it) in ee_alias or id(it) in top_alias:
                 continue  # an alias view of an elementary pair: its holder is typed
             if any(id(x) in dead for x in chain):
                 continue  # an unnamed view's own items: nothing names them, and its bytes stay the other view's
@@ -1728,11 +1777,12 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if typed:
         gen.sync_groups = groups
         used = used_words(lines, records)
-        gen.lifted, lift_reasons_by_id = liftable_with_reasons(records, excluded | {"GG-SORT-RETURN"}, rc, used)
-        gen.alias_of = redefines_aliases(records, used, gen.lifted)
-        # #11114: a CALL sets LOCAL-STORAGE afresh (handleCall); a variant view's cached state is not reset, so none there
         entered = "public int handleCall(" in stub
-        gen.variant = record_variants([r for r in records if not (entered and r.section == "LOCAL-STORAGE")], used)
+        gen.lifted, lift_reasons_by_id = liftable_with_reasons(
+            records, excluded | {"GG-SORT-RETURN"}, rc, used, entered
+        )
+        gen.alias_of = redefines_aliases(records, used, gen.lifted)
+        gen.variant = record_variants(records, used, entered)
         gen.variant_views = {}
         gen.variant_target = {id(r): r for r in records if any(f == id(r) for f, _k in gen.variant.values())}
         for rec in records:
@@ -2010,9 +2060,12 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     comp_sqlca: list[str] = []  # #8121: a SQLCA declared COMP (IBM's copybook), not the COMP-5 stand-in
     seen = set()
     fillers = 0
+    aliased = {id(g) for g in gen.alias_of.values()}  # a typed 01 item an alias shares (#10822): its bytes are used
     for rec in records:
         r = roots[id(rec)]
-        if id(r) in seen or id(r) in gen.lifted:  # a lifted item is a typed field, not storage
+        if id(r) in seen or (
+            id(r) in gen.lifted and id(r) not in aliased
+        ):  # a lifted item is a typed field, not storage
             continue
         seen.add(id(r))
         if r.name.upper() == "FILLER" and r.section != "FILE":
@@ -2378,12 +2431,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "",
         # (a string constant holds at most 65535 bytes: a large image is joined from pieces at class load; the
         # pieces sit one per line so no line outgrows a reader's or a scanner's line limit)
-        *[
-            f'    private static final byte[] IMAGE_{n} = Base64.getDecoder().decode(String.join("",\n            '
-            + ",\n            ".join(f'"{b[i : i + IMAGE_PIECE]}"' for i in range(0, max(len(b), 1), IMAGE_PIECE))
-            + "));"
-            for n, b in storages
-        ],
+        *[_image_decl(n, b) for n, b in storages],
         *[f"    private final Storage {n} = new Storage(IMAGE_{n}.length);" for n, _ in storages],
         "",
         # each item declared and bound to its storage in one line, in record order (the storages are declared above)

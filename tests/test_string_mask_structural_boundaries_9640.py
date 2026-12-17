@@ -75,6 +75,7 @@ PROBE_OVERRIDES: dict[str, tuple[str, str]] = {
     "hlasm": ("&X SETC 'KW'\n", "X DS 0H\n"),
     "jcl": ("//* 'KW'\n", "//D DD DSN=A\n"),
     "bms": ("  DFHMDF INITIAL='KW'\n", "  END\n"),
+    "agc_assembly": ("\t\t# KW\n", "\t\tTC\tQ\n"),
     "julia": ('x = "KW"\n', "module X\n"),
     "nim": ('x = "KW"\n', "proc f()\n"),
     "ocaml": ('print_string "KW"\n', "let x = 1\n"),
@@ -82,7 +83,7 @@ PROBE_OVERRIDES: dict[str, tuple[str, str]] = {
 }
 
 # Outside STRING_MASKED_LANGS with the rule: no verified literal shield yet.
-UNMASKED_GAPS = frozenset({"agc_assembly", "clist", "csd", "easytrieve", "m4"})
+UNMASKED_GAPS = frozenset({"clist", "csd", "easytrieve", "m4"})
 
 
 def _probe(lang: str) -> tuple[str, str]:

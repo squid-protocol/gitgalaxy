@@ -548,12 +548,30 @@ def test_only_the_covered_languages_have_a_tree_sitter_test_family():
     have = {
         lang for lang in ts_oracle.languages() if "def_test" in {f.column for f in ts_oracle.get_oracle(lang).families}
     }
-    assert have == {"cpp", "csharp", "go", "java", "javascript", "kotlin", "php", "ruby", "rust", "swift", "typescript"}
+    assert have == {
+        "bash",
+        "cpp",
+        "csharp",
+        "dart",
+        "go",
+        "java",
+        "javascript",
+        "kotlin",
+        "php",
+        "ruby",
+        "rust",
+        "shell",
+        "swift",
+        "typescript",
+    }
 
 
 def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
+        if lang == "dart":  # test-only (#11125): no other dart reading has been reviewed
+            assert columns == {"def_test"}
+            continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 
 

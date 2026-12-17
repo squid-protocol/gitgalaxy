@@ -31,6 +31,8 @@ No file cap does not mean no discipline. Still: one coherent change per PR (not 
 
 The cap and its mechanics are unchanged and live in `.claude/agents/gitgalaxy-pr-worker.md`: regenerated files (goldens, baselines, ledgers, generated docs, pins) do not count; you cannot grant yourself an exception (the orchestrator grants one for an atomic rename, a pin bump, a new language profile, or a mechanical one-line change across many files, with `--file-cap-exception`); if the work needs more, ship the first self-contained slice and list the rest under **Remaining slices**.
 
+**The cap is a ceiling, not a slice size (owner 2026-12-17).** Headless slice PRs had a median of 4 hand-written files, well under the cap, and each next slice went to a new worker that planned from nothing and waited for the last merge. So when your slice is done well under the cap, take the issue's next slice (a Remaining slice, the next checklist line, a same-mechanism sibling) into the same PR while it stays one coherent change. When the cap is reached and the next slice suits what you have loaded, your launch prompt may let you go on in the same session: end the report with its `Continue:` line (`now` only for a slice that needs none of this PR's code and changes none of its hand-written files, else `after-merge`), and the driver resumes you on a new branch.
+
 ## For agents that launch other agents
 
 An agent you start with `Agent`, `claude -p` or `agy -p` and give no human channel is headless, even when you are headed: put the five-file cap in its brief.

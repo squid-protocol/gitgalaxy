@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -183,6 +183,22 @@
     "xreffile-read-21",
     "xreffile-read-22",
     "xreffile-read-24"
+   ]
+  },
+  {
+   "id": "8b0eeee56a",
+   "op": "CON",
+   "line": 344,
+   "before": "s_EXTERNAL_PARMS.bytes[1] = (byte) parmText.length;",
+   "after": "s_EXTERNAL_PARMS.bytes[2] = (byte) parmText.length;",
+   "verdict": "undefined-by-ibm",
+   "reason": "The mutant stores the PARM length in bytes[2], PARM-DATE's first byte, which the PARM copy overwrites unless the PARM is empty. With PARM-LENGTH 0, CBACT04C's STRING reads PARM-DATE past the data passed to it, and IBM leaves that behaviour undefined (owner ruling 2026-12-17, o545, #11193). No kill is on record: the unmutated port also differs from the COBOL run there (TRAN-ID holds NULs in COBOL, spaces in Java).",
+   "undefined": {
+    "item": "PARM-DATE PIC X(10) (CBACT04C EXTERNAL-PARMS)",
+    "input": "empty PARM (PARM-LENGTH 0): PARM-DATE is read past the passed data"
+   },
+   "tried": [
+    "empty-parm"
    ]
   },
   {

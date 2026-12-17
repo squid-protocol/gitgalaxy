@@ -184,7 +184,7 @@ def command(
                 lines = ["MOVE 'EMPTY' TO GG-FLAGS"]
                 src = tokarg[:1] + ["BY VALUE 0"]
             return lines + ec._call("GGCDOCC", src + tokarg) + ec._resp(opts, True, labels)
-        for o in ("INTO", "MAXLENGTH", "DATAONLY"):
+        for o in ("INTO", "MAXLENGTH"):
             if o not in opts:
                 raise ec.Unsupported(ec._rule(key, "required", o), [key])
         after = []

@@ -510,3 +510,81 @@ def test_bytes_no_signed_read_reaches_stay_typed(tmp_path: Path) -> None:
     reasons = set(res.stats["lift_reasons"])
     assert {"WS-U1", "WS-U2", "WS-N1", "WS-N2", "WS-S2"} <= reasons
     assert "WS-S1" not in reasons
+
+
+PAIRS_01 = _program(
+    """       01 WS-SEED               PIC X(8) VALUE "12345678".
+       01 WS-SEED-N REDEFINES WS-SEED PIC 9(8).
+       01 WS-NUM                PIC 9(4) VALUE 1234.
+       01 WS-TXT REDEFINES WS-NUM PIC X(4).
+          88 WS-TXT-NINES       VALUE "9999".
+       01 WS-TOT                 PIC S9(9) VALUE 0.
+""",
+    """           ADD WS-SEED-N TO WS-TOT
+           MOVE 87654321 TO WS-SEED-N
+           DISPLAY WS-SEED " " WS-TOT
+           MOVE "00000042" TO WS-SEED
+           ADD 1 TO WS-SEED-N
+           DISPLAY WS-SEED
+           DISPLAY WS-TXT
+           MOVE 9999 TO WS-NUM
+           IF WS-TXT-NINES DISPLAY "NINES" END-IF
+           MOVE "0007" TO WS-TXT
+           ADD WS-NUM TO WS-TOT
+           DISPLAY WS-TOT
+""",
+)
+
+
+def _lifted(tmp_path: Path, name: str, src: str) -> set[str]:
+    (tmp_path / "t").mkdir(exist_ok=True)
+    res = P.translate(_write_named(tmp_path / "t", name, src), [], STUB, "com.example",
+                      project=tmp_path / "t", typed=True, groups=True, style="structured")  # fmt: skip
+    return set(res.stats.get("lift_reasons", {}))
+
+
+def test_a_plain_01_pair_types_its_x_view(tmp_path: Path) -> None:
+    """The X view is typed whichever side of the REDEFINES it is on; the number stays an alias of its bytes (#10822)."""
+    assert _lifted(tmp_path, "PAIR01", PAIRS_01) & {"WS-SEED", "WS-SEED-N", "WS-NUM", "WS-TXT"} == {
+        "WS-SEED",
+        "WS-TXT",
+    }
+
+
+@pytest.mark.parametrize(
+    "redefiner",
+    [
+        "01 WS-B REDEFINES WS-A PIC S9(8).",  # signed: a read rewrites the sign byte
+        "01 WS-B REDEFINES WS-A PIC 9(6).",  # another size
+        "01 WS-B REDEFINES WS-A.\n          05 WS-B1 PIC 9(8).",  # a group view
+    ],
+)
+def test_other_01_families_stay_bytes(tmp_path: Path, redefiner: str) -> None:
+    name = "WS-B1" if "WS-B1" in redefiner else "WS-B"
+    src = _program(
+        f"""       01 WS-A PIC X(8) VALUE "12345678".
+       {redefiner}
+""",
+        f"""           DISPLAY WS-A
+           DISPLAY {name}
+""",
+    )
+    assert "WS-A" not in _lifted(tmp_path, "NOPAIR", src)
+
+
+def test_two_number_views_with_no_x_view_stay_bytes(tmp_path: Path) -> None:
+    src = _program(
+        """       01 WS-A PIC 9(4) VALUE 12.
+       01 WS-B REDEFINES WS-A PIC 9(2)V99.
+""",
+        """           DISPLAY WS-A
+           DISPLAY WS-B
+""",
+    )
+    assert not _lifted(tmp_path, "NUMS", src) & {"WS-A", "WS-B"}
+
+
+def test_a_plain_01_pair_runs_as_the_bytes_do(tmp_path: Path) -> None:
+    p0, typed = _run(tmp_path, "PAIR01", PAIRS_01)
+    assert typed == p0
+    assert "87654321 01234567H\n00000043\n1234\nNINES\n01234568E\n" in p0

@@ -1329,6 +1329,25 @@
     }
    }
   },
+  "gt-web-send-doctoken/GTWDOCS": {
+   "live": 1,
+   "outcomes": 6,
+   "scenarios": {
+    "send": {
+     "units": [
+      "MAIN-PARA"
+     ],
+     "outcomes": [
+      "47:OTHER",
+      "47:WHEN@48",
+      "47:WHEN@52",
+      "65:OTHER",
+      "65:WHEN@66",
+      "65:WHEN@76"
+     ]
+    }
+   }
+  },
   "gt-web-send-notfnd/GTWNFS": {
    "live": 1,
    "outcomes": 4,
@@ -1941,6 +1960,20 @@
    "outcomes": 0,
    "scenarios": {
     "dataonly": {
+     "units": [
+      "LOG-PARA",
+      "LOGD-PARA",
+      "MAIN-PARA"
+     ],
+     "outcomes": []
+    }
+   }
+  },
+  "hc-document/HCDOCU": {
+   "live": 3,
+   "outcomes": 0,
+   "scenarios": {
+    "valid-forms": {
      "units": [
       "LOG-PARA",
       "LOGD-PARA",

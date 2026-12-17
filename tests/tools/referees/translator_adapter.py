@@ -417,6 +417,8 @@ def program_facts(
                 hit = next((ln.file for ln in lines if ln.line == p.line and pat.match(ln.text)), None)
                 return hit
 
+            le_own = (bll.LE_LABEL, bll.LE_AFTER)  # #11114: paragraphs the SERVICE LABEL lowering adds
+            uname = F.MAIN_LINE
             named = [(p, header_file(p)) for p in proc.paragraphs if p.name != "(MAIN)"]
             heads = sorted(p.line for p, hf in named if hf == progfile)
             # code lines of the source itself: a procedure-division COPY statement is code (its lines are replaced by
@@ -451,7 +453,7 @@ def program_facts(
                     f["unit_extents"].add(
                         f"{uname} L{start}-{max((n for n in own_lines if n >= start and (first is None or n < first)), default=start)}"
                     )
-                else:
+                elif not p.name.startswith(le_own):  # else: the source's paragraph before it goes on
                     if header_file(p) != progfile:
                         continue  # a paragraph a procedure copybook brought in: not this source's unit
                     uname = ak.keyed_unit_name(key_prog, p.name, p.line)
@@ -462,11 +464,11 @@ def program_facts(
                         # `PERFORM A THRU B` is one edge, to A (the key's shape; B is reached by fall-through)
                         f["edges"].add(F.edge_value(uname, "PERFORM", s.data["target"]))
                     elif s.kind == "GOTO":
-                        for t in s.data["targets"]:
+                        for t in (t for t in s.data["targets"] if not t.startswith(le_own)):
                             f["edges"].add(F.edge_value(uname, "GO_TO", t))
                     elif s.kind == "CALL" and s.data.get("dynamic") is not None:  # #4736: CALL identifier
                         f["calls"].add(F.call_value("CALL", "identifier", s.data["dynamic"].name))
-                    elif s.kind == "CALL" and s.data["program"] in bll_calls:
+                    elif s.kind == "CALL" and s.data["program"].startswith((*bll_calls, "GGCLE")):
                         pass  # the lowering's own CALL (SERVICE RELOAD), not the source's
                     elif s.kind == "CALL":
                         f["calls"].add(F.call_value("CALL", "literal", s.data["program"]))

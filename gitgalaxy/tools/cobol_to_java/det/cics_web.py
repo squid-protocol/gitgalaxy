@@ -221,6 +221,7 @@ class WebCommands:
         written on NORMAL only; LENGERR RESP2 1 (negative LENGTH), NOTFND RESP2 3 (no such template). RETRIEVE: the
         document INTO the area, at most MAXLENGTH bytes (rest of INTO left alone), LENGTH its length (the length it needs
         when truncated: LENGERR RESP2 2); NOTFND RESP2 1 (no such token); LENGERR RESP2 1 (MAXLENGTH below zero, no LENGTH).
+        Without DATAONLY the same (ASSUMED, X33: the control information IBM does not lay out is taken as zero bytes).
         Every other option is refused by name by the spec entry (check_options); the rules that need the options together
         are the entry's groups."""
         g = self.g
@@ -248,7 +249,7 @@ class WebCommands:
             return [f"{ind}CicsTask.DocumentCreated {r} = {call};",
                     f"{ind}if ({r}.resp() == 0) DetCics.putText({self.field(_arg(opts['DOCTOKEN']))}, {r}.doctoken(), CS);",
                     *self.outcome(opts, f"{r}.resp()", f"{r}.resp2()", ind)]  # fmt: skip
-        for o in ("INTO", "MAXLENGTH", "DATAONLY"):
+        for o in ("INTO", "MAXLENGTH"):
             if o not in opts:
                 raise CicsError(_msg(key, "required", o))
         token = self.read_field(_arg(opts["DOCTOKEN"]))

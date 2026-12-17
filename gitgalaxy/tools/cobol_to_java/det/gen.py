@@ -322,6 +322,8 @@ class Gen:
             str, bool
         ] = {}  # #5106: a sibling whose entry returns its RETURNING item (not RETURN-CODE)
         self.callee_sizes: dict[str, list[int]] = {}  # #5106: a sibling's USING item lengths
+        self.callee_modes: dict[str, list[str]] = {}  # #11114: each of them "REFERENCE" or "VALUE"
+        self.sibling_counts: dict[str, int] = {}  # #11114: how many USING items a sibling takes
         self.anchor_records: frozenset[str] = frozenset()  # #11114: the records SET ADDRESS OF re-addresses
         # the COMMAREA codec (det.cics.Cics) a DTO crosses storage with: the CICS one, or made on first use for a batch
         # program
@@ -3743,9 +3745,12 @@ class Gen:
         callee = self.callees.get(prog)
         if callee is not None:
             sib = prog in self.callee_returns  # #5106: a sibling of this source (BY CONTENT hands it a copy)
-            modes = ("REFERENCE", "CONTENT") if sib else ("REFERENCE",)
-            if any(m not in modes or not (isinstance(a, E.Ref) or (a is None and sib)) for m, a in args):
-                raise Untranslatable(f"CALL {prog}: items BY REFERENCE expected")
+            by_reference = ("REFERENCE", "CONTENT") if sib else ("REFERENCE",)
+            takes = self.callee_modes.get(prog, [])  # #11114: a BY VALUE parameter is passed BY VALUE, no other is
+            for k, (m, a) in enumerate(args):
+                modes = ("VALUE",) if takes[k : k + 1] == ["VALUE"] else by_reference
+                if m not in modes or not (isinstance(a, E.Ref) or (a is None and sib)):
+                    raise Untranslatable(f"CALL {prog}: items BY REFERENCE expected")
             ret = s.data.get("returning")
             if prog in self.callee_returns and (ret is not None) != self.callee_returns[prog]:
                 raise Untranslatable(f"CALL {prog}: RETURNING does not match the sibling program's")
@@ -3760,6 +3765,10 @@ class Gen:
                     continue
                 f = self.field_expr(a)
                 if typ == "CobolRef<byte[]>":  # #5106: a sibling's item: its bytes in and, BY REFERENCE, out again
+                    if a.subscripts:  # #11114: the element the CALL names, found once, before the sibling runs
+                        element = self.tmpname("element")
+                        out.append(f"{ind}Field {element} = {f};")
+                        f = element
                     length = f"{f}.length()"
                     size = self.callee_sizes[prog][k]
                     if a.name in self.anchor_records and self.resolve(a).size < size:
@@ -3840,6 +3849,12 @@ class Gen:
 
         if prog in REFUSED_BY_NAME:
             raise Untranslatable(REFUSED_BY_NAME[prog])
+        takes_n = self.sibling_counts.get(prog)
+        if takes_n is not None and len(args) != takes_n:  # #11114
+            raise Untranslatable(
+                f"{prog}: a sibling program of this source takes {takes_n} USING items and this CALL passes "
+                f"{len(args)}; IBM: the number of operands in each USING phrase must be identical (not modelled)"
+            )
         if prog in self.siblings:
             from gitgalaxy.tools.cobol_to_java.det.dyncall import sibling_refusal
 

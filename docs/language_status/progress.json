@@ -1,5 +1,5 @@
 {
- "commit": "35a4d8738",
+ "commit": "b21b7ef39",
  "components": {
   "capabilities": {
    "groups": [
@@ -507,9 +507,9 @@
   },
   "crucibles": {
    "cics_crucible": {
-    "programs": 130,
+    "programs": 132,
     "ref": "v0.19.0 (d0e7ebe9)",
-    "scenarios": 313
+    "scenarios": 315
    },
    "estate_crucible": {
     "horrors": 144,
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T14:38:40Z",
+  "as_of": "2026-12-17T15:25:03Z",
   "core": {
    "closed": 285,
    "open": 17,

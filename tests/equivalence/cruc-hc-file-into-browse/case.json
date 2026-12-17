@@ -1,0 +1,50 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCRDIN",
+ "program_source": "cases/condition-handling/hc-file-into-browse/src/HCRDIN.cbl",
+ "copy_dirs": [],
+ "transid": "HC84",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {
+  "CRUCIBLE.HC.IFILE": {
+   "input": "@case/hcri.txt",
+   "entity": "IfileWsRec",
+   "vsam": {
+    "key_offset": 0,
+    "key_length": 4,
+    "reclen": 16,
+    "why": "hc-file-into-browse: hcri.txt records, 4-byte key, 16-byte records (CSD DEFINE FILE has a DSNAME, no IDCAMS)"
+   }
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-file-into-browse (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072). Scenarios restate the crucible's terminal steps, plus a mode no WHEN names; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "read-into",
+   "commarea": null,
+   "terminal": "HC84 R",
+   "why": "READ INTO of a key, an absent key and the last key"
+  },
+  {
+   "name": "browse-fwd",
+   "commarea": null,
+   "terminal": "HC84 F",
+   "why": "STARTBR GTEQ and READNEXT to ENDFILE"
+  },
+  {
+   "name": "browse-back",
+   "commarea": null,
+   "terminal": "HC84 B",
+   "why": "STARTBR GTEQ and READPREV to ENDFILE"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC84 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

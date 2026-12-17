@@ -1,0 +1,39 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCFMTF",
+ "program_source": "cases/condition-handling/hc-formattime-forms/src/HCFMTF.cbl",
+ "copy_dirs": [],
+ "transid": "HCFT",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-formattime-forms (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072). Scenarios restate the crucible's terminal steps, plus a mode no WHEN names; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "dates",
+   "commarea": null,
+   "terminal": "HCFT D",
+   "why": "the FORMATTIME date forms"
+  },
+  {
+   "name": "times",
+   "commarea": null,
+   "terminal": "HCFT T",
+   "why": "the time and binary forms of now"
+  },
+  {
+   "name": "leap",
+   "commarea": null,
+   "terminal": "HCFT L",
+   "why": "a fixed ABSTIME on a leap day"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HCFT Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

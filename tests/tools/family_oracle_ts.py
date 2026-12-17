@@ -75,7 +75,7 @@ _JS_TEST_FAMILY = (
     "test",
     (
         "a site that engages a testing framework: a `describe` / `it` / `test` declaration (with `.only` / `.skip` / `.each` chains), a "
-        "`beforeEach`-style hook, `expect`, `assert.x(`, a framework object (jest, vitest, vi, mocha, cy, playwright) or a framework "
+        "`beforeEach`-style hook (also in `QUnit.module` options or on its `hooks`), `expect`, `assert.x(`, a framework object (jest, vitest, vi, mocha, cy, playwright, QUnit) or a framework "
         "import, one site per chain or import line (not the bare `assert(`: safety's, corollary 1)"
     ),
     "test",
@@ -98,7 +98,7 @@ _JS_TEST_MODIFIERS = frozenset(
     }
 )
 _JS_TEST_HOOKS = frozenset({"beforeEach", "afterEach", "beforeAll", "afterAll"})
-_JS_TEST_OBJECTS = frozenset({"jest", "vitest", "vi", "mocha", "cy", "playwright"})
+_JS_TEST_OBJECTS = frozenset({"jest", "vitest", "vi", "mocha", "cy", "playwright", "QUnit"})
 _JS_TEST_MODULES = frozenset(
     {"@jest/globals", "vitest", "mocha", "chai", "sinon", "jasmine", "ava", "tape", "qunit", "node:test", "cypress"}
     | {"jest", "@playwright/test"}
@@ -1092,6 +1092,57 @@ def _js_test_module(source) -> bool:
     return mod in _JS_TEST_MODULES or mod.startswith(_JS_TEST_SCOPES)
 
 
+def _js_qunit_module(node) -> bool:
+    """`node` is a `QUnit.module(...)` call, `.only` / `.skip` / `.todo` included."""
+    fn = node.child_by_field_name("function") if node.type == "call_expression" else None
+    return fn is not None and _text(fn) in {
+        "QUnit.module",
+        "QUnit.module.only",
+        "QUnit.module.skip",
+        "QUnit.module.todo",
+    }
+
+
+_JS_FUNCTION_VALUES = frozenset({"function_expression", "function", "arrow_function", "generator_function"})
+
+
+def _js_qunit_hook_value(node) -> str | None:
+    """`node` is the function of a `beforeEach: function () {}` hook: the site sits on the function it declares."""
+    pair = node.parent
+    if pair is None or pair.type != "pair" or not _is_field(node, pair, "value"):
+        return None
+    key = pair.child_by_field_name("key")
+    return _js_qunit_hook(key) if key.type == "property_identifier" else None
+
+
+def _js_qunit_hook(node) -> str | None:
+    """The hook `node` declares for QUnit: a key in an options object handed to `QUnit.module` (directly or through a
+    wrapper call), or `h.beforeEach(...)` where `h` is a parameter of the module's callback."""
+    name, parent = _text(node), node.parent
+    if name not in _JS_TEST_HOOKS | {"before", "after"}:
+        return None
+    if parent.type == "pair" and _is_field(node, parent, "key") or parent.type == "method_definition":
+        cur = parent.parent  # the object literal
+        while cur is not None and cur.type in ("object", "arguments", "call_expression"):
+            if _js_qunit_module(cur):
+                return name
+            cur = cur.parent
+        return None
+    if parent.type != "member_expression" or not _is_field(node, parent, "property"):
+        return None
+    receiver, call = parent.child_by_field_name("object"), parent.parent
+    if receiver.type != "identifier" or call.type != "call_expression" or not _is_field(parent, call, "function"):
+        return None
+    cur = call.parent
+    while cur is not None:
+        params = cur.child_by_field_name("parameters") or cur.child_by_field_name("parameter")
+        if params is not None and _text(receiver) in {_text(p) for p in (params.named_children or [params])}:
+            args = cur.parent
+            return name if args.type == "arguments" and _js_qunit_module(args.parent) else None
+        cur = cur.parent
+    return None
+
+
 def _js_test_site(node) -> str | None:
     """The `test` token `node` is a site of, else None.
 
@@ -1104,6 +1155,13 @@ def _js_test_site(node) -> str | None:
         args = node.child_by_field_name("arguments")
         first = next(iter(args.named_children), None) if args is not None else None
         return "import" if _js_test_module(first) else None
+    if node.type in _JS_FUNCTION_VALUES:
+        return _js_qunit_hook_value(node)
+    if node.type == "property_identifier":
+        pair = node.parent
+        if pair.type == "pair" and pair.child_by_field_name("value").type in _JS_FUNCTION_VALUES:
+            return None  # counted on the function itself
+        return _js_qunit_hook(node)
     if node.type != "identifier":
         return None
     name, parent = _text(node), node.parent
@@ -1507,6 +1565,10 @@ class TreeSitterOracle:
                 add("test", declared)
         if java_file is not None:
             declared = _java_test_declaration(fn, java_file)
+            if declared:
+                add("test", declared)
+        if spec.ts_name in _JS_LANGS:  # the walk below starts at the children
+            declared = _js_qunit_hook_value(fn)
             if declared:
                 add("test", declared)
 

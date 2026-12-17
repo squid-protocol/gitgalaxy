@@ -139,6 +139,7 @@ _FAULT_RESP = {
     "WEB-OPEN": ("IOERR", 42),  # #9630 (X35): a stated peer's socket error
     "WEB-SEND": ("IOERR", 42),  # #9630 (X37): the server send's socket error
     "WEB-CLOSE": ("NOTOPEN", 27),  # #9630 (X35): the session token is not valid
+    "WEB-EXTRACT": ("NOTFND", 155),  # X38: the request line information is not found
     **{
         f"{v}-COUNTER": ("INVREQ", 301) for v in ("GET", "QUERY", "DEFINE", "DELETE", "REWIND", "UPDATE")
     },  # #9630 (X71)
@@ -161,6 +162,7 @@ _NAMELESS = (
     "WEB-OPEN",
     "WEB-SEND",
     "WEB-CLOSE",
+    "WEB-EXTRACT",
     *(f"{v}-COUNTER" for v in ("GET", "QUERY", "DEFINE", "DELETE", "REWIND", "UPDATE")),  # #9630 (X71)
 )  # fault_lines names them "-"  # #5089 (X60): the one condition IBM lists for ENQ that a plan raises; no RESP2
 

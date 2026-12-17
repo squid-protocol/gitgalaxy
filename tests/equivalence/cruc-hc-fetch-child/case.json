@@ -28,7 +28,7 @@
   "HCFD": "HCFCHD",
   "HCFE": "HCFCHA"
  },
- "notes": "cics-crucible condition-handling / hc-fetch-child (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the parent with its two RUN TRANSID children linked. Modes that wait on HCFD (which writes a TS queue, refused in a dispatched child, X18) run only where a planned fault keeps the child from being dispatched. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "notes": "cics-crucible condition-handling / hc-fetch-child (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the parent with its two RUN TRANSID children linked. A dispatched child's TS write runs on the region's queues, in dispatch order (#11188, register X18, ASSUMED). The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
  "scenarios": [
   {
    "name": "child-abend",
@@ -84,6 +84,39 @@
     }
    ],
    "why": "DELAY INVREQ planned (X72), no RESP / HANDLE: AEIP before the child is dispatched"
+  },
+  {
+   "name": "child-normal",
+   "commarea": null,
+   "terminal": "HCFT N",
+   "why": "RUN HCFD CHILD, FETCH CHILD: the child writes its TS record and ends, COMPSTATUS NORMAL"
+  },
+  {
+   "name": "fetch-any-child",
+   "commarea": null,
+   "terminal": "HCFT Y",
+   "why": "FETCH ANY takes the HCFD child (token match, NORMAL); the second FETCH ANY has none left (NOTFND 1)"
+  },
+  {
+   "name": "free-child",
+   "commarea": null,
+   "terminal": "HCFT F",
+   "why": "the DELAY dispatches HCFD; FREE CHILD twice (the second is INVREQ), then FETCH CHILD of the freed token"
+  },
+  {
+   "name": "run-transiderr",
+   "commarea": null,
+   "terminal": "HCFT N",
+   "faults": [
+    {
+     "cmd": "RUN-TRANSID",
+     "nth": 1,
+     "resp": "TRANSIDERR",
+     "resp2": 1,
+     "why": "the RUN fails; no RESP on it"
+    }
+   ],
+   "why": "RUN TRANSID TRANSIDERR planned, no RESP / HANDLE: AEI1 before any child is dispatched"
   }
  ]
 }

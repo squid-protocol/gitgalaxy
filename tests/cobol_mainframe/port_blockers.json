@@ -2147,10 +2147,10 @@
         "hcfpar"
       ],
       "issue": 11188,
-      "fixed_by": null,
+      "fixed_by": "#11252",
       "refused_by_name": true,
       "new_class": false,
-      "summary": "A RUN TRANSID child that writes a TS queue could not be dispatched (register X18), and CicsSpec had no default abend code for TRANSIDERR (cics-crucible hc-fetch-child). Both are fixed (#11188: a child's WRITEQ / READQ TS run on the region's queues, in dispatch order, ASSUMED; unhandled TRANSIDERR is AEI1). Still open: the case has no scenario for the child completing or for mode N, so HCFPAR's committed proof stays at 10/14 branches."
+      "summary": "A RUN TRANSID child that writes a TS queue could not be dispatched (register X18), and CicsSpec had no default abend code for TRANSIDERR (cics-crucible hc-fetch-child). Both are fixed (#11188: a child's WRITEQ / READQ TS run on the region's queues, in dispatch order, ASSUMED; unhandled TRANSIDERR is AEI1). HCFPAR's case now runs the child to completion and mode N's TRANSIDERR: 14/14 branches."
     }
   ]
 }

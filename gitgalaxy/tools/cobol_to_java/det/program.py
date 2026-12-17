@@ -1353,7 +1353,7 @@ def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: lis
     text = " ".join(ln.text for ln in lines)
     header = re.search(r"\bPROCEDURE\s+DIVISION\b([^.]*)\.", text, re.I)
     modes = _using_modes(header.group(1)) if header else None
-    if (modes is None or sib in _SIBLING_CHAIN
+    if (header is None or modes is None or sib in _SIBLING_CHAIN
             or re.search(r"\bEXEC\s+CICS\b", text, re.I)):  # fmt: skip
         return None
     try:
@@ -1708,8 +1708,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.sync_groups = groups
         used = used_words(lines, records)
         # #11114: a CALLed program's LOCAL-STORAGE stays bytes: each CALL sets them afresh (handleCall)
-        called = "public int handleCall(" in stub
-        kept = [r for r in records if not (called and r.section == "LOCAL-STORAGE")]
+        entered = "public int handleCall(" in stub
+        kept = [r for r in records if not (entered and r.section == "LOCAL-STORAGE")]
         gen.lifted, lift_reasons_by_id = liftable_with_reasons(kept, excluded | {"GG-SORT-RETURN"}, rc, used)
         gen.alias_of = redefines_aliases(kept, used, gen.lifted)
         gen.variant = record_variants(kept, used)

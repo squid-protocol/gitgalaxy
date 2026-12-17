@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `b21b7ef39` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `b4b0a0c28` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -162,7 +162,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-17T15:25:03Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-17T15:37:01Z.
 
 - `scope:core`: 17 open, 285 closed.
 - Milestone 28: 0 open, 51 closed.
@@ -173,7 +173,7 @@ Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-
 
 Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
 
-- `scope:frontier`: 1 found in the last 7 days, 237 in total (70 open, 167 closed).
+- `scope:frontier`: 1 found in the last 7 days, 237 in total (69 open, 168 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
 - `scope:sweep`: 11 open, 130 closed.
 - `scope:infra`: 46 open, 577 closed.

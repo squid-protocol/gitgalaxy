@@ -1121,7 +1121,7 @@ def _js_qunit_hook(node) -> str | None:
     name, parent = _text(node), node.parent
     if name not in _JS_TEST_HOOKS | {"before", "after"}:
         return None
-    if parent.type == "pair" and _is_field(node, parent, "key") or parent.type == "method_definition":
+    if (parent.type == "pair" and _is_field(node, parent, "key")) or parent.type == "method_definition":
         cur = parent.parent  # the object literal
         while cur is not None and cur.type in ("object", "arguments", "call_expression"):
             if _js_qunit_module(cur):

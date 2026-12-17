@@ -250,6 +250,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   operand and unpacked right after it, before `ON OVERFLOW`. A typed number that receives text stays bytes.
   A group whose only `REDEFINES` is an `OCCURS` table over plain `DISPLAY` text types the holder and keeps the table as a
   view of its bytes (CBSA BANKDATA `WS-WEEKDAYS`). Measured, translate only: 90 of 369 case ports move.
+  The same `receiver` keeps typed items typed as the `INSPECT` target and counters, the SQL `INTO` host, length and
+  indicator items, and the written arguments of a library (`CEE...`) or sibling `CALL`: packed as the operand, unpacked
+  right after the call. Measured, translate only: 67 of 370 case ports move. A typed number passed to a library
+  `CALL` stays bytes (the library may write non-numeric bytes); CICS `INTO` is a later slice.
   A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
   group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
   its own and a typed number in a written group still do.

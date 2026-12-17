@@ -1889,7 +1889,7 @@ def test_web_send_is_the_response_to_the_stated_request():
 def test_web_extract_reads_the_stated_request():
     """#4767 zECS (register X38), IBM WEB EXTRACT (server): CicsTask.webExtract takes each piece's length option (null when the
     piece is not asked for) and its area's size; on NORMAL only the pieces' bytes, their lengths, PORTNUMBER, SCHEME's CVDA and
-    REQUESTTYPE's HTTPYES (1033) are written. The client form and what the request does not state are refused by name."""
+    REQUESTTYPE's CVDA (HTTPYES or HTTPNO) are written. The client form and what the request does not state are refused by name."""
     c = _ChanCics()
     w = c.command(
         "WEB EXTRACT SCHEME(R) HOST(REC) HOSTLENGTH(R2) PATH(REC) PATHLENGTH(R) PORTNUMBER(R) REQUESTTYPE(R2) NOHANDLE",
@@ -1901,7 +1901,7 @@ def test_web_extract_reads_the_stated_request():
     )  # (no METHOD / VERSION / QUERY)
     body = " ".join(w)
     assert ".resp() == 0) {" in body and ".host().getBytes(CS)" in body and ".path().length()" in body
-    assert ".port()" in body and ".scheme()" in body and "valueOf(1033)" in body
+    assert ".port()" in body and ".scheme()" in body and ".requestType()" in body
     for ok in ("WEB EXTRACT HTTPMETHOD(REC) METHODLENGTH(R)", "WEB EXTRACT HTTPVERSION(REC) VERSIONLEN(R)",
                "WEB EXTRACT QUERYSTRING(REC) QUERYSTRLEN(R) NOHANDLE"):  # fmt: skip
         assert c.command(ok, "")[0].startswith("CicsTask.WebExtracted web")

@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 161, "types_public": 125, "members": 1462, "members_public": 939, "members_internal": 523},
+  "summary": {"types": 161, "types_public": 125, "members": 1463, "members_public": 940, "members_internal": 523},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -693,12 +693,13 @@
       {"id": "cics.CicsTask.TsResult.resp()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]}
     ]},
     {"id": "cics.CicsTask.WebExtracted", "kind": "record", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_transaction_forge.py", "variants": ["forge-cics"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "signature", "harness"], "members": [
-      {"id": "cics.CicsTask.WebExtracted.<init>(int,int,int,String,int,String,String,String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
+      {"id": "cics.CicsTask.WebExtracted.<init>(int,int,int,String,int,String,String,String,String,int)", "kind": "constructor", "visibility": "internal", "evidence": []},
       {"id": "cics.CicsTask.WebExtracted.host()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "harness"]},
       {"id": "cics.CicsTask.WebExtracted.method()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "harness"]},
       {"id": "cics.CicsTask.WebExtracted.path()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "harness"]},
       {"id": "cics.CicsTask.WebExtracted.port()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cics.CicsTask.WebExtracted.query()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "harness"]},
+      {"id": "cics.CicsTask.WebExtracted.requestType()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cics.CicsTask.WebExtracted.resp()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
       {"id": "cics.CicsTask.WebExtracted.resp2()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
       {"id": "cics.CicsTask.WebExtracted.scheme()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},

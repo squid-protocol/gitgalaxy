@@ -515,7 +515,7 @@ _CPP_SITES = [
     ("EXPECT_CALL(m, f()).Times(1); ON_CALL(m, f()).WillByDefault(testing::Return(1));", 2),
     ("BOOST_CHECK_EQUAL(a, b); BOOST_TEST(a); CPPUNIT_ASSERT(a); CU_ASSERT_EQUAL(a, b);", 4),
     # `testing::`: once for a statement that holds no other site
-    ('testing::InitGoogleTest(&argc, argv); auto v = ::testing::Values(testing::Bool());', 2),
+    ("testing::InitGoogleTest(&argc, argv); auto v = ::testing::Values(testing::Bool());", 2),
     ("EXPECT_THAT(v, testing::ElementsAre(testing::_));", 1),
     # not sites: safety's guards, glog's CHECK, words bound to an include, an unknown ASSERT_
     ('assert(a); static_assert(true, ""); CHECK(a); REQUIRE(a); EXPECT(a); FAIL(); ASSERT_NOT_REACHED();', 0),
@@ -533,7 +533,7 @@ def test_cpp_test_sites(body: str, want: int) -> None:
 @pytest.mark.parametrize(
     ("head", "body", "want"),
     [
-        ("#include <catch2/catch_test_macros.hpp>", "CHECK(a); REQUIRE_FALSE(b); SECTION(\"x\") { }", 3),
+        ("#include <catch2/catch_test_macros.hpp>", 'CHECK(a); REQUIRE_FALSE(b); SECTION("x") { }', 3),
         ('#include "doctest.h"', "CHECK_EQ(a, b);", 1),
         ("#include <LibTest/TestCase.h>", "EXPECT(a); EXPECT_APPROXIMATE(a, b);", 2),
         ("#include <gtest/gtest.h>", "FAIL(); SUCCEED();", 2),

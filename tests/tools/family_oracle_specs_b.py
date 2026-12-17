@@ -402,7 +402,7 @@ _LUA = Spec(
 )
 _SH = Spec(
     "bash",
-    (".sh", ".bash", ".ksh", ".zsh"),
+    (".sh", ".bash", ".ksh", ".zsh", ".bats"),
     _fs("function_definition"),
     _fs(),
     _fs(
@@ -498,6 +498,82 @@ def _contiguous_comments(node, comment_types=("comment",)) -> list:
 # --------------------------------------------------------------------------------------------------------------------------
 # PHP `test` (docs/test_rule_contract.md): PHPUnit, Mockery, Prophecy and Pest. One site per declaration or call chain (#11121)
 # --------------------------------------------------------------------------------------------------------------------------
+# Shell `test` (#11125): shunit2 (kward/shunit2) and bats-core with bats-assert / -support / -file.
+_SH_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a shunit2 `assert*` / `fail*` command; in a file that sources shunit2 also "
+        "`fail`, `startSkipping` / `endSkipping` / `suite_addTest`, that source command, and a `test*` or fixture function "
+        "declaration; in a bats file `run`, `load`, `skip`, `bats_*`, the `assert_*` / `refute_*` helpers and a fixture "
+        "declaration (not a name the file itself defines)"
+    ),
+    "test",
+)
+_SHUNIT_ASSERT = re.compile(
+    r"assert(?:Not)?(?:Equals|Same|Contains|Null)|assertTrue|assertFalse|failNot(?:Equals|Same|Found)|fail(?:Same|Found)"
+)
+_SHUNIT_WORDS = frozenset({"fail", "startSkipping", "endSkipping", "suite_addTest"})
+_SHUNIT_FIXTURES = frozenset({"setUp", "tearDown", "oneTimeSetUp", "oneTimeTearDown"})
+_BATS_WORDS = re.compile(r"run|load|skip|fail|bats_\w+|(?:assert|refute)(?:_\w+)?")
+_BATS_FIXTURES = frozenset({"setup", "teardown", "setup_file", "teardown_file"})
+
+
+class _ShTestFile(NamedTuple):
+    shunit: bool  # sources shunit2
+    bats: bool  # a bats shebang, a bats library command, or a `load` of a test helper
+    defined: frozenset[str]  # the functions the file declares
+
+
+def _sh_command(node) -> tuple[str, str]:
+    """(command name, the text of its first argument) of a `command` node."""
+    name = node.child_by_field_name("name")
+    if name is None:
+        return "", ""
+    arg = next((c for c in node.named_children if c != name and c.type != "variable_assignment"), None)
+    return _text(name), _text(arg) if arg is not None else ""
+
+
+def _sh_sources_shunit(name: str, arg: str) -> bool:
+    return name in (".", "source") and "shunit" in arg.lower() and "helper" not in arg.lower()
+
+
+def _sh_test_file(root) -> _ShTestFile:
+    shunit = False
+    text = _text(root)
+    bats = text.startswith("#!") and "bats" in text.split("\n", 1)[0]
+    defined: set[str] = set()
+    for node in _walk(root):
+        if node.type == "function_definition":
+            defined.add(_text(node.child_by_field_name("name")))
+        elif node.type == "command":
+            name, arg = _sh_command(node)
+            shunit = shunit or _sh_sources_shunit(name, arg)
+            bats = bats or name in ("@test", "bats_load_library", "bats_require_minimum_version")
+            bats = bats or (name == "load" and ("bats" in arg or "test_helper" in arg))
+    return _ShTestFile(shunit, bats, frozenset(defined))
+
+
+def _sh_test_declaration(fn, file: _ShTestFile) -> str | None:
+    name = _text(fn.child_by_field_name("name"))
+    if file.shunit and (name in _SHUNIT_FIXTURES or name.startswith("test")):
+        return "test*()" if name.startswith("test") else f"{name}()"
+    return f"{name}()" if file.bats and name in _BATS_FIXTURES else None
+
+
+def _sh_test_call(node, file: _ShTestFile) -> str | None:
+    name, arg = _sh_command(node)
+    if _sh_sources_shunit(name, arg):
+        return "source shunit2"
+    if name in file.defined:
+        return None
+    if _SHUNIT_ASSERT.fullmatch(name):
+        return name
+    if file.shunit and name in _SHUNIT_WORDS:
+        return name
+    return name if file.bats and _BATS_WORDS.fullmatch(name) else None
+
+
 _PHP_TEST_FAMILY = (
     "def_test",
     "test",
@@ -856,6 +932,8 @@ class BOracle(TreeSitterOracle):
     def __init__(self, spec: Spec) -> None:
         super().__init__(spec)
         self.lang = spec.ts_name
+        if self.lang == "bash":
+            self.families += (fts.Family(*_SH_TEST_FAMILY),)
         if self.lang == "php":
             self.families += (fts.Family(*_PHP_TEST_FAMILY),)
         if self.lang == "ruby":
@@ -1143,6 +1221,9 @@ class BOracle(TreeSitterOracle):
         if ruby_names is not None:
             in_test = _ruby_in_test_context(fn)
             declared = _ruby_declaration(fn)
+        sh_file = self._file_context(fn, _sh_test_file) if lang == "bash" else None
+        if sh_file is not None:
+            declared = _sh_test_declaration(fn, sh_file)
         if declared:
             add("test", declared)
 
@@ -1155,6 +1236,10 @@ class BOracle(TreeSitterOracle):
             t = node.type
             if php_file is not None and t in _PHP_CHAIN_LINKS:
                 site = _php_test_call(node, php_file, in_test)
+                if site:
+                    add("test", site)
+            if sh_file is not None and t == "command":
+                site = _sh_test_call(node, sh_file)
                 if site:
                     add("test", site)
             if ruby_names is not None and t in ("call", "identifier"):

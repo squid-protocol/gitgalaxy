@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -24,6 +24,91 @@
    ]
   },
   {
+   "id": "4a91752874",
+   "op": "LIT",
+   "line": 54,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "the code page name in the PROFILE constant of CBACT03C's service: the service declares PROFILE and no statement reads it",
+   "tried": [
+    "close-9x",
+    "constant-unused",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "614983d98e",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT03C's initial FD-XREFFILE-REC storage; READ fills the whole FD record, and it is moved on only when the file status starts with 0",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "ab785a9300",
+   "op": "LIT",
+   "line": 62,
+   "before": "\"ICAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT03C's initial CARD-XREF-RECORD storage; READ INTO overwrites the whole record before the DISPLAY, which runs only after a successful read",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "989d7a5696",
+   "op": "LIT",
+   "line": 66,
+   "before": "\"ICA=\"));",
+   "after": "\"XCA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT03C's initial IO-STATUS storage; the failing file status is moved over both bytes before 9910 reads them",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "733864c564",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT03C's initial TWO-BYTES-BINARY storage; 9910 moves 0 to TWO-BYTES-BINARY, writing both bytes, before reading it",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "195834c54e",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"MDAwMA==\"));",
+   "after": "\"XDAwMA==\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT03C's initial IO-STATUS-04 storage; both branches of 9910 write all four bytes before the DISPLAY",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
    "id": "8d3898424c",
    "op": "CON",
    "line": 73,
@@ -33,6 +118,20 @@
    "reason": "f26_GG_RETURN_CODE is only read, from s_GG_RETURN_CODE, which nothing writes after its all-zero image: any window inside it reads 0 (zero-image-read)",
    "tried": [
     "zero-image-read"
+   ]
+  },
+  {
+   "id": "cdfe5da50c",
+   "op": "CON",
+   "line": 99,
+   "before": "return Cobol.text(Field.alphanumeric(s, 0, 16, false), CS);",
+   "after": "return Cobol.text(Field.alphanumeric(s, 1, 16, false), CS);",
+   "verdict": "unreachable",
+   "reason": "this offset is in the repository key of a keyed lookup; CBACT03C reads the file sequentially only and never asks for a record by key",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
    ]
   },
   {
@@ -69,6 +168,160 @@
    "reason": "every read of f24_ABCODE follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d5d58127ab",
+   "op": "DEL",
+   "line": 118,
+   "before": "System.arraycopy(IMAGE_s_FD_XREFFILE_REC, 0, s_FD_XREFFILE_REC.bytes, 0, IMAGE_s_FD_XREFFILE_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FD_XREFFILE_REC, 0, s_FD_XREFFILE_REC.bytes, 0, IMAGE_s_FD_XREFFILE_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's FD-XREFFILE-REC loses its initial image; READ fills the whole FD record, and it is moved on only when the file status starts with 0",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "dda2c4f40a",
+   "op": "DEL",
+   "line": 119,
+   "before": "System.arraycopy(IMAGE_s_CARD_XREF_RECORD, 0, s_CARD_XREF_RECORD.bytes, 0, IMAGE_s_CARD_XREF_RECORD.length);",
+   "after": "/* System.arraycopy(IMAGE_s_CARD_XREF_RECORD, 0, s_CARD_XREF_RECORD.bytes, 0, IMAGE_s_CARD_XREF_RECORD.length); */",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's CARD-XREF-RECORD loses its initial image; READ INTO overwrites the whole record before the DISPLAY, which runs only after a successful read",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "4839ca4808",
+   "op": "DEL",
+   "line": 121,
+   "before": "System.arraycopy(IMAGE_s_IO_STATUS, 0, s_IO_STATUS.bytes, 0, IMAGE_s_IO_STATUS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_IO_STATUS, 0, s_IO_STATUS.bytes, 0, IMAGE_s_IO_STATUS.length); */",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's IO-STATUS loses its initial image; the failing file status is moved over both bytes before 9910 reads them",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "6934795f17",
+   "op": "DEL",
+   "line": 123,
+   "before": "System.arraycopy(IMAGE_s_IO_STATUS_04, 0, s_IO_STATUS_04.bytes, 0, IMAGE_s_IO_STATUS_04.length);",
+   "after": "/* System.arraycopy(IMAGE_s_IO_STATUS_04, 0, s_IO_STATUS_04.bytes, 0, IMAGE_s_IO_STATUS_04.length); */",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's IO-STATUS-04 loses its initial image; both branches of 9910 write all four bytes before the DISPLAY",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "b73dcb6efe",
+   "op": "DEL",
+   "line": 134,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "CBACT03C runs as a JCL step, which enters through runBatch; this statement (initialState();) is in runProgram, the entry for a run with no JCL, which the step never calls",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "8ff2f4bc0a",
+   "op": "DEL",
+   "line": 135,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "CBACT03C runs as a JCL step, which enters through runBatch; this statement (resetPerform();) is in runProgram, the entry for a run with no JCL, which the step never calls",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "ab1fd8bf67",
+   "op": "CON",
+   "line": 137,
+   "before": "perform(0, 5);",
+   "after": "perform(0, 6);",
+   "verdict": "unreachable",
+   "reason": "CBACT03C runs as a JCL step, which enters through runBatch; this statement (perform(0, 5);) is in runProgram, the entry for a run with no JCL, which the step never calls",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "80e2e5f5e9",
+   "op": "CON",
+   "line": 155,
+   "before": "XREFFILE_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
+   "after": "XREFFILE_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's key length grows from 16 to 17 bytes; records are already unique and ordered on the first 16, so sequential reads return the same order",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "813db4b062",
+   "op": "CON",
+   "line": 157,
+   "before": "perform(0, 5);",
+   "after": "perform(0, 6);",
+   "verdict": "equivalent",
+   "reason": "widening the THRU of the top-level PERFORM of CBACT03C: the main paragraph ends in GOBACK, so control never reaches the end of the range",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "7b87504e04",
+   "op": "DEL",
+   "line": 164,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "restores the caller's NUMPROC setting after CBACT03C has ended; every statement of the program has already run under NOPFD",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "98d0bef7fb",
+   "op": "LIT",
+   "line": 180,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "the dispatcher's default arm: CBACT03C only performs paragraph numbers that have a case label, so its message is never built",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
    ]
   },
   {
@@ -204,6 +457,20 @@
    ]
   },
   {
+   "id": "d3687963ea",
+   "op": "DEL",
+   "line": 224,
+   "before": "f22_APPL_RESULT = 0L;",
+   "after": "/* f22_APPL_RESULT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's get-next moves 0 to APPL-RESULT on status 00, but the OPEN and every earlier successful READ already left it 0",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
    "id": "18f5999268",
    "op": "CON",
    "line": 250,
@@ -213,6 +480,132 @@
    "reason": "line 250 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "8aafc1c624",
+   "op": "CON",
+   "line": 253,
+   "before": "perform(4, 4);",
+   "after": "perform(4, 5);",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's PERFORM of its abend paragraph (perform(4, 4)) is widened by one: the abend ends the run inside it, so the range end is never tested",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "a24554d1bf",
+   "op": "LIT",
+   "line": 265,
+   "before": "String st2 = XREFFILE_FILE.open(\"INPUT\");",
+   "after": "String st2 = XREFFILE_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBACT03C opens a VSAM file held in a repository; that store's open takes the mode and never reads it, so the status is the same",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "331595f87f",
+   "op": "DEL",
+   "line": 273,
+   "before": "f22_APPL_RESULT = 12L;",
+   "after": "/* f22_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "the failed OPEN leaves APPL-RESULT 8 instead of 12; CBACT03C only tests it for AOK (0) and EOF (16), so both values abend alike",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "e6a8d2b119",
+   "op": "CON",
+   "line": 286,
+   "before": "perform(4, 4);",
+   "after": "perform(4, 5);",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's PERFORM of its abend paragraph (perform(4, 4)) is widened by one: the abend ends the run inside it, so the range end is never tested",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "c022c84fa0",
+   "op": "BDM",
+   "line": 295,
+   "before": "BigDecimal v3 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v3 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBACT03C's CLOSE paragraph, D8 plus zero and minus zero are the same value",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "b1098ff7d0",
+   "op": "BDM",
+   "line": 307,
+   "before": "BigDecimal v7 = D12.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v7 = D12.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBACT03C's CLOSE paragraph, D12 plus zero and minus zero are the same value",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "838b94f1f2",
+   "op": "LIT",
+   "line": 336,
+   "before": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f24_ABCODE).intValue(), \"CEE3ABD\");",
+   "after": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f24_ABCODE).intValue(), \"XEE3ABD\");",
+   "verdict": "equivalent",
+   "reason": "the text argument of 9999-ABEND-PROGRAM's abend is only the Java exception's message; the step still ends with user code U0999",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "0c6a800dcb",
+   "op": "CON",
+   "line": 345,
+   "before": "Cobol.move(f13_IO_STAT1, f19_IO_STATUS_04.ref(1, Integer.valueOf(1)), CS);",
+   "after": "Cobol.move(f13_IO_STAT1, f19_IO_STATUS_04.ref(1, Integer.valueOf(2)), CS);",
+   "verdict": "equivalent",
+   "reason": "in 9910 of CBACT03C, IO-STAT1 pads a space into the second byte of IO-STATUS-04, which the later MOVE TWO-BYTES-BINARY TO IO-STATUS-0403 overwrites",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "a6db48750c",
+   "op": "DEL",
+   "line": 347,
+   "before": "Cobol.move(D0, f15_TWO_BYTES_BINARY, CS);",
+   "after": "/* Cobol.move(D0, f15_TWO_BYTES_BINARY, CS); */",
+   "verdict": "equivalent",
+   "reason": "CBACT03C's MOVE 0 TO TWO-BYTES-BINARY: the next MOVE sets the right byte and nothing else ever writes the left byte, which keeps its initial zero",
+   "tried": [
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
    ]
   },
   {

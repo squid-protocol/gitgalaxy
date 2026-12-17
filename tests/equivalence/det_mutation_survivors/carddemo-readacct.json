@@ -5,12 +5,28 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "carddemo-readacct",
  "survivors": [
+  {
+   "id": "164e8211c9",
+   "op": "LIT",
+   "line": 54,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "the code page name in the PROFILE constant of CBACT01C's service: the service declares PROFILE and no statement reads it",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "constant-unused",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
   {
    "id": "acae78362c",
    "op": "LIT",
@@ -24,6 +40,111 @@
    ]
   },
   {
+   "id": "197a8fc21b",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT01C's initial OUT-ACCT-REC storage; 1300 moves ACCT-ID to OUT-ACCT-ID, over the first byte, before OUT-ACCT-REC is written",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "3cd30345e1",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT01C's initial ARR-ARRAY-REC storage; INITIALIZE ARR-ARRAY-REC sets the first field before the record is filled and written",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "667c97cd09",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT01C's initial VBR-REC storage; MOVE VBRC-REC TO VBR-REC(1:n) covers the bytes written before every WRITE of VBRC-FILE",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "dc3a2691ae",
+   "op": "LIT",
+   "line": 74,
+   "before": "\"MDAwMDAwMDAwMDAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XDAwMDAwMDAwMDAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT01C's initial ACCOUNT-RECORD storage; READ INTO overwrites the whole record before the DISPLAY, which runs only after a successful read",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "0c0e5e48b9",
+   "op": "LIT",
+   "line": 76,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT01C's initial CODATECN-REC storage; CODATECN-TYPE and the input date are moved in before COBDATFT is called",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "7b46a6fa79",
+   "op": "LIT",
+   "line": 86,
+   "before": "\"ICA=\"));",
+   "after": "\"XCA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT01C's initial IO-STATUS storage; the failing file status is moved over both bytes before 9910 reads them",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "d2c34c168e",
+   "op": "LIT",
+   "line": 90,
+   "before": "\"MDAwMA==\"));",
+   "after": "\"XDAwMA==\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes one byte of CBACT01C's initial IO-STATUS-04 storage; both branches of 9910 write all four bytes before the DISPLAY",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
    "id": "1079e4f2de",
    "op": "DEL",
    "line": 191,
@@ -33,6 +154,51 @@
    "reason": "every read of s_ACCTFILE_STATUS's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "60d77b5c48",
+   "op": "DEL",
+   "line": 215,
+   "before": "System.arraycopy(IMAGE_s_IO_STATUS_04, 0, s_IO_STATUS_04.bytes, 0, IMAGE_s_IO_STATUS_04.length);",
+   "after": "/* System.arraycopy(IMAGE_s_IO_STATUS_04, 0, s_IO_STATUS_04.bytes, 0, IMAGE_s_IO_STATUS_04.length); */",
+   "verdict": "equivalent",
+   "reason": "CBACT01C's IO-STATUS-04 loses its initial image; both branches of 9910 write all four bytes before the DISPLAY",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "65c0f9d7d0",
+   "op": "DEL",
+   "line": 220,
+   "before": "f91_APPL_RESULT = 0L;",
+   "after": "/* f91_APPL_RESULT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "APPL-RESULT of CBACT01C starts at 0 either way (the field's default), and the OPEN paragraph moves 8 to it before any test",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "1b875003e9",
+   "op": "DEL",
+   "line": 231,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "CBACT01C runs as a JCL step, which enters through runBatch; this statement (resetPerform();) is in runProgram, the entry for a run with no JCL, which the step never calls",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
    ]
   },
   {
@@ -141,6 +307,186 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "69e035327a",
+   "op": "AOR",
+   "line": 342,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f16_ARR_ARRAY_REC.storage(), f16_ARR_ARRAY_REC.offset() + 0, 11, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f16_ARR_ARRAY_REC.storage(), f16_ARR_ARRAY_REC.offset() - 0, 11, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in CBACT01C's INITIALIZE of ARR-ARRAY-REC, offset minus zero is the same offset as plus zero",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "c67a914811",
+   "op": "CON",
+   "line": 347,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f16_ARR_ARRAY_REC.storage(), f16_ARR_ARRAY_REC.offset() + 49, 12, 2, true, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f16_ARR_ARRAY_REC.storage(), f16_ARR_ARRAY_REC.offset() + 49, 12, 3, true, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ARR-ARRAY-REC's zoned field is filled with ZEROS; the number of decimal places does not change the bytes of a zero",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "defb570c8a",
+   "op": "CON",
+   "line": 352,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f16_ARR_ARRAY_REC.storage(), f16_ARR_ARRAY_REC.offset() + 99, 12, 2, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f16_ARR_ARRAY_REC.storage(), f16_ARR_ARRAY_REC.offset() + 99, 13, 2, true), CS);",
+   "verdict": "equivalent",
+   "reason": "ARR-ARRAY-REC's packed zero of 13 digits takes the same 7 bytes as 12 digits, so INITIALIZE writes identical bytes",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "0c229ebceb",
+   "op": "CON",
+   "line": 365,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f96_VBRC_REC1.storage(), f96_VBRC_REC1.offset() + 0, 11, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f96_VBRC_REC1.storage(), f96_VBRC_REC1.offset() + 1, 11, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE VBRC-REC1's zeroing of VB1-ACCT-ID: 1500-POPUL-VBRC-RECORD moves ACCT-ID into it, and ACCT-ACTIVE-STATUS into the next byte, before either is read",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "d3c1c82f8a",
+   "op": "AOR",
+   "line": 365,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f96_VBRC_REC1.storage(), f96_VBRC_REC1.offset() + 0, 11, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f96_VBRC_REC1.storage(), f96_VBRC_REC1.offset() - 0, 11, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in CBACT01C's INITIALIZE of VBRC-REC1, offset minus zero is the same offset as plus zero",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "ede31fc99a",
+   "op": "DEL",
+   "line": 365,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f96_VBRC_REC1.storage(), f96_VBRC_REC1.offset() + 0, 11, 0, false, false, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f96_VBRC_REC1.storage(), f96_VBRC_REC1.offset() + 0, 11, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE VBRC-REC1's zeroing of VB1-ACCT-ID: 1500-POPUL-VBRC-RECORD moves ACCT-ID into it, and ACCT-ACTIVE-STATUS into the next byte, before either is read",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "106a1f061d",
+   "op": "CON",
+   "line": 491,
+   "before": "perform(15, 15);",
+   "after": "perform(15, 16);",
+   "verdict": "equivalent",
+   "reason": "CBACT01C's PERFORM of its abend paragraph (perform(15, 15)) is widened by one: the abend ends the run inside it, so the range end is never tested",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "35046bb315",
+   "op": "DEL",
+   "line": 651,
+   "before": "f91_APPL_RESULT = 12L;",
+   "after": "/* f91_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "the failed OPEN leaves APPL-RESULT 8 instead of 12; CBACT01C only tests it for AOK (0) and EOF (16), so both values abend alike",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "27ad28aca5",
+   "op": "DEL",
+   "line": 715,
+   "before": "f91_APPL_RESULT = 12L;",
+   "after": "/* f91_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "the failed OPEN leaves APPL-RESULT 8 instead of 12; CBACT01C only tests it for AOK (0) and EOF (16), so both values abend alike",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "d40e83dda3",
+   "op": "BDM",
+   "line": 737,
+   "before": "BigDecimal v10 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v10 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBACT01C's CLOSE paragraph, D8 plus zero and minus zero are the same value",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "004f169292",
+   "op": "CON",
+   "line": 746,
+   "before": "f91_APPL_RESULT = Cobol.binary(BigDecimal.valueOf(f91_APPL_RESULT).subtract(t12), 9, true, false, CS);",
+   "after": "f91_APPL_RESULT = Cobol.binary(BigDecimal.valueOf(f91_APPL_RESULT).subtract(t12), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "APPL-RESULT minus itself is 0 in 9 or 10 digits, so CBACT01C's successful CLOSE stores the same value",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
+   ]
+  },
+  {
+   "id": "3b67b07f78",
+   "op": "BDM",
+   "line": 749,
+   "before": "BigDecimal v14 = D12.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v14 = D12.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "in CBACT01C's CLOSE paragraph, D12 plus zero and minus zero are the same value",
+   "tried": [
+    "arryfile-open-9x",
+    "close-9x",
+    "end-on-first-read",
+    "first-read-error"
    ]
   }
  ]

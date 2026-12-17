@@ -14,9 +14,9 @@
   "chosen": 127,
   "coverage": "proven on 7 runs, covering 5/5 paragraphs and 21/22 branches",
   "counts": {
-   "killed": 78,
+   "killed": 79,
    "timeout": 5,
-   "survived": 36,
+   "survived": 35,
    "stillborn": 8,
    "error": 0,
    "pending": 0
@@ -93,6 +93,7 @@
    "c9ec90bac9",
    "ce48a62176",
    "cfa91c68a1",
+   "d10008e6a6",
    "d2e4bfb5c8",
    "da99513776",
    "daaed49a3d",
@@ -270,14 +271,6 @@
     "after": "perform(1, 5);"
    },
    {
-    "id": "d10008e6a6",
-    "op": "CON",
-    "file": "service/Cbcus01cService.java",
-    "line": 157,
-    "before": "CUSTFILE_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
-    "after": "CUSTFILE_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 1, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));"
-   },
-   {
     "id": "a1e714988c",
     "op": "LIT",
     "file": "service/Cbcus01cService.java",
@@ -414,7 +407,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
    "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
-   "survivors": "f42bb637e59c2c12e94c5cb91c1d2b72210cf1718a0f73ef9378cf3f2e22e5d2"
+   "survivors": "226f5b58c4c883da14da2b9f87a8be4d8c78ba78780ba222657542423d1c1f5d"
   },
   "components": {
    "generator": {
@@ -455,6 +448,16 @@
    "survivors_rerun": 0,
    "fresh": 1,
    "stale": []
+  },
+  "siblings": {
+   "carddemo-readcust-generated": {
+    "case": "3e637e2935a0fa27752606e1f77d38f9fdca5ae1a1c3344925dd9331877cde94",
+    "ran": 36,
+    "killed": [
+     "d10008e6a6"
+    ],
+    "date": "2026-12-17"
+   }
   }
  }
 }

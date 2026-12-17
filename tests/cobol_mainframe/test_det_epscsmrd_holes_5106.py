@@ -252,9 +252,8 @@ def test_a_call_to_a_sibling_program_resolves_to_a_service_of_its_own(call, link
         ("01 L PIC X(8).", " USING L RETURNING L"),  # RETURNING takes a number
         ("01 L PIC X(8).|01 R PIC 9(11).", " USING L RETURNING R"),  # more than the entry's int
         ("01 L PIC X(8).|01 R PIC 9(4)V9.", " USING L RETURNING R"),  # not a whole number
-        ("01 L.|   05 A PIC X OCCURS 4.", " USING L"),
-        ("01 L.|   05 P POINTER.", " USING L"),
-        ("01 L.|   05 A PIC X.|   05 B REDEFINES A PIC X.", " USING L"),
+        ("01 L.|   05 A USAGE INDEX.", " USING L"),  # (#11114: a fixed OCCURS, POINTER or REDEFINES is bytes)
+        ("01 L.|   05 A COMP-2.", " USING L"),
         ("01 L PIC X(40).", " USING L"),  # longer than the caller's FC: it would read past FC's end
     ],
 )

@@ -90,6 +90,27 @@ public final class DetMvs {
         setPointer(ptr, n << 32 | item.offset());
     }
 
+    /** #11114 (register L8, ASSUMED): a CALL to a sibling program passes copies of its BY REFERENCE items (IBM passes
+     *  the storage itself), so a POINTER in an argument (at `pointers` in its bytes) that points inside one of those
+     *  items would be read or written beside the copy: the CALL is refused. */
+    public static void refusePointerInto(String program, byte[] argument, int[] pointers, int[] lengths,
+            Field... passed) {
+        for (int at : pointers) {
+            long handle = 0;
+            for (int i = 0; i < POINTER; i++) {
+                handle = (handle << 8) | (argument[at + i] & 0xFF);
+            }
+            byte[] block = OWNED.get().blocks.get(handle >>> 32);
+            for (int k = 0; block != null && k < passed.length; k++) {
+                int into = (int) handle - passed[k].offset();
+                if (block == passed[k].storage().bytes && into >= 0 && into < lengths[k]) {
+                    throw new UnsupportedOperationException("CALL " + program
+                        + ": a POINTER passed points into an item passed BY REFERENCE: not modelled");
+                }
+            }
+        }
+    }
+
     private static byte[] ownBlock(long handle) {
         byte[] block = OWNED.get().blocks.get(handle >>> 32);
         if (block == null) {

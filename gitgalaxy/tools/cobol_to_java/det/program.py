@@ -1240,6 +1240,7 @@ class _Contract:
     returns: bool
     shapes: list[str] = field(default_factory=list)  # #11114: each USING item's usage ("GROUP" for a group)
     modes: list[str] = field(default_factory=list)  # #11114: each USING item's "REFERENCE" or "VALUE"
+    pointers: list[list[int]] = field(default_factory=list)  # #11114: the byte offsets of each item's POINTERs
 
 
 def _null_test(tok: list[str], i: int) -> tuple[int, bool] | None:
@@ -1336,16 +1337,32 @@ def _by_value_item(item: Any) -> bool:
     return item.usage == "POINTER" or (item.category == "ALPHANUMERIC" and item.size == 1)
 
 
+def _pointer_offsets(item: Any) -> list[int]:
+    """#11114: where each POINTER of a USING record starts, every occurrence of the tables above it counted."""
+    found: set[int] = set()
+
+    def walk(it: Any, shift: int) -> None:
+        for k in range(it.occurs):
+            at = shift + k * it.size
+            if it.usage == "POINTER" and not it.children:
+                found.add(it.offset + at)
+            for child in it.children:
+                walk(child, at)
+
+    walk(item, 0)
+    return sorted(found)
+
+
 def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: list[Path], package: str,
                      estate: dict[str, str] | None, project: Path | None, style: str, typed: bool, groups: bool,
-                     options: list[str] | None, strict_copy: bool, own: str, layouts: Any = None,
-                     handler: bool = False) -> _Contract | str | None:  # fmt: skip
+                     options: list[str] | None, strict_copy: bool, own: str,
+                     layouts: Any = None) -> _Contract | str | None:  # fmt: skip
     """#5106: the service of a sibling program (a PROGRAM-ID of the same source), None where the CALL stays refused
     by name, or the reason the unit's own translation is refused (the CALL then names it). The forge makes no stub for it (D049), so the stub is made here: `<Name>Service` with the CALL entry
     `handleCall(CobolRef<byte[]> ...)`, one parameter per USING item. Only items whose bytes are the whole contract
-    are taken: BY REFERENCE (the default), a record of fixed size with no OCCURS, REDEFINES, pointer or float;
+    are taken: BY REFERENCE (the default), a record of fixed size that REDEFINES no other, with no OCCURS DEPENDING ON,
+    INDEX or float (a fixed OCCURS, a POINTER and a REDEFINES inside it are bytes like the rest);
     #11114: BY VALUE, the items of _by_value_item; a unit that CALLs back into the chain, or one that is itself a CICS program is left refused.
-    `handler` (#11114): SET TO ENTRY names it, so its second item may be an elementary POINTER (an LE token).
     RETURNING takes a whole-number item of at most 9 digits (the entry's int result is that item, not RETURN-CODE)."""
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
 
@@ -1369,13 +1386,16 @@ def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: lis
     if len(modes) != len(items):
         return None
     for k, i in enumerate(items):
-        token = handler and k == 1 and i is not None and not i.children and i.usage == "POINTER"
         if modes[k] == "VALUE":
             if i is None or i.redefines or not _by_value_item(i):
                 return None
             continue
-        if i is None or i.occurs != 1 or any(d.redefines or d.depending or d.occurs != 1 or d.usage in ("INDEX", "COMP-1", "COMP-2")
-                                              or (d.usage == "POINTER" and not token) for d in i.walk()):  # fmt: skip
+        if (
+            i is None
+            or i.redefines
+            or i.occurs != 1
+            or any(d.depending or d.usage in ("INDEX", "COMP-1", "COMP-2") for d in i.walk())
+        ):
             return None
     ret = linkage.get(proc.returning) if proc.returning else None
     if proc.returning and (ret is None or ret.children or ret.category != "NUMERIC" or ret.occurs != 1
@@ -1400,7 +1420,8 @@ def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: lis
     finally:
         del _SIBLING_CHAIN[-2 if seeded else -1 :]
     shapes = [("GROUP" if i.children else i.usage) for i in items if i]
-    return _Contract(res, [i.size for i in items if i], named, ret is not None, shapes, modes)
+    pointers = [_pointer_offsets(i) for i in items if i]
+    return _Contract(res, [i.size for i in items if i], named, ret is not None, shapes, modes, pointers)
 
 
 # #11114: an LE condition handler's four parameters as ceecond.c passes them: the 12-byte condition token, the 4-byte
@@ -1807,14 +1828,14 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if siblings:
         for sib in sorted(((called | entries) & siblings) - set(gen.callees)):
             done = _sibling_service(sib, source_lines, program, copy_dirs, package, estate, project, style, typed,
-                                    groups, options, strict_copy, own_name, layouts, sib in entries)  # fmt: skip
+                                    groups, options, strict_copy, own_name, layouts)  # fmt: skip
             if done is None or isinstance(done, str):
                 if done:
                     gen.sibling_why[sib] = done
                 if sib in entries:
                     gen.le_entry_why[sib] = (
                         f"the sibling program is refused ({done})" if done
-                        else "the sibling program's USING items are not ones the entry takes (a pointer, OCCURS ...)"
+                        else "the sibling program's USING items are not ones the entry takes (OCCURS DEPENDING ON, a float ...)"
                     )  # fmt: skip
                 continue  # (refused at the CALL, by name)
             if sib in entries:
@@ -1829,12 +1850,18 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                                 if s.kind == "SET-ADDRESS")  # fmt: skip
             if not all(_fits(records, c, done, anchors) for c in calls if sib in _targets(gen, c)):
                 continue  # a CALL that does not pass the sibling's contract: refused at the CALL, by name
+            # #11114: a record with POINTERs crosses as a copy, checked against DetMvs's handles: a CICS task's pointers
+            # are not those, so its CALL stays refused
+            by_ref = any(p and m == "REFERENCE" for p, m in zip(done.pointers, done.modes, strict=True))
+            if gen.cics is not None and sib not in entries and by_ref and any(sib in _targets(gen, c) for c in calls):
+                continue
             fld = res.service[0].lower() + res.service[1:]
             gen.callees[sib] = fld
             gen.callee_types[sib] = ["CobolRef<byte[]>"] * len(done.sizes)
             gen.callee_returns[sib] = done.returns
             gen.callee_sizes[sib] = done.sizes
             gen.callee_modes[sib] = done.modes
+            gen.callee_pointers[sib] = done.pointers
             gen.anchor_records = anchors
             if sib in entries and sib not in gen.le_entry_why:
                 gen.le_entries[sib] = fld

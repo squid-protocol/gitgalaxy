@@ -324,6 +324,7 @@ class Gen:
         self.callee_sizes: dict[str, list[int]] = {}  # #5106: a sibling's USING item lengths
         self.callee_modes: dict[str, list[str]] = {}  # #11114: each of them "REFERENCE" or "VALUE"
         self.sibling_counts: dict[str, int] = {}  # #11114: how many USING items a sibling takes
+        self.callee_pointers: dict[str, list[list[int]]] = {}  # #11114: the POINTER offsets of a sibling's items
         self.anchor_records: frozenset[str] = frozenset()  # #11114: the records SET ADDRESS OF re-addresses
         # the COMMAREA codec (det.cics.Cics) a DTO crosses storage with: the CICS one, or made on first use for a batch
         # program
@@ -3762,6 +3763,8 @@ class Gen:
                 raise Untranslatable(f"CALL {prog}: RETURNING does not match the sibling program's")
             refs, out, back = [], [], []
             types = self.callee_types.get(prog, [])
+            pointers = self.callee_pointers.get(prog, []) if self.cics is None else []
+            copies, passed, unchanged = [], [], []  # #11114: the checks a CALL carrying pointers takes
             for k, (mode, a) in enumerate(args):
                 v = self.tmpname("arg")
                 refs.append(v)
@@ -3789,6 +3792,18 @@ class Gen:
                         f"{ind}CobolRef<byte[]> {v} = CobolRef.of(java.util.Arrays.copyOfRange({f}.storage().bytes, "
                         f"{f}.offset(), {f}.offset() + {length}));"
                     )
+                    if any(pointers):
+                        if pointers[k]:
+                            copies.append((v, pointers[k]))
+                        if mode == "REFERENCE":
+                            passed.append((f, length))
+                            out.append(f"{ind}byte[] {v}Was = {v}.get().clone();")
+                            unchanged.append(
+                                f"{ind}if (!java.util.Arrays.equals({v}Was, java.util.Arrays.copyOfRange("
+                                f"{f}.storage().bytes, {f}.offset(), {f}.offset() + {length}))) {{ throw new "
+                                f'UnsupportedOperationException("CALL {prog}: {a.name} changed under the CALL, '
+                                f'through a POINTER: not modelled"); }}'
+                            )
                     if mode == "REFERENCE":  # BY CONTENT: the sibling changes its copy, never the caller's item
                         back.append(
                             f"{ind}System.arraycopy({v}.get(), 0, {f}.storage().bytes, {f}.offset(), "
@@ -3804,8 +3819,18 @@ class Gen:
                 cls = self.codec_for(typ)
                 out.append(f"{ind}{typ} {v} = out_{cls}({f}.storage(), {f}.offset());")
                 back.append(f"{ind}in_{cls}({v}, {f}.storage(), {f}.offset());")
+            if copies and passed:  # a copy is passed, so no POINTER may lead back into an item BY REFERENCE
+                self.uses_mvs = True
+                fields = ", ".join(f for f, _ in passed)
+                lengths = ", ".join(n for _, n in passed)
+                out += [
+                    f'{ind}DetMvs.refusePointerInto("{prog}", {v}.get(), new int[] {{{", ".join(map(str, at))}}}, '
+                    f"new int[] {{{lengths}}}, {fields});"
+                    for v, at in copies
+                ]
             rc = self.tmpname("rc")
             out.append(f"{ind}int {rc} = {callee}.getObject().handleCall({', '.join(refs)});")
+            out += unchanged  # before any copy back: the same item may be passed twice
             out += back
             ret_ref = ret if (self.callee_returns.get(prog) and ret is not None) else E.Ref("RETURN-CODE")
             target = self.field_expr(ret_ref)

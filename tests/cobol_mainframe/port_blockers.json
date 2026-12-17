@@ -2178,7 +2178,7 @@
       "issue": null,
       "new_class": false,
       "class": "cobol-dialect",
-      "fixed_by": "#0",
+      "fixed_by": "#11313",
       "refused_by_name": true,
       "summary": "The det port refused `SET ADDRESS OF view TO ADDRESS OF item OF DFHCOMMAREA` (4 statements of DBB epscsmrd's EPSCSMRI): the parser took no OF / IN after ADDRESS OF, and a batch program took no LINKAGE item as the source. Both forms now keep the qualifiers, and a LINKAGE source is taken where its 01 record has an address (register X47); otherwise the run stops by name. EPSCSMRI 679/690 -> 683/690; epscsmrd stays L0."
     },

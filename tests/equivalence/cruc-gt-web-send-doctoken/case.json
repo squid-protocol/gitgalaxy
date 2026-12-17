@@ -1,0 +1,98 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWDOCS",
+  "program_source": "cases/ghost-tasks/gt-web-send-doctoken/src/GTWDOCS.cbl",
+  "copy_dirs": [],
+  "transid": "GT88",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible ghost-tasks / gt-web-send-doctoken (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB SEND DOCTOKEN with each DOCSTATUS, then DOCUMENT RETRIEVE of the same token (X33, X37, X38); one request per scenario. ASSUMED, not proven IBM behaviour: the RETRIEVE has no DATAONLY, and the control information IBM adds then is taken as zero bytes (register X33, #8330). The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "default-docstatus",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/doc",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "1"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 1: WEB SEND DOCTOKEN with no DOCSTATUS; the document survives, the RETRIEVE is NORMAL"
+    },
+    {
+      "name": "docdelete",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/doc",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "2"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 2: DOCSTATUS(DOCDELETE); the RETRIEVE after the send is NOTFND"
+    },
+    {
+      "name": "nodocdelete",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/doc",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Mode",
+            "3"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "mode 3: DOCSTATUS(NODOCDELETE) stated; the RETRIEVE is NORMAL"
+    },
+    {
+      "name": "no-mode-header",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/doc",
+        "query": "",
+        "headers": [],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "no X-Crucible-Mode header: WEB READ HTTPHEADER fails, WS-MODE stays a space, the WHEN OTHER arms run"
+    }
+  ]
+}

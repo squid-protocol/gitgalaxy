@@ -1157,6 +1157,33 @@ reason; none was newly killed. Seventeen call inputs on the COBOL run killed non
 all 52 are now stated (43 `equivalent` and 16 `unreachable` in all). Several rest on register L1 (ASSUMED): the CEEDAYS
 model answers only feedback codes 0, 2507, 2508, 2513 and 2520.
 
+**The last unmeasured CardDemo ports (2026-12-17, #11193).** First det-port ledgers for 17 programs: the large online
+ones, the two posting / report batches, and the app-authorization and app-transaction-type programs. Seed 0, sample 150,
+fast mode, JDK 17. None reaches L5: no survivor is triaged yet, so every survivor is unaccounted. No ledger holds an
+`error`. COBTUPDT, which recorded only errors in #4047, now records a score. The rows are ranked by unaccounted
+survivors, fewest first, which is the order to work them in. Each score is a sample (up to 12,191 mutants in scope),
+and the two coverage columns are what the case's own proof runs.
+
+| program (case) | mutants run / in scope | killed | survived | stillborn | unaccounted | raw score | paragraphs | branches |
+|---|---|---|---|---|---|---|---|---|
+| CBTRN03C (carddemo-trnrpt) | 150/1035 (seed 0) | 115 | 33 | 2 | 33 | 115/148 (78%) | 26/26 | 81/82 |
+| COBTUPDT (carddemo-cobtupdt) | 150/245 (seed 0) | 104 | 39 | 7 | 39 | 104/143 (73%) | 9/9 | 16/20 |
+| CBPAUP0C (carddemo-cbpaup0c) | 150/440 (seed 0) | 105 | 42 | 3 | 42 | 105/147 (71%) | 15/16 | 39/40 |
+| CBTRN02C (carddemo-posttran) | 150/1086 (seed 0) | 104 | 42 | 4 | 42 | 104/146 (71%) | 26/26 | 95/96 |
+| COPAUS0C (carddemo-copaus0c) | 150/3364 (seed 0) | 105 | 42 | 3 | 42 | 105/147 (71%) | 20/20 | 90/93 |
+| COACTVWC (carddemo-acctview) | 150/2633 (seed 0) | 93 | 51 | 6 | 51 | 93/144 (65%) | 32/32 | 61/69 |
+| COTRTUPC (carddemo-cotrtupc) | 150/3155 (seed 0) | 97 | 51 | 2 | 51 | 97/148 (66%) | 63/63 | 140/166 |
+| COCRDLIC (carddemo-cardlist) | 150/3572 (seed 0) | 97 | 52 | 1 | 52 | 97/149 (65%) | 36/36 | 147/149 |
+| COTRTLIC (carddemo-cotrtlic) | 150/5140 (seed 0) | 96 | 52 | 2 | 52 | 96/148 (65%) | 59/59 | 218/230 |
+| CORPT00C (carddemo-report) | 150/2164 (seed 0) | 96 | 53 | 1 | 53 | 96/149 (64%) | 10/10 | 52/59 |
+| COACTUPC (carddemo-acctupdate) | 150/12191 (seed 0) | 95 | 54 | 1 | 54 | 95/149 (64%) | 95/95 | 377/397 |
+| COCRDUPC (carddemo-cardupdate) | 150/3529 (seed 0) | 92 | 56 | 2 | 56 | 92/148 (62%) | 45/45 | 175/189 |
+| COMEN01C (carddemo-menu) | 150/1341 (seed 0) | 92 | 56 | 2 | 56 | 92/148 (62%) | 7/7 | 29/33 |
+| DBUNLDGS (carddemo-dbunldgs) | 150/325 (seed 0) | 83 | 59 | 8 | 59 | 83/142 (58%) | 14/14 | 18/18 |
+| COPAUA0C (carddemo-copaua0c) | 150/1557 (seed 0) | 84 | 64 | 2 | 64 | 84/148 (57%) | 41/41 | 66/71 |
+| COPAUS2C (carddemo-copaus2c) | 150/679 (seed 0) | 76 | 72 | 2 | 72 | 76/148 (51%) | 2/2 | 6/6 |
+| COPAUS1C (carddemo-copaus1c) | 150/3144 (seed 0) | 64 | 83 | 3 | 83 | 64/147 (44%) | 15/15 | 50/50 |
+
 **#4628 slice 4 closes (2026-10-21): COCRDSLC and COTRN01C reach L5 with no new scenario.** Both ledgers predated the later scenarios and
 translator changes (`det_mutation.py refresh` reported "the det port changed"), so each was re-run from scratch at current main (seed 0,
 sample 150, fast mode). COCRDSLC (carddemo-cardview): 146 killed, 0 survived, 4 stillborn (before: 72 killed, 74 survived, 41 unaccounted).

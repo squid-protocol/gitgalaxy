@@ -1,0 +1,24 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCDLAY",
+  "program_source": "cases/condition-handling/hc-delay/src/HCDLAY.cbl",
+  "copy_dirs": [],
+  "transid": "HC93",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-delay (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): DELAY with RESP in every valid form (no option, INTERVAL zero and two seconds, FOR SECONDS(90) and FOR MINUTES(75) alone, FOR HOURS MINUTES SECONDS), each RESP written to TS queue HCLOG. The total delayed time is compared at task end. Scenarios restate the crucible's terminal step and add planned DELAY conditions (register X72); the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "valid-forms",
+      "commarea": null,
+      "terminal": "HC93",
+      "why": "all six DELAY forms answer NORMAL; SECONDS alone and MINUTES alone exceed 59"
+    },
+    {"name": "expired", "commarea": null, "terminal": "HC93", "faults": [{"cmd": "DELAY", "nth": 3, "resp": "EXPIRED"}], "why": "the third DELAY answers EXPIRED: its RESP is logged, its two seconds are not waited and the task goes on"},
+    {"name": "invreq-for-forms", "commarea": null, "terminal": "HC93", "faults": [{"cmd": "DELAY", "nth": 4, "resp": "INVREQ", "resp2": 6}, {"cmd": "DELAY", "nth": 5, "resp": "INVREQ", "resp2": 5}, {"cmd": "DELAY", "nth": 6, "resp": "INVREQ", "resp2": 4}], "why": "the three FOR forms answer INVREQ (seconds, minutes, hours): each RESP is logged and none of them is waited"},
+    {"name": "send-text-invreq", "aid": "DFHENTER", "commarea": null, "terminal": "HC93", "faults": [{"cmd": "SEND-TEXT", "nth": 1, "resp": "INVREQ", "resp2": 200}], "why": "SEND TEXT answers INVREQ with no HANDLE CONDITION: the task abends at the planned command"}
+  ]
+}

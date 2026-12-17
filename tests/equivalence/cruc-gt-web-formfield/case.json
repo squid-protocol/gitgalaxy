@@ -1,0 +1,169 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWFRM",
+  "program_source": "cases/ghost-tasks/gt-web-query-form/src/GTWFRM.cbl",
+  "copy_dirs": [],
+  "transid": "GT84",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible ghost-tasks / gt-web-query-form (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB READ FORMFIELD and the FORMFIELD browse (X38); one request per scenario. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "escaped",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/frm",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": "application/x-www-form-urlencoded",
+        "body": "k=7&name=Al%41n&x=y"
+      },
+      "why": "both fields found and unescaped, NAME cut into 3 bytes (LENGERR RESP2 5), browse to ENDFILE"
+    },
+    {
+      "name": "upper-names",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/frm",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": "application/x-www-form-urlencoded",
+        "body": "NAME=Cy%2Fd&K=3"
+      },
+      "why": "names match without case"
+    },
+    {
+      "name": "short-name",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/frm",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": "application/x-www-form-urlencoded",
+        "body": "k=9&name=Bo"
+      },
+      "why": "the name fits the 3-byte buffer (NORMAL)"
+    },
+    {
+      "name": "no-k-no-name",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/frm",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": "application/x-www-form-urlencoded",
+        "body": "x=1"
+      },
+      "why": "neither k nor name: NOTFND RESP2 1 on each"
+    },
+    {
+      "name": "seven-pairs",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/frm",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": "application/x-www-form-urlencoded",
+        "body": "k=1&name=Di&a=2&b=3&c=4&d=5&e=6"
+      },
+      "why": "seven pairs: the browse loop stops at WS-COUNT = 6, before ENDFILE"
+    },
+    {
+      "name": "long-value",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/frm",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": "application/x-www-form-urlencoded",
+        "body": "k=123456789&name=Bo"
+      },
+      "why": "k longer than 8 bytes: LENGERR RESP2 5 on the READ and on the first READNEXT"
+    },
+    {
+      "name": "empty-form",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/frm",
+        "query": "",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": "application/x-www-form-urlencoded",
+        "body": ""
+      },
+      "why": "no forms data: INVREQ RESP2 13, then READNEXT and ENDBROWSE with no browse"
+    }
+  ]
+}

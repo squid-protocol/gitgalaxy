@@ -1621,6 +1621,24 @@ def test_caback_deleted_is_settled_while_the_linkage_area_is_only_read_9630():
     )
 
 
+def test_caback_deleted_is_settled_past_the_unalias_plumbing_9630():
+    # det emits `<storage>.unalias();` in initialState() and the LOCAL-STORAGE reset for every storage of a SET ADDRESS OF program
+    init = "    void initialState() {\n        s_DFHCOMMAREA.unalias();\n        System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);\n    }\n"
+    with_init = _DFHCA_TXT.replace("    void runTask() {", init + "    void runTask() {")
+    assert _dfhca(with_init)
+    assert _dfhca(
+        _DFHCA_TXT.replace(
+            "    void runTask() {", "    void reset() {\n        s_DFHCOMMAREA.unalias();\n    }\n    void runTask() {"
+        )
+    )
+    # unalias is plumbing only as the whole statement: a write beside it, or another call on the area, still withholds the verdict
+    assert not _dfhca(
+        with_init.replace("        caBack.run();", "        s_DFHCOMMAREA.bytes[0] = 1;\n        caBack.run();")
+    )
+    assert not _dfhca(with_init.replace("s_DFHCOMMAREA.unalias();", "s_DFHCOMMAREA.unalias(x);"))
+    assert not _dfhca(with_init.replace("s_DFHCOMMAREA.unalias();", "s_DFHCOMMAREA.alias(other);"))
+
+
 # the runTask det emits since #10975: the binding is cobolrt's CommareaBinding, one typed() for each DTO
 _BOUND_TYPED = (
     "                .typed(X.class, 160, (dto, area) -> in_X(dto, area, 0), (dto, area) -> fill_X(dto, area, 0))\n"

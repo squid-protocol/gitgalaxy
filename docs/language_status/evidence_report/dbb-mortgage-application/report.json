@@ -1203,7 +1203,7 @@
    "cruc-gt-web-extract-scheme-type": [
     1,
     1,
-    4,
+    6,
     6
    ],
    "cruc-gt-web-header-browse": [
@@ -1235,6 +1235,12 @@
     1,
     2,
     2
+   ],
+   "cruc-gt-web-send-doctoken": [
+    1,
+    1,
+    6,
+    6
    ],
    "cruc-gt-web-send-notfnd": [
     1,
@@ -1361,6 +1367,12 @@
     5,
     3,
     3
+   ],
+   "cruc-hc-document": [
+    3,
+    3,
+    0,
+    0
    ],
    "cruc-hc-document-dataonly": [
     3,
@@ -2488,12 +2500,10 @@
     },
     "program": "zBuilder/MortgageApplication/cobol/epscsmrd.cbl",
     "row": {
-     "holes": [
-      "line 282: CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character"
-     ],
+     "holes": [],
      "kind": "cics",
      "statements": 59,
-     "translated": 58
+     "translated": 59
     },
     "source_read": true
    },
@@ -2784,10 +2794,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
+   "sha": "2e3e536cca67503130e72e0cd66005548bfe72fa",
    "translator": {
     "files": 225,
-    "sha256": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
+    "sha256": "325db42c9caf0fbd37ec603f41a6a8a0263ab02980b871af41dbcfb6b679eb00"
    }
   },
   "sweeps": {}
@@ -4816,14 +4826,7 @@
     "cases": [],
     "chosen": null
    },
-   "ladder_exclusion": {
-    "issue": "#5106",
-    "kind": "refused_by_design",
-    "kind_label": "refused by design (owner ruling: outside what the port proves)",
-    "reason": "its 7 holes are Language Environment condition handling (CEEHDLR / CEEHDLU and the CEE3SRP recovery point, refused by the owner's 2026-10-21 ruling) and CICS web services (SOAPFAULT CREATE), which no oracle backs, plus procedure pointers (SET TO ENTRY) and national / DBCS text, breadth work no ladder program needs (#5042, #4664); owner ruling 2026-11-03: no model built on assumptions alone, the program stays at L0",
-    "short": "LE condition handling and SOAP faults that no oracle can back"
-   },
-   "level": "L0",
+   "level": "L1",
    "level_current": true,
    "mutation": {
     "current": false,
@@ -4832,7 +4835,7 @@
     "score": null
    },
    "next": [
-    "translated whole (1 holes left)"
+    "an equivalence case that runs it"
    ],
    "options": {
     "assumed": 3,
@@ -5204,7 +5207,7 @@
      "STARTBROWSE CONTAINER"
     ],
     "facts_unstated": 0,
-    "holes": 1,
+    "holes": 0,
     "paragraphs_unrun": null,
     "refused": null
    },
@@ -5212,25 +5215,21 @@
    "stale_since": null,
    "survey_stale": false,
    "translation": {
-    "gap_classes": [
-     "EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (\u2026) is not modelled (\u2026): the translator reads one byte a character"
-    ],
-    "hole_count": 1,
-    "holes": [
-     "CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character"
-    ],
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
     "refused": null,
     "source_defects": [],
     "statements": 59,
-    "translated": 58,
-    "whole": false
+    "translated": 59,
+    "whole": true
    }
   }
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 52591efa48d45eefe26e64219d9da9c9d3d61bc3",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 52591efa48d45eefe26e64219d9da9c9d3d61bc3",
+   "python tests/tools/cics_census.py survey --baseline --sha 2e3e536cca67503130e72e0cd66005548bfe72fa",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 2e3e536cca67503130e72e0cd66005548bfe72fa",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -5251,21 +5250,21 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
+   "sha": "2e3e536cca67503130e72e0cd66005548bfe72fa",
    "translator": {
     "files": 225,
-    "sha256": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
+    "sha256": "325db42c9caf0fbd37ec603f41a6a8a0263ab02980b871af41dbcfb6b679eb00"
    }
   },
-  "translator_commit": "52591efa48d45eefe26e64219d9da9c9d3d61bc3",
+  "translator_commit": "2e3e536cca67503130e72e0cd66005548bfe72fa",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
   "cics_programs": 3,
   "det_equal": 5,
   "histogram": {
-   "L0": 1,
-   "L1": 0,
+   "L0": 0,
+   "L1": 1,
    "L2": 0,
    "L3": 0,
    "L4": 5,
@@ -5287,19 +5286,19 @@
    "L4": 0,
    "L5": 0
   },
-  "holes": 1,
+  "holes": 0,
   "levels_stale": 0,
   "levels_stale_survey": 0,
   "programs": 6,
   "records_current": 0,
   "refused_whole": 0,
   "source_unread": 0,
-  "translated_whole": 5,
+  "translated_whole": 6,
   "with_case": 5,
   "with_record": 0
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "93bbdac85f20d415e632c649fd50abf083f21ab489106961bb65c3cf5e71ab24"
+  "fingerprint": "325db42c9caf0fbd37ec603f41a6a8a0263ab02980b871af41dbcfb6b679eb00"
  }
 }

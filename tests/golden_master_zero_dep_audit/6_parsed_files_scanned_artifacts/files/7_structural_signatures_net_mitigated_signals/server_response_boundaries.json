@@ -2278,9 +2278,9 @@
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0,
-      "html/cpython_jinja/download.html": 78,
-      "html/cpython_jinja/layout.html": 41,
-      "html/cpython_jinja/search.html": 8
+      "html/cpython_jinja/download.html": 61,
+      "html/cpython_jinja/layout.html": 31,
+      "html/cpython_jinja/search.html": 6
     },
     "html/html5_boilerplate": {
       "html/html5_boilerplate/LICENSE.txt": 0,
@@ -2318,7 +2318,7 @@
     },
     "html/polyglot_odoo": {
       "html/polyglot_odoo/LICENSE.txt": 0,
-      "html/polyglot_odoo/database_manager.qweb.html": 1
+      "html/polyglot_odoo/database_manager.qweb.html": 0
     },
     "html/polyglot_vscode": {
       "html/polyglot_vscode/LICENSE.txt": 0,
@@ -2344,7 +2344,7 @@
       "html/vscode_webviews/github_auth_media_index.html": 0,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0,
       "html/vscode_webviews/webview_pre_index.html": 0,
-      "html/vscode_webviews/workbench.html": 9
+      "html/vscode_webviews/workbench.html": 0
     },
     "html/wordpress_blocks": {
       "html/wordpress_blocks/LICENSE.txt": 0,

@@ -2294,7 +2294,7 @@
       "html/jquery_test_fixtures/csp-nonce.html": 0,
       "html/jquery_test_fixtures/iframe.html": 0,
       "html/jquery_test_fixtures/name.html": 0,
-      "html/jquery_test_fixtures/qunit-fixture.html": 53,
+      "html/jquery_test_fixtures/qunit-fixture.html": 46,
       "html/jquery_test_fixtures/table.html": 1,
       "html/jquery_test_fixtures/trusted-html.html": 0
     },
@@ -2318,7 +2318,7 @@
     },
     "html/polyglot_odoo": {
       "html/polyglot_odoo/LICENSE.txt": 0,
-      "html/polyglot_odoo/database_manager.qweb.html": 136
+      "html/polyglot_odoo/database_manager.qweb.html": 135
     },
     "html/polyglot_vscode": {
       "html/polyglot_vscode/LICENSE.txt": 0,
@@ -2328,7 +2328,7 @@
       "html/revealjs_decks/500-slides.html": 3,
       "html/revealjs_decks/auto-animate.html": 45,
       "html/revealjs_decks/barebones.html": 3,
-      "html/revealjs_decks/demo.html": 78,
+      "html/revealjs_decks/demo.html": 77,
       "html/revealjs_decks/math.html": 10
     },
     "html/threejs_shader_examples": {

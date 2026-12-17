@@ -49,6 +49,7 @@ KEYWORD = {
     "scheme": "let",
     "sqlite": "SELECT",
     "bms": "END",
+    "html": "<div>",
     "yacc": "%token",
     "yaml": "steps:",
     "cobol": "STOP RUN",
@@ -81,7 +82,7 @@ PROBE_OVERRIDES: dict[str, tuple[str, str]] = {
 }
 
 # Outside STRING_MASKED_LANGS with the rule: no verified literal shield yet.
-UNMASKED_GAPS = frozenset({"agc_assembly", "clist", "csd", "easytrieve", "html", "m4"})
+UNMASKED_GAPS = frozenset({"agc_assembly", "clist", "csd", "easytrieve", "m4"})
 
 
 def _probe(lang: str) -> tuple[str, str]:

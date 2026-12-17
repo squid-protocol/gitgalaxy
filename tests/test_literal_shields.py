@@ -698,14 +698,12 @@ def test_jcl_is_specced_trapped_and_shipped() -> None:
     assert _family_hits("jcl", "planned_debt", in_comment) >= 1
 
 
-def test_html_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The html spec (a start tag's quoted attribute values, `<!-- -->`) is registered here to show the engine effect; it
-    is not in `LITERAL_SHIELD_LANGS` until the `tests/test_string_mask_*_9640.py` pins carry an html probe (#9640)."""
+def test_html_is_specced_trapped_and_shipped() -> None:
+    """The html spec (a start tag's quoted attribute values, `<!-- -->`) is shipped: registered and in `LITERAL_SHIELD_LANGS`,
+    with the html probe in the `tests/test_string_mask_*_9640.py` pins (#9640)."""
     assert "html" in ls.SPECS
-    assert "html" not in se.LITERAL_SHIELD_LANGS
+    assert "html" in se.LITERAL_SHIELD_LANGS
     in_string, in_comment = '<a title="TODO fix">x</a>\n', "<!-- TODO fix -->\n"
-    assert _family_hits("html", "planned_debt", in_string) >= 1  # unmasked today
-    _register_heldback("html", monkeypatch)
     assert _family_hits("html", "planned_debt", in_string) == 0
     assert _family_hits("html", "planned_debt", in_comment) >= 1
 
@@ -1092,6 +1090,7 @@ _ENGINE_REST: dict[str, tuple[str, str, str]] = {
     "assembly": ("branch", 'msg: .ascii "jne done"\n', "    cmp eax, 1\n    jne done\n"),
     "jcl": ("planned_debt", "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"),
     "bms": ("planned_debt", "  DFHMDF POS=(1,1),INITIAL='TODO'\n", "* TODO\n"),
+    "html": ("planned_debt", '<a title="TODO fix">x</a>\n', "<!-- TODO fix -->\n"),
 }  # fmt: skip
 
 

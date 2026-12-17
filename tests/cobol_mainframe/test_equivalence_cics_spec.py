@@ -696,6 +696,10 @@ def test_document_create_and_retrieve_become_stub_calls():
         "MOVE GG-LEN" in x
         for x in ec.translate_command("DOCUMENT RETRIEVE DOCTOKEN(T) INTO(WS-A) MAXLENGTH(9) DATAONLY NOHANDLE")
     )  # no LENGTH asked for
+    # #8330 (X33, ASSUMED): without DATAONLY the stub does what it does with it
+    for options in ("INTO(WS-A) MAXLENGTH(9) NOHANDLE", "INTO(WS-A) LENGTH(WS-L) MAXLENGTH(WS-L) RESP(R)"):
+        text = f"DOCUMENT RETRIEVE DOCTOKEN(T) {options}"
+        assert ec.translate_command(text) == ec.translate_command(f"{text} DATAONLY")
     for bad, why in (("DOCUMENT CREATE DOCTOKEN(T) FROM(A) LENGTH(5)", "FROM takes a template"),
                      ("DOCUMENT CREATE DOCTOKEN(T) TEMPLATE(M) SYMBOLLIST(A) LISTLENGTH(2)", "symbol table"),
                      ("DOCUMENT CREATE DOCTOKEN(T) TEMPLATE(M) DOCSIZE(L)", "DOCSIZE"),
@@ -704,7 +708,6 @@ def test_document_create_and_retrieve_become_stub_calls():
                      ("DOCUMENT CREATE DOCTOKEN(T) TEXT(A) BINARY(A) LENGTH(3)", "one source"),
                      ("DOCUMENT CREATE TEMPLATE(M)", "without DOCTOKEN"),
                      ("DOCUMENT CREATE DOCTOKEN(T) TEXT('HI') LENGTH(2)", "as a literal"),
-                     ("DOCUMENT RETRIEVE DOCTOKEN(T) INTO(A) MAXLENGTH(9)", "without DATAONLY"),
                      ("DOCUMENT RETRIEVE DOCTOKEN(T) INTO(A) DATAONLY", "without MAXLENGTH"),
                      ("DOCUMENT RETRIEVE DOCTOKEN(T) MAXLENGTH(9) DATAONLY", "without INTO"),
                      ("DOCUMENT RETRIEVE DOCTOKEN(T) INTO(A) MAXLENGTH(9) DATAONLY CHARACTERSET(C)", "code-page")):  # fmt: skip

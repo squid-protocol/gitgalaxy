@@ -21,9 +21,11 @@ return the whole document").
 What the translator does NOT model is refused by name, and says why: FROM and FROMDOC (the retrieved-document format and its
 embedded tags, which IBM does not lay out), SYMBOLLIST / LISTLENGTH / DELIMITER / UNESCAPED (the symbol table), DOCSIZE (IBM
 states only an upper bound: dropped only where nothing reads the item, det/cics_web.py), HOSTCODEPAGE / CHARACTERSET /
-CLNTCODEPAGE (code-page conversion), a RETRIEVE without DATAONLY (the tags CICS embeds are not laid out) and without
-MAXLENGTH, a CREATE of TEXT / BINARY without LENGTH (IBM states no default). DOCUMENT INSERT / SET / DELETE stay refused
-whole: no corpus program uses them."""
+CLNTCODEPAGE (code-page conversion), a RETRIEVE without MAXLENGTH, a CREATE of TEXT / BINARY without LENGTH (IBM states no default). DOCUMENT INSERT / SET / DELETE stay refused
+whole: no corpus program uses them.
+
+ASSUMED (#8330, owner ruling 2026-12-17): a RETRIEVE without DATAONLY answers as with it. IBM says the data then also
+carries control information (tags) and lays out neither them nor their size; we take them as zero bytes."""
 
 from __future__ import annotations
 
@@ -152,10 +154,6 @@ DOCUMENT_RETRIEVE = Command(
         required("DOCTOKEN", msg="DOCUMENT RETRIEVE without DOCTOKEN"),
         required("INTO", msg="DOCUMENT RETRIEVE without INTO"),
         required("MAXLENGTH", msg="DOCUMENT RETRIEVE without MAXLENGTH: IBM states no default"),
-        required(
-            "DATAONLY",
-            msg="DOCUMENT RETRIEVE without DATAONLY: the tags CICS embeds in a retrieved document are not laid out by IBM",
-        ),
     ),
     outcomes=(
         Outcome("NORMAL", 0, "", writes=("INTO", "LENGTH")),

@@ -127,6 +127,8 @@ _NEEDS_ENTRY: dict[tuple[str, str], str] = {
     ("scala", "regex_execution"): 'val r = "a+".r\n',
     ("typescript", "ui_framework"): '"use client";\n',
     # batch 1 (2026-11-29): a backtick command literal, `%x{}`, `qx()`, `%r()`, `qr//` and `~r//` are the evidence themselves
+    ("html", "panics_and_aborts"): '<b onclick="window.close()">x</b>\n',
+    ("html", "thread_sleeps"): '<b onclick="setTimeout(f, 1)">x</b>\n',
     ("elixir", "regex_execution"): "r = ~r/a+/\n",
     ("julia", "high_risk_execution"): "x = `ls`\n",
     ("perl", "high_risk_execution"): "my $x = qx(ls);\n",

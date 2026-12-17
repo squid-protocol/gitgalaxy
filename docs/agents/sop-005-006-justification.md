@@ -209,6 +209,12 @@ All three were done on 2026-12-10, and section 6a records the results.
 The rulings went into the judge's notes (kw-v3) and into every adjudicator's items. They are also recorded in GitGalaxy's
 `signal_contracts.py` (draft PR #10893); the Go rule gaps they expose are filed as #10894.
 
+Status of the Go half of #10894 (measured 2026-12-16 on the 71 `.go` files of the pinned language-crucible, engine before
+and after #10998, the same Prism + extractor path a scan takes): `panics_and_aborts` 178 -> 325 sites (10 -> 24 files),
+the added sites being `t.Fatal` / `t.Fatalf` / `t.FailNow` / `b.Fatal` and logger Fatal calls; `concurrency` 41 -> 41 (11
+files), because `wg.Wait()` and `errgroup.Wait()` were already read by `core/go_bound_calls.py` (#9921) before #10998. The
+keyword-rosetta Go plant is a companion PR in that repo (its `data/go/expected_signals.json` lists neither signal yet).
+
 On a fresh control (785 judged, 59 adjudicated):
 - **Flag gate passes:** miss flags 91%, false-alarm flags 98%.
 - **One prompt now passes seven families,** panics_and_aborts included (84% → 100%).

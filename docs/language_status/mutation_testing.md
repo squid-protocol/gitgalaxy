@@ -1184,6 +1184,13 @@ and the two coverage columns are what the case's own proof runs.
 | COPAUS2C (carddemo-copaus2c) | 150/679 (seed 0) | 76 | 72 | 2 | 72 | 76/148 (51%) | 2/2 | 6/6 |
 | COPAUS1C (carddemo-copaus1c) | 150/3144 (seed 0) | 64 | 83 | 3 | 83 | 64/147 (44%) | 15/15 | 50/50 |
 
+**CBTRN03C's survivors are all accounted (2026-12-17, #11193).** Re-run at the same seed and sample: 125 killed, 23 survived, 2 stillborn,
+0 unaccounted (from 33). Ten fell to the case. It gained three records on the first card (both ends of the date range at the largest
+TRAN-AMT, then the largest negative amount as the card's last record, which shows a tenth digit kept in the account total) and seven file
+status faults, among them a not-found on the second TRANCATG read, after a category record is in the record area. The 23 left are stated
+`equivalent` in `det_mutation_survivors/carddemo-trnrpt.json`, each after `survivor_attack.py try`. The table above keeps the first
+measurement. The case's net branch coverage is unchanged at 81/82.
+
 **#4628 slice 4 closes (2026-10-21): COCRDSLC and COTRN01C reach L5 with no new scenario.** Both ledgers predated the later scenarios and
 translator changes (`det_mutation.py refresh` reported "the det port changed"), so each was re-run from scratch at current main (seed 0,
 sample 150, fast mode). COCRDSLC (carddemo-cardview): 146 killed, 0 survived, 4 stillborn (before: 72 killed, 74 survived, 41 unaccounted).

@@ -509,6 +509,10 @@ DEFINITION: dict[str, Any] = {
         # ever matched.
         "test": re.compile(
             r"#\[(?:tokio::)?test\]|#\[cfg\(test\)\]|assert!|assert_eq!|assert_ne!|\b(?:describe|it|test)\s*\("
+            # #11121: the whole attribute vocabulary (`#[tokio::test(flavor = ...)]`, `#[should_panic]`, `#[bench]`, rstest, test_case, wasm),
+            # the test-support crates named (`tokio_test`, `serde_test`), `proptest!` and `assert_matches!`
+            r"|#\[(?:\w{1,40}::){1,2}test[\](]|#\[(?:test|should_panic|bench|rstest|test_case|wasm_bindgen_test)(?:\]|[ \t]{0,20}\()"
+            r"|\b(?:tokio_test|serde_test)\b|\bproptest!|\bassert_matches!"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -724,7 +728,8 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\.subscribe\(|\.on\(|addEventListener"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"#\[ignore\]|test\.skip\(|mock\(|fake\("),
+        # #11121: `#[ignore = "reason"]` is the same attribute with its reason
+        "test_skip": re.compile(r"#\[ignore(?:\]|[ \t]{0,20}=)|test\.skip\(|mock\(|fake\("),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Rust Specifics) ---
         # auth_middleware (#3004): the credential-verification crates (bcrypt,
         # argon2), JWT decoding (signature validation), actix's extractor

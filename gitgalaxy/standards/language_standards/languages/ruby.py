@@ -357,9 +357,15 @@ DEFINITION: dict[str, Any] = {
             r"\bRSpec\b"
             r"|\b(?:describe|context)\s*(?:['\"(]|do\b)"
             r"|\b(?:it|specify)\s+['\"]"
-            r"|\b(?:before|after)\s*(?:\(|do\b|:each|:all)"
-            r"|\b(?:let|subject)\s*(?:\(|\{)"
+            r"|\b(?:before|after)\s*(?:\(|do\b|\{|:each|:all|:suite)"
+            r"|\b(?:let|subject)!?\s*(?:\(|\{)"
             r"|\bexpect\s*\("
+            # #11121: the paren-less forms (`expect x`, `expect { }`, `expect do`), `describe Const`, one-line `it { }`, `is_expected`,
+            # Capybara's `feature` / `scenario`, Minitest's `def test_x`. A method call `x.expect y` has a receiver and is not one.
+            r"|(?<![.\w:@$])expect[ \t]+(?:\{|do\b|[@\w:'\"\[])"
+            r"|\b(?:describe|context)[ \t]+[A-Z:]|\b(?:feature|scenario)[ \t]*\(?[ \t]*['\"]"
+            r"|\bit[ \t]*(?:\{|do\b)|\bis_expected\b|\bexpect_any_instance_of\b"
+            r"|\bdef[ \t]+test_[A-Za-z0-9_]{1,100}"
             r"|\b(?:assert|refute)(?:_[" + ID_CONTINUE + r"]+|\s*\()"
             r"|\bdef[ \t]+(?:setup|teardown)\b"
         ),
@@ -562,7 +568,11 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\.subscribe\(|\.on\(|\baddEventListener\b"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(skip|xit|xdescribe|mock|stub|double)\b"),
+        # #11121: the other disabled-group and pending forms (`xcontext`, `xspecify`, `pending "x"`, test-unit's `omit "x"`)
+        "test_skip": re.compile(
+            r"\b(?:skip|xit|xdescribe|mock|stub|double)\b|\b(?:xcontext|xspecify|xscenario|xfeature)\b"
+            r"|\b(?:pending|omit)(?:[ \t]+['\"]|[ \t]*\(|[ \t]+do\b)"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Ruby Specifics) ---
         # auth_middleware (#3004): devise's filter registration and session query,
         # cancancan's ability query, pundit's authorize call, and the credential

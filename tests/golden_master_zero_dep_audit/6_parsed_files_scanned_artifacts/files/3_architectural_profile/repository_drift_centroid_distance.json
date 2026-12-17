@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4.35
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4.308
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
@@ -4022,11 +4022,11 @@
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 6.566,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 5.404,
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 10.313,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 7.318,
-      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 4.33,
-      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 5.169,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 7.335,
+      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 4.628,
+      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 5.174,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 5.07,
-      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 4.836,
+      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 4.951,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 2.859,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 6.191
     },
@@ -4065,7 +4065,7 @@
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
       "rust/bevy/bevy_ecs_macros.rs": 8.852,
-      "rust/bevy/bevy_ecs_query.rs": 6.443,
+      "rust/bevy/bevy_ecs_query.rs": 6.442,
       "rust/bevy/bevy_ecs_table.rs": 6.355,
       "rust/bevy/bevy_ecs_world.rs": 7.12,
       "rust/bevy/bevy_reflect_path.rs": 5.934,
@@ -4096,7 +4096,7 @@
       "rust/serde/serde_derive_de.rs": 4.6,
       "rust/serde/serde_internals_ast.rs": 6.399,
       "rust/serde/serde_internals_attr.rs": 6.935,
-      "rust/serde/test_annotations.rs": 5.901
+      "rust/serde/test_annotations.rs": 5.898
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,
@@ -4118,7 +4118,7 @@
       "rust/tokio/interval.rs": 6.342,
       "rust/tokio/lib.rs": 5.906,
       "rust/tokio/maybe_done.rs": 6.359,
-      "rust/tokio/tests.rs": 5.142,
+      "rust/tokio/tests.rs": 5.141,
       "rust/tokio/tokio_mpsc_bounded.rs": 6.318,
       "rust/tokio/tokio_named_pipe.rs": 6.687,
       "rust/tokio/tokio_udp.rs": 6.646

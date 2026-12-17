@@ -489,7 +489,10 @@ DEFINITION: dict[str, Any] = {
             r"|^[ \t]*@test[ \t]",
             re.M,
         ),
-        "_scope_filters": {"test": "outside_literals+shell_test_framework"},
+        "_scope_filters": {
+            "test": "outside_literals+shell_test_framework",
+            "test_skip": "outside_literals+shell_test_framework",
+        },
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         # QUADRATIC BLOWUP + NESTING FIX: the process-substitution clauses'
@@ -679,7 +682,15 @@ DEFINITION: dict[str, Any] = {
         # always preceded by whitespace or line start (also non-word), so a
         # `# SKIP: ...` comment never matched at all. Pulled out of the
         # group with the leading `\b` dropped (the `#` is self-delimiting).
-        "test_skip": re.compile(r"\b(test\.skip|bats_skip|mock|stub)\b|#\s*SKIP\b"),
+        # #11121: shunit2's `startSkipping` and bats' `skip` are the framework's own skip commands. Both are ordinary words, so they
+        # count only in a file that shows the framework (`shell_test_framework`, the same gate as the `test` rule); the other arms
+        # are not gated by file, only by the filter's heredoc rule.
+        "test_skip": re.compile(
+            r"\b(?:test\.skip|bats_skip|mock|stub)\b|#\s*SKIP\b"
+            r"|(?:^|(?<=[;&|({)!])|(?<=\bif)|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\bwhile))[ \t]*"
+            r"(?P<cmd>startSkipping|skip)(?![\w:.=/-])(?![ \t]*\()",
+            re.M,
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Shell Specifics) ---
         # auth_middleware (#3004): identity and credential commands in command
         # position. `sudo` is deliberately NOT here -- high_risk_execution has

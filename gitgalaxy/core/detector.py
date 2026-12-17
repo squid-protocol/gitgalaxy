@@ -6604,20 +6604,49 @@ def _blank_shell_heredoc_bodies(text: str) -> str:
 
 
 # #11121: which shell `test` words mean a framework depends on the file (docs/test_rule_contract.md, "Shell framework forms")
-_SHELL_SOURCES_SHUNIT = re.compile(
-    r"(?:^|[;&|{])[ \t]{0,200}(?:\.|source)[ \t]{1,20}(?![^\n;&|]{0,200}helper)[^\n;&|]{0,200}?(?:shunit|SHUNIT|shUnit)",
-    re.M,
-)
+# Each finds only the command word; its argument is read by `_shell_argument_line`, so nothing backtracks across it
+_SHELL_SOURCE_COMMAND = re.compile(r"(?<![^\n;&|{])[ \t]{0,200}(?:\.|source)(?=[ \t])", re.M)
+_SHELL_BATS_LOAD = re.compile(r"^[ \t]{0,200}load(?=[ \t])", re.M)
 _SHELL_IS_BATS = re.compile(
-    r"\A#![^\n]{0,200}\bbats\b|^[ \t]{0,200}(?:@test[ \t]|bats_load_library\b|bats_require_minimum_version\b"
-    r"|load[ \t]{1,20}[^\n]{0,200}?(?:bats|test_helper))",
-    re.M,
+    r"\A#![^\n]{0,200}\bbats\b|^[ \t]{0,200}(?:@test[ \t]|bats_load_library\b|bats_require_minimum_version\b)", re.M
 )
 _SHELL_DEFINED_NAME = re.compile(
     r"^[ \t]*(?:function[ \t]+([^\s(){};]{1,200})|([^\s(){};=#'\"]{1,200})[ \t]{0,20}\([ \t]{0,20}\))", re.M
 )
 _SHELL_SHUNIT_ONLY = frozenset({"fail", "startSkipping", "endSkipping", "suite_addTest"})
 _SHELL_SHUNIT_FIXTURES = frozenset({"setUp", "tearDown", "oneTimeSetUp", "oneTimeTearDown"})
+
+
+def _shell_argument_line(text: str, start: int, end: int) -> str:
+    """The rest of the command at `start`, up to a separator, 200 characters at most."""
+    rest = text[start : min(end, start + 200)]
+    for separator in "\n;&|":
+        rest = rest.partition(separator)[0]
+    return rest
+
+
+def _shell_names_shunit(text: str, command: re.Match[str] | None, end: int) -> bool:
+    """This `.` / `source` command names shunit2 before `end` (a `*helper*` file is not the framework)."""
+    if command is None:
+        return False
+    argument = _shell_argument_line(text, command.end(), end)
+    return "helper" not in argument and any(name in argument for name in ("shunit", "SHUNIT", "shUnit"))
+
+
+def _shell_sources_shunit(text: str, start: int, end: int) -> bool:
+    """Any source command in `text[start:end]` brings shunit2 in."""
+    return any(_shell_names_shunit(text, c, end) for c in _SHELL_SOURCE_COMMAND.finditer(text, start, end))
+
+
+def _shell_is_bats(text: str) -> bool:
+    """A bats shebang, `@test` or bats builtin, or a `load` of a bats / test-helper file."""
+    if _SHELL_IS_BATS.search(text):
+        return True
+    for m in _SHELL_BATS_LOAD.finditer(text):
+        argument = text[m.end() : m.end() + 200].partition("\n")[0]
+        if "bats" in argument or "test_helper" in argument:
+            return True
+    return False
 
 
 def _shell_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
@@ -6628,8 +6657,8 @@ def _shell_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Matc
     the file's own, and a heredoc body is data.
     """
     body = _blank_shell_heredoc_bodies(code)
-    shunit = bool(_SHELL_SOURCES_SHUNIT.search(body))
-    bats = bool(_SHELL_IS_BATS.search(body))
+    shunit = _shell_sources_shunit(body, 0, len(body))
+    bats = _shell_is_bats(body)
     defined = {m.group(1) or m.group(2) for m in _SHELL_DEFINED_NAME.finditer(body)}
 
     def _counts(m: re.Match[str]) -> bool:
@@ -6644,10 +6673,10 @@ def _shell_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Matc
                 return shunit
             return bats
         if kind == "source":
-            return bool(_SHELL_SOURCES_SHUNIT.match(body, m.start()))
+            return _shell_names_shunit(body, _SHELL_SOURCE_COMMAND.match(body, m.start()), len(body))
         if word in defined:
             return False
-        if word == "shunit2" and _SHELL_SOURCES_SHUNIT.search(body, body.rfind("\n", 0, m.start()) + 1, m.end()):
+        if word == "shunit2" and _shell_sources_shunit(body, body.rfind("\n", 0, m.start()) + 1, m.end()):
             return False  # the source command already counted this line
         if kind == "word" or word in ("assert_eq", "assert_match"):
             return True

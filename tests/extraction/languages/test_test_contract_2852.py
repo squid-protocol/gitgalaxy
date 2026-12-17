@@ -444,6 +444,8 @@ SHELL_FILES = [
     ('setUp() {\n :\n}\nfunction testX {\n startSkipping\n}\n. "${SHUNIT2_DIR}/shunit2"\n', 4),
     ("assertNotNull x; assertContains a b\nfailNotEquals a b\nfailFound a\n", 4),
     ("if ! fail; then :; fi\n. ${TH_SHUNIT}\n", 2),
+    ("true; . ./shunit2\nfail x\n", 2),
+    ('. ./lib.sh; source "$d/shunit2"\nfail x\n', 2),
     ("testAdd() {\n fail no\n}\n. ./lib.sh\n", 0),
     (". ./shunit2_helper\ntestX() { :; }\n", 0),
     ("assertTrue() { :; }\ncheck() {\n assertTrue 1\n}\n", 0),

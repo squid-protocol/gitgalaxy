@@ -9,7 +9,7 @@
   "datasets": {},
   "commarea": null,
   "screens": {},
-  "notes": "cics-crucible ghost-tasks / gt-web-extract-scheme-type (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB EXTRACT of SCHEME and REQUESTTYPE and the zero-length LENGERRs of VERSIONLEN, PATHLENGTH and HOSTLENGTH (X38); one request per scenario, stated by the scenario (X37). The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs. WS-RESP not 0 is reached by a planned NOTFND 155 on the first WEB EXTRACT (nothing written: ASSUMED, X38). Not reached: REQUESTTYPE not HTTPYES (the harness states HTTP and HTTPS requests only).",
+  "notes": "cics-crucible ghost-tasks / gt-web-extract-scheme-type (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB EXTRACT of SCHEME and REQUESTTYPE and the zero-length LENGERRs of VERSIONLEN, PATHLENGTH and HOSTLENGTH (X38); one request per scenario, stated by the scenario (X37). The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs. WS-RESP not 0 is reached by a planned NOTFND 155 on the first WEB EXTRACT (nothing written: ASSUMED, X38). REQUESTTYPE not HTTPYES is reached by a stated non-HTTP request (IBM's HTTPNO; its conditions are assumed where IBM gives no order, X38).",
   "scenarios": [
     {
       "name": "get",
@@ -79,6 +79,23 @@
       },
       "faults": [{"cmd": "WEB-EXTRACT", "resp": "NOTFND"}],
       "why": "the first WEB EXTRACT finds no request line information (NOTFND 155): S and T stay N, the LENGERRs follow"
+    },
+    {
+      "name": "non-http",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "",
+        "version": "",
+        "path": "",
+        "query": "",
+        "headers": [],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "a non-HTTP request (no method, version, path or headers): REQUESTTYPE is HTTPNO, so T stays N; VERSION and PATH are INVREQ 3"
     }
   ]
 }

@@ -151,7 +151,7 @@ def test_a_link_area_of_another_class_still_has_its_length(tmp_path):
     jdk = _jdk()
     classes = tmp_path / "classes"
     javac_run([str(jdk / "bin" / "javac"), "-encoding", "UTF-8", "-d", str(classes), "-sourcepath", str(src),
-               str(src / "Main.java")], check=True, capture_output=True, text=True)  # fmt: skip
+               str(src / "Main.java")], check=True, capture_output=True, encoding="utf-8")  # fmt: skip
     out = subprocess.run([str(jdk / "bin" / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
                           str(classes), "Main"], check=True, capture_output=True, encoding="utf-8").stdout  # fmt: skip
     assert out.split() == ["another-class=5", "own-class=5"]  # EIBCALEN is the LINK LENGTH either way

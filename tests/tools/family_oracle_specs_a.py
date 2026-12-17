@@ -948,6 +948,164 @@ def _cs_test_call(node, file: _CsTestFile) -> str | None:
     return site
 
 
+# The `test` family, Swift (docs/test_rule_contract.md): XCTest and Swift Testing.
+_SWIFT_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a `@Test` / `@Suite` attribute, an XCTest case (`testX()`) or fixture "
+        "(`setUp` / `tearDown`) method of a test class, an `XCT...` call, an expectation word of XCTest or Swift Testing "
+        "bound by its import (`expectation`, `wait(for:)`, `fulfillment(of:)`, `measure`, `Issue.record`, `confirmation`), "
+        "or `#expect` / `#require`, one site per call (not `assert` / `precondition`: safety's, corollary 1; not `XCTSkip`: "
+        "test_skip's)"
+    ),
+    "test",
+)
+_SW_FIXTURES = _fs("setUp", "setUpWithError", "tearDown", "tearDownWithError")
+_SW_MACROS = _fs("expect", "require")
+_SW_XCTEST_WORDS = {  # word -> the first argument label it needs
+    "expectation": None,
+    "keyValueObservingExpectation": None,
+    "waitForExpectations": None,
+    "addTeardownBlock": None,
+    "measure": None,
+    "measureMetrics": None,
+    "wait": "for",
+    "fulfillment": "of",
+}
+_SW_TESTING_WORDS = _fs("confirmation", "withKnownIssue")
+_SW_TEST_NAME = re.compile(r"(?:Tests?|TestCase)$")
+
+
+class _SwTestFile(NamedTuple):
+    imports: frozenset[str]  # the modules the file imports
+    functions: frozenset[str]  # the function names the file declares
+    types: frozenset[str]  # the type names the file declares (not the types it extends)
+    test_types: frozenset[str]  # the declared types that are XCTest classes
+
+
+def _sw_type(node) -> tuple[str, str]:
+    """(keyword, name) of a `class_declaration`: the grammar uses it for classes, structs, enums, actors and extensions."""
+    kind = next((c.type for c in node.children if not c.is_named), "")
+    name = next((_text(c) for c in node.children if c.type in ("type_identifier", "user_type")), "")
+    return kind, name
+
+
+def _sw_extends_test_case(node) -> bool:
+    return any(
+        _text(c).split("<")[0].endswith("TestCase") for c in node.children if c.type == "inheritance_specifier"
+    )
+
+
+def _sw_test_file(root) -> _SwTestFile:
+    """What the file under `root` imports and declares, as far as a `test` site depends on it."""
+    imports: set[str] = set()
+    functions: set[str] = set()
+    types: set[str] = set()
+    test_types: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type == "import_declaration":
+            imports.update(_text(c).split(".")[0] for c in node.children if c.type == "identifier")
+            continue
+        if node.type == "function_declaration":
+            functions.add(_text(node.child_by_field_name("name")))
+        elif node.type in ("class_declaration", "protocol_declaration"):
+            kind, name = _sw_type(node)
+            if kind != "extension":
+                types.add(name)
+            if _sw_extends_test_case(node):
+                test_types.add(name)
+        stack.extend(node.children)
+    return _SwTestFile(frozenset(imports), frozenset(functions), frozenset(types), frozenset(test_types))
+
+
+def _sw_in_test_class(node, file: _SwTestFile) -> bool:
+    """`node` sits in an XCTest class, or an extension of one."""
+    while node is not None:
+        if node.type == "class_declaration":
+            kind, name = _sw_type(node)
+            if kind not in ("class", "extension"):
+                return False
+            if name in file.test_types or _sw_extends_test_case(node):
+                return True
+            return "XCTest" in file.imports and _SW_TEST_NAME.search(name) is not None
+        node = node.parent
+    return False
+
+
+def _sw_attribute(node, file: _SwTestFile) -> str | None:
+    name = next((_text(c) for c in node.children if c.type == "user_type"), "").removeprefix("Testing.")
+    return f"@{name}" if name in ("Test", "Suite") and name not in file.types else None
+
+
+def _sw_test_declaration(fn, file: _SwTestFile) -> str | None:
+    """An XCTest case or fixture method. A `@Test` one is its attribute, not a second site."""
+    if fn.type != "function_declaration" or not _sw_in_test_class(fn, file):
+        return None
+    modifiers = [c for c in fn.children if c.type == "modifiers"]
+    if any(_sw_attribute(a, file) for m in modifiers for a in m.children if a.type == "attribute"):
+        return None
+    if _kids(fn, "parameter"):
+        return None
+    name = _text(fn.child_by_field_name("name"))
+    if name in _SW_FIXTURES:
+        return f"{name}()"
+    static = any(w in ("static", "class") for m in modifiers for c in m.children for w in [_text(c)])
+    returns = any(c.type == "->" for c in fn.children)
+    return "testX()" if name.startswith("test") and not static and not returns else None
+
+
+def _sw_path(node) -> str | None:
+    """`a.b` when `node` is a plain dotted name, else None."""
+    if node is None:
+        return None
+    if node.type in ("simple_identifier", "self_expression"):
+        return _text(node)
+    if node.type != "navigation_expression" or len(node.named_children) != 2:
+        return None
+    head = _sw_path(node.named_children[0])
+    return f"{head}.{_text(node.named_children[1]).lstrip('.')}" if head else None
+
+
+def _sw_first_label(call) -> str:
+    for suffix in _kids(call, "call_suffix"):
+        for args in _kids(suffix, "value_arguments"):
+            for arg in _kids(args, "value_argument")[:1]:
+                return next((_text(c) for c in arg.children if c.type == "value_argument_label"), "")
+    return ""
+
+
+def _sw_test_call(node, file: _SwTestFile) -> str | None:
+    """The `test` token a call or a macro invocation is a site of."""
+    head = next((c for c in node.named_children), None)
+    if node.type == "macro_invocation":
+        name = _text(head)
+        return f"#{name}" if name in _SW_MACROS and name not in file.functions else None
+    path = _sw_path(head)
+    if path is None:
+        return None
+    parts = path.split(".")
+    if parts[0] in ("XCTest", "Testing", "self") and len(parts) > 1:
+        parts = parts[1:]
+    root, name = parts[0], parts[-1]
+    if root.startswith("XCT"):
+        if root.startswith("XCTSkip") or root in file.functions or root in file.types:
+            return None
+        return f"{root}." if len(parts) > 1 else root
+    if parts == ["Issue", "record"]:
+        return "Issue." if "Testing" in file.imports and "Issue" not in file.types else None
+    if len(parts) != 1 or name in file.functions:
+        return None
+    if name in _SW_TESTING_WORDS:
+        return name if "Testing" in file.imports else None
+    if name not in _SW_XCTEST_WORDS or "XCTest" not in file.imports:
+        return None
+    label = _SW_XCTEST_WORDS[name]
+    return name if label is None or _sw_first_label(node) == label else None
+
+
 class OracleA(TreeSitterOracle):
     def __init__(self, spec: SpecA) -> None:
         super().__init__(spec)
@@ -956,6 +1114,9 @@ class OracleA(TreeSitterOracle):
             self.families += (fots.Family(*_KOTLIN_TEST_FAMILY),)
         if spec.lang == "csharp":
             self.families += (fots.Family(*_CSHARP_TEST_FAMILY),)
+        if spec.lang == "swift":
+            self.families += (fots.Family(*_SWIFT_TEST_FAMILY),)
+        self._sw_file: tuple[bytes, _SwTestFile] | None = None  # likewise for Swift
         self._cs_file: tuple[bytes, _CsTestFile] | None = None  # likewise for C#
         self._kt_file: tuple[bytes, _KtTestFile] | None = None  # the last file read, by its bytes
 
@@ -972,6 +1133,13 @@ class OracleA(TreeSitterOracle):
         if self._cs_file is None or self._cs_file[0] != node.text:
             self._cs_file = (node.text, _cs_test_file(node))
         return self._cs_file[1]
+
+    def _sw_context(self, node) -> _SwTestFile:
+        while node.parent is not None:
+            node = node.parent
+        if self._sw_file is None or self._sw_file[0] != node.text:
+            self._sw_file = (node.text, _sw_test_file(node))
+        return self._sw_file[1]
 
     # ---- names ----------------------------------------------------------------------------------------------
     def _name_node(self, node):
@@ -1147,8 +1315,13 @@ class OracleA(TreeSitterOracle):
 
         kt_file = self._kt_context(fn) if lang == "kotlin" else None
         cs_file = self._cs_context(fn) if lang == "csharp" else None
+        sw_file = self._sw_context(fn) if lang == "swift" else None
         if kt_file is not None:
             declared = _kt_test_declaration(fn, kt_file)
+            if declared:
+                add("test", declared)
+        if sw_file is not None:
+            declared = _sw_test_declaration(fn, sw_file)
             if declared:
                 add("test", declared)
 
@@ -1208,6 +1381,13 @@ class OracleA(TreeSitterOracle):
                     site = _cs_attribute(node, cs_file)
                 else:
                     site = _cs_test_call(node, cs_file) if t in _CS_TEST_LINKS else None
+                if site:
+                    add("test", site)
+            if sw_file is not None:
+                if t == "attribute":
+                    site = _sw_attribute(node, sw_file)
+                else:
+                    site = _sw_test_call(node, sw_file) if t in ("call_expression", "macro_invocation") else None
                 if site:
                     add("test", site)
             if t in spec.regex_node_types:

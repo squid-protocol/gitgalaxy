@@ -32058,7 +32058,7 @@
         "sampleEditable@1282": "Encapsulated Accessors",
         "sampleEditable@1290": "Encapsulated Accessors",
         "sampleInputConnectionAdaptor@1298": "Encapsulated Accessors",
-        "sampleInputConnectionAdaptor@1303": "Type Conversions",
+        "sampleInputConnectionAdaptor@1303": "Test Methods",
         "setUp@93": "Test Methods",
         "testCleanUpBatchEndsOnCloseConnection@1244": "Test Methods",
         "testCommitContent@199": "Test Methods",

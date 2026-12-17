@@ -7524,8 +7524,7 @@
         "Encapsulated Accessors": 3,
         "Parameter Forwarders": 6,
         "State Mutators": 2,
-        "Test Methods": 38,
-        "Type Conversions": 1
+        "Test Methods": 39
       }
     },
     "java/jenkins_cli": {

@@ -520,6 +520,10 @@ DEFINITION: dict[str, Any] = {
         # matched.
         "test": re.compile(
             r"\[(?:Test|Fact|Theory|TestMethod|TestClass|SetUp|TearDown)\]"
+            # #11121: the rest of the NUnit / MSTest / xUnit declarations (with or without arguments), and Moq named by its own forms
+            r"|\[(?:Test|Fact|Theory|TestMethod|TestCase|TestCaseSource|TestFixture|DataRow|DataTestMethod|InlineData|ClassData|MemberData"
+            r"|OneTimeSetUp|OneTimeTearDown|TestInitialize|TestCleanup|ClassInitialize|ClassCleanup|AssemblyInitialize|AssemblyCleanup)[\](]"
+            r"|\bnew[ \t]{1,20}Mock<|\bIt\.(?:IsAny|Is|IsIn|IsNotIn|IsRegex)<"
             r"|\b(?:Assert\.|Mock\.|Substitute\.For)\b|Should\(\)"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
@@ -766,7 +770,9 @@ DEFINITION: dict[str, Any] = {
         # dominant real xUnit skip idiom (NUnit/MSTest use a standalone
         # `[Ignore]` attribute instead, which was already covered).
         "test_skip": re.compile(
-            r"\[(?:Ignore|Skipped)\]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|\bmock\(|\bstub\(|\bSubstitute\.For"
+            r"\[(?:Ignore|Skipped|Explicit)[\](]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|\bmock\(|\bstub\(|\bSubstitute\.For"
+            # #11121: NUnit / MSTest run-time skips and xUnit's Skip helper
+            r"|\bAssert\.(?:Ignore|Inconclusive)[ \t]{0,20}\(|\bSkip\.(?:If|IfNot)[ \t]{0,20}\("
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C# Specifics) ---
         # auth_middleware (#3004): ASP.NET's [Authorize] attribute, the

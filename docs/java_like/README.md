@@ -240,6 +240,9 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   alias (`pack_` before a use, `unpack_` after a write). An 88 on an alias or a synced group packs before its test. A
   pair with no `X` view, or with a signed DISPLAY view (reading it rewrites the sign byte), stays bytes, and so do
   the bytes under a signed DISPLAY alias of a group.
+  A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
+  group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
+  its own and a typed number in a written group still do.
   DISPLAY of a typed number (`NUM` or `BIN`, not sign-separate, sign-leading or P-scaled) is `Cobol.displayNumber(value,
   digits, scale, signed, CS)`, the PICTURE's zoned digits with the sign overpunched, from the value: the item stays
   typed, where it used to fall back to bytes. Measured over the burned estates before the change: DISPLAY of a typed

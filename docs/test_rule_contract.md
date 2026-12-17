@@ -179,9 +179,13 @@ morphology.
 | sqlite | 75 | 2 | conforms (`.testcase`/`PRAGMA integrity_check` statement forms) |
 | swift | 0 | 2 | conforms (`XCTest` family + `@Test`/`#expect`) |
 | tcl | 68 | 2 | conforms (`do_test`/`tcltest::` command forms) |
-| typescript | 310 | 2 | conforms (call-anchored, `(?<!\.)` guards already present) |
+| typescript | 310 | 2 | fixed in #11121: the bare `assert(` moved to safety (C1); see below |
 | yaml | 0 | 2 | conforms (workflow command forms) |
 | zig | 105 | 2 | conforms (`test "…"` block declaration) |
+
+TypeScript (#11121) kept the bare `assert(` after JavaScript's was fixed. It now takes JavaScript's anchored forms,
+and `safety` owns `assert(` and `console.assert(`. A method header spelled like a call (`async expect(p: P): T {`)
+declares and is not counted. The row's repo count was measured with the old rule.
 
 ## Ledger dispositions this contract settles
 

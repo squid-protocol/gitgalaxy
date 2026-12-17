@@ -28,6 +28,10 @@ from .._shared_patterns import (
 )
 from .javascript import _js_calls_out_pre_shield
 
+# #11121: a method or signature header spelled like a call (`assert(x: T): asserts x {`, `async expect(p: P): Promise<R> {`):
+# no paren inside, and a body or a return type after the `)`. A real call is never followed by `{` or `:` (a ternary arm aside).
+_TS_NOT_DECL = r"(?![^()\n]{0,200}\)[ \t]*[:{])"
+
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
 # spread (`...require(`) and the host's loader (`module.`, `window.`, `global.`, `globalThis.`, `System.import`).
@@ -780,8 +784,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards, validation)
+        # #11121: `assert(` / `console.assert(` is the runtime guard, safety's (test contract C1); `function assert(` declares one.
         "safety": re.compile(
             r"\b(try|catch|finally|satisfies|Object\.freeze|z\.(?:string|object|parse)|v\.(?:string|parse))\b|\?\?|\?\.|\b(?:is|asserts)\s+\w+\b"
+            r"|\bassert(?<!function assert)(?:<[^<>()\n]{0,80}>)?[ \t]*\(" + _TS_NOT_DECL
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Force unwrapping, any, and linter bypasses.
@@ -897,9 +903,18 @@ DEFINITION: dict[str, Any] = {
             r"/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@throws|@deprecated|@typedef|@type|@template|@callback"
         ),
         # 14. test (Testing & Assertions)
-        # CRITICAL FIX: Negative lookbehind (?<!\.) prevents matching 'regex.test()' as an assertion.
+        # #11121: the JavaScript rule's forms (#9936: `describe` / `it` / `test` and the `x` spellings with any modifiers
+        # chained, opened by `(` or the tagged `.each` table; the `assert.x(` chain; `cy.`). The bare `assert(` is safety's (C1).
+        # A hook, `expect` or declaration word counts only as a root call: `re.test(`, `global.afterEach` and a method header
+        # (`async expect(p: P): Promise<R> {`) are none of them. `vi.` is vitest's object.
         "test": re.compile(
-            r"\b(?:describe|expect|beforeEach|afterEach|jest|vitest|playwright)\s*\(|(?<!\.)\b(?:it|test|assert)\s*\("
+            r"\b(?=[abcdeijptvx])(?:"  # every form opens a word with one of these: skip other positions cheaply
+            r"(?:jest|vitest)\b|(?<![.\w$])(?:cy|vi)\."
+            r"|(?<![.\w$])(?:beforeEach|afterEach|beforeAll|afterAll|expect|playwright)[ \t]*\("
+            + _TS_NOT_DECL
+            + r"|(?<![.\w$])(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
+            r"|(?:runIf|skipIf|todoIf)\([^()\n]*\)))*[ \t]*(?:`|\(" + _TS_NOT_DECL + r")"
+            r"|(?<![.\w$])expect\.|(?<![.\w$])assert[ \t]*\.)"
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)

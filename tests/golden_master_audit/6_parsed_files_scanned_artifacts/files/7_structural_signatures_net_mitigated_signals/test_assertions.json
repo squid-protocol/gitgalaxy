@@ -4836,11 +4836,11 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
-      "typescript/assemblyscript/ast.ts": 6,
-      "typescript/assemblyscript/builtins.ts": 44,
-      "typescript/assemblyscript/compiler.ts": 231,
+      "typescript/assemblyscript/ast.ts": 0,
+      "typescript/assemblyscript/builtins.ts": 0,
+      "typescript/assemblyscript/compiler.ts": 0,
       "typescript/assemblyscript/package.json": 0,
-      "typescript/assemblyscript/parser.ts": 17
+      "typescript/assemblyscript/parser.ts": 0
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0
@@ -4875,9 +4875,9 @@
       "typescript/playwright/api.ts": 0,
       "typescript/playwright/bidiConnection.ts": 0,
       "typescript/playwright/connection.ts": 0,
-      "typescript/playwright/crConnection.ts": 1,
-      "typescript/playwright/dispatcher.ts": 5,
-      "typescript/playwright/frames.ts": 6,
+      "typescript/playwright/crConnection.ts": 0,
+      "typescript/playwright/dispatcher.ts": 0,
+      "typescript/playwright/frames.ts": 0,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {

@@ -134,8 +134,43 @@ CASES = {
             "const describer = 1",
         ],
     ),
+    "typescript": (  # #11121: the JavaScript anchors, plus TS method headers, which are declarations
+        [
+            "describe.only('x', () => {",
+            "it.each(table)('adds %i', (a) => {",
+            "test.skipIf(isWin)('x', () => {",
+            "xit('x', () => {",
+            "describe.each`\n  a | b\n`('x', f)",
+            "expect(x).toBe(1)",
+            "expect.assertions(1)",
+            "assert.equal(a, b)",
+            "beforeAll(() => {",
+            "vi.mock('./x')",
+            "cy.visit('/')",
+            "import { x } from 'vitest'",
+        ],
+        [
+            "assert(value);",
+            "console.assert(value);",
+            "myRegex.test('x')",
+            "injected.expect(token)",
+            "async expect(p: P): Promise<R> {",
+            "beforeEach(hook: Hook): void {",
+            "global.afterEach = after;",
+            "test(name: string): boolean;",
+            "if (methodName === 'assert') {",
+            "const describer = 1",
+        ],
+    ),
     "java": (  # C1: `assert...(` keeps JUnit `assertEquals(`, drops the runtime `assert(cond)` statement
-        ["@Test", "@ParameterizedTest", "assertEquals(a, b)", "assertThat(x).isNull()", "verify(mock).run()", "when(mock.get())"],
+        [
+            "@Test",
+            "@ParameterizedTest",
+            "assertEquals(a, b)",
+            "assertThat(x).isNull()",
+            "verify(mock).run()",
+            "when(mock.get())",
+        ],
         ["assert(cond);", "assert x > 0;", "assert cond : message;"],
     ),
     "groovy": (  # C1: keeps `assertEquals(`, drops groovy's parenthesized power-assert; Spock labels stay
@@ -171,9 +206,22 @@ COUNTS = [
     ("ruby", "x = respond_to?(:foo)\n# context here", 0),
     ("javascript", "describe('x', () => {\n  expect(a).toBe(b);\n});", 2),
     ("javascript", "if (name === 'assert') doThing();", 0),
-    ("java", "@Test\nvoid t() { assertEquals(a, b); assert(raw); }", 2),  # framework assert counts, runtime assert(raw) does not
-    ("groovy", "def 'spec'() {\n  expect:\n  assertEquals(a, b)\n  assert(raw)\n}", 2),  # label + framework assert; power-assert(raw) excluded
-    ("assembly", "%macro testcase 2\n; describe the flow\ntestcase {", 2),  # macro decl + invocation; comment prose excluded
+    ("typescript", "it.skipIf(c).each(t)('x', f);\nexpect(a).toBe(1);", 2),  # #11121: a modifier chain is one hit
+    (
+        "java",
+        "@Test\nvoid t() { assertEquals(a, b); assert(raw); }",
+        2,
+    ),  # framework assert counts, runtime assert(raw) does not
+    (
+        "groovy",
+        "def 'spec'() {\n  expect:\n  assertEquals(a, b)\n  assert(raw)\n}",
+        2,
+    ),  # label + framework assert; power-assert(raw) excluded
+    (
+        "assembly",
+        "%macro testcase 2\n; describe the flow\ntestcase {",
+        2,
+    ),  # macro decl + invocation; comment prose excluded
 ]
 
 PAYLOADS = [
@@ -187,6 +235,10 @@ PAYLOADS = [
     "UT-TEST-CASE-" * 20000,
     "\t" * 50000 + "expect(",
     "ok(" * 40000,
+    "it.each" * 20000,
+    "it.skipIf(" * 20000,
+    "expect(" * 20000,
+    "assert<" * 20000,
 ]
 
 
@@ -218,9 +270,20 @@ def test_test_runtime_guard_is_safetys_hit_alone():
         # #2853: java's and groovy's parenthesized runtime assert is safety's now
         ("java", "assert(cond);"),
         ("groovy", "assert(x)"),
+        # #11121
+        ("typescript", "assert(value);"),
+        ("typescript", "console.assert(value);"),
+        ("typescript", "assert<Foo>(value);"),
     ]:
         assert _rule(lang, "safety").search(guard), f"{lang}: safety lost {guard!r}"
         assert not _rule(lang).search(guard), f"{lang}: test still claims {guard!r}"
+
+
+def test_typescript_assert_declaration_is_not_the_runtime_guard():
+    """#11121: `function assert(` and a method header spelled `assert(` declare a guard; they do not run one."""
+    for text in ["function assert(value) {", "  assert(value: unknown): asserts value {"]:
+        hits = [m.group(0) for m in _rule("typescript", "safety").finditer(text)]
+        assert not [h for h in hits if "assert(" in h.replace(" ", "")], text
 
 
 def test_test_stated_absence_rows_carry_no_rule():

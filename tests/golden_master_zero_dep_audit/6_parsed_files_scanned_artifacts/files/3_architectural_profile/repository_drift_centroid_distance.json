@@ -4836,11 +4836,11 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 1.349,
-      "typescript/assemblyscript/ast.ts": 7.784,
-      "typescript/assemblyscript/builtins.ts": 8.33,
-      "typescript/assemblyscript/compiler.ts": 6.57,
+      "typescript/assemblyscript/ast.ts": 7.768,
+      "typescript/assemblyscript/builtins.ts": 8.211,
+      "typescript/assemblyscript/compiler.ts": 6.419,
       "typescript/assemblyscript/package.json": 0.0,
-      "typescript/assemblyscript/parser.ts": 6.005
+      "typescript/assemblyscript/parser.ts": 5.713
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 6.306
@@ -4875,18 +4875,18 @@
       "typescript/playwright/api.ts": 4.073,
       "typescript/playwright/bidiConnection.ts": 8.635,
       "typescript/playwright/connection.ts": 6.29,
-      "typescript/playwright/crConnection.ts": 7.088,
-      "typescript/playwright/dispatcher.ts": 6.573,
-      "typescript/playwright/frames.ts": 6.737,
+      "typescript/playwright/crConnection.ts": 6.641,
+      "typescript/playwright/dispatcher.ts": 6.471,
+      "typescript/playwright/frames.ts": 6.74,
       "typescript/playwright/protocol.ts": 3.589
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": 8.265,
-      "typescript/typescript_compiler/checker.ts": 21.511,
-      "typescript/typescript_compiler/emitter.ts": 12.157,
+      "typescript/typescript_compiler/binder.ts": 8.23,
+      "typescript/typescript_compiler/checker.ts": 21.515,
+      "typescript/typescript_compiler/emitter.ts": 12.156,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": 13.5,
+      "typescript/typescript_compiler/parser.ts": 13.46,
       "typescript/typescript_compiler/types.ts": 8.257
     },
     "typescript/vscode": {

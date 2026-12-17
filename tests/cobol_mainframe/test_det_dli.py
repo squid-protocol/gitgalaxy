@@ -1558,6 +1558,68 @@ def test_command_code_l_before_the_last_ssa_after_c_of_a_gu_answers_the_same_on_
     assert cobol_db == java_db
 
 
+# #4893: L before the last SSA after the C SSA of a GN / GHN (`DEPT *C(key)`, `EMP *L`, `SKILL`), calls appended to DLICMD (so
+# after Q82), the first from the start of the database. IBM IMS 15.4 APIs, Table 57 marks C and L for GN / GHN; "L command
+# code": the last occurrence under its parent; the SSAs after the C SSA keep their own codes. The call answers as the same
+# path without the C: D200's last EMP is E030 (skill S8X). From any other position the plain call is refused by name (IBM does
+# not say which twin an L picks when a GN searches forward), and so is this one; a GNP is refused by name too (the expanded path starts at the root, not at a child of the parent). Written from that text before either runtime ran it.
+CLN_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[GB]"),  # position is now the start of the database
+    ("GN", "C-DC2 S-EMPL S-SKL", "IOA", "SHOW1", "[  ] S8X"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[GB]"),
+    ("GHN", "C-DC2 S-EMPL S-SKL", "IOA", "SHOW1", "[  ] S8X"),
+]
+CLN_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CLN_STEPS, 83)]
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_after_c_of_a_gn_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CLN_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CPL_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CLN_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CLN_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+@pytest.mark.parametrize(
+    ("steps", "why"),
+    [
+        (
+            [("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"), ("GN", "C-DC2 S-EMPL S-SKL", "IOA", "SHOW1", "")],
+            "the command code L before the last SSA of a GN / GHN unless position is the start of the database",
+        ),
+        (
+            [("GU", "C-DC2", "IOA", "SHOW1", "[  ] D200OPS"), ("GNP", "C-DC2 S-EMPL S-SKL", "IOA", "SHOW1", "")],
+            "the command code L before the last SSA of a GNP / GHNP unless position is the parent itself",
+        ),
+    ],
+    ids=["gn-forward", "gnp"],
+)
+def test_command_code_l_before_the_last_ssa_after_c_is_refused_by_name_off_position_on_both_runtimes(
+    tmp_path, steps, why
+):
+    base = _cpath(steps)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CPL_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 # #4893: command code D on a lone C SSA of a get (`EMP *CD(key)`), calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "D command code": the segments of the D-coded SSAs are placed in the I/O area one after the
 # other, and the call retrieves as without D ("has no effect on the IMS retrieval logic"); D on the last (here the only,

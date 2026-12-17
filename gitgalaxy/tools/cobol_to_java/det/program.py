@@ -875,7 +875,7 @@ def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set
         if id(t) not in dead and id(x) not in dead:
             families.setdefault(id(t), [t]).append(x)
 
-    return _pair_views(families.values(), dead)
+    return _pair_views(families.values())
 
 
 def _record_pair_aliases(records: list, dead: set[int]) -> tuple[set[int], set[int]]:
@@ -889,13 +889,14 @@ def _record_pair_aliases(records: list, dead: set[int]) -> tuple[set[int], set[i
             families.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
     named = [[v for v in views if id(v) not in dead] for views in families.values()]
     return _pair_views(
-        [vs for vs in named if len(vs) > 1 and all(_alias_view(v) and v.pic and v.size == vs[0].size for v in vs)], dead
+        [vs for vs in named if len(vs) > 1 and all(_alias_view(v) and v.pic and v.size == vs[0].size for v in vs)]
     )
 
 
-def _pair_views(families, dead: set[int]) -> tuple[set[int], set[int]]:
+def _pair_views(families) -> tuple[set[int], set[int]]:
     """(aliases, holders) of families of same-size plain views (#10822): see :func:`_elementary_pair_aliases`. A
     redefined item no word names is not in its list, so a redefiner may come first."""
+
     def text(v: L.Item) -> bool:
         return v.category in ("ALPHANUMERIC", "ALPHABETIC") and v.usage == "DISPLAY"
 
@@ -1035,7 +1036,9 @@ def liftable_with_reasons(
     top_redef_end: dict[str, int] = {}
     redefiners: dict[str, list] = {}
     top_alias, top_holder = _record_pair_aliases(records, dead) if used is not None else (set(), set())
-    variants = record_variants(records, used, entered)  # proto: 01 views of one family, each typed (one current at a time)
+    variants = record_variants(
+        records, used, entered
+    )  # proto: 01 views of one family, each typed (one current at a time)
     for r in records:
         if r.redefines:
             redefiners.setdefault(r.redefines, []).append(r)
@@ -2041,7 +2044,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     aliased = {id(g) for g in gen.alias_of.values()}  # a typed 01 item an alias shares (#10822): its bytes are used
     for rec in records:
         r = roots[id(rec)]
-        if id(r) in seen or (id(r) in gen.lifted and id(r) not in aliased):  # a lifted item is a typed field, not storage
+        if id(r) in seen or (
+            id(r) in gen.lifted and id(r) not in aliased
+        ):  # a lifted item is a typed field, not storage
             continue
         seen.add(id(r))
         if r.name.upper() == "FILLER" and r.section != "FILE":

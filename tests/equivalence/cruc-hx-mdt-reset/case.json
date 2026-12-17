@@ -1,0 +1,90 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HXRST",
+  "program_source": "cases/hex-attributes/hx-mdt-reset/src/HXRST.cbl",
+  "copy_dirs": [
+    "cases/hex-attributes/hx-mdt-reset/copy"
+  ],
+  "transid": "HX03",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "commarea": {
+    "segments": [
+      {
+        "copybook": "cases/hex-attributes/hx-mdt-reset/src/HXRST.cbl",
+        "record": "WS-CA"
+      }
+    ]
+  },
+  "screens": {
+    "HXM3": {
+      "copybook": "cases/hex-attributes/hx-mdt-reset/copy/HXSET3.cpy",
+      "input": "HXM3I",
+      "output": "HXM3O"
+    }
+  },
+  "notes": "cics-crucible hex-attributes / hx-mdt-reset (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): DATAONLY echo, FRSET and ERASEAUP. Each scenario is one task, so the MDT bits a terminal carries from one send to the next are not proven, only each task's input and output. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "first-display",
+      "commarea": null,
+      "terminal": "HX03 A",
+      "why": "EIBCALEN 0: FIRST-SCREEN, SEND MAP ERASE with NOTE's MDT on (DFHBMFSE), RETURN TRANSID"
+    },
+    {
+      "name": "enter-echo",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX03 A",
+      "aid": "DFHENTER",
+      "receive": {
+        "HXM3": {
+          "NAMEI": "ANN",
+          "NOTEI": "KEEP"
+        }
+      },
+      "why": "ENTER with NAME and NOTE transmitted: RECEIVE MAP normal, 'RECEIVED', SEND MAP DATAONLY"
+    },
+    {
+      "name": "enter-no-input",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX03 A",
+      "aid": "DFHENTER",
+      "why": "ENTER with nothing transmitted: RECEIVE MAP is MAPFAIL, 'NO INPUT'"
+    },
+    {
+      "name": "pf1-frset",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX03 A",
+      "aid": "DFHPF1",
+      "receive": {
+        "HXM3": {
+          "NAMEI": "ANN",
+          "NOTEI": "KEEP"
+        }
+      },
+      "why": "PF1: the echo adds FRSET"
+    },
+    {
+      "name": "pf2-eraseaup",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX03 A",
+      "aid": "DFHPF2",
+      "receive": {
+        "HXM3": {
+          "NAMEI": "ANN",
+          "NOTEI": "KEEP"
+        }
+      },
+      "why": "PF2: ERASE-SCREEN, SEND MAP DATAONLY ERASEAUP"
+    }
+  ]
+}

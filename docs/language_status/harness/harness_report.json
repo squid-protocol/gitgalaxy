@@ -3,11 +3,11 @@
  "estate": "burned estates",
  "scope": "programs with an EXEC CICS command",
  "coverage": {
-  "programs": 131,
-  "with_case": 131,
+  "programs": 132,
+  "with_case": 132,
   "with_case_pct": 100.0,
   "proven": 98,
-  "proven_pct": 74.8,
+  "proven_pct": 74.2,
   "paragraphs": {
    "covered": 573,
    "live": 574,
@@ -24,7 +24,7 @@
  "status_counts": {
   "proven": 98,
   "differs": 0,
-  "ran, coverage open": 33,
+  "ran, coverage open": 34,
   "couldn't run": 0,
   "not attempted": 0
  },
@@ -1067,6 +1067,20 @@
   },
   {
    "corpus": "example-health-apis",
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+   "case": "health-hcprestw",
+   "status": "ran, coverage open",
+   "gaps": [
+    "coverage: live paragraphs no scenario runs"
+   ],
+   "reasons": {
+    "coverage: live paragraphs no scenario runs": "2/4 paragraphs"
+   },
+   "tests": 15,
+   "blocker": "coverage: live paragraphs no scenario runs"
+  },
+  {
+   "corpus": "example-health-apis",
    "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
    "case": "health-hct1bi01",
    "status": "ran, coverage open",
@@ -1262,26 +1276,6 @@
    "blocker": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs"
   },
   {
-   "corpus": "example-health-apis",
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
-   "case": "health-hcprestw",
-   "status": "ran, coverage open",
-   "gaps": [
-    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs",
-    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
-    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs",
-    "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs"
-   ],
-   "reasons": {
-    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs": "3/4 paragraphs",
-    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs": "3/4 paragraphs",
-    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs": "3/4 paragraphs",
-    "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs": "2/4 paragraphs"
-   },
-   "tests": 15,
-   "blocker": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs"
-  },
-  {
    "corpus": "cics-banking-sample-application-cbsa",
    "program": "src/base/cobol_src/BNK1CCS.cbl",
    "case": "cbsa-bnk1ccs",
@@ -1398,6 +1392,32 @@
    },
    "tests": 6,
    "blocker": "coverage: LINKed program CRDTCHK has live paragraphs no scenario runs"
+  },
+  {
+   "corpus": "example-health-apis",
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+   "case": "health-hcprestw",
+   "status": "ran, coverage open",
+   "gaps": [
+    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs",
+    "coverage: LINKed program LGSTSQ has live paragraphs no scenario runs",
+    "coverage: LINKed program LGUCDB01 has live paragraphs no scenario runs",
+    "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs"
+   ],
+   "reasons": {
+    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs": "2/4 paragraphs",
+    "coverage: LINKed program LGSTSQ has live paragraphs no scenario runs": "0/1 paragraphs",
+    "coverage: LINKed program LGUCDB01 has live paragraphs no scenario runs": "0/4 paragraphs",
+    "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs": "0/3 paragraphs"
+   },
+   "tests": 15,
+   "blocker": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs"
   },
   {
    "corpus": "cics-genapp",
@@ -2830,6 +2850,22 @@
    "then_needs": {}
   },
   {
+   "gap": "coverage: live paragraphs no scenario runs",
+   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 2 programs: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl, base/src/lgapol01.cbl (cases: genapp-lgtestp1, health-hcprestw).",
+   "programs": [
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+    "base/src/lgapol01.cbl"
+   ],
+   "cases": [
+    "genapp-lgtestp1",
+    "health-hcprestw"
+   ],
+   "programs_unlocked": 2,
+   "tests_unlocked": 30,
+   "programs_also_blocked": [],
+   "then_needs": {}
+  },
+  {
    "gap": "coverage: LINKed program INQCUST has live paragraphs no scenario runs",
    "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 4 programs: src/base/cobol_src/BNK1CAC.cbl, src/base/cobol_src/BNK1CCA.cbl, src/base/cobol_src/BNK1DCS.cbl, src/base/cobol_src/INQACCCU.cbl (cases: cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1dcs, cbsa-inqacccu).",
    "programs": [
@@ -2858,20 +2894,6 @@
      "coverage: LINKed program INQACCCU has live paragraphs no scenario runs"
     ]
    }
-  },
-  {
-   "gap": "coverage: live paragraphs no scenario runs",
-   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 1 program: base/src/lgapol01.cbl (cases: genapp-lgtestp1).",
-   "programs": [
-    "base/src/lgapol01.cbl"
-   ],
-   "cases": [
-    "genapp-lgtestp1"
-   ],
-   "programs_unlocked": 1,
-   "tests_unlocked": 15,
-   "programs_also_blocked": [],
-   "then_needs": {}
   },
   {
    "gap": "coverage: LINKed program EPSMPMT has live paragraphs no scenario runs",
@@ -3052,11 +3074,6 @@
      "coverage: LINKed program HCM1BI01 has live paragraphs no scenario runs",
      "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
     ],
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": [
-     "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
-     "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs",
-     "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs"
-    ],
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl": [
      "coverage: LINKed program HCITDB01 has live paragraphs no scenario runs",
      "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs",
@@ -3069,6 +3086,14 @@
      "coverage: LINKed program HCT1BI01 has live paragraphs no scenario runs",
      "coverage: LINKed program HCV1BA01 has live paragraphs no scenario runs",
      "coverage: LINKed program HCV1BI01 has live paragraphs no scenario runs"
+    ],
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": [
+     "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
+     "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs",
+     "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs",
+     "coverage: LINKed program LGSTSQ has live paragraphs no scenario runs",
+     "coverage: LINKed program LGUCDB01 has live paragraphs no scenario runs",
+     "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs"
     ]
    }
   },
@@ -3321,6 +3346,7 @@
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl",
@@ -3428,16 +3454,682 @@
    "items": [
     "zBuilder/MortgageApplication/cobol/epscsmrd.cbl: EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (\u2026) is not modelled (\u2026): the translator reads one byte a character"
    ]
-  },
-  {
-   "cause": "unresolved link",
-   "fix": "Connect the unresolved or ambiguous COPY member(s) so the programs translate whole: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl.",
-   "programs": [
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl"
-   ],
-   "items": [
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl: missing copybook LGCMAREA [COPY LGCMAREA: found in none of ['/home/runner/work/gitgalaxy/gitgalaxy/.mainframe_corpora/example-health-apis/HCAZ_Source/IBMUSER.Z...]"
-   ]
   }
- ]
+ ],
+ "jobs": {
+  "cases": 37,
+  "status_counts": {
+   "proven": 33,
+   "assumed": 4,
+   "failed": 0,
+   "not_measured": 0
+  },
+  "jobs": [
+   {
+    "case": "carddemo-job-acctfile",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "ACCTFILE",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-cardfile",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "CARDFILE",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-cbpaup0j",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "CBPAUP0J",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 15,
+      "live": 16,
+      "pct": 93.8
+     },
+     "branches": {
+      "covered": 39,
+      "total": 40,
+      "pct": 97.5
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-creastmt-forged",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "CREASTMT-FORGED",
+    "steps": 3,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 2
+    },
+    "coverage": {
+     "steps_measured": 2,
+     "paragraphs": {
+      "covered": 26,
+      "live": 26,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 43,
+      "total": 46,
+      "pct": 93.5
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-creastmt-padded",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "CREASTMT",
+    "steps": 3,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 2
+    },
+    "coverage": {
+     "steps_measured": 2,
+     "paragraphs": {
+      "covered": 26,
+      "live": 26,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 43,
+      "total": 46,
+      "pct": 93.5
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-creastmt",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "CREASTMT",
+    "steps": 3,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 2
+    },
+    "coverage": {
+     "steps_measured": 2,
+     "paragraphs": {
+      "covered": 26,
+      "live": 26,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 43,
+      "total": 46,
+      "pct": 93.5
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-custfile",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "CUSTFILE",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-defgdgd",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "DEFGDGD",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-discgrp",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "DISCGRP",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-dusrsecj",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "DUSRSECJ",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-esdsrrds",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "ESDSRRDS",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-intcalc-combtran-gdg",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "INTCALC",
+    "steps": 2,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 2
+    },
+    "coverage": {
+     "steps_measured": 2,
+     "paragraphs": {
+      "covered": 23,
+      "live": 23,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 85,
+      "total": 86,
+      "pct": 98.8
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-intrdrj1",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "INTRDRJ1",
+    "steps": 2,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 1
+    }
+   },
+   {
+    "case": "carddemo-job-intrdrj2",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "INTRDRJ2",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-loadpadb",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "LOADPADB",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-mnttrdb2",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "MNTTRDB2",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-posttran-intcalc-forged",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "POSTTRAN-INTCALC-FORGED",
+    "steps": 2,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 2,
+     "fed": 2
+    },
+    "coverage": {
+     "steps_measured": 2,
+     "paragraphs": {
+      "covered": 48,
+      "live": 48,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 180,
+      "total": 182,
+      "pct": 98.9
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-posttran-intcalc",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "POSTTRAN-INTCALC",
+    "steps": 2,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 2,
+     "fed": 2
+    },
+    "coverage": {
+     "steps_measured": 2,
+     "paragraphs": {
+      "covered": 48,
+      "live": 48,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 180,
+      "total": 182,
+      "pct": 98.9
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-posttran-tranidx-onekey",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "POSTTRAN-TRANIDX-ONEKEY",
+    "steps": 2,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 1
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 26,
+      "live": 26,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 95,
+      "total": 96,
+      "pct": 99.0
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-posttran-tranidx",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "POSTTRAN-TRANIDX",
+    "steps": 2,
+    "status": "assumed",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 1
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 26,
+      "live": 26,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 95,
+      "total": 96,
+      "pct": 99.0
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-prtcatbl",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "PRTCATBL",
+    "steps": 3,
+    "status": "assumed",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 2
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 1,
+      "live": 1,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 0,
+      "total": 0,
+      "pct": null
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-readacct",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "READACCT",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 16,
+      "live": 16,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 43,
+      "total": 44,
+      "pct": 97.7
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-readcard",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "READCARD",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 5,
+      "live": 5,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 21,
+      "total": 22,
+      "pct": 95.5
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-readcust",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "READCUST",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 5,
+      "live": 5,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 21,
+      "total": 22,
+      "pct": 95.5
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-readxref",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "READXREF",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 5,
+      "live": 5,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 21,
+      "total": 22,
+      "pct": 95.5
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-reprtest",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "REPRTEST",
+    "steps": 2,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 1
+    }
+   },
+   {
+    "case": "carddemo-job-sorttest",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "SORTTEST",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 1
+    },
+    "coverage": {
+     "steps_measured": 1,
+     "paragraphs": {
+      "covered": 1,
+      "live": 1,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 0,
+      "total": 0,
+      "pct": null
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-tcatbalf",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "TCATBALF",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-trancatg",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "TRANCATG",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-tranextr",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "TRANEXTR",
+    "steps": 1,
+    "status": "assumed",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-tranfile",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "TRANFILE",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-tranrept",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "TRANREPT",
+    "steps": 2,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 1
+    },
+    "coverage": {
+     "steps_measured": 2,
+     "paragraphs": {
+      "covered": 27,
+      "live": 27,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 81,
+      "total": 82,
+      "pct": 98.8
+     }
+    }
+   },
+   {
+    "case": "carddemo-job-trantype",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "TRANTYPE",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-unldgsam",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "UNLDGSAM",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-unldpadb",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "UNLDPADB",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-job-xreffile",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "XREFFILE",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 0
+    }
+   },
+   {
+    "case": "carddemo-nightly",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "POSTTRAN",
+    "steps": 9,
+    "status": "assumed",
+    "inputs": {
+     "generated": 0,
+     "shipped": 2,
+     "fed": 11
+    },
+    "coverage": {
+     "steps_measured": 5,
+     "paragraphs": {
+      "covered": 75,
+      "live": 75,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 223,
+      "total": 228,
+      "pct": 97.8
+     }
+    }
+   }
+  ]
+ }
 }

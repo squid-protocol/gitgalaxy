@@ -2779,7 +2779,7 @@
       "php/laravel_core/BladeCompiler.php": "b02571a586c8",
       "php/laravel_core/Collection.php": "5819c1687672",
       "php/laravel_core/Container.php": "ee1b7bec2f81",
-      "php/laravel_core/Facade.php": "f15aad0dbc74",
+      "php/laravel_core/Facade.php": "833bd415da71",
       "php/laravel_core/LICENSE.md": "e3510b75adde",
       "php/laravel_core/Model.php": "0e769de92426",
       "php/laravel_core/Router.php": "51c63f086812",

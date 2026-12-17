@@ -167,7 +167,7 @@ morphology.
 | matlab | 0 | 2 | conforms (`matlab.unittest`/`verifyEqual` names) |
 | objective-c | 0 | 2 | conforms (`XCTAssert*` family) |
 | perl | 0 | 3 → 2 | **C2**: `(?!::)` on module names; `Test::More::ok(` counts once |
-| php | 53 → 7 | 2 | **C3**: everyday words call-anchored, `(?<!->)` on `test`/`it`; remainder Mockery calls |
+| php | 53 → 7 | 2 | **C3**: everyday words call-anchored, `(?<!->)` on `test`/`it`; remainder Mockery calls (#11121 adds the PHPUnit forms, below) |
 | powershell | 203 | 2 | conforms (Pester `Should`/`Describe`/`It` forms) |
 | python | 1221 | 2 | conforms (#2626 already removed `assert`; framework names + `def test_`); #9623: an import line and a dotted chain (`unittest.TestCase`, `pytest.fixture`) are one site each; `embedded_python` likewise |
 | ruby | 2 → 0 | 2 | validated (#2853): C3 anchors describe/context/it/before/after/let/subject/expect and minitest assert_*/refute_* to their framework forms; prose (`# context`, `assertions`) no longer fires |
@@ -212,3 +212,17 @@ A test-case or suite declaration is `describe` / `it` / `test` (and `xdescribe` 
 modifiers chained -- `.only`, `.skip`, `.todo`, `.each`, `.concurrent`, `.sequential`, `.shuffle`, `.failing`, `.fails`,
 `.runIf(c)`, `.skipIf(c)`, `.todoIf(c)` -- opened by `(` or by the tagged-template table of `.each`; the whole chain is one
 site (#9936). `assert.x(...)` is the framework's assertion (Q14); the bare `assert(...)` is safety's (C1).
+
+## PHP declarations, assertions and mocks (#11121)
+
+- **Declaration:** `function testX(`, `setUp`, `tearDown`, `setUpBeforeClass`, `tearDownAfterClass`, when the function is
+  not `private` and has a body (an interface or abstract signature declares no test), and the `#[Test]`-family attributes.
+- **Assertion / expectation:** PHPUnit's `Assert` method names, `expectException*`, `expectOutput*`, `fail` and
+  `markTest*`, called on `$this`, `self`, `static`, `Assert` or `TestCase`. A project's own `$this->assertValidState()`
+  stays a runtime guard (C1).
+- **Mocks:** the test case's mock builders, and `->expects`, `->willReturn*`, `->willThrowException`, `->should*`. One
+  statement's chain is one hit.
+- **Residue:** a regex cannot see the enclosing class, so a production method with a body named like a test
+  (MediaWiki's `testForAccountCreation`, 17 in its `includes/`) counts.
+- **Not covered:** `@test` / `@before` doc tags (comment stream), top-level Pest closures, a project's own mock builders
+  and assertion names, Laravel's facade assertions (`Queue::assertPushed`, `$response->assertStatus`).

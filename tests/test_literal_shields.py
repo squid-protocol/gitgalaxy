@@ -469,6 +469,14 @@ TRAPS: dict[str, dict[str, str]] = {
         "an SQL string in the instream data": "//SYSIN DD *\nSET X = ⟦'A,B'⟧;\n/*",
         "unterminated string stays on its line": "//S1 EXEC PGM=X,PARM=⟦'ABC⟧\n//S2 EXEC PGM=Y",
     },
+    "bms": {
+        "doubled quote and a star inside a value": "  DFHMDF POS=(1,1),INITIAL=⟦'IT''S * X'⟧",
+        "a comment line is a whole line": "⟦* IT'S TODO 'X'⟧\n  DFHMDF POS=(1,1)",
+        "a macro comment line": "⟦.* IT'S⟧\n  DFHMDF POS=(1,1)",
+        "a star after column 1 is not a comment": "  DFHMDF POS=(1,1),LENGTH=1 * NOT A COMMENT",
+        "a continued value: the first piece is a literal, the continuation text stays code (stated limit)": "  DFHMDF INITIAL=⟦'AB *⟧\nCD⟦'⟧",
+        "unterminated string stays on its line": "  DFHMDF INITIAL=⟦'ABC⟧\n  DFHMDF POS=(2,1)",
+    },
     "html": {
         "a marker and a `>` inside a double-quoted value": '<p title=⟦"a > TODO"⟧>it\'s TODO</p>',
         "a single-quoted value holding a double quote": "<a href = ⟦'x\"y'⟧>z</a>",
@@ -668,6 +676,18 @@ def test_prism_keeps_a_nested_interpolation_and_a_regex_hole_as_code(lang: str) 
     assert "re = /a(?<n>#{V})/i" in ref["code_stream"]
     assert "# real comment" not in ref["code_stream"]
     assert "# real comment" in ref["comment_stream"]
+
+
+def test_bms_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The bms spec (operand values `'...'`, `*` / `.*` comment lines) is registered here to show the engine effect; it is not in
+    `LITERAL_SHIELD_LANGS` until the pin tests in `tests/test_string_mask_*_9640.py` carry a bms probe (#9640)."""
+    assert "bms" in ls.SPECS
+    assert "bms" not in se.LITERAL_SHIELD_LANGS
+    in_string, in_comment = "  DFHMDF POS=(1,1),INITIAL='TODO'\n", "* TODO\n"
+    assert _family_hits("bms", "planned_debt", in_string) >= 1  # unmasked today
+    _register_heldback("bms", monkeypatch)
+    assert _family_hits("bms", "planned_debt", in_string) == 0
+    assert _family_hits("bms", "planned_debt", in_comment) >= 1
 
 
 def test_jcl_is_specced_trapped_and_shipped() -> None:

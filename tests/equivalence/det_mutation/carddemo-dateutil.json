@@ -572,7 +572,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
    "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
-   "survivors": "1c2df76b8c476edd2b9b2ea6c1ab1f1c04e0c53743065be11196b02348bbf533"
+   "survivors": "19e53dcd5ffa74e28a845340932b30d612246ee0dce4993c50f940f2644bc9fb"
   },
   "components": {
    "generator": {

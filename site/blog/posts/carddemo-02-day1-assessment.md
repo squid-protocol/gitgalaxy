@@ -1,14 +1,13 @@
 ---
-title: "02. Day 1 on a Mainframe Estate: What a Modernization Team Wants to Know First"
+title: "02. Day 1 on a Mainframe Source: What a Modernization Team Wants to Know First"
 date: 2026-12-14
 description: "The six scoping questions a modernization lead asks in Week 1—and how a single 2.4-second zero-compile GitGalaxy scan of CardDemo answers them."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 2
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> These posts are drafts and still changing. All metrics come from a single 2.4-second, zero-compile full-precision GitGalaxy scan of <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
+<div class="source-note">
+All metrics come from a single 2.4-second, zero-compile full-precision GitGalaxy scan of <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
 </div>
 
 When a modernization team inherits a mainframe repository on Day 1, they are not trying to rewrite COBOL yet. They are trying to answer six scoping questions before anyone commits a budget, promises a timeline, or picks a first migration wave:

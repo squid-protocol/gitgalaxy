@@ -62,6 +62,8 @@ h2.series a:hover { color: var(--accent); }
 .draft-banner, blockquote.draft { margin: 0 0 28px; padding: 8px 14px; border-left: 3px solid var(--amber); background: rgba(255, 176, 32, 0.06); color: var(--soft); font-size: 14.5px; line-height: 1.55; border-radius: 0 6px 6px 0; }
 .draft-banner strong, blockquote.draft strong { color: var(--amber); font: 700 12px var(--mono); letter-spacing: 1px; text-transform: uppercase; margin-right: 4px; }
 .draft-banner code { background: none; padding: 0; }
+.source-note { margin: 0 0 28px; padding: 8px 14px; border-left: 3px solid var(--border); background: var(--panel); color: var(--soft); font-size: 14.5px; line-height: 1.55; border-radius: 0 6px 6px 0; }
+.source-note code { background: none; padding: 0; }
 
 /* Quotations */
 blockquote { margin: 1.4em 0; padding: 2px 18px; border-left: 2px solid var(--muted); color: var(--text); }

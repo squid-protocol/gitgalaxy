@@ -2,13 +2,12 @@
 title: "05. Translating CardDemo to Java: Deterministic Translation and the L0–L5 Evidence Ladder"
 date: 2026-12-14
 description: "Separating behavior (deterministic byte-exact Java) from readability (method-by-method LLM refinement under proof), and where all 44 CardDemo programs land on the L0–L5 evidence ladder."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 5
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> These posts are drafts and still changing. Translation and evidence numbers are measured on <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
+<div class="source-note">
+Translation and evidence numbers are measured on <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
 </div>
 
 Most COBOL-to-Java tools start with the same pitch: hand a COBOL program to an AI model, ask for clean Java, and hope the tests pass.

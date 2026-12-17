@@ -2,13 +2,12 @@
 title: "Structural Analysis of cics-banking-sample-application-cbsa"
 date: 2026-12-16
 description: "IBM's CICS banking sample deletes a customer and reports success even when deleting their accounts failed, leaving orphan accounts in Db2. The same code is in its successor, Bank-of-Z; filed as IBM/Bank-of-Z#381."
-status: draft
 series: "Structural Analysis of CICS Samples"
 series_order: 1
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> Estate: <a href="https://github.com/cicsdev/cics-banking-sample-application-cbsa/tree/417334533178ab6e753cc64b0e0e5cf0b4952704"><code>cicsdev/cics-banking-sample-application-cbsa</code></a> at <code>4173345</code> (archived 2026). Re-checked in its successor <a href="https://github.com/IBM/Bank-of-Z/tree/d61b8b9954413cf313bb565aee8c63848496c4e9"><code>IBM/Bank-of-Z</code></a> at <code>d61b8b9</code>. Upstream issue: <a href="https://github.com/IBM/Bank-of-Z/issues/381"><code>IBM/Bank-of-Z#381</code></a>.
+<div class="source-note">
+Source: <a href="https://github.com/cicsdev/cics-banking-sample-application-cbsa/tree/417334533178ab6e753cc64b0e0e5cf0b4952704"><code>cicsdev/cics-banking-sample-application-cbsa</code></a> at <code>4173345</code> (archived 2026). Re-checked in its successor <a href="https://github.com/IBM/Bank-of-Z/tree/d61b8b9954413cf313bb565aee8c63848496c4e9"><code>IBM/Bank-of-Z</code></a> at <code>d61b8b9</code>. Upstream issue: <a href="https://github.com/IBM/Bank-of-Z/issues/381"><code>IBM/Bank-of-Z#381</code></a>.
 </div>
 
 ## What we scanned

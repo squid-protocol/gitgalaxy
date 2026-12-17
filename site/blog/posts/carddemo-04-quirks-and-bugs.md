@@ -2,13 +2,12 @@
 title: "04. 12 Quirks and Edge-Case Bugs in AWS CardDemo (And Why a Translator Has to Preserve Them)"
 date: 2026-12-14
 description: "Twelve quirks and edge-case defects surfaced in CardDemo—grouped by COBOL semantics, record layout, application logic, and setup fixtures—and why migration has to preserve them first."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 4
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> These posts are drafts and still changing. Every file link and line number points to <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
+<div class="source-note">
+Every file link and line number points to <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
 </div>
 
 AWS did the mainframe modernization community a real service by open-sourcing [CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo) under Apache-2.0. It is one of the very few public repositories that looks like a genuine mainframe estate—CICS screens, VSAM files, JCL, Db2, IMS, MQ, and Assembler all wired together.

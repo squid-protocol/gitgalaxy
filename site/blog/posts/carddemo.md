@@ -2,13 +2,12 @@
 title: "Taking Apart AWS CardDemo: start here"
 date: 2026-12-16
 description: "A guide to the eight-part CardDemo series: what is in AWS's mainframe sample, how GitGalaxy maps it without a compiler, how it was translated to Java and proved equivalent, and what the comparisons turned up."
-status: draft
 series: "Taking Apart AWS CardDemo"
 series_order: 0
 ---
 
-<div class="draft-banner">
-<strong>Draft.</strong> Landing page for the CardDemo series. Every post points at <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> at commit <code>59cc6c2</code>.
+<div class="source-note">
+Every post points at <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> at commit <code>59cc6c2</code>.
 </div>
 
 [AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo) is a credit-card application written for the mainframe: COBOL programs, CICS screens, nightly JCL batch, VSAM files, plus optional IMS, Db2 and MQ modules. AWS publishes it so modernization tools have something realistic to practise on. We used it the same way, and this series is the record of what we did with it, in the order we did it.

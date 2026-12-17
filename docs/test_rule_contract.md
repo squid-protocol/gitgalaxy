@@ -174,7 +174,7 @@ morphology.
 | rust | 464 | 2 | conforms (`#[test]`/`assert!` macros — the macro *is* the framework form) |
 | scala | 0 | 2 | conforms (framework names + `it should`) |
 | scheme | 0 | 2 | conforms (paren-anchored srfi-64 forms) |
-| shell | 59 | 2 | conforms (bats `@test`/shunit2 `assert_eq` forms) |
+| shell | 59 | 2 | shunit2 and bats vocabularies, gated on the file (see "Shell framework forms") |
 | solidity | 0 | 2 | conforms (Foundry `test*`/`assertEq` prefix forms) |
 | sqlite | 75 | 2 | conforms (`.testcase`/`PRAGMA integrity_check` statement forms) |
 | swift | 0 | 2 | conforms (`XCTest` family + `@Test`/`#expect`) |
@@ -248,3 +248,18 @@ by its modifier, not its parentheses.
   (MediaWiki's `testForAccountCreation`, 17 in its `includes/`) counts.
 - **Not covered:** `@test` / `@before` doc tags (comment stream), top-level Pest closures, a project's own mock builders
   and assertion names, Laravel's facade assertions (`Queue::assertPushed`, `$response->assertStatus`).
+
+## Shell framework forms (#11121)
+
+Most shell test words are ordinary words, so they count only in a file that shows the framework.
+
+- **Always:** shunit2 assertions (`assert[Not]Equals|Same|Contains|Null`, `assertTrue` / `assertFalse`, `fail[Not]Equals|
+  Same|Found`), `assert_eq` / `assert_match`, `@test`, and the framework named (`bats`, `shunit2`).
+- **The file sources shunit2** (`.` / `source` of a path with `shunit` in it, not a helper): that source command, `fail`,
+  `startSkipping` / `endSkipping` / `suite_addTest`, and `test*` / `setUp` / `tearDown` / `oneTime*` declarations.
+- **The file is a bats file** (bats shebang, `@test`, `bats_load_library`, `bats_require_minimum_version`, or a `load` of
+  a bats library or test helper): `run`, `load`, `skip`, `fail`, `bats_*`, `assert_*` / `refute_*`, and `setup` /
+  `teardown` declarations. So `run cmake` in a build script is not a site.
+- A call of a name the file defines itself is the file's own, and heredoc bodies, strings and comments are data.
+- **Residue:** a file that reaches shunit2 only through a helper it sources shows no evidence, and its `fail` and `test*`
+  declarations are missed.

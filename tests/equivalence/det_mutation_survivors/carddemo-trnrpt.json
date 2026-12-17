@@ -1,0 +1,475 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-trnrpt",
+ "survivors": [
+  {
+   "id": "28bdf5d04e",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "changes the first byte of FD-TRAN-CAT-RECORD's initial image; the key bytes are moved in before every READ, and READ INTO copies the record to working storage only after a successful one",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "6c4d5481d1",
+   "op": "LIT",
+   "line": 76,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "changes the first byte of FD-DATEPARM-REC's initial image; the area is read only as the source of READ INTO, after a successful READ has filled all 80 bytes",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "d227620be7",
+   "op": "LIT",
+   "line": 115,
+   "before": "\"ICA=\"));",
+   "after": "\"XCA=\"));",
+   "verdict": "equivalent",
+   "reason": "changes the first byte of IO-STATUS's initial image; every PERFORM of 9910-DISPLAY-IO-STATUS is preceded by a MOVE to IO-STATUS",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "e9a9451908",
+   "op": "DEL",
+   "line": 274,
+   "before": "System.arraycopy(IMAGE_s_FD_DATEPARM_REC, 0, s_FD_DATEPARM_REC.bytes, 0, IMAGE_s_FD_DATEPARM_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FD_DATEPARM_REC, 0, s_FD_DATEPARM_REC.bytes, 0, IMAGE_s_FD_DATEPARM_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "drops the initial image of FD-DATEPARM-REC: the area is read only after a successful READ has filled it",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "a39151b44f",
+   "op": "DEL",
+   "line": 309,
+   "before": "f137_TIMING = 0L;",
+   "after": "/* f137_TIMING = 0L; */",
+   "verdict": "equivalent",
+   "reason": "drops TIMING = 0 at start: TIMING is only ever stored, never read",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "2f108d9eaa",
+   "op": "BDM",
+   "line": 481,
+   "before": "f121_WS_ACCOUNT_TOTAL = Cobol.zoned(f121_WS_ACCOUNT_TOTAL.add(t1), 11, 2, true, false, CS);",
+   "after": "f121_WS_ACCOUNT_TOTAL = Cobol.zoned(f121_WS_ACCOUNT_TOTAL.subtract(t1), 11, 2, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the end-of-file arm's ADD to WS-ACCOUNT-TOTAL: the loop ends after that arm and the account total is not written again",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "69bab7659f",
+   "op": "CON",
+   "line": 565,
+   "before": "return 2;",
+   "after": "return 3;",
+   "verdict": "equivalent",
+   "reason": "0550-DATEPARM-READ's next-paragraph number: it is only run by perform(1, 1), which returns at its thru paragraph without using the number",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "0485cb1649",
+   "op": "CON",
+   "line": 680,
+   "before": "f117_WS_LINE_COUNTER = Cobol.packed(f117_WS_LINE_COUNTER.add(t13), 9, 0, false, false, CS);",
+   "after": "f117_WS_LINE_COUNTER = Cobol.packed(f117_WS_LINE_COUNTER.add(t13), 9, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-LINE-COUNTER keeps 8 integer digits instead of 9 on this ADD: it is read only as MOD(counter, 20), and 10**8 is a multiple of 20",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "569eb90b72",
+   "op": "AOR",
+   "line": 771,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f67_TRANSACTION_DETAIL_REPORT.storage(), f67_TRANSACTION_DETAIL_REPORT.offset() + 0, 16, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f67_TRANSACTION_DETAIL_REPORT.storage(), f67_TRANSACTION_DETAIL_REPORT.offset() - 0, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "1120-WRITE-DETAIL's INITIALIZE of the category code: the field offset + 0 becomes offset - 0, the same offset",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "259b0ed1e3",
+   "op": "DEL",
+   "line": 775,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f67_TRANSACTION_DETAIL_REPORT.storage(), f67_TRANSACTION_DETAIL_REPORT.offset() + 48, 4, 0, false, false, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f67_TRANSACTION_DETAIL_REPORT.storage(), f67_TRANSACTION_DETAIL_REPORT.offset() + 48, 4, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "drops MOVE ZEROS to the detail line's category code: MOVE TRAN-CAT-CD overwrites the whole item before the line is written",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "50896b538b",
+   "op": "DEL",
+   "line": 776,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f67_TRANSACTION_DETAIL_REPORT.storage(), f67_TRANSACTION_DETAIL_REPORT.offset() + 53, 29, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f67_TRANSACTION_DETAIL_REPORT.storage(), f67_TRANSACTION_DETAIL_REPORT.offset() + 53, 29, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "drops MOVE SPACES to the detail line's category description: the next MOVE overwrites the whole item",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "b67a21fb27",
+   "op": "CON",
+   "line": 801,
+   "before": "f117_WS_LINE_COUNTER = Cobol.packed(f117_WS_LINE_COUNTER.add(t26), 9, 0, false, false, CS);",
+   "after": "f117_WS_LINE_COUNTER = Cobol.packed(f117_WS_LINE_COUNTER.add(t26), 10, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-LINE-COUNTER keeps 10 digits instead of 9 on this ADD: it is read only as MOD(counter, 20), and 10**9 is a multiple of 20",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "4bff84de81",
+   "op": "LIT",
+   "line": 875,
+   "before": "String st30 = XREF_FILE.open(\"INPUT\");",
+   "after": "String st30 = XREF_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "the mode string of CARDXREF's OPEN: DetFiles.Indexed.open does not read it",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "977254d28d",
+   "op": "CON",
+   "line": 992,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "PERFORM 9999-ABEND-PROGRAM with a later thru paragraph: 9999 always abends, so the thru end is never reached",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "7baf3d1ad9",
+   "op": "DEL",
+   "line": 1046,
+   "before": "Cobol.move(st36, f57_TRANCATG_STATUS, CS);",
+   "after": "/* Cobol.move(st36, f57_TRANCATG_STATUS, CS); */",
+   "verdict": "equivalent",
+   "reason": "drops the MOVE of the READ status to TRANCATG-STATUS: the item is read only after an OPEN or CLOSE, each of which moves its own status first",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "2ed9ea8c52",
+   "op": "BDM",
+   "line": 1067,
+   "before": "BigDecimal v37 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v37 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "9000-TRANFILE-CLOSE: x.add(ZERO) becomes x.subtract(ZERO), the same value",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "7769d71caa",
+   "op": "BDM",
+   "line": 1079,
+   "before": "BigDecimal v41 = D12.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v41 = D12.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "9000-TRANFILE-CLOSE: x.add(ZERO) becomes x.subtract(ZERO), the same value",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "12f037cdbf",
+   "op": "BDM",
+   "line": 1102,
+   "before": "BigDecimal v42 = D8.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v42 = D8.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "9100-REPTFILE-CLOSE: x.add(ZERO) becomes x.subtract(ZERO), the same value",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "76459c00ed",
+   "op": "BDM",
+   "line": 1114,
+   "before": "BigDecimal v46 = D12.add(BigDecimal.ZERO);",
+   "after": "BigDecimal v46 = D12.subtract(BigDecimal.ZERO);",
+   "verdict": "equivalent",
+   "reason": "9100-REPTFILE-CLOSE: x.add(ZERO) becomes x.subtract(ZERO), the same value",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "0bb48d5a24",
+   "op": "DEL",
+   "line": 1137,
+   "before": "f134_APPL_RESULT = 8L;",
+   "after": "/* f134_APPL_RESULT = 8L; */",
+   "verdict": "equivalent",
+   "reason": "MOVE 8 TO APPL-RESULT in 9200-CARDXREF-CLOSE: both arms after the CLOSE move a new value to APPL-RESULT before it is read",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "88e081e19b",
+   "op": "DEL",
+   "line": 1201,
+   "before": "f134_APPL_RESULT = 8L;",
+   "after": "/* f134_APPL_RESULT = 8L; */",
+   "verdict": "equivalent",
+   "reason": "MOVE 8 TO APPL-RESULT in 9400-TRANCATG-CLOSE: both arms after the CLOSE move a new value to APPL-RESULT before it is read",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "4c5c2d9fb7",
+   "op": "DEL",
+   "line": 1233,
+   "before": "f134_APPL_RESULT = 8L;",
+   "after": "/* f134_APPL_RESULT = 8L; */",
+   "verdict": "equivalent",
+   "reason": "MOVE 8 TO APPL-RESULT in 9500-DATEPARM-CLOSE: both arms after the CLOSE move a new value to APPL-RESULT before it is read",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  },
+  {
+   "id": "98ab66faa5",
+   "op": "LIT",
+   "line": 1271,
+   "before": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f136_ABCODE).intValue(), \"CEE3ABD\");",
+   "after": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f136_ABCODE).intValue(), \"XEE3ABD\");",
+   "verdict": "equivalent",
+   "reason": "the text argument of 9999-ABEND-PROGRAM's abend is only the Java exception's message; the step still ends with user code U0999",
+   "tried": [
+    "category-first-read-error",
+    "category-not-found-later",
+    "category-status-21",
+    "tranfile-status-90",
+    "type-first-read-error",
+    "type-status-21",
+    "xref-first-read-error",
+    "xref-status-21",
+    "xref-status-24"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCFKB",
+ "program_source": "cases/condition-handling/hc-send-map-freekb/src/HCFKB.cbl",
+ "copy_dirs": [
+  "cases/condition-handling/hc-send-map-freekb/copy"
+ ],
+ "transid": "HC43",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {
+  "HCFA": {
+   "copybook": "cases/condition-handling/hc-send-map-freekb/copy/HCFSET.cpy",
+   "input": "HCFAI",
+   "output": "HCFAO"
+  },
+  "HCFB": {
+   "copybook": "cases/condition-handling/hc-send-map-freekb/copy/HCFSET.cpy",
+   "input": "HCFBI",
+   "output": "HCFBO"
+  }
+ },
+ "maps": {
+  "HCFA": {
+   "mapset": "HCFSET"
+  },
+  "HCFB": {
+   "mapset": "HCFSET"
+  }
+ },
+ "notes": "cics-crucible condition-handling / hc-send-map-freekb (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): SEND MAP FREEKB is logged only when the program wrote it, plus a mode no WHEN names. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "mode-a",
+   "commarea": null,
+   "terminal": "HC43 A",
+   "why": "ERASE FREEKB"
+  },
+  {
+   "name": "mode-b",
+   "commarea": null,
+   "terminal": "HC43 B",
+   "why": "ERASE ALARM FREEKB"
+  },
+  {
+   "name": "mode-c",
+   "commarea": null,
+   "terminal": "HC43 C",
+   "why": "DATAONLY FREEKB"
+  },
+  {
+   "name": "mode-d",
+   "commarea": null,
+   "terminal": "HC43 D",
+   "why": "MAPONLY ERASE FREEKB"
+  },
+  {
+   "name": "mode-e",
+   "commarea": null,
+   "terminal": "HC43 E",
+   "why": "ERASE only, no FREEKB"
+  },
+  {
+   "name": "mode-f",
+   "commarea": null,
+   "terminal": "HC43 F",
+   "why": "the map's CTRL=(FREEKB) is not a send option"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC43 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

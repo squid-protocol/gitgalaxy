@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -24,6 +24,18 @@
    ]
   },
   {
+   "id": "c6f4ac7e32",
+   "op": "LIT",
+   "line": 116,
+   "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "verdict": "equivalent",
+   "reason": "LIT at Java line 116: every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
    "id": "8226d4f385",
    "op": "CON",
    "line": 217,
@@ -33,6 +45,30 @@
    "reason": "f226_EIBCALEN is only stored into: bytes 24..27 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a9015be8b5",
+   "op": "CON",
+   "line": 218,
+   "before": "private final Field f260_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f260_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "CON at Java line 218: field_observability: dead window: no reachable statement or runtime reader reads EIBDATE or bytes 4-11 of DFHEIBLK",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "daf332a29e",
+   "op": "CON",
+   "line": 218,
+   "before": "private final Field f260_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f260_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);",
+   "verdict": "equivalent",
+   "reason": "CON at Java line 218: field_observability: dead window: no reachable statement or runtime reader reads EIBDATE or bytes 4-11 of DFHEIBLK",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -72,6 +108,30 @@
    ]
   },
   {
+   "id": "0ebe113c40",
+   "op": "DEL",
+   "line": 452,
+   "before": "f100_MQRC_NONE = 0L;",
+   "after": "/* f100_MQRC_NONE = 0L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 452: every read of f100_MQRC_NONE follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f434d459f8",
+   "op": "DEL",
+   "line": 461,
+   "before": "f109_MQRC_INT_ATTR_COUNT_TOO_SMALL = 2022L;",
+   "after": "/* f109_MQRC_INT_ATTR_COUNT_TOO_SMALL = 2022L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 461: every read of f109_MQRC_INT_ATTR_COUNT_TOO_SMALL follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "6766d3010b",
    "op": "DEL",
    "line": 476,
@@ -79,6 +139,18 @@
    "after": "/* f138_MQMT_DATAGRAM = 8L; */",
    "verdict": "equivalent",
    "reason": "every read of f138_MQMT_DATAGRAM follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "2aa66f8fdd",
+   "op": "DEL",
+   "line": 515,
+   "before": "f163_MQMT_REQUEST = 1L;",
+   "after": "/* f163_MQMT_REQUEST = 1L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 515: every read of f163_MQMT_REQUEST follows a top-level store of it in its own method; the initial value is never read",
    "tried": [
     "store-dominates-read"
    ]
@@ -168,6 +240,18 @@
    ]
   },
   {
+   "id": "2fd7a506c9",
+   "op": "DEL",
+   "line": 528,
+   "before": "f176_MQIA_CURRENT_Q_DEPTH = 3L;",
+   "after": "/* f176_MQIA_CURRENT_Q_DEPTH = 3L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 528: every read of f176_MQIA_CURRENT_Q_DEPTH follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "86e25acbf6",
    "op": "DEL",
    "line": 533,
@@ -177,6 +261,102 @@
    "reason": "local calen at line 533 is overwritten at line 535 before any read (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "60145f0c70",
+   "op": "AOR",
+   "line": 575,
+   "before": "Cobol.store(f260_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f260_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "AOR at Java line 575: f260_EIBDATE is only stored into and no read EIB item shares its bytes",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "8976143284",
+   "op": "AOR",
+   "line": 575,
+   "before": "Cobol.store(f260_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f260_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "AOR at Java line 575: f260_EIBDATE is only stored into and no read EIB item shares its bytes",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a2615ee956",
+   "op": "AOR",
+   "line": 575,
+   "before": "Cobol.store(f260_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f260_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "AOR at Java line 575: f260_EIBDATE is only stored into and no read EIB item shares its bytes",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "08a42c3332",
+   "op": "AOR",
+   "line": 576,
+   "before": "Cobol.store(f259_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f259_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "AOR at Java line 576: f259_EIBTIME is only stored into and no read EIB item shares its bytes",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "1519920a40",
+   "op": "AOR",
+   "line": 576,
+   "before": "Cobol.store(f259_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f259_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "AOR at Java line 576: f259_EIBTIME is only stored into and no read EIB item shares its bytes",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d2f9dd382e",
+   "op": "AOR",
+   "line": 576,
+   "before": "Cobol.store(f259_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f259_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "AOR at Java line 576: f259_EIBTIME is only stored into and no read EIB item shares its bytes",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fc9f2688de",
+   "op": "AOR",
+   "line": 576,
+   "before": "Cobol.store(f259_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f259_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "AOR at Java line 576: f259_EIBTIME is only stored into and no read EIB item shares its bytes",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "96f2eca4a6",
+   "op": "DEL",
+   "line": 587,
+   "before": "calen = DetCics.eibCalen(task, 873);",
+   "after": "/* calen = DetCics.eibCalen(task, 873); */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 587: calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen",
+   "tried": [
+    "eib-calen-unread"
    ]
   },
   {

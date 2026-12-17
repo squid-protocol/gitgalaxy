@@ -163,9 +163,7 @@ id = "IMP-SH-015"
 kind = "import"
 title = "source line inside a here-document"
 decoy = "string"
-status = "gap"
-issue = 10717
-observed = ["main.sh -> lib.sh"]
+status = "supported"
 expect = []
 [case.files]
 "main.sh" = "cat <<'END'\nsource lib.sh\nEND\n"

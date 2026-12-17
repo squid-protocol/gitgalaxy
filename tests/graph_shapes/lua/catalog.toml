@@ -77,10 +77,8 @@ id = "IMP-LUA-007"
 kind = "import"
 title = "a require in a string"
 decoy = "string"
-status = "gap"
-issue = 10717
+status = "supported"
 expect = []
-observed = ["app.lua -> util/helper.lua"]
 [case.files]
 "app.lua" = "local s = \"require('util.helper')\"\nreturn s\n"
 "util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"

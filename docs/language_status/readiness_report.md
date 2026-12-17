@@ -13,8 +13,8 @@ the charter in `definition_of_done.md`. Counts only; a level is an evidence leve
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 36 |
-| L5 mutants accounted for | 6 |
+| L4 branch coverage | 26 |
+| L5 mutants accounted for | 16 |
 
 - translated whole: 42 / 44 (95%); with holes: 2; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -297,45 +297,40 @@ era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 
 | level | programs at exactly this level |
 |---|---|
-| L0 inventoried | 1 |
+| L0 inventoried | 0 |
 | L1 translated whole | 0 |
-| L2 executed equivalent | 0 |
-| L3 paragraph coverage | 3 |
-| L4 branch coverage | 25 |
+| L2 executed equivalent | 1 |
+| L3 paragraph coverage | 2 |
+| L4 branch coverage | 26 |
 | L5 mutants accounted for | 0 |
 
-- translated whole: 28 / 29 (97%); with holes: 0; refused: 1
+- translated whole: 29 / 29 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
-- executed equivalent (L2 and above): 28 / 29
+- executed equivalent (L2 and above): 29 / 29
 - charter bars for L3 / L4: paragraphs 100.0%, branches 100.0%
-
-Refused whole, by reason:
-
-- 1 x missing copybook LGCMAREA
 
 Era evidence (programs by latest era a tell reaches):
 
 era 0: 0, era 1: 2, era 2: 24, era 3: 0, era 4: 3, era none: 0
 
-### Rules to land (1 gap classes; top 1, the `cics_census.py blockers` order)
+### Rules to land (0 gap classes; top 0, the `cics_census.py blockers` order)
 
 | rank | rule (gap class) | makes whole alone | one rule away | touched | era mix of the alone-set |
 |---|---|---|---|---|---|
-| 1 | missing copybook LGCMAREA (refuses the whole program: upper bound) | 1 | 0 | 1 | era 2: 1 |
 
-### Proof blockers (28 programs translated whole, 25 with no proof gap; top 3 of 3 classes, `proof_blockers.py` statistics)
+### Proof blockers (29 programs translated whole, 26 with no proof gap; top 3 of 3 classes, `proof_blockers.py` statistics)
 
 | rank | what stops the proof | alone | one gap away | touched |
 |---|---|---|---|---|
 | 1 | coverage: branch outcomes below the bar | 1 | 0 | 1 |
-| 2 | held below LN (evidence policy section N, callee holes, #N; #N): it LINKs HCMNBAN and HCMNBUN, which the estat | 1 | 0 | 1 |
-| 3 | held below LN (evidence policy sections N and N; owner, N-N-N, #N): HCPNBUN, which it LINKs, LINKs LGUCDBN and | 1 | 0 | 1 |
+| 2 | coverage: not measured | 1 | 0 | 1 |
+| 3 | held below LN (evidence policy section N, callee holes, #N; #N): it LINKs HCMNBAN and HCMNBUN, which the estat | 1 | 0 | 1 |
 
 ### Missing inputs
 
 - assumed options awaiting customer confirmation: 15
 - by estate_intake checklist section: 2: 11, 3: 3, 5: 1
-- missing copybooks: LGCMAREA (1)
+- missing copybooks: none
 
 ### Oracle caveats the estate relies on (upper bound where a program's reach is unmeasured)
 

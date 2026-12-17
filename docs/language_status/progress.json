@@ -1,5 +1,5 @@
 {
- "commit": "8be4296fe",
+ "commit": "0ba4189e3",
  "components": {
   "capabilities": {
    "groups": [
@@ -723,12 +723,12 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 5933,
-     "closed": 6,
-     "closed_caught": 1078,
-     "closed_survived": 712,
+     "caught": 5941,
+     "closed": 16,
+     "closed_caught": 3180,
+     "closed_survived": 2108,
      "equivalent": 2408,
-     "l5": 6,
+     "l5": 16,
      "measured": 25,
      "mutants": 28803,
      "programs": 44,
@@ -736,7 +736,7 @@
      "ready": 0,
      "sampled": 11671,
      "sampled_pct": 40.5,
-     "survived": 5314,
+     "survived": 5306,
      "unreachable": 244
     },
     "cics-async-api-credit-card-application-example": {
@@ -844,12 +844,12 @@
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 6265,
-     "closed": 13,
-     "closed_caught": 1301,
-     "closed_survived": 1421,
+     "caught": 6269,
+     "closed": 14,
+     "closed_caught": 1364,
+     "closed_survived": 1484,
      "equivalent": 4427,
-     "l5": 13,
+     "l5": 14,
      "measured": 69,
      "mutants": 32796,
      "programs": 139,
@@ -857,17 +857,17 @@
      "ready": 0,
      "sampled": 19888,
      "sampled_pct": 60.6,
-     "survived": 13421,
+     "survived": 13417,
      "unreachable": 365
     }
    },
    "total": {
-    "caught": 16525,
-    "closed": 29,
-    "closed_caught": 5460,
-    "closed_survived": 5954,
+    "caught": 16533,
+    "closed": 39,
+    "closed_caught": 7562,
+    "closed_survived": 7350,
     "equivalent": 8402,
-    "l5": 29,
+    "l5": 39,
     "measured": 75,
     "mutants": 92212,
     "programs": 158,
@@ -875,7 +875,7 @@
     "ready": 0,
     "sampled": 36588,
     "sampled_pct": 39.7,
-    "survived": 19169,
+    "survived": 19161,
     "unreachable": 1501
    }
   },
@@ -889,7 +889,7 @@
   },
   "translator": {
    "of": 158,
-   "whole": 154
+   "whole": 155
   }
  },
  "eras": {
@@ -904,7 +904,7 @@
    "programs": 11
   },
   "2": {
-   "l2_plus": 93,
+   "l2_plus": 94,
    "l4_plus": 93,
    "programs": 94
   },
@@ -915,7 +915,7 @@
   },
   "4": {
    "l2_plus": 23,
-   "l4_plus": 20,
+   "l4_plus": 21,
    "programs": 24
   },
   "none": {
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T10:21:34Z",
+  "as_of": "2026-12-17T10:38:58Z",
   "core": {
    "closed": 285,
    "open": 17,
@@ -1605,14 +1605,6 @@
    },
    {
     "estate": "example-health-apis",
-    "issue": null,
-    "kind": "open",
-    "level": "L3",
-    "program": "HCPRESTW",
-    "why": "21 of 21 branch outcomes run (100.0%); L4 needs all"
-   },
-   {
-    "estate": "example-health-apis",
     "issue": "#11192",
     "kind": "clone_defect",
     "level": "L3",
@@ -1623,9 +1615,9 @@
     "estate": "example-health-apis",
     "issue": null,
     "kind": "open",
-    "level": "L0",
+    "level": "L2",
     "program": "HCP1BU01",
-    "why": "translated whole (refused whole by the translator)"
+    "why": "paragraph coverage >= 100.0 (coverage not measured for a LINKed program: the case's coverage is its main program's)"
    }
   ],
   "estates": {
@@ -1634,14 +1626,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 6,
+    "l5": 16,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 36,
-     "L5": 6
+     "L4": 26,
+     "L5": 16
     },
     "netted": {
      "infeasible_netted": 157,
@@ -2170,17 +2162,17 @@
     "translated_whole": 5
    },
    "example-health-apis": {
-    "l2_plus": 28,
-    "l2_plus_pct": 96.6,
-    "l4_plus": 25,
-    "l4_plus_pct": 86.2,
+    "l2_plus": 29,
+    "l2_plus_pct": 100.0,
+    "l4_plus": 26,
+    "l4_plus_pct": 89.7,
     "l5": 0,
     "levels": {
-     "L0": 1,
+     "L0": 0,
      "L1": 0,
-     "L2": 0,
-     "L3": 3,
-     "L4": 25,
+     "L2": 1,
+     "L3": 2,
+     "L4": 26,
      "L5": 0
     },
     "netted": {
@@ -2243,7 +2235,7 @@
      "s2_without_s1": [],
      "wired_jobs": []
     },
-    "translated_whole": 28
+    "translated_whole": 29
    },
    "zecs": {
     "l2_plus": 7,
@@ -2323,42 +2315,42 @@
   },
   "test_estates": {
    "cics-crucible": {
-    "l2_plus": 85,
-    "l2_plus_pct": 61.2,
-    "l4_plus": 85,
-    "l4_plus_pct": 61.2,
-    "l5": 13,
+    "l2_plus": 136,
+    "l2_plus_pct": 97.8,
+    "l4_plus": 135,
+    "l4_plus_pct": 97.1,
+    "l5": 14,
     "levels": {
-     "L0": 3,
-     "L1": 51,
+     "L0": 2,
+     "L1": 1,
      "L2": 0,
-     "L3": 0,
-     "L4": 72,
-     "L5": 13
+     "L3": 1,
+     "L4": 121,
+     "L5": 14
     },
     "netted": {
-     "infeasible_netted": 23,
+     "infeasible_netted": 25,
      "practically_unreachable": 0,
      "undefined_by_ibm": 0
     },
     "programs": 139,
     "stale": 0,
-    "translated_whole": 136
+    "translated_whole": 137
    }
   },
   "total": {
-   "l2_plus": 154,
-   "l2_plus_pct": 97.5,
-   "l4_plus": 151,
-   "l4_plus_pct": 95.6,
-   "l5": 29,
+   "l2_plus": 155,
+   "l2_plus_pct": 98.1,
+   "l4_plus": 152,
+   "l4_plus_pct": 96.2,
+   "l5": 39,
    "levels": {
-    "L0": 4,
+    "L0": 3,
     "L1": 0,
-    "L2": 0,
-    "L3": 3,
-    "L4": 122,
-    "L5": 29
+    "L2": 1,
+    "L3": 2,
+    "L4": 113,
+    "L5": 39
    },
    "netted": {
     "infeasible_netted": 501,
@@ -2377,7 +2369,7 @@
     "program_lines": 82505
    },
    "stale": 0,
-   "translated_whole": 154,
+   "translated_whole": 155,
    "unreachable": {
     "count": 3,
     "kinds": {

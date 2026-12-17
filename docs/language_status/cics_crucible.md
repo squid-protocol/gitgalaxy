@@ -12,11 +12,11 @@ Every cell that does not pass is ledgered in `tests/cics_crucible/baseline.json`
 |---|---|---|---|---|
 | engine-facts | 93 | 1 | 0 | 94 |
 | forge-compile | 94 | 0 | 0 | 94 |
-| cobol-stub | 260 | 7 | 13 | 280 |
+| cobol-stub | 262 | 7 | 11 | 280 |
 | java | 0 | 269 | 11 | 280 |
 | java-ported | 90 | 179 | 11 | 280 |
 | java-facade | 87 | 182 | 11 | 280 |
-| **all** | **624** | **638** | **46** | **1308** |
+| **all** | **626** | **638** | **44** | **1308** |
 
 ## By trap and case
 
@@ -51,7 +51,7 @@ Pass counts per side (scenario sides: passing / scenarios).
 | condition-handling | `hc-deedit-uctranst` | pass | pass | 3 / 3 | 0 / 3 | 0 / 3 | 0 / 3 |
 | condition-handling | `hc-delay` | pass | pass | 1 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
 | condition-handling | `hc-delay-range` | pass | pass | 2 / 2 | 0 / 2 | 0 / 2 | 0 / 2 |
-| condition-handling | `hc-document` | pass | pass | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
+| condition-handling | `hc-document` | pass | pass | 1 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
 | condition-handling | `hc-document-dataonly` | pass | pass | 1 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
 | condition-handling | `hc-enq-deq` | pass | pass | 1 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
 | condition-handling | `hc-enq-scope` | pass | pass | 1 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
@@ -104,7 +104,7 @@ Pass counts per side (scenario sides: passing / scenarios).
 | ghost-tasks | `gt-web-parse-url` | pass | pass | 3 / 3 | 0 / 3 | 3 / 3 | 3 / 3 |
 | ghost-tasks | `gt-web-query-form` | pass | pass | 2 / 2 | 0 / 2 | 0 / 2 | 0 / 2 |
 | ghost-tasks | `gt-web-receive-set` | pass | pass | 1 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
-| ghost-tasks | `gt-web-send-doctoken` | pass | pass | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
+| ghost-tasks | `gt-web-send-doctoken` | pass | pass | 1 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
 | ghost-tasks | `gt-web-send-notfnd` | pass | pass | 1 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
 | ghost-tasks | `gt-web-server-receive` | pass | pass | 4 / 4 | 0 / 4 | 4 / 4 | 4 / 4 |
 | ghost-tasks | `gt-web-server-send` | pass | pass | 1 / 1 | 0 / 1 | 1 / 1 | 1 / 1 |
@@ -183,6 +183,7 @@ Each cobol-stub scenario runs the COBOL compiled with `-ftraceall` (tests/tools/
 | `gt-web-query-form` | GTWFRM | 1 | 2/2 | 4/6 | 0/0 | 0 | proven on 0 scenarios, covering 0/2 paragraphs and 0/6 branches |
 | `gt-web-query-form` | GTWQRY | 1 | 2/2 | 4/6 | 0/0 | 0 | proven on 0 scenarios, covering 0/2 paragraphs and 0/6 branches |
 | `gt-web-receive-set` | GTWRSET | 1 | 1/1 | 2/2 | 0/0 | 0 | proven on 0 scenarios, covering 0/1 paragraphs and 0/2 branches |
+| `gt-web-send-doctoken` | GTWDOCS | 1 | 1/1 | 6/6 | 0/0 | 0 | proven on 0 scenarios, covering 0/1 paragraphs and 0/6 branches |
 | `gt-web-send-notfnd` | GTWNFS | 1 | 1/1 | 4/4 | 0/0 | 0 | proven on 0 scenarios, covering 0/1 paragraphs and 0/4 branches |
 | `gt-web-server-receive` | GTWRECV | 4 | 1/1 | 4/6 | 0/0 | 0 | proven on 4 scenarios, covering 1/1 paragraphs and 4/6 branches |
 | `gt-web-server-send` | GTWSEND | 1 | 1/1 | 5/7 | 0/0 | 0 | proven on 1 scenario, covering 1/1 paragraphs and 5/7 branches |
@@ -203,6 +204,7 @@ Each cobol-stub scenario runs the COBOL compiled with `-ftraceall` (tests/tools/
 | `hc-deedit-uctranst` | HCDEED | 3 | 7/7 | 3/4 | 0/0 | 0 | proven on 0 scenarios, covering 0/7 paragraphs and 0/4 branches |
 | `hc-delay` | HCDLAY | 1 | 2/2 | 0/0 | 0/0 | 0 | proven on 0 scenarios, covering 0/2 paragraphs and 0/0 branches |
 | `hc-delay-range` | HCDLRG | 2 | 5/5 | 2/3 | 0/0 | 0 | proven on 0 scenarios, covering 0/5 paragraphs and 0/3 branches |
+| `hc-document` | HCDOCU | 1 | 3/3 | 0/0 | 0/0 | 0 | proven on 0 scenarios, covering 0/3 paragraphs and 0/0 branches |
 | `hc-document-dataonly` | HCDOCD | 1 | 3/3 | 0/0 | 0/0 | 0 | proven on 0 scenarios, covering 0/3 paragraphs and 0/0 branches |
 | `hc-enq-deq` | HCENQD | 1 | 2/2 | 0/0 | 0/0 | 0 | proven on 0 scenarios, covering 0/2 paragraphs and 0/0 branches |
 | `hc-enq-scope` | HCENQS | 1 | 2/2 | 0/0 | 0/0 | 0 | proven on 0 scenarios, covering 0/2 paragraphs and 0/0 branches |
@@ -550,16 +552,15 @@ Each item is a scenario to propose: a crucible PR adds it with a hand-written, d
 
 Each missing feature belongs to a piece of harness work (below: the features themselves). A cell is *unlocked* when every piece its features need is done: it then gets a pass or fail verdict rather than `unsupported`. **needs** counts the cells that do not pass and need the piece, **alone** the unsupported cells it unlocks by itself, and **cumulative** the unsupported cells unlocked by it and every row above it (rows are chosen greedily).
 
-### cobol-stub (13 unsupported)
+### cobol-stub (11 unsupported)
 
 | # | harness work | needs | alone | cumulative |
 |---|---|---|---|---|
-| 1 | DOCUMENT RETRIEVE | 2 | 2 | 2 |
-| 2 | a parent that waits (DELAY or FETCH) with a RUN child (dispatch at the wait is not modelled, X18) | 11 | 0 | 2 |
-| 3 | FETCH NOSUSPEND (no child schedule is not modelled, X18) | 3 | 0 | 5 |
-| 4 | a waiting FETCH (child dispatch at a wait is not modelled, X18) | 8 | 0 | 5 |
-| 5 | FREE CHILD (no child schedule is modelled, X18) | 5 | 0 | 10 |
-| 6 | RUN CHANNEL (the channel copy handed to the task is not modelled, X18) | 3 | 0 | 13 |
+| 1 | a parent that waits (DELAY or FETCH) with a RUN child (dispatch at the wait is not modelled, X18) | 11 | 0 | 0 |
+| 2 | FETCH NOSUSPEND (no child schedule is not modelled, X18) | 3 | 0 | 3 |
+| 3 | a waiting FETCH (child dispatch at a wait is not modelled, X18) | 8 | 0 | 3 |
+| 4 | FREE CHILD (no child schedule is modelled, X18) | 5 | 0 | 8 |
+| 5 | RUN CHANNEL (the channel copy handed to the task is not modelled, X18) | 3 | 0 | 11 |
 
 ### java (11 unsupported)
 
@@ -616,7 +617,6 @@ Each feature a cell needs that its side does not model (`translator:` the COBOL 
 | scheduler: FREE CHILD (no child schedule is modelled, X18) | 5 | FREE CHILD (no child schedule is modelled, X18) |
 | scheduler: FETCH NOSUSPEND (no child schedule is not modelled, X18) | 3 | FETCH NOSUSPEND (no child schedule is not modelled, X18) |
 | scheduler: RUN CHANNEL (the channel copy handed to the task is not modelled, X18) | 3 | RUN CHANNEL (the channel copy handed to the task is not modelled, X18) |
-| translator: DOCUMENT RETRIEVE | 2 | DOCUMENT RETRIEVE |
 
 ### java
 
@@ -880,7 +880,6 @@ Each feature a cell needs that its side does not model (`translator:` the COBOL 
 | `gt-web-receive-set/receive/java` | fail | task 1 (GT87) event 1: WEB-RECEIVE expected, the side recorded no further event |
 | `gt-web-receive-set/receive/java-facade` | fail | no port of any of its programs |
 | `gt-web-receive-set/receive/java-ported` | fail | no port of any of its programs |
-| `gt-web-send-doctoken/send/cobol-stub` | unsupported | translator: DOCUMENT RETRIEVE |
 | `gt-web-send-doctoken/send/java` | fail | task 1 (GT88) event 1: WEB-SEND expected, the side recorded no further event |
 | `gt-web-send-doctoken/send/java-facade` | fail | no port of any of its programs |
 | `gt-web-send-doctoken/send/java-ported` | fail | no port of any of its programs |
@@ -975,7 +974,6 @@ Each feature a cell needs that its side does not model (`translator:` the COBOL 
 | `hc-document-dataonly/dataonly/java` | fail | task 1 (HC89) event 1: WRITEQ-TS expected, the side recorded no further event |
 | `hc-document-dataonly/dataonly/java-facade` | fail | no port of any of its programs |
 | `hc-document-dataonly/dataonly/java-ported` | fail | no port of any of its programs |
-| `hc-document/valid-forms/cobol-stub` | unsupported | translator: DOCUMENT RETRIEVE |
 | `hc-document/valid-forms/java` | fail | task 1 (HC95) event 1: WRITEQ-TS expected, the side recorded no further event |
 | `hc-document/valid-forms/java-facade` | fail | no port of any of its programs |
 | `hc-document/valid-forms/java-ported` | fail | no port of any of its programs |

@@ -2823,7 +2823,7 @@
     "doc": "cics-apr",
     "section": "DOCUMENT CREATE, DOCUMENT RETRIEVE"
    },
-   "ibm_note": "IBM (CICS TS 6 API Reference, DOCUMENT CREATE / DOCUMENT RETRIEVE, local manual text). MATCHED: a negative LENGTH is LENGERR with RESP2 1. The remaining behaviour (the stored form of the text, the template symbol list) is not stated to the depth the rule models, so the rule stays ASSUMED. No DIFFERS is claimed. Declared in X33",
+   "ibm_note": "IBM (CICS TS 6 API Reference, DOCUMENT CREATE / DOCUMENT RETRIEVE, local manual text). MATCHED: a negative LENGTH is LENGERR with RESP2 1. The remaining behaviour (the stored form of the text, the template symbol list) is not stated to the depth the rule models, so the rule stays ASSUMED. No DIFFERS is claimed. Also ASSUMED (#8330, owner ruling 2026-12-17): a RETRIEVE without DATAONLY answers as with it; IBM says the data then carries control information and lays out neither its form nor its size, taken here as zero bytes. Declared in X33",
    "options": [],
    "features": [
     "cics_commands: DOCUMENT CREATE",

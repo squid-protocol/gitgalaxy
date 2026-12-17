@@ -1,0 +1,17 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCPGMT",
+  "program_source": "cases/condition-handling/hc-handle-pgmiderr/src/HCPGMT.cbl",
+  "copy_dirs": [],
+  "transid": "HP04",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "programs": [],
+  "notes": "cics-crucible condition-handling / hc-handle-pgmiderr, HCPGMT entered directly (the #7426 pattern): the LINK target of HCPGMI's HP04 task, run as the root program so its own coverage is measured (a LINKed callee is capped at L2, #4270). HP04 is the transaction that reaches it; HCPGMT reads no input. The oracle is GnuCOBOL plus the stub.",
+  "scenarios": [
+    {"name": "link-defined-callee", "commarea": null, "why": "no COMMAREA, as HCPGMI LINKs it: the program returns"}
+  ]
+}

@@ -7,6 +7,7 @@ refusal: #4447 / #4404). A handler call is never a silent no-op: it translates t
 
 from __future__ import annotations
 
+import base64
 import os
 import re
 import shutil
@@ -496,6 +497,7 @@ def test_a_refused_sibling_call_text_maps_to_exactly_one_entry(text, owner):
     assert [e["id"] for e in sm.classify(text, sm.load_map())] == [owner]
 
 
+@pytest.mark.slow(reason="#11114: translates epscsmrd and every sibling program of its source")
 def test_the_real_epscsmrd_resolves_every_sibling_call():
     """DBB epscsmrd.cbl itself (the only burned multi-program source): every CALL of a sibling program of the source
     reaches a service of its own (#11114; a sibling may still hold holes of its own)."""
@@ -536,6 +538,7 @@ def _real_epscsmrd(unit: str | None = None) -> list[str]:
     return r.stats["holes"]
 
 
+@pytest.mark.slow(reason="#11114: translates epscsmrd and every sibling program of its source")
 def test_the_real_epscsmrd_registration_translates_on_the_batch_lane():
     """The main program: SET TO ENTRY (line 304), SET TOKEN TO ADDRESS OF a LOCAL-STORAGE record (305), CEEHDLR with
     that POINTER (306) and CEEHDLU (310) translate onto the L8 model (#11114, ASSUMED)."""
@@ -550,6 +553,7 @@ def test_the_real_epscsmrd_handler_program_translates_whole():
     assert _real_epscsmrd("EPSCSMRF") == []
 
 
+@pytest.mark.slow(reason="#11114: translates epscsmrd and every sibling program of its source")
 def test_the_real_epscsmrd_soapfault_hole_is_owned_by_soap_only():
     """The CICS lane (a stub with `runTask(CicsTask)`, as the forge's has) on DBB epscsmrd.cbl: SEND-SOAP-FAULT's
     `EXEC CICS SOAPFAULT CREATE CLIENT FAULTSTRING ...` (line 276) is now modelled (register X84, ASSUMED, #6492),
@@ -1139,3 +1143,15 @@ public class Driver {
         check=True,
     ).stdout.splitlines()  # fmt: skip
     assert out == ["RAW=0,32", "SPACE=[ ]", "A=[A]", "WIDE=Hole"]
+
+
+def test_a_huge_uniform_storage_image_is_built_not_spelled_out():
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    huge = base64.b64encode(b"\x40" * (P.UNIFORM_IMAGE_FROM + 8)).decode("ascii")
+    decl = P._image_decl("s_X", huge)
+    assert f"String.valueOf((char) 0x40).repeat({P.UNIFORM_IMAGE_FROM + 8})" in decl and len(decl) < 300
+    # a small image, or a long one of more than one byte, stays the literal it was
+    for img in (b"\x40" * 64, b"\x00" + b"\x40" * P.UNIFORM_IMAGE_FROM):
+        decl = P._image_decl("s_X", base64.b64encode(img).decode("ascii"))
+        assert "Base64.getDecoder().decode(" in decl and ".repeat(" not in decl

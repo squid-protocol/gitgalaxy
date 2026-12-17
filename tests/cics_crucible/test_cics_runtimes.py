@@ -5203,6 +5203,62 @@ def test_the_stub_serves_the_stated_request(tmp_path):
         assert unstated.returncode == 98 and "HTTP request is not stated" in unstated.stdout, step
 
 
+# X38: WEB EXTRACT "Request line information not found" planned (NOTFND 13, RESP2 155): (plan line, steps, both answers).
+_X38_FAULT_PLANS = [
+    ("WEB-EXTRACT - 1 13 155", ["ext 20 - - - -", "ext 20 - - - -"], [True, False]),
+    ("WEB-EXTRACT - 2 13 155", ["ext 20 - - - -", "ext 20 - - - -", "ext 20 - - - -"], [False, True, False]),
+    ("WEB-EXTRACT - * 13 155", ["ext 20 10 - - -", "ext - - - - -"], [True, True]),
+]
+_X38_FAULT_REFUSED = "WEB EXTRACT with more than one condition at once (a planned fault and the operands')"
+
+
+@needs_cc
+def test_a_planned_web_extract_fault_writes_nothing(tmp_path):
+    """X38, IBM WEB EXTRACT Conditions: a planned NOTFND 155 answers RESP / RESP2 only, on the nth (or every) WEB EXTRACT;
+    with an operand condition at once it is refused."""
+    exe = _stub(tmp_path, _X38_MAIN)
+    req = tmp_path / "webreq.cfg"
+    req.write_text(_x38_cfg("full"), encoding="ascii")
+    env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(tmp_path), "GGCICS_WEBREQ": str(req)}
+    for plan, steps, fails in _X38_FAULT_PLANS:
+        (tmp_path / "faults.cfg").write_text(plan + "\n", encoding="ascii")
+        run = subprocess.run([str(exe), *steps], env=env, capture_output=True, text=True, check=True)  # noqa: S603
+        got = run.stdout.splitlines()
+        assert len(got) == len(fails), (plan, got)
+        for line, failed in zip(got, fails):
+            assert line == "ext 13/155" if failed else line.startswith("ext 0/0 "), (plan, got)
+    (tmp_path / "faults.cfg").write_text("WEB-EXTRACT - 1 13 155\n", encoding="ascii")
+    bad = subprocess.run([str(exe), "ext 0 - - - -"], env=env, capture_output=True, text=True, check=False)  # noqa: S603
+    assert bad.returncode == 98 and _X38_FAULT_REFUSED in bad.stdout, bad.stdout
+
+
+@needs_javac
+def test_cics_task_plans_a_web_extract_fault_as_the_stub_does(tmp_path):
+    """X38: CicsTask.webExtract answers the planned NOTFND 155 with no piece, and refuses what the stub refuses."""
+    helpers = """
+    static void ext(CicsTask t, Integer hostLength) {
+        CicsTask.WebExtracted r = t.webExtract(hostLength, 20, null, 10, null, 15, null, 30, null, 20);
+        System.out.println("ext " + r.resp() + "/" + r.resp2() + " " + r.host());
+    }
+    static CicsTask task(String plan) {
+        return new CicsTask("ZC01", "ENTER", null, null).withHttpRequest(new CicsTask.HttpRequest("HTTP", "hello", 80,
+                "GET", "HTTP/1.1", "/", "", java.util.List.of(), null, null)).withFaults(java.util.List.of(plan), null);
+    }
+"""
+    parts = []
+    for plan, _steps, fails in _X38_FAULT_PLANS:
+        parts.append(f'{{ CicsTask t = task("{plan}");\n' + "ext(t, 20);\n" * len(fails) + "}")
+    parts.append(
+        '{ CicsTask t = task("WEB-EXTRACT - 1 13 155"); try { ext(t, 0); }'
+        " catch (UnsupportedOperationException e) { System.out.println(e.getMessage()); } }"
+    )
+    out = _cics_task(tmp_path, "\n".join(parts) + "\n    }\n" + helpers + "\n    static void unused() {")
+    lines = out.splitlines()
+    want = ["ext 13/155 null" if f else "ext 0/0 hello" for _p, _s, fails in _X38_FAULT_PLANS for f in fails]
+    assert lines[:-1] == want
+    assert _X38_FAULT_REFUSED in lines[-1]
+
+
 def _x38_java(steps: list[str]) -> str:
     return "\n".join(f'step(t, "{st}");' for st in steps)
 

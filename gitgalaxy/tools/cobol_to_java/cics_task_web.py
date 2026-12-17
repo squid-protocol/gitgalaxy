@@ -519,7 +519,7 @@ WEB_SESSION_JAVA = """\
      *  VERSIONLEN not above zero. A query string the request does not have: length 0, the area left alone (ASSUMED: IBM
      *  does not say). Refused: no request stated, a piece longer than its length (LENGERR 4 / 6 / 8 / 29 / 30: what the
      *  length then holds is not stated), a METHODLENGTH or QUERYSTRLEN not above zero (no condition is listed), a length
-     *  past its area, two conditions at once. */
+     *  past its area, two conditions at once. A planned NOTFND 155 gives RESP / RESP2 only, no piece (ASSUMED). */
     public WebExtracted webExtract(Integer hostLength, int hostCap, Integer methodLength, int methodCap,
                                    Integer versionLength, int versionCap, Integer pathLength, int pathCap,
                                    Integer queryLength, int queryCap) {
@@ -544,6 +544,13 @@ WEB_SESSION_JAVA = """\
         }
         if (c.size() > 1) {
             throw refused("WEB EXTRACT with more than one condition at once");
+        }
+        int[] planned = root().injected("WEB-EXTRACT", "-"); // X38: counted on every WEB EXTRACT, as the stub
+        if (planned != null && !c.isEmpty()) {
+            throw refused("WEB EXTRACT with more than one condition at once (a planned fault and the operands')");
+        }
+        if (planned != null) {
+            return new WebExtracted(planned[0], planned[1], 0, null, -1, null, null, null, null);
         }
         if (c.size() == 1) {
             return new WebExtracted(c.get(0)[0], c.get(0)[1], 0, null, -1, null, null, null, null);

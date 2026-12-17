@@ -705,12 +705,14 @@ static void webreq_load(void) {
     webreq.loaded = 1;
 }
 
-/* GG-LEN HOSTLENGTH, GG-HOURS METHODLENGTH, GG-MINS VERSIONLEN, GG-SECS PATHLENGTH, GG-ITEM QUERYSTRLEN (each in; out: the
+/* A planned NOTFND 155 sets RESP / RESP2 only: nothing is written to an area, a length, SCHEME or REQUESTTYPE (ASSUMED, X38).
+ * GG-LEN HOSTLENGTH, GG-HOURS METHODLENGTH, GG-MINS VERSIONLEN, GG-SECS PATHLENGTH, GG-ITEM QUERYSTRLEN (each in; out: the
  * piece's length); GG-FLAGS names HOST METHOD VERSION PATH QUERY given; out: GG-NUM the port, GG-NAME1 the scheme. */
 int GGCWEXT(gg_cics *c, char *host, int hostcap, char *method, int methodcap, char *version, int versioncap, char *path,
             int pathcap, char *query, int querycap) {
     char flags[41];
     int hs, hm, hv, hp, hq, hl = c->len, ml = c->hours, vl = c->mins, pl = c->secs, ql = c->item, conds = 0;
+    int planned, fresp, fresp2;
     webreq_load();
     trim(c->flags, 40, flags);
     hs = strstr(flags, "HOST") != NULL;
@@ -727,7 +729,10 @@ int GGCWEXT(gg_cics *c, char *host, int hostcap, char *method, int methodcap, ch
     if (hp && pl <= 0) { c->resp = LENGERR; c->resp2 = 5; conds++; }
     if (hv && vl <= 0) { c->resp = LENGERR; c->resp2 = 7; conds++; }
     if (conds > 1) refuse("WEB EXTRACT with more than one condition at once");
-    if (conds == 1) return 0;
+    planned = injected("WEB-EXTRACT", "-", &fresp, &fresp2); /* X38: counted on every WEB EXTRACT, as CicsTask */
+    if (planned && conds) refuse("WEB EXTRACT with more than one condition at once (a planned fault and the operands')");
+    if (planned) { c->resp = fresp; c->resp2 = fresp2; }
+    if (planned || conds == 1) return 0;
     if ((hs && (int)strlen(webreq.host) > hl) || (hm && (int)strlen(webreq.method) > ml)
         || (hv && (int)strlen(webreq.version) > vl) || (hp && (int)strlen(webreq.path) > pl)
         || (hq && (int)strlen(webreq.query) > ql)) refuse("WEB EXTRACT piece longer than its length");

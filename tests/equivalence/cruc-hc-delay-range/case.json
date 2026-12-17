@@ -1,0 +1,18 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCDLRG",
+  "program_source": "cases/condition-handling/hc-delay-range/src/HCDLRG.cbl",
+  "copy_dirs": [],
+  "transid": "HCDR",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-delay-range (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): DELAY with each value out of IBM's range (register X78: INVREQ RESP2 4, 5, 6, 22) and at the top of each range, RESP and RESP2 written to TS queue HCLOG. The total delayed time is compared at task end. The mode is byte 6 of the terminal input. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {"name": "out-of-range", "commarea": null, "terminal": "HCDR B", "why": "eight DELAYs, each with one value out of range: INVREQ, not performed, RESP2 names the option"},
+    {"name": "top-of-range", "commarea": null, "terminal": "HCDR G", "why": "seven DELAYs, each at the top of its range: NORMAL, each one waited"},
+    {"name": "unknown-mode", "commarea": null, "terminal": "HCDR X", "why": "mode neither B nor G: no DELAY, DONE OK is sent"}
+  ]
+}

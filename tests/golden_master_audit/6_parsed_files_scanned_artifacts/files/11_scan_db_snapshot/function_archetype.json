@@ -53965,21 +53965,21 @@
         "pick_clang@15": "Defensive Guards"
       },
       "shell/serenity/ClassiCube__package.sh": {
-        "install@24": "Test Methods"
+        "install@24": "Interface Declarations"
       },
       "shell/serenity/FAudio__package.sh": {
-        "build@23": "Test Methods",
-        "configure@19": "Test Methods",
-        "install@27": "Test Methods"
+        "build@23": "State Mutators",
+        "configure@19": "Interface Declarations",
+        "install@27": "State Mutators"
       },
       "shell/serenity/OpenJDK__package.sh": {
-        "build@51": "Test Methods",
+        "build@51": "State Mutators",
         "configure@16": "Many-Argument Workhorses",
-        "install@55": "Test Methods"
+        "install@55": "Interface Declarations"
       },
       "shell/serenity/RISCVEmu__package.sh": {
         "build@8": "State Mutators",
-        "install@12": "Test Methods"
+        "install@12": "Interface Declarations"
       },
       "shell/serenity/RetroArch__package.sh": {
         "post_install@30": "State Mutators"
@@ -53990,24 +53990,24 @@
         "install@29": "Interface Declarations"
       },
       "shell/serenity/SDL2_image__package.sh": {
-        "build@25": "Test Methods",
+        "build@25": "State Mutators",
         "configure@14": "State Mutators"
       },
       "shell/serenity/SDL2_mixer__package.sh": {
-        "build@32": "Test Methods",
+        "build@32": "State Mutators",
         "configure@16": "Interface Declarations",
         "post_configure@28": "State Mutators"
       },
       "shell/serenity/SDL2_sound__package.sh": {
-        "configure@13": "Test Methods",
-        "install@17": "Test Methods"
+        "configure@13": "State Mutators",
+        "install@17": "State Mutators"
       },
       "shell/serenity/SDL2_ttf__package.sh": {
         "configure@13": "State Mutators"
       },
       "shell/serenity/SDLPoP__package.sh": {
-        "configure@22": "Test Methods",
-        "install@26": "Test Methods"
+        "configure@22": "State Mutators",
+        "install@26": "Interface Declarations"
       },
       "shell/serenity/builtin.sh": {
         "__complete_job_spec@22": "Many-Argument Workhorses",
@@ -54023,8 +54023,8 @@
         "install_llvm_key@22": "Interface Declarations"
       },
       "shell/serenity/package.sh": {
-        "configure@15": "Test Methods",
-        "install@19": "Test Methods"
+        "configure@15": "State Mutators",
+        "install@19": "Interface Declarations"
       }
     },
     "shell/sqlite": {

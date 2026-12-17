@@ -2910,6 +2910,41 @@ def test_command_code_l_before_the_last_ssa_of_a_gu_answers_the_same_on_both_run
     assert cobol_db == java_db
 
 
+# #4893: command code L before the last SSA of a GU beside U / V, calls appended to DLICMD (after Q82). IBM IMS 15.4 APIs,
+# "L command code", p. 206: L selects "the last segment occurrence that satisfies the SSA"; "U command code": the search is
+# restricted to the dependents of the segment at the level of the U SSA that the current position is on; "V command code": the
+# same for that level and every level above. So the L level takes the last twin and the U / V level must be the position's:
+# with U the call finds nothing (GE, the PCB naming the deepest level found) when the position is not under that last twin, and
+# no other twin of an L level is tried; with V the levels above are qualified by the position too, so L picks the last twin
+# that satisfies that, the position's own (register I5, ASSUMPTION). D200 holds E003 (S1DB2), E004 and E030 (S8X). Written from
+# that text before either runtime ran it. A GN / GNP keeps L before U / V refused.
+L_MID_UV_STEPS = [
+    ("GU", "C-DQ S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),  # position: E003's skill
+    ("GU", "C-DQ C-EL S-SKU", "IOA", "SHOWS", "[GE] EMP"),  # L fixes E030; U wants E003's skill
+    ("GU", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "[  ] S8X"),  # position: E030's skill
+    ("GU", "C-DQ C-EL S-SKU", "IOA", "SHOW1", "[  ] S8X"),  # the position is under E030: found
+    ("GU", "C-DQ C-EL S-SKV", "IOA", "SHOW1", "[  ] S8X"),  # V: the position, found
+    ("GU", "C-DQ S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),
+    # V qualifies the EMP level by the position too, so the one twin that satisfies it is E003, which L then picks (not the last EMP)
+    ("GU", "C-DQ C-EL S-SKV", "IOA", "SHOW1", "[  ] S1DB2"),
+]
+L_MID_UV_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_MID_UV_STEPS, 83)]
+
+
+def _l_mid_uv(s: str) -> str:
+    s = _appended(L_MID_UV_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", CUV_LOW_ITEMS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_before_u_v_on_a_gu_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_mid_uv)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_mid_uv)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_MID_UV_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_MID_UV_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code L before the last SSA of a GN / GHN, calls appended to DLICMD (after Q82). A GN from the start of the
 # database (after a GB) searches the whole database, as a GU does, so the walk of L_MID_STEPS applies (IMS 15.4 APIs, "L
 # command code", p. 206: "the last segment occurrence that satisfies the SSA"; "IMS disregards L at the root level").
@@ -3063,10 +3098,11 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DDQ C-CE2"), "the command code C other than"),
         # (C-CE2 then an unqualified L on an ISRT's object segment is accepted now, #4893: CL_LOW_ISRT_STEPS)
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
-        # L before the last SSA is modelled on a GU and a GN from the start (#4893), not on a GNP, and not beside U / V
+        # L before the last SSA is modelled on a GU and a GN from the start (#4893), not on a GNP, and on a GU beside U / V (L_MID_UV_STEPS) but not on a GN
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),
          "the command code L other than"),  # L on a path SSA of a GNP
-        (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EU"), "the command code L other than"),  # L before an SSA with U
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL C-EU"),
+         "the command code L other than"),  # L before an SSA with U, on a GN
         # L on a parent SSA of an ISRT is modelled (#4893, L_ISRT_STEPS), on an uncoded one of a path insert (LD_ISRT_STEPS) and on a D-coded one (LDL_ISRT_STEPS)
         # a qualified L on an ISRT
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),

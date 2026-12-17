@@ -450,6 +450,7 @@ _SWIFT_SITES = [
     ("e.fulfill(); semaphore.wait(); group.wait(timeout: t); wait(); tracker.measure { }; record(a)", 0),
     ('let s = "XCTAssert(a)" // #expect(a)\n', 0),
     ("mine.expect(a); XCTAssertMine(); expectationCount()", 0),
+    ("_ = XCTHTTPRequest(url: u); XCTVaporContext.warn(a)", 0),  # a library's own XCT types
 ]
 
 

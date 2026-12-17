@@ -974,6 +974,14 @@ _SW_XCTEST_WORDS = {  # word -> the first argument label it needs
     "fulfillment": "of",
 }
 _SW_TESTING_WORDS = _fs("confirmation", "withKnownIssue")
+# XCTest's own `XCT...` names (XCTSkip is test_skip's). A framework built on XCTest names its own types `XCT...` too
+# (XCTVapor's `XCTHTTPRequest`), so the prefix alone is not the vocabulary; `XCTAssert...` helpers are assertions.
+_SW_XCT = re.compile(
+    r"XCTAssert\w*|XCT(?:Fail|Unwrap|ExpectFailure|Context|Waiter|Attachment|MeasureOptions|Issue)"
+    r"|XCTest(?:Case|Suite|Expectation|Observation|ObservationCenter)?"
+    r"|XCT(?:KVO|NSNotification|NSPredicate|DarwinNotification)Expectation"
+    r"|XCT(?:Clock|CPU|Memory|Storage|OSSignpost|ApplicationLaunch)Metric"
+)
 _SW_TEST_NAME = re.compile(r"(?:Tests?|TestCase)$")
 
 
@@ -992,9 +1000,7 @@ def _sw_type(node) -> tuple[str, str]:
 
 
 def _sw_extends_test_case(node) -> bool:
-    return any(
-        _text(c).split("<")[0].endswith("TestCase") for c in node.children if c.type == "inheritance_specifier"
-    )
+    return any(_text(c).split("<")[0].endswith("TestCase") for c in node.children if c.type == "inheritance_specifier")
 
 
 def _sw_test_file(root) -> _SwTestFile:
@@ -1090,8 +1096,8 @@ def _sw_test_call(node, file: _SwTestFile) -> str | None:
     if parts[0] in ("XCTest", "Testing", "self") and len(parts) > 1:
         parts = parts[1:]
     root, name = parts[0], parts[-1]
-    if root.startswith("XCT"):
-        if root.startswith("XCTSkip") or root in file.functions or root in file.types:
+    if _SW_XCT.fullmatch(root):
+        if root in file.functions or root in file.types:
             return None
         return f"{root}." if len(parts) > 1 else root
     if parts == ["Issue", "record"]:

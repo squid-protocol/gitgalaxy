@@ -61,6 +61,10 @@ in `tests/equivalence/infeasible_outcomes/<case>.json`.
   the same class. The entry cites the item and the input, with the oracle's kill on record. First member: cics-crucible
   HCEOC `e6421ebb5a`.
   First members: CBSA UPDCUST `ab6f13f763`, `0e4d7d1e73`; UPDACC `eb7aa72523`, `bee9666e07`.
+  **Empty PARM, CBACT04C only (owner, 2026-12-17, o545, #11193):** CardDemo CBACT04C's empty-PARM case is behaviour IBM
+  leaves undefined, so `carddemo-intcalc` `8b0eeee56a` is `undefined-by-ibm`. No kill can be recorded (the unmutated port
+  differs from the COBOL run there too): the evidence is that `port-differs` attack, and the mutant is named in
+  `det_mutation.RULED_UNDEFINED`. Another program or mutant needs its own ruling.
 * Report it by name with counts (the evidence report's "undefined by IBM" line). Never as proven, never as infeasible: an
   input does reach it, and IBM does not say what happens.
 * The branch bar is taken net of it, as of stated infeasible outcomes; a proof that reaches one still refutes the entry.

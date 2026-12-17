@@ -637,10 +637,11 @@ def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
         ("carddemo-dailyval", 38),
         ("carddemo-dateutil", 59),
         ("carddemo-intcalc", 26),
+        ("carddemo-trnrpt", 23),
     ],
 )
 def test_batch_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
-    """#11193: CBACT01C, CBACT03C, CBACT02C, CBCUS01C, CBTRN01C, CSUTLDTC and CBACT04C have 0 unaccounted survivors, so the cases are L5."""
+    """#11193: CBACT01C-04C, CBCUS01C, CBTRN01C, CBTRN03C and CSUTLDTC have 0 unaccounted survivors, so none is left to kill or state."""
     test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least)
 
 

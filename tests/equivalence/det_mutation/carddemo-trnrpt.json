@@ -5,32 +5,35 @@
  "case": "carddemo-trnrpt",
  "entry": {
   "program": "CBTRN03C",
-  "commit": "a2863ee302b4c23499e55f1ea29aa0d908c6d1c5",
+  "commit": "493c05b4f30e294b47da446e0013dab3697e5c7e+uncommitted",
   "date": "2026-12-17",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 1035,
   "out_of_scope": 0,
   "chosen": 150,
-  "coverage": "proven on 25 runs, covering 26/26 paragraphs and 81/82 branches",
+  "coverage": null,
   "counts": {
-   "killed": 114,
+   "killed": 124,
    "timeout": 1,
-   "survived": 33,
+   "survived": 23,
    "stillborn": 2,
    "error": 0,
    "pending": 0
   },
   "killed": [
+   "0242a9fed8",
    "042ffa27d0",
    "06623fff4d",
    "08f6713f43",
    "10a6105f83",
    "10c7886e4f",
+   "122c0f3775",
    "175c59af68",
    "1977f133c4",
    "1c88901a4a",
    "209dcb7195",
+   "21a0ece0bb",
    "240d1bbdcf",
    "24a1c07885",
    "2868f038a5",
@@ -41,6 +44,7 @@
    "2ed9ea2adb",
    "2f5dc7f631",
    "2ff8943dca",
+   "30d8a2945a",
    "30dde5dbd0",
    "350c75cb76",
    "3726e11bf4",
@@ -53,11 +57,14 @@
    "41abac11d0",
    "4469044abd",
    "4a51c51d73",
+   "4a97d8833a",
    "4f79682189",
    "5213a341a0",
    "524d84d284",
    "52aece5f19",
+   "52d67d58dc",
    "58539237d3",
+   "5a68b9245a",
    "5b4383c70b",
    "5e0b5b207d",
    "63269b320e",
@@ -106,8 +113,10 @@
    "b7510e84fc",
    "bb15fabcbd",
    "be0b167654",
+   "be9cbd2a58",
    "bf878e3917",
    "bfafb69405",
+   "bfc52607b3",
    "c136277ac1",
    "c41a105331",
    "c5cf359b66",
@@ -115,6 +124,7 @@
    "c85f4957f7",
    "c89fbfe7f3",
    "c8d352a8e1",
+   "c90ba2a283",
    "d48fbd6b91",
    "d534f35c01",
    "d713e21d9b",
@@ -168,14 +178,6 @@
     "after": "\"XCA=\"));"
    },
    {
-    "id": "bfc52607b3",
-    "op": "CON",
-    "file": "service/Cbtrn03cService.java",
-    "line": 157,
-    "before": "private final Field f12_FD_TRAN_CAT_KEY = Field.group(s_FD_TRAN_CAT_RECORD, 0, 6);",
-    "after": "private final Field f12_FD_TRAN_CAT_KEY = Field.group(s_FD_TRAN_CAT_RECORD, 0, 7);"
-   },
-   {
     "id": "e9a9451908",
     "op": "DEL",
     "file": "service/Cbtrn03cService.java",
@@ -184,28 +186,12 @@
     "after": "/* System.arraycopy(IMAGE_s_FD_DATEPARM_REC, 0, s_FD_DATEPARM_REC.bytes, 0, IMAGE_s_FD_DATEPARM_REC.length); */"
    },
    {
-    "id": "21a0ece0bb",
-    "op": "DEL",
-    "file": "service/Cbtrn03cService.java",
-    "line": 281,
-    "before": "System.arraycopy(IMAGE_s_TRAN_CAT_RECORD, 0, s_TRAN_CAT_RECORD.bytes, 0, IMAGE_s_TRAN_CAT_RECORD.length);",
-    "after": "/* System.arraycopy(IMAGE_s_TRAN_CAT_RECORD, 0, s_TRAN_CAT_RECORD.bytes, 0, IMAGE_s_TRAN_CAT_RECORD.length); */"
-   },
-   {
     "id": "a39151b44f",
     "op": "DEL",
     "file": "service/Cbtrn03cService.java",
     "line": 309,
     "before": "f137_TIMING = 0L;",
     "after": "/* f137_TIMING = 0L; */"
-   },
-   {
-    "id": "5a68b9245a",
-    "op": "ROR",
-    "file": "service/Cbtrn03cService.java",
-    "line": 437,
-    "before": "if ((Cobol.compare(f31_TRAN_PROC_TS.ref(1, Integer.valueOf(10)), f112_WS_START_DATE, CS) >= 0 && Cobol.compare(f31_TRAN_PROC_TS.ref(1, Integer.valueOf(10)), f114_WS_END_DATE, CS) <= 0)) {",
-    "after": "if ((Cobol.compare(f31_TRAN_PROC_TS.ref(1, Integer.valueOf(10)), f112_WS_START_DATE, CS) > 0 && Cobol.compare(f31_TRAN_PROC_TS.ref(1, Integer.valueOf(10)), f114_WS_END_DATE, CS) <= 0)) {"
    },
    {
     "id": "2f108d9eaa",
@@ -222,22 +208,6 @@
     "line": 565,
     "before": "return 2;",
     "after": "return 3;"
-   },
-   {
-    "id": "0242a9fed8",
-    "op": "CON",
-    "file": "service/Cbtrn03cService.java",
-    "line": 633,
-    "before": "f120_WS_PAGE_TOTAL = Cobol.zoned(f120_WS_PAGE_TOTAL.add(t5), 11, 2, true, false, CS);",
-    "after": "f120_WS_PAGE_TOTAL = Cobol.zoned(f120_WS_PAGE_TOTAL.add(t5), 11, 3, true, false, CS);"
-   },
-   {
-    "id": "c90ba2a283",
-    "op": "CON",
-    "file": "service/Cbtrn03cService.java",
-    "line": 634,
-    "before": "f121_WS_ACCOUNT_TOTAL = Cobol.zoned(f121_WS_ACCOUNT_TOTAL.add(t5), 11, 2, true, false, CS);",
-    "after": "f121_WS_ACCOUNT_TOTAL = Cobol.zoned(f121_WS_ACCOUNT_TOTAL.add(t5), 12, 2, true, false, CS);"
    },
    {
     "id": "0485cb1649",
@@ -296,44 +266,12 @@
     "after": "perform(25, 26);"
    },
    {
-    "id": "30d8a2945a",
-    "op": "COR",
-    "file": "service/Cbtrn03cService.java",
-    "line": 1006,
-    "before": "if (st34.equals(\"21\") || st34.equals(\"22\") || st34.equals(\"23\") || st34.equals(\"24\")) {",
-    "after": "if (st34.equals(\"21\") && st34.equals(\"22\") || st34.equals(\"23\") || st34.equals(\"24\")) {"
-   },
-   {
-    "id": "4a97d8833a",
-    "op": "LIT",
-    "file": "service/Cbtrn03cService.java",
-    "line": 1006,
-    "before": "if (st34.equals(\"21\") || st34.equals(\"22\") || st34.equals(\"23\") || st34.equals(\"24\")) {",
-    "after": "if (st34.equals(\"21\") || st34.equals(\"22\") || st34.equals(\"23\") || st34.equals(\"X4\")) {"
-   },
-   {
-    "id": "be9cbd2a58",
-    "op": "COR",
-    "file": "service/Cbtrn03cService.java",
-    "line": 1028,
-    "before": "if (st35.equals(\"21\") || st35.equals(\"22\") || st35.equals(\"23\") || st35.equals(\"24\")) {",
-    "after": "if (st35.equals(\"21\") && st35.equals(\"22\") || st35.equals(\"23\") || st35.equals(\"24\")) {"
-   },
-   {
     "id": "7baf3d1ad9",
     "op": "DEL",
     "file": "service/Cbtrn03cService.java",
     "line": 1046,
     "before": "Cobol.move(st36, f57_TRANCATG_STATUS, CS);",
     "after": "/* Cobol.move(st36, f57_TRANCATG_STATUS, CS); */"
-   },
-   {
-    "id": "52d67d58dc",
-    "op": "COR",
-    "file": "service/Cbtrn03cService.java",
-    "line": 1050,
-    "before": "if (st36.equals(\"21\") || st36.equals(\"22\") || st36.equals(\"23\") || st36.equals(\"24\")) {",
-    "after": "if (st36.equals(\"21\") && st36.equals(\"22\") || st36.equals(\"23\") || st36.equals(\"24\")) {"
    },
    {
     "id": "2ed9ea8c52",
@@ -398,31 +336,23 @@
     "line": 1271,
     "before": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f136_ABCODE).intValue(), \"CEE3ABD\");",
     "after": "if (true) throw CobolAbend.user(BigDecimal.valueOf(f136_ABCODE).intValue(), \"XEE3ABD\");"
-   },
-   {
-    "id": "122c0f3775",
-    "op": "COR",
-    "file": "service/Cbtrn03cService.java",
-    "line": 1278,
-    "before": "if ((!(Cobol.isNumeric(f124_IO_STATUS, CS)) || Cobol.compare(f125_IO_STAT1, \"9\", CS) == 0)) {",
-    "after": "if ((!(Cobol.isNumeric(f124_IO_STATUS, CS)) && Cobol.compare(f125_IO_STAT1, \"9\", CS) == 0)) {"
    }
   ],
   "inputs": {
    "port": "3769d25329a8f5fbfeff5c1cb519535d94370f21776ff51079f33be7aedec0c0",
-   "runtime": "4e3fe22e5b1f3670f5c9e3a610ccc2903acf6a6f332ea24ae738a8ca76dd3fcf",
-   "generator": "4f0d6789132022d5e82c63f7bb1829ed347f963b219ef24f4e1add5c0f15264a",
-   "case": "7c33ca29a3112da3ed812078310e0f7e0b0ce2c0f426ef825fe4da47bca4d287",
+   "runtime": "f7fbd921faf4b22d724f9551ba912a5a3a379e4030c03adfe6ec7d325eeebc3b",
+   "generator": "b2914aeda029dc0b5676836a5d31446dfc3c03b34e621f25d94a5d753c91ac7c",
+   "case": "566f8df7bd56242c7e8f83465c6e0f46b661cb1d66886fc108e6344da5deed7b",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "808e4f35f370f4f3ef79a834a5997448fc908b093fb780ba5beea387984895a5",
-   "oracle": "8e34de1cde5935c55611f3935248ba014bf2281896c23cb97c54d5c97c130ba9",
-   "survivors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   "harness": "6e7c053ba08140aaeab5fc2a0c9235b4885b45f33bc315ef1493dfb616b8a429",
+   "oracle": "4312f2e5f47b336a1e563e09595946631f8f1d4ff423feabeb8dfc6613159019",
+   "survivors": "175300096a61e75659937be7f5ceeb691e5a9ae50dbcc048b05769188715faf0"
   },
   "components": {
    "generator": {
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "2f4938bd72da1947c9ff2bd0e4d8c443e8654740145475cecd58ca3434e5f3f7",
+    "generator:core": "a782cad66c0b7c224f558ed2dac8d537fc9ba9d0c1b3a75da7edc2232bdd3031",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",

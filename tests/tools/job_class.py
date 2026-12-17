@@ -21,6 +21,10 @@ sorts every job in the S1 census (`s1_wired.census_jobs`, the same count as `est
                 (display, wait, operator command, region / server start, workload simulator). Unclassified is its
                 own number and is never folded into either side.
 
+A SYSTSIN / SYSIN deck coded as `LIB(MEMBER)` is read from the estate's control member of that name (`.ctl`, `.cntl`
+or `.sysin`, block comments dropped), as a deck coded in-stream would be (#11320: CardDemo's CREADB2 runs DSN FREE,
+DSNTIAD DDL and DSNTEP4 inserts from `app/app-transaction-type-db2/ctl`). A member the estate does not ship stays unread.
+
 A step that calls a proc is classified through the proc's steps. Procs are found among the estate's in-stream and
 cataloged procs (`job_flow` rows with `in_proc`), by PROC label and, for a cataloged proc, by member name (a job
 calls a cataloged proc by its member name). `PGM=&X` is resolved from the call's values, then the PROC defaults.
@@ -116,6 +120,7 @@ NEUTRAL_UTILS: dict[str, str] = {
     "ITPLL": "IBM Workload Simulator (test traffic)",
     "ITPSTL": "IBM Workload Simulator (test traffic)",
 }
+CONTROL_EXT = frozenset({".ctl", ".cntl", ".sysin"})
 IMS = frozenset({"DFSRRC00"})
 TSO = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B"})
 SQL_RUNNERS = frozenset({"DSNTEP2", "DSNTEP4", "DSNTIAD"})  # IBM's dynamic-SQL samples: classified by their SQL
@@ -130,6 +135,8 @@ _RACF = re.compile(r"^\s*(?:ADDUSER|ALTUSER|DELUSER|ADDGROUP|CONNECT|REMOVE|RDEF
                    re.I | re.M)  # fmt: skip
 _CONSOLE = re.compile(r"^\s*CONSOLE\b.*\bSYSCMD\b", re.I | re.S)
 _REXX = re.compile(r"^\s*(?:EXEC\s|%)", re.I | re.M)
+_MEMBER = re.compile(r"\(([A-Z0-9#@$]{1,8})\)\s*$", re.I)
+_BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _SQL_DML = re.compile(r"^\s*(?:INSERT|UPDATE|DELETE|SELECT|MERGE|TRUNCATE|LOAD)\b", re.I | re.M)
 _SQL_DDL = re.compile(r"^\s*(?:CREATE|DROP|ALTER|GRANT|REVOKE|COMMENT|LABEL|RENAME)\b", re.I | re.M)
 _IDCAMS_DATA = re.compile(r"^\s*(?:REPRO|PRINT|EXPORT|IMPORT)\b", re.I | re.M)
@@ -173,6 +180,19 @@ class _Def:
     instream: dict[str, str] = field(default_factory=dict)
 
 
+def control_members(root: Path) -> dict[str, str]:
+    """Upper-case member name -> deck text (block comments dropped) for the estate's control-statement files."""
+    from gitgalaxy.core.source_text import read_source
+
+    return {
+        p.stem.upper(): _BLOCK_COMMENT.sub("", read_source(p).text)
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+        and p.suffix.lower() in CONTROL_EXT
+        and not any(part.startswith(".") for part in p.relative_to(root).parts[:-1])
+    }
+
+
 def _members(root: Path) -> list[Path]:
     return sorted(
         p
@@ -199,6 +219,7 @@ def read_estate(root: Path) -> tuple[list[tuple[str, str, list[_Def]]], dict[str
     from gitgalaxy.core import job_flow
     from gitgalaxy.core.source_text import read_source
 
+    ctl = control_members(root)
     jobs: list[tuple[str, str, list[_Def]]] = []
     procs: dict[str, list[_Def]] = {}
     by_member: dict[str, list[_Def]] = {}
@@ -224,6 +245,10 @@ def read_estate(root: Path) -> tuple[list[tuple[str, str, list[_Def]]], dict[str
                     procs.setdefault(in_proc.upper(), []).append(d)
                 elif current is not None:
                     current[1].append(d)
+            elif kind == "DD" and in_proc in last and r.get("dd_name") and r.get("step_name") == last[in_proc].name:
+                m = _MEMBER.search(r.get("dsn") or "")
+                if m and m.group(1).upper() in ctl:  # a deck coded as LIB(MEMBER), shipped by the estate
+                    last[in_proc].instream.setdefault(r["dd_name"].upper(), ctl[m.group(1).upper()])
             elif kind == "INSTREAM" and in_proc in last and r.get("dd_name"):
                 last[in_proc].instream[r["dd_name"].upper()] = r.get("instream") or ""
         if not had_job and file_steps:

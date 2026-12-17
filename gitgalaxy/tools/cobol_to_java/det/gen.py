@@ -1269,8 +1269,9 @@ class Gen:
         - a condition (IF, EVALUATE, PERFORM UNTIL, SEARCH): packed where it is evaluated, every time (a loop body
           may change the typed fields between evaluations); a condition only reads.
         A written group's typed numbers cannot be unpacked exactly (the bytes may be no number: MOVE SPACES), and a
-        write that can transfer control before the unpack leaves the typed fields stale: both are violations --
-        those items stay byte storage."""
+        statement with phrases of its own runs them before the unpack: both are violations -- those items stay byte
+        storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
+        so every exit leaves the typed fields as the bytes are (#10822)."""
         if self.view_need or self.view_release:
             lines = self.view_switches(s, lines, ind)
         if not self.touched:
@@ -1305,7 +1306,7 @@ class Gen:
         if not written:
             return out
         code = [ln for ln in [*lines, *moved] if not ln.lstrip().startswith("//")]  # (the COBOL comments say RETURN)
-        transfers = any(re.search(r"\b(?:return|throw)\b|\bjump\(", ln) for ln in code)
+        transfers = any(re.search(r"\b(?:return|throw|break|continue)\b|\bjump\(", ln) for ln in code)
         # A statement with phrases of its own (READ ... INVALID KEY / AT END, ON SIZE ERROR, ON OVERFLOW ...) runs
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
         # their own typed writes. Its written groups keep byte storage.
@@ -1313,14 +1314,25 @@ class Gen:
         # #10822: INITIALIZE leaves every numeric item of the group a number -- its initial value, or the typed value
         # packed into it just before (an item INITIALIZE skips) -- so its typed numbers read back exactly
         numbers_ok = s.kind == "INITIALIZE"
+        unpacks = []
         for grp in written:
             if numbers_ok:
                 self.initialized.add(id(grp))
             for x in grp.walk():
-                if id(x) in self.lifted and (transfers or nested or (self.lifted[id(x)] == "NUM" and not numbers_ok)):
+                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and not numbers_ok)):
                     self.violate(x)
-            out.append(f"{ind}unpack_{self.ids[id(grp)]}();")
-        return out
+            unpacks.append(f"unpack_{self.ids[id(grp)]}();")
+        if not transfers or nested:
+            return [*out, *(f"{ind}{u}" for u in unpacks)]
+        start = at + len(before)  # (the comment and the packs stay before the try)
+        return [
+            *out[:start],
+            f"{ind}try {{",
+            *(f"    {ln}" for ln in out[start:]),
+            f"{ind}}} finally {{",
+            *(f"{ind}    {u}" for u in unpacks),
+            f"{ind}}}",
+        ]
 
     LOOPS = frozenset({"PERFORM", "SEARCH"})
 

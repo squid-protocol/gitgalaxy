@@ -644,6 +644,36 @@ def test_batch_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
     test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least)
 
 
+@pytest.mark.parametrize(
+    ("case", "program"),
+    [
+        ("carddemo-acctupdate", "COACTUPC"),
+        ("carddemo-acctview", "COACTVWC"),
+        ("carddemo-cardlist", "COCRDLIC"),
+        ("carddemo-cardupdate", "COCRDUPC"),
+        ("carddemo-menu", "COMEN01C"),
+        ("carddemo-report", "CORPT00C"),
+        ("carddemo-posttran", "CBTRN02C"),
+        ("carddemo-trnrpt", "CBTRN03C"),
+        ("carddemo-cbpaup0c", "CBPAUP0C"),
+        ("carddemo-copaua0c", "COPAUA0C"),
+        ("carddemo-copaus0c", "COPAUS0C"),
+        ("carddemo-copaus1c", "COPAUS1C"),
+        ("carddemo-copaus2c", "COPAUS2C"),
+        ("carddemo-dbunldgs", "DBUNLDGS"),
+        ("carddemo-cotrtlic", "COTRTLIC"),
+        ("carddemo-cotrtupc", "COTRTUPC"),
+        ("carddemo-cobtupdt", "COBTUPDT"),
+    ],
+)
+def test_first_measured_carddemo_ports_keep_a_whole_entry(case, program):
+    """#11193: the CardDemo ports measured for the first time keep an entry with every chosen mutant judged."""
+    entry = dm.load()[case]
+    assert entry["program"] == program
+    assert entry["counts"].get("error", 0) == 0
+    assert entry["counts"].get("pending", 0) == 0
+
+
 DRIFT = {**FP, "generator": "g2"}  # a translated port or runtime only moves with the generator
 
 

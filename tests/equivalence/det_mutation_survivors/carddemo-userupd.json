@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -5180,6 +5180,30 @@
    ]
   },
   {
+   "id": "0659e42c5d",
+   "op": "DEL",
+   "line": 522,
+   "before": "f7_WS_RESP_CD = 0L;",
+   "after": "/* f7_WS_RESP_CD = 0L; */",
+   "verdict": "equivalent",
+   "reason": "the initial zero in WS-RESP-CD is never read: every EVALUATE and DISPLAY of it follows a READ or REWRITE that has just written it",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "3090075527",
+   "op": "DEL",
+   "line": 523,
+   "before": "f8_WS_REAS_CD = 0L;",
+   "after": "/* f8_WS_REAS_CD = 0L; */",
+   "verdict": "equivalent",
+   "reason": "the initial zero in WS-REAS-CD is never read: its only uses are DISPLAY lines that follow the RESP2 of a READ or REWRITE",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "5a0707c3a0",
    "op": "DEL",
    "line": 528,
@@ -7132,6 +7156,57 @@
    ]
   },
   {
+   "id": "1cd23e8a4d",
+   "op": "CON",
+   "line": 1073,
+   "before": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp8), 9, true, false, CS);",
+   "after": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp8), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "RECEIVE MAP's response goes into WS-RESP-CD here; CICS answers are far below 1,000,000,000, so a ten-digit capacity holds what the PIC S9(09) field holds",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
+   ]
+  },
+  {
+   "id": "f4822a61f5",
+   "op": "DEL",
+   "line": 1073,
+   "before": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp8), 9, true, false, CS);",
+   "after": "/* f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp8), 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "without this store WS-RESP-CD keeps its earlier value after RECEIVE MAP, and no EVALUATE reads it before READ or REWRITE writes it again",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
+   ]
+  },
+  {
+   "id": "4f5da411fe",
+   "op": "CON",
+   "line": 1074,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 9, true, false, CS);",
+   "after": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "this is the zero RESP2 after RECEIVE MAP, which holds the same value under either capacity",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
+   ]
+  },
+  {
    "id": "98cf0eb10e",
    "op": "LIT",
    "line": 1074,
@@ -7142,6 +7217,40 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "d2d6d26cce",
+   "op": "CON",
+   "line": 1074,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 9, true, false, CS);",
+   "after": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(1), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the changed RESP2 value after RECEIVE MAP is never shown: any later DISPLAY of WS-REAS-CD comes after a READ or REWRITE has replaced it",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
+   ]
+  },
+  {
+   "id": "fee6f17bd1",
+   "op": "DEL",
+   "line": 1074,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 9, true, false, CS);",
+   "after": "/* f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "without this store WS-REAS-CD keeps its earlier value after RECEIVE MAP; PF4, PF3, PF12 and an invalid key never display it, and ENTER or PF5 overwrite it first",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
    ]
   },
   {
@@ -7259,6 +7368,40 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "d235a04173",
+   "op": "CON",
+   "line": 1122,
+   "before": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read10.resp()), 9, true, false, CS);",
+   "after": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read10.resp()), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "READ UPDATE's RESP, tested for 0 and 13 and displayed; CICS answers are far below 1,000,000,000, so a ten-digit capacity holds what the PIC S9(09) field holds",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
+   ]
+  },
+  {
+   "id": "ebce91e0c6",
+   "op": "CON",
+   "line": 1123,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read10.resp2()), 9, true, false, CS);",
+   "after": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read10.resp2()), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "READ UPDATE's RESP2, only ever displayed; CICS answers are far below 1,000,000,000, so a ten-digit capacity holds what the PIC S9(09) field holds",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
    ]
   },
   {
@@ -7688,6 +7831,40 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "e274f5e247",
+   "op": "CON",
+   "line": 1164,
+   "before": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp12), 9, true, false, CS);",
+   "after": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp12), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "REWRITE's RESP, tested for 0 and 13 and displayed; CICS answers are far below 1,000,000,000, so a ten-digit capacity holds what the PIC S9(09) field holds",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
+   ]
+  },
+  {
+   "id": "4f98faf54f",
+   "op": "CON",
+   "line": 1165,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(task.resp2()), 9, true, false, CS);",
+   "after": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(task.resp2()), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "REWRITE's RESP2, only ever displayed; CICS answers are far below 1,000,000,000, so a ten-digit capacity holds what the PIC S9(09) field holds",
+   "tried": [
+    "resp-code-enter-read-ioerr-resp2",
+    "resp-code-pf5-read-ioerr-resp2",
+    "resp-code-pf5-write-ioerr-resp2",
+    "resp-code-receive-invreq-bad-key",
+    "resp-code-receive-invreq-then-enter-ioerr",
+    "resp-code-receive-invreq-then-pf4"
    ]
   },
   {

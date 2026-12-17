@@ -122,7 +122,14 @@ static const char *dir_in(void) { const char *d = getenv("GGCICS_DIR"); return d
 __attribute__((constructor)) static void region_ts(void) {
     char ts[4300];
     snprintf(ts, sizeof ts, "%s/ts", dir_in());
-    setenv("GGCICS_TS", ts, 0); /* 0: a store the harness or the parent already named stays */
+    if (getenv("GGCICS_TS")) return; /* a store the harness or the parent already named stays */
+#ifdef _WIN32 /* mingw has no setenv; _putenv copies the string */
+    char pair[4320];
+    snprintf(pair, sizeof pair, "GGCICS_TS=%s", ts);
+    _putenv(pair);
+#else
+    setenv("GGCICS_TS", ts, 0);
+#endif
 }
 static const char *dir_out(void) { const char *d = getenv("GGCICS_OUT"); return d ? d : "."; }
 

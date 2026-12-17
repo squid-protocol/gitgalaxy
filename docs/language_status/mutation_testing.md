@@ -1150,6 +1150,11 @@ inject before. One CBACT04C mutant is caught only by a PARM longer than `PARM-DA
 PARM. On that input the unmutated port already differs from the COBOL run: the program reads `PARM-DATE` past a
 zero-length PARM, and that storage is not the program's. No verdict is stated for it.
 
+**CSUTLDTC (`carddemo-dateutil`) reaches 0 unaccounted (2026-12-17, #11193).** 52 of its 59 survivors had no stated
+reason; none was newly killed. Seventeen call inputs on the COBOL run killed none of the 50 the solver could not settle, and
+all 52 are now stated (43 `equivalent` and 16 `unreachable` in all). Several rest on register L1 (ASSUMED): the CEEDAYS
+model answers only feedback codes 0, 2507, 2508, 2513 and 2520.
+
 **#4628 slice 4 closes (2026-10-21): COCRDSLC and COTRN01C reach L5 with no new scenario.** Both ledgers predated the later scenarios and
 translator changes (`det_mutation.py refresh` reported "the det port changed"), so each was re-run from scratch at current main (seed 0,
 sample 150, fast mode). COCRDSLC (carddemo-cardview): 146 killed, 0 survived, 4 stillborn (before: 72 killed, 74 survived, 41 unaccounted).

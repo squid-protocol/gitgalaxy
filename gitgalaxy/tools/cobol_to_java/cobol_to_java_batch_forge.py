@@ -558,6 +558,18 @@ class BatchForge:
         ):
             why = (f"EXEC {rd[0][0]} codes RD={rd[0][1]}, and checkpoint / automatic restart is not modelled "
                    "(refused by name)")  # fmt: skip
+        if not why and (
+            ck := [
+                (st.name, d.get("dd"), d.get("chkpt"))
+                for st in steps
+                for d in st.dds
+                if d.get("chkpt") or str(d.get("dd") or "").upper() == "SYSCKEOV"
+            ]
+        ):  # #4891: z/OS MVS JCL Reference, DD CHKPT / SYSCKEOV: a checkpoint at end of volume
+            step, dd, chkpt = ck[0]
+            what = f"CHKPT={chkpt}" if chkpt else "a SYSCKEOV checkpoint data set"
+            why = (f"step {step} DD {dd} codes {what}, and checkpoint / restart is not modelled "
+                   "(refused by name)")  # fmt: skip
         why = (
             why
             or flow_refusal(

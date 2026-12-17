@@ -32,6 +32,7 @@ _JOB_FLOW_DDL = """
                 disp_abnormal TEXT,
                 gdgbias TEXT,
                 typrun TEXT,
+                chkpt TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """
@@ -61,6 +62,7 @@ def _job_flow_select(cursor, has_table, has_column):
             col("symbols", "symbols"),
             col("disp_abnormal", "disp_abnormal", "gdgbias"),
             col("typrun", "typrun"),
+            col("chkpt", "chkpt"),
         )
     )
     return (
@@ -149,6 +151,7 @@ CHANNEL = FactChannel(
         ("symbols TEXT",),  # #4891
         ("disp_abnormal TEXT", "gdgbias TEXT"),  # #4891
         ("typrun TEXT",),  # #10065
+        ("chkpt TEXT",),  # #4891
     ),
     indexes=(
         "CREATE INDEX IF NOT EXISTS idx_job_flow_file_id ON job_flow_data(file_id);",
@@ -192,6 +195,7 @@ CHANNEL = FactChannel(
         "disp_abnormal",
         "gdgbias",
         "typrun",
+        "chkpt",
     ),
     to_row=lambda j: (
         j.get("kind"),
@@ -229,6 +233,7 @@ CHANNEL = FactChannel(
         j.get("disp_abnormal"),  # #4891
         j.get("gdgbias"),
         j.get("typrun"),  # #10065
+        j.get("chkpt"),  # #4891
     ),
     restore_select=_job_flow_select,
     to_payload=lambda r: {
@@ -257,7 +262,9 @@ CHANNEL = FactChannel(
             for k in ("parm_overrides", "cond_overrides", "output_params", "output_refs", "if_chain", "symbols")
             if r[k]
         },
-        **{k: r[k] for k in ("restart", "restart_checkid", "rd", "disp_abnormal", "gdgbias", "typrun") if r[k]},
+        **{
+            k: r[k] for k in ("restart", "restart_checkid", "rd", "disp_abnormal", "gdgbias", "typrun", "chkpt") if r[k]
+        },
     },
     audit_section=_AUDIT_SECTION,
     llm_line=FactLine("job_flow", _line_job_flow),

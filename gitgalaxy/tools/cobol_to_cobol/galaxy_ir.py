@@ -794,6 +794,7 @@ class EngineJobFlow:
     restart: str | None = None  # #4891: a JOB row's RESTART= step, as written (no checkid)
     typrun: str | None = None  # #10065: a JOB row's TYPRUN=, upper-cased
     rd: str | None = None  # #4891: an EXEC row's RD=, as written
+    chkpt: str | None = None  # #4891: a DD row's CHKPT=, upper-cased
     # #3710: a runner step (IKJEFT01 / DFSRRC00): the programs it runs and how (comma-joined,
     # in order: RUN PROGRAM / TSO CALL / TSO EXEC / DFSRRC00), and a SYSTSIN read from a member.
     runs: str | None = None
@@ -5312,6 +5313,7 @@ class GalaxyIR:
                     "line": r.line,
                     "source": f.file_path,
                     **({"disp_abnormal": abnormal} if abnormal else {}),  # #4891: presence-keyed
+                    **({"chkpt": r.chkpt} if r.chkpt else {}),  # #4891: presence-keyed
                     # #4891: presence-keyed -- the name a procedure's own default would give, whatever its caller passes
                     **({"proc_default": default} if default else {}),
                     # #4268: presence-keyed -- a DD that states no record length / format keeps its shape
@@ -7743,6 +7745,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                 )
                 + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
                 + (", typrun" if _has_column(cur, "job_flow_data", "typrun") else ", NULL")
+                + (", chkpt" if _has_column(cur, "job_flow_data", "chkpt") else ", NULL")
             )
             runner_cols = (  # #3710
                 "runs, runs_via, systsin_member" if _has_column(cur, "job_flow_data", "runs") else "NULL, NULL, NULL"
@@ -7804,6 +7807,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             restart=row[31],
                             rd=row[32],
                             typrun=row[33],
+                            chkpt=row[34],
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

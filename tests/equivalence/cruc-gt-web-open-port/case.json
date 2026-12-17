@@ -1,0 +1,47 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWPRT",
+  "program_source": "cases/ghost-tasks/gt-web-open-port/src/GTWPRT.cbl",
+  "copy_dirs": [],
+  "transid": "GT8P",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible ghost-tasks / gt-web-open-port (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): WEB OPEN with PORTNUMBER / WEB CONVERSE / WEB CLOSE against a stated HTTP peer (X35). Scenarios restate the crucible's terminal steps. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "http_peers": [
+    {
+      "scheme": "HTTP",
+      "host": "orders.example",
+      "port": 80,
+      "urimap": null,
+      "path": null,
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/gt/item",
+          "query": "",
+          "status": 200,
+          "statustext": "OK",
+          "mediatype": "text/plain",
+          "body": "item=42"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "default-port",
+      "commarea": null,
+      "terminal": "GT8P A",
+      "why": "PORTNUMBER(80) opens (NORMAL); the peer answers 200 item=42 and the task converses and closes"
+    },
+    {
+      "name": "port-too-high",
+      "commarea": null,
+      "terminal": "GT8P B",
+      "why": "PORTNUMBER(65536): INVREQ RESP2 138, so no CONVERSE or CLOSE; the task shows the RESP2"
+    }
+  ]
+}

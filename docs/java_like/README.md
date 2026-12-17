@@ -241,7 +241,8 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   pair with no `X` view, or with a signed DISPLAY view (reading it rewrites the sign byte), stays bytes, and so do
   the bytes under a signed DISPLAY alias of a group.
   The same pair at the 01 level (`01 SEED PIC X(16)` / `01 SEED-N REDEFINES SEED PIC 9(16)`) types the same way, when
-  every named view of the family is a plain item of one size. 01 families of group views are the `variants` switch
+  every named view of the family is a plain item of one size. No case program's Java moves yet (367 cases, translate only):
+  the one burned candidate, CBSA BANKDATA `RANDOM-SEED`, is an `UNSTRING INTO` target and stays bytes. 01 families of group views are the `variants` switch
   above, re-measured 2026-12-17 and still MIXED, so not promoted (13 spot cases, translate only, no proof: typed share
   0.304 → 0.603, lines +20%, runtime calls per 100 lines +11%). Under the switch, a program entered by CALL types no
   LOCAL-STORAGE view family.

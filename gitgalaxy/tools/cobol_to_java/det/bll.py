@@ -67,10 +67,16 @@ _SRP_NAME = re.compile(r"\bCALL\s+(['\"])CEE3SRP\1")
 _SGL_NAME = re.compile(r"\bCALL\s+(['\"])CEESGL\1")
 # the words that open, divide and close a statement around SERVICE LABEL (an inline PERFORM alone opens one), and the
 # period that ends a sentence (not a decimal point)
+_WORD = "A-Z0-9-"
+_NOT_AFTER = f"(?<![{_WORD}])"
+_NOT_BEFORE = f"(?![{_WORD}])"
+_INLINE = f"(?:(?:WITH|TEST|UNTIL|VARYING){_NOT_BEFORE}|[{_WORD}]+\\s+TIMES{_NOT_BEFORE})"
 _SCOPE_WORD = re.compile(
-    r"(?<![A-Z0-9-])(?:END-(?P<close>IF|EVALUATE|SEARCH|PERFORM)|(?P<open>IF|EVALUATE|SEARCH|"
-    r"PERFORM(?=\s+(?:(?:WITH|TEST|UNTIL|VARYING)(?![A-Z0-9-])|[A-Z0-9-]+\s+TIMES(?![A-Z0-9-]))))|"
-    r"(?P<arm>WHEN|ELSE))(?![A-Z0-9-])|(?P<period>\.)(?!\d)"
+    _NOT_AFTER
+    + "(?:END-(?P<close>IF|EVALUATE|SEARCH|PERFORM)"
+    + f"|(?P<open>IF|EVALUATE|SEARCH|PERFORM(?=\\s+{_INLINE}))"
+    + f"|(?P<arm>WHEN|ELSE)){_NOT_BEFORE}"
+    + "|(?P<period>\\.)(?!\\d)"
 )
 _SENTENCE_END = re.compile(r"\.(?!\d)")
 _CONDITIONAL = re.compile(

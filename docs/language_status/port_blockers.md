@@ -20,17 +20,17 @@ an unfinished log, not a clean estate.
 | 8 | cics-async-api-credit-card-application-example | 4 | 82 | 0 | 4 | 8 | 0.50 | 0 |
 | 9 | example-health-apis | 8 | 90 | 0 | 8 | 19 | 0.42 | 0 |
 
-No single estate: 53 (P123 by sibling sweep after round 5, P005 by sibling sweep after round 8, P065 by sibling sweep after round 8, P066 by review after round 8, P067 by review after round 8, P068 by review after round 8, P069 by sibling sweep after round 8, P070 by sibling sweep after round 8, P071 by sibling sweep after round 8, P072 by sibling sweep after round 8, P073 by sibling sweep after round 8, P074 by sibling sweep after round 8, P075 by sibling sweep after round 8, P076 by sibling sweep after round 8, P079 by sibling sweep after round 8, P081 by sibling sweep after round 8, P082 by sibling sweep after round 8, P083 by review after round 8, P084 by review after round 8, P085 by review after round 8, P086 by review after round 8, P087 by review after round 8, P088 by review after round 8, P089 by review after round 8, P090 by crucible after round 8, P091 by crucible after round 8, P092 by sibling sweep after round 8, P093 by sibling sweep after round 8, P095 by crucible after round 8, P096 by crucible after round 8, P097 by crucible after round 8, P098 by crucible after round 8, P099 by crucible after round 8, P100 by crucible after round 8, P101 by crucible after round 8, P102 by crucible after round 8, P103 by review after round 8, P104 by crucible after round 8, P105 by review after round 8, P106 by review after round 8, P108 by sibling sweep after round 8, P109 by sibling sweep after round 8, P110 by sibling sweep after round 8, P111 by sibling sweep after round 8, P112 by sibling sweep after round 8, P113 by sibling sweep after round 8, P114 by sibling sweep after round 8, P115 by sibling sweep after round 8, P116 by sibling sweep after round 8, P139 by sibling sweep after round 8, P141 by sibling sweep after round 8, P142 by sibling sweep after round 9, P143 by sibling sweep after round 9).
+No single estate: 55 (P123 by sibling sweep after round 5, P005 by sibling sweep after round 8, P065 by sibling sweep after round 8, P066 by review after round 8, P067 by review after round 8, P068 by review after round 8, P069 by sibling sweep after round 8, P070 by sibling sweep after round 8, P071 by sibling sweep after round 8, P072 by sibling sweep after round 8, P073 by sibling sweep after round 8, P074 by sibling sweep after round 8, P075 by sibling sweep after round 8, P076 by sibling sweep after round 8, P079 by sibling sweep after round 8, P081 by sibling sweep after round 8, P082 by sibling sweep after round 8, P083 by review after round 8, P084 by review after round 8, P085 by review after round 8, P086 by review after round 8, P087 by review after round 8, P088 by review after round 8, P089 by review after round 8, P090 by crucible after round 8, P091 by crucible after round 8, P092 by sibling sweep after round 8, P093 by sibling sweep after round 8, P095 by crucible after round 8, P096 by crucible after round 8, P097 by crucible after round 8, P098 by crucible after round 8, P099 by crucible after round 8, P100 by crucible after round 8, P101 by crucible after round 8, P102 by crucible after round 8, P103 by review after round 8, P104 by crucible after round 8, P105 by review after round 8, P106 by review after round 8, P108 by sibling sweep after round 8, P109 by sibling sweep after round 8, P110 by sibling sweep after round 8, P111 by sibling sweep after round 8, P112 by sibling sweep after round 8, P113 by sibling sweep after round 8, P114 by sibling sweep after round 8, P115 by sibling sweep after round 8, P116 by sibling sweep after round 8, P139 by sibling sweep after round 8, P141 by sibling sweep after round 8, P142 by sibling sweep after round 9, P143 by sibling sweep after round 9, P144 by sibling sweep after round 9, P145 by sibling sweep after round 9).
 
 ## By side and class
 
 | side | blockers | | class | blockers | first seen |
 |---|---|---|---|---|---|
-| det | 72 | | cics-command | 27 | P024 |
-| transaction-forge | 5 | | cobol-dialect | 24 | P006 |
+| det | 74 | | cics-command | 27 | P024 |
+| transaction-forge | 5 | | cobol-dialect | 25 | P006 |
 | facade | 8 | | commarea-bytes | 27 | P028 |
 | harness | 52 | | data-layout | 9 | P027 |
-| runtime | 6 | | control-flow | 7 | P015 |
+| runtime | 6 | | control-flow | 8 | P015 |
 |  |  | | db2 | 11 | P026 |
 |  |  | | vsam | 13 | P019 |
 |  |  | | eib-fact | 1 | P005 |
@@ -105,12 +105,14 @@ logged blockers per program. A blocker with no estate is counted on its own row,
 | 8 | none (sibling sweep, P141) | | 1 | | 141 | 0 | 11 | |
 | 9 | none (sibling sweep, P142) | | 1 | | 142 | 0 | 11 | |
 | 9 | none (sibling sweep, P143) | | 1 | | 143 | 0 | 11 | |
+| 9 | none (sibling sweep, P144) | | 1 | | 144 | 0 | 11 | |
+| 9 | none (sibling sweep, P145) | | 1 | | 145 | 0 | 11 | |
 
 ## Expected for the next estate
 
 Logged blockers per program over the last 3 estates: 0.36 pooled (range 0.28 to 0.67); over all 7 estates 0.58. For a next estate of N programs that is about 0.4*N logged blockers (between 0.3*N and 0.7*N): 3.6 per 10 programs, 14 for 40.
 
-New classes: 11 of the 143 logged blockers opened a class, and the last 5 estate(s) opened none, so a next estate is expected to bring repeats of known classes, not a new one. The class vocabulary is coarse (zECS used unseen API areas and still logged only repeats), so read that as a floor on novelty, not a guarantee.
+New classes: 11 of the 145 logged blockers opened a class, and the last 5 estate(s) opened none, so a next estate is expected to bring repeats of known classes, not a new one. The class vocabulary is coarse (zECS used unseen API areas and still logged only repeats), so read that as a floor on novelty, not a guarantee.
 
 Read this as an order of magnitude. The ledger is a partial backfill (the issue's keyword count is ~1.3 blockers per program on the first port falling to ~0.25 on the fifth, zECS excepted for new API areas, which is higher than the logged rate here), so the logged rate is a lower bound. There are 7 data points and no variance model: the range is the spread of the last 3, not a confidence interval.
 
@@ -261,3 +263,5 @@ Read this as an order of magnitude. The ledger is a partial backfill (the issue'
 | P137 | 9 | example-health-apis | harness | commarea-bytes | no | HCAPDB01, HCAPDB02, HCATDB01, HCAVDB01 | #10580 / #10584 | no | A model-written port passed a COMMAREA that is not base64 and the CICS harness raised binascii.Error: no report, so four programs of the #8372 model leg were booked not judged. Fix: a COMMAREA the harness cannot read (not base64, bytes with no form in the data page, a JSON array / number / boolean) fails its scenario with the reason. |
 | P142 | 9 | none | harness | oracle-model | no | hcfpar | #11188 / #11252 | yes | A RUN TRANSID child that writes a TS queue could not be dispatched (register X18), and CicsSpec had no default abend code for TRANSIDERR (cics-crucible hc-fetch-child). Both are fixed (#11188: a child's WRITEQ / READQ TS run on the region's queues, in dispatch order, ASSUMED; unhandled TRANSIDERR is AEI1). HCFPAR's case now runs the child to completion and mode N's TRANSIDERR: 14/14 branches. |
 | P143 | 9 | none | harness | ci-gate | no |  | #11266 / #11270 | no | The CICS C stub called setenv, which MinGW does not have, so it did not compile on Windows and main's full suite went red (all 10 Windows jobs). PR CI is Linux only. region_ts now uses _putenv there, and a static test reads the preprocessor branches of every equivalence C source for POSIX-only calls live on Windows. |
+| P144 | 9 | none | det | cobol-dialect | no | epscsmrd | #11313 | yes | The det port refused `SET ADDRESS OF view TO ADDRESS OF item OF DFHCOMMAREA` (4 statements of DBB epscsmrd's EPSCSMRI): the parser took no OF / IN after ADDRESS OF, and a batch program took no LINKAGE item as the source. Both forms now keep the qualifiers, and a LINKAGE source is taken where its 01 record has an address (register X47); otherwise the run stops by name. EPSCSMRI 679/690 -> 683/690; epscsmrd stays L0. |
+| P145 | 9 | none | det | control-flow | no | epscsmrd | #11114 | yes | Three sibling CALLs in DBB epscsmrd pass one argument to a program with two USING items (EPSCSMRJ, EPSCSMRK, EPSCSMRL). IBM's Programming Guide, "Coding the LINKAGE SECTION", says to code the same number on both sides, so this is a defect in the source. The port keeps the CALL as a hole (register L8). |

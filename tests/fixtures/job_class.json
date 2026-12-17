@@ -135,14 +135,14 @@
     },
     "cics-banking-sample-application-cbsa": {
       "counts": {
-        "build": 39,
+        "build": 44,
         "jcl_elsewhere": 0,
         "jcl_ext_without_jcl": 1,
         "jcl_fragments": 60,
         "jobs": 46,
         "mixed": 1,
         "operating": 2,
-        "unclassified": 5
+        "unclassified": 0
       },
       "jcl_elsewhere": [],
       "jcl_ext_without_jcl": [
@@ -156,44 +156,18 @@
         "etc/install/base/db2jcl/BTCHSQL.jcl#0": "BTCHSQL",
         "etc/install/base/installjcl/BANKDATA.jcl#0": "BANKDATA"
       },
-      "unclassified": [
-        {
-          "file": "etc/install/base/installjcl/RESTCICS.jcl",
-          "job": "RESTCICS",
-          "reason": "only neutral steps: operator command (start / stop a region)"
-        },
-        {
-          "file": "etc/install/base/installjcl/RESTZOSC.jcl",
-          "job": "RESTZOSC",
-          "reason": "only neutral steps: operator command (start / stop a region)"
-        },
-        {
-          "file": "etc/install/base/installjcl/SHUTCICS.jcl",
-          "job": "SHUTCICS",
-          "reason": "only neutral steps: operator command (start / stop a region)"
-        },
-        {
-          "file": "etc/install/base/installjcl/SHUTZOSC.jcl",
-          "job": "SHUTZOSC",
-          "reason": "only neutral steps: operator command (start / stop a region)"
-        },
-        {
-          "file": "etc/install/base/installjcl/ZOSCSEC.jcl",
-          "job": "ZOSCSEC",
-          "reason": "program BPXBATCH is neither named here nor in the estate"
-        }
-      ]
+      "unclassified": []
     },
     "cics-genapp": {
       "counts": {
-        "build": 20,
+        "build": 27,
         "jcl_elsewhere": 0,
         "jcl_ext_without_jcl": 0,
         "jcl_fragments": 2,
         "jobs": 29,
         "mixed": 0,
         "operating": 2,
-        "unclassified": 7
+        "unclassified": 0
       },
       "jcl_elsewhere": [],
       "jcl_ext_without_jcl": [],
@@ -205,54 +179,18 @@
         "base/cntl/adef121.jcl#0": "GENAVSAM",
         "base/cntl/db2cre.jcl#0": "GENADB2"
       },
-      "unclassified": [
-        {
-          "file": "base/cntl/itpentr.jcl",
-          "job": "GENAWSIM",
-          "reason": "only neutral steps: IBM Workload Simulator (test traffic)"
-        },
-        {
-          "file": "base/cntl/itpll.jcl",
-          "job": "GENALL",
-          "reason": "only neutral steps: IBM Workload Simulator (test traffic)"
-        },
-        {
-          "file": "base/cntl/itpstl.jcl",
-          "job": "GENASTL",
-          "reason": "only neutral steps: IBM Workload Simulator (test traffic)"
-        },
-        {
-          "file": "base/cntl/sampcma.jcl",
-          "job": "<CMASAPPL>",
-          "reason": "only neutral steps: starts a CICSPlex SM CMAS (a started task, not batch)"
-        },
-        {
-          "file": "base/cntl/sampncs.jcl",
-          "job": "CICSCNCS",
-          "reason": "only neutral steps: starts a CICS named counter server"
-        },
-        {
-          "file": "base/cntl/samptsq.jcl",
-          "job": "CICSSTSQ",
-          "reason": "only neutral steps: starts a CICS shared temporary storage server"
-        },
-        {
-          "file": "base/cntl/sampwui.jcl",
-          "job": "<WUIAPPL>",
-          "reason": "only neutral steps: starts a CICS region (a started task, not batch)"
-        }
-      ]
+      "unclassified": []
     },
     "dbb-mortgage-application": {
       "counts": {
-        "build": 1,
+        "build": 3,
         "jcl_elsewhere": 2,
         "jcl_ext_without_jcl": 0,
         "jcl_fragments": 0,
         "jobs": 3,
         "mixed": 0,
         "operating": 0,
-        "unclassified": 2
+        "unclassified": 0
       },
       "jcl_elsewhere": [
         "WaziDeploy/zDeploy/deployment-configuration/templates/cics_csd_dfhcsdup.jcl.j2",
@@ -261,18 +199,7 @@
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
       "operating_keys": {},
-      "unclassified": [
-        {
-          "file": "IDE/GitISPFClient/sbgzsamp/bgzgit.jcl",
-          "job": "BGZGIT",
-          "reason": "IKJEFT01: SYSTSIN has no RUN PROGRAM, BIND, RACF or operator command"
-        },
-        {
-          "file": "IDE/GitISPFClient/sbgzsamp/bgzoput.jcl",
-          "job": "BGZOPUT",
-          "reason": "IKJEFT01: SYSTSIN has no RUN PROGRAM, BIND, RACF or operator command"
-        }
-      ]
+      "unclassified": []
     },
     "example-health-apis": {
       "counts": {
@@ -301,36 +228,20 @@
     },
     "zecs": {
       "counts": {
-        "build": 7,
+        "build": 10,
         "jcl_elsewhere": 0,
         "jcl_ext_without_jcl": 0,
         "jcl_fragments": 0,
         "jobs": 10,
         "mixed": 0,
         "operating": 0,
-        "unclassified": 3
+        "unclassified": 0
       },
       "jcl_elsewhere": [],
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
       "operating_keys": {},
-      "unclassified": [
-        {
-          "file": "JCL/CONFIG.jcl",
-          "job": "CONFIG",
-          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
-        },
-        {
-          "file": "JCL/DEFEXPR.jcl",
-          "job": "DEFEXPR",
-          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
-        },
-        {
-          "file": "JCL/DEFZC##.jcl",
-          "job": "DEFZC##",
-          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
-        }
-      ]
+      "unclassified": []
     }
   },
   "format": "job-class/1",

@@ -12,11 +12,11 @@
     "Defensive Guards": "10.6% (6599)",
     "Encapsulated Accessors": "4.3% (2673)",
     "Generic / Templated Code": "5.4% (3372)",
-    "Interface Declarations": "14.9% (9281)",
+    "Interface Declarations": "14.9% (9287)",
     "Many-Argument Workhorses": "10.7% (6633)",
     "Parameter Forwarders": "11.8% (7329)",
-    "State Mutators": "14.9% (9298)",
-    "Test Methods": "1.6% (1019)",
-    "Type Conversions": "3.7% (2300)"
+    "State Mutators": "15.0% (9307)",
+    "Test Methods": "1.6% (1005)",
+    "Type Conversions": "3.7% (2299)"
   }
 }

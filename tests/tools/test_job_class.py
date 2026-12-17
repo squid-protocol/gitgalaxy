@@ -37,6 +37,12 @@ JOBS = {
     "RACF": _tso("T", "PERMIT A CLASS(FACILITY) ID(U) ACCESS(READ)"),
     "REXX": _tso("T", "EXEC 'A.B(REXX1)'"),
     "OPER": _tso("T", "CONSOLE NAME(C) SYSCMD(-\n S CICS)"),
+    "REXXREPL": _tso("T", "EXEC 'A.B(REXXREPL)'") + "//G EXEC PGM=IEBGENER\n",
+    "GITCOPY": _tso("T", " OPUTX 'A.LIB' '/u/clone/lib' LC SUFFIX(x) ASIS"),
+    "STARTUP": "//S1 EXEC PGM=DFHSIP,PARM='START=INITIAL'\n",
+    "SIMTRAF": "//S1 EXEC PGM=ITPENTER\n",
+    "CHMODSH": "//S1 EXEC PGM=BPXBATCH,PARM='SH chmod -R g+rwx /var/x'\n",
+    "BPXOTHER": "//S1 EXEC PGM=BPXBATCH,PARM='SH ./run.sh'\n",
     "MYSTERY": "//S1 EXEC PGM=VENDORX\n",
     "DISPLAY": "//S1 EXEC PGM=SDSF\n",
     "MIXED": "//A EXEC PGM=IEFBR14\n//B EXEC PGM=HELLO\n",
@@ -58,7 +64,16 @@ EXPECT = {
     "BIND": ("build", False),  # an empty SYSIN beside a BIND does not make the job unreadable
     "RACF": ("build", False),
     "REXX": ("unclassified", False),
-    "OPER": ("unclassified", False),
+    "OPER": ("build", False),  # a console START: environment lifecycle, no business data
+    "REXXREPL": (
+        "build",
+        False,
+    ),  # the estate's REXXREPL.exec customizes install templates; the IEBGENER copies its output
+    "GITCOPY": ("build", False),  # OPUTX copies a Git clone into PDS libraries
+    "STARTUP": ("build", False),
+    "SIMTRAF": ("build", False),  # test traffic
+    "CHMODSH": ("build", False),
+    "BPXOTHER": ("unclassified", False),  # a shell command other than a permission change is not read
     "MYSTERY": ("unclassified", False),
     "DISPLAY": ("unclassified", False),
     "MIXED": ("operating", True),
@@ -79,6 +94,8 @@ def estate(tmp_path_factory):
     (root / "jcl").mkdir()
     (root / "proc").mkdir()
     (root / "cbl" / "HELLO.cbl").write_text(PROG, encoding="utf-8")
+    (root / "rexx").mkdir()
+    (root / "rexx" / "REXXREPL.exec").write_text("/* REXX */\n", encoding="utf-8")
     (root / "ctl").mkdir()
     for member, deck in {
         "RUNTIAD": "/* licence */\n  DSN SYSTEM(X)\n  RUN PROGRAM(DSNTIAD) -\n  PARMS('RC0')\n",
@@ -108,6 +125,25 @@ def test_every_job_has_a_reason_and_named_steps(estate):
     by = {j.job: j for j in res.jobs}
     assert [s.program for s in by["CALLMEM"].steps] == ["ASMA90", "IEWL"]
     assert by["CALLNONE"].reason == "proc NOSUCH is not in the estate"
+
+
+def test_the_new_build_reasons_are_named(estate):
+    _, res = estate
+    by = {j.job: j for j in res.jobs}
+    assert "start / stop" in by["OPER"].reason and "environment lifecycle" in by["OPER"].reason
+    assert by["REXXREPL"].reason.startswith("REXXREPL: install template customization")
+    assert "OGETX / OPUTX" in by["GITCOPY"].reason
+    assert "starts a CICS region" in by["STARTUP"].reason
+    assert "test traffic" in by["SIMTRAF"].reason
+    assert "permissions" in by["CHMODSH"].reason
+
+
+def test_a_rexx_that_is_not_in_the_estate_stays_unclassified(tmp_path):
+    root = tmp_path / "est"
+    (root / "jcl").mkdir(parents=True)
+    (root / "jcl" / "R.jcl").write_text(_job("R", _tso("T", "EXEC 'A.B(REXXREPL)'")), encoding="utf-8")
+    res = jc.measure_estate(root, "synthetic")
+    assert [j.cls for j in res.jobs] == ["unclassified"]
 
 
 def test_counts_cover_the_census_and_unclassified_is_its_own_number(estate):

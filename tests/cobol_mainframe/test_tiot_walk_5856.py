@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from javac_server import javac as javac_run  # noqa: E402 -- a javac that stays up: no JVM start a compile
 
@@ -161,7 +162,6 @@ def test_the_walk_translates_whole_to_the_control_block_runtime():
 @pytest.mark.parametrize(
     ("statement", "why"),
     [
-        ("SET ADDRESS OF TCB-BLOCK TO ADDRESS OF PSA-BLOCK.", "SET ADDRESS OF (pointers)"),
         ("COMPUTE BUMP-TIOT = BUMP-TIOT * 2.", "REDEFINES overlays a POINTER"),
         ("COMPUTE BUMP-TIOT = 20 + BUMP-TIOT.", "REDEFINES overlays a POINTER"),
         ("COMPUTE BUMP-TIOT ROUNDED = BUMP-TIOT + 20.", "REDEFINES overlays a POINTER"),
@@ -171,8 +171,7 @@ def test_the_walk_translates_whole_to_the_control_block_runtime():
 )
 def test_what_the_batch_lane_cannot_model_is_a_hole(statement, why):
     """A handle is no number: only `view = view +|- n`, ADD / SUBTRACT n and MOVE view TO view move the pointer; any
-    other use of the numeric item reads handle bytes and is refused, and `SET ADDRESS OF ... TO ADDRESS OF` stays
-    CICS-only."""
+    other use of the numeric item reads handle bytes and is refused."""
     data = DATA.replace(
         "       LINKAGE SECTION.\n", "       01  OTHER-NUM PIC S9(08) BINARY.\n       LINKAGE SECTION.\n"
     )
@@ -240,3 +239,11 @@ def test_what_the_stand_in_does_not_lay_is_refused_by_name(step, proc_edit, why)
     proc = PROC if proc_edit is None else PROC.replace(*proc_edit, 1)
     out = _run(step, _src(DATA, proc))
     assert out.returncode != 0 and why in out.stderr, (out.stdout, out.stderr)
+
+
+def test_the_address_of_a_control_block_record_is_guarded_at_run_time():
+    """`SET ADDRESS OF x TO ADDRESS OF y` translates in batch (#11114), but a LINKAGE source outside USING has no
+    address until the program gives it one, so the emitted code checks and throws."""
+    r, _ = _translate(_src(DATA, "           SET ADDRESS OF TCB-BLOCK TO ADDRESS OF PSA-BLOCK.\n"))
+    assert not r.stats["holes"], r.stats["holes"]
+    assert ".storage().aliased()" in r.java and "which has no address here" in r.java

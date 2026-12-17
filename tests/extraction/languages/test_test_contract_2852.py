@@ -49,6 +49,7 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -434,6 +435,109 @@ def test_typescript_assert_declaration_is_not_the_runtime_guard():
 def test_test_js_header_is_not_a_call_11125(lang, text, expected):
     hits = [m.group(0) for m in _rule(lang).finditer(text)]
     assert len(hits) == expected, f"{lang}: {text!r}: expected {expected}, got {hits!r}"
+
+
+_SHUNIT = ". ./shunit2\n"
+_BATS = "#!/usr/bin/env bats\n"
+SHELL_FILES = [
+    ('testAdd() {\n  assertEquals 1 1\n  [ -n "$x" ] || fail "no"\n}\n' + _SHUNIT, 4),
+    ('setUp() {\n :\n}\nfunction testX {\n startSkipping\n}\n. "${SHUNIT2_DIR}/shunit2"\n', 4),
+    ("assertNotNull x; assertContains a b\nfailNotEquals a b\nfailFound a\n", 4),
+    ("if ! fail; then :; fi\n. ${TH_SHUNIT}\n", 2),
+    ("true; . ./shunit2\nfail x\n", 2),
+    ('. ./lib.sh; source "$d/shunit2"\nfail x\n', 2),
+    ("testAdd() {\n fail no\n}\n. ./lib.sh\n", 0),
+    (". ./shunit2_helper\ntestX() { :; }\n", 0),
+    ("assertTrue() { :; }\ncheck() {\n assertTrue 1\n}\n", 0),
+    (_BATS + "setup() {\n load helper\n run foo\n assert_success\n}\n", 4),
+    ("load test_helper\ncheck() {\n run foo; refute_output x\n bats_require_minimum_version 1.5.0\n}\n", 4),
+    ('@test "adds" {\n  run add 1 2\n  skip\n}\n', 3),
+    ("setup() {\n run cmake ..\n load x\n docker run img\n}\ntest_env() { :; }\n", 0),
+    ("check() {\n echo 'assertEquals' \"; fail\" # ; run x\n}\n" + _SHUNIT, 1),
+    ("cat <<EOF\ntestX() {\n. ./shunit2\nEOF\nfail x\n", 0),
+    ("probe_test() {\n bats corpus\n shunit2 corpus\n}\n", 2),
+]
+
+
+@pytest.mark.parametrize("code,expected", SHELL_FILES)
+def test_test_shell_words_need_the_framework_in_the_file_11121(code, expected):
+    assert StructuralExtractor("shell", LANGUAGE_DEFINITIONS).splice(code, "")["equations"]["test"] == expected
+
+
+SIBLING_FORMS = [
+    # (language, rule, text, expected hits)
+    (
+        "java",
+        "test",
+        "@Nested class A {}\n@ExtendWith(MockitoExtension.class)\n@Spy Foo foo;\n@Captor ArgumentCaptor<X> c;",
+        4,
+    ),
+    ("java", "test", "Foo f = mock(Foo.class); Bar b = spy(Bar.class); Mockito.reset(f);", 3),
+    ("java", "test", "mock(); spy(x); void mockery() {}", 0),
+    ("java", "test_skip", "Assumptions.assumeTrue(ok); assumeFalse(bad);", 2),
+    ("java", "test_skip", "int assumed = 1; assume(x); userAssumeTrue(y);", 0),
+    (
+        "csharp",
+        "test",
+        "[TestFixture]\n[TestCase(1)]\n[DataRow(2)]\n[InlineData(3)]\n[OneTimeSetUp]\n[TestInitialize]",
+        6,
+    ),
+    ("csharp", "test", "var m = new Mock<IFoo>(); m.Setup(x => x.Go(It.IsAny<int>()));", 2),
+    ("csharp", "test", "var d = new Model<IFoo>(); builder.Setup(x); [Obsolete(1)]", 0),
+    (
+        "csharp",
+        "test_skip",
+        '[Ignore("later")]\n[Explicit]\nAssert.Ignore("x"); Assert.Inconclusive("y"); Skip.If(z);',
+        5,
+    ),
+    ("csharp", "test_skip", "var ignore = 1; Skip.Value(x); [Obsolete(1)]", 0),
+    (
+        "rust",
+        "test",
+        '#[tokio::test(flavor = "multi_thread")]\n#[should_panic]\n#[bench]\n#[rstest]\n#[test_case(1)]',
+        5,
+    ),
+    (
+        "rust",
+        "test",
+        "use tokio_test::block_on; use serde_test::assert_tokens;\nproptest! {}\nassert_matches!(x, Some(_));",
+        4,
+    ),
+    ("rust", "test", "#[derive(Debug)]\n#[inline]\nfn contest() {}\nmod tokio_tests {}", 0),
+    ("rust", "test_skip", '#[ignore = "slow"]\n#[ignore]', 2),
+    ("rust", "test_skip", "#[ignored_field]\nfn ignore() {}", 0),
+    ("ruby", "test", "expect x\nexpect { y }\nexpect do z end\nis_expected.to eq 1", 4),
+    ("ruby", "test", "describe Foo do\n  let!(:a) { 1 }\n  before { b }\n  it { is_expected }\nend", 5),
+    ("ruby", "test", "scenario 'adds' do\nend\ndef test_adds\nend", 2),
+    ("ruby", "test", "lexer.expect :id\nx = expected\nfeature_flag = 1\nitem = 2\ndef testing\nend", 0),
+    ("ruby", "test_skip", "xcontext 'a' do\nxspecify 'b'\npending 'c'\npending do\nomit 'd'", 5),
+    ("ruby", "test_skip", "pending_orders = 1\nreturn pending\nomitted = 2", 0),
+]
+
+
+@pytest.mark.parametrize("lang,signal,text,expected", SIBLING_FORMS)
+def test_test_sibling_framework_vocabularies_11125(lang, signal, text, expected):
+    """#11121: the whole framework vocabulary counts (Mockito, NUnit / MSTest / Moq, rust attributes, rspec forms), an ordinary word does not."""
+    hits = [m.group(0) for m in _rule(lang, signal).finditer(text)]
+    assert len(hits) == expected, f"{lang}.{signal}: {text!r}: expected {expected}, got {hits!r}"
+
+
+SHELL_SKIP_FILES = [
+    ("testX() {\n startSkipping\n}\n. ./shunit2\n", 1),
+    ("startSkipping\nskip\n", 0),
+    (_BATS + '@test "x" {\n  skip "later"\n  run foo\n}\n', 1),
+    (_BATS + "skip_this() { :; }\nskip=1\n", 0),
+    (". ./shunit2\nskip\n", 0),
+    (_BATS + 'echo "to skip: skip"\n# skip\n', 0),
+    (_BATS + "cat <<EOF\nskip\nEOF\n", 0),
+    ("skip() { :; }\n" + _BATS + "skip\n", 0),
+    ("check() {\n  mock server\n}\n#SKIP\n", 1),
+]
+
+
+@pytest.mark.parametrize("code,expected", SHELL_SKIP_FILES)
+def test_test_skip_shell_words_need_the_framework_in_the_file_11125(code, expected):
+    assert StructuralExtractor("shell", LANGUAGE_DEFINITIONS).splice(code, "")["equations"]["test_skip"] == expected
 
 
 def test_test_stated_absence_rows_carry_no_rule():

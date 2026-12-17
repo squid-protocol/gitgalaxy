@@ -174,7 +174,7 @@ morphology.
 | rust | 464 | 2 | conforms (`#[test]`/`assert!` macros — the macro *is* the framework form) |
 | scala | 0 | 2 | conforms (framework names + `it should`) |
 | scheme | 0 | 2 | conforms (paren-anchored srfi-64 forms) |
-| shell | 59 | 2 | conforms (bats `@test`/shunit2 `assert_eq` forms) |
+| shell | 59 | 2 | shunit2 and bats vocabularies, gated on the file (see "Shell framework forms") |
 | solidity | 0 | 2 | conforms (Foundry `test*`/`assertEq` prefix forms) |
 | sqlite | 75 | 2 | conforms (`.testcase`/`PRAGMA integrity_check` statement forms) |
 | swift | 0 | 2 | conforms (`XCTest` family + `@Test`/`#expect`) |
@@ -248,3 +248,43 @@ by its modifier, not its parentheses.
   (MediaWiki's `testForAccountCreation`, 17 in its `includes/`) counts.
 - **Not covered:** `@test` / `@before` doc tags (comment stream), top-level Pest closures, a project's own mock builders
   and assertion names, Laravel's facade assertions (`Queue::assertPushed`, `$response->assertStatus`).
+
+## Shell framework forms (#11121)
+
+Most shell test words are ordinary words, so they count only in a file that shows the framework.
+
+- **Always:** shunit2 assertions (`assert[Not]Equals|Same|Contains|Null`, `assertTrue` / `assertFalse`, `fail[Not]Equals|
+  Same|Found`), `assert_eq` / `assert_match`, `@test`, and the framework named (`bats`, `shunit2`).
+- **The file sources shunit2** (`.` / `source` of a path with `shunit` in it, not a helper): that source command, `fail`,
+  `startSkipping` / `endSkipping` / `suite_addTest`, and `test*` / `setUp` / `tearDown` / `oneTime*` declarations.
+- **The file is a bats file** (bats shebang, `@test`, `bats_load_library`, `bats_require_minimum_version`, or a `load` of
+  a bats library or test helper): `run`, `load`, `skip`, `fail`, `bats_*`, `assert_*` / `refute_*`, and `setup` /
+  `teardown` declarations. So `run cmake` in a build script is not a site.
+- A call of a name the file defines itself is the file's own, and heredoc bodies, strings and comments are data.
+- **Residue:** a file that reaches shunit2 only through a helper it sources shows no evidence, and its `fail` and `test*`
+  declarations are missed.
+
+## Sibling framework vocabularies (#11125)
+
+The same class as the shell `test` gap: a rule named a few spellings of a framework's vocabulary. Each form below is
+anchored to its framework spelling, never to a bare everyday word (C3).
+
+- **Shell `test_skip`:** `startSkipping` counts only in a file that sources shunit2, and bats `skip` only in a bats file
+  (the `shell_test_framework` filter, as for `test`). A `skip` the file defines itself is its own. The rule now also
+  runs under `outside_literals`, so the unnamed `mock`, `stub` and `bats_skip` arms stop counting inside strings and
+  heredoc bodies.
+- **Java:** `test` adds `@Nested`, `@TestFactory`, `@TestTemplate`, `@RepeatedTest`, `@DisplayName`, `@ExtendWith`,
+  `@RunWith`, `@TestInstance`, `@Spy`, `@Captor`, `Mockito`, and `mock(X.class)` / `spy(X.class)`. `test_skip` adds
+  `Assumptions.assume*(` and `assumeTrue|False|That|NotNull|NoException(`.
+- **C#:** `test` adds the NUnit, MSTest and xUnit attributes (`[TestCase]`, `[TestFixture]`, `[DataRow]`,
+  `[InlineData]`, setup and cleanup attributes), `new Mock<` and `It.Is*<`. `test_skip` adds `[Ignore("..")]` with
+  arguments, `Assert.Ignore` / `Assert.Inconclusive`, and `Skip.If` / `Skip.IfNot`.
+- **Rust:** `test` adds `#[should_panic]`, `#[bench]`, `#[rstest]`, `#[test_case(..)]`, path attributes
+  (`#[tokio::test]`, `#[wasm_bindgen_test]`), `tokio_test`, `serde_test`, `proptest!` and `assert_matches!`.
+  `test_skip` adds `#[ignore = ".."]`.
+- **Ruby:** `test` adds the paren-less `expect x` / `expect { }`, `describe Const`, `feature` / `scenario "..."`,
+  `let!`, `before { }` / `before(:suite)`, `it { }`, `is_expected`, `expect_any_instance_of` and `def test_name`.
+  `test_skip` adds `xcontext`, `xspecify`, `xscenario`, `xfeature`, and `pending` / `omit` followed by a string, `(` or `do`.
+- **Residue (open neighbours):** Java `mock(` / `spy(` with no class literal, Moq `.Setup(` / `.Verify(` (a member call
+  with no type evidence), Ruby `allow(`, and a shell file that reaches shunit2 or bats only through a helper. None is
+  needed by a burned estate.

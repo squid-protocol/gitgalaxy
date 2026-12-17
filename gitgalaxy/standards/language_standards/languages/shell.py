@@ -474,11 +474,29 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # 14. test (Testing & Assertions)
-        # Triggers indicating internal verification. Anchored to shell-specific testing framework commands.
+        # shunit2 and bats (docs/test_rule_contract.md, "Shell framework forms"). Most of these words mean the framework
+        # only in a file that shows it, so `shell_test_framework` (detector.py) drops the rest; it reads the named groups.
         "test": re.compile(
-            r"\b(assert_?eq|assertTrue|assertFalse|assert_?match|bats|shunit2)\b|^@test\s+|\brun\s+[a-zA-Z0-9_-]+",
+            # `testX() {` / `setup() {` / `function setUp {`: a test or fixture declaration
+            r"^[ \t]*(?:function[ \t]+(?P<fdecl>(?:test[\w:.-]{0,200}|setUp|tearDown|oneTimeSetUp|oneTimeTearDown|setup|teardown|setup_file|teardown_file))(?![\w:.=-])"
+            r"|(?P<decl>(?:test[\w:.-]{0,200}|setUp|tearDown|oneTimeSetUp|oneTimeTearDown|setup|teardown|setup_file|teardown_file))(?=[ \t]{0,20}\([ \t]{0,20}\)))"
+            # `. ./shunit2` / `source "${TH_SHUNIT}"`: the source command that brings the framework in
+            r"|(?:^|(?<=[;&|{]))[ \t]*(?P<source>\.|source)(?=[ \t]+[^\s;&|]{0,200}?(?:shunit|SHUNIT|shUnit))"
+            # bats / shunit2 words, only as a command
+            r"|(?:^|(?<=[;&|({)!])|(?<=\bif)|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\bwhile))[ \t]*"
+            r"(?P<cmd>fail|startSkipping|endSkipping|suite_addTest|run|load|skip|bats_\w{1,100}|(?:assert|refute)(?:_\w{1,100})?)"
+            r"(?![\w:.=/-])(?![ \t]*\()"
+            # assertion names no ordinary identifier matches, and the framework named
+            r"|\b(?P<word>assert(?:Not)?(?:Equals|Same|Contains|Null)|assertTrue|assertFalse|failNot(?:Equals|Same|Found)"
+            r"|fail(?:Same|Found)|assert_?eq|assert_?match|bats|shunit2)\b"
+            # bats' declaration
+            r"|^[ \t]*@test[ \t]",
             re.M,
         ),
+        "_scope_filters": {
+            "test": "outside_literals+shell_test_framework",
+            "test_skip": "outside_literals+shell_test_framework",
+        },
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         # QUADRATIC BLOWUP + NESTING FIX: the process-substitution clauses'
@@ -668,7 +686,15 @@ DEFINITION: dict[str, Any] = {
         # always preceded by whitespace or line start (also non-word), so a
         # `# SKIP: ...` comment never matched at all. Pulled out of the
         # group with the leading `\b` dropped (the `#` is self-delimiting).
-        "test_skip": re.compile(r"\b(test\.skip|bats_skip|mock|stub)\b|#\s*SKIP\b"),
+        # #11121: shunit2's `startSkipping` and bats' `skip` are the framework's own skip commands. Both are ordinary words, so they
+        # count only in a file that shows the framework (`shell_test_framework`, the same gate as the `test` rule); the other arms
+        # are not gated by file, only by the filter's heredoc rule.
+        "test_skip": re.compile(
+            r"\b(?:test\.skip|bats_skip|mock|stub)\b|#\s*SKIP\b"
+            r"|(?:^|(?<=[;&|({)!])|(?<=\bif)|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\bwhile))[ \t]*"
+            r"(?P<cmd>startSkipping|skip)(?![\w:.=/-])(?![ \t]*\()",
+            re.M,
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Shell Specifics) ---
         # auth_middleware (#3004): identity and credential commands in command
         # position. `sudo` is deliberately NOT here -- high_risk_execution has

@@ -7524,8 +7524,7 @@
         "Encapsulated Accessors": 3,
         "Parameter Forwarders": 6,
         "State Mutators": 2,
-        "Test Methods": 38,
-        "Type Conversions": 1
+        "Test Methods": 39
       }
     },
     "java/jenkins_cli": {
@@ -14354,19 +14353,21 @@
         "Parameter Forwarders": 1
       },
       "shell/serenity/ClassiCube__package.sh": {
-        "Test Methods": 1
+        "Interface Declarations": 1
       },
       "shell/serenity/FAudio__package.sh": {
-        "Test Methods": 3
+        "Interface Declarations": 1,
+        "State Mutators": 2
       },
       "shell/serenity/ObjFW__package.sh": {},
       "shell/serenity/OpenJDK__package.sh": {
+        "Interface Declarations": 1,
         "Many-Argument Workhorses": 1,
-        "Test Methods": 2
+        "State Mutators": 1
       },
       "shell/serenity/RISCVEmu__package.sh": {
-        "State Mutators": 1,
-        "Test Methods": 1
+        "Interface Declarations": 1,
+        "State Mutators": 1
       },
       "shell/serenity/RetroArch__package.sh": {
         "State Mutators": 1
@@ -14377,23 +14378,22 @@
       },
       "shell/serenity/SDL2_gfx__package.sh": {},
       "shell/serenity/SDL2_image__package.sh": {
-        "State Mutators": 1,
-        "Test Methods": 1
+        "State Mutators": 2
       },
       "shell/serenity/SDL2_mixer__package.sh": {
         "Interface Declarations": 1,
-        "State Mutators": 1,
-        "Test Methods": 1
+        "State Mutators": 2
       },
       "shell/serenity/SDL2_net__package.sh": {},
       "shell/serenity/SDL2_sound__package.sh": {
-        "Test Methods": 2
+        "State Mutators": 2
       },
       "shell/serenity/SDL2_ttf__package.sh": {
         "State Mutators": 1
       },
       "shell/serenity/SDLPoP__package.sh": {
-        "Test Methods": 2
+        "Interface Declarations": 1,
+        "State Mutators": 1
       },
       "shell/serenity/SDL_mixer__package.sh": {},
       "shell/serenity/analyze-qemu-coverage.sh": {},
@@ -14411,7 +14411,8 @@
         "Interface Declarations": 1
       },
       "shell/serenity/package.sh": {
-        "Test Methods": 2
+        "Interface Declarations": 1,
+        "State Mutators": 1
       },
       "shell/serenity/run-tests-and-shutdown.sh": {}
     },

@@ -334,8 +334,15 @@ class Sql:
         return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
     def _into(self, text: str, row: str, ind: str) -> list[str]:
-        """FETCH / SELECT INTO: the row's columns into the host variables, in order."""
+        """FETCH / SELECT INTO: the row's columns into the host variables, in order. A typed host stays typed (#10822):
+        packed into its bytes as the operand, read back right after the call."""
         kinds, hosts, texts, inds = [], [], [], []
+        unpacks: dict[str, None] = {}
+
+        def host(it: L.Item, number: bool) -> str:
+            ref = E.Ref(it.name, qualifiers=[it.parent.name] if it.parent else [])
+            return self.g.receiver(ref, unpacks, counter=number)
+
         for m in _HOST.finditer(text):
             items = self._elementary(self._item(self._ref(m.group(1))))
             if m.group(2) and len(items) > 1:
@@ -343,19 +350,20 @@ class Sql:
             for it in items:
                 if self._varchar(it):
                     kinds.append("V")
-                    hosts.append(self._field(it.children[0]))
-                    texts.append(self._field(it.children[1]))
+                    hosts.append(host(it.children[0], True))
+                    texts.append(host(it.children[1], False))
                 elif it.category in ("ALPHANUMERIC", "ALPHABETIC", "NUMERIC"):
                     kinds.append("N" if it.category == "NUMERIC" else "X")
-                    hosts.append(self._field(it))
+                    hosts.append(host(it, it.category == "NUMERIC"))
                     texts.append("null")
                 else:
                     raise SqlError(f"host variable {it.name}: {it.category}")
-                inds.append(self.g.field_expr(self._ref(m.group(2))) if m.group(2) else "null")
+                inds.append(self.g.receiver(self._ref(m.group(2)), unpacks, counter=True) if m.group(2) else "null")
         indicators = "null" if all(i == "null" for i in inds) else f"new Field[] {{{', '.join(inds)}}}"
         return [f"{ind}if ({row} != null) {{",
                 f"{ind}    DetSql.into(SQLCA_AREA, {row}, {self.g_str(''.join(kinds))}, new Field[] {{{', '.join(hosts)}}}, "
                 f"new Field[] {{{', '.join(texts)}}}, {indicators}, CS);",
+                *(f"{ind}    {u}" for u in unpacks),
                 f"{ind}}}"]  # fmt: skip
 
     # -- statements --------------------------------------------------------------------------------------

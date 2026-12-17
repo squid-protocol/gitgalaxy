@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 0.724
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 0.678
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
@@ -4457,28 +4457,28 @@
     },
     "shell/serenity": {
       "shell/serenity/BuildFuzzers.sh": 1.271,
-      "shell/serenity/ClassiCube__package.sh": 0.099,
-      "shell/serenity/FAudio__package.sh": -0.059,
+      "shell/serenity/ClassiCube__package.sh": -0.587,
+      "shell/serenity/FAudio__package.sh": 0.866,
       "shell/serenity/ObjFW__package.sh": -0.384,
-      "shell/serenity/OpenJDK__package.sh": 0.879,
-      "shell/serenity/RISCVEmu__package.sh": 2.682,
+      "shell/serenity/OpenJDK__package.sh": 1.313,
+      "shell/serenity/RISCVEmu__package.sh": 1.378,
       "shell/serenity/RetroArch__package.sh": -0.447,
       "shell/serenity/SDL2-GNUBoy__package.sh": 0.0,
       "shell/serenity/SDL2__package.sh": -0.703,
       "shell/serenity/SDL2_gfx__package.sh": -0.281,
-      "shell/serenity/SDL2_image__package.sh": 2.557,
-      "shell/serenity/SDL2_mixer__package.sh": 3.034,
+      "shell/serenity/SDL2_image__package.sh": -0.555,
+      "shell/serenity/SDL2_mixer__package.sh": 0.881,
       "shell/serenity/SDL2_net__package.sh": -0.356,
-      "shell/serenity/SDL2_sound__package.sh": 0.066,
+      "shell/serenity/SDL2_sound__package.sh": -0.555,
       "shell/serenity/SDL2_ttf__package.sh": -0.473,
-      "shell/serenity/SDLPoP__package.sh": -0.062,
+      "shell/serenity/SDLPoP__package.sh": 1.329,
       "shell/serenity/SDL_mixer__package.sh": -0.371,
       "shell/serenity/analyze-qemu-coverage.sh": -0.084,
       "shell/serenity/builtin.sh": 1.653,
       "shell/serenity/embedmap.sh": 0.0,
       "shell/serenity/generate_manpages.sh": 1.026,
       "shell/serenity/install.sh": -0.6,
-      "shell/serenity/package.sh": -0.004,
+      "shell/serenity/package.sh": 1.331,
       "shell/serenity/run-tests-and-shutdown.sh": 0.261
     },
     "shell/sqlite": {

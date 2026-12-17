@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.tools.cobol_to_java import shared_adapters as A
+from gitgalaxy.tools.cobol_to_java import shared_literals as SL
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base, java_legal_chars
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import source as S
@@ -75,13 +76,24 @@ def _literal(v: tuple) -> str:
     return f"ALL {_literal(v[1])}" if kind == "all" else str(v[1])
 
 
+_STATUS_WIDTH = 8  # a literal longer than this (or with a blank in it) is message text, not a status
+
+
 class _Reader:
     """One program's records, added to `found`: (copybook, declaring line, level) -> program -> instances; the groups
     it declares itself go to `own_groups`, keyed the same way by the program."""
 
     def __init__(
-        self, root: Path, program: str, program_file: Path, excluded: set[str], found: dict, own_groups: dict
+        self,
+        root: Path,
+        program: str,
+        program_file: Path,
+        excluded: set[str],
+        found: dict,
+        own_groups: dict,
+        uses: dict[int, dict] | str = "",
     ) -> None:
+        self.uses = uses  # shared_literals.literal_uses of the program, or why it could not be read
         self.root, self.program, self.own = root, program, str(program_file)
         self.excluded, self.found, self.own_groups = excluded, found, own_groups
         self.loose: dict[str, dict[tuple[int, int], L.Item]] = {}
@@ -181,6 +193,11 @@ class _Reader:
                     out[flag] = True
         if it.redefines:
             out["redefines"] = it.redefines
+        if isinstance(self.uses, str):
+            if self.uses and not it.children and it.name != "FILLER":
+                out["literal_uses"] = {"values": [], "closed": True, "refused": self.uses}
+        elif id(it) in self.uses:
+            out["literal_uses"] = dict(self.uses[id(it)])
         if it.conditions:
             out["conditions"] = [{"cobol": c.name, "values": [_literal(v) for v in c.values]} for c in it.conditions]
         return out
@@ -197,6 +214,12 @@ def _merge(into: list[dict], other: list[dict]) -> None:
         a.setdefault("aliases", set()).add(b["cobol"])
         for cond in b.get("conditions") or []:
             a.setdefault("conditions", []).append(cond)
+        if "literal_uses" in a or "literal_uses" in b:
+            x = a.setdefault("literal_uses", {"values": [], "closed": True, "refused": None})
+            y = b.get("literal_uses") or {"values": [], "closed": True, "refused": "a program that does not read it"}
+            x["values"] = sorted({*x["values"], *y["values"]})
+            x["closed"] = x["closed"] and y["closed"]
+            x["refused"] = x["refused"] or y["refused"]
         _merge(a.get("fields") or [], b.get("fields") or [])
 
 
@@ -440,6 +463,29 @@ def _name_fields(
             for k in filed:
                 gloss.put(f"{k}#enum", enum, "enum")
             f["enum"] = {"java": enum, "constants": list(constants.values())}
+        literal = f.pop("literal_uses", None)
+        if literal and java and not f.get("enum") and not f.get("fields"):
+            if literal["refused"] and literal["values"]:
+                f["enum_refused"] = literal["refused"]
+            elif not literal["refused"] and any(
+                len(v) > _STATUS_WIDTH + 2 or " " in v.strip("'") for v in literal["values"]
+            ):
+                f["enum_refused"] = "a value is text, not a status code"
+            elif not literal["refused"] and len(literal["values"]) >= 2:
+                enum = gloss.earlier([f"{k}#enum" for k in ks]) or _unique(
+                    owner + java[:1].upper() + java[1:], gloss.classes
+                )  # fmt: skip
+                taken_constants = set()
+                constants_list = []
+                for v in literal["values"]:
+                    name = java_legal_chars(v.strip("'").replace("-", "_").replace(" ", "_").upper())
+                    name = "V_" + name if not name or name[:1].isdigit() else name
+                    constants_list.append({"java": _unique(name, taken_constants), "cobol": [], "values": [v]})
+                for k in filed:
+                    gloss.put(f"{k}#enum", enum, "enum")
+                f["enum"] = {"java": enum, "constants": constants_list, "source": "literals"}
+                if not literal["closed"]:
+                    f["enum"]["open"] = True
         if f.get("fields"):
             below = [(other[0], fs[i]["fields"]) for other, (_, fs) in zip(others[i], mirrors, strict=True)]
             _name_fields(f["fields"], mine[i][0], prefix, owner, gloss, below, fixed)
@@ -588,7 +634,11 @@ def seed(
                 why = str(e).replace(str(bms), "<bms>").replace(f"{root}{os.sep}", "")
                 unreadable.append({"program": name, "reason": f"{type(e).__name__}: {why}"})
                 continue
-            _Reader(root, name, path, screens, found, own_groups).read(records)
+            try:
+                uses: dict[int, dict] | str = SL.literal_uses(lines, records)
+            except Exception as e:  # its fields are not candidates; the plan says why
+                uses = f"{name} not read ({type(e).__name__})"
+            _Reader(root, name, path, screens, found, own_groups, uses).read(records)
             try:
                 scans[name] = A.scan(lines, records)
             except Exception as e:  # its records stay in the plan; its resources are listed as not read
@@ -651,6 +701,9 @@ def _field_lines(fields: list[dict], depth: int) -> list[str]:
         if enum:
             constants = ", ".join(f"{c['java']} = {' / '.join(c['values'])}" for c in enum["constants"])
             out.append(f"{pad}  enum `{enum['java']}`: {constants}")
+            if enum.get("source") == "literals":
+                more = "; a group holding it is also named, so other values may arrive" if enum.get("open") else ""
+                out.append(f"{pad}  (no 88: the values are the literals the code moves and tests{more})")
         out += _field_lines(f.get("fields") or [], depth + 1)
     return out
 

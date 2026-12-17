@@ -67,10 +67,10 @@ _SRP_NAME = re.compile(r"\bCALL\s+(['\"])CEE3SRP\1")
 _SGL_NAME = re.compile(r"\bCALL\s+(['\"])CEESGL\1")
 # the words that open, divide and close a statement around SERVICE LABEL (an inline PERFORM alone opens one), and the
 # period that ends a sentence (not a decimal point)
-_WORD = "A-Z0-9-"
-_NOT_AFTER = f"(?<![{_WORD}])"
-_NOT_BEFORE = f"(?![{_WORD}])"
-_INLINE = f"(?:(?:WITH|TEST|UNTIL|VARYING){_NOT_BEFORE}|[{_WORD}]+\\s+TIMES{_NOT_BEFORE})"
+_CHARS = "A-Z0-9-"
+_NOT_AFTER = f"(?<![{_CHARS}])"
+_NOT_BEFORE = f"(?![{_CHARS}])"
+_INLINE = f"(?:(?:WITH|TEST|UNTIL|VARYING){_NOT_BEFORE}|[{_CHARS}]+\\s+TIMES{_NOT_BEFORE})"
 _SCOPE_WORD = re.compile(
     _NOT_AFTER
     + "(?:END-(?P<close>IF|EVALUATE|SEARCH|PERFORM)"

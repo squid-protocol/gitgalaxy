@@ -1,5 +1,5 @@
 {
- "commit": "2e3e536cc",
+ "commit": "2b7bc8b59",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T19:26:07Z",
+  "as_of": "2026-12-17T20:34:44Z",
   "core": {
-   "closed": 286,
-   "open": 16,
+   "closed": 287,
+   "open": 15,
    "total": 302
   },
   "core_last_window": {
-   "closed": 7,
-   "net_closed": -3,
+   "closed": 8,
+   "net_closed": -2,
    "opened": 10
   },
   "core_milestone": {
@@ -1230,8 +1230,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 577,
-   "open": 46,
+   "closed": 578,
+   "open": 45,
    "total": 623
   },
   "measured": true,
@@ -1461,9 +1461,9 @@
     "total": 20
    },
    {
-    "closed": 98,
+    "closed": 99,
     "number": 36,
-    "open": 4,
+    "open": 3,
     "title": "Pit Crew \ud83d\udd27 \u2014 CI, Shepherd & the Churn Factory",
     "total": 102
    },

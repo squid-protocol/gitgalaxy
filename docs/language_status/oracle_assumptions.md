@@ -7123,6 +7123,15 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   by name (exit 98): a token that is not case 1 or whose two severities differ (IBM answers an unrecognized token with
   CEE036), a severity above 4, a message number above 9999, a facility ID that is not letters and digits, a msg_ptr
   that is not zero (a later segment), a message area that is not 80 characters, a wrong argument width.
+- **A table, POINTERs or a REDEFINES in a sibling CALL's record** (#11114; `DetMvs.refusePointerInto`). IBM: with BY
+  REFERENCE the calling program's data item "occupies the same storage area as the data item in the called program"
+  (Enterprise COBOL 6.4 Language Reference, "CALL statement"). The port passes a copy of each item and copies it back, which is the same for fixed OCCURS, subordinate
+  REDEFINES and a POINTER's eight bytes, except through a POINTER that leads back into an item of that CALL. Assumed:
+  (24) no program needs such a POINTER: a batch caller's CALL whose items hold one that points inside a BY REFERENCE
+  item (BY VALUE POINTER too) is refused at run time, and so is one during which the caller's copy of an item changed. One
+  that starts before a passed item and runs into it is seen only by what it writes there, not by a stale read; a pointer
+  to a pointer is not followed. Refused at translation: OCCURS DEPENDING ON, INDEX, COMP-1 / COMP-2, a record that
+  REDEFINES another, and a CICS caller of a record with a POINTER BY REFERENCE.
 - **Not calibrated on z/OS.** No z/OS run has compared any outcome; a proof that rested on this model would be
   labelled assumed (IBM-documented), never proven (mainframe evidence policy rule 8).
 

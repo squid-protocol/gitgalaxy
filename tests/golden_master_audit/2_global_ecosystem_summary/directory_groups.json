@@ -6491,7 +6491,7 @@
         "concurrency": 0.0,
         "dead_code": 0.69,
         "documentation": 36.84,
-        "safety_score": 69.91,
+        "safety_score": 69.93,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6586,7 +6586,7 @@
         "concurrency": 16.44,
         "dead_code": 0.0,
         "documentation": 47.75,
-        "safety_score": 49.6,
+        "safety_score": 49.65,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6662,13 +6662,13 @@
         "concurrency": 5.34,
         "dead_code": 0.0,
         "documentation": 66.67,
-        "safety_score": 58.86,
+        "safety_score": 59.43,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 89.48,
         "tech_debt": 42.73,
-        "verification": 2.35
+        "verification": 2.36
       },
       "file_count": 24,
       "total_mass": 514.46

@@ -12,7 +12,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | NUM: numeric storage codecs | `Codec.java`, `Zoned.java` | 13 | yes |
 | HFP: COMP-1 / COMP-2 as hexadecimal floating point | `Hfp.java`, `HfpSpec.java` | 14 | yes |
 | EDIT: numeric editing | `Editing.java`, `EditingSpec.java` | 5 | yes |
-| FUNC: intrinsic functions | `Funcs.java`, `Accept.java`, `FuncSpec.java` | 12 | yes |
+| FUNC: intrinsic functions | `Funcs.java`, `Accept.java`, `FuncSpec.java` | 13 | yes |
 | CICS: EXEC CICS data movement | `cics/CommareaBinding.java`, `cics/DetCics.java`, `cics/DetJustify.java` | 27 | yes |
 | SQL: embedded SQL | `sql/DetSql.java` | 14 | yes |
 | LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 23 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-212 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 64 ASSUMED; 0 measured on z/OS (#4702).
+213 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 65 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -186,6 +186,7 @@ The intrinsic functions the translator calls.
 | RT-FUNC-TRIM | FUNCTION TRIM [LEADING / TRAILING]: spaces only removed (low-values stay); an all-space argument gives a zero-length result, as the oracle | `cobol-lr` Intrinsic functions: TRIM | - | - | MATCHED | uncalibrated |
 | RT-FUNC-MOD-REM | FUNCTION MOD (a - b * FLOOR(a / b)) and REM (a - b * INTEGER-PART(a / b)); a zero b gives 0 with no size error, as the oracle | `cobol-lr` Intrinsic functions: MOD, REM | - | C14 (MATCHED (det runtime = oracle) / DIFFERS (oracle vs z/OS)) | DIFFERS | uncalibrated |
 | RT-FUNC-INTEGER-ABS-MIN-MAX | FUNCTION INTEGER (floor), INTEGER-PART (toward zero), ABS, MIN, MAX | `cobol-lr` Intrinsic functions: INTEGER, INTEGER-PART, ABS, MIN, MAX | - | - | MATCHED | uncalibrated |
+| RT-FUNC-DISPLAY-OF | FUNCTION DISPLAY-OF of a national item with no code page, and national spaces MOVEd into one; a character the record charset lacks is refused | `cobol-lr` Intrinsic functions: DISPLAY-OF; National data items; MOVE statement | - | X86 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-FUNC-NUMVAL | FUNCTION NUMVAL / NUMVAL-C: the number in a text (spaces, one sign + - CR DB, a decimal point; NUMVAL-C a currency sign and commas) | `cobol-lr` Intrinsic functions: NUMVAL, NUMVAL-C | ARITH | - | MATCHED | uncalibrated |
 | RT-FUNC-TEST-NUMVAL | FUNCTION TEST-NUMVAL / TEST-NUMVAL-C: 0 when valid, else the position of the first character that makes it invalid (the length + 1 when it ends early), as the oracle | `cobol-lr` Intrinsic functions: TEST-NUMVAL, TEST-NUMVAL-C | - | - | ASSUMED | uncalibrated |
 | RT-FUNC-CURRENT-DATE | FUNCTION CURRENT-DATE where the project has no clock bean: YYYYMMDDHHMMSShh and the UTC offset of the run's clock | `cobol-lr` CURRENT-DATE (character positions 1-21) | - | X4 (ASSUMED) | ASSUMED | uncalibrated |

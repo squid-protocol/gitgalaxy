@@ -1,5 +1,5 @@
 {
- "commit": "29677afe6",
+ "commit": "a2863ee30",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 165,
+    "entries": 166,
     "refused": 75
    },
    "rows": [
@@ -22,7 +22,7 @@
      "have": "statements, numerics, editing, functions, files",
      "name": "Statements and data",
      "note": "",
-     "of": 113,
+     "of": 114,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 212
+    "of": 213
    }
   },
   "cics": {
@@ -453,7 +453,7 @@
      "REFUSED": 1
     },
     "FUNC": {
-     "ASSUMED": 2,
+     "ASSUMED": 3,
      "DIFFERS": 2,
      "MATCHED": 7,
      "REFUSED": 1
@@ -497,9 +497,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 212,
+   "rules": 213,
    "status": {
-    "ASSUMED": 64,
+    "ASSUMED": 65,
     "DIFFERS": 29,
     "MATCHED": 105,
     "REFUSED": 14
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-17T16:36:33Z",
+  "as_of": "2026-12-17T16:46:24Z",
   "core": {
    "closed": 285,
    "open": 17,

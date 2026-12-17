@@ -185,7 +185,8 @@ morphology.
 
 TypeScript (#11121) kept the bare `assert(` after JavaScript's was fixed. It now takes JavaScript's anchored forms,
 and `safety` owns `assert(` and `console.assert(`. A method header spelled like a call (`async expect(p: P): T {`)
-declares and is not counted. The row's repo count was measured with the old rule.
+declares and is not counted. Nor is one behind a member modifier (`public test(@Body() b) {}`, or a signature
+wrapped over lines), whatever its parameters look like (#11125). The row's repo count was measured with the old rule.
 
 ## Ledger dispositions this contract settles
 

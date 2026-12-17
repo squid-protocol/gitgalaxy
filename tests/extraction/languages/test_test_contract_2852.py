@@ -231,6 +231,10 @@ CASES = {
             "beforeEach(hook: Hook): void {",
             "global.afterEach = after;",
             "test(name: string): boolean;",
+            "public test(@Decorator(data) param) {}",  # #11125: decorator parens
+            "public static test(",  # #11125: a signature wrapped over lines
+            "private async it(cb = () => 1) {",
+            "protected override expect(\n",
             "if (methodName === 'assert') {",
             "const describer = 1",
         ],

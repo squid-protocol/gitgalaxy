@@ -31,6 +31,11 @@ from .javascript import _js_calls_out_pre_shield
 # #11121: a method or signature header spelled like a call (`assert(x: T): asserts x {`, `async expect(p: P): Promise<R> {`):
 # no paren inside, and a body or a return type after the `)`. A real call is never followed by `{` or `:` (a ternary arm aside).
 _TS_NOT_DECL = r"(?![^()\n]{0,200}\)[ \t]*[:{])"
+# #11125: a name behind a member modifier is a declaration whatever its parameters look like (`public test(@Body() b) {}`,
+# or a signature wrapped over lines), which _TS_NOT_DECL cannot see.
+_TS_NOT_MEMBER = "".join(
+    rf"(?<!\b{m} )" for m in ("public", "private", "protected", "static", "async", "override", "abstract")
+)
 
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
@@ -910,9 +915,13 @@ DEFINITION: dict[str, Any] = {
         "test": re.compile(
             r"\b(?=[abcdeijptvx])(?:"  # every form opens a word with one of these: skip other positions cheaply
             r"(?:jest|vitest)\b|(?<![.\w$])(?:cy|vi)\."
-            r"|(?<![.\w$])(?:beforeEach|afterEach|beforeAll|afterAll|expect|playwright)[ \t]*\("
+            r"|(?<![.\w$])"
+            + _TS_NOT_MEMBER
+            + r"(?:beforeEach|afterEach|beforeAll|afterAll|expect|playwright)[ \t]*\("
             + _TS_NOT_DECL
-            + r"|(?<![.\w$])(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
+            + r"|(?<![.\w$])"
+            + _TS_NOT_MEMBER
+            + r"(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
             r"|(?:runIf|skipIf|todoIf)\([^()\n]*\)))*[ \t]*(?:`|\(" + _TS_NOT_DECL + r")"
             r"|(?<![.\w$])expect\.|(?<![.\w$])assert[ \t]*\.)"
         ),

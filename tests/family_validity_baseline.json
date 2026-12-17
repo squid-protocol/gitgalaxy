@@ -2640,14 +2640,14 @@
     "status": "ok"
    },
    "test": {
-    "corpus": "language-crucible v1.9.0",
-    "functions": 6274,
-    "n_family": 0,
-    "n_oracle": 0,
-    "pinned": true,
-    "precision": null,
-    "recall": null,
-    "status": "no-instances"
+    "corpus": "vue",
+    "functions": 2143,
+    "n_family": 134,
+    "n_oracle": 134,
+    "pinned": false,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    },
    "thread_sleeps": {
     "corpus": "language-crucible v1.9.0",

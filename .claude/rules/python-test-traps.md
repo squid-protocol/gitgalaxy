@@ -259,3 +259,12 @@ paths:
 * **A test writing a file name like `XRepository.java`** adds a `docs_read_by_tests.txt` row
   (`change_classifier.py --write`, #10971). A key that exists only in a JSON file trips `dead_key_audit` on one
   subscript: pass the record as `**kwargs` to a typed function (#10983).
+
+## Survivor-attack and string-mask traps (2026-12-17)
+
+* **`survivor_attack.py try` refuses an input whose name is already in the case:** once an attack's scenario is committed,
+  rename the attack input (#10872).
+* **The literal-shield pin set is six files:** a new masked language also needs an entry in `OTHER_DOC_FORM` or
+  `READ_STRING` of `test_string_mask_doc_9640.py` (#11290).
+* **A language whose quoted values hold code (html inline handlers)** needs `READS_STRINGS_RULES` entries plus
+  `_NEEDS_ENTRY` rows in `tests/test_string_mask_default.py`; `pr_gates --fast` `affected` catches it (#11290).

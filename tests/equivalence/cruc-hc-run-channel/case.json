@@ -1,0 +1,55 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCRPAR",
+ "program_source": "cases/condition-handling/hc-run-channel/src/HCRPAR.cbl",
+ "copy_dirs": [
+  "cases/condition-handling/hc-run-channel/copy"
+ ],
+ "transid": "HCRP",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "programs": [
+  {
+   "program": "HCRCHD",
+   "program_source": "cases/condition-handling/hc-run-channel/src/HCRCHD.cbl"
+  }
+ ],
+ "transactions": [
+  "HCRD",
+  "HCRP"
+ ],
+ "child_programs": {
+  "HCRD": "HCRCHD"
+ },
+ "notes": "cics-crucible condition-handling / hc-run-channel (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the parent with its RUN TRANSID CHANNEL child linked. Entered as a LINKed program (\"linked\": true): the det service of a channel program has no handleTransaction facade, so the transaction entry is not driven as such. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "linked": true,
+ "scenarios": [
+  {
+   "name": "copy-at-run",
+   "commarea": null,
+   "terminal": "HCRP C",
+   "why": "the child gets the channel as it was at the RUN; the parent reads its own later PUT"
+  },
+  {
+   "name": "new-channel",
+   "commarea": null,
+   "terminal": "HCRP N",
+   "why": "RUN with a channel that does not exist: the child finds it empty"
+  },
+  {
+   "name": "bad-name",
+   "commarea": null,
+   "terminal": "HCRP B",
+   "why": "a channel name CICS does not accept: CHANNELERR, logged"
+  },
+  {
+   "name": "unknown-mode",
+   "commarea": null,
+   "terminal": "HCRP X",
+   "why": "a mode no WHEN names (no OTHER): SEND TEXT and RETURN"
+  }
+ ]
+}

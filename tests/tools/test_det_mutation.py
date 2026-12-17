@@ -645,6 +645,20 @@ def test_batch_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
     test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least)
 
 
+def test_cobtupdt_survivors_are_stated_and_only_the_close_mutants_stay_open():
+    """#11193: COBTUPDT's committed survivors are accounted except the three extra-CLOSE mutants, which no input can
+    kill while the runtime's file model keeps no open/closed state (`harness-gap`, a cobolrt change)."""
+    import json
+
+    survivors = json.loads((dm.CASES / "det_mutation_survivors" / "carddemo-cobtupdt.json").read_text())["survivors"]
+    open_ids = {s["id"] for s in survivors if s["verdict"] not in dm.ACCOUNTED}
+    assert open_ids == {"289ac20044", "6630bb9fa8", "6d6a9c45ba"}
+    assert {s["verdict"] for s in survivors if s["id"] in open_ids} == {"harness-gap"}
+    assert all(s["reason"].strip() for s in survivors)
+    survived = dm.load()["carddemo-cobtupdt"]["survived"]
+    assert {m["id"] for m in survived} <= {s["id"] for s in survivors}
+
+
 @pytest.mark.parametrize(
     ("case", "program"),
     [

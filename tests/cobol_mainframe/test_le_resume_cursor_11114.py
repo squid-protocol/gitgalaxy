@@ -580,6 +580,7 @@ def test_the_lowering_accepts_the_real_epscsmri_recovery_point():
     """DBB epscsmrd's EPSCSMRI: the point in a WHEN arm of XML-HANDLER, the start of its PROCESSING PROCEDURE range.
     The unit stays refused for its national text (PIC N), so only the lowering is read."""
     pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.core.source_text import read_source
     from gitgalaxy.tools.cobol_to_java.det import bll as B
     from gitgalaxy.tools.cobol_to_java.det.source import expand, logical_lines
 
@@ -587,7 +588,7 @@ def test_the_lowering_accepts_the_real_epscsmri_recovery_point():
     src = root / "dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
     if not src.is_file():
         pytest.skip("no dbb-mortgage-application corpus")
-    lines = expand(logical_lines(src.read_text(encoding="utf-8", errors="replace").splitlines(), "x"), [])
+    lines = expand(logical_lines(read_source(src).text.splitlines(), "x"), [])
     at = next(i for i, ln in enumerate(lines) if re.search(r"PROGRAM-ID\.\s+'?EPSCSMRI", ln.text.upper()))
     end = next(i for i in range(at, len(lines)) if re.search(r"END\s+PROGRAM\s+'?EPSCSMRI", lines[i].text.upper()))
     unit = lines[at - 1 : end + 1]

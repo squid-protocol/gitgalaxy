@@ -79,6 +79,7 @@ _SCOPE_WORD = re.compile(
     + "|(?P<period>\\.)(?!\\d)"
 )
 _SENTENCE_END = re.compile(r"\.(?!\d)")
+_THRU = re.compile(rf"(?:THRU|THROUGH)\s+({_NAME})")
 _CONDITIONAL = re.compile(
     r"(?<![A-Z0-9-])(?:AT\s+END|INVALID|EXCEPTION|OVERFLOW|SIZE\s+ERROR|END-OF-PAGE)(?![A-Z0-9-])"
 )
@@ -657,7 +658,7 @@ def _range_runs_on(text: str, name: str, at: int, heads: list[int], starts: list
     for m in re.finditer(
         rf"(?<![A-Z0-9-])(PERFORM|THRU|THROUGH|PROCEDURE(?:\s+IS)?)\s+{word.format(re.escape(name))}", text
     ):
-        last = re.compile(rf"\s+(?:THRU|THROUGH)\s+({_NAME})").match(text, m.end())
+        last = _THRU.match(text, _past_blanks(text, m.end()))
         if m.group(1) in ("THRU", "THROUGH") or last is None or last.group(1) == name:
             return False
         heading = re.compile(word.format(re.escape(last.group(1))))

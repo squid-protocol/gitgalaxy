@@ -767,14 +767,16 @@ def _cell_card(
         rows.append(
             ("PARSER SCORE", f"{round(100 * sc_)}% (weaker side {cell_side(cell)}): recall {r}, precision {pr}")
         )
+        unit = cell.get("unit", "functions")  # a per-file cell (class_start) counts declarations
+        fired = "the family counted" if "unit" in cell else "the family fired on"
         rows.append(
             (
                 "Parser sample",
-                f"{cell['n_oracle']} functions the parser saw, {cell['n_family']} the family fired on; {where}",
+                f"{cell['n_oracle']} {unit} the parser saw, {cell['n_family']} {fired}; {where}",
             )
         )
         if cell["n_oracle"] < SMALL_N:
-            rows.append(("Caution", f"under {SMALL_N} parser functions: too thin to quote"))
+            rows.append(("Caution", f"under {SMALL_N} parser {unit}: too thin to quote"))
     elif state == "empty" and cell is not None:
         rows.append(("PARSER", "scored, but the parser saw no instance of the construct in the corpus"))
     if plant is not None:

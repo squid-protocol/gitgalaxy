@@ -899,8 +899,8 @@ def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set
 
 def _record_pair_aliases(records: list, dead: set[int]) -> tuple[set[int], set[int]]:
     """:func:`_elementary_pair_aliases` for 01 records (#10822): a plain 01 item and the 01 records REDEFINING it, when
-    every named view of the family is a plain item of one size. A family with any other named view (a group, a shorter
-    item) is left to the other REDEFINES rules: a holder typed here would not see that view's writes."""
+    every named view of the family is a plain item of one size, or a table of text items of that size
+    (:func:`_table_view`). A family with any other named view (another group, a shorter item) is left to the other REDEFINES rules: a holder typed here would not see that view's writes."""
     by_name = {r.name: r for r in records if not r.redefines}
     families: dict[str, list] = {}
     for r in records:
@@ -908,7 +908,11 @@ def _record_pair_aliases(records: list, dead: set[int]) -> tuple[set[int], set[i
             families.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
     named = [[v for v in views if id(v) not in dead] for views in families.values()]
     return _pair_views(
-        [vs for vs in named if len(vs) > 1 and all(_alias_view(v) and v.pic and v.size == vs[0].size for v in vs)]
+        [
+            vs
+            for vs in named
+            if len(vs) > 1 and all(((_alias_view(v) and v.pic) or _table_view(v)) and v.size == vs[0].size for v in vs)
+        ]
     )
 
 
@@ -917,7 +921,7 @@ def _pair_views(families) -> tuple[set[int], set[int]]:
     redefined item no word names is not in its list, so a redefiner may come first."""
 
     def text(v: L.Item) -> bool:
-        return v.category in ("ALPHANUMERIC", "ALPHABETIC") and v.usage == "DISPLAY"
+        return not v.children and v.category in ("ALPHANUMERIC", "ALPHABETIC") and v.usage == "DISPLAY"
 
     aliases: set[int] = set()
     holders: set[int] = set()
@@ -938,6 +942,21 @@ def _alias_view(v: L.Item) -> bool:
     return not v.children and v.occurs <= 1 and not v.depending
 
 
+def _table_view(v: L.Item) -> bool:
+    """A group view that is a table over text (#10822): an OCCURS below it, every item under it plain PIC X / A, none
+    with its own REDEFINES. It and its items can be aliases of a typed String's bytes."""
+    inner = [x for x in v.walk() if x is not v]
+    if not inner or v.occurs > 1 or not any(x.occurs > 1 for x in inner):
+        return False
+    return all(
+        not x.depending
+        and not x.redefines
+        and (x.children or (x.pic and x.usage == "DISPLAY" and x.category in ("ALPHANUMERIC", "ALPHABETIC")))
+        and not x.justified
+        for x in inner
+    )
+
+
 def _signed_zoned(v: L.Item) -> bool:
     """A signed zoned item (any sign position): reading it rewrites its sign byte (PUT_SIGN, #4662)."""
     return v.category == "NUMERIC" and v.usage == "DISPLAY" and v.signed
@@ -954,6 +973,7 @@ def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> 
     statement using the alias uses the group's bytes: gen.check_lift syncs the group around it (pack before, unpack
     after a write), as for a use of the group itself."""
     dead = _dead_views(records, used)
+    tables = _record_pair_aliases(records, dead)[0]
     out: dict[int, L.Item] = {}
 
     def link(views: list) -> None:
@@ -961,8 +981,11 @@ def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> 
         if len(groups) != 1:
             return
         for v in views:
-            if v is not groups[0] and id(v) not in dead and _alias_view(v):
-                out[id(v)] = groups[0]
+            if v is not groups[0] and id(v) not in dead:
+                if _alias_view(v):
+                    out[id(v)] = groups[0]
+                elif id(v) in tables and _table_view(v):
+                    out.update((id(x), groups[0]) for x in v.walk())
 
     by_name = {r.name: r for r in records if not r.redefines}
     families: dict[str, list] = {}
@@ -1078,6 +1101,7 @@ def liftable_with_reasons(
             rec is rc
             or rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
             or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB")
+            or id(rec) in top_alias  # an alias view: its holder is typed, its own items are that String's bytes
         ):
             continue
         if rec.redefines:
@@ -2060,7 +2084,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     comp_sqlca: list[str] = []  # #8121: a SQLCA declared COMP (IBM's copybook), not the COMP-5 stand-in
     seen = set()
     fillers = 0
-    aliased = {id(g) for g in gen.alias_of.values()}  # a typed 01 item an alias shares (#10822): its bytes are used
+    # a typed 01 item an alias shares, or a statement syncs (#10822): its bytes are used
+    aliased = {id(g) for g in gen.alias_of.values()} | set(gen.synced)
     for rec in records:
         r = roots[id(rec)]
         if id(r) in seen or (

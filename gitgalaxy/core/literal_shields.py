@@ -2508,6 +2508,9 @@ SPECS: dict[str, LitSpec] = {
     "bms": LitSpec(
         quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("*", "col1"), (".*", "col1"))
     ),
+    # AGC assembly (#9640): yaYUL source has no string literal at all; a `'` is a label character (`COUNT'EM`) and a `"` only
+    # appears inside remarks. The one literal-like form is the `#` remark, which runs to the end of the line from any column.
+    "agc_assembly": LitSpec(line_comments=(("#", None),)),
     # HTML (#9640): markup has no free-standing strings: only a start tag's quoted attribute values and `<!-- -->`.
     "html": LitSpec(features=("html_tag",)),
 }

@@ -79,10 +79,10 @@ CASES = {
             "TEST(Suite, Name) {",
             "TEST_P(Suite, Name) {",
             "TYPED_TEST_P(Suite, Name) {",
-            "TEST_CASE_METHOD(Fx, \"n\") {",
+            'TEST_CASE_METHOD(Fx, "n") {',
             "TEST_METHOD(Name) {",
-            "TEMPLATE_TEST_CASE(\"n\", \"[t]\", int) {",
-            "DOCTEST_TEST_CASE(\"n\") {",
+            'TEMPLATE_TEST_CASE("n", "[t]", int) {',
+            'DOCTEST_TEST_CASE("n") {',
             "BOOST_AUTO_TEST_CASE(n) {",
             "BOOST_CHECK_EQUAL(a, b);",
             "CPPUNIT_ASSERT_EQUAL(a, b);",
@@ -329,6 +329,10 @@ PAYLOADS = [
     "void " + "a" * 100000,
     "void SetUp(" + " " * 100000,
     "FAIL(" + " " * 100000,
+    # #11125: the header guard's one level of nested parens
+    "test(" + "()" * 50000,
+    "it(" + "(a" * 50000,
+    "expect(" + " " * 100000,
 ]
 
 
@@ -374,6 +378,32 @@ def test_typescript_assert_declaration_is_not_the_runtime_guard():
     for text in ["function assert(value) {", "  assert(value: unknown): asserts value {"]:
         hits = [m.group(0) for m in _rule("typescript", "safety").finditer(text)]
         assert not [h for h in hits if "assert(" in h.replace(" ", "")], text
+
+
+@pytest.mark.parametrize(
+    "lang,text,expected",
+    [
+        # #11125: a method header spelled like a call declares; a call never has a body after its `)`
+        ("javascript", "static test(a) {}", 0),
+        ("javascript", "async it(cb) {", 0),
+        ("javascript", "  test(a) {", 0),
+        ("javascript", "  test(a = f()) {}", 0),
+        ("javascript", "  describe(x) {}", 0),
+        ("javascript", "this.expect(tt.x)", 0),
+        ("javascript", "if (x) expect(y)", 1),
+        ("javascript", "if (ok && expect(y)) {", 1),
+        ("javascript", ".expect(200, done)", 1),
+        ("javascript", "it('adds', async () => {", 1),
+        ("javascript", "beforeEach() {", 1),
+        ("javascript", "QUnit.test('adds', function (assert) {", 1),
+        ("javascript", "QUnit.assert.near(a, b);", 1),
+        ("typescript", "  test(@Body() body) {}", 0),
+        ("typescript", "public expect(@A() x) {", 0),
+    ],
+)
+def test_test_js_header_is_not_a_call_11125(lang, text, expected):
+    hits = [m.group(0) for m in _rule(lang).finditer(text)]
+    assert len(hits) == expected, f"{lang}: {text!r}: expected {expected}, got {hits!r}"
 
 
 def test_test_stated_absence_rows_carry_no_rule():

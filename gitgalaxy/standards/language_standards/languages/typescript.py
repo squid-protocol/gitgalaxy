@@ -26,15 +26,15 @@ from .._shared_patterns import (
     JS_LLM_VECTOR_STORE,
     commented_keyword_statement,
 )
-from .javascript import _js_calls_out_pre_shield
+from .javascript import _JS_NOT_MEMBER, _JS_PARAMS, _js_calls_out_pre_shield
 
 # #11121: a method or signature header spelled like a call (`assert(x: T): asserts x {`, `async expect(p: P): Promise<R> {`):
-# no paren inside, and a body or a return type after the `)`. A real call is never followed by `{` or `:` (a ternary arm aside).
-_TS_NOT_DECL = r"(?![^()\n]{0,200}\)[ \t]*[:{])"
+# a body after the `)` (javascript's test, #11125), or a return type (no paren inside: a ternary arm has one).
+_TS_NOT_DECL = rf"(?!{_JS_PARAMS}\{{)(?![^()\n]{{0,200}}\)[ \t]*:)"
 # #11125: a name behind a member modifier is a declaration whatever its parameters look like (`public test(@Body() b) {}`,
 # or a signature wrapped over lines), which _TS_NOT_DECL cannot see.
-_TS_NOT_MEMBER = "".join(
-    rf"(?<!\b{m} )" for m in ("public", "private", "protected", "static", "async", "override", "abstract")
+_TS_NOT_MEMBER = _JS_NOT_MEMBER + "".join(
+    rf"(?<!\b{m} )" for m in ("public", "private", "protected", "override", "abstract")
 )
 
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member

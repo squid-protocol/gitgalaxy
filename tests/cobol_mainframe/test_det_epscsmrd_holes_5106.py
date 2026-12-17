@@ -54,16 +54,9 @@ def test_a_dynamic_condition_handler_call_is_refused_by_name(stmt):
     assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["le-condition-handling"]
 
 
-@pytest.mark.parametrize(
-    ("service", "form"),
-    [
-        ("CEEMGET", "static"),
-        *((s, "dynamic") for s in ("CEEMGET", "CEEMRCE", "CEE3SRP", "CEESGL")),
-    ],
-)
-def test_the_other_le_condition_services_are_refused_by_name(service, form):
-    call = f"CALL '{service}' USING FC TOKEN" if form == "static" else "CALL PGM USING FC TOKEN"
-    src = _program(call).replace("VALUE 'CEEHDLR'", f"VALUE '{service}'")
+@pytest.mark.parametrize("service", ["CEEMGET", "CEEMRCE", "CEE3SRP", "CEESGL"])
+def test_a_dynamic_call_of_the_other_le_condition_services_is_refused_by_name(service):
+    src = _program("CALL PGM USING FC TOKEN").replace("VALUE 'CEEHDLR'", f"VALUE '{service}'")
     holes = _holes(src)
     assert len(holes) == 1 and f"{service}:" in holes[0] and "not modelled" in holes[0], holes
     assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["le-condition-handling"]
@@ -347,9 +340,9 @@ def test_a_sibling_calling_back_into_the_caller_is_refused_not_looped():
 
 
 def test_a_sibling_hole_is_reported_on_the_sibling_not_lost():
-    r = _translated(_with_sibling("CALL 'SIB'", body="CALL 'CEEMGET' USING W W."))
+    r = _translated(_with_sibling("CALL 'SIB'", body="CALL 'DSNTIAR' USING W W."))
     assert r.stats["holes"] == []
-    assert len(r.extra[0].stats["holes"]) == 1 and "CEEMGET" in r.extra[0].stats["holes"][0]
+    assert len(r.extra[0].stats["holes"]) == 1 and "DSNTIAR" in r.extra[0].stats["holes"][0]
 
 
 def _writebacks(r) -> int:
@@ -436,7 +429,7 @@ def test_address_of_outside_a_sibling_s_using_items_is_still_refused_by_name():
 
 
 # DBB epscsmrd's handler program EPSCSMRF, reduced: LE calls it with the condition token, the registered TOKEN pointer,
-# a RESULT code and a NEW-CONDITION, and it reads the condition's message text with CEEMGET.
+# a RESULT code and a NEW-CONDITION, and it reads the condition's message text with CEEMGET (a stand-in, L8).
 _HANDLER_HEAD = [
     "IDENTIFICATION DIVISION.", "PROGRAM-ID. HNDL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 MSG-PART PIC X(80).",
     "01 MSG-PTR PIC S9(9) COMP.", "01 FC PIC X(12).", "LINKAGE SECTION.", "01 TOKEN POINTER.",
@@ -459,7 +452,7 @@ def test_the_handler_s_resume_result_translates_and_owns_no_hole():
     assert _holes(_handler("MOVE 'Y' TO ERROR-OCCURRED", "SET RESUME TO TRUE")) == []
 
 
-def test_the_handler_program_s_holes_are_each_owned_by_one_refusal_map_entry():
+def test_the_handler_program_s_shape_translates_whole():
     holes = _holes(
         _handler(
             "SET ADDRESS OF ERROR-RESPONSE TO TOKEN",
@@ -468,12 +461,10 @@ def test_the_handler_program_s_holes_are_each_owned_by_one_refusal_map_entry():
             "SET RESUME TO TRUE",
         )
     )
-    assert len(holes) == 1, holes
-    assert "CEEMGET:" in holes[0] and "not modelled" in holes[0], holes
-    assert _ids(holes) == [["le-condition-handling"]], holes
+    assert holes == [], holes
 
 
-@pytest.mark.parametrize("service", ["CEEMGET", "CEESGL"])  # CEE3SRP / CEEMRCE: test_le_resume_cursor_11114
+@pytest.mark.parametrize("service", ["CEESGL"])  # CEE3SRP / CEEMRCE: test_le_resume_cursor_11114
 def test_every_condition_service_a_handler_calls_is_a_named_refusal(service):
     holes = _holes(_handler(f"CALL '{service}' USING CURRENT-CONDITION FC"))
     assert len(holes) == 1 and f"{service}:" in holes[0] and "not modelled" in holes[0], holes
@@ -563,15 +554,11 @@ def test_the_real_epscsmrd_registration_translates_on_the_batch_lane():
     assert not [h for h in holes if re.search(r"CEEHDL[RU]|SET TO ENTRY|SET-POINTER", h)], holes
 
 
-def test_the_real_epscsmrd_handler_program_holds_two_ceemget_holes_only():
-    """EPSCSMRF translated as its own unit: CEEMGET at lines 406 and 422 (`le-condition-handling`); SET ADDRESS OF ... TO
-    TOKEN (line 383) now translates, as does its SET RESUME TO TRUE and the rest. CEE3SRP / CEENCOD (EPSCSMRI, EPSCSMRO) are in
-    other units; EPSCSMRI is refused for its national text."""
-    holes = _real_epscsmrd("EPSCSMRF")
-    by_line = {re.match(r"line (\d+): ", h).group(1): h for h in holes}
-    assert sorted(by_line) == ["406", "422"], holes
-    assert all("CEEMGET:" in by_line[k] and "not modelled" in by_line[k] for k in ("406", "422")), by_line
-    assert _ids([by_line["406"], by_line["422"]]) == [["le-condition-handling"]] * 2, by_line
+def test_the_real_epscsmrd_handler_program_translates_whole():
+    """EPSCSMRF translated as its own unit: CEEMGET at lines 406 and 422 (#11114, a stand-in message, ASSUMED), SET
+    ADDRESS OF ... TO TOKEN and SET RESUME TO TRUE all translate. CEE3SRP / CEENCOD (EPSCSMRI, EPSCSMRO) are in other
+    units; EPSCSMRI is refused for its national text."""
+    assert _real_epscsmrd("EPSCSMRF") == []
 
 
 def test_the_real_epscsmrd_soapfault_hole_is_owned_by_soap_only():

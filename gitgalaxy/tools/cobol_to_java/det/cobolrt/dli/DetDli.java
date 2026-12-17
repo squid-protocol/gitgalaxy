@@ -1292,7 +1292,7 @@ public final class DetDli {
             // #4893: on a GN / GNP it is the first one found going forward
             // #4893: before the last SSA, L is modelled on a GU / GHU only (below the root; at the root IBM disregards it)
             // #4893: on an ISRT's parent SSAs L is modelled too, qualified or not (the parent is the last twin that satisfies the path), and on a D-coded one of a path insert too (the segment is found by the key in its slice, which is unique: L changes nothing; an uncoded one takes the last twin that satisfies it)
-            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !((gu || gn || gnp) && !hasUV(s)) && !isrt
+            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !(gu || (gn || gnp) && !hasUV(s)) && !isrt
                     || gnp && SEGS.get(s[i].seg).parent < 0
                     || s[i].fld >= 0 && isrt && i == s.length - 1)) {
                 throw refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
@@ -1337,7 +1337,7 @@ public final class DetDli {
     private static Node descendL(Ssa[] s, int i, Node parent, Node[] reached) {
         List<Node> cands = new ArrayList<>();
         for (Node c : parent.kids) {
-            if (c.seg == s[i].seg && qualifies(c, s[i])) {
+            if (c.seg == s[i].seg && qualifies(c, s[i]) && (s[i].anchor == null || c == s[i].anchor)) { // #4893: U / V fix the twin at their level to the one position is on
                 cands.add(c);
             }
         }

@@ -857,7 +857,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
-        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !((gu || gn || is_gnp) && !has_uv(s, k)) && !is) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is && i == k - 1)))
+        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !(gu || ((gn || is_gnp) && !has_uv(s, k))) && !is) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is && i == k - 1)))
             refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
     }
 }
@@ -912,10 +912,10 @@ static Node *descend_l(const Ssa *s, int k, int i, Node *parent, Node **reached)
     Node *only = NULL;
     if (s[i].last && segs[s[i].seg].parent >= 0) {
         for (Node *c = parent->first; c; c = c->next)
-            if (c->seg == s[i].seg && qualifies(c, &s[i])) only = c;
+            if (c->seg == s[i].seg && qualifies(c, &s[i]) && (!s[i].anchor || c == s[i].anchor)) only = c;
     }
     for (Node *c = only ? only : parent->first; c; c = only ? NULL : c->next) {
-        if (c->seg != s[i].seg || !qualifies(c, &s[i])) continue;
+        if (c->seg != s[i].seg || !qualifies(c, &s[i]) || (s[i].anchor && c != s[i].anchor)) continue; /* #4893: U / V fix the twin at their level to the one position is on */
         if (!*reached || segs[c->seg].level > segs[(*reached)->seg].level) *reached = c;
         Node *r = i == k - 1 ? c : descend_l(s, k, i + 1, c, reached);
         if (r) return r;

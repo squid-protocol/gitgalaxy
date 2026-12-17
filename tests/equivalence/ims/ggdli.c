@@ -857,7 +857,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
-        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !((gu || gn || is_gnp) && !has_uv(s, k)) && !(is && !has_path(s, k))) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is && i == k - 1)))
+        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !((gu || gn || is_gnp) && !has_uv(s, k)) && !is) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is && i == k - 1)))
             refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
     }
 }
@@ -1217,7 +1217,8 @@ static void path_isrt(Pcb *p, unsigned char *io, Ssa *s, int k) {
         for (Node *c = parent->first; c; c = c->next)
             if (c->seg == t && (coded ? key_cmp(c, at + key->start - 1) == 0 : satisfies(c, s, i + 1))) {
                 found = c;
-                break;
+                /* #4893: L on a parent SSA of a path insert (check_codes): the last twin that satisfies it (the root disregards L; a D-coded level is found by its unique key) */
+                if (!(s[i].last && !coded && segs[t].parent >= 0)) break;
             }
         if (i == k - 1) {
             if (found) {

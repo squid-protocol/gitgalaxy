@@ -1292,7 +1292,7 @@ public final class DetDli {
             // #4893: on a GN / GNP it is the first one found going forward
             // #4893: before the last SSA, L is modelled on a GU / GHU only (below the root; at the root IBM disregards it)
             // #4893: on an ISRT's parent SSAs L is modelled too, qualified or not (the parent is the last twin that satisfies the path), but not beside D (a path insert)
-            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !((gu || gn || gnp) && !hasUV(s)) && !(isrt && !hasPath(s))
+            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !((gu || gn || gnp) && !hasUV(s)) && !isrt
                     || gnp && SEGS.get(s[i].seg).parent < 0
                     || s[i].fld >= 0 && isrt && i == s.length - 1)) {
                 throw refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
@@ -1917,7 +1917,10 @@ public final class DetDli {
             for (Node c : parent.kids) {
                 if (c.seg == t && (coded ? keyCmp(c, b, key) == 0 : satisfies(c, s, i + 1))) {
                     found = c;
-                    break;
+                    // #4893: L on a parent SSA of a path insert (checkCodes): the last twin that satisfies it (the root disregards L; a D-coded level is found by its unique key)
+                    if (!(s[i].last && !coded && sg.parent >= 0)) {
+                        break;
+                    }
                 }
             }
             if (i == k - 1) {

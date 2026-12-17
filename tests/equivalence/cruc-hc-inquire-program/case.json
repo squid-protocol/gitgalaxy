@@ -1,0 +1,25 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCINQP",
+  "program_source": "cases/condition-handling/hc-inquire-program/src/HCINQP.cbl",
+  "copy_dirs": [],
+  "transid": "HC96",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "programs": [],
+  "undefined_programs": [
+    "NOSUCHP"
+  ],
+  "notes": "cics-crucible condition-handling / hc-inquire-program (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): INQUIRE PROGRAM STATUS RESP on the running program (NORMAL, CVDA ENABLED) and on NOSUCHP, which has no definition (PGMIDERR); each result goes to TS queue HCLOG. The scenario restates the crucible's terminal step; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "valid-forms",
+      "commarea": null,
+      "terminal": "HC96",
+      "why": "INQUIRE PROGRAM on a defined and an undefined name: both arms of IF WS-RESP NOT = 0"
+    }
+  ]
+}

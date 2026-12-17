@@ -10,6 +10,8 @@ results so far: `docs/java_like/README.md`; plan: epic #10900.
 `det/program.py` `proto(name)` reads `GITGALAXY_DET_PROTO` (comma list, e.g. `variants,ports`; `jumps` was promoted to the structured default in #10901 and needs no switch). Gate every
 prototype rule on it so the default output does not move until the stage is promoted. `det_port.py`'s translation
 cache key includes the variable, so switching it never reuses a stale port.
+A promoted switch (`_PROMOTED` in `det/program.py`) is ON in the structured style when the variable is unset: a test
+of its "off" output must set `-<name>` itself (#11208).
 
 ## The loop
 ```sh
@@ -24,8 +26,8 @@ GITGALAXY_DET_PROTO=<switches> python3 tests/tools/java_spot.py --root $S --labe
 - Output: `VERDICT: BROKEN | BETTER | MIXED | WORSE | NO SIGNAL` (correctness first; BETTER = typed share up with
   lines <= +10% and runtime calls / 100 lines <= +5%, or fewer dispatchers), totals, per-case deltas,
   `report.html` with side-by-side Java; every snapshot appends to `ledger.jsonl`.
-- A baseline for a new sample: run it once on the code before your change (`git stash`, run, `git stash pop`); the
-  cache key includes the engine hash, so stashed and current runs never mix.
+- A baseline for a new sample: run it once on the code before your change (before you edit, or from a second worktree
+  at `origin/main`; never `git stash`); the cache key includes the engine hash, so the two runs never mix.
 
 ## Diagnose before designing
 Run `python3 tests/tools/det_dispatch_reasons.py <case>...`: it wraps `program.structurable` and prints, per program,
@@ -41,5 +43,6 @@ design for the biggest group.
 - Full proof at milestones: `python3 tests/tools/det_port.py run --all-cases --work W --style structured --typed
   --groups --idiomatic` with the switch set (~1-2 h); 313/313 before promoting.
 - A MIXED verdict is information, not failure: record it in the README table and pivot (the `variants` stage).
-- Promote: drop the gate for the Java-like profile, re-run the full proof, update `docs/java_like/README.md` and
+- Promote: drop the gate for the Java-like profile, re-run the full proof on all cases before you merge the
+  promotion (unit tests missed a name collision, #11208), update `docs/java_like/README.md` and
   the issue, then file what the stage left behind.

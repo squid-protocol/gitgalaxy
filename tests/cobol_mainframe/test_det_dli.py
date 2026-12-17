@@ -2028,39 +2028,37 @@ def test_command_code_l_on_an_isrts_parent_ssa_answers_the_same_on_both_runtimes
     assert cobol_db == java_db
 
 
-# #4893: L on a parent SSA of a path insert, an ISRT with D before the last SSA (`DEPT *D`, `EMP *L`, then the unqualified
-# object SKILL), calls appended to DLICMD (so after Q82; D200 holds E003 with S1DB2, E004 and E030 with S8X). The area holds
-# the D-coded DEPT slice and then the SKILL. IBM IMS 15.4 Application Programming APIs: Table 57 allows both D and L on the ISRT
-# call; "D command code": on a path insert the area holds each D-coded segment, then the last; "L command code": L "indicates
-# that you want to retrieve the last segment occurrence that satisfies the SSA", and the SSAs before an ISRT's object segment are
-# its path to the parent: so the EMP is the last under D200 that satisfies its SSA, as in the same insert without D
-# (L_ISRT_STEPS). Written from that text before either runtime ran it; the ASSUMPTION is register I5's, as for L_ISRT_STEPS.
-L_PATH_ISRT_STEPS = [
-    ("ISRT", "C-DD C-EL S-SKL", "N-PI", "SHOWC", "[  ]"),  # under E030, the last EMP of D200
-    ("GU", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+# #4893: L on an uncoded parent SSA of a path insert (`DEPT *D`, `EMP *L`, then the unqualified object SKILL), calls appended to DLICMD
+# (so after Q82; D200 holds E003 with S1DB2, E004 and E030 with S8X). IBM IMS 15.4 Application Programming APIs: Table 57 allows L and D
+# on the ISRT call; "D command code": on a path insert the area holds each D-coded segment, then the last one, and a segment with no D
+# is located by its SSA; "L command code": L "indicates that you want to retrieve the last segment occurrence that satisfies the SSA",
+# so the uncoded EMP is the last EMP under D200 (E030), not the first (E003). Written from that text before either runtime ran it;
+# whether IBM reads L this way on a path insert is register I5's ASSUMPTION. The area holds the DEPT slice (D200, 20 bytes) and SKILL S3GO.
+LD_ISRT_ITEMS = """       01  N-PL.
+           05 FILLER             PIC X(20) VALUE 'D200'.
+           05 FILLER             PIC X(8) VALUE 'S3GO'.
+           05 FILLER             PIC X(32) VALUE SPACES.
+"""
+LD_ISRT_STEPS = [
+    ("ISRT", "C-DD C-EL S-SKL", "N-PL", "SHOWC", "[  ]"),  # under E030, the last EMP of D200
+    ("GU", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "[  ] S3GO"),  # E030's first skill is the new one (S3GO sorts before S8X)
     ("GU", "C-DQ S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),  # E003, the first EMP with a skill, was not touched
-    ("ISRT", "C-DD C-EL S-SKL", "N-PI", "SHOWC", "[II]"),
-    ("ISRT", "C-DD C-EQL S-SKL", "N-PI", "SHOWC", "[  ]"),  # qualified (below E011): the last is E004, which had none
-    ("GU", "C-DQ C-EQL S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-DD C-EL S-SKL", "N-PL", "SHOWC", "[II]"),  # the same skill under the same parent
 ]
-L_PATH_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_PATH_ISRT_STEPS, 83)]
+LD_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(LD_ISRT_STEPS, 83)]
 
 
 @E2E
-def test_command_code_l_on_a_path_inserts_parent_ssa_answers_the_same_on_both_runtimes(tmp_path):
-    base = _cpath(L_PATH_ISRT_STEPS)
-    items = (
-        "       01  N-PI.\n           05 FILLER             PIC X(20) VALUE 'D200'.\n"
-        "           05 FILLER             PIC X(8) VALUE 'S3GO'.\n"
-    )
+def test_command_code_l_on_an_uncoded_parent_of_a_path_insert_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(LD_ISRT_STEPS)
 
     def edit(s: str) -> str:
-        return _swap("       LINKAGE SECTION.", QL + items + "       LINKAGE SECTION.")(base(s))
+        return _swap("       LINKAGE SECTION.", QL + L_ISRT_D9 + LD_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
 
     cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
     java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
-    assert _lines(cobol_out) == CMD_EXPECTED + L_PATH_ISRT_EXPECTED
-    assert _lines(java_out) == CMD_EXPECTED + L_PATH_ISRT_EXPECTED
+    assert _lines(cobol_out) == CMD_EXPECTED + LD_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + LD_ISRT_EXPECTED
     assert cobol_db == java_db
 
 
@@ -3027,7 +3025,8 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),
          "the command code L other than"),  # L on a path SSA of a GNP
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EU"), "the command code L other than"),  # L before an SSA with U
-        # (L on a parent SSA of a path insert is modelled now, #4893: L_PATH_ISRT_STEPS)
+        # L on a parent SSA of an ISRT is modelled (#4893, L_ISRT_STEPS), and on an uncoded one of a path insert (LD_ISRT_STEPS), but not beside D on the same SSA
+        (_swap("F-ISRT PCB1 IOP C-DD S-EMP", "F-ISRT PCB1 IOP C-DD C-EDL S-SKL"), "the command code L other than"),
         # a qualified L on an ISRT
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
     ],
@@ -3051,6 +3050,8 @@ QL = """       01  C-DQL.
            05 FILLER             PIC X(2) VALUE ' ='.
            05 FILLER             PIC X(4) VALUE 'D200'.
            05 FILLER             PIC X VALUE ')'.
+       01  C-EDL.
+           05 FILLER             PIC X(12) VALUE 'EMP     *DL '.
        01  C-EQL.
            05 FILLER             PIC X(11) VALUE 'EMP     *L('.
            05 FILLER             PIC X(8) VALUE 'EMPNO'.

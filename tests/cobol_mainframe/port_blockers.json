@@ -2150,7 +2150,7 @@
       "fixed_by": null,
       "refused_by_name": true,
       "new_class": false,
-      "summary": "A RUN TRANSID child that writes a TS queue cannot be dispatched: the harness refuses a child's WRITEQ TS by name (register X18, ggcics.c child_may), although X18 runs the child to its end before the parent resumes. HCFPAR's child HCFCHD writes one, so no scenario can show a child completing: WS-TOK2 = WS-TOK true, COMPSTATUS NORMAL true and COMPSTATUS ABEND false stay untaken (cics-crucible hc-fetch-child). A second gap on the same program, in the runtime: CicsSpec has no default abend code for TRANSIDERR, so a planned TRANSIDERR on a RUN TRANSID without RESP (mode N) makes Java throw IllegalArgumentException 'no abend code known for condition TRANSIDERR' instead of abending; the WHEN 'N' arm stays untaken."
+      "summary": "A RUN TRANSID child that writes a TS queue could not be dispatched (register X18), and CicsSpec had no default abend code for TRANSIDERR (cics-crucible hc-fetch-child). Both are fixed (#11188: a child's WRITEQ / READQ TS run on the region's queues, in dispatch order, ASSUMED; unhandled TRANSIDERR is AEI1). Still open: the case has no scenario for the child completing or for mode N, so HCFPAR's committed proof stays at 10/14 branches."
     }
   ]
 }

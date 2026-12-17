@@ -170,7 +170,11 @@ CONDITION_ABCODE = {"NOTFND": "AEIM", "LENGERR": "AEIV", "ITEMERR": "AEIZ", "QID
                     # #7955: IBM abend codes AEYB / AEI8 ("INVMPSZ / TSIOERR condition not handled")
                     "INVMPSZ": "AEYB", "TSIOERR": "AEI8",
                     # #9116: IBM abend code AEIR ("NOSPACE condition not handled")
-                    "NOSPACE": "AEIR"}  # fmt: skip
+                    "NOSPACE": "AEIR",
+                    # #11188: IBM abend codes of the other modelled conditions (the AEIA topic)
+                    "TRANSIDERR": "AEI1", "TERMIDERR": "AEIK", "ENVDEFERR": "AEYT", "CCSIDERR": "AEZW",
+                    "DISABLED": "AEXL", "DUPKEY": "AEIO", "DUPREC": "AEIN", "ENDFILE": "AEIT", "EXPIRED": "AEI4",
+                    "NOTFINISHED": "AEZM", "NOTOPEN": "AEIS", "QZERO": "AEIW", "USERIDERR": "AEYX"}  # fmt: skip
 SEND_OPTIONS = ("ERASE", "ERASEAUP", "MAPONLY", "DATAONLY", "FREEKB", "ALARM", "FRSET", "CURSOR", "WAIT", "LAST")
 
 # What each scenario side records (see cics_crucible_compare.Capabilities).

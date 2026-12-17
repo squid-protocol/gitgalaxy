@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 161, "types_public": 125, "members": 1459, "members_public": 936, "members_internal": 523},
+  "summary": {"types": 161, "types_public": 125, "members": 1460, "members_public": 937, "members_internal": 523},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -983,7 +983,7 @@
       {"id": "cobolrt.DetMvs.copyPointer(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.DetMvs.dropHandles()", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.DetMvs.setAddress(Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
-      {"id": "cobolrt.DetMvs.setAddressOfItem(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter"]}
+      {"id": "cobolrt.DetMvs.setAddressOfItem(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]}
     ]},
     {"id": "cobolrt.DetProgram", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/DetProgram.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["harness", "runtime"], "members": [
       {"id": "cobolrt.DetProgram.<init>()", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -1217,7 +1217,7 @@
     {"id": "cobolrt.Sort.Collating", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/Sort.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.Sort.Collating.alphabet(String,Charset,String...)", "kind": "method", "static": true, "returns": "cobolrt.Sort.Collating", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.Sort.Collating.ebcdic(String,Charset)", "kind": "method", "static": true, "returns": "cobolrt.Sort.Collating", "visibility": "public", "evidence": ["det-port", "harness"]},
-      {"id": "cobolrt.Sort.Collating.relation(byte[],byte[],Charset)", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["runtime"]}
+      {"id": "cobolrt.Sort.Collating.relation(byte[],byte[],Charset)", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness", "runtime"]}
     ]},
     {"id": "cobolrt.Sort.Key", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/Sort.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "signature"], "members": [
       {"id": "cobolrt.Sort.Key.<init>(KeyAt,boolean)", "kind": "constructor", "visibility": "public", "evidence": ["det-port"]}
@@ -1572,6 +1572,7 @@
       {"id": "cobolrt.le.Ceecond.hdlrAddress(Handler,Field,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.le.Ceecond.hdlu(Handler,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.le.Ceecond.leave(Object)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.le.Ceecond.mget(Field,Field,Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.le.Ceecond.mrce(Field,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.le.Ceecond.resumePoint()", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.le.Ceecond.sgl(Field,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},

@@ -1933,9 +1933,11 @@ def case_child_programs(case: dict[str, Any]) -> dict[str, str]:
 
 
 # #4950 (X18, R1): what a RUN TRANSID child may not do -- a region resource the stub keeps no event of; the rest
-# (files, queues, START, a terminal) both runtimes refuse at the command
+# (files, transient data, START, a terminal) both runtimes refuse at the command. #11188: the child shares its parent's
+# temporary storage, and the store also holds transient data's state, so the TD commands with no event are refused here
 _CHILD_STATIC = re.compile(
-    r"(?is)\bEXEC\s+(?:SQL\b|CICS\s+(?:ENQ|DEQ|(?:GET|UPDATE|DELETE|DEFINE|QUERY|REWIND)\s+D?COUNTER)\b)"
+    r"(?is)\bEXEC\s+(?:SQL\b|CICS\s+(?:ENQ|DEQ|(?:GET|UPDATE|DELETE|DEFINE|QUERY|REWIND)\s+D?COUNTER|"
+    r"(?:SET|INQUIRE)\s+TDQUEUE|DELETEQ\s+TD)\b)"
 )
 
 
@@ -4919,8 +4921,15 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
 
     enc = common.data_encoding(case)
 
+    def queue_bytes(e: dict[str, Any]) -> None:  # the item's bytes as text
+        if e.get("event") == "WRITEQ-TS":  # #4607
+            e.update(cics_tempstorage.java_ts_as_compared(e))
+        if e.get("event") == "READQ-TS":  # #4270
+            e.update(java_read_as_compared(e))
+
     def child(e: dict[str, Any]) -> None:  # #4950: a RUN TRANSID child's events, as a task's (no COMMAREA)
         for x in e.get("events") or []:
+            queue_bytes(x)  # #11188: a child's temporary storage commands
             if x.get("event") == "CHILD":
                 child(x)
             elif "commarea" in x:
@@ -4940,10 +4949,7 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
                 e.pop("area", None)
             if e.get("event") in cics_filecontrol.FILE_EVENT_VERBS:  # #7434: the data's bytes as hex
                 e.update(cics_filecontrol.java_file_event_as_compared(e))
-            if e.get("event") == "WRITEQ-TS":  # #4607: the item's bytes as text
-                e.update(cics_tempstorage.java_ts_as_compared(e))
-            if e.get("event") == "READQ-TS":  # #4270: the item's bytes as text
-                e.update(java_read_as_compared(e))
+            queue_bytes(e)
             if e.get("event") == "START":  # #4270: the FROM data's bytes as text
                 e.update(cics_taskcontrol.java_start_as_compared(e))
             if e.get("event") == "RETRIEVE":  # #5089: the data's bytes as text

@@ -2245,6 +2245,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "test": {
+    "corpus": "swift-nio",
+    "functions": 9284,
+    "n_family": 2897,
+    "n_oracle": 3399,
+    "pinned": false,
+    "precision": 0.975,
+    "recall": 0.831,
+    "status": "ok"
+   },
    "thread_sleeps": {
     "corpus": "vapor",
     "functions": 1906,

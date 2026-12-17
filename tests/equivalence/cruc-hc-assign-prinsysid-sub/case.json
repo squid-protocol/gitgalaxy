@@ -1,0 +1,26 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCPSB",
+  "program_source": "cases/condition-handling/hc-assign-prinsysid/src/HCPSB.cbl",
+  "copy_dirs": [],
+  "transid": "HCPS",
+  "clock": "2026/10/01 10:30:15.00",
+  "region": {
+    "applid": "CRUCAPP1",
+    "sysid": "CRU1"
+  },
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "linked": true,
+  "notes": "cics-crucible condition-handling / hc-assign-prinsysid, HCPSB entered directly with no COMMAREA, as HCPSA LINKs it (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): so its own paragraph coverage is measured; the oracle is GnuCOBOL plus the stub.",
+  "scenarios": [
+    {
+      "name": "linked",
+      "commarea": null,
+      "aid": "DFHENTER",
+      "why": "ASSIGN PRINSYSID (INVREQ RESP2 5) then ASSIGN SYSID (NORMAL), both logged"
+    }
+  ]
+}

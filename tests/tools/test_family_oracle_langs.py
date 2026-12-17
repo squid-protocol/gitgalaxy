@@ -430,3 +430,81 @@ def test_ruby_shared_test_module(body: str, want: int) -> None:
     """A module of shared tests is named for the behaviour, not `*Test`: its asserting `test_*` methods mark it."""
     src = f"module CacheStoreBehavior\n  def test_read\n    {body}\n  end\nend\n"
     assert _count("ruby", src, "test_read", "test") == (2 if want else 0)
+
+
+_SWIFT_SITES = [
+    # XCTest calls, one site per call
+    ("XCTAssert(a); XCTAssertEqual(a, b); XCTFail(); let v = try XCTUnwrap(x); XCTest.XCTAssertTrue(a)", 5),
+    ('XCTContext.runActivity(named: "n") { _ in }; let e = XCTestExpectation(description: "d")', 2),
+    ("let w = XCTWaiter().wait(for: [e], timeout: 1)", 1),
+    # XCTest words bound by the import
+    ('let e = expectation(description: "d"); wait(for: [e], timeout: 1); self.waitForExpectations(timeout: 1)', 3),
+    ("await fulfillment(of: [e]); measure { run() }; addTeardownBlock { run() }", 3),
+    # Swift Testing
+    ('#expect(a == b); let v = try #require(x); Issue.record("n"); Testing.Issue.record("m")', 4),
+    ("await confirmation { done in done() }; withKnownIssue { try f() }", 2),
+    ("run { XCTAssertTrue(a) }", 1),
+    # not sites
+    ('assert(a); precondition(b); assertionFailure(); preconditionFailure("x")', 0),
+    ('throw XCTSkip("x"); try XCTSkipIf(a); try XCTSkipUnless(b)', 0),
+    ("e.fulfill(); semaphore.wait(); group.wait(timeout: t); wait(); tracker.measure { }; record(a)", 0),
+    ('let s = "XCTAssert(a)" // #expect(a)\n', 0),
+    ("mine.expect(a); XCTAssertMine(); expectationCount()", 0),
+    ("_ = XCTHTTPRequest(url: u); XCTVaporContext.warn(a)", 0),  # a library's own XCT types
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("body", "want"), _SWIFT_SITES)
+def test_swift_test_sites(body: str, want: int) -> None:
+    src = f"import XCTest\nimport Testing\nfunc XCTAssertMine() {{}}\nfunc run() async throws {{\n{body}\n}}\n"
+    assert _count("swift", src, "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("body", "want"),
+    [
+        ("XCTAssertTrue(a); #expect(a)", 2),  # unambiguous without an import
+        ('wait(for: [e], timeout: 1); measure { }; Issue.record("n"); confirmation { }', 0),
+    ],
+)
+def test_swift_test_words_need_their_import(body: str, want: int) -> None:
+    assert _count("swift", f"func run() {{\n{body}\n}}\n", "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "member", "want"),
+    [
+        ("class A: XCTestCase", "func testA() {}", 1),
+        ("final class A: NIOTestCase", "func test_a() async throws {}", 1),
+        ("class ATests: Base", "func testA() {}", 1),
+        ("extension ATests", "func testA() {}", 1),
+        ("class A: XCTestCase", "override func setUp() { super.setUp() }", 1),
+        ("class A: XCTestCase", "override func tearDownWithError() throws {}", 1),
+        ("struct S", "@Test func a() {}", 1),
+        ("struct S", '@Test("x", arguments: [1]) func a(v: Int) {}', 1),
+        ("struct S", "@Testing.Test func a() {}", 1),
+        ("class A: XCTestCase", "@Test func testA() {}", 1),  # the attribute, not a second site
+        ("struct S", "@MainActor func a() {}", 0),
+        ("class A: XCTestCase", "func testA(x: Int) {}", 0),
+        ("class A: XCTestCase", "func testA() -> Int { 1 }", 0),
+        ("class A: XCTestCase", "static func testA() {}", 0),
+        ("class A: XCTestCase", "func helper() {}", 0),
+        ("class Job", "func testConnection() {}", 0),
+        ("class Job", "func setUp() {}", 0),
+        ("struct ATests", "func testA() {}", 0),
+    ],
+)
+def test_swift_test_declarations(head: str, member: str, want: int) -> None:
+    name = member.split("func ")[1].split("(")[0]
+    assert _count("swift", f"import XCTest\n{head} {{\n{member}\n}}\n", name, "test") == want
+
+
+@needs_ts
+def test_swift_extension_of_a_test_class_and_a_declared_test_type() -> None:
+    src = "class A: XCTestCase {}\nextension A {\nfunc testA() {}\n}\n"
+    assert _count("swift", src, "testA", "test") == 1
+    src = "struct Test {}\n@Test func a() {}\n"
+    assert _count("swift", src, "a", "test") == 0

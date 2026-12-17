@@ -164,7 +164,7 @@ A translator fix is never a hand edit of a port.
   GitGalaxy's aperture admits it past the generated-noise gates (wiki 02-03, "Declared ports"); without that line a
   default scan drops most ports as machine output. Keep that line first, and keep emitted lines under 500
   characters where it is free: storage images go one 400-character piece per line.
-- **Equivalence case traps.** A case's `"commarea"` is `{"segments": [{"copybook", "record"}]}` or null, never a name, and the segment's copybook field names must match the program's DFHCOMMAREA (#5185). A scenario meant to stay on a validation path must be checked in the COBOL trace (`proof/cobol/scenarios/*/trace.txt`): an EPSNBRVL error text does not zero the number it returns (#5188). When a field's justification changes, check what it does to every scenario's meaning (a NUM field with the length-typed assumption turns a short typed value into leading zeros under `<f>I(1:<f>L)`), not only which scenarios fail (#5193). In a proof run the GnuCOBOL oracle side refuses before the Java side runs, so fixing a Java failure can surface a different refusal (#5193).
+- **Equivalence case traps.** A case's `"commarea"` is `{"segments": [{"copybook", "record"}]}` or null, never a name, and the segment's copybook field names must match the program's DFHCOMMAREA (#5185). A scenario meant to stay on a validation path must be checked in the COBOL trace (`proof/cobol/scenarios/*/trace.txt`): an EPSNBRVL error text does not zero the number it returns (#5188). When a field's justification changes, check what it does to every scenario's meaning (a NUM field with the length-typed assumption turns a short typed value into leading zeros under `<f>I(1:<f>L)`), not only which scenarios fail (#5193). In a proof run the GnuCOBOL oracle side refuses before the Java side runs, so fixing a Java failure can surface a different refusal (#5193). The commarea segment's `record` is the LINKAGE `DFHCOMMAREA` (the DTO is generated from it), not a WORKING-STORAGE copy of it (#11239). "The user typed nothing" (MAPFAIL) is a scenario with no `receive` key: `"receive": {"MAP": {}}` returns NORMAL and the proof passes without reaching the branch, so check the coverage counts (#11239).
 - **A pointer tested for NULL needs no runtime change.** `Cobol.compareFigurative(Field, LOW_VALUES, CS)` already tests a pointer for NULL (all-zero handle) (#5203).
 - **A relation involving NULL must skip `cond_relations` / `self.relation()`**, or the OSVS plan list goes out of step (#5203).
 - **`docker save <name>@sha256:...` + `docker load` drops the digest name** (a digest cannot be a local tag): a
@@ -343,6 +343,8 @@ A translator fix is never a hand edit of a port.
 - `cobolrt_api.py generate` leaves a new member internal: one that emitter code calls needs `--promote-used` (#11149). A
   new `cobolrt` method changes `Cobol.java` in every port, so `check` lists nearly all: re-prove those with a Service diff
   (#11097).
+- The `summary` counts in `cobolrt_api.json` can merge without a conflict and still be wrong when two PRs each add a
+  member: run `python tests/tools/cobolrt_api.py --check` after merging main (#11205).
 - A root `cobolrt/*.java` must not import `cobolrt/le/`: tests javac the root classes alone or with only part of `le/`
   (`test_cobolrt.py`). `le/` importing the root is safe (#11161).
 - `res.stats["lift_reasons"]` is absent when nothing lifts: read it with `.get` (#11097).

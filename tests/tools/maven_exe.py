@@ -23,6 +23,12 @@ def mvn_executable(env: Mapping[str, str] | None = None) -> str:
     return launcher_executable("mvn", env)
 
 
+# #11211: the classpath goal by its full coordinates. The short form `dependency:build-classpath` makes Maven resolve
+# the plugin prefix on each run, which can go to the network. 3.6.1 is what the generated project's Spring Boot parent
+# manages, so the plugin is the one a build already has cached.
+DEPENDENCY_CLASSPATH_GOAL = "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath"
+
+
 # #5161: the JVMs Maven starts (Maven's own, surefire's fork) write in the locale charset unless told otherwise.
 JVM_UTF8_FLAGS = "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8"
 # #5882: a JVM that lives seconds (Maven's own, a test's run): C1 only and one GC thread. C2 never pays back in a run

@@ -47,9 +47,21 @@
   {
    "program": "HCAZERRS",
    "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl"
+  },
+  {
+   "program": "LGUCDB01",
+   "program_source": "../cics-genapp/base/src/lgucdb01.cbl"
+  },
+  {
+   "program": "LGUCVS01",
+   "program_source": "../cics-genapp/base/src/lgucvs01.cbl"
+  },
+  {
+   "program": "LGSTSQ",
+   "program_source": "../cics-genapp/base/src/lgstsq.cbl"
   }
  ],
- "notes": "The example-health-apis patient REST wrapper HCPRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the abend paths, a GET (found and not found) through HCP1BI01 and a POST through HCP1BA01 against the seeded Db2 tables; the PUT path LINKs HCP1BU01, which COPYs LGCMAREA, a member the estate does not publish: it is borrowed from cics-genapp through the last copy_dirs entry, for this case only (owner ruling, mainframe-evidence-policy section 11, register X81, #9631). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
+ "notes": "The example-health-apis patient REST wrapper HCPRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the abend paths, a GET (found and not found) through HCP1BI01 and a POST through HCP1BA01 against the seeded Db2 tables; the PUT path LINKs HCP1BU01, which COPYs LGCMAREA, a member the estate does not publish: it is borrowed from cics-genapp through the last copy_dirs entry, for this case only (owner ruling, mainframe-evidence-policy section 11, register X81, #9631). HCP1BU01's own LINK chain (LGUCDB01, LGUCVS01, LGSTSQ, and the LGPOLICY member LGUCDB01 includes) is not published here either: borrowed from cics-genapp, read at run time, never copied (owner ruling 2026-12-16, register X81, #11192). No scenario reaches it. Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
  "scenarios": [
   {
    "name": "unsupported-method",

@@ -1492,6 +1492,72 @@ def test_command_code_p_on_a_lower_ssa_after_an_isrts_c_answers_the_same_on_both
     assert cobol_db == java_db
 
 
+# #4893: P on an ISRT's object SSA after its C (`DEPT *C(key)`, `EMP *P`, `SKILL *P`), and L on a lower parent SSA after
+# the C (`DEPT *C(key)`, `EMP *L`, `SKILL`), calls appended to DLICMD (so after Q82). IBM IMS 15.4 Application Programming
+# APIs, Table 57 ("Command codes and calls"): C, L and P are all allowed on ISRT; "P command code" sets parentage on a get
+# (an ISRT leaves parentage open, I5), "L command code": the last occurrence under its parent, and "C command code": the
+# SSAs after the C SSA keep their own codes. P changes nothing modelled, so the call answers as without it; L on EMP picks
+# D200's last EMP (E030), under which the new skill goes (S3GO sorts before E030's S8X). Written from that text before
+# either runtime ran it.
+CPL_ISRT_STEPS = [
+    ("ISRT", "C-DC1 S-EMPP S-SKP", "N-SK3", "SHOWC", "[  ]"),
+    ("ISRT", "C-DC1 S-EMPP S-SKP", "N-SK3", "SHOWC", "[II]"),
+    ("GU", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("ISRT", "C-DC2 S-EMPL S-SKL", "N-SK3", "SHOWC", "[  ]"),
+    ("ISRT", "C-DC2 S-EMPL S-SKL", "N-SK3", "SHOWC", "[II]"),
+    ("GU", "C-DC2 S-EMPL S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+]
+CPL_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CPL_ISRT_STEPS, 83)]
+CPL_ITEMS = """       01  S-EMPP.
+           05 FILLER             PIC X(11) VALUE 'EMP     *P '.
+       01  S-SKP.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *P '.
+       01  S-EMPL.
+           05 FILLER             PIC X(11) VALUE 'EMP     *L '.
+"""
+
+
+@E2E
+def test_command_codes_p_and_l_on_lower_ssas_after_an_isrts_c_answer_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CPL_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CPL_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CPL_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CPL_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: L on a lower SSA before the last one after the C SSA of a GU / GHU (`DEPT *C(key)`, `EMP *L`, `SKILL`), calls
+# appended to DLICMD (so after Q82). IBM IMS 15.4 APIs, Table 57 marks C and L for GU / GHU; "L command code": the last
+# occurrence under its parent; the SSAs after the C SSA keep their own codes. The call answers as the same path without the
+# C: D200's last EMP is E030 (skill S8X); D100's last EMP (E011) has no skill, and a level below an L level never moves to
+# another twin of it, so GE. Written from that text before either runtime ran it.
+CLM_STEPS = [
+    ("GU", "C-DC2 S-EMPL S-SKL", "IOA", "SHOW1", "[  ] S8X"),
+    ("GHU", "C-DC2 S-EMPL S-SKL", "IOA", "SHOW1", "[  ] S8X"),
+    ("GU", "C-DC1 S-EMPL S-SKL", "IOA", "SHOW1", "[GE]"),
+]
+CLM_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CLM_STEPS, 83)]
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_after_c_of_a_gu_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CLM_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CPL_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CLM_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CLM_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code D on a lone C SSA of a get (`EMP *CD(key)`), calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "D command code": the segments of the D-coded SSAs are placed in the I/O area one after the
 # other, and the call retrieves as without D ("has no effect on the IMS retrieval logic"); D on the last (here the only,

@@ -4,6 +4,7 @@
     python tests/tools/family_oracle_sweep.py                    # scan <crucible>/data, score every language, print matched counts
     python tests/tools/family_oracle_sweep.py --write            # ... and merge the cells into tests/family_validity_baseline.json
     python tests/tools/family_oracle_sweep.py --db DB            # reuse a finished scan of <crucible>/data
+    python tests/tools/family_oracle_sweep.py --family class_start --write   # only the per-file declaration cells
 
 A grid cell is hatched when its corpus is not a pinned crucible, and faded when the corpus gave it under 10 functions. The first scan
 of the crucible that fed the baseline was taken from the checkout root and kept 1,092 of 3,658 files (data/c, data/csharp and data/swift
@@ -30,6 +31,7 @@ sys.path.insert(0, str(REPO / "tests"))
 sys.path.insert(0, str(HERE))
 import _crucible_pin  # noqa: E402
 import family_oracle as fo  # noqa: E402
+import family_oracle_declarations as declarations  # noqa: E402
 import family_oracle_ts  # noqa: E402
 
 
@@ -82,17 +84,23 @@ def scan(data: Path, out_dir: Path) -> Path:
     return dbs[0]
 
 
-def sweep(db: Path, data: Path, baseline: Path | None) -> dict[str, dict]:
-    """Score each language; with `baseline`, merge its cells as pinned cells of the current pin. Returns {language: score result}."""
+def sweep(db: Path, data: Path, baseline: Path | None, family: str | None = None) -> dict[str, dict]:
+    """Score each language; with `baseline`, merge its cells as pinned cells of the current pin. Returns {language: score result},
+    plus {"<language> class_start": result} for the per-file declaration family. `family="class_start"` scores only that one."""
     label = corpus_label()
+    jobs = [] if family else [(lang, lang, fo.score, "matched") for lang in languages()]
+    jobs += [
+        (f"{lang} {declarations.FAMILY}", lang, declarations.score, f"files ({declarations.FAMILY})")
+        for lang in declarations.LANGUAGES
+    ]
     results = {}
-    for lang in languages():
-        result = fo.score(db, data, lang)
-        results[lang] = result
+    for key, lang, scorer, what in jobs:
+        result = scorer(db, data, lang)
+        results[key] = result
         note = ""
         if baseline is not None:
             note = f", {fo.update_baseline(baseline, result, label, pinned=True)} cells written"
-        print(f"{lang:12s} {result['matched']:6d} matched, {result['unmatched']:5d} unmatched{note}")
+        print(f"{lang:12s} {result['matched']:6d} {what}, {result['unmatched']:5d} unmatched{note}")
     return results
 
 
@@ -100,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--db", help="a finished scan of <crucible>/data (default: scan it now)")
     ap.add_argument("--write", action="store_true", help="merge the cells into the family-validity baseline")
+    ap.add_argument("--family", choices=[declarations.FAMILY], help="score (and write) only this family's cells")
     args = ap.parse_args(argv)
     data = crucible_data()
     if args.db:
@@ -107,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         out = Path(tempfile.mkdtemp(prefix="family-sweep-"))
         db = scan(data, out)
-    sweep(db, data, fo.BASELINE if args.write else None)
+    sweep(db, data, fo.BASELINE if args.write else None, args.family)
     return 0
 
 

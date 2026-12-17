@@ -1,0 +1,41 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCRCHD",
+ "program_source": "cases/condition-handling/hc-run-channel/src/HCRCHD.cbl",
+ "copy_dirs": [
+  "cases/condition-handling/hc-run-channel/copy"
+ ],
+ "transid": "HCRD",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-run-channel (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the HCRD child alone, entered directly with the channel a RUN would give it. Entered as a LINKed program (\"linked\": true): the det service of a channel program has no handleTransaction facade, so the transaction entry is not driven as such. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "linked": true,
+ "scenarios": [
+  {
+   "name": "payload",
+   "commarea": null,
+   "channel": {
+    "name": "HCRCHAN",
+    "containers": {
+     "PAYLOAD": {
+      "text": "ORDER-0042",
+      "datatype": "CHAR"
+     }
+    }
+   },
+   "why": "GET CONTAINER PAYLOAD answers NORMAL"
+  },
+  {
+   "name": "empty-channel",
+   "commarea": null,
+   "channel": {
+    "name": "HCRNEW",
+    "containers": {}
+   },
+   "why": "the channel holds no PAYLOAD: CONTAINERERR 10"
+  }
+ ]
+}

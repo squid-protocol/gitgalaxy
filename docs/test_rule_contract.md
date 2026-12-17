@@ -221,6 +221,12 @@ modifiers chained -- `.only`, `.skip`, `.todo`, `.each`, `.concurrent`, `.sequen
 `.runIf(c)`, `.skipIf(c)`, `.todoIf(c)` -- opened by `(` or by the tagged-template table of `.each`; the whole chain is one
 site (#9936). `assert.x(...)` is the framework's assertion (Q14); the bare `assert(...)` is safety's (C1).
 
+As in TypeScript, a header spelled like a call is not a site (#11125): a body after the `)` (one level of parens inside),
+or `static` / `async` before the name. `this.expect(` is a class's own method. `QUnit` is a framework name, once per
+`QUnit.module` / `QUnit.test` / `QUnit.assert.x` chain, and a `beforeEach`-style hook is a fixture declaration wherever it
+is spelled. Residue: a hook name on any object (`localEnv.beforeEach = f`) counts, and `async it(a, (b) => c)` is read
+by its modifier, not its parentheses.
+
 ## PHP declarations, assertions and mocks (#11121)
 
 - **Declaration:** `function testX(`, `setUp`, `tearDown`, `setUpBeforeClass`, `tearDownAfterClass`, when the function is

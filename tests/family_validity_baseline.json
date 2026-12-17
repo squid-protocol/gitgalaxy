@@ -1008,14 +1008,14 @@
     "status": "ok"
    },
    "test": {
-    "corpus": "language-crucible v1.9.0",
-    "functions": 628,
-    "n_family": 0,
-    "n_oracle": 0,
-    "pinned": true,
-    "precision": null,
-    "recall": null,
-    "status": "no-instances"
+    "corpus": "express",
+    "functions": 332,
+    "n_family": 12,
+    "n_oracle": 12,
+    "pinned": false,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    },
    "thread_sleeps": {
     "corpus": "language-crucible v1.9.0",

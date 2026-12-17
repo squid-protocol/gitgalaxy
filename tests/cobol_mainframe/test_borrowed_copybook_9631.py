@@ -17,8 +17,8 @@ sys.path.insert(0, str(REPO / "tests" / "tools"))
 import det_port  # noqa: E402  (bare import: tests/ has no __init__.py)
 import det_survey  # noqa: E402
 import equivalence_cics  # noqa: E402
-import evidence  # noqa: E402
 import evidence_report as er  # noqa: E402
+import fact_crosscheck  # noqa: E402
 import ladder_exclusions as lx  # noqa: E402
 
 from gitgalaxy.tools.cobol_to_java.det.engine_layout import EngineLayouts, LayoutDisagrees  # noqa: E402
@@ -110,10 +110,10 @@ def test_a_borrowed_class_that_differs_from_the_homes_is_refused_not_overwritten
     assert mine.read_text(encoding="utf-8") == "class AnEntity { int b; }" and not list(port.rglob("*.java"))
 
 
-def test_a_borrowed_corpus_pin_is_part_of_the_evidence_target_and_only_of_a_case_that_borrows():
-    pinned = evidence.equivalence_target("health-hcprestw").corpus
-    assert pinned["borrowed"] == {"cics-genapp": evidence._corpus_refs()["cics-genapp"]}
-    assert "borrowed" not in evidence.equivalence_target("health-hctrestw").corpus
+def test_a_borrowed_program_is_no_file_of_the_borrowing_estate_in_the_fact_crosscheck():
+    """The engine never scans it there, so comparing the two would report a file that is not in the master DB."""
+    sources = fact_crosscheck.case_programs()["example-health-apis"]
+    assert sources and not [s for s in sources if _outside(s)]
 
 
 def test_only_the_ruled_cases_borrow_and_the_borrowed_library_is_searched_last():

@@ -458,9 +458,10 @@ TASKCONTROL_JAVA = """\
     }
 
     // #4950: the events a dispatched child may record -- any other is a region resource or a terminal's (R1). #5089:
-    // its own RUN / FETCH / FREE CHILD and the CHILD events of its own children concern only the tasks it started
-    private static final java.util.Set<Object> CHILD_EVENTS =
-            java.util.Set.of("RETURN", "ABEND", "LINK", "XCTL", "RUN", "FETCH", "FREE-CHILD", "CHILD");
+    // its own RUN / FETCH / FREE CHILD and the CHILD events of its own children concern only the tasks it started.
+    // #11188: and its WRITEQ / READQ TS, on the region's queues, in dispatch order (X18, ASSUMED)
+    private static final java.util.Set<Object> CHILD_EVENTS = java.util.Set.of(
+            "RETURN", "ABEND", "LINK", "XCTL", "RUN", "FETCH", "FREE-CHILD", "CHILD", "WRITEQ-TS", "READQ-TS");
     /** #5089: how many generations below a task RUN children go: a child (1), its children (2), theirs (3); a RUN
      *  one level further is refused. A bound the harness states (IBM states none), the same in the C stub. */
     static final int MAX_RUN_DEPTH = 3;
@@ -486,6 +487,7 @@ TASKCONTROL_JAVA = """\
                     .withClock(task.now)
                     .withPrograms(task.programs)
                     .withSnapshot(task.snapshot)
+                    .withTempStorage(task.tempStorage)
                     .withTaskNumber(task.taskNumber + k.number)
                     .withRunChild(true);
             c.applid = task.applid;

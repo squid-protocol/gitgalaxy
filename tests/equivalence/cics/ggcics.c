@@ -116,6 +116,14 @@ static void trim(const char *src, int len, char *dst) {
 }
 
 static const char *dir_in(void) { const char *d = getenv("GGCICS_DIR"); return d ? d : "."; }
+
+/* #11188: a temporary storage queue is the region's, not a task's: the store is fixed when the first task loads, so a RUN
+ * child dispatched later, with its own $GGCICS_DIR, inherits its parent's. */
+__attribute__((constructor)) static void region_ts(void) {
+    char ts[4300];
+    snprintf(ts, sizeof ts, "%s/ts", dir_in());
+    setenv("GGCICS_TS", ts, 0); /* 0: a store the harness or the parent already named stays */
+}
 static const char *dir_out(void) { const char *d = getenv("GGCICS_OUT"); return d ? d : "."; }
 
 static const char *current_program(void);
@@ -123,10 +131,12 @@ static void refuse(const char *what);
 
 /* #4950 (X18, R1): a RUN TRANSID child its parent's wait dispatched ($GGCICS_CHILDOF) records only the end of its
  * task and the programs it runs -- and (#5089) its own RUN / FETCH / FREE CHILD and the CHILD of its own children,
- * which concern only the tasks it started; any other event is a region resource's or a terminal's, whose order against its
- * parent's and its siblings' commands is not modelled. */
+ * which concern only the tasks it started, and (#11188) its WRITEQ TS / READQ TS, on the queues it shares with its parent,
+ * in the order the children are dispatched (X18, ASSUMED); any other event is a region resource's or a terminal's, whose
+ * order against its parent's and its siblings' commands is not modelled. */
 static void child_may(const char *line, int verb) {
-    static const char *const ok[] = {"RETURN", "ABEND", "LINK", "XCTL", "RUN", "FETCH", "FREE-CHILD", "CHILD"};
+    static const char *const ok[] = {"RETURN", "ABEND", "LINK", "XCTL", "RUN", "FETCH", "FREE-CHILD", "CHILD",
+                                     "WRITEQ-TS", "READQ-TS"};
     char msg[160];
     if (!getenv("GGCICS_CHILDOF")) return;
     for (size_t i = 0; i < sizeof ok / sizeof ok[0]; i++)

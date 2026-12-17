@@ -107,6 +107,31 @@ Disagreements on the pinned crucible (v1.9.0), read against the source:
 | C# | one file the grammar cannot fully parse: nine real declarations the oracle does not see | oracle |
 | Rust | declarations written inside a macro's token tree, which the grammar does not parse | oracle |
 
+## `func_start` (scored per file)
+
+Also `family_oracle_declarations.py` (#11122), against `file_data.struct_func_start`, with the same per-file scoring as
+`class_start`: recall and precision are upper bounds.
+
+| family | contract status | contract | oracle reading | verdict | note |
+|---|---|---|---|---|---|
+| `func_start` | stated | The syntax that opens an executable block of logic under its own name: a function, method, procedure or subroutine declaration anchored to its naming syntax (`func_start_rule_contract.md`, corollaries C1 and C2) | named functions, methods and constructors that open a body (not prototypes, signatures or unnamed closures) | added | Same eleven languages as `class_start`. In JavaScript and TypeScript a function or arrow expression bound to a name counts. A bodiless signature is not counted: see below. |
+
+Cells on the pinned crucible (v1.9.0): Python is exact (4206 declarations) and PHP, C++ and Go recall 0.99 or better with
+precision 0.97 or better. The differences, read against the source:
+
+| language | what differs | whose |
+|---|---|---|
+| C | `ENTRY(label): {` dispatch blocks in one file read as function definitions (most of the 59 the parser alone reads there), and `else if (...) {` reads as one inside a region the grammar cannot parse | oracle |
+| C | functions whose signature ends in a trailing macro (`f(void) XFORM_SKIP_PROC`), and one-line in-class methods in a `.h` file detected as C, are not counted by the engine | engine |
+| C# | one file the grammar cannot parse as a whole (`LanguageParser.cs`: 157 read, 474 counted) holds most of the surplus, so the `over-counts` cell is mostly the oracle's. In the files that parse cleanly precision is 0.98 and recall 0.98 | oracle |
+| C#, Java, Go, Rust, Kotlin, TypeScript | the engine counts bodiless signatures: abstract and interface methods, trait methods, externally implemented functions, overload and declaration-file signatures | a reading not yet settled (below) |
+| Rust | functions written inside a macro invocation's token tree, which the grammar does not parse | oracle |
+| JavaScript | Flow-typed files the grammar cannot fully parse; the files that parse cleanly have precision 0.996 | oracle |
+
+Bodiless signatures are a judgement call, not an established engine defect: the contract says both "opens an executable
+block" and that rules anchor "method signatures". This reading takes the first; it decides the Kotlin and TypeScript
+`over-counts` cells, so settle it before changing either rule. No oracle reading was changed to fit a measured figure.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

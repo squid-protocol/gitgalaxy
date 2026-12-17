@@ -1,0 +1,94 @@
+# ruff: noqa: S101
+"""#11122: the per-file `func_start` parser oracle -- what counts as opening a named function, and how it is swept."""
+
+import sqlite3
+import sys
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS.parents[1]))
+sys.path.insert(0, str(TOOLS))
+pytest.importorskip("tree_sitter_language_pack")
+import family_oracle_declarations as fod  # noqa: E402
+import family_oracle_sweep as sweep  # noqa: E402
+
+# (language, source, functions). Each zero row is an exclusion the reading states.
+CASES = [
+    ("python", "def a(): pass\nasync def b(): pass\nclass C:\n    def m(self):\n        def n(): ...\n", 4),
+    ("python", "f = lambda x: x\n# def g():\ns = 'def h():'\nf(1)\n", 0),
+    ("c", "int f(void) { return 0; }\nstatic char *g(int a) { return 0; }", 2),
+    ("c", 'int f(void); int (*p)(int); typedef void (*cb)(int); /* int g(void) {} */ char *s = "int h() {}";', 0),
+    ("cpp", "struct S { S() : x(1) {} ~S() {} bool operator==(const S&) const { return true; } int x; };", 3),
+    ("cpp", "int &S::get() { return x; } template <class T> T id(T t) { return t; }", 2),
+    ("cpp", "struct S { S() = default; S(int) = delete; virtual void h() = 0; void g(); };", 0),
+    ("cpp", "auto v = [](int a) { return a; };", 0),
+    ("java", "class A { A() {} void f() {} static <T> T g(T t) { return t; } } record R(int a) { R {} }", 4),
+    ("java", "abstract class A { abstract void f(); Runnable r = () -> {}; } interface I { void g(); }", 0),
+    ("csharp", "class A { A() {} ~A() {} int F() => 1; void G() { void L() {} L(); } }", 5),
+    (
+        "csharp",
+        "class A { public static A operator +(A a, A b) => a; public static implicit operator int(A a) => 1; }",
+        2,
+    ),
+    ("csharp", "abstract class A { abstract void F(); extern void G(); partial void H(); Func<int> i = () => 1; }", 0),
+    ("javascript", "function f() {} function* g() {} class Q { m() {} get x() { return 1 } #p = () => {} }", 5),
+    ("javascript", "const a = () => 1; let b = async function () {}; o = { k: function () {} }; a.c = () => {};", 4),
+    ("javascript", "x(function named() {});", 1),
+    (
+        "javascript",
+        "[1].map((v) => v); (function () {})(); export default function () {}; const s = 'function z() {}';",
+        0,
+    ),
+    ("typescript", "function o(a: any) {} class A { constructor(a?: any) {} f = (x: number): number => x }", 3),
+    ("typescript", "declare function d(): void; function o(a: string): void; type F = () => void;", 0),
+    ("typescript", "interface I { m(): void } abstract class A { abstract f(): void; constructor(); }", 0),
+    ("go", "package p\nfunc a() {}\nfunc (t T) b() {}\nfunc G[K any](k K) {}", 3),
+    ("go", "package p\nfunc asm()\ntype F func(int)\ntype I interface{ M() }\nvar v = func() {}", 0),
+    ("kotlin", "fun a() = 1\nfun b() { }\nclass C { constructor(x: Int) : this() { p() }\n fun m() {} }", 4),
+    ("kotlin", "interface I { fun a() }\nclass C { constructor() : this(1)\n val f = { x: Int -> x }\n init { } }", 0),
+    ("rust", "fn a() {} impl S { pub async fn b(&self) {} } trait T { fn c(&self) {} }", 3),
+    ("rust", 'trait T { fn a(&self); } extern "C" { fn b(); } type F = fn(u8); fn_like!(); ', 0),
+    ("php", "<?php function a() {} class C { function b() {} public function __construct() {} }", 3),
+    ("php", "<?php abstract class A { abstract function f(); } interface I { function g(); } $c = function () {};", 0),
+]
+
+
+@pytest.mark.parametrize(("lang", "source", "want"), CASES, ids=[f"{c[0]}-{i}" for i, c in enumerate(CASES)])
+def test_the_parser_counts_named_functions_with_a_body(lang, source, want):
+    assert fod.count_declarations(source, lang, family=fod.FUNC_FAMILY) == want
+
+
+def test_every_language_has_a_counted_and_an_excluded_case():
+    assert {c[0] for c in CASES if c[2]} == {c[0] for c in CASES if not c[2]} == set(fod.LANGUAGES)
+    assert set(fod.FUNC_NODE_TYPES) == set(fod.NODE_TYPES)
+
+
+def test_the_cell_reads_the_func_start_column_per_file(tmp_path):
+    (tmp_path / "a.py").write_text("def a(): pass\ndef b(): pass\n", encoding="utf-8")
+    db = tmp_path / "x_master.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE file_data (file_path TEXT, language TEXT, struct_func_start INTEGER)")
+    con.execute("INSERT INTO file_data VALUES ('a.py', 'python', 4)")
+    con.commit()
+    con.close()
+    result = fod.score(db, tmp_path, "python", fod.FUNC_FAMILY)
+    (row,) = result["families"]
+    assert (row["rule"], row["family"]) == ("func_start", "struct_func_start")
+    assert (row["recall"], row["precision"], row["status"]) == (1.0, 0.5, "over-counts")
+    assert result["unit"] == "declarations"
+
+
+@pytest.mark.parametrize("family", [None, *fod.FAMILIES])
+def test_the_sweep_runs_the_asked_declaration_families(tmp_path, monkeypatch, family):
+    monkeypatch.setattr(sweep.fo, "score", lambda *_a: {"matched": 0, "unmatched": 0, "families": []})
+    monkeypatch.setattr(
+        sweep.declarations,
+        "score",
+        lambda *_a, family: {"matched": 0, "unmatched": 0, "families": [], "rule": family},
+    )
+    results = sweep.sweep(tmp_path / "db", tmp_path, None, family)
+    scored = {key: r["rule"] for key, r in results.items() if "rule" in r}
+    wanted = [family] if family else list(fod.FAMILIES)
+    assert scored == {f"{lang} {name}": name for name in wanted for lang in fod.LANGUAGES}

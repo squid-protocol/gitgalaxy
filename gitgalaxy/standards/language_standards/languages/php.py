@@ -302,9 +302,10 @@ DEFINITION: dict[str, Any] = {
             r"|(?:Deprecation|Error|Notice|Warning)(?:Message(?:Matches)?)?))\s*\("
             # #11121: mock builders and stubbing words. One chain is one hit, so each takes the rest of its
             # statement (bounded; it stops at `;` and at a closure's brace)
-            r"|(?:(?:\$this->|\b(?:self|static)::)(?:create(?:Mock|Stub|PartialMock|ConfiguredMock|ConfiguredStub"
+            # (a builder takes the class name: Laravel's Facade has its own argument-less `static::createMock()`)
+            r"|(?:(?:\$this->|\b(?:self|static)::)(?:(?:create(?:Mock|Stub|PartialMock|ConfiguredMock|ConfiguredStub"
             r"|MockForIntersectionOfInterfaces|StubForIntersectionOfInterfaces|TestProxy)|getMockBuilder"
-            r"|getMockForAbstractClass|getMockForTrait|getMockFromWsdl|prophesize)"
+            r"|getMockForAbstractClass|getMockForTrait|getMockFromWsdl)(?!\s*\(\s*\))|prophesize)"
             r"|->(?:expects|willReturn\w{0,30}|willThrowException|should(?:Not)?(?:Receive|HaveReceived)"
             r"|should(?:Not)?BeCalled\w{0,30}))\s*\([^;{}]{0,400}"
             r"|\b(?:PHPUnit|TestCase|assertSame|assertEquals|assertTrue|assertFalse)\b"

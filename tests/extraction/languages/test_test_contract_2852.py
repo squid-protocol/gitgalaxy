@@ -121,6 +121,7 @@ CASES = {
             "Assert::notNull($kit);",
             "$job->fail($e);",
             "$builder->method('x');",
+            "return tap(static::createMock(), $fn);",
         ],
     ),
     "cobol": (

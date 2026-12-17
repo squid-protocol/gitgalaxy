@@ -7847,6 +7847,11 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       twin. Both runtimes answer GE without trying another twin of an L level, but do try the next twin of a level above it
       (an unqualified `DEPT`, `EMP*L`, `SKILL` goes on to the next DEPT when the first one's last EMP has no skill); the PCB
       names the deepest level reached. Real IMS may differ on either point. Pinned by `L_MID_STEPS`.
+    - ASSUMPTION, `L` before the last SSA of a GU / GHU beside `U` / `V` (#4893): the text read does not mention U or V next to
+      L. Both runtimes treat the position as a qualification of the U level (V: of that level and every level above, the L
+      level included), so the L level takes the last twin that satisfies it, and an L before a U finds nothing (GE, the PCB
+      naming the deepest level reached) when the position is not under that last twin. Proof `L_MID_UV_STEPS`, expected output
+      written before either runtime ran it. A GN / GHN / GNP / GHNP keeps it refused.
     - MATCHED, `L` on an SSA before the last of a GN / GHN that starts at the start of the database (after a GB), below the root
       (#4893): with nothing before it a GN searches the whole database, as a GU does, and L "indicates that you want to
       retrieve the last segment occurrence that satisfies the SSA" (IMS 15.4 APIs, "L command code", p.206), so both
@@ -7873,7 +7878,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       object segment, which stays unqualified and keyed, so L stays refused on a qualified object SSA. The proof is `test_det_dli.py`
       (`L_ISRT_STEPS`), expected output written before either runtime ran it. L on an uncoded parent SSA of a path insert (`DEPT *D`, `EMP *L`, then the object segment) is accepted the same way: a segment with no D is located by its SSA ("D command code"), and L makes it the last twin that satisfies it, the root disregarding L (`LD_ISRT_STEPS`, expected output written before either runtime ran it; the same ASSUMPTION as above, no IBM text found on L in a path insert). L on a D-coded SSA of a path insert (`EMP *DL`) is accepted too: the D-coded segment is found by its unique sequence field in the area's slice, so there is one occurrence to pick and L changes nothing (Table 57 allows L and D on ISRT; the same ASSUMPTION; proof `LDL_ISRT_STEPS`: the skill goes under the slice's E003, not under E030, the last EMP, and a missing E040 is inserted from its slice).
     Refused by name on both runtimes, with the code in
-    the message: `F` on a GN / GNP, `L` on a GN / GHN not at the start, on a GNP / GHNP not at its parent, or beside `U` / `V`,
+    the message: `F` on a GN / GNP, `L` on a GN / GHN not at the start, on a GNP / GHNP not at its parent, or on a GN / GNP before the last SSA beside `U` / `V`,
     qualified on an ISRT's object segment, and every other code
     (`N 1-9` and any other letter), even later in a list. `P` is modelled on a GU / GHU / GN / GHN (below); on any
     other call it is refused by name. No burned program uses one: the proof is the fixture

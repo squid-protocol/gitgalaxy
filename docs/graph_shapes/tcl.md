@@ -14,8 +14,8 @@
 ## Next in the priority order
 
 - calls: #10708: CALL-TCL-010, CALL-TCL-011 (`call:command`, `call:command+in-substitution`) (8.4% of its calls, score 0.002)
-- imports: #10716: IMP-TCL-010 (`import:source+file-join`) (2.7% of its imports, score 0.000)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:command+in-expr+in-proc+in-substitution+in-switch`, `call:command+in-proc+in-substitution+in-switch`, `call:object-method+in-proc+in-substitution` and 2 more) (15.6% of its calls, score 0.000)
+- imports: #10716: IMP-TCL-010 (`import:source+file-join`) (2.7% of its imports, score 0.000)
 - calls: #10709: CALL-TCL-021 (`call:command+in-proc+one-line-body`) (1.8% of its calls, score 0.000)
 - calls: #10711: CALL-TCL-016 (`call:my+in-proc`) (0.6% of its calls, score 0.000)
 

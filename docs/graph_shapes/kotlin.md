@@ -15,7 +15,7 @@
 
 - imports: #10715: IMP-KT-002 (`import:import`) (30.1% of its imports, score 0.832)
 - calls: #10709: CALL-KT-008 (`call:name+in-method+trailing-lambda`) (1.7% of its calls, score 0.048)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) (10.2% of its calls, score 0.027)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) (10.2% of its calls, score 0.028)
 
 ## Known gaps by uses
 

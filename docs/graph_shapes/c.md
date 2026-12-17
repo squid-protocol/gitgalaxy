@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10712: CALL-C-004, CALL-C-005, CALL-C-006 (`call:selector+arrow+in-fn`, `call:selector+dot+in-fn`, `call:other+in-fn`) (22.9% of its calls, score 1.95)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) (32.0% of its calls, score 1.24)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) (32.0% of its calls, score 1.25)
 - imports: #10716: IMP-C-008 (`import:include+dynamic`) (1.5% of its imports, score 0.125)
 
 ## Known gaps by uses

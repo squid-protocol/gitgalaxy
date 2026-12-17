@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda`, `call:name+piped` and 2 more) (59.6% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda`, `call:name+piped` and 2 more) (59.6% of its calls, score 0.001)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:requireNamespace+in-function+in-if`, `import:library+in-call`, `import:requireNamespace+computed+in-function` and 2 more) (32.1% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)

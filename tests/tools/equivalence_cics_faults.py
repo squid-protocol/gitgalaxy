@@ -68,6 +68,7 @@ FAULT_COMMANDS = (
     "WEB-OPEN",  # #9630 (register X35): nameless; a stated peer's connection fails (IOERR 42 / NOTFND 20)
     "WEB-SEND",  # #9630 (register X37): nameless; the client's connection fails under the response (IOERR 42)
     "WEB-CLOSE",  # #9630 (register X35): nameless; the session token is not valid (NOTOPEN 27)
+    "WEB-EXTRACT",  # register X38: nameless; the request line information is not found (NOTFND 155)
     "GET-COUNTER",  # #9630 (register X71): nameless; COUNTER and DCOUNTER alike, see UI_FAULT_CONDITIONS
     "QUERY-COUNTER",
     "DEFINE-COUNTER",
@@ -273,6 +274,9 @@ UI_FAULT_CONDITIONS: dict[str, dict[str, tuple[int, ...]]] = {
     # more of the Web command parameters is invalid." is the program's operand: not planned). IBM lists no other condition. The
     # close is not performed: the token is not valid, so no session is closed
     "WEB-CLOSE": {"NOTOPEN": (27,)},
+    # register X38: WEB EXTRACT (CICS TS 6.x, -web-extract "Conditions") -- NOTFND RESP2 155 "Request line information not
+    # found.", the one condition that does not follow from the program's operands or contradict a stated web request (INVREQ)
+    "WEB-EXTRACT": {"NOTFND": (155,)},
     # #9630 (X71): the named-counter commands, COUNTER and DCOUNTER alike (CICS TS 6.x, "Conditions" of GET / QUERY / DEFINE /
     # DELETE / REWIND / UPDATE COUNTER): the INVREQ RESP2 values that come from the counter server or its options table, not
     # from the command's data. 301 an error code the interface does not understand, 303 a coupling-facility macro error, 304
@@ -305,6 +309,7 @@ UI_NAMELESS = (
     "WEB-OPEN",
     "WEB-SEND",
     "WEB-CLOSE",
+    "WEB-EXTRACT",
     "GET-COUNTER",
     "QUERY-COUNTER",
     "DEFINE-COUNTER",
@@ -334,6 +339,8 @@ def _ui_fault_resp2(sc: dict[str, Any], f: dict[str, Any], cmd: str, resp2: int)
         if cmd in ("WEB-OPEN", "WEB-CLOSE")
         else "X37"
         if cmd == "WEB-SEND"
+        else "X38"
+        if cmd == "WEB-EXTRACT"
         else "X71"
     )
     ibm = UI_FAULT_CONDITIONS[cmd].get(f["resp"])

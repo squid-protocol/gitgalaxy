@@ -361,6 +361,11 @@ def _abend_deletes_flat(d: dict) -> bool:
     )
 
 
+# #4891: routines a program CALLs to take a checkpoint: the CHKPT macro (HLASM, DFSMS Macro Instructions for Data
+# Sets) and PL/I's PLICKPT (PL/I Programming Guide, checkpoint / restart).
+CHECKPOINT_CALLS = frozenset({"CHKPT", "PLICKPT"})
+
+
 class BatchForge:
     """Plans every JCL job: classified, and the application ones as Spring Batch jobs."""
 
@@ -375,6 +380,10 @@ class BatchForge:
         # USING and no COMMAREA -- it is still a batch step, run by JCL the estate does not hold.
         self.unscheduled: set[str] = set()
         self.lineage: dict[str, list[dict]] = {}
+        self.key_of_file: dict[str, str] = {}  # #4891: a program's file -> skeleton key (a call resolves to a file)
+        self.calls_of: dict[
+            str, list[tuple[str, str, int | None]]
+        ] = {}  # #4891: key -> static CALL (target, resolved, line)
         self.submissions: dict[str, list[dict]] = {}
         for key, sk in skeletons.items():
             prog = sk.get("program") or {}
@@ -388,6 +397,13 @@ class BatchForge:
                     and not (itf.get("commarea") if isinstance(itf, dict) else None)
                     and not (secs.get("cics_tasks") or {}).get("facts")):  # fmt: skip
                 self.unscheduled.add(key)
+            if prog.get("file"):
+                self.key_of_file[str(prog["file"])] = key
+            self.calls_of[key] = [
+                (str(c.get("target") or "").upper(), str(c.get("resolves_to") or ""), c.get("line"))
+                for c in (secs.get("calls") or {}).get("facts", [])
+                if c.get("verb") == "CALL" and c.get("form") != "identifier"
+            ]
             self.lineage[key] = (secs.get("dataset_lineage") or {}).get("facts", [])
             self.submissions[key] = [s for s in (secs.get("job_submissions") or {}).get("facts", [])
                                      if s.get("submitter") == prog.get("file")]  # fmt: skip
@@ -570,6 +586,10 @@ class BatchForge:
             what = f"CHKPT={chkpt}" if chkpt else "a SYSCKEOV checkpoint data set"
             why = (f"step {step} DD {dd} codes {what}, and checkpoint / restart is not modelled "
                    "(refused by name)")  # fmt: skip
+        if not why and (pk := self._checkpoint_call(steps)):  # #4891
+            step, prog, name, line = pk
+            why = (f"step {step} runs {prog}, which calls the checkpoint routine {name} (line {line}), and "
+                   "checkpoint / restart is not modelled (refused by name)")  # fmt: skip
         why = (
             why
             or flow_refusal(
@@ -605,6 +625,24 @@ class BatchForge:
         )
         return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),
                    modelled=modelled)  # fmt: skip
+
+    def _checkpoint_call(self, steps: list[Step]) -> tuple[str, str, str, int | None] | None:
+        """#4891: the first step whose program (or a program it CALLs, transitively) CALLs a checkpoint routine by a
+        literal name, as (step, program, routine, line). IBM z/OS DFSMS Macro Instructions for Data Sets, CHKPT: the
+        macro writes a checkpoint a restart resumes from; the generated job has no checkpoint / restart."""
+        for st in steps:
+            todo, seen = [st.key] if st.key else [], set()
+            while todo:
+                key = todo.pop()
+                if key in seen:
+                    continue
+                seen.add(key)
+                for target, resolved, line in self.calls_of.get(key, []):
+                    if target in CHECKPOINT_CALLS:
+                        return st.name, st.program or key, target, line
+                    if next_key := self.key_of_file.get(resolved):
+                        todo.append(next_key)
+        return None
 
     def _call_refusal(self, call: dict, inner: list[dict], steps: list[Step]) -> str | None:
         """#4891: why the steps of one procedure call are not run. The facts apply no symbolic parameters, so a value

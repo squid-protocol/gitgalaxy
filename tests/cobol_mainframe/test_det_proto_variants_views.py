@@ -57,13 +57,13 @@ PROC = [
 ]
 
 
-def _translate(tmp_path: Path, data: list[str], proc: list[str]) -> str:
+def _translate(tmp_path: Path, data: list[str], proc: list[str], stub: str = "") -> str:
     f = tmp_path / "DEMO.cbl"
     f.write_text(tdp.program("DEMO", data, proc), encoding="utf-8")
     project = tmp_path / "project"
     project.mkdir(exist_ok=True)
     return P.translate(
-        f, [], "public class DemoService {\n}\n", "p", None, project, typed=True, style="structured"
+        f, [], "public class DemoService {\n" + stub + "}\n", "p", None, project, typed=True, style="structured"
     ).java
 
 
@@ -95,6 +95,16 @@ def test_a_local_storage_family_gets_its_views_too(tmp_path: Path) -> None:
             "01 L-B REDEFINES L-A.", "   05 L-Y PIC X(2)."]  # fmt: skip
     java = _translate(tmp_path, data, ["MOVE 'A' TO L-X", "MOVE 'B' TO L-Y", "DISPLAY L-X"])
     assert "private sealed interface LAViews permits LAView, LBView {" in java
+
+
+@pytest.mark.usefixtures("variants")
+def test_a_local_storage_family_of_an_entered_program_stays_bytes(tmp_path: Path) -> None:
+    data = ["01 DUMMY PIC X.", "LOCAL-STORAGE SECTION.", "01 L-A.", "   05 L-X PIC X(2).",
+            "01 L-B REDEFINES L-A.", "   05 L-Y PIC X(2)."]  # fmt: skip
+    stub = "    public int handleCall(byte[] a) { return 0; }\n"  # a CALL sets LOCAL-STORAGE afresh (#11114)
+    java = _translate(tmp_path, data, ["MOVE 'A' TO L-X", "MOVE 'B' TO L-Y", "DISPLAY L-X"], stub)
+    assert "sealed interface" not in java
+    assert not re.search(r"^    private String (?:lX|lY);", java, re.M)  # overlaid: neither view is a loose field
 
 
 @pytest.mark.usefixtures("variants")

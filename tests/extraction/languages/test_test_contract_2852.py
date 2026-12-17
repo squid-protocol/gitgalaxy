@@ -49,6 +49,7 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -434,6 +435,31 @@ def test_typescript_assert_declaration_is_not_the_runtime_guard():
 def test_test_js_header_is_not_a_call_11125(lang, text, expected):
     hits = [m.group(0) for m in _rule(lang).finditer(text)]
     assert len(hits) == expected, f"{lang}: {text!r}: expected {expected}, got {hits!r}"
+
+
+_SHUNIT = ". ./shunit2\n"
+_BATS = "#!/usr/bin/env bats\n"
+SHELL_FILES = [
+    ('testAdd() {\n  assertEquals 1 1\n  [ -n "$x" ] || fail "no"\n}\n' + _SHUNIT, 4),
+    ('setUp() {\n :\n}\nfunction testX {\n startSkipping\n}\n. "${SHUNIT2_DIR}/shunit2"\n', 4),
+    ("assertNotNull x; assertContains a b\nfailNotEquals a b\nfailFound a\n", 4),
+    ("if ! fail; then :; fi\n. ${TH_SHUNIT}\n", 2),
+    ("testAdd() {\n fail no\n}\n. ./lib.sh\n", 0),
+    (". ./shunit2_helper\ntestX() { :; }\n", 0),
+    ("assertTrue() { :; }\ncheck() {\n assertTrue 1\n}\n", 0),
+    (_BATS + "setup() {\n load helper\n run foo\n assert_success\n}\n", 4),
+    ("load test_helper\ncheck() {\n run foo; refute_output x\n bats_require_minimum_version 1.5.0\n}\n", 4),
+    ('@test "adds" {\n  run add 1 2\n  skip\n}\n', 3),
+    ("setup() {\n run cmake ..\n load x\n docker run img\n}\ntest_env() { :; }\n", 0),
+    ("check() {\n echo 'assertEquals' \"; fail\" # ; run x\n}\n" + _SHUNIT, 1),
+    ("cat <<EOF\ntestX() {\n. ./shunit2\nEOF\nfail x\n", 0),
+    ("probe_test() {\n bats corpus\n shunit2 corpus\n}\n", 2),
+]
+
+
+@pytest.mark.parametrize("code,expected", SHELL_FILES)
+def test_test_shell_words_need_the_framework_in_the_file_11121(code, expected):
+    assert StructuralExtractor("shell", LANGUAGE_DEFINITIONS).splice(code, "")["equations"]["test"] == expected
 
 
 def test_test_stated_absence_rows_carry_no_rule():

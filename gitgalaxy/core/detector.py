@@ -6603,6 +6603,60 @@ def _blank_shell_heredoc_bodies(text: str) -> str:
     return "\n".join(out) if changed else text
 
 
+# #11121: which shell `test` words mean a framework depends on the file (docs/test_rule_contract.md, "Shell framework forms")
+_SHELL_SOURCES_SHUNIT = re.compile(
+    r"(?:^|[;&|{])[ \t]*(?:\.|source)[ \t]+(?![^\n;&|]{0,200}helper)[^\n;&|]{0,200}?(?:shunit|SHUNIT|shUnit)", re.M
+)
+_SHELL_IS_BATS = re.compile(
+    r"\A#![^\n]{0,200}\bbats\b|^[ \t]*(?:@test[ \t]|bats_load_library\b|bats_require_minimum_version\b"
+    r"|load[ \t]+[^\n]{0,200}?(?:bats|test_helper))",
+    re.M,
+)
+_SHELL_DEFINED_NAME = re.compile(
+    r"^[ \t]*(?:function[ \t]+([^\s(){};]{1,200})|([^\s(){};=#'\"]{1,200})[ \t]{0,20}\([ \t]{0,20}\))", re.M
+)
+_SHELL_SHUNIT_ONLY = frozenset({"fail", "startSkipping", "endSkipping", "suite_addTest"})
+_SHELL_SHUNIT_FIXTURES = frozenset({"setUp", "tearDown", "oneTimeSetUp", "oneTimeTearDown"})
+
+
+def _shell_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the shell `test` matches the file gives no framework evidence for.
+
+    shunit2's `test*` / `setUp` declarations and `fail` / `startSkipping` need a file that sources shunit2; `run`,
+    `load`, `skip`, `bats_*`, `assert_*` and `setup` need a bats file. A call of a name the file defines itself is
+    the file's own, and a heredoc body is data.
+    """
+    body = _blank_shell_heredoc_bodies(code)
+    shunit = bool(_SHELL_SOURCES_SHUNIT.search(body))
+    bats = bool(_SHELL_IS_BATS.search(body))
+    defined = {m.group(1) or m.group(2) for m in _SHELL_DEFINED_NAME.finditer(body)}
+
+    def _counts(m: re.Match[str]) -> bool:
+        if body[m.start() : m.end()] != m.group(0):
+            return False
+        kind = m.lastgroup
+        if kind is None:  # `@test`
+            return True
+        word = m.group(kind)
+        if kind in ("decl", "fdecl"):
+            if word.startswith("test") or word in _SHELL_SHUNIT_FIXTURES:
+                return shunit
+            return bats
+        if kind == "source":
+            return bool(_SHELL_SOURCES_SHUNIT.match(body, m.start()))
+        if word in defined:
+            return False
+        if word == "shunit2" and _SHELL_SOURCES_SHUNIT.search(body, body.rfind("\n", 0, m.start()) + 1, m.end()):
+            return False  # the source command already counted this line
+        if kind == "word" or word in ("assert_eq", "assert_match"):
+            return True
+        if word in _SHELL_SHUNIT_ONLY and shunit:
+            return True
+        return bats and word not in _SHELL_SHUNIT_ONLY - {"fail"}
+
+    return [m for m in matches if _counts(m)]
+
+
 class StructuralExtractor:
     """
     GitGalaxy Structural Extractor (Primary Heuristic Logic & Function Mapper).
@@ -15004,6 +15058,8 @@ class StructuralExtractor:
             if entries is None or not matches:
                 return matches
             return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
+        if filter_name == "shell_test_framework":
+            return _shell_test_matches(code, matches)
         if filter_name == "perl_literals":
             # #8908: drop a match inside a Perl string or regex literal.
             safe = _build_perl_safe_stream(code)

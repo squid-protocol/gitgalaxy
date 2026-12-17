@@ -48,7 +48,7 @@ class Item:
     section: str  # FILE | WORKING-STORAGE | LOCAL-STORAGE | LINKAGE
     fd: str | None = None
     pic: str | None = None
-    usage: str = "DISPLAY"  # DISPLAY | BINARY | PACKED | COMP-5 | COMP-1 | COMP-2 | POINTER | INDEX
+    usage: str = "DISPLAY"  # DISPLAY | BINARY | PACKED | COMP-5 | COMP-1 | COMP-2 | POINTER | INDEX | NATIONAL
     occurs: int = 1
     occurs_min: int | None = None
     depending: str | None = None
@@ -98,6 +98,8 @@ class Item:
         if self.pic is None:
             return "GROUP"
         p = self.symbols()
+        if self.usage == "NATIONAL":  # #11114: PIC N, UTF-16BE (_item admits no other)
+            return "NATIONAL"
         if p <= set("9SVP"):
             return "NUMERIC"
         if p <= set("A"):
@@ -150,6 +152,8 @@ class Item:
             return 8
         if cat == "INDEX":
             return 4
+        if cat == "NATIONAL":
+            return 2
         if cat == "NUMERIC":
             d = self.digits
             if self.usage == "PACKED":
@@ -209,7 +213,7 @@ _USAGE = {"COMP": "BINARY", "COMP_4": "BINARY", "BINARY": "BINARY", "COMPUTATION
           "COMPUTATIONAL_4": "BINARY", "COMP_3": "PACKED", "COMPUTATIONAL_3": "PACKED", "PACKED_DECIMAL": "PACKED",
           "COMP_5": "COMP-5", "COMPUTATIONAL_5": "COMP-5", "COMP_1": "COMP-1", "COMPUTATIONAL_1": "COMP-1",
           "COMP_2": "COMP-2", "COMPUTATIONAL_2": "COMP-2", "POINTER": "POINTER", "INDEX": "INDEX",
-          "DISPLAY": "DISPLAY"}  # fmt: skip
+          "DISPLAY": "DISPLAY", "NATIONAL": "NATIONAL"}  # fmt: skip
 
 
 # #4462: USAGE PROCEDURE-POINTER / FUNCTION-POINTER (DBB MortgageApplication epscsmrd), which the grammar does not read
@@ -382,6 +386,7 @@ def parse(lines: list[Line]) -> list[Item]:
                 raise LayoutError(f"line {r.line}: 01 {r.name} REDEFINES {r.redefines}, no 01 of that name before it")
             r.record = target.record or target
         by_name[(r.section, r.name)] = r
+    _national_shape(records)
     return records
 
 
@@ -417,11 +422,6 @@ def _item(node, src: bytes, section: str, fd: str | None) -> Item:
         elif t == "picture_clause":
             pic = next((g for g in c.children if g.type.startswith("picture")), c)
             it.pic = _txt(pic, src).upper().rstrip(".")
-            if it.symbols() & set("NGU"):  # #4272: defense in depth -- never lay out PIC N / G / U as 1-byte text
-                raise LayoutError(
-                    f"the PICTURE {it.pic} (a national / DBCS item) is not modelled (national / DBCS data, #4272): "
-                    "the translator reads one byte a character"
-                )
         elif t == "usage_clause":
             kinds = [g.type for g in c.children if g.type.upper() in _USAGE]
             if kinds:
@@ -458,7 +458,35 @@ def _item(node, src: bytes, section: str, fd: str | None) -> Item:
         elif t == "blank_clause":
             it.blank_when_zero = True
     it.level, it.name = level or 0, name or "FILLER"
+    # #4272: defense in depth -- never lay out PIC N / G / U as 1-byte text. #11114: one PIC N USAGE NATIONAL is 2 bytes
+    national = it.pic in ("N", "N(1)") and it.usage == "NATIONAL"
+    if (it.symbols() & set("NGU") or it.usage == "NATIONAL") and not national:
+        raise LayoutError(
+            f"the PICTURE {it.pic} (a national / DBCS item) is not modelled (national / DBCS data, #4272): "
+            "the translator reads one byte a character"
+        )
     return it
+
+
+def _national_shape(records: list[Item]) -> None:
+    """#11114 (register X86): a national item is an elementary 01 / 77 of its own in working or local storage -- no
+    VALUE, OCCURS, REDEFINES (either way) or 88 -- so no byte of it is reached under another name."""
+    redefined = {(r.section, r.redefines) for r in records if r.redefines}
+    for r in records:
+        for it in r.walk():
+            if it.category != "NATIONAL":
+                continue
+            why = (
+                "in a group" if it is not r
+                else f"in the {r.section} SECTION" if r.section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
+                else "with a VALUE" if r.values
+                else "with OCCURS" if r.occurs > 1 or r.depending
+                else "with REDEFINES" if r.redefines or (r.section, r.name) in redefined
+                else "with a condition-name (88)" if r.conditions
+                else None
+            )  # fmt: skip
+            if why:
+                raise LayoutError(f"line {it.line}: the national item {it.name} {why} is not modelled (#11114)")
 
 
 def _value(node, src: bytes):
@@ -591,6 +619,8 @@ def _put_default(it: Item, buf: bytearray, at: int) -> None:
         buf[at : at + n] = encode_number(it, Decimal(0))
     elif cat in ("FLOAT", "POINTER", "INDEX"):
         buf[at : at + n] = b"\x00" * n
+    elif cat == "NATIONAL":  # #11114: national spaces, U+0020 in UTF-16BE
+        buf[at : at + n] = b"\x00 "
     else:
         buf[at : at + n] = b" " * n
 

@@ -339,6 +339,7 @@ class Gen:
         # service's COLLATING constant
         self.pcs_used: str | None = None
         self.sorts_table = False  # a SORT of a table (format 2): the runtime's Sort is imported without an SD file
+        self._national_use = False  # #11114: inside one of the statements a national item is read by (resolve)
 
     # ---- references ---------------------------------------------------------------------------------------------
     def resolve(self, ref: E.Ref) -> L.Item:
@@ -375,7 +376,30 @@ class Gen:
         why = p_unmodelled(cands[0])
         if why:
             raise Untranslatable(why)
+        if cands[0].category == "NATIONAL" and not self._national_use:  # #11114 (register X86): a closed list
+            raise Untranslatable(
+                f"{ref.name}: a national item is read by MOVE SPACE, MOVE XML-NTEXT and FUNCTION DISPLAY-OF only "
+                "(national / DBCS data, #4272)"
+            )
         return cands[0]
+
+    def national_field(self, e) -> str | None:
+        """#11114: the Field of `e` where it names a whole national item (PIC N USAGE NATIONAL), else None."""
+        if not isinstance(e, E.Ref) or e.qualifiers or e.subscripts or e.refmod is not None:
+            return None
+        cands = self.items.get(e.name, [])
+        if len(cands) != 1 or cands[0].category != "NATIONAL":
+            return None
+        self._national_use = True
+        try:
+            return self.field_expr(e)
+        finally:
+            self._national_use = False
+
+    def is_xml_ntext(self, e) -> bool:
+        """#11114: the XML-NTEXT special register. It is zero-length here: an XML PARSE of an alphanumeric document
+        raises a national event only for a character reference outside ASCII, and XmlParse stops on one."""
+        return isinstance(e, E.Ref) and e.name == "XML-NTEXT" and not self.items.get(e.name) and e.refmod is None
 
     def resolve_cond(self, ref: E.Ref) -> L.Item | None:
         cands = self.conds.get(ref.name, [])
@@ -1746,7 +1770,13 @@ class Gen:
             return f"Funcs.{_camel(name)}({self.num(args[0])})"
         if name in ("MOD", "REM", "MIN", "MAX") and len(args) >= 2:
             return f"Funcs.{_camel(name)}({', '.join(self.num(a) for a in args)})"
+        if name == "DISPLAY-OF" and len(args) == 1:  # #11114: no code page argument (the record charset)
+            national = self.national_field(args[0])
+            if national is not None:
+                return f"Funcs.displayOf({national}, CS)"
         if name == "LENGTH" and len(args) == 1:
+            if self.is_xml_ntext(args[0]):
+                return "BigDecimal.ZERO"
             return f"BigDecimal.valueOf({self.text(args[0])}.length())"
         if name == "RANDOM" and len(args) <= 1:
             # the run unit's sequence (Funcs.Random): the oracle's generator, not z/OS's (oracle_assumptions C12)
@@ -2521,6 +2551,12 @@ class Gen:
 
     # ---- moves --------------------------------------------------------------------------------------------------
     def move(self, src, target: E.Ref) -> str:
+        national = self.national_field(target)
+        if national is not None:
+            # #11114: national spaces -- of SPACE, or of the zero-length XML-NTEXT (IBM: treated as SPACE)
+            if (isinstance(src, E.Fig) and src.kind == "SPACES") or self.is_xml_ntext(src):
+                return f"Funcs.nationalSpaces({national});"
+            raise Untranslatable(f"MOVE to the national item {target.name}: of SPACE or XML-NTEXT only (#4272)")
         if self.float_item(target) is not None or self.float_item(src) is not None:
             return self.move_float(src, target)
         lt = self.lift(target)
@@ -2771,7 +2807,7 @@ class Gen:
 
     def _factory(self, it: L.Item, storage: str, offset: str) -> str:
         cat = it.category
-        if cat == "GROUP" or cat == "POINTER":  # a POINTER: its bytes only (#4270: SET ... TO NULL, SET p TO q)
+        if cat in ("GROUP", "POINTER", "NATIONAL"):  # their bytes only (#4270: SET p TO q; #11114: resolve)
             return f"Field.group({storage}, {offset}, {it.size})"
         if cat in ("ALPHANUMERIC",):
             return f"Field.alphanumeric({storage}, {offset}, {it.size}, {_b(it.justified)})"

@@ -749,6 +749,13 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
     return 0;
 }
 
+/* #4893: any SSA of the call carries D (a path call) */
+static int has_path(const Ssa *s, int k) {
+    for (int i = 0; i < k; i++)
+        if (s[i].path) return 1;
+    return 0;
+}
+
 /* #4893: any SSA after the first carries L */
 static int has_last_low(const Ssa *s, int k) {
     for (int i = 1; i < k; i++)

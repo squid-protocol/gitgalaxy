@@ -658,3 +658,44 @@ def test_dart_body_is_found_at_its_signature_and_annotation_lines() -> None:
 )
 def test_shell_test_sites(src: str, name: str, want: int) -> None:
     assert _count("shell", src, name, "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "body", "want"),
+    [
+        ("", "ck_assert_int_eq(a, b); tcase_add_test(tc, t); srunner_run_all(sr, CK_NORMAL);", 3),  # Check
+        ("", "TEST_ASSERT_TRUE(a); TEST_FAIL(); UNITY_BEGIN(); RUN_TEST(t);", 4),  # Unity
+        ("", 'assert_int_equal(mock(), 1); will_return(f, 2); expect_string(f, s, "x"); skip(); fail();', 5),  # cmocka
+        ("", 'CU_ASSERT_EQUAL(a, b); CU_add_test(s, "n", t); cr_expect(a);', 3),  # CUnit, Criterion
+        ("", 'assert(a); static_assert(1, ""); fail("message"); mock(a); send_event(tcase_send(a));', 0),
+        ("", "EXPECT_TRUE(a);", 0),  # a test macro's name means a test only in a file that includes a framework
+        ("#include <cmocka.h>\n", "EXPECT_TRUE(a); ASSERT_OK(a);", 2),
+        ("#define TEST_FAIL_NOW(x) abort()\n", "TEST_FAIL_NOW(a);", 0),  # the file's own name
+        ("static void expect_string(const char *s) {}\n", "expect_string(s);", 0),
+    ],
+)
+def test_c_test_sites(head: str, body: str, want: int) -> None:
+    assert _count("c", f"{head}void run(struct s *a)\n{{\n    {body}\n}}\n", "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "name", "want"),
+    [
+        ("static void kit(void **state)\n{\n    (void)state;\n}\n", "kit", 1),
+        ("void setUp(void)\n{\n}\n", "setUp", 1),
+        ("void test_mode(void)\n{\n}\n", "test_mode", 0),  # a name alone is not framework evidence
+        ("Test(suite, kit)\n{\n}\n", "kit", 1),
+        ("START_TEST(kit)\n{\n}\nEND_TEST\n", "kit", 1),
+        ("START_TEST(a)\n{\n}\nEND_TEST\n\nSTART_TEST(kit)\n{\n}\nEND_TEST\n", "kit", 1),
+    ],
+)
+def test_c_test_declarations(src: str, name: str, want: int) -> None:
+    assert _count("c", src, name, "test") == want
+
+
+@needs_ts
+def test_c_block_macros_do_not_hide_the_next_call() -> None:
+    src = "void kit(void)\n{\n    EXPECT_ABORT_BEGIN\n    TEST_ASSERT_TRUE(0);\n    VERIFY_FAILS_END\n}\n"
+    assert _count("c", src, "kit", "test") == 1

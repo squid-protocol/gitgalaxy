@@ -144,7 +144,7 @@ morphology.
 | agc_assembly | 13 | 2 | conforms (SELFCHECK/ROPECHK are its self-test ops) |
 | apex | 116 | 2 | conforms (@isTest/System.assert anchored forms) |
 | assembly | 284 → 275 | 2 | validated (#2853): kept the `testcase` macro + `it(`; dropped the `(?i)` prose menu and the linker `ASSERT(` guard (safety's) |
-| c | 1052 → 97 | 3 → 2 | **C1**: `assert(` → safety's; uppercase `ASSERT_*` macros stay (framework form) |
+| c | 1052 → 97 | 3 → 2 | **C1**: `assert(` → safety's; uppercase `ASSERT_*` macros stay (framework form); #11121 added the missing frameworks, below |
 | cobol | 51 → 0 | 2 | **C3**: hyphen guards; `UT-TEST-CASE-COUNT` was an identifier (#2622 shape) |
 | cpp | 0 | 2 | conforms (framework macros only, no bare assert() alternative); #11121 added the missing ones, below |
 | csharp | 0 | 2 | conforms (attribute-anchored `[Test]`/`[Fact]`) |
@@ -206,6 +206,14 @@ Golden-master movement is confined to the `test` signal and the formulas that
 read it (`risk_verification`, the fidelity-weighted verification term);
 newly parsed/excluded: none. The large crucible deltas (c −955, lua −3337,
 php −46, cobol −51, dart −36) are the C1/C3 misfires leaving the count.
+
+## C framework forms (#11121)
+
+The calls of cmocka, Unity, Check, CUnit and Criterion are sites, as are the declarations only a framework writes:
+`START_TEST`, `TEST` / `TEST_F` / `TEST_CASE`, Criterion `Test(suite, name)` / `Theory` / `ParameterizedTest`, a cmocka
+`void f(void **state)` and Unity's `setUp` / `tearDown`. Each name must be followed by `(`. `mock` / `fail` count only as
+the empty call, and Check's runner names are its public `tcase_` / `srunner_` ones by name. Open: a `void test_x(void)`
+function (a name alone is not framework evidence) and `fail("message")`.
 
 ## C++ framework forms (#11121)
 

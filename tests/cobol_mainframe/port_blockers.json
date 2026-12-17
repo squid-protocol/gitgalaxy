@@ -2175,7 +2175,7 @@
       "programs": [
         "epscsmrd"
       ],
-      "issue": 11114,
+      "issue": null,
       "new_class": false,
       "class": "cobol-dialect",
       "fixed_by": "#0",

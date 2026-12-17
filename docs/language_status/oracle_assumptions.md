@@ -132,7 +132,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X15 | CICS | Terminal RECEIVE (INTO / SET, LENGTH, MAXLENGTH, NOTRUNCATE; LENGERR, EOC on an LUTYPE2 terminal) and SEND CONTROL | ASSUMED (REFUSED where IBM is silent) | yes (cics-crucible hc-terminal-receive, hc-terminal-eoc) |
 | X16 | CICS | HANDLE AID, IGNORE CONDITION, PUSH / POP HANDLE and HANDLE CONDITION ERROR on the det port | MATCHED (REFUSED where IBM is silent) | yes (cics-crucible hc-handle-aid, hc-ignore-error, hc-eoc-error) |
 | X17 | CICS | Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44) | ASSUMED (REFUSED where IBM is silent) | yes (cics-crucible ca-channel-containers, pinned at v0.10.0) |
-| X18 | CICS | Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands, RETRIEVE SET / WAIT refused | ASSUMED (REFUSED where IBM is silent) | yes (cics-crucible gt-start-retrieve, gt-terminal-coalesce, gt-start-options, pinned at v0.10.0) |
+| X18 | CICS | Interval control on the det port: START (INTERVAL / TIME / AFTER / AT, TERMID, REQID, PROTECT, FROM, RTRANSID / RTERMID / QUEUE, CHANNEL), RETRIEVE (INTO / LENGTH, the data options, ENVDEFERR), CANCEL REQID, RUN TRANSID CHILD [CHANNEL], FETCH ANY / CHILD (NOSUSPEND, TIMEOUT or waiting), FREE CHILD, and DELAY as the wait that dispatches RUN children (#4950); the child schedule, TIME RESP2 and the order of out-of-range checks assumed; ties, a child's region-resource commands but temporary storage, RETRIEVE SET / WAIT refused | ASSUMED (REFUSED where IBM is silent) | yes (cics-crucible gt-start-retrieve, gt-terminal-coalesce, gt-start-options, pinned at v0.10.0) |
 | X19 | CICS | ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused | ASSUMED (REFUSED where the harness cannot decide) | yes (cics-crucible gt-assign-startcode, pinned at v0.10.0) |
 | X20 | CICS | SEND TEXT on the det port and the stub: TERMINAL accepted as the default output disposition (the principal facility; the event is that of SEND TEXT without it); ACCUM, PAGING, SET, REQID, HEADER, TRAILER, JUSTIFY / JUSFIRST / JUSLAST, the printer, partition and LDC options, MSR, FMHPARM, DEFAULT / ALTERNATE refused | MATCHED (REFUSED where the region cannot decide) | yes (cics-crucible gt-send-text-terminal, unreleased) |
 | X21 | CICS | EIBTASKN: the task's number is a stated fact of the run (`$GGCICS_TASKN` / `CicsTask.withTaskNumber`, a case's or scenario's `"taskn"`, default 0), not the number CICS assigns; a value outside 0 to 9,999,999 refused | DIFFERS (the value) / MATCHED (both sides) | yes (every CICS task; read by CBSA's Db2 programs, GenApp LGICDB01) |
@@ -3651,13 +3651,21 @@ fresh. CUSTCTRL (239), CRDTAGY1 and the 23 unmeasured CBSA programs are open.
   grandchild, TRANSIDERR, an abended grandchild, NOSUSPEND, TIMEOUT, a tie, a foreign token, FREE CHILD, depth 3 and
   the depth cap) and by the case `asynccc-asyncpnt` (ASYNCPNT's STUS child CSSTATS2 RUNs GETP / SPND).
   A START's FROM bytes travel in the region's page, as a TS item's (#4528).
+  **#11188: a dispatched child's temporary storage commands.** A queue is the region's: IBM, "Temporary storage
+  queues", its data "can be retrieved by the originating task, or by any other task"; READQ TS NEXT reads the record
+  after "the last record that was retrieved by any task". A child's WRITEQ / READQ / DELETEQ TS act on its parent's
+  queues, NEXT position included; WRITEQ and READQ are events of the child (DELETEQ TS records none, at any level).
+  **ASSUMED:** the order of the children's commands among themselves and against the parent's is the #4950 schedule
+  above (IBM states none, and says two tasks may interleave in a browse). Both sides: `ggcics_taskcontrol.c`
+  `dispatch_children` (`GGCICS_TS`) and CicsTask `dispatchChildren`; pinned by the `ts-*` schedules.
 - **Refused by name** (`CicsError` / `Unsupported` at translation, exit 98 / UnsupportedOperationException at run
   time): a FETCH whose answer turns on a child completing at the very instant its parent resumed (a tie); FETCH TIMEOUT
   outside 0 to 4080000 ms (IBM's FETCH ANY and FETCH CHILD pages differ); a second FETCH CHILD of a fetched child (INVREQ
   51 is for its channel), FREE CHILD of a fetched one, FETCH CHANNEL of a child that left no current channel; a child
-  that went on after an abend (HANDLE ABEND: its completion status); a dispatched child's command on a region resource
-  or a terminal (only RETURN / ABEND / LINK / XCTL, and its own RUN / FETCH / FREE CHILD and its children's CHILD, are
-  recorded; ENQ / DEQ / counters / SQL, which leave no event, are refused when the case is built) and a RUN TRANSID
+  that went on after an abend (HANDLE ABEND: its completion status); a dispatched child's command on a terminal or on
+  a region resource other than temporary storage (only RETURN / ABEND / LINK / XCTL, WRITEQ / READQ TS, and its own
+  RUN / FETCH / FREE CHILD and its children's CHILD, are recorded; ENQ / DEQ / counters / SQL / SET and INQUIRE
+  TDQUEUE / DELETEQ TD, which leave no event, are refused when the case is built) and a RUN TRANSID
   3 generations below the issuing task (a great-great-grandchild: the depth the harness states); a child whose transaction the case runs no
   program for; a DELAY TIME, or a DELAY out of range, in a task with children or in a child; a CHANNEL name starting
   DFH; an undefined transaction together with an incorrect CHANNEL name (which condition comes first); START CHANNEL of
@@ -3665,8 +3673,9 @@ fresh. CUSTCTRL (239), CRDTAGY1 and the 23 unmeasured CBSA programs are open.
   and WAIT; CANCEL of anything but a REQID. At run time: a START LENGTH past FROM's end (X6); a REQID that exists
   other than this task's own with FROM, reused with FROM; RETRIEVE INTO for a record whose START gave no FROM
   (whether that is ENVDEFERR); any RETRIEVE after ENVDEFERR (whether the record was used up); a RETRIEVE in a RUN
-  child. The default abend codes of TRANSIDERR / TERMIDERR / IOERR / ENVDEFERR are not modelled: a program reaching
-  one unhandled stops.
+  child. **#11188:** an unhandled condition abends with the code of IBM's table of AEIx / AEYx abend codes (CICS TS,
+  "AEIA"): TRANSIDERR AEI1, TERMIDERR AEIK, IOERR AEIQ, ENVDEFERR AEYT; SUPPRESSED, ENQBUSY and EOC have no row
+  there and no code here.
 - **Reached.** cics-crucible gt-start-retrieve (6) and gt-terminal-coalesce (4) on the det port as on cobol-stub, and
   gt-start-options (7: data options, ENVDEFERR, RETRIEVE with no INTO, AFTER / AT and TIME(250000), INVREQ RESP2 6 / 5
   / 6 / 4, REQID IOERR, RUN TRANSID and its TRANSIDERR), cobol-stub and the det port both passing the hand-written

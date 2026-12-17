@@ -717,14 +717,12 @@ def test_html_is_specced_trapped_and_shipped() -> None:
     assert _family_hits("html", "planned_debt", in_comment) >= 1
 
 
-def test_agc_assembly_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
-    """AGC has no string literal: the spec is the `#` remark only (a `'` is a label character). It is registered here to
-    show the engine effect; it is not in `LITERAL_SHIELD_LANGS` until the `tests/test_string_mask_*_9640.py` pins carry
-    an agc probe (#9640)."""
+def test_agc_assembly_is_specced_trapped_and_shipped() -> None:
+    """AGC has no string literal: the spec is the `#` remark only (a `'` is a label character). It is shipped: registered
+    and in `LITERAL_SHIELD_LANGS`, with the agc probe in the `tests/test_string_mask_*_9640.py` pins (#9640)."""
     assert "agc_assembly" in ls.SPECS
-    assert "agc_assembly" not in se.LITERAL_SHIELD_LANGS
+    assert "agc_assembly" in se.LITERAL_SHIELD_LANGS
     label, remark = "COUNT'EM\tCAF\tBIT13\n", "\t\tCAF\tBIT13\t# TODO fix\n"
-    _register_heldback("agc_assembly", monkeypatch)
     assert _family_hits("agc_assembly", "planned_debt", label) == 0
     assert _family_hits("agc_assembly", "planned_debt", remark) >= 1
 
@@ -1126,15 +1124,18 @@ def test_batch_two_shield_in_the_engine_rest(lang: str, monkeypatch: pytest.Monk
 
 
 def test_every_shielded_language_has_an_engine_check() -> None:
-    """A member of `LITERAL_SHIELD_LANGS` with no in-the-engine check could ship a shield the engine never calls. nix is the
-    exception: its only rule is `calls_out`, which the default never reaches (traps and the oracle pin its shield)."""
+    """A member of `LITERAL_SHIELD_LANGS` with no in-the-engine check could ship a shield the engine never calls. nix is an
+    exception: its only rule is `calls_out`, which the default never reaches (traps and the oracle pin its shield). So is
+    agc_assembly: Prism already strips a `#` remark from the code a rule reads (measured with the shield off: a keyword in
+    a remark, a stray quote or `/*` in one, none changes a count), so no engine input tells the shield on from off; the
+    spec is pinned by the traps and the `tests/test_string_mask_*_9640.py` probes."""
     checked = (
         set(_BRANCH)
         | set(_BRANCH_HELDBACK)
         | set(_BRANCH_BATCH2)
         | set(_ENGINE_B2)
         | set(_ENGINE_REST)
-        | {"hlasm", "nix"}
+        | {"hlasm", "nix", "agc_assembly"}
     )
     assert set(se.LITERAL_SHIELD_LANGS) <= checked, sorted(set(se.LITERAL_SHIELD_LANGS) - checked)
 

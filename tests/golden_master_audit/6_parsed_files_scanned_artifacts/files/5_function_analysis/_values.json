@@ -22456,7 +22456,7 @@
       "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": [
         {
           "Control Flow Branches": 9,
-          "Control Flow Ratio": "20.0%",
+          "Control Flow Ratio": "20.5%",
           "End Line": 1228,
           "Function Name": "REDESMON",
           "Has Header Comment": 0,

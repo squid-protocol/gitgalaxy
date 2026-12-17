@@ -581,10 +581,11 @@ def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
         ("carddemo-readcard", 46),
         ("carddemo-readcust", 47),
         ("carddemo-dailyval", 38),
+        ("carddemo-dateutil", 59),
     ],
 )
 def test_batch_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
-    """#11193: CBACT01C, CBACT03C, CBACT02C, CBCUS01C and CBTRN01C have 0 unaccounted survivors, so the cases are L5."""
+    """#11193: CBACT01C, CBACT03C, CBACT02C, CBCUS01C, CBTRN01C and CSUTLDTC have 0 unaccounted survivors, so the cases are L5."""
     test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least)
 
 DRIFT = {**FP, "generator": "g2"}  # a translated port or runtime only moves with the generator

@@ -345,10 +345,7 @@ WEB_SESSION_JAVA = """\
      *  is, and a body of bytes is not compared as text); `cs` is the program's character set. */
     public int[] webSendContainer(String channel, String container, String mediaType, int action, int status,
                                   String statusText, int statusLength, int conv, java.nio.charset.Charset cs) {
-        CicsTask r = root();
-        if (r.httpRequest == null) {
-            throw refused("the HTTP request is not stated (withHttpRequest)");
-        }
+        CicsTask r = statedRequest();
         if (r.webSent) {
             throw refused("WEB SEND after a response was sent");
         }
@@ -386,10 +383,7 @@ WEB_SESSION_JAVA = """\
      *  a 204 may send one; `cs` is the program's character set. Refused as webSend does, and a token that names no document of the task. */
     public int[] webSendDocument(String doctoken, String mediaType, int action, int status, String statusText,
                                  int statusLength, int conv, int docStatus, java.nio.charset.Charset cs) {
-        CicsTask r = root();
-        if (r.httpRequest == null) {
-            throw refused("the HTTP request is not stated (withHttpRequest)");
-        }
+        CicsTask r = statedRequest();
         if (r.webSent) {
             throw refused("WEB SEND after a response was sent");
         }
@@ -418,7 +412,10 @@ WEB_SESSION_JAVA = """\
     private int[] webSendBody(String body, String mediaType, int action, int status, String statusText,
                               int statusLength, int conv, boolean ofDocument, byte[] doc, int docStatus, int[] pre) {
         CicsTask r = root();
-        if (status != -1 && (status < 100 || status > 599)) {
+        if (r.httpRequest.method().isEmpty()) {
+            status = 0;  // IBM: a non-HTTP response ignores STATUSCODE and STATUSTEXT; recorded as no status line
+            statusText = null;
+        } else if (status != -1 && (status < 100 || status > 599)) {
             throw refused("WEB SEND STATUSCODE outside 100-599");
         }
         String mt = null;
@@ -504,14 +501,18 @@ WEB_SESSION_JAVA = """\
         if (r.httpRequest == null) {
             throw refused("the HTTP request is not stated (withHttpRequest)");
         }
+        if (r.httpRequest.method().isEmpty()) {
+            throw refused("a read or write of a non-HTTP request");
+        }
         return r;
     }
 
     /** WEB EXTRACT's outcome: RESP, RESP2 and, on NORMAL, the request's pieces as stated (the HTTP version as the run
      *  states it, ASSUMED: IBM does not say whether it is "HTTP/1.1" or "1.1"), the scheme's CVDA (1096 HTTP, 1029
-     *  HTTPS) and the port; else the strings are null. */
+     *  HTTPS), the port and REQUESTTYPE's (1033 HTTPYES, 1034 HTTPNO); else the strings are null, as they are for a
+     *  non-HTTP request. */
     public record WebExtracted(int resp, int resp2, int scheme, String host, int port, String method, String version,
-                               String path, String query) {
+                               String path, String query, int requestType) {
     }
 
     /** WEB EXTRACT (server form; IBM CICS TS, EXEC CICS WEB EXTRACT; register X38). Each *Length is the option's value
@@ -519,28 +520,40 @@ WEB_SESSION_JAVA = """\
      *  VERSIONLEN not above zero. A query string the request does not have: length 0, the area left alone (ASSUMED: IBM
      *  does not say). Refused: no request stated, a piece longer than its length (LENGERR 4 / 6 / 8 / 29 / 30: what the
      *  length then holds is not stated), a METHODLENGTH or QUERYSTRLEN not above zero (no condition is listed), a length
-     *  past its area, two conditions at once. A planned NOTFND 155 gives RESP / RESP2 only, no piece (ASSUMED). */
+     *  past its area, two conditions at once. A planned NOTFND 155 gives RESP / RESP2 only, no piece (ASSUMED).
+     *  A non-HTTP request (stated with no method, version, path or headers): REQUESTTYPE HTTPNO; HTTPMETHOD / HTTPVERSION
+     *  / PATH asked for is INVREQ RESP2 3 whatever its length (ASSUMED to come before that length's condition); HOST and
+     *  QUERYSTRING are refused. */
     public WebExtracted webExtract(Integer hostLength, int hostCap, Integer methodLength, int methodCap,
                                    Integer versionLength, int versionCap, Integer pathLength, int pathCap,
                                    Integer queryLength, int queryCap) {
-        HttpRequest q = statedRequest().httpRequest;
+        HttpRequest q = root().httpRequest;
+        if (q == null) {
+            throw refused("the HTTP request is not stated (withHttpRequest)");
+        }
+        boolean nonHttp = q.method().isEmpty();
+        boolean httpPiece = methodLength != null || versionLength != null || pathLength != null;
         if ((hostLength != null && hostLength > hostCap) || (methodLength != null && methodLength > methodCap)
                 || (versionLength != null && versionLength > versionCap) || (pathLength != null && pathLength > pathCap)
                 || (queryLength != null && queryLength > queryCap)) {
             throw refused("WEB EXTRACT length beyond its area");
         }
-        if ((methodLength != null && methodLength <= 0) || (queryLength != null && queryLength <= 0)) {
+        if ((!nonHttp && methodLength != null && methodLength <= 0) || (queryLength != null && queryLength <= 0)) {
             throw refused("WEB EXTRACT METHODLENGTH or QUERYSTRLEN not above zero");
         }
         java.util.List<int[]> c = new java.util.ArrayList<>();
         if (hostLength != null && hostLength <= 0) {
             c.add(new int[] {22, 21});
         }
-        if (pathLength != null && pathLength <= 0) {
-            c.add(new int[] {22, 5});
-        }
-        if (versionLength != null && versionLength <= 0) {
-            c.add(new int[] {22, 7});
+        if (nonHttp && httpPiece) {
+            c.add(new int[] {16, 3});
+        } else {
+            if (pathLength != null && pathLength <= 0) {
+                c.add(new int[] {22, 5});
+            }
+            if (versionLength != null && versionLength <= 0) {
+                c.add(new int[] {22, 7});
+            }
         }
         if (c.size() > 1) {
             throw refused("WEB EXTRACT with more than one condition at once");
@@ -550,10 +563,17 @@ WEB_SESSION_JAVA = """\
             throw refused("WEB EXTRACT with more than one condition at once (a planned fault and the operands')");
         }
         if (planned != null) {
-            return new WebExtracted(planned[0], planned[1], 0, null, -1, null, null, null, null);
+            return new WebExtracted(planned[0], planned[1], 0, null, -1, null, null, null, null, 0);
         }
         if (c.size() == 1) {
-            return new WebExtracted(c.get(0)[0], c.get(0)[1], 0, null, -1, null, null, null, null);
+            return new WebExtracted(c.get(0)[0], c.get(0)[1], 0, null, -1, null, null, null, null, 0);
+        }
+        int scheme = "HTTPS".equals(q.scheme()) ? 1029 : 1096;
+        if (nonHttp) {
+            if (hostLength != null || queryLength != null) {
+                throw refused("WEB EXTRACT HOST or QUERYSTRING of a non-HTTP request");
+            }
+            return new WebExtracted(0, 0, scheme, null, q.port(), null, null, null, null, 1034);
         }
         if ((hostLength != null && q.host().length() > hostLength) || (methodLength != null && q.method().length() > methodLength)
                 || (versionLength != null && q.version().length() > versionLength)
@@ -561,8 +581,7 @@ WEB_SESSION_JAVA = """\
                 || (queryLength != null && q.query().length() > queryLength)) {
             throw refused("WEB EXTRACT piece longer than its length");
         }
-        return new WebExtracted(0, 0, "HTTPS".equals(q.scheme()) ? 1029 : 1096, q.host(), q.port(), q.method(),
-                q.version(), q.path(), q.query());
+        return new WebExtracted(0, 0, scheme, q.host(), q.port(), q.method(), q.version(), q.path(), q.query(), 1033);
     }
 
     // #4972 (register X38): EXTRACT TCPIP, the connection the task was started on, which whoever runs the task STATES.

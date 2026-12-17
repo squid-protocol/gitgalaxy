@@ -4935,6 +4935,9 @@ _X38_REQ = {
     "bare": ("HTTP", "h", 80, "GET", "HTTP/1.0", "/", "", [], None, None),
     "lower": ("HTTP", "h", 80, "GET", "HTTP/1.1", "/", "", [("authorization", "x")], None, None),
     "twice": ("HTTP", "h", 80, "GET", "HTTP/1.1", "/", "", [("A", "1"), ("A", "2")], None, None),
+    # #11190: non-HTTP requests (no method, version, path or headers)
+    "nonhttp": ("HTTP", "h", 80, "", "", "", "", [], None, None),
+    "nonhttps": ("HTTPS", "h", 443, "", "", "", "", [], None, None),
 }  # fmt: skip
 _D = ".".__mul__
 _X38_CASES = [  # (fixture, steps, what both runtimes answer, the WEB-HEADER events (name, value))
@@ -5083,6 +5086,7 @@ int main(int argc, char **argv) {
                 printf(" %.20s|%.10s|%.15s|%.30s|%.20s|%d|", host, method, version, path, query, c.num);
                 trimprint(c.name1, 8);
                 printf("|%d,%d,%d,%d,%d", c.len, c.hours, c.mins, c.secs, c.item);
+                if (c.name2[0] == 'H') printf("|%.6s", c.name2); /* #11190: REQUESTTYPE HTTPNO */
             }
             printf("\n");
         } else if (strcmp(w[0], "rcv") == 0 || strcmp(w[0], "rcn") == 0) {
@@ -5118,6 +5122,12 @@ int main(int argc, char **argv) {
             memset(tok, ' ', 16);
             GGCWRTV(&c, tok, 16);
             printf("rtv %d/%d\n", c.resp, c.resp2);
+        } else if (strcmp(w[0], "snds") == 0) { /* #11190: a WEB SEND with STATUSCODE w[1] and STATUSTEXT "OK" */
+            char from[64], stext[20];
+            memset(from, ' ', 64); memset(stext, ' ', 20); memcpy(stext, "OK", 2);
+            c.len = 1; c.item = 2; c.num = atoi(w[1]); c.hours = 2; c.mins = 0; flags("STEXT");
+            GGCWSND(&c, from, 64, media, 56, stext, 20);
+            printf("snd %d/%d\n", c.resp, c.resp2);
         } else {
             char from[64], stext[20];
             memset(from, ' ', 64); memset(stext, ' ', 20);
@@ -5152,7 +5162,7 @@ def test_cics_task_web_percent_decoding_is_ascii_hex_only(tmp_path):
 def _x38_cfg(name: str) -> str:
     scheme, host, port, method, version, path, query, headers, media, body = _X38_REQ[name]
     hx = lambda v: v.encode("latin-1").hex().upper() if v else "-"  # noqa: E731
-    lines = [f"R {scheme} {hx(host)} {port} {method} {hx(path)} {hx(query)}", f"V {hx(version)}"]
+    lines = [f"R {scheme} {hx(host)} {port} {method or '-'} {hx(path)} {hx(query)}", f"V {hx(version)}"]
     if body is not None:
         lines.append(f"B {hx(media)} {hx(body)}")
     lines += [f"H {hx(n)} {hx(v)}" for n, v in headers]
@@ -5202,6 +5212,28 @@ def test_the_stub_serves_the_stated_request(tmp_path):
         unstated = subprocess.run([str(exe), step], env=env, capture_output=True, text=True, check=False)  # noqa: S603
         assert unstated.returncode == 98 and "HTTP request is not stated" in unstated.stdout, step
 
+
+# #11190 (X38): a non-HTTP request. REQUESTTYPE HTTPNO; HTTPMETHOD / HTTPVERSION / PATH are INVREQ 3 whatever the length;
+# HOST, QUERYSTRING and every read or write of what the request lacks are refused.
+_X38_NONE = f"{_D(20)}|{_D(10)}|{_D(15)}|{_D(30)}|{_D(20)}"
+_X38_NOT_HTTP = "a read or write of a non-HTTP request"
+_X38_CASES += [
+    ("nonhttp", ["ext - - - - -"], [f"ext 0/0 {_X38_NONE}|80|HTTP|0,0,0,0,0|HTTPNO"], []),
+    ("nonhttps", ["ext - - - - -"], [f"ext 0/0 {_X38_NONE}|443|HTTPS|0,0,0,0,0|HTTPNO"], []),
+    ("nonhttp", ["ext - 10 - - -", "ext - 0 - - -", "ext - - 8 - -", "ext - - 0 - -", "ext - - - 16 -", "ext - - - 0 -",
+                 "ext - 10 8 16 -"], ["ext 16/3"] * 7, []),
+    ("nonhttp", ["ext 0 - - - -"], ["ext 22/21"], []),
+    ("nonhttp", ["ext 0 10 - - -"], ["WEB EXTRACT with more than one condition at once"], []),
+    ("nonhttp", ["ext 20 - - - -"], ["WEB EXTRACT HOST or QUERYSTRING of a non-HTTP request"], []),
+    ("nonhttp", ["ext - - - - 7"], ["WEB EXTRACT HOST or QUERYSTRING of a non-HTTP request"], []),
+    ("nonhttp", ["rcv 5 0"], [_X38_NOT_HTTP], []),
+    ("nonhttp", ["rdh A 1 24"], [_X38_NOT_HTTP], []),
+    ("nonhttp", ["wrh A 1 v 1"], [_X38_NOT_HTTP], []),
+    ("nonhttp", ["rtv"], [_X38_NOT_HTTP], []),
+    ("nonhttp", ["snds 200"], ["snd 0/0"], []),
+    ("nonhttp", ["snds 204"], ["snd 0/0"], []),  # STATUSCODE ignored: no INVREQ 72
+    ("nonhttp", ["snds 999"], ["snd 0/0"], []),
+]  # fmt: skip
 
 # X38: WEB EXTRACT "Request line information not found" planned (NOTFND 13, RESP2 155): (plan line, steps, both answers).
 _X38_FAULT_PLANS = [
@@ -5259,6 +5291,42 @@ def test_cics_task_plans_a_web_extract_fault_as_the_stub_does(tmp_path):
     assert _X38_FAULT_REFUSED in lines[-1]
 
 
+def test_a_half_stated_non_http_request_is_refused():
+    """#11190: a request is non-HTTP only with no method, version, path AND headers."""
+    import equivalence_cics as ec
+    import equivalence_cics_web as ew
+
+    base = {"scheme": "HTTP", "host": "h", "port": 80, "method": "", "version": "", "path": "", "query": "",
+            "headers": [], "mediatype": None, "body": None}  # fmt: skip
+    assert ew.http_request({"http_request": base}, {}) == base
+    assert ew.http_request_cfg(base, "latin-1").splitlines()[0] == "R HTTP 68 80 - - -"
+    for key, value in (("method", "GET"), ("version", "HTTP/1.1"), ("path", "/"), ("headers", [["A", "1"]])):
+        with pytest.raises(ec.Unsupported):
+            ew.http_request({"http_request": {**base, key: value}}, {})
+
+
+@needs_cc
+@needs_javac
+def test_a_non_http_web_send_records_no_status_line(tmp_path):
+    """#11190 (IBM, non-HTTP requests: "STATUSCODE and STATUSTEXT are ignored"): both runtimes record status 0 and no
+    status text."""
+    exe = _stub(tmp_path, _X38_MAIN)
+    req = tmp_path / "webreq.cfg"
+    req.write_text(_x38_cfg("nonhttp"), encoding="ascii")
+    env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(tmp_path), "GGCICS_WEBREQ": str(req)}
+    subprocess.run([str(exe), "snds 204"], env=env, capture_output=True, text=True, check=True)  # noqa: S603
+    events = (tmp_path / "events.txt").read_text(encoding="latin-1")
+    assert " status=0 stext=- " in events, events
+    out = _cics_task(
+        tmp_path,
+        'CicsTask t = new CicsTask("ZC01", "ENTER", null, null).withHttpRequest(new CicsTask.HttpRequest("HTTP", "h", 80,'
+        ' "", "", "", "", java.util.List.of(), null, null));\n'
+        't.webSend("x", 1, null, 2, 204, "OK", 2, 0);\n'
+        'for (var e : t.events()) System.out.println(e.get("event") + " " + e.get("status") + " " + e.get("statustext"));',
+    )
+    assert out.splitlines() == ["WEB-SEND 0 null"]
+
+
 def _x38_java(steps: list[str]) -> str:
     return "\n".join(f'step(t, "{st}");' for st in steps)
 
@@ -5290,7 +5358,8 @@ def test_cics_task_serves_the_stated_request_as_the_stub_does(tmp_path):
                     o.append(l[j] == null ? area("", cap[j]) : area(p[j], cap[j])).append('|');
                     lens.append(j > 0 ? "," : "").append(l[j] == null ? 0 : p[j].length());
                 }
-                System.out.println(o + "" + r.port() + "|" + (r.scheme() == 1029 ? "HTTPS" : "HTTP") + "|" + lens);
+                System.out.println(o + "" + r.port() + "|" + (r.scheme() == 1029 ? "HTTPS" : "HTTP") + "|" + lens
+                        + (r.requestType() == 1034 ? "|HTTPNO" : ""));
             }
             case "rcv", "rcn" -> {
                 CicsTask.WebReceived r = t.webReceive(Integer.parseInt(w[1]), 16, w.length > 3 ? (w[3].equals("c") ? 1 : 2) : 0,
@@ -5314,6 +5383,10 @@ def test_cics_task_serves_the_stated_request_as_the_stub_does(tmp_path):
                 var r = t.webRetrieve();
                 System.out.println("rtv " + r.resp() + "/" + r.resp2());
             }
+            case "snds" -> {
+                int[] r = t.webSend(pad("", 64), 1, null, 2, Integer.parseInt(w[1]), "OK", 2, 0);
+                System.out.println("snd " + r[0] + "/" + r[1]);
+            }
             default -> {
                 int[] r = t.webSend(pad("", 64), 1, null, w[0].equals("sndbad") ? 99 : w[0].equals("snde") ? 3 : 2, -1, null, -1, 0);
                 System.out.println("snd " + r[0] + "/" + r[1]);
@@ -5331,6 +5404,8 @@ def test_cics_task_serves_the_stated_request_as_the_stub_does(tmp_path):
                     java.util.List.of(new String[] {"Authorization", "Basic QUJD"}, new String[] {"Content-Type", "text/plain"}),
                     "text/plain", "hello world!");
             case "bare" -> task("HTTP", "h", 80, "GET", "HTTP/1.0", "/", "", java.util.List.of(), null, null);
+            case "nonhttp" -> task("HTTP", "h", 80, "", "", "", "", java.util.List.of(), null, null);
+            case "nonhttps" -> task("HTTPS", "h", 443, "", "", "", "", java.util.List.of(), null, null);
             case "lower" -> task("HTTP", "h", 80, "GET", "HTTP/1.1", "/", "", java.util.List.<String[]>of(new String[] {"authorization", "x"}), null, null);
             default -> task("HTTP", "h", 80, "GET", "HTTP/1.1", "/", "",
                     java.util.List.of(new String[] {"A", "1"}, new String[] {"A", "2"}), null, null);

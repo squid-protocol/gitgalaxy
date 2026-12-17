@@ -1,0 +1,125 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWQRY",
+  "program_source": "cases/ghost-tasks/gt-web-query-form/src/GTWQRY.cbl",
+  "copy_dirs": [],
+  "transid": "GT83",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible ghost-tasks / gt-web-query-form (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB READ QUERYPARM and the QUERYPARM browse (X38); one request per scenario. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "get-escaped",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/qry",
+        "query": "k=7&name=Al%41n&x=y",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "both parameters found, NAME cut into 3 bytes (LENGERR RESP2 5), browse to ENDFILE"
+    },
+    {
+      "name": "post",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/qry",
+        "query": "k=9&name=Bo",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": "text/plain",
+        "body": "hi"
+      },
+      "why": "a POST: the query string, not the body, is read"
+    },
+    {
+      "name": "upper-names",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/qry",
+        "query": "NAME=Cy%2Fd&K=3",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "names match without case"
+    },
+    {
+      "name": "no-k-no-name",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/qry",
+        "query": "x=1",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "neither k nor name: NOTFND RESP2 1 on each"
+    },
+    {
+      "name": "seven-pairs",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "GET",
+        "version": "HTTP/1.1",
+        "path": "/gt/qry",
+        "query": "k=1&name=Di&a=2&b=3&c=4&d=5&e=6",
+        "headers": [
+          [
+            "X-Crucible-Tag",
+            "t"
+          ]
+        ],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "seven pairs: the browse loop stops at WS-COUNT = 6, before ENDFILE"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "GTWRSET",
+  "program_source": "cases/ghost-tasks/gt-web-receive-set/src/GTWRSET.cbl",
+  "copy_dirs": [],
+  "transid": "GT87",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible ghost-tasks / gt-web-receive-set (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): server-side WEB RECEIVE SET with MEDIATYPE and NOSRVCONVERT, read through the pointer (X38, X47); one request per scenario. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "text-5",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/rset",
+        "query": "",
+        "headers": [],
+        "mediatype": "text/plain",
+        "body": "HELLO"
+      },
+      "why": "5 bytes: WS-LEN is not above 8, the whole body is moved"
+    },
+    {
+      "name": "json-7",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/rset",
+        "query": "",
+        "headers": [],
+        "mediatype": "application/json",
+        "body": "{\"a\":1}"
+      },
+      "why": "7 bytes of JSON: the media type is cut to 10 bytes"
+    },
+    {
+      "name": "image-12",
+      "commarea": null,
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "crucible.example",
+        "port": 80,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/gt/rset",
+        "query": "",
+        "headers": [],
+        "mediatype": "image/jpeg",
+        "body": "ABCDEFGHIJKL"
+      },
+      "why": "12 bytes: WS-LEN above 8, only 8 are read"
+    }
+  ]
+}

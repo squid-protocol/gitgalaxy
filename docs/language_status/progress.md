@@ -162,7 +162,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-17T11:05:17Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-17T11:40:24Z.
 
 - `scope:core`: 17 open, 285 closed.
 - Milestone 28: 0 open, 51 closed.

@@ -1463,6 +1463,35 @@ def test_command_codes_u_v_on_a_lower_ssa_after_an_isrts_c_answer_the_same_on_bo
     assert cobol_db == java_db
 
 
+# #4893: command code P on a lower parent SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *P`, `SKILL`), calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 ("Command codes and calls"): C and P are both
+# allowed on ISRT; "P command code" sets parentage on a get, and an ISRT leaves parentage open (I5), so P changes nothing
+# modelled and the call answers as the same path insert without P. Written from that text before either runtime ran it.
+CP_LOW_ISRT_STEPS = [
+    ("ISRT", "C-DC1 S-EMPP S-SKL", "N-SK3", "SHOWC", "[  ]"),  # E001 had no skill named SK3
+    ("ISRT", "C-DC1 S-EMPP S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill again
+    ("GU", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+]
+CP_LOW_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CP_LOW_ISRT_STEPS, 83)]
+
+
+@E2E
+def test_command_code_p_on_a_lower_ssa_after_an_isrts_c_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CP_LOW_ISRT_STEPS)
+    item = """       01  S-EMPP.
+           05 FILLER             PIC X(11) VALUE 'EMP     *P '.
+"""
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CP_LOW_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CP_LOW_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code D on a lone C SSA of a get (`EMP *CD(key)`), calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "D command code": the segments of the D-coded SSAs are placed in the I/O area one after the
 # other, and the call retrieves as without D ("has no effect on the IMS retrieval logic"); D on the last (here the only,

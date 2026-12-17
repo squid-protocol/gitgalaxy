@@ -1381,6 +1381,7 @@ _DFHCA_PLUMB = re.compile(
     r"|System\.arraycopy\(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA\.bytes, 0, IMAGE_s_DFHCOMMAREA\.length\)"
     r"|System\.arraycopy\(s_DFHCOMMAREA\.(?:bytes|beyond), 0, raw, "
     r"|IMAGE_s_DFHCOMMAREA|Storage s_DFHCOMMAREA = new Storage\("
+    r"|s_DFHCOMMAREA\.unalias\(\)"  # det emits `<storage>.unalias();` for every storage when the program uses SET ADDRESS OF (program.py initialState, local_reset)
     r"|CommareaBinding\.of\(task, s_DFHCOMMAREA, "  # #10910: cobolrt's binding (det/program.py `_cics_parts`)
 )
 

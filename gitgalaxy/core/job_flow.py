@@ -77,6 +77,7 @@ _KW_GDGBIAS = "GDGBIAS"
 _KW_TYPRUN = "TYPRUN"
 _KW_GDGORDER = "GDGORDER"
 _KW_RD = "RD"
+_KW_CHKPT = "CHKPT"
 _KW_MEMBER = "MEMBER"
 _KW_OUTPUT = "OUTPUT"
 _GEN = re.compile(r"\(([+-]?[0-9]{1,3})\)$")
@@ -827,6 +828,8 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     **({"disp_coded": True} if "." in name and keyed.get("DISP") else {}),
                     # #8413: presence-keyed GDGORDER of a whole-group (GDG ALL) read
                     **({"gdgorder": keyed[_KW_GDGORDER].upper()} if keyed.get(_KW_GDGORDER) else {}),
+                    # #4891: presence-keyed CHKPT= (checkpoint at end of volume), as written
+                    **({"chkpt": keyed[_KW_CHKPT].strip().upper()} if keyed.get(_KW_CHKPT) else {}),
                 )
             )
     return _mark_uncarried(rows, concats)

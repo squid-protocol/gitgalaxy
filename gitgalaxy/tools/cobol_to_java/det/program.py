@@ -1707,12 +1707,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if typed:
         gen.sync_groups = groups
         used = used_words(lines, records)
-        # #11114: a CALLed program's LOCAL-STORAGE stays bytes: each CALL sets them afresh (handleCall)
+        gen.lifted, lift_reasons_by_id = liftable_with_reasons(records, excluded | {"GG-SORT-RETURN"}, rc, used)
+        gen.alias_of = redefines_aliases(records, used, gen.lifted)
+        # #11114: a CALL sets LOCAL-STORAGE afresh (handleCall); a variant view's cached state is not reset, so none there
         entered = "public int handleCall(" in stub
-        kept = [r for r in records if not (entered and r.section == "LOCAL-STORAGE")]
-        gen.lifted, lift_reasons_by_id = liftable_with_reasons(kept, excluded | {"GG-SORT-RETURN"}, rc, used)
-        gen.alias_of = redefines_aliases(kept, used, gen.lifted)
-        gen.variant = record_variants(kept, used)
+        gen.variant = record_variants([r for r in records if not (entered and r.section == "LOCAL-STORAGE")], used)
         gen.variant_views = {}
         gen.variant_target = {id(r): r for r in records if any(f == id(r) for f, _k in gen.variant.values())}
         for rec in records:
@@ -2022,6 +2021,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         if not any(id(it) in gen.lifted for it in rec.walk()):
             continue
         image = L.image(rec)
+        first_init = len(inits)
         for it in rec.walk():
             kind = gen.lifted.get(id(it))
             if kind is None:
@@ -2050,6 +2050,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 if id(it) not in view_members:
                     lifted_decls.append(f"    private long {name};  // {it.name} PIC {it.pic} {it.usage}")
                 inits.append(f"        {name} = {ivalue}L;")
+        if rec.section == "LOCAL-STORAGE":
+            local_inits += inits[first_init:]
     view_decls, view_methods, view_inits, view_forms = variant_code(gen, roots, view_members)
     lifted_decls += view_decls
     sync_methods += view_methods

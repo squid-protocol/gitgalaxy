@@ -57,6 +57,17 @@ def _progs(le: bool = True) -> dict[str, list[str]]:
     return progs
 
 
+def _typed(progs: dict[str, list[str]], tmp_path):
+    """The same source with typed fields, as the forge translates it (CNT and TXT become Java fields)."""
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    (tmp_path / "HNDL.cbl").write_text("".join(h._fixed(p) for p in progs.values()), encoding="utf-8")
+    (tmp_path / "project/src/main/java" / h.PKG / "service").mkdir(parents=True)
+    stub = "public class HndlService {\n}\n"
+    return P.translate(tmp_path / "HNDL.cbl", [], stub, h.PKG, None, tmp_path / "project", typed=True)
+
+
 def _holes(call: str, linkage: list[str], using: str) -> list[str]:
     progs = {"HNDL": h._le_program("HNDL", _CALLER, [call, "STOP RUN."]),
              "SIB": h._le_program("SIB", ["LINKAGE SECTION.", *linkage], ["GOBACK."], using)}  # fmt: skip
@@ -68,6 +79,12 @@ def test_the_by_value_call_translates_in_both_programs():
     assert [x.stats["holes"] for x in (r, *r.extra)] == [[], [], []]
     sib = next(x for x in r.extra if x.service == "SibService")
     assert "System.arraycopy(IMAGE_" in sib.java.split("public int handleCall(")[1].split("callAreas")[0]
+
+
+def test_a_lifted_local_storage_item_is_set_again_on_each_call(tmp_path):
+    sib = next(x for x in _typed(_progs(), tmp_path).extra if x.service == "SibService")
+    entry = sib.java.split("public int handleCall(")[1].split("callAreas")[0]
+    assert 'CNT = new BigDecimal("1");' in entry and 'TXT = "ZZZZ";' in entry, entry
 
 
 @pytest.mark.parametrize(
@@ -110,8 +127,9 @@ def test_an_operand_count_that_differs_is_refused_with_ibms_rule():
 
 
 @pytest.mark.skipif(tdp._java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
-def test_the_port_prints_what_ibms_rules_say(tmp_path):
-    r = h._translated_program(_progs())
+@pytest.mark.parametrize("typed", [False, True])
+def test_the_port_prints_what_ibms_rules_say(typed, tmp_path):
+    r = _typed(_progs(), tmp_path) if typed else h._translated_program(_progs())
     pkg = h.PKG
 
     def plain(s: str) -> str:

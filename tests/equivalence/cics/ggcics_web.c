@@ -488,9 +488,21 @@ static void web_flush(void) {
     event(web_held_ev, (const char *)web_held_body, web_held_len);
 }
 
+/* The WEB-SEND event's line (status text and media type in hex); a command that fails is recorded too, with its RESP /
+ * RESP2 and no body (cics-crucible SPEC 6.2). */
+static void web_send_line(char *ev, size_t cap, int status, const char *mt, int mtl, const char *stext, int stextcap,
+                          int sl, int hast, int action, int resp, int resp2) {
+    char hx[2][WEB_TXT * 2 + 2];
+    web_hex(mt, mtl, hx[0]);
+    if (hast) web_hex(stext, sl < 0 ? stextcap : sl, hx[1]);
+    else strcpy(hx[1], "-");
+    snprintf(ev, cap, "WEB-SEND status=%d stext=%s media=%s action=%s resp=%d resp2=%d", status == -1 ? 200 : status,
+             hx[1], hx[0], action != 2 ? "EVENTUAL" : "IMMEDIATE", resp, resp2);
+}
+
 static int web_send_body(gg_cics *c, const char *from, int fl, char *media, int mediacap, char *stext, int stextcap,
                          int ofdoc, int doc_i, int docstatus, int pre, int pre2) {
-    char flags[41], mt[57], ev[WEB_TXT * 4 + 200], hx[2][WEB_TXT * 2 + 2];
+    char flags[41], mt[57], ev[WEB_TXT * 4 + 200];
     int eventual, action = c->item, status = c->num, sl = c->hours, conv = c->mins, mtl = 0, conds = 0, hasm, hast, i, planned, fresp = 0, fresp2 = 0;
     trim(c->flags, 40, flags);
     hasm = strstr(flags, "MEDIA") != NULL;
@@ -536,18 +548,20 @@ static int web_send_body(gg_cics *c, const char *from, int fl, char *media, int 
         c->resp2 = fresp2;
         web_send_failed = 1;
         web_send_dead = 1;
+    } else {
+        if (conds > 1) refuse("WEB SEND with more than one condition at once");
+        if (conds == 1) web_send_failed = 1;
+    }
+    if (planned || conds) {
+        web_send_line(ev, sizeof ev, status, mt, hasm ? mtl : 0, stext, stextcap, sl, hast, action, c->resp, c->resp2);
+        event(ev, NULL, 0);
         return 0;
     }
-    if (conds > 1) refuse("WEB SEND with more than one condition at once");
-    if (conds == 1) { web_send_failed = 1; return 0; }
     eventual = action != 2; /* (an omitted ACTION is EVENTUAL for a send that is not chunked: IBM) */
     if (!eventual && web_held) refuse("WEB SEND ACTION(IMMEDIATE) after an ACTION(EVENTUAL) send");
     web_send_failed = 0;
     web_issued = 1;
-    web_hex(mt, hasm ? mtl : 0, hx[0]);
-    if (hast) { int n = sl < 0 ? stextcap : sl; web_hex(stext, n, hx[1]); } else strcpy(hx[1], "-");
-    snprintf(ev, sizeof ev, "WEB-SEND status=%d stext=%s media=%s action=%s resp=0 resp2=0",
-             status == -1 ? 200 : status, hx[1], hx[0], eventual ? "EVENTUAL" : "IMMEDIATE");
+    web_send_line(ev, sizeof ev, status, mt, hasm ? mtl : 0, stext, stextcap, sl, hast, action, NORMAL, 0);
     free(web_held_doc);
     web_held_doc = NULL;
     web_held_tok = 0;
@@ -916,7 +930,13 @@ int GGCWRDH(gg_cics *c, char *name, int namecap, char *value, int valuecap) {
     return 0;
 }
 
-/* GG-LEN NAMELENGTH, GG-NUM VALUELENGTH. Recorded as WEB-HEADER. */
+/* A failed header write is named by the areas passed, trailing blanks cut (cics-crucible SPEC 6.2). */
+static void web_area_hex(const char *src, int cap, char *hx) {
+    while (cap > 0 && src[cap - 1] == ' ') cap--;
+    web_hex(src, cap < WEB_TXT ? cap : WEB_TXT - 1, hx);
+}
+
+/* GG-LEN NAMELENGTH, GG-NUM VALUELENGTH. Recorded as WEB-HEADER, a LENGERR one too. */
 int GGCWWRH(gg_cics *c, char *name, int namecap, char *value, int valuecap) {
     int nl = c->len, vl = c->num, conds = 0, i;
     char hx[2][WEB_TXT * 2 + 2];
@@ -927,16 +947,20 @@ int GGCWWRH(gg_cics *c, char *name, int namecap, char *value, int valuecap) {
     if (nl <= 0) { c->resp = LENGERR; c->resp2 = 35; conds++; }
     if (vl <= 0 || vl > 32000) { c->resp = LENGERR; c->resp2 = 55; conds++; }
     if (conds > 1) refuse("WEB WRITE HTTPHEADER with more than one condition at once");
-    if (conds == 1) return 0;
-    if (nl > namecap || vl > valuecap) refuse("WEB WRITE HTTPHEADER length beyond its area");
-    if (nl >= WEB_TXT || vl >= WEB_TXT) refuse("WEB WRITE HTTPHEADER length beyond its area");
-    for (i = 0; i < nl; i++)
-        if (name[i] == ' ' || name[i] == ':') refuse("WEB WRITE HTTPHEADER name blank or holding a blank or a colon");
-    web_hex(name, nl, hx[0]);
-    web_hex(value, vl, hx[1]);
+    if (conds == 0) {
+        if (nl > namecap || vl > valuecap) refuse("WEB WRITE HTTPHEADER length beyond its area");
+        if (nl >= WEB_TXT || vl >= WEB_TXT) refuse("WEB WRITE HTTPHEADER length beyond its area");
+        for (i = 0; i < nl; i++)
+            if (name[i] == ' ' || name[i] == ':') refuse("WEB WRITE HTTPHEADER name blank or holding a blank or a colon");
+        web_hex(name, nl, hx[0]);
+        web_hex(value, vl, hx[1]);
+    } else {
+        web_area_hex(name, namecap, hx[0]);
+        web_area_hex(value, valuecap, hx[1]);
+    }
     {
         char ev[WEB_TXT * 4 + 100];
-        snprintf(ev, sizeof ev, "WEB-HEADER name=%s value=%s resp=0 resp2=0", hx[0], hx[1]);
+        snprintf(ev, sizeof ev, "WEB-HEADER name=%s value=%s resp=%d resp2=%d", hx[0], hx[1], c->resp, c->resp2);
         event(ev, NULL, 0);
     }
     return 0;

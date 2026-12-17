@@ -405,6 +405,14 @@ WEB_SESSION_JAVA = """\
                 statusText, statusLength, conv, true, doc, docStatus, null);
     }
 
+    /** A WEB SEND that fails is recorded too, with its RESP / RESP2 and no body (cics-crucible SPEC 6.2). */
+    private void webSendFailedEvent(String mt, int action, int status, String statusText, int statusLength,
+                                    int[] outcome) {
+        String st = statusText == null ? null : statusText.substring(0, statusLength < 0 ? statusText.length() : statusLength);
+        event("WEB-SEND", "status", status == -1 ? 200 : status, "statustext", st, "mediatype", mt, "body", "",
+                "action", action != 2 ? "EVENTUAL" : "IMMEDIATE", "resp", outcome[0], "resp2", outcome[1]);
+    }
+
     private String webDocToken;  // (the token webSendDocument is sending: webSendBody deletes its document on DOCDELETE)
 
     private int[] webSendBody(String body, String mediaType, int action, int status, String statusText,
@@ -455,6 +463,7 @@ WEB_SESSION_JAVA = """\
         if (planned != null) {  // the socket failed: nothing is sent or held, and no send may follow
             r.webSendFailed = true;
             r.webSendDead = true;
+            webSendFailedEvent(mt, action, status, statusText, statusLength, planned);
             return planned;
         }
         if (c.size() > 1) {
@@ -462,6 +471,7 @@ WEB_SESSION_JAVA = """\
         }
         if (c.size() == 1) {
             r.webSendFailed = true;
+            webSendFailedEvent(mt, action, status, statusText, statusLength, c.get(0));
             return c.get(0);
         }
         boolean eventual = action != 2;  // (an omitted ACTION is EVENTUAL for a send that is not chunked: IBM)
@@ -797,7 +807,9 @@ WEB_REQUEST_JAVA = """\
         if (c.size() > 1) {
             throw refused("WEB WRITE HTTPHEADER with more than one condition at once");
         }
-        if (c.size() == 1) {
+        if (c.size() == 1) {  // a failed write is named by the areas passed (cics-crucible SPEC 6.2)
+            event("WEB-HEADER", "name", webAreaText(name), "value", webAreaText(value), "resp", c.get(0)[0],
+                    "resp2", c.get(0)[1]);
             return c.get(0);
         }
         if (nameLength > name.length() || valueLength > value.length()) {
@@ -809,6 +821,15 @@ WEB_REQUEST_JAVA = """\
         }
         event("WEB-HEADER", "name", n, "value", value.substring(0, valueLength), "resp", 0, "resp2", 0);
         return new int[] {0, 0};
+    }
+
+    /** An area as passed, trailing spaces cut and capped as the stub caps it. */
+    private static String webAreaText(String area) {
+        int end = area.length();
+        while (end > 0 && area.charAt(end - 1) == ' ') {
+            end--;
+        }
+        return area.substring(0, Math.min(end, 4095));
     }
 
     private static String webHeaderLines(WebSession s) {

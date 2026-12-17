@@ -1,0 +1,50 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCDELF",
+ "program_source": "cases/condition-handling/hc-file-delete/src/HCDELF.cbl",
+ "copy_dirs": [],
+ "transid": "HC98",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {
+  "CRUCIBLE.HC.DFILE": {
+   "input": "@case/hcdl.txt",
+   "entity": "WsRec",
+   "vsam": {
+    "key_offset": 0,
+    "key_length": 4,
+    "reclen": 16,
+    "why": "hc-file-delete: hcdl.txt records, 4-byte key, 16-byte records (CSD DEFINE FILE has a DSNAME, no IDCAMS)"
+   }
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-file-delete (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072). Scenarios restate the crucible's terminal steps, plus a mode no WHEN names; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "keyed",
+   "commarea": null,
+   "terminal": "HC98 K",
+   "why": "DELETE RIDFLD, a second DELETE and an absent key are NOTFND"
+  },
+  {
+   "name": "update",
+   "commarea": null,
+   "terminal": "HC98 U",
+   "why": "DELETE with nothing held, then READ UPDATE and DELETE"
+  },
+  {
+   "name": "generic",
+   "commarea": null,
+   "terminal": "HC98 G",
+   "why": "DELETE GENERIC KEYLENGTH 1 and 2"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC98 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCRGTQ",
+ "program_source": "cases/condition-handling/hc-file-read-gteq/src/HCRGTQ.cbl",
+ "copy_dirs": [],
+ "transid": "HC85",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {
+  "CRUCIBLE.HC.GFILE": {
+   "input": "@case/hcrg.txt",
+   "entity": "GfileWsRec",
+   "vsam": {
+    "key_offset": 0,
+    "key_length": 4,
+    "reclen": 16,
+    "why": "hc-file-read-gteq: hcrg.txt records, 4-byte key, 16-byte records (CSD DEFINE FILE has a DSNAME, no IDCAMS)"
+   }
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-file-read-gteq (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072). Scenarios restate the crucible's terminal steps, plus a mode no WHEN names; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "gteq",
+   "commarea": null,
+   "terminal": "HC85 G",
+   "why": "READ GTEQ KEYLENGTH(4): between keys, on a key, past the end, before the first"
+  },
+  {
+   "name": "generic",
+   "commarea": null,
+   "terminal": "HC85 P",
+   "why": "READ GENERIC and GENERIC GTEQ with KEYLENGTH 1, 2 and 3"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC85 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

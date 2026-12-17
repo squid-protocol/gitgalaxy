@@ -1,0 +1,66 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCWKLN",
+ "program_source": "cases/condition-handling/hc-file-write-keylength/src/HCWKLN.cbl",
+ "copy_dirs": [],
+ "transid": "HC99",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {
+  "CRUCIBLE.HC.WKLEN": {
+   "input": "@case/hcwk.txt",
+   "entity": "WklenWsRec",
+   "vsam": {
+    "key_offset": 0,
+    "key_length": 4,
+    "reclen": 16,
+    "why": "hc-file-write-keylength: hcwk.txt records, 4-byte key, 16-byte records (CSD DEFINE FILE has a DSNAME, no IDCAMS)"
+   }
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-file-write-keylength (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072). Scenarios restate the crucible's terminal steps, plus a mode no WHEN names; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "new",
+   "commarea": null,
+   "terminal": "HC99 N",
+   "why": "WRITE KEYLENGTH(4) of a new key, READ of it"
+  },
+  {
+   "name": "duplicate",
+   "commarea": null,
+   "terminal": "HC99 D",
+   "why": "WRITE KEYLENGTH(4) of a key already there is DUPREC"
+  },
+  {
+   "name": "twice",
+   "commarea": null,
+   "terminal": "HC99 T",
+   "why": "WRITE KEYLENGTH(data area) twice, READ"
+  },
+  {
+   "name": "read-back-fails",
+   "commarea": null,
+   "terminal": "HC99 N",
+   "faults": [
+    {
+     "cmd": "READ",
+     "file": "HCWK",
+     "nth": 1,
+     "resp": "NOTFND",
+     "resp2": 80,
+     "why": "the READ after the WRITE finds no record"
+    }
+   ],
+   "why": "the READ back answers NOTFND, so LOG-D takes its RESP not zero arm"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC99 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

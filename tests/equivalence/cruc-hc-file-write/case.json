@@ -1,0 +1,66 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCWRIT",
+ "program_source": "cases/condition-handling/hc-file-write/src/HCWRIT.cbl",
+ "copy_dirs": [],
+ "transid": "HC92",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {
+  "CRUCIBLE.HC.WFILE": {
+   "input": "@case/hcwf.txt",
+   "entity": "WfileWsRec",
+   "vsam": {
+    "key_offset": 0,
+    "key_length": 4,
+    "reclen": 16,
+    "why": "hc-file-write: hcwf.txt records, 4-byte key, 16-byte records (CSD DEFINE FILE has a DSNAME, no IDCAMS)"
+   }
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-file-write (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072). Scenarios restate the crucible's terminal steps, plus a mode no WHEN names; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "new",
+   "commarea": null,
+   "terminal": "HC92 N",
+   "why": "WRITE of a new key, READ of it"
+  },
+  {
+   "name": "duplicate",
+   "commarea": null,
+   "terminal": "HC92 D",
+   "why": "WRITE of a key already there is DUPREC, the record unchanged"
+  },
+  {
+   "name": "twice",
+   "commarea": null,
+   "terminal": "HC92 T",
+   "why": "WRITE, the same WRITE again, READ"
+  },
+  {
+   "name": "read-back-fails",
+   "commarea": null,
+   "terminal": "HC92 N",
+   "faults": [
+    {
+     "cmd": "READ",
+     "file": "HCWF",
+     "nth": 1,
+     "resp": "NOTFND",
+     "resp2": 80,
+     "why": "the READ after the WRITE finds no record"
+    }
+   ],
+   "why": "the READ back answers NOTFND, so LOG-D takes its RESP not zero arm"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC92 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

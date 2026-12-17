@@ -1,0 +1,50 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCDSET",
+ "program_source": "cases/condition-handling/hc-file-dataset-synonym/src/HCDSET.cbl",
+ "copy_dirs": [],
+ "transid": "HC90",
+ "clock": "2026/03/02 10:00:00.00",
+ "datasets": {
+  "CRUCIBLE.HC.DSYN": {
+   "input": "@case/hcds.txt",
+   "entity": "DsynWsRec",
+   "vsam": {
+    "key_offset": 0,
+    "key_length": 4,
+    "reclen": 16,
+    "why": "hc-file-dataset-synonym: hcds.txt records, 4-byte key, 16-byte records (CSD DEFINE FILE has a DSNAME, no IDCAMS)"
+   }
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-file-dataset-synonym (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072). Scenarios restate the crucible's terminal steps, plus a mode no WHEN names; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "write",
+   "commarea": null,
+   "terminal": "HC90 W",
+   "why": "WRITE DATASET new and duplicate keys"
+  },
+  {
+   "name": "rewrite",
+   "commarea": null,
+   "terminal": "HC90 R",
+   "why": "REWRITE DATASET with and without READ UPDATE"
+  },
+  {
+   "name": "delete",
+   "commarea": null,
+   "terminal": "HC90 D",
+   "why": "DELETE DATASET, then READ and DELETE again"
+  },
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC90 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through"
+  }
+ ]
+}

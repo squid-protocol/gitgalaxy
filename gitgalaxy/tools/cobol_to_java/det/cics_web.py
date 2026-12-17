@@ -457,7 +457,7 @@ class WebCommands:
         """The server reading the request it serves (IBM CICS TS, EXEC CICS WEB EXTRACT, WEB RECEIVE, WEB READ HTTPHEADER,
         WEB WRITE HTTPHEADER; register X38) on the request the run states (CicsTask.withHttpRequest). EXTRACT: each piece
         asked for, its length option read before it is written (the area's size is the cap); on NORMAL the pieces' bytes,
-        their lengths, the port, SCHEME's CVDA and REQUESTTYPE's HTTPYES. RECEIVE INTO: the body (at most MAXLENGTH) at
+        their lengths, the port, SCHEME's CVDA and REQUESTTYPE's HTTPYES or HTTPNO. RECEIVE INTO: the body (at most MAXLENGTH) at
         INTO's start, LENGTH, MEDIATYPE blank-padded to 56. READ HTTPHEADER: the value at VALUE's start, VALUELENGTH.
         WRITE HTTPHEADER: the header recorded as WEB-HEADER. Every other option is refused by name (check_options)."""
         g = self.g
@@ -572,7 +572,7 @@ class WebCommands:
         if "SCHEME" in opts:
             out.append(store("SCHEME", f"{r}.scheme()"))
         if "REQUESTTYPE" in opts:
-            out.append(store("REQUESTTYPE", "1033"))
+            out.append(store("REQUESTTYPE", f"{r}.requestType()"))
         out.append(f"{ind}}}")
         return out + self.outcome(opts, f"{r}.resp()", f"{r}.resp2()", ind)
 

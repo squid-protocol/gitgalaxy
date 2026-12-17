@@ -500,6 +500,11 @@ static void web_send_line(char *ev, size_t cap, int status, const char *mt, int 
              hx[1], hx[0], action != 2 ? "EVENTUAL" : "IMMEDIATE", resp, resp2);
 }
 
+/* The stated request is non-HTTP (register X38; webreq_load, below). web_http_only refuses every command that reads or
+ * writes what such a request does not have. */
+static int web_nonhttp(void);
+static void web_http_only(void);
+
 static int web_send_body(gg_cics *c, const char *from, int fl, char *media, int mediacap, char *stext, int stextcap,
                          int ofdoc, int doc_i, int docstatus, int pre, int pre2) {
     char flags[41], mt[57], ev[WEB_TXT * 4 + 200];
@@ -507,7 +512,8 @@ static int web_send_body(gg_cics *c, const char *from, int fl, char *media, int 
     trim(c->flags, 40, flags);
     hasm = strstr(flags, "MEDIA") != NULL;
     hast = strstr(flags, "STEXT") != NULL;
-    if (status != -1 && (status < 100 || status > 599)) refuse("WEB SEND STATUSCODE outside 100-599");
+    if (web_nonhttp()) { status = 0; hast = 0; } /* IBM: STATUSCODE and STATUSTEXT are ignored; recorded as no status line */
+    else if (status != -1 && (status < 100 || status > 599)) refuse("WEB SEND STATUSCODE outside 100-599");
     if (hasm) {
         mtl = mediacap < 56 ? mediacap : 56;
         memcpy(mt, media, (size_t)mtl);
@@ -610,6 +616,7 @@ int GGCWSDC(gg_cics *c, char *tok, int toklen, char *media, int mediacap, char *
     FILE *f;
     if (!env || !(f = fopen(env, "r"))) refuse("the HTTP request is not stated for this task");
     fclose(f);
+    web_http_only();
     if (web_sent) refuse("WEB SEND after a response was sent");
     trim(c->flags, 40, flags);
     hast = strstr(flags, "STEXT") != NULL;
@@ -638,6 +645,7 @@ int GGCWSCT(gg_cics *c, char *media, int mediacap, char *stext, int stextcap) {
     FILE *f;
     if (!env || !(f = fopen(env, "r"))) refuse("the HTTP request is not stated for this task");
     fclose(f);
+    web_http_only();
     if (web_sent) refuse("WEB SEND after a response was sent");
     trim(c->flags, 40, flags);
     hast = strstr(flags, "STEXT") != NULL;
@@ -661,7 +669,7 @@ int GGCWSCT(gg_cics *c, char *media, int mediacap, char *stext, int stextcap) {
  * CicsTask.webExtract / webReceive / webReadHeader / webWriteHeader answer. */
 #define WEB_MAXH 64
 static struct { int loaded, hasbody, nh; char scheme[8], host[WEB_TXT], method[16], path[WEB_TXT], query[WEB_TXT],
-                version[64], media[WEB_TXT], *body; int port, bodylen; char hname[WEB_MAXH][256];
+                version[64], media[WEB_TXT], *body; int port, bodylen, nonhttp; char hname[WEB_MAXH][256];
                 char *hval[WEB_MAXH]; } webreq;
 static int web_rest = -1; /* #7525: offset of the body a WEB RECEIVE NOTRUNCATE kept for the next RECEIVE (-1 none; ASSUMED sequence, X38) */
 static int web_received = 0; /* 0 none, 1 a receive not NOSRVCONVERT, 2 NOSRVCONVERT, 3 the SRVCONVERT pass after it (ASSUMED, X38) */
@@ -681,7 +689,8 @@ static void webreq_load(void) {
             snprintf(webreq.scheme, sizeof webreq.scheme, "%s", a[1]);
             web_unhex(a[2], webreq.host, WEB_TXT);
             webreq.port = atoi(a[3]);
-            snprintf(webreq.method, sizeof webreq.method, "%s", a[4]);
+            webreq.nonhttp = strcmp(a[4], "-") == 0; /* no method: a non-HTTP request */
+            snprintf(webreq.method, sizeof webreq.method, "%s", webreq.nonhttp ? "" : a[4]);
             web_unhex(a[5], webreq.path, WEB_TXT);
             web_unhex(a[6], webreq.query, WEB_TXT);
         } else if (k == 2 && strcmp(a[0], "V") == 0) {
@@ -705,6 +714,15 @@ static void webreq_load(void) {
     webreq.loaded = 1;
 }
 
+static int web_nonhttp(void) {
+    webreq_load();
+    return webreq.nonhttp;
+}
+
+static void web_http_only(void) {
+    if (web_nonhttp()) refuse("a read or write of a non-HTTP request");
+}
+
 /* A planned NOTFND 155 sets RESP / RESP2 only: nothing is written to an area, a length, SCHEME or REQUESTTYPE (ASSUMED, X38).
  * GG-LEN HOSTLENGTH, GG-HOURS METHODLENGTH, GG-MINS VERSIONLEN, GG-SECS PATHLENGTH, GG-ITEM QUERYSTRLEN (each in; out: the
  * piece's length); GG-FLAGS names HOST METHOD VERSION PATH QUERY given; out: GG-NUM the port, GG-NAME1 the scheme. */
@@ -722,17 +740,21 @@ int GGCWEXT(gg_cics *c, char *host, int hostcap, char *method, int methodcap, ch
     hq = strstr(flags, "QUERY") != NULL;
     if ((hs && hl > hostcap) || (hm && ml > methodcap) || (hv && vl > versioncap) || (hp && pl > pathcap)
         || (hq && ql > querycap)) refuse("WEB EXTRACT length beyond its area");
-    if ((hm && ml <= 0) || (hq && ql <= 0)) refuse("WEB EXTRACT METHODLENGTH or QUERYSTRLEN not above zero");
+    if ((hm && ml <= 0 && !webreq.nonhttp) || (hq && ql <= 0)) refuse("WEB EXTRACT METHODLENGTH or QUERYSTRLEN not above zero");
     c->resp = NORMAL;
     c->resp2 = 0;
     if (hs && hl <= 0) { c->resp = LENGERR; c->resp2 = 21; conds++; }
-    if (hp && pl <= 0) { c->resp = LENGERR; c->resp2 = 5; conds++; }
-    if (hv && vl <= 0) { c->resp = LENGERR; c->resp2 = 7; conds++; }
+    if (webreq.nonhttp && (hm || hv || hp)) { c->resp = INVREQ; c->resp2 = 3; conds++; } /* before their lengths (ASSUMED) */
+    else {
+        if (hp && pl <= 0) { c->resp = LENGERR; c->resp2 = 5; conds++; }
+        if (hv && vl <= 0) { c->resp = LENGERR; c->resp2 = 7; conds++; }
+    }
     if (conds > 1) refuse("WEB EXTRACT with more than one condition at once");
     planned = injected("WEB-EXTRACT", "-", &fresp, &fresp2); /* X38: counted on every WEB EXTRACT, as CicsTask */
     if (planned && conds) refuse("WEB EXTRACT with more than one condition at once (a planned fault and the operands')");
     if (planned) { c->resp = fresp; c->resp2 = fresp2; }
     if (planned || conds == 1) return 0;
+    if (webreq.nonhttp && (hs || hq)) refuse("WEB EXTRACT HOST or QUERYSTRING of a non-HTTP request");
     if ((hs && (int)strlen(webreq.host) > hl) || (hm && (int)strlen(webreq.method) > ml)
         || (hv && (int)strlen(webreq.version) > vl) || (hp && (int)strlen(webreq.path) > pl)
         || (hq && (int)strlen(webreq.query) > ql)) refuse("WEB EXTRACT piece longer than its length");
@@ -744,6 +766,8 @@ int GGCWEXT(gg_cics *c, char *host, int hostcap, char *method, int methodcap, ch
     c->num = webreq.port;
     memset(c->name1, ' ', sizeof c->name1);
     memcpy(c->name1, webreq.scheme, strlen(webreq.scheme));
+    memset(c->name2, ' ', sizeof c->name2);
+    if (webreq.nonhttp) memcpy(c->name2, "HTTPNO", 6);
     return 0;
 }
 
@@ -868,7 +892,7 @@ static void web_receive_event(const gg_cics *c, const char *body, int n) {
 int GGCWRCV(gg_cics *c, char *into, int intocap, char *media, int mediacap) {
     char flags[41];
     int hm, nt, maxl = c->num, n, base, avail, conv;
-    webreq_load();
+    web_http_only();
     trim(c->flags, 40, flags);
     hm = strstr(flags, "MEDIA") != NULL;
     nt = strstr(flags, "NOTRUNC") != NULL;
@@ -906,7 +930,7 @@ int GGCWRCV(gg_cics *c, char *into, int intocap, char *media, int mediacap) {
 int GGCWRDH(gg_cics *c, char *name, int namecap, char *value, int valuecap) {
     int nl = c->len, vl = c->num, i, found = -1, nfound = 0, ci = 0, conds = 0;
     char n[257];
-    webreq_load();
+    web_http_only();
     if (nl <= 0 || nl > namecap || nl > 256) refuse("WEB READ HTTPHEADER NAMELENGTH not above zero or past its area");
     if (vl > valuecap) refuse("WEB READ HTTPHEADER length beyond its area");
     memcpy(n, name, (size_t)nl);
@@ -945,7 +969,7 @@ static void web_area_hex(const char *src, int cap, char *hx) {
 int GGCWWRH(gg_cics *c, char *name, int namecap, char *value, int valuecap) {
     int nl = c->len, vl = c->num, conds = 0, i;
     char hx[2][WEB_TXT * 2 + 2];
-    webreq_load();
+    web_http_only();
     if (web_sent || web_held) refuse("WEB WRITE HTTPHEADER after the response was sent");
     c->resp = NORMAL;
     c->resp2 = 0;
@@ -1019,7 +1043,7 @@ int GGCWWRT(gg_cics *c, char *token, char *name, int namecap, char *value, int v
 int GGCWRCS(gg_cics *c, void **slot, char *media, int mediacap) {
     char flags[41];
     int hm, maxl = c->num, n;
-    webreq_load();
+    web_http_only();
     trim(c->flags, 40, flags);
     hm = strstr(flags, "MEDIA") != NULL;
     if (!webreq.hasbody) refuse("WEB RECEIVE of a request with no body");
@@ -1052,7 +1076,7 @@ int GGCWRCS(gg_cics *c, void **slot, char *media, int mediacap) {
 int GGCWRTV(gg_cics *c, char *tok, int toklen) {
     char t[17];
     int i;
-    webreq_load();
+    web_http_only();
     if (web_send_failed) refuse("WEB RETRIEVE after a WEB SEND that ended in a condition");
     c->resp = NORMAL;
     c->resp2 = 0;
@@ -1143,7 +1167,7 @@ int GGCWRDP(gg_cics *c, char *name, int namecap, char *value, int valuecap) {
     int kind = c->item, nl = c->len, vl = c->num, conds = 0, i, hit = -1, nfound = 0;
     web_pairs p;
     char n[257], m[96];
-    webreq_load();
+    web_http_only();
     if (nl > namecap || vl > valuecap || nl > 256) {
         snprintf(m, sizeof m, "WEB READ %s length beyond its area", web_kinds[kind]);
         refuse(m);
@@ -1181,7 +1205,7 @@ int GGCWSBR(gg_cics *c, char *name, int namecap) {
     int kind = c->item, nl = c->len, conds = 0, i, start = 0, nfound = 0, named, at = -1;
     web_pairs p;
     char flags[41], n[257], m[96];
-    webreq_load();
+    web_http_only();
     trim(c->flags, 40, flags);
     named = strstr(flags, "NAME") != NULL;
     if (named && (nl > namecap || nl > 256)) {
@@ -1223,7 +1247,7 @@ int GGCWRNX(gg_cics *c, char *name, int namecap, char *value, int valuecap) {
     int kind = c->item, nl = c->len, vl = c->num, conds = 0, end, cutn, cutv, k;
     web_pairs p;
     char m[96];
-    webreq_load();
+    web_http_only();
     if (nl > namecap || vl > valuecap) {
         snprintf(m, sizeof m, "WEB READNEXT %s length beyond its area", web_kinds[kind]);
         refuse(m);
@@ -1267,7 +1291,7 @@ int GGCWRNX(gg_cics *c, char *name, int namecap, char *value, int valuecap) {
 /* GG-ITEM kind. */
 int GGCWEBR(gg_cics *c) {
     int kind = c->item;
-    webreq_load();
+    web_http_only();
     c->resp = NORMAL;
     c->resp2 = 0;
     if (!web_browse_on[kind]) { c->resp = INVREQ; c->resp2 = 4; return 0; }

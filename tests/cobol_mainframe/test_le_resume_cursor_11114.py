@@ -352,7 +352,7 @@ _DATA = ["WORKING-STORAGE SECTION.", "01 ROUTINE PROCEDURE-POINTER.", "01 PERC P
 _SIGNAL = "CALL 'CEESGL' USING CND OMITTED FC"
 
 
-_PARAGRAPHS = ("MAIN-PARA.", "RAISE-IT.", "SETIT.")
+_PARAGRAPHS = ("MAIN-PARA.", "RAISE-IT.", "SETIT.", "HANDLE-EVENT.", "HANDLE-EXIT.", "DRIVE-IT.")
 
 
 def _point(n: int) -> list[str]:
@@ -464,6 +464,57 @@ _PORT = {
 }  # fmt: skip
 
 
+def _arm_point(n: int = 1) -> list[str]:
+    """Recovery point n as it stands inside a statement: no period, and a STOP RUN the second time."""
+    return [f"CALL 'CEE3SRP' USING TOK{n} FC", "SERVICE LABEL", f"ADD 1 TO N{n}", f"DISPLAY 'P{n}=' N{n}",
+            f"IF N{n} > 1 STOP RUN END-IF"]  # fmt: skip
+
+
+def _nested(opening: list[str], closing: list[str], signal: list[str] | None = None) -> list[str]:
+    """A point inside a statement, the statement's own flow, then a signal after it."""
+    # the handler is registered after the statement: its token is what CEE3SRP wrote there
+    return ["MAIN-PARA.", *opening, *_arm_point(), "DISPLAY 'lower Case'", *closing, *_register(),
+            "DISPLAY 'AFTER'", "IF N1 < 2", *(signal or [_SIGNAL]), "END-IF", "STOP RUN."]  # fmt: skip
+
+
+# the recovery point one level inside an EVALUATE arm or an IF branch: a resume runs the rest of the arm, then what
+# follows the statement (the other arms are not run again)
+_ARM = ["P1=1", "lower", "Case", "AFTER", "HAND", "MOVED", "P1=2"]
+_PORT |= {
+    "first_arm": (_nested(["EVALUATE N1", "WHEN 0"], ["WHEN 1", "DISPLAY 'OTHER'", "END-EVALUATE"]), _MOVES, _ARM),
+    "middle_arm": (_nested(["EVALUATE N1", "WHEN 5", "DISPLAY 'NO'", "WHEN 0"],
+                           ["WHEN OTHER", "DISPLAY 'OTHER'", "END-EVALUATE"]), _MOVES, _ARM),
+    "last_arm": (_nested(["EVALUATE N1", "WHEN 0"], ["END-EVALUATE."]), _MOVES, _ARM),
+    "then_branch": (_nested(["IF N1 = 0"], ["ELSE", "DISPLAY 'OTHER'", "END-IF"]), _MOVES, _ARM),
+    "else_branch": (_nested(["IF N1 = 1", "DISPLAY 'NO'", "ELSE"], ["END-IF"],
+                            ["PERFORM RAISE-IT"])[:-1] + ["STOP RUN.", "RAISE-IT.", f"{_SIGNAL}."], _MOVES, _ARM),
+    # never resumed: the statement runs once, as written
+    "arm_not_resumed": (["MAIN-PARA.", "EVALUATE N1", "WHEN 0", *_arm_point(), "DISPLAY 'TAIL'", "WHEN 1",
+                         "DISPLAY 'OTHER'", "END-EVALUATE", "DISPLAY 'AFTER'", "STOP RUN."], _MOVES,
+                        ["P1=1", "TAIL", "AFTER"]),
+    # the point's paragraph starts a THRU range: set on the first pass, resumed from a signal on the second
+    "thru_start": (["MAIN-PARA.", "PERFORM HANDLE-EVENT THRU HANDLE-EXIT 2 TIMES",
+                    "DISPLAY 'DONE'", "STOP RUN.", "HANDLE-EVENT.", "ADD 1 TO N2", "EVALUATE N2", "WHEN 1",
+                    *_arm_point(), "DISPLAY 'SET'", "WHEN 2", *_register(), _SIGNAL, "DISPLAY 'NEVER'", "END-EVALUATE.",
+                    "HANDLE-EXIT.", "EXIT."], _MOVES, ["P1=1", "SET", "HAND", "MOVED", "P1=2"]),
+}  # fmt: skip
+
+
+@pytest.mark.slow(reason="translates, javac-compiles and runs a program (#11114)")
+@pytest.mark.parametrize("style", ["dispatch", "structured"])
+def test_a_resume_inside_an_xml_parse_processing_procedure(style):
+    """EPSCSMRI's shape: the point is set in a WHEN arm on the first event of PROCESSING PROCEDURE p THRU q, and a
+    later event of the same parse signals."""
+    data = [*_DATA, "01 DOC PIC X(12) VALUE '<a><b/></a>'."]
+    body = ["MAIN-PARA.", "XML PARSE DOC", "PROCESSING PROCEDURE HANDLE-EVENT THRU HANDLE-EXIT",
+            "END-XML", "DISPLAY 'DONE'", "STOP RUN.", "HANDLE-EVENT.", "EVALUATE XML-EVENT",
+            "WHEN 'START-OF-DOCUMENT'", *_arm_point(), "DISPLAY 'SET'", "WHEN 'END-OF-ELEMENT'", "IF N2 = 0",
+            "ADD 1 TO N2", *_register(), _SIGNAL, "END-IF", "END-EVALUATE.", "HANDLE-EXIT.", "EXIT."]  # fmt: skip
+    run = _run_port([_source("HNDL", data, body), *_MOVES], style)
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.split() == ["P1=1", "SET", "HAND", "MOVED", "P1=2"]
+
+
 @pytest.mark.slow(reason="translates, javac-compiles and runs a program per case (#11114)")
 @pytest.mark.parametrize("style", ["dispatch", "structured"])
 @pytest.mark.parametrize("name", list(_PORT))
@@ -487,9 +538,16 @@ def test_a_signal_in_a_called_program_cannot_resume_in_its_caller():
 
 _SRP = "CALL 'CEE3SRP' USING TOK1 FC"
 _REFUSED = {
-    "nested_if": (["IF N1 = 0", _SRP, "SERVICE LABEL", "END-IF"], "inside a conditional or iterated statement"),
-    "nested_evaluate": (["EVALUATE N1", "WHEN 0", _SRP, "SERVICE LABEL", "END-EVALUATE"],
-                        "inside a conditional or iterated statement"),
+    "two_levels": (["IF N1 = 0", "EVALUATE N2", "WHEN 0", _SRP, "SERVICE LABEL", "END-EVALUATE", "END-IF"],
+                   "inside a conditional or iterated statement"),
+    "period_closed_if": (["IF N1 = 0", _SRP, "SERVICE LABEL", "CONTINUE."], "not closed by END-IF"),
+    "conditional_phrase": (["CALL 'X' ON EXCEPTION", _SRP, "SERVICE LABEL", "END-CALL"],
+                           "inside a conditional or iterated statement"),
+    "signal_in_the_tail": (["IF N1 = 0", _SRP, "SERVICE LABEL", _SIGNAL, "END-IF"], "calls an LE recovery service"),
+    "next_sentence": (["IF N1 = 0", _SRP, "SERVICE LABEL", "NEXT SENTENCE", "END-IF"], "holds NEXT SENTENCE"),
+    "exit_paragraph": ([_SRP, "SERVICE LABEL", "EXIT PARAGRAPH"], "holds EXIT PARAGRAPH"),
+    "range_end": (["PERFORM HANDLE-EVENT THRU SETIT", "STOP RUN.", "HANDLE-EVENT.", "CONTINUE.", "SETIT.",
+                   "IF N1 = 0", _SRP, "SERVICE LABEL", "END-IF"], "its paragraph SETIT is named by a PERFORM"),
     "inline_perform": (["PERFORM UNTIL N1 > 0", _SRP, "SERVICE LABEL", "ADD 1 TO N1", "END-PERFORM"],
                        "inside a conditional or iterated statement"),
     "performed_paragraph": (["PERFORM SETIT", "STOP RUN.", "SETIT.", _SRP, "SERVICE LABEL", "CONTINUE"],
@@ -516,3 +574,27 @@ def test_a_dynamic_call_of_the_pair_stays_refused_by_name(service):
     data = [*_DATA, f"01 PGM PIC X(8) VALUE '{service}'."]
     holes = _holes([_source("HNDL", data, ["MAIN-PARA.", "CALL PGM USING TOK1 FC", "STOP RUN."])])
     assert len(holes) == 1 and f"{service}:" in holes[0] and "only a literal one is" in holes[0], holes
+
+
+def test_the_lowering_accepts_the_real_epscsmri_recovery_point():
+    """DBB epscsmrd's EPSCSMRI: the point in a WHEN arm of XML-HANDLER, the start of its PROCESSING PROCEDURE range.
+    The unit stays refused for its national text (PIC N), so only the lowering is read."""
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.core.source_text import read_source
+    from gitgalaxy.tools.cobol_to_java.det import bll as B
+    from gitgalaxy.tools.cobol_to_java.det.source import expand, logical_lines
+
+    root = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA") or ROOT / ".mainframe_corpora")
+    src = root / "dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
+    if not src.is_file():
+        pytest.skip("no dbb-mortgage-application corpus")
+    lines = expand(logical_lines(read_source(src).text.splitlines(), "x"), [])
+    at = next(i for i, ln in enumerate(lines) if re.search(r"PROGRAM-ID\.\s+'?EPSCSMRI", ln.text.upper()))
+    end = next(i for i in range(at, len(lines)) if re.search(r"END\s+PROGRAM\s+'?EPSCSMRI", lines[i].text.upper()))
+    unit = lines[at - 1 : end + 1]
+    plan = B.plan(unit, [], "x")  # (no records: the national item has no layout; this program has no BLL cells)
+    out = [t.strip() for i, ln in enumerate(unit) for t in plan.edits.get(i, [ln.text])]
+    after = out.index("GGC-LE-AFTER-1.")
+    assert out[out.index("GGC-LE-LABEL-1.") - 1] == "GO TO GGC-LE-AFTER-1."
+    assert out[after - 1] == "CONTINUE."
+    assert out[after + 1].startswith("GO TO GENERAL-LOGIC-EXIT")

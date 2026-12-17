@@ -246,7 +246,7 @@
       "features": [
         "statements: SERVICE"
       ],
-      "note": "SERVICE LABEL after CALL 'CEE3SRP' (an LE recovery point: where control resumes after a condition is handled; DBB epscsmrd's EPSCSMRO, generated converter code in an Enterprise COBOL program with no BLL cells). Refused whole by name in det/bll.py; it needs LE's condition dispatch (le-condition-handling) before it can be modelled. Until #5119 it was reported as an OS/VS COBOL BLL refusal."
+      "note": "SERVICE LABEL after CALL 'CEE3SRP' (an LE recovery point: where control resumes after a condition is handled; DBB epscsmrd's EPSCSMRO, generated converter code in an Enterprise COBOL program with no BLL cells). Translated onto the ASSUMED model (#11114, register L8), at the top level or one level inside an IF / EVALUATE; other places are refused whole by name in det/bll.py. Until #5119 it was reported as an OS/VS COBOL BLL refusal."
     },
     {
       "id": "bll-cells",

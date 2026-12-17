@@ -65,13 +65,14 @@ _SRP_BEFORE = re.compile(rf"\bCALL\s+(['\"])CEE3SRP\1\s+USING\s+({_DATA_REF})\s*
 _SGL = re.compile(rf"\bCALL\s+(['\"])CEESGL\1\s+USING{_ARG}{{3}}(?:\s*END-CALL)?")
 _SRP_NAME = re.compile(r"\bCALL\s+(['\"])CEE3SRP\1")
 _SGL_NAME = re.compile(r"\bCALL\s+(['\"])CEESGL\1")
-# a statement that may still be open where SERVICE LABEL stands: an opener with its closer, or a conditional phrase
-_SCOPES = (
-    (r"IF", "END-IF"),
-    (r"EVALUATE", "END-EVALUATE"),
-    (r"SEARCH", "END-SEARCH"),
-    (r"PERFORM\s+(?=(?:WITH\s+|TEST\s+|UNTIL\b|VARYING\b)|[A-Z0-9-]+\s+TIMES\b)", "END-PERFORM"),
+# the words that open, divide and close a statement around SERVICE LABEL (an inline PERFORM alone opens one), and the
+# period that ends a sentence (not a decimal point)
+_SCOPE_WORD = re.compile(
+    r"(?<![A-Z0-9-])(?:END-(?P<close>IF|EVALUATE|SEARCH|PERFORM)|(?P<open>IF|EVALUATE|SEARCH|"
+    r"PERFORM(?=\s+(?:(?:WITH|TEST|UNTIL|VARYING)(?![A-Z0-9-])|[A-Z0-9-]+\s+TIMES(?![A-Z0-9-]))))|"
+    r"(?P<arm>WHEN|ELSE))(?![A-Z0-9-])|(?P<period>\.)(?!\d)"
 )
+_SENTENCE_END = re.compile(r"\.(?!\d)")
 _CONDITIONAL = re.compile(
     r"(?<![A-Z0-9-])(?:AT\s+END|INVALID|EXCEPTION|OVERFLOW|SIZE\s+ERROR|END-OF-PAGE)(?![A-Z0-9-])"
 )
@@ -81,6 +82,7 @@ _CALL_TAIL = re.compile(r"(?:RETURNING|GIVING|NOT\s|(?:ON\s+)?(?:EXCEPTION|OVERF
 _NON_BLANK = re.compile(r"\S")
 LE_POINT = "GGC-LE-POINT"  # the item a CEESGL's resume point is told in: 0, or the label's number
 LE_LABEL = "GGC-LE-LABEL-"  # the paragraph that starts at a SERVICE LABEL
+LE_AFTER = "GGC-LE-AFTER-"  # what follows the IF / EVALUATE a SERVICE LABEL stood in
 # #5119: a MOVE operand is a name, its OF / IN qualifiers and one parenthesised group (subscripts, or a reference
 # modification when it holds a colon)
 _OPERAND = rf"{_NAME}(?:\s+(?:OF|IN)\s+{_NAME})*(?:\s*\([^()]*\))?"
@@ -354,7 +356,7 @@ def plan(lines: list[Line], records: list, own: str, oracle: bool = False) -> Pl
     through: set[str] = set()
     # ---- the statements: (start, end, replacement, event) in text order ----------------------------------------
     found: list[tuple[int, int, str, tuple]] = []
-    resumes = _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle)
+    resumes = _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle, cells is not None)
     for m in _RELOAD.finditer(text):
         if in_exec(m.start()):
             continue
@@ -515,10 +517,54 @@ def _past_blanks(text: str, at: int) -> int:
     return m.start() if m else len(text)
 
 
-def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool) -> list[tuple[int, int, str]]:
+def _open_scopes(sentence: str) -> list[str]:
+    """The statements still open at the end of `sentence`, outermost first."""
+    stack: list[str] = []
+    for m in _SCOPE_WORD.finditer(sentence):
+        if m.group("open"):
+            stack.append(m.group("open"))
+        elif m.group("close") in stack:
+            del stack[len(stack) - 1 - stack[::-1].index(m.group("close")) :]
+    return stack
+
+
+def _arm_end(text: str, at: int, kind: str) -> tuple[int, int] | None:
+    """Where the WHEN arm or IF branch that holds `at` ends, and where its statement's END-`kind` ends; None when a
+    period or another statement's end comes first."""
+    stack: list[str] = []
+    arm = None
+    for m in _SCOPE_WORD.finditer(text, at):
+        if m.group("period"):
+            return None
+        if m.group("open"):
+            stack.append(m.group("open"))
+        elif m.group("close"):
+            if not stack:
+                return (m.start() if arm is None else arm, m.end()) if m.group("close") == kind else None
+            if stack.pop() != m.group("close"):
+                return None
+        elif not stack and arm is None:
+            arm = m.start()
+    return None
+
+
+def _rows(lines, proc, starts, line_of, a: int, b: int) -> str:
+    """The source between two places of the procedure text, line by line, as written (its literals keep their case)."""
+    rows = []
+    for k in range(proc.index(line_of(a)), proc.index(line_of(b)) + 1):
+        t = lines[proc[k]].text
+        lo, hi = max(a - starts[k], 0), min(b - starts[k], len(t))
+        if t[lo:hi].strip():
+            rows.append(t[:hi].rstrip() if lo == 0 else "    " + t[lo:hi].strip())
+    return "".join(row + "\n" for row in rows)
+
+
+def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool, bll: bool) -> list[tuple[int, int, str]]:
     """#11114 (register L8, ASSUMED): each `CALL 'CEE3SRP' ... SERVICE LABEL` as (start, end, replacement). The label
     becomes a paragraph of its own, after a CALL that notes the point's token; after each CEESGL a GO TO DEPENDING takes
-    the control there when a handler resumed at it (IBM, CEE3SRP / CEEMRCE; SERVICE LABEL)."""
+    the control there when a handler resumed at it (IBM, CEE3SRP / CEEMRCE; SERVICE LABEL). A label one level inside an
+    IF or EVALUATE stays put, and its paragraph follows the statement: a copy of the rest of the arm, so a resume runs
+    that and then what follows the statement."""
     labels = [m for m in _LABEL.finditer(text) if not in_exec(m.start())]
     if not labels:
         return []
@@ -531,40 +577,60 @@ def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool) -> li
     def statements(rx) -> list:  # (matches outside literals)
         return [m for m in rx.finditer(raw) if text.startswith("CALL", m.start())]
 
+    def one_level(m, sentence: str) -> str | None:
+        """The IF / EVALUATE the label stands one level inside, None for a top-level statement; else refused."""
+        scopes = _open_scopes(sentence)
+        if _CONDITIONAL.search(sentence) or len(scopes) > 1 or (scopes and scopes[0] not in ("IF", "EVALUATE")):
+            raise refuse(m.start(), "the recovery point stands inside a conditional or iterated statement")
+        return scopes[0] if scopes else None
+
     out: list[tuple[int, int, str]] = []
+    closed: set[int] = set()
     for n, m in enumerate(labels, 1):
         before = _SRP_BEFORE.search(raw, 0, m.start())
         if oracle or before is None or not text.startswith("CALL", before.start()):
             raise refuse(m.start(), "the resume point after CEE3SRP, not BLL addressing")
         head = max((starts[k] for k in heads if starts[k] <= m.start()), default=0)
-        sentence = text[max(head, text.rfind(".", 0, m.start()) + 1) : m.start()]
-        still_open = any(
-            len(re.findall(rf"(?<![A-Z0-9-]){o}(?![A-Z0-9-])" if o.isalpha() else rf"(?<![A-Z0-9-]){o}", sentence))
-            > len(re.findall(rf"(?<![A-Z0-9-]){c}(?![A-Z0-9-])", sentence))
-            for o, c in _SCOPES
-        )
-        if still_open or _CONDITIONAL.search(sentence):
-            raise refuse(m.start(), "the recovery point stands inside a conditional or iterated statement")
+        tail_of_head = min((starts[k] for k in heads if starts[k] > m.start()), default=len(text))
+        ends = [p.end() for p in _SENTENCE_END.finditer(text, head, m.start())]
+        scope = one_level(m, text[ends[-1] if ends else head : m.start()])
         par = _PARAGRAPH.match(text[head:]) if head else None
-        if par is not None and not par.group(2):
-            name = re.escape(par.group(1))
-            if re.search(rf"(?<![A-Z0-9-])(?:PERFORM|THRU|THROUGH|PROCEDURE(?:\s+IS)?)\s+{name}(?![A-Z0-9-])", text):
-                raise refuse(
-                    m.start(), f"its paragraph {par.group(1)} is named by a PERFORM, whose range would end here"
-                )
-        if re.search(rf"(?<![A-Z0-9-])(?:{LE_POINT}|{LE_LABEL}\d+)(?![A-Z0-9-])", text):
+        if par is not None and not par.group(2) and not _range_runs_on(text, par.group(1), m.start(), heads, starts):
+            raise refuse(m.start(), f"its paragraph {par.group(1)} is named by a PERFORM, whose range would end here")
+        if re.search(r"(?<![A-Z0-9-])EXIT\s+PARAGRAPH(?![A-Z0-9-])", text[head:tail_of_head]):
+            raise refuse(m.start(), "its paragraph holds EXIT PARAGRAPH, which the new paragraph would cut short")
+        if re.search(rf"(?<![A-Z0-9-])(?:{LE_POINT}|(?:{LE_LABEL}|{LE_AFTER})\d+)(?![A-Z0-9-])", text):
             raise refuse(m.start(), "the program declares the names the lowering uses")
         dot = _past_blanks(text, m.end())
         item = before.group(2)
         if item == "OMITTED":
             raise refuse(m.start(), "CEE3SRP with an omitted resume_token, so no handler could name the point")
-        out.append(
-            (
-                m.start(),
-                dot + 1 if text.startswith(".", dot) else m.end(),
-                f"CALL 'GGCLESRP{n}' USING {item}.\n{LE_LABEL}{n}.\n    ",
-            )
-        )
+        note = f"CALL 'GGCLESRP{n}' USING {item}"
+        if scope is None:
+            end = dot + 1 if text.startswith(".", dot) else m.end()
+            out.append((m.start(), end, f"{note}.\n{LE_LABEL}{n}.\n    "))
+            continue
+        found = _arm_end(text, m.end(), scope)
+        if found is None:
+            raise refuse(m.start(), f"its {scope} is not closed by END-{scope} in one sentence")
+        arm, close = found
+        if close in closed:
+            raise refuse(m.start(), f"a second recovery point in one {scope}")
+        closed.add(close)
+        if bll:
+            raise refuse(m.start(), "a recovery point inside a statement of a program with BLL cells")
+        if re.search(r"(?<![A-Z0-9-])NEXT\s+SENTENCE(?![A-Z0-9-])", text[head:tail_of_head]):
+            raise refuse(m.start(), "its paragraph holds NEXT SENTENCE, whose sentence the lowering would end early")
+        if re.search("CEE3SRP|CEESGL", raw[m.end() : arm]) or "SERVICE" in _WORD.findall(text[m.end() : arm]):
+            raise refuse(m.start(), "the rest of its arm, run again on a resume, calls an LE recovery service")
+        out.append((m.start(), m.end(), note))
+        dot = _past_blanks(text, close)
+        period = text.startswith(".", dot)
+        same = period and line_of(dot) == line_of(close - 1)
+        rest = "CONTINUE" if period and not same else ""  # (a period left on its own line closes this)
+        block = (f"\n    GO TO {LE_AFTER}{n}.\n{LE_LABEL}{n}.\n{_rows(lines, proc, starts, line_of, m.end(), arm)}"
+                 f"    CONTINUE.\n{LE_AFTER}{n}.\n    {rest}")  # fmt: skip
+        out.append((close, dot + 1 if same else close, block))
     if len(statements(_SRP_NAME)) != len(labels):
         raise refuse(labels[0].start(), "a CALL 'CEE3SRP' without its own SERVICE LABEL")
     signals = statements(_SGL)
@@ -576,6 +642,22 @@ def _le_resumes(lines, proc, starts, text, line_of, in_exec, oracle: bool) -> li
     jump = f"\n    CALL 'GGCLERES' USING {LE_POINT}\n    GO TO {targets}\n      DEPENDING ON {LE_POINT}\n    "
     out += [(m.end(), m.end(), jump) for m in signals]
     return out
+
+
+def _range_runs_on(text: str, name: str, at: int, heads: list[int], starts: list[int]) -> bool:
+    """Whether every PERFORM (or PROCEDURE) naming paragraph `name` starts a THRU range that ends at a later paragraph,
+    so the paragraphs the lowering makes inside `name` stay in the range."""
+    word = r"(?<![A-Z0-9-]){}(?![A-Z0-9-])"
+    for m in re.finditer(
+        rf"(?<![A-Z0-9-])(PERFORM|THRU|THROUGH|PROCEDURE(?:\s+IS)?)\s+{word.format(re.escape(name))}", text
+    ):
+        last = re.compile(rf"\s+(?:THRU|THROUGH)\s+({_NAME})").match(text, m.end())
+        if m.group(1) in ("THRU", "THROUGH") or last is None or last.group(1) == name:
+            return False
+        heading = re.compile(word.format(re.escape(last.group(1))))
+        if not any(starts[k] > at and heading.match(text, _past_blanks(text, starts[k])) for k in heads):
+            return False
+    return True
 
 
 def _heads(lines, proc) -> list[int]:

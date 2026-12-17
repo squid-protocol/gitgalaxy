@@ -678,14 +678,12 @@ def test_prism_keeps_a_nested_interpolation_and_a_regex_hole_as_code(lang: str) 
     assert "# real comment" in ref["comment_stream"]
 
 
-def test_bms_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The bms spec (operand values `'...'`, `*` / `.*` comment lines) is registered here to show the engine effect; it is not in
-    `LITERAL_SHIELD_LANGS` until the pin tests in `tests/test_string_mask_*_9640.py` carry a bms probe (#9640)."""
+def test_bms_is_specced_trapped_and_shipped() -> None:
+    """The bms spec (operand values `'...'`, `*` / `.*` comment lines) is shipped: registered and in `LITERAL_SHIELD_LANGS`,
+    with the bms probe in the `tests/test_string_mask_*_9640.py` pins (#9640)."""
     assert "bms" in ls.SPECS
-    assert "bms" not in se.LITERAL_SHIELD_LANGS
+    assert "bms" in se.LITERAL_SHIELD_LANGS
     in_string, in_comment = "  DFHMDF POS=(1,1),INITIAL='TODO'\n", "* TODO\n"
-    assert _family_hits("bms", "planned_debt", in_string) >= 1  # unmasked today
-    _register_heldback("bms", monkeypatch)
     assert _family_hits("bms", "planned_debt", in_string) == 0
     assert _family_hits("bms", "planned_debt", in_comment) >= 1
 
@@ -1093,6 +1091,7 @@ _ENGINE_REST: dict[str, tuple[str, str, str]] = {
     "makefile": ("io", 'all:\n\techo "cat /etc/passwd > out.txt"\n', "all:\n\tcat /etc/passwd > out.txt\n"),
     "assembly": ("branch", 'msg: .ascii "jne done"\n', "    cmp eax, 1\n    jne done\n"),
     "jcl": ("planned_debt", "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"),
+    "bms": ("planned_debt", "  DFHMDF POS=(1,1),INITIAL='TODO'\n", "* TODO\n"),
 }  # fmt: skip
 
 

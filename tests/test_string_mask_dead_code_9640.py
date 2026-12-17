@@ -64,6 +64,7 @@ PROBES: dict[str, tuple[str, str]] = {
     "hcl": ('x = "# resource \\"a\\" {"\n', '# resource "a" {\n'),
     "hlasm": ("X DC C'* L 1,X'\n", "* L 1,X\n"),
     "jcl": ("//S1 EXEC PGM=X,PARM='//* EXEC PGM=Y'\n", "//* EXEC PGM=Y\n"),
+    "bms": ("  DFHMDF POS=(1,1),INITIAL='* DFHMDF POS=(2,1)'\n", "* DFHMDF POS=(2,1)\n"),
     "julia": ('x = "# println(1)"\n', "# println(1)\n"),
     "ocaml": ('let x = "(* let y = 1"\n', "(* let y = 1 in y *)\n"),
     "pli": ("DCL X CHAR(20) INIT('/* CALL FOO;');\n", "/* CALL FOO; */\n"),

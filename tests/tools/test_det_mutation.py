@@ -100,6 +100,60 @@ def test_an_over_long_input_is_undefined_by_ibm_like_non_digit_data():
     assert dm.attempt_problems(dm.UNDEFINED, [])
 
 
+def test_a_ruled_mutant_wants_its_port_differs_attack_and_no_other_is_excused():
+    # owner ruling 2026-12-17 (o545, #11193): no kill can be recorded where the unmutated port differs too
+    differs = [{"result": "port-differs", "inputs": ["empty-parm"]}]
+    assert dm.attempt_problems(dm.UNDEFINED, differs, ruled=True) == []
+    for result in ("refused", "survived", "stillborn"):
+        assert dm.attempt_problems(dm.UNDEFINED, [{"result": result}], ruled=True), result
+    assert dm.attempt_problems(dm.UNDEFINED, [], ruled=True)
+    assert dm.attempt_problems(dm.UNDEFINED, differs)  # unruled: a port difference is a finding, not a verdict
+    assert dm.attempt_problems("equivalent", differs, ruled=True)
+    assert dm.attempt_problems("unreachable", differs, ruled=True)
+    assert set(dm.RULED_UNDEFINED) == {("carddemo-intcalc", "8b0eeee56a")}
+
+
+def test_state_excuses_the_kill_for_the_ruled_case_and_id_only(monkeypatch):
+    def run(case, mutant):
+        monkeypatch.setattr(dm, "load", lambda: {case: {"survived": [{**S1, "id": mutant}]}})
+        monkeypatch.setattr(dm, "load_survivors", lambda: {})
+        written = []
+        monkeypatch.setattr(dm, "write_survivors", lambda c, entries: written.extend(entries))
+        monkeypatch.setattr(
+            dm, "summary", lambda c, e: dict.fromkeys(("accounted", "unaccounted", "score", "l5", "case"), 0)
+        )
+        monkeypatch.setattr(dm, "_row", lambda s: "")
+        triage = {
+            mutant: {
+                "verdict": dm.UNDEFINED,
+                "reason": "IBM gives the PARM-DATE item no value when PARM-LENGTH is zero",
+                "undefined": UND,
+            }
+        }
+        dm.state(case, triage, {mutant: [{"result": "port-differs", "inputs": ["empty-parm"]}]})
+        return written
+
+    (e,) = run("carddemo-intcalc", "8b0eeee56a")
+    assert e["tried"] == ["empty-parm"]
+    for case, mutant in (("carddemo-intcalc", "aaaa000001"), ("carddemo-readacct", "8b0eeee56a")):
+        with pytest.raises(SystemExit, match="no killing attack"):
+            run(case, mutant)
+
+
+def test_cbact04c_empty_parm_mutant_is_stated_undefined_citing_the_ruling():
+    import json
+
+    path = dm.CASES / "det_mutation_survivors" / "carddemo-intcalc.json"
+    ledger = json.loads(path.read_text(encoding="utf-8"))["survivors"]
+    (e,) = [s for s in ledger if s["id"] == "8b0eeee56a"]
+    assert e["verdict"] == dm.UNDEFINED and e["tried"] == ["empty-parm"]
+    assert "o545" in e["reason"] and "empty PARM" in e["undefined"]["input"]
+    case = json.loads((dm.CASES / "carddemo-intcalc" / "case.json").read_text(encoding="utf-8"))
+    assert all(s.get("parm") != "" for s in case.get("scenarios", []))  # the input stays out of the case
+    # a kill recorded later still refutes the entry
+    assert dm.refuted("carddemo-intcalc", {"killed": ["8b0eeee56a"]}) == ["8b0eeee56a"]
+
+
 def test_hceoc_over_long_length_mutant_is_stated_undefined_and_none_is_open():
     """#9630: e6421ebb5a (WS-INLEN keeps 5 digits) shows only for a RECEIVE of 10000 bytes or more."""
     import json
@@ -582,11 +636,13 @@ def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
         ("carddemo-readcust", 47),
         ("carddemo-dailyval", 38),
         ("carddemo-dateutil", 59),
+        ("carddemo-intcalc", 26),
     ],
 )
 def test_batch_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
-    """#11193: CBACT01C, CBACT03C, CBACT02C, CBCUS01C, CBTRN01C and CSUTLDTC have 0 unaccounted survivors, so the cases are L5."""
+    """#11193: CBACT01C, CBACT03C, CBACT02C, CBCUS01C, CBTRN01C, CSUTLDTC and CBACT04C have 0 unaccounted survivors, so the cases are L5."""
     test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least)
+
 
 DRIFT = {**FP, "generator": "g2"}  # a translated port or runtime only moves with the generator
 

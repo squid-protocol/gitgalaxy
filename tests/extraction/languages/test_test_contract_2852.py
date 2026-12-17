@@ -74,6 +74,43 @@ CASES = {
         ["busted(kit)", "luassert(kit)", "assert.are.equal(a, b)", "assert.True(ok)", 'describe("x", f)'],
         ["assert(os.remove(file))", "assert(f:close())", "local assert = tasty.assert"],
     ),
+    "cpp": (  # #11121: the framework macros; `FAIL` / `SetUp` only as the empty call / the declaration
+        [
+            "TEST(Suite, Name) {",
+            "TEST_P(Suite, Name) {",
+            "TYPED_TEST_P(Suite, Name) {",
+            "TEST_CASE_METHOD(Fx, \"n\") {",
+            "TEST_METHOD(Name) {",
+            "TEMPLATE_TEST_CASE(\"n\", \"[t]\", int) {",
+            "DOCTEST_TEST_CASE(\"n\") {",
+            "BOOST_AUTO_TEST_CASE(n) {",
+            "BOOST_CHECK_EQUAL(a, b);",
+            "CPPUNIT_ASSERT_EQUAL(a, b);",
+            "CU_ASSERT_TRUE(x);",
+            "EXPECT_PRED3(p, a, b, c);",
+            "ASSERT_PRED_FORMAT2(f, a, b);",
+            "ADD_FAILURE() << x;",
+            "ON_CALL(m, f()).WillByDefault(Return(1));",
+            "MOCK_CONST_METHOD1(f, int(int));",
+            "FAIL() << x;",
+            "SUCCEED();",
+            "void SetUp() override;",
+            "void Fx::TearDown()\n{",
+            "static void SetUpTestSuite() {",
+        ],
+        [
+            "SetUp();",
+            "fx.TearDown();",
+            "void SetUp();",
+            "FAIL(status);",
+            "if (status == FAIL) {",
+            "fail();",
+            "ADD_FAILURES(n);",
+            "TEST_PATH",
+            "assert(value);",
+            "static_assert(sizeof(int) == 4);",
+        ],
+    ),
     # --- C2: a qualifier is not a separate hit -----------------------------------
     "perl": (
         ["Test::More::ok($kit);", "subtest($kit);", "use Test::More;", "cmp_ok($a, '==', $b);"],
@@ -244,6 +281,7 @@ COUNTS = [
         2,
     ),
     ("php", "public function testRun() {\n    $kit = $this->createMock(Kit::class);\n}", 2),
+    ("cpp", "TEST_P(S, N) {\n  EXPECT_CALL(m, f());\n  EXPECT_PRED3(p, a, b, c);\n}", 3),  # #11121
     # #2853
     ("ruby", "def probe\n  assert_equal a, b\n  refute_nil x\nend", 2),
     ("ruby", "x = respond_to?(:foo)\n# context here", 0),
@@ -282,6 +320,11 @@ PAYLOADS = [
     "it.skipIf(" * 20000,
     "expect(" * 20000,
     "assert<" * 20000,
+    "TEMPLATE_" * 20000,
+    "BOOST_" + "a_" * 50000,
+    "void " + "a" * 100000,
+    "void SetUp(" + " " * 100000,
+    "FAIL(" + " " * 100000,
 ]
 
 

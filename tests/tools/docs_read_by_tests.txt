@@ -149,6 +149,7 @@
 /coverage.json	tests/cobol_mainframe
 /cpy	tests/cobol_mainframe,tests/tools/test_cobol_source_line.py
 /csd	tests/cobol_mainframe
+/ctl	tests/tools/test_job_class.py
 /custom17	tests/tools/test_equivalence_env.py
 /custom_notes.internal	tests/security_auditing
 /custom_spec.json	tests/security_auditing

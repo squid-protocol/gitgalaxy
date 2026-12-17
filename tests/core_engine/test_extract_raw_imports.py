@@ -59,3 +59,19 @@ def test_a_backquoted_scala_import_segment_is_a_plain_name():
 
 def test_a_shell_expansion_is_not_a_selector_group():
     assert _tokens("shell", 'source "${BASH_IT}/lib/log.bash"\n') == {"$BASH_IT/lib/log.bash"}
+
+
+def test_a_shell_heredoc_body_is_text_but_code_around_it_is_read():  # #10717
+    src = "cat <<-'END'\n\tsource a.sh\n\tEND\nsource b.sh\ncat <<EOF\n. c.sh\nEOF\n. d.sh\n"
+    assert _tokens("shell", src) == {"b.sh", "d.sh"}
+
+
+def test_a_shell_here_string_shift_and_unterminated_opener_blank_nothing():  # #10717
+    assert _tokens("shell", "cat <<<word\nsource a.sh\n") == {"a.sh"}
+    assert _tokens("shell", "x=$((1 << FOO))\nsource a.sh\n") == {"a.sh"}
+    assert _tokens("shell", "cat <<EOF\nsource a.sh\n") == {"a.sh"}
+
+
+def test_a_lua_require_in_a_string_is_text_but_a_real_one_is_read():  # #10717
+    src = "local s = \"require('a.b')\"\nlocal l = [==[\nrequire('c.d')\n]==]\nlocal e = 'it\\'s'\nrequire('e.f')\nlocal g = require 'g.h'\n"
+    assert _tokens("lua", src) == {"e.f", "g.h"}

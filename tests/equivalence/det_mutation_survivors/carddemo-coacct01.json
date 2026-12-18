@@ -118,6 +118,48 @@
    ]
   },
   {
+   "id": "c9d881836a",
+   "op": "CON",
+   "line": 169,
+   "before": "private final Field f45_MQGMO_WAITINTERVAL = Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 12, 9, 0, true, false);",
+   "after": "private final Field f45_MQGMO_WAITINTERVAL = Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 12, 10, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "MQGMO-WAITINTERVAL is written once (MOVE 5000, line 889 of the Java) and the MQ stub reads it only as be32(gmo,12), to refuse -1 (MQWI_UNLIMITED) or a value below -1 on an empty wait. A 10-digit binary field is 8 bytes: the MOVE then leaves bytes 12-15 zero and 5000 in bytes 16-19, so the stub reads 0 instead of 5000; both are neither -1 nor below it, so the wait ends the same way (2033). Bytes 16-19 of the GMO are never read (only 0, 4, 8, 12 and, for version 2, 72 are), and the stub writes 24+ after",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "bff1f7e93e",
+   "op": "CON",
+   "line": 172,
+   "before": "private final Field f61_MQ_MESSAGE_DESCRIPTOR = Field.group(s_MQ_MESSAGE_DESCRIPTOR, 0, 324);",
+   "after": "private final Field f61_MQ_MESSAGE_DESCRIPTOR = Field.group(s_MQ_MESSAGE_DESCRIPTOR, 0, 325);",
+   "verdict": "equivalent",
+   "reason": "MQ-MESSAGE-DESCRIPTOR's group length is used only as the argument of DetMq.mqget / mqput, which turn the Field into a (bytes, offset) Ref and drop the length; the storage and offset are unchanged and the stub works on its fixed MDLEN 324, so 324 to 325 moves nothing observable",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "ff999242eb",
+   "op": "CON",
+   "line": 179,
+   "before": "private final Field f92_MQOD_OBJECTNAME = Field.alphanumeric(s_MQ_OBJECT_DESCRIPTOR, 12, 48, false);",
+   "after": "private final Field f92_MQOD_OBJECTNAME = Field.alphanumeric(s_MQ_OBJECT_DESCRIPTOR, 12, 49, false);",
+   "verdict": "equivalent",
+   "reason": "MOVE INPUT/REPLY/ERROR-QUEUE-NAME TO MQOD-OBJECTNAME now pads one space into byte 60, the first byte of MQOD-OBJECTQMGRNAME. Each of the three MOVEs is preceded by MOVE SPACES TO MQOD-OBJECTQMGRNAME (COBOL lines 226, 260, 295) and its image is spaces, so byte 60 is a space either way, and nothing else reads offsets 60-61",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
    "id": "8226d4f385",
    "op": "CON",
    "line": 217,
@@ -857,6 +899,20 @@
    ]
   },
   {
+   "id": "cc9e3c711e",
+   "op": "CON",
+   "line": 876,
+   "before": "int to = condition(DetCics.condition(planned5[0]));",
+   "after": "int to = condition(DetCics.condition(planned5[1]));",
+   "verdict": "harness-gap",
+   "reason": "the changed value (RESP2 for RESP in condition(DetCics.condition(planned5[0]))) is used only when the SYNCPOINT is faulted; a faulted SYNCPOINT with no RESP makes the COBOL stub continue while the port abends, so the unmutated port already differs and no input can judge the mutant (the oracle discrepancy recorded in #11364)",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
    "id": "ecd623aa79",
    "op": "ROR",
    "line": 877,
@@ -866,6 +922,20 @@
    "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "3007ebb96e",
+   "op": "CON",
+   "line": 881,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "4000-MAIN-PROCESS is reached only by perform(4, 4) (Java line 742); DetProgram.perform ignores the return value of a paragraph that is the PERFORM's last (i == thru, not jumped), so return 5 or 6 is never used",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
    ]
   },
   {
@@ -940,6 +1010,20 @@
    ]
   },
   {
+   "id": "469eeab242",
+   "op": "CON",
+   "line": 937,
+   "before": "f26_MQ_MSG_COUNT = Cobol.zoned(f26_MQ_MSG_COUNT.add(t7), 9, 0, false, false, CS);",
+   "after": "f26_MQ_MSG_COUNT = Cobol.zoned(f26_MQ_MSG_COUNT.add(t7), 10, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "MQ-MSG-COUNT is initialised to 0 and incremented by 1 per message read; it is never read (only ADDed to). Widening the zoned store from 9 to 10 digits changes the result only for a count of 10^9 or more, which a case's queue cannot hold",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
    "id": "65076f329d",
    "op": "AOR",
    "line": 966,
@@ -947,6 +1031,20 @@
    "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f10_WS_DATE_TIME.storage(), f10_WS_DATE_TIME.offset() - 0, 15, 0, true), CS);",
    "verdict": "equivalent",
    "reason": "offset() + 0 to offset() - 0 is the arithmetic identity: both give offset()",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "0deb11af1e",
+   "op": "CON",
+   "line": 1036,
+   "before": "return 7;",
+   "after": "return 8;",
+   "verdict": "equivalent",
+   "reason": "4100-PUT-REPLY is reached only by perform(7, 7) (three call sites); DetProgram.perform ignores the return value of the last paragraph of a PERFORM, so return 7 or 8 is never used",
    "tried": [
     "found-then-get-fails",
     "found-then-notfound-with-ids",

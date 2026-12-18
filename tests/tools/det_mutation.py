@@ -1235,6 +1235,7 @@ def regressions(case: str, entry: dict[str, Any] | None, survivors: list[dict[st
     if bare:
         out.append(f"{case}: {len(bare)} new verdicts with no attack on record, e.g. {', '.join(bare[:3])}: use "
                    "`survivor_attack.py`, then `det_mutation.py state --attempts`")  # fmt: skip
+    out += l5_lost(case, entry, survivors, old_entry, old_survivors)
     # the reasons this change writes (a carried verdict keeps its words): one template on many, or code said not to
     # run that the proof covers (2026-11-07: #7981 stated 2,040 survivors from ~5 templates)
     worded = {(e.get("before"), e.get("after"), e.get("verdict"), e.get("reason")) for e in old_survivors}
@@ -1250,6 +1251,22 @@ def regressions(case: str, entry: dict[str, Any] | None, survivors: list[dict[st
                        f"the proof is {_COVERAGE.search(coverage or '').group(0)}: name the output not compared or "  # type: ignore[union-attr]
                        "the input that would separate them")  # fmt: skip
     return out
+
+
+def l5_lost(case: str, entry: dict[str, Any] | None, survivors: list[dict[str, Any]],
+            old_entry: dict[str, Any] | None, old_survivors: list[dict[str, Any]]) -> list[str]:  # fmt: skip
+    """#11193: a change that takes an L5 case out of L5. A re-run after a translator change gives the same survivors new
+    ids (the Java around them moved), so the stated verdicts stop matching: 2026-12-18 an evidence refresh (#11380)
+    merged green and dropped COUSR01C / 02C / 03C and COADM01C, found only by hand. Each new survivor is restated
+    (`survivor_attack.py auto-state` settles what the port's text proves) or killed in the same PR."""
+    if not entry or not old_entry or not old_entry.get("counts") or not entry.get("counts"):
+        return []
+    if not summary(case, old_entry, {case: old_survivors})["l5"] or summary(case, entry, {case: survivors})["l5"]:
+        return []
+    _, open_ = account(case, entry, {case: survivors})
+    return [f"{case}: was L5 and this change leaves {len(open_)} survivor(s) unaccounted, e.g. {', '.join(open_[:3])}: "
+            f"python tests/tools/survivor_attack.py auto-state {case} --work DIR, then `try` / `state` the rest "
+            "(a re-keyed survivor's old verdict is shown by `survivor_attack.py packet`)"]  # fmt: skip
 
 
 def changed_ledgers(ref: str) -> set[str]:

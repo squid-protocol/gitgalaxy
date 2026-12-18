@@ -1,6 +1,7 @@
-"""#10493: a `PGM=FTP` step. A transfer to or from a remote server is not modelled: every shape is refused by name as an
-FTP transfer step, with an S1 hole kind of its own, and nothing the step codes (host, user id, password, subcommands) is
-copied into the TODO or the generated Java."""
+"""#10493: a `PGM=FTP` step. A transfer to or from a remote server is not modelled: a step whose SYSIN deck was not read,
+or whose deck receives, is refused by name as an FTP transfer step (a send-only SYSIN deck is ASSUMED, #11320), with an
+S1 hole kind of its own, and nothing the step codes (host, user id, password, subcommands) is copied into the TODO or
+the generated Java."""
 
 import sys
 from pathlib import Path
@@ -45,8 +46,8 @@ def _ftp(forge: BatchForge):
 
 @pytest.mark.parametrize(
     ("dd", "parm"),
-    [("SYSIN", ""), ("INPUT", ""), ("", "host.invalid (EXIT TIMEOUT 20"), ("SYSIN", "(EXIT"), ("", "")],
-    ids=["sysin", "input", "parm-only", "sysin-and-parm", "bare"],
+    [("INPUT", ""), ("", "host.invalid (EXIT TIMEOUT 20"), ("", "")],
+    ids=["input", "parm-only", "bare"],
 )
 def test_every_shape_is_refused_by_name_and_fails_the_step(dd, parm):
     forge = _forge(dd=dd, parm=parm)
@@ -83,6 +84,7 @@ def test_an_ftp_step_is_its_own_s1_hole_kind(tmp_path):
         "jcl/SEND.jcl": f"//SENDJOB  JOB (A),'X'\n//XFER     EXEC PGM=FTP\n{deck}",
         "jcl/PROC.jcl": "//PROCJOB  JOB (A),'X'\n//P        PROC\n//XFER     EXEC PGM=FTP\n"
         "//         PEND\n//CALL     EXEC P\n",
+        "jcl/APP.jcl": "//APPJOB   JOB (A),'X'\n//GO       EXEC PGM=HELLO\n",  # a utility job is forged beside an application job
         "jcl/CMP.jcl": f"//CMPJOB   JOB (A),'X'\n//COB      EXEC PGM=IGYCRCTL\n//XFER     EXEC PGM=FTP\n{deck}",
     }.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -92,9 +94,9 @@ def test_an_ftp_step_is_its_own_s1_hole_kind(tmp_path):
     result = s1_wired.measure_ir(
         "synthetic", tmp_path, load_galaxy_ir(scan_to_db(tmp_path, tmp_path.parent / "ftp_scan"))
     )
-    assert {j.job: (j.kind, j.no_hole, j.hole_kind) for j in result.jobs} == {
-        "SENDJOB": ("utility", False, "ftp"),
+    assert {j.job: (j.kind, j.no_hole, j.hole_kind) for j in result.jobs if j.job != "APPJOB"} == {
+        "SENDJOB": ("utility", True, ""),
         "PROCJOB": ("utility", False, "ftp"),
         "CMPJOB": ("build", False, ""),
     }
-    assert result.counts()["holes_by_kind"] == {"build": 1, "ftp": 2}
+    assert result.counts()["holes_by_kind"] == {"build": 1, "ftp": 1}

@@ -14,6 +14,12 @@ GnuCOBOL plus our stub, not z/OS.
 ### 2. Burned estates only for case and proof work (owner, 2026-10-09)
 The burned (development) estates are `estate4_draw.BURNED_NAMES` in `tests/tools/estate4_draw.py`: CardDemo, CBSA,
 GenApp, zECS, DBB MortgageApplication, cicsdev async credit-card.
+* **Open World level apps, L1-L4 only (owner, 2026-12-18, #11407).** Four estate-crucible level apps are development
+  (burned) estates for the L1-L4 ladder: BDLD (Batch Badlands), AIXA (Alternate Index Archipelago), HKEP (The
+  Hierarchy Keep) and MQSA (Warlords of the Message Seas). Cases and proofs may be written for their programs, and the
+  evidence report publishes them as the burned estate `estate-crucible` (`cics_census.ESTATE_CRUCIBLE_APPS`). Det
+  mutation and L5 are out of scope for them: the report caps them at L4 and never asks for mutation. Every other
+  estate-crucible app keeps its rule 5 status.
 * Never burn, pin or write cases for a non-burned census repo: those keep their first-contact numbers.
 * A program that is whole only in a non-burned repo is out of scope: list it, don't ask.
 * Before planning a "state it per case" box, grep the burned corpora (`.mainframe_corpora`) for the construct: if no
@@ -40,6 +46,8 @@ Record its cases at the lower level, with the reason.
 For a new estate region (utilities / JCL #4890-#4891, MQ #4892, IMS #4893, VSAM #4894) build the level
 estate-crucible before support lands. Its first run is the first-time number, measured once; afterwards it is
 development data.
+* Once its first run is recorded (`tests/estate_crucible/levels.json` `first_run`), a level app may be promoted to a
+  development estate by owner ruling; BDLD, AIXA, HKEP and MQSA were, for L1-L4 only (rule 2, 2026-12-18, #11407).
 
 ### 6. System copybooks (owner, 2026-10-11)
 Never ship IBM's copybooks. A stand-in written from public docs, recorded as a register assumption, is allowed only

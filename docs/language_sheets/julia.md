@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | 97.8% recall / 99.5% precision | 981 functions | tree-sitter | tree-sitter functions on language-crucible | `tests/tree_sitter_accuracy_baseline_julia.json` |
 | Call links | not measured | | | | |
 | Imports | 99.4% precision / 99.4% recall | 172 imports | tree-sitter | import statements in JuliaGraphs/Graphs.jl | `tests/import_graph_accuracy_baseline.json` |
-| Keywords | decoy test only (40) |  | decoy-test |  | `tests/family_validity_baseline.json` |
+| Keywords | 2 of 61 families: 2 >90; 40 more decoy-tested only | 1,006 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | not measured | | | | |
 | Answer key | not measured | | | | |
 

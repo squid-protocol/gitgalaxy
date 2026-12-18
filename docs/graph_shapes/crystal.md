@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - imports: #10715: IMP-CR-010, IMP-CR-012, IMP-CR-016 (`import:include+scoped`, `import:extend+scoped`) (9.5% of its imports, score 0.011)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-block`, `call:constant`, `call:method+in-block` and 2 more) (14.9% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-block`, `call:constant`, `call:method+in-block` and 2 more) (14.9% of its calls, score 0.001)
 - imports: probe: write catalog cases for the 3 most-written untested shapes (`import:include+generic+scoped`, `import:extend+generic`, `import:require+star`) (0.6% of its imports, score 0.000)
 
 ## Known gaps by uses

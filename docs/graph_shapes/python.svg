@@ -23,9 +23,11 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 158 shapes, 7,845,985 uses. Supported 98.2%, partly 0.0%, known gap 0.0%, untested 1.8%</text>
-<rect x="64.0" y="104.0" width="873.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 7,701,313 of 7,845,985 uses (98.2%), 31 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">98.2%</text>
+<text class="head" x="20" y="96">Calls: 158 shapes, 7,845,985 uses. Supported 71.9%, partly 26.3%, known gap 0.0%, untested 1.8%</text>
+<rect x="64.0" y="104.0" width="638.9" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 5,637,616 of 7,845,985 uses (71.9%), 30 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">71.9%</text>
+<rect x="704.9" y="104.0" width="232.6" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 2,063,697 of 7,845,985 uses (26.3%), 1 shapes</title></rect>
+<text class="seg" x="708.9" y="116.0">26.3%</text>
 <rect x="939.6" y="104.0" width="14.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 144,672 of 7,845,985 uses (1.8%), 127 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
@@ -44,7 +46,7 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">10,000,000</text>
 <rect x="64.0" y="145.3" width="9.2" height="136.7" rx="2" fill="#4f9be8"><title>call:name: 2,396,708 uses in 335 repos (bare-name-call); Supported; CALL-PY-001, CALL-PY-002, CALL-PY-005, CALL-PY-009</title></rect>
-<rect x="75.2" y="146.7" width="9.2" height="135.3" rx="2" fill="#4f9be8"><title>call:attribute: 2,063,697 uses in 332 repos (receiver-qualified-call); Supported; CALL-PY-003, CALL-PY-004, CALL-PY-008, CALL-PY-011, CALL-PY-037, CALL-PY-038, CALL-PY-039, CALL-PY-040, CALL-PY-041, CALL-PY-042, CALL-PY-043, CALL-PY-044, CALL-PY-045, CALL-PY-049, CALL-PY-050, CALL-PY-057, CALL-PY-058, CALL-PY-059, CALL-PY-060, CALL-PY-061, CALL-PY-065, CALL-PY-067, CALL-PY-074, CALL-PY-075, CALL-PY-076, CALL-PY-077, CALL-PY-078, CALL-PY-079, CALL-PY-080, CALL-PY-081, CALL-PY-082, CALL-PY-083, CALL-PY-084</title></rect>
+<rect x="75.2" y="146.7" width="9.2" height="135.3" rx="2" fill="#2f6aa8"><title>call:attribute: 2,063,697 uses in 332 repos (receiver-qualified-call); Partly supported; CALL-PY-003, CALL-PY-004, CALL-PY-008, CALL-PY-011, CALL-PY-037, CALL-PY-038, CALL-PY-039, CALL-PY-040, CALL-PY-041, CALL-PY-042, CALL-PY-043, CALL-PY-044, CALL-PY-045, CALL-PY-049, CALL-PY-050, CALL-PY-057, CALL-PY-058, CALL-PY-059, CALL-PY-060, CALL-PY-061, CALL-PY-065, CALL-PY-067, CALL-PY-074, CALL-PY-075, CALL-PY-076, CALL-PY-077, CALL-PY-078, CALL-PY-079, CALL-PY-080, CALL-PY-081, CALL-PY-082, CALL-PY-083, CALL-PY-084, CALL-PY-099, CALL-PY-100, CALL-PY-101, CALL-PY-102, CALL-PY-103</title></rect>
 <rect x="86.3" y="154.8" width="9.2" height="127.2" rx="2" fill="#4f9be8"><title>call:self: 865,877 uses in 265 repos (self-receiver-call); Supported; CALL-PY-006, CALL-PY-007</title></rect>
 <rect x="97.5" y="159.8" width="9.2" height="122.2" rx="2" fill="#4f9be8"><title>call:dotted-attribute: 502,786 uses in 308 repos (receiver-qualified-call); Supported; CALL-PY-020, CALL-PY-051</title></rect>
 <rect x="108.6" y="163.7" width="9.2" height="118.3" rx="2" fill="#4f9be8"><title>call:name+multiline: 331,587 uses in 290 repos (bare-name-call); Supported; CALL-PY-018</title></rect>

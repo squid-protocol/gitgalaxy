@@ -17,7 +17,7 @@
 - calls: #10708: CALL-PHP-012, CALL-PHP-013 (`call:name`, `call:name+multiline`) (6.9% of its calls, score 0.174)
 - imports: #10715: IMP-PHP-004 (`import:use+function`) (3.4% of its imports, score 0.087)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+concat`, `import:include+concat`, `import:require+dynamic` and 2 more) (19.6% of its imports, score 0.072)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) (14.1% of its calls, score 0.061)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) (14.1% of its calls, score 0.062)
 
 ## Known gaps by uses
 

@@ -91,6 +91,11 @@
           "program": "FTP",
           "kind": "no_oracle",
           "issue": "#10493"
+        },
+        "TXT2PDF1": {
+          "program": "TXT2PDF",
+          "kind": "no_oracle",
+          "issue": "#11320"
         }
       },
       "assumed_jobs": {

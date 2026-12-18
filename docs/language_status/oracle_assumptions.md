@@ -6696,6 +6696,15 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   the estate's is refused. No scenario reaches them, so they are translated whole and compiled, **not** proven to behave
   as anything the health estate runs.
 
+## HCP1BU01's own case (#11318)
+
+*2026-12-18.* `health-hcp1bu01` runs HCP1BU01 with a COMMAREA of its own, not as HCPRESTW's LINK target. It borrows the
+same members as `health-hcprestw` (`LGCMAREA` through the last `copy_dirs` entry; `LGUCDB01`, `LGUCVS01`, `LGSTSQ` as
+`programs`) and one more: `base/cntl/db2cre.jcl`, the Db2 DDL and seed of GenApp's `CUSTOMER` table that `LGUCDB01`
+updates (`db2.ddl` and `db2.seed`). Read from the sibling checkout at run time, never copied. `KSDSCUST` holds rows of
+our own. The seeded rows are GenApp's, so the update scenarios prove the port against the oracle on GenApp's table, not
+that the health estate's own `CUSTOMER` table behaves the same.
+
 ### X82. XML GENERATE from a group of DISPLAY, COMP / COMP-3 / COMP-5 / COMP-1 items and tables is translated from IBM's text alone — ASSUMED, oracle-unbacked (#6492)
 - **Owner ruling (2026-12-14, `docs/language_status/definition_of_done.md`):** IBM-manual-backed (`ASSUMED`, oracle-unbacked) capabilities may be implemented directly from IBM's documented reference so real CICS/COBOL estates translate whole (L1) and run deterministically, without crediting L2+ proof until calibrated on z/OS (#6492).
 - **What IBM says** (Enterprise COBOL for z/OS 6.4 Language Reference, SC27-8713-03, "XML GENERATE statement", "Operation of XML GENERATE", "Format conversion of elementary data", "Trimming of generated XML data"; Programming Guide SC27-8714-03, "XML GENERATE exceptions"). Data names are written as spelled; the source group wraps its members as `<GROUP>...</GROUP>`; trailing spaces of alphanumeric items are trimmed (all-space becomes one space); `&`, `<`, `>`, `"`, `'` are escaped as `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`; numbers are edited without leading zeros or `+`; `WITH XML-DECLARATION` prepends `<?xml version="1.0" encoding="UTF-8"?>`; `WITH ATTRIBUTES` and `TYPE OF ... IS ATTRIBUTE` emit elementary items as attributes on their enclosing group start tag before child elements; `TYPE OF ... IS CONTENT` emits untagged escaped text; `COUNT IN` receives bytes written; `FILLER` and `REDEFINES` items are ignored; `OCCURS` and `OCCURS DEPENDING ON` repeat their element tag per occurrence; a receiver too small raises the exception condition (`XML-CODE = 400`, `ON EXCEPTION` runs, else `NOT ON EXCEPTION`).

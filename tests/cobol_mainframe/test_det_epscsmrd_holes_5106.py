@@ -1231,7 +1231,7 @@ def _alias_java(call: str, service: str, extra: tuple[str, ...] = (), data: str 
 
 @pytest.mark.parametrize("service", ["CEEHDLR", "CEESGL", "CEE3SRP"])
 def test_an_item_holding_only_the_service_name_lowers_as_the_literal_call_does(service):
-    pgm_call = f"CALL PGM USING ROUTINE TOK FC" if service == "CEEHDLR" else "CALL PGM USING TOK TOK FC"
+    pgm_call = "CALL PGM USING ROUTINE TOK FC" if service == "CEEHDLR" else "CALL PGM USING TOK TOK FC"
     lit_call = pgm_call.replace("PGM", f"'{service}'")
     extra = ("SET ROUTINE TO ENTRY 'SIB'",)
     dyn, lit = (_alias_java(c, service, extra) for c in (pgm_call, lit_call))
@@ -1263,3 +1263,19 @@ def test_an_item_with_a_second_mention_other_than_call_stays_dynamic():
         r = rows("CALL PGM USING A.")
         r[1] = Line(decl, "HNDL.cbl", 2)
         assert bll.alias_calls(r)[3].text == "CALL PGM USING A.", decl
+
+
+def test_an_alias_picture_size_with_leading_zeros_is_read_and_a_long_run_of_them_is_not():
+    """#11114: a `0*(\\d+)` size made the declaration regex quadratic on a long run of zeros (redos_recheck); a size over 9 digits is not read."""
+    from gitgalaxy.tools.cobol_to_java.det import bll
+    from gitgalaxy.tools.cobol_to_java.det.source import Line
+
+    def run(zeros: int) -> str:
+        decl = "01 PGM PIC X(" + "0" * zeros + "8) VALUE 'CEEHDLR'."
+        rows = [
+            Line(t, "H.cbl", n) for n, t in enumerate(["PROGRAM-ID. H.", decl, "PROCEDURE DIVISION.", "CALL PGM."], 1)
+        ]
+        return bll.alias_calls(rows)[3].text
+
+    assert run(2) == "CALL 'CEEHDLR'."
+    assert run(60000) == "CALL PGM."  # too long a size to be read: stays dynamic, and does not crash

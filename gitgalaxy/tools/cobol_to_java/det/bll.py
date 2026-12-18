@@ -181,7 +181,7 @@ def _numval_guarded(texts: list[str]) -> bool:
 # literal CALL's text (CEEHDLR, CEESGL, CEE3SRP) is that literal: `01 PGM PIC X(8) VALUE 'CEEHDLR'.` and `CALL PGM`.
 _LE_ALIAS_SERVICES = ("CEEHDLR", "CEESGL", "CEE3SRP")
 _LE_ALIAS_DECL = re.compile(
-    r"(?<![A-Z0-9-])(?:01|77)\s+(" + _NAME + r")\s+(?:PIC|PICTURE)\s+(?:IS\s+)?X\s*\(\s*0*(\d+)\s*\)"
+    r"(?<![A-Z0-9-])(?:01|77)\s+(" + _NAME + r")\s+(?:PIC|PICTURE)\s+(?:IS\s+)?X\s*\(\s*(\d{1,9})\s*\)"
     r"\s+VALUE\s+(?:IS\s+)?(['\"])(" + "|".join(_LE_ALIAS_SERVICES) + r")\3\s*\.",
     re.I,
 )

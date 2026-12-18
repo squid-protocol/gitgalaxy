@@ -654,3 +654,19 @@ def test_the_miner_pairing_changes_no_shape_key(lang, source, want):
 def test_a_language_without_a_classifier_keeps_empty_kinds():
     shapes = [miner.Shape("call:name", "bare-call", 1, (0, 3))]
     assert miner.with_call_kinds("perl", b"f()", shapes) == shapes
+
+
+def test_the_grammar_pack_is_the_pinned_one():
+    """The classifier reads tree-sitter node and field names, which can change between pack versions: the pack CI
+    installs (`ci/requirements/treesitter.txt`, the one pin) must be the one `call_kind.GRAMMAR_PACK` names. A bump
+    re-runs these fixtures on the new pack, then edits that constant and the README line together."""
+    import re
+
+    text = (Path(__file__).resolve().parents[2] / "ci" / "requirements" / "treesitter.txt").read_text(encoding="utf-8")
+    pinned = re.search(r"^tree-sitter-language-pack==([\w.]+)", text, re.M)
+    assert pinned is not None, "ci/requirements/treesitter.txt no longer pins tree-sitter-language-pack"
+    assert pinned.group(1) == call_kind.GRAMMAR_PACK, (
+        f"CI installs tree-sitter-language-pack {pinned.group(1)} but call_kind.GRAMMAR_PACK is "
+        f"{call_kind.GRAMMAR_PACK}: re-run test_call_kind.py on the new pack, then update the constant and "
+        "tests/graph_shapes/README.md together"
+    )

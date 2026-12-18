@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -730,6 +730,18 @@
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
   },
   {
+   "id": "412e0c7587",
+   "op": "CON",
+   "line": 198,
+   "before": "Cobol.putText(Field.alphanumeric(s_ECS_KEY, 0, 80, false), f3_ECS_KEY, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ECS_KEY, 0, 81, false), f3_ECS_KEY, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f3_ECS_KEY's putText made 81 wide: putText copies at most the 80 characters of the cached value into ECS-KEY's 80 bytes; A2000 (PERFORMed once per task) runs MOVE ZEROS TO ECS-KEY-LEN then UNSTRING TERM-LINES(1) ... INTO INPUT-PARM1 INPUT-PARM2 ECS-KEY COUNT IN ECS-KEY-LEN; with fewer than three words the third receiver is not reached and ECS-KEY-LEN stays 0, so only ECS-KEY(1:ECS-KEY-LEN) of the path is ever sent",
+   "tried": [
+    "get-again"
+   ]
+  },
+  {
    "id": "9b411479e7",
    "op": "LIT",
    "line": 198,
@@ -746,6 +758,18 @@
    "after": "java.util.Map.entry(\"A6000-EXIT\", 15),",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
+  },
+  {
+   "id": "ed8e855e14",
+   "op": "DEL",
+   "line": 198,
+   "before": "Cobol.putText(Field.alphanumeric(s_ECS_KEY, 0, 80, false), f3_ECS_KEY, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ECS_KEY, 0, 80, false), f3_ECS_KEY, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f3_ECS_KEY's putText removed: when the third receiver is reached UNSTRING rewrites all 80 bytes (MOVE padding); when it is not, the bytes are still the all-spaces image, the same as the cached 80 spaces; A2000 (PERFORMed once per task) runs MOVE ZEROS TO ECS-KEY-LEN then UNSTRING TERM-LINES(1) ... INTO INPUT-PARM1 INPUT-PARM2 ECS-KEY COUNT IN ECS-KEY-LEN; with fewer than three words the third receiver is not reached and ECS-KEY-LEN stays 0, so only ECS-KEY(1:ECS-KEY-LEN) of the path is ever sent",
+   "tried": [
+    "get-again"
+   ]
   },
   {
    "id": "238790ed24",
@@ -928,6 +952,18 @@
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
   },
   {
+   "id": "2a0ed267a8",
+   "op": "CON",
+   "line": 209,
+   "before": "Cobol.putBinary(Field.binary(s_ECS_KEY_LEN, 0, 9, 0, false, false), f4_ECS_KEY_LEN);",
+   "after": "Cobol.putBinary(Field.binary(s_ECS_KEY_LEN, 0, 9, 1, false, false), f4_ECS_KEY_LEN);",
+   "verdict": "equivalent",
+   "reason": "pack_f4_ECS_KEY_LEN's putBinary field given scale 1: Cobol.putBinary writes the raw long into the field's 4 bytes and never reads scale, so the bytes are the same",
+   "tried": [
+    "get-again"
+   ]
+  },
+  {
    "id": "499b8c3f70",
    "op": "LIT",
    "line": 209,
@@ -935,6 +971,18 @@
    "after": "java.util.Map.entry(\"X2000-SETUP-ECS-REQUEST\", 3),",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
+  },
+  {
+   "id": "4cddd5df7d",
+   "op": "DEL",
+   "line": 209,
+   "before": "Cobol.putBinary(Field.binary(s_ECS_KEY_LEN, 0, 9, 0, false, false), f4_ECS_KEY_LEN);",
+   "after": "/* Cobol.putBinary(Field.binary(s_ECS_KEY_LEN, 0, 9, 0, false, false), f4_ECS_KEY_LEN); */",
+   "verdict": "equivalent",
+   "reason": "pack_f4_ECS_KEY_LEN's putBinary removed: it would write the cached 0 over bytes that still hold the zero image (only this UNSTRING's COUNT IN writes them); A2000 (PERFORMed once per task) runs MOVE ZEROS TO ECS-KEY-LEN then UNSTRING TERM-LINES(1) ... INTO INPUT-PARM1 INPUT-PARM2 ECS-KEY COUNT IN ECS-KEY-LEN; with fewer than three words the third receiver is not reached and ECS-KEY-LEN stays 0, so only ECS-KEY(1:ECS-KEY-LEN) of the path is ever sent",
+   "tried": [
+    "get-again"
+   ]
   },
   {
    "id": "67ffcb087f",
@@ -998,6 +1046,18 @@
    "after": "java.util.Map.entry(\"(MAIN)\", 1)",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS table entry (MAIN); dynamic condition dispatching is unused"
+  },
+  {
+   "id": "152e9efcd4",
+   "op": "CON",
+   "line": 220,
+   "before": "Cobol.putBinary(Field.binary(s_BODY_DATA_LEN, 0, 9, 0, false, false), f7_BODY_DATA_LEN);",
+   "after": "Cobol.putBinary(Field.binary(s_BODY_DATA_LEN, 0, 9, 1, false, false), f7_BODY_DATA_LEN);",
+   "verdict": "equivalent",
+   "reason": "pack_f7_BODY_DATA_LEN's putBinary field given scale 1: Cobol.putBinary writes the raw long into the 4 bytes and never reads scale, so the STRING WITH POINTER BODY-DATA-LEN sees the same pointer",
+   "tried": [
+    "get-again"
+   ]
   },
   {
    "id": "390fb58a6b",
@@ -1281,6 +1341,42 @@
    "tried": [
     "put-body-3000",
     "put-body-3001"
+   ]
+  },
+  {
+   "id": "7ecc6dce1e",
+   "op": "LIT",
+   "line": 300,
+   "before": "f3_ECS_KEY = \"                                                                                \";",
+   "after": "f3_ECS_KEY = \"X                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "ECS-KEY's initial cached value 'X...': it is visible only when line 1 has fewer than three words, and then ECS-KEY-LEN is 0, so A4100 sends PATH-NAME(1:PATH-NAME-LEN) without any of ECS-KEY's bytes (attacked by get-no-key, which has two words); A2000 (PERFORMed once per task) runs MOVE ZEROS TO ECS-KEY-LEN then UNSTRING TERM-LINES(1) ... INTO INPUT-PARM1 INPUT-PARM2 ECS-KEY COUNT IN ECS-KEY-LEN; with fewer than three words the third receiver is not reached and ECS-KEY-LEN stays 0, so only ECS-KEY(1:ECS-KEY-LEN) of the path is ever sent",
+   "tried": [
+    "get-again"
+   ]
+  },
+  {
+   "id": "e7af032b68",
+   "op": "DEL",
+   "line": 301,
+   "before": "f4_ECS_KEY_LEN = 0L;",
+   "after": "/* f4_ECS_KEY_LEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "ECS-KEY-LEN's initial cached 0 removed: A2000's MOVE ZEROS sets it before every read (A4100's ADD comes after A2000); A2000 (PERFORMed once per task) runs MOVE ZEROS TO ECS-KEY-LEN then UNSTRING TERM-LINES(1) ... INTO INPUT-PARM1 INPUT-PARM2 ECS-KEY COUNT IN ECS-KEY-LEN; with fewer than three words the third receiver is not reached and ECS-KEY-LEN stays 0, so only ECS-KEY(1:ECS-KEY-LEN) of the path is ever sent",
+   "tried": [
+    "get-again"
+   ]
+  },
+  {
+   "id": "2f708e6b51",
+   "op": "DEL",
+   "line": 302,
+   "before": "f7_BODY_DATA_LEN = 0L;",
+   "after": "/* f7_BODY_DATA_LEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "BODY-DATA-LEN's initial cached 0 removed: A2000 MOVEs 1 to it before the body STRING, its first use, and nothing reads it earlier in the task",
+   "tried": [
+    "get-again"
    ]
   },
   {
@@ -1637,6 +1733,31 @@
    "reason": "Clearing EIBRESP2 after CICS RECEIVE; EIBRESP2 is only read in error reporting path skipped on NORMAL"
   },
   {
+   "id": "22c8600e1e",
+   "op": "DEL",
+   "line": 462,
+   "before": "f4_ECS_KEY_LEN = 0L;",
+   "after": "/* f4_ECS_KEY_LEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "MOVE ZEROS TO ECS-KEY-LEN removed: the cached value is still 0 there (initialState sets 0, the image is zero, nothing writes it before A2000), and the COUNT IN store overwrites it whenever ECS-KEY is reached; A2000 (PERFORMed once per task) runs MOVE ZEROS TO ECS-KEY-LEN then UNSTRING TERM-LINES(1) ... INTO INPUT-PARM1 INPUT-PARM2 ECS-KEY COUNT IN ECS-KEY-LEN; with fewer than three words the third receiver is not reached and ECS-KEY-LEN stays 0, so only ECS-KEY(1:ECS-KEY-LEN) of the path is ever sent",
+   "tried": [
+    "get-again"
+   ]
+  },
+  {
+   "id": "c74be19d90",
+   "op": "CON",
+   "line": 464,
+   "before": "Cobol.unstring(f22_TERM_LINES.at(1, 80), null, null, java.util.List.of(Cobol.Delim.of(\" \", true, CS)), CS, Cobol.Into.of(f19_INPUT_PARM1), Cobol.Into.of(f20_INPUT_PARM2), Cobol.Into.of(pack_f3_ECS_KEY()).countIn(pack_f4_ECS_KEY_LEN()));",
+   "after": "Cobol.unstring(f22_TERM_LINES.at(1, 81), null, null, java.util.List.of(Cobol.Delim.of(\" \", true, CS)), CS, Cobol.Into.of(f19_INPUT_PARM1), Cobol.Into.of(f20_INPUT_PARM2), Cobol.Into.of(pack_f3_ECS_KEY()).countIn(pack_f4_ECS_KEY_LEN()));",
+   "verdict": "equivalent",
+   "reason": "TERM-LINES.at(1, 80) to at(1, 81): Field.at(index, stride) puts element 1 at offset 0 whatever the stride, so UNSTRING reads the same 80 bytes (attacked with a PUT whose line 2 starts in column 1: survived)",
+   "tried": [
+    "get-again",
+    "put-no-key-body-in-column-one"
+   ]
+  },
+  {
    "id": "714215e78c",
    "op": "CON",
    "line": 465,
@@ -1728,6 +1849,18 @@
    "tried": [
     "attack-web-open-notfnd-put-lines",
     "fault-web-open-ioerr-put-lines"
+   ]
+  },
+  {
+   "id": "8050cc3ffa",
+   "op": "CON",
+   "line": 507,
+   "before": "f7_BODY_DATA_LEN = Cobol.binaryNative(BigDecimal.valueOf(f7_BODY_DATA_LEN).subtract(t2), 9, false, false, CS);",
+   "after": "f7_BODY_DATA_LEN = Cobol.binaryNative(BigDecimal.valueOf(f7_BODY_DATA_LEN).subtract(t2), 10, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "SUBTRACT 1 FROM BODY-DATA-LEN truncated to 10 digits instead of 9: BODY-DATA-LEN is a STRING pointer into the 3000-byte BODY-DATA, at most 3001, far below either limit",
+   "tried": [
+    "get-again"
    ]
   },
   {
@@ -1929,6 +2062,18 @@
    "after": "/* Cobol.move(BigDecimal.valueOf(3000), f9_ECS_DATA_LEN, CS); */",
    "verdict": "equivalent",
    "reason": "f9_ECS_DATA_LEN is overwritten by WEB CONVERSE toLength before any read."
+  },
+  {
+   "id": "c5856e92b3",
+   "op": "CON",
+   "line": 584,
+   "before": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(f6_BODY_DATA, CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, Cobol.text(f6_BODY_DATA, CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "WEB CONVERSE QUERYLENGTH 0 to 1: the command has no QUERYSTRING (the query argument is null), and webConverse reads QUERYLENGTH only with a query",
+   "tried": [
+    "get-again"
+   ]
   },
   {
    "id": "010fb806fb",
@@ -2373,6 +2518,18 @@
    "after": "Cobol.move(\"Command successfully processed.\", f22_TERM_LINES.at(1, 81), CS);",
    "verdict": "equivalent",
    "reason": "Moving into 80-byte vs 81-byte field: text is 31 bytes, so both pad to the field width identically."
+  },
+  {
+   "id": "e35726b143",
+   "op": "DEL",
+   "line": 751,
+   "before": "f7_BODY_DATA_LEN = 0L;",
+   "after": "/* f7_BODY_DATA_LEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "MOVE ZEROS TO BODY-DATA-LEN in the GET response loop removed: the UNSTRING ECS-DATA(I:) ... COUNT IN BODY-DATA-LEN that follows always reaches its one receiver (I < 3000, so the source is never empty) and stores the count over it",
+   "tried": [
+    "get-again"
+   ]
   },
   {
    "id": "f6dd3551f7",

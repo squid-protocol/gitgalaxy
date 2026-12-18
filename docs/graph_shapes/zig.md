@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10708: CALL-ZIG-016, CALL-ZIG-017 (`call:selector+in-test`, `call:name`) (8.8% of its calls, score 0.026)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) (24.5% of its calls, score 0.019)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) (24.5% of its calls, score 0.018)
 - calls: #10710: CALL-ZIG-008 (`call:chained+in-function`) (5.3% of its calls, score 0.016)
 - imports: #10715: IMP-ZIG-012 (`import:cinclude`) (0.9% of its imports, score 0.003)
 - calls: #10711: CALL-ZIG-004 (`call:import-member+in-function`) (0.4% of its calls, score 0.001)
@@ -27,7 +27,6 @@
 | `call:chained+in-function` | 12,027 | 23 | Known gap | CALL-ZIG-008 |
 | `call:name` | 8,360 | 18 | Known gap | CALL-ZIG-017 |
 | `call:import-member+in-function` | 379 | 13 | Known gap | CALL-ZIG-004 |
-| `call:at-call+in-function` | 253 | 13 | Known gap | CALL-ZIG-020 |
 | `import:cinclude` | 189 | 11 | Known gap | IMP-ZIG-012 |
 
 ## Most-written untested shapes (most repositories first)

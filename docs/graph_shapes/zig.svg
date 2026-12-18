@@ -24,10 +24,10 @@
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
 <text class="head" x="20" y="96">Calls: 81 shapes, 915,319 uses. Supported 62.9%, partly 0.0%, known gap 10.0%, untested 27.1%</text>
-<rect x="64.0" y="104.0" width="559.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 575,748 of 915,319 uses (62.9%), 9 shapes</title></rect>
+<rect x="64.0" y="104.0" width="559.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 576,001 of 915,319 uses (62.9%), 10 shapes</title></rect>
 <text class="seg" x="68.0" y="116.0">62.9%</text>
-<rect x="625.1" y="104.0" width="87.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 91,791 of 915,319 uses (10.0%), 5 shapes</title></rect>
-<text class="seg" x="629.1" y="116.0">10.0%</text>
+<rect x="625.3" y="104.0" width="87.2" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 91,538 of 915,319 uses (10.0%), 4 shapes</title></rect>
+<text class="seg" x="629.3" y="116.0">10.0%</text>
 <rect x="714.5" y="104.0" width="239.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 247,780 of 915,319 uses (27.1%), 67 shapes</title></rect>
 <text class="small" x="718.5" y="116.0">27.1%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
@@ -79,7 +79,7 @@
 <rect x="420.8" y="217.5" width="9.2" height="64.5" rx="2" fill="#e5534b"><title>call:import-member+in-function: 379 uses in 13 repos (receiver-qualified-call); Known gap; CALL-ZIG-004</title></rect>
 <rect x="431.9" y="218.4" width="9.2" height="63.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:builtin+in-test+multiline: 351 uses in 4 repos (bare-name-call); Untested</title></rect>
 <rect x="443.1" y="219.4" width="9.2" height="62.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained: 319 uses in 15 repos (chained-call); Untested</title></rect>
-<rect x="454.2" y="221.9" width="9.2" height="60.1" rx="2" fill="#e5534b"><title>call:at-call+in-function: 253 uses in 13 repos (other-call-shape); Known gap; CALL-ZIG-020</title></rect>
+<rect x="454.2" y="221.9" width="9.2" height="60.1" rx="2" fill="#4f9be8"><title>call:at-call+in-function: 253 uses in 13 repos (other-call-shape); Supported; CALL-ZIG-020, CALL-ZIG-027, CALL-ZIG-028</title></rect>
 <rect x="465.4" y="222.4" width="9.2" height="59.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-function+index: 241 uses in 8 repos (bare-name-call); Untested</title></rect>
 <rect x="476.6" y="229.9" width="9.2" height="52.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-function+multiline: 121 uses in 6 repos (bare-name-call); Untested</title></rect>
 <rect x="487.7" y="230.5" width="9.2" height="51.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-test+index: 115 uses in 7 repos (bare-name-call); Untested</title></rect>

@@ -9,7 +9,7 @@ Every open gap and untested shape, ranked by language popularity first and then 
 - **fix** slices are one engine-fix issue's known gap cases in one language. **probe** slices write catalog cases for a language's most-written untested shapes, scored at the rate tested shapes turned out to be gaps (an untested shape may already work).
 - Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0; one repository counts for at most 200 uses of a shape.
 
-Total on the table: 3.40 points of known gaps and 0.505 points of expected gaps behind untested shapes.
+Total on the table: 3.40 points of known gaps and 0.504 points of expected gaps behind untested shapes.
 
 ## The next 60 slices
 
@@ -45,7 +45,7 @@ Total on the table: 3.40 points of known gaps and 0.505 points of expected gaps 
 | 28 | 0.026 | 8.8% | 90% | zig | calls | #10708: CALL-ZIG-016, CALL-ZIG-017 (`call:selector+in-test`, `call:name`) |
 | 29 | 0.020 | 15.6% | 90% | rust | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) |
 | 30 | 0.020 | 2.9% | 91% | shell | calls | #10709: CALL-SH-008, CALL-SH-024 (`call:name+in-backtick`, `call:name+in-heredoc`) |
-| 31 | 0.019 | 24.5% | 91% | zig | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) |
+| 31 | 0.018 | 24.5% | 91% | zig | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) |
 | 32 | 0.017 | 1.3% | 92% | dart | calls | #10707: CALL-DART-006 (`call:super+in-function`) |
 | 33 | 0.017 | 1.3% | 92% | dart | calls | #10713: CALL-DART-003 (`call:selector+in-function`) |
 | 34 | 0.017 | 16.8% | 93% | go | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-func`, `call:selector+in-defer+in-func`, `call:selector+in-func+multiline` and 2 more) |
@@ -67,9 +67,9 @@ Total on the table: 3.40 points of known gaps and 0.505 points of expected gaps 
 | 50 | 0.006 | 15.9% | 97% | scheme | calls | #10708: CALL-SC-004 (`call:name`) |
 | 51 | 0.006 | 1.2% | 97% | perl | imports | #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) |
 | 52 | 0.006 | 3.9% | 97% | python | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+await`, `call:attribute+await+multiline`, `call:name+await+multiline` and 2 more) |
-| 53 | 0.005 | 16.5% | 97% | groovy | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:method+dotted+in-closure`, `call:method+chained+in-closure`, `call:constructor+in-closure` and 2 more) |
-| 54 | 0.005 | 22.7% | 98% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) |
-| 55 | 0.005 | 37.2% | 98% | shell | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) |
+| 53 | 0.005 | 16.5% | 98% | groovy | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:method+dotted+in-closure`, `call:method+chained+in-closure`, `call:constructor+in-closure` and 2 more) |
+| 54 | 0.005 | 37.2% | 98% | shell | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) |
+| 55 | 0.005 | 22.7% | 98% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) |
 | 56 | 0.005 | 2.7% | 98% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
 | 57 | 0.004 | 50.0% | 98% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
 | 58 | 0.004 | 15.4% | 98% | haskell | imports | #10715: IMP-HS-015 (`import:module`) |
@@ -89,7 +89,7 @@ Total on the table: 3.40 points of known gaps and 0.505 points of expected gaps 
 | groovy | 0.95% | 0.146 | 0.006 |
 | c | 16.98% | 0.125 | 0.017 |
 | python | 9.15% | 0.134 | 0.006 |
-| zig | 0.59% | 0.046 | 0.019 |
+| zig | 0.59% | 0.045 | 0.019 |
 | go | 3.00% | 0.030 | 0.019 |
 | swift | 1.49% | 0.030 | 0.007 |
 | matlab | 0.57% | 0.036 | 0.001 |

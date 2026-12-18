@@ -114,6 +114,54 @@
    ]
   },
   {
+   "id": "ec53f787e8",
+   "op": "LIT",
+   "line": 323,
+   "before": "java.util.Map.entry(\"8000-TERMINATION\", 9),",
+   "after": "java.util.Map.entry(\"X000-TERMINATION\", 9),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "9152c3b67d",
+   "op": "LIT",
+   "line": 325,
+   "before": "java.util.Map.entry(\"4100-PUT-REPLY\", 7),",
+   "after": "java.util.Map.entry(\"X100-PUT-REPLY\", 7),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "29f654de60",
+   "op": "LIT",
+   "line": 327,
+   "before": "java.util.Map.entry(\"3000-GET-REQUEST\", 5),",
+   "after": "java.util.Map.entry(\"X000-GET-REQUEST\", 5),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "09ee8605d4",
+   "op": "CON",
+   "line": 329,
+   "before": "java.util.Map.entry(\"2100-OPEN-ERROR-QUEUE\", 3),",
+   "after": "java.util.Map.entry(\"2100-OPEN-ERROR-QUEUE\", 4),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "b4b3866d78",
    "op": "DEL",
    "line": 372,
@@ -562,6 +610,18 @@
    "reason": "f37_MQ_APPL_REASON_CODE at line 756 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 759 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f8dfe20b3d",
+   "op": "ROR",
+   "line": 813,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {

@@ -96,6 +96,42 @@
    ]
   },
   {
+   "id": "39eee20b1f",
+   "op": "LIT",
+   "line": 373,
+   "before": "java.util.Map.entry(\"4000-PROCESS-REQUEST-REPLY\", 6),",
+   "after": "java.util.Map.entry(\"X000-PROCESS-REQUEST-REPLY\", 6),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7f7ca56a34",
+   "op": "LIT",
+   "line": 376,
+   "before": "java.util.Map.entry(\"2100-OPEN-ERROR-QUEUE\", 3),",
+   "after": "java.util.Map.entry(\"X100-OPEN-ERROR-QUEUE\", 3),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "6d96426041",
+   "op": "LIT",
+   "line": 378,
+   "before": "java.util.Map.entry(\"2300-OPEN-INPUT-QUEUE\", 1),",
+   "after": "java.util.Map.entry(\"X300-OPEN-INPUT-QUEUE\", 1),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "b18107f0d5",
    "op": "DEL",
    "line": 439,
@@ -369,6 +405,18 @@
    "reason": "f248_EIBRESP2 at line 710 is unconditionally overwritten by f248_EIBRESP2 at line 713 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9217866691",
+   "op": "ROR",
+   "line": 865,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {

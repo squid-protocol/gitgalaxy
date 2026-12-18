@@ -1849,3 +1849,12 @@ def test_caback_binding_deleted_is_settled_while_the_linkage_area_is_unwritten_9
     assert not _unbound(nameless.replace(_BIND, _BIND + "\n        fill(s_DFHCOMMAREA);"))
     second = _DFHCA_BOUND.replace(_BIND, _BIND + "\n        caBack = this::copy;")
     assert not _unbound(second)
+
+
+def test_a_paragraph_ending_in_a_perform_of_a_throwing_paragraph_throws():
+    lines = ["    private int p0() {", "        perform(9, 9);", "        return 1;", "    }"]
+    assert sa._paragraph_kind(lines, 1, 4) == "falls"
+    assert sa._paragraph_kind(lines, 1, 4, frozenset({9})) == "throws"
+    assert sa._paragraph_kind(lines, 1, 4, frozenset({8})) == "falls"
+    lines[1] = "        perform(8, 9);"  # a THRU range is not one paragraph
+    assert sa._paragraph_kind(lines, 1, 4, frozenset({9})) == "falls"

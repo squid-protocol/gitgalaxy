@@ -261,7 +261,7 @@
    "carddemo-cobtupdt": [
     9,
     9,
-    16,
+    17,
     20
    ],
    "carddemo-cobtupdt-generated": [
@@ -1203,6 +1203,12 @@
    "cruc-gt-web-extract-scheme-type": [
     1,
     1,
+    6,
+    6
+   ],
+   "cruc-gt-web-formfield": [
+    2,
+    2,
     6,
     6
    ],
@@ -2166,6 +2172,12 @@
     4,
     4
    ],
+   "health-hcp1bu01": [
+    4,
+    4,
+    5,
+    8
+   ],
    "health-hcp1pl01": [
     11,
     11,
@@ -2794,10 +2806,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "2e3e536cca67503130e72e0cd66005548bfe72fa",
+   "sha": "bc924c1c000c79551fe6deb363861c12b5a459b9",
    "translator": {
-    "files": 225,
-    "sha256": "325db42c9caf0fbd37ec603f41a6a8a0263ab02980b871af41dbcfb6b679eb00"
+    "files": 226,
+    "sha256": "a8846725d3c8e022c5919535b7e9b28dde1cb1e866e3f16712785a85c7a681df"
    }
   },
   "sweeps": {}
@@ -5228,8 +5240,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 2e3e536cca67503130e72e0cd66005548bfe72fa",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 2e3e536cca67503130e72e0cd66005548bfe72fa",
+   "python tests/tools/cics_census.py survey --baseline --sha bc924c1c000c79551fe6deb363861c12b5a459b9",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha bc924c1c000c79551fe6deb363861c12b5a459b9",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -5250,13 +5262,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "2e3e536cca67503130e72e0cd66005548bfe72fa",
+   "sha": "bc924c1c000c79551fe6deb363861c12b5a459b9",
    "translator": {
-    "files": 225,
-    "sha256": "325db42c9caf0fbd37ec603f41a6a8a0263ab02980b871af41dbcfb6b679eb00"
+    "files": 226,
+    "sha256": "a8846725d3c8e022c5919535b7e9b28dde1cb1e866e3f16712785a85c7a681df"
    }
   },
-  "translator_commit": "2e3e536cca67503130e72e0cd66005548bfe72fa",
+  "translator_commit": "bc924c1c000c79551fe6deb363861c12b5a459b9",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5299,6 +5311,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "325db42c9caf0fbd37ec603f41a6a8a0263ab02980b871af41dbcfb6b679eb00"
+  "fingerprint": "a8846725d3c8e022c5919535b7e9b28dde1cb1e866e3f16712785a85c7a681df"
  }
 }

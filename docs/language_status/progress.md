@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `6e98bd488` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `93836aa7f` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -46,7 +46,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 
 | Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 55 | 14 | 4 | 37 | 2 | 4 | 43/55 no hole, 55/55 flow | 31 | not measured | not measured |
+| `aws-mainframe-modernization-carddemo` | 55 | 14 | 4 | 37 | 0 | 6 | 45/55 no hole, 55/55 flow | 31 | not measured | not measured |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
 | `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 1 | 1 | 1/46 no hole, 41/46 flow | 0 | not measured | not measured |
 | `cics-genapp` | 29 | 27 | 0 | 2 | 2 | 0 | 0/29 no hole, 29/29 flow | 0 | not measured | not measured |
@@ -129,7 +129,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 214 rules measured. Register of named limits: 166 entries, 75 refuse by name.
+z/OS: 0 of 214 rules measured. Register of named limits: 167 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -161,8 +161,18 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-not measured: no issues cache and no GITHUB_TOKEN.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-18T20:04:05Z.
+
+- `scope:core`: 19 open, 290 closed.
+- Milestone 28: 0 open, 51 closed.
+- Last 7 days: 16 opened, 10 closed, net -6 closed.
+- ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas
 
-not measured: no issues cache and no GITHUB_TOKEN.
+Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
+
+- `scope:frontier`: 2 found in the last 7 days, 238 in total (70 open, 168 closed).
+- Milestone 30 (Gap Atlas): 39 issues.
+- `scope:sweep`: 11 open, 130 closed.
+- `scope:infra`: 44 open, 579 closed.

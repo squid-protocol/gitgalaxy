@@ -201,6 +201,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X84 | CICS | EXEC CICS SOAPFAULT CREATE {CLIENT|SERVER|SENDER|RECEIVER} FAULTSTRING(area) [FAULTSTRLEN(n)] [DETAIL(area) DETAILLENGTH(n)] lowers onto CicsTask.soapfaultCreate and records a SOAPFAULT-CREATE event (NORMAL 0/0, or LENGERR 22/1 on a negative length). GnuCOBOL has no CICS web-service pipeline, so this model is ASSUMED (oracle-unbacked, queued for z/OS calibration on #6492). FAULTCODE / FAULTCODESTR / NATLANG / ROLE / FAULTACTOR / FROMCCSID and SOAPFAULT ADD / DELETE stay refused by name | ASSUMED | DBB MortgageApplication epscsmrd (SEND-SOAP-FAULT, line 276) and fixture tests/cobol_mainframe/test_det_cics_soapfault.py |
 | X85 | CICS | example-health-apis does not ship LGCMAREA; the translation survey takes cics-genapp's member for HCP1BU01 only, so the program is measured on the ladder | ASSUMED | — |
 | X86 | COBOL | An elementary 01 / 77 PIC N USAGE NATIONAL item (one UTF-16BE character) may be the receiver of MOVE SPACE or MOVE XML-NTEXT and the argument of FUNCTION DISPLAY-OF with no code page; every other use refuses by name. GnuCOBOL does not back national data or XML PARSE, so no L2+ claim | ASSUMED | no (fixture tests/cobol_mainframe/test_det_epscsmrd_holes_5106.py) |
+| X87 | JCL | a DFSRRC00 PARM=(ULU,DFSURGU0,dbd) step and a PGM=FTP step with no receive command end RC 0 and log what was not done | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_assumed_steps_11320.py) |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container) |
@@ -6755,6 +6756,19 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **What we assume.** (1) XML-NTEXT is always zero-length: `XmlParse` stops with a `Hole` on a character reference outside ASCII, the only thing that raises a national event for an alphanumeric document (X83), so `FUNCTION LENGTH (XML-NTEXT)` is 0 and a MOVE of it gives national spaces. (2) A character the record charset lacks is refused at run time (`UnsupportedOperationException`) instead of IBM's substitution character. (3) The record charset stands for the program's `CODEPAGE`.
 - **Status:** ASSUMED, **oracle-unbacked**. No L2+ claim rests on this entry.
 
+### X87. An IMS DFSURGU0 unload and a batch FTP step that only sends are not run: RC 0, nothing moved — ASSUMED
+- **What.** In a generated JCL job, `PGM=DFSRRC00,PARM=(ULU,DFSURGU0,<dbd>)` (the HD reorganization unload) and `PGM=FTP`
+  whose in-stream SYSIN holds no `GET`, `MGET`, `RECV`, `MRECV` or `APPEND` end RC 0 and log "not run". The unload's
+  DFSURGU1 data set is not written; nothing is sent to or received from a server. The FTP log never quotes the SYSIN
+  (it carries the logon). Any other utility, PARM, or an FTP step that receives a file is refused by name as before
+  (#11320, CardDemo DBPAUTP0 and FTPJCLS).
+- **Not proven.** No oracle runs IMS utilities or an FTP server. Assumed: the step ends RC 0 on z/OS (a failed logon,
+  an unreachable server or a missing database is not seen here), and no later step of the job reads the unload data
+  set (the model does not check this: the migrator must).
+- **IBM (document).** IMS Database Utilities, HD Reorganization Unload (DFSURGU0), DFSURGU1 as its output DD; z/OS
+  Communications Server IP User's Guide, FTP batch (`PGM=FTP`, SYSIN subcommands, PUT / GET).
+- **Declared difference.** z/OS unloads the database and transfers the file; the generated job does not.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -8937,4 +8951,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 166 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 167 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

@@ -47,7 +47,7 @@
 <text class="axis" x="60" y="156.4" text-anchor="end">1,000,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">10,000,000</text>
-<rect x="64.0" y="147.7" width="9.2" height="134.3" rx="2" fill="#2f6aa8"><title>call:selector+in-method: 1,847,969 uses in 59 repos (receiver-qualified-call); Partly supported; CALL-JV-002, CALL-JV-007, CALL-JV-018, CALL-JV-022, CALL-JV-023, CALL-JV-025, CALL-JV-027</title></rect>
+<rect x="64.0" y="147.7" width="9.2" height="134.3" rx="2" fill="#2f6aa8"><title>call:selector+in-method: 1,847,969 uses in 59 repos (receiver-qualified-call); Partly supported; CALL-JV-002, CALL-JV-007, CALL-JV-018, CALL-JV-022, CALL-JV-023, CALL-JV-025, CALL-JV-027, CALL-JV-028, CALL-JV-029</title></rect>
 <rect x="75.2" y="152.0" width="9.2" height="130.0" rx="2" fill="#2f6aa8"><title>call:name+in-method: 1,168,512 uses in 55 repos (bare-name-call); Partly supported; CALL-JV-001, CALL-JV-015, CALL-JV-016, CALL-JV-017</title></rect>
 <rect x="86.3" y="158.0" width="9.2" height="124.0" rx="2" fill="#2f6aa8"><title>call:chained+in-method: 611,088 uses in 51 repos (chained-call); Partly supported; CALL-JV-005, CALL-JV-024</title></rect>
 <rect x="97.5" y="164.7" width="9.2" height="117.3" rx="2" fill="#4f9be8"><title>call:new+in-method: 298,458 uses in 54 repos (constructor-call); Supported; CALL-JV-006</title></rect>

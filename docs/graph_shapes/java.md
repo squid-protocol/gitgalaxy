@@ -14,16 +14,16 @@
 ## Next in the priority order
 
 - imports: #10715: IMP-JV-003 (`import:decl+wildcard`) (19.3% of its imports, score 0.480)
+- calls: #10711: CALL-JV-024, CALL-JV-025, CALL-JV-027 (`call:selector+in-method`, `call:chained+in-method`) (3.8% of its calls, score 0.094)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-method`, `call:selector+in-method+multiline`, `call:new+in-method+multiline` and 2 more) (15.7% of its calls, score 0.071)
-- calls: #10711: CALL-JV-023, CALL-JV-024, CALL-JV-025, CALL-JV-027 (`call:selector+in-method`, `call:chained+in-method`) (2.7% of its calls, score 0.069)
 - calls: #10713: CALL-JV-017 (`call:name+in-method`) (1.9% of its calls, score 0.047)
-- calls: #10712: CALL-JV-022 (`call:selector+in-method`) (1.0% of its calls, score 0.025)
+- calls: #10710: CALL-JV-013 (`call:selector+in-method+type-args`) (0.4% of its calls, score 0.011)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:selector+in-method` | 1,847,969 | 59 | Partly supported | CALL-JV-002, CALL-JV-007, CALL-JV-018, CALL-JV-022, CALL-JV-023, CALL-JV-025, CALL-JV-027 |
+| `call:selector+in-method` | 1,847,969 | 59 | Partly supported | CALL-JV-002, CALL-JV-007, CALL-JV-018, CALL-JV-022, CALL-JV-023, CALL-JV-025, CALL-JV-027, CALL-JV-028, CALL-JV-029 |
 | `call:name+in-method` | 1,168,512 | 55 | Partly supported | CALL-JV-001, CALL-JV-015, CALL-JV-016, CALL-JV-017 |
 | `call:chained+in-method` | 611,088 | 51 | Partly supported | CALL-JV-005, CALL-JV-024 |
 | `import:decl+wildcard` | 4,413 | 36 | Known gap | IMP-JV-003 |

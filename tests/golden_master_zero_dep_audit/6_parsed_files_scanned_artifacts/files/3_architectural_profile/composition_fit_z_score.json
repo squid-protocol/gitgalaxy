@@ -3236,7 +3236,7 @@
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": 0.0,
-      "perl/ack3_tests/file-permission.t": 3.124
+      "perl/ack3_tests/file-permission.t": 3.117
     },
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": -1.069,
@@ -3251,24 +3251,24 @@
       "perl/exiftool/Makefile.PL": -0.609,
       "perl/exiftool/README": 0.0,
       "perl/exiftool/RandomAccess.pm": 0.798,
-      "perl/exiftool/exiftool": 0.209
+      "perl/exiftool/exiftool": 0.2
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": -0.247,
       "perl/mojo/Makefile.PL": -0.609,
       "perl/mojo/Promise.pm": 0.449,
-      "perl/mojo/Template.pm": -1.152,
+      "perl/mojo/Template.pm": -1.162,
       "perl/mojo/WebSocket.pm": -0.006
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": -0.473,
+      "perl/spamassassin/AsyncLoop.pm": -0.512,
       "perl/spamassassin/Bayes.pm": -0.177,
       "perl/spamassassin/HTML.pm": 0.956,
-      "perl/spamassassin/Makefile.PL": 0.971,
+      "perl/spamassassin/Makefile.PL": 0.949,
       "perl/spamassassin/Message.pm": 0.197,
-      "perl/spamassassin/Parser.pm": 0.833,
-      "perl/spamassassin/PerMsgStatus.pm": -1.025,
-      "perl/spamassassin/SpamAssassin.pm": -0.418
+      "perl/spamassassin/Parser.pm": 0.737,
+      "perl/spamassassin/PerMsgStatus.pm": -1.053,
+      "perl/spamassassin/SpamAssassin.pm": -0.429
     },
     "php": {
       "php/SOURCES.md": 0.0

@@ -147,10 +147,8 @@ id = "IMP-PL-013"
 kind = "import"
 title = "an import written in a string"
 decoy = "string"
-status = "gap"
-issue = 10717
+status = "supported"
 expect = []
-observed = ["main.pl -> lib/Helper.pm"]
 [case.files]
 "main.pl" = "my $s = \"use Helper;\";\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"

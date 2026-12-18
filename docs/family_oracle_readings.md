@@ -264,6 +264,24 @@ What differs:
 - **Groovy has no oracle**: the language pack's grammar parses a class or method as a generic `command` node, so no node
   type names a declaration (stated absence, like Lua's `class_start`). Scheme / Racket `define` binds a value as often as a function.
 
+## `class_start` and `func_start`: Ada (#11125)
+
+Same oracle, one more language from `EXTRA_PARSERS` (`.adb`, `.ads`, `.ada`); the engine rule is never read. Cells are on the pinned
+language-crucible v1.9.0 (49 matched files).
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Ada | Types: the object-oriented ones: a `tagged` record, a record extension (`is new A with ...`), an `interface`, and the private views (`is tagged private`, `is new A with private`). A plain record, an enumeration, a scalar `new Integer`, a `range` and a task type are data types and are not counted. Functions: a `procedure` / `function` body, and an expression function; a spec, a `null` or `abstract` procedure and a generic instantiation have no body | class_start 1.0 / 0.462; func_start 0.993 / 1.0 |
+
+What differs:
+
+- **Ada `class_start` recall 0.462 (6 of 13)** is a miss, traced to `languages/ada.py` `class_start`: the pattern needs `type NAME is`
+  and cannot see a discriminant part, so `type Root (<>) is tagged private;` and `type State (Name_Len : Natural) is new Dependency (Name_Len) with record`
+  are not counted. The 7 missed declarations are all of that shape. Not fixed in this slice (an engine change moves the Ada golden).
+  The engine also has no reading for `interface` types; the crucible has none.
+- Stated absences, no oracle: **HCL, CSS, Dockerfile, Makefile and Batch** have a `class_start` or `func_start` rule but their grammar
+  nodes declare no type or function (a block, a selector, a build stage, a rule target, a label). Groovy and Scheme are stated above.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

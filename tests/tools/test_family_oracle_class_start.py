@@ -19,6 +19,23 @@ import family_validity_chart as fvc  # noqa: E402
 
 # (language, source, declarations). Each zero row is an exclusion the reading states.
 CASES = [
+    (
+        "ada",
+        (
+            "package P is\n type A is abstract tagged limited record x: Integer; end record;\n"
+            " type D is new A with record y: Integer; end record;\n type I is interface;\n"
+            " type J is interface and I;\n type T is tagged private;\n type U is new A with private;\nend P;\n"
+        ),
+        6,
+    ),
+    (
+        "ada",
+        (
+            "package P is\n type R is record x: Integer; end record;\n type E is (A, B);\n type N is new Integer;\n"
+            " type K is range 1 .. 9;\n task type Tk;\nend P;\n"
+        ),
+        0,
+    ),
     ("matlab", "classdef A < handle\n  methods\n    function f(o)\n    end\n  end\nend\n", 1),
     ("matlab", "function y = top(a)\n  y = a;\nend\n", 0),
     (
@@ -245,3 +262,9 @@ def test_groovy_and_tcl_have_no_class_oracle():
     """Groovy's pack grammar parses only generic commands (a class is a `command`), Tcl has no type declaration."""
     assert "groovy" not in fod.LANGUAGES
     assert "tcl" not in fod.LANGUAGES
+
+
+def test_stated_absences_have_no_class_oracle():
+    """HCL, CSS, Dockerfile, Makefile and Batch have a rule but no grammar node that declares a type (#11125)."""
+    for lang in ("hcl", "css", "dockerfile", "makefile", "batch"):
+        assert lang not in fod.LANGUAGES

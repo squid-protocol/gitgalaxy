@@ -67,8 +67,16 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     "rust": frozenset({"struct_item", "enum_item", "union_item", "trait_item"}),
     "php": frozenset({"class_declaration", "interface_declaration", "trait_declaration", "enum_declaration"}),
     "go": frozenset({"type_spec"}),
+    # Swift: one node for class, struct, enum and actor; an `extension` shares it and is told apart by its name (below)
+    "swift": frozenset({"class_declaration", "protocol_declaration"}),
+    "ruby": frozenset({"class", "module"}),
+    "scala": frozenset({"class_definition", "object_definition", "trait_definition", "enum_definition"}),
+    "dart": frozenset({"class_definition", "enum_declaration", "mixin_declaration"}),
 }
 LANGUAGES = ("python", *NODE_TYPES)
+# Lua has a `class_start` rule but no declaration form: a table assigned to a name is a naming habit, not a grammar node
+# (#11122, stated absence of an oracle). It has a `func_start` oracle.
+FUNC_LANGUAGES = (*LANGUAGES, "lua")
 
 FUNC_FAMILY = "func_start"
 FUNC_COLUMN = "struct_func_start"
@@ -99,7 +107,35 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     "rust": frozenset({"function_item"}),
     "php": frozenset({"function_definition", "method_declaration"}),
     "go": frozenset({"function_declaration", "method_declaration"}),
+    "swift": frozenset({"function_declaration", "init_declaration", "deinit_declaration"}),
+    "ruby": frozenset({"method", "singleton_method"}),
+    "scala": frozenset({"function_definition"}),
+    # Dart: a signature node and its body (`function_body`) are siblings; see _dart_signature_has_body
+    "dart": frozenset(
+        {
+            "function_signature",
+            "getter_signature",
+            "setter_signature",
+            "constructor_signature",
+            "factory_constructor_signature",
+            "operator_signature",
+        }
+    ),
+    "lua": frozenset({"function_declaration"}),
 }
+
+
+def languages(family: str) -> tuple[str, ...]:
+    """The languages `family` has a parser reading for."""
+    return LANGUAGES if family == FAMILY else FUNC_LANGUAGES
+
+
+def _dart_signature_has_body(node) -> bool:
+    anchor = node.parent if node.parent is not None and node.parent.type == "method_signature" else node
+    nxt = anchor.next_named_sibling
+    while nxt is not None and nxt.type in ("comment", "documentation_comment"):
+        nxt = nxt.next_named_sibling
+    return nxt is not None and nxt.type == "function_body"
 
 
 def _declares(node, lang: str) -> bool:
@@ -113,6 +149,9 @@ def _declares(node, lang: str) -> bool:
         return node.parent is not None and node.parent.type == "type_definition"  # `typedef struct {...} Name;`
     if lang in ("javascript", "typescript") and node.type == "class":
         return node.child_by_field_name("name") is not None
+    if lang == "swift" and node.type == "class_declaration":  # `extension Foo {}` names an existing type: no new type
+        name = node.child_by_field_name("name")
+        return name is not None and name.type == "type_identifier"
     if lang == "go":
         kind = node.child_by_field_name("type")
         return kind is not None and kind.type in ("struct_type", "interface_type")
@@ -124,6 +163,10 @@ def _opens_a_function(node, lang: str) -> bool:
         return False
     if node.type in _JS_CLOSURES:
         return node.child_by_field_name("name") is not None or bool(family_oracle_ts._assigned_name(node)[0])
+    if lang == "dart":
+        return _dart_signature_has_body(node)
+    if lang in ("lua", "ruby"):  # the body is the node itself (`def f; end` has no `body` field when empty)
+        return True
     if lang == "kotlin":  # the grammar has no `body` field
         opener = "function_body" if node.type == "function_declaration" else "{"
         return any(c.type == opener for c in node.children)

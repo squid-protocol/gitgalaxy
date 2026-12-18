@@ -93,7 +93,7 @@ def sweep(db: Path, data: Path, baseline: Path | None, family: str | None = None
     jobs += [
         (f"{lang} {name}", lang, functools.partial(declarations.score, family=name), f"files ({name})")
         for name in ([family] if family else declarations.FAMILIES)
-        for lang in declarations.LANGUAGES
+        for lang in declarations.languages(name)
     ]
     results = {}
     for key, lang, scorer, what in jobs:

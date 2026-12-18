@@ -135,6 +135,31 @@ Bodiless signatures are a judgement call, not an established engine defect: the 
 block" and that rules anchor "method signatures". This reading takes the first; it decides the Kotlin and TypeScript
 `over-counts` cells, so settle it before changing either rule. No oracle reading was changed to fit a measured figure.
 
+## `class_start` and `func_start`: Swift, Ruby, Scala, Dart and Lua (#11122)
+
+The two per-file oracles now read five more languages (grammar node types only; the engine's rules are not read).
+Lua has a `func_start` oracle and no `class_start` one: its rule matches a table assigned to a capitalised name, a naming
+habit with no declaration node, so that cell stays unmeasured (a stated absence of an oracle, not of the signal).
+
+| language | reading added | cell on the pinned crucible (v1.9.0) |
+|---|---|---|
+| Swift | `class_declaration` (class, struct, enum, actor) and `protocol_declaration`, **not** an `extension` (it names an existing type). Functions: `func`, `init`, `deinit` with a body; protocol requirements are not counted | class_start: recall 1.0, precision 0.49 (`over-counts`); func_start: 0.986 / 0.967 |
+| Ruby | `class` and `module` (a module is Ruby's mixin type, read like a trait); `class << self` and `Class.new` are not. Functions: `def` and `def self.x` | class_start 1.0 / 0.933; func_start 0.982 / 1.0 |
+| Scala | `class`, `object`, `trait`, `enum` definitions. Functions: `def` with a body; abstract `def` is not counted | class_start 0.982 / 1.0; func_start 1.0 / 0.988 |
+| Dart | `class`, `enum`, `mixin`; a named `extension` is not a type. Functions: a function, getter, setter, constructor, factory or operator signature **followed by a body** (the grammar keeps the two as siblings) | class_start 1.0 / 0.996; func_start 1.0 / 0.837 |
+| Lua | `function name()` and `local function name()` (also `function t.m()`); a function bound with `local f = function` is not read | func_start 1.0 / 0.98 |
+
+What differs, read against the source:
+
+- **Swift `class_start` (0.49)**: the engine counts `extension X {` as a declaration. The measured surplus is 106 and the
+  crucible holds 106 extension lines, so every surplus hit is an extension. Whether an extension is a named-type declaration
+  is a reading for the owner: the contract says "named type", and an extension adds to one. The oracle follows the contract;
+  the rule was not changed. Dart's engine rule also lists `extension` (0.996 there, because Dart code rarely declares them).
+- **Dart `func_start` (0.837)**: the engine over-counts in the Flutter framework files (the largest surplus is
+  `framework.dart`, 331 against 253), probably the same bodiless-signature reading (not traced to the line) as C#, Kotlin and TypeScript above (abstract
+  members and `;`-terminated getters). Settle that reading before changing the rule.
+- **Ruby `class_start` (0.933)**: the surplus is 8 declarations over 112; its cause was not traced here.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

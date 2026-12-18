@@ -110,6 +110,15 @@ IMS_UTILITIES = {
     "DFSUDMP0": "takes an image copy of a database",
     "DFSURDB0": "recovers a database",
 }
+# #11320 (register X87, ASSUMED): two steps with no oracle are modelled as "ends RC 0, moves nothing, the log says so" (the
+# SDSF shape, X79). DFSURGU0 under a DFSRRC00 `ULU` region (the HD unload; its DFSURGU1 output is not written) and the
+# batch FTP client (nothing is sent or received).
+_IMS_UNLOAD_PARM = re.compile(r"\(?\s*ULU\s*,\s*DFSURGU0\s*,\s*[A-Z0-9$@#]{1,8}\s*\)?", re.I)
+_FTP_RECEIVE = re.compile(r"^\s*(?:GET|MGET|RECV|MRECV|APPEND)\b", re.I | re.M)
+_ASSUMED_NOTE = {
+    "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
+    "FTP": "FTP not run (ASSUMED, X87): nothing was sent or received",
+}
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
@@ -165,6 +174,7 @@ class Step:
     )
     operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
     dsntiaul: str | None = None  # #10497: the SYSIN of a DSNTIAUL unload the model runs (cobolrt/job/Dsntiaul.java)
+    assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
 
     @property
     def hole_kind(self) -> str:
@@ -537,6 +547,7 @@ class BatchForge:
                 if not st.refused and (unit, s["ordinal"], st.proc_step) in self.sysin_symbolic:
                     st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
+                self._assume(unit, s["ordinal"], st)
                 st.concat_refused = self._concat_refusal(st)
                 if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
                     st.symbol_refused = self._symbol_refusal(st, ps.get("parm"))
@@ -620,7 +631,9 @@ class BatchForge:
         # #10492: every step a utility the forge models (no runner but a modelled DSNTIAUL unload, #10497, no TSO
         # commands, no unknown program)
         modelled = kind == "utility" and all(
-            (st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only) or st.dsntiaul is not None
+            (st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only)
+            or st.dsntiaul is not None
+            or bool(st.assumed)
             for st in steps
         )
         return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),
@@ -912,6 +925,20 @@ class BatchForge:
             return f"runs {reg.program} in its PARM, not {st.program}"
         st.parm = None
         return None
+
+    def _assume(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload or an FTP step that receives
+        nothing; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
+        if st.key or st.program not in _ASSUMED_NOTE or st.symbol_refused:
+            return
+        if st.program == "DFSURGU0":
+            if st.runner != "DFSRRC00" or not _IMS_UNLOAD_PARM.fullmatch(st.parm or ""):
+                return
+            st.refused = None
+            st.parm = None
+        elif any(_FTP_RECEIVE.search(body) for body in self._deck(unit, ordinal, st, "SYSIN")):
+            return  # a GET would write a data set the model does not fill
+        st.assumed = _ASSUMED_NOTE[st.program]
 
     def _sysin_member(self, st: Step, dd: str = "SYSIN") -> str | None:
         """#8886: the text of a SYSIN that is a member of a control-statement library the caller supplied
@@ -1525,6 +1552,8 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: {todo}"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
+        if st.assumed:
+            return None
         if p in IMS_UTILITIES and not st.key:  # before the runner's refusal: the DL/I region model refuses ULU / UDR
             return (f"TODO: {st.jcl} runs {p}, an IMS utility that {IMS_UTILITIES[p]} (not modelled) "
                     "-- not run: an IMS database utility step")  # fmt: skip
@@ -1633,6 +1662,8 @@ class BatchForge:
         if st.program in SDSF and st.operator_commands and not st.refused:
             why = f"SDSF: not issued, no CICS region here: {'; '.join(st.operator_commands)}"
             return f"steps.ended({head}, 0, {_jstr(why)})"
+        if st.assumed:  # #11320: no data effect, RC 0 and the log says what was not done (register X87)
+            return f"steps.ended({head}, 0, {_jstr(st.assumed)})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
         if st.dsntiaul is not None:  # #10497: the model refused every other shape; PARMS is 'SQL'

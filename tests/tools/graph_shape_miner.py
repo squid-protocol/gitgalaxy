@@ -51,6 +51,25 @@ class Shape(NamedTuple):
     line: int
     span: tuple[int, int] | None = None  # bytes of the call node, to pair it with a tags.scm reference
     anchor: tuple[int, int] | None = None  # bytes of an import or decorator node, to pair it with its token
+    callee: str = ""  # the called name and its binding kind (call_kind.py, #11136); filled by with_call_kinds
+    kind: str = ""
+
+
+def with_call_kinds(lang: str, source: bytes, shapes: list[Shape]) -> list[Shape]:
+    """`shapes` with `callee` and `kind` set on each call shape whose span is a call site `call_kind` classifies.
+
+    The shape key, family and every other field are untouched. A language `call_kind` does not cover, or a shape with
+    no matching site, keeps the empty defaults."""
+    import call_kind
+
+    if lang not in call_kind.LANGUAGES:
+        return shapes
+    sites = {site.span: site for site in call_kind.classify_calls(lang, source)}
+    out = []
+    for shape in shapes:
+        site = sites.get(shape.span) if shape.span is not None and shape.key.startswith("call:") else None
+        out.append(shape._replace(callee=site.callee, kind=site.kind) if site is not None else shape)
+    return out
 
 
 def _span(node: Any) -> tuple[int, int]:

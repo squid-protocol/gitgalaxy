@@ -492,6 +492,71 @@
     }
    },
    "why": "11193: every COMMAREA field filled, user sign-on"
+  },
+  {
+   "name": "recv-map-invreq",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "faults": [
+    {
+     "cmd": "RECEIVE-MAP",
+     "map": "COSGN0A",
+     "resp": "INVREQ"
+    }
+   ],
+   "why": "11193: RECEIVE MAP answers INVREQ (no RESP2 is stated for it, register X71): the RESP-CD stored by the command is not 0, so the sign-on logic reads the fault, not the typed fields"
+  },
+  {
+   "name": "send-map-invreq",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "",
+     "PASSWDI": ""
+    }
+   },
+   "faults": [
+    {
+     "cmd": "SEND-MAP",
+     "map": "COSGN0A",
+     "resp": "INVREQ"
+    }
+   ],
+   "why": "11193: SEND MAP has no RESP, so INVREQ abends the task (IBM CICS TS SEND MAP conditions)"
+  },
+  {
+   "name": "send-text-invreq",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {}
+   },
+   "faults": [
+    {
+     "cmd": "SEND-TEXT",
+     "resp": "INVREQ"
+    }
+   ],
+   "why": "11193: SEND TEXT has no RESP, so INVREQ abends the task (IBM CICS TS SEND TEXT conditions)"
   }
  ],
  "notes": "CardDemo's sign-on (transaction CC00, program COSGN00C): the screen shows the region's APPLID and SYSID (EXEC CICS ASSIGN); ENTER upper-cases the user id and password, reads the user security record and XCTLs an administrator to COADM01C and a user to COMEN01C; a wrong password, an unknown id or an empty field shows the screen again; PF3 says goodbye in plain text. The region's identity is a deployment fact CardDemo does not fix: CARDDEMO / CICA here are illustrative values the case states, given alike to both sides. usrsec.txt is CardDemo's own DUSRSECJ in-stream data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

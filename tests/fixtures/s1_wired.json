@@ -264,18 +264,18 @@
         "jobs": 29,
         "not_measured": 0,
         "tested": 29,
-        "no_hole": 0,
+        "no_hole": 2,
         "holes_by_kind": {
           "build": 21,
           "db2-sql": 3,
-          "utility": 5
+          "utility": 3
         },
         "flow_matches": 29,
         "flow": {
           "modelled_tests": 5,
           "modelled_no_tests": 24
         },
-        "wired_both": 0
+        "wired_both": 2
       },
       "census_jobs": [
         "<CMASAPPL>",
@@ -296,8 +296,14 @@
         "GENAVSAM",
         "GENAWSIM"
       ],
-      "wired_jobs": [],
-      "wired_keys": []
+      "wired_jobs": [
+        "EYUWREP",
+        "GENAVSAM"
+      ],
+      "wired_keys": [
+        "base/cntl/adef121.jcl#0",
+        "base/cntl/defwrep.jcl#0"
+      ]
     },
     "dbb-mortgage-application": {
       "counts": {

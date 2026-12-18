@@ -93,7 +93,7 @@ def test_cond_is_kept():
 def test_a_utility_only_job_beside_an_estate_job_is_generated():
     forge = _forge(before="IEFBR14")
     (job,) = forge.jobs
-    assert (job.kind, job.modelled) == ("utility", False)  # no application job: no batch runtime (#10492)
+    assert (job.kind, job.modelled) == ("utility", True)  # the estate has a program to port: generated (#11321)
     assert job.steps[1].dsntiaul == SQL
 
 

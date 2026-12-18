@@ -1084,7 +1084,7 @@ def test_screen_command_detects_divergence_without_cobol(tmp_path, monkeypatch):
     monkeypatch.setattr(eq, "load_case", lambda name: {"corpus": "c", "kind": "call", "datasets": {}})
     monkeypatch.setattr(mc, "select", lambda names: [types.SimpleNamespace(name="c")])
     monkeypatch.setattr(mc, "require_clone", lambda entry: tmp_path)
-    monkeypatch.setattr(sa, "attack_case", lambda case, props, ca: {**case, "calls": props})
+    monkeypatch.setattr(sa, "attack_case", lambda case, props, ca, *_: {**case, "calls": props})
     monkeypatch.setattr(sa, "det_port", lambda case, work: port)
     monkeypatch.setattr(
         sa,
@@ -1844,7 +1844,9 @@ def test_caback_binding_deleted_is_settled_while_the_linkage_area_is_unwritten_9
     assert not _unbound(write)
     target = _DFHCA_BOUND.replace("f2_A, CS)", "f1_DFHCOMMAREA, CS)")
     assert not _unbound(target)
-    nameless = _DFHCA_BOUND.replace("    private final Field f1_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 32767);\n", "")
+    nameless = _DFHCA_BOUND.replace(
+        "    private final Field f1_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 32767);\n", ""
+    )
     nameless = nameless.replace("        Cobol.move(f1_DFHCOMMAREA.ref(1, Integer.valueOf(160)), f2_A, CS);\n", "")
     assert _unbound(nameless)  # no item over the area: nothing can write it
     assert not _unbound(nameless.replace(_BIND, _BIND + "\n        fill(s_DFHCOMMAREA);"))
@@ -1926,3 +1928,238 @@ def test_entry_fill_refuses_when_the_byte_is_not_blanked_or_not_already_filled()
     assert _plumb(_FILL_TXT, _FILL_1, _FILL_1.replace("+ 16, 16", "+ 100, 16")) is None
     zeros = _FILL_TXT.replace("Figurative.SPACES", "Figurative.ZEROS")
     assert _plumb(zeros, _FILL_1.replace("SPACES", "ZEROS"), "        /* x */") is None
+
+
+# ---- cached items (#11193): the shapes a translator change gave new mutant ids, settled from the port's text ----
+_SP80 = " " * 80
+_IMG = __import__("base64").b64encode(bytes(110)).decode()
+_CACHED_TXT = f"""class P {{
+    private static final byte[] IMAGE_s_WS = Base64.getDecoder().decode(String.join("",
+        "{_IMG}"));
+    private static final byte[] IMAGE_s_LIL = Base64.getDecoder().decode(String.join("",
+        "AAAAAA=="));
+    private final Storage s_WS = new Storage(IMAGE_s_WS.length);
+    private final Storage s_LIL = new Storage(IMAGE_s_LIL.length);
+    private final Field f9_ERRMSGO = Field.alphanumeric(s_MAP, 0, 78, false);
+    private final Field f8_FLAGS = Field.alphanumeric(s_WS, 100, 4, false);
+    private String f4_WS_MESSAGE;  // WS-MESSAGE PIC X(80)
+    private String f5_WS_FILE;  // WS-FILE PIC X(08)
+    private long f7_LILLIAN;  // LILLIAN PIC S9(9) BINARY
+    private String f6_USR_ID;  // USR-ID PIC X(08)
+    private Field pack_f4_WS_MESSAGE() {{
+        Cobol.putText(Field.alphanumeric(s_WS, 12, 80, false), f4_WS_MESSAGE, CS);
+        return Field.alphanumeric(s_WS, 12, 80, false);
+    }}
+
+    private void unpack_f4_WS_MESSAGE() {{
+        f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS, 12, 80, false), CS);
+    }}
+
+    private Field pack_f7_LILLIAN() {{
+        Cobol.putBinary(Field.binary(s_LIL, 0, 9, 0, true, false), f7_LILLIAN);
+        return Field.binary(s_LIL, 0, 9, 0, true, false);
+    }}
+
+    private void unpack_f7_LILLIAN() {{
+        f7_LILLIAN = Cobol.num(Field.binary(s_LIL, 0, 9, 0, true, false), CS).longValue();
+    }}
+
+    private void initialState() {{
+        System.arraycopy(IMAGE_s_WS, 0, s_WS.bytes, 0, IMAGE_s_WS.length);
+        System.arraycopy(IMAGE_s_LIL, 0, s_LIL.bytes, 0, IMAGE_s_LIL.length);
+        f4_WS_MESSAGE = "{_SP80}";
+        f5_WS_FILE = "USRSEC  ";
+        f7_LILLIAN = 0L;
+    }}
+
+    public void runTask(CicsTask task) {{
+        initialState();
+        Cobol.move(task.transid(), f1_EIBTRNID, CS);
+        perform(0, 3);
+    }}
+
+    private void perform(int from, int thru) {{
+        step(from);
+    }}
+
+    private int step(int i) {{
+        switch (i) {{
+            case 0: return p0();
+            case 1: return p1();
+            default: return 9;
+        }}
+    }}
+
+    private int p0() {{
+        // MOVE SPACES TO WS-MESSAGE
+        f4_WS_MESSAGE = "{_SP80}";
+        perform(1, 1);
+        return 1;
+    }}
+
+    private int p1() {{
+        f4_WS_MESSAGE = Cobol.fit(f3_INVALID_KEY, 80);
+        f4_WS_MESSAGE = "{_SP80}";
+        Cobol.move(f2_GREEN, f2_ERRMSGC, CS);
+        // STRING 'User ' DELIMITED BY SIZE USR-ID DELIMITED BY SPACE INTO WS-MESSAGE
+        Cobol.string(pack_f4_WS_MESSAGE(), null, CS, Cobol.StringPart.size("User ", CS), Cobol.StringPart.delimited(f6_USR_ID, " ", CS));
+        unpack_f4_WS_MESSAGE();
+        Cobol.move(f4_WS_MESSAGE, f9_ERRMSGO, CS);
+        f7_LILLIAN = 0L;
+        com.gitgalaxy.modernized.cobolrt.le.Ceedays.call(f1_DATE, f2_FMT, pack_f7_LILLIAN(), f3_FC);
+        unpack_f7_LILLIAN();
+        return 2;
+    }}
+}}
+"""
+
+
+def _at(text, nth, before, after):
+    """The mutant on the `nth` (1-based) line whose text is `before`."""
+    lines = [i for i, ln in enumerate(text.splitlines(), 1) if ln.strip() == before.strip()]
+    return sa.port_fact(text, {"line": lines[nth - 1], "before": before, "after": after})
+
+
+def test_cached_item_stores_no_input_sees():
+    sp, x = f'        f4_WS_MESSAGE = "{_SP80}";', '        f4_WS_MESSAGE = "X' + " " * 79 + '";'
+    init = _at(_CACHED_TXT, 1, sp, x)  # initialState's value: p0 stores the item first
+    assert init and init["result"] == "store-dominates-read" and "start of p0" in init["fact"]
+    before_string = _at(_CACHED_TXT, 3, sp, x)  # the STRING right after writes 'User ' over byte 0
+    assert before_string and "STRING INTO f4_WS_MESSAGE" in before_string["fact"]
+    assert (
+        _at(_CACHED_TXT, 3, sp, '        f4_WS_MESSAGE = "' + " " * 5 + "X" + " " * 74 + '";') is None
+    )  # past 'User '
+    assert _at(_CACHED_TXT, 2, sp, x) is None  # p0's own store: SEND reads it later
+    read_first = _CACHED_TXT.replace("        // MOVE SPACES TO WS-MESSAGE\n", "        Cobol.move(f4_WS_MESSAGE, f9_ERRMSGO, CS);\n")  # fmt: skip
+    assert _at(read_first, 1, sp, x) is None  # p0 reads the initial value before storing it
+
+
+def test_cached_item_read_or_fitted_wider_than_every_reader():
+    wide = _at(_CACHED_TXT, 1, "        f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS, 12, 80, false), CS);",
+               "        f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS, 12, 81, false), CS);")  # fmt: skip
+    assert wide and wide["result"] == "solver-unobservable"
+    fit = _at(_CACHED_TXT, 1, "        f4_WS_MESSAGE = Cobol.fit(f3_INVALID_KEY, 80);", "        f4_WS_MESSAGE = Cobol.fit(f3_INVALID_KEY, 81);")  # fmt: skip
+    assert fit and fit["result"] == "solver-unobservable"
+    compared = _CACHED_TXT.replace("        return 2;\n", '        if (Cobol.compare(f4_WS_MESSAGE, "A", CS) == 0) {}\n        return 2;\n')  # fmt: skip
+    assert _at(compared, 1, "        f4_WS_MESSAGE = Cobol.fit(f3_INVALID_KEY, 80);", "        f4_WS_MESSAGE = Cobol.fit(f3_INVALID_KEY, 81);") is None  # fmt: skip
+    wider_map = _CACHED_TXT.replace(
+        "Field.alphanumeric(s_MAP, 0, 78, false)", "Field.alphanumeric(s_MAP, 0, 90, false)"
+    )
+    assert _at(wider_map, 1, "        f4_WS_MESSAGE = Cobol.fit(f3_INVALID_KEY, 80);", "        f4_WS_MESSAGE = Cobol.fit(f3_INVALID_KEY, 81);") is None  # fmt: skip
+
+
+def test_cached_item_pack_that_reaches_only_unread_bytes():
+    put = "        Cobol.putText(Field.alphanumeric(s_WS, 12, 80, false), f4_WS_MESSAGE, CS);"
+    longer = _at(_CACHED_TXT, 1, put, put.replace("12, 80", "12, 81"))
+    assert longer and longer["result"] == "solver-unobservable" and "bytes 92-92 of s_WS" in longer["fact"]
+    shifted = _at(_CACHED_TXT, 1, put, put.replace("12, 80", "13, 80"))  # the STRING after MOVE SPACES rewrites byte 12
+    assert shifted and shifted["result"] == "solver-unobservable"
+    ret = "        return Field.alphanumeric(s_WS, 12, 80, false);"
+    assert _at(_CACHED_TXT, 1, ret, ret.replace("12, 80", "12, 81"))
+    covered = _CACHED_TXT.replace("Field.alphanumeric(s_WS, 100, 4, false)", "Field.alphanumeric(s_WS, 92, 4, false)")
+    assert _at(covered, 1, put, put.replace("12, 80", "12, 81")) is None  # byte 92 is an item's
+    passed = _CACHED_TXT.replace("        return 2;\n", "        DetCics.put(f1_X, s_WS.bytes);\n        return 2;\n")
+    assert _at(passed, 1, put, put.replace("12, 80", "12, 81")) is None  # the storage handed on whole
+    not_cleared = _CACHED_TXT.replace(
+        f'        f4_WS_MESSAGE = "{_SP80}";\n        Cobol.move(f2_GREEN', "        Cobol.move(f2_GREEN"
+    )
+    assert _at(not_cleared, 1, put, put.replace("12, 80", "13, 80")) is None  # the moved bytes may not be spaces
+
+
+def test_cached_item_that_is_only_an_output_argument():
+    got = _at(_CACHED_TXT, 2, "        f7_LILLIAN = 0L;", "        /* f7_LILLIAN = 0L; */")
+    assert got and "output argument of Ceedays.call" in got["fact"]
+    assert _at(_CACHED_TXT, 1, "        unpack_f7_LILLIAN();", "        /* unpack_f7_LILLIAN(); */")
+    body = "        f7_LILLIAN = Cobol.num(Field.binary(s_LIL, 0, 9, 0, true, false), CS).longValue();"
+    assert _at(_CACHED_TXT, 1, body, "        /* " + body.strip() + " */")
+    read = _CACHED_TXT.replace("        return 2;\n", "        Cobol.store(f1_OUT, BigDecimal.valueOf(f7_LILLIAN), false, CS);\n        return 2;\n")  # fmt: skip
+    assert _at(read, 2, "        f7_LILLIAN = 0L;", "        /* f7_LILLIAN = 0L; */") is None
+    first_arg = _CACHED_TXT.replace("Ceedays.call(f1_DATE, f2_FMT, pack_f7_LILLIAN(), f3_FC)", "Ceedays.call(pack_f7_LILLIAN(), f2_FMT, f1_DATE, f3_FC)")  # fmt: skip
+    assert _at(first_arg, 2, "        f7_LILLIAN = 0L;", "        /* f7_LILLIAN = 0L; */") is None  # an input argument
+    # the Field's own shape (scale, digits) is not this rule's: a wider write could throw
+    shape = "        return Field.binary(s_LIL, 0, 9, 0, true, false);"
+    assert _at(_CACHED_TXT, 1, shape, shape.replace("9, 0, true", "9, 1, true")) is None
+
+
+def test_a_cics_attack_builds_its_records_and_apply_refuses_them(monkeypatch, tmp_path):
+    """2026-12-18: a CICS scenario's `records` passed through `try` to a harness that ignores the key, so the attack
+    ran without its new record and said nothing. They are built into the trial's files now, and `--apply` (which
+    writes case.json, where the key would be ignored again) leaves such a scenario to be added by hand."""
+    import strengthen as st
+
+    case = {"kind": "cics", "scenarios": [{"name": "old"}], "datasets": {"USRSEC": {"input": "usrsec.txt"}}}
+    monkeypatch.setattr(st, "validate", lambda *a: None)
+    monkeypatch.setattr(st, "cics_inputs", lambda c, corpus: {"USRSEC": {}})
+    monkeypatch.setattr(st, "proposal_records", lambda c, inputs, p: ({"USRSEC": [b"OPS"]}, None))
+    built = {}
+
+    def with_records(c, inputs, added, work):
+        built.update(added)
+        return {**c, "appended": True}
+
+    monkeypatch.setattr(st, "cics_with_records", with_records)
+    plain = sa.attack_case(case, [{"name": "a", "targets": ["x"]}], None, tmp_path, tmp_path)
+    assert plain["scenarios"] == [{"name": "a"}] and "appended" not in plain
+    rec = [{"name": "b", "records": [{"dataset": "USRSEC", "based_on": 1, "set": {"SEC-USR-ID": "OPS"}}]}]
+    trial = sa.attack_case(case, rec, None, tmp_path, tmp_path)
+    assert trial["appended"] and built == {"USRSEC": [b"OPS"]} and trial["scenarios"] == [{"name": "b"}]
+    with pytest.raises(SystemExit, match="CICS"):
+        sa.attack_case({**case, "kind": "call", "calls": []}, rec, None, tmp_path, tmp_path)
+    monkeypatch.setattr(st, "proposal_records", lambda c, inputs, p: ({}, "a record with SEC-USR-ID is already there"))
+    with pytest.raises(SystemExit, match="already there"):
+        sa.attack_case(case, rec, None, tmp_path, tmp_path)
+
+    (tmp_path / "eq" / "c").mkdir(parents=True)
+    (tmp_path / "eq" / "c" / "case.json").write_text(json.dumps(case), encoding="utf-8")
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path / "eq")
+    inputs = tmp_path / "in.json"
+    inputs.write_text(json.dumps(rec + [{"name": "c", "targets": ["y"]}]), encoding="utf-8")
+    assert sa.apply_inputs("c", inputs) == 1
+    assert [s["name"] for s in json.loads((tmp_path / "eq" / "c" / "case.json").read_text())["scenarios"]] == [
+        "old",
+        "c",
+    ]
+
+
+def test_packet_shows_the_verdict_a_re_keyed_survivor_had(monkeypatch):
+    """#11193: a re-run after a translator change gives a survivor a new id; the old entry naming the same item, the
+    closest line first, is the reasoning to check against the new shape."""
+    monkeypatch.setattr(sa.dm, "load", lambda: {"c": {"survived": [{"id": "new"}]}})
+    old = [
+        {"id": "decl", "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS, 0, 80, false);"},
+        {"id": "move", "before": 'Cobol.move("User ID NOT found...", f4_WS_MESSAGE, CS);', "verdict": "equivalent"},
+        {"id": "other", "before": 'Cobol.move("x", f9_OTHER, CS);'},
+        {"id": "new", "before": 'f4_WS_MESSAGE = "User ID NOT found...";'},
+    ]
+    monkeypatch.setattr(sa.dm, "load_survivors", lambda: {"c": old})
+    got = [e["id"] for e in sa.earlier_verdicts("c", '        f4_WS_MESSAGE = "User ID NOT found...    ";')]
+    assert got == ["move", "decl"]  # the live survivor itself and an entry on another item are not shown
+    assert sa.earlier_verdicts("c", "return 0;") == []
+
+
+def test_runtime_identical_put_binary_layout_and_subscript_one_stride():
+    """#11193: two changes cobolrt provably ignores. putBinary reads only the field's storage, offset, length and byte
+    order, so a scale change, or a digits change within the same byte length, writes the same bytes; Field.at(1, s) is
+    element 1 at the same offset whatever the stride."""
+    put = "        Cobol.putBinary(Field.binary(s_N, 0, 8, 0, true, false), f1_N);"
+    for after, settled in (
+        (put.replace("8, 0, true", "8, 1, true"), True),  # scale
+        (put.replace("8, 0, true", "9, 0, true"), True),  # 8 and 9 digits: both 4 bytes
+        (put.replace("8, 0, true", "10, 0, true"), False),  # 10 digits: 8 bytes
+        (put.replace("8, 0, true", "4, 0, true"), False),  # 4 digits: 2 bytes
+        (put.replace("true, false", "true, true"), False),  # native: byte order
+        (put.replace("s_N, 0,", "s_N, 1,"), False),  # offset
+        (put.replace("f1_N)", "f2_M)"), False),  # the value written
+    ):
+        got = sa.put_binary_layout("", {}, {"line": 1, "before": put, "after": after})
+        assert (got is not None and got["result"] == "runtime-identical") is settled, after
+    assert sa.put_binary_layout("", {}, {"line": 1, "before": "x = Field.binary(s_N, 0, 8, 0, true, false);",
+                                         "after": "x = Field.binary(s_N, 0, 8, 1, true, false);"}) is None  # fmt: skip
+    un = "        Cobol.unstring(f22_T.at(1, 80), null, null, java.util.List.of(), CS, Cobol.Into.of(f1_A));"
+    assert sa.subscript_one_stride("", {}, {"line": 1, "before": un, "after": un.replace("at(1, 80)", "at(1, 81)")})
+    two = un.replace("at(1, 80)", "at(2, 80)")
+    assert (
+        sa.subscript_one_stride("", {}, {"line": 1, "before": two, "after": two.replace("at(2, 80)", "at(2, 81)")})
+        is None
+    )
+    assert sa.subscript_one_stride("", {}, {"line": 1, "before": un, "after": un.replace("f1_A", "f2_B")}) is None

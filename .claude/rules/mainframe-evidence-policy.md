@@ -91,6 +91,12 @@ boundary, is left off the ladder, and is reported in its own row (`refused_by_de
 program: it would be the weakest claim in the evidence. Asked for as a demo, such work is labelled assumed
 (IBM-documented), never proven.
 * First member: DBB `epscsmrd.cbl` (LE `CEEHDLR` / `CEEHDLU` / `CEE3SRP`, `SOAPFAULT CREATE`, `SET TO ENTRY`, `PIC N`).
+* **Lifted for epscsmrd (owner, 2026-12-15, #11114):** DBB `epscsmrd.cbl` is no longer refused by design. Its LE condition
+  handling, `SOAPFAULT CREATE` and XML conversion are modelled as ASSUMED (registers L8, X82-X84) and every program in
+  it translates with no hole (L1). It is off the exclusion list and reported at its own level. No oracle backs those
+  constructs (GnuCOBOL has no LE runtime, CICS web services or XML PARSE), so it earns no L2+ from an assumed model: an
+  equivalence case cannot compare it, and its level stays L1 until z/OS calibration (#6492). Every other program that
+  fits the original rule stays refused by design.
 
 ### 10. A source defect needs a citation and a review (owner, 2026-11-06, #7709, #7964)
 A gap may be named a **source defect** (a `source defect` row in `gap_prevalence.OWNERS`, which makes it accounted) only

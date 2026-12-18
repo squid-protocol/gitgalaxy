@@ -63,15 +63,6 @@ EXCLUSIONS: dict[tuple[str, str], dict[str, str]] = {
         "short": "assembler member, lowered by the HLASM front end",
         "reason": "CICS Assembler member; the HLASM front end lowers it and the det translator translates it whole (slices 3b-3e: reserved-word names renamed, GGCVER stub); its equivalence case tests/equivalence/zecs-zecs002 proves the port of the lowering (11 scenarios; the VERIFY verdict is keyed by userid_hex), and tests/cobol_mainframe/test_hlasm_interp_5859.py cross-checks the lowering with an independent interpreter",
     },
-    ("dbb-mortgage-application", "epscsmrd.cbl"): {
-        "kind": "refused_by_design",
-        "issue": "#5106",
-        "short": "LE condition handling and SOAP faults that no oracle can back",
-        "reason": "its 7 holes are Language Environment condition handling (CEEHDLR / CEEHDLU and the CEE3SRP recovery "
-        "point, refused by the owner's 2026-10-21 ruling) and CICS web services (SOAPFAULT CREATE), which no oracle "
-        "backs, plus procedure pointers (SET TO ENTRY) and national / DBCS text, breadth work no ladder program "
-        "needs (#5042, #4664); owner ruling 2026-11-03: no model built on assumptions alone, the program stays at L0",
-    },
     ("dbb-mortgage-application", "epsmpmt.cbl"): {
         "kind": "owner_held",
         "issue": "#5867",

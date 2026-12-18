@@ -40,6 +40,7 @@ static int answer[8];                 /* the result_code each handler sets; 0 = 
 static int second[8];                 /* sM=N: from its second call on, handler M answers N instead */
 static int newmode[8];                /* nM=<sev>: handler M sets new_condition to a USR condition of that severity; nM=i: to an IBM (PL/I) one */
 static int calls[8];
+static int nest[8];                   /* gM=<sev>: handler M, on its first call, signals a nested USR condition of that severity */
 static void hex(const char *tag, const unsigned char *b, int n) {
     printf("%s=", tag);
     for (int i = 0; i < n; i++) printf("%02X", b[i]);
@@ -49,7 +50,11 @@ static int run(int id, unsigned char *c, unsigned char *t, unsigned char *rc, un
     int got; memcpy(&got, rc, 4);
     printf("h%d preset=%d token=%02X%02X%02X%02X\n", id, got, t[0], t[1], t[2], t[3]);
     hex("ctok", c, 12);
-    int ans = (++calls[id] > 1 && second[id]) ? second[id] : answer[id];
+    if (++calls[id] == 1 && nest[id]) {
+        unsigned char n[12], nf[12]; cond(n, nest[id] - 1, 60 + id);
+        CEESGL(n, NULL, nf); hex("nfc", nf, 12);
+    }
+    int ans = (calls[id] > 1 && second[id]) ? second[id] : answer[id];
     if (ans) memcpy(rc, &ans, 4);
     if (newmode[id] > 0) cond(nc, newmode[id] - 1, 40 + id);
     if (newmode[id] < 0) { cond(nc, 1, 40 + id); nc[5] = 0xC9; nc[6] = 0xC2; nc[7] = 0xD4; }
@@ -74,6 +79,7 @@ int main(int argc, char **argv) {
         int id = argv[i][1] - '0';
         if (argv[i][0] == 'h') sscanf(argv[i], "h%*d=%d", &answer[id]);
         if (argv[i][0] == 's') sscanf(argv[i], "s%*d=%d", &second[id]);
+        if (argv[i][0] == 'g') nest[id] = argv[i][3] - '0' + 1;
         if (argv[i][0] == 'n') newmode[id] = argv[i][3] == 'i' ? -1 : argv[i][3] - '0' + 1;
     }
     const char *s = argv[1];
@@ -294,8 +300,22 @@ def test_promote_and_restart_forever_is_refused_not_looped(driver):
     _refused(driver, "frames", "h3=32", "n3=1", why="more than 64 promote-and-restart")
 
 
-def test_a_condition_signalled_inside_a_handler_is_refused(driver):
-    _refused(driver, "nested", "h1=77", why="inside a handler")
+def test_a_condition_signalled_inside_a_handler_is_handled_as_a_nested_condition(driver):
+    """Programming Guide, "Nested conditions": the nested one goes through the queues, then the handler goes on."""
+    orig, nested = _user(3, 9), _user(3, 62)
+    rc, out, _ = _run(driver, "signal", "g2=3", "h2=10")
+    assert rc == 0 and _handlers(out) == ["h2", "h2"]  # the nested condition reaches h2 again, which resumes it
+    assert _ctoks(out) == [orig, nested] and f"nfc={CEE000}" in out and out[-1] == f"fc={CEE000}"
+    rc, out, _ = _run(
+        driver, "signal", "g2=2"
+    )  # nobody resumes: the nested one is unhandled (CEE069), then the original
+    assert rc == 0 and _handlers(out) == ["h2", "h2", "h1", "h1"]
+    assert _ctoks(out) == [orig, _user(2, 62), _user(2, 62), orig]
+    assert f"nfc={CEE069}" in out and out[-1] == f"fc={CEE069}"
+
+
+def test_nested_conditions_end_at_the_depthcondlmt_default_of_ten(driver):
+    _refused(driver, "nested", "h1=77", why="more than 10 nested conditions")
 
 
 def test_a_case1_token_whose_severities_differ_is_refused(driver):

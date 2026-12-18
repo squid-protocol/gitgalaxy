@@ -457,7 +457,7 @@ expect = []
 id = "CALL-ZIG-027"
 kind = "call"
 title = "@call of a member is not the repository function of the same name"
-shape = "call:at-call+selector"
+shape = "call:at-call+in-function"
 status = "supported"
 expect = []
 [case.files]

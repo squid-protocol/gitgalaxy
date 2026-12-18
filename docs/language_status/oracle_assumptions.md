@@ -8716,6 +8716,15 @@ that the health estate's own `CUSTOMER` table behaves the same.
   https://www.ibm.com/docs/en/ibm-mq/9.4?topic=reference-sync-point-calls (platform list); local copies `mq94.develop` and `mq94.refdev`.
 - **What we assume.** That a stand-in laid out from the reference's field tables has IBM's byte offsets (the key asserts field
   lengths; no z/OS run backs them), and that the absence of a z/OS statement for MQBEGIN / MQSTAT is not support. Oracle-unbacked.
+- **Overlays for MQSA cases (#11412).** The estate's own `MQSMD` / `MQSOD` / `MQSGMO` / `MQSPMO` are not IBM's layout (no StrucId or Version,
+  112-byte MD against IBM's 324), so the MQ models, which read IBM's version-1 structures and refuse any other StrucId, cannot run a
+  program that COPYs them. `tests/equivalence/mq/mqsa_overlays/` holds four GitGalaxy-written members of the same names, written from
+  the public field tables (never IBM's), that keep the estate's `MQS-` field names over IBM's layout (MD 324, OD 168, GMO 72, PMO 128
+  bytes; unnamed IBM fields are FILLER with IBM's initial values; the estate's own values for MsgType, Format and Persistence are
+  kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses
+  a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. The estate's files stay untouched. The overlays hold
+  no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). Still refused:
+  MQSET (MQSASET), MQSUB, message handles, callbacks; the estate's other members (`MQSCNO`, `MQSSD`, `MQSTM` ...) have no overlay yet.
 - **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's
   first-time run on this level is recorded once in the level README with its date and commit, as scan evidence only.
 - **Status:** ASSUMED (IBM text for the shapes and lengths; the estate's own names and unasserted values).

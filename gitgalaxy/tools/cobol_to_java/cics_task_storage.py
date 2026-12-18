@@ -55,6 +55,21 @@ STORAGE_JAVA = """\
         return new long[] {0, 0, newBlock(b, 0)};
     }
 
+    /** GETMAIN SET(ptr) FLENGTH(n) | LENGTH(n) with no INITIMG, the det port's form (#11114, register X47 assumption 5, ASSUMED).
+     *  IBM: "There is no default initialization", so the acquired contents are undefined. This answers as getmain does
+     *  (LENGERR, the limits) and, for a valid length, acquires a block of stand-in zero bytes: a stand-in, not an IBM fact.
+     *  A program is only independent of the stand-in when it writes an area before it reads it; the oracle cannot check
+     *  that, so no proof level rests on it (getmain(len, halfword, -1) still refuses, for the oracle stub's table). */
+    public long[] getmainUndefined(long length, boolean halfword) {
+        if (length < 1) {
+            return new long[] {22, 1, 0};
+        }
+        if (length > 268435456L || (halfword && length > 65520)) {
+            throw refused("GETMAIN length beyond the limit");
+        }
+        return new long[] {0, 0, newBlock(new byte[(int) length], 0)};
+    }
+
     /** FREEMAIN DATAPOINTER(ptr) (IBM, EXEC CICS FREEMAIN; X47): INVREQ 1 for storage GETMAIN did not return (a null or
      *  unknown pointer, a record's address). Refused: storage already freed, a WEB RECEIVE SET body. */
     public int[] freemain(long handle) {

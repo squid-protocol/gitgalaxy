@@ -8091,21 +8091,6 @@
    ]
   },
   {
-   "id": "5dcd5378e4",
-   "op": "LIT",
-   "line": 1096,
-   "before": "Cobol.string(pack_f4_WS_MESSAGE(), null, CS, Cobol.StringPart.size(\"User \", CS), Cobol.StringPart.delimited(f222_SEC_USR_ID, \" \", CS), Cobol.StringPart.size(\" has been deleted ...\", CS));",
-   "after": "Cobol.string(pack_f4_WS_MESSAGE(), null, CS, Cobol.StringPart.size(\"User \", CS), Cobol.StringPart.delimited(f222_SEC_USR_ID, \"X\", CS), Cobol.StringPart.size(\" has been deleted ...\", CS));",
-   "verdict": "case-gap",
-   "reason": "STRING ... SEC-USR-ID DELIMITED BY 'X' instead of SPACE: a user id shorter than 8 characters (e.g. OPS) prints its trailing spaces in 'User x has been deleted ...'; killed by such a delete once the case's USRSEC holds a short id (COUSR02C's case has OPS)",
-   "tried": [
-    "attack-del-pf9-invalid",
-    "attack-del-short-id",
-    "attack-del-user2",
-    "pf5-deletes-short-user-id"
-   ]
-  },
-  {
    "id": "6212dc97d9",
    "op": "DEL",
    "line": 1096,

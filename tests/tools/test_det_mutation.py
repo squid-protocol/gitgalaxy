@@ -619,13 +619,14 @@ def test_updcust_non_digit_mutants_are_undefined_by_ibm():
         ("carddemo-billpay", 53),
         ("carddemo-useradd", 550),
         ("carddemo-userupd", 567),
+        ("carddemo-userdel", 545),
         ("carddemo-adminmenu", 59),
     ],
 )
 def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
-    """#5862, #11193: COTRN02C's, COBIL00C's, COUSR01C's, COUSR02C's and COADM01C's committed survivors are all stated
-    `equivalent` / `unreachable` with a reason, so the cases are L5. COUSR01C / COUSR02C / COADM01C joined after an
-    evidence refresh (#11380) re-ran them with new WS-MESSAGE mutant ids and nothing here caught the lost L5."""
+    """#5862, #11193: COTRN02C's, COBIL00C's, COUSR01C's, COUSR02C's, COUSR03C's and COADM01C's committed survivors are
+    all stated `equivalent` / `unreachable` with a reason, so the cases are L5. The four user-admin programs joined
+    after an evidence refresh (#11380) re-ran them with new WS-MESSAGE mutant ids and nothing here caught the lost L5."""
     import json
 
     survivors = json.loads((dm.CASES / "det_mutation_survivors" / f"{case}.json").read_text())["survivors"]

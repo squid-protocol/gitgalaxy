@@ -130,3 +130,12 @@ MQINQ / MQSET and MQSUB are **not** slices: they enter the build only when a bur
 - MQDISC usage 2c (abnormal end) and the MQCONN usage notes 6 (z/OS batch / IMS connect rules) are read in slice 2 / 3.
 - The DEFINE QLOCAL page (MSGDLVSQ / DEFPRTY / DEFPSIST defaults) is not in the local manuals (W3's open item).
 - The z/OS reason code for an MQ call on an Hconn after MQDISC is not read; slice 2 reads it or refuses the case.
+
+## 7. Level-estate structure overlays (#11412, register W9)
+Slices 2-5 of section 5 are built (W10-W13), so the batch model exists. What kept Warlords (estate-crucible `MQSA`) from
+running on it was layout: the estate's own `MQSMD` / `MQSOD` / `MQSGMO` / `MQSPMO` are not IBM's version-1 structures, and
+the models refuse any other StrucId. Measured at HEAD, the translator already takes MQSAGET, MQSAPUT, MQSAINQ, MQSADYN and
+MQSAREP whole and MQSASET with the one MQSET hole (the estate's `MQSCNO` and `MQSTM` members are not covered here). The fix is
+`tests/equivalence/mq/mqsa_overlays/`: the estate's field names over IBM's layout, used as a case's only copy_dirs (a member held
+by two directories is `CopyAmbiguous`). Cases and L2-L4 for those programs are the next slices; MQSET stays refused until a
+slice builds it for MQSASET.

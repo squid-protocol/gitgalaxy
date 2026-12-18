@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -179,6 +179,18 @@
     "send-text-invreq-handled",
     "send-text-invreq-normal",
     "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "038f28df0a",
+   "op": "DEL",
+   "line": 88,
+   "before": "Cobol.putBinary(Field.binary(s_WS_PTR, 0, 4, 0, true, false), f2_WS_PTR);",
+   "after": "/* Cobol.putBinary(Field.binary(s_WS_PTR, 0, 4, 0, true, false), f2_WS_PTR); */",
+   "verdict": "equivalent",
+   "reason": "pack_f2_WS_PTR's putBinary removed: WS-PTR's bytes start as the image 0001 and its cached value as 1, and the cached value changes only by unpack from those bytes, so the bytes already hold the value it would write; each HCEOC task strings into WS-TRAIL once (r, n, i or the EOC handler's e), NOTE-INPUT at most once after r or i, then SEND-TRAIL sends WS-TRAIL and RETURNs; WS-PTR's only reader is the next STRING WITH POINTER",
+   "tried": [
+    "eoc-resp-again"
    ]
   },
   {
@@ -1090,6 +1102,18 @@
    ]
   },
   {
+   "id": "61b9fcd137",
+   "op": "DEL",
+   "line": 317,
+   "before": "unpack_f2_WS_PTR();",
+   "after": "/* unpack_f2_WS_PTR(); */",
+   "verdict": "equivalent",
+   "reason": "the unpack after STRING 'n' (HC05) removed: GO TO SEND-TRAIL follows and no STRING WITH POINTER comes after it in the task (SEND TEXT raises no EOC, the only handled condition); each HCEOC task strings into WS-TRAIL once (r, n, i or the EOC handler's e), NOTE-INPUT at most once after r or i, then SEND-TRAIL sends WS-TRAIL and RETURNs; WS-PTR's only reader is the next STRING WITH POINTER",
+   "tried": [
+    "eoc-resp-again"
+   ]
+  },
+  {
    "id": "fb4b31423d",
    "op": "CON",
    "line": 324,
@@ -1200,6 +1224,18 @@
    ]
   },
   {
+   "id": "37c51c9c25",
+   "op": "DEL",
+   "line": 349,
+   "before": "unpack_f2_WS_PTR();",
+   "after": "/* unpack_f2_WS_PTR(); */",
+   "verdict": "equivalent",
+   "reason": "the unpack after the EOC handler's STRING 'e' removed: the handler returns into SEND-TRAIL, which only sends WS-TRAIL and RETURNs; each HCEOC task strings into WS-TRAIL once (r, n, i or the EOC handler's e), NOTE-INPUT at most once after r or i, then SEND-TRAIL sends WS-TRAIL and RETURNs; WS-PTR's only reader is the next STRING WITH POINTER",
+   "tried": [
+    "eoc-resp-again"
+   ]
+  },
+  {
    "id": "89b06b626f",
    "op": "DEL",
    "line": 351,
@@ -1253,6 +1289,18 @@
    "reason": "f38_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "279887470f",
+   "op": "DEL",
+   "line": 378,
+   "before": "unpack_f2_WS_PTR();",
+   "after": "/* unpack_f2_WS_PTR(); */",
+   "verdict": "equivalent",
+   "reason": "the unpack at the end of NOTE-INPUT removed: NOTE-INPUT is the last pointer use of its task (back in the EVALUATE, GO TO SEND-TRAIL); each HCEOC task strings into WS-TRAIL once (r, n, i or the EOC handler's e), NOTE-INPUT at most once after r or i, then SEND-TRAIL sends WS-TRAIL and RETURNs; WS-PTR's only reader is the next STRING WITH POINTER",
+   "tried": [
+    "eoc-resp-again"
    ]
   },
   {

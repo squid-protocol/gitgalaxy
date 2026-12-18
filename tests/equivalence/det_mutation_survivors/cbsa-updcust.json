@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -859,6 +859,30 @@
    "after": "default -> throw new Hole(\"XICS file \" + n + \": no store in the generated project\");",
    "verdict": "unreachable",
    "reason": "Store delete callback runs only for EXEC CICS DELETE; UPDCUST issues only READ UPDATE and REWRITE on CUSTOMER."
+  },
+  {
+   "id": "0a68d73df3",
+   "op": "CON",
+   "line": 196,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_UNSTR_TITLE, 0, 9, false), f67_WS_UNSTR_TITLE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_UNSTR_TITLE, 0, 10, false), f67_WS_UNSTR_TITLE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f67_WS_UNSTR_TITLE's putText made 10 bytes wide: it copies at most the 9 characters of the cached value, and the UNSTRING right after rewrites all 9 bytes; WS-UNSTR-TITLE's bytes are written only by A010's UNSTRING COMM-NAME DELIMITED BY SPACE INTO WS-UNSTR-TITLE (no POINTER), which always moves into its first receiver with MOVE padding, and unpack reads them straight back",
+   "tried": [
+    "update-name-and-address-again"
+   ]
+  },
+  {
+   "id": "76f8e977d2",
+   "op": "DEL",
+   "line": 196,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_UNSTR_TITLE, 0, 9, false), f67_WS_UNSTR_TITLE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_UNSTR_TITLE, 0, 9, false), f67_WS_UNSTR_TITLE, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f67_WS_UNSTR_TITLE's putText removed: the cached value never reaches the bytes, but the UNSTRING it feeds rewrites all 9 of them; WS-UNSTR-TITLE's bytes are written only by A010's UNSTRING COMM-NAME DELIMITED BY SPACE INTO WS-UNSTR-TITLE (no POINTER), which always moves into its first receiver with MOVE padding, and unpack reads them straight back",
+   "tried": [
+    "update-name-and-address-again"
+   ]
   },
   {
    "id": "100f9e8592",
@@ -2026,6 +2050,18 @@
    ]
   },
   {
+   "id": "9adc8ee8b4",
+   "op": "LIT",
+   "line": 350,
+   "before": "f67_WS_UNSTR_TITLE = \"         \";",
+   "after": "f67_WS_UNSTR_TITLE = \"X        \";",
+   "verdict": "equivalent",
+   "reason": "WS-UNSTR-TITLE's initial cached value 'X' (initialState): every read of the item follows A010's UNSTRING into it or is that UNSTRING's own pack; WS-UNSTR-TITLE's bytes are written only by A010's UNSTRING COMM-NAME DELIMITED BY SPACE INTO WS-UNSTR-TITLE (no POINTER), which always moves into its first receiver with MOVE padding, and unpack reads them straight back",
+   "tried": [
+    "update-name-and-address-again"
+   ]
+  },
+  {
    "id": "ca95206fb1",
    "op": "LIT",
    "line": 352,
@@ -2473,6 +2509,18 @@
     "title-miss-long-name",
     "title-mr-not-found",
     "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "66d473efcb",
+   "op": "LIT",
+   "line": 503,
+   "before": "f67_WS_UNSTR_TITLE = \"         \";",
+   "after": "f67_WS_UNSTR_TITLE = \"X        \";",
+   "verdict": "equivalent",
+   "reason": "the cached WS-UNSTR-TITLE set to 'X' before A010's UNSTRING: its only reads are the pack the UNSTRING overwrites and the EVALUATE after unpack; WS-UNSTR-TITLE's bytes are written only by A010's UNSTRING COMM-NAME DELIMITED BY SPACE INTO WS-UNSTR-TITLE (no POINTER), which always moves into its first receiver with MOVE padding, and unpack reads them straight back",
+   "tried": [
+    "update-name-and-address-again"
    ]
   },
   {

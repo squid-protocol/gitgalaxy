@@ -1028,6 +1028,8 @@ python tests/tools/det_mutation.py refresh --work DIR        # an input moved: s
   survivor that is NOT accounted for: `case-gap` (an input the case lacks would kill it: strengthen the case) and
   `harness-gap` (the proof runs the difference but does not compare it). A run that kills a stated `equivalent` /
   `unreachable` mutant fails (`record` exits 1, `check` fails): the claim was wrong.
+  Open `harness-gap` survivors are grouped by cause, one harness change per group, by
+  `tests/tools/harness_gap_rollup.py` (CardDemo by default; `--checklist` gives the standing issue's lines).
 - **L5** for a program: its entry is fresh, nothing is pending or in error, no claim is refuted and every survivor
   of the sample has an accounted-for verdict. The raw score is always printed beside the level.
   `det_mutation.status(case, program)` is the evidence report's hook (#4603); `describe(status)` its one line.

@@ -1,0 +1,140 @@
+"""#11412: the Warlords level estate (estate-crucible MQSA) ships its own MQ structure stand-ins (MQSMD, MQSOD, MQSGMO,
+MQSPMO) with the estate's `MQS-` field names and no StrucId, Version or the later IBM fields; the MQ models (det
+cobolrt.mq.QueueManager, tests/equivalence/mq/ggmq.c) read IBM's version-1 layouts and refuse any other StrucId. The
+overlays in tests/equivalence/mq/mqsa_overlays keep the estate's names over IBM's layout (register W9), so a case can
+name them as its only copy_dirs. They are NOT shadowed ahead of the estate's own members: the translator refuses a COPY
+member held by two directories (CopyAmbiguous).
+
+1. the overlay images are IBM's structures byte for byte (sizes, StrucId, Version, initial values);
+2. every `MQS-` field the estate's member declares sits in the overlay at IBM's offset for that field;
+3. the core MQSA programs translate whole (or hold only the named MQSET hole) on the overlays alone.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import struct
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+OVERLAYS = ROOT / "tests/equivalence/mq/mqsa_overlays"
+sys.path.insert(0, str(ROOT))
+
+
+def _l(v: int) -> bytes:
+    return struct.pack(">i", v)
+
+
+def _c(s: str, n: int) -> bytes:
+    return s.encode("latin-1").ljust(n, b" ")
+
+
+def _items(path: Path) -> list[tuple[str, int, bytes]]:
+    """(name, offset, image) of every elementary item of an overlay (FILLER named "FILLER")."""
+    out, off = [], 0
+    for line in path.read_text(encoding="ascii").splitlines():
+        if line[6:7] == "*" or not line.strip():
+            continue
+        m = re.fullmatch(r"\s+05\s+([A-Z0-9-]+)\s+PIC\s+(\S+?)(?:\s+BINARY)?\s+VALUE\s+(.+?)\.\s*", line)
+        assert m, line
+        name, pic, value = m.groups()
+        if pic == "S9(9)":
+            img = _l(int(value))
+        else:
+            n = int(re.fullmatch(r"X\((\d+)\)", pic).group(1))
+            img = b"\0" * n if value == "LOW-VALUES" else _c("" if value == "SPACES" else value.strip("'"), n)
+        out.append((name, off, img))
+        off += len(img)
+    return out
+
+
+def _image(name: str) -> bytes:
+    return b"".join(i for _, _, i in _items(OVERLAYS / f"{name}.cpy"))
+
+
+def _od() -> bytes:
+    return b"".join([_c("OD  ", 4), _l(1), _l(1), _c("", 48), _c("", 48), _c("CSQ.*", 48), _c("", 12)])
+
+
+def _md() -> bytes:
+    return b"".join([
+        _c("MD  ", 4), _l(1), _l(0), _l(8), _l(-1), _l(0), _l(785), _l(0), _c("MQSTR", 8), _l(-1), _l(1),
+        b"\0" * 24, b"\0" * 24, _l(0), _c("", 48), _c("", 48), _c("", 12), b"\0" * 32, _c("", 32), _l(0),
+        _c("", 28), _c("", 8), _c("", 8), _c("", 4),
+    ])  # fmt: skip
+
+
+def _gmo() -> bytes:
+    return b"".join([_c("GMO ", 4), _l(1), _l(0), _l(0), _l(0), _l(0), _c("", 48)])
+
+
+def _pmo() -> bytes:
+    return b"".join([_c("PMO ", 4), _l(1), _l(0), _l(-1), _l(0), _l(0), _l(0), _l(0), _c("", 48), _c("", 48)])
+
+
+# MQSGMO's MQS-GMO-MATCH has no version-1 field: it follows the 72-byte structure and is inert
+@pytest.mark.parametrize("name, want, tail", [
+    ("MQSMD", _md(), b""), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0)), ("MQSPMO", _pmo(), b""),
+])  # fmt: skip
+def test_each_overlay_is_ibms_version_1_structure_with_its_initial_values(name, want, tail):
+    assert _image(name) == want + tail
+    assert len(want) == {"MQSMD": 324, "MQSOD": 168, "MQSGMO": 72, "MQSPMO": 128}[name]
+
+
+@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO"])
+def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
+    head = (OVERLAYS / f"{name}.cpy").read_text(encoding="ascii").split("PIC", 1)[0]
+    assert "GitGalaxy-written" in head and "NOT IBM's member" in head and "W9" in head
+
+
+# the offset of every field the estate's own member declares, in IBM's structure (IBM MQ "Developing applications
+# reference", the field tables of MQMD / MQOD / MQGMO / MQPMO)
+IBM_OFFSET = {
+    "MQS-MSGTYPE": 12, "MQS-FORMAT": 32, "MQS-PERSIST": 44, "MQS-MSGID": 48, "MQS-CORRELID": 72, "MQS-REPLYQ": 100,
+    "MQS-OBJTYPE": 8, "MQS-OBJNAME": 12, "MQS-OBJQMGR": 60,
+    "MQS-GMO-OPTIONS": 8, "MQS-GMO-WAITINT": 12, "MQS-GMO-MATCH": 72,
+    "MQS-PMO-OPTIONS": 8, "MQS-PMO-CONTEXT": 16,
+}  # fmt: skip
+
+
+def _estate() -> Path | None:
+    env = os.environ.get("ESTATE_CRUCIBLE_PATH")
+    for p in [Path(env)] if env else [ROOT.parent / "estate-crucible"]:
+        if (p / "estate/apps/MQSA/cobol").is_dir():
+            return p
+    return None
+
+
+@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO"])
+def test_every_estate_field_sits_in_the_overlay_at_ibms_offset(name):
+    items = {n: o for n, o, _ in _items(OVERLAYS / f"{name}.cpy") if n != "FILLER"}
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    theirs = re.findall(
+        r"^\s+05\s+(MQS-[A-Z0-9-]+)", (estate / f"estate/apps/MQSA/copybook/{name}.cpy").read_text(), re.M
+    )
+    assert theirs
+    for f in theirs:
+        assert items.get(f) == IBM_OFFSET[f], f
+
+
+CORE = {"MQSAGET": 0, "MQSAPUT": 0, "MQSAINQ": 0, "MQSADYN": 0, "MQSAREP": 0, "MQSASET": 1}
+
+
+@pytest.mark.parametrize("prog, holes", sorted(CORE.items()))
+def test_the_core_programs_translate_on_the_overlays_alone(prog, holes):
+    pytest.importorskip("tree_sitter_language_pack")
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    res = P.translate(estate / f"estate/apps/MQSA/cobol/{prog}.cbl", [OVERLAYS], "public class S {\n}\n", "pkg")
+    assert len(res.stats["holes"]) == holes
+    if holes:  # MQSASET: MQSET is refused by name (register W6), the one hole
+        assert "MQSET" in res.stats["holes"][0] and "not modelled" in res.stats["holes"][0]

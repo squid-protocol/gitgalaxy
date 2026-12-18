@@ -24,7 +24,7 @@ Decidable without type inference: whether a name is an import/alias/same-file ty
 (object). Not decidable: an imported lowercase name in JavaScript/TypeScript (module or instance?), a bare call whose
 ancestor lives in another file (the heuristic in row 6 is the only signal), Go `NewT` (convention only: stated in the
 reason). Languages here: python, java, javascript, typescript, go, csharp, kotlin, php, rust, cpp, swift, scala,
-dart, c, objective-c. The rest of the miner's languages are not covered.
+dart, c, objective-c, ruby, lua, solidity, powershell. The rest of the miner's languages are not covered.
 Language notes: Rust `X::new(..)` and a capitalised bare Rust/Kotlin call are constructors by convention (stated in
 the reason); C#/Java capitalised unbound receivers are types, so a C# property read as `Prop.M()` is object only when
 the file declares `Prop`; C++ `.`/`->` receivers are always object (a static call is `::`), and a C++ declaration `Bar
@@ -62,6 +62,10 @@ LANGUAGES = (
     "dart",
     "c",
     "objective-c",
+    "ruby",
+    "lua",
+    "solidity",
+    "powershell",
 )
 
 
@@ -1262,6 +1266,271 @@ def _objc_sites(root: Any) -> list[CallSite]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ ruby
+
+_RB_STATEMENT_PARENTS = frozenset({"program", "body_statement", "then", "else", "block_body", "do"})
+_RB_SCOPE_MIXINS = frozenset({"include", "extend", "prepend"})
+
+
+def _rb_symbols(root: Any) -> dict[str, Any]:
+    classes: set[str] = set()
+    declared: set[str] = set()
+    bound: set[str] = set()
+    has_ancestor = False
+    for node in _walk(root):
+        if node.type in ("class", "module"):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                classes.add(_text(name).rsplit("::", 1)[-1])
+            has_ancestor = has_ancestor or node.child_by_field_name("superclass") is not None
+        elif node.type in ("method", "singleton_method"):
+            declared.add(_text(node.child_by_field_name("name")))
+        elif node.type in ("assignment", "operator_assignment"):
+            left = node.child_by_field_name("left")
+            bound.update(_text(n) for n in _walk(left) if n.type == "identifier")
+        elif node.type in ("method_parameters", "block_parameters", "lambda_parameters"):
+            bound.update(_text(n) for n in _walk(node) if n.type == "identifier")
+        elif node.type == "call" and node.child_by_field_name("receiver") is None:
+            has_ancestor = has_ancestor or _text(node.child_by_field_name("method")) in _RB_SCOPE_MIXINS
+    return {"classes": classes, "declared": declared, "bound": bound, "ancestor": has_ancestor}
+
+
+def _rb_bare(node: Any, name: str, table: dict[str, Any]) -> CallSite:
+    if name in table["declared"] or not table["ancestor"]:
+        return _site(node, name, "static")
+    return _site(node, name, "inherited", "ancestor-method")
+
+
+def _rb_sites(root: Any) -> list[CallSite]:
+    table = _rb_symbols(root)
+    found: list[CallSite] = []
+    for node in _walk(root):
+        parent = node.parent
+        if node.type == "call":
+            method = node.child_by_field_name("method")
+            receiver = _unwrap(node.child_by_field_name("receiver"))
+            name = _text(method)
+            if method is not None and method.type == "super":
+                found.append(_site(node, "super", "inherited", "super"))
+            elif receiver is None:
+                found.append(_rb_bare(node, name, table))
+            elif receiver.type == "self":
+                found.append(_site(node, name, "inherited", "self"))
+            elif receiver.type == "call":
+                found.append(_site(node, name, "chained"))
+            elif receiver.type in ("constant", "scope_resolution"):
+                if name == "new":
+                    found.append(_site(node, _text(receiver), "constructor", "new"))
+                else:
+                    found.append(_site(node, name, "static"))
+            else:
+                found.append(_site(node, name, "object"))
+        elif node.type == "super" and not (parent is not None and parent.type == "call"):
+            found.append(_site(node, "super", "inherited", "super"))
+        elif node.type == "identifier" and parent is not None and parent.type != "call":
+            name = _text(node)
+            if name.endswith(("?", "!")):
+                if parent.type not in ("method", "singleton_method", "method_parameters"):
+                    found.append(_rb_bare(node, name, table))
+            elif parent.type in _RB_STATEMENT_PARENTS and name not in table["bound"]:
+                found.append(_rb_bare(node, name, table))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ lua
+
+_LUA_STDLIB = frozenset({"string", "table", "math", "os", "io", "coroutine", "utf8", "debug", "package"})
+
+
+def _lua_symbols(root: Any) -> dict[str, set[str]]:
+    imports: set[str] = set()
+    tables: set[str] = set()
+    variables: set[str] = set()
+    for node in _walk(root):
+        if node.type == "assignment_statement":
+            names = [c for c in _walk(node.named_children[0]) if c.type == "identifier"]
+            values = node.named_children[1].named_children if len(node.named_children) > 1 else []
+            for i, name in enumerate(names):
+                value = values[i] if i < len(values) else None
+                if value is not None and value.type == "function_call":
+                    callee = value.child_by_field_name("name")
+                    if callee is not None and _text(callee) == "require":
+                        imports.add(_text(name))
+                        continue
+                if value is not None and value.type == "table_constructor":
+                    tables.add(_text(name))
+                else:
+                    variables.add(_text(name))
+        elif node.type == "function_declaration":
+            name = node.child_by_field_name("name")
+            if name is not None and name.type in ("dot_index_expression", "method_index_expression"):
+                head = name.child_by_field_name("table")
+                if head is not None and head.type == "identifier":
+                    tables.add(_text(head))
+        elif node.type == "parameters":
+            variables.update(_text(c) for c in node.named_children if c.type == "identifier")
+    return {"imports": imports, "tables": tables - imports, "variables": variables - imports - tables}
+
+
+def _lua_sites(root: Any) -> list[CallSite]:
+    table = _lua_symbols(root)
+    found: list[CallSite] = []
+    for node in _walk(root):
+        if node.type != "function_call":
+            continue
+        callee = node.child_by_field_name("name")
+        if callee.type == "identifier":
+            found.append(_site(node, _text(callee), "static"))
+        elif callee.type == "function_call":
+            found.append(_site(node, "", "chained"))
+        elif callee.type in ("dot_index_expression", "method_index_expression"):
+            name = _text(callee.child_by_field_name("field") or callee.child_by_field_name("method"))
+            receiver = _unwrap(callee.child_by_field_name("table"))
+            word = _text(receiver)
+            if receiver.type == "function_call":
+                found.append(_site(node, name, "chained"))
+            elif receiver.type == "identifier" and word == "self":
+                found.append(_site(node, name, "inherited", "self"))
+            elif receiver.type == "identifier" and (
+                word in table["imports"] or word in table["tables"] or word in _LUA_STDLIB
+            ):
+                if name == "new":
+                    found.append(_site(node, word, "constructor", "new-convention"))
+                else:
+                    found.append(_site(node, name, "static"))
+            else:
+                found.append(_site(node, name, "object"))
+        else:
+            found.append(_site(node, "", "other", f"callee-{callee.type}"))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ solidity
+
+
+def _sol_inner(node: Any) -> Any:
+    """The node inside the grammar's single-child `expression` wrapper."""
+    while node is not None and node.type == "expression" and node.named_child_count == 1:
+        node = node.named_child(0)
+    return node
+
+
+def _sol_symbols(root: Any) -> dict[str, Any]:
+    types: set[str] = set()
+    declared: set[str] = set()
+    variables: set[str] = set()
+    has_ancestor = False
+    for node in _walk(root):
+        if node.type in ("contract_declaration", "library_declaration", "interface_declaration"):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                types.add(_text(name))
+            has_ancestor = has_ancestor or any(c.type == "inheritance_specifier" for c in node.children)
+        elif node.type in ("function_definition", "modifier_definition", "event_definition", "error_declaration"):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                declared.add(_text(name))
+        elif node.type in ("state_variable_declaration", "variable_declaration", "parameter"):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                variables.add(_text(name))
+    return {"types": types, "declared": declared, "variables": variables, "ancestor": has_ancestor}
+
+
+def _sol_sites(root: Any) -> list[CallSite]:
+    table = _sol_symbols(root)
+    found: list[CallSite] = []
+    for node in _walk(root):
+        if node.type != "call_expression":
+            continue
+        function = _sol_inner(node.child_by_field_name("function") or node.named_child(0))
+        if function is not None and function.type == "struct_expression":  # f{value: v}(x)
+            function = _sol_inner(function.named_child(0))
+        if function is None:
+            found.append(_site(node, "", "other", "callee-missing"))
+        elif function.type == "identifier":
+            name = _text(function)
+            if name in table["types"] or (name[:1].isupper() and name not in table["declared"]):
+                found.append(_site(node, name, "constructor", "type-conversion"))
+            elif name in table["declared"] or not table["ancestor"]:
+                found.append(_site(node, name, "static"))
+            else:
+                found.append(_site(node, name, "inherited", "ancestor-method"))
+        elif function.type == "new_expression":
+            made = function.named_child(0)
+            found.append(_site(node, _text(made), "constructor", "new"))
+        elif function.type == "member_expression":
+            name = _text(function.child_by_field_name("property") or function.named_children[-1])
+            receiver = _sol_inner(function.child_by_field_name("object") or function.named_child(0))
+            word = _text(receiver)
+            if receiver.type == "identifier" and word in ("this", "super"):
+                found.append(_site(node, name, "inherited", word))
+            elif receiver.type == "call_expression":
+                found.append(_site(node, name, "chained"))
+            elif receiver.type == "identifier":
+                if word in table["variables"]:
+                    found.append(_site(node, name, "object"))
+                elif word in table["types"] or word[:1].isupper():
+                    found.append(_site(node, name, "static"))
+                else:
+                    found.append(_site(node, name, "object"))
+            elif receiver.type in ("member_expression", "array_access", "type_cast_expression"):
+                found.append(_site(node, name, "object", f"receiver-{receiver.type}"))
+            else:
+                found.append(_site(node, name, "other", f"receiver-{receiver.type}"))
+        else:
+            found.append(_site(node, "", "other", f"callee-{function.type}"))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ powershell
+
+
+def _ps_sites(root: Any) -> list[CallSite]:
+    found: list[CallSite] = []
+    for node in _walk(root):
+        if node.type == "invokation_expression" and node.named_children:
+            receiver = node.named_children[0]
+            member = next((c for c in node.named_children[1:] if c.type == "member_name"), None)
+            if member is None or not member.named_children or member.named_children[0].type != "simple_name":
+                found.append(_site(node, "", "other", "dynamic-member"))
+                continue
+            name = _text(member)
+            written = _text(receiver).lower()
+            if any(c.type == "::" for c in node.children):
+                if receiver.type != "type_literal":
+                    found.append(_site(node, name, "other", "dynamic-static"))
+                elif name.lower() == "new":
+                    found.append(_site(node, _text(receiver)[1:-1].rsplit(".", 1)[-1], "constructor", "new"))
+                else:
+                    found.append(_site(node, name, "static"))
+            elif written == "$this" or (written.startswith("([") and written.endswith("$this)")):
+                found.append(_site(node, name, "inherited", "this"))
+            elif receiver.type == "invokation_expression":
+                found.append(_site(node, name, "chained"))
+            elif receiver.type in ("variable", "member_access"):
+                found.append(_site(node, name, "object"))
+            else:
+                found.append(_site(node, name, "other", f"receiver-{receiver.type}"))
+        elif node.type == "command":
+            name_node = next((c for c in node.children if c.type in ("command_name", "command_name_expr")), None)
+            if name_node is None:
+                continue
+            if any(c.type == "command_invokation_operator" for c in node.children):
+                found.append(_site(node, "", "other", "dynamic-invoke"))
+                continue
+            name = _text(name_node)
+            if name.lower() == "new-object":
+                elements = next((c for c in node.named_children if c.type == "command_elements"), None)
+                made = next(
+                    (c for c in (elements.named_children if elements else []) if c.type == "generic_token"), None
+                )
+                found.append(_site(node, _text(made) if made is not None else "", "constructor", "new-object"))
+            else:
+                found.append(_site(node, name, "static"))
+    return found
+
+
 _SITES = {
     "python": _py_sites,
     "java": _java_sites,
@@ -1278,6 +1547,10 @@ _SITES = {
     "dart": _dart_sites,
     "c": _c_sites,
     "objective-c": _objc_sites,
+    "ruby": _rb_sites,
+    "lua": _lua_sites,
+    "solidity": _sol_sites,
+    "powershell": _ps_sites,
 }
 _GRAMMAR = {"objective-c": "objc"}
 
@@ -1313,6 +1586,10 @@ def main(argv: list[str] | None = None) -> int:
         ".dart": "dart",
         ".c": "c",
         ".m": "objective-c",
+        ".rb": "ruby",
+        ".lua": "lua",
+        ".sol": "solidity",
+        ".ps1": "powershell",
     }.get(path.suffix, "")
     for site in classify_calls(lang, path.read_bytes()):
         print(f"{site.line}\t{site.kind}\t{site.callee}\t{site.reason}")

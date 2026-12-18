@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -48,42 +48,27 @@
    "reason": "Initial storage image declaration at line 42: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
-   "id": "4549bce576",
+   "id": "079cfc8015",
    "op": "LIT",
-   "line": 44,
-   "before": "\"SU1TVU5MT0QwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk4gICAgICAgICAgUk1BRDAwMDA=\"));",
-   "after": "\"XU1TVU5MT0QwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk4gICAgICAgICAgUk1BRDAwMDA=\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 44: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "9e7e0444b8",
-   "op": "LIT",
-   "line": 46,
-   "before": "\"ICAg\"));",
-   "after": "\"XCAg\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 46: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "627fb962c1",
-   "op": "LIT",
-   "line": 52,
-   "before": "\"MDAgICAgICAgICAgICAgICA=\"));",
-   "after": "\"XDAgICAgICAgICAgICAgICA=\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 52: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "2b1764c84f",
-   "op": "LIT",
-   "line": 54,
-   "before": "\"R1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
-   "after": "\"X1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "line": 48,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
    "verdict": "equivalent",
-   "reason": "image byte(s) [0] of s_FUNC_CODES lie in no item the program names (inert-image)",
+   "reason": "LIT at Java line 48: COBOLRT_VERSION is declared and never read",
    "tried": [
-    "inert-image"
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "2afebf32e7",
+   "op": "LIT",
+   "line": 49,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "LIT at Java line 49: PROFILE is declared and never read",
+   "tried": [
+    "constant-unused"
    ]
   },
   {
@@ -105,6 +90,18 @@
    "reason": "Initial storage image declaration at line 56: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
+   "id": "4549bce576",
+   "op": "LIT",
+   "line": 58,
+   "before": "\"SU1TVU5MT0QwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk4gICAgICAgICAgUk1BRDAwMDA=\"));",
+   "after": "\"XU1TVU5MT0QwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk4gICAgICAgICAgUk1BRDAwMDA=\"));",
+   "verdict": "equivalent",
+   "reason": "LIT at Java line 58: image byte(s) [0] of s_WS_VARIABLES lie in no item the program names",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
    "id": "c857308472",
    "op": "LIT",
    "line": 58,
@@ -123,6 +120,18 @@
    "reason": "Initial storage image declaration at line 60: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
+   "id": "9e7e0444b8",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"ICAg\"));",
+   "after": "\"XCAg\"));",
+   "verdict": "equivalent",
+   "reason": "LIT at Java line 60: image byte(s) [0] of s_WS_IMS_VARIABLES lie in no item the program names",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
    "id": "8586f87662",
    "op": "LIT",
    "line": 62,
@@ -130,6 +139,30 @@
    "after": "\"XAA=\"));",
    "verdict": "case-gap",
    "reason": "Initial storage image declaration at line 62: variation in initial buffer byte contents is unexercised by current test input scenarios."
+  },
+  {
+   "id": "627fb962c1",
+   "op": "LIT",
+   "line": 66,
+   "before": "\"MDAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XDAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "LIT at Java line 66: image byte(s) [0] of s_PRM_INFO lie in no item the program names",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "2b1764c84f",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"R1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "after": "\"X1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUAAAABA==\"));",
+   "verdict": "equivalent",
+   "reason": "LIT at Java line 68: image byte(s) [0] of s_FUNC_CODES lie in no item the program names",
+   "tried": [
+    "inert-image"
+   ]
   },
   {
    "id": "4d9e9e3b45",
@@ -258,33 +291,6 @@
    "reason": "Initial storage image declaration at line 146: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
-   "id": "76b8b9e98b",
-   "op": "DEL",
-   "line": 147,
-   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 147: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "77dad6e0a3",
-   "op": "DEL",
-   "line": 148,
-   "before": "System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 148: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "1009ee0957",
-   "op": "DEL",
-   "line": 151,
-   "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 151: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "9242d4ffae",
    "op": "DEL",
    "line": 153,
@@ -330,42 +336,6 @@
    "reason": "Execution path in paragraph or method initialState() at line 157: condition or expression 'f6_WS_PGMNAME = \"IMSUNLOD\";' is unexercised by current test input scenarios."
   },
   {
-   "id": "890caf6d94",
-   "op": "DEL",
-   "line": 159,
-   "before": "f10_WS_EXPIRY_DAYS = 0L;",
-   "after": "/* f10_WS_EXPIRY_DAYS = 0L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 159: condition or expression 'f10_WS_EXPIRY_DAYS = 0L;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "d3c493bfe7",
-   "op": "DEL",
-   "line": 160,
-   "before": "f11_WS_DAY_DIFF = 0L;",
-   "after": "/* f11_WS_DAY_DIFF = 0L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 160: condition or expression 'f11_WS_DAY_DIFF = 0L;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "96f6803496",
-   "op": "DEL",
-   "line": 161,
-   "before": "f12_IDX = 0L;",
-   "after": "/* f12_IDX = 0L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 161: condition or expression 'f12_IDX = 0L;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "1499567b09",
-   "op": "DEL",
-   "line": 165,
-   "before": "f16_WS_TOT_REC_WRITTEN = 0L;",
-   "after": "/* f16_WS_TOT_REC_WRITTEN = 0L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 165: condition or expression 'f16_WS_TOT_REC_WRITTEN = 0L;' is unexercised by current test input scenarios."
-  },
-  {
    "id": "d238be9a90",
    "op": "DEL",
    "line": 166,
@@ -375,31 +345,28 @@
    "reason": "Execution path in paragraph or method initialState() at line 166: condition or expression 'f17_WS_NO_SUMRY_READ = 0L;' is unexercised by current test input scenarios."
   },
   {
-   "id": "085a406e9e",
+   "id": "76b8b9e98b",
    "op": "DEL",
    "line": 167,
-   "before": "f18_WS_NO_SUMRY_DELETED = 0L;",
-   "after": "/* f18_WS_NO_SUMRY_DELETED = 0L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 167: condition or expression 'f18_WS_NO_SUMRY_DELETED = 0L;' is unexercised by current test input scenarios."
+   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 167: every read of s_WS_VARIABLES's items follows a top-level Cobol.store in its own method; initial image is never read",
+   "tried": [
+    "inert-image"
+   ]
   },
   {
-   "id": "335ab81a7b",
+   "id": "77dad6e0a3",
    "op": "DEL",
    "line": 168,
-   "before": "f19_WS_NO_DTL_READ = 0L;",
-   "after": "/* f19_WS_NO_DTL_READ = 0L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 168: condition or expression 'f19_WS_NO_DTL_READ = 0L;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "14b4164641",
-   "op": "DEL",
-   "line": 169,
-   "before": "f20_WS_NO_DTL_DELETED = 0L;",
-   "after": "/* f20_WS_NO_DTL_DELETED = 0L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 169: condition or expression 'f20_WS_NO_DTL_DELETED = 0L;' is unexercised by current test input scenarios."
+   "before": "System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 168: every read of s_WS_IMS_VARIABLES's items follows a top-level Cobol.store in its own method; initial image is never read",
+   "tried": [
+    "inert-image"
+   ]
   },
   {
    "id": "d39cb81a69",
@@ -409,6 +376,18 @@
    "after": "f21_WS_ERR_FLG = \"X\";",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method initialState() at line 170: condition or expression 'f21_WS_ERR_FLG = \"N\";' is unexercised by current test input scenarios."
+  },
+  {
+   "id": "1009ee0957",
+   "op": "DEL",
+   "line": 171,
+   "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 171: every read of s_PRM_INFO's items follows a top-level Cobol.store in its own method; initial image is never read",
+   "tried": [
+    "inert-image"
+   ]
   },
   {
    "id": "c5624b62a7",
@@ -474,6 +453,18 @@
    "reason": "Execution path in paragraph or method initialState() at line 178: condition or expression 'f34_IMS_RETURN_CODE = \" \";' is unexercised by current test input scenarios."
   },
   {
+   "id": "890caf6d94",
+   "op": "DEL",
+   "line": 179,
+   "before": "f10_WS_EXPIRY_DAYS = 0L;",
+   "after": "/* f10_WS_EXPIRY_DAYS = 0L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 179: every read of f10_WS_EXPIRY_DAYS follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "b6cda4d75a",
    "op": "LIT",
    "line": 179,
@@ -483,6 +474,18 @@
    "reason": "Execution path in paragraph or method initialState() at line 179: condition or expression 'f35_WS_IMS_PSB_SCHD_FLG = \" \";' is unexercised by current test input scenarios."
   },
   {
+   "id": "d3c493bfe7",
+   "op": "DEL",
+   "line": 180,
+   "before": "f11_WS_DAY_DIFF = 0L;",
+   "after": "/* f11_WS_DAY_DIFF = 0L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 180: every read of f11_WS_DAY_DIFF follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "4a134d144a",
    "op": "LIT",
    "line": 181,
@@ -490,6 +493,18 @@
    "after": "f45_P_CHKP_FREQ = \"X    \";",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method initialState() at line 181: condition or expression 'f45_P_CHKP_FREQ = \" \";' is unexercised by current test input scenarios."
+  },
+  {
+   "id": "96f6803496",
+   "op": "DEL",
+   "line": 181,
+   "before": "f12_IDX = 0L;",
+   "after": "/* f12_IDX = 0L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 181: every read of f12_IDX follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
   },
   {
    "id": "ad371157ee",
@@ -519,6 +534,18 @@
    "reason": "Execution path in paragraph or method initialState() at line 184: condition or expression 'f52_FUNC_GU = \"GU \";' is unexercised by current test input scenarios."
   },
   {
+   "id": "1499567b09",
+   "op": "DEL",
+   "line": 185,
+   "before": "f16_WS_TOT_REC_WRITTEN = 0L;",
+   "after": "/* f16_WS_TOT_REC_WRITTEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 185: every read of f16_WS_TOT_REC_WRITTEN follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "ef29e8c7b7",
    "op": "LIT",
    "line": 185,
@@ -537,6 +564,18 @@
    "reason": "Execution path in paragraph or method initialState() at line 186: condition or expression 'f55_FUNC_GHN = \"GHN \";' is unexercised by current test input scenarios."
   },
   {
+   "id": "085a406e9e",
+   "op": "DEL",
+   "line": 187,
+   "before": "f18_WS_NO_SUMRY_DELETED = 0L;",
+   "after": "/* f18_WS_NO_SUMRY_DELETED = 0L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 187: every read of f18_WS_NO_SUMRY_DELETED follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "4ed59f60db",
    "op": "LIT",
    "line": 187,
@@ -546,6 +585,18 @@
    "reason": "Execution path in paragraph or method initialState() at line 187: condition or expression 'f57_FUNC_GHNP = \"GHNP\";' is unexercised by current test input scenarios."
   },
   {
+   "id": "335ab81a7b",
+   "op": "DEL",
+   "line": 188,
+   "before": "f19_WS_NO_DTL_READ = 0L;",
+   "after": "/* f19_WS_NO_DTL_READ = 0L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 188: every read of f19_WS_NO_DTL_READ follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "4e121277eb",
    "op": "LIT",
    "line": 188,
@@ -553,6 +604,18 @@
    "after": "f58_FUNC_REPL = \"XEPL\";",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method initialState() at line 188: condition or expression 'f58_FUNC_REPL = \"REPL\";' is unexercised by current test input scenarios."
+  },
+  {
+   "id": "14b4164641",
+   "op": "DEL",
+   "line": 189,
+   "before": "f20_WS_NO_DTL_DELETED = 0L;",
+   "after": "/* f20_WS_NO_DTL_DELETED = 0L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 189: every read of f20_WS_NO_DTL_DELETED follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
   },
   {
    "id": "50a4d8e568",
@@ -571,15 +634,6 @@
    "after": "f60_FUNC_DLET = \"XLET\";",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method initialState() at line 190: condition or expression 'f60_FUNC_DLET = \"DLET\";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "bc3f3ea7eb",
-   "op": "DEL",
-   "line": 191,
-   "before": "f61_PARMCOUNT = 4L;",
-   "after": "/* f61_PARMCOUNT = 4L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 191: condition or expression 'f61_PARMCOUNT = 4L;' is unexercised by current test input scenarios."
   },
   {
    "id": "5ab1ae7906",
@@ -634,6 +688,18 @@
    "after": "perform(0, 11);",
    "verdict": "harness-gap",
    "reason": "Test harness entry point dispatch in runProgram() at line 200: auxiliary return value or error framing is not asserted by the harness."
+  },
+  {
+   "id": "bc3f3ea7eb",
+   "op": "DEL",
+   "line": 211,
+   "before": "f61_PARMCOUNT = 4L;",
+   "after": "/* f61_PARMCOUNT = 4L; */",
+   "verdict": "equivalent",
+   "reason": "DEL at Java line 211: every read of f61_PARMCOUNT follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
   },
   {
    "id": "02bffa4d37",
@@ -697,6 +763,18 @@
    "after": "/* super(null, null, false, false); */",
    "verdict": "case-gap",
    "reason": "Class-level storage field declaration at line 253: field variation is unexercised by current test input scenarios."
+  },
+  {
+   "id": "c76b90d1b9",
+   "op": "CON",
+   "line": 257,
+   "before": "protected int paragraphCount() { return 11; }",
+   "after": "protected int paragraphCount() { return 12; }",
+   "verdict": "equivalent",
+   "reason": "CON at Java line 257: `next == 11` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 10 is reached only as a PERFORM's thru, which returns before the count is read",
+   "tried": [
+    "flow-plumbing"
+   ]
   },
   {
    "id": "3c903e481e",
@@ -825,6 +903,18 @@
    "reason": "Execution path in paragraph or method perform() at line 289: condition or expression 'if (e.depth != mine) {' is unexercised by current test input scenarios."
   },
   {
+   "id": "a6ff5b9e58",
+   "op": "CON",
+   "line": 291,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "CON at Java line 291: line 291 follows an unconditional `if (true) throw new Goback();`: it is never reached",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
    "id": "28ea248ff4",
    "op": "DEL",
    "line": 293,
@@ -859,15 +949,6 @@
    "after": "perform(1, 3);",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method p0() at line 318: condition or expression 'perform(1, 2);' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "a6ff5b9e58",
-   "op": "CON",
-   "line": 327,
-   "before": "return 1;",
-   "after": "return 2;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p0() at line 327: condition or expression 'return 1;' is unexercised by current test input scenarios."
   },
   {
    "id": "f0437bf577",
@@ -1275,6 +1356,18 @@
    "reason": "Execution path in paragraph or method p6() at line 483: condition or expression 'return 7;' is unexercised by current test input scenarios."
   },
   {
+   "id": "5bee26746d",
+   "op": "CON",
+   "line": 509,
+   "before": "return 10;",
+   "after": "return 11;",
+   "verdict": "equivalent",
+   "reason": "CON at Java line 509: line 509 follows an unconditional `if (true) throw new Goback();`: it is never reached",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
    "id": "d2f65f9fdc",
    "op": "CON",
    "line": 516,
@@ -1282,15 +1375,6 @@
    "after": "return 10;",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method p8() at line 516: condition or expression 'return 9;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "5bee26746d",
-   "op": "CON",
-   "line": 527,
-   "before": "return 10;",
-   "after": "return 11;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 527: condition or expression 'return 10;' is unexercised by current test input scenarios."
   },
   {
    "id": "242d57b711",

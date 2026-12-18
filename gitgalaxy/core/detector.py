@@ -6687,6 +6687,41 @@ def _shell_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Matc
     return [m for m in matches if _counts(m)]
 
 
+# #11121: a Java `test` call word (`assertEagerContext(`, `verify(`) the file declares as a method is the file's own helper, not a framework's
+_JAVA_NOT_A_TYPE = frozenset({"return", "new", "throw", "else", "case", "yield", "assert", "do", "await", "in"})
+
+
+def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the Java `test` calls of a name the file declares itself (the oracle's reading: `assertEagerContext(msg)` defined in the class).
+
+    A name is declared when its bare occurrence (no `.` receiver) follows a type: `void assertX(`, `List<T> verify(`, `int[] expect(`.
+    Every bare call of that name in the file is then the file's own, as is the declaration; a qualified call (`Assert.assertX(`) is not touched.
+    """
+    candidates: list[tuple[re.Match[str], str]] = []
+    declared: set[str] = set()
+    for m in matches:
+        text = m.group(0)
+        if not text.endswith("("):
+            continue
+        name = text[:-1].rstrip()
+        if not name.isidentifier() and not name.replace("$", "_").isidentifier():
+            continue
+        before = code[max(0, m.start() - 120) : m.start()].rstrip()
+        if before.endswith("."):
+            continue
+        candidates.append((m, name))
+        i = len(before)
+        while i > 0 and (before[i - 1].isalnum() or before[i - 1] in "_$"):
+            i -= 1
+        tail = before[i:]
+        if before.endswith((">", "]")) or (tail and tail not in _JAVA_NOT_A_TYPE):
+            declared.add(name)
+    if not declared:
+        return matches
+    drop = {id(m) for m, name in candidates if name in declared}
+    return [m for m in matches if id(m) not in drop]
+
+
 class StructuralExtractor:
     """
     GitGalaxy Structural Extractor (Primary Heuristic Logic & Function Mapper).
@@ -15088,6 +15123,8 @@ class StructuralExtractor:
             if entries is None or not matches:
                 return matches
             return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
+        if filter_name == "java_test_declared":
+            return _java_test_matches(code, matches)
         if filter_name == "shell_test_framework":
             return _shell_test_matches(code, matches)
         if filter_name == "perl_literals":

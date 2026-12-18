@@ -600,3 +600,50 @@ def test_java_listeners_generic_on_call_is_not_a_registration_10699(src):
 )
 def test_java_listeners_registrations_count_10699(src):
     assert LANGUAGE_DEFINITIONS["java"]["rules"]["listeners"].search(src)
+
+
+# ---- #11121: a `test` call of a name the file declares as its own method is not a framework call ----
+
+
+def _java_test_hits(code: str) -> list[str]:
+    from gitgalaxy.core.detector import _java_test_matches
+
+    matches = list(LANGUAGE_DEFINITIONS["java"]["rules"]["test"].finditer(code))
+    return [m.group(0) for m in _java_test_matches(code, matches)]
+
+
+def test_java_test_scope_filter_is_wired_11121():
+    assert "java_test_declared" in LANGUAGE_DEFINITIONS["java"]["rules"]["_scope_filters"]["test"]
+
+
+def test_java_test_own_helper_and_its_bare_calls_are_not_counted_11121():
+    code = (
+        "class A {\n"
+        "  private void assertEagerContext(String m) { }\n"
+        '  void t() { assertEagerContext("x"); assertEagerContext("y"); }\n'
+        "}\n"
+    )
+    assert _java_test_hits(code) == []
+
+
+@pytest.mark.parametrize(
+    "decl", ["List<String> verify(int x) {", "int[] expect(int x) {", "static boolean assertSame2(int x) {"]
+)
+def test_java_test_declaration_forms_are_the_files_own_11121(decl):
+    name = decl.split("(")[0].split()[-1]
+    assert _java_test_hits("class A {\n  " + decl + " return null; }\n  void t() { " + name + "(1); }\n}\n") == []
+
+
+def test_java_test_framework_calls_still_count_11121():
+    code = "class A {\n  void t() { Assert.assertEquals(1, 2); assertEquals(1, 2); verify(m); }\n}\n"
+    assert _java_test_hits(code) == ["assertEquals(", "assertEquals(", "verify("]
+
+
+def test_java_test_own_helper_does_not_hide_a_qualified_framework_call_11121():
+    code = "class A {\n  void verify(int x) { }\n  void t() { mock.verify(1); Assert.assertTrue(b); }\n}\n"
+    assert _java_test_hits(code) == ["verify(", "assertTrue("]
+
+
+def test_java_test_a_return_or_throw_is_not_a_declaration_11121():
+    code = "class A {\n  Object t() { return verify(1); }\n}\n"
+    assert _java_test_hits(code) == ["verify("]

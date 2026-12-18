@@ -6209,10 +6209,9 @@
         "Compute Cores": 1,
         "Defensive Guards": 1,
         "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 49,
+        "Generic / Templated Code": 53,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 5,
-        "Test Methods": 4,
         "Type Conversions": 3
       },
       "groovy/gradle/DefaultTask.java": {

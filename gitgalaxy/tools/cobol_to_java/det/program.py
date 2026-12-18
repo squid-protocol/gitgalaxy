@@ -1584,7 +1584,11 @@ def _fits(records: list, call: S.Stmt, c: _Contract, anchors: frozenset[str] = f
     the data starts, so the sibling's length is passed from there and checked at run time), OMITTED only where the sibling never names the item, and RETURNING a whole-number item
     exactly when the sibling returns one."""
     args = call.data["args"]
-    if len(args) != len(c.sizes):
+    if len(args) > len(c.sizes):
+        return False
+    # #11114 (L8, ASSUMED): a CALL that passes fewer items than the entry takes leaves the trailing ones OMITTED
+    # (IBM: undefined; the entry's address of them is NULL), only for REFERENCE items it never names but to test
+    if any(c.named[k] or c.modes[k] == "VALUE" for k in range(len(args), len(c.sizes))):
         return False
     for k, (mode, a) in enumerate(args):
         if a is None:

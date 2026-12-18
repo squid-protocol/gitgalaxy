@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -353,6 +353,66 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "6d686141b8",
+   "op": "CON",
+   "line": 106,
+   "before": "Cobol.putBinary(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), f9_OUTPUT_LILLIAN);",
+   "after": "Cobol.putBinary(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 1, true, false), f9_OUTPUT_LILLIAN);",
+   "verdict": "equivalent",
+   "reason": "pack writes OUTPUT-LILLIAN (always 0 here, MOVE 0 just before) at scale 1 into its own 4-byte storage; scaled or not, 0 is the same bytes, and CEEDAYS's output argument overwrites them before anything could read them",
+   "tried": [
+    "attack-lillian-bad",
+    "attack-lillian-julian",
+    "attack-lillian-max",
+    "attack-lillian-mid"
+   ]
+  },
+  {
+   "id": "06c737bb16",
+   "op": "CON",
+   "line": 107,
+   "before": "return Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_OUTPUT_LILLIAN, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "the Field handed to CEEDAYS for OUTPUT-LILLIAN gets scale 1, so CEEDAYS stores the Lilian day with a different scale into OUTPUT-LILLIAN's own storage; CSUTLDTC never reads OUTPUT-LILLIAN after the CALL (it reports only FEEDBACK-CODE's SEVERITY and MSG-NO), so the value is not observable",
+   "tried": [
+    "attack-lillian-bad",
+    "attack-lillian-julian",
+    "attack-lillian-max",
+    "attack-lillian-mid"
+   ]
+  },
+  {
+   "id": "1a6f6f591d",
+   "op": "CON",
+   "line": 107,
+   "before": "return Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_OUTPUT_LILLIAN, 0, 10, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "the Field handed to CEEDAYS for OUTPUT-LILLIAN declares 10 digits instead of 9, changing only how the Lilian day is laid into OUTPUT-LILLIAN's own storage (a Storage object of its own, no neighbour to spill into); nothing in CSUTLDTC reads OUTPUT-LILLIAN after the CALL",
+   "tried": [
+    "attack-lillian-bad",
+    "attack-lillian-julian",
+    "attack-lillian-max",
+    "attack-lillian-mid"
+   ]
+  },
+  {
+   "id": "0a8057ba78",
+   "op": "DEL",
+   "line": 112,
+   "before": "f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue();",
+   "after": "/* f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f9_OUTPUT_LILLIAN's body re-reads the cached long from OUTPUT-LILLIAN's bytes after CEEDAYS; with it gone the long keeps 0, and no statement of CSUTLDTC after the CALL reads OUTPUT-LILLIAN (only FEEDBACK-CODE reaches LS-RESULT)",
+   "tried": [
+    "attack-lillian-bad",
+    "attack-lillian-julian",
+    "attack-lillian-max",
+    "attack-lillian-mid"
    ]
   },
   {
@@ -1205,6 +1265,36 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "64bd9248bf",
+   "op": "DEL",
+   "line": 274,
+   "before": "f9_OUTPUT_LILLIAN = 0L;",
+   "after": "/* f9_OUTPUT_LILLIAN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "MOVE 0 TO OUTPUT-LILLIAN (CSUTLDTC line 114) only seeds the cached long that pack writes into OUTPUT-LILLIAN's bytes for CEEDAYS, whose third argument is output only; without it the bytes hold the previous call's Lilian value, which CEEDAYS overwrites and no statement of CSUTLDTC reads",
+   "tried": [
+    "attack-lillian-bad",
+    "attack-lillian-julian",
+    "attack-lillian-max",
+    "attack-lillian-mid"
+   ]
+  },
+  {
+   "id": "22dedbe00a",
+   "op": "DEL",
+   "line": 277,
+   "before": "unpack_f9_OUTPUT_LILLIAN();",
+   "after": "/* unpack_f9_OUTPUT_LILLIAN(); */",
+   "verdict": "equivalent",
+   "reason": "the call to unpack OUTPUT-LILLIAN after CALL CEEDAYS only refreshes the cached long; CSUTLDTC's remaining statements move WS-DATE-TO-TEST, SEVERITY and MSG-NO and evaluate FEEDBACK-CODE, never OUTPUT-LILLIAN, so the stale long is not observable",
+   "tried": [
+    "attack-lillian-bad",
+    "attack-lillian-julian",
+    "attack-lillian-max",
+    "attack-lillian-mid"
    ]
   },
   {

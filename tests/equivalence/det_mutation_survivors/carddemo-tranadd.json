@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -30,6 +30,20 @@
    "reason": "CSUTLDTC's it VALUE image: every call writes the item before CSUTLDTC reads it (or never reads it)"
   },
   {
+   "id": "06c737bb16",
+   "op": "CON",
+   "line": 107,
+   "before": "return Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_OUTPUT_LILLIAN, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "in the called CSUTLDTC, the Field handed to CEEDAYS for OUTPUT-LILLIAN gets scale 1; CSUTLDTC never reads OUTPUT-LILLIAN after the CALL, so LS-RESULT (what COTRN02C reads back as CSUTLDTC-RESULT) is unchanged",
+   "tried": [
+    "attack-fmt-bad-orig",
+    "attack-fmt-bad-proc",
+    "attack-fmt-dates-differ"
+   ]
+  },
+  {
    "id": "6c84ca373f",
    "op": "DEL",
    "line": 109,
@@ -37,6 +51,20 @@
    "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
    "verdict": "equivalent",
    "reason": "CSUTLDTC's it VALUE image: every call writes the item before CSUTLDTC reads it (or never reads it)"
+  },
+  {
+   "id": "0a8057ba78",
+   "op": "DEL",
+   "line": 112,
+   "before": "f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue();",
+   "after": "/* f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "in the called CSUTLDTC, the unpack of OUTPUT-LILLIAN after CEEDAYS is emptied; CSUTLDTC never reads OUTPUT-LILLIAN, so CSUTLDTC-RESULT returned to COTRN02C is unchanged",
+   "tried": [
+    "attack-fmt-bad-orig",
+    "attack-fmt-bad-proc",
+    "attack-fmt-dates-differ"
+   ]
   },
   {
    "id": "3e0f86939e",
@@ -112,6 +140,20 @@
    "tried": [
     "attack-tranadd-first-entry",
     "attack-tranadd-pf3-return"
+   ]
+  },
+  {
+   "id": "04e0ac853c",
+   "op": "CON",
+   "line": 506,
+   "before": "f23_CSUTLDTC_DATE_FORMAT = Cobol.text(Field.alphanumeric(s_CSUTLDTC_PARM, 10, 10, false), CS);",
+   "after": "f23_CSUTLDTC_DATE_FORMAT = Cobol.text(Field.alphanumeric(s_CSUTLDTC_PARM, 11, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack of CSUTLDTC-DATE-FORMAT after each CALL 'CSUTLDTC' reads it one byte to the right; CSUTLDTC never changes LS-DATE-FORMAT, the first call's re-read is overwritten by MOVE WS-DATE-FORMAT TO CSUTLDTC-DATE-FORMAT before the second CALL, and after the second CALL COTRN02C never reads CSUTLDTC-DATE-FORMAT",
+   "tried": [
+    "attack-fmt-bad-orig",
+    "attack-fmt-bad-proc",
+    "attack-fmt-dates-differ"
    ]
   },
   {

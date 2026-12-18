@@ -586,7 +586,7 @@
    "harness": "8dc3ab69da4dca0973ecce3ba822e270ef9d58ba4f6ba0dc6c883e95bdde5342",
    "oracle": "4312f2e5f47b336a1e563e09595946631f8f1d4ff423feabeb8dfc6613159019",
    "runtime": "7390bbf5579f5b3443093949d706a6cd70b64ccd44fa5a440e90a6299d96978b",
-   "survivors": "eccdc4c710b72f098f41798f668c4f1067a283b4a5ec919cc84f2ba518b0ac16"
+   "survivors": "77c17ab4bf48d4560d337bebe047ff6f0fe8f56bf29ed9fc817be34ea4ba1851"
   },
   "components": {
    "generator": {

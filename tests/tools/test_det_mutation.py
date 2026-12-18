@@ -612,19 +612,31 @@ def test_updcust_non_digit_mutants_are_undefined_by_ibm():
     assert not [s for s in ledger if s["verdict"] == "case-gap"]
 
 
-@pytest.mark.parametrize(("case", "at_least"), [("carddemo-tranadd", 36), ("carddemo-billpay", 53)])
+@pytest.mark.parametrize(
+    ("case", "at_least"),
+    [
+        ("carddemo-tranadd", 36),
+        ("carddemo-billpay", 53),
+        ("carddemo-useradd", 550),
+        ("carddemo-userupd", 567),
+        ("carddemo-adminmenu", 59),
+    ],
+)
 def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
-    """#5862, #11193: COTRN02C's and COBIL00C's committed survivors are all stated `equivalent` / `unreachable` with a
-    reason, so the cases are L5."""
+    """#5862, #11193: COTRN02C's, COBIL00C's, COUSR01C's, COUSR02C's and COADM01C's committed survivors are all stated
+    `equivalent` / `unreachable` with a reason, so the cases are L5. COUSR01C / COUSR02C / COADM01C joined after an
+    evidence refresh (#11380) re-ran them with new WS-MESSAGE mutant ids and nothing here caught the lost L5."""
     import json
 
     survivors = json.loads((dm.CASES / "det_mutation_survivors" / f"{case}.json").read_text())["survivors"]
     assert len(survivors) >= at_least
-    assert {s["verdict"] for s in survivors} <= set(dm.ACCOUNTED)
-    assert all(s["reason"].strip() for s in survivors)
     # #11193: a re-run can bring in a survivor nothing states; the file alone does not show that
-    survived = dm.load()[case]["survived"]
-    assert {m["id"] for m in survived} <= {s["id"] for s in survivors}
+    survived = {m["id"] for m in dm.load()[case]["survived"]}
+    assert survived <= {s["id"] for s in survivors}
+    # judged on the run's survivors: an entry a re-run no longer sees survive (a stale id) claims nothing
+    live = [s for s in survivors if s["id"] in survived]
+    assert {s["verdict"] for s in live} <= set(dm.ACCOUNTED)
+    assert all(s["reason"].strip() for s in live)
 
 
 @pytest.mark.parametrize(

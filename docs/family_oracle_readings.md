@@ -151,14 +151,24 @@ habit with no declaration node, so that cell stays unmeasured (a stated absence 
 
 What differs, read against the source:
 
-- **Swift `class_start` (0.49)**: the engine counts `extension X {` as a declaration. The measured surplus is 106 and the
-  crucible holds 106 extension lines, so every surplus hit is an extension. Whether an extension is a named-type declaration
-  is a reading for the owner: the contract says "named type", and an extension adds to one. The oracle follows the contract;
-  the rule was not changed. Dart's engine rule also lists `extension` (0.996 there, because Dart code rarely declares them).
-- **Dart `func_start` (0.837)**: the engine over-counts in the Flutter framework files (the largest surplus is
-  `framework.dart`, 331 against 253), probably the same bodiless-signature reading (not traced to the line) as C#, Kotlin and TypeScript above (abstract
-  members and `;`-terminated getters). Settle that reading before changing the rule.
-- **Ruby `class_start` (0.933)**: the surplus is 8 declarations over 112; its cause was not traced here.
+- **Swift `class_start` (0.49), traced**: the engine rule (`languages/swift.py`, `class_start`) lists `extension` among its
+  keywords on purpose: its comment says "an `extension X` counts as a declaration of X" so the name extractor can recover
+  the extended type. The measured surplus is 106 and the crucible holds 106 extension lines, so every surplus hit is an
+  extension. Whether an extension is a named-type declaration is a reading for the owner: the contract says "named type",
+  and an extension adds to one. The oracle follows the contract; the rule was not changed. Dart's rule also lists
+  `extension` (0.996 there, because Dart code rarely declares them).
+- **Ruby `class_start` (0.933), traced**: the engine rule has a `<<\s*self` / `<<\s*@ivar` alternative, so `class << self`
+  (the singleton class) counts. The crucible holds 8 such lines (7 under `ruby/`, 1 in `shell/brew/brew.rb`, which the
+  scan reads as Ruby), exactly the 8 surplus. The oracle does not count a `singleton_class` node: it opens the eigenclass of
+  an existing object and names no type. The same owner reading as Swift's extension: is a block that reopens a type or
+  object a declaration of a named type? Rule unchanged.
+- **Dart `func_start` (0.837), traced on `flutter/events.dart`** (surplus 44): by name, 27 of the
+  engine's surplus sites are signatures the grammar reads without a body (abstract members such as
+  `PointerEvent transformed(Matrix4? transform);`), and the rest are `const X({...}) : super(...);` constructors, which
+  end in `;` after an initializer list and carry no block body (plus qualified factory names, which the by-name join cannot
+  pair). So the surplus is the bodiless-signature reading already open for C#, Kotlin and TypeScript above, extended to
+  constructors with an initializer list. Settle it before changing any of the four rules. Not traced: the other Flutter
+  files (`framework.dart` 78, `navigator.dart` 37, `editable_text.dart` 37).
 
 ## Open owner questions
 

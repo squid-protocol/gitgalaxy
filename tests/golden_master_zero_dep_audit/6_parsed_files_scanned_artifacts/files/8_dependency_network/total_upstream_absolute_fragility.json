@@ -3236,7 +3236,7 @@
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": 0,
-      "perl/ack3_tests/file-permission.t": 3
+      "perl/ack3_tests/file-permission.t": 2
     },
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": 1,
@@ -3266,7 +3266,7 @@
       "perl/spamassassin/HTML.pm": 1,
       "perl/spamassassin/Makefile.PL": 2,
       "perl/spamassassin/Message.pm": 1,
-      "perl/spamassassin/Parser.pm": 2,
+      "perl/spamassassin/Parser.pm": 1,
       "perl/spamassassin/PerMsgStatus.pm": 1,
       "perl/spamassassin/SpamAssassin.pm": 1
     },

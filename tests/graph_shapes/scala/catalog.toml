@@ -73,10 +73,8 @@ id = "IMP-SCA-007"
 kind = "import"
 title = "an import in a string"
 decoy = "string"
-status = "gap"
-issue = 10717
+status = "supported"
 expect = []
-observed = ["app/Main.scala -> util/Helper.scala"]
 [case.files]
 "app/Main.scala" = "package app\nclass Main { val s = \"import util.Helper\" }\n"
 "util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"

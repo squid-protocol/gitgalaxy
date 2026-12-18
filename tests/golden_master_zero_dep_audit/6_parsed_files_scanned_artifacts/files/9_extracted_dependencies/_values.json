@@ -12489,7 +12489,6 @@
         "Util",
         "constant",
         "lib",
-        "output",
         "strict",
         "warnings"
       ]
@@ -12583,8 +12582,6 @@
     },
     "perl/exiftool": {
       "perl/exiftool/ExifTool.pm": [
-        "CodedCharacterSet",
-        "Compact",
         "Cwd",
         "Digest::MD5",
         "Digest::SHA",
@@ -12593,7 +12590,6 @@
         "File::Basename",
         "File::RandomAccess",
         "File::StatX",
-        "FilePath",
         "Image::ExifTool::BPG",
         "Image::ExifTool::BigTIFF",
         "Image::ExifTool::CanonRaw",
@@ -12606,27 +12602,22 @@
         "Image::ExifTool::HtmlDump",
         "Image::ExifTool::ICC_Profile",
         "Image::ExifTool::JPEGDigest",
-        "Image::ExifTool::Lang",
         "Image::ExifTool::MacOS",
         "Image::ExifTool::Panasonic",
         "Image::ExifTool::Shortcuts",
         "Image::ExifTool::Sony",
         "Image::ExifTool::Validate",
         "Image::ExifTool::XMP",
-        "ListSplit",
         "POSIX",
         "Time::HiRes",
         "Time::Local",
         "Time::Piece",
         "Win32::API",
         "Win32API::File",
-        "WindowsLongPath",
         "binary",
         "different",
         "directory",
-        "hex",
         "input",
-        "of",
         "overload",
         "strict",
         "tag",
@@ -12663,11 +12654,6 @@
         "Win32::API",
         "Win32::FindFile",
         "Win32API::File",
-        "effect",
-        "full",
-        "metadata",
-        "option",
-        "sense",
         "strict",
         "warnings"
       ]
@@ -12705,8 +12691,7 @@
         "Mojo::Exception",
         "Mojo::File",
         "Mojo::Util",
-        "constant",
-        "warnings"
+        "constant"
       ],
       "perl/mojo/WebSocket.pm": [
         "Compress::Raw::Zlib",
@@ -12723,12 +12708,8 @@
         "Mail::SpamAssassin::Logger",
         "Mail::SpamAssassin::Util",
         "Time::HiRes",
-        "callbacks",
-        "id",
-        "key",
         "re",
         "strict",
-        "type",
         "warnings"
       ],
       "perl/spamassassin/Bayes.pm": [
@@ -12758,7 +12739,6 @@
         "Mail::SpamAssassin::Util::DependencyInfo",
         "constant",
         "lib",
-        "man1",
         "strict",
         "v5",
         "warnings"
@@ -12781,11 +12761,6 @@
         "Mail::SpamAssassin::Logger",
         "Mail::SpamAssassin::NetSet",
         "Mail::SpamAssassin::Util",
-        "argument",
-        "compile_regexp",
-        "description",
-        "file",
-        "matches",
         "re",
         "strict",
         "warnings"
@@ -12800,11 +12775,7 @@
         "Mail::SpamAssassin::Timeout",
         "Mail::SpamAssassin::Util",
         "Time::HiRes",
-        "header",
-        "loaded",
-        "meta",
         "re",
-        "report",
         "strict",
         "such",
         "warnings"
@@ -12836,16 +12807,10 @@
         "Mail::SpamAssassin::Util::DependencyInfo",
         "Mail::SpamAssassin::Util::ScopedTimer",
         "Time::HiRes",
-        "configuration",
-        "end",
-        "locker",
         "re",
-        "rules",
         "strict",
-        "timer_start",
         "v5",
-        "warnings",
-        "welcomelist_address"
+        "warnings"
       ]
     },
     "php": {

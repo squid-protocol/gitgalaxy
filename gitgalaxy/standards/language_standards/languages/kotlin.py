@@ -74,6 +74,8 @@ DEFINITION: dict[str, Any] = {
             # #9330: `and` / `or` in a message string is not an operator
             "bitwise_ops": "outside_literals",
             "args": "outside_literals",  # #9784: a signature inside a raw string declares nothing
+            # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
+            "test": "outside_literals+kotlin_test_declared",
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_KOTLIN,  # #3359 C1 annotation guard; #4124 `X<T>(`; #6266 `x.f { .. }`

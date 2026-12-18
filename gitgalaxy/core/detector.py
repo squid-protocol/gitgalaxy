@@ -6722,6 +6722,34 @@ def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match
     return [m for m in matches if id(m) not in drop]
 
 
+# #11121: a Kotlin declaration `fun [<T>] [Receiver.]name(`; Kotlin has no `;`, so only the `fun` keyword proves a declaration
+_KOTLIN_FUN_DECL = re.compile(r"\bfun\s+(?:<[^>\n]{0,100}>\s*)?(?:[\w.<>?, ]{0,100}\.)?([A-Za-z_]\w{0,100})\s*\(")
+
+
+def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
+
+    The declaration, extension forms (`fun Foo.assertX(`) and generic forms (`fun <T> verify(`) included, and every
+    bare call of the name are dropped; a qualified call (`mock.verify(`), a brace form and `@Test` are untouched.
+    """
+    decls = list(_KOTLIN_FUN_DECL.finditer(code))
+    if not decls:
+        return matches
+    declared = {m.group(1) for m in decls}
+    decl_starts = {
+        m.start(1) for m in decls
+    }  # an extension declaration's name follows a `.` but is still a declaration
+    kept: list[re.Match[str]] = []
+    for m in matches:
+        text = m.group(0)
+        if text.endswith("("):
+            name = text[:-1].rstrip()
+            if name in declared and (m.start() in decl_starts or code[max(0, m.start() - 1) : m.start()] != "."):
+                continue
+        kept.append(m)
+    return kept
+
+
 class StructuralExtractor:
     """
     GitGalaxy Structural Extractor (Primary Heuristic Logic & Function Mapper).
@@ -15125,6 +15153,8 @@ class StructuralExtractor:
             return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
         if filter_name == "java_test_declared":
             return _java_test_matches(code, matches)
+        if filter_name == "kotlin_test_declared":
+            return _kotlin_test_matches(code, matches)
         if filter_name == "shell_test_framework":
             return _shell_test_matches(code, matches)
         if filter_name == "perl_literals":

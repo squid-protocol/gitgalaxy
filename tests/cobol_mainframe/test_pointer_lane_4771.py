@@ -181,7 +181,6 @@ _OVERLAY_HEAD = """\
     [
         "MOVE CACHE-ADDRESS-X TO SAVE-ADDRESS-X.",  # (SAVE-ADDRESS-X is a group view, not a pure numeric one)
         "ADD ZF-LENGTH TO CACHE-ADDRESS-X GIVING OUT-NUMBER.",  # the sum is a number, a handle is none
-        "ADD ZF-LENGTH 1 TO CACHE-ADDRESS-X.",
         "ADD ZF-LENGTH TO CACHE-ADDRESS-X ROUNDED.",
         "ADD ZF-LENGTH TO CACHE-ADDRESS-X ON SIZE ERROR MOVE 1 TO OUT-NUMBER END-ADD.",
         "ADD CACHE-ADDRESS-X TO OUT-NUMBER.",

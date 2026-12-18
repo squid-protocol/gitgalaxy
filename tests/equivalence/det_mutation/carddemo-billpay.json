@@ -450,7 +450,7 @@
    "harness": "8dc3ab69da4dca0973ecce3ba822e270ef9d58ba4f6ba0dc6c883e95bdde5342",
    "oracle": "4312f2e5f47b336a1e563e09595946631f8f1d4ff423feabeb8dfc6613159019",
    "runtime": "7390bbf5579f5b3443093949d706a6cd70b64ccd44fa5a440e90a6299d96978b",
-   "survivors": "5c05785eae01600f8009dbc8e193e3a8a1ce03df82770e639f492d65bc18c38d"
+   "survivors": "c4d3876d901e33a99176f4fd6055846fdccd0dd7bba5e17499c0e09d4510deaf"
   },
   "components": {
    "generator": {

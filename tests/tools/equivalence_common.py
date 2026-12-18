@@ -149,15 +149,18 @@ def ascii_compatible(enc: str) -> bool:
 
 LE_CONDITION_MODELS = CASES / "le_conditions"  # #11114 (register L8): ceecond.c + ggframes.c, linked only where used
 _LE_CONDITION_CALL = re.compile(r"(?i)\bCALL\s+['\"]CEE(?:HDLR|HDLU|SGL)['\"]")
+# A dynamic `CALL id` the translator lowers as the literal CALL (#11114): the name reaches the id by a VALUE or a MOVE.
+_LE_CONDITION_DYNAMIC = re.compile(r"(?i)\b(?:VALUE(?:\s+IS)?|MOVE)\s+['\"]CEE(?:HDLU|MGET|MRCE)['\"]")
 
 
 def le_condition_models(*sources: str) -> list[Path]:
     """#11114 (register L8): the LE condition model's C files (ceecond.c, then ggframes.c: the frame source it needs),
-    when any source of the case statically CALLs CEEHDLR / CEEHDLU / CEESGL; empty otherwise. ggframes.c interposes
+    when any source of the case statically CALLs CEEHDLR / CEEHDLU / CEESGL, or names CEEHDLU / CEEMGET / CEEMRCE in a
+    VALUE or MOVE (the dynamic `CALL id` the translator lowers as the literal CALL); empty otherwise. ggframes.c interposes
     libcob's module enter / leave, so it is never linked into a program that registers no handler. A dynamic
-    `CALL id` is not matched: the det translator and the model refuse it by name. Linking needs `-ldl`
+    `CALL id` of CEEHDLR / CEESGL / CEE3SRP is not matched: the det translator refuses it by name. Linking needs `-ldl`
     (`LE_CONDITION_LIBS`)."""
-    if not any(_LE_CONDITION_CALL.search(s) for s in sources):
+    if not any(_LE_CONDITION_CALL.search(s) or _LE_CONDITION_DYNAMIC.search(s) for s in sources):
         return []
     return [LE_CONDITION_MODELS / "ceecond.c", LE_CONDITION_MODELS / "ggframes.c"]
 

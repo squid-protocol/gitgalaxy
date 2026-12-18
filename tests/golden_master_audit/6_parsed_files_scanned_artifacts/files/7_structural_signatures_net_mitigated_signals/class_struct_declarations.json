@@ -1218,18 +1218,18 @@
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
       "cpp/godot/editor_node.cpp": 0,
-      "cpp/godot/editor_node.h": 77,
+      "cpp/godot/editor_node.h": 16,
       "cpp/godot/gdscript_vm.cpp": 0,
       "cpp/godot/main.cpp": 0,
-      "cpp/godot/main.h": 4,
+      "cpp/godot/main.h": 3,
       "cpp/godot/node.cpp": 0,
-      "cpp/godot/node.h": 28,
+      "cpp/godot/node.h": 19,
       "cpp/godot/object.cpp": 2,
       "cpp/godot/object.h": 9,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 1,
       "cpp/godot/variant.cpp": 1,
-      "cpp/godot/variant.h": 21
+      "cpp/godot/variant.h": 13
     },
     "cpp/mlir": {
       "cpp/mlir/flatbuffer_export.cc": 6,
@@ -1242,7 +1242,7 @@
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 4,
-      "cpp/powertoys/FancyZones.h": 1,
+      "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 3,
       "cpp/powertoys/logger.cpp": 0,

@@ -1,0 +1,7 @@
+IBM example-health-apis
+https://github.com/ibm/example-health-apis
+(C) Copyright IBM Corp. 2011, 2014
+
+Licensed under the Apache License, Version 2.0 (see LICENSE, the corpus own licence file). The program under test is the corpus program, used unmodified. The scenario inputs are written for this case.
+
+Borrowed at run time, never copied into this repo: members of the cics-genapp sample (https://github.com/cicsdev/cics-genapp, (C) Copyright IBM Corp. 2011, 2020, EPL-2.0), namely lgcmarea.cpy, lgucdb01.cbl, lgucvs01.cbl, lgstsq.cbl, lgpolicy.cpy and base/cntl/db2cre.jcl. The KSDSCUST rows are written for this case.

@@ -25,10 +25,11 @@ from gitgalaxy.tools.cobol_to_java.det.engine_layout import EngineLayouts, Layou
 from gitgalaxy.tools.cobol_to_java.det.layout import Item  # noqa: E402
 
 # the owner's rulings: a new borrow needs one, and a line here
-RULED = {"health-hcprestw": ["../cics-genapp/base/src"]}
-RULED_SOURCES = {
-    "health-hcprestw": [f"../cics-genapp/base/src/{name}.cbl" for name in ("lgucdb01", "lgucvs01", "lgstsq")]
-}
+RULED = {"health-hcp1bu01": ["../cics-genapp/base/src"], "health-hcprestw": ["../cics-genapp/base/src"]}
+_CHAIN = [f"../cics-genapp/base/src/{name}.cbl" for name in ("lgucdb01", "lgucvs01", "lgstsq")]
+RULED_SOURCES = {"health-hcp1bu01": _CHAIN, "health-hcprestw": _CHAIN}
+# a Db2 DDL / seed member borrowed from another corpus (#11318, owner ruling 2026-12-16 #11192, register X81)
+RULED_DB2 = {"health-hcp1bu01": ["../cics-genapp/base/cntl/db2cre.jcl"]}
 # the same for the ladder's translation survey (#11170)
 RULED_SURVEY = {("example-health-apis", "hcp1bu01.cbl"): ("../cics-genapp/base/src",)}
 
@@ -220,3 +221,13 @@ def test_only_hcmrestw_is_held_below_l4_whatever_its_own_coverage_reaches(monkey
 
 def test_the_cap_never_raises_a_level():
     assert er.capped("example-health-apis", "x/HCMRESTW.cbl", "L1", ["a case"]) == ("L1", ["a case"])
+
+
+def test_only_the_ruled_cases_borrow_db2_ddl_and_seed():
+    borrows = {}
+    for path in sorted((REPO / "tests" / "equivalence").glob("*/case.json")):
+        db2 = json.loads(path.read_text(encoding="utf-8")).get("db2") or {}
+        out = sorted({p for p in (*db2.get("ddl", []), db2.get("seed", "")) if p and _outside(p)})
+        if out:
+            borrows[path.parent.name] = out
+    assert borrows == RULED_DB2

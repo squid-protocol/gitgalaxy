@@ -1,0 +1,107 @@
+{
+ "kind": "cics",
+ "corpus": "example-health-apis",
+ "program": "HCP1BU01",
+ "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+ "copy_dirs": [
+  "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB",
+  "HCAZ_Source/IBMUSER.ZMOBILE.COBOL",
+  "../cics-genapp/base/src"
+ ],
+ "transid": "HCAZ",
+ "clock": "2026/11/09 10:30:15.00",
+ "programs": [
+  {
+   "program": "LGUCDB01",
+   "program_source": "../cics-genapp/base/src/lgucdb01.cbl"
+  },
+  {
+   "program": "LGUCVS01",
+   "program_source": "../cics-genapp/base/src/lgucvs01.cbl"
+  },
+  {
+   "program": "LGSTSQ",
+   "program_source": "../cics-genapp/base/src/lgstsq.cbl"
+  }
+ ],
+ "datasets": {
+  "<USRHLQ>.GENAPP.KSDSCUST": {
+   "input": "@case/ksdscust.txt",
+   "entity": "CaCustomerNum",
+   "copybook": "../cics-genapp/base/src/lgcmarea.cpy",
+   "record": "CA-CUSTOMER-NUM",
+   "vsam": {
+    "key_offset": 0,
+    "key_length": 10,
+    "reclen": 225,
+    "why": "base/cntl/adef121.jcl DEFINE1: DATA(... KEYS(10 0) RECORDSIZE(225 225)); the engine's facts do not read KEYS / RECORDSIZE inside the DATA component, so the case states them"
+   },
+   "append": "@case/ksdscust-vsam-only.txt"
+  }
+ },
+ "db2": {
+  "ddl": [
+   "../cics-genapp/base/cntl/db2cre.jcl"
+  ],
+  "seed": "../cics-genapp/base/cntl/db2cre.jcl",
+  "symbols": {
+   "<DB2DBID>": "GENASA1"
+  },
+  "qualifier": "GENASA1",
+  "compare": [
+   "GENASA1.CUSTOMER"
+  ]
+ },
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+    "record": "DFHCOMMAREA"
+   }
+  ],
+  "layout_only": true
+ },
+ "linked": true,
+ "screens": {},
+ "region": {
+  "applid": "HCAZAPI",
+  "sysid": "HCAZ",
+  "why": "a deployment fact: HCAZERRS ASSIGNs SYSID into the message it writes; the corpus names no region"
+ },
+ "sysout": false,
+ "scenarios": [
+  {
+   "name": "no-commarea",
+   "commarea": null,
+   "why": "EIBCALEN 0: the program moves ' NO COMMAREA RECEIVED' to EM-VARIABLE and performs WRITE-ERROR-MESSAGE, which LINKs LGSTSQ with ERROR-MSG (TD queue CSMT and TS queue GENAERRS); IF EIBCALEN > 0 (line 192) is false; then ABEND LGCA"
+  },
+  {
+   "commarea": {
+    "CA-REQUEST-ID": "01ICUS",
+    "CA-CUSTOMER-NUM": "5",
+    "CA-REQUEST-SPECIFIC": "Charles   Babbage             1791-12-26Dorset Street       1   NW1 6XE 00007700 900123        01483 222111        charles@engine.example                                                                              "
+   },
+   "name": "wrong-request-id",
+   "why": "CA-REQUEST-ID '01ICUS' is not '01UCUS': CA-RETURN-CODE '99' and GO TO END-PROGRAM, so LGUCDB01 is never LINKed (the request id HCPRESTW sends, '01UPAT', takes this same path)"
+  },
+  {
+   "name": "update-customer-5",
+   "commarea": {
+    "CA-REQUEST-ID": "01UCUS",
+    "CA-CUSTOMER-NUM": "5",
+    "CA-REQUEST-SPECIFIC": "Charles   Babbage             1791-12-26Marylebone Road    2   NW1 5LR 00007700 900123        01483 222111        charles@engine.example                                                                              "
+   },
+   "why": "the one request id the program accepts, '01UCUS', for customer 5 (in Db2's CUSTOMER and on KSDSCUST): LINK LGUCDB01 runs UPDATE CUSTOMER (every column from the COMMAREA, SQLCODE 0), which LINKs LGUCVS01 to rewrite the VSAM copy; CA-RETURN-CODE '00'"
+  },
+  {
+   "name": "update-customer-11-vsam-only",
+   "commarea": {
+    "CA-REQUEST-ID": "01UCUS",
+    "CA-CUSTOMER-NUM": "11",
+    "CA-REQUEST-SPECIFIC": "Ada       Lovelace            1815-12-10Ockham Park         12  KT246HP 00007700 900124        01483 222112        ada@engine.example                                                                                  "
+   },
+   "why": "customer 11 is on KSDSCUST (ksdscust-vsam-only.txt, appended to the dataset) but not in Db2's CUSTOMER: LGUCDB01's UPDATE gets SQLCODE +100, CA-RETURN-CODE '01', no '90' and no WRITE-ERROR-MESSAGE; LGUCVS01 is still LINKed and its READ UPDATE and REWRITE of customer 11 are NORMAL: the two stores out of step, as GenApp's design allows"
+  }
+ ],
+ "notes": "The example-health-apis patient update program HCP1BU01 (PROGRAM-ID LGUCUS01), run as its own case with a COMMAREA, not through HCPRESTW. It accepts only request id '01UCUS' and LINKs LGUCDB01, which updates Db2's CUSTOMER and LINKs LGUCVS01 for the VSAM copy; WRITE-ERROR-MESSAGE LINKs LGSTSQ. The estate publishes none of that chain, nor LGCMAREA (HCP1BU01 COPYs it) nor the Db2 DDL and seed: all are borrowed from cics-genapp, read from the sibling checkout at run time and never copied (owner rulings 2026-12-12 and 2026-12-16, evidence policy section 11, register X81, #9631, #11170, #11192, #11318): `LGCMAREA` through the last copy_dirs entry, the programs LGUCDB01, LGUCVS01 and LGSTSQ through `programs`, and base/cntl/db2cre.jcl as the DDL and seed of Db2's CUSTOMER table. KSDSCUST, LGUCVS01's file, holds rows of our own. The scenarios are the no-COMMAREA error path, a wrong request id, an update of a customer present in both stores, and one present only in KSDSCUST. The three outcomes of the error path's `IF EIBCALEN > 0` that no entry can reach are stated infeasible (family G). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the sources and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128)."
+}

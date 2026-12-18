@@ -562,6 +562,9 @@ def test_cpp_redos_immunity_sweep():
     assert_redos_immune(CPP_RULES["func_start"], "MyClass() :" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(CPP_RULES["class_start"], "struct " + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(CPP_RULES["class_start"], "template<" + "a," * 16000, timeout_sec=3.0)
+    assert_redos_immune(CPP_RULES["class_start"], "class " + "a" * 100000 + ";", timeout_sec=3.0)
+    assert_redos_immune(CPP_RULES["class_start"], "class A :" + " b" * 60000, timeout_sec=3.0)
+    assert_redos_immune(CPP_RULES["class_start"], "class X;\n" * 100000, timeout_sec=3.0)
     assert_redos_immune(CPP_RULES["closures"], "[" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(CPP_RULES["decorators"], "[[" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(CPP_RULES["generics"], "template<" + "a" * 100000, timeout_sec=3.0)
@@ -662,7 +665,21 @@ def test_cpp_class_start_deep_cases():
     assert p.search("enum TranslationStatus { kTrSuccess, kTrFailure };").group(1) == "TranslationStatus"
     assert p.search("enum Level : int {").group(1) == "Level"
     assert p.search("enum Color\n{").group(1) == "Color"
+    assert p.search("class A : public B, public C {")
+    assert p.search("class A final : public B\n{")
     # Negative
+    # #11125: bodiless declarations are not named types
+    assert not p.search("class X;")
+    assert not p.search("struct X;")
+    assert not p.search("union X;")
+    assert not p.search("template<class T> class X;")
+    assert not p.search("class EXPORT X;")
+    assert not p.search("class ns::X;")
+    assert not p.search("enum class X : int;")
+    assert not p.search("enum X : int;")
+    assert not p.search("struct stat st;")
+    assert not p.search("struct Foo *p,\n    *q;")
+    assert not p.search("struct T x = {0};")
     assert not p.search("enum Color c;")
     assert not p.search("enum Color f(int x) {")
     assert not p.search("  enum { kA, kB };")

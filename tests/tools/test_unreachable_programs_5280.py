@@ -24,7 +24,8 @@ def test_every_entry_has_a_known_kind_and_names_its_issue():
     for (estate, base), e in lx.EXCLUSIONS.items():
         assert e["kind"] in lx.KINDS and e["issue"].startswith("#") and e["reason"], (estate, base)
         assert base == base.lower()
-    assert [sum(e["kind"] == k for e in lx.EXCLUSIONS.values()) for k in lx.KINDS] == [2, 1, 1, 1, 0]
+    counts = [sum(e["kind"] == k for e in lx.EXCLUSIONS.values()) for k in lx.KINDS]
+    assert counts == [2, 1, 1, 0, 0]  # #11114: epscsmrd left refused_by_design
 
 
 def test_lookup_matches_the_basename_whatever_the_path_and_case():
@@ -70,13 +71,13 @@ def test_the_progress_page_shows_the_reachable_denominator_beside_the_fixed_one(
     listed = sum(
         1 for e, r in REPORTS.items() for p in r["programs"] if lx.lookup(e, p["program"]) and p["level"] == "L0"
     )
-    assert t["programs"] == n and listed >= 4  # the fixtures hold CBEXPORT, CBIMPORT, epscsmrd, epsmpmt
+    assert t["programs"] == n and listed >= 3  # the fixtures hold CBEXPORT, CBIMPORT, epsmpmt
     assert t["unreachable"]["count"] == listed and t["reachable"] == n - listed
     text = pr.render(report)
     assert f"Reachable denominator: {n - listed} programs ({n} - " in text
     for label in ("source defect (source IBM rejects)", "held by an owner ruling or z/OS calibration"):
         assert label in text
-    assert "#5866" in text and "#5867" in text and "#5106" in text
+    assert "#5866" in text and "#5867" in text
     assert json.loads(pr.render_json(report))["ladder"]["total"]["reachable"] == n - listed
 
 

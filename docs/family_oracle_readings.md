@@ -264,6 +264,28 @@ What differs:
 - **Groovy has no oracle**: the language pack's grammar parses a class or method as a generic `command` node, so no node
   type names a declaration (stated absence, like Lua's `class_start`). Scheme / Racket `define` binds a value as often as a function.
 
+## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
+
+The language pack has no grammar for these, so each is read by the repo's own statement reader (`tests/tools/family_oracle_mainframe_decl.py`): the
+deterministic translator's COBOL parser, `job_flow._statements` for JCL, `det/hlasm.statements` for HLASM and BMS. A reader that refuses a
+source reports the file as unmatched, never as zero. Cells are on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| COBOL | `PROGRAM-ID`, `CLASS-ID`, `INTERFACE-ID` (the name may sit on the next line). Functions: a paragraph or section header the translator's parser reads (commented-out headers are not) | class_start 1.0 / 1.0; func_start 0.969 / 1.0 |
+| JCL | `JOB` statement. Functions: an `EXEC` statement, named or not, continued or not | class_start 1.0 / 0.983; func_start 1.0 / 1.0 |
+| HLASM | `name DSECT`. Functions: `name CSECT / RSECT / START / DFHEIENT` and an in-file macro prototype (a labelless CSECT has no name) | class_start 1.0 / 1.0; func_start 1.0 / 1.0 |
+| BMS | `name DFHMSD` that is not the `TYPE=FINAL` closer. Functions: `name DFHMDI` | class_start 1.0 / 1.0; func_start 1.0 / 1.0 |
+
+What differs:
+
+- **COBOL `func_start` 0.969** is an over-count: in the NIST CCVS85 files (not a burned estate) the engine also reports names the parser does not
+  read as paragraphs, such as the program-name text in the identification area, a data-division line and a word in a comment (`DB3024.2`
+  lines 3, 5 and 12). Not fixed in this slice. 98 of the 440 COBOL files are programs the parser refuses (unmatched, not scored).
+- **JCL `class_start` recall 0.983**: the engine misses two JOB cards in a burned estate's installer jobs (`sampcma.jcl`, `sampwui.jcl`) whose
+  job names are placeholders (`<NAME>`). `<` is not a valid JCL name character, so the reader is looser than IBM's grammar and the engine's name class is right. No engine change.
+- Not covered: PL/I, REXX, CSD, ABAP, Ada, assembly, Easytrieve and CLIST have a rule and no cell (listed in the PR as sibling gaps).
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

@@ -48,16 +48,19 @@ def _holes(src: str) -> list[str]:
 
 
 @pytest.mark.parametrize("stmt", ["CALL PGM USING ROUTINE TOKEN FC", "CALL PGM USING ROUTINE FC"])
-def test_a_dynamic_condition_handler_call_is_refused_by_name(stmt):
-    holes = _holes(_program(stmt))
+def test_a_dynamic_handler_call_through_a_written_item_is_refused_by_name(stmt):
+    """#11114: an item something else writes (here a MOVE) may hold any name, so the CALL stays dynamic and refused."""
+    holes = _holes(_program("MOVE 'CEEHDLR' TO PGM", stmt))
     assert len(holes) == 1 and "CEEHDLR:" in holes[0] and "not modelled" in holes[0], holes
     assert all(w in holes[0] for w in ("SET TO ENTRY", "NUMVAL guard", "literal CALL")), holes
     assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["le-condition-handling"]
 
 
 @pytest.mark.parametrize("service", ["CEE3SRP", "CEESGL"])
-def test_a_dynamic_call_of_the_other_le_condition_services_is_refused_by_name(service):
-    src = _program("CALL PGM USING FC TOKEN").replace("VALUE 'CEEHDLR'", f"VALUE '{service}'")
+def test_a_dynamic_call_through_a_written_item_of_the_other_services_is_refused_by_name(service):
+    src = _program(f"MOVE '{service}' TO PGM", "CALL PGM USING FC TOKEN").replace(
+        "VALUE 'CEEHDLR'", f"VALUE '{service}'"
+    )
     holes = _holes(src)
     assert len(holes) == 1 and f"{service}:" in holes[0] and "not modelled" in holes[0], holes
     assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["le-condition-handling"]
@@ -1217,12 +1220,46 @@ def test_a_dynamic_ceemget_lowers_as_the_literal_one_does():
     assert dyn.java.count("cobolrt.le.Ceecond.mget(") == lit.java.count("cobolrt.le.Ceecond.mget(") == 1
 
 
+# ---- #11114 (register L8, ASSUMED): a CEEHDLR / CEESGL / CEE3SRP named by an item whose only value is that name is the
+# literal CALL (det/bll.alias_calls rewrites it before the lowerings that read a literal CALL's text).
+
+
+def _alias_java(call: str, service: str, extra: tuple[str, ...] = (), data: str = "VALUE '{s}'"):
+    src = _with_sibling((*extra, call), _HANDLER, " USING A B C D").replace("VALUE 'CEEHDLR'", data.format(s=service))
+    return _translated(src)
+
+
 @pytest.mark.parametrize("service", ["CEEHDLR", "CEESGL", "CEE3SRP"])
-def test_the_services_read_from_the_literal_calls_text_stay_refused_from_a_dynamic_call(service):
-    holes = _translated(
-        _with_sibling("CALL PGM USING ROUTINE TOK FC", _HANDLER, " USING A B C D").replace(
-            "VALUE 'CEEHDLR'", f"VALUE '{service}'"
-        )
-    ).stats["holes"]
-    assert len(holes) == 1 and f"{service}:" in holes[0] and "from a dynamic CALL" in holes[0], holes
-    assert "literal CALL" in holes[0] or "literal one" in holes[0], holes
+def test_an_item_holding_only_the_service_name_lowers_as_the_literal_call_does(service):
+    pgm_call = f"CALL PGM USING ROUTINE TOK FC" if service == "CEEHDLR" else "CALL PGM USING TOK TOK FC"
+    lit_call = pgm_call.replace("PGM", f"'{service}'")
+    extra = ("SET ROUTINE TO ENTRY 'SIB'",)
+    dyn, lit = (_alias_java(c, service, extra) for c in (pgm_call, lit_call))
+    assert dyn.stats["holes"] == lit.stats["holes"], (dyn.stats["holes"], lit.stats["holes"])
+    assert dyn.java == lit.java or dyn.stats["holes"], "the alias CALL lowers as the literal one"
+
+
+def test_an_alias_ceehdlr_registers_with_its_handler():
+    r = _alias_java("CALL PGM USING ROUTINE TOK FC", "CEEHDLR", ("SET ROUTINE TO ENTRY 'SIB'",))
+    assert r.stats["holes"] == [] and r.java.count("Ceecond.task().hdlr(") == 1
+
+
+def test_an_item_with_a_second_mention_other_than_call_stays_dynamic():
+    from gitgalaxy.tools.cobol_to_java.det import bll
+    from gitgalaxy.tools.cobol_to_java.det.source import Line
+
+    def rows(*body: str) -> list:
+        head = ["PROGRAM-ID. HNDL.", "01 PGM PIC X(8) VALUE 'CEEHDLR'.", "PROCEDURE DIVISION."]
+        return [Line(t, "HNDL.cbl", n) for n, t in enumerate([*head, *body], 1)]
+
+    assert bll.alias_calls(rows("CALL PGM USING A.", "STOP RUN."))[3].text == "CALL 'CEEHDLR' USING A."
+    for body in (("CALL PGM USING A.", "DISPLAY PGM."), ("CALL PGM USING A.", "CANCEL PGM."), ("DISPLAY PGM.",)):
+        assert bll.alias_calls(rows(*body)) == rows(*body)
+    # a literal that merely contains the text is not a CALL
+    assert bll.alias_calls(rows("CALL PGM USING A.", "DISPLAY 'CALL PGM'."))[4].text == "DISPLAY 'CALL PGM'."
+    # a value that is no alias service, a table, a group child, a too-short picture
+    for decl in ("01 PGM PIC X(8) VALUE 'CEEHDLU'.", "01 PGM PIC X(8) OCCURS 2 VALUE 'CEEHDLR'.",
+                 "05 PGM PIC X(8) VALUE 'CEEHDLR'.", "01 PGM PIC X(4) VALUE 'CEEHDLR'."):  # fmt: skip
+        r = rows("CALL PGM USING A.")
+        r[1] = Line(decl, "HNDL.cbl", 2)
+        assert bll.alias_calls(r)[3].text == "CALL PGM USING A.", decl

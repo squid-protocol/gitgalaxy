@@ -30,24 +30,6 @@
    "reason": "Initial storage image declaration at line 35: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
-   "id": "56ec4d3e6e",
-   "op": "LIT",
-   "line": 39,
-   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 39: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "4374fb1783",
-   "op": "LIT",
-   "line": 41,
-   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
-   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 41: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "1ef836feeb",
    "op": "LIT",
    "line": 48,
@@ -69,6 +51,36 @@
    "reason": "LIT at Java line 49: PROFILE is declared and never read",
    "tried": [
     "constant-unused"
+   ]
+  },
+  {
+   "id": "56ec4d3e6e",
+   "op": "LIT",
+   "line": 53,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "PAUDBLOD.CBL line 226-229 and 272-274: INFIL1-REC (X(100)) and INFIL2-REC (206 bytes) are read only after a READ that returned status spaces or '00', which fills the whole fixed-length record area (fixed-length records, LRECL 100 and 206 as the case declares; IBM Enterprise COBOL Programming Guide, QSAM READ into the record area), so the starting bytes of the record area are never read: the initial image cannot show. Attacked on 4 inputs (a PARM and three open/read fault runs; survived).",
+   "tried": [
+    "infile1-open-n",
+    "infile1-read-error-n",
+    "infile2-open-n",
+    "parm-text"
+   ]
+  },
+  {
+   "id": "4374fb1783",
+   "op": "LIT",
+   "line": 55,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "PAUDBLOD.CBL line 226-229 and 272-274: INFIL1-REC (X(100)) and INFIL2-REC (206 bytes) are read only after a READ that returned status spaces or '00', which fills the whole fixed-length record area (fixed-length records, LRECL 100 and 206 as the case declares; IBM Enterprise COBOL Programming Guide, QSAM READ into the record area), so the starting bytes of the record area are never read: the initial image cannot show. Attacked on 4 inputs (a PARM and three open/read fault runs; survived).",
+   "tried": [
+    "infile1-open-n",
+    "infile1-read-error-n",
+    "infile2-open-n",
+    "parm-text"
    ]
   },
   {
@@ -288,24 +300,6 @@
    "reason": "Class-level storage field declaration at line 100: field variation is unexercised by current test input scenarios."
   },
   {
-   "id": "562b3669c1",
-   "op": "DEL",
-   "line": 154,
-   "before": "System.arraycopy(IMAGE_s_INFIL1_REC, 0, s_INFIL1_REC.bytes, 0, IMAGE_s_INFIL1_REC.length);",
-   "after": "/* System.arraycopy(IMAGE_s_INFIL1_REC, 0, s_INFIL1_REC.bytes, 0, IMAGE_s_INFIL1_REC.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 154: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "92d21d0ff3",
-   "op": "DEL",
-   "line": 155,
-   "before": "System.arraycopy(IMAGE_s_INFIL2_REC, 0, s_INFIL2_REC.bytes, 0, IMAGE_s_INFIL2_REC.length);",
-   "after": "/* System.arraycopy(IMAGE_s_INFIL2_REC, 0, s_INFIL2_REC.bytes, 0, IMAGE_s_INFIL2_REC.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 155: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "c93861262f",
    "op": "DEL",
    "line": 163,
@@ -349,6 +343,36 @@
    "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
    "verdict": "case-gap",
    "reason": "Initial storage image declaration at line 167: variation in initial buffer byte contents is unexercised by current test input scenarios."
+  },
+  {
+   "id": "562b3669c1",
+   "op": "DEL",
+   "line": 175,
+   "before": "System.arraycopy(IMAGE_s_INFIL1_REC, 0, s_INFIL1_REC.bytes, 0, IMAGE_s_INFIL1_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_INFIL1_REC, 0, s_INFIL1_REC.bytes, 0, IMAGE_s_INFIL1_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "PAUDBLOD.CBL line 226-229 and 272-274: INFIL1-REC (X(100)) and INFIL2-REC (206 bytes) are read only after a READ that returned status spaces or '00', which fills the whole fixed-length record area (fixed-length records, LRECL 100 and 206 as the case declares; IBM Enterprise COBOL Programming Guide, QSAM READ into the record area), so the starting bytes of the record area are never read: the initial image cannot show. Attacked on 4 inputs (a PARM and three open/read fault runs; survived).",
+   "tried": [
+    "infile1-open-n",
+    "infile1-read-error-n",
+    "infile2-open-n",
+    "parm-text"
+   ]
+  },
+  {
+   "id": "92d21d0ff3",
+   "op": "DEL",
+   "line": 176,
+   "before": "System.arraycopy(IMAGE_s_INFIL2_REC, 0, s_INFIL2_REC.bytes, 0, IMAGE_s_INFIL2_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_INFIL2_REC, 0, s_INFIL2_REC.bytes, 0, IMAGE_s_INFIL2_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "PAUDBLOD.CBL line 226-229 and 272-274: INFIL1-REC (X(100)) and INFIL2-REC (206 bytes) are read only after a READ that returned status spaces or '00', which fills the whole fixed-length record area (fixed-length records, LRECL 100 and 206 as the case declares; IBM Enterprise COBOL Programming Guide, QSAM READ into the record area), so the starting bytes of the record area are never read: the initial image cannot show. Attacked on 4 inputs (a PARM and three open/read fault runs; survived).",
+   "tried": [
+    "infile1-open-n",
+    "infile1-read-error-n",
+    "infile2-open-n",
+    "parm-text"
+   ]
   },
   {
    "id": "f31afb623e",

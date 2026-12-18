@@ -1,6 +1,7 @@
 """survivor_attack (#4628): attacking a survivor before excusing it, and `det_mutation.py state` refusing a verdict with
 no attack behind it. No proof, translator or corpus."""
 
+import base64
 import json
 import re
 import sys
@@ -1849,3 +1850,70 @@ def test_caback_binding_deleted_is_settled_while_the_linkage_area_is_unwritten_9
     assert not _unbound(nameless.replace(_BIND, _BIND + "\n        fill(s_DFHCOMMAREA);"))
     second = _DFHCA_BOUND.replace(_BIND, _BIND + "\n        caBack = this::copy;")
     assert not _unbound(second)
+
+
+# ---- entry_fill: the entry paragraph blanks a table before anything reads it (#11193) ----
+_B64 = base64.b64encode(b" " * 48).decode()  # 64 chars: 48 spaces
+_FILL_TXT = """\
+public class P {
+    private static final byte[] IMAGE_s_T = Base64.getDecoder().decode(String.join("",
+        "@@",
+        "@@"));
+    private final Storage s_T = new Storage(IMAGE_s_T.length);
+    private final Field f1_TBL = Field.group(s_T, 0, 96);
+    private final Field f2_ITEM = Field.alphanumeric(s_T, 0, 16, false);
+    private void reset() {
+        s_T.unalias();
+        System.arraycopy(IMAGE_s_T, 0, s_T.bytes, 0, IMAGE_s_T.length);
+    }
+    public int run(int i) {
+        switch (i) {
+            case 0: return p0();
+            default: throw new IllegalStateException("paragraph " + i);
+        }
+    }
+    private int p0() {
+        while (more()) {
+            Sysout.display("x");
+        }
+        Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_TBL.storage(), f1_TBL.offset() + 0, 16, false), CS);
+        Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_TBL.storage(), f1_TBL.offset() + 16, 16, false), CS);
+        perform(1, 1);
+        return 0;
+    }
+    private int p1() {
+        Cobol.compare(f2_ITEM, "A", CS);
+        return 0;
+    }
+}
+""".replace("@@", _B64)
+_FILL_1 = "        Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_TBL.storage(), f1_TBL.offset() + 16, 16, false), CS);"
+
+
+def test_entry_fill_settles_a_blanked_image_byte_and_a_noop_fill():
+    lit = f'        "{_B64}",'
+    got = _plumb(_FILL_TXT, lit, lit.replace("ICAg", "XCAg", 1))
+    assert got and got["result"] == "inert-image"  # byte 0 is filled by the entry paragraph
+    deleted = _plumb(_FILL_TXT, _FILL_1, "        /* " + _FILL_1.strip() + " */")
+    assert deleted and deleted["result"] == "inert-image"  # image already holds spaces there
+    moved = _plumb(_FILL_TXT, _FILL_1, _FILL_1.replace("+ 16, 16", "+ 16, 17"))
+    assert moved and moved["result"] == "inert-image"
+
+
+def test_entry_fill_refuses_when_the_byte_is_not_blanked_or_not_already_filled():
+    lit = f'        "{_B64}",'
+    # an image byte outside every fill (the second literal line lies past byte 48; the fills stop at 32) is read by p1
+    lit2 = f'        "{_B64}"));'
+    assert _plumb(_FILL_TXT, lit2, lit2.replace("ICAg", "XCAg", 1)) is None
+    # a read of the table before the fills closes the storage
+    read_first = _FILL_TXT.replace("        Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_TBL.storage(), f1_TBL.offset() + 0", '        Cobol.compare(f2_ITEM, "A", CS);\n        Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_TBL.storage(), f1_TBL.offset() + 0', 1)  # fmt: skip
+    assert _plumb(read_first, lit, lit.replace("ICAg", "XCAg", 1)) is None
+    # a SET ADDRESS of an item of the storage may alias it
+    aliased = _FILL_TXT.replace(
+        "        while (more()) {", "        DetMvs.setAddress(f2_ITEM, f1_TBL, CS);\n        while (more()) {", 1
+    )
+    assert _plumb(aliased, lit, lit.replace("ICAg", "XCAg", 1)) is None
+    # a moved range that leaves the storage, or covers bytes that are not the fill byte, is not a no-op
+    assert _plumb(_FILL_TXT, _FILL_1, _FILL_1.replace("+ 16, 16", "+ 100, 16")) is None
+    zeros = _FILL_TXT.replace("Figurative.SPACES", "Figurative.ZEROS")
+    assert _plumb(zeros, _FILL_1.replace("SPACES", "ZEROS"), "        /* x */") is None

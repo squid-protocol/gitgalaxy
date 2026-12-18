@@ -16,6 +16,23 @@ import family_oracle_sweep as sweep  # noqa: E402
 
 # (language, source, functions). Each zero row is an exclusion the reading states.
 CASES = [
+    (
+        "ada",
+        (
+            "package body P is\n procedure Q (A : Integer) is begin null; end Q;\n"
+            " function F return Integer is begin return 1; end F;\n"
+            " function G (X : Integer) return Boolean is (X > 0);\nend P;\n"
+        ),
+        3,
+    ),
+    (
+        "ada",
+        (
+            "package P is\n procedure Q (A : Integer);\n function F return Integer;\n procedure Z is abstract;\n"
+            " procedure Y is null;\n function I is new Gen (Integer);\n generic procedure H;\nend P;\n"
+        ),
+        0,
+    ),
     ("matlab", "function y = top(a)\n  y = a;\nend\nfunction z = h(a)\n  z = a;\nend\n", 2),
     (
         "matlab",
@@ -171,3 +188,9 @@ def test_the_sweep_runs_the_asked_declaration_families(tmp_path, monkeypatch, fa
 def test_groovy_has_no_func_oracle():
     """Groovy's pack grammar parses only generic commands: a method is not a node of its own."""
     assert "groovy" not in fod.FUNC_LANGUAGES
+
+
+def test_stated_absences_have_no_func_oracle():
+    """HCL, CSS, Dockerfile, Makefile and Batch have no function declaration node (#11125)."""
+    for lang in ("hcl", "css", "dockerfile", "makefile", "batch"):
+        assert lang not in fod.FUNC_LANGUAGES

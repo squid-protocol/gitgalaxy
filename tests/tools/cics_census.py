@@ -53,6 +53,11 @@ WHAT-IF, NOT A TRANSLATION: it uses this checkout's translator and the surveyed 
 .json / meta.json plus one `history append --nightly` line to the `generated` branch (docs/language_status/blockers/,
 via `publish --into DIR`); `blockers --generated` and `history show --generated` read them. Nothing is committed on main.
 
+#11407 (owner, 2026-12-18): `survey --baseline --estate-crucible DIR` also surveys the Open World level apps of an
+estate-crucible checkout (DIR named estate-crucible; ESTATE_CRUCIBLE_APPS: BDLD, AIXA, HKEP, MQSA, never the other apps)
+as the burned corpus `estate-crucible`, the corpus their equivalence cases name. They are development estates for the
+L1-L4 ladder only: evidence_report.py caps them at L4 and runs no det mutation for them.
+
 `history append --pr N` adds one JSON line (main SHA, date, whole / total, burned + non-burned, refused whole, top 5
 gaps, PR) to docs/language_status/blockers_history.jsonl from the cached baseline of origin/main (or --sha); `history
 show` prints the series. Names and counts only.
@@ -103,13 +108,52 @@ _LINE_NO = re.compile(r"^line \d+: ")
 
 
 CRUCIBLE_CORPUS = "cics-crucible"
+# #11407 (owner, 2026-12-18): four Open World level apps of estate-crucible are development (burned) estates for the
+# L1-L4 ladder only (no det mutation, no L5; evidence policy rules 2 and 5). The survey takes only their programs, as
+# one corpus named like the checkout the equivalence cases name (`"corpus": "estate-crucible"`), so the cases join.
+ESTATE_CRUCIBLE_CORPUS = "estate-crucible"
+ESTATE_CRUCIBLE_APPS = ("AIXA", "BDLD", "HKEP", "MQSA")
 
 
 def burned_names() -> set[str]:
     import estate4_draw
 
-    # #5054: the cics-crucible checkout is development data too (blocker_estate_feed counts it as a burned estate)
-    return {n.lower() for n in estate4_draw.BURNED_NAMES} | {CRUCIBLE_CORPUS}
+    # #5054: the cics-crucible checkout is development data too (blocker_estate_feed counts it as a burned estate);
+    # #11407: so are the estate-crucible level apps the survey takes (ESTATE_CRUCIBLE_APPS, never the other apps)
+    return {n.lower() for n in estate4_draw.BURNED_NAMES} | {CRUCIBLE_CORPUS, ESTATE_CRUCIBLE_CORPUS}
+
+
+def estate_crucible_programs(checkout: Path, apps: tuple[str, ...] = ESTATE_CRUCIBLE_APPS) -> list[str]:
+    """#11407: the COBOL programs (checkout-relative paths, as det_survey's --program and the cases' program_source
+    name them) of the estate-crucible level apps `apps`, under estate/apps/<APP>/. Every other app is left out."""
+    out = []
+    for app in apps:
+        base = checkout / "estate" / "apps" / app
+        if not base.is_dir():
+            raise SystemExit(f"--estate-crucible {checkout}: no estate/apps/{app} (is it estate-crucible at its pin?)")
+        out += [
+            p.relative_to(checkout).as_posix()
+            for p in sorted(base.rglob("*"))
+            if p.is_file() and p.suffix.lower() in PROGRAM_EXTS and is_program_path(p.relative_to(checkout).parts)
+        ]
+    return out
+
+
+ESTATE_SCOPE = f"{ESTATE_CRUCIBLE_CORPUS} level apps ({', '.join(ESTATE_CRUCIBLE_APPS)}; L1-L4)"
+
+
+def estate_survey_programs(checkout: Path) -> list[str]:
+    """The programs `survey --baseline --estate-crucible CHECKOUT` surveys; refuses a checkout the cases cannot join on
+    (the survey names the corpus after the directory, and the cases name it ESTATE_CRUCIBLE_CORPUS)."""
+    if not checkout.is_dir():
+        raise SystemExit(f"--estate-crucible {checkout} is not a directory")
+    if checkout.name != ESTATE_CRUCIBLE_CORPUS:
+        raise SystemExit(f"--estate-crucible {checkout}: the directory must be named {ESTATE_CRUCIBLE_CORPUS} (the "
+                         "survey names the corpus after it, and the equivalence cases name that corpus)")  # fmt: skip
+    progs = estate_crucible_programs(checkout)
+    if not progs:
+        raise SystemExit(f"--estate-crucible {checkout}: no COBOL program under the level apps")
+    return progs
 
 
 def census_names() -> set[str]:
@@ -415,9 +459,12 @@ def cmd_usage(args: argparse.Namespace) -> int:
 
 # ---- survey -----------------------------------------------------------------------------------------------------
 def survey_runs(mainframe: Path, census: Path | None, uses: list[ProgramUse] | None,
-                only: list[str] | None, crucible: Path | None = None) -> list[tuple[str, Path, list[str]]]:  # fmt: skip
+                only: list[str] | None, crucible: Path | None = None,
+                estate: Path | None = None) -> list[tuple[str, Path, list[str]]]:  # fmt: skip
     """[(suffix, corpora root, corpus names)] -- one det_survey run each. `crucible` (#5054): a cics-crucible checkout,
-    surveyed as one more burned corpus named after its directory (it is not under the mainframe corpora root)."""
+    surveyed as one more burned corpus named after its directory (it is not under the mainframe corpora root).
+    `estate` (#11407): an estate-crucible checkout, the run `estate`, whose programs run_det_survey limits to the level
+    apps (estate_crucible_programs)."""
     wanted = {u.corpus for u in uses} if uses is not None else None
 
     def pick(root: Path, burned: bool | None) -> list[str]:
@@ -434,6 +481,8 @@ def survey_runs(mainframe: Path, census: Path | None, uses: list[ProgramUse] | N
         runs.append(("nb", census, [n for n in pick(census, None) if n not in local]))
     if crucible is not None:
         runs.append(("crucible", crucible.parent, [crucible.name]))
+    if estate is not None:
+        runs.append(("estate", estate.parent, [estate.name]))
     return [r for r in runs if r[2]]
 
 
@@ -856,8 +905,10 @@ def snapshot(sha: str, dest: Path) -> Path:
 
 
 def run_det_survey(out: Path, label: str, runs: list[tuple[str, Path, list[str]]], *, jobs: int = 4,
-                   compile_ports: bool = False, src: Path = REPO, extra: list[str] | None = None) -> int:  # fmt: skip
-    """det_survey.py (from `src`: this checkout, or a commit's snapshot) once per run into OUT/<label>-<suffix>."""
+                   compile_ports: bool = False, src: Path = REPO, extra: list[str] | None = None,
+                   programs: dict[str, list[str]] | None = None) -> int:  # fmt: skip
+    """det_survey.py (from `src`: this checkout, or a commit's snapshot) once per run into OUT/<label>-<suffix>.
+    `programs`: suffix -> the only programs that run surveys (det_survey --program; #11407's estate run)."""
     import pr_gates
 
     env = pr_gates.environment(e2e=True)
@@ -877,6 +928,8 @@ def run_det_survey(out: Path, label: str, runs: list[tuple[str, Path, list[str]]
         argv += [] if compile_ports else ["--no-compile"]
         for n in names:
             argv += ["--corpus", n]
+        for prog in (programs or {}).get(suffix, []):
+            argv += ["--program", prog]
         argv += extra or []
         log = out / f"{label}-{suffix}.log"
         print(f"{label}-{suffix}: {len(names)} corpora from {root} -> {work} (log {log})", flush=True)
@@ -954,14 +1007,18 @@ def cmd_survey_baseline(args: argparse.Namespace) -> int:
     crucible = args.crucible
     if crucible is not None and not crucible.is_dir():
         raise SystemExit(f"--crucible {crucible} is not a directory")
+    estate = args.estate_crucible
+    estate_progs = estate_survey_programs(estate) if estate is not None else []
     with _locked(d.parent / f"{sha}.lock"):
         meta_file = d / "meta.json"
         if meta_file.is_file() and not args.force:
             meta = json.loads(meta_file.read_text(encoding="utf-8"))
-            if meta.get("census") != (census is not None) or meta.get("crucible", False) != (crucible is not None):
+            if (meta.get("census") != (census is not None) or meta.get("crucible", False) != (crucible is not None)
+                    or meta.get("estate_crucible", False) != (estate is not None)):  # fmt: skip
                 print(f"baseline {sha[:12]} is cached at {d} surveyed {meta.get('scope')}, but this run asks for "
                       f"{'burned + census' if census else 'no census'}"
-                      f"{' + cics-crucible' if crucible else ''}: pass --force to survey it again",
+                      f"{' + cics-crucible' if crucible else ''}{' + ' + ESTATE_SCOPE if estate else ''}: pass "
+                      "--force to survey it again",
                       file=sys.stderr)  # fmt: skip
                 return 2
             print(f"baseline {sha[:12]} already surveyed ({meta.get('scope')}, {meta.get('surveyed_utc')}): {d} -- "
@@ -975,20 +1032,28 @@ def cmd_survey_baseline(args: argparse.Namespace) -> int:
                 (d / name).unlink(missing_ok=True)
         start = time.time()
         src = snapshot(sha, d / "src")
-        runs = survey_runs(mainframe, census, None, args.corpus, crucible)
+        runs = survey_runs(mainframe, census, None, args.corpus, crucible, estate)
         print(f"baseline {sha[:12]}: surveying with that commit's translator ({src})", flush=True)
-        rc = run_det_survey(d, "before", runs, jobs=args.jobs, compile_ports=args.compile, src=src)
+        rc = run_det_survey(d, "before", runs, jobs=args.jobs, compile_ports=args.compile, src=src,
+                            programs={"estate": estate_progs} if estate is not None else None)  # fmt: skip
         if rc:
             print(f"baseline {sha[:12]}: a survey run failed; the cache is left incomplete (no meta.json): rerun",
                   file=sys.stderr)  # fmt: skip
             return rc
         roots = [mainframe, *([census] if census else [])]
-        progs = sorted(cics_programs(roots, [crucible] if crucible else None))
+        found = cics_programs(roots, [crucible] if crucible else None)
+        if estate is not None:  # #11407: only the level apps' programs, never the rest of estate-crucible
+            wanted = set(estate_progs)
+            found |= {(n, p) for n, p in cics_programs([], [estate]) if p in wanted}
+        progs = sorted(found)
         (d / "cics_programs.json").write_text(json.dumps([list(p) for p in progs], indent=0) + "\n", encoding="utf-8")
         scope = "burned + local + census corpora" if census else "burned + local corpora (no census)"
         scope += " + cics-crucible" if crucible else ""
+        scope += f" + {ESTATE_SCOPE}" if estate else ""
         meta = {"sha": sha, "surveyed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "scope": scope,
-                "census": census is not None, "crucible": crucible is not None, "seconds": round(time.time() - start),
+                "census": census is not None, "crucible": crucible is not None,
+                **({"estate_crucible": True, "estate_programs": estate_progs} if estate is not None else {}),
+                "seconds": round(time.time() - start),
                 "runs": {s: {"root": str(r), "corpora": names} for s, r, names in runs},
                 "translator": f"git archive {sha} ({', '.join(SNAPSHOT_PATHS)})"}  # fmt: skip
         res = baseline_blockers(d, census=census is not None)
@@ -1331,6 +1396,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument(
         "--crucible", type=Path, help="--baseline: also survey this cics-crucible checkout as a burned corpus (#5054)"
     )
+    s.add_argument("--estate-crucible", type=Path, help="--baseline: also survey this estate-crucible checkout's Open "
+                   f"World level apps ({', '.join(ESTATE_CRUCIBLE_APPS)}) as the burned corpus "
+                   f"{ESTATE_CRUCIBLE_CORPUS}, L1-L4 only (#11407); the directory must be named so")  # fmt: skip
     c = sub.add_parser("compare", parents=[common, base], help="before / after table of the programs using the verb")
     c.add_argument("dir", type=Path)
     c.add_argument("--verb", nargs="+", required=True)
@@ -1386,10 +1454,12 @@ def main(argv: list[str] | None = None) -> int:
     if getattr(args, "no_census", False) and getattr(args, "census_corpora", None):  # #4598
         ap.error("--no-census and --census-corpora contradict each other: give one")
     if getattr(args, "blind_root", None) and (  # #8077
-        args.census_corpora or args.no_census or args.crucible or args.corpora
+        args.census_corpora or args.no_census or args.crucible or args.corpora or args.estate_crucible
     ):
         ap.error("--blind-root surveys the blind estate alone: it contradicts --census-corpora, --no-census, "
-                 "--crucible and --corpora")  # fmt: skip
+                 "--crucible, --estate-crucible and --corpora")  # fmt: skip
+    if getattr(args, "estate_crucible", None) and not args.baseline:  # #11407
+        ap.error("--estate-crucible is a --baseline option (the nightly evidence survey)")
     if args.cmd == "check":
         import census_check  # lazy: it imports census_nightly, which imports this module
 

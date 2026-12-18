@@ -110,3 +110,8 @@ def test_a_scala_import_in_a_string_is_text_but_a_real_one_is_read():  # #10717
 def test_a_perl_use_in_a_string_is_text_but_a_real_one_is_read():  # #10717
     src = 'my $s = "use Foo::A;"; my $t = \'require Foo::B;\'; my $u = "a\\" use Foo::C;";\nuse Foo::D;\nrequire Foo::E;\n'
     assert _tokens("perl", src) == {"Foo::D", "Foo::E"}
+
+
+def test_a_tcl_package_require_in_a_set_value_is_text_but_a_script_body_is_read():  # #10717
+    src = "set text {package require a}\nif {1} {package require b}\nset x {y}; package require c\nvariable v {source d.tcl}\n"
+    assert _tokens("tcl", src) == {"b", "c"}

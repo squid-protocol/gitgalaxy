@@ -174,10 +174,8 @@ id = "IMP-TCL-016"
 kind = "import"
 title = "a package require in braced data"
 decoy = "string"
-status = "gap"
-issue = 10717
+status = "supported"
 expect = []
-observed = ["main.tcl -> lib/util.tcl"]
 [case.files]
 "main.tcl" = "set text {package require util}\n"
 "lib/util.tcl" = "package provide util 1.0\nproc helper {x} {\n    return $x\n}\n"

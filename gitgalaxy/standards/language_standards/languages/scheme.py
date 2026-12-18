@@ -268,6 +268,8 @@ DEFINITION: dict[str, Any] = {
     # #10126: a library is found by the name it declares (galaxyscope reads the declarations), not by its file path.
     "imports_may_name_declaration": True,
     "imports_declaration_is_flat": True,
+    # #10717: a file that declares libraries, none named by the import, is not that library, whatever its path.
+    "import_file_must_declare_name": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #5640: the family pattern, minus the formals list of a `(lambda (y) ...)` / `(named-lambda (f y) ...)`,

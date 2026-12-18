@@ -296,10 +296,8 @@ id = "IMP-SC-027"
 kind = "import"
 title = "a file named for the library that declares another library"
 decoy = "name"
-status = "gap"
-issue = 10717
+status = "supported"
 expect = []
-observed = ["main.scm -> my/util.sld"]
 [case.files]
 "main.scm" = "(import (my util))\n(run)\n"
 "my/util.sld" = "(define-library (my other)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"

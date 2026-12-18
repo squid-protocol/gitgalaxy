@@ -67,6 +67,9 @@ public final class CommareaBinding {
         byte[] raw = task.linkArea();  // #4181: a LINK passes the caller's bytes by reference
         if (raw != null) {
             DetCics.loadCommarea(s, raw);
+            if (calen == 0) {  // #11318: the caller passed another program's record (no typed() class): EIBCALEN is its length
+                calen = DetCics.eibCalen(task, raw.length);
+            }
             int keep = s.bytes.length;
             Runnable typed = back;
             // #7485: the bytes go to the link area BEFORE the typed write-back: it reads signed DISPLAY fields through

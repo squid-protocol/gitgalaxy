@@ -278582,9 +278582,11 @@
           "ScanLookupType"
         ],
         "FieldType@575": [
+          "FieldType",
           "tagName"
         ],
         "FieldType@612": [
+          "FieldType",
           "tagName"
         ],
         "StateMachineType@221": [

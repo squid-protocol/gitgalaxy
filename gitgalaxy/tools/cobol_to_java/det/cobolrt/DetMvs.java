@@ -138,7 +138,7 @@ public final class DetMvs {
      *  the same control block n bytes further on (or back). Refused: a result outside the block. */
     public static void advancePointer(Field ptr, long n, Charset cs) {
         long handle = pointerValue(ptr);
-        byte[] block = block(handle, cs);
+        byte[] block = handle >>> 32 >= OWN ? ownBlock(handle) : block(handle, cs);
         long at = (int) handle + n;
         if (at < 0 || at > block.length) {
             throw new UnsupportedOperationException(

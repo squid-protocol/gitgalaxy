@@ -496,7 +496,9 @@ class Gen:
             op, operand = ("+=" if e.op == "+" else "-="), e.right
         elif s.kind == "ARITH" and d["op"] in ("+=", "-=") and not s.phrases:
             targets = d.get("targets") or []
-            if len(targets) != 1 or len(d["operands"]) != 1 or targets[0][1]:
+            if len(targets) > 1 or len(d["operands"]) > 1:
+                return self.pointer_view_receivers(s, ind)
+            if len(targets) != 1 or targets[0][1]:
                 return None
             ptr = self.view_pointer(targets[0][0])
             if ptr is None:
@@ -509,6 +511,44 @@ class Gen:
         sign = "" if op == "+=" else "-"
         cs = "" if lane == "DetCics" else ", CS"
         return [f"{ind}{lane}.advancePointer({task}{self.pointer_item(ptr)}, {sign}({n}).longValueExact(){cs});"]
+
+    def pointer_view_receivers(self, s: S.Stmt, ind: str) -> list[str] | None:
+        """#11114 (X47): `ADD a [b ...] TO r1 r2 ...` / `SUBTRACT ... FROM r1 r2 ...` where some receivers are numeric views of a
+        POINTER (DBB EPSCSMRI's `ADD CMP-TMPA TO XML2LS-LANG-BUFFER-ADDRESS XML2LS-CONVERTED-LENGTH`). IBM adds the sum of the
+        operands to each receiver in turn, so each view receiver advances its pointer by that sum and the rest are added as
+        the statement would be without them. The sum is taken once, before any receiver changes, so a receiver that is also
+        an operand is refused (its value would depend on the order), as is ROUNDED on a view, a phrase, or GIVING.
+        None: no receiver is a view (the statement is not this one's)."""
+        d = s.data
+        if d.get("giving") is not None or d.get("remainder") is not None or s.phrases:
+            return None
+        targets = d.get("targets") or []
+        views = [t for t in targets if self.view_pointer(t[0])]
+        if not views:
+            return None
+        if any(t[1] for t in views):
+            raise Untranslatable("ROUNDED on a numeric view of a POINTER (pointer arithmetic is not modelled)")
+        names = {t[0].name.upper() for t in targets}
+        for o in d["operands"]:
+            if not isinstance(o, (E.Ref, E.Lit)) or (isinstance(o, E.Ref) and o.name.upper() in names):
+                raise Untranslatable("an operand that is also a receiver of a POINTER view's ADD (order-dependent)")
+        total = d["operands"][0]
+        for o in d["operands"][1:]:
+            total = E.Bin("+", total, o)
+        lane, task = self.pointer_lane()
+        sign = "" if d["op"] == "+=" else "-"
+        cs = "" if lane == "DetCics" else ", CS"
+        n = self.num(total)
+        out = []
+        for t in views:
+            ptr = self.view_pointer(t[0])
+            if ptr is None:
+                continue
+            out.append(f"{ind}{lane}.advancePointer({task}{self.pointer_item(ptr)}, {sign}({n}).longValueExact(){cs});")
+        rest = [t for t in targets if t not in views]
+        if rest:
+            out += self._statement(replace(s, data={**d, "targets": rest}), ind)[1:]
+        return out
 
     def address_record(self, name: str) -> str:
         """#4771 (X47): the Field of a LINKAGE 01 record whose storage a pointer can address (it has storage of its own)."""

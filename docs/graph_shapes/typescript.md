@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.003)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+name-argument`, `call:chained+multiline`, `call:name+multiline+name-argument` and 2 more) (6.4% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+name-argument`, `call:chained+multiline`, `call:name+multiline+name-argument` and 2 more) (6.4% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

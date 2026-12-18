@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10712: CALL-CPP-008 (`call:other+in-fn`) (5.0% of its calls, score 0.229)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) (22.7% of its calls, score 0.115)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) (22.7% of its calls, score 0.114)
 - imports: #10716: IMP-CPP-008 (`import:include+dynamic`) (0.2% of its imports, score 0.010)
 
 ## Known gaps by uses

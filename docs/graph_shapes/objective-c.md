@@ -6,15 +6,14 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 113 | 2,790,248 | supported 42.5%, known gap 12.8%, untested 44.7% |
+| calls | 113 | 2,790,248 | supported 55.3%, untested 44.7% |
 | imports | 7 | 454,612 | supported 99.9%, known gap 0.0%, untested 0.1% |
 
 ![objective-c](objective-c.svg)
 
 ## Next in the priority order
 
-- calls: #10712: CALL-OC-020, CALL-OC-021 (`call:selector+dot+in-fn`, `call:selector+arrow+in-fn`) (9.8% of its calls, score 0.009)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:other+in-fn` and 2 more) (28.7% of its calls, score 0.006)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:other+in-fn` and 2 more) (28.7% of its calls, score 0.000)
 - imports: #10718: IMP-OC-015 (`import:module+submodule`) (<0.1% of its imports, score 0.000)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:include+dynamic`) (1.1% of its imports, score 0.000)
 
@@ -22,8 +21,6 @@
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:selector+dot+in-fn` | 216,383 | 64 | Known gap | CALL-OC-020 |
-| `call:selector+arrow+in-fn` | 141,920 | 59 | Known gap | CALL-OC-021 |
 | `import:module+submodule` | 8 | 2 | Known gap | IMP-OC-015 |
 
 ## Most-written untested shapes (most repositories first)

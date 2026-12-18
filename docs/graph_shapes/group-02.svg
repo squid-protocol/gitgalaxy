@@ -571,11 +571,9 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 113 shapes, 2,790,248 uses. Supported 42.5%, partly 0.0%, known gap 12.8%, untested 44.7%</text>
-<rect x="64.0" y="104.0" width="377.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,185,806 of 2,790,248 uses (42.5%), 14 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">42.5%</text>
-<rect x="443.1" y="104.0" width="112.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 358,303 of 2,790,248 uses (12.8%), 2 shapes</title></rect>
-<text class="seg" x="447.1" y="116.0">12.8%</text>
+<text class="head" x="20" y="96">Calls: 113 shapes, 2,790,248 uses. Supported 55.3%, partly 0.0%, known gap 0.0%, untested 44.7%</text>
+<rect x="64.0" y="104.0" width="491.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,544,109 of 2,790,248 uses (55.3%), 16 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">55.3%</text>
 <rect x="557.6" y="104.0" width="396.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,246,139 of 2,790,248 uses (44.7%), 97 shapes</title></rect>
 <text class="small" x="561.6" y="116.0">44.7%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
@@ -596,8 +594,8 @@
 <text class="axis" x="60" y="135.0" text-anchor="end">10,000,000</text>
 <rect x="64.0" y="152.9" width="9.2" height="129.1" rx="2" fill="#4f9be8"><title>call:name+in-fn: 1,059,663 uses in 110 repos (bare-name-call); Supported; CALL-OC-001, CALL-OC-002, CALL-OC-003</title></rect>
 <rect x="75.2" y="154.1" width="9.2" height="127.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name: 929,362 uses in 112 repos (bare-name-call); Untested</title></rect>
-<rect x="86.3" y="167.7" width="9.2" height="114.3" rx="2" fill="#e5534b"><title>call:selector+dot+in-fn: 216,383 uses in 64 repos (receiver-qualified-call); Known gap; CALL-OC-020</title></rect>
-<rect x="97.5" y="171.6" width="9.2" height="110.4" rx="2" fill="#e5534b"><title>call:selector+arrow+in-fn: 141,920 uses in 59 repos (receiver-qualified-call); Known gap; CALL-OC-021</title></rect>
+<rect x="86.3" y="167.7" width="9.2" height="114.3" rx="2" fill="#4f9be8"><title>call:selector+dot+in-fn: 216,383 uses in 64 repos (receiver-qualified-call); Supported; CALL-OC-020</title></rect>
+<rect x="97.5" y="171.6" width="9.2" height="110.4" rx="2" fill="#4f9be8"><title>call:selector+arrow+in-fn: 141,920 uses in 59 repos (receiver-qualified-call); Supported; CALL-OC-021</title></rect>
 <rect x="108.6" y="175.0" width="9.2" height="107.0" rx="2" fill="#4f9be8"><title>call:name+in-fn+multiline: 98,251 uses in 86 repos (bare-name-call); Supported; CALL-OC-022</title></rect>
 <rect x="119.8" y="177.2" width="9.2" height="104.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+dot: 77,853 uses in 55 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="130.9" y="178.6" width="9.2" height="103.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 66,611 uses in 71 repos (bare-name-call); Untested</title></rect>

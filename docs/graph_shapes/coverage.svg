@@ -102,10 +102,8 @@
 <rect x="822.7" y="232.0" width="135.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 79,197 of 232,443 uses (34.1%), 46 shapes</title></rect>
 <text class="small" x="826.7" y="242.0">34.1%</text>
 <text class="small" x="20" y="264">objective-c</text>
-<rect x="130.0" y="252.0" width="169.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,185,806 of 2,790,248 uses (42.5%), 14 shapes</title></rect>
-<text class="seg" x="134.0" y="262.0">42.5%</text>
-<rect x="301.3" y="252.0" width="49.8" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 358,303 of 2,790,248 uses (12.8%), 2 shapes</title></rect>
-<text class="seg" x="305.3" y="262.0">12.8%</text>
+<rect x="130.0" y="252.0" width="221.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,544,109 of 2,790,248 uses (55.3%), 16 shapes</title></rect>
+<text class="seg" x="134.0" y="262.0">55.3%</text>
 <rect x="353.0" y="252.0" width="178.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,246,139 of 2,790,248 uses (44.7%), 97 shapes</title></rect>
 <text class="small" x="357.0" y="262.0">44.7%</text>
 <rect x="557.0" y="252.0" width="400.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 454,031 of 454,612 uses (99.9%), 5 shapes</title></rect>

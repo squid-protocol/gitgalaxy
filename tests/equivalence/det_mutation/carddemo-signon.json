@@ -5,18 +5,18 @@
  "case": "carddemo-signon",
  "entry": {
   "program": "COSGN00C",
-  "commit": "19d95377b9c3c99d7977aeae3d28a8a296511147",
+  "commit": "ac079858a164e909b0ad6c46598982bc1d199358+uncommitted",
   "date": "2026-12-18",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 1061,
   "out_of_scope": 11,
   "chosen": 1061,
-  "coverage": "proven on 26 scenarios, covering 6/6 paragraphs and 17/17 branches",
+  "coverage": "proven on 29 scenarios, covering 6/6 paragraphs and 17/17 branches",
   "counts": {
-   "killed": 436,
+   "killed": 446,
    "timeout": 0,
-   "survived": 612,
+   "survived": 602,
    "stillborn": 13,
    "error": 0,
    "pending": 0
@@ -108,6 +108,7 @@
    "3171fc10f6",
    "3178be0168",
    "3194eb0f33",
+   "3277af1f43",
    "32ff44536c",
    "345c5e556e",
    "34d777cf0a",
@@ -133,7 +134,9 @@
    "3f0266c771",
    "3f9a4cccf7",
    "3fa0103fef",
+   "3fc098b6aa",
    "3fce9e475a",
+   "40d255bcf7",
    "41b7b829f3",
    "421fd2185b",
    "423574e2bd",
@@ -247,6 +250,7 @@
    "747231988a",
    "74f5ec7ccb",
    "76121bffb2",
+   "761367691e",
    "76a539cf7b",
    "783fd38251",
    "78757e94ca",
@@ -306,6 +310,7 @@
    "9b78a8a175",
    "9b803d1622",
    "9be72c3374",
+   "9cd55ebc82",
    "9d18e26fe5",
    "9d658364ba",
    "9de826e6a2",
@@ -327,6 +332,7 @@
    "aa208853a2",
    "ab2b762e34",
    "ab87fb9cc6",
+   "abcb507c16",
    "acfffd4c5e",
    "adf99a464b",
    "ae0f7f18e4",
@@ -373,6 +379,7 @@
    "c3ff4d90b6",
    "c529bd3b57",
    "c547a56b9e",
+   "c551094435",
    "c650830629",
    "c6f97e8500",
    "c7bf03fa4d",
@@ -397,6 +404,7 @@
    "d6c1bd7ffc",
    "d785dca13d",
    "d8d68549bc",
+   "d95c0a7dd4",
    "d98bfd8fea",
    "da150e69fc",
    "da6e597efc",
@@ -420,6 +428,7 @@
    "e82ece9e54",
    "e8e566f42c",
    "e924ef4c28",
+   "eb0defbe62",
    "ebcca1de83",
    "ec88d533f5",
    "eceb941c39",
@@ -430,6 +439,7 @@
    "eee368e7a2",
    "efa2e088a6",
    "efe682bf5e",
+   "f0829f581d",
    "f0e9f1998c",
    "f13f0ba5dd",
    "f1cd56fcb5",
@@ -1874,14 +1884,6 @@
     "line": 245,
     "before": "private final Field f86_USERIDA = Field.alphanumeric(s_COSGN0AI, 195, 1, false);",
     "after": "private final Field f86_USERIDA = Field.alphanumeric(s_COSGN0AI, 195, 2, false);"
-   },
-   {
-    "id": "9cd55ebc82",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 246,
-    "before": "private final Field f88_USERIDI = Field.alphanumeric(s_COSGN0AI, 200, 8, false);",
-    "after": "private final Field f88_USERIDI = Field.alphanumeric(s_COSGN0AI, 200, 9, false);"
    },
    {
     "id": "aec2578479",
@@ -4700,30 +4702,6 @@
     "after": "return 2;"
    },
    {
-    "id": "abcb507c16",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 727,
-    "before": "int[] planned4 = task.planned(\"RECEIVE-MAP\", \"COSGN0A\");",
-    "after": "int[] planned4 = task.planned(\"XECEIVE-MAP\", \"COSGN0A\");"
-   },
-   {
-    "id": "40d255bcf7",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 727,
-    "before": "int[] planned4 = task.planned(\"RECEIVE-MAP\", \"COSGN0A\");",
-    "after": "int[] planned4 = task.planned(\"RECEIVE-MAP\", \"XOSGN0A\");"
-   },
-   {
-    "id": "f0829f581d",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 728,
-    "before": "java.util.Optional<Cosgn0aScreen> received1 = planned4[0] != 0 ? java.util.Optional.empty() : task.receive(\"COSGN0A\", \"COSGN00\", Cosgn0aScreen.class);",
-    "after": "java.util.Optional<Cosgn0aScreen> received1 = planned4[1] != 0 ? java.util.Optional.empty() : task.receive(\"COSGN0A\", \"COSGN00\", Cosgn0aScreen.class);"
-   },
-   {
     "id": "343969e2f3",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
@@ -4924,22 +4902,6 @@
     "after": "return 3;"
    },
    {
-    "id": "eb0defbe62",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 840,
-    "before": "int[] planned8 = task.planned(\"SEND-MAP\", \"COSGN0A\");",
-    "after": "int[] planned8 = task.planned(\"XEND-MAP\", \"COSGN0A\");"
-   },
-   {
-    "id": "c551094435",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 840,
-    "before": "int[] planned8 = task.planned(\"SEND-MAP\", \"COSGN0A\");",
-    "after": "int[] planned8 = task.planned(\"SEND-MAP\", \"XOSGN0A\");"
-   },
-   {
     "id": "415de5f852",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
@@ -4980,14 +4942,6 @@
     "after": "if (planned8[1] != 0) {"
    },
    {
-    "id": "d95c0a7dd4",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 845,
-    "before": "int to = condition(DetCics.condition(planned8[0]));",
-    "after": "int to = condition(DetCics.condition(planned8[1]));"
-   },
-   {
     "id": "6adea98994",
     "op": "NEG",
     "file": "service/Cosgn00cService.java",
@@ -5026,22 +4980,6 @@
     "line": 848,
     "before": "return 3;",
     "after": "return 4;"
-   },
-   {
-    "id": "3fc098b6aa",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 856,
-    "before": "int[] planned10 = task.planned(\"SEND-TEXT\", \"-\");",
-    "after": "int[] planned10 = task.planned(\"XEND-TEXT\", \"-\");"
-   },
-   {
-    "id": "3277af1f43",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 856,
-    "before": "int[] planned10 = task.planned(\"SEND-TEXT\", \"-\");",
-    "after": "int[] planned10 = task.planned(\"SEND-TEXT\", \"X\");"
    },
    {
     "id": "38a229503e",
@@ -5090,14 +5028,6 @@
     "line": 860,
     "before": "if (planned10[0] != 0) {",
     "after": "if (planned10[1] != 0) {"
-   },
-   {
-    "id": "761367691e",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 861,
-    "before": "int to = condition(DetCics.condition(planned10[0]));",
-    "after": "int to = condition(DetCics.condition(planned10[1]));"
    },
    {
     "id": "74d99908cc",
@@ -5375,16 +5305,16 @@
   "inputs": {
    "port": "508a5b3fb2eb24759c48241f8cf8697deb1e144affe235afe5694621c7f33c3d",
    "runtime": "8db529caec396c171fc9c788b3b0b2e7dda43c05669edd7fa5a33178dfd14a68",
-   "generator": "d2704dd2ba11cde1a0e97f711e93ff76958e1388816203828e1e4e7e6c6a40df",
-   "case": "3f4c4cdf8fc0828a20db96668ddcf40ad93893a549df27c889d90309de2661f3",
+   "generator": "5310425b16b95f0ede88a56fa7bf239804c4ac6f28fc7ce28d1e80b8e2067555",
+   "case": "1542db692f4b17253fd78d4dd2d8c7e6bd39a1f430b6e9ceb19111bfb2b04dd7",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "8dc3ab69da4dca0973ecce3ba822e270ef9d58ba4f6ba0dc6c883e95bdde5342",
+   "harness": "d272857838a4cf40efedc7aaa506706d7114a93a9e16c535b29797fdfbc49d71",
    "oracle": "52b6dc0d092d1d04ae6cc01a392924680f0aa34661d8655c8d2f300f8da77879",
-   "survivors": "42aeae8174f32e6c5611526b4b3b3ed966f8d556ee8429a7e78cbc69d87954a6"
+   "survivors": "5c6e3fbe69d80ac0d8babfccea33dc4dae356bdf0192e1bd3ffe05509323e679"
   },
   "components": {
    "generator": {
-    "generator:core": "61c7822fe4ecb5d06eb1e690e632c6fb565e8af628d8f1163f5a1f023a6aaebd",
+    "generator:core": "746e14722e8857df0fe397f0f3dcaf5a5b64650af807abb67b4df8566b80c429",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "2c25cea092a11bf76ab7bcccd9e70641d647d84f1ed4a0b6ad5ae18d32596b4d",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -5395,7 +5325,7 @@
     "generator:det/cics_filecontrol": "d53b17e2687d23af58033859fcab364aac594272a8134eea7e6b8df3de7703ea",
     "generator:det/cics_program": "149c6194ff068a6758dc994eeb216768dd4264e5d060da56cebd5d7da5398a5f",
     "generator:det/cics_queues": "0ad690c3e8132ee2c8ab6c28177e5069625a4d8821a374d3f9d69ba3a930e914",
-    "generator:det/cics_storage": "07b9418c57c5656977b3410a0101c7313e69b6dacd6d410750abbb750ad698b6",
+    "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
     "generator:det/cics_system": "2f9aed35e311ed43ffa83b5fb9ecd535c8b85cb4fb62c3a64604b683c3b8abeb",
     "generator:det/cics_taskcontrol": "d25af58fbbb9a367274e13b481e36c1a4f1012c7fc11618e278345a51af432b9",
     "generator:det/cics_terminal": "6b3bab93e910dd1f2c4544fad58471e6d45784d863cd5f46f2e245cc76c49977",
@@ -5410,7 +5340,7 @@
    },
    "harness": {
     "harness:cics": "eab0e6818bc0514030281a236715a1cb9a419e858d31a2a6ffd6d62d9c2b6686",
-    "harness:core": "d971e9246dd79c16fd40c55d1e756fa5ae406c67aa955bb72e9ab44c5c85f628"
+    "harness:core": "6f306dace233aeeac7b5e0ba317369b822828716ef0d82be3d29afb9d26de33c"
    },
    "oracle": {
     "oracle:cics-stub": "2278c2f79291b205d68483f2ca2c36053fb912af2ae20879ec007dcb8834e95b",
@@ -5424,7 +5354,7 @@
    "survivors_rerun": 612,
    "fresh": 0,
    "stale": [
-    "survivors"
+    "case"
    ]
   }
  }

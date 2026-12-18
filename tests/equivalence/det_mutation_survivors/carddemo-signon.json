@@ -9878,6 +9878,18 @@
    ]
   },
   {
+   "id": "ea2f337331",
+   "op": "LIT",
+   "line": 491,
+   "before": "f6_WS_ERR_FLG = \"N\";",
+   "after": "f6_WS_ERR_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f6_WS_ERR_FLG's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "50993a6b5e",
    "op": "DEL",
    "line": 492,

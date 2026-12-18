@@ -474,6 +474,126 @@ OBJC_WANT = [
     ("go:with:", "object"),
 ]
 
+RUBY = b"""require "json"
+class Base
+  def hi; end
+end
+class Foo < Base
+  def run(x)
+    helper(1)
+    self.go
+    super
+    x.go
+    @f.go
+    Bar.new
+    JSON.parse("a")
+    a.b(1).c
+    Mod::Thing.go
+    ready?
+  end
+  def helper(n = 1); end
+end
+"""
+RUBY_WANT = [
+    ("require", "inherited"),
+    ("helper", "static"),
+    ("go", "inherited"),
+    ("super", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("Bar", "constructor"),
+    ("parse", "static"),
+    ("b", "object"),
+    ("c", "chained"),
+    ("go", "static"),
+    ("ready?", "inherited"),
+]
+
+LUA = b"""local json = require("json")
+local obj = {}
+function obj:run(x)
+  helper(1)
+  self:go()
+  self.f.go()
+  x:go()
+  json.encode(x)
+  obj.new()
+  a.b(1).c()
+  string.format("%s", x)
+end
+function helper(n) end
+"""
+LUA_WANT = [
+    ("require", "static"),
+    ("helper", "static"),
+    ("go", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("encode", "static"),
+    ("obj", "constructor"),
+    ("b", "object"),
+    ("c", "chained"),
+    ("format", "static"),
+]
+
+SOL = b"""pragma solidity ^0.8.0;
+contract Base { function hi() internal {} }
+contract Foo is Base {
+    Lib l;
+    function run(Foo other) public {
+        helper(1);
+        this.go();
+        super.hi();
+        other.go();
+        l.go();
+        Lib.pure_(1);
+        new Bar(1);
+        a.b().c();
+        lifecycle();
+        keccak256(x);
+    }
+    function helper(uint n) internal {}
+}
+"""
+SOL_WANT = [
+    ("helper", "static"),
+    ("go", "inherited"),
+    ("hi", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("pure_", "static"),
+    ("Bar", "constructor"),
+    ("b", "object"),
+    ("c", "chained"),
+    ("lifecycle", "inherited"),
+    ("keccak256", "inherited"),
+]
+
+PS = b"""class Foo : Base {
+    [void] Run($x) {
+        $this.Go()
+        $x.Go()
+        [Math]::Max(1,2)
+        [Foo]::new()
+        $x.Go().Next()
+        Get-Item foo
+        & $cb
+        New-Object Foo
+    }
+}
+"""
+PS_WANT = [
+    ("Go", "inherited"),
+    ("Go", "object"),
+    ("Max", "static"),
+    ("Foo", "constructor"),
+    ("Go", "object"),
+    ("Next", "chained"),
+    ("Get-Item", "static"),
+    ("", "other"),
+    ("Foo", "constructor"),
+]
+
 CASES = [
     ("python", PY, PY_WANT),
     ("java", JAVA, JAVA_WANT),
@@ -489,6 +609,10 @@ CASES = [
     ("dart", DART, DART_WANT),
     ("c", C, C_WANT),
     ("objective-c", OBJC, OBJC_WANT),
+    ("ruby", RUBY, RUBY_WANT),
+    ("lua", LUA, LUA_WANT),
+    ("solidity", SOL, SOL_WANT),
+    ("powershell", PS, PS_WANT),
 ]
 
 
@@ -529,4 +653,4 @@ def test_the_miner_pairing_changes_no_shape_key(lang, source, want):
 
 def test_a_language_without_a_classifier_keeps_empty_kinds():
     shapes = [miner.Shape("call:name", "bare-call", 1, (0, 3))]
-    assert miner.with_call_kinds("ruby", b"f()", shapes) == shapes
+    assert miner.with_call_kinds("perl", b"f()", shapes) == shapes

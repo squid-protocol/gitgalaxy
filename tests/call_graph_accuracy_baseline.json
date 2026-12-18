@@ -307,15 +307,15 @@
     "families": {
       "fn:bare-name-call": 3,
       "fp:not-a-call-in-ts": 208,
-      "fp:outside-ts-function": 24
+      "fp:outside-ts-function": 22
     },
     "fn": 3,
-    "fp": 232,
+    "fp": 230,
     "matched_functions": 943,
     "parse_failures": 0,
-    "precision_pct": 95.1,
+    "precision_pct": 95.2,
     "recall_pct": 99.9,
-    "tp": 4521
+    "tp": 4523
   },
   "php": {
     "families": {
@@ -347,10 +347,10 @@
       "fp:new-object-constructor": 6,
       "fp:not-a-call-in-ts": 19,
       "fp:outside-ts-function": 2,
-      "fp:ts-parse-error": 1
+      "fp:ts-parse-error": 2
     },
     "fn": 93,
-    "fp": 71,
+    "fp": 72,
     "matched_functions": 492,
     "parse_failures": 0,
     "precision_pct": 97.4,
@@ -414,22 +414,22 @@
   "scheme": {
     "families": {
       "fn:?": 454,
-      "fn:binding-formals-read-as-call": 62,
+      "fn:binding-formals-read-as-call": 63,
       "fn:clause-head-read-as-call": 40,
       "fn:engine-attributes-to-another-function": 170,
       "fn:method-clause-read-as-call": 85,
       "fn:output-template-form": 13,
-      "fn:quoted-template-read-as-call": 34,
+      "fn:quoted-template-read-as-call": 43,
       "fp:applied-form-the-walker-skips": 24,
       "fp:not-a-call-in-ts": 8
     },
-    "fn": 858,
+    "fn": 868,
     "fp": 32,
     "matched_functions": 693,
     "parse_failures": 0,
     "precision_pct": 99.4,
-    "recall_pct": 85.5,
-    "tp": 5076
+    "recall_pct": 85.4,
+    "tp": 5066
   },
   "shell": {
     "families": {

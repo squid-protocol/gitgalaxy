@@ -95,6 +95,58 @@ def _blank_let_binders(text: str) -> str:
             i = _skip_ws(text, _skip_group(text, i))
 
 
+def _blank_quoted_data(text: str) -> str:
+    """`text` with every quoted datum blanked (same length): `'(f 1)` and `(quote (f 1))` are a list, not a call of
+    `f`. A `` ` `` quasiquote is left alone (its `,expr` holes are calls)."""
+    out = list(text)
+    n = len(text)
+    i = 0
+    while i < n:
+        ch = text[i]
+        if ch == "#" and text[i + 1 : i + 2] == "\\":
+            i += 3  # `#\(` / `#\'` is a character
+            continue
+        if ch == ";":  # a line comment (its `'` is an apostrophe)
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "#" and text[i + 1 : i + 2] == "|":  # a block comment
+            close = text.find("|#", i + 2)
+            i = n if close < 0 else close + 2
+            continue
+        if ch == '"':  # a string literal
+            i += 1
+            while i < n and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+            continue
+        if ch == "'" and text[i - 1 : i] == "#":
+            i += 1  # `#'` is a syntax template, whose body is code (Racket / R6RS)
+            continue
+        if ch == "'":
+            start, j = i, i + 1
+            while j < n and text[j] == "'":
+                j += 1
+            end = _skip_group(text, j) if text[j : j + 1] in _OPENERS else _skip_atom(text, j)
+        elif ch in _OPENERS and text[i + 1 : i + 6] == "quote" and text[i + 6 : i + 7] in (" ", "\t", "\n", "\r"):
+            start, end = i, _skip_group(text, i)
+        else:
+            i += 1
+            continue
+        if "," in text[start:end]:  # an unquote hole (`'#,x`, `(quote #,(f y))`) holds code: leave it
+            i = max(end, i + 1)
+            continue
+        for q in range(start, end):
+            if out[q] != "\n":
+                out[q] = " "
+        i = max(end, i + 1)
+    return "".join(out)
+
+
+def _blank_call_noise(text: str) -> str:
+    return _blank_let_binders(_blank_quoted_data(text))
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "R5RS / R6RS / Guile (GnuPG gpgscm)",
@@ -145,7 +197,7 @@ DEFINITION: dict[str, Any] = {
         # which is a parameter list and not a call (`(y` read as one).
         # A `let`-family binder is a name, not a call: `_calls_out_rewrite` blanks every binding (#5909).
         "calls_out": re.compile(r"(?<!\(lambda\s)(?<!\(named-lambda\s)" + CALLS_OUT_LISP_FAMILY.pattern),
-        "_calls_out_rewrite": _blank_let_binders,
+        "_calls_out_rewrite": _blank_call_noise,
         "_calls_out_ignore": frozenset(
             {
                 "define",

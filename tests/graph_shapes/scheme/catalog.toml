@@ -429,10 +429,8 @@ id = "CALL-SC-012"
 kind = "call"
 title = "a call in a quoted list"
 decoy = "string"
-status = "gap"
-issue = 10717
+status = "supported"
 expect = []
-observed = ["main.scm:go -> main.scm:helper"]
 [case.files]
 "main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  '(helper 1))\n"
 

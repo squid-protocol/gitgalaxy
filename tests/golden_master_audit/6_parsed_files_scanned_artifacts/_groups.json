@@ -7906,7 +7906,7 @@
     },
     "lua/cosmopolitan": {
       "Average Risk Exposures": {
-        "API Exposure": "11.16%",
+        "API Exposure": "10.53%",
         "Cognitive Load Exposure": "41.97%",
         "Commented Logic Exposure": "0.88%",
         "Concurrency Exposure": "20.9%",
@@ -7916,7 +7916,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "73.48%",
-        "Tech Debt Exposure": "13.47%",
+        "Tech Debt Exposure": "14.35%",
         "Testing Exposure": "38.49%",
         "Volatility Exposure": "0.0%"
       },

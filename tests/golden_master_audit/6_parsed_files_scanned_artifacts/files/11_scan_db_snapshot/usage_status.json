@@ -36981,7 +36981,7 @@
         "main@254": 0
       },
       "lua/cosmopolitan/mymodule.lua": {
-        "mymodule.hello@3": 0
+        "mymodule.hello@3": 1
       },
       "lua/cosmopolitan/nextvar.lua": {
         "check@12": 0,

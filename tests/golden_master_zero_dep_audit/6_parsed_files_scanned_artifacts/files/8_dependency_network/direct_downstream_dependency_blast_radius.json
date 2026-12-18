@@ -1590,7 +1590,7 @@
       "elixir/phoenix_framework/code_reloader_server.ex": 0,
       "elixir/phoenix_framework/config.ex": 7,
       "elixir/phoenix_framework/controller_pipeline.ex": 1,
-      "elixir/phoenix_framework/debug.ex": 20,
+      "elixir/phoenix_framework/debug.ex": 19,
       "elixir/phoenix_framework/digester.ex": 1,
       "elixir/phoenix_framework/digester_compressor.ex": 0,
       "elixir/phoenix_framework/digester_gzip.ex": 1,
@@ -4179,7 +4179,7 @@
       "scheme/racket/cpnanopass.ss": 1,
       "scheme/racket/eval.c": 1,
       "scheme/racket/fun.c": 1,
-      "scheme/racket/io.ss": 4,
+      "scheme/racket/io.ss": 3,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
     },

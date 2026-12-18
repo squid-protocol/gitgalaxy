@@ -3977,7 +3977,7 @@
     },
     "lua/cosmopolitan": {
       "avg_exposures": {
-        "api_exposure": 11.16,
+        "api_exposure": 10.53,
         "churn": 0.0,
         "cognitive_load": 41.97,
         "concurrency": 20.9,
@@ -3988,7 +3988,7 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 73.48,
-        "tech_debt": 13.47,
+        "tech_debt": 14.35,
         "verification": 38.49
       },
       "file_count": 43,

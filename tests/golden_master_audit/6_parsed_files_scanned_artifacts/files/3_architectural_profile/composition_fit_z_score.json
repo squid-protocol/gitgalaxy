@@ -120,12 +120,12 @@
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": 0.036,
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 0.599,
-      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": -0.264,
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": -0.283,
       "agc_assembly/apollo-11/CONTRIBUTING.md": 0.0,
       "agc_assembly/apollo-11/EXECUTIVE.agc": -0.612,
       "agc_assembly/apollo-11/INTERPRETER.agc": 0.003,
       "agc_assembly/apollo-11/LICENSE.md": 0.0,
-      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.839,
+      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.819,
       "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 0.407,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": -0.7,
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": -0.264,
@@ -1222,7 +1222,7 @@
       "cpp/godot/gdscript_vm.cpp": 2.121,
       "cpp/godot/main.cpp": 0.024,
       "cpp/godot/main.h": 1.315,
-      "cpp/godot/node.cpp": -0.504,
+      "cpp/godot/node.cpp": -0.525,
       "cpp/godot/node.h": 0.674,
       "cpp/godot/object.cpp": -1.12,
       "cpp/godot/object.h": -0.753,
@@ -1568,7 +1568,7 @@
       "elixir/elixir_stdlib/bitwise.ex": 1.843,
       "elixir/elixir_stdlib/calendar.ex": 0.932,
       "elixir/elixir_stdlib/calendar_date.ex": 1.07,
-      "elixir/elixir_stdlib/calendar_date_range.ex": 0.923,
+      "elixir/elixir_stdlib/calendar_date_range.ex": 0.962,
       "elixir/elixir_stdlib/calendar_duration.ex": 0.628,
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": 0.797,
       "elixir/elixir_stdlib/calendar_time.ex": 0.408,
@@ -1603,7 +1603,7 @@
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": -0.227,
       "embedded_python/meow_turtle/app.py": -1.23,
-      "embedded_python/meow_turtle/bldc_driver.py": -0.308,
+      "embedded_python/meow_turtle/bldc_driver.py": -0.329,
       "embedded_python/meow_turtle/boot.py": -0.242,
       "embedded_python/meow_turtle/diagnostics.py": -0.335,
       "embedded_python/meow_turtle/logging.py": -0.398,
@@ -1614,7 +1614,7 @@
       "embedded_python/meow_turtle/sensors.py": -1.337,
       "embedded_python/meow_turtle/tester.py": -0.798,
       "embedded_python/meow_turtle/tsl2591.py": 0.546,
-      "embedded_python/meow_turtle/vibration_driver.py": 0.067
+      "embedded_python/meow_turtle/vibration_driver.py": 0.048
     },
     "erlang": {
       "erlang/SOURCES.md": 0.0
@@ -2829,13 +2829,13 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 1.677,
-      "lua/cosmopolitan/api.lua": -0.407,
-      "lua/cosmopolitan/attrib.lua": 1.154,
+      "lua/cosmopolitan/api.lua": -0.113,
+      "lua/cosmopolitan/attrib.lua": 1.146,
       "lua/cosmopolitan/big.lua": 1.076,
       "lua/cosmopolitan/binarytrees.lua": -0.703,
       "lua/cosmopolitan/bitwise.lua": 1.442,
       "lua/cosmopolitan/bwcoercion.lua": 0.554,
-      "lua/cosmopolitan/call-lua-module.lua": -0.59,
+      "lua/cosmopolitan/call-lua-module.lua": -0.484,
       "lua/cosmopolitan/calls.lua": 0.235,
       "lua/cosmopolitan/closedsource.lua": 0.0,
       "lua/cosmopolitan/closure.lua": 2.545,
@@ -2858,7 +2858,7 @@
       "lua/cosmopolitan/hitcounter.lua": -0.224,
       "lua/cosmopolitan/literals.lua": 1.032,
       "lua/cosmopolitan/locals.lua": 0.276,
-      "lua/cosmopolitan/main.lua": -0.153,
+      "lua/cosmopolitan/main.lua": 0.005,
       "lua/cosmopolitan/math.lua": 0.215,
       "lua/cosmopolitan/maxmind.lua": -0.597,
       "lua/cosmopolitan/mymodule.lua": 0.0,
@@ -4179,7 +4179,7 @@
       "scheme/racket/cpnanopass.ss": 0.253,
       "scheme/racket/eval.c": -1.262,
       "scheme/racket/fun.c": -0.418,
-      "scheme/racket/io.ss": 1.569,
+      "scheme/racket/io.ss": 1.489,
       "scheme/racket/schemify.rkt": 0.225,
       "scheme/racket/thread.rkt": 1.665
     },
@@ -5079,7 +5079,7 @@
       "zig/tigerbeetle/build_multiversion.zig": -0.096,
       "zig/tigerbeetle/cluster.zig": 0.44,
       "zig/tigerbeetle/config.zig": 0.841,
-      "zig/tigerbeetle/constants.zig": 0.907,
+      "zig/tigerbeetle/constants.zig": 0.884,
       "zig/tigerbeetle/copyhound.zig": 0.493,
       "zig/tigerbeetle/counting_allocator.zig": 0.747,
       "zig/tigerbeetle/direction.zig": 0.691,
@@ -5088,7 +5088,7 @@
       "zig/tigerbeetle/state_machine.zig": -0.488
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 0.831,
+      "zig/zig/Compilation.zig": 0.811,
       "zig/zig/InternPool.zig": -1.16,
       "zig/zig/Sema.zig": 0.164,
       "zig/zig/Type.zig": 0.145,

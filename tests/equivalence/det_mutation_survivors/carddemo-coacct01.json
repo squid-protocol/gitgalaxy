@@ -24,6 +24,60 @@
    ]
   },
   {
+   "id": "22a05c1dd5",
+   "op": "LIT",
+   "line": 59,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "initial image of MQ-HOBJ is never read: MQOPEN writes the handle (stub put32 at hobj) or the program MOVEs it before every MQGET/MQPUT/MQCLOSE",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "cabef3ef3e",
+   "op": "LIT",
+   "line": 63,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_MQ_BUFFER_LENGTH follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "69dfe0f938",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "MQ-DATA-LENGTH is an output-only item of MQGET; the program never reads its initial image",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "7fb0fd27b6",
+   "op": "LIT",
+   "line": 96,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "initial image of ERROR-QUEUE-HANDLE is never read: 2100-OPEN-ERROR-QUEUE stores the handle MQOPEN returns before any use",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
    "id": "c6f4ac7e32",
    "op": "LIT",
    "line": 116,
@@ -43,6 +97,18 @@
    "after": "private final Field f226_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
    "verdict": "equivalent",
    "reason": "f226_EIBCALEN is only stored into: bytes 24..27 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e2fade08cd",
+   "op": "CON",
+   "line": 217,
+   "before": "private final Field f260_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f260_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f260_EIBDATE is only stored into: bytes 4..7 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
    ]
@@ -156,6 +222,48 @@
    ]
   },
   {
+   "id": "46318dea9e",
+   "op": "LIT",
+   "line": 454,
+   "before": "f24_MQ_CORRELID = \"                        \";",
+   "after": "f24_MQ_CORRELID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "initial image of MQ-CORRELID: COACCT01 MOVEs SPACES to it (lines 338-339, 364-365) before every MQGET/MQPUT that reads it",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "144c268a6a",
+   "op": "LIT",
+   "line": 457,
+   "before": "f27_SAVE_CORELID = \"                        \";",
+   "after": "f27_SAVE_CORELID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "SAVE-CORELID is set at lines 370-372 before its only read at line 469",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "6fdc089b78",
+   "op": "LIT",
+   "line": 459,
+   "before": "f29_SAVE_REPLY2Q = \"                                                \";",
+   "after": "f29_SAVE_REPLY2Q = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "SAVE-REPLY2Q is set at lines 370-372 before its only read at line 470",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
    "id": "f434d459f8",
    "op": "DEL",
    "line": 461,
@@ -168,6 +276,30 @@
    ]
   },
   {
+   "id": "d95bf55114",
+   "op": "DEL",
+   "line": 464,
+   "before": "f101_MQRC_ALREADY_CONNECTED = 2002L;",
+   "after": "/* f101_MQRC_ALREADY_CONNECTED = 2002L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f101_MQRC_ALREADY_CONNECTED follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f413e2824c",
+   "op": "DEL",
+   "line": 474,
+   "before": "f111_MQRC_NO_MSG_UNDER_CURSOR = 2034L;",
+   "after": "/* f111_MQRC_NO_MSG_UNDER_CURSOR = 2034L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f111_MQRC_NO_MSG_UNDER_CURSOR follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "6766d3010b",
    "op": "DEL",
    "line": 476,
@@ -175,6 +307,42 @@
    "after": "/* f138_MQMT_DATAGRAM = 8L; */",
    "verdict": "equivalent",
    "reason": "every read of f138_MQMT_DATAGRAM follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d4504218bc",
+   "op": "DEL",
+   "line": 490,
+   "before": "f127_MQOO_INQUIRE = 32L;",
+   "after": "/* f127_MQOO_INQUIRE = 32L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f127_MQOO_INQUIRE follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1ccda1f917",
+   "op": "DEL",
+   "line": 495,
+   "before": "f132_MQGMO_NO_WAIT = 0L;",
+   "after": "/* f132_MQGMO_NO_WAIT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f132_MQGMO_NO_WAIT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "122cab73ec",
+   "op": "DEL",
+   "line": 500,
+   "before": "f137_MQGMO_BROWSE_NEXT = 32L;",
+   "after": "/* f137_MQGMO_BROWSE_NEXT = 32L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f137_MQGMO_BROWSE_NEXT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
    ]
@@ -464,6 +632,86 @@
    ]
   },
   {
+   "id": "51201264d0",
+   "op": "ROR",
+   "line": 589,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "harness-gap",
+   "reason": "AID switch has only default; the sole difference is an NPE for a null AID, and the harness allows no_aid only on a LINKed case (equivalence_cics.py), COACCT01 is not LINKed",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "f57226f020",
+   "op": "CON",
+   "line": 593,
+   "before": "int calen = 0;",
+   "after": "int calen = 1;",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "383085ba76",
+   "op": "NEG",
+   "line": 594,
+   "before": "if (ca instanceof CarddemoCommarea) {",
+   "after": "if (!(ca instanceof CarddemoCommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is never read by COACCT01.cbl, so its image cannot reach an output",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "cac213a83b",
+   "op": "ROR",
+   "line": 603,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is never read by COACCT01.cbl, so its image cannot reach an output",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "dd35ce7b95",
+   "op": "LIT",
+   "line": 696,
+   "before": "f195_QMGR_NAME = \"                                                \";",
+   "after": "f195_QMGR_NAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "QMGR-NAME initial image is overwritten by MOVE SPACES TO QMGR-NAME (line 13800) in 1000-CONTROL before any read",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "b0b509f093",
+   "op": "AOR",
+   "line": 699,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() + 0, 25, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() - 0, 25, false), CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 0..24 of s_MQ_ERR_DISPLAY already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
    "id": "f4247717db",
    "op": "CON",
    "line": 710,
@@ -471,6 +719,18 @@
    "after": "Cobol.store(f248_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
    "verdict": "equivalent",
    "reason": "f248_EIBRESP2 at line 710 is unconditionally overwritten by f248_EIBRESP2 at line 713 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "515030df93",
+   "op": "DEL",
+   "line": 764,
+   "before": "Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS);",
+   "after": "/* Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f35_MQ_APPL_CONDITION_CODE at line 764 is unconditionally overwritten by f35_MQ_APPL_CONDITION_CODE at line 773 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
    ]
@@ -485,6 +745,72 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7e704c4e2b",
+   "op": "DEL",
+   "line": 873,
+   "before": "Cobol.store(f287_EIBRESP, BigDecimal.valueOf(planned5[0]), false, CS);",
+   "after": "/* Cobol.store(f287_EIBRESP, BigDecimal.valueOf(planned5[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f287_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ecd623aa79",
+   "op": "ROR",
+   "line": 877,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "490d52911c",
+   "op": "LIT",
+   "line": 893,
+   "before": "f25_MQ_MSG_ID = \"                        \";",
+   "after": "f25_MQ_MSG_ID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "initial image of MQ-MSG-ID: COACCT01 MOVEs SPACES to it (lines 338-339, 364-365) before every MQGET/MQPUT that reads it",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "25dc7f7bbf",
+   "op": "BDM",
+   "line": 907,
+   "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).subtract(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "verdict": "harness-gap",
+   "reason": "lost SYNCPOINT: only a faulted SYNCPOINT shows it, and with no RESP the COBOL stub continues while the Java port abends, so every mutant reads port-differs on that input",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "90e516bc16",
+   "op": "BDM",
+   "line": 907,
+   "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).subtract(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "verdict": "harness-gap",
+   "reason": "lost MQGMO CONVERT option: the oracle stub refuses GMO_CONVERT to another CCSID, so no input distinguishes it",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
    ]
   },
   {
@@ -538,6 +864,18 @@
    "reason": "f37_MQ_APPL_REASON_CODE at line 1056 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 1059 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "52b9740f3c",
+   "op": "CON",
+   "line": 1078,
+   "before": "perform(9, 9);",
+   "after": "perform(9, 10);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   }
  ]

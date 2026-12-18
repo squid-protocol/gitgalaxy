@@ -42,6 +42,20 @@
    ]
   },
   {
+   "id": "85fb76ac65",
+   "op": "LIT",
+   "line": 69,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "image byte 0 of MQ-DATA-LENGTH: the program only passes it to MQGET as the out parameter and no statement reads it, so the initial byte cannot reach an output",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
+   ]
+  },
+  {
    "id": "f38c6c9e52",
    "op": "LIT",
    "line": 79,
@@ -54,6 +68,34 @@
    ]
   },
   {
+   "id": "9fd8d7cacf",
+   "op": "LIT",
+   "line": 86,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "image byte past offset 8..55 of MQ-GET-QUEUE-MESSAGE (MQTM): the only item the program names is MQTM-QNAME, read after EXEC CICS RETRIEVE INTO(MQTM), so this byte lies in no item a statement reads",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
+   ]
+  },
+  {
+   "id": "34f6df1a4e",
+   "op": "LIT",
+   "line": 104,
+   "before": "\"ICAgIDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgIDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "image byte 0 of REQUEST-MSG-COPY (WS-FUNC): the group is only INITIALIZEd (line 294) and the target of one MOVE (line 322); no statement reads it or WS-FUNC, WS-KEY, WS-FILLER",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
+   ]
+  },
+  {
    "id": "adbdda9aee",
    "op": "LIT",
    "line": 105,
@@ -63,6 +105,34 @@
    "reason": "image byte(s) [0] of s_WS_VARIABLES lie in no item the program names (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "572339e25d",
+   "op": "CON",
+   "line": 146,
+   "before": "private final Field f11_WS_ABS_TIME = Field.packed(s_WS_DATE_TIME, 0, 15, 0, true);",
+   "after": "private final Field f11_WS_ABS_TIME = Field.packed(s_WS_DATE_TIME, 1, 15, 0, true);",
+   "verdict": "equivalent",
+   "reason": "WS-ABS-TIME moved to offset 1 of WS-DATE-TIME: ASKTIME writes it and FORMATTIME reads the same field (same bytes), and FORMATTIME then overwrites WS-MMDDYYYY (byte 8, the one it now overlaps) before the STRING reads it; nothing else names WS-ABS-TIME",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
+   ]
+  },
+  {
+   "id": "0618b32eed",
+   "op": "CON",
+   "line": 165,
+   "before": "private final Field f45_MQGMO_WAITINTERVAL = Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 12, 9, 0, true, false);",
+   "after": "private final Field f45_MQGMO_WAITINTERVAL = Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 12, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "MQGMO-WAITINTERVAL scale 1 stores 50000 for 5000: the MQ stub uses the interval only when it is -1 (refused) or negative (refused), and a positive wait ends empty at once because no producer fills the queue during the task (W2), so the length of the wait reaches no output",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
    ]
   },
   {
@@ -159,6 +229,20 @@
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "66c7930037",
+   "op": "DEL",
+   "line": 358,
+   "before": "System.arraycopy(IMAGE_s_WS_DATE_TIME, 0, s_WS_DATE_TIME.bytes, 0, IMAGE_s_WS_DATE_TIME.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_DATE_TIME, 0, s_WS_DATE_TIME.bytes, 0, IMAGE_s_WS_DATE_TIME.length); */",
+   "verdict": "equivalent",
+   "reason": "the initial image of WS-DATE-TIME: 4000-PROCESS-REQUEST-REPLY INITIALIZEs it, then ASKTIME and FORMATTIME write all 26 bytes (WS-ABS-TIME 0..7, WS-MMDDYYYY 8..17, WS-TIME 18..25) before the STRING reads them; ASKTIME and FORMATTIME cannot be faulted in the harness",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
    ]
   },
   {
@@ -311,6 +395,20 @@
     "request-close-reply-fails",
     "request-with-commarea",
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1c165258d6",
+   "op": "DEL",
+   "line": 441,
+   "before": "f140_MQGMO_FAIL_IF_QUIESCING = 8192L;",
+   "after": "/* f140_MQGMO_FAIL_IF_QUIESCING = 8192L; */",
+   "verdict": "harness-gap",
+   "reason": "MQGMO-FAIL-IF-QUIESCING (8192) is dropped from the options. IBM fails the MQGET with MQRC_Q_MGR_QUIESCING when the queue manager is quiescing; the stub accepts the bit and models no quiescing, so no input can show the difference (open: the harness must model a quiescing queue manager)",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
    ]
   },
   {
@@ -678,6 +776,34 @@
    ]
   },
   {
+   "id": "cba797ece3",
+   "op": "LIT",
+   "line": 807,
+   "before": "int[] planned5 = task.planned(\"SYNCPOINT\", \"-\");",
+   "after": "int[] planned5 = task.planned(\"XYNCPOINT\", \"-\");",
+   "verdict": "harness-gap",
+   "reason": "the SYNCPOINT command name in the fault lookup is misspelled, so a fault planned on SYNCPOINT is never seen. Only a faulted SYNCPOINT reaches it; the oracle does not abend on an unhandled faulted SYNCPOINT (no RESP) where the port does (event 7 abend vs a second MQGET), so a faulted-SYNCPOINT input is port-differs before any mutant is applied and cannot be an attack",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
+   ]
+  },
+  {
+   "id": "91b3ab1887",
+   "op": "NEG",
+   "line": 813,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "harness-gap",
+   "reason": "the negated HANDLE-label test after SYNCPOINT is reached only on a nonzero SYNCPOINT response, which needs a faulted SYNCPOINT; the oracle does not abend on an unhandled faulted SYNCPOINT where the port does, so that input is port-differs before the mutant is applied and cannot be an attack",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
+   ]
+  },
+  {
    "id": "f8dfe20b3d",
    "op": "ROR",
    "line": 813,
@@ -687,6 +813,34 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "236c24c3f7",
+   "op": "BDM",
+   "line": 843,
+   "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).subtract(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "verdict": "harness-gap",
+   "reason": "the options lose MQGMO-SYNCPOINT (the WAIT bit is subtracted rather than added). The get then runs outside the unit of work; IBM shows that only on a rollback, where the message returns to the queue, and the stub models GMO_SYNC only on rollback with an abend the harness cannot produce here (open: the harness must compare queue contents after a rolled-back task)",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
+   ]
+  },
+  {
+   "id": "5a5c2c0412",
+   "op": "BDM",
+   "line": 843,
+   "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).subtract(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "verdict": "harness-gap",
+   "reason": "the options lose MQGMO-CONVERT (FAIL-IF-QUIESCING subtracted). IBM converts a request in another CCSID or encoding; the oracle refuses that (\"MQGMO_CONVERT to another CCSID or encoding is not modelled\": input request-other-ccsid was refused), so no input can show the difference (open: the oracle must model conversion)",
+   "tried": [
+    "empty-request-then-reply-fail",
+    "get-fails-second",
+    "two-requests-ids"
    ]
   },
   {

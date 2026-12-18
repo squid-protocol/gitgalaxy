@@ -8206,19 +8206,6 @@
    ]
   },
   {
-   "id": "5802b1f2c7",
-   "op": "LIT",
-   "line": 1291,
-   "before": "Cobol.move(\"User ID NOT found...\", f4_WS_MESSAGE, CS);",
-   "after": "Cobol.move(\"Xser ID NOT found...\", f4_WS_MESSAGE, CS);",
-   "verdict": "equivalent",
-   "reason": "WS-MESSAGE / ERRMSGO clearing: moving SPACES to WS-MESSAGE or ERRMSGO is redundant because the field already holds spaces or is immediately overwritten before display",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "40f043810e",
    "op": "DEL",
    "line": 1293,

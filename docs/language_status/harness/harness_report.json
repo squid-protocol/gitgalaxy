@@ -19,7 +19,7 @@
    "pct": 95.3
   },
   "cases_measured": 31,
-  "cases": 126
+  "cases": 127
  },
  "status_counts": {
   "proven": 98,
@@ -90,7 +90,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 18
+   "tests": 20
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -1082,16 +1082,16 @@
   {
    "corpus": "example-health-apis",
    "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
-   "case": "health-hcprestw",
+   "case": "health-hcp1bu01",
    "status": "ran, coverage open",
    "gaps": [
-    "coverage: live paragraphs no scenario runs"
+    "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs"
    ],
    "reasons": {
-    "coverage: live paragraphs no scenario runs": "2/4 paragraphs"
+    "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs": "2/3 paragraphs"
    },
-   "tests": 15,
-   "blocker": "coverage: live paragraphs no scenario runs"
+   "tests": 4,
+   "blocker": "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs"
   },
   {
    "corpus": "example-health-apis",
@@ -1355,7 +1355,7 @@
     "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs": "2/3 paragraphs"
    },
    "tests": 14,
-   "blocker": "coverage: LINKed program LGACVS01 has live paragraphs no scenario runs"
+   "blocker": "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs"
   },
   {
    "corpus": "example-health-apis",
@@ -1707,7 +1707,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 18,
+   "tests": 20,
    "non_vsam": [
     "mq"
    ]
@@ -2647,6 +2647,18 @@
     "db2"
    ]
   },
+  "health-hcp1bu01": {
+   "generated": [],
+   "shipped": [
+    "<USRHLQ>.GENAPP.KSDSCUST"
+   ],
+   "skipped": [],
+   "scenarios_generated": false,
+   "tests": 4,
+   "non_vsam": [
+    "db2"
+   ]
+  },
   "health-hcp1pl01": {
    "generated": [],
    "shipped": [],
@@ -2659,7 +2671,9 @@
   },
   "health-hcprestw": {
    "generated": [],
-   "shipped": [],
+   "shipped": [
+    "<USRHLQ>.GENAPP.KSDSCUST"
+   ],
    "skipped": [],
    "scenarios_generated": false,
    "tests": 15,
@@ -2864,22 +2878,6 @@
    "then_needs": {}
   },
   {
-   "gap": "coverage: live paragraphs no scenario runs",
-   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 2 programs: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl, base/src/lgapol01.cbl (cases: genapp-lgtestp1, health-hcprestw).",
-   "programs": [
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
-    "base/src/lgapol01.cbl"
-   ],
-   "cases": [
-    "genapp-lgtestp1",
-    "health-hcprestw"
-   ],
-   "programs_unlocked": 2,
-   "tests_unlocked": 30,
-   "programs_also_blocked": [],
-   "then_needs": {}
-  },
-  {
    "gap": "coverage: LINKed program INQCUST has live paragraphs no scenario runs",
    "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 4 programs: src/base/cobol_src/BNK1CAC.cbl, src/base/cobol_src/BNK1CCA.cbl, src/base/cobol_src/BNK1DCS.cbl, src/base/cobol_src/INQACCCU.cbl (cases: cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1dcs, cbsa-inqacccu).",
    "programs": [
@@ -2908,6 +2906,20 @@
      "coverage: LINKed program INQACCCU has live paragraphs no scenario runs"
     ]
    }
+  },
+  {
+   "gap": "coverage: live paragraphs no scenario runs",
+   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 1 program: base/src/lgapol01.cbl (cases: genapp-lgtestp1).",
+   "programs": [
+    "base/src/lgapol01.cbl"
+   ],
+   "cases": [
+    "genapp-lgtestp1"
+   ],
+   "programs_unlocked": 1,
+   "tests_unlocked": 15,
+   "programs_also_blocked": [],
+   "then_needs": {}
   },
   {
    "gap": "coverage: LINKed program EPSMPMT has live paragraphs no scenario runs",
@@ -2997,30 +3009,6 @@
    }
   },
   {
-   "gap": "coverage: LINKed program LGACVS01 has live paragraphs no scenario runs",
-   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 2 programs: base/src/lgacus01.cbl, base/src/lgtestc1.cbl (cases: genapp-lgacus01, genapp-lgtestc1).",
-   "programs": [
-    "base/src/lgacus01.cbl",
-    "base/src/lgtestc1.cbl"
-   ],
-   "cases": [
-    "genapp-lgacus01",
-    "genapp-lgtestc1"
-   ],
-   "programs_unlocked": 1,
-   "tests_unlocked": 5,
-   "programs_also_blocked": [],
-   "then_needs": {
-    "base/src/lgtestc1.cbl": [
-     "coverage: LINKed program LGACUS01 has live paragraphs no scenario runs",
-     "coverage: LINKed program LGICDB01 has live paragraphs no scenario runs",
-     "coverage: LINKed program LGICUS01 has live paragraphs no scenario runs",
-     "coverage: LINKed program LGUCUS01 has live paragraphs no scenario runs",
-     "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs"
-    ]
-   }
-  },
-  {
    "gap": "coverage: LINKed program HCIVDB01 has live paragraphs no scenario runs",
    "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 1 program: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl (cases: health-hcv1bi01).",
    "programs": [
@@ -3032,6 +3020,22 @@
    "programs_unlocked": 1,
    "tests_unlocked": 5,
    "programs_also_blocked": [],
+   "then_needs": {}
+  },
+  {
+   "gap": "coverage: LINKed program LGACVS01 has live paragraphs no scenario runs",
+   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 1 program: base/src/lgacus01.cbl (cases: genapp-lgacus01).",
+   "programs": [
+    "base/src/lgacus01.cbl"
+   ],
+   "cases": [
+    "genapp-lgacus01"
+   ],
+   "programs_unlocked": 1,
+   "tests_unlocked": 5,
+   "programs_also_blocked": [
+    "base/src/lgtestc1.cbl"
+   ],
    "then_needs": {}
   },
   {
@@ -3136,6 +3140,32 @@
    }
   },
   {
+   "gap": "coverage: LINKed program LGUCVS01 has live paragraphs no scenario runs",
+   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 2 programs: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl, base/src/lgtestc1.cbl (cases: genapp-lgtestc1, health-hcp1bu01).",
+   "programs": [
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+    "base/src/lgtestc1.cbl"
+   ],
+   "cases": [
+    "genapp-lgtestc1",
+    "health-hcp1bu01"
+   ],
+   "programs_unlocked": 1,
+   "tests_unlocked": 4,
+   "programs_also_blocked": [
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl"
+   ],
+   "then_needs": {
+    "base/src/lgtestc1.cbl": [
+     "coverage: LINKed program LGACUS01 has live paragraphs no scenario runs",
+     "coverage: LINKed program LGACVS01 has live paragraphs no scenario runs",
+     "coverage: LINKed program LGICDB01 has live paragraphs no scenario runs",
+     "coverage: LINKed program LGICUS01 has live paragraphs no scenario runs",
+     "coverage: LINKed program LGUCUS01 has live paragraphs no scenario runs"
+    ]
+   }
+  },
+  {
    "gap": "no case",
    "fix": "Write an equivalence case for 1 program: zBuilder/MortgageApplication/cobol/epscsmrd.cbl.",
    "programs": [
@@ -3219,7 +3249,7 @@
  "input_blockers": [
   {
    "cause": "db2",
-   "fix": "Provide DDL or sample rows for the Db2 tables (generated rows cover only some programs): 65 input(s) in carddemo-copaus1c, carddemo-copaus2c, carddemo-cotrtlic, carddemo-cotrtupc, cbsa-acctctrl, cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1ccs, cbsa-bnk1cra, cbsa-bnk1dac, cbsa-bnk1dcs, cbsa-bnk1tfn, cbsa-bnk1uac, cbsa-custctrl, cbsa-dbcrfun, cbsa-delacc, cbsa-inqacc, cbsa-inqacccu, cbsa-updacc, cbsa-xfrfun, genapp-lgacdb02, genapp-lgacus01, genapp-lgapdb01, genapp-lgdpdb01-generated, genapp-lgdpol01-generated, genapp-lgicdb01, genapp-lgicus01, genapp-lgipdb01, genapp-lgipol01, genapp-lgtestc1, genapp-lgtestp1, genapp-lgtestp2, genapp-lgtestp3, genapp-lgtestp4, genapp-lgucdb01-generated, genapp-lgucus01-generated, genapp-lgupdb01, genapp-lgupol01, health-hcapdb01, health-hcapdb02, health-hcatdb01, health-hcavdb01, health-hcimdb01, health-hcipdb01, health-hcitdb01, health-hcivdb01, health-hcm1bi01, health-hcm1pl01, health-hcmaba01, health-hcmadb01, health-hcmadb02, health-hcmapl01, health-hcmrestw, health-hcp1ba01, health-hcp1bi01, health-hcp1pl01, health-hcprestw, health-hct1ba01, health-hct1bi01, health-hct1pl01, health-hctrestw, health-hcv1ba01, health-hcv1bi01, health-hcv1pl01, mortgage-cmort.",
+   "fix": "Provide DDL or sample rows for the Db2 tables (generated rows cover only some programs): 66 input(s) in carddemo-copaus1c, carddemo-copaus2c, carddemo-cotrtlic, carddemo-cotrtupc, cbsa-acctctrl, cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1ccs, cbsa-bnk1cra, cbsa-bnk1dac, cbsa-bnk1dcs, cbsa-bnk1tfn, cbsa-bnk1uac, cbsa-custctrl, cbsa-dbcrfun, cbsa-delacc, cbsa-inqacc, cbsa-inqacccu, cbsa-updacc, cbsa-xfrfun, genapp-lgacdb02, genapp-lgacus01, genapp-lgapdb01, genapp-lgdpdb01-generated, genapp-lgdpol01-generated, genapp-lgicdb01, genapp-lgicus01, genapp-lgipdb01, genapp-lgipol01, genapp-lgtestc1, genapp-lgtestp1, genapp-lgtestp2, genapp-lgtestp3, genapp-lgtestp4, genapp-lgucdb01-generated, genapp-lgucus01-generated, genapp-lgupdb01, genapp-lgupol01, health-hcapdb01, health-hcapdb02, health-hcatdb01, health-hcavdb01, health-hcimdb01, health-hcipdb01, health-hcitdb01, health-hcivdb01, health-hcm1bi01, health-hcm1pl01, health-hcmaba01, health-hcmadb01, health-hcmadb02, health-hcmapl01, health-hcmrestw, health-hcp1ba01, health-hcp1bi01, health-hcp1bu01, health-hcp1pl01, health-hcprestw, health-hct1ba01, health-hct1bi01, health-hct1pl01, health-hctrestw, health-hcv1ba01, health-hcv1bi01, health-hcv1pl01, mortgage-cmort.",
    "items": [
     "carddemo-copaus1c: case input",
     "carddemo-copaus2c: case input",
@@ -3276,6 +3306,7 @@
     "health-hcmrestw: case input",
     "health-hcp1ba01: case input",
     "health-hcp1bi01: case input",
+    "health-hcp1bu01: case input",
     "health-hcp1pl01: case input",
     "health-hcprestw: case input",
     "health-hct1ba01: case input",
@@ -3343,6 +3374,7 @@
     "health-hcmrestw",
     "health-hcp1ba01",
     "health-hcp1bi01",
+    "health-hcp1bu01",
     "health-hcp1pl01",
     "health-hcprestw",
     "health-hct1ba01",
@@ -3427,7 +3459,7 @@
     "src/base/cobol_src/XFRFUN.cbl",
     "zBuilder/MortgageApplication/cobol/epscmort.cbl"
    ],
-   "tests_held": 1303
+   "tests_held": 1307
   },
   {
    "cause": "ims",
@@ -3467,7 +3499,7 @@
     "app/app-vsam-mq/cbl/COACCT01.cbl",
     "app/app-vsam-mq/cbl/CODATE01.cbl"
    ],
-   "tests_held": 61
+   "tests_held": 63
   }
  ],
  "jobs": {

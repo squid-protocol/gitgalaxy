@@ -656,6 +656,30 @@
     "status": "ok"
    }
   },
+  "db2_sql": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 14,
+    "n_family": 15,
+    "n_oracle": 14,
+    "pinned": true,
+    "precision": 0.933,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 14,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
+    "unit": "declarations"
+   }
+  },
   "elixir": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
@@ -2041,6 +2065,30 @@
     "status": "ok"
    }
   },
+  "postgresql": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 17,
+    "n_family": 28,
+    "n_oracle": 29,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.966,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 17,
+    "n_family": 8,
+    "n_oracle": 8,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "powershell": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
@@ -2979,6 +3027,30 @@
     "precision": 0.846,
     "recall": 1.0,
     "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "sqlite": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 78,
+    "n_family": 195,
+    "n_oracle": 186,
+    "pinned": true,
+    "precision": 0.949,
+    "recall": 0.995,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 78,
+    "n_family": 240,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": 0.0,
+    "recall": null,
+    "status": "over-counts",
     "unit": "declarations"
    }
   },

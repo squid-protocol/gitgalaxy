@@ -411,6 +411,7 @@ class NetworkRiskSensor:
         self._dependencies = {}
         self._tsconfig = None
         self._declared_in = defaultdict(list)
+        self._declares: dict[str, set[str]] = {}
         self._flat_decl_langs = set()
         self._dir_tails = None
         self._constants_in = {}
@@ -444,6 +445,7 @@ class NetworkRiskSensor:
                 for name in f.get("declared_names") or ():
                     if is_flat:
                         self._flat_decl_langs.add(lang_low)
+                        self._declares.setdefault(path, set()).add(name)
                     key = name.casefold() if (is_flat and fold_decl) else name
                     if path not in self._declared_in[key]:
                         self._declared_in[key].append(path)
@@ -786,6 +788,15 @@ class NetworkRiskSensor:
 
         def by_name(token: str) -> str | None:
             hit = self._resolve_by_name(token, resolution_map, curr_path, folded_maps, fold_lang, src_lang, file_facts)
+            # #10717: a file that declares libraries, none of them `token`, is not the library named by its path
+            # (Scheme `my/util.sld` holding `(define-library (my other))`).
+            if (
+                hit is not None
+                and src_def.get("import_file_must_declare_name")
+                and self._declares.get(hit)
+                and token not in self._declares[hit]
+            ):
+                return None
             if (
                 hit is not None
                 and target_langs

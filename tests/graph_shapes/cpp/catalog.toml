@@ -207,8 +207,8 @@ id = "CALL-CPP-008"
 kind = "call"
 title = "call of a function through a dereferenced pointer"
 shape = "call:other+in-fn"
-status = "gap"
-issue = 10712
+status = "out-of-contract"
+why = "the callee is the value a local function pointer holds at run time; the contract has no data flow (calls_out C1)"
 expect = ["app/main.cpp:main -> app/util.cpp:util"]
 observed = []
 [case.files]

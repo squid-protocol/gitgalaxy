@@ -508,6 +508,17 @@ def _literal_text_test(literals: "re.Pattern[str] | str", content: str) -> "Call
     return is_text
 
 
+def _preceded_text_test(preceding: str, content: str) -> "Callable[[re.Match[str]], bool]":
+    """A test for an import match: True when the line text before it ends as `preceding` says (#10717)."""
+    rx = re.compile(preceding)
+
+    def is_text(match: "re.Match[str]") -> bool:
+        start = match.start()
+        return rx.search(content, max(content.rfind("\n", 0, start) + 1, start - 300), start) is not None
+
+    return is_text
+
+
 def _code_matches(rx: "re.Pattern[str]", content: str, is_literal: Callable[[int], bool]) -> Iterator[re.Match[str]]:
     """The matches of `rx` whose keyword is code. The search restarts just past a rejected keyword, not at the match's
     end: `"require "` must not consume the `require "a"` on the next line."""
@@ -686,6 +697,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     # #10717: a keyword inside a literal span the language declares is text (Lua `"require('x')"`, Rust `"use a::b;"`).
     if lang_def.get("import_skip_literal_spans"):
         is_text = _literal_text_test(lang_def["import_skip_literal_spans"], content)
+    if lang_def.get("import_skip_after"):
+        is_text = _preceded_text_test(lang_def["import_skip_after"], content)
     literal_lang = lang_def.get("imports_skip_literal_text")
     matches: Iterable[re.Match[str]]
     if literal_lang:

@@ -87,7 +87,35 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     "powershell": frozenset({"class_statement", "enum_statement"}),
     # Julia: a `module` is a namespace, not a type
     "julia": frozenset({"struct_definition", "abstract_definition", "primitive_definition"}),
+    # Haskell: `instance` fills in a class declared elsewhere (like an Objective-C `@implementation`) and is not counted
+    "haskell": frozenset({"data_type", "newtype", "class", "type_synonym"}),
+    # Elixir has no declaration nodes: `defmodule` is an ordinary call, read by its target (_ELIXIR_CLASS)
+    "elixir": frozenset({"call"}),
+    "zig": frozenset(
+        {"VarDecl", "variable_declaration"}
+    ),  # a const / var bound to a struct, enum, union or opaque container
+    "ocaml": frozenset(
+        {"module_binding", "module_type_definition", "type_binding", "class_binding", "exception_definition"}
+    ),
+    "fsharp": frozenset(
+        {
+            "anon_type_defn",
+            "record_type_defn",
+            "union_type_defn",
+            "enum_type_defn",
+            "type_abbrev_defn",
+            "delegate_type_defn",
+            "module_defn",
+            "named_module",
+            "namespace",
+            "exception_definition",
+        }
+    ),
+    "erlang": frozenset({"module_attribute", "behaviour_attribute", "record_decl"}),
+    "perl": frozenset({"package_statement", "class_statement"}),
 }
+_ELIXIR_CLASS = frozenset({"defmodule", "defprotocol", "defimpl"})
+_ELIXIR_FUNC = frozenset({"def", "defp", "defmacro", "defmacrop", "defguard", "defguardp", "defdelegate"})
 # Languages with a declaration reading but no full `family_oracle_ts` Spec (the common families are not scored for them):
 # (file suffixes, tree-sitter grammar name). `.h` is left out of Objective-C: the scan routes it to C or C++ as often.
 EXTRA_PARSERS: dict[str, tuple[tuple[str, ...], str]] = {
@@ -95,6 +123,14 @@ EXTRA_PARSERS: dict[str, tuple[tuple[str, ...], str]] = {
     "solidity": ((".sol",), "solidity"),
     "powershell": ((".ps1", ".psm1"), "powershell"),
     "julia": ((".jl",), "julia"),
+    # `.mli` (ocaml) is left out: it holds signatures (`val f : ...`), which open no body
+    "haskell": ((".hs",), "haskell"),
+    "elixir": ((".ex", ".exs"), "elixir"),
+    "zig": ((".zig",), "zig"),
+    "ocaml": ((".ml",), "ocaml"),
+    "fsharp": ((".fs",), "fsharp"),
+    "erlang": ((".erl",), "erlang"),
+    "perl": ((".pm", ".pl", ".PL", ".t"), "perl"),
 }
 LANGUAGES = ("python", *NODE_TYPES)
 # Lua has a `class_start` rule but no declaration form: a table assigned to a name is a naming habit, not a grammar node
@@ -151,6 +187,14 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     "julia": frozenset(
         {"function_definition", "assignment"}
     ),  # `f(x) = ...` is an assignment whose left side is a call
+    # Haskell: one `function` node per equation, so a run of equations of one function counts once (see _opens_a_function)
+    "haskell": frozenset({"function", "bind"}),
+    "elixir": frozenset({"call"}),
+    "zig": frozenset({"FnProto", "function_declaration"}),
+    "ocaml": frozenset({"let_binding"}),
+    "fsharp": frozenset({"function_or_value_defn", "method_or_prop_defn"}),
+    "erlang": frozenset({"function_clause"}),  # the engine rule fires on every clause head
+    "perl": frozenset({"subroutine_declaration_statement", "method_declaration_statement"}),
 }
 
 
@@ -167,9 +211,49 @@ def _dart_signature_has_body(node) -> bool:
     return nxt is not None and nxt.type == "function_body"
 
 
+def _call_target(node) -> str:
+    target = node.child_by_field_name("target")
+    return target.text.decode("utf-8", "replace") if target is not None and target.type == "identifier" else ""
+
+
+def _elixir_has_body(node) -> bool:
+    for child in node.named_children:
+        if child.type == "do_block":
+            return True
+        if child.type == "arguments":
+            for arg in child.named_children:
+                if arg.type == "keywords" and any(
+                    p.child_by_field_name("key") is not None and p.child_by_field_name("key").text.startswith(b"do")
+                    for p in arg.named_children
+                ):
+                    return True
+    return False
+
+
+_ZIG_CONTAINERS = ("struct_declaration", "enum_declaration", "union_declaration", "opaque_declaration")
+
+
+def _zig_container(node):
+    """The ContainerDecl a `const A = struct {...}` binds, or None."""
+    for child in node.named_children:
+        if child.type in _ZIG_CONTAINERS:  # the newer grammar (language pack 1.29): the container is a direct child
+            return child
+        if child.type in ("ErrorUnionExpr", "SuffixExpr"):
+            return _zig_container(child)
+        if child.type == "ContainerDecl":
+            return child
+    return None
+
+
 def _declares(node, lang: str) -> bool:
     if not node.is_named or node.type not in NODE_TYPES[lang]:
         return False
+    if lang == "elixir":
+        return _call_target(node) in _ELIXIR_CLASS
+    if lang == "zig":
+        return node.type in ("VarDecl", "variable_declaration") and _zig_container(node) is not None
+    if lang == "ocaml" and node.type == "type_binding":
+        return node.child_by_field_name("name") is not None
     if lang in ("c", "cpp") or (lang == "objective-c" and node.type in _C_TYPES):
         if node.child_by_field_name("body") is None:  # a forward declaration or a type use
             return False
@@ -196,6 +280,39 @@ def _opens_a_function(node, lang: str) -> bool:
         return False
     if node.type in _JS_CLOSURES:
         return node.child_by_field_name("name") is not None or bool(family_oracle_ts._assigned_name(node)[0])
+    if lang == "elixir":  # `def f(x)` with neither a `do` block nor a `do:` keyword is a bodiless head
+        return _call_target(node) in _ELIXIR_FUNC and _elixir_has_body(node)
+    if lang == "zig" and node.type == "function_declaration":  # newer grammar: a prototype has no `body`
+        return node.child_by_field_name("body") is not None
+    if lang == "zig":  # a prototype (`extern fn g() void;`) has no Block; a fn type has no name
+        parent = node.parent
+        return (
+            parent is not None
+            and parent.type == "Decl"
+            and node.child_by_field_name("function") is not None
+            and any(c.type == "Block" for c in parent.named_children)
+        )
+    if lang == "haskell":
+        if node.child_by_field_name("match") is None:  # the type `Int -> Int` of a signature is also a `function` node
+            return False
+        prev = node.prev_named_sibling
+        name = node.child_by_field_name("name")
+        same = prev is not None and prev.type == node.type and name is not None
+        return not (
+            same and prev.child_by_field_name("name") is not None and prev.child_by_field_name("name").text == name.text
+        )
+    if lang == "ocaml":  # `let f x = ...` and `let f = fun ...`; `let v = 1` is a value
+        body = node.child_by_field_name("body")
+        has_params = any(c.type == "parameter" for c in node.named_children)
+        return has_params or (body is not None and body.type in ("fun_expression", "function_expression"))
+    if lang == "fsharp":
+        if node.type == "function_or_value_defn":
+            return any(c.type == "function_declaration_left" for c in node.named_children)
+        return True
+    if lang == "perl":
+        return node.child_by_field_name("body") is not None
+    if lang == "erlang":
+        return True
     if lang == "dart":
         return _dart_signature_has_body(node)
     if lang == "julia" and node.type == "assignment":  # the short form: only `name(args) = body` declares a function

@@ -47,7 +47,17 @@ SCENARIOS = [
     *[[f"nofc-sev{s}"] for s in range(4)],
     ["mismatch"],
     ["nested", "h1=77"],
-    *[["signal", f"h2={c}"] for c in ("30", "31", "32", "60", "11", "-1")],
+    *[["signal", f"h2={c}"] for c in ("60", "11", "33", "-1")],
+    # promote (30 / 31 / 32): the new condition, the frames, the restart, the unhandled severity, the invalid forms
+    ["frames", "h3=30", "n3=2", "h1=10"],
+    ["frames", "h3=31", "n3=1", "h1=10"],
+    ["frames", "h3=32", "s3=10", "n3=1"],
+    ["frames", "h3=32", "s3=20", "n3=1", "h1=10"],
+    ["signal", "h2=30", "n2=1"],
+    ["signal", "h2=30", "n2=4"],
+    *[["signal", f"h2={c}"] for c in ("30", "31", "32")],
+    ["signal", "h2=30", "n2=i"],
+    ["frames", "h3=32", "n3=1"],
 ]
 
 PROBE = r"""
@@ -61,7 +71,7 @@ import java.util.*;
 public class Probe {
     static final Object A = new Object(), B = new Object();
     static Object[] live;
-    static final int[] answer = new int[8];
+    static final int[] answer = new int[8], second = new int[8], newmode = new int[8], calls = new int[8];
     static Ceecond le;
     static StringBuilder out;
 
@@ -72,7 +82,10 @@ public class Probe {
         return (c, t, rc, nc) -> {
             out.append(String.format("h%d preset=%d token=%s\n", id, rc[0], hex(t)));
             out.append("ctok=" + hex(c) + "\n");
-            if (answer[id] != 0) rc[0] = answer[id];
+            int ans = (++calls[id] > 1 && second[id] != 0) ? second[id] : answer[id];
+            if (ans != 0) rc[0] = ans;
+            if (newmode[id] > 0) { Storage u = cond(newmode[id] - 1, 40 + id); System.arraycopy(u.bytes, 0, nc, 0, 12); }
+            if (newmode[id] < 0) { Storage u = cond(1, 40 + id); System.arraycopy(u.bytes, 0, nc, 0, 12); nc[5] = (byte) 0xC9; nc[6] = (byte) 0xC2; nc[7] = (byte) 0xD4; }
             if (answer[id] == 77) { Storage s = new Storage(12); System.arraycopy(c, 0, s.bytes, 0, 12); le.sgl(item(s), item(new Storage(12))); }
         };
     }
@@ -85,8 +98,16 @@ public class Probe {
     }
 
     static int run(String[] argv) {
-        Arrays.fill(answer, 0);
-        for (int i = 1; i < argv.length; i++) answer[argv[i].charAt(1) - '0'] = Integer.parseInt(argv[i].substring(argv[i].indexOf('=') + 1));
+        Arrays.fill(answer, 0); Arrays.fill(second, 0); Arrays.fill(newmode, 0); Arrays.fill(calls, 0);
+        for (int i = 1; i < argv.length; i++) {
+            int id = argv[i].charAt(1) - '0';
+            String v = argv[i].substring(argv[i].indexOf('=') + 1);
+            switch (argv[i].charAt(0)) {
+                case 'h': answer[id] = Integer.parseInt(v); break;
+                case 's': second[id] = Integer.parseInt(v); break;
+                default: newmode[id] = v.equals("i") ? -1 : v.charAt(0) - '0' + 1;
+            }
+        }
         String s = argv[0];
         Storage fcs = new Storage(12), toks = new Storage(4);
         toks.bytes[3] = 7;

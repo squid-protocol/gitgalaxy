@@ -33,7 +33,9 @@ def test_a_pinned_crucible_cell_carries_the_current_pin():
 
 
 def test_every_baseline_language_is_swept():
-    assert set(BASELINE["cells"]) <= set(sweep.languages()) | set(sweep.declarations.EXTRA_PARSERS)
+    assert set(BASELINE["cells"]) <= (
+        set(sweep.languages()) | set(sweep.declarations.EXTRA_PARSERS) | set(sweep.declarations.mainframe.LANGUAGES)
+    )
 
 
 def test_an_alias_is_not_a_grid_column():

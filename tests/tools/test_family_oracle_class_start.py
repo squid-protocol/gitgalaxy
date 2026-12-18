@@ -126,8 +126,8 @@ def test_a_tsx_file_is_read_with_the_tsx_grammar():
 def test_lua_has_a_func_start_reading_but_no_class_start_one():
     assert "lua" in fod.FUNC_LANGUAGES
     assert "lua" not in fod.LANGUAGES
-    assert fod.languages("class_start") == fod.LANGUAGES
-    assert fod.languages("func_start") == fod.FUNC_LANGUAGES
+    assert fod.languages("class_start") == fod.LANGUAGES + fod.mainframe.LANGUAGES
+    assert fod.languages("func_start") == fod.FUNC_LANGUAGES + fod.mainframe.LANGUAGES
 
 
 def test_every_language_of_the_slice_is_covered_and_swept():
@@ -205,7 +205,7 @@ def test_only_the_class_start_cell_is_written_and_it_names_its_unit(tmp_path):
 def test_the_family_filter_scores_no_per_function_family(tmp_path, monkeypatch):
     monkeypatch.setattr(fo, "score", lambda *_a, **_k: pytest.fail("per-function scorer ran"))
     results = sweep.sweep(_db(tmp_path, []), tmp_path, None, "class_start")
-    assert set(results) == {f"{lang} class_start" for lang in fod.LANGUAGES}
+    assert set(results) == {f"{lang} class_start" for lang in fod.languages("class_start")}
 
 
 @pytest.mark.parametrize(("extra", "noun"), [({}, "functions"), ({"unit": "declarations"}, "declarations")])

@@ -572,6 +572,71 @@
    ]
   },
   {
+   "id": "46cd1a7fbf",
+   "op": "ROR",
+   "line": 525,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "equivalent",
+   "reason": "The aid switch has only a default arm that does nothing, and the harness never gives a null aid (an aid:null input is refused), so the replaced argument is never read. Attacked with PF3 and ENTER inputs without a request on the real COBOL oracle: survived.",
+   "tried": [
+    "enter-no-request",
+    "pf3-no-request"
+   ]
+  },
+  {
+   "id": "10b1908a72",
+   "op": "NEG",
+   "line": 530,
+   "before": "if (ca instanceof CarddemoCommarea) {",
+   "after": "if (!(ca instanceof CarddemoCommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored into s_DFHEIBLK f223_EIBCALEN by the port; the COBOL source CODATE01.cbl never names EIBCALEN or DFHCOMMAREA and nothing else reads the EIB block, so the commarea-length test cannot reach any output. Attacked with a PF3 plus one-request input and a two-request SYNCPOINT input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-pf3-one-request",
+    "a-two-requests-sync"
+   ]
+  },
+  {
+   "id": "d52ede29a5",
+   "op": "NEG",
+   "line": 534,
+   "before": "} else if (ca instanceof CoactupcWsThisProgcommarea) {",
+   "after": "} else if (!(ca instanceof CoactupcWsThisProgcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored into s_DFHEIBLK f223_EIBCALEN by the port; the COBOL source CODATE01.cbl never names EIBCALEN or DFHCOMMAREA and nothing else reads the EIB block, so the commarea-length test cannot reach any output. Attacked with a PF3 plus one-request input and a two-request SYNCPOINT input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-pf3-one-request",
+    "a-two-requests-sync"
+   ]
+  },
+  {
+   "id": "d4c2888589",
+   "op": "NEG",
+   "line": 536,
+   "before": "} else if (ca instanceof Copaua0cDfhcommarea) {",
+   "after": "} else if (!(ca instanceof Copaua0cDfhcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored into s_DFHEIBLK f223_EIBCALEN by the port; the COBOL source CODATE01.cbl never names EIBCALEN or DFHCOMMAREA and nothing else reads the EIB block, so the commarea-length test cannot reach any output. Attacked with a PF3 plus one-request input and a two-request SYNCPOINT input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-pf3-one-request",
+    "a-two-requests-sync"
+   ]
+  },
+  {
+   "id": "befb614cac",
+   "op": "ROR",
+   "line": 539,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored into s_DFHEIBLK f223_EIBCALEN by the port; the COBOL source CODATE01.cbl never names EIBCALEN or DFHCOMMAREA and nothing else reads the EIB block, so the commarea-length test cannot reach any output. Attacked with a PF3 plus one-request input and a two-request SYNCPOINT input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-pf3-one-request",
+    "a-two-requests-sync"
+   ]
+  },
+  {
    "id": "84d7a3535d",
    "op": "AOR",
    "line": 635,

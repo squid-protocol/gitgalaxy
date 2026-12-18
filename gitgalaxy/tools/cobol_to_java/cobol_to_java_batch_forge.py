@@ -113,8 +113,10 @@ IMS_UTILITIES = {
 # #11320 (register X87, ASSUMED): two steps with no oracle are modelled as "ends RC 0, moves nothing, the log says so" (the
 # SDSF shape, X79). DFSURGU0 under a DFSRRC00 `ULU` region (the HD unload; its DFSURGU1 output is not written) and the
 # batch FTP client (nothing is sent or received).
-_IMS_UNLOAD_PARM = re.compile(r"\(?\s*ULU\s*,\s*DFSURGU0\s*,\s*[A-Z0-9$@#]{1,8}\s*\)?", re.I)
-_FTP_RECEIVE = re.compile(r"^\s*(?:GET|MGET|RECV|MRECV|APPEND)\b", re.I | re.M)
+_IMS_UNLOAD_PARM = re.compile(
+    r"\(?[ \t]{0,8}ULU[ \t]{0,8},[ \t]{0,8}DFSURGU0[ \t]{0,8},[ \t]{0,8}[A-Z0-9$@#]{1,8}[ \t]{0,8}\)?", re.I
+)
+_FTP_RECEIVE = re.compile(r"^[ \t]{0,80}(?:GET|MGET|RECV|MRECV|APPEND)\b", re.I | re.M)
 _ASSUMED_NOTE = {
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
     "FTP": "FTP not run (ASSUMED, X87): nothing was sent or received",
@@ -927,7 +929,7 @@ class BatchForge:
         return None
 
     def _assume(self, unit: tuple, ordinal: int, st: Step) -> None:
-        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload or an FTP step that receives
+        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload or an FTP step whose SYSIN deck was read and receives
         nothing; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
         if st.key or st.program not in _ASSUMED_NOTE or st.symbol_refused:
             return
@@ -936,8 +938,10 @@ class BatchForge:
                 return
             st.refused = None
             st.parm = None
-        elif any(_FTP_RECEIVE.search(body) for body in self._deck(unit, ordinal, st, "SYSIN")):
-            return  # a GET would write a data set the model does not fill
+        else:
+            decks = self._deck(unit, ordinal, st, "SYSIN")
+            if not decks or any(_FTP_RECEIVE.search(body) for body in decks):
+                return  # no deck read, or a GET that would write a data set the model does not fill
         st.assumed = _ASSUMED_NOTE[st.program]
 
     def _sysin_member(self, st: Step, dd: str = "SYSIN") -> str | None:

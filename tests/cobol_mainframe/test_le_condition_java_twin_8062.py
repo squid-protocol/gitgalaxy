@@ -66,6 +66,14 @@ SCENARIOS = [
     *[["signal", f"h2={c}"] for c in ("30", "31", "32")],
     ["signal", "h2=30", "n2=i"],
     ["frames", "h3=32", "n3=1"],
+    # a handler (un)registered inside a handler, on the handler's own frame
+    ["signal", "x2=r3s", "h3=10", "h2=10"],
+    ["signal-twice", "x2=r3s", "h3=10", "h2=10"],
+    ["signal", "x2=r3r3s", "h3=10", "h2=10"],
+    ["signal", "x2=n", "h2=10"],
+    ["signal", "x2=r3u3s", "h2=10"],
+    ["signal", "x2=u1", "h2=10"],
+    ["frames", "x3=r2s", "h2=10", "h3=10"],
 ]
 
 PROBE = r"""
@@ -81,6 +89,10 @@ public class Probe {
     static Object[] live;
     static final int[] nest = new int[8], answer = new int[8], second = new int[8], newmode = new int[8], calls = new int[8];
     static Ceecond le;
+    static final String[] script = new String[8];
+    static final boolean[] ran = new boolean[8];
+    static Ceecond.Handler[] ph;
+    static final Object HF = new Object();
     static StringBuilder out;
 
     static Field item(Storage s) { return Field.alphanumeric(s, 0, s.bytes.length, false); }
@@ -90,6 +102,7 @@ public class Probe {
         return (c, t, rc, nc) -> {
             out.append(String.format("h%d preset=%d token=%s\n", id, rc[0], hex(t)));
             out.append("ctok=" + hex(c) + "\n");
+            if (!ran[id] && script[id] != null) { ran[id] = true; runScript(id); }
             if (++calls[id] == 1 && nest[id] > 0) {
                 Storage nf = new Storage(12);
                 le.sgl(item(cond(nest[id] - 1, 60 + id)), item(nf));
@@ -103,6 +116,25 @@ public class Probe {
         };
     }
 
+    /** The handler is an activation: its registrations sit on a frame of its own, innermost for the script. */
+    static void runScript(int id) {
+        Object[] saved = live;
+        live = new Object[saved.length + 1];
+        live[0] = HF;
+        System.arraycopy(saved, 0, live, 1, saved.length);
+        Storage t = new Storage(4); t.bytes[3] = 9;
+        Storage f = new Storage(12);
+        String o = script[id];
+        for (int i = 0; i < o.length(); i++) {
+            char ch = o.charAt(i);
+            if (ch == 'r') { le.hdlr(ph[o.charAt(++i) - '0'], item(t), item(f)); out.append("rfc=" + hex(f.bytes) + "\n"); }
+            else if (ch == 'n') { le.hdlr(null, item(t), item(f)); out.append("rfc=" + hex(f.bytes) + "\n"); }
+            else if (ch == 'u') { le.hdlu(ph[o.charAt(++i) - '0'], item(f)); out.append("ufc=" + hex(f.bytes) + "\n"); }
+            else if (ch == 's') { Storage nf = new Storage(12); le.sgl(item(cond(2, 70 + id)), item(nf)); out.append("nfc=" + hex(nf.bytes) + "\n"); }
+        }
+        live = saved;
+    }
+
     static Storage cond(int sev, int msg) {
         Storage s = new Storage(12);
         s.bytes[1] = (byte) sev; s.bytes[2] = (byte) (msg >> 8); s.bytes[3] = (byte) msg; s.bytes[4] = (byte) (0x40 | (sev << 3));
@@ -111,13 +143,14 @@ public class Probe {
     }
 
     static int run(String[] argv) {
-        Arrays.fill(nest, 0); Arrays.fill(answer, 0); Arrays.fill(second, 0); Arrays.fill(newmode, 0); Arrays.fill(calls, 0);
+        Arrays.fill(nest, 0); Arrays.fill(answer, 0); Arrays.fill(second, 0); Arrays.fill(newmode, 0); Arrays.fill(calls, 0); Arrays.fill(script, null); Arrays.fill(ran, false);
         for (int i = 1; i < argv.length; i++) {
             int id = argv[i].charAt(1) - '0';
             String v = argv[i].substring(argv[i].indexOf('=') + 1);
             switch (argv[i].charAt(0)) {
                 case 'h': answer[id] = Integer.parseInt(v); break;
                 case 'g': nest[id] = v.charAt(0) - '0' + 1; break;
+                case 'x': script[id] = argv[i].substring(3); break;
                 case 's': second[id] = Integer.parseInt(v); break;
                 default: newmode[id] = v.equals("i") ? -1 : v.charAt(0) - '0' + 1;
             }
@@ -127,6 +160,7 @@ public class Probe {
         toks.bytes[3] = 7;
         Field fc = item(fcs), tok = item(toks);
         Ceecond.Handler p1 = h(1), p2 = h(2), p3 = h(3);
+        ph = new Ceecond.Handler[] {null, p1, p2, p3};
         le = new Ceecond(s.equals("no-frames") ? null : () -> live);
         live = new Object[] {A};
         try {
@@ -152,6 +186,9 @@ public class Probe {
                 case "hdlr-no-fc-dup": le.hdlr(p1, tok, null); le.hdlr(p1, tok, null); return 0;
                 case "hdlr-no-fc": le.hdlr(p1, tok, null); out.append("ok\n"); return 0;
                 case "mismatch": { Storage c = cond(3, 9); c.bytes[1] = 1; le.sgl(item(c), fc); return 0; }
+                case "signal-twice":
+                    le.hdlr(p1, tok, fc); le.hdlr(p2, tok, fc);
+                    le.sgl(item(cond(3, 9)), fc); out.append("fc=" + hex(fcs.bytes) + "\n"); le.sgl(item(cond(3, 9)), fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0;
                 case "nested": le.hdlr(p1, tok, fc); le.sgl(item(cond(1, 9)), fc); return 0;
                 default:
                     if (s.startsWith("nofc-sev")) { le.sgl(item(cond(s.charAt(8) - '0', 9)), null); out.append("resumed\n"); return 0; }

@@ -107,9 +107,9 @@ _C_SIMPLE_CASES = [
     # --- DEEP CASES FOR class_start ---
     ("class_start", "struct Point {", "int x;"),
     ("class_start", "typedef struct {", "structing foo;"),
-    ("class_start", "enum foo", "instruction"),
-    ("class_start", "union bar", "unionize"),
-    ("class_start", "  typedef union bar", "reunion"),
+    ("class_start", "enum foo {", "instruction"),
+    ("class_start", "union bar {", "unionize"),
+    ("class_start", "  typedef union bar {", "reunion"),
     # --- DEEP CASES FOR structural_boundaries ---
     ("structural_boundaries", "return x;", "return_val = 1;"),
     ("structural_boundaries", "struct foo", "structured_data"),
@@ -364,7 +364,7 @@ def test_c_intentional_double_classification_sweep():
       claim these qualifiers
     - `goto end;` -> reflection_metaprogramming only: an unconditional
       transfer is not a decision (#2822 corollary 3, the #2545 return shape)
-    - `struct foo_ops ops;` -> class_start only (#10697: an ops table is not IoC)
+    - `struct foo_ops ops;` -> neither (#10697: an ops table is not IoC; #11122: a type use is not a declaration)
     """
     free_call = "free(p);"
     assert C_RULES["cleanup"].search(free_call)
@@ -405,8 +405,45 @@ def test_c_intentional_double_classification_sweep():
     assert C_RULES["reflection_metaprogramming"].search(goto_stmt)
 
     ops_struct = "struct foo_ops ops;"
-    assert C_RULES["class_start"].search(ops_struct)
+    assert not C_RULES["class_start"].search(ops_struct)
     assert not C_RULES["dependency_injection"].search(ops_struct)
+
+
+def test_c_class_start_counts_declarations_not_type_uses_11122():
+    """class_start contract C1: the declaration of a named type opens a body; a use of the type does not."""
+    rule = C_RULES["class_start"]
+    for decl in (
+        "struct Point {",
+        "struct Point\n{",
+        "typedef struct {",
+        "typedef struct\n{",
+        "typedef struct node {",
+        "union u {",
+        "enum color {",
+        "typedef enum {",
+        "struct __attribute__((packed)) hdr {",
+        "struct EXPORT_API widget {",
+    ):
+        assert rule.search(decl), decl
+    for use in (
+        "struct foo_ops ops;",
+        "struct node *next;",
+        "typedef struct node Node;",
+        "struct node *make_node(void) {",
+        "static struct config cfg = {",
+        "static struct config cfgs[] = {",
+        "int f(struct node *n) {",
+        "enum color c;",
+        "  struct stat st;",
+        "union u v, w;",
+        "    union {",
+        "enum {",
+        "\tstruct {",
+    ):
+        assert not rule.search(use), use
+    assert rule.search("struct Point {").group(1) == "Point"
+    assert rule.search("typedef struct {").group(1) is None
+    assert len(rule.findall("struct a {\n  struct b *p;\n};\nstruct b {\n};\n")) == 2
 
 
 def test_c_knr_ambiguity_trap_2():

@@ -23,6 +23,9 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# up to three GNU attributes between a `struct` / `union` / `enum` keyword and its tag (`struct __attribute__((packed)) hdr {`)
+_C_ATTR = r"(?:[ \t\n]+__attribute__[ \t]*\((?:[^)(]|\([^)(]*\))*\)){0,3}"
+
 
 def _mark_variable_calls(code: str, sats: list[Any]) -> None:
     # imported on first use: c_pointer_calls imports this package
@@ -226,14 +229,18 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX (epic #813/#822): the tag name was mandatory, so anonymous typedef'd structs
         # (`typedef struct { ... } MyStruct;`, an extremely common real C idiom) never matched
         # at all -- undercounting this structural signature. Made the tag name optional.
-        # NOTE: a trailing-`{` requirement was tried and reverted -- it would have "fixed" this
-        # rule matching bare variable declarations of an existing struct type
-        # (`struct foo_ops ops;`), but test_c_intentional_double_classification_sweep
-        # (tests/extraction/languages/test_c_strict.py) documents that co-firing as DELIBERATE: it's how
-        # the `_ops`-vtable-style dependency_injection heuristic pairs with class_start for
-        # exactly this shape. Any future change here must keep that test passing.
+        # #11122 / class_start contract C1: a named-type DECLARATION opens a body. `struct foo x;`, a parameter, a
+        # return type and a bodiless `typedef struct foo Foo;` are uses, not declarations (oracle precision 0.18
+        # before). The lookahead steps over a bounded gap (an attribute or export macro, a newline before the brace)
+        # and fails at `;` `(` `)` `=` `,` `*`, so a variable, function or pointer declaration never reaches a `{`.
+        # (The earlier `struct foo_ops ops;` co-fire with dependency_injection is gone: #10697 already made an ops
+        # table not IoC, and the contract says a type use is not a declaration.)
+        # A tag-less body is a named type only when a typedef names it (`typedef struct { ... } Point;`); a bare
+        # `union { ... } v;` or `enum { A, B };` inside a function or struct is an unnamed type, not a declaration.
         "class_start": re.compile(
-            r"^[ \t]*(?:typedef[ \t]+)?(?:struct|union|enum)\b(?:\s+([" + ID_START + r"][" + ID_CONTINUE + r"]*))?",
+            r"^[ \t]*(?:typedef\s+|(?=(?:struct|union|enum)\b" + _C_ATTR + r"\s+[" + ID_START + r"]))"
+            r"(?:struct|union|enum)\b" + _C_ATTR + r"(?:\s+([" + ID_START + r"][" + ID_CONTINUE + r"]*))?"
+            r"(?=[^;(){}=,*]{0,120}\{)",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---

@@ -657,8 +657,15 @@ def test_cpp_class_start_deep_cases():
     assert p.search("class [[nodiscard]] MyClass {")
     assert p.search('class __attribute__((visibility("default"))) MyClass {')
     assert p.search("template <typename T = std::vector<int>>\nclass Bar {")
+    # #11122: a plain enum with a name and a body is a named type; a C-style use or an unnamed enum is not
+    assert p.search("enum Color {").group(1) == "Color"
+    assert p.search("enum TranslationStatus { kTrSuccess, kTrFailure };").group(1) == "TranslationStatus"
+    assert p.search("enum Level : int {").group(1) == "Level"
+    assert p.search("enum Color\n{").group(1) == "Color"
     # Negative
-    assert not p.search("enum Color {")
+    assert not p.search("enum Color c;")
+    assert not p.search("enum Color f(int x) {")
+    assert not p.search("  enum { kA, kB };")
     assert not p.search("class_name = 5;")
     assert not p.search("int x_class = 1;")
 

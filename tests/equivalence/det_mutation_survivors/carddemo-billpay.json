@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -145,6 +145,19 @@
    "after": "private final Field f392_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
    "verdict": "equivalent",
    "reason": "GG_RETURN_CODE is the RETURN-CODE special register, which COBIL00C never references; its scale is never read"
+  },
+  {
+   "id": "0d944a01af",
+   "op": "CON",
+   "line": 400,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 13, 80, false), f4_WS_MESSAGE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack of WS-MESSAGE before STRING ... INTO WS-MESSAGE writes the cached message one byte right; it runs straight after MOVE SPACES TO WS-MESSAGE (COBIL00C line 525), so it writes spaces, the STRING overwrites from the first byte, and the one space spilled onto byte 92 lands on WS-TRANSACT-FILE, which the port reads only from its cached String ('TRANSACT'), never from WS-VARIABLES' bytes",
+   "tried": [
+    "attack-msg-pay-2",
+    "attack-msg-pay-5"
+   ]
   },
   {
    "id": "cb78971382",

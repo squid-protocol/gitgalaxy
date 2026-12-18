@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 81 | 915,319 | supported 51.0%, known gap 21.9%, untested 27.1% |
+| calls | 81 | 915,319 | supported 62.9%, known gap 10.0%, untested 27.1% |
 | imports | 27 | 98,157 | supported 38.8%, known gap 0.2%, untested 61.0% |
 
 ![zig](zig.svg)
@@ -14,16 +14,15 @@
 ## Next in the priority order
 
 - calls: #10708: CALL-ZIG-016, CALL-ZIG-017 (`call:selector+in-test`, `call:name`) (8.8% of its calls, score 0.026)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) (24.5% of its calls, score 0.026)
-- calls: #10712: CALL-ZIG-020, CALL-ZIG-021 (`call:builtin+in-function`, `call:at-call+in-function`) (6.3% of its calls, score 0.019)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) (24.5% of its calls, score 0.019)
 - calls: #10710: CALL-ZIG-008 (`call:chained+in-function`) (5.3% of its calls, score 0.016)
 - imports: #10715: IMP-ZIG-012 (`import:cinclude`) (0.9% of its imports, score 0.003)
+- calls: #10711: CALL-ZIG-004 (`call:import-member+in-function`) (0.4% of its calls, score 0.001)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:builtin+in-function` | 108,988 | 26 | Known gap | CALL-ZIG-021 |
 | `call:selector+in-test` | 70,772 | 20 | Known gap | CALL-ZIG-016 |
 | `call:chained+in-function` | 12,027 | 23 | Known gap | CALL-ZIG-008 |
 | `call:name` | 8,360 | 18 | Known gap | CALL-ZIG-017 |

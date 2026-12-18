@@ -7040,7 +7040,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **Refused by name** (exit 98, "... is not modelled"): no frame source (every call, today); an omitted fc on a service
   that does not succeed; result code 60 (fix-up and resume: no condition the model raises allows it) and any other value outside 10 / 20 / 21 / 30 / 31 / 32; a promote with no
   new condition token or to an IBM (PL/I) condition (IBM: invalid); more than 64 promote-and-restart responses in one CEESGL; a condition
-  signalled inside a handler more than 10 deep, a nested condition resumed at a moved resume cursor, or a handler registered or unregistered inside a handler; T_I_U; a case-1 token whose two severities
+  signalled inside a handler more than 10 deep, or a nested condition resumed at a moved resume cursor; T_I_U; a case-1 token whose two severities
   differ; a q_data_token that is not zero; CEEGQDT (no q_data_token is stored). Of the conditions LE itself
   raises, only the det port's invalid NUMVAL / NUMVAL-C argument (below) reaches the model: a program check or a CICS
   abend does not, and GnuCOBOL signals none of them.
@@ -7180,10 +7180,19 @@ that the health estate's own `CUSTOMER` table behaves the same.
   condition's resume cursor and last-resume are kept across the nested one (saved, then restored); (31) a nested condition's own
   handlers, being LIFO from the handler's frame, can be the same function that is running; (32) a nested result 10 after the cursor was
   moved is refused by name (IBM: the interaction of the cursors is not stated; the driver cannot reach it, so no test pins this line).
-  Still refused: CEEHDLR / CEEHDLU / CEE3SRP and NUMVAL inside a handler. No burned program signals inside a handler;
+  Still refused: CEE3SRP and NUMVAL inside a handler. No burned program signals inside a handler;
   `test_le_condition_oracle_8062.py` pins the C model and `test_le_condition_java_twin_8062.py` the Java twin.
+- **Registering inside a handler** (#11114). IBM, Programming Guide, "Nested conditions": "recursion is allowed if a handler is registered
+  within a handler, and nested conditions are allowed"; CEEHDLR / CEEHDLU act on the stack frame of their caller. A handler is an
+  activation, so its calls act on its own frame: a registration is live for conditions nested while the handler runs and goes with the
+  frame when the handler returns (CEEHDLR's own rule, "unregistered when the frame goes"), and CEEHDLU there finds only that frame's
+  registrations, CEE07S for one made in a frame below. Assumed (33) the handler's frame is innermost for the nested dispatch, so a handler
+  it registered runs before the signalling frame's, last-registered first as for any queue; (34) a handler registered in a handler is not
+  seen by the condition being handled (its queue walk started before). Both rest on the manual's per-frame queue statement, never z/OS.
+  No burned program registers inside a handler; `test_le_condition_oracle_8062.py` pins the C model and
+  `test_le_condition_java_twin_8062.py` the Java twin, row for row.
 - **Remaining slices.** A resume into an XML PARSE processing procedure after its parse has ended, a message longer than 80 characters (CEEMGET segments), CEEMSG,
-  dynamic calls of the services, fix-up (60) for a condition that allows it, handler registration inside a handler and ERRCOUNT, and the other conditions LE raises
+  dynamic calls of the services, fix-up (60) for a condition that allows it, ERRCOUNT, and the other conditions LE raises
   itself (for epscsmrd, IGZ 272 from a national conversion).
   Other epscsmrd holes, not LE: its two GETMAINs without INITIMG (X47: refused, IBM gives no default contents) and EPSCSMRI's
   ARITH(EXTEND) floating-point COMPUTEs (the four sole NUMVAL-C ones are modelled, ASSUMED, #11114: C6) and COMP-5

@@ -209293,10 +209293,7 @@
           "fx+",
           "constant",
           "null?",
-          "pariah",
-          "mvcall",
           "make-info-call",
-          "literal",
           "make-info-literal"
         ],
         "RAprinter@10588": [
@@ -209327,12 +209324,9 @@
           "nanopass-case",
           "L10",
           "values",
-          "seq",
-          "call",
           "make-info-call",
           "info-call-src",
           "info-call-sexpr",
-          "literal",
           "make-info-literal",
           "constant",
           "format",
@@ -209531,12 +209525,9 @@
           "with-output-language",
           "L15a",
           "add-instr!",
-          "inline",
           "make-live-info",
-          "literal",
           "make-info-literal",
-          "constant",
-          "immediate"
+          "constant"
         ],
         "add-counter@2072": [
           "with-output-language",
@@ -209547,7 +209538,6 @@
         ],
         "add-cpset@5660": [
           "uvar-referenced?",
-          "seq",
           "ref-reg"
         ],
         "add-create-and-alloc-counters@2036": [
@@ -209609,8 +209599,7 @@
           "make-tail-block",
           "tail-block-tail-set!",
           "with-output-language",
-          "L15a",
-          "goto"
+          "L15a"
         ],
         "add-in-link!@7860": [
           "block-in-link*-set!",
@@ -209717,8 +209706,7 @@
           "var-unspillable-conflict*"
         ],
         "add-trap-check@3020": [
-          "eq?",
-          "trap-check"
+          "eq?"
         ],
         "add-true/false-block@6977": [
           "make-goto-block",
@@ -209785,8 +209773,7 @@
         "asm-data-label@8568": [
           "make-funcrel",
           "cons*",
-          "aop-cons*",
-          "asm"
+          "aop-cons*"
         ],
         "asm-fixup-opnd@8255": [
           "datum->syntax",
@@ -209946,8 +209933,7 @@
         ],
         "build-assignments@3575": [
           "fold-left",
-          "uvar-referenced?",
-          "seq"
+          "uvar-referenced?"
         ],
         "build-attachment-get@5217": [
           "not",
@@ -209976,14 +209962,12 @@
           "in-context"
         ],
         "build-fixnum?@2512": [
-          "call",
           "fx=",
           "length",
           "car"
         ],
         "build-float@4515": [
           "make-tmp",
-          "seq",
           "toC",
           "not",
           "with-output-language",
@@ -209992,7 +209976,6 @@
         ],
         "build-fptr-ref@4525": [
           "make-tmp",
-          "seq",
           "toC",
           "in-context",
           "constant"
@@ -210055,8 +210038,6 @@
           "f",
           "cdr",
           "set-locs",
-          "seq",
-          "immediate",
           "length",
           "meta-cond",
           "real-register?",
@@ -210167,13 +210148,10 @@
         "build-seq*@769": [
           "fold-right"
         ],
-        "build-seq@3341": [
-          "seq"
-        ],
+        "build-seq@3341": [],
         "build-seq@768": [
           "with-output-language",
           "L2",
-          "seq",
           "Expr"
         ],
         "build-shift-and-inc-cc-counter@6780": [
@@ -210184,12 +210162,11 @@
           "with-output-language",
           "L13",
           "make-local-label",
-          "seq",
           "immediate",
           "length",
-          "nop",
           "label",
           "shift-arg",
+          "nop",
           "goto"
         ],
         "build-tail-call@4401": [
@@ -210218,7 +210195,6 @@
           "list-head",
           "fx-",
           "length",
-          "seq",
           "build-nontail-call"
         ],
         "build-u*@4507": [
@@ -210509,20 +210485,20 @@
           "immediate",
           "meta-cond",
           "real-register?",
-          "jump",
           "constant",
           "reg-cons*",
-          "ref-reg"
+          "ref-reg",
+          "jump"
         ],
         "do-call@5725": [
           "with-output-language",
           "L13.5",
           "meta-cond",
           "real-register?",
-          "jump",
           "constant",
           "reg-cons*",
-          "ref-reg"
+          "ref-reg",
+          "jump"
         ],
         "do-goto@8384": [
           "block-label",
@@ -210663,8 +210639,7 @@
           "cdr",
           "lchunk?",
           "lchunk-l",
-          "cons",
-          "label"
+          "cons"
         ],
         "extract-conflicts@8718": [
           "tree-extract",
@@ -210689,7 +210664,6 @@
           "sorry!"
         ],
         "fail@6520": [
-          "goto",
           "make-Ldoargerr"
         ],
         "filter-src*@7634": [
@@ -210920,7 +210894,6 @@
           "fv?",
           "with-output-language",
           "L15c",
-          "mref",
           "fx-",
           "fx*",
           "fv-offset",
@@ -211013,12 +210986,11 @@
           "f",
           "fx-",
           "make-local-label",
-          "seq",
-          "goto",
           "immediate",
           "alloc",
           "make-info-alloc",
-          "label"
+          "label",
+          "goto"
         ],
         "handle-overflow-check@9965": [
           "handle-pred-inline",
@@ -211129,15 +211101,11 @@
           "Effect*"
         ],
         "insert-procedure-check@4173": [
-          "info-call-check?",
-          "seq",
-          "pariah",
-          "goto"
+          "info-call-check?"
         ],
         "insert-procedure-check@957": [
           "with-output-language",
           "L4.5",
-          "seq",
           "void"
         ],
         "integer->ptr@4563": [
@@ -211319,8 +211287,7 @@
           "L13.5",
           "make-do",
           "asm-enter",
-          "check-live",
-          "asm-return"
+          "check-live"
         ],
         "make-do@5806": [
           "with-output-language",
@@ -211446,10 +211413,8 @@
           "L13.5",
           "make-local-label",
           "make-info",
-          "seq",
           "immediate",
           "make-arg-opnd",
-          "jump",
           "pariah",
           "goto",
           "alloc",
@@ -211459,6 +211424,7 @@
           "fx-",
           "fx*",
           "label",
+          "jump",
           "fx+",
           "car",
           "f",
@@ -211794,7 +211760,6 @@
           "with-saved-scheme-state",
           "in",
           "out",
-          "inline",
           "make-info-c-simple-call",
           "lookup-c-entry",
           "nop",
@@ -212295,9 +212260,7 @@
         "return@1162": [
           "non/some",
           "with-output-language",
-          "L4.9375",
-          "seq",
-          "attachment-set"
+          "L4.9375"
         ],
         "return@9219": [
           "safe-assert",
@@ -212398,9 +212361,7 @@
         ],
         "set-cp@4229": [
           "libspec-closure?",
-          "seq",
-          "ref-reg",
-          "literal"
+          "ref-reg"
         ],
         "set-formal-registers!@4039": [
           "null?",
@@ -212415,12 +212376,10 @@
         ],
         "set-locs@4277": [
           "fold-right",
-          "seq",
           "Triv"
         ],
         "set-locs@4332": [
           "fold-right",
-          "seq",
           "Triv"
         ],
         "set-locs@4374": [
@@ -212429,13 +212388,11 @@
           "uvar?",
           "eq?",
           "uvar-location",
-          "seq",
           "Triv"
         ],
         "set-locs@4754": [
           "fold-right",
-          "in-context",
-          "seq"
+          "in-context"
         ],
         "set-offsets!@1363": [
           "cdr",
@@ -212671,7 +212628,6 @@
           "with-virgin-quasiquote",
           "tree-node-left",
           "tree-node-right",
-          "tree-node",
           "tree-node?"
         ],
         "tree-same?@440": [
@@ -212746,7 +212702,6 @@
           "ref-reg",
           "immediate",
           "e1",
-          "goto",
           "label"
         ],
         "unspillable?@10088": [
@@ -212942,8 +212897,7 @@
           "fx+"
         ],
         "wrap-oc@3107": [
-          "eq?",
-          "overflow-check"
+          "eq?"
         ],
         "wrap-tc@3042": [
           "info-call-error?",
@@ -217027,8 +216981,7 @@
           "for/list",
           "int-id",
           "in-hash",
-          "export-id",
-          "make-internal-variable"
+          "export-id"
         ],
         "build-begin@707": [
           "simple?",
@@ -217110,6 +217063,7 @@
           "schemify",
           "unsafe-struct*-ref",
           "known-field-accessor-pos",
+          "tmp",
           "cons",
           "wrap-tmp"
         ],
@@ -217127,6 +217081,7 @@
           "schemify",
           "unsafe-struct*-set!",
           "known-field-mutator-pos",
+          "tmp",
           "cons",
           "wrap-tmp"
         ],
@@ -217173,12 +217128,10 @@
         "make-define-variable@471": [
           "unwrap",
           "hash-ref",
-          "variable-ref/no-check",
           "export-id"
         ],
         "make-expr-defn@477": [
-          "deterministic-gensym",
-          "void"
+          "deterministic-gensym"
         ],
         "make-expr-defns@274": [
           "aim?",
@@ -217196,14 +217149,11 @@
           "for/list",
           "in-list",
           "id-to-variable",
-          "unwrap",
-          "set-consistent-variables!/define",
-          "vector"
+          "unwrap"
         ],
         "make-set-variable@456": [
           "unwrap",
           "id-to-variable",
-          "variable-set!/define",
           "variable-constance"
         ],
         "make-set-variables@245": [
@@ -217349,7 +217299,6 @@
           "known-foreign-inline-expr",
           "known-copy?",
           "known-copy-id",
-          "check-not-unsafe-undefined",
           "optimize"
         ],
         "variable-constance@480": [
@@ -217902,11 +217851,6 @@
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": {
         "*read-syntax@14": [],
         "*read@5": [
-          "module",
-          "with-output-to-file",
-          "build-path",
-          "find-system-path",
-          "printf",
           "read",
           "getenv"
         ]
@@ -217928,25 +217872,17 @@
           "map"
         ],
         "make-in-context-transformer@273": [
-          "_",
-          "datum->syntax",
-          "make-quasiquote-transformer"
+          "_"
         ],
         "make-meta-parse-proc@34": [
           "map",
-          "syntax-violation",
-          "make-nano-unquote",
           "separate-syn",
           "ntspec-alts",
-          "identifier?",
           "make-term-clause",
           "make-nonterm-unquote",
-          "parse-cata",
           "ntspec-name",
           "make-nonterm-clause",
-          "a",
-          "make-pair-clause",
-          "make-nano-quote"
+          "make-pair-clause"
         ],
         "make-meta-parser@19": [
           "language-name",
@@ -217954,12 +217890,8 @@
           "language-tspecs",
           "map",
           "make-ntspec-meta-parser-assoc",
-          "syntax-violation",
-          "format",
-          "define-who",
           "ntspec-id",
           "parse-name",
-          "not",
           "construct-id"
         ],
         "make-nonterm-clause@77": [
@@ -217967,14 +217899,8 @@
           "nonterminal-alt-ntspec"
         ],
         "make-nonterm-unquote@71": [
-          "memq",
-          "meta-var->raw-meta-var",
-          "syntax->datum",
           "ntspec-meta-vars",
-          "nonterminal-alt-ntspec",
-          "make-nano-meta",
-          "list",
-          "make-nano-unquote"
+          "nonterminal-alt-ntspec"
         ],
         "make-ntspec-meta-parser-assoc@14": [
           "cons",
@@ -217991,8 +217917,6 @@
           "datum->syntax",
           "pair-alt-pattern",
           "meta-syntax-dispatch",
-          "eq?",
-          "syntax->datum",
           "car",
           "alt-syn",
           "apply",
@@ -218006,14 +217930,8 @@
           "syntax->datum"
         ],
         "make-term-clause@65": [
-          "memq",
-          "meta-var->raw-meta-var",
-          "syntax->datum",
           "tspec-meta-vars",
-          "terminal-alt-tspec",
-          "make-nano-meta",
-          "list",
-          "make-nano-unquote"
+          "terminal-alt-tspec"
         ],
         "meta-parse-term@167": [
           "not",
@@ -218079,9 +217997,6 @@
           "nano-unquote?",
           "nano-unquote-x",
           "ntspec?",
-          "datum->syntax",
-          "make-quasiquote-transformer",
-          "spec-type",
           "car",
           "generate-temporaries",
           "cons",

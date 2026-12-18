@@ -2945,9 +2945,9 @@ def measure(lang: str, verbose: bool = False) -> dict:
                         # cpp/class/existence/agree[gitgalaxy,tree_sitter]_vs[ctags] (95
                         # occurrences, e.g. godot/editor_node.h:68's `class
                         # AudioStreamPreviewGenerator;`).
-                        if (lang in ("c", "cpp") and node.child_by_field_name("body") is None) or (
-                            lang == "cpp" and _is_cpp_unscoped_enum(node)
-                        ):
+                        # #11122: cpp's class_start now names a plain `enum Name {` too, so an unscoped enum
+                        # with a body is a real class-analog here, as it already is for C
+                        if lang in ("c", "cpp") and node.child_by_field_name("body") is None:
                             pass
                         else:
                             name = _get_node_name(node)

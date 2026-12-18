@@ -857,6 +857,16 @@ _PTR_REF = (
 )
 
 
+# #11114: an ADDRESS OF source may be qualified (DBB epscsmrd: `ADDRESS OF item OF DFHCOMMAREA`)
+_QUAL_NAME = r"[A-Z0-9][A-Z0-9-]*(?:\s+(?:OF|IN)\s+[A-Z0-9][A-Z0-9-]*)*"
+
+
+def _source(text: str) -> tuple[str, dict[str, Any]]:
+    """(NAME, {"of_ref": Ref} when qualified, else {}) of an ADDRESS OF source."""
+    ref = E.Parser(E.tokenize(text)).ref()
+    return ref.name.upper(), ({"of_ref": ref} if ref.qualifiers else {})
+
+
 def _ptr_ref(text: str) -> tuple[str, E.Ref | None]:
     """(NAME, the subscripted Ref or None): `TBL(I)` names an element of a pointer table (#5079, X47)."""
     ref = E.Parser(E.tokenize(text)).ref()
@@ -864,27 +874,29 @@ def _ptr_ref(text: str) -> tuple[str, E.Ref | None]:
 
 
 def _set(p: E.Parser, text: str, line: int) -> Stmt:
-    m = re.fullmatch(rf"(?is)\A\s*SET\s+({_PTR_REF})\s+TO\s+ADDRESS\s+OF\s+([A-Z0-9][A-Z0-9-]*)\s*+\.?\s*", text)
+    m = re.fullmatch(rf"(?is)\A\s*SET\s+({_PTR_REF})\s+TO\s+ADDRESS\s+OF\s+({_QUAL_NAME})\s*+\.?\s*", text)
     if m:  # a pointer set to an item's address: translated only where the pointer is never read (write_only_pointers)
         name, elem = _ptr_ref(m.group(1))
-        data: dict[str, Any] = {"target": name, "of": m.group(2).upper()}
+        of, extra = _source(m.group(2))
+        data: dict[str, Any] = {"target": name, "of": of, **extra}
         if elem is not None:
             data["target_ref"] = elem
         return Stmt("SET-POINTER", line, text, data)
     m = re.fullmatch(
-        rf"(?is)\s*SET\s+ADDRESS\s+OF\s+([A-Z0-9][A-Z0-9-]*)\s+TO\s+(ADDRESS\s+OF\s+)?({_PTR_REF})\s*\.?\s*",
+        rf"(?is)\s*SET\s+ADDRESS\s+OF\s+([A-Z0-9][A-Z0-9-]*)\s+TO\s+(?:(ADDRESS\s+OF\s+)({_QUAL_NAME}(?:\s*\([^():]*\))?)|({_PTR_REF}))\s*\.?\s*",
         text,
     )
     if m and (
-        m.group(2) or m.group(3).upper() != "NULL"
+        m.group(2) or m.group(4).upper() != "NULL"
     ):  # #4771 (X47): a record set onto a pointer's / a record's storage
-        name, elem = _ptr_ref(m.group(3))
+        name, elem = _ptr_ref(m.group(3) or m.group(4))
         if m.group(2) and elem is not None:  # ADDRESS OF a table element
             return Stmt("HOLE", line, text, {"why": f"ADDRESS OF {name}: a table element (not modelled)"})
         data = {
             "record": m.group(1).upper(),
             "of": name if m.group(2) else None,
             "pointer": None if m.group(2) else name,
+            **(_source(m.group(3))[1] if m.group(2) else {}),
         }
         if elem is not None:
             data["pointer_ref"] = elem

@@ -223,6 +223,10 @@ DEFINITION: dict[str, Any] = {
     # path after the last expansion names the file, and only as a whole path tail
     # (network_risk_sensor.py); `~/...` is the user's home, never the repository.
     "import_path_may_start_with_variable": True,
+    # #10717: a heredoc body (`<<EOF`, `<<-'EOF'`, `<<"EOF"`, `<<\\EOF`) is text, never code: a `source lib.sh` line in
+    # it is no import. The OPENER only; galaxyscope._blank_with_heredocs finds the terminator line, and an opener with
+    # none blanks nothing. `<<<` (a here-string) is no opener, and a tag must be a word so `1 << 3` is not one.
+    "import_capture_heredoc": (r"(?<!<)<<(?!<)-?[ \t]*(?P<q>['\"\\]?)(?P<tag>[A-Za-z_]\w*)(?P=q)[^\n]{0,500}\n"),
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #5640: a command word is a call. The resolver keeps only the names a script defines or
@@ -489,7 +493,10 @@ DEFINITION: dict[str, Any] = {
             r"|^[ \t]*@test[ \t]",
             re.M,
         ),
-        "_scope_filters": {"test": "outside_literals+shell_test_framework"},
+        "_scope_filters": {
+            "test": "outside_literals+shell_test_framework",
+            "test_skip": "outside_literals+shell_test_framework",
+        },
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         # QUADRATIC BLOWUP + NESTING FIX: the process-substitution clauses'
@@ -679,7 +686,15 @@ DEFINITION: dict[str, Any] = {
         # always preceded by whitespace or line start (also non-word), so a
         # `# SKIP: ...` comment never matched at all. Pulled out of the
         # group with the leading `\b` dropped (the `#` is self-delimiting).
-        "test_skip": re.compile(r"\b(test\.skip|bats_skip|mock|stub)\b|#\s*SKIP\b"),
+        # #11121: shunit2's `startSkipping` and bats' `skip` are the framework's own skip commands. Both are ordinary words, so they
+        # count only in a file that shows the framework (`shell_test_framework`, the same gate as the `test` rule); the other arms
+        # are not gated by file, only by the filter's heredoc rule.
+        "test_skip": re.compile(
+            r"\b(?:test\.skip|bats_skip|mock|stub)\b|#\s*SKIP\b"
+            r"|(?:^|(?<=[;&|({)!])|(?<=\bif)|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\bwhile))[ \t]*"
+            r"(?P<cmd>startSkipping|skip)(?![\w:.=/-])(?![ \t]*\()",
+            re.M,
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Shell Specifics) ---
         # auth_middleware (#3004): identity and credential commands in command
         # position. `sudo` is deliberately NOT here -- high_risk_execution has

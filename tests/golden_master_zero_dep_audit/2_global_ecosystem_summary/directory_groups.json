@@ -3394,13 +3394,13 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 49.2,
+        "safety_score": 47.55,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 94.37,
         "tech_debt": 73.72,
-        "verification": 80.0
+        "verification": 2.33
       },
       "file_count": 1,
       "total_mass": 365.62
@@ -3977,7 +3977,7 @@
     },
     "lua/cosmopolitan": {
       "avg_exposures": {
-        "api_exposure": 11.16,
+        "api_exposure": 10.53,
         "churn": 0.0,
         "cognitive_load": 41.97,
         "concurrency": 20.9,
@@ -3988,7 +3988,7 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 73.48,
-        "tech_debt": 13.47,
+        "tech_debt": 14.35,
         "verification": 38.49
       },
       "file_count": 43,
@@ -6035,7 +6035,7 @@
         "concurrency": 7.28,
         "dead_code": 0.0,
         "documentation": 29.36,
-        "safety_score": 31.55,
+        "safety_score": 31.38,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
@@ -6130,7 +6130,7 @@
         "concurrency": 13.08,
         "dead_code": 0.0,
         "documentation": 35.44,
-        "safety_score": 37.73,
+        "safety_score": 37.72,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 38.89,
@@ -6225,7 +6225,7 @@
         "concurrency": 53.46,
         "dead_code": 0.0,
         "documentation": 38.26,
-        "safety_score": 28.73,
+        "safety_score": 28.72,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,

@@ -504,6 +504,10 @@ DEFINITION: dict[str, Any] = {
         # chars with no `(` can't catastrophically backtrack the `\w+\s*\(` tail.
         "test": re.compile(
             r"@(?:Test|ParameterizedTest|Before|After|BeforeEach|AfterEach|Mock|InjectMocks)|assert[A-Za-z0-9_]{1,40}\s*\(|\b(?:verify|expect|given|when)\s*\("
+            # #11121: the rest of the JUnit 5 / JUnit 4 / Mockito vocabulary: the declaration and extension annotations, the
+            # Mockito class named, and `mock(Foo.class)` / `spy(Foo.class)` (the class-literal argument is what keeps a user's own `mock(` out)
+            r"|@(?:Nested|TestFactory|TestTemplate|RepeatedTest|DisplayName|ExtendWith|RunWith|TestInstance|Spy|Captor)\b"
+            r"|\bMockito\b|\b(?:mock|spy)[ \t]{0,20}\((?=[^()\n]{0,100}\.class\b)"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -800,7 +804,11 @@ DEFINITION: dict[str, Any] = {
             r"|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)"
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"),
+        # #11121: JUnit's assumptions abort (skip) the test when they fail: `Assumptions.assumeTrue(`, a static-imported `assumeFalse(`.
+        "test_skip": re.compile(
+            r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"
+            r"|\bAssumptions\.assume[A-Z]\w{0,40}[ \t]{0,20}\(|\bassume(?:True|False|That|NotNull|NoException)[ \t]{0,20}\("
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Java Specifics) ---
         # auth_middleware (#3004): Spring Security's method-security annotations
         # and route authorization, JSR-250's @RolesAllowed, JAAS's LoginContext,

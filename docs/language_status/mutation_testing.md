@@ -1191,6 +1191,18 @@ status faults, among them a not-found on the second TRANCATG read, after a categ
 `equivalent` in `det_mutation_survivors/carddemo-trnrpt.json`, each after `survivor_attack.py try`. The table above keeps the first
 measurement. The case's net branch coverage is unchanged at 81/82.
 
+**COBTUPDT's survivors are stated, 3 stay open (2026-12-17, #11193).** The case gained two fault runs (the input file's OPEN fails with status 35
+and its first READ then returns end of file; its CLOSE fails with status 30), which lifts net branch coverage from 16/20 to 17/20 and changes the
+generated port text, so the re-run at the same seed and sample drew a different set: 258 mutants in scope, 108 killed, 2 timeout, 34 survived,
+6 stillborn (before: 245 in scope, 39 survived). Four of the old survivors fell to the two faults (the OPEN-failure text, the INPFILE DD name, the
+first byte of the RETURN-CODE image, a deleted CLOSE). Of the 34 left, 31 are stated in `det_mutation_survivors/carddemo-cobtupdt.json`, each after
+`survivor_attack.py try` with two appended-record data inputs: unused initial-image bytes and arraycopies, unused DCL host fields, the unread CLOSE
+status, mode swaps the batch harness never restores, return numbers `perform(from, thru)` does not use, SQLCODE `<=0` / `<1` (0 is caught by the
+first EVALUATE arm), and lines only `runProgram()` runs (the batch harness calls `runBatch()`). 3 stay `harness-gap`
+(`289ac20044`, `6630bb9fa8`, `6d6a9c45ba`: an extra CLOSE at the abend paragraph): the runtime's `CobolFiles` keeps no open/closed state, so a
+CLOSE before later READs changes nothing the port can show, and no input kills them. They need a runtime change (open/closed state in
+`CobolFiles`), not a case. COBTUPDT is not L5 until then. The table above keeps the first measurement.
+
 **#4628 slice 4 closes (2026-10-21): COCRDSLC and COTRN01C reach L5 with no new scenario.** Both ledgers predated the later scenarios and
 translator changes (`det_mutation.py refresh` reported "the det port changed"), so each was re-run from scratch at current main (seed 0,
 sample 150, fast mode). COCRDSLC (carddemo-cardview): 146 killed, 0 survived, 4 stillborn (before: 72 killed, 74 survived, 41 unaccounted).

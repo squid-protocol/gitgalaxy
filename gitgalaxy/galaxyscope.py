@@ -468,7 +468,7 @@ def _blank_with_heredocs(blank: str, heredoc_opener: str, content: str, heredoc_
     The opener pattern has a `tag` group; the terminator is the first later line holding only the tag. An
     opener with no terminator blanks nothing. One scan, and a tag found to have no terminator after a position
     is not searched again from any later position, so unterminated openers are not quadratic (#7792)."""
-    rx = re.compile(blank + "|" + heredoc_opener)
+    rx = re.compile(blank + "|" + heredoc_opener if blank else heredoc_opener)
     terminators: dict[str, re.Pattern[str]] = {}
     missing_from: dict[str, int] = {}
     out: list[str] = []
@@ -494,6 +494,18 @@ def _blank_with_heredocs(blank: str, heredoc_opener: str, content: str, heredoc_
         copied = pos = end
     out.append(content[copied:])
     return "".join(out)
+
+
+def _literal_text_test(literals: "re.Pattern[str] | str", content: str) -> "Callable[[re.Match[str]], bool]":
+    """A test for an import match: True when it starts inside a literal span `literals` finds in `content` (#10717)."""
+    spans = [m.span() for m in re.finditer(literals, content)]
+    starts = [start for start, _ in spans]
+
+    def is_text(match: "re.Match[str]") -> bool:
+        i = bisect.bisect_right(starts, match.start()) - 1
+        return i >= 0 and starts[i] < match.start() < spans[i][1]
+
+    return is_text
 
 
 def _code_matches(rx: "re.Pattern[str]", content: str, is_literal: Callable[[int], bool]) -> Iterator[re.Match[str]]:
@@ -641,16 +653,16 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     # literals it names here (Kotlin/Scala/Java `"""` blocks: test fixtures full
     # of example source), newlines kept.
     blank = lang_def.get("import_capture_blank")
-    if blank:
+    heredoc = lang_def.get("import_capture_heredoc")
+    if blank or heredoc:
         # #6572: `import_capture_multiline_only` -- the pattern also walks the single-line literals
         # (to keep quote parity) and only a literal spanning lines is blanked.
         only_multiline = lang_def.get("import_capture_multiline_only")
         # #10703: with `import_capture_multiline_only`, a match starting with this prefix (Julia `#` comment) is still blanked.
         comment_prefix = lang_def.get("import_capture_blank_comment_prefix") or "\0"
-        heredoc = lang_def.get("import_capture_heredoc")
         if heredoc:
-            content = _blank_with_heredocs(blank, heredoc, content)
-        else:
+            content = _blank_with_heredocs(blank or "", heredoc, content)
+        elif blank:
             content = re.sub(
                 blank,
                 lambda m: (
@@ -671,6 +683,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     # IMP-PY-025: single-quoted literals stay in the code stream (a loader call's argument is one), so the
     # match's position is tested instead of blanking them.
     is_text = _python_text_test(content) if lang_def.get("imports_skip_string_literals") else None
+    # #10717: a keyword inside a literal span the language declares is text (Lua `"require('x')"`, Rust `"use a::b;"`).
+    if lang_def.get("import_skip_literal_spans"):
+        is_text = _literal_text_test(lang_def["import_skip_literal_spans"], content)
     literal_lang = lang_def.get("imports_skip_literal_text")
     matches: Iterable[re.Match[str]]
     if literal_lang:

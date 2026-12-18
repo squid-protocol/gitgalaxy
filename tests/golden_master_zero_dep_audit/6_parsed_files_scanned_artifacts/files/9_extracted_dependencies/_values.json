@@ -11443,14 +11443,7 @@
         "verybig.lua"
       ],
       "lua/cosmopolitan/api.lua": [
-        "T",
-        "_G",
-        "debug",
-        "function ()\n  local a = loadfile(t)\n  return a and a()\nend)\nassert(os.remove(t))\nassert(_G.AA ==",
-        "io",
-        "math",
-        "string",
-        "table"
+        "debug"
       ],
       "lua/cosmopolitan/attrib.lua": [
         "A",
@@ -11460,7 +11453,6 @@
         "P1.xuxu",
         "XXX",
         "a",
-        "assert(require",
         "coroutine",
         "err",
         "file_does_not_exist",
@@ -11469,7 +11461,6 @@
         "lib1.sub",
         "lib2-v2",
         "math",
-        "message",
         "names",
         "no-such-file",
         "os",
@@ -11486,9 +11477,7 @@
         "bwcoercion"
       ],
       "lua/cosmopolitan/bwcoercion.lua": [],
-      "lua/cosmopolitan/call-lua-module.lua": [
-        "mymodule"
-      ],
+      "lua/cosmopolitan/call-lua-module.lua": [],
       "lua/cosmopolitan/calls.lua": [
         "debug"
       ],
@@ -11501,7 +11490,6 @@
         "debug"
       ],
       "lua/cosmopolitan/coroutine.lua": [
-        "coroutine",
         "debug"
       ],
       "lua/cosmopolitan/crashreport.lua": [],
@@ -11541,9 +11529,7 @@
         "debug",
         "tracegc"
       ],
-      "lua/cosmopolitan/main.lua": [
-        "debug"
-      ],
+      "lua/cosmopolitan/main.lua": [],
       "lua/cosmopolitan/math.lua": [],
       "lua/cosmopolitan/maxmind.lua": [
         "maxmind"

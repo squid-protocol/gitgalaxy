@@ -2165,6 +2165,38 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "The CICS C stub called setenv, which MinGW does not have, so it did not compile on Windows and main's full suite went red (all 10 Windows jobs). PR CI is Linux only. region_ts now uses _putenv there, and a static test reads the preprocessor branches of every equivalence C source for POSIX-only calls live on Windows."
+    },
+    {
+      "id": "P144",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 9,
+      "side": "det",
+      "programs": [
+        "epscsmrd"
+      ],
+      "issue": null,
+      "new_class": false,
+      "class": "cobol-dialect",
+      "fixed_by": "#11313",
+      "refused_by_name": true,
+      "summary": "The det port refused `SET ADDRESS OF view TO ADDRESS OF item OF DFHCOMMAREA` (4 statements of DBB epscsmrd's EPSCSMRI): the parser took no OF / IN after ADDRESS OF, and a batch program took no LINKAGE item as the source. Both forms now keep the qualifiers, and a LINKAGE source is taken where its 01 record has an address (register X47); otherwise the run stops by name. EPSCSMRI 679/690 -> 683/690; epscsmrd stays L0."
+    },
+    {
+      "id": "P145",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 9,
+      "side": "det",
+      "programs": [
+        "epscsmrd"
+      ],
+      "issue": 11114,
+      "new_class": false,
+      "class": "control-flow",
+      "fixed_by": null,
+      "refused_by_name": true,
+      "summary": "Three sibling CALLs in DBB epscsmrd pass one argument to a program with two USING items (EPSCSMRJ, EPSCSMRK, EPSCSMRL). IBM's Programming Guide, \"Coding the LINKAGE SECTION\", says to code the same number on both sides, so this is a defect in the source. The port keeps the CALL as a hole (register L8)."
     }
   ]
 }

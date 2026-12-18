@@ -339,12 +339,10 @@ expect = []
 [[case]]
 id = "CALL-JV-022"
 kind = "call"
-title = "a JDK static method named through its class draws an edge to a same-named repo method (false edge today)"
+title = "a JDK static method named through its class draws no edge to a same-named repo method"
 shape = "call:selector+in-method"
-status = "gap"
-issue = 10712
+status = "supported"
 expect = []
-observed = ["app/Main.java:main -> util/Util.java:valueOf"]
 [case.files]
 "app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    public static Object main(String[] a) { return java.math.BigDecimal.valueOf(1.5); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"
@@ -352,12 +350,10 @@ observed = ["app/Main.java:main -> util/Util.java:valueOf"]
 [[case]]
 id = "CALL-JV-023"
 kind = "call"
-title = "an enum's implicit valueOf draws an edge to a same-named repo method (false edge today)"
+title = "an enum's implicit valueOf draws no edge to a same-named repo method"
 shape = "call:selector+in-method"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = []
-observed = ["app/Main.java:main -> util/Util.java:valueOf"]
 [case.files]
 "app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    enum Mode { A, B }\n    public static Mode main(String[] a) { return Mode.valueOf(\"A\"); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"
@@ -412,3 +408,25 @@ observed = ["app/Main.java:main -> util/Failable.java:apply"]
 "app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    public static int main(Fn f) { return f.apply(1); }\n}\n"
 "app/Fn.java" = "package app;\n\npublic interface Fn {\n    int apply(int x);\n}\n"
 "util/Failable.java" = "package util;\n\npublic class Failable {\n    public static int apply(app.Fn f, int x) { return f.apply(x); }\n}\n"
+
+[[case]]
+id = "CALL-JV-028"
+kind = "call"
+title = "a static call through a repo class still links (control for the JDK static host rule, #10712)"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:valueOf"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static Object main(String[] a) { return Util.valueOf(1); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-029"
+kind = "call"
+title = "a JDK static named through an import (BigDecimal.valueOf) draws no edge to a same-named repo method"
+shape = "call:selector+in-method"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport java.math.BigDecimal;\nimport util.*;\n\npublic class Main {\n    public static Object main(String[] a) { return BigDecimal.valueOf(1.5); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"

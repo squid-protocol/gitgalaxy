@@ -165,6 +165,27 @@ public final class Hfp {
         return of(v);
     }
 
+    /** FUNCTION NUMVAL / NUMVAL-C as the whole expression of a statement under ARITH(EXTEND), stored into a
+     *  fixed-point receiver (#11114): "NUMVAL, NUMVAL-C and NUMVAL-F return [...] extended-precision (128-bit)
+     *  floating-point values in extended mode" (Enterprise COBOL 6.4 Programming Guide, SC27-8714-03, "Converting to
+     *  numbers"); ARITH(EXTEND) allows up to 31 digits. ASSUMED (register C6): the value is truncated to the 28
+     *  hexadecimal digits of an extended mantissa, as {@link #of} truncates to 14, and past 31 digits the argument is
+     *  refused by name. */
+    // [rule RT-HFP-NUMVAL-EXTENDED]
+    public static BigDecimal numvalExtended(String s, boolean currency) {
+        int digits = 0;
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) >= '0' && s.charAt(i) <= '9') digits++;
+        }
+        if (digits > 31) {
+            throw new UnsupportedOperationException("FUNCTION NUMVAL argument of " + digits + " digits: IBM allows at"
+                    + " most 31 under ARITH(EXTEND), not modelled (register C6)");
+        }
+        BigDecimal v = currency ? Funcs.numvalC(s) : Funcs.numval(s);
+        H h = chop(v, 28);
+        return h == null ? BigDecimal.ZERO : value(h, 28);
+    }
+
     /** The store of a floating-point result into a FIXED-POINT receiver of `scale` decimals, in a statement that is
      *  floating point only because an operand is FUNCTION NUMVAL / NUMVAL-C (#4741). IBM documents that such a
      *  statement is evaluated in floating point and that a float moved to a fixed-point item is ROUNDED in the

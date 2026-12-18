@@ -569,11 +569,11 @@ def test_what_the_resume_link_does_not_cover_is_refused_by_name(name):
     assert holes and any(why in h for h in holes), holes
 
 
-@pytest.mark.parametrize("service", ["CEE3SRP", "CEEMRCE"])
-def test_a_dynamic_call_of_the_pair_stays_refused_by_name(service):
-    data = [*_DATA, f"01 PGM PIC X(8) VALUE '{service}'."]
+def test_a_dynamic_call_of_cee3srp_stays_refused_by_name():
+    """CEE3SRP's SERVICE LABEL is made from a literal CALL's text; a dynamic CEEMRCE is lowered (#11114)."""
+    data = [*_DATA, "01 PGM PIC X(8) VALUE 'CEE3SRP'."]
     holes = _holes([_source("HNDL", data, ["MAIN-PARA.", "CALL PGM USING TOK1 FC", "STOP RUN."])])
-    assert len(holes) == 1 and f"{service}:" in holes[0] and "only a literal one is" in holes[0], holes
+    assert len(holes) == 1 and "CEE3SRP:" in holes[0] and "only a literal one is" in holes[0], holes
 
 
 def test_the_lowering_accepts_the_real_epscsmri_recovery_point():

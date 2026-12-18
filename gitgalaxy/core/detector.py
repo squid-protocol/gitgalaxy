@@ -16836,6 +16836,10 @@ class StructuralExtractor:
                         marked = CONVERSION_CALL_QUALIFIER
                     if callee_pos in deref_names and not qualifier:
                         marked = VARIABLE_QUALIFIER  # #10128: `(*fp)(` is whatever the pointer holds
+                    if self.primary_lang_id == "objective-c" and not is_send and qualifier:
+                        # #10712: `o.f(` / `o->f(` outside a message send is a call through a struct field (or a
+                        # block property): whatever the field holds, never the C function named `f`
+                        marked = VARIABLE_QUALIFIER
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:

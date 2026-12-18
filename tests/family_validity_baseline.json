@@ -1,5 +1,29 @@
 {
  "cells": {
+  "apex": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 19,
+    "n_family": 41,
+    "n_oracle": 41,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 19,
+    "n_family": 296,
+    "n_oracle": 236,
+    "pinned": true,
+    "precision": 0.797,
+    "recall": 1.0,
+    "status": "over-counts",
+    "unit": "declarations"
+   }
+  },
   "c": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -340,6 +364,30 @@
     "status": "no-instances"
    }
   },
+  "crystal": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 59,
+    "n_oracle": 54,
+    "pinned": true,
+    "precision": 0.915,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 435,
+    "n_oracle": 400,
+    "pinned": true,
+    "precision": 0.915,
+    "recall": 0.995,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "csharp": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -583,6 +631,30 @@
     "precision": 1.0,
     "recall": 0.935,
     "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "fortran": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 40,
+    "n_family": 32,
+    "n_oracle": 24,
+    "pinned": true,
+    "precision": 0.75,
+    "recall": 1.0,
+    "status": "over-counts",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 40,
+    "n_family": 246,
+    "n_oracle": 195,
+    "pinned": true,
+    "precision": 0.793,
+    "recall": 1.0,
+    "status": "over-counts",
     "unit": "declarations"
    }
   },
@@ -2105,6 +2177,30 @@
     "status": "ok"
    }
   },
+  "r": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 466,
+    "n_oracle": 449,
+    "pinned": true,
+    "precision": 0.964,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "ruby": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -2617,6 +2713,17 @@
     "precision": 0.995,
     "recall": 0.985,
     "status": "ok"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 255,
+    "n_family": 999,
+    "n_oracle": 969,
+    "pinned": true,
+    "precision": 0.968,
+    "recall": 0.998,
+    "status": "ok",
+    "unit": "declarations"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",

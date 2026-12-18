@@ -396,6 +396,90 @@
     "NOSUCHDDRZZ                         000{"
    ],
    "why": "a DD the program does not own: WHEN OTHER -> GOBACK, the area untouched"
+  },
+  {
+   "name": "trnxfile-write-op",
+   "args": [
+    "TRNXFILEW                           0000"
+   ],
+   "why": "W operation on a DD that handles none: falls through to the status move"
+  },
+  {
+   "name": "trnxfile-rewrite-op",
+   "args": [
+    "TRNXFILEZ                           0000"
+   ],
+   "why": "Z operation: no branch"
+  },
+  {
+   "name": "trnxfile-lower-oper",
+   "args": [
+    "TRNXFILEo                           0000"
+   ],
+   "why": "lowercase o is not M03B-OPEN"
+  },
+  {
+   "name": "xreffile-write-op",
+   "args": [
+    "XREFFILEW                           0000"
+   ],
+   "why": "W operation on a DD that handles none: falls through to the status move"
+  },
+  {
+   "name": "xreffile-rewrite-op",
+   "args": [
+    "XREFFILEZ                           0000"
+   ],
+   "why": "Z operation: no branch"
+  },
+  {
+   "name": "xreffile-lower-oper",
+   "args": [
+    "XREFFILEo                           0000"
+   ],
+   "why": "lowercase o is not M03B-OPEN"
+  },
+  {
+   "name": "custfile-write-op",
+   "args": [
+    "CUSTFILEW                           0000"
+   ],
+   "why": "W operation on a DD that handles none: falls through to the status move"
+  },
+  {
+   "name": "custfile-rewrite-op",
+   "args": [
+    "CUSTFILEZ                           0000"
+   ],
+   "why": "Z operation: no branch"
+  },
+  {
+   "name": "custfile-lower-oper",
+   "args": [
+    "CUSTFILEo                           0000"
+   ],
+   "why": "lowercase o is not M03B-OPEN"
+  },
+  {
+   "name": "acctfile-write-op",
+   "args": [
+    "ACCTFILEW                           0000"
+   ],
+   "why": "W operation on a DD that handles none: falls through to the status move"
+  },
+  {
+   "name": "acctfile-rewrite-op",
+   "args": [
+    "ACCTFILEZ                           0000"
+   ],
+   "why": "Z operation: no branch"
+  },
+  {
+   "name": "acctfile-lower-oper",
+   "args": [
+    "ACCTFILEo                           0000"
+   ],
+   "why": "lowercase o is not M03B-OPEN"
   }
  ],
  "notes": "CardDemo CBSTM03B, the file-I/O subprogram CBSTM03A CALLs (CBSTM03A is not a case: it needs the report writer's files). One request block, LK-M03B-AREA (DD X(8), OPER X(1), RC X(2), KEY X(25), KEY-LN S9(4), FLDT X(1000)); KEY-LN is spelled as the corpus spells a positive zoned number ('{' = +0, 'I' = +9, as in its data files): GnuCOBOL rewrites an unsigned digit it reads as a length to that form in place, which IBM would not; the item is compared whole -- the file status the program returns in RC and the record it READs INTO FLDT. Each file is driven through OPEN, READ (TRNXFILE / XREFFILE, sequential access) or keyed READ (CUSTFILE / ACCTFILE, random access) and CLOSE; the end of file (10, then 46), a missing record (23), and the file-state errors (READ before OPEN 47, a second OPEN 41, CLOSE of a closed file 42) are calls of their own. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here) so its end of file is three READs away; the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

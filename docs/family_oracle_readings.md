@@ -104,8 +104,8 @@ Disagreements on the pinned crucible (v1.9.0), read against the source:
 
 | language | what differs | whose |
 |---|---|---|
-| C | the engine also counts `struct X` / `union X` used as the type of a variable, field, parameter or return value (precision 0.18) | engine |
-| C++ | one one-line `enum` the engine does not count | engine |
+| C | fixed (#11122): the engine counted `struct X` / `union X` used as the type of a variable, field, parameter or return value (precision 0.18); it now counts only a keyword that opens a body (`typedef struct {` included, a bare `union {` / `enum {` member is an unnamed type). Precision 0.978, recall 1.00. Left: three `typedef enum {` / `typedef struct _t {` lines in micropython `compile.c` the oracle does not count, not traced | engine |
+| C++ | fixed (#11122): a plain `enum Name {` was not counted (the rule took only `enum class`); recall 0.952 -> 1.00. Left: a forward declaration `class X;` still matches (godot `object.h`), because the C++ rule has no body requirement | engine |
 | Kotlin | the engine counts declarations written inside a multi-line string (test fixtures) | engine |
 | C# | one file the grammar cannot fully parse: nine real declarations the oracle does not see | oracle |
 | Rust | declarations written inside a macro's token tree, which the grammar does not parse | oracle |

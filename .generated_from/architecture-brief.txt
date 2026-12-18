@@ -1,2 +1,2 @@
-Generated output only, never edit by hand. Source: main @ 27f9a02e4ce4950788dda017f8b3629103cdc47a
+Generated output only, never edit by hand. Source: main @ 60cc0035d21aafa957d6b4614659e84690e6a7df
 Writer: architecture-brief

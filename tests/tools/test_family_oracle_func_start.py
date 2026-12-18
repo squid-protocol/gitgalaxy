@@ -67,6 +67,18 @@ CASES = [
         7,
     ),
     ("dart", "class A { A(); void g(); }\nabstract class B { int h(); }\nvoid ext();\nvar c = () {};", 0),
+    ("objective-c", "@implementation A\n- (void)f {}\n+ (int)g { return 1; }\n@end\nvoid h(void) {}", 3),
+    ("objective-c", "@interface A\n- (void)f;\n@end\nvoid h(void);\nvoid (^blk)(void) = ^{};", 0),
+    (
+        "solidity",
+        "contract C { constructor() {} function f() public {} modifier m() { _; } }\nfunction free() pure {}",
+        4,
+    ),
+    ("solidity", "interface I { function g() external; }\ncontract A { function h() public virtual; }", 0),
+    ("powershell", "function g { }\nfilter f { }\nclass A { [void] F() {} A() {} }", 4),
+    ("powershell", "$s = { 1 }\n# function z {}\n$t = 'function w {}'", 0),
+    ("julia", "function f() end\nfunction Base.show(io) end\ng(x) = 1", 3),
+    ("julia", "y = g(2)\nz = x -> x + 1\nA[1] = 2", 0),
     ("lua", "function a() end\nlocal function b() end\nfunction t.m() end", 3),
     ("lua", "local f = function() end\n-- function g() end\nlocal s = 'function h() end'", 0),
 ]

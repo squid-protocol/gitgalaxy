@@ -170,6 +170,31 @@ What differs, read against the source:
   constructors with an initializer list. Settle it before changing any of the four rules. Not traced: the other Flutter
   files (`framework.dart` 78, `navigator.dart` 37, `editable_text.dart` 37).
 
+## `class_start` and `func_start`: Objective-C, Solidity, PowerShell and Julia (#11122)
+
+These four have a tree-sitter grammar but no full oracle spec, so only the two declaration families are read
+(`EXTRA_PARSERS` in `tests/tools/family_oracle_declarations.py`; the other families stay unmeasured for them). Grammar node
+types only; the engine's rules are not read. Objective-C `.h` files are skipped (the scan routes them to C or C++).
+
+| language | reading | cell on the pinned crucible (v1.9.0) |
+|---|---|---|
+| Objective-C | `@interface` (not a category `@interface A (Cat)`), `@protocol`, and `struct` / `enum` with a body; **not** `@implementation` or a forward `@class` / `@protocol P;`. Functions: C functions and `-` / `+` methods with a body | class_start: recall 1.0, precision 0.273 (`over-counts`); func_start 1.0 / 0.804 |
+| Solidity | `contract`, `interface`, `library`, `struct`, `enum`. Functions: function, constructor and modifier **with a body** (interface and `virtual` signatures are not counted) | class_start 0.683 / 1.0 (`misses`); func_start 1.0 / 0.846 |
+| PowerShell | `class`, `enum`. Functions: `function` / `filter` and class methods | class_start 1.0 / 1.0; func_start 1.0 / 0.994 |
+| Julia | `struct`, `mutable struct`, `abstract type`, `primitive type`; a `module` is a namespace, not a type. Functions: `function f` and the short form `f(x) = ...` | class_start 1.0 / 0.967; func_start 0.973 / 0.991 |
+
+What differs:
+
+- **Objective-C `class_start` (0.273), traced to the rule**: `languages/objectivec.py` `class_start` matches
+  `@interface`, `@implementation` and `@protocol`, so every `@implementation` (57 lines in the crucible's `.m` / `.mm`
+  files) and every category or class-extension `@interface` counts. The measured surplus is 64. An `@implementation` fills
+  in a type already declared; the same owner reading as Swift's `extension` above. Rule unchanged.
+- **Solidity `class_start` (recall 0.683), traced to the rule**: the regex lists `contract|interface|library` only, so a
+  `struct` and an `enum` declared at file or contract level are never counted. The contract names struct and enum as named
+  types; the crucible holds 11 line-start `struct` declarations plus enums, about the 13 missed. Rule unchanged.
+- Julia `func_start` recall 0.973 and PowerShell / Solidity / Objective-C `func_start` precision (0.80-0.99) were not
+  traced.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

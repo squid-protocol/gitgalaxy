@@ -75,3 +75,11 @@ def test_a_shell_here_string_shift_and_unterminated_opener_blank_nothing():  # #
 def test_a_lua_require_in_a_string_is_text_but_a_real_one_is_read():  # #10717
     src = "local s = \"require('a.b')\"\nlocal l = [==[\nrequire('c.d')\n]==]\nlocal e = 'it\\'s'\nrequire('e.f')\nlocal g = require 'g.h'\n"
     assert _tokens("lua", src) == {"e.f", "g.h"}
+
+
+def test_a_haskell_import_in_a_string_is_text_but_a_real_one_is_read():  # #10717
+    src = (
+        'a = "import A"\nb = "x\\" import B"\nc = "\\\n\\import C"\nd = \'"\'\n'
+        'e\' = 1\n-- "unclosed import D\nf = {- " -} 2\nimport E\nimport qualified F.G as H\n'
+    )
+    assert _tokens("haskell", src) == {"E", "F.G"}

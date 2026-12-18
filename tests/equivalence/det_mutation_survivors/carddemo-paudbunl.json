@@ -179,33 +179,6 @@
    ]
   },
   {
-   "id": "4d9e9e3b45",
-   "op": "CON",
-   "line": 80,
-   "before": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 0, false, false, false);",
-   "after": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 15, 5, 0, false, false, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 80: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "80b8c5b842",
-   "op": "CON",
-   "line": 80,
-   "before": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 0, false, false, false);",
-   "after": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 6, 0, false, false, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 80: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "dac3a72a92",
-   "op": "CON",
-   "line": 80,
-   "before": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 0, false, false, false);",
-   "after": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 1, false, false, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 80: field variation is unexercised by current test input scenarios."
-  },
-  {
    "id": "c96e594c96",
    "op": "CON",
    "line": 81,
@@ -285,6 +258,54 @@
    "after": "private final Field f116_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
    "verdict": "case-gap",
    "reason": "Class-level storage field declaration at line 93: field variation is unexercised by current test input scenarios."
+  },
+  {
+   "id": "4d9e9e3b45",
+   "op": "CON",
+   "line": 94,
+   "before": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 0, false, false, false);",
+   "after": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 15, 5, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD (WS-VARIABLES bytes 14-18) is written once, by ACCEPT CURRENT-YYDDD FROM DAY (PAUDBUNL.CBL:177), and no statement reads it: no MOVE, IF, DISPLAY or CALL names it, and the next field WS-AUTH-DATE, which a wider or shifted field would overlap, is declared and never referenced. A different offset, length or scale changes bytes of WS-VARIABLES no output depends on. Attack: committed run plus PARM and fault runs on the real oracle (attempt 2026-12-18) all equal with the mutant.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "80b8c5b842",
+   "op": "CON",
+   "line": 94,
+   "before": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 0, false, false, false);",
+   "after": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 6, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD (WS-VARIABLES bytes 14-18) is written once, by ACCEPT CURRENT-YYDDD FROM DAY (PAUDBUNL.CBL:177), and no statement reads it: no MOVE, IF, DISPLAY or CALL names it, and the next field WS-AUTH-DATE, which a wider or shifted field would overlap, is declared and never referenced. A different offset, length or scale changes bytes of WS-VARIABLES no output depends on. Attack: committed run plus PARM and fault runs on the real oracle (attempt 2026-12-18) all equal with the mutant.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "dac3a72a92",
+   "op": "CON",
+   "line": 94,
+   "before": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 0, false, false, false);",
+   "after": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 1, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD (WS-VARIABLES bytes 14-18) is written once, by ACCEPT CURRENT-YYDDD FROM DAY (PAUDBUNL.CBL:177), and no statement reads it: no MOVE, IF, DISPLAY or CALL names it, and the next field WS-AUTH-DATE, which a wider or shifted field would overlap, is declared and never referenced. A different offset, length or scale changes bytes of WS-VARIABLES no output depends on. Attack: committed run plus PARM and fault runs on the real oracle (attempt 2026-12-18) all equal with the mutant.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
   },
   {
    "id": "9242d4ffae",
@@ -646,15 +667,6 @@
    ]
   },
   {
-   "id": "5ab1ae7906",
-   "op": "DEL",
-   "line": 197,
-   "before": "initialState();",
-   "after": "/* initialState(); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 197: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
    "id": "2ca354f37e",
    "op": "DEL",
    "line": 198,
@@ -709,33 +721,6 @@
     "root-gn-gb-later",
     "root-gn-ge-later"
    ]
-  },
-  {
-   "id": "15e76d60ad",
-   "op": "CON",
-   "line": 200,
-   "before": "perform(0, 10);",
-   "after": "perform(1, 10);",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 200: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "61114fce66",
-   "op": "DEL",
-   "line": 200,
-   "before": "perform(0, 10);",
-   "after": "/* perform(0, 10); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 200: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "d8e73be677",
-   "op": "CON",
-   "line": 200,
-   "before": "perform(0, 10);",
-   "after": "perform(0, 11);",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 200: auxiliary return value or error framing is not asserted by the harness."
   },
   {
    "id": "4a134d144a",
@@ -949,13 +934,84 @@
    "reason": "Class-level storage field declaration at line 213: field variation is unexercised by current test input scenarios."
   },
   {
-   "id": "ae8e01a603",
+   "id": "5ab1ae7906",
+   "op": "DEL",
+   "line": 217,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "harness-gap",
+   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "5e763d7906",
+   "op": "DEL",
+   "line": 218,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "harness-gap",
+   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "15e76d60ad",
    "op": "CON",
-   "line": 231,
+   "line": 220,
+   "before": "perform(0, 10);",
+   "after": "perform(1, 10);",
+   "verdict": "harness-gap",
+   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "61114fce66",
+   "op": "DEL",
+   "line": 220,
+   "before": "perform(0, 10);",
+   "after": "/* perform(0, 10); */",
+   "verdict": "harness-gap",
+   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "d8e73be677",
+   "op": "CON",
+   "line": 220,
    "before": "perform(0, 10);",
    "after": "perform(0, 11);",
    "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runBatch() at line 231: auxiliary return value or error framing is not asserted by the harness."
+   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
   },
   {
    "id": "cd08237894",
@@ -974,6 +1030,22 @@
    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
    "verdict": "harness-gap",
    "reason": "Test harness entry point dispatch in runBatch() at line 239: auxiliary return value or error framing is not asserted by the harness."
+  },
+  {
+   "id": "ae8e01a603",
+   "op": "CON",
+   "line": 243,
+   "before": "perform(0, 10);",
+   "after": "perform(0, 11);",
+   "verdict": "equivalent",
+   "reason": "perform(0, 10) is the batch entry's range over the paragraphs; its end bound is tested only after run(0) returns normally (DetProgram.perform, DetProgram.java:100-103), and MAIN-PARA ends in GOBACK (PAUDBUNL.CBL), which the port throws as Goback from p0 (the `return 1` after it is dead), so the bound 11 is never compared. Attack: committed run plus PARM and fault runs on the real oracle (attempt 2026-12-18) equal with the mutant.",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
   },
   {
    "id": "0e82ffecd1",

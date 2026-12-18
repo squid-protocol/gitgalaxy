@@ -252,6 +252,9 @@ def _ec_measured(programs: dict[str, dict]) -> dict:
             "record_status": {}, "det_coverage": {"est-bdld-bdldrpt": [4, 4, 6, 6]}}  # fmt: skip
 
 
+@pytest.mark.slow(
+    reason="builds the evidence report over the estate-crucible apps and their equivalence cases (15-24 s on CI, #11440)"
+)
 def test_the_estate_crucible_report_is_burned_capped_at_l4_and_runs_no_mutation(monkeypatch):
     """#11407: the level apps' programs join their equivalence cases by (estate-crucible, program_source); full
     coverage stops at L4 with mutation not in scope (never measured, never asked for); the index shows L5 as n/a."""
@@ -864,6 +867,7 @@ def levels(estate_dir):
     return rep, {p["program"]: p for p in rep["programs"]}
 
 
+@pytest.mark.slow(reason="builds the evidence report live twice (13.9 s on CI, near the 15 s limit, #11440)")
 def test_a_translator_merge_without_a_refresh_fails_the_release_gate_and_a_refresh_passes(
     tmp_path, monkeypatch, capsys
 ):

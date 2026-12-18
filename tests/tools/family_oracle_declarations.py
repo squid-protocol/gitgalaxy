@@ -121,7 +121,11 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     "fortran": frozenset({"derived_type_definition", "module", "submodule"}),
     # R: no declaration node; `setClass("A", ...)` and `A <- R6Class(...)` are calls, read by their target (_R_CLASS)
     "r": frozenset({"call"}),
+    "matlab": frozenset({"class_definition"}),
+    # Nim: one `type` section holds many definitions, so each `primaryTypeDef` is read (an alias `A = int` has no body form)
+    "nim": frozenset({"primaryTypeDef"}),
 }
+_NIM_TYPE_BODIES = frozenset({"objectDecl", "enumDecl", "tupleDecl", "conceptDecl"})
 _R_CLASS = frozenset({"setClass", "setRefClass", "setClassUnion"})
 _ELIXIR_CLASS = frozenset({"defmodule", "defprotocol", "defimpl"})
 _ELIXIR_FUNC = frozenset({"def", "defp", "defmacro", "defmacrop", "defguard", "defguardp", "defdelegate"})
@@ -145,11 +149,14 @@ EXTRA_PARSERS: dict[str, tuple[tuple[str, ...], str]] = {
     "fortran": ((".f90", ".f95", ".f03", ".f08", ".f", ".for", ".F90", ".F"), "fortran"),
     "r": ((".r", ".R"), "r"),
     "shell": ((".sh", ".bash"), "bash"),
+    "matlab": ((".m",), "matlab"),
+    "nim": ((".nim",), "nim"),
+    "tcl": ((".tcl",), "tcl"),
 }
 LANGUAGES = ("python", *NODE_TYPES)
 # Lua has a `class_start` rule but no declaration form: a table assigned to a name is a naming habit, not a grammar node
 # (#11122, stated absence of an oracle). It has a `func_start` oracle.
-FUNC_LANGUAGES = (*LANGUAGES, "lua", "shell")
+FUNC_LANGUAGES = (*LANGUAGES, "lua", "shell", "tcl")
 
 FUNC_FAMILY = "func_start"
 FUNC_COLUMN = "struct_func_start"
@@ -214,6 +221,11 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     "fortran": frozenset({"function", "subroutine"}),  # an interface body (inside `interface`) opens no body
     "r": frozenset({"function_definition"}),  # counted only when bound to a name (see _opens_a_function)
     "shell": frozenset({"function_definition"}),
+    "matlab": frozenset({"function_definition"}),  # an abstract method is a `function_signature`: no body, not read
+    "nim": frozenset(
+        {"routine"}
+    ),  # proc, func, method, iterator, template, macro, converter; read only with a `= body`
+    "tcl": frozenset({"procedure"}),  # a `proc`; oo::class `method` is an ordinary command and is not read
 }
 
 
@@ -284,6 +296,8 @@ def _declares(node, lang: str) -> bool:
         return False
     if lang == "r":
         return _r_class_call(node)
+    if lang == "nim":
+        return any(c.type in _NIM_TYPE_BODIES for c in node.named_children)
     if lang == "elixir":
         return _call_target(node) in _ELIXIR_CLASS
     if lang == "zig":
@@ -355,6 +369,10 @@ def _opens_a_function(node, lang: str) -> bool:
             return False
         names = [parent.child_by_field_name(k) for k in ("lhs", "rhs")]
         return any(n is not None and n.type in ("identifier", "string") for n in names if n is not node)
+    if lang == "nim":  # a forward declaration or an `{.importc.}` prototype has no `= body` block
+        return any(c.type == "block" for c in node.named_children)
+    if lang in ("matlab", "tcl"):
+        return True
     if lang == "crystal":
         return True  # an `abstract def` is a different node type: every method_def has a body
     if lang in ("apex", "shell"):

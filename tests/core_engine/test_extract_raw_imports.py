@@ -77,6 +77,14 @@ def test_a_lua_require_in_a_string_is_text_but_a_real_one_is_read():  # #10717
     assert _tokens("lua", src) == {"e.f", "g.h"}
 
 
+def test_a_haskell_import_in_a_string_is_text_but_a_real_one_is_read():  # #10717
+    src = (
+        'a = "import A"\nb = "x\\" import B"\nc = "\\\n\\import C"\nd = \'"\'\n'
+        'e\' = 1\n-- "unclosed import D\nf = {- " -} 2\nimport E\nimport qualified F.G as H\n'
+    )
+    assert _tokens("haskell", src) == {"E", "F.G"}
+
+
 def test_a_rust_use_in_a_string_is_text_but_a_real_one_is_read():  # #10717
     src = (
         'fn f() { let s = "use crate::a::run;"; let t = "x\\"; use crate::b::run;"; }\n'

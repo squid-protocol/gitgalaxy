@@ -1,5 +1,5 @@
 {
- "commit": "41e86d85f",
+ "commit": "090f5c405",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-18T08:33:38Z",
+  "as_of": "2026-12-18T08:39:31Z",
   "core": {
    "closed": 288,
    "open": 20,
@@ -1589,11 +1589,11 @@
    },
    {
     "estate": "dbb-mortgage-application",
-    "issue": "#5106",
-    "kind": "refused_by_design",
+    "issue": null,
+    "kind": "open",
     "level": "L1",
     "program": "epscsmrd",
-    "why": "LE condition handling and SOAP faults that no oracle can back"
+    "why": "an equivalence case that runs it"
    },
    {
     "estate": "example-health-apis",
@@ -2388,7 +2388,6 @@
      }
     },
     "stale": [
-     "dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epscsmrd.cbl",
      "dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epsmpmt.cbl",
      "zecs/Source/ZECS002.asm"
     ]

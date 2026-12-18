@@ -19,6 +19,14 @@ import family_validity_chart as fvc  # noqa: E402
 
 # (language, source, declarations). Each zero row is an exclusion the reading states.
 CASES = [
+    ("matlab", "classdef A < handle\n  methods\n    function f(o)\n    end\n  end\nend\n", 1),
+    ("matlab", "function y = top(a)\n  y = a;\nend\n", 0),
+    (
+        "nim",
+        "type\n  Foo = object\n    x: int\n  Bar* = ref object of Foo\n  Color = enum red, green\n  T = tuple[a: int]\n",
+        4,
+    ),
+    ("nim", "type\n  Alias = int\n  Seq = seq[int]\nproc f() = discard\n", 0),
     ("c", "struct A { int x; };", 1),
     ("c", "union U { int a; }; enum E { X };", 2),
     ("c", "typedef struct { int a; } Name; typedef enum { Y } Kind;", 2),
@@ -231,3 +239,9 @@ def test_the_traced_swift_and_ruby_surpluses_are_the_engines_deliberate_forms():
     assert ruby.search("  class << self\n")
     assert fod.count_declarations("extension Array { func h() {} }", "swift") == 0
     assert fod.count_declarations("class << self\nend\n", "ruby") == 0
+
+
+def test_groovy_and_tcl_have_no_class_oracle():
+    """Groovy's pack grammar parses only generic commands (a class is a `command`), Tcl has no type declaration."""
+    assert "groovy" not in fod.LANGUAGES
+    assert "tcl" not in fod.LANGUAGES

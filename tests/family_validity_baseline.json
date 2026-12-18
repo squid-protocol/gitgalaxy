@@ -1643,6 +1643,54 @@
     "status": "ok"
    }
   },
+  "matlab": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 28,
+    "n_family": 1,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 28,
+    "n_family": 89,
+    "n_oracle": 89,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "nim": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 53,
+    "n_oracle": 50,
+    "pinned": true,
+    "precision": 0.943,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 908,
+    "n_oracle": 684,
+    "pinned": true,
+    "precision": 0.753,
+    "recall": 1.0,
+    "status": "over-counts",
+    "unit": "declarations"
+   }
+  },
   "objective-c": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
@@ -2982,6 +3030,19 @@
     "precision": 0.896,
     "recall": 0.977,
     "status": "ok"
+   }
+  },
+  "tcl": {
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 32,
+    "n_family": 394,
+    "n_oracle": 369,
+    "pinned": true,
+    "precision": 0.937,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    }
   },
   "typescript": {

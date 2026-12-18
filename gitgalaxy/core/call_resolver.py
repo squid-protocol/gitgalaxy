@@ -2714,6 +2714,9 @@ def _resolve_one(
         if caller.lang == "cpp" and (qualifier == "std" or qualifier.startswith("std.")):
             return "none", None  # C++ standard library (`std::move`, `std::chrono::...`), never a repo function
 
+    if qualifier == VARIABLE_QUALIFIER and caller.lang == "objective-c":
+        return "none", None  # #10712: `o.f(` / `o->f(` calls what a struct field holds, never the C function `f`
+
     if caller.lang == "objective-c":
         # #5639: a send's receiver is recorded as its qualifier, but objc methods carry no owner here, so
         # the receiver (`self`, an ivar) cannot narrow a lookup; resolved by selector name, as before.

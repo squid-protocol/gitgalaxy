@@ -3552,9 +3552,6 @@
       "objective-c/godot_ios/main_ios.mm": [
         "fcall:objective-c/godot_ios/os_ios.mm",
         "import:cpp/godot/main.h"
-      ],
-      "objective-c/godot_ios/os_ios.mm": [
-        "fcall:objective-c/godot_ios/display_server_ios.mm"
       ]
     },
     "objective-c/tensorflow_lite_objc": {

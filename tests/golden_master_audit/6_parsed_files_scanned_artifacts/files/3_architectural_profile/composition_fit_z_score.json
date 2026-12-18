@@ -664,7 +664,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COMEN01.CPY": 0.061,
       "cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl": 0.855,
       "cobol/aws-mainframe-modernization-carddemo/COMEN02Y.cpy": -0.401,
-      "cobol/aws-mainframe-modernization-carddemo/CORPT00.CPY": -0.067,
+      "cobol/aws-mainframe-modernization-carddemo/CORPT00.CPY": -0.036,
       "cobol/aws-mainframe-modernization-carddemo/CORPT00C.cbl": 1.054,
       "cobol/aws-mainframe-modernization-carddemo/COSGN00.CPY": -0.259,
       "cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl": 1.381,
@@ -3168,9 +3168,9 @@
     },
     "objective-c/godot_ios": {
       "objective-c/godot_ios/LICENSE.txt": 0.0,
-      "objective-c/godot_ios/device_metrics.mm": -0.366,
+      "objective-c/godot_ios/device_metrics.mm": -0.463,
       "objective-c/godot_ios/display_layer_ios.mm": -1.353,
-      "objective-c/godot_ios/display_server_ios.mm": 0.121,
+      "objective-c/godot_ios/display_server_ios.mm": -0.064,
       "objective-c/godot_ios/godot_view_ios.mm": 1.679,
       "objective-c/godot_ios/main_ios.mm": 2.886,
       "objective-c/godot_ios/os_ios.mm": 2.021

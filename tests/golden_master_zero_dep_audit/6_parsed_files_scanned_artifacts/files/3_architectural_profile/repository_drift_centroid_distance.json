@@ -3173,7 +3173,7 @@
       "objective-c/godot_ios/display_server_ios.mm": 6.464,
       "objective-c/godot_ios/godot_view_ios.mm": 6.097,
       "objective-c/godot_ios/main_ios.mm": 5.647,
-      "objective-c/godot_ios/os_ios.mm": 6.6
+      "objective-c/godot_ios/os_ios.mm": 6.641
     },
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": 3.076,

@@ -39,6 +39,9 @@
  * Nested conditions (#11114, L8; Programming Guide, "Nested conditions"): a CEESGL inside a handler is handled by the queues
  *   from that handler's frame down, most recently registered first, and the handler that signalled goes on after it; the
  *   suspended condition's resume cursor is kept. Assumed: the depth limit is DEPTHCONDLMT's IBM-supplied default (10).
+ * Registering inside a handler (#11114, L8; "recursion is allowed if a handler is registered within a handler"): the handler is an
+ *   activation, so CEEHDLR / CEEHDLU there act on its own frame: a registration is live for nested conditions while the
+ *   handler runs and goes with its frame; CEEHDLU finds only its own frame's registrations (CEE07S otherwise).
  * Resume cursor (#11114, L8): CEE3SRP gives a token for the point after the call (COBOL: SERVICE LABEL; a per-frame serial,
  *   freed with the frame); CEEMRCE, called from a handler, moves the resume cursor to it (CEE07V, sev 2 msg 255, for a
  *   token CEE3SRP never gave), and the handler's result 10 resumes there: gg_le_resume_point() names it. Assumed: the
@@ -47,7 +50,7 @@
  *   resumed at, CEE3SRP inside a handler or with an omitted token, more than 64 live points.
  * Refused by name (exit 98, "... not modelled"): no frame source; an omitted fc on a service that does not succeed
  *   (IBM: the condition is then signalled); result code 60 (fix-up and resume) and any
- *   other value outside 10 / 20 / 21 / 30 / 31 / 32; more than 64 promote-and-restart responses in one CEESGL; a handler (un)registered inside a handler; more than 10 nested conditions; T_I_U (severity 4, or an
+ *   other value outside 10 / 20 / 21 / 30 / 31 / 32; more than 64 promote-and-restart responses in one CEESGL; more than 10 nested conditions; T_I_U (severity 4, or an
  *   unhandled severity 2 / 3 with no fc: the thread terminates); a case-1 token whose two severities disagree.
  */
 #include <stdio.h>
@@ -145,7 +148,6 @@ static int live(const char *service, void **chain) {
 
 int CEEHDLR(unsigned char *routine, unsigned char *tok, unsigned char *fc) {
     void *chain[GG_LE_MAX];
-    if (dispatching) refuse("CEEHDLR", "registering a handler inside a handler");
     live("CEEHDLR", chain);
     gg_le_handler fn = NULL;
     if (routine) memcpy(&fn, routine, sizeof fn);
@@ -169,7 +171,6 @@ int CEEHDLR(unsigned char *routine, unsigned char *tok, unsigned char *fc) {
 
 int CEEHDLU(unsigned char *routine, unsigned char *fc) {
     void *chain[GG_LE_MAX];
-    if (dispatching) refuse("CEEHDLU", "unregistering a handler inside a handler");
     live("CEEHDLU", chain);
     gg_le_handler fn = NULL;
     if (routine) memcpy(&fn, routine, sizeof fn);
@@ -230,7 +231,7 @@ static int sgl_body(unsigned char *cond, unsigned char *fc, int nested) {
         do {
             again = 0;
             for (int i = nregs - 1; i >= 0; i--) {
-                if (regs[i].frame != chain[f]) continue;
+                if (i >= nregs || regs[i].frame != chain[f]) continue; /* a handler may have changed the queue (only above i) */
                 unsigned char ctok[12], tok[8], newc[12], rc[4];
                 int result = 20; /* IBM: percolate when the handler sets no result_code */
                 memcpy(ctok, cur, 12);

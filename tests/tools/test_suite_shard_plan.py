@@ -582,5 +582,6 @@ def test_a_windows_leg_measured_slow_at_four_parts_gets_a_fifth(durations, py):
     """#10961: 4 parts walled 17-31 min under a 32 min ceiling cap; the planner splits further instead of stalling."""
     hist = plan.leg_walls(_runs("windows-latest", py, 4, [31.0, 28.0, 26.0]))
     got = _leg(plan.gate_plan(durations, history=hist), "windows-latest", py)
-    assert got["splits"] == 5 and got["step_timeout"] == got["timeout"] - plan.STEP_MARGIN_MIN
+    # the fifth is the floor; a heavier .test_durations (CI's) may need the sixth (#11392)
+    assert 5 <= got["splits"] <= plan.GATE_MAX_PARTS and got["step_timeout"] == got["timeout"] - plan.STEP_MARGIN_MIN
     assert got["timeout"] <= plan.GATE_TIMEOUT_CEILING

@@ -77,6 +77,14 @@ def test_a_lua_require_in_a_string_is_text_but_a_real_one_is_read():  # #10717
     assert _tokens("lua", src) == {"e.f", "g.h"}
 
 
+def test_a_haskell_import_in_a_string_is_text_but_a_real_one_is_read():  # #10717
+    src = (
+        'a = "import A"\nb = "x\\" import B"\nc = "\\\n\\import C"\nd = \'"\'\n'
+        'e\' = 1\n-- "unclosed import D\nf = {- " -} 2\nimport E\nimport qualified F.G as H\n'
+    )
+    assert _tokens("haskell", src) == {"E", "F.G"}
+
+
 def test_a_rust_use_in_a_string_is_text_but_a_real_one_is_read():  # #10717
     src = (
         'fn f() { let s = "use crate::a::run;"; let t = "x\\"; use crate::b::run;"; }\n'
@@ -102,3 +110,8 @@ def test_a_scala_import_in_a_string_is_text_but_a_real_one_is_read():  # #10717
 def test_a_perl_use_in_a_string_is_text_but_a_real_one_is_read():  # #10717
     src = 'my $s = "use Foo::A;"; my $t = \'require Foo::B;\'; my $u = "a\\" use Foo::C;";\nuse Foo::D;\nrequire Foo::E;\n'
     assert _tokens("perl", src) == {"Foo::D", "Foo::E"}
+
+
+def test_a_tcl_package_require_in_a_set_value_is_text_but_a_script_body_is_read():  # #10717
+    src = "set text {package require a}\nif {1} {package require b}\nset x {y}; package require c\nvariable v {source d.tcl}\n"
+    assert _tokens("tcl", src) == {"b", "c"}

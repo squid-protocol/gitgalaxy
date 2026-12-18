@@ -365,6 +365,8 @@ DEFINITION: dict[str, Any] = {
     # inside a file whose path/stem may differ from the package name (e.g. `nameserv::auto` in `nns_auto.tcl`).
     "imports_may_name_declaration": True,
     "imports_declaration_is_flat": True,
+    # #10717: `set text {package require x}` holds data: a brace opened as the value of set/variable/lappend is text.
+    "import_skip_after": r"\b(?:set|variable|lappend)[ \t]+\S{1,200}[ \t]+\Z",
     "import_target_langs": frozenset({"tcl"}),
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm

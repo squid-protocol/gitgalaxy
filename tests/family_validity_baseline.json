@@ -538,6 +538,78 @@
     "status": "ok"
    }
   },
+  "elixir": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 33,
+    "n_family": 55,
+    "n_oracle": 46,
+    "pinned": true,
+    "precision": 0.836,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 33,
+    "n_family": 1058,
+    "n_oracle": 969,
+    "pinned": true,
+    "precision": 0.916,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "erlang": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 28,
+    "n_family": 52,
+    "n_oracle": 52,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 28,
+    "n_family": 980,
+    "n_oracle": 1048,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.935,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "fsharp": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 22,
+    "n_family": 86,
+    "n_oracle": 83,
+    "pinned": true,
+    "precision": 0.965,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 22,
+    "n_family": 271,
+    "n_oracle": 271,
+    "pinned": true,
+    "precision": 0.97,
+    "recall": 0.97,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "go": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -700,6 +772,30 @@
     "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
+   }
+  },
+  "haskell": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 41,
+    "n_family": 80,
+    "n_oracle": 81,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.988,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 41,
+    "n_family": 829,
+    "n_oracle": 1253,
+    "pinned": true,
+    "precision": 0.934,
+    "recall": 0.618,
+    "status": "misses",
+    "unit": "declarations"
    }
   },
   "hlasm": {
@@ -1494,6 +1590,54 @@
     "n_oracle": 528,
     "pinned": true,
     "precision": 0.804,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "ocaml": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 18,
+    "n_family": 399,
+    "n_oracle": 402,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.993,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 18,
+    "n_family": 145,
+    "n_oracle": 283,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.512,
+    "status": "misses",
+    "unit": "declarations"
+   }
+  },
+  "perl": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 22,
+    "n_family": 20,
+    "n_oracle": 19,
+    "pinned": true,
+    "precision": 0.95,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 22,
+    "n_family": 966,
+    "n_oracle": 888,
+    "pinned": true,
+    "precision": 0.919,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -2895,6 +3039,30 @@
     "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
+   }
+  },
+  "zig": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 37,
+    "n_family": 817,
+    "n_oracle": 800,
+    "pinned": true,
+    "precision": 0.973,
+    "recall": 0.994,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 37,
+    "n_family": 3539,
+    "n_oracle": 2909,
+    "pinned": true,
+    "precision": 0.822,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    }
   }
  },

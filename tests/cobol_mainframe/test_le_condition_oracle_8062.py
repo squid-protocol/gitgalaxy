@@ -2,7 +2,7 @@
 
 The model is driven from a C driver standing in for GnuCOBOL (a PROCEDURE-POINTER's bytes hold the entry address;
 the driver states the live stack frames). What is pinned: every outcome IBM documents for CEEHDLR / CEEHDLU / CEESGL
-and the handler result codes 10 / 20 / 21 (each byte of the feedback token), the stated assumptions of L8, and that
+and the handler result codes 10 / 20 / 21 / 30 / 31 / 32 (each byte of the feedback token), the stated assumptions of L8, and that
 everything else is refused by name (exit 98, "... not modelled"), never answered. What z/OS does is not observed."""
 
 from __future__ import annotations
@@ -35,7 +35,12 @@ static int frames(void **chain, int max) { for (int i = 0; i < depth && i < max;
 static void in_b(void) { live[0] = &B; live[1] = &A; depth = 2; }
 static void in_a(void) { live[0] = &A; depth = 1; }
 
+static void cond(unsigned char *, int, int);
 static int answer[8];                 /* the result_code each handler sets; 0 = leaves the preset value */
+static int second[8];                 /* sM=N: from its second call on, handler M answers N instead */
+static int newmode[8];                /* nM=<sev>: handler M sets new_condition to a USR condition of that severity; nM=i: to an IBM (PL/I) one */
+static int calls[8];
+static int nest[8];                   /* gM=<sev>: handler M, on its first call, signals a nested USR condition of that severity */
 static void hex(const char *tag, const unsigned char *b, int n) {
     printf("%s=", tag);
     for (int i = 0; i < n; i++) printf("%02X", b[i]);
@@ -45,9 +50,15 @@ static int run(int id, unsigned char *c, unsigned char *t, unsigned char *rc, un
     int got; memcpy(&got, rc, 4);
     printf("h%d preset=%d token=%02X%02X%02X%02X\n", id, got, t[0], t[1], t[2], t[3]);
     hex("ctok", c, 12);
-    if (answer[id]) memcpy(rc, &answer[id], 4);
+    if (++calls[id] == 1 && nest[id]) {
+        unsigned char n[12], nf[12]; cond(n, nest[id] - 1, 60 + id);
+        CEESGL(n, NULL, nf); hex("nfc", nf, 12);
+    }
+    int ans = (calls[id] > 1 && second[id]) ? second[id] : answer[id];
+    if (ans) memcpy(rc, &ans, 4);
+    if (newmode[id] > 0) cond(nc, newmode[id] - 1, 40 + id);
+    if (newmode[id] < 0) { cond(nc, 1, 40 + id); nc[5] = 0xC9; nc[6] = 0xC2; nc[7] = 0xD4; }
     if (answer[id] == 77) { unsigned char fc[12]; CEESGL(c, NULL, fc); }
-    (void)nc;
     return 0;
 }
 #define H(n) static int h##n(unsigned char *c, unsigned char *t, unsigned char *r, unsigned char *x) { return run(n, c, t, r, x); }
@@ -64,7 +75,13 @@ static void cond(unsigned char *c, int sev, int msg) {   /* a user condition: ca
 int main(int argc, char **argv) {
     hp f1 = h1, f2 = h2, f3 = h3;
     memcpy(P1, &f1, sizeof f1); memcpy(P2, &f2, sizeof f2); memcpy(P3, &f3, sizeof f3); memset(NUL, 0, sizeof NUL);
-    for (int i = 2; i < argc; i++) sscanf(argv[i], "h%*d=%d", &answer[argv[i][1] - '0']);
+    for (int i = 2; i < argc; i++) {
+        int id = argv[i][1] - '0';
+        if (argv[i][0] == 'h') sscanf(argv[i], "h%*d=%d", &answer[id]);
+        if (argv[i][0] == 's') sscanf(argv[i], "s%*d=%d", &second[id]);
+        if (argv[i][0] == 'g') nest[id] = argv[i][3] - '0' + 1;
+        if (argv[i][0] == 'n') newmode[id] = argv[i][3] == 'i' ? -1 : argv[i][3] - '0' + 1;
+    }
     const char *s = argv[1];
     unsigned char c[12];
     if (strcmp(s, "no-frames") != 0) gg_le_set_frames(frames);
@@ -225,14 +242,80 @@ def test_termination_imminent_is_refused(driver, args):
     _refused(driver, *args, why="T_I_U")
 
 
-@pytest.mark.parametrize("code", ["30", "31", "32", "60", "11", "-1"])
-def test_promote_fixup_and_unknown_result_codes_are_refused(driver, code):
+@pytest.mark.parametrize("code", ["60", "11", "33", "-1"])
+def test_fixup_and_unknown_result_codes_are_refused(driver, code):
     out = _refused(driver, "signal", f"h2={code}", why=f"result_code {code}")
     assert [ln.split()[0] for ln in out if ln.startswith("h")] == ["h2"]
 
 
-def test_a_condition_signalled_inside_a_handler_is_refused(driver):
-    _refused(driver, "nested", "h1=77", why="inside a handler")
+def _handlers(out):
+    return [ln.split()[0] for ln in out if ln.startswith("h")]
+
+
+def _ctoks(out):
+    return [ln[5:] for ln in out if ln.startswith("ctok=")]
+
+
+def _user(sev, msg):
+    """The test driver's own condition token: case 1, facility USR (ASCII), as `cond` builds it."""
+    return f"00{sev:02X}{msg:04X}{0x40 | (sev << 3):02X}555352" + "00" * 4
+
+
+def test_30_promotes_to_the_next_handler_and_passes_the_new_condition_on(driver):
+    """Table 40: 30 is 20 (the next handler) with new_condition as the condition (assumed: it is the next c_ctok)."""
+    rc, out, _ = _run(driver, "frames", "h3=30", "n3=2", "h1=10")
+    assert rc == 0 and _handlers(out) == ["h3", "h2", "h1"] and out[-1] == f"fc={CEE000}"
+    assert _ctoks(out) == [_user(2, 9), _user(2, 43), _user(2, 43)]  # the signalled one, then h3's promotion, to both
+
+
+def test_31_promotes_to_the_frame_before_and_skips_the_rest_of_the_frame(driver):
+    rc, out, _ = _run(driver, "frames", "h3=31", "n3=1", "h1=10")
+    assert rc == 0 and _handlers(out) == ["h3", "h1"]  # h2 skipped, as with 21
+    assert _ctoks(out) == [_user(2, 9), _user(1, 43)]
+
+
+def test_32_promotes_and_restarts_at_the_first_handler_of_the_frame(driver):
+    rc, out, _ = _run(driver, "frames", "h3=32", "s3=10", "n3=1")
+    assert rc == 0 and _handlers(out) == ["h3", "h3"]  # restarted at h3, which then resumed
+    assert _ctoks(out) == [_user(2, 9), _user(1, 43)] and out[-1] == f"fc={CEE000}"
+    rc, out, _ = _run(driver, "frames", "h3=32", "s3=20", "n3=1", "h1=10")
+    assert rc == 0 and _handlers(out) == ["h3", "h3", "h2", "h1"]  # the second call percolates on as usual
+
+
+def test_a_promoted_condition_is_the_one_left_unhandled(driver):
+    """Assumed: after a promote the severity that decides the unhandled outcome is the promoted condition's."""
+    rc, out, _ = _run(driver, "signal", "h2=30", "n2=1")  # severity 3 promoted down to 1: CEE069, resumed
+    assert rc == 0 and out[-1] == f"fc={CEE069}"
+    _refused(driver, "signal", "h2=30", "n2=4", why="T_I_U")  # promoted up to 4: the thread would end
+
+
+def test_a_promote_without_a_new_condition_or_to_a_pl1_condition_is_invalid_and_refused(driver):
+    _refused(driver, "signal", "h2=30", why="no new condition token")
+    _refused(driver, "signal", "h2=31", why="no new condition token")
+    _refused(driver, "signal", "h2=32", why="no new condition token")
+    _refused(driver, "signal", "h2=30", "n2=i", why="IBM (PL/I) condition")
+
+
+def test_promote_and_restart_forever_is_refused_not_looped(driver):
+    _refused(driver, "frames", "h3=32", "n3=1", why="more than 64 promote-and-restart")
+
+
+def test_a_condition_signalled_inside_a_handler_is_handled_as_a_nested_condition(driver):
+    """Programming Guide, "Nested conditions": the nested one goes through the queues, then the handler goes on."""
+    orig, nested = _user(3, 9), _user(3, 62)
+    rc, out, _ = _run(driver, "signal", "g2=3", "h2=10")
+    assert rc == 0 and _handlers(out) == ["h2", "h2"]  # the nested condition reaches h2 again, which resumes it
+    assert _ctoks(out) == [orig, nested] and f"nfc={CEE000}" in out and out[-1] == f"fc={CEE000}"
+    rc, out, _ = _run(
+        driver, "signal", "g2=2"
+    )  # nobody resumes: the nested one is unhandled (CEE069), then the original
+    assert rc == 0 and _handlers(out) == ["h2", "h2", "h1", "h1"]
+    assert _ctoks(out) == [orig, _user(2, 62), _user(2, 62), orig]
+    assert f"nfc={CEE069}" in out and out[-1] == f"fc={CEE069}"
+
+
+def test_nested_conditions_end_at_the_depthcondlmt_default_of_ten(driver):
+    _refused(driver, "nested", "h1=77", why="more than 10 nested conditions")
 
 
 def test_a_case1_token_whose_severities_differ_is_refused(driver):

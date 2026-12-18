@@ -36,6 +36,9 @@
  *   zero, the L7 layout); ERRCOUNT is its default 0 (unlimited), so the error count never ends the enclave; of two
  *   registrations of one routine, CEEHDLU removes the later. The result_code is a 4-byte binary item in either byte
  *   order (GnuCOBOL holds BINARY / COMP big-endian, COMP-5 native), read as the smaller of its two readings.
+ * Nested conditions (#11114, L8; Programming Guide, "Nested conditions"): a CEESGL inside a handler is handled by the queues
+ *   from that handler's frame down, most recently registered first, and the handler that signalled goes on after it; the
+ *   suspended condition's resume cursor is kept. Assumed: the depth limit is DEPTHCONDLMT's IBM-supplied default (10).
  * Resume cursor (#11114, L8): CEE3SRP gives a token for the point after the call (COBOL: SERVICE LABEL; a per-frame serial,
  *   freed with the frame); CEEMRCE, called from a handler, moves the resume cursor to it (CEE07V, sev 2 msg 255, for a
  *   token CEE3SRP never gave), and the handler's result 10 resumes there: gg_le_resume_point() names it. Assumed: the
@@ -43,8 +46,8 @@
  *   freed point (IBM: unpredictable), a point of an earlier frame (unwinding exit DSA routines), a moved cursor no handler
  *   resumed at, CEE3SRP inside a handler or with an omitted token, more than 64 live points.
  * Refused by name (exit 98, "... not modelled"): no frame source; an omitted fc on a service that does not succeed
- *   (IBM: the condition is then signalled); result codes 30 / 31 / 32 (promote) and 60 (fix-up and resume) and any
- *   other value; a condition signalled, or a handler (un)registered, inside a handler; T_I_U (severity 4, or an
+ *   (IBM: the condition is then signalled); result code 60 (fix-up and resume) and any
+ *   other value outside 10 / 20 / 21 / 30 / 31 / 32; more than 64 promote-and-restart responses in one CEESGL; a handler (un)registered inside a handler; more than 10 nested conditions; T_I_U (severity 4, or an
  *   unhandled severity 2 / 3 with no fc: the thread terminates); a case-1 token whose two severities disagree.
  */
 #include <stdio.h>
@@ -63,7 +66,7 @@ static struct reg {
     gg_le_handler fn;
     unsigned char token[8];
 } regs[GG_LE_MAX];
-static int nregs, dispatching;
+static int nregs, dispatching; /* dispatching: the handlers running now (condition handling depth) */
 /* Recovery points (CEE3SRP, #11114): the token is a serial that is never reused; a frame's points go with the frame. */
 static struct point {
     void *frame;
@@ -181,47 +184,97 @@ int CEEHDLU(unsigned char *routine, unsigned char *fc) {
     return 0;
 }
 
+/* A promote response's new_condition (Programming Guide, "User-written condition handler interface"): IBM calls a promote
+ * without a new condition token invalid, and a promotion to an IBM (PL/I) condition. Both are refused by name, as is a
+ * token the model cannot read (the checks CEESGL makes of its own cond_rep). */
+static void check_promoted(const unsigned char *c) {
+    static const unsigned char ibm[3] = {0xC9, 0xC2, 0xD4};
+    int zero = 1;
+    for (int k = 0; k < 12; k++) zero &= c[k] == 0;
+    if (zero) refuse("CEESGL", "a promote with no new condition token (IBM: invalid)");
+    if (memcmp(c + 5, ibm, 3) == 0) refuse("CEESGL", "promoting to an IBM (PL/I) condition (IBM: invalid)");
+    int sev = (c[4] >> 3) & 7;
+    if ((c[4] >> 6) == 1 && ((c[0] << 8) | c[1]) != sev) refuse("CEESGL", "a promoted case-1 token whose two severities differ");
+    if (sev > 4) refuse("CEESGL", "a promoted condition of severity above 4");
+}
+
+/* A condition signalled inside a handler is a nested condition (Programming Guide, "Nested conditions"): handling of the
+ * original is suspended, the most recently raised one is handled by the queues from the handler's frame down, and the
+ * handler that signalled goes on when it is handled. DEPTHCONDLMT is its IBM-supplied default, 10 (the initial condition
+ * plus nine nested): one more abends, which is refused. */
+#define GG_LE_DEPTHCONDLMT 10
+static int sgl_body(unsigned char *cond, unsigned char *fc, int nested);
 int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
-    void *chain[GG_LE_MAX];
     (void)qdata; /* placed in the ISI for CEEGQDT, which is not modelled */
-    if (dispatching) refuse("CEESGL", "a condition signalled inside a handler");
+    int nested = dispatching;
+    if (nested >= GG_LE_DEPTHCONDLMT) refuse("CEESGL", "more than 10 nested conditions (DEPTHCONDLMT, IBM default 10)");
+    unsigned scursor = cursor, slast = last_resume; /* the suspended condition's resume cursor is not the nested one's */
+    int r = sgl_body(cond, fc, nested);
+    if (nested) { cursor = scursor; last_resume = slast; }
+    return r;
+}
+
+static int sgl_body(unsigned char *cond, unsigned char *fc, int nested) {
+    void *chain[GG_LE_MAX];
     int n = live("CEESGL", chain);
     last_resume = cursor = 0;
     if (!cond) refuse("CEESGL", "an omitted cond_rep");
     int sev = (cond[4] >> 3) & 7, kase = cond[4] >> 6;
     if (kase == 1 && ((cond[0] << 8) | cond[1]) != sev) refuse("CEESGL", "a case-1 token whose two severities differ");
     if (sev > 4) refuse("CEESGL", "a severity above 4");
+    unsigned char cur[12]; /* the condition the handlers are given: cond, then what a handler promoted it to */
+    int restarts = 0;
+    memcpy(cur, cond, 12);
     for (int f = 0; f < n; f++) {
-        for (int i = nregs - 1; i >= 0; i--) {
-            if (regs[i].frame != chain[f]) continue;
-            unsigned char ctok[12], tok[8], newc[12], rc[4];
-            int result = 20; /* IBM: percolate when the handler sets no result_code */
-            memcpy(ctok, cond, 12);
-            memcpy(tok, regs[i].token, sizeof tok);
-            memset(newc, 0, sizeof newc);
-            memcpy(rc, &result, 4);
-            dispatching = 1;
-            if (handler_hook) handler_hook(4);
-            regs[i].fn(ctok, tok, rc, newc);
-            dispatching = 0;
-            result = handler_result(rc);
-            if (result == 10) { /* resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it */
-                if (cursor) {
-                    int here = 0;
-                    for (int k = 0; k < npoints; k++) here |= points[k].serial == cursor && points[k].frame == chain[0];
-                    if (!here) refuse("CEESGL", "resuming at a recovery point of an earlier stack frame");
+        int again;
+        do {
+            again = 0;
+            for (int i = nregs - 1; i >= 0; i--) {
+                if (regs[i].frame != chain[f]) continue;
+                unsigned char ctok[12], tok[8], newc[12], rc[4];
+                int result = 20; /* IBM: percolate when the handler sets no result_code */
+                memcpy(ctok, cur, 12);
+                memcpy(tok, regs[i].token, sizeof tok);
+                memset(newc, 0, sizeof newc);
+                memcpy(rc, &result, 4);
+                dispatching++;
+                if (handler_hook) handler_hook(4);
+                regs[i].fn(ctok, tok, rc, newc);
+                dispatching--;
+                result = handler_result(rc);
+                if (result == 10) { /* resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it */
+                    if (nested && cursor) refuse("CEESGL", "a nested condition resumed at a moved resume cursor");
+                    if (cursor) {
+                        int here = 0;
+                        for (int k = 0; k < npoints; k++) here |= points[k].serial == cursor && points[k].frame == chain[0];
+                        if (!here) refuse("CEESGL", "resuming at a recovery point of an earlier stack frame");
+                    }
+                    last_resume = cursor;
+                    feedback("CEESGL", fc, 0, 0);
+                    return 0;
                 }
-                last_resume = cursor;
-                feedback("CEESGL", fc, 0, 0);
-                return 0;
+                if (result == 21) break; /* the first handler of the frame before */
+                if (result >= 30 && result <= 32) { /* promote: 30 the next handler, 31 the frame before, 32 restart this frame */
+                    check_promoted(newc);
+                    memcpy(cur, newc, 12);
+                    sev = (cur[4] >> 3) & 7;
+                    if (result == 31) break;
+                    if (result == 32) {
+                        if (++restarts > GG_LE_MAX) refuse("CEESGL", "more than 64 promote-and-restart responses");
+                        again = 1;
+                        break;
+                    }
+                    continue;
+                }
+                if (result == 60) /* Table 40: only for a condition that allows it (Table 41: a math routine or arithmetic exception) */
+                    refuse("CEESGL", "handler result_code 60 (fix-up and resume: no condition this model raises allows it)");
+                if (result != 20) {
+                    char what[96];
+                    snprintf(what, sizeof what, "handler result_code %d (only 10, 20, 21, 30, 31 and 32 are)", result);
+                    refuse("CEESGL", what);
+                }
             }
-            if (result == 21) break; /* the first handler of the frame before */
-            if (result != 20) {
-                char what[96];
-                snprintf(what, sizeof what, "handler result_code %d (only 10, 20 and 21 are)", result);
-                refuse("CEESGL", what);
-            }
-        }
+        } while (again);
     }
     if (cursor) refuse("CEESGL", "a moved resume cursor that no handler resumed at");
     if (fc && sev <= 3) {

@@ -738,7 +738,7 @@ def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracl
     assert run.returncode == status, run.stdout + run.stderr
     oracle = run.stdout
     assert "dup 0001,0256" in oracle and "percolated 0000,0201" in oracle, oracle  # the model, not a no-op
-    refusal = f"handler result_code {last} (only 10, 20 and 21 are)"
+    refusal = f"handler result_code {last} (only 10, 20, 21, 30, 31 and 32 are)"
     assert oracle.endswith("previous 0000,0201\n") if last == 21 else refusal in run.stderr, oracle + run.stderr
 
     j = work / "j"

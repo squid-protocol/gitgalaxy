@@ -129,8 +129,8 @@ id = "CALL-C-004"
 kind = "call"
 title = "call through a function-pointer field"
 shape = "call:selector+dot+in-fn"
-status = "gap"
-issue = 10712
+status = "out-of-contract"
+why = "the callee is the value a struct field holds at run time; the contract has no data flow (calls_out C1). The `{ util }` initializer is drawn as the reference edge"
 expect = ["app/main.c:main -> app/util.c:util"]
 observed = ["app/main.c:main -> app/util.c:util [reference]"]
 [case.files]
@@ -143,8 +143,8 @@ id = "CALL-C-005"
 kind = "call"
 title = "call through a pointer to a struct"
 shape = "call:selector+arrow+in-fn"
-status = "gap"
-issue = 10712
+status = "out-of-contract"
+why = "the callee is the value a struct field holds at run time; the contract has no data flow (calls_out C1). The `{ util }` initializer is drawn as the reference edge"
 expect = ["app/main.c:main -> app/util.c:util"]
 observed = ["app/main.c:main -> app/util.c:util [reference]"]
 [case.files]
@@ -157,8 +157,8 @@ id = "CALL-C-006"
 kind = "call"
 title = "call through a dereferenced function pointer"
 shape = "call:other+in-fn"
-status = "gap"
-issue = 10712
+status = "out-of-contract"
+why = "the callee is the value a local function pointer holds at run time; the contract has no data flow (calls_out C1)"
 expect = ["app/main.c:main -> app/util.c:util"]
 observed = []
 [case.files]

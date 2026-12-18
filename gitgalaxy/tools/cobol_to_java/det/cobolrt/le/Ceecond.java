@@ -35,8 +35,11 @@ import java.util.function.Supplier;
  * a moved cursor no handler resumed at, CEE3SRP inside a handler or with an omitted token, more than 64 live points.
  *
  * Refused by name (UnsupportedOperationException "... is not modelled", exit 98 in the oracle): no frame source; an
- * omitted fc on a service that does not succeed; result codes 30 / 31 / 32 / 60 and any other than 10 / 20 / 21; a
- * condition signalled, or a handler (un)registered, inside a handler; T_I_U (severity 4, or an unhandled 2 / 3 with no
+ * omitted fc on a service that does not succeed; result code 60 and any other than 10 / 20 / 21 / 30 / 31 / 32; a
+ * promote with no new condition token or to an IBM (PL/I) condition (IBM: invalid); more than 64 promote-and-restart
+ * responses in one CEESGL; a
+ * condition nested more than 10 deep (DEPTHCONDLMT default), a nested one resumed at a moved cursor, or a handler
+ * (un)registered inside a handler (a CEESGL inside a handler is modelled: a nested condition); T_I_U (severity 4, or an unhandled 2 / 3 with no
  * fc); a case-1 token whose two severities differ; more than 64 registrations.
  *
  * A routine is a {@link Handler} (null: a null entry), a frame is any object, one per live activation, innermost first
@@ -61,6 +64,7 @@ public final class Ceecond {
     }
 
     private static final int MAX = 64;
+    private static final int DEPTHCONDLMT = 10; // IBM-supplied default (Programming Guide, "Nested conditions")
     private static final ThreadLocal<Deque<Object>> STACK = ThreadLocal.withInitial(ArrayDeque::new);
     private static final ThreadLocal<Ceecond> TASK = ThreadLocal.withInitial(() -> new Ceecond(() -> STACK.get().toArray()));
 
@@ -129,7 +133,7 @@ public final class Ceecond {
     private final Supplier<Object[]> frames;
     private final List<Reg> regs = new ArrayList<>();
     private final List<Point> points = new ArrayList<>();
-    private boolean dispatching;
+    private int dispatching; // the handlers running now: the condition handling depth
     private int nextSerial = 1;
     private int cursor; // the resume point CEEMRCE named (0: after the CEESGL)
     private int lastResume;
@@ -212,7 +216,7 @@ public final class Ceecond {
     }
 
     private void register(Handler routine, Field token, int width, Field fc) {
-        if (dispatching) {
+        if (dispatching > 0) {
             throw refusal("CEEHDLR", "registering a handler inside a handler");
         }
         Object[] chain = live("CEEHDLR");
@@ -239,7 +243,7 @@ public final class Ceecond {
     }
 
     public void hdlu(Handler routine, Field fc) {
-        if (dispatching) {
+        if (dispatching > 0) {
             throw refusal("CEEHDLU", "unregistering a handler inside a handler");
         }
         Object[] chain = live("CEEHDLU");
@@ -263,10 +267,30 @@ public final class Ceecond {
         sgl(cond, fc);
     }
 
+    /**
+     * A condition signalled inside a handler is a nested condition (Programming Guide, "Nested conditions"): handling
+     * of the original is suspended, the most recent one is handled by the queues from the handler's frame down, and the
+     * handler that signalled goes on when it is handled. Its resume cursor is kept. DEPTHCONDLMT is its IBM-supplied
+     * default, 10 (the initial condition plus nine nested); one more abends, which is refused.
+     */
     public void sgl(Field cond, Field fc) {
-        if (dispatching) {
-            throw refusal("CEESGL", "a condition signalled inside a handler");
+        boolean nested = dispatching > 0;
+        if (dispatching >= DEPTHCONDLMT) {
+            throw refusal("CEESGL", "more than 10 nested conditions (DEPTHCONDLMT, IBM default 10)");
         }
+        int savedCursor = cursor;
+        int savedResume = lastResume;
+        try {
+            signal(cond, fc, nested);
+        } finally {
+            if (nested) {
+                cursor = savedCursor;
+                lastResume = savedResume;
+            }
+        }
+    }
+
+    private void signal(Field cond, Field fc, boolean nested) {
         Object[] chain = live("CEESGL");
         lastResume = cursor = 0;
         if (cond == null) {
@@ -282,10 +306,11 @@ public final class Ceecond {
         if (sev > 4) {
             throw refusal("CEESGL", "a severity above 4");
         }
-        if (drive("CEESGL", chain, c)) {
+        if (drive("CEESGL", chain, c, nested)) {
             feedback("CEESGL", fc, 0, 0);
             return;
         }
+        sev = (c[4] >> 3) & 7; // a handler may have promoted the condition (30 / 31 / 32): it is the new one now
         if (cursor != 0) {
             throw refusal("CEESGL", "a moved resume cursor that no handler resumed at");
         }
@@ -299,43 +324,95 @@ public final class Ceecond {
         throw refusal("CEESGL", "an unhandled condition promoted to T_I_U (thread termination)");
     }
 
-    /** The handlers, the frame `chain` names first; true when one resumed (at {@code lastResume}). */
-    private boolean drive(String service, Object[] chain, byte[] c) {
+    /**
+     * The handlers, the frame `chain` names first; true when one resumed (at {@code lastResume}). A promote (30 / 31 /
+     * 32, Programming Guide Table 40) replaces `c` with the handler's new_condition: 30 goes on as 20, 31 as 21, 32
+     * restarts at the first handler of the same frame.
+     */
+    private boolean drive(String service, Object[] chain, byte[] c, boolean nested) {
+        int restarts = 0;
         for (Object frame : chain) {
-            for (int i = regs.size() - 1; i >= 0; i--) {
-                if (regs.get(i).frame != frame) {
-                    continue;
-                }
-                Reg r = regs.get(i);
-                int[] result = {20}; // IBM: percolate when the handler sets no result_code
-                dispatching = true;
-                try {
-                    r.fn.handle(c.clone(), r.token.clone(), result, new byte[12]);
-                } finally {
-                    dispatching = false;
-                }
-                if (result[0] == 10) { // resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it
-                    if (cursor != 0) {
-                        boolean here = false;
-                        for (Point p : points) {
-                            here |= p.serial == cursor && p.frame == chain[0];
-                        }
-                        if (!here) {
-                            throw refusal(service, "resuming at a recovery point of an earlier stack frame");
-                        }
+            boolean again;
+            do {
+                again = false;
+                for (int i = regs.size() - 1; i >= 0; i--) {
+                    if (regs.get(i).frame != frame) {
+                        continue;
                     }
-                    lastResume = cursor;
-                    return true;
+                    Reg r = regs.get(i);
+                    int[] result = {20}; // IBM: percolate when the handler sets no result_code
+                    byte[] newCondition = new byte[12];
+                    dispatching++;
+                    try {
+                        r.fn.handle(c.clone(), r.token.clone(), result, newCondition);
+                    } finally {
+                        dispatching--;
+                    }
+                    if (result[0] == 10) { // resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it
+                        if (nested && cursor != 0) {
+                            throw refusal(service, "a nested condition resumed at a moved resume cursor");
+                        }
+                        if (cursor != 0) {
+                            boolean here = false;
+                            for (Point p : points) {
+                                here |= p.serial == cursor && p.frame == chain[0];
+                            }
+                            if (!here) {
+                                throw refusal(service, "resuming at a recovery point of an earlier stack frame");
+                            }
+                        }
+                        lastResume = cursor;
+                        return true;
+                    }
+                    if (result[0] == 21) { // the first handler of the frame before
+                        break;
+                    }
+                    if (result[0] >= 30 && result[0] <= 32) {
+                        checkPromoted(service, newCondition);
+                        System.arraycopy(newCondition, 0, c, 0, 12);
+                        if (result[0] == 31) {
+                            break;
+                        }
+                        if (result[0] == 32) {
+                            if (++restarts > MAX) {
+                                throw refusal(service, "more than 64 promote-and-restart responses");
+                            }
+                            again = true;
+                            break;
+                        }
+                        continue;
+                    }
+                    if (result[0] == 60) { // Table 40: only for a condition that allows it (Table 41: math, arithmetic)
+                        throw refusal(service, "handler result_code 60 (fix-up and resume: no condition this model raises allows it)");
+                    }
+                    if (result[0] != 20) {
+                        throw refusal(service, "handler result_code " + result[0] + " (only 10, 20, 21, 30, 31 and 32 are)");
+                    }
                 }
-                if (result[0] == 21) { // the first handler of the frame before
-                    break;
-                }
-                if (result[0] != 20) {
-                    throw refusal(service, "handler result_code " + result[0] + " (only 10, 20 and 21 are)");
-                }
-            }
+            } while (again);
         }
         return false;
+    }
+
+    /** A promote's new_condition: IBM calls none, or one to an IBM (PL/I) condition, invalid; refused by name. */
+    private static void checkPromoted(String service, byte[] c) {
+        boolean zero = true;
+        for (byte b : c) {
+            zero &= b == 0;
+        }
+        if (zero) {
+            throw refusal(service, "a promote with no new condition token (IBM: invalid)");
+        }
+        if ((c[5] & 0xFF) == 0xC9 && (c[6] & 0xFF) == 0xC2 && (c[7] & 0xFF) == 0xD4) {
+            throw refusal(service, "promoting to an IBM (PL/I) condition (IBM: invalid)");
+        }
+        int sev = (c[4] >> 3) & 7;
+        if (((c[4] & 0xFF) >> 6) == 1 && (((c[0] & 0xFF) << 8) | (c[1] & 0xFF)) != sev) {
+            throw refusal(service, "a promoted case-1 token whose two severities differ");
+        }
+        if (sev > 4) {
+            throw refusal(service, "a promoted condition of severity above 4");
+        }
     }
 
     /**
@@ -351,14 +428,14 @@ public final class Ceecond {
             return;
         }
         String service = currency ? "FUNCTION NUMVAL-C" : "FUNCTION NUMVAL";
-        if (dispatching) {
+        if (dispatching > 0) {
             throw refusal(service, "an invalid argument inside a handler");
         }
         // severity 3, message 151, case 1. The facility is in the program's record charset, so a handler's
         // `FACILITY = 'IGZ'` is true as on z/OS (register L8); CEENCOD's tokens carry it in EBCDIC
         byte[] c = {0, 3, 0, (byte) 151, 0x59, 0, 0, 0, 0, 0, 0, 0};
         System.arraycopy("IGZ".getBytes(cs), 0, c, 5, 3);
-        if (!drive(service, live(service), c)) {
+        if (!drive(service, live(service), c, false)) {
             throw refusal(service, "an unhandled invalid argument (LE ends the thread)");
         }
         if (cursor == 0) {
@@ -369,7 +446,7 @@ public final class Ceecond {
     // [rule RT-LE-CONDITION-HANDLING] (the resume-cursor pair, #11114)
     /** CEE3SRP (Programming Reference, "CEE3SRP--Set resume point"): `token` (INT4, output) names the point after the call, here a serial in 4 big-endian bytes. */
     public void srp(Field token, Field fc) {
-        if (dispatching) {
+        if (dispatching > 0) {
             throw refusal("CEE3SRP", "setting a resume point inside a handler");
         }
         Object[] chain = live("CEE3SRP");
@@ -397,7 +474,7 @@ public final class Ceecond {
      */
     public void mrce(Field token, Field fc) {
         live("CEEMRCE");
-        if (!dispatching) {
+        if (dispatching == 0) {
             throw refusal("CEEMRCE", "a call outside a condition handler");
         }
         if (token == null) {

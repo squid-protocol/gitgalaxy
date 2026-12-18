@@ -13,8 +13,8 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) (24.5% of its calls, score 0.026)
 - calls: #10708: CALL-ZIG-016, CALL-ZIG-017 (`call:selector+in-test`, `call:name`) (8.8% of its calls, score 0.026)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) (24.5% of its calls, score 0.026)
 - calls: #10712: CALL-ZIG-020, CALL-ZIG-021 (`call:builtin+in-function`, `call:at-call+in-function`) (6.3% of its calls, score 0.019)
 - calls: #10710: CALL-ZIG-008 (`call:chained+in-function`) (5.3% of its calls, score 0.016)
 - imports: #10715: IMP-ZIG-012 (`import:cinclude`) (0.9% of its imports, score 0.003)

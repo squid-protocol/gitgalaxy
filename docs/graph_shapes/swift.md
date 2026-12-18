@@ -15,7 +15,7 @@
 
 - calls: #10709: CALL-SW-007 (`call:name+in-method+trailing-closure`) (2.1% of its calls, score 0.015)
 - calls: #10708: CALL-SW-024 (`call:implicit-member`) (1.5% of its calls, score 0.011)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+in-accessor`, `call:selector` and 2 more) (12.4% of its calls, score 0.008)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+in-accessor`, `call:selector` and 2 more) (12.4% of its calls, score 0.007)
 - calls: #10707: CALL-SW-003 (`call:super+in-method`) (0.4% of its calls, score 0.003)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:import+attribute+kind`) (0.7% of its imports, score 0.000)
 

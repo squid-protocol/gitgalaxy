@@ -5,12 +5,30 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "carddemo-codate01",
  "survivors": [
+  {
+   "id": "f69989ff53",
+   "op": "LIT",
+   "line": 48,
+   "before": "\"AAAAAAAAAAAwMDAwMDAwMDAwMDAwMDAw\"));",
+   "after": "\"XAAAAAAAAAAwMDAwMDAwMDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "image byte 0 of WS-CICS-RESP-CDS lies in no item the program names, so no statement can read it",
+   "tried": [
+    "inert-image",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
   {
    "id": "79be003c35",
    "op": "LIT",
@@ -60,6 +78,146 @@
    ]
   },
   {
+   "id": "ca578b28db",
+   "op": "CON",
+   "line": 188,
+   "before": "private final Field f219_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f219_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "EIBTASKN's byte window is dead: the facts pass finds no reachable statement or runtime read of it (solver-unobservable)",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea",
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f47ee040e3",
+   "op": "CON",
+   "line": 192,
+   "before": "private final Field f245_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f245_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBRESP2 (bytes 80..83 of the EIB block) is only stored into and no item that is read shares those bytes",
+   "tried": [
+    "eib-resp-unread",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "b4b3866d78",
+   "op": "DEL",
+   "line": 372,
+   "before": "System.arraycopy(IMAGE_s_MQ_CONSTANTS, 0, s_MQ_CONSTANTS.bytes, 0, IMAGE_s_MQ_CONSTANTS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_MQ_CONSTANTS, 0, s_MQ_CONSTANTS.bytes, 0, IMAGE_s_MQ_CONSTANTS.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of the MQ-CONSTANTS items follows a top-level store of it, so the changed initial literal byte is never read",
+   "tried": [
+    "inert-image",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "40e87043ac",
+   "op": "DEL",
+   "line": 374,
+   "before": "System.arraycopy(IMAGE_s_QUEUE_INFO, 0, s_QUEUE_INFO.bytes, 0, IMAGE_s_QUEUE_INFO.length);",
+   "after": "/* System.arraycopy(IMAGE_s_QUEUE_INFO, 0, s_QUEUE_INFO.bytes, 0, IMAGE_s_QUEUE_INFO.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of QUEUE-INFO's items follows a top-level store of it in its own paragraph, so the initial image literal is overwritten before any read",
+   "tried": [
+    "inert-image",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "9d75ae6e1e",
+   "op": "LIT",
+   "line": 386,
+   "before": "f3_WS_ERR_QUEUE_STS = \"N\";",
+   "after": "f3_WS_ERR_QUEUE_STS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-ERR-QUEUE-STS is read only through its 88-level test = 'Y', and it is set to 'Y' at the open (line 194); the initial 'N' and the mutant 'X' both fail that test alike",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "b1a96239e7",
+   "op": "LIT",
+   "line": 387,
+   "before": "f4_WS_REPLY_QUEUE_STS = \"N\";",
+   "after": "f4_WS_REPLY_QUEUE_STS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-REPLY-QUEUE-STS is read only through its 88-level test = 'Y', and it is set to 'Y' at the open (line 263); the initial 'N' and the mutant 'X' both fail that test alike",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "9e995b0ccf",
+   "op": "LIT",
+   "line": 391,
+   "before": "f15_MQ_QUEUE_REPLY = \"                                                \";",
+   "after": "f15_MQ_QUEUE_REPLY = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "MQ-QUEUE-REPLY is written at COBOL line 315 and read at line 320, after the write; its initial value is never read",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "68e6939aac",
+   "op": "LIT",
+   "line": 392,
+   "before": "f24_MQ_CORRELID = \"                        \";",
+   "after": "f24_MQ_CORRELID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "MQ-CORRELID gets MOVE SPACES at line 287 and is written at 314 before the read at 319; its initial value is never read",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
    "id": "5c7f643afe",
    "op": "DEL",
    "line": 395,
@@ -68,6 +226,60 @@
    "verdict": "equivalent",
    "reason": "every read of f102_MQRC_HOBJ_ERROR follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "a33eb8b17f",
+   "op": "DEL",
+   "line": 399,
+   "before": "f98_MQCC_WARNING = 1L;",
+   "after": "/* f98_MQCC_WARNING = 1L; */",
+   "verdict": "equivalent",
+   "reason": "MQCC-WARNING is stored at the top level before every read of it; the initial literal never reaches a read",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea",
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7e2c9c0c70",
+   "op": "DEL",
+   "line": 409,
+   "before": "f108_MQRC_INT_ATTR_COUNT_ERROR = 2021L;",
+   "after": "/* f108_MQRC_INT_ATTR_COUNT_ERROR = 2021L; */",
+   "verdict": "equivalent",
+   "reason": "MQRC-INT-ATTR-COUNT-ERROR is stored at the top level before every read of it; the initial literal never reaches a read",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea",
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "b2d41fd85c",
+   "op": "DEL",
+   "line": 445,
+   "before": "f144_MQMO_MATCH_CORREL_ID = 2L;",
+   "after": "/* f144_MQMO_MATCH_CORREL_ID = 2L; */",
+   "verdict": "equivalent",
+   "reason": "MQMO-MATCH-CORREL-ID is stored at the top level before every read of it; the initial literal never reaches a read",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea",
     "store-dominates-read"
    ]
   },
@@ -156,6 +368,24 @@
    ]
   },
   {
+   "id": "6eace8404f",
+   "op": "DEL",
+   "line": 482,
+   "before": "f181_MQCA_Q_NAME = 2016L;",
+   "after": "/* f181_MQCA_Q_NAME = 2016L; */",
+   "verdict": "equivalent",
+   "reason": "MQCA-Q-NAME is stored at the top level before every read of it; the initial literal never reaches a read",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea",
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "7e28c70715",
    "op": "DEL",
    "line": 487,
@@ -165,6 +395,149 @@
    "reason": "local calen at line 487 is overwritten at line 489 before any read (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "312453db0d",
+   "op": "AOR",
+   "line": 523,
+   "before": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBDATE in the EIB block image is only stored into (the port's own facts pass finds no read item sharing its bytes), so the changed byte of this image is never read",
+   "tried": [
+    "eib-resp-unread",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "96ff1debba",
+   "op": "AOR",
+   "line": 523,
+   "before": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBDATE in the EIB block image is only stored into (the port's own facts pass finds no read item sharing its bytes), so the changed byte of this image is never read",
+   "tried": [
+    "eib-resp-unread",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "ecd1fc43bb",
+   "op": "AOR",
+   "line": 523,
+   "before": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f217_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBDATE in the EIB block image is only stored into (the port's own facts pass finds no read item sharing its bytes), so the changed byte of this image is never read",
+   "tried": [
+    "eib-resp-unread",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "33825a7d02",
+   "op": "AOR",
+   "line": 524,
+   "before": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBTIME in the EIB block image is only stored into; no read EIB item shares its bytes, so the changed byte is never read",
+   "tried": [
+    "eib-resp-unread",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "6c5c8e7eba",
+   "op": "AOR",
+   "line": 524,
+   "before": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBTIME in the EIB block image is only stored into; no read EIB item shares its bytes, so the changed byte is never read",
+   "tried": [
+    "eib-resp-unread",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "a1feee4043",
+   "op": "AOR",
+   "line": 524,
+   "before": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBTIME in the EIB block image is only stored into; no read EIB item shares its bytes, so the changed byte is never read",
+   "tried": [
+    "eib-resp-unread",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "eaaca4e2c3",
+   "op": "AOR",
+   "line": 524,
+   "before": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f216_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBTIME in the EIB block image is only stored into; no read EIB item shares its bytes, so the changed byte is never read",
+   "tried": [
+    "eib-resp-unread",
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "84d7a3535d",
+   "op": "AOR",
+   "line": 635,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() + 0, 25, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() - 0, 25, false), CS);",
+   "verdict": "equivalent",
+   "reason": "offset() + 0 against offset() - 0: adding or subtracting zero is an arithmetic identity",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
    ]
   },
   {
@@ -192,6 +565,40 @@
    ]
   },
   {
+   "id": "9c5ebc57aa",
+   "op": "BDM",
+   "line": 873,
+   "before": "f26_MQ_MSG_COUNT = Cobol.zoned(f26_MQ_MSG_COUNT.add(t7), 9, 0, false, false, CS);",
+   "after": "f26_MQ_MSG_COUNT = Cobol.zoned(f26_MQ_MSG_COUNT.subtract(t7), 9, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "MQ-MSG-COUNT is only ever incremented (ADD 1, COBOL lines 54 and 324) and never read, so its initial value reaches no output",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "2d38ff7c60",
+   "op": "AOR",
+   "line": 902,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f10_WS_DATE_TIME.storage(), f10_WS_DATE_TIME.offset() + 0, 15, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f10_WS_DATE_TIME.storage(), f10_WS_DATE_TIME.offset() - 0, 15, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "offset() + 0 against offset() - 0: adding or subtracting zero is an arithmetic identity",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
    "id": "98e3284864",
    "op": "DEL",
    "line": 941,
@@ -216,6 +623,74 @@
    ]
   },
   {
+   "id": "f5af0d0a3b",
+   "op": "CON",
+   "line": 996,
+   "before": "perform(9, 9);",
+   "after": "perform(10, 9);",
+   "verdict": "equivalent",
+   "reason": "skipping the inner 9000-ERROR PERFORM on the put-failure arm is absorbed: all six 9000-ERROR call sites (COBOL lines 157, 200, 234, 334, 401, 521) are followed at once by PERFORM 8000-TERMINATION, which ends in GOBACK, so the caller runs the same termination",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "7a187988d6",
+   "op": "NEG",
+   "line": 1021,
+   "before": "if (true) throw new Goback();",
+   "after": "if (!(true)) throw new Goback();",
+   "verdict": "equivalent",
+   "reason": "the negated condition guards the first of two consecutive unconditional GOBACK throws in 8000-TERMINATION; the second throw runs at once and ends the task the same way",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "33428a2abb",
+   "op": "DEL",
+   "line": 1043,
+   "before": "Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS);",
+   "after": "/* Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "the reason-code move in 5000's OK arm feeds MQ-APPL-* items read only through MQ-ERR-DISPLAY at three sinks (9000-ERROR, lines 269 and 438), each reached only after its own site sets all four fields; 5000 never reaches a sink",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "b8794da347",
+   "op": "LIT",
+   "line": 1052,
+   "before": "Cobol.move(\"MQCLOSE ERR\", f33_MQ_APPL_RETURN_MESSAGE, CS);",
+   "after": "Cobol.move(\"XQCLOSE ERR\", f33_MQ_APPL_RETURN_MESSAGE, CS);",
+   "verdict": "equivalent",
+   "reason": "the 'MQCLOSE ERR' literal in 5000's OTHER arm feeds MQ-APPL-* items read only at sinks whose own site sets the message first; 5000 never reaches a sink",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
    "id": "d62fbe81f6",
    "op": "DEL",
    "line": 1060,
@@ -225,6 +700,57 @@
    "reason": "f39_MQ_APPL_QUEUE_NAME at line 1060 is unconditionally overwritten by f39_MQ_APPL_QUEUE_NAME at line 1063 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "412c89b1b1",
+   "op": "DEL",
+   "line": 1078,
+   "before": "Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS);",
+   "after": "/* Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "the cond-code move in 5100's OTHER arm feeds MQ-APPL-* items read only through MQ-ERR-DISPLAY at sinks whose own site sets all four fields first; 5100 never reaches a sink",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "c3d54f2d86",
+   "op": "DEL",
+   "line": 1082,
+   "before": "Cobol.move(f196_INPUT_QUEUE_NAME, f39_MQ_APPL_QUEUE_NAME, CS);",
+   "after": "/* Cobol.move(f196_INPUT_QUEUE_NAME, f39_MQ_APPL_QUEUE_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "the queue-name move in 5100's OTHER arm feeds MQ-APPL-QUEUE-NAME, read only at sinks whose own site sets it first; 5100 never reaches a sink",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
+   ]
+  },
+  {
+   "id": "643e6fb7e9",
+   "op": "CON",
+   "line": 1086,
+   "before": "perform(9, 9);",
+   "after": "perform(9, 10);",
+   "verdict": "unreachable",
+   "reason": "widening this PERFORM range to reach paragraph 10 is never observed: paragraph 9 (8000-TERMINATION) always ends in a GOBACK throw, so control never falls into the extra paragraph",
+   "tried": [
+    "no-error-queue-with-request",
+    "request-aid-pf3",
+    "request-close-error-fails",
+    "request-close-input-fails",
+    "request-close-reply-fails",
+    "request-with-commarea"
    ]
   },
   {

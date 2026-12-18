@@ -214,6 +214,7 @@
 /r.xml	tests/tools/test_review_controls.py
 /readme.txt	tests/cobol_mainframe
 /real.jpg	tests/security_auditing
+/rexx	tests/tools/test_job_class.py
 /routes.php	tests/security_auditing
 /routes.rb	tests/security_auditing
 /safe.txt	tests/security_auditing

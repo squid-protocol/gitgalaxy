@@ -6,11 +6,9 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 43,
+        "no_hole": 45,
         "holes_by_kind": {
           "build": 6,
-          "ftp": 1,
-          "ims-utility": 1,
           "runner": 2,
           "utility": 2
         },
@@ -19,7 +17,7 @@
           "answered": 11,
           "modelled_no_tests": 44
         },
-        "wired_both": 43
+        "wired_both": 45
       },
       "census_jobs": [
         "ACCTFILE",
@@ -89,12 +87,14 @@
         "CREASTMT",
         "CUSTFILE",
         "DALYREJS",
+        "DBPAUTP0",
         "DEFCUST",
         "DEFGDGB",
         "DEFGDGD",
         "DISCGRP",
         "DUSRSECJ",
         "ESDSRRDS",
+        "FTPJCLS",
         "INTCALC",
         "INTRDRJ1",
         "INTRDRJ2",
@@ -125,6 +125,7 @@
       ],
       "wired_keys": [
         "app/app-authorization-ims-db2-mq/jcl/CBPAUP0J.jcl#0",
+        "app/app-authorization-ims-db2-mq/jcl/DBPAUTP0.jcl#0",
         "app/app-authorization-ims-db2-mq/jcl/LOADPADB.JCL#0",
         "app/app-authorization-ims-db2-mq/jcl/UNLDGSAM.JCL#0",
         "app/app-authorization-ims-db2-mq/jcl/UNLDPADB.JCL#0",
@@ -145,6 +146,7 @@
         "app/jcl/DISCGRP.jcl#0",
         "app/jcl/DUSRSECJ.jcl#0",
         "app/jcl/ESDSRRDS.jcl#0",
+        "app/jcl/FTPJCL.JCL#0",
         "app/jcl/INTCALC.jcl#0",
         "app/jcl/INTRDRJ1.JCL#0",
         "app/jcl/INTRDRJ2.JCL#0",

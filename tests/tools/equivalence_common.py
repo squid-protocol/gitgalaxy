@@ -151,16 +151,23 @@ LE_CONDITION_MODELS = CASES / "le_conditions"  # #11114 (register L8): ceecond.c
 _LE_CONDITION_CALL = re.compile(r"(?i)\bCALL\s+['\"]CEE(?:HDLR|HDLU|SGL)['\"]")
 # A dynamic `CALL id` the translator lowers as the literal CALL (#11114): the name reaches the id by a VALUE or a MOVE.
 _LE_CONDITION_DYNAMIC = re.compile(r"(?i)\b(?:VALUE(?:\s+IS)?|MOVE)\s+['\"]CEE(?:HDLU|MGET|MRCE)['\"]")
+# An alias item of CEEHDLR / CEESGL (#11114, register L8 item 35): `det/bll.alias_calls` lowers `CALL id` as the literal CALL
+# only for an item whose one VALUE holds the name, so a MOVE of either name stays dynamic (refused) and is not matched.
+_LE_CONDITION_ALIAS = re.compile(r"(?i)\bVALUE(?:\s+IS)?\s+['\"]CEE(?:HDLR|SGL)['\"]")
 
 
 def le_condition_models(*sources: str) -> list[Path]:
     """#11114 (register L8): the LE condition model's C files (ceecond.c, then ggframes.c: the frame source it needs),
     when any source of the case statically CALLs CEEHDLR / CEEHDLU / CEESGL, or names CEEHDLU / CEEMGET / CEEMRCE in a
-    VALUE or MOVE (the dynamic `CALL id` the translator lowers as the literal CALL); empty otherwise. ggframes.c interposes
-    libcob's module enter / leave, so it is never linked into a program that registers no handler. A dynamic
-    `CALL id` of CEEHDLR / CEESGL / CEE3SRP is not matched: the det translator refuses it by name. Linking needs `-ldl`
+    VALUE or MOVE, or CEEHDLR / CEESGL in a VALUE (the alias item: the dynamic `CALL id` the translator lowers as the
+    literal CALL); empty otherwise. ggframes.c interposes
+    libcob's module enter / leave, so it is never linked into a program that registers no handler. A MOVE of
+    CEEHDLR / CEESGL / CEE3SRP, or a CEE3SRP alias, is not matched: the det translator refuses it by name. Linking needs `-ldl`
     (`LE_CONDITION_LIBS`)."""
-    if not any(_LE_CONDITION_CALL.search(s) or _LE_CONDITION_DYNAMIC.search(s) for s in sources):
+    if not any(
+        _LE_CONDITION_CALL.search(s) or _LE_CONDITION_DYNAMIC.search(s) or _LE_CONDITION_ALIAS.search(s)
+        for s in sources
+    ):
         return []
     return [LE_CONDITION_MODELS / "ceecond.c", LE_CONDITION_MODELS / "ggframes.c"]
 

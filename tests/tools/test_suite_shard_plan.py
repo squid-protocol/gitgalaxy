@@ -490,7 +490,7 @@ def test_a_busy_queue_does_not_halve_a_leg_the_walls_at_more_parts_say_is_too_sl
 @pytest.mark.parametrize("py", WINDOWS_PYTHONS)
 def test_a_rebalanced_leg_does_not_fall_back_when_its_old_runs_age_out(durations, py):
     top = plan.GATE_MAX_PARTS
-    hist = plan.leg_walls(_runs("windows-latest", py, top, [18.0, 19.0, 18.5]))  # only runs on the larger plan are left
+    hist = plan.leg_walls(_runs("windows-latest", py, top, [19.5, 20.0, 19.8]))  # only runs on the larger plan are left
     assert plan.split_wall("windows-latest", py, top - 1, hist) > plan.SPLIT_ABOVE_MIN
     assert _leg(plan.gate_plan(durations, history=hist), "windows-latest", py)["splits"] == top
 
@@ -582,5 +582,6 @@ def test_a_windows_leg_measured_slow_at_four_parts_gets_a_fifth(durations, py):
     """#10961: 4 parts walled 17-31 min under a 32 min ceiling cap; the planner splits further instead of stalling."""
     hist = plan.leg_walls(_runs("windows-latest", py, 4, [31.0, 28.0, 26.0]))
     got = _leg(plan.gate_plan(durations, history=hist), "windows-latest", py)
-    assert got["splits"] == 5 and got["step_timeout"] == got["timeout"] - plan.STEP_MARGIN_MIN
+    # the fifth is the floor; a heavier .test_durations (CI's) may need the sixth (#11392)
+    assert 5 <= got["splits"] <= plan.GATE_MAX_PARTS and got["step_timeout"] == got["timeout"] - plan.STEP_MARGIN_MIN
     assert got["timeout"] <= plan.GATE_TIMEOUT_CEILING

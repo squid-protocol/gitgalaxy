@@ -413,7 +413,8 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
             assert any(t.startswith("No operating jobs (of ") for t in texts)
         elif sy["jobs"]:
             n0 = sy["levels"]["S0"]
-            assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
+            if n0:  # a segment with no job is not drawn, so an estate with every job past S0 has no S0 title (#11320)
+                assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
             what = "operating" if sy["denominator"] == "operating" else "jobs"
             assert any(f"S2: {sy['levels']['S2']} / {sy['of']} {what}" in t for t in texts)
             drawn += 1

@@ -837,6 +837,22 @@ def test_regressions_allows_a_count_that_fell_by_mutants_the_moved_port_lost():
     assert dm.regressions(CASE, rebased, [], {**old, "killed": [], "stillborn": [], "survived": []}, [])  # nor can old
 
 
+def test_regressions_refuses_a_change_that_takes_a_case_out_of_l5():
+    """#11193: 2026-12-18 an evidence refresh re-ran four L5 CardDemo programs whose survivors came back with new ids (the
+    translator's WS-MESSAGE changed shape) and merged green; the four were found out of L5 only by hand."""
+    stated = [claim(S1), claim(S2, "unreachable")]
+    rekeyed = {**S2, "id": "new0000001", "before": "f4 = x;", "after": "/* f4 = x; */"}
+    rerun = entry(survived=[S1, rekeyed])
+    lost = dm.regressions(CASE, rerun, stated, entry(), stated)
+    assert any("was L5 and this change leaves 1 survivor(s) unaccounted, e.g. new0000001" in p for p in lost)
+    assert "survivor_attack.py auto-state" in " ".join(lost)
+    # restated in the same change: L5 holds, nothing to say
+    assert not dm.l5_lost(CASE, rerun, [*stated, claim(rekeyed, tried=["survived"])], entry(), stated)
+    # a case that was not L5 may stay open: the ratchet is on losing L5, not on reaching it
+    assert not dm.l5_lost(CASE, rerun, stated, entry(), [claim(S1)])
+    assert not dm.l5_lost(CASE, rerun, stated, None, [])  # a new ledger
+
+
 def test_resync_lines_moves_a_carried_survivor_to_the_moved_ports_line(tmp_path):
     """#7955: an id hashes the change, not its line, so a survivor `refresh` carried across a moved port kept the old
     line and `survivor_attack facts` read the wrong text (or past the file's end). `resync_lines` renews it."""

@@ -1479,6 +1479,32 @@ jobs:
             cp -r "$in"/. gitgalaxy/tests/equivalence/det_mutation/
           fi
 
+      # #11193: a re-run after a translator change gives the same surviving mutants new ids (the Java around them moved),
+      # so their stated verdicts stop matching and an L5 case drops out: 2026-12-18 #11380 merged and dropped eight. State
+      # what the port's text settles (survivor_attack.py's port facts, recorded as the attack `state` requires) before the
+      # PR goes up; a survivor left open fails the PR's L5 ratchet (det_mutation.py stale-check --vs origin/main).
+      - name: State the renewed ledgers' survivors the port's text settles (#11193)
+        if: steps.detmut_in.outcome == 'success'
+        continue-on-error: true  # best effort: a survivor it cannot settle stays open, and the PR's ratchet names it
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          cd gitgalaxy
+          set +e  # the summary below is written whatever facts-all returns; the step's own status is facts-all's
+          mapfile -t cases < <(git ls-files --modified --others --exclude-standard -- 'tests/equivalence/det_mutation/*.json' \
+            | xargs -r -n1 basename | sed 's/\.json$//')
+          if [ "${#cases[@]}" -eq 0 ]; then echo "no ledger renewed"; exit 0; fi
+          python -u tests/tools/survivor_attack.py facts-all "${cases[@]}" --auto-state --work "$RUNNER_TEMP/detmut-facts" \
+            > "$RUNNER_TEMP/detmut-facts.txt" 2>&1
+          rc=$?
+          {
+            echo "## Survivors stated from the port's text (#11193)"
+            echo '```'
+            grep -E 'settle|auto-state|translate failed|Error' "$RUNNER_TEMP/detmut-facts.txt" || echo "(nothing to settle)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+
       # #8033: the published receipts plus the shards', pruned to what the ledgers just put in place still need. Always:
       # the report below reads them even on a run that renewed nothing.
       - name: Merge the det mutation receipts (#8033)
@@ -1672,6 +1698,7 @@ jobs:
           specs=(
             'tests/equivalence/det_sweep_coverage/*.json'
             'tests/equivalence/det_mutation/*.json'
+            'tests/equivalence/det_mutation_survivors/*.json'
             'tests/equivalence/*/evidence.json'
             'tests/cics_crucible/ports/*/*/evidence.json'
           )
@@ -1715,7 +1742,8 @@ jobs:
             published from main by evidence-pages.yml (#4825). The evidence reports (docs/language_status/evidence_report/)
             are re-rendered (#4703) and published to the `generated` branch, not committed (#4963). The det-sweep coverage
             ledger (tests/equivalence/det_sweep_coverage/, one file per case: #4789) and the det mutation ledgers
-            (tests/equivalence/det_mutation/) come from the same run. The CICS spec status page is published by
+            (tests/equivalence/det_mutation/) come from the same run; a re-run survivor the det port's text settles is
+            stated in tests/equivalence/det_mutation_survivors/ with that fact as its attack (#11193). The CICS spec status page is published by
             generated-docs.yml (#5057).
             Approvals are never written by this job. Auto-merge (squash) is enabled when every proof succeeded.
           branch: auto/evidence-refresh${{ github.event_name != 'push' && '-full' || '' }}  # a lane's own branch (#4743)
@@ -1723,6 +1751,7 @@ jobs:
           add-paths: |
             tests/equivalence/det_sweep_coverage/*.json
             tests/equivalence/det_mutation/*.json
+            tests/equivalence/det_mutation_survivors/*.json
             tests/equivalence/*/evidence.json
             tests/cics_crucible/ports/*/*/evidence.json
 

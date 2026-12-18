@@ -45,6 +45,11 @@ from typing import Any, NamedTuple
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+# The grammar pack this classifier's fixtures and audit sheet were validated against (#11136). A node type or field name
+# can move between pack versions, so a bump re-runs the call-kind fixtures and the audit, then changes this
+# string in the same commit as the code change that needs it (`test_the_grammar_pack_is_the_pinned_one`); it must equal the pin CI installs, `ci/requirements/treesitter.txt`.
+GRAMMAR_PACK = "1.29.0"
+
 KINDS = ("static", "object", "chained", "inherited", "constructor", "other")
 LANGUAGES = (
     "python",

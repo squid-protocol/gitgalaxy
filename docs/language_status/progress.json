@@ -1,5 +1,5 @@
 {
- "commit": "14d524f01",
+ "commit": "1c6c9ba22",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-18T16:41:13Z",
+  "as_of": "2026-12-18T16:43:21Z",
   "core": {
    "closed": 290,
    "open": 18,
@@ -1963,8 +1963,8 @@
      "job_cases": [],
      "jobs": 46,
      "levels": {
-      "S0": 2,
-      "S1": 0,
+      "S0": 1,
+      "S1": 1,
       "S2": 0,
       "S3": null,
       "S4": null
@@ -1984,19 +1984,20 @@
       },
       "flow_matches": 41,
       "holes_by_kind": {
-       "application": 1,
        "build": 9,
        "db2-sql": 30,
        "utility": 6
       },
       "jobs": 46,
-      "no_hole": 0,
+      "no_hole": 1,
       "not_measured": 0,
       "tested": 46,
-      "wired_both": 0
+      "wired_both": 1
      },
      "s2_without_s1": [],
-     "wired_jobs": []
+     "wired_jobs": [
+      "BANKDATA"
+     ]
     },
     "translated_whole": 31
    },

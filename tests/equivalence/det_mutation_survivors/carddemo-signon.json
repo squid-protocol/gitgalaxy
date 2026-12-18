@@ -11661,6 +11661,86 @@
    ]
   },
   {
+   "id": "1ed20cc7bb",
+   "op": "DEL",
+   "line": 770,
+   "before": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp3), 9, true, false, CS);",
+   "after": "/* f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp3), 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 770 stores the RECEIVE MAP resp into WS-RESP-CD; COSGN00C reads WS-RESP-CD only in the EVALUATE at source line 221, after the READ at 217 has overwritten it, so deleting this store changes no later read (source lines 43, 113, 221)",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "4cc75d2547",
+   "op": "CON",
+   "line": 770,
+   "before": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp3), 9, true, false, CS);",
+   "after": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp3), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "line 770 widens the WS-RESP-CD store from 9 to 10 digits, but that store is overwritten by the READ RESP at source line 217 before the only read (EVALUATE, line 221), and a RESP value is far below 9 digits anyway",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "0590017ea5",
+   "op": "CON",
+   "line": 771,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 9, true, false, CS);",
+   "after": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "line 771 widens the WS-REAS-CD store to 10 digits; the item (source line 44) is never read in COSGN00C, and the value stored is 0 whichever width",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "8bcc17bbc6",
+   "op": "CON",
+   "line": 771,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 9, true, false, CS);",
+   "after": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(1), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "line 771 stores 1 instead of 0 into WS-REAS-CD; WS-REAS-CD (source line 44) is written by RESP2 at lines 114 and 218 and never read, so the stored value cannot reach any output",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "b64abdfe69",
+   "op": "DEL",
+   "line": 771,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 9, true, false, CS);",
+   "after": "/* f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(0), 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 771 stores 0 into WS-REAS-CD after the RECEIVE MAP; WS-REAS-CD (source line 44) is only ever the RESP2 target at lines 114 and 218 and is never read, so deleting the store is unobservable",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
    "id": "b4b4f731fc",
    "op": "DEL",
    "line": 838,
@@ -11838,6 +11918,142 @@
    ]
   },
   {
+   "id": "6be388a429",
+   "op": "DEL",
+   "line": 916,
+   "before": "Cobol.store(f358_EIBRESP, BigDecimal.valueOf(read11.resp()), false, CS);",
+   "after": "/* Cobol.store(f358_EIBRESP, BigDecimal.valueOf(read11.resp()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 916 deletes the store of EIBRESP after the READ; COSGN00C names neither EIBRESP nor EIBRESP2 in its source (it takes RESP into WS-RESP-CD), so the EIB copy is never read and the harness compares no EIB bytes",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "bf070d8830",
+   "op": "DEL",
+   "line": 917,
+   "before": "Cobol.store(f359_EIBRESP2, BigDecimal.valueOf(read11.resp2()), false, CS);",
+   "after": "/* Cobol.store(f359_EIBRESP2, BigDecimal.valueOf(read11.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 917 deletes the store of EIBRESP2 after the READ; COSGN00C names neither EIBRESP nor EIBRESP2 in its source (it takes RESP into WS-RESP-CD), so the EIB copy is never read and the harness compares no EIB bytes",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "68d076c1a7",
+   "op": "CON",
+   "line": 918,
+   "before": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read11.resp()), 9, true, false, CS);",
+   "after": "f7_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read11.resp()), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "line 918 widens the WS-RESP-CD store of the READ RESP to 10 digits; RESP is a small code (0, 13, 17...) so the value is the same, and the EVALUATE at source line 221 compares it to DFHRESP constants only",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "7efe408e6c",
+   "op": "DEL",
+   "line": 919,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read11.resp2()), 9, true, false, CS);",
+   "after": "/* f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read11.resp2()), 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 919 deletes the WS-REAS-CD store of the READ RESP2; WS-REAS-CD (source line 44) is never read, only written as RESP2 at lines 114 and 218",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "b62e7566c6",
+   "op": "CON",
+   "line": 919,
+   "before": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read11.resp2()), 9, true, false, CS);",
+   "after": "f8_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read11.resp2()), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "line 919 widens the WS-REAS-CD store of the READ RESP2 to 10 digits; the item (source line 44) is never read, so its width cannot reach an output",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "61598b104b",
+   "op": "DEL",
+   "line": 939,
+   "before": "Cobol.store(f358_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr13)), false, CS);",
+   "after": "/* Cobol.store(f358_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr13)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 939 deletes the store of EIBRESP after the XCTL to COADM01C; COSGN00C names neither EIBRESP nor EIBRESP2 in its source (it takes RESP into WS-RESP-CD), so the EIB copy is never read and the harness compares no EIB bytes",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "015ed0daef",
+   "op": "DEL",
+   "line": 940,
+   "before": "Cobol.store(f359_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS);",
+   "after": "/* Cobol.store(f359_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 940 deletes the store of EIBRESP2 after the XCTL to COADM01C; COSGN00C names neither EIBRESP nor EIBRESP2 in its source (it takes RESP into WS-RESP-CD), so the EIB copy is never read and the harness compares no EIB bytes",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "a260974009",
+   "op": "CON",
+   "line": 941,
+   "before": "if (DetCics.resp(xr13) != 0) {",
+   "after": "if (DetCics.resp(xr13) != 1) {",
+   "verdict": "harness-gap",
+   "reason": "`resp != 1` differs only for RESP 1 (ERROR) on the XCTL to COADM01C; the harness fault list takes no ERROR condition for XCTL (it refuses resp ERROR), so no input reaches it"
+  },
+  {
+   "id": "1570b9d94f",
+   "op": "ROR",
+   "line": 943,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "condition() throws on every failed XCTL (no HANDLE CONDITION / HANDLE ABEND in COSGN00C), so control never returns a -1 for `to < 0` to the `to >= 0` test after the COMADM01C (admin branch) XCTL; four PGMIDERR / INVREQ XCTL attacks leave the mutant alive",
+   "tried": [
+    "admin-xctl-fails-b",
+    "admin-xctl-invreq",
+    "user-xctl-fails-b",
+    "user-xctl-invreq"
+   ]
+  },
+  {
    "id": "204e06dc01",
    "op": "CON",
    "line": 943,
@@ -11862,6 +12078,62 @@
    ]
   },
   {
+   "id": "df1259ec2f",
+   "op": "NEG",
+   "line": 943,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "condition() throws on every failed XCTL (no HANDLE CONDITION / HANDLE ABEND in COSGN00C), so control never returns a -1 for `!(to >= 0)` to the `to >= 0` test after the COMADM01C (admin branch) XCTL; four PGMIDERR / INVREQ XCTL attacks leave the mutant alive",
+   "tried": [
+    "admin-xctl-fails-b",
+    "admin-xctl-invreq",
+    "user-xctl-fails-b",
+    "user-xctl-invreq"
+   ]
+  },
+  {
+   "id": "df514d05b2",
+   "op": "DEL",
+   "line": 949,
+   "before": "Cobol.store(f358_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr14)), false, CS);",
+   "after": "/* Cobol.store(f358_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr14)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 949 deletes the store of EIBRESP after the XCTL to COMEN01C; COSGN00C names neither EIBRESP nor EIBRESP2 in its source (it takes RESP into WS-RESP-CD), so the EIB copy is never read and the harness compares no EIB bytes",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "f11f210103",
+   "op": "DEL",
+   "line": 950,
+   "before": "Cobol.store(f359_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS);",
+   "after": "/* Cobol.store(f359_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 950 deletes the store of EIBRESP2 after the XCTL to COMEN01C; COSGN00C names neither EIBRESP nor EIBRESP2 in its source (it takes RESP into WS-RESP-CD), so the EIB copy is never read and the harness compares no EIB bytes",
+   "tried": [
+    "all-fields-admin-signs-on",
+    "all-fields-user-id-empty",
+    "all-fields-user-not-found",
+    "all-fields-user-signs-on",
+    "first-entry-b"
+   ]
+  },
+  {
+   "id": "5613d4ba59",
+   "op": "CON",
+   "line": 951,
+   "before": "if (DetCics.resp(xr14) != 0) {",
+   "after": "if (DetCics.resp(xr14) != 1) {",
+   "verdict": "harness-gap",
+   "reason": "`resp != 1` differs only for RESP 1 (ERROR) on the XCTL to COMEN01C; the harness fault list takes no ERROR condition for XCTL (it refuses resp ERROR), so no input reaches it"
+  },
+  {
    "id": "107e61d73a",
    "op": "ROR",
    "line": 953,
@@ -11874,6 +12146,21 @@
    ]
   },
   {
+   "id": "30fe43708b",
+   "op": "ROR",
+   "line": 953,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "condition() throws on every failed XCTL (no HANDLE CONDITION / HANDLE ABEND in COSGN00C), so control never returns a -1 for `to < 0` to the `to >= 0` test after the COMMEN01C (user branch) XCTL; four PGMIDERR / INVREQ XCTL attacks leave the mutant alive",
+   "tried": [
+    "admin-xctl-fails-b",
+    "admin-xctl-invreq",
+    "user-xctl-fails-b",
+    "user-xctl-invreq"
+   ]
+  },
+  {
    "id": "bcf7b83060",
    "op": "CON",
    "line": 953,
@@ -11883,6 +12170,21 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "bea369c7cc",
+   "op": "NEG",
+   "line": 953,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "condition() throws on every failed XCTL (no HANDLE CONDITION / HANDLE ABEND in COSGN00C), so control never returns a -1 for `!(to >= 0)` to the `to >= 0` test after the COMMEN01C (user branch) XCTL; four PGMIDERR / INVREQ XCTL attacks leave the mutant alive",
+   "tried": [
+    "admin-xctl-fails-b",
+    "admin-xctl-invreq",
+    "user-xctl-fails-b",
+    "user-xctl-invreq"
    ]
   },
   {

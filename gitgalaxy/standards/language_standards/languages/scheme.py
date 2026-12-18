@@ -95,12 +95,77 @@ def _blank_let_binders(text: str) -> str:
             i = _skip_ws(text, _skip_group(text, i))
 
 
+_QUASI_FORMS = ("quasiquote", "unquote", "unquote-splicing")
+
+
+def _datum_end(text: str, i: int) -> int:
+    """Index just past the datum at `i`: reader prefixes, a `#(` / `#u8(` vector tag, then a group or an atom."""
+    n = len(text)
+    while i < n and text[i] in "'`,@":
+        i += 1
+    if text[i : i + 1] == "#":
+        j = _skip_atom(text, i + 1)
+        if text[j : j + 1] in _OPENERS:
+            return _skip_group(text, j)
+    if text[i : i + 1] in _OPENERS:
+        return _skip_group(text, i)
+    return _skip_atom(text, i)
+
+
+def _quasi_holes(text: str, i: int, end: int, level: int, holes: list[tuple[int, int]]) -> None:
+    """Walk the quasiquoted datum `text[i:end]`, appending to `holes` each `,` / `,@` / `(unquote ..)` datum that
+    returns to code (a nested quasiquote needs one more `,` per level). Strings and comments hold no hole."""
+    while i < end:
+        ch = text[i]
+        if ch == "#" and text[i + 1 : i + 2] == "\\":
+            i += 3
+        elif ch == ";":
+            while i < end and text[i] != "\n":
+                i += 1
+        elif ch == "#" and text[i + 1 : i + 2] == "|":
+            close = text.find("|#", i + 2)
+            i = end if close < 0 else close + 2
+        elif ch == '"':
+            i += 1
+            while i < end and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+        elif ch == "`":
+            nxt = max(_datum_end(text, i + 1), i + 1)
+            _quasi_holes(text, i + 1, nxt, level + 1, holes)
+            i = nxt
+        elif ch == ",":
+            j = i + 1 + (text[i + 1 : i + 2] == "@")
+            nxt = max(_datum_end(text, j), i + 1)
+            if level == 1:
+                holes.append((j, nxt))
+            else:
+                _quasi_holes(text, j, nxt, level - 1, holes)
+            i = nxt
+        elif ch in _OPENERS and text[i + 1 : _skip_atom(text, i + 1)] in _QUASI_FORMS:
+            atom_end = _skip_atom(text, i + 1)
+            form = text[i + 1 : atom_end]
+            nxt = max(_skip_group(text, i), i + 1)
+            if form == "quasiquote":
+                _quasi_holes(text, atom_end, nxt, level + 1, holes)
+            elif level == 1:
+                holes.append((i, nxt))
+            else:
+                _quasi_holes(text, atom_end, nxt, level - 1, holes)
+            i = nxt
+        else:
+            i += 1
+
+
 def _blank_quoted_data(text: str) -> str:
     """`text` with every quoted datum blanked (same length): `'(f 1)` and `(quote (f 1))` are a list, not a call of
-    `f`. A `` ` `` quasiquote is left alone (its `,expr` holes are calls)."""
+    `f`. A quasiquote is data too except its `,expr` / `,@expr` holes, which are code and scanned in turn."""
     out = list(text)
-    n = len(text)
-    i = 0
+    _scan_quotes(text, out, 0, len(text))
+    return "".join(out)
+
+
+def _scan_quotes(text: str, out: list[str], i: int, n: int) -> None:
     while i < n:
         ch = text[i]
         if ch == "#" and text[i + 1 : i + 2] == "\\":
@@ -123,11 +188,24 @@ def _blank_quoted_data(text: str) -> str:
         if ch == "'" and text[i - 1 : i] == "#":
             i += 1  # `#'` is a syntax template, whose body is code (Racket / R6RS)
             continue
+        is_form = ch in _OPENERS and text[i + 1 : i + 11] == "quasiquote" and text[i + 11 : i + 12] in _ATOM_END
+        if ch == "`" or is_form:
+            end = max(_skip_group(text, i) if is_form else _datum_end(text, i + 1), i + 1)
+            holes: list[tuple[int, int]] = []
+            _quasi_holes(text, i + 11 if is_form else i + 1, end, 1, holes)
+            for q in range(i, end):
+                if out[q] != "\n":
+                    out[q] = " "
+            for lo, hi in holes:
+                out[lo:hi] = text[lo:hi]
+                _scan_quotes(text, out, lo, hi)
+            i = end
+            continue
         if ch == "'":
             start, j = i, i + 1
             while j < n and text[j] == "'":
                 j += 1
-            end = _skip_group(text, j) if text[j : j + 1] in _OPENERS else _skip_atom(text, j)
+            end = _datum_end(text, j)
         elif ch in _OPENERS and text[i + 1 : i + 6] == "quote" and text[i + 6 : i + 7] in (" ", "\t", "\n", "\r"):
             start, end = i, _skip_group(text, i)
         else:
@@ -140,7 +218,6 @@ def _blank_quoted_data(text: str) -> str:
             if out[q] != "\n":
                 out[q] = " "
         i = max(end, i + 1)
-    return "".join(out)
 
 
 def _blank_call_noise(text: str) -> str:

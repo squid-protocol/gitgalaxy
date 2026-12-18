@@ -120,8 +120,8 @@ def test_what_the_entry_does_not_take_stays_refused_by_name(call, linkage, using
     assert len(holes) == 1 and "SIB: a sibling program of this source" in holes[0], holes
 
 
-def test_an_operand_count_that_differs_is_refused_with_ibms_rule():
-    holes = _holes("CALL 'SIB' USING OPT", ["01 A PIC X.", "01 B PIC X."], " USING A B")
+def test_a_longer_operand_list_than_the_callee_takes_is_refused_with_ibms_rule():
+    holes = _holes("CALL 'SIB' USING OPT BUF", ["01 A PIC X."], " USING A")  # (fewer is L8, test_det_short_call_11114)
     assert len(holes) == 1 and "SIB: a sibling program of this source" in holes[0], holes
     assert "number of operands in each USING phrase must be identical" in holes[0], holes
 
@@ -130,6 +130,11 @@ def test_an_operand_count_that_differs_is_refused_with_ibms_rule():
 @pytest.mark.parametrize("typed", [False, True])
 def test_the_port_prints_what_ibms_rules_say(typed, tmp_path):
     r = _typed(_progs(), tmp_path) if typed else h._translated_program(_progs())
+    assert run_port(r, tmp_path) == _OUT
+
+
+def run_port(r, tmp_path, callees: tuple[str, ...] = ("Hand", "Sib")) -> str:
+    """Compile the translated services (a stand-in Spring and CobolRef) and run HNDL; its stdout."""
     pkg = h.PKG
 
     def plain(s: str) -> str:
@@ -155,7 +160,8 @@ def test_the_port_prints_what_ibms_rules_say(typed, tmp_path):
     )
     files["Main.java"] = (
         f"public class Main {{ public static void main(String[] a) {{ new {pkg}.service.HndlService("
-        f"() -> new {pkg}.service.HandService(), () -> new {pkg}.service.SibService()).runProgram(); }} }}\n"
+        + ", ".join(f"() -> new {pkg}.service.{c}Service()" for c in callees)
+        + ").runProgram(); } }\n"
     )
     src = tmp_path / "java"
     for rel, text in files.items():
@@ -167,7 +173,7 @@ def test_the_port_prints_what_ibms_rules_say(typed, tmp_path):
     out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
                           str(tmp_path / "classes"), "Main"], capture_output=True, check=False)  # fmt: skip
     assert out.returncode == 0, out.stderr.decode("utf-8", "backslashreplace")
-    assert out.stdout.decode("utf-8") == _OUT
+    return out.stdout.decode("utf-8")
 
 
 @pytest.mark.skipif(os.environ.get("EQUIVALENCE_E2E") != "1" or not shutil.which("docker"),

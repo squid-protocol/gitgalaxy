@@ -3982,6 +3982,11 @@ class Gen:
                     f"new int[] {{{lengths}}}, {fields});"
                     for v, at in copies
                 ]
+            for k in range(len(args), self.sibling_counts.get(prog, 0)):
+                # #11114 (L8): a left-out item is OMITTED (null); IBM leaves its address undefined
+                v = self.tmpname("arg")
+                refs.append(v)
+                out.append(f"{ind}{types[k] if k < len(types) else 'CobolRef<String>'} {v} = null;")
             rc = self.tmpname("rc")
             out.append(f"{ind}int {rc} = {callee}.getObject().handleCall({', '.join(refs)});")
             out += unchanged  # before any copy back: the same item may be passed twice
@@ -4038,7 +4043,8 @@ class Gen:
         if prog in REFUSED_BY_NAME:
             raise Untranslatable(REFUSED_BY_NAME[prog])
         takes_n = self.sibling_counts.get(prog)
-        if takes_n is not None and len(args) != takes_n:  # #11114
+        # #11114: a short CALL the sibling can take is translated above (L8)
+        if takes_n is not None and len(args) != takes_n:
             raise Untranslatable(
                 f"{prog}: a sibling program of this source takes {takes_n} USING items and this CALL passes "
                 f"{len(args)}; IBM: the number of operands in each USING phrase must be identical (not modelled)"

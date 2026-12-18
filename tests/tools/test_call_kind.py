@@ -320,6 +320,160 @@ CPP_WANT = [
     ("", "other"),
 ]
 
+SWIFT = b"""import Foundation
+import class UIKit.UIView
+class Bar {}
+class A: Base {
+  func f(foo: Foo) {
+    run()
+    self.run()
+    super.run()
+    foo.go()
+    self.x.go()
+    foo.a().b()
+    Helper.s()
+    Bar()
+    foo?.go()
+    Foundation.exit(1)
+  }
+}
+"""
+SWIFT_WANT = [
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("a", "object"),
+    ("b", "chained"),
+    ("s", "static"),
+    ("Bar", "constructor"),
+    ("go", "object"),
+    ("exit", "static"),
+]
+
+SCALA = b"""import scala.collection.mutable
+import a.b.{Helper => H}
+class Bar
+class A extends Base {
+  def f(foo: Foo) = {
+    run()
+    this.run()
+    super.run()
+    foo.go()
+    this.x.go()
+    foo.a().b()
+    H.s()
+    new Bar()
+    mutable.Map(1)
+  }
+}
+"""
+SCALA_WANT = [
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("a", "object"),
+    ("b", "chained"),
+    ("s", "static"),
+    ("Bar", "constructor"),
+    ("Map", "static"),
+]
+
+DART = b"""import 'package:a/helper.dart' as h;
+class Bar {}
+class A extends Base {
+  void f(Foo foo) {
+    run();
+    this.run();
+    super.run();
+    foo.go();
+    this.x.go();
+    foo.a().b();
+    h.s();
+    Bar();
+    new Bar();
+    a[0].q();
+    foo?.go();
+    foo..go();
+  }
+}
+"""
+DART_WANT = [
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("a", "object"),
+    ("b", "chained"),
+    ("s", "static"),
+    ("Bar", "constructor"),
+    ("Bar", "constructor"),
+    ("q", "object"),
+    ("go", "object"),
+    ("go", "object"),
+]
+
+C = b"""#include <x.h>
+void f(struct S *p, struct S s) {
+  run();
+  p->go();
+  s.go();
+  p->cb(1);
+  get()->go();
+  a[0].q();
+  (*p->cb)(1);
+  (cb)(2);
+}
+"""
+C_WANT = [
+    ("run", "static"),
+    ("go", "object"),
+    ("go", "object"),
+    ("cb", "object"),
+    ("get", "static"),
+    ("go", "chained"),
+    ("q", "object"),
+    ("", "other"),
+    ("", "other"),
+]
+
+OBJC = b"""#import <Foundation/Foundation.h>
+@interface Bar : NSObject
+@end
+@implementation A
+- (void)f:(Foo *)foo {
+  run();
+  [self run];
+  [super run];
+  [foo go];
+  [self.x go];
+  [[foo a] b];
+  [Helper s];
+  [[Bar alloc] init];
+  [a[0] q];
+  [foo go:1 with:2];
+}
+@end
+"""
+OBJC_WANT = [
+    ("run", "static"),
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("b", "chained"),
+    ("a", "object"),
+    ("s", "static"),
+    ("init", "chained"),
+    ("alloc", "constructor"),
+    ("q", "object"),
+    ("go:with:", "object"),
+]
+
 CASES = [
     ("python", PY, PY_WANT),
     ("java", JAVA, JAVA_WANT),
@@ -330,6 +484,11 @@ CASES = [
     ("php", PHP, PHP_WANT),
     ("rust", RS, RS_WANT),
     ("cpp", CPP, CPP_WANT),
+    ("swift", SWIFT, SWIFT_WANT),
+    ("scala", SCALA, SCALA_WANT),
+    ("dart", DART, DART_WANT),
+    ("c", C, C_WANT),
+    ("objective-c", OBJC, OBJC_WANT),
 ]
 
 

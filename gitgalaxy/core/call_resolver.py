@@ -2287,6 +2287,17 @@ class _File:
 _Cache = dict[tuple[str, str, int], _Definition | None]
 
 
+def _java_jdk_static_host(qualifier: str, typed: dict[str, list[str]] | None) -> bool:
+    """#10712: a Java qualifier that names a JDK class: a fully qualified `java.` / `javax.` path, or a capitalised
+    type name (not an ALL_CAPS constant, not a typed local). The caller has already found no repo class of that
+    name, so a static call through it is the JDK's and no repo method of the same name answers it."""
+    if typed and qualifier in typed:
+        return False
+    if qualifier.startswith(("java.", "javax.")):
+        return True
+    return "." not in qualifier and qualifier[:1].isupper() and not (len(qualifier) > 1 and qualifier.isupper())
+
+
 def _nearest(cset: _Set, caller: _File, cache: _Cache) -> _Definition | None:
     """Nearest file in the whole set; depends only on the caller's directory."""
     ck = ("dir", caller.dir, id(cset))
@@ -2904,6 +2915,11 @@ def _resolve_one(
         return "none", None  # #10126: Zig standard library (`std.mem.eql`), never a repo function
     if qualifier in _BUILTIN_NAMESPACES.get(caller.lang, ()) and bucket.defs:
         return "none", None  # #3756: `Number.isFinite`, `JSON.parse`: the global, not a repo method
+    if caller.lang == "java" and qualifier and bucket.defs and _java_jdk_static_host(qualifier, typed):
+        return (
+            "none",
+            None,
+        )  # #10712: `BigDecimal.valueOf(..)`, `java.time.LocalTime.of(..)`: the JDK's, not a repo `valueOf`
     if ns:
         # only a free function the caller can see: `std::move(x)` must not reach a repo `move` elsewhere,
         # nor may a namespace-qualified call (`fmt::scan`) fall through to a class method (`scanner::scan`).

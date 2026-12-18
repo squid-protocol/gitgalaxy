@@ -207,6 +207,114 @@
     }
    ],
    "why": "#5233: the first child ISRT answers AM (neither blank nor II): INSERT CALL FAIL FOR CHILD and 9999-ABEND (RC 16) with the 11 roots loaded and no child"
+  },
+  {
+   "name": "root-isrt-dup-first",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "ISRT",
+     "nth": 1,
+     "status": "II"
+    }
+   ],
+   "why": "the first root ISRT answers II: loader prints ROOT SEGMENT ALREADY IN DB and goes on"
+  },
+  {
+   "name": "root-isrt-dup-later",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "ISRT",
+     "nth": 6,
+     "status": "II"
+    }
+   ],
+   "why": "a later root ISRT answers II: loader goes on with later records"
+  },
+  {
+   "name": "root-isrt-gb",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "ISRT",
+     "nth": 3,
+     "status": "GB"
+    }
+   ],
+   "why": "root ISRT answers GB, neither spaces nor II: abend path with a different status text"
+  },
+  {
+   "name": "child-gu-dup",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GU",
+     "nth": 1,
+     "status": "II"
+    }
+   ],
+   "why": "the child's root GU answers II: no child ISRT, no abend"
+  },
+  {
+   "name": "child-gu-ge-later",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GU",
+     "nth": 4,
+     "status": "GE"
+    }
+   ],
+   "why": "a later root GU answers GE: ROOT GU CALL FAIL abend after earlier children loaded"
+  },
+  {
+   "name": "child-isrt-dup-first",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "ISRT",
+     "nth": 12,
+     "status": "II"
+    }
+   ],
+   "why": "the first child ISRT answers II"
+  },
+  {
+   "name": "child-isrt-ge",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "ISRT",
+     "nth": 14,
+     "status": "GE"
+    }
+   ],
+   "why": "child ISRT answers GE: INSERT CALL FAIL FOR CHILD abend"
+  },
+  {
+   "name": "infile1-read-error-first",
+   "plan": [
+    {
+     "dd": "INFILE1",
+     "op": "READ",
+     "nth": 1,
+     "status": "30"
+    }
+   ],
+   "why": "the first INFILE1 READ fails with 30: ERROR READING ROOT SEG INFILE then loop continues"
+  },
+  {
+   "name": "infile2-read-error-first",
+   "plan": [
+    {
+     "dd": "INFILE2",
+     "op": "READ",
+     "nth": 1,
+     "status": "30"
+    }
+   ],
+   "why": "the first INFILE2 READ fails with 30"
   }
  ],
  "declared_differences": [

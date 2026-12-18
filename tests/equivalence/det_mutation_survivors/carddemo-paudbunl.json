@@ -327,15 +327,6 @@
    "reason": "Initial storage image declaration at line 156: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
-   "id": "d238be9a90",
-   "op": "DEL",
-   "line": 166,
-   "before": "f17_WS_NO_SUMRY_READ = 0L;",
-   "after": "/* f17_WS_NO_SUMRY_READ = 0L; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 166: condition or expression 'f17_WS_NO_SUMRY_READ = 0L;' is unexercised by current test input scenarios."
-  },
-  {
    "id": "76b8b9e98b",
    "op": "DEL",
    "line": 167,
@@ -370,15 +361,6 @@
    "tried": [
     "inert-image"
    ]
-  },
-  {
-   "id": "b8cacd89e3",
-   "op": "LIT",
-   "line": 174,
-   "before": "f25_WS_END_OF_CHILD_SEG = \" \";",
-   "after": "f25_WS_END_OF_CHILD_SEG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 174: condition or expression 'f25_WS_END_OF_CHILD_SEG = \" \";' is unexercised by current test input scenarios."
   },
   {
    "id": "87a02be6ba",
@@ -445,6 +427,25 @@
    "reason": "DEL at Java line 185: every read of f16_WS_TOT_REC_WRITTEN follows a top-level store of it in its own method; the initial value is never read",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d238be9a90",
+   "op": "DEL",
+   "line": 186,
+   "before": "f17_WS_NO_SUMRY_READ = 0L;",
+   "after": "/* f17_WS_NO_SUMRY_READ = 0L; */",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-NO-SUMRY-READ (PAUDBUNL line 66, Java 186): the item is only the target of ADD 1 at lines 225 and 268 and is never displayed or compared, and the field defaults to 0L anyway.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
    ]
   },
   {
@@ -548,6 +549,25 @@
    "after": "f24_WS_END_OF_ROOT_SEG = \"X\";",
    "verdict": "equivalent",
    "reason": "Initial value of WS-END-OF-ROOT-SEG (Java 193): its only reads are `UNTIL WS-END-OF-ROOT-SEG = 'Y'` and the MOVE 'Y' that ends the loop, so a first value of X and of space both test not-Y; the 8 new inputs did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "b8cacd89e3",
+   "op": "LIT",
+   "line": 194,
+   "before": "f25_WS_END_OF_CHILD_SEG = \" \";",
+   "after": "f25_WS_END_OF_CHILD_SEG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-END-OF-CHILD-SEG (line 81, Java 194 and 381): its only reads are UNTIL = 'Y' at line 236 and the child loop resets it by INITIALIZE at line 234, so 'X' and ' ' both mean not-yet-Y.",
    "tried": [
     "child-gnp-gb",
     "child-gnp-ge-first",
@@ -946,6 +966,25 @@
    "reason": "Class-level storage field declaration at line 245: field variation is unexercised by current test input scenarios."
   },
   {
+   "id": "3162cd9ad7",
+   "op": "DEL",
+   "line": 250,
+   "before": "Cobol.swapZosComp5(comp5Before);",
+   "after": "/* Cobol.swapZosComp5(comp5Before); */",
+   "verdict": "equivalent",
+   "reason": "swapZosComp5 restore in runBatch (Java 250): PAUDBUNL declares no COMP-5 item, so the saved and the current z/OS COMP-5 setting are the same value and the restore changes nothing.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
    "id": "61127305ee",
    "op": "DEL",
    "line": 253,
@@ -992,6 +1031,25 @@
    "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method perform() at line 264: condition or expression 'performThru = java.util.Arrays' is unexercised by current test input scenarios."
+  },
+  {
+   "id": "5890bb5478",
+   "op": "CON",
+   "line": 272,
+   "before": "case 10: return p10();",
+   "after": "case 11: return p10();",
+   "verdict": "unreachable",
+   "reason": "run() dispatch of paragraph 10 (Java 272): p10 is only reachable through perform(9,10) or perform(0,10) stepping past p0, and p0 and p9 both end in GOBACK, so run(10) is never called.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "0194833091",
@@ -1057,6 +1115,25 @@
    "reason": "Execution path in paragraph or method perform() at line 277: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
   },
   {
+   "id": "23db037ff4",
+   "op": "CON",
+   "line": 282,
+   "before": "perform(1, 2);",
+   "after": "perform(1, 3);",
+   "verdict": "equivalent",
+   "reason": "perform(1,3) for 1000-INITIALIZE THRU 1000-EXIT (Java 282): p3 then runs once ahead of the UNTIL WS-END-OF-ROOT-SEG loop, which repeats p3 then p4 (a bare EXIT), so the same GN calls happen in the same order.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
    "id": "1320948ff5",
    "op": "CON",
    "line": 283,
@@ -1114,15 +1191,6 @@
    "reason": "Execution path in paragraph or method perform() at line 293: condition or expression 'performDepth = mine;' is unexercised by current test input scenarios."
   },
   {
-   "id": "5890bb5478",
-   "op": "CON",
-   "line": 309,
-   "before": "case 10: return p10();",
-   "after": "case 11: return p10();",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method run() at line 309: condition or expression 'case 10: return p10();' is unexercised by current test input scenarios."
-  },
-  {
    "id": "06424aea7d",
    "op": "LIT",
    "line": 310,
@@ -1132,148 +1200,517 @@
    "reason": "Execution path in paragraph or method run() at line 310: condition or expression 'default: throw new IllegalStat' is unexercised by current test input scenarios."
   },
   {
-   "id": "23db037ff4",
-   "op": "CON",
-   "line": 318,
-   "before": "perform(1, 2);",
-   "after": "perform(1, 3);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p0() at line 318: condition or expression 'perform(1, 2);' is unexercised by current test input scenarios."
-  },
-  {
    "id": "f0437bf577",
    "op": "LIT",
-   "line": 345,
+   "line": 310,
    "before": "String st1 = OPFILE1.open(\"OUTPUT\");",
    "after": "String st1 = OPFILE1.open(\"XUTPUT\");",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p1() at line 345: condition or expression 'String st1 = OPFILE1.open(\"OUT' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "OPEN OUTPUT mode string for OPFILE1 and OPFILE2 (Java 310, 322): DetFiles.Sequential.open and DatasetResolver treat only INPUT, I-O and EXTEND specially, so 'XUTPUT' opens the same output file.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "4abfe92940",
    "op": "CON",
-   "line": 354,
+   "line": 319,
    "before": "perform(9, 9);",
    "after": "perform(9, 10);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p1() at line 354: condition or expression 'perform(9, 9);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(9,10) for 9999-ABEND (Java 319, 331, 402, 455): p9 ends in GOBACK (line 314) before the step to p10, so widening the thru to 10 never changes what runs.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "bf491f4e3b",
    "op": "LIT",
-   "line": 357,
+   "line": 322,
    "before": "String st2 = OPFILE2.open(\"OUTPUT\");",
    "after": "String st2 = OPFILE2.open(\"XUTPUT\");",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p1() at line 357: condition or expression 'String st2 = OPFILE2.open(\"OUT' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "OPEN OUTPUT mode string for OPFILE1 and OPFILE2 (Java 310, 322): DetFiles.Sequential.open and DatasetResolver treat only INPUT, I-O and EXTEND specially, so 'XUTPUT' opens the same output file.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "5f019ae4be",
    "op": "CON",
-   "line": 366,
+   "line": 331,
    "before": "perform(9, 9);",
    "after": "perform(9, 10);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p1() at line 366: condition or expression 'perform(9, 9);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(9,10) for 9999-ABEND (Java 319, 331, 402, 455): p9 ends in GOBACK (line 314) before the step to p10, so widening the thru to 10 never changes what runs.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "5aa7b74b16",
    "op": "CON",
-   "line": 374,
+   "line": 339,
    "before": "return 3;",
    "after": "return 4;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p2() at line 374: condition or expression 'return 3;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 339, 410, 465, 498): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "7bc2042370",
    "op": "CON",
-   "line": 380,
+   "line": 347,
    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 1, 2, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 380: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (Java 347, 458): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "871a8665c5",
    "op": "CON",
-   "line": 380,
+   "line": 347,
    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 3, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 380: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (Java 347, 458): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "c37f0e2c00",
    "op": "AOR",
-   "line": 380,
+   "line": 347,
    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 380: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (Java 347, 458): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "e6d2d86f81",
    "op": "DEL",
-   "line": 380,
+   "line": 347,
    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
    "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 380: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (Java 347, 458): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "e5b5f0c00b",
    "op": "DEL",
-   "line": 383,
+   "line": 350,
    "before": "Cobol.store(f116_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
    "after": "/* Cobol.store(f116_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 383: condition or expression 'Cobol.store(f116_GG_RETURN_COD' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Store of 0 to RETURN-CODE after a CBLTDLI call (Java 350, 418): RETURN-CODE is already 0 and is only moved to 16 in 9999-ABEND at line 313, which ends in GOBACK at line 314.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "4be3d46c48",
    "op": "CON",
-   "line": 388,
+   "line": 362,
    "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t3), 8, true, false, CS);",
    "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t3), 9, true, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 388: condition or expression 'f17_WS_NO_SUMRY_READ = Cobol.b' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-NO-SUMRY-READ (Java 362, 430): the counter is named only in its own two ADDs (lines 225, 268), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "5725120e2b",
    "op": "BDM",
-   "line": 388,
+   "line": 362,
    "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t3), 8, true, false, CS);",
    "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).subtract(t3), 8, true, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 388: condition or expression 'f17_WS_NO_SUMRY_READ = Cobol.b' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-NO-SUMRY-READ (Java 362, 430): the counter is named only in its own two ADDs (lines 225, 268), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "ab7c1ac597",
    "op": "DEL",
-   "line": 388,
+   "line": 362,
    "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t3), 8, true, false, CS);",
    "after": "/* f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t3), 8, true, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 388: condition or expression 'f17_WS_NO_SUMRY_READ = Cobol.b' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-NO-SUMRY-READ (Java 362, 430): the counter is named only in its own two ADDs (lines 225, 268), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "2a58e3b5e0",
    "op": "CON",
-   "line": 391,
+   "line": 365,
    "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 0, false, false, CS);",
    "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 9, 0, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 391: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-AUTH-SMRY-PROC-CNT (Java 365, 433): the counter is named only in its own two ADDs (lines 226, 269), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "711c478d03",
    "op": "CON",
-   "line": 391,
+   "line": 365,
    "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 0, false, false, CS);",
    "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 1, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 391: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-AUTH-SMRY-PROC-CNT (Java 365, 433): the counter is named only in its own two ADDs (lines 226, 269), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "84ba166a1b",
+   "op": "BDM",
+   "line": 365,
+   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 0, false, false, CS);",
+   "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.subtract(t5), 8, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-AUTH-SMRY-PROC-CNT (Java 365, 433): the counter is named only in its own two ADDs (lines 226, 269), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "bc207a2dc5",
+   "op": "DEL",
+   "line": 365,
+   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 0, false, false, CS);",
+   "after": "/* f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 0, false, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-AUTH-SMRY-PROC-CNT (Java 365, 433): the counter is named only in its own two ADDs (lines 226, 269), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "1915865915",
+   "op": "CON",
+   "line": 369,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 12, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE ROOT-SEG-KEY or CHILD-SEG-REC (Java 369, 371): the key is fully overwritten by the numeric MOVE and the child record by MOVE PENDING-AUTH-DETAILS before the only OPFILE2 write at p5.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "1f24a7b0bd",
+   "op": "CON",
+   "line": 369,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 1, true), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE ROOT-SEG-KEY or CHILD-SEG-REC (Java 369, 371): the key is fully overwritten by the numeric MOVE and the child record by MOVE PENDING-AUTH-DETAILS before the only OPFILE2 write at p5.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "27d0dfea71",
+   "op": "AOR",
+   "line": 369,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() - 0, 11, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE ROOT-SEG-KEY or CHILD-SEG-REC (Java 369, 371): the key is fully overwritten by the numeric MOVE and the child record by MOVE PENDING-AUTH-DETAILS before the only OPFILE2 write at p5.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "5f2483f68c",
+   "op": "DEL",
+   "line": 369,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE ROOT-SEG-KEY or CHILD-SEG-REC (Java 369, 371): the key is fully overwritten by the numeric MOVE and the child record by MOVE PENDING-AUTH-DETAILS before the only OPFILE2 write at p5.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "f4f3feeaa5",
+   "op": "CON",
+   "line": 369,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 1, 11, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE ROOT-SEG-KEY or CHILD-SEG-REC (Java 369, 371): the key is fully overwritten by the numeric MOVE and the child record by MOVE PENDING-AUTH-DETAILS before the only OPFILE2 write at p5.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "34a9d55631",
+   "op": "AOR",
+   "line": 371,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f4_CHILD_SEG_REC.storage(), f4_CHILD_SEG_REC.offset() + 0, 200, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f4_CHILD_SEG_REC.storage(), f4_CHILD_SEG_REC.offset() - 0, 200, false), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE ROOT-SEG-KEY or CHILD-SEG-REC (Java 369, 371): the key is fully overwritten by the numeric MOVE and the child record by MOVE PENDING-AUTH-DETAILS before the only OPFILE2 write at p5.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "a1b8d684f4",
+   "op": "DEL",
+   "line": 371,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f4_CHILD_SEG_REC.storage(), f4_CHILD_SEG_REC.offset() + 0, 200, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f4_CHILD_SEG_REC.storage(), f4_CHILD_SEG_REC.offset() + 0, 200, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE ROOT-SEG-KEY or CHILD-SEG-REC (Java 369, 371): the key is fully overwritten by the numeric MOVE and the child record by MOVE PENDING-AUTH-DETAILS before the only OPFILE2 write at p5.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "acd2184f90",
+   "op": "CON",
+   "line": 378,
+   "before": "String st7 = OPFILE1.write(100);",
+   "after": "String st7 = OPFILE1.write(101);",
+   "verdict": "equivalent",
+   "reason": "OPFILE1.write(100) and OPFILE2.write(206) length argument (Java 378, 437): DetFiles.Sequential.write ignores it and copies reclen bytes, so 101 and 207 write the same record.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "35a044e440",
+   "op": "DEL",
+   "line": 379,
+   "before": "Cobol.move(st7, f27_WS_OUTFL1_STATUS, CS);",
+   "after": "/* Cobol.move(st7, f27_WS_OUTFL1_STATUS, CS); */",
+   "verdict": "equivalent",
+   "reason": "MOVE of the write status to WS-OUTFL1-STATUS and WS-OUTFL2-STATUS (Java 379, 438): the next read is after CLOSE (lines 291, 298), whose own file status overwrites the item first.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "e2d054e311",
+   "op": "LIT",
+   "line": 381,
+   "before": "f25_WS_END_OF_CHILD_SEG = \" \";",
+   "after": "f25_WS_END_OF_CHILD_SEG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-END-OF-CHILD-SEG (line 81, Java 194 and 381): its only reads are UNTIL = 'Y' at line 236 and the child loop resets it by INITIALIZE at line 234, so 'X' and ' ' both mean not-yet-Y.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "8315f51427",
@@ -1295,265 +1732,346 @@
    ]
   },
   {
-   "id": "84ba166a1b",
-   "op": "BDM",
-   "line": 391,
-   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 0, false, false, CS);",
-   "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.subtract(t5), 8, 0, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 391: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "bc207a2dc5",
-   "op": "DEL",
-   "line": 391,
-   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 0, false, false, CS);",
-   "after": "/* f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t5), 8, 0, false, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 391: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "1915865915",
-   "op": "CON",
-   "line": 395,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
-   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 12, 0, true), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 395: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "1f24a7b0bd",
-   "op": "CON",
-   "line": 395,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
-   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 1, true), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 395: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "27d0dfea71",
-   "op": "AOR",
-   "line": 395,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
-   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() - 0, 11, 0, true), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 395: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "5f2483f68c",
-   "op": "DEL",
-   "line": 395,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 395: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "f4f3feeaa5",
-   "op": "CON",
-   "line": 395,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
-   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 1, 11, 0, true), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 395: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "34a9d55631",
-   "op": "AOR",
-   "line": 397,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f4_CHILD_SEG_REC.storage(), f4_CHILD_SEG_REC.offset() + 0, 200, false), CS);",
-   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f4_CHILD_SEG_REC.storage(), f4_CHILD_SEG_REC.offset() - 0, 200, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 397: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "a1b8d684f4",
-   "op": "DEL",
-   "line": 397,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f4_CHILD_SEG_REC.storage(), f4_CHILD_SEG_REC.offset() + 0, 200, false), CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f4_CHILD_SEG_REC.storage(), f4_CHILD_SEG_REC.offset() + 0, 200, false), CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 397: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "acd2184f90",
-   "op": "CON",
-   "line": 403,
-   "before": "String st7 = OPFILE1.write(100);",
-   "after": "String st7 = OPFILE1.write(101);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 403: condition or expression 'String st7 = OPFILE1.write(100' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "35a044e440",
-   "op": "DEL",
-   "line": 404,
-   "before": "Cobol.move(st7, f27_WS_OUTFL1_STATUS, CS);",
-   "after": "/* Cobol.move(st7, f27_WS_OUTFL1_STATUS, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 404: condition or expression 'Cobol.move(st7, f27_WS_OUTFL1_' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "e2d054e311",
-   "op": "LIT",
-   "line": 406,
-   "before": "f25_WS_END_OF_CHILD_SEG = \" \";",
-   "after": "f25_WS_END_OF_CHILD_SEG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 406: condition or expression 'f25_WS_END_OF_CHILD_SEG = \" \";' is unexercised by current test input scenarios."
-  },
-  {
    "id": "b219967826",
    "op": "CON",
-   "line": 427,
+   "line": 402,
    "before": "perform(9, 9);",
    "after": "perform(9, 10);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 427: condition or expression 'perform(9, 9);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(9,10) for 9999-ABEND (Java 319, 331, 402, 455): p9 ends in GOBACK (line 314) before the step to p10, so widening the thru to 10 never changes what runs.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "7c92f96f36",
    "op": "CON",
-   "line": 435,
+   "line": 410,
    "before": "return 5;",
    "after": "return 6;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p4() at line 435: condition or expression 'return 5;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 339, 410, 465, 498): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "f80f9f0cbc",
    "op": "DEL",
-   "line": 442,
+   "line": 418,
    "before": "Cobol.store(f116_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
    "after": "/* Cobol.store(f116_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 442: condition or expression 'Cobol.store(f116_GG_RETURN_COD' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Store of 0 to RETURN-CODE after a CBLTDLI call (Java 350, 418): RETURN-CODE is already 0 and is only moved to 16 in 9999-ABEND at line 313, which ends in GOBACK at line 314.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "2d1532f02a",
    "op": "LIT",
-   "line": 446,
+   "line": 427,
    "before": "f23_WS_MORE_AUTHS_FLAG = \"Y\";",
    "after": "f23_WS_MORE_AUTHS_FLAG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 446: condition or expression 'f23_WS_MORE_AUTHS_FLAG = \"Y\";' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "SET MORE-AUTHS TO TRUE (PAUDBUNL line 267, Java 427): the level-88 MORE-AUTHS and WS-MORE-AUTHS-FLAG (line 77) are set but no statement tests them, so 'X' is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "887420cd38",
    "op": "CON",
-   "line": 449,
+   "line": 430,
    "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t8), 8, true, false, CS);",
    "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t8), 9, true, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 449: condition or expression 'f17_WS_NO_SUMRY_READ = Cobol.b' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-NO-SUMRY-READ (Java 362, 430): the counter is named only in its own two ADDs (lines 225, 268), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "900aca421a",
    "op": "BDM",
-   "line": 449,
+   "line": 430,
    "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t8), 8, true, false, CS);",
    "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).subtract(t8), 8, true, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 449: condition or expression 'f17_WS_NO_SUMRY_READ = Cobol.b' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-NO-SUMRY-READ (Java 362, 430): the counter is named only in its own two ADDs (lines 225, 268), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "e006d429a4",
    "op": "DEL",
-   "line": 449,
+   "line": 430,
    "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t8), 8, true, false, CS);",
    "after": "/* f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t8), 8, true, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 449: condition or expression 'f17_WS_NO_SUMRY_READ = Cobol.b' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-NO-SUMRY-READ (Java 362, 430): the counter is named only in its own two ADDs (lines 225, 268), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "1357a5d00e",
    "op": "DEL",
-   "line": 452,
+   "line": 433,
    "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t10), 8, 0, false, false, CS);",
    "after": "/* f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t10), 8, 0, false, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 452: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-AUTH-SMRY-PROC-CNT (Java 365, 433): the counter is named only in its own two ADDs (lines 226, 269), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "533f7d093b",
    "op": "BDM",
-   "line": 452,
+   "line": 433,
    "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t10), 8, 0, false, false, CS);",
    "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.subtract(t10), 8, 0, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 452: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-AUTH-SMRY-PROC-CNT (Java 365, 433): the counter is named only in its own two ADDs (lines 226, 269), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "650a2f0a7c",
    "op": "CON",
-   "line": 452,
+   "line": 433,
    "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t10), 8, 0, false, false, CS);",
    "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t10), 8, 1, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 452: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-AUTH-SMRY-PROC-CNT (Java 365, 433): the counter is named only in its own two ADDs (lines 226, 269), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "682e483de0",
    "op": "CON",
-   "line": 452,
+   "line": 433,
    "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t10), 8, 0, false, false, CS);",
    "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t10), 9, 0, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 452: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "ADD 1 TO WS-AUTH-SMRY-PROC-CNT (Java 365, 433): the counter is named only in its own two ADDs (lines 226, 269), never displayed or compared, so any change to its value is invisible.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "01158dd54a",
    "op": "CON",
-   "line": 456,
+   "line": 437,
    "before": "String st12 = OPFILE2.write(206);",
    "after": "String st12 = OPFILE2.write(207);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 456: condition or expression 'String st12 = OPFILE2.write(20' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "OPFILE1.write(100) and OPFILE2.write(206) length argument (Java 378, 437): DetFiles.Sequential.write ignores it and copies reclen bytes, so 101 and 207 write the same record.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "23b7c06f3c",
    "op": "DEL",
-   "line": 457,
+   "line": 438,
    "before": "Cobol.move(st12, f28_WS_OUTFL2_STATUS, CS);",
    "after": "/* Cobol.move(st12, f28_WS_OUTFL2_STATUS, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 457: condition or expression 'Cobol.move(st12, f28_WS_OUTFL2' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "MOVE of the write status to WS-OUTFL1-STATUS and WS-OUTFL2-STATUS (Java 379, 438): the next read is after CLOSE (lines 291, 298), whose own file status overwrites the item first.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "7c8fabd1d5",
    "op": "CON",
-   "line": 473,
+   "line": 455,
    "before": "perform(9, 9);",
    "after": "perform(9, 10);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 473: condition or expression 'perform(9, 9);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(9,10) for 9999-ABEND (Java 319, 331, 402, 455): p9 ends in GOBACK (line 314) before the step to p10, so widening the thru to 10 never changes what runs.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "3007dbc053",
    "op": "CON",
-   "line": 476,
+   "line": 458,
    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 3, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 476: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (Java 347, 458): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "345a7410fc",
    "op": "AOR",
-   "line": 476,
+   "line": 458,
    "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
    "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 476: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (Java 347, 458): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "ccf9a0d751",
    "op": "CON",
-   "line": 483,
+   "line": 465,
    "before": "return 7;",
    "after": "return 8;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p6() at line 483: condition or expression 'return 7;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 339, 410, 465, 498): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "d2f65f9fdc",
+   "op": "CON",
+   "line": 498,
+   "before": "return 9;",
+   "after": "return 10;",
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 339, 410, 465, 498): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "5bee26746d",
@@ -1568,22 +2086,23 @@
    ]
   },
   {
-   "id": "d2f65f9fdc",
-   "op": "CON",
-   "line": 516,
-   "before": "return 9;",
-   "after": "return 10;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p8() at line 516: condition or expression 'return 9;' is unexercised by current test input scenarios."
-  },
-  {
    "id": "242d57b711",
    "op": "CON",
-   "line": 533,
+   "line": 515,
    "before": "return 11;",
    "after": "return 12;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p10() at line 533: condition or expression 'return 11;' is unexercised by current test input scenarios."
+   "verdict": "unreachable",
+   "reason": "p10 return value (PAUDBUNL Java 515, paragraph 9999-EXIT): p10 is never dispatched, because p9 (9999-ABEND) ends in GOBACK before the step to it, so its return is never read.",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   }
  ]
 }

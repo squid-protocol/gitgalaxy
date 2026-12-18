@@ -1163,6 +1163,26 @@
    "reason": "Execution path in paragraph or method perform() at line 290: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
   },
   {
+   "id": "0e5d4bde3d",
+   "op": "CON",
+   "line": 292,
+   "before": "case 16: return p16();",
+   "after": "case 17: return p16();",
+   "verdict": "unreachable",
+   "reason": "run() dispatch of paragraph 16 (PAUDBLOD Java 292): p16 (9999-EXIT) is reached only by stepping past p15, and p15 ends in GOBACK (Java 590), so run(16) is never called.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
+  },
+  {
    "id": "937876ee35",
    "op": "ROR",
    "line": 296,
@@ -1199,6 +1219,26 @@
    "reason": "Execution path in paragraph or method perform() at line 302: condition or expression 'if (e.depth != mine) {' is unexercised by current test input scenarios."
   },
   {
+   "id": "a448caa6b3",
+   "op": "CON",
+   "line": 305,
+   "before": "perform(1, 2);",
+   "after": "perform(1, 3);",
+   "verdict": "equivalent",
+   "reason": "perform(1,3) for 1000-INITIALIZE THRU 1000-EXIT (Java 305): p3 then runs once ahead of the UNTIL loop, which repeats p3 then p4 (a bare EXIT), so the same DL/I and file calls happen in the same order.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
+  },
+  {
    "id": "8d5b40b874",
    "op": "DEL",
    "line": 306,
@@ -1220,15 +1260,6 @@
    ]
   },
   {
-   "id": "0e5d4bde3d",
-   "op": "CON",
-   "line": 328,
-   "before": "case 16: return p16();",
-   "after": "case 17: return p16();",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method run() at line 328: condition or expression 'case 16: return p16();' is unexercised by current test input scenarios."
-  },
-  {
    "id": "e8cb9811d0",
    "op": "LIT",
    "line": 329,
@@ -1238,85 +1269,264 @@
    "reason": "Execution path in paragraph or method run() at line 329: condition or expression 'default: throw new IllegalStat' is unexercised by current test input scenarios."
   },
   {
-   "id": "a448caa6b3",
-   "op": "CON",
-   "line": 339,
-   "before": "perform(1, 2);",
-   "after": "perform(1, 3);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p0() at line 339: condition or expression 'perform(1, 2);' is unexercised by current test input scenarios."
-  },
-  {
    "id": "ce8e0f269c",
    "op": "CON",
-   "line": 377,
+   "line": 343,
    "before": "perform(15, 15);",
    "after": "perform(15, 16);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p1() at line 377: condition or expression 'perform(15, 15);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(15,16) for 9999-ABEND (Java 343, 355, 424, 504, 539): p15 ends in GOBACK (Java 590) before the step to p16, so widening the thru to 16 never changes what runs.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "8df18b87d6",
    "op": "CON",
-   "line": 389,
+   "line": 355,
    "before": "perform(15, 15);",
    "after": "perform(15, 16);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p1() at line 389: condition or expression 'perform(15, 15);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(15,16) for 9999-ABEND (Java 343, 355, 424, 504, 539): p15 ends in GOBACK (Java 590) before the step to p16, so widening the thru to 16 never changes what runs.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "0243cbb70a",
    "op": "CON",
-   "line": 397,
+   "line": 363,
    "before": "return 3;",
    "after": "return 4;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p2() at line 397: condition or expression 'return 3;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 363, 394, 432, 471, 513, 547, 580): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "e40199f395",
    "op": "CON",
-   "line": 427,
+   "line": 394,
    "before": "return 5;",
    "after": "return 6;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p4() at line 427: condition or expression 'return 5;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 363, 394, 432, 471, 513, 547, 580): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "6e48882415",
    "op": "DEL",
-   "line": 434,
+   "line": 401,
    "before": "Cobol.store(f126_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
    "after": "/* Cobol.store(f126_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 434: condition or expression 'Cobol.store(f126_GG_RETURN_COD' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Store of 0 to RETURN-CODE after a CBLTDLI call (PAUDBLOD Java 401): RETURN-CODE is already 0 and is only moved to 16 in 9999-ABEND, which ends in GOBACK (Java 590).",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "01be8d029b",
    "op": "CON",
-   "line": 454,
+   "line": 424,
    "before": "perform(15, 15);",
    "after": "perform(15, 16);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p5() at line 454: condition or expression 'perform(15, 15);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(15,16) for 9999-ABEND (Java 343, 355, 424, 504, 539): p15 ends in GOBACK (Java 590) before the step to p16, so widening the thru to 16 never changes what runs.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "2c0b28fc2a",
    "op": "CON",
-   "line": 462,
+   "line": 432,
    "before": "return 7;",
    "after": "return 8;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p6() at line 462: condition or expression 'return 7;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 363, 394, 432, 471, 513, 547, 580): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "61393579ab",
    "op": "CON",
-   "line": 497,
+   "line": 471,
    "before": "return 9;",
    "after": "return 10;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p8() at line 497: condition or expression 'return 9;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 363, 394, 432, 471, 513, 547, 580): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "67071289b3",
+   "op": "DEL",
+   "line": 478,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (PAUDBLOD Java 478): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "85bb381ba0",
+   "op": "AOR",
+   "line": 478,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (PAUDBLOD Java 478): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "8f9b8334c0",
+   "op": "CON",
+   "line": 478,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (PAUDBLOD Java 478): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "c58a8c3208",
+   "op": "CON",
+   "line": 478,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 1, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE PAUT-PCB-STATUS (PAUDBLOD Java 478): the next statement is a CBLTDLI call and DetDli.status rewrites bytes 10-11 on every call; bytes 12 on are write-only mask bytes, so the clear leaves no trace.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "712e6e3246",
+   "op": "DEL",
+   "line": 481,
+   "before": "Cobol.store(f126_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
+   "after": "/* Cobol.store(f126_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "Store of 0 to RETURN-CODE after a CBLTDLI call (PAUDBLOD Java 481): RETURN-CODE is already 0 and is only moved to 16 in 9999-ABEND, which ends in GOBACK (Java 590).",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "a697be782a",
@@ -1359,112 +1569,164 @@
    ]
   },
   {
-   "id": "67071289b3",
-   "op": "DEL",
-   "line": 503,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 503: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "85bb381ba0",
-   "op": "AOR",
-   "line": 503,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
-   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 503: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "8f9b8334c0",
-   "op": "CON",
-   "line": 503,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
-   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 3, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 503: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "c58a8c3208",
-   "op": "CON",
-   "line": 503,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
-   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f119_PAUT_PCB_STATUS.storage(), f119_PAUT_PCB_STATUS.offset() + 1, 2, false), CS);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 503: condition or expression 'Cobol.moveFigurative(Figurativ' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "712e6e3246",
-   "op": "DEL",
-   "line": 506,
-   "before": "Cobol.store(f126_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
-   "after": "/* Cobol.store(f126_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 506: condition or expression 'Cobol.store(f126_GG_RETURN_COD' is unexercised by current test input scenarios."
-  },
-  {
    "id": "0b2adb2841",
    "op": "DEL",
-   "line": 524,
+   "line": 504,
    "before": "perform(15, 15);",
    "after": "/* perform(15, 15); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 524: condition or expression 'perform(15, 15);' is unexercised by current test input scenarios."
+   "verdict": "unreachable",
+   "reason": "Nested ROOT GU CALL FAIL abend (Java 504): after perform(11,12) 3200-INSERT-IMS-CALL leaves PAUT-PCB-STATUS as spaces or II (any other status abends first), so the inner NOT SPACES AND NOT II test is false.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "3c45fa0102",
    "op": "CON",
-   "line": 524,
+   "line": 504,
    "before": "perform(15, 15);",
    "after": "perform(15, 16);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 524: condition or expression 'perform(15, 15);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(15,16) for 9999-ABEND (Java 343, 355, 424, 504, 539): p15 ends in GOBACK (Java 590) before the step to p16, so widening the thru to 16 never changes what runs.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "a10bcd4fb1",
    "op": "CON",
-   "line": 524,
+   "line": 504,
    "before": "perform(15, 15);",
    "after": "perform(16, 15);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p9() at line 524: condition or expression 'perform(15, 15);' is unexercised by current test input scenarios."
+   "verdict": "unreachable",
+   "reason": "Nested ROOT GU CALL FAIL abend (Java 504): after perform(11,12) 3200-INSERT-IMS-CALL leaves PAUT-PCB-STATUS as spaces or II (any other status abends first), so the inner NOT SPACES AND NOT II test is false.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "acfc2b800f",
    "op": "CON",
-   "line": 533,
+   "line": 513,
    "before": "return 11;",
    "after": "return 12;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p10() at line 533: condition or expression 'return 11;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 363, 394, 432, 471, 513, 547, 580): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "15acbc1448",
    "op": "DEL",
-   "line": 540,
+   "line": 521,
    "before": "Cobol.store(f126_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
    "after": "/* Cobol.store(f126_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p11() at line 540: condition or expression 'Cobol.store(f126_GG_RETURN_COD' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Store of 0 to RETURN-CODE after a CBLTDLI call (PAUDBLOD Java 521): RETURN-CODE is already 0 and is only moved to 16 in 9999-ABEND, which ends in GOBACK (Java 590).",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "86b0101ea4",
    "op": "CON",
-   "line": 558,
+   "line": 539,
    "before": "perform(15, 15);",
    "after": "perform(15, 16);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p11() at line 558: condition or expression 'perform(15, 15);' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "perform(15,16) for 9999-ABEND (Java 343, 355, 424, 504, 539): p15 ends in GOBACK (Java 590) before the step to p16, so widening the thru to 16 never changes what runs.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "698ffd7d28",
    "op": "CON",
-   "line": 566,
+   "line": 547,
    "before": "return 13;",
    "after": "return 14;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p12() at line 566: condition or expression 'return 13;' is unexercised by current test input scenarios."
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 363, 394, 432, 471, 513, 547, 580): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
+  },
+  {
+   "id": "fd73f07600",
+   "op": "CON",
+   "line": 580,
+   "before": "return 15;",
+   "after": "return 16;",
+   "verdict": "equivalent",
+   "reason": "Return value of an EXIT paragraph (Java 363, 394, 432, 471, 513, 547, 580): each is the thru of its only PERFORM, and DetProgram.perform stops at i == thru without reading the next value.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   },
   {
    "id": "1b1147f2aa",
@@ -1479,22 +1741,24 @@
    ]
   },
   {
-   "id": "fd73f07600",
-   "op": "CON",
-   "line": 599,
-   "before": "return 15;",
-   "after": "return 16;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p14() at line 599: condition or expression 'return 15;' is unexercised by current test input scenarios."
-  },
-  {
    "id": "fe8e52a240",
    "op": "CON",
-   "line": 616,
+   "line": 597,
    "before": "return 17;",
    "after": "return 18;",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p16() at line 616: condition or expression 'return 17;' is unexercised by current test input scenarios."
+   "verdict": "unreachable",
+   "reason": "p16 return value (PAUDBLOD Java 597, 9999-EXIT): p16 is never dispatched because p15 (9999-ABEND) ends in GOBACK first, so its return is never read.",
+   "tried": [
+    "child-gu-dup",
+    "child-gu-ge-later",
+    "child-isrt-dup-first",
+    "child-isrt-ge",
+    "infile1-read-error-first",
+    "infile2-read-error-first",
+    "root-isrt-dup-first",
+    "root-isrt-dup-later",
+    "root-isrt-gb"
+   ]
   }
  ]
 }

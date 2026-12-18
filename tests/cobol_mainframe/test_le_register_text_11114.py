@@ -54,13 +54,21 @@ def test_a_dynamic_call_of_a_lowered_service_links_the_condition_model(service, 
     assert [m.name for m in common.le_condition_models(src)] == ["ceecond.c", "ggframes.c"]
 
 
+@pytest.mark.parametrize("service", ["CEEHDLR", "CEESGL", "ceehdlr", "ceesgl"])
+@pytest.mark.parametrize("verb", ["VALUE", "VALUE IS"])
+def test_an_alias_item_of_ceehdlr_or_ceesgl_links_the_condition_model(service, verb):
+    src = f"       01 PGM PIC X(8) {verb} '{service}'."
+    assert [m.name for m in common.le_condition_models(src)] == ["ceecond.c", "ggframes.c"]
+
+
 @pytest.mark.parametrize(
     "src",
     [
         "       CALL 'CEEDAYS' USING A B C.",  # an LE model of the other directory, not this one
         "       CALL PGM USING ROUTINE TOKEN FC.",  # dynamic: refused by name, not linked
         "       MOVE 'CEEHDLR' TO PGM.",  # a dynamic CEEHDLR / CEESGL / CEE3SRP is refused, so not linked
-        "       01 PGM PIC X(8) VALUE 'CEESGL'.",
+        "       MOVE 'CEESGL' TO PGM.",
+        "       01 PGM PIC X(8) VALUE 'CEE3SRP'.",
         "       MOVE 'CEE3SRP' TO PGM.",
         "       CALL 'CEEHDLRX' USING A.",
         "",
@@ -69,6 +77,11 @@ def test_a_dynamic_call_of_a_lowered_service_links_the_condition_model(service, 
 def test_nothing_else_gets_the_frame_interposer(src):
     assert common.le_condition_models(src) == []
     assert common.le_condition_models() == []
+
+
+def test_l8_register_records_the_oracle_link_for_an_alias_item():
+    text = (REG / "register" / "L8.md").read_text(encoding="utf-8")
+    assert "_LE_CONDITION_ALIAS" in text
 
 
 def test_the_condition_model_is_its_own_evidence_component():

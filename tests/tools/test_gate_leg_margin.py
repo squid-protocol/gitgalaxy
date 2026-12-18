@@ -312,9 +312,16 @@ def test_a_slow_leg_below_the_part_maximum_is_left_to_the_planner_to_split():
 
 
 def test_a_slow_leg_at_the_part_maximum_stays_tight():
-    assert ssp.GATE_MAX_PARTS == 5
-    by_run = _runs(W311P3OF5, 30.9, 28.0, 26.0)
+    at_max = f"full-suite-matrix (windows-latest, 3.11, 3, {ssp.GATE_MAX_PARTS}, true, 35, 32)"
+    by_run = _runs(at_max, 30.9, 28.0, 26.0)
     assert glm.tight(glm.margins(by_run, "", replan=True), 3) == [W311P3_KEY]
+
+
+def test_a_leg_at_five_parts_with_a_sixth_available_is_left_to_the_planner_11392():
+    # windows 3.11 at 5 parts measured 29.9 min against the 32 min cap (margin 2.1) on 2026-12-18
+    assert ssp.GATE_MAX_PARTS > 5
+    by_run = _runs(W311P3OF5, 29.9, 28.6, 28.3)
+    assert glm.tight(glm.margins(by_run, "", replan=True), 3) == []
 
 
 def test_a_leg_measured_under_the_split_threshold_is_still_judged():

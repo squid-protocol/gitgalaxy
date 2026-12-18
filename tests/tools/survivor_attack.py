@@ -158,6 +158,12 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         caback_noop,
         caback_after_end,
         caback_commarea_unwritten,
+        cached_store_dead,
+        cached_wide_truncated,
+        pack_spill_unread,
+        output_only_arg,
+        put_binary_layout,
+        subscript_one_stride,
         refusal_text,
         exception_ctor,
     ):
@@ -1593,6 +1599,430 @@ def caback_commarea_unwritten(
 
 
 # ---- the likeliest wrong verdicts -------------------------------------------------------------------------------
+# ---- cached items (#11193): the det translator keeps a scalar item as a Java value (`private String f4_WS_MESSAGE;`)
+# and writes it to / reads it from the item's bytes only around a statement that needs them: `pack_fN()` (the value into
+# the bytes, returning the item's Field) and `unpack_fN()` (the bytes back into the value). When a port moved to that
+# shape, every survivor on those lines came back with a new id and four L5 programs dropped out (2026-12-18); these
+# four shapes are the ones that dropped them. Each is conservative: any doubt -> None.
+_CACHED_STORE = re.compile(r"^\s*(f\d+_\w+) = (.+);\s*$")
+_ITEM_FIELD = re.compile(r"Field\.(\w+)\((s_\w+), (\d+), (\d+)")  # any kind: an unknown size counts as covering
+_PIC_X = re.compile(r"//\s*\S+ PIC X\((\d+)\)")
+_STRING_INTO = r'^\s*Cobol\.string\(pack_{name}\(\), null, CS, Cobol\.StringPart\.size\((?:"([^"]*)", CS|f\d+_\w+(?:\.at\([^;]*?\))?)\)'
+_CONTROL = ("if ", "if(", "else", "switch", "for ", "for(", "while", "do ", "try", "catch", "finally", "}", "case ")
+_OUTPUT_ONLY = {"Ceedays.call": {2}}  # LE callable -> 0-based argument positions it only writes (IBM: CEEDAYS's Lilian)
+
+
+def _first_part(hit: re.Match[str]) -> int:
+    """Bytes the STRING's first part surely writes: a literal's length; an item (no DELIMITED) at least one."""
+    return len(hit.group(1)) if hit.group(1) is not None else 1
+
+
+def _cached_decl(lines: list[str], name: str) -> str | None:
+    """The declaration line of a cached item (a plain Java field, not a `final Field`), when there is exactly one."""
+    decl = re.compile(rf"^\s*private (?:String|long|int|short|byte|double|BigDecimal) {re.escape(name)};")
+    found = [ln for ln in lines if decl.match(ln)]
+    return found[0] if len(found) == 1 else None
+
+
+def _uses(name: str, line: str) -> bool:
+    """`line` names the cached item, directly or through its pack / unpack helper."""
+    return _word(name, line) or re.search(rf"\b(?:un)?pack_{re.escape(name)}\(", line) is not None
+
+
+def _helper_lines(spans: dict[str, list[tuple[int, int]]], name: str) -> set[int]:
+    out: set[int] = set()
+    for kind in ("pack", "unpack"):
+        for a, b in spans.get(f"{kind}_{name}", []):
+            out.update(range(a, b + 1))
+    return out
+
+
+def _quiet(line: str) -> bool:
+    """A line a straight-line scan may step over: blank or a comment."""
+    s = line.strip()
+    return not s or s.startswith("//")
+
+
+def _plain_statement(line: str) -> bool:
+    """A top-level statement that cannot transfer control (no perform, return, throw, branch or block)."""
+    s = line.strip()
+    return not (s.startswith(_CONTROL) or "perform(" in s or re.search(r"\b(?:return|throw)\b", s) or "->" in s
+                or s.endswith("{"))  # fmt: skip
+
+
+def _item_width(lines: list[str], spans: dict[str, list[tuple[int, int]]], name: str) -> int | None:
+    """An alphanumeric cached item's length: its pack helper's Field, else the `PIC X(n)` the declaration names."""
+    for a, b in spans.get(f"pack_{name}", []):
+        for ln in lines[a - 1 : b]:
+            m = _ITEM_FIELD.search(ln)
+            if m and m.group(1) == "alphanumeric":
+                return int(m.group(4))
+    decl = _cached_decl(lines, name)
+    m = _PIC_X.search(decl or "")
+    return int(m.group(1)) if m else None
+
+
+def _initial_value_unread(lines: list[str], spans: dict[str, list[tuple[int, int]]], name: str) -> bool:
+    """Every entry calls initialState() and then perform(0, ..) with nothing between that names the item, and p0's
+    straight-line start stores the item before anything reads it: the initial value is never read."""
+    callers = [i for i, ln in enumerate(lines, 1) if re.match(r"^\s*initialState\(\);", ln)]
+    if not callers:
+        return False
+    for c in callers:
+        for ln in lines[c:]:
+            if re.match(r"^\s*perform\(0, \d+\);", ln):
+                break
+            if _uses(name, ln) or "perform(" in ln or re.search(r"\b(?:return|throw)\b", ln):
+                return False
+        else:
+            return False
+    p0 = spans.get("p0") or []
+    if len(p0) != 1:
+        return False
+    depth = _depth_starts("\n".join(lines) + "\n")
+    for s in range(p0[0][0] + 1, p0[0][1]):
+        ln = lines[s - 1]
+        if _quiet(ln):
+            continue
+        store = _CACHED_STORE.match(ln)
+        if depth[s - 1] == 2 and store and store.group(1) == name and not _uses(name, store.group(2)):
+            return True
+        if depth[s - 1] != 2 or _uses(name, ln) or not _plain_statement(ln):
+            return False
+    return False
+
+
+def _next_string_into(lines: list[str], depth: list[int], at: int, end: int, name: str) -> re.Match[str] | None:
+    """The `STRING ... INTO item` (no POINTER, first part a literal) that follows line `at` at its depth with only plain
+    statements that do not name the item in between, else None."""
+    pattern = re.compile(_STRING_INTO.format(name=re.escape(name)))
+    for s in range(at + 1, end):
+        ln = lines[s - 1]
+        if _quiet(ln):
+            continue
+        if depth[s - 1] != depth[at - 1]:
+            return None
+        hit = pattern.match(ln)
+        if hit:
+            return hit
+        if _uses(name, ln) or not _plain_statement(ln):
+            return None
+    return None
+
+
+def cached_store_dead(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A store of a cached item no input sees: (a) its per-task initial value (in initialState) when p0 stores the item
+    before any read; (b) a literal whose changed characters the STRING ... INTO item right after overwrites (STRING
+    writes from the first byte and the first part is a literal at least that long)."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    m = _CACHED_STORE.match(before)
+    at = int(mutant["line"])
+    lines = text.splitlines()
+    if not m or "->" in before or _uses(m.group(1), m.group(2)) or not _cached_decl(lines, m.group(1)):
+        return None
+    name = m.group(1)
+    where = _span(spans, at)
+    if not where:
+        return None
+    if enclosing(spans, at) == "initialState":
+        if _initial_value_unread(lines, spans, name):
+            return {"result": "store-dominates-read",
+                    "fact": f"{name}'s initial value is stored again at the start of p0 before any read"}  # fmt: skip
+        return None
+    ma = _CACHED_STORE.match(after)
+    old, new = re.fullmatch(r'"([^"]*)"', m.group(2)), re.fullmatch(r'"([^"]*)"', ma.group(2)) if ma else None
+    if not ma or ma.group(1) != name or not old or not new or len(old.group(1)) != len(new.group(1)):
+        return None
+    changed = [k for k, (x, y) in enumerate(zip(old.group(1), new.group(1), strict=True)) if x != y]
+    hit = _next_string_into(lines, _depth_starts(text), at, where[1], name)
+    if changed and hit and max(changed) < _first_part(hit):
+        return {"result": "store-dominates-read",
+                "fact": f"the STRING INTO {name} right after line {at} rewrites character(s) {changed} of the literal"}  # fmt: skip
+    return None
+
+
+def cached_wide_truncated(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A cached alphanumeric item read back (unpack) or fitted (MOVE) wider than its length, when every read of the
+    value is a MOVE into an alphanumeric item no longer than that length or its own pack (both truncate to the length):
+    the extra characters never reach anything."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    shapes = (r"^\s*(f\d+_\w+) = Cobol\.text\(Field\.alphanumeric\((s_\w+), (\d+), (\d+), false\), CS\);\s*$",
+              r"^\s*(f\d+_\w+) = Cobol\.fit\((.+), (\d+)\);\s*$")  # fmt: skip
+    lines = text.splitlines()
+    for k, shape in enumerate(shapes):
+        mb, ma = re.match(shape, before), re.match(shape, after)
+        if not mb or not ma or mb.groups()[:-1] != ma.groups()[:-1] or int(ma.groups()[-1]) <= int(mb.groups()[-1]):
+            continue
+        name, width = mb.group(1), int(mb.groups()[-1])
+        if not _cached_decl(lines, name) or _item_width(lines, spans, name) != width:
+            return None
+        if k == 0:
+            img = _image(text, mb.group(2))
+            if img is None or int(mb.group(3)) + int(ma.groups()[-1]) > len(img):
+                return None
+        widths = {d.group(1): int(d.group(5)) for ln in lines if (d := _FIELD_LINE.match(ln)) and d.group(2) == "alphanumeric"}  # fmt: skip
+        helpers = _helper_lines(spans, name)
+        move = re.compile(rf"^\s*Cobol\.move\({re.escape(name)}, (f\d+_\w+), CS\);\s*$")
+        for i, ln in enumerate(lines, 1):
+            if i in helpers or not _uses(name, ln) or _cached_decl([ln], name):
+                continue
+            store = _CACHED_STORE.match(ln)
+            if store and store.group(1) == name and not _uses(name, store.group(2)):
+                continue
+            if re.fullmatch(rf"\s*unpack_{re.escape(name)}\(\);\s*", ln):
+                continue
+            mv = move.match(ln)
+            if mv and widths.get(mv.group(1), width + 1) <= width:
+                continue
+            if _word(name, ln) is False and re.search(rf"\bpack_{re.escape(name)}\(\)", ln):
+                continue  # the pack copies at most `width` bytes into the item
+            return None
+        return {"result": "solver-unobservable",
+                "fact": f"{name} is read only through MOVEs into items of at most {width} bytes or its own pack, so "
+                        "characters past its length never reach anything"}  # fmt: skip
+    return None
+
+
+def _storage_setup(line: str, storage: str) -> bool:
+    """The storage's declaration or its per-task image copy: neither reads what a statement wrote."""
+    return bool(re.match(rf"^\s*private final Storage {storage} = new Storage\(IMAGE_{storage}\.length\);\s*$", line)
+                or re.match(rf"^\s*System\.arraycopy\(IMAGE_{storage}, 0, {storage}\.bytes, 0, IMAGE_{storage}\.length\);\s*$", line))  # fmt: skip
+
+
+def _bytes_unread(text: str, storage: str, lo: int, hi: int, skip: set[int]) -> bool:
+    """No Field anywhere in the program (declared or built inline, outside the lines in `skip`) covers bytes [lo, hi)
+    of `storage`, and nothing touches the storage but its image copy and Fields: those bytes are never read."""
+    img = _image(text, storage)
+    if img is None or hi > len(img):
+        return False
+    for i, ln in enumerate(text.splitlines(), 1):
+        if not _word(storage, ln) or _storage_setup(ln, storage):
+            continue
+        rest = ln
+        for f in _ITEM_FIELD.finditer(ln):
+            if f.group(2) != storage:
+                continue
+            rest = rest.replace(f.group(0), "", 1)
+            if i in skip:
+                continue
+            size = int(f.group(4)) if f.group(1) == "numericEdited" else _field_bytes(f.group(1), int(f.group(4)))
+            a = int(f.group(3))
+            if size is None or (a < hi and a + size > lo):
+                return False
+        if _word(storage, rest):
+            return False  # the storage passed or copied whole
+    return True
+
+
+def pack_spill_unread(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A pack helper's Field made longer or moved right, when the bytes it newly reaches belong to nothing the program
+    reads (no Field covers them): a longer write target or STRING / MOVE receiver changes only those bytes; a pack moved
+    right is the receiver of a STRING (first part a literal at least that long) right after the item is set to spaces,
+    so the STRING overwrites the bytes the move left and the rest stay spaces."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    owner = enclosing(spans, int(mutant["line"])) or ""
+    if not owner.startswith("pack_"):
+        return None
+    name = owner[len("pack_") :]
+    put = (
+        r"^\s*Cobol\.putText\(Field\.alphanumeric\((s_\w+), (\d+), (\d+), false\), " + re.escape(name) + r", CS\);\s*$"
+    )
+    ret = r"^\s*return Field\.alphanumeric\((s_\w+), (\d+), (\d+), false\);\s*$"
+    lines = text.splitlines()
+    for kind, shape in (("put", put), ("return", ret)):
+        mb, ma = re.match(shape, before), re.match(shape, after)
+        if not mb or not ma or mb.group(1) != ma.group(1):
+            continue
+        storage, o, n, o2, n2 = mb.group(1), int(mb.group(2)), int(mb.group(3)), int(ma.group(2)), int(ma.group(3))
+        uses = [ln for i, ln in enumerate(lines, 1) if re.search(rf"\bpack_{re.escape(name)}\(\)", ln) and not ln.lstrip().startswith("private")]  # fmt: skip
+        if o2 == o and n2 > n:
+            if kind == "return" and not all(
+                re.match(rf"^\s*Cobol\.string\(pack_{re.escape(name)}\(\), ", ln)
+                and ln.rstrip().endswith(");")
+                or re.match(rf"^\s*Cobol\.move\([^;]*, pack_{re.escape(name)}\(\), CS\);\s*$", ln)
+                for ln in uses
+            ):
+                return None
+            lo, hi = o + n, o + n2
+        elif o2 > o and n2 == n and kind == "put":
+            k = o2 - o
+            string_into = re.compile(_STRING_INTO.format(name=re.escape(name)))
+            depth = _depth_starts(text)
+            for i, ln in enumerate(lines, 1):
+                if not re.search(rf"\bpack_{re.escape(name)}\(\)", ln) or ln.lstrip().startswith("private"):
+                    continue
+                hit = string_into.match(ln)
+                if not hit or _first_part(hit) < k or not _cleared_just_before(lines, depth, i, name):
+                    return None
+            lo, hi = o + n, o + n + k
+        else:
+            return None
+        if not uses or not _bytes_unread(text, storage, lo, hi, _helper_lines(spans, name)):
+            return None
+        return {"result": "solver-unobservable",
+                "fact": f"bytes {lo}-{hi - 1} of {storage} that the changed pack of {name} reaches are in no item "
+                        "the program reads"}  # fmt: skip
+    return None
+
+
+def _cleared_just_before(lines: list[str], depth: list[int], at: int, name: str) -> bool:
+    """The last statement before line `at` that names the item, at its depth, is `item = "<spaces>";`."""
+    for s in range(at - 1, 0, -1):
+        ln = lines[s - 1]
+        if _quiet(ln):
+            continue
+        if depth[s - 1] != depth[at - 1] or not _plain_statement(ln):
+            return False
+        store = _CACHED_STORE.match(ln)
+        if store and store.group(1) == name:
+            return re.fullmatch(r'" +"', store.group(2)) is not None
+        if _uses(name, ln):
+            return False
+    return False
+
+
+def _call_args(line: str, callee: str) -> list[str] | None:
+    """The top-level arguments of the first `callee(...)` call on the line, or None."""
+    at = line.find(callee + "(")
+    if at < 0:
+        return None
+    args, depth, cur = [], 0, ""
+    for ch in line[at + len(callee) + 1 :]:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            if depth == 0:
+                args.append(cur.strip())
+                return args
+            depth -= 1
+        elif ch == "," and depth == 0:
+            args.append(cur.strip())
+            cur = ""
+            continue
+        cur += ch
+    return None
+
+
+# ---- runtime-identical (2026-12-18, #11193): a change the cobolrt runtime provably ignores ----------------------------
+_BIN_FIELD = re.compile(r"Field\.binary\((\w+), (\d+), (\d+), (\d+), (true|false), (true|false)\)")
+
+
+def _binary_length(digits: int) -> int:
+    """cobolrt Field.binaryLength: the bytes a BINARY item of `digits` digits takes."""
+    return 2 if digits <= 4 else 4 if digits <= 9 else 8
+
+
+def put_binary_layout(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`Cobol.putBinary(Field.binary(...), v)` with only the field's scale, or its digits within the same byte length,
+    changed: putBinary writes the raw long into the field's bytes and reads nothing of the field but its storage,
+    offset, length and byte order (Cobol.java), so the bytes written are the same."""
+    before, after = (mutant.get("before") or "").strip(), (mutant.get("after") or "").strip()
+    if not before.startswith("Cobol.putBinary(Field.binary(") or not after.startswith("Cobol.putBinary(Field.binary("):
+        return None
+    b, a = _BIN_FIELD.search(before), _BIN_FIELD.search(after)
+    if not b or not a or before[: b.start()] != after[: a.start()] or before[b.end() :] != after[a.end() :]:
+        return None
+    (bs, bo, bd, _, bsg, bn), (as_, ao, ad, _, asg, an) = b.groups(), a.groups()
+    if (bs, bo, bsg, bn) != (as_, ao, asg, an) or _binary_length(int(bd)) != _binary_length(int(ad)):
+        return None
+    return {
+        "result": "runtime-identical",
+        "fact": (
+            f"putBinary writes the raw long into {bs}'s {_binary_length(int(bd))} bytes at offset {bo}: the field's scale "
+            f"and its digits ({bd} -> {ad}, the same byte length) are never read by it"
+        ),
+    }
+
+
+_AT_ONE = re.compile(r"\.at\(1, (\d+)\)")
+
+
+def subscript_one_stride(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`.at(1, N)` with only the stride N changed: Field.at(index, stride) is offset + (index - 1) * stride, so
+    element 1 is at the same offset whatever the stride, with the same length."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    b, a = list(_AT_ONE.finditer(before)), list(_AT_ONE.finditer(after))
+    if len(b) != len(a) or not b:
+        return None
+    changed = [(x, y) for x, y in zip(b, a, strict=True) if x.group(1) != y.group(1)]
+    if len(changed) != 1 or _AT_ONE.sub(".at(1, N)", before) != _AT_ONE.sub(".at(1, N)", after):
+        return None
+    x, y = changed[0]
+    return {
+        "result": "runtime-identical",
+        "fact": (
+            f"Field.at(1, stride) is element 1 at offset + 0 * stride: the stride {x.group(1)} -> {y.group(1)} moves nothing"
+        ),
+    }
+
+
+def output_only_arg(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A cached item used only as an argument a callable only writes (CEEDAYS's Lilian date, IBM LE): its stores, its
+    read-back and the read-back's call are dropped or changed with nothing reading the item or its bytes after."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    lines = text.splitlines()
+    owner = enclosing(spans, int(mutant["line"])) or ""
+    store = _CACHED_STORE.match(before)
+    call = re.match(r"^\s*unpack_(f\d+_\w+)\(\);\s*$", before)
+    if store and not _uses(store.group(1), store.group(2)) and re.fullmatch(r"-?\d+L?|\"[^\"]*\"", store.group(2)):
+        name = store.group(1)
+    elif call and _comment_or(None, after):
+        name = call.group(1)
+    elif owner.startswith("unpack_") and _CACHED_STORE.match(before) and after.strip().startswith("/*"):
+        name = owner[len("unpack_") :]
+    else:
+        return None
+    if not _cached_decl(lines, name) or not spans.get(f"pack_{name}"):
+        return None
+    helpers = _helper_lines(spans, name)
+    storage = None
+    for i in helpers:
+        f = _ITEM_FIELD.search(lines[i - 1])
+        if f:
+            storage = storage or f.group(2)
+            if f.group(2) != storage:
+                return None
+    if storage is None:
+        return None
+    for i, ln in enumerate(lines, 1):
+        if i in helpers or (not _uses(name, ln) and not _word(storage, ln)) or _cached_decl([ln], name):
+            continue
+        if _word(storage, ln):
+            if _storage_setup(ln, storage):
+                continue
+            return None  # the bytes are used outside the helpers
+        st = _CACHED_STORE.match(ln)
+        if st and st.group(1) == name and re.fullmatch(r"-?\d+L?|\"[^\"]*\"", st.group(2)):
+            continue
+        if re.fullmatch(rf"\s*unpack_{re.escape(name)}\(\);\s*", ln):
+            continue
+        ok = False
+        for callee, outs in _OUTPUT_ONLY.items():
+            args = _call_args(ln, callee)
+            if (
+                args
+                and [k for k, a in enumerate(args) if _uses(name, a)]
+                and all(k in outs and a == f"pack_{name}()" for k, a in enumerate(args) if _uses(name, a))
+            ):
+                ok = True
+        if not ok:
+            return None
+    return {"result": "solver-unobservable",
+            "fact": f"{name} is only an output argument of {', '.join(_OUTPUT_ONLY)} and nothing reads it or its bytes after"}  # fmt: skip
+
+
 def suspicion(entry: dict[str, Any], shared: int) -> tuple[int, list[str]]:
     """(score, why) for a stated verdict: how much it deserves an attack first. `shared`: entries with this reason."""
     score, why = 0, []
@@ -1665,9 +2095,13 @@ def attack_flags(kind: str, case_file: Path, faults: str) -> tuple[str, ...]:
     return flags if kind == "cics" else ("--case-file", str(case_file), "--no-facades", *flags[2:])
 
 
-def attack_case(case: dict[str, Any], proposals: list[dict[str, Any]], ca_names: set[str] | None) -> dict[str, Any]:
+def attack_case(case: dict[str, Any], proposals: list[dict[str, Any]], ca_names: set[str] | None,
+                corpus: Path | None = None, work: Path | None = None) -> dict[str, Any]:  # fmt: skip
     """The case with only `proposals` as its inputs. Their extra keys pass through: the harness knows more scenario
-    fields than the model's format (a WEB body, a clock); `targets` is the model's note and goes."""
+    fields than the model's format (a WEB body, a clock); `targets` is the model's note and goes. A CICS scenario's
+    `records` (strengthen's format: new records in the files every scenario reads) are built into the trial's
+    files under `work`; they used to pass through to a harness that ignores the key, so the attack ran without them
+    and said nothing (2026-12-18, a short user id for COUSR03C)."""
     import strengthen as st
 
     taken = {e["name"] for e in st.entries(case)}
@@ -1677,10 +2111,23 @@ def attack_case(case: dict[str, Any], proposals: list[dict[str, Any]], ca_names:
         if bad:
             raise SystemExit(f"{p.get('name')}: {bad}")
         taken.add(p["name"])
-        kept.append({k: v for k, v in p.items() if k != "targets"})
+        kept.append({k: v for k, v in p.items() if k not in ("targets", "records")})
     out = json.loads(json.dumps(case))
     out[st.KINDS[case["kind"]]] = kept
-    return out
+    wanted = [p for p in proposals if p.get("records")]
+    if not wanted:
+        return out
+    if case["kind"] != "cics" or corpus is None or work is None:
+        raise SystemExit(f"{wanted[0].get('name')}: `records` belong to a CICS scenario here")
+    inputs = st.cics_inputs(case, corpus)
+    added: dict[str, list[bytes]] = {}
+    for p in wanted:
+        recs, bad = st.proposal_records(case, inputs, p)
+        if bad:
+            raise SystemExit(f"{p.get('name')}: {bad}")
+        for dd, rs in recs.items():
+            added.setdefault(dd, []).extend(rs)
+    return st.cics_with_records(out, inputs, added, work)
 
 
 BATCH_FORMAT = (
@@ -1883,7 +2330,7 @@ def attack(
         trial = batch_trial(case, corpus, proposals, here)
         faults = "all" if trial["faults"] else "none"  # the trial's faults are the proposed ones only
     else:
-        trial, faults = attack_case(case, proposals, st.commarea_names(case, corpus)), "none"
+        trial, faults = attack_case(case, proposals, st.commarea_names(case, corpus), corpus, here), "none"
     port = det_port(case_name, work)
     mutants = find_mutants(case_name, port, ids)
     here.mkdir(parents=True, exist_ok=True)
@@ -1976,8 +2423,9 @@ def attack(
     def run_worker(worker_id: int) -> None:
         worker = mu._MutantWorker(worker_id, here, direct) if direct is not None else None
         if worker is not None and direct is not None and live_items:
-            seconds = mu.calibrate(direct, worker, here / f".calibrate-{worker_id}", timeout,
-                                   record_cov=(worker_id == 0))
+            seconds = mu.calibrate(
+                direct, worker, here / f".calibrate-{worker_id}", timeout, record_cov=(worker_id == 0)
+            )
             if seconds is None:
                 worker.reset()
                 shutil.rmtree(worker.classes_dir.parent, ignore_errors=True)
@@ -2001,7 +2449,12 @@ def attack(
                     res = direct.run_mutant(worker, m, mdir, m_limit, False, ranks)
                     if res is not None and res.get("verdict") in ("survived", "killed", "timeout"):
                         verdict = "survived" if res["verdict"] == "survived" else "killed"
-                        record = {"inputs": names, "date": today, "result": verdict, "killed_by": res.get("killed_by", [])}
+                        record = {
+                            "inputs": names,
+                            "date": today,
+                            "result": verdict,
+                            "killed_by": res.get("killed_by", []),
+                        }
                     else:
                         shutil.rmtree(mdir / "proof", ignore_errors=True)
                 if record is None:
@@ -2079,7 +2532,7 @@ def screen(
         trial = batch_trial(case, corpus, proposals, here)
         faults_list = trial.get("faults", []) if trial.get("faults") else []
     else:
-        trial, _ = attack_case(case, proposals, st.commarea_names(case, corpus)), "none"
+        trial, _ = attack_case(case, proposals, st.commarea_names(case, corpus), corpus, here), "none"
         faults_list = []
     port = det_port(case_name, work)
     mutants = find_mutants(case_name, port, ids)
@@ -2332,6 +2785,25 @@ def cmd_facts(case: str, work: Path) -> int:
     return 0
 
 
+_ITEM_NAME = re.compile(r"\bf\d+_\w+")
+
+
+def earlier_verdicts(case: str, before: str, limit: int = 3) -> list[dict[str, Any]]:
+    """Stated entries the ledger's run no longer has as survivors (a re-run after a translator change gives a survivor
+    a new id: the Java around it moved) that name an item the mutant's line names: the reasoning a re-keyed survivor
+    had, to check against the new shape before attacking it (#11193)."""
+    names = {n for n in _ITEM_NAME.findall(before)}
+    if not names:
+        return []
+    live = {s["id"] for s in (dm.load().get(case) or {}).get("survived", [])}
+    import difflib  # noqa: PLC0415
+
+    found = [e for e in dm.load_survivors().get(case, [])
+             if e["id"] not in live and names & set(_ITEM_NAME.findall(str(e.get("before"))))]  # fmt: skip
+    like = {e["id"]: difflib.SequenceMatcher(None, before.strip(), str(e.get("before")).strip()).ratio() for e in found}
+    return sorted(found, key=lambda e: -like[e["id"]])[:limit]
+
+
 def cmd_packet(case: str, mid: str, work: Path) -> int:
     import strengthen as st
 
@@ -2345,7 +2817,11 @@ def cmd_packet(case: str, mid: str, work: Path) -> int:
     print(f"# Attack {mid}: {case} ({spec.get('program')}), {m.op} at {m.file}:{m.line}\n")
     print(f"Before: `{m.before.strip()}`\nAfter:  `{m.after.strip()}`\n")
     print(f"In method: {enclosing(methods(text), m.line) or '(class level)'}")
-    print(f"The port settles it: {port_fact(text, {'line': m.line, 'before': m.before}) or 'no: it needs an attack'}")
+    fact = port_fact(text, {"line": m.line, "before": m.before, "after": m.after})
+    print(f"The port settles it: {fact or 'no: it needs an attack'}")
+    for e in earlier_verdicts(case, m.before):
+        print(f"An earlier run's verdict on the same item ({e['id']}, no longer a survivor of the run): "
+              f"{e.get('verdict')}: {e.get('reason')}  [`{str(e.get('before')).strip()[:90]}`]")  # fmt: skip
     if stated:
         print(f"Stated: {stated.get('verdict')}: {stated.get('reason')}")
         verdicts = solver_paragraphs(case, work) if stated.get("reason") else None
@@ -2535,6 +3011,23 @@ def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit:
     return rc
 
 
+def after_a_kill(case: str, wins: list[str]) -> str:
+    """What a kill leaves to do, in order: each step's check fails the PR when it is skipped (2026-12-18, #11388: the
+    det coverage ledger went stale on a new scenario)."""
+    w = "DIR"
+    return "\n".join(
+        [
+            f"killed {', '.join(wins)}: make the input part of the case, then renew what reads the case:",
+            f"  1. add it to tests/equivalence/{case}/case.json (`try --apply` does it; a CICS scenario's `records` go in the dataset's file)",
+            f"  2. python tests/tools/proof_sweep.py --work {w}/sweep --det-only --cases {case} --faults all"
+            f" && python tests/tools/det_coverage_ledger.py update {w}/sweep",
+            f"  3. python tests/tools/evidence.py prove {case} (it refuses while the coverage ledger is stale)",
+            f"  4. python tests/tools/det_mutation.py refresh {case} --work {w} --run-moved"
+            " (a stated survivor it now kills is a wrong verdict: drop it)",
+        ]
+    )
+
+
 def apply_inputs(case_name: str, inputs: Path) -> int:
     """Append proposals from `inputs` into `tests/equivalence/<case>/case.json` (`calls`, `scenarios`, or `faults`)."""
     case_path = dm.CASES / case_name / "case.json"
@@ -2558,8 +3051,12 @@ def apply_inputs(case_name: str, inputs: Path) -> int:
     seen = {e.get("name") for e in existing if isinstance(e, dict)}
     added = 0
     for p in proposals:
+        if p.get("records"):  # a committed scenario's `records` key is ignored by the harness: the file must hold them
+            print(f"{case_name}: {p.get('name')} not appended: add its record(s) to the dataset's input file (every "
+                  "scenario reads it), then the scenario without `records`")  # fmt: skip
+            continue
         if p.get("name") not in seen:
-            existing.append(p)
+            existing.append({k: v for k, v in p.items() if k != "targets"})
             seen.add(p.get("name"))
             added += 1
     if added:
@@ -2671,9 +3168,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.apply:
                 apply_inputs(args.base or args.case, args.inputs)
             else:
-                print(
-                    f"killed {', '.join(wins)}: add the input to tests/equivalence/{args.base or args.case}/case.json and re-run the ledger"
-                )
+                print(after_a_kill(args.base or args.case, wins))
         return 0
     results = attack(
         args.case, args.ids.split(","), args.inputs, args.work.resolve(), args.timeout, args.jobs, args.base
@@ -2683,9 +3178,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.apply:
             apply_inputs(args.base or args.case, args.inputs)
         else:
-            print(
-                f"killed {', '.join(wins)}: add the input to tests/equivalence/{args.base or args.case}/case.json and re-run the ledger"
-            )
+            print(after_a_kill(args.base or args.case, wins))
     if any(r["result"] == "port-differs" for r in results.values()):
         print(
             "port-differs: the port is not equal to the COBOL on this input. Stop and report it: that is a real finding"

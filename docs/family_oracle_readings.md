@@ -245,6 +245,25 @@ What differs:
   interface blocks are not read; Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
 - R `class_start` has no instance in the crucible, so its cell is `no-instances`, not a pass.
 
+## `class_start` and `func_start`: MATLAB, Nim and Tcl (#11122)
+
+Same oracle, three more languages from `EXTRA_PARSERS`; the engine rule is never read. Cells are on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| MATLAB | `classdef`. Functions: a `function` block, local functions and class methods included (an abstract method signature in `methods (Abstract)` has no body and is not counted) | class_start 1.0 / 1.0 (one instance in the crucible); func_start 1.0 / 1.0 |
+| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.753 / 1.0 |
+| Tcl | none (func_start only; Tcl has no type declaration). Functions: `proc` | func_start 0.937 / 1.0 |
+
+What differs:
+
+- **Nim `func_start` 0.753** is an over-count traced to the rule: `languages/nim.py` `func_start` matches the routine head only, so a
+  bodiless `{.magic: "..."}` or `{.importc.}` prototype counts (`bitops.nim`: 104 engine vs 18 parser). It stays an `over-counts` cell.
+  Nim `class_start` 0.943 is also an over-count, not traced in this slice.
+- **Tcl `func_start` 0.937** over-counts, not traced in this slice.
+- **Groovy has no oracle**: the language pack's grammar parses a class or method as a generic `command` node, so no node
+  type names a declaration (stated absence, like Lua's `class_start`). Scheme / Racket `define` binds a value as often as a function.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

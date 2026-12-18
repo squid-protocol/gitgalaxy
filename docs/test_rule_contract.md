@@ -191,7 +191,10 @@ wrapped over lines), whatever its parameters look like (#11125). The row's repo 
 Java (#11121) does not count a call word of a name the file itself declares as a method: `private void assertEagerContext(String m)`,
 its declaration and its bare calls are the file's own helper, as the parser oracle reads them (`java_test_declared` scope filter,
 `_java_test_matches`). A qualified call (`Assert.assertEquals(`, `mock.verify(`) and a name the file never declares still count.
-**Open:** a helper inherited from a base class declared in another file still counts; Kotlin shares the vocabulary and the question.
+Kotlin (#11121) does the same for a name declared with `fun` (`fun <T> verify(`, `fun Foo.assertX(`; `kotlin_test_declared`,
+`_kotlin_test_matches`): only the `fun` keyword proves a declaration, as Kotlin has no `;`.
+**Open:** a helper inherited from a base class declared in another file still counts; so does a kotest `test("name") { }`
+in a file that also declares `fun test(`.
 
 ## Ledger dispositions this contract settles
 

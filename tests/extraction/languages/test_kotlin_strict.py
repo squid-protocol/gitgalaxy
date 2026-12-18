@@ -482,3 +482,45 @@ def test_line_comment_with_a_closer_outside_any_block_is_still_a_line_comment_94
     code = _kotlin_code_stream("fun a() // see */ here\nfun b()\n")
     assert "see" not in code
     assert "fun b()" in code
+
+
+# ---- #11121: a `test` call of a name the file declares with `fun` is its own helper, not a framework call ----
+
+
+def _kotlin_test_hits(code: str) -> list[str]:
+    from gitgalaxy.core.detector import _kotlin_test_matches
+
+    matches = list(LANGUAGE_DEFINITIONS["kotlin"]["rules"]["test"].finditer(code))
+    return [m.group(0) for m in _kotlin_test_matches(code, matches)]
+
+
+def test_kotlin_test_scope_filter_is_wired_11121():
+    assert "kotlin_test_declared" in LANGUAGE_DEFINITIONS["kotlin"]["rules"]["_scope_filters"]["test"]
+
+
+def test_kotlin_test_own_helper_and_its_bare_calls_are_not_counted_11121():
+    code = 'private fun assertEager(m: String) {}\nfun t() { assertEager("x")\n assertEager("y") }\n'
+    assert _kotlin_test_hits(code) == []
+
+
+@pytest.mark.parametrize(
+    "decl", ["fun <T> assertThat2(x: T) {}", "fun Foo.assertSame2(x: Int) {}", "private fun assertOk(x: Int) = x"]
+)
+def test_kotlin_test_declaration_forms_are_the_files_own_11121(decl):
+    name = decl.split("(")[0].split()[-1].split(".")[-1]
+    assert _kotlin_test_hits(decl + "\nfun t() { " + name + "(1) }\n") == []
+
+
+def test_kotlin_test_framework_calls_still_count_11121():
+    code = "class A {\n  @Test fun t() { assertEquals(1, 2)\n assertTrue(m) }\n}\n"
+    assert _kotlin_test_hits(code) == ["@Test", "assertEquals(", "assertTrue("]
+
+
+def test_kotlin_test_own_helper_does_not_hide_a_qualified_call_11121():
+    code = "fun assertOk(x: Int) {}\nfun t() { mock.assertOk(1)\n assertTrue(b) }\n"
+    assert _kotlin_test_hits(code) == ["assertOk(", "assertTrue("]
+
+
+def test_kotlin_test_newline_after_identifier_is_not_a_declaration_11121():
+    code = "fun t() {\n  val x = y\n  assertOk(x)\n}\n"
+    assert _kotlin_test_hits(code) == ["assertOk("]

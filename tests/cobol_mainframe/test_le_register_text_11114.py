@@ -47,12 +47,21 @@ def test_a_static_call_of_each_service_links_the_condition_model(service, quote)
     assert all(m.is_file() for m in common.le_condition_models(src))
 
 
+@pytest.mark.parametrize("service", ["CEEHDLU", "CEEMGET", "CEEMRCE", "ceemget"])
+@pytest.mark.parametrize("verb", ["VALUE", "VALUE IS", "MOVE"])
+def test_a_dynamic_call_of_a_lowered_service_links_the_condition_model(service, verb):
+    src = f"       01 PGM PIC X(8) {verb} '{service}'."
+    assert [m.name for m in common.le_condition_models(src)] == ["ceecond.c", "ggframes.c"]
+
+
 @pytest.mark.parametrize(
     "src",
     [
         "       CALL 'CEEDAYS' USING A B C.",  # an LE model of the other directory, not this one
         "       CALL PGM USING ROUTINE TOKEN FC.",  # dynamic: refused by name, not linked
-        "       MOVE 'CEEHDLR' TO PGM.",
+        "       MOVE 'CEEHDLR' TO PGM.",  # a dynamic CEEHDLR / CEESGL / CEE3SRP is refused, so not linked
+        "       01 PGM PIC X(8) VALUE 'CEESGL'.",
+        "       MOVE 'CEE3SRP' TO PGM.",
         "       CALL 'CEEHDLRX' USING A.",
         "",
     ],

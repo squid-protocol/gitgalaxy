@@ -30,24 +30,6 @@
    "reason": "Initial storage image declaration at line 35: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
-   "id": "e2dd7715f3",
-   "op": "LIT",
-   "line": 40,
-   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 40: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "1fadbbed67",
-   "op": "LIT",
-   "line": 42,
-   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
-   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 42: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "079cfc8015",
    "op": "LIT",
    "line": 48,
@@ -79,6 +61,38 @@
    "after": "\"X1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUBAAAAA==\"));",
    "verdict": "case-gap",
    "reason": "Initial storage image declaration at line 54: variation in initial buffer byte contents is unexercised by current test input scenarios."
+  },
+  {
+   "id": "e2dd7715f3",
+   "op": "LIT",
+   "line": 54,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "PAUDBUNL.CBL line 227-233: every WRITE OPFIL1-REC (X(100)) follows MOVE PENDING-AUTH-SUMMARY TO OPFIL1-REC, a group move of equal length (IBM Enterprise COBOL Language Reference, MOVE statement: group moves are alphanumeric moves; equal sizes leave no padding), so all 100 bytes are set before any write; the record area is never read or written before that, so its initial image (the VALUE-less buffer's starting bytes) cannot show in the output file. Attacked on 5 fault-run inputs (survived).",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "1fadbbed67",
+   "op": "LIT",
+   "line": 56,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "PAUDBUNL.CBL line 228-230, 270-271: before every WRITE OPFIL2-REC, ROOT-SEG-KEY is set (INITIALIZE, then MOVE PA-ACCT-ID) and CHILD-SEG-REC is set by a 200-byte group MOVE (IBM Language Reference, MOVE and INITIALIZE): the 206 bytes are all written before any write, so the record area's initial image cannot show in OPFILE2. Attacked on 5 fault-run inputs (survived).",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
   },
   {
    "id": "fdb60eb831",
@@ -273,24 +287,6 @@
    "reason": "Class-level storage field declaration at line 93: field variation is unexercised by current test input scenarios."
   },
   {
-   "id": "c3aaf021dc",
-   "op": "DEL",
-   "line": 145,
-   "before": "System.arraycopy(IMAGE_s_OPFIL1_REC, 0, s_OPFIL1_REC.bytes, 0, IMAGE_s_OPFIL1_REC.length);",
-   "after": "/* System.arraycopy(IMAGE_s_OPFIL1_REC, 0, s_OPFIL1_REC.bytes, 0, IMAGE_s_OPFIL1_REC.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 145: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "2b29873cfc",
-   "op": "DEL",
-   "line": 146,
-   "before": "System.arraycopy(IMAGE_s_OPFIL2_REC, 0, s_OPFIL2_REC.bytes, 0, IMAGE_s_OPFIL2_REC.length);",
-   "after": "/* System.arraycopy(IMAGE_s_OPFIL2_REC, 0, s_OPFIL2_REC.bytes, 0, IMAGE_s_OPFIL2_REC.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 146: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "9242d4ffae",
    "op": "DEL",
    "line": 153,
@@ -325,6 +321,38 @@
    "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
    "verdict": "case-gap",
    "reason": "Initial storage image declaration at line 156: variation in initial buffer byte contents is unexercised by current test input scenarios."
+  },
+  {
+   "id": "c3aaf021dc",
+   "op": "DEL",
+   "line": 165,
+   "before": "System.arraycopy(IMAGE_s_OPFIL1_REC, 0, s_OPFIL1_REC.bytes, 0, IMAGE_s_OPFIL1_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_OPFIL1_REC, 0, s_OPFIL1_REC.bytes, 0, IMAGE_s_OPFIL1_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "PAUDBUNL.CBL line 227-233: every WRITE OPFIL1-REC (X(100)) follows MOVE PENDING-AUTH-SUMMARY TO OPFIL1-REC, a group move of equal length (IBM Enterprise COBOL Language Reference, MOVE statement: group moves are alphanumeric moves; equal sizes leave no padding), so all 100 bytes are set before any write; the record area is never read or written before that, so its initial image (the VALUE-less buffer's starting bytes) cannot show in the output file. Attacked on 5 fault-run inputs (survived).",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "2b29873cfc",
+   "op": "DEL",
+   "line": 166,
+   "before": "System.arraycopy(IMAGE_s_OPFIL2_REC, 0, s_OPFIL2_REC.bytes, 0, IMAGE_s_OPFIL2_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_OPFIL2_REC, 0, s_OPFIL2_REC.bytes, 0, IMAGE_s_OPFIL2_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "PAUDBUNL.CBL line 228-230, 270-271: before every WRITE OPFIL2-REC, ROOT-SEG-KEY is set (INITIALIZE, then MOVE PA-ACCT-ID) and CHILD-SEG-REC is set by a 200-byte group MOVE (IBM Language Reference, MOVE and INITIALIZE): the 206 bytes are all written before any write, so the record area's initial image cannot show in OPFILE2. Attacked on 5 fault-run inputs (survived).",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
   },
   {
    "id": "76b8b9e98b",
@@ -1052,6 +1080,22 @@
    ]
   },
   {
+   "id": "06424aea7d",
+   "op": "LIT",
+   "line": 273,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "The default arm of the paragraph switch in run(): the only callers are perform(0, 10) in runProgram() and runBatch(), and the switch has a case for every index 0-10, so no input makes it throw (PAUDBUNL has paragraphs 0-10 only). Attacked on 5 fault-run inputs (survived).",
+   "tried": [
+    "gn-1-gb2",
+    "gn-2-ge",
+    "gnp-3-ge",
+    "outfil1-write-1",
+    "outfil2-write-1"
+   ]
+  },
+  {
    "id": "0194833091",
    "op": "NEG",
    "line": 274,
@@ -1189,15 +1233,6 @@
    "after": "/* performDepth = mine; */",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method perform() at line 293: condition or expression 'performDepth = mine;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "06424aea7d",
-   "op": "LIT",
-   "line": 310,
-   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
-   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method run() at line 310: condition or expression 'default: throw new IllegalStat' is unexercised by current test input scenarios."
   },
   {
    "id": "f0437bf577",

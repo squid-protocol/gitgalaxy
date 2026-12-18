@@ -95,7 +95,7 @@ repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS
 
 **Call kind** (#11136). `tests/tools/call_kind.py` gives each call site a callee name (from the call node's function
 child) and a binding kind: `static`, `object`, `chained`, `inherited`, `constructor` or `other` (always with a reason: the
-`unknown` share). Its docstring holds the precedence table and says what each language can decide without type inference.
+`unknown` share). Its docstring holds the precedence table; [the spec](call_kind_spec.md) has the overlapping cases, per-language decidability and constructor conventions.
 `graph_shape_miner.with_call_kinds(lang, source, shapes)` fills `Shape.callee` and `.kind` by the call node's span; shape
 keys, families and `pool_counts.json` are unchanged. Covered: Python, Java, JavaScript, TypeScript, Go, C#, Kotlin, PHP, Rust, C++, Swift, Scala, Dart, C, Objective-C, Ruby, Lua, Solidity, PowerShell
 (`tests/tools/test_call_kind.py`, one fixture per language). Grammar pack at this commit: tree-sitter-language-pack 1.21.0.

@@ -569,11 +569,19 @@ def test_what_the_resume_link_does_not_cover_is_refused_by_name(name):
     assert holes and any(why in h for h in holes), holes
 
 
-def test_a_dynamic_call_of_cee3srp_stays_refused_by_name():
-    """CEE3SRP's SERVICE LABEL is made from a literal CALL's text; a dynamic CEEMRCE is lowered (#11114)."""
+def test_a_dynamic_call_of_cee3srp_through_a_written_item_stays_refused_by_name():
+    """CEE3SRP's SERVICE LABEL is made from a literal CALL's text; an item written elsewhere is no alias (#11114)."""
+    data = [*_DATA, "01 PGM PIC X(8) VALUE 'CEE3SRP'."]
+    stmts = ["MAIN-PARA.", "MOVE 'CEE3SRP' TO PGM", "CALL PGM USING TOK1 FC", "STOP RUN."]
+    holes = _holes([_source("HNDL", data, stmts)])
+    assert len(holes) == 1 and "CEE3SRP:" in holes[0] and "only a literal one is" in holes[0], holes
+
+
+def test_an_alias_item_of_cee3srp_is_read_as_the_literal_call():
+    """An item that only ever holds 'CEE3SRP' is the literal CALL, so it needs its SERVICE LABEL (#11114)."""
     data = [*_DATA, "01 PGM PIC X(8) VALUE 'CEE3SRP'."]
     holes = _holes([_source("HNDL", data, ["MAIN-PARA.", "CALL PGM USING TOK1 FC", "STOP RUN."])])
-    assert len(holes) == 1 and "CEE3SRP:" in holes[0] and "only a literal one is" in holes[0], holes
+    assert len(holes) == 1 and "no SERVICE LABEL follows it" in holes[0], holes
 
 
 def test_the_lowering_accepts_the_real_epscsmri_recovery_point():

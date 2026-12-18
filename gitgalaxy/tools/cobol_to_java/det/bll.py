@@ -177,6 +177,53 @@ def _numval_guarded(texts: list[str]) -> bool:
     return bool(_HDLR.search(joined) and _NUMVAL.search(joined))
 
 
+# #11114 (register L8, ASSUMED): a data item that only ever holds the name of an LE service whose lowering reads the
+# literal CALL's text (CEEHDLR, CEESGL, CEE3SRP) is that literal: `01 PGM PIC X(8) VALUE 'CEEHDLR'.` and `CALL PGM`.
+_LE_ALIAS_SERVICES = ("CEEHDLR", "CEESGL", "CEE3SRP")
+_LE_ALIAS_DECL = re.compile(
+    r"(?<![A-Z0-9-])(?:01|77)\s+(" + _NAME + r")\s+(?:PIC|PICTURE)\s+(?:IS\s+)?X\s*\(\s*(\d{1,9})\s*\)"
+    r"\s+VALUE\s+(?:IS\s+)?(['\"])(" + "|".join(_LE_ALIAS_SERVICES) + r")\3\s*\.",
+    re.I,
+)
+
+
+def alias_calls(lines: list[Line]) -> list[Line]:
+    """`CALL id` of a CEEHDLR / CEESGL / CEE3SRP alias item as the literal CALL, so the lowerings that read a literal
+    CALL's text (the SERVICE LABEL rewrite, the NUMVAL guard, the token's kind) see it. An item qualifies only when it is
+    a 01 / 77 PIC X item with the one VALUE of that name and every other mention of it is `CALL id` on one line: any
+    MOVE, REDEFINES, group, table or second value leaves the CALL dynamic, which dyncall refuses by name."""
+    texts = [ln.text for ln in lines]
+    joined = "\n".join(texts)
+    if not any(n in joined.upper() for n in _LE_ALIAS_SERVICES):
+        return lines
+    masks = [_mask(t) for t in texts]
+    whole = "\n".join(masks)
+    aliases: dict[str, str] = {}
+    for m in _LE_ALIAS_DECL.finditer(joined):
+        name, size, service = m.group(1).upper(), int(m.group(2)), m.group(4).upper()
+        if size < len(service):
+            continue
+        mention = re.compile(rf"(?<![A-Z0-9-]){re.escape(name)}(?![A-Z0-9-])")
+        call = re.compile(rf"\bCALL\s+({re.escape(name)})(?![A-Z0-9-])")
+        calls = sum(len(call.findall(t)) for t in masks)
+        if calls and len(mention.findall(whole)) == 1 + calls and name not in aliases:
+            aliases[name] = service
+    if not aliases:
+        return lines
+    out: list[Line] = []
+    for ln, mask in zip(lines, masks, strict=True):
+        text = ln.text
+        for name, service in aliases.items():
+            for m in reversed(list(re.finditer(rf"\bCALL\s+({re.escape(name)})(?![A-Z0-9-])", mask))):
+                text = text[: m.start(1)] + f"'{service}'" + text[m.end(1) :]
+        out.append(
+            ln
+            if text == ln.text
+            else dataclasses.replace(ln, text=text, cut="", lost="", lost_after="", lost_joined=False)
+        )
+    return out
+
+
 def needed(texts: list[str]) -> bool:
     """Whether the lowering must read the program at all (a cheap test of its text)."""
     if any(_SERVICE.search(t) for t in texts):
@@ -836,6 +883,7 @@ def _records(lines: list[Line]) -> list:
 def lower(lines: list[Line], own: str | None = None) -> list[Line]:
     """The det translator's lowering of its logical lines (COPY members expanded): unchanged when the program needs none.
     Raises Refused."""
+    lines = alias_calls(lines)  # #11114: before any test of the text, which reads a literal CALL
     texts = [ln.text for ln in lines]
     if not lines or not (needed(texts) or _numval_guarded(texts)):
         return lines

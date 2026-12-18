@@ -529,14 +529,17 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*[^;(){}=,*]{0,120}\{))[ \t\n]+(?:(?:\[\[[^\]]*\]\]|__attribute__[ \t]*\((?:[^)(]|\([^)]*\))*\))[ \t\n]*){0,5}"
+            + r"]*[^;(){}=,*]{0,120}\{))[ \t\n]+(?:(?:\[\[[^\]]*\]\]|__attribute__[ \t]*\((?:[^)(]|\((?:[^)(]|\([^)(]*\))*\))*\))[ \t\n]*){0,5}"
             # a specialization written with its qualifier (`struct fmt::formatter<T>`) is the unit `formatter<T>`,
             # not the namespace `fmt`: step over each `Name::` and capture the last segment
             r"(?:[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t]*::[ \t]*)*"
             # #6266: an export macro between the keyword and the name (`class LIBGUI_PUBLIC ImageItem : Item`) is not
             # the class: step over an ALL-CAPS word that a second identifier (not `final`) follows
             r"(?:[A-Z][A-Z0-9_]+[ \t\n]+(?=[" + ID_START + r"])(?!final\b))?"
-            r"([" + ID_START + r"][" + ID_CONTINUE + r"]*(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?)",
+            r"([" + ID_START + r"][" + ID_CONTINUE + r"]*(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?)"
+            # #11125: a bodiless declaration (`class X;`, `enum class X : int;`, `struct T x = {0};`, `struct T *p,`) is not
+            # a named type: no `;` `(` `)` `=` may come before the next `{` or `}` (bounded, no nesting, linear)
+            r"(?![^;{}()=]{0,120}[;()=])",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---

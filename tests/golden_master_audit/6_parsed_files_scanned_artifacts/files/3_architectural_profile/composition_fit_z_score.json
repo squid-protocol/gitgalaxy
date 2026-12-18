@@ -1821,7 +1821,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 1.041,
-      "groovy/gradle/DefaultProject.java": 0.145,
+      "groovy/gradle/DefaultProject.java": 0.214,
       "groovy/gradle/DefaultTask.java": -0.264
     },
     "groovy/gradle_buildlogic_groovy": {

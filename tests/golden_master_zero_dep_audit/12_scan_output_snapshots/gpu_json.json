@@ -1557,7 +1557,7 @@
       "groovy/godot_android_gradle/java_scripts_publish-root.gradle": "3fd9e400595f",
       "groovy/godot_android_gradle/java_settings.gradle": "c33fe17687be",
       "groovy/gradle/DefaultPluginManager.java": "81524ce8a544",
-      "groovy/gradle/DefaultProject.java": "2cbe914ed8e6",
+      "groovy/gradle/DefaultProject.java": "36b523f43b49",
       "groovy/gradle/DefaultTask.java": "19fa2ce66576",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": "d32856cf7f72",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": "1ce8982044ff",

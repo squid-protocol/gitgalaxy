@@ -591,3 +591,42 @@ def test_swift_regex_execution_replacing_occurrences_regular_expression_9341():
         's.replacingOccurrences(of: "a+", with: "", options: .regularExpression)'
     )
     assert not SWIFT_RULES["regex_execution"].search('s.replacingOccurrences(of: "a", with: "b")')
+
+
+# ---- #11121: the rest of the XCTest and Swift Testing vocabulary, as the parser oracle reads it ----
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'XCTFail("x")',
+        "let v = try XCTUnwrap(opt)",
+        "override func setUpWithError() throws {",
+        "override func tearDownWithError() throws {",
+        "wait(for: [exp], timeout: 1)",
+        "await fulfillment(of: [exp])",
+        'let e = expectation(description: "done")',
+        "waitForExpectations(timeout: 1)",
+        "addTeardownBlock { }",
+        'Issue.record("bad")',
+        "withKnownIssue { try f() }",
+        "let s = XCTestSuite(name: n)",
+    ],
+)
+def test_swift_test_counts_the_rest_of_the_framework_vocabulary_11121(src):
+    assert SWIFT_RULES["test"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "wait(timeout)",
+        "measure(x)",
+        "expectation(of: x)",
+        "let waiter = XCTVaporRequest()",
+        "fulfillment = 3",
+        "recordIssue(x)",
+    ],
+)
+def test_swift_test_bare_everyday_words_still_do_not_count_11121(src):
+    assert not SWIFT_RULES["test"].search(src)

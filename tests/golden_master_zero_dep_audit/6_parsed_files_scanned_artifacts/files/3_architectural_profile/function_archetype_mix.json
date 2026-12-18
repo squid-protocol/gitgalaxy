@@ -1651,23 +1651,21 @@
       },
       "c/cpython/ceval.c": {
         "Branch-Dense Kernels": 2,
-        "C Struct Operations": 1,
         "Compute Cores": 27,
         "Defensive Guards": 11,
         "Encapsulated Accessors": 5,
-        "Many-Argument Workhorses": 45,
+        "Many-Argument Workhorses": 46,
         "Parameter Forwarders": 17,
         "State Mutators": 2,
         "Type Conversions": 5
       },
       "c/cpython/compile.c": {
         "Branch-Dense Kernels": 1,
-        "C Struct Operations": 2,
-        "Compute Cores": 8,
+        "Compute Cores": 9,
         "Defensive Guards": 12,
         "Encapsulated Accessors": 7,
         "Many-Argument Workhorses": 18,
-        "Parameter Forwarders": 12
+        "Parameter Forwarders": 13
       },
       "c/cpython/dictobject.c": {
         "Branch-Dense Kernels": 1,
@@ -1688,14 +1686,13 @@
         "Type Conversions": 3
       },
       "c/cpython/gc.c": {
-        "C Struct Operations": 13,
         "Compute Cores": 12,
-        "Defensive Guards": 17,
-        "Encapsulated Accessors": 26,
+        "Defensive Guards": 20,
+        "Encapsulated Accessors": 33,
         "Many-Argument Workhorses": 15,
         "Parameter Forwarders": 9,
         "State Mutators": 1,
-        "Type Conversions": 11
+        "Type Conversions": 14
       },
       "c/cpython/object.c": {
         "Branch-Dense Kernels": 1,
@@ -1708,10 +1705,9 @@
       },
       "c/cpython/typeobject.c": {
         "Branch-Dense Kernels": 1,
-        "C Struct Operations": 4,
-        "Compute Cores": 24,
-        "Defensive Guards": 53,
-        "Encapsulated Accessors": 143,
+        "Compute Cores": 25,
+        "Defensive Guards": 54,
+        "Encapsulated Accessors": 145,
         "Many-Argument Workhorses": 145,
         "Parameter Forwarders": 34,
         "State Mutators": 1,
@@ -1728,8 +1724,8 @@
       },
       "c/doom/doomdef.h": {},
       "c/doom/i_system.c": {
-        "C Struct Operations": 1,
         "Compute Cores": 1,
+        "Encapsulated Accessors": 1,
         "Parameter Forwarders": 10
       },
       "c/doom/m_fixed.c": {
@@ -1748,8 +1744,7 @@
       },
       "c/doom/r_defs.h": {},
       "c/doom/w_wad.c": {
-        "C Struct Operations": 1,
-        "Compute Cores": 3,
+        "Compute Cores": 4,
         "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 3
       },
@@ -1795,20 +1790,18 @@
       },
       "c/micropython/modmachine.h": {},
       "c/micropython/objtype.c": {
-        "C Struct Operations": 2,
         "Compute Cores": 3,
         "Defensive Guards": 1,
-        "Encapsulated Accessors": 9,
+        "Encapsulated Accessors": 11,
         "Many-Argument Workhorses": 14,
         "Parameter Forwarders": 2,
         "Type Conversions": 4
       },
       "c/micropython/objtype.h": {},
       "c/micropython/vfs.c": {
-        "C Struct Operations": 1,
         "Compute Cores": 9,
         "Defensive Guards": 1,
-        "Encapsulated Accessors": 1,
+        "Encapsulated Accessors": 2,
         "Many-Argument Workhorses": 7,
         "Parameter Forwarders": 2
       },
@@ -1822,14 +1815,13 @@
       "c/sqlite/README.md": {},
       "c/sqlite/lemon.c": {
         "Branch-Dense Kernels": 11,
-        "C Struct Operations": 33,
-        "Compute Cores": 16,
-        "Defensive Guards": 3,
-        "Encapsulated Accessors": 12,
-        "Interface Declarations": 1,
-        "Many-Argument Workhorses": 35,
-        "Parameter Forwarders": 11,
-        "Type Conversions": 10
+        "Compute Cores": 31,
+        "Defensive Guards": 7,
+        "Encapsulated Accessors": 14,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 42,
+        "Parameter Forwarders": 14,
+        "Type Conversions": 11
       },
       "c/sqlite/parse.y": {
         "Branch-Dense Kernels": 3,
@@ -3805,25 +3797,22 @@
       "cobol/gnucobol_internals/COPYING": {},
       "cobol/gnucobol_internals/codegen.c": {
         "Branch-Dense Kernels": 6,
-        "C Struct Operations": 39,
-        "Compute Cores": 2,
-        "Encapsulated Accessors": 56,
-        "Many-Argument Workhorses": 95,
+        "Compute Cores": 5,
+        "Encapsulated Accessors": 70,
+        "Many-Argument Workhorses": 117,
         "Parameter Forwarders": 1,
         "Type Conversions": 3
       },
       "cobol/gnucobol_internals/fileio.c": {
         "Branch-Dense Kernels": 3,
-        "C Struct Operations": 11,
-        "Compute Cores": 13,
-        "Encapsulated Accessors": 11,
-        "Many-Argument Workhorses": 68,
+        "Compute Cores": 15,
+        "Encapsulated Accessors": 13,
+        "Many-Argument Workhorses": 74,
         "Parameter Forwarders": 5,
-        "Type Conversions": 18
+        "Type Conversions": 19
       },
       "cobol/gnucobol_internals/numeric.c": {
-        "C Struct Operations": 1,
-        "Compute Cores": 7,
+        "Compute Cores": 8,
         "Encapsulated Accessors": 10,
         "Many-Argument Workhorses": 34,
         "Parameter Forwarders": 11,

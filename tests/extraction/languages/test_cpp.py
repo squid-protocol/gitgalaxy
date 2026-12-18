@@ -394,13 +394,13 @@ CLASS_CASES: dict[str, Any] = {
         ("struct TargetEntity : public Base {", "TargetEntity"),
         ("template <typename T> class TargetEntity", "TargetEntity"),
         ("enum class TargetEntity {", "TargetEntity"),  # scoped enum (C++11+)
+        ("enum classy {", "classy"),  # #11122: plain enum named `classy`, not `enum class`
         (
             "template <typename T, typename U = std::allocator<T>> class TargetEntity {",
             "TargetEntity",
         ),  # template w/ default arg, nested generic
     ],
     "invalid": [
-        "enum classy {",
         "TargetEntity obj;",
         "friend class TargetEntity;",
     ],

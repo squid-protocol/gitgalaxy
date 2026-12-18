@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 6.148,
       "assembly/cosmopolitan/ape.S": 5.163,
-      "assembly/cosmopolitan/loader.c": 5.665,
+      "assembly/cosmopolitan/loader.c": 5.66,
       "assembly/cosmopolitan/notice.inc": 0.0,
       "assembly/cosmopolitan/start.S": 4.885
     },
@@ -529,27 +529,27 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 7.342,
-      "c/cpython/ceval.c": 5.825,
-      "c/cpython/compile.c": 4.247,
+      "c/cpython/ceval.c": 5.887,
+      "c/cpython/compile.c": 4.335,
       "c/cpython/dictobject.c": 9.608,
       "c/cpython/frameobject.c": 6.343,
-      "c/cpython/gc.c": 5.393,
-      "c/cpython/object.c": 6.513,
-      "c/cpython/typeobject.c": 8.02
+      "c/cpython/gc.c": 5.988,
+      "c/cpython/object.c": 6.515,
+      "c/cpython/typeobject.c": 8.074
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
       "c/doom/README.TXT": 0.0,
       "c/doom/d_main.c": 5.869,
-      "c/doom/doomdef.h": 3.726,
-      "c/doom/i_system.c": 5.244,
+      "c/doom/doomdef.h": 3.709,
+      "c/doom/i_system.c": 5.096,
       "c/doom/m_fixed.c": 6.121,
       "c/doom/m_fixed.h": 4.378,
       "c/doom/p_mobj.c": 7.458,
-      "c/doom/p_mobj.h": 2.936,
+      "c/doom/p_mobj.h": 2.617,
       "c/doom/r_bsp.c": 8.124,
-      "c/doom/r_defs.h": 3.162,
-      "c/doom/w_wad.c": 5.585,
+      "c/doom/r_defs.h": 3.128,
+      "c/doom/w_wad.c": 6.113,
       "c/doom/z_zone.c": 5.818
     },
     "c/freebsd_openpam": {
@@ -558,21 +558,21 @@
     "c/micropython": {
       "c/micropython/compile.c": 5.647,
       "c/micropython/compile.h": 5.586,
-      "c/micropython/emitnative.c": 7.124,
+      "c/micropython/emitnative.c": 7.126,
       "c/micropython/gc.c": 6.745,
-      "c/micropython/gc.h": 4.919,
+      "c/micropython/gc.h": 4.913,
       "c/micropython/modmachine.c": 6.573,
-      "c/micropython/modmachine.h": 5.151,
-      "c/micropython/objtype.c": 7.519,
+      "c/micropython/modmachine.h": 5.126,
+      "c/micropython/objtype.c": 7.507,
       "c/micropython/objtype.h": 5.215,
-      "c/micropython/vfs.c": 5.99,
-      "c/micropython/vfs.h": 4.488,
+      "c/micropython/vfs.c": 6.357,
+      "c/micropython/vfs.h": 4.464,
       "c/micropython/vm.c": 5.571
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 8.03,
+      "c/sqlite/lemon.c": 7.828,
       "c/sqlite/parse.y": 8.966
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 8.629,
-      "cobol/gnucobol_internals/fileio.c": 8.172,
-      "cobol/gnucobol_internals/numeric.c": 5.695,
+      "cobol/gnucobol_internals/codegen.c": 8.388,
+      "cobol/gnucobol_internals/fileio.c": 8.051,
+      "cobol/gnucobol_internals/numeric.c": 5.783,
       "cobol/gnucobol_internals/parser.y": 8.849,
       "cobol/gnucobol_internals/scanner.l": 8.933,
       "cobol/gnucobol_internals/syn_misc.at": 3.843
@@ -1218,18 +1218,18 @@
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
       "cpp/godot/editor_node.cpp": 8.324,
-      "cpp/godot/editor_node.h": 6.037,
+      "cpp/godot/editor_node.h": 6.042,
       "cpp/godot/gdscript_vm.cpp": 8.795,
       "cpp/godot/main.cpp": 5.758,
-      "cpp/godot/main.h": 3.854,
+      "cpp/godot/main.h": 3.881,
       "cpp/godot/node.cpp": 9.416,
-      "cpp/godot/node.h": 7.399,
+      "cpp/godot/node.h": 7.402,
       "cpp/godot/object.cpp": 7.634,
-      "cpp/godot/object.h": 7.245,
+      "cpp/godot/object.h": 7.247,
       "cpp/godot/rendering_server_default.cpp": 8.323,
       "cpp/godot/rendering_server_default.h": 6.937,
       "cpp/godot/variant.cpp": 8.356,
-      "cpp/godot/variant.h": 7.804
+      "cpp/godot/variant.h": 7.803
     },
     "cpp/mlir": {
       "cpp/mlir/flatbuffer_export.cc": 6.628,
@@ -1238,7 +1238,7 @@
       "cpp/mlir/mlir_graph_optimization_pass.cc": 7.411,
       "cpp/mlir/stablehlo.cc": 3.381,
       "cpp/mlir/tf_mlir_opt_main.cc": 3.27,
-      "cpp/mlir/tf_tfl_translate.cc": 3.014
+      "cpp/mlir/tf_tfl_translate.cc": 3.013
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 6.962,
@@ -4177,7 +4177,7 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 7.262,
-      "scheme/racket/eval.c": 6.341,
+      "scheme/racket/eval.c": 6.343,
       "scheme/racket/fun.c": 7.451,
       "scheme/racket/io.ss": 6.509,
       "scheme/racket/schemify.rkt": 6.181,

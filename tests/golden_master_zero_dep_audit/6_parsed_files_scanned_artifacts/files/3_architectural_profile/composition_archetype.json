@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": "Data / Markup / Trivial",
-      "cobol/gnucobol_internals/codegen.c": "Large Core Modules",
+      "cobol/gnucobol_internals/codegen.c": "Many-Argument Workhorses Files",
       "cobol/gnucobol_internals/fileio.c": "Many-Argument Workhorses Files",
       "cobol/gnucobol_internals/numeric.c": "Large Core Modules",
       "cobol/gnucobol_internals/parser.y": "State Mutators Files",

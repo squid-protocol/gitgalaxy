@@ -1,0 +1,151 @@
+n,repo,stratum,step,callee,caller,call_site,engine_target,label
+1,requests,general,typed,iter_lines,tests/test_requests.py:test_response_iter_lines@2177,2181:it = r.iter_lines(),src/requests/models.py:iter_lines@994/args4,target
+2,requests,general,typed,json,tests/test_requests.py:test_params_are_merged_case_sensitive@1764,"1768:assert r.json()[""args""] == {""foo"": ""bar"", ""FOO"": ""bar""}",src/requests/models.py:json@1091/args2,target
+3,click,common,typed,convert,tests/test_types/test_convert_type.py:test_explicit_dict_type_rejects_string@91,"96:param_type.convert(""abc"", None, None)",src/click/types.py:convert@179/args4,target
+4,httpx,common,typed,decode,httpx/_models.py:iter_lines@926,930:for line in decoder.decode(text):,httpx/_decoders.py:decode@333/args2,target
+5,click,common,typed,close,tests/test_stream_lifecycle.py:test_multiple_wrappers_same_buffer@89,96:w1.close() ## 100:w2.close(),src/click/testing.py:close@208/args1,target
+6,requests,general,import,override_environ,tests/test_requests.py:test_respect_proxy_env_on_send_with_redirects@632,633:with override_environ(http_proxy=INVALID_PROXY):,tests/utils.py:override_environ@6/args1,target
+7,click,general,typed,edit_files,src/click/termui.py:edit@848,919:ed.edit_files(filenames=filename),src/click/_termui_impl.py:edit_files@711/args2,target
+8,requests,general,import,post,tests/test_lowlevel.py:test_chunked_upload_doesnt_skip_host_header@81,"91:r = requests.post(url, data=data, stream=True)",src/requests/api.py:post@117/args4,target
+9,click,general,class,resolve_command,tests/typing/typing_aliased_group.py:resolve_command@22,"22:def resolve_command( ## 26:_, cmd, args = super().resolve_command(ctx, args)",src/click/core.py:resolve_command@2495/args3,target
+10,requests,general,import,set_environ,tests/test_utils.py:test_set_environ_raises_exception@974,"978:with set_environ(""test1"", None):",src/requests/utils.py:set_environ@788/args2,target
+11,httpx,common,import,get,tests/test_api.py:test_get_invalid_url@85,"87:httpx.get(""invalid://example.org"")",httpx/_api.py:get@174/args10,target
+12,httpx,general,class,__aexit__,tests/client/test_async_client.py:__aexit__@199,"199:async def __aexit__(self, *args): ## 200:await super().__aexit__(*args)",httpx/_transports/base.py:__aexit__@69/args4,target
+13,click,general,typed,get_parameter_source,tests/test_defaults.py:cli@329,"330:source = click.get_current_context().get_parameter_source(""flag"")",src/click/core.py:get_parameter_source@952/args2,target
+14,httpx,general,qualified,is_error,httpx/_models.py:is_error@765,765:def is_error(self) -> bool: ## 769:return codes.is_error(self.status_code),httpx/_status_codes.py:is_error@81/args2,target
+15,click,general,class,resolve_command,tests/test_commands.py:resolve_command@334,"334:def resolve_command(self, ctx, args): ## 335:_, command, args = super().resolve_command(ctx, args)",src/click/core.py:resolve_command@2495/args3,target
+16,httpx,general,typed,_redirect_headers,tests/client/test_headers.py:test_is_not_https_redirect_if_not_default_ports@284,"291:headers = client._redirect_headers(request, url, ""GET"")",httpx/_client.py:_redirect_headers@546/args4,target
+17,httpx,general,qualified,is_server_error,httpx/_models.py:is_server_error@758,758:def is_server_error(self) -> bool: ## 762:return codes.is_server_error(self.status_code),httpx/_status_codes.py:is_server_error@74/args2,target
+18,click,general,import,command,tests/test_chain.py:test_group_chaining@222,231:@l1a.command() ## 235:@l1a.command(),src/click/core.py:command@2244/args3,target
+19,httpx,common,import,set,httpx/_transports/asgi.py:send@148,167:response_complete.set(),httpx/_models.py:set@1117/args5,external
+20,click,common,import,exit,tests/test_testing.py:cli_float@339,341:sys.exit(1.0),src/click/core.py:exit@834/args2,external
+21,click,general,import,Option,tests/test_commands.py:test_group_add_command_name@349,"351:cmd = click.Command(""a"", params=[click.Option([""-x""], required=True)])",src/click/core.py:__init__@3545/args19,target
+22,click,general,import,argument,tests/test_utils/test_open_file.py:test_open_file_ignore_errors_stdin@48,"50:@click.argument(""filename"")",src/click/decorators.py:argument@320/args3,target
+23,httpx,general,typed,patch,tests/client/test_client.py:test_patch@170,"172:response = client.patch(server.url, content=b""Hello, world!"")",httpx/_client.py:patch@1197/args13,target
+24,requests,common,typed,prepare,tests/test_requests.py:test_unicode_multipart_post_fieldnames@1134,1143:prep = r.prepare(),src/requests/models.py:prepare@360/args1,target
+25,requests,common,import,info,tests/test_help.py:test_idna_with_version_attribute@24,"27:assert info()[""idna""] == {""version"": ""2.6""}",src/requests/help.py:info@67/args0,target
+26,requests,common,typed,items,tests/test_requests.py:test_cookie_as_dict_keeps_len@1316,1329:d3 = dict(jar.items()),src/requests/cookies.py:items@293/args1,target
+27,httpx,common,typed,get,tests/client/test_client.py:test_get@16,19:response = http.get(url),httpx/_client.py:get@1036/args9,target
+28,httpx,general,qualified,is_success,httpx/_models.py:is_success@732,732:def is_success(self) -> bool: ## 736:return codes.is_success(self.status_code),httpx/_status_codes.py:is_success@53/args2,target
+29,click,general,import,argument,tests/test_chain.py:bad_cli2@204,,src/click/decorators.py:argument@320/args3,target
+30,click,general,typed,with_resource,tests/test_context.py:test_with_resource_nested_exception@590,625:rv = ctx.with_resource(TestContext(base_val=base_val)) ## 626:rv_nested = ctx.with_resource(TestContext(base_val=base_val_nested)),src/click/core.py:with_resource@663/args2,target
+31,click,general,qualified,str_to_bool,src/click/core.py:value_from_envvar@4125,4157:parsed = types.BoolParamType.str_to_bool(rv),src/click/types.py:str_to_bool@827/args1,target
+32,click,common,import,open,tests/test_termui.py:test_get_pager_file_pager_unset_falls_back_when_no_default@986,"995:with pager_out.open(""w"", encoding=""utf-8"") as text_stream:",src/click/utils.py:open@148/args1,external
+33,httpx,common,typed,get,tests/client/test_redirects.py:test_redirect_303@132,"134:response = client.get(""https://example.org/redirect_303"", follow_redirects=True)",httpx/_client.py:get@1036/args9,target
+34,requests,general,import,post,tests/test_requests.py:test_post_json_nan@2894,"2897:requests.post(httpbin(""post""), json=data)",src/requests/api.py:post@117/args4,target
+35,click,general,import,Option,tests/test_options.py:test_deprecated_prompt@166,"168:click.Option([""--a""], prompt=True, deprecated=True)",src/click/core.py:__init__@3545/args19,target
+36,httpx,general,import,Proxy,tests/test_config.py:test_proxy_with_auth_from_url@173,"174:proxy = httpx.Proxy(""https://username:password@example.com"") ## 179:assert repr(proxy) == ""Proxy('https://example.com', auth=('username', '********'))""",httpx/_config.py:__init__@202/args5,target
+37,httpx,general,qualified,get_reason_phrase,httpx/_main.py:format_response_headers@129,137:codes.get_reason_phrase(status),httpx/_status_codes.py:get_reason_phrase@39/args2,target
+38,httpx,common,typed,read,tests/models/test_responses.py:test_cannot_read_after_stream_consumed@717,728:response.read(),httpx/_models.py:read@876/args1,target
+39,requests,general,qualified,basic_response_server,tests/test_lowlevel.py:test_chunked_upload@24,27:server = Server.basic_response_server(wait_to_close_event=close_server),tests/testserver/server.py:basic_response_server@62/args2,target
+40,click,general,typed,get_help_record,tests/test_arguments.py:test_deprecated_empty_help_no_leading_space@898,904:assert arg.get_help_record(ctx)[1] == expected,src/click/core.py:get_help_record@4345/args2,target
+41,httpx,common,typed,send,tests/client/test_redirects.py:test_async_next_request@155,"158:response = await client.send(request, follow_redirects=False) ## 163:response = await client.send(response.next_request, follow_redirects=False)",httpx/_client.py:send@1594/args5,target
+42,httpx,common,import,get,tests/test_exceptions.py:test_httpcore_exception_mapping@39,45:httpx.get(server.url.copy_with(port=impossible_port)) ## 48:httpx.get(,httpx/_api.py:get@174/args10,target
+43,click,general,import,option,tests/test_commands.py:group@712,,src/click/decorators.py:option@348/args3,target
+44,requests,common,typed,set,tests/test_requests.py:test_cookie_as_dict_items@1387,"1395:jar.set(key, value) ## 1396:jar.set(key1, value1)",src/requests/cookies.py:set@229/args4,target
+45,httpx,general,import,to_bytes,httpx/_auth.py:_build_auth_header@139,"140:userpass = b"":"".join((to_bytes(username), to_bytes(password)))",httpx/_utils.py:to_bytes@79/args2,target
+46,click,general,class,fail,examples/validation/validation.py:convert@15,19:self.fail(,src/click/types.py:fail@215/args4,target
+47,click,general,import,BadParameter,examples/imagepipe/imagepipe.py:convert_rotation@165,"175:raise click.BadParameter(f""invalid rotation '{value}'"")",src/click/exceptions.py:__init__@135/args5,target
+48,click,general,import,echo,tests/test_stream_lifecycle.py:cli@417,"418:click.echo(""out1"") ## 419:click.echo(""err1"", err=True)",src/click/utils.py:echo@235/args5,target
+49,click,general,qualified,get_command,tests/typing/typing_aliased_group.py:get_command@11,"11:def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None: ## 12:rv = click.Group.get_command(self, ctx, cmd_name)",src/click/core.py:get_command@2382/args3,target
+50,requests,common,typed,get,tests/test_structures.py:test_get@77,78:assert self.lookup_dict.get(key) == value,src/requests/structures.py:get@129/args3,target
+51,click,common,import,start,tests/test_testing.py:test_tempdir_isolation_is_thread_safe@593,633:t.start(),src/click/testing.py:start@124/args1,external
+52,click,common,typed,flush,tests/test_stream_lifecycle.py:test_bytesiocopy_writes_to_both@169,174:copier.flush(),src/click/testing.py:flush@153/args1,target
+53,requests,general,qualified,basic_response_server,tests/test_testserver.py:test_multiple_requests@78,82:server = Server.basic_response_server(requests_to_handle=requests_to_handle),tests/testserver/server.py:basic_response_server@62/args2,target
+54,httpx,general,qualified,is_informational,httpx/_models.py:is_informational@725,725:def is_informational(self) -> bool: ## 729:return codes.is_informational(self.status_code),httpx/_status_codes.py:is_informational@46/args2,target
+55,click,general,qualified,get_command,examples/aliases/aliases.py:get_command@42,"42:def get_command(self, ctx, cmd_name): ## 44:rv = click.Group.get_command(self, ctx, cmd_name)",src/click/core.py:get_command@2382/args3,target
+56,httpx,general,class,__exit__,tests/client/test_client.py:__exit__@248,"248:def __exit__(self, *args): ## 249:super().__exit__(*args)",httpx/_transports/base.py:__exit__@18/args4,target
+57,click,general,import,command,tests/test_defaults.py:test_flag_default_map@110,117:@cli.command(),src/click/core.py:command@2244/args3,target
+58,click,general,typed,get_help_spec,tests/test_options.py:test_help_spec@97,"98:""""""A hidden option still produces its spec via ``get_help_spec()``, unlike ## 103:assert opt.get_help_spec(ctx) == expected",src/click/core.py:get_help_spec@3913/args2,target
+59,requests,common,typed,get,tests/test_requests.py:test_different_connection_pool_for_tls_settings_verify_True@2928,"2949:r1 = s.get(url, verify=False) ## 2954:s.get(url)",src/requests/sessions.py:get@655/args4,target
+60,httpx,general,class,__enter__,tests/client/test_client.py:__enter__@244,244:def __enter__(self): ## 245:super().__enter__(),httpx/_transports/base.py:__enter__@15/args1,target
+61,requests,general,import,to_native_string,src/requests/auth.py:_basic_auth_str@34,"71:authstr = ""Basic "" + to_native_string(",src/requests/_internal_utils.py:to_native_string@26/args2,target
+62,click,general,typed,invoke,tests/test_testing.py:test_pdb_init_restored_after_invoke@714,723:runner.invoke(cli),src/click/testing.py:invoke@625/args9,target
+63,requests,general,typed,json,tests/test_requests.py:test_HTTP_307_ALLOW_REDIRECT_POST_WITH_SEEKABLE@239,"249:assert r.json()[""data""] == byte_str.decode(""utf-8"")",src/requests/models.py:json@1091/args2,target
+64,requests,common,import,set,tests/test_requests.py:test_different_connection_pool_for_mtls_settings@3024,3059:close_server.set(),src/requests/cookies.py:set@229/args4,external
+65,requests,general,typed,prepare_request,tests/test_requests.py:test_session_hooks_are_overridden_by_request_hooks@1211,1222:prep = s.prepare_request(r),src/requests/sessions.py:prepare_request@511/args2,target
+66,requests,common,import,set,tests/test_requests.py:test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert@2992,3021:close_server.set(),src/requests/cookies.py:set@229/args4,external
+67,httpx,general,import,Request,tests/models/test_requests.py:test_url@164,"166:request = httpx.Request(""GET"", url) ## 173:request = httpx.Request(""GET"", url)",httpx/_models.py:__init__@383/args12,target
+68,requests,common,import,get,tests/test_requests.py:test_redirecting_to_bad_url@2820,"2822:requests.get(httpbin(""redirect-to""), params={""url"": url})",src/requests/api.py:get@74/args3,target
+69,click,common,typed,exit,src/click/decorators.py:callback@495,542:ctx.exit(),src/click/core.py:exit@834/args2,target
+70,requests,common,import,get,tests/test_requests.py:test_fragment_maintained_on_redirect@360,"362:r = requests.get(httpbin(""redirect-to?url=get"") + fragment)",src/requests/api.py:get@74/args3,target
+71,click,general,import,argument,tests/test_utils/test_open_file.py:cli@92,,src/click/decorators.py:argument@320/args3,target
+72,httpx,common,typed,get,tests/test_timeouts.py:test_read_timeout@7,"12:await client.get(server.url.copy_with(path=""/slow_response""))",httpx/_client.py:get@1751/args9,target
+73,httpx,general,class,__aenter__,tests/client/test_async_client.py:__aenter__@228,228:async def __aenter__(self): ## 229:await super().__aenter__(),httpx/_transports/base.py:__aenter__@66/args1,target
+74,requests,general,import,post,tests/test_requests.py:test_unicode_multipart_post@1125,1127:r = requests.post(,src/requests/api.py:post@117/args4,target
+75,requests,general,typed,prepare_request,tests/test_requests.py:test_headers_preserve_order@504,515:prep = ses.prepare_request(req),src/requests/sessions.py:prepare_request@511/args2,target
+76,httpx,general,qualified,get_reason_phrase,httpx/_models.py:reason_phrase@620,624:return codes.get_reason_phrase(self.status_code),httpx/_status_codes.py:get_reason_phrase@39/args2,target
+77,requests,common,typed,send,tests/test_requests.py:test_prepared_request_is_pickleable@1558,1569:resp = s.send(r),src/requests/sessions.py:send@752/args3,target
+78,httpx,general,import,BasicAuth,tests/test_auth.py:test_basic_auth@14,"15:auth = httpx.BasicAuth(username=""user"", password=""pass"")",httpx/_auth.py:__init__@132/args3,target
+79,requests,general,typed,mount,tests/test_requests.py:test_session_get_adapter_prefix_with_trailing_slash@1731,"1739:s.mount(prefix, adapter)",src/requests/sessions.py:mount@888/args3,target
+80,httpx,general,class,__enter__,tests/client/test_client.py:__enter__@276,276:def __enter__(self): ## 277:super().__enter__(),httpx/_transports/base.py:__enter__@15/args1,target
+81,requests,general,qualified,basic_response_server,tests/test_testserver.py:test_server_closes@30,"32:with Server.basic_response_server() as (host, port):",tests/testserver/server.py:basic_response_server@62/args2,target
+82,requests,general,qualified,basic_response_server,tests/test_testserver.py:test_server_finishes_when_no_connections@156,158:server = Server.basic_response_server(),tests/testserver/server.py:basic_response_server@62/args2,target
+83,requests,common,typed,items,src/requests/utils.py:dict_to_sequence@149,155:return d.items(),src/requests/_types.py:items@39/args1,target
+84,requests,general,typed,json,tests/test_requests.py:test_HTTP_307_ALLOW_REDIRECT_POST@228,"237:assert r.json()[""data""] == ""test""",src/requests/models.py:json@1091/args2,target
+85,requests,general,qualified,basic_response_server,tests/test_testserver.py:test_basic_response@55,"57:with Server.basic_response_server() as (host, port):",tests/testserver/server.py:basic_response_server@62/args2,target
+86,httpx,common,typed,get,tests/test_asgi.py:test_asgi@94,"97:response = await client.get(""http://www.example.org/"")",httpx/_client.py:get@1751/args9,target
+87,click,common,typed,write,tests/test_stream_lifecycle.py:test_bytesiocopy_flush_propagates@179,"183:copier.write(b""abc"")",src/click/testing.py:write@157/args2,target
+88,requests,general,qualified,basic_response_server,tests/test_testserver.py:test_request_recovery_with_bigger_timeout@130,132:server = Server.basic_response_server(request_timeout=3),tests/testserver/server.py:basic_response_server@62/args2,target
+89,click,general,typed,indentation,src/click/core.py:format_epilog@1336,1342:with formatter.indentation():,src/click/formatting.py:indentation@298/args1,target
+90,click,general,import,option,tests/test_basic.py:cli@798,,src/click/decorators.py:option@348/args3,target
+91,httpx,general,class,__exit__,tests/client/test_client.py:__exit__@280,"280:def __exit__(self, *args): ## 281:super().__exit__(*args)",httpx/_transports/base.py:__exit__@18/args4,target
+92,requests,general,qualified,basic_response_server,tests/test_testserver.py:test_server_finishes_on_error@144,146:server = Server.basic_response_server(),tests/testserver/server.py:basic_response_server@62/args2,target
+93,requests,common,import,get,tests/test_lowlevel.py:test_digestauth_only_on_4xx@238,"268:r = requests.get(url, auth=auth)",src/requests/api.py:get@74/args3,target
+94,httpx,general,import,AsyncClient,tests/client/test_auth.py:test_digest_auth_qop_must_be_auth_or_auth_int@516,521:async with httpx.AsyncClient(transport=httpx.MockTransport(app)) as client:,httpx/_client.py:__init__@1353/args20,target
+95,click,common,import,open,tests/test_utils/test_LazyFile.py:test_iter_lazyfile@4,8:with p.open() as f:,src/click/utils.py:open@148/args1,external
+96,requests,general,typed,rebuild_proxies,tests/test_requests.py:test_proxy_env_vars_override_default@2679,"2687:proxies = session.rebuild_proxies(prep, {})",src/requests/sessions.py:rebuild_proxies@334/args3,target
+97,httpx,common,typed,get,tests/test_asgi.py:test_asgi_exc_no_raise@219,"222:response = await client.get(""http://www.example.org/"")",httpx/_client.py:get@1751/args9,target
+98,requests,general,import,should_bypass_proxies,tests/test_utils.py:test_should_bypass_proxies@759,"771:assert should_bypass_proxies(url, no_proxy=None) == expected",src/requests/utils.py:should_bypass_proxies@810/args2,target
+99,click,general,class,consume_value,tests/test_deprecations.py:consume_value@81,"81:def consume_value(self, ctx, opts): ## 82:value, source = super().consume_value(ctx, opts)",src/click/core.py:consume_value@3024/args3,target
+100,httpx,common,import,get,tests/test_config.py:test_SSLContext_with_get_request@82,"85:response = httpx.get(server.url, verify=context)",httpx/_api.py:get@174/args10,target
+101,click,common,import,open,tests/test_utils/test_echo_via_pager.py:test_echo_via_pager_yields_before_exception@194,"217:pager_out_tmp.open(""w"") as f,",src/click/utils.py:open@148/args1,external
+102,requests,general,typed,prepare_request,tests/test_requests.py:test_session_hooks_are_used_with_no_request_hooks@1200,1207:prep = s.prepare_request(r),src/requests/sessions.py:prepare_request@511/args2,target
+103,requests,general,import,post,tests/test_requests.py:test_HTTP_307_ALLOW_REDIRECT_POST@228,229:r = requests.post(,src/requests/api.py:post@117/args4,target
+104,requests,common,import,get,tests/test_requests.py:test_status_raising@934,"935:r = requests.get(httpbin(""status"", ""404"")) ## 939:r = requests.get(httpbin(""status"", ""500""))",src/requests/api.py:get@74/args3,target
+105,httpx,common,typed,decode,httpx/_models.py:aiter_bytes@982,998:decoded = decoder.decode(raw_bytes) ## 999:for chunk in chunker.decode(decoded):,httpx/_decoders.py:decode@37/args2,target
+106,httpx,general,qualified,is_redirect,httpx/_models.py:is_redirect@739,739:def is_redirect(self) -> bool: ## 748:return codes.is_redirect(self.status_code),httpx/_status_codes.py:is_redirect@60/args2,target
+107,click,common,typed,convert,tests/test_types/test_FuncParamType.py:test_func_param_type_uses_value_error_message@13,"20:func_type.convert(""nope"", None, None)",src/click/types.py:convert@265/args4,target
+108,requests,common,typed,get,tests/test_requests.py:test_request_cookie_overrides_session_cookie@417,"420:r = s.get(httpbin(""cookies""), cookies={""foo"": ""baz""})",src/requests/sessions.py:get@655/args4,target
+109,click,general,class,fail,tests/test_termui.py:convert@1782,"1783:self.fail(f""rejected: {value}"", param, ctx)",src/click/types.py:fail@215/args4,target
+110,click,general,class,resolve_command,examples/aliases/aliases.py:resolve_command@70,"70:def resolve_command(self, ctx, args): ## 72:_, cmd, args = super().resolve_command(ctx, args)",src/click/core.py:resolve_command@2495/args3,target
+111,click,common,import,exit,tests/test_testing.py:cli_string@317,"319:sys.exit(""error"")",src/click/core.py:exit@834/args2,external
+112,httpx,general,typed,aclose,tests/models/test_responses.py:test_cannot_aread_after_response_closed@758,764:await response.aclose(),httpx/_models.py:aclose@1065/args1,target
+113,httpx,common,import,info,httpx/_client.py:_send_single_request@1717,1740:logger.info(,httpx/_models.py:info@1270/args1,external
+114,httpx,common,typed,get,tests/client/test_headers.py:test_host_with_auth_and_port_in_url@188,197:response = client.get(url),httpx/_client.py:get@1036/args9,target
+115,click,common,typed,exit,tests/test_context.py:set_state@416,418:ctx.exit(),src/click/core.py:exit@834/args2,target
+116,httpx,general,typed,json,tests/client/test_client.py:test_raw_client_header@344,357:assert response.json() == [,httpx/_models.py:json@831/args2,target
+117,click,common,import,open,tests/test_termui.py:test_get_pager_file_nullpager_wraps_textio_stream@1067,"1074:with pager_out.open(""w"", encoding=""utf-8"") as text_stream:",src/click/utils.py:open@148/args1,external
+118,requests,general,typed,json,tests/test_requests.py:test_prepared_from_session@1239,"1254:assert resp.json()[""headers""][""Dummy-Auth-Test""] == ""dummy-auth-test-ok""",src/requests/models.py:json@1091/args2,target
+119,requests,general,typed,json,tests/test_requests.py:test_param_cookiejar_works@442,"448:assert r.json()[""cookies""][""foo""] == ""bar""",src/requests/models.py:json@1091/args2,target
+120,requests,common,typed,send,tests/test_requests.py:test_prepared_request_with_hook_is_pickleable@1588,1601:resp = s.send(r),src/requests/sessions.py:send@752/args3,target
+121,click,general,class,__init__,tests/test_commands.py:__init__@152,"152:def __init__(self, name, parser, callback): ## 153:super().__init__(name)",src/click/core.py:__init__@1071/args13,target
+122,requests,common,import,get,tests/test_requests.py:test_history_is_always_a_list@488,"490:resp = requests.get(httpbin(""get"")) ## 492:resp = requests.get(httpbin(""redirect/1""))",src/requests/api.py:get@74/args3,target
+123,requests,general,import,session,tests/test_requests.py:test_generic_cookiejar_works@431,434:s = requests.session(),src/requests/sessions.py:session@908/args0,target
+124,httpx,common,typed,get,tests/client/test_auth.py:test_digest_auth_returns_no_auth_if_no_digest_header_in_response@357,"363:response = await client.get(url, auth=auth)",httpx/_client.py:get@1751/args9,target
+125,httpx,general,class,__aexit__,tests/client/test_async_client.py:__aexit__@232,"232:async def __aexit__(self, *args): ## 233:await super().__aexit__(*args)",httpx/_transports/base.py:__aexit__@69/args4,target
+126,httpx,general,typed,post,tests/client/test_async_client.py:test_100_continue@169,174:response = await client.post(,httpx/_client.py:post@1838/args13,target
+127,click,general,typed,getvalue,tests/test_formatting.py:test_help_formatter_write_usage@633,645:assert f.getvalue() == expected,src/click/formatting.py:getvalue@306/args1,target
+128,click,common,typed,convert,tests/test_types/test_Path.py:test_path_resolve_symlink@53,"67:abs_rv = path_type.convert(os.fspath(abs_link), param, ctx) ## 72:rel_rv = path_type.convert(os.fspath(rel_link), param, ctx)",src/click/types.py:convert@1132/args4,target
+129,httpx,general,qualified,get_reason_phrase,tests/test_status_codes.py:test_reason_phrase_for_unknown_status_code@26,"27:assert httpx.codes.get_reason_phrase(499) == """"",httpx/_status_codes.py:get_reason_phrase@39/args2,target
+130,requests,general,qualified,basic_response_server,tests/test_testserver.py:test_requests_after_timeout_are_not_received@117,119:server = Server.basic_response_server(request_timeout=1),tests/testserver/server.py:basic_response_server@62/args2,target
+131,click,common,import,open,examples/imagepipe/imagepipe.py:open_cmd@84,92:img = Image.open(click.get_binary_stdin()) ## 95:img = Image.open(image),src/click/utils.py:open@148/args1,external
+132,click,general,class,fail,tests/test_termui.py:convert@1811,"1812:self.fail(f""rejected {value!r}"", param, ctx)",src/click/types.py:fail@215/args4,target
+133,httpx,common,typed,decode,httpx/_models.py:iter_raw@935,953:for chunk in chunker.decode(raw_stream_bytes):,httpx/_decoders.py:decode@237/args2,target
+134,httpx,general,import,to_bytes,httpx/_multipart.py:render_data@203,205:yield to_bytes(self.file) ## 216:yield to_bytes(chunk),httpx/_utils.py:to_bytes@79/args2,target
+135,click,general,class,list_commands,examples/aliases/aliases.py:get_command@42,62:x for x in self.list_commands(ctx) if x.lower().startswith(cmd_name.lower()),src/click/core.py:list_commands@2388/args2,target
+136,httpx,general,typed,iter_raw,tests/models/test_responses.py:test_iter_raw_on_iterable@429,436:for part in response.iter_raw():,httpx/_models.py:iter_raw@935/args2,target
+137,httpx,general,import,primitive_value_to_str,httpx/_urls.py:set@537,549:q._dict[str(key)] = [primitive_value_to_str(value)],httpx/_utils.py:primitive_value_to_str@15/args1,target
+138,requests,common,import,get,tests/test_requests.py:test_header_with_subclass_types@1861,"1873:r_str = requests.get(httpbin(""get""), headers={MyString(""x-custom""): ""myheader""}) ## 1876:r_bytes = requests.get(",src/requests/api.py:get@74/args3,target
+139,requests,general,import,HTTPAdapter,tests/test_requests.py:test_session_get_adapter_prefix_matching_is_case_insensitive@1719,1726:my_adapter = HTTPAdapter(),src/requests/adapters.py:__init__@201/args5,target
+140,click,common,typed,convert,tests/test_types/test_convert_type.py:test_explicit_container_type_splits_string@37,"43:assert param_type.convert(value, None, None) == expected",src/click/types.py:convert@179/args4,target
+141,click,common,import,exit,tests/test_context.py:cli@722,723:ctx.exit(0),src/click/core.py:exit@834/args2,target
+142,click,common,typed,close,tests/test_stream_lifecycle.py:test_wrapper_close_does_not_close_underlying_buffer@66,"67:""""""Calling ``close()`` on the wrapper must leave the buffer open."""""" ## 72:wrapper.close()",src/click/testing.py:close@208/args1,target
+143,requests,general,import,Request,tests/test_requests.py:test_headers_preserve_order@504,"514:req = requests.Request(""GET"", httpbin(""get""), headers=headers)",src/requests/models.py:__init__@323/args11,target
+144,httpx,common,import,info,httpx/_client.py:_send_single_request@1001,1025:logger.info(,httpx/_models.py:info@1270/args1,external
+145,requests,common,import,get,tests/test_requests.py:test_read_timeout@2571,"2573:requests.get(httpbin(""delay/10""), timeout=timeout)",src/requests/api.py:get@74/args3,target
+146,httpx,common,import,get,tests/test_api.py:test_get@8,9:response = httpx.get(server.url),httpx/_api.py:get@174/args10,target
+147,httpx,general,qualified,get_reason_phrase,tests/test_status_codes.py:test_reason_phrase_for_status_code@22,"23:assert httpx.codes.get_reason_phrase(404) == ""Not Found""",httpx/_status_codes.py:get_reason_phrase@39/args2,target
+148,requests,general,qualified,basic_response_server,tests/test_testserver.py:test_basic_waiting_server@63,67:with Server.basic_response_server(wait_to_close_event=block_server) as (,tests/testserver/server.py:basic_response_server@62/args2,target
+149,click,general,typed,extra_indent,src/click/formatting.py:wrap_text@31,"110:with wrapper.extra_indent("" "" * indent):",src/click/_textwrap.py:extra_indent@79/args2,target
+150,requests,common,typed,set,tests/test_requests.py:test_cookie_as_dict_values@1371,"1379:jar.set(key, value) ## 1380:jar.set(key1, value1)",src/requests/cookies.py:set@229/args4,target

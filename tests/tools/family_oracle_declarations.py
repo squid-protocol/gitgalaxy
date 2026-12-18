@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))  # before any gitgalaxy import: a shared venv may hold another checkout
 sys.path.insert(0, str(HERE))
 import family_oracle as fo  # noqa: E402
+import family_oracle_mainframe_decl as mainframe  # noqa: E402
 import family_oracle_ts  # noqa: E402
 
 from gitgalaxy.core.source_text import read_source  # noqa: E402
@@ -238,7 +239,7 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
 
 def languages(family: str) -> tuple[str, ...]:
     """The languages `family` has a parser reading for."""
-    return LANGUAGES if family == FAMILY else FUNC_LANGUAGES
+    return (LANGUAGES if family == FAMILY else FUNC_LANGUAGES) + mainframe.LANGUAGES
 
 
 def _dart_signature_has_body(node) -> bool:
@@ -417,12 +418,19 @@ def _opens_a_function(node, lang: str) -> bool:
 
 
 def exts(lang: str) -> tuple[str, ...]:
+    if lang in mainframe.LANGUAGES:
+        return mainframe.EXTS[lang]
     return EXTRA_PARSERS[lang][0] if lang in EXTRA_PARSERS else fo.get_oracle(lang).exts
 
 
 def count_declarations(text: str, lang: str, path: str = "", family: str = FAMILY) -> int:
     """How many declarations of `family` a parser reads in `text`. Raises SyntaxError / ValueError where `ast` cannot read
     Python."""
+    if lang in mainframe.LANGUAGES:
+        found = mainframe.count(text, lang, family)
+        if found is None:
+            raise ValueError(f"{lang} reader refused the source")
+        return found
     if lang == "python":
         kinds = ast.ClassDef if family == FAMILY else (ast.FunctionDef, ast.AsyncFunctionDef)
         return sum(isinstance(n, kinds) for n in ast.walk(ast.parse(text)))

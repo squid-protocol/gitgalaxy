@@ -236,7 +236,7 @@
     {
       "id": "getmain-initimg",
       "match": "GETMAIN without INITIMG",
-      "note": "EXEC CICS GETMAIN without INITIMG: IBM gives acquired storage no default contents, so a zero-filled block would be an invented fact; refused by name (storage.py, register X47). DBB epscsmrd's ALLOCATE-DFH-BODY-WORK-AREA / ALLOCATE-DFH-DATA-WORK-AREA are the only burned users (#5106).",
+      "note": "EXEC CICS GETMAIN without INITIMG: IBM gives acquired storage no default contents. The det port runs it with a stand-in block of zero bytes, ASSUMED (register X47 assumption 5, #11114: `CicsTask.getmainUndefined`), so it is no longer a translation hole and earns no L2+ level; the oracle stub and `CicsTask.getmain(.., -1)` still refuse a valid length by name (storage.py, X47), and that refusal text still maps here. DBB epscsmrd's ALLOCATE-DFH-BODY-WORK-AREA / ALLOCATE-DFH-DATA-WORK-AREA are the only burned users (#5106).",
       "issue": 4771
     },
     {

@@ -84,8 +84,8 @@ class StorageCommands:
         if not opts.get(form):
             raise CicsError(f"{form} needs an argument")
         halfword = str(form == "LENGTH").lower()
-        if img is None:  # #6876: IBM gives no default contents: LENGERR answers, a valid length is refused when it runs
-            return [f"{ind}long[] {r}g = task.getmain({self.int_(opts[form])}, {halfword}, -1);",
+        if img is None:  # #11114 (X47 assumption 5): no INITIMG, a stand-in zero fill, ASSUMED
+            return [f"{ind}long[] {r}g = task.getmainUndefined({self.int_(opts[form])}, {halfword});",
                     f"{ind}DetCics.setPointer({ptr}, {r}g[2]);",
                     f"{ind}int[] {r} = new int[] {{(int) {r}g[0], (int) {r}g[1]}};",
                     *self.outcome(opts, f"{r}[0]", f"{r}[1]", ind)]  # fmt: skip

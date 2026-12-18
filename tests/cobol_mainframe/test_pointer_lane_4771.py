@@ -88,15 +88,15 @@ def test_a_program_with_the_four_pointer_statements_translates_whole(tmp_path):
 
 def test_getmain_without_initimg_translates_and_is_refused_only_when_it_would_acquire_storage(tmp_path):
     """#6876 (X47, CAGMZ): IBM gives GETMAIN storage no default contents, so INITIMG is optional at translation: a length
-    below 1 is LENGERR before any storage exists (the pointer zero), a valid length is refused by name when it runs (the
-    runtime refusal is pinned in test_a_record_set_onto_a_block_is_an_alias_of_it). A literal or wide INITIMG stays refused."""
+    below 1 is LENGERR before any storage exists (the pointer zero), a valid length gets stand-in zero bytes, ASSUMED (#11114, X47 assumption 5;
+    `getmain(.., -1)` still refuses for the oracle stub's table, pinned in test_a_record_set_onto_a_block_is_an_alias_of_it). A literal or wide INITIMG stays refused."""
     source = PROGRAM.replace(
         "FLENGTH(GETMAIN-LENGTH)\n                INITIMG(BINARY-ZEROES) NOHANDLE", "FLENGTH(GETMAIN-LENGTH) NOHANDLE"
     )
     assert source != PROGRAM
     r = _translate(tmp_path, source)
     assert r.stats["holes"] == [], r.stats["holes"]
-    assert ", -1);" in r.java and "task.getmain(" in r.java and "DetCics.setPointer(" in r.java
+    assert "task.getmainUndefined(" in r.java and "task.getmain(" not in r.java and "DetCics.setPointer(" in r.java
     assert "DetCics.getmain(task, " not in r.java
     literal = PROGRAM.replace("INITIMG(BINARY-ZEROES)", "INITIMG('Q')")
     assert any("INITIMG as a literal" in h for h in _translate(tmp_path, literal).stats["holes"])
@@ -372,6 +372,14 @@ public class Main {
         System.out.println("no INITIMG, LENGTH 0: " + h[0] + "/" + h[1] + " " + h[2]);
         refused(() -> t.getmain(8, false, -1));
         refused(() -> t.getmain(8, true, -1));
+        long[] w = t.getmainUndefined(8, false);  // #11114 (X47 assumption 5): the det port's no-INITIMG form, ASSUMED stand-in
+        System.out.println("undefined: " + w[0] + "/" + w[1] + " " + (w[2] != 0));
+        int[] wf = t.freemain(w[2]);
+        System.out.println("undefined free: " + wf[0] + "/" + wf[1]);
+        long[] w0 = t.getmainUndefined(0, true);
+        System.out.println("undefined LENGTH 0: " + w0[0] + "/" + w0[1] + " " + w0[2]);
+        refused(() -> t.getmainUndefined(65521, true));
+        refused(() -> t.getmainUndefined(268435457L, false));
         Field slice = Field.alphanumeric(a1.storage(), 2, 2, false);
         refused(() -> DetCics.setAddress(t, slice, ptr2));
     }
@@ -405,6 +413,11 @@ public class Main {
         "no INITIMG, LENGTH 0: 22/1 0",
         "GETMAIN without INITIMG acquired storage: not modelled",
         "GETMAIN without INITIMG acquired storage: not modelled",
+        "undefined: 0/0 true",
+        "undefined free: 0/0",
+        "undefined LENGTH 0: 22/1 0",
+        "GETMAIN length beyond the limit: not modelled",
+        "GETMAIN length beyond the limit: not modelled",
         "SET ADDRESS OF an item that is not a whole 01 record: not modelled",
     ]
 

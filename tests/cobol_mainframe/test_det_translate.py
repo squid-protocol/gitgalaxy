@@ -1980,8 +1980,8 @@ def test_getmain_and_freemain_work_on_task_storage_through_a_pointer():
     assert out[1] == "OUTCOME(storage1[0], storage1[1]);"
     out = _PtrCics().command("GETMAIN SET(PTR) LENGTH(100) INITIMG(INIT) USERDATAKEY BELOW", "")
     assert out[0] == "int[] storage1 = DetCics.getmain(task, f_PTR, INT(100), true, f_INIT);"
-    out = _PtrCics().command("GETMAIN SET(PTR) FLENGTH(N) RESP(R)", "")  # #6876: no INITIMG, no default contents
-    assert out[0] == "long[] storage1g = task.getmain(INT(N), false, -1);"
+    out = _PtrCics().command("GETMAIN SET(PTR) FLENGTH(N) RESP(R)", "")
+    assert out[0] == "long[] storage1g = task.getmainUndefined(INT(N), false);"
     assert out[1] == "DetCics.setPointer(f_PTR, storage1g[2]);"
     assert out[2] == "int[] storage1 = new int[] {(int) storage1g[0], (int) storage1g[1]};"
     out = _PtrCics().command("FREEMAIN DATAPOINTER(PTR) RESP(R)", "")

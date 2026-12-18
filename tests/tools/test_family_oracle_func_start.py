@@ -52,6 +52,23 @@ CASES = [
     ("rust", 'trait T { fn a(&self); } extern "C" { fn b(); } type F = fn(u8); fn_like!(); ', 0),
     ("php", "<?php function a() {} class C { function b() {} public function __construct() {} }", 3),
     ("php", "<?php abstract class A { abstract function f(); } interface I { function g(); } $c = function () {};", 0),
+    ("swift", "class A { init() {} func f() {} deinit {} }\nextension A { func h() {} }\nfunc top() {}", 5),
+    ("swift", "protocol P { func g() }\nlet c = { (a: Int) in a }", 0),
+    ("ruby", "class A\n def f; end\n def self.g\n 1\n end\nend\ndef top = 1", 3),
+    ("ruby", "x = lambda { 1 }\ny = proc { 2 }\n# def z; end\ns = 'def w; end'", 0),
+    ("scala", "class A { def f = 1 }\ndef top() = {}", 2),
+    ("scala", "trait T { def g: Int }\nabstract class B { def h(x: Int): Int }\nval f = (x: Int) => x", 0),
+    (
+        "dart",
+        (
+            "class A { A.n() {} factory A.f() => A.n(); void f() {} int get x => 1; set y(int v) {} "
+            "bool operator ==(Object o) => true; }\nvoid top() {}"
+        ),
+        7,
+    ),
+    ("dart", "class A { A(); void g(); }\nabstract class B { int h(); }\nvoid ext();\nvar c = () {};", 0),
+    ("lua", "function a() end\nlocal function b() end\nfunction t.m() end", 3),
+    ("lua", "local f = function() end\n-- function g() end\nlocal s = 'function h() end'", 0),
 ]
 
 
@@ -61,8 +78,9 @@ def test_the_parser_counts_named_functions_with_a_body(lang, source, want):
 
 
 def test_every_language_has_a_counted_and_an_excluded_case():
-    assert {c[0] for c in CASES if c[2]} == {c[0] for c in CASES if not c[2]} == set(fod.LANGUAGES)
-    assert set(fod.FUNC_NODE_TYPES) == set(fod.NODE_TYPES)
+    assert {c[0] for c in CASES if c[2]} == {c[0] for c in CASES if not c[2]} == set(fod.FUNC_LANGUAGES)
+    assert set(fod.FUNC_NODE_TYPES) | {"python"} == set(fod.FUNC_LANGUAGES)
+    assert set(fod.NODE_TYPES) | {"python"} == set(fod.LANGUAGES)
 
 
 def test_the_cell_reads_the_func_start_column_per_file(tmp_path):
@@ -91,4 +109,4 @@ def test_the_sweep_runs_the_asked_declaration_families(tmp_path, monkeypatch, fa
     results = sweep.sweep(tmp_path / "db", tmp_path, None, family)
     scored = {key: r["rule"] for key, r in results.items() if "rule" in r}
     wanted = [family] if family else list(fod.FAMILIES)
-    assert scored == {f"{lang} {name}": name for name in wanted for lang in fod.LANGUAGES}
+    assert scored == {f"{lang} {name}": name for name in wanted for lang in fod.languages(name)}

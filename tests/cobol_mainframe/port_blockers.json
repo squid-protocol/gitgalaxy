@@ -2197,6 +2197,22 @@
       "fixed_by": null,
       "refused_by_name": true,
       "summary": "Three sibling CALLs in DBB epscsmrd pass one argument to a program with two USING items (EPSCSMRJ, EPSCSMRK, EPSCSMRL). IBM's Programming Guide, \"Coding the LINKAGE SECTION\", says to code the same number on both sides, so this is a defect in the source. The port keeps the CALL as a hole (register L8)."
+    },
+    {
+      "id": "P146",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 9,
+      "side": "det",
+      "class": "cobol-dialect",
+      "programs": [
+        "epscsmrd"
+      ],
+      "issue": null,
+      "fixed_by": "#11350",
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "The det port refused DBB epscsmrd's EPSCSMRI `ADD CMP-TMPA TO XML2LS-LANG-BUFFER-ADDRESS XML2LS-CONVERTED-LENGTH`: one receiver is a numeric view of a POINTER and the pointer-arithmetic lane took one operand and one receiver only. A view among several receivers (and several operands) now advances the pointer once and adds to the others (register X47, ASSUMED); ROUNDED on the view, an operand that is also a receiver, GIVING and SIZE ERROR stay refused by name. epscsmrd stays L0."
     }
   ]
 }

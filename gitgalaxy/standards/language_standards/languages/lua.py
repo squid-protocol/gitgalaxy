@@ -71,6 +71,12 @@ DEFINITION: dict[str, Any] = {
     # #3544: `require "a.b"` is a/b.lua under a package.path root, so a candidate file must
     # end in a/b even when it is the only b.lua (network_risk_sensor.py).
     "import_path_mirrors_module_path": True,
+    # #10717: a `require` inside a string or long bracket string is text. Escapes are read, so `\\"` does not close
+    # a string; a long string is bounded, so an unclosed `[[` rescans at most that far.
+    "import_skip_literal_spans": (
+        r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'"
+        r"|\[(=*+)\[[\s\S]{0,20000}?\]\1\]"
+    ),
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_LUA,  # #10126: `f"s"`, `f{..}` as well as `f(`

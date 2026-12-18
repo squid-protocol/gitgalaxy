@@ -3188,8 +3188,7 @@
         "import:lua/cosmopolitan/tracegc.lua"
       ],
       "lua/cosmopolitan/api.lua": [
-        "import:elixir/phoenix_framework/debug.ex",
-        "import:scheme/racket/io.ss"
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/attrib.lua": [
         "import:assembly/bootos/os.asm",
@@ -3206,7 +3205,7 @@
         "import:lua/cosmopolitan/bwcoercion.lua"
       ],
       "lua/cosmopolitan/call-lua-module.lua": [
-        "import:lua/cosmopolitan/mymodule.lua"
+        "fcall:lua/cosmopolitan/mymodule.lua"
       ],
       "lua/cosmopolitan/calls.lua": [
         "fcall:lua/cosmopolitan/closure.lua",
@@ -3260,8 +3259,7 @@
         "import:lua/cosmopolitan/tracegc.lua"
       ],
       "lua/cosmopolitan/main.lua": [
-        "fcall:lua/cosmopolitan/api.lua",
-        "import:elixir/phoenix_framework/debug.ex"
+        "fcall:lua/cosmopolitan/api.lua"
       ],
       "lua/cosmopolitan/nextvar.lua": [
         "import:elixir/phoenix_framework/debug.ex"

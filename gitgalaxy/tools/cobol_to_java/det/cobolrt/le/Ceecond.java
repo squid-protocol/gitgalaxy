@@ -38,9 +38,11 @@ import java.util.function.Supplier;
  * omitted fc on a service that does not succeed; result code 60 and any other than 10 / 20 / 21 / 30 / 31 / 32; a
  * promote with no new condition token or to an IBM (PL/I) condition (IBM: invalid); more than 64 promote-and-restart
  * responses in one CEESGL; a
- * condition nested more than 10 deep (DEPTHCONDLMT default), a nested one resumed at a moved cursor, or a handler
- * (un)registered inside a handler (a CEESGL inside a handler is modelled: a nested condition); T_I_U (severity 4, or an unhandled 2 / 3 with no
+ * condition nested more than 10 deep (DEPTHCONDLMT default), a nested one resumed at a moved cursor; T_I_U (severity 4, or an unhandled 2 / 3 with no
  * fc); a case-1 token whose two severities differ; more than 64 registrations.
+ *
+ * A handler (un)registered inside a handler is modelled: the handler is an activation, so its registrations sit on its
+ * own frame (live for nested conditions while it runs, gone when it returns), and a CEEHDLU there finds only those.
  *
  * A routine is a {@link Handler} (null: a null entry), a frame is any object, one per live activation, innermost first
  * ({@code frames}); an omitted fc or token is a null Field.
@@ -216,9 +218,6 @@ public final class Ceecond {
     }
 
     private void register(Handler routine, Field token, int width, Field fc) {
-        if (dispatching > 0) {
-            throw refusal("CEEHDLR", "registering a handler inside a handler");
-        }
         Object[] chain = live("CEEHDLR");
         if (routine == null) {
             feedback("CEEHDLR", fc, 3, 257); // CEE081
@@ -243,9 +242,6 @@ public final class Ceecond {
     }
 
     public void hdlu(Handler routine, Field fc) {
-        if (dispatching > 0) {
-            throw refusal("CEEHDLU", "unregistering a handler inside a handler");
-        }
         Object[] chain = live("CEEHDLU");
         for (int i = regs.size() - 1; i >= 0; i--) {
             if (regs.get(i).frame != chain[0] || regs.get(i).fn != routine) {
@@ -336,7 +332,7 @@ public final class Ceecond {
             do {
                 again = false;
                 for (int i = regs.size() - 1; i >= 0; i--) {
-                    if (regs.get(i).frame != frame) {
+                    if (i >= regs.size() || regs.get(i).frame != frame) { // a handler may have changed the queue (only above i)
                         continue;
                     }
                     Reg r = regs.get(i);

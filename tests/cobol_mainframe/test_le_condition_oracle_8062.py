@@ -29,7 +29,7 @@ int CEEHDLU(unsigned char *, unsigned char *);
 int CEESGL(unsigned char *, unsigned char *, unsigned char *);
 
 static int A, B;                     /* two activations: A the caller, B the program it CALLed */
-static void *live[2];
+static void *live[4];
 static int depth;
 static int frames(void **chain, int max) { for (int i = 0; i < depth && i < max; i++) chain[i] = live[i]; return depth; }
 static void in_b(void) { live[0] = &B; live[1] = &A; depth = 2; }
@@ -40,16 +40,36 @@ static int answer[8];                 /* the result_code each handler sets; 0 = 
 static int second[8];                 /* sM=N: from its second call on, handler M answers N instead */
 static int newmode[8];                /* nM=<sev>: handler M sets new_condition to a USR condition of that severity; nM=i: to an IBM (PL/I) one */
 static int calls[8];
+static const char *script[8];         /* xM=<ops>: handler M, on its first call, runs these in a frame of its own: rK register handler K,
+                                         uK unregister K, nK register a null entry, s signal a nested USR condition of severity 2 */
 static int nest[8];                   /* gM=<sev>: handler M, on its first call, signals a nested USR condition of that severity */
 static void hex(const char *tag, const unsigned char *b, int n) {
     printf("%s=", tag);
     for (int i = 0; i < n; i++) printf("%02X", b[i]);
     printf("\n");
 }
+static unsigned char *PTR[4];         /* PTR[k]: handler k's PROCEDURE-POINTER bytes; PTR[0] a null entry */
+static void run_script(int id) {      /* the handler is an activation: its registrations sit on a frame of its own */
+    int sd = depth;
+    static int HF;
+    for (int i = depth; i > 0; i--) live[i] = live[i - 1];
+    live[0] = &HF; depth = sd + 1;
+    unsigned char htok[4] = {0, 0, 0, 9}, f[12];
+    for (const char *o = script[id]; *o; o++) {
+        if (*o == 'r') { CEEHDLR(PTR[*++o - '0'], htok, f); hex("rfc", f, 12); }
+        else if (*o == 'n') { CEEHDLR(PTR[0], htok, f); hex("rfc", f, 12); }
+        else if (*o == 'u') { CEEHDLU(PTR[*++o - '0'], f); hex("ufc", f, 12); }
+        else if (*o == 's') { unsigned char n[12], nf[12]; cond(n, 2, 70 + id); CEESGL(n, NULL, nf); hex("nfc", nf, 12); }
+    }
+    for (int i = 0; i < sd; i++) live[i] = live[i + 1];
+    depth = sd;
+}
 static int run(int id, unsigned char *c, unsigned char *t, unsigned char *rc, unsigned char *nc) {
     int got; memcpy(&got, rc, 4);
     printf("h%d preset=%d token=%02X%02X%02X%02X\n", id, got, t[0], t[1], t[2], t[3]);
     hex("ctok", c, 12);
+    static int ran[8];
+    if (!ran[id] && script[id]) { ran[id] = 1; run_script(id); }
     if (++calls[id] == 1 && nest[id]) {
         unsigned char n[12], nf[12]; cond(n, nest[id] - 1, 60 + id);
         CEESGL(n, NULL, nf); hex("nfc", nf, 12);
@@ -75,10 +95,12 @@ static void cond(unsigned char *c, int sev, int msg) {   /* a user condition: ca
 int main(int argc, char **argv) {
     hp f1 = h1, f2 = h2, f3 = h3;
     memcpy(P1, &f1, sizeof f1); memcpy(P2, &f2, sizeof f2); memcpy(P3, &f3, sizeof f3); memset(NUL, 0, sizeof NUL);
+    PTR[0] = NUL; PTR[1] = P1; PTR[2] = P2; PTR[3] = P3;
     for (int i = 2; i < argc; i++) {
         int id = argv[i][1] - '0';
         if (argv[i][0] == 'h') sscanf(argv[i], "h%*d=%d", &answer[id]);
         if (argv[i][0] == 's') sscanf(argv[i], "s%*d=%d", &second[id]);
+        if (argv[i][0] == 'x') script[id] = argv[i] + 3;
         if (argv[i][0] == 'g') nest[id] = argv[i][3] - '0' + 1;
         if (argv[i][0] == 'n') newmode[id] = argv[i][3] == 'i' ? -1 : argv[i][3] - '0' + 1;
     }
@@ -117,6 +139,10 @@ int main(int argc, char **argv) {
     if (!strncmp(s, "nofc-sev", 8)) { cond(c, s[8] - '0', 9); CEESGL(c, NULL, NULL); printf("resumed\n"); return 0; }
     if (!strncmp(s, "fc-sev", 6)) { cond(c, s[6] - '0', 9); CEESGL(c, NULL, fc); hex("fc", fc, 12); return 0; }
     if (!strcmp(s, "mismatch")) { cond(c, 3, 9); c[1] = 1; CEESGL(c, NULL, fc); return 0; }
+    if (!strcmp(s, "signal-twice")) {      /* h1 then h2 in A; signal severity 3 twice: what a handler registered is gone the second time */
+        CEEHDLR(P1, tok, fc); CEEHDLR(P2, tok, fc);
+        cond(c, 3, 9); CEESGL(c, NULL, fc); hex("fc", fc, 12); CEESGL(c, NULL, fc); hex("fc", fc, 12); return 0;
+    }
     if (!strcmp(s, "nested")) { CEEHDLR(P1, tok, fc); cond(c, 1, 9); CEESGL(c, NULL, fc); return 0; }
     return 2;
 }
@@ -312,6 +338,38 @@ def test_a_condition_signalled_inside_a_handler_is_handled_as_a_nested_condition
     assert rc == 0 and _handlers(out) == ["h2", "h2", "h1", "h1"]
     assert _ctoks(out) == [orig, _user(2, 62), _user(2, 62), orig]
     assert f"nfc={CEE069}" in out and out[-1] == f"fc={CEE069}"
+
+
+def _lines(out, tag):
+    return [ln.split("=", 1)[1] for ln in out if ln.startswith(tag + "=")]
+
+
+def test_a_handler_registered_inside_a_handler_is_queued_on_the_handlers_frame(driver):
+    """IBM: "recursion is allowed if a handler is registered within a handler". h3 is live for the nested condition while h2 runs."""
+    rc, out, _ = _run(driver, "signal", "x2=r3s", "h3=10", "h2=10")
+    assert rc == 0 and _handlers(out) == ["h2", "h3"] and _lines(out, "rfc") == [CEE000]
+    assert "h3 preset=20 token=00000009" in out  # the token the handler registered it with
+    assert _ctoks(out) == [_user(3, 9), _user(2, 72)] and f"nfc={CEE000}" in out and out[-1] == f"fc={CEE000}"
+
+
+def test_a_registration_made_inside_a_handler_goes_with_the_handlers_frame(driver):
+    rc, out, _ = _run(driver, "signal-twice", "x2=r3s", "h3=10", "h2=10")
+    assert rc == 0 and _handlers(out) == ["h2", "h3", "h2"]  # the second signal never reaches h3
+
+
+def test_registering_twice_inside_a_handler_is_cee080_and_a_null_entry_cee081(driver):
+    _, out, _ = _run(driver, "signal", "x2=r3r3s", "h3=10", "h2=10")
+    assert _lines(out, "rfc") == [CEE000, CEE080]
+    _, out, _ = _run(driver, "signal", "x2=n", "h2=10")
+    assert _lines(out, "rfc") == [CEE081]
+
+
+def test_unregistering_inside_a_handler_finds_only_the_handlers_own_frame(driver):
+    _, out, _ = _run(driver, "signal", "x2=r3u3s", "h2=10")
+    assert _lines(out, "rfc") == [CEE000] and _lines(out, "ufc") == [CEE000]
+    assert _handlers(out) == ["h2", "h2"]  # h3 is gone: the nested condition goes on to h2
+    _, out, _ = _run(driver, "signal", "x2=u1", "h2=10")
+    assert _lines(out, "ufc") == [CEE07S]  # h1 was registered in the frame below
 
 
 def test_nested_conditions_end_at_the_depthcondlmt_default_of_ten(driver):

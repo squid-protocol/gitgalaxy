@@ -224,6 +224,27 @@ What differs (precision / recall as in the baseline cells):
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one
   declaration.
 
+## Apex, Crystal, Fortran, R and shell declarations (#11125)
+
+Same oracle (`family_oracle_declarations.py`), five more languages from the grammar node types in `EXTRA_PARSERS`; the
+engine rule is never read. Cells are on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Apex | `class`, `interface`, `enum` declarations. Functions: a method or constructor with a body (not an `abstract` or interface method) | class_start 1.0 / 1.0; func_start 0.797 / 1.0 |
+| Crystal | `class`, `struct`, `module`, `enum`, `annotation`. Functions: `def` (not `abstract def`, not `macro`) | class_start 0.915 / 1.0; func_start 0.915 / 0.995 |
+| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.75 / 1.0; func_start 0.793 / 1.0 |
+| R | `setClass`, `setRefClass`, `setClassUnion` with a string name and `R6Class` bound by assignment (ordinary calls, read by target). Functions: a `function` bound to a name (not an anonymous argument) | class_start no instances (the crucible has no S4 / R6 class); func_start 0.964 / 1.0 |
+| shell | none (func_start only). Functions: `name() { }`, `function name { }`, `function name() { }` | func_start 0.968 / 0.998 |
+
+What differs:
+
+- **Apex `func_start` 0.797, Fortran `class_start` 0.75 and `func_start` 0.793** are over-counts (the engine reports more
+  than the parser): not traced to a rule line in this slice, so they stay `over-counts` cells.
+- Oracle limits: Crystal `lib` / `fun` blocks and `union` parse to ERROR nodes and are not read; Fortran `program` and
+  interface blocks are not read; Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
+- R `class_start` has no instance in the crucible, so its cell is `no-instances`, not a pass.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

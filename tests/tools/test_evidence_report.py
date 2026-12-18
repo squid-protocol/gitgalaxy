@@ -231,6 +231,54 @@ def test_levels_are_cumulative_and_never_reach_l5_unmeasured(kw, level):
         assert not any("oracle" in n for n in nxt)
 
 
+# ---- #11407: the estate-crucible Open World level apps end at L4 ---------------------------------------------------
+EC = "estate-crucible"
+BDLDRPT = "estate/apps/BDLD/cobol/BDLDRPT.cbl"  # est-bdld-bdldrpt's program_source
+
+
+def test_an_estate_cap_holds_the_level_and_names_no_next_level():
+    assert er.ESTATE_LEVEL_CAPS[EC][0] == "L4" and "#11407" in er.ESTATE_LEVEL_CAPS[EC][1]
+    lvl, nxt = er.capped(EC, BDLDRPT, *er.level_of(program(), BARS))  # level_of asks for mutation at L4
+    assert lvl == "L4" and len(nxt) == 1 and nxt[0].startswith("none in scope") and "#4628" not in nxt[0]
+    assert er.capped(EC, BDLDRPT, "L5", []) == ("L4", nxt)
+    assert er.capped(EC, BDLDRPT, "L2", ["x"]) == ("L2", ["x"])  # below the cap: the ladder as usual
+    assert er.capped("zecs", "P.cbl", "L4", ["y"]) == ("L4", ["y"])  # every other estate: unchanged
+
+
+def _ec_measured(programs: dict[str, dict]) -> dict:
+    rows = [{"program": p, "row": r, "source_read": False, "commands": [], "facts": {}, "cards": []}
+            for p, r in programs.items()]  # fmt: skip
+    return {"survey": {"sha": None, "scope": "test", "label": "before"}, "programs": rows, "sweeps": {},
+            "record_status": {}, "det_coverage": {"est-bdld-bdldrpt": [4, 4, 6, 6]}}  # fmt: skip
+
+
+def test_the_estate_crucible_report_is_burned_capped_at_l4_and_runs_no_mutation(monkeypatch):
+    """#11407: the level apps' programs join their equivalence cases by (estate-crucible, program_source); full
+    coverage stops at L4 with mutation not in scope (never measured, never asked for); the index shows L5 as n/a."""
+    monkeypatch.setattr(er, "mutation_of", lambda *a: pytest.fail("det mutation is out of scope for the estate"))
+    whole = {"statements": 8, "translated": 8, "holes": []}
+    rep = er.build(_ec_measured({BDLDRPT: whole, "estate/apps/AIXA/cobol/AIXA1.cbl": whole}), EC, BARS)
+    assert er.validate(rep, strict=True) == []
+    assert rep["burned"] and rep["level_cap"]["level"] == "L4" and rep["mutation"] == er.MUTATION_NOT_IN_SCOPE
+    by = {p["program"]: p for p in rep["programs"]}
+    p = by[BDLDRPT]
+    assert p["equivalence"]["chosen"]["case"] == "est-bdld-bdldrpt"
+    assert p["level"] in ("L1", "L2", "L3", "L4") and rep["summary"]["histogram"]["L5"] == 0
+    assert all(q["mutation"] == {"det_port": er.MUTATION_NOT_IN_SCOPE, "score": None, "current": False, "l5": False}
+               for q in rep["programs"])  # fmt: skip
+    if p["level"] == "L4":  # the det verdict and the ledger entry hold: no next level is asked for
+        assert p["next"][0].startswith("none in scope")
+    assert by["estate/apps/AIXA/cobol/AIXA1.cbl"]["level"] == "L1"  # whole, no case
+    md = er.render(rep)
+    assert er.MUTATION_NOT_IN_SCOPE in md and not er._FORBIDDEN.search(md)
+    index = er.render_index([rep])
+    assert re.search(r"\| \[estate-crucible\]\(estate-crucible/report.md\) \| 2 \|( [^|]+ \|){5} n/a \|", index)
+    assert "the levels above L4 are n/a" in index
+    over = copy.deepcopy(rep)
+    over["programs"][0]["level"] = "L5"
+    assert any("above the estate's cap" in e for e in er.validate(over))
+
+
 def test_the_bars_are_parameters_and_strict_by_default():
     assert er.DEFAULT_BARS == {"paragraphs": 100.0, "branches": 100.0}
     p = program(para=(9, 10), branch=(9, 10))

@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))  # before any gitgalaxy import: a shared venv may hold another checkout
 sys.path.insert(0, str(HERE))
 import family_oracle as fo  # noqa: E402
+import family_oracle_mainframe_decl as mainframe  # noqa: E402
 import family_oracle_ts  # noqa: E402
 
 from gitgalaxy.core.source_text import read_source  # noqa: E402
@@ -124,6 +125,9 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     "matlab": frozenset({"class_definition"}),
     # Nim: one `type` section holds many definitions, so each `primaryTypeDef` is read (an alias `A = int` has no body form)
     "nim": frozenset({"primaryTypeDef"}),
+    # Ada: the object-oriented types (a tagged record, a record extension, an interface, their private views); a plain
+    # record, an enumeration, a scalar `new Integer` and a task type are data types, not read
+    "ada": frozenset({"full_type_declaration", "private_type_declaration", "private_extension_declaration"}),
 }
 _NIM_TYPE_BODIES = frozenset({"objectDecl", "enumDecl", "tupleDecl", "conceptDecl"})
 _R_CLASS = frozenset({"setClass", "setRefClass", "setClassUnion"})
@@ -152,6 +156,7 @@ EXTRA_PARSERS: dict[str, tuple[tuple[str, ...], str]] = {
     "matlab": ((".m",), "matlab"),
     "nim": ((".nim",), "nim"),
     "tcl": ((".tcl",), "tcl"),
+    "ada": ((".adb", ".ads", ".ada"), "ada"),
 }
 LANGUAGES = ("python", *NODE_TYPES)
 # Lua has a `class_start` rule but no declaration form: a table assigned to a name is a naming habit, not a grammar node
@@ -226,12 +231,15 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
         {"routine"}
     ),  # proc, func, method, iterator, template, macro, converter; read only with a `= body`
     "tcl": frozenset({"procedure"}),  # a `proc`; oo::class `method` is an ordinary command and is not read
+    # Ada: a subprogram body, or an expression function; a spec (`subprogram_declaration`), a null or abstract procedure
+    # and a generic instantiation have no body and are not read
+    "ada": frozenset({"subprogram_body", "expression_function_declaration"}),
 }
 
 
 def languages(family: str) -> tuple[str, ...]:
     """The languages `family` has a parser reading for."""
-    return LANGUAGES if family == FAMILY else FUNC_LANGUAGES
+    return (LANGUAGES if family == FAMILY else FUNC_LANGUAGES) + mainframe.LANGUAGES
 
 
 def _dart_signature_has_body(node) -> bool:
@@ -291,9 +299,26 @@ def _r_class_call(node) -> bool:
     return name == "R6Class" and parent is not None and parent.type == "binary_operator"
 
 
+def _ada_object_oriented(node) -> bool:
+    if node.type == "private_type_declaration":
+        return any(c.type == "tagged" for c in node.children)
+    if node.type == "private_extension_declaration":
+        return True
+    for c in node.named_children:
+        if c.type == "record_type_definition":
+            return any(k.type == "tagged" for k in c.children)
+        if c.type == "derived_type_definition":
+            return any(k.type == "record_extension_part" for k in c.named_children)
+        if c.type == "interface_type_definition":
+            return True
+    return False
+
+
 def _declares(node, lang: str) -> bool:
     if not node.is_named or node.type not in NODE_TYPES[lang]:
         return False
+    if lang == "ada":
+        return _ada_object_oriented(node)
     if lang == "r":
         return _r_class_call(node)
     if lang == "nim":
@@ -371,7 +396,7 @@ def _opens_a_function(node, lang: str) -> bool:
         return any(n is not None and n.type in ("identifier", "string") for n in names if n is not node)
     if lang == "nim":  # a forward declaration or an `{.importc.}` prototype has no `= body` block
         return any(c.type == "block" for c in node.named_children)
-    if lang in ("matlab", "tcl"):
+    if lang in ("matlab", "tcl", "ada"):
         return True
     if lang == "crystal":
         return True  # an `abstract def` is a different node type: every method_def has a body
@@ -393,12 +418,19 @@ def _opens_a_function(node, lang: str) -> bool:
 
 
 def exts(lang: str) -> tuple[str, ...]:
+    if lang in mainframe.LANGUAGES:
+        return mainframe.EXTS[lang]
     return EXTRA_PARSERS[lang][0] if lang in EXTRA_PARSERS else fo.get_oracle(lang).exts
 
 
 def count_declarations(text: str, lang: str, path: str = "", family: str = FAMILY) -> int:
     """How many declarations of `family` a parser reads in `text`. Raises SyntaxError / ValueError where `ast` cannot read
     Python."""
+    if lang in mainframe.LANGUAGES:
+        found = mainframe.count(text, lang, family)
+        if found is None:
+            raise ValueError(f"{lang} reader refused the source")
+        return found
     if lang == "python":
         kinds = ast.ClassDef if family == FAMILY else (ast.FunctionDef, ast.AsyncFunctionDef)
         return sum(isinstance(n, kinds) for n in ast.walk(ast.parse(text)))

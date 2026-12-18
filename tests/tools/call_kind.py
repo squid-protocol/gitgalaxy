@@ -23,11 +23,15 @@ Precedence (first row that matches wins):
 Decidable without type inference: whether a name is an import/alias/same-file type (static) or a local/parameter
 (object). Not decidable: an imported lowercase name in JavaScript/TypeScript (module or instance?), a bare call whose
 ancestor lives in another file (the heuristic in row 6 is the only signal), Go `NewT` (convention only: stated in the
-reason). Languages here: python, java, javascript, typescript, go, csharp, kotlin, php, rust, cpp. C and the rest of
-the miner's languages are not covered. Language notes: Rust `X::new(..)` and a capitalised bare Rust/Kotlin call are
-constructors by convention (stated in the reason); C#/Java capitalised unbound receivers are types, so a C# property
-read as `Prop.M()` is object only when the file declares `Prop`; C++ `.`/`->` receivers are always object (a static
-call is `::`), and a C++ declaration `Bar b(1)` is not a call node.
+reason). Languages here: python, java, javascript, typescript, go, csharp, kotlin, php, rust, cpp, swift, scala,
+dart, c, objective-c. The rest of the miner's languages are not covered.
+Language notes: Rust `X::new(..)` and a capitalised bare Rust/Kotlin call are constructors by convention (stated in
+the reason); C#/Java capitalised unbound receivers are types, so a C# property read as `Prop.M()` is object only when
+the file declares `Prop`; C++ `.`/`->` receivers are always object (a static call is `::`), and a C++ declaration `Bar
+b(1)` is not a call node. Swift and Scala parse `a[0]` / `a(0)` as a call of `a` (grammar), so that site is a bare
+call. Dart chains are flat selector lists, so the call span is the argument part; Objective-C `[Cls alloc]`/`new` is a
+constructor by convention and the callee is the full selector (`go:with:`); C has no receiver binding beyond
+object/chained.
 """
 
 from __future__ import annotations
@@ -42,7 +46,23 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 KINDS = ("static", "object", "chained", "inherited", "constructor", "other")
-LANGUAGES = ("python", "java", "javascript", "typescript", "go", "csharp", "kotlin", "php", "rust", "cpp")
+LANGUAGES = (
+    "python",
+    "java",
+    "javascript",
+    "typescript",
+    "go",
+    "csharp",
+    "kotlin",
+    "php",
+    "rust",
+    "cpp",
+    "swift",
+    "scala",
+    "dart",
+    "c",
+    "objective-c",
+)
 
 
 class CallSite(NamedTuple):
@@ -68,7 +88,7 @@ def _walk(node: Any) -> Iterator[Any]:
 def _parse(source: bytes, lang: str) -> Any:
     import tree_sitter_language_pack  # lazy: a test extra
 
-    root = tree_sitter_language_pack.get_parser(lang).parse(source).root_node
+    root = tree_sitter_language_pack.get_parser(_GRAMMAR.get(lang, lang)).parse(source).root_node
     if lang == "typescript" and root.has_error:
         tsx = tree_sitter_language_pack.get_parser("tsx").parse(source).root_node
         if not tsx.has_error:
@@ -851,6 +871,397 @@ def _cpp_sites(root: Any) -> list[CallSite]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ swift
+
+
+def _sw_symbols(root: Any) -> dict[str, Any]:
+    imports: set[str] = set()
+    classes: set[str] = set()
+    variables: set[str] = set()
+    functions: set[str] = set()
+    has_ancestor = False
+    for node in _walk(root):
+        if node.type == "import_declaration":
+            path = next((c for c in node.named_children if c.type == "identifier"), None)
+            if path is not None and path.named_children:
+                imports.add(_text(path.named_children[-1]))
+        elif node.type in ("class_declaration", "protocol_declaration"):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                classes.add(_text(name))
+            has_ancestor = has_ancestor or any(c.type == "inheritance_specifier" for c in node.children)
+        elif node.type == "parameter":
+            name = node.child_by_field_name("name")
+            if name is not None and name.type == "simple_identifier":
+                variables.add(_text(name))
+        elif node.type == "pattern":
+            variables.update(_text(c) for c in _walk(node) if c.type == "simple_identifier")
+        elif node.type == "function_declaration":
+            name = node.child_by_field_name("name")
+            if name is not None:
+                functions.add(_text(name))
+    return {
+        "imports": imports - variables,
+        "classes": classes,
+        "variables": variables,
+        "declared": functions | classes,
+        "ancestor": has_ancestor,
+    }
+
+
+def _sw_root(node: Any) -> Any:
+    while node.type == "navigation_expression":
+        node = node.child_by_field_name("target")
+    return node
+
+
+def _sw_sites(root: Any) -> list[CallSite]:
+    table = _sw_symbols(root)
+    found: list[CallSite] = []
+    for node in _walk(root):
+        if node.type != "call_expression":
+            continue
+        function = _unwrap(node.named_children[0])
+        if function.type == "simple_identifier":
+            name = _text(function)
+            if name in table["classes"]:
+                found.append(_site(node, name, "constructor", "same-file-class"))
+            elif name[:1].isupper() and name not in table["declared"]:
+                found.append(_site(node, name, "constructor", "capitalised-convention"))
+            elif name in table["declared"] or name in table["imports"] or not table["ancestor"]:
+                found.append(_site(node, name, "static"))
+            else:
+                found.append(_site(node, name, "inherited", "ancestor-method"))
+        elif function.type == "navigation_expression":
+            name = _text(function.child_by_field_name("suffix").child_by_field_name("suffix"))
+            receiver = _unwrap(function.child_by_field_name("target"))
+            if receiver.type in ("self_expression", "super_expression"):
+                found.append(_site(node, name, "inherited", receiver.type))
+            elif receiver.type == "call_expression":
+                found.append(_site(node, name, "chained"))
+            elif receiver.type == "simple_identifier":
+                word = _text(receiver)
+                if word in table["variables"]:
+                    found.append(_site(node, name, "object"))
+                elif word in table["imports"] or word in table["classes"] or word[:1].isupper():
+                    found.append(_site(node, name, "static"))
+                else:
+                    found.append(_site(node, name, "object"))
+            elif receiver.type == "navigation_expression":
+                head = _sw_root(receiver)
+                if head.type == "call_expression":
+                    found.append(_site(node, name, "chained", "call-rooted-path"))
+                elif head.type == "simple_identifier" and _text(head) in table["imports"] | table["classes"]:
+                    found.append(_site(node, name, "static", "qualified-type"))
+                else:
+                    found.append(_site(node, name, "object"))
+            else:
+                found.append(_site(node, name, "other", f"receiver-{receiver.type}"))
+        else:
+            found.append(_site(node, "", "other", f"callee-{function.type}"))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ scala
+
+_SC_TYPES = {"class_definition", "object_definition", "trait_definition", "enum_definition"}
+
+
+def _sc_symbols(root: Any) -> dict[str, Any]:
+    imports: set[str] = set()
+    classes: set[str] = set()
+    variables: set[str] = set()
+    functions: set[str] = set()
+    has_ancestor = False
+    for node in _walk(root):
+        if node.type == "import_declaration":
+            paths = node.children_by_field_name("path")
+            if paths:
+                imports.add(_text(paths[-1]))
+            for sel in node.named_children:
+                if sel.type == "namespace_selectors":
+                    for item in sel.named_children:
+                        alias = item.child_by_field_name("alias")
+                        imports.add(_text(alias) if alias is not None else _text(item))
+        elif node.type in _SC_TYPES:
+            classes.add(_text(node.child_by_field_name("name")))
+            has_ancestor = has_ancestor or any(c.type == "extends_clause" for c in node.children)
+        elif node.type in ("parameter", "class_parameter"):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                variables.add(_text(name))
+        elif node.type in ("val_definition", "var_definition"):
+            pattern = node.child_by_field_name("pattern")
+            if pattern is not None:
+                variables.update(_text(c) for c in _walk(pattern) if c.type == "identifier")
+        elif node.type == "function_definition":
+            functions.add(_text(node.child_by_field_name("name")))
+    return {
+        "imports": imports - variables,
+        "classes": classes,
+        "variables": variables,
+        "declared": functions | classes,
+        "ancestor": has_ancestor,
+    }
+
+
+def _sc_sites(root: Any) -> list[CallSite]:
+    table = _sc_symbols(root)
+    found: list[CallSite] = []
+    for node in _walk(root):
+        if node.type == "instance_expression":
+            target = next((c for c in node.named_children if c.type != "arguments"), None)
+            found.append(_site(node, _text(target), "constructor", "new"))
+            continue
+        if node.type != "call_expression":
+            continue
+        function = _unwrap(node.child_by_field_name("function"))
+        if function.type == "identifier":
+            name = _text(function)
+            if name in table["classes"] or (name[:1].isupper() and name not in table["declared"]):
+                found.append(_site(node, name, "constructor", "scala-apply-capitalised"))
+            elif name in table["declared"] or name in table["imports"] or not table["ancestor"]:
+                found.append(_site(node, name, "static"))
+            else:
+                found.append(_site(node, name, "inherited", "ancestor-method"))
+        elif function.type == "field_expression":
+            name = _text(function.child_by_field_name("field"))
+            receiver = _unwrap(function.child_by_field_name("value"))
+            if receiver.type == "identifier":
+                word = _text(receiver)
+                if word in ("this", "super"):
+                    found.append(_site(node, name, "inherited", word))
+                elif word in table["variables"]:
+                    found.append(_site(node, name, "object"))
+                elif word in table["imports"] or word in table["classes"] or word[:1].isupper():
+                    found.append(_site(node, name, "static"))
+                else:
+                    found.append(_site(node, name, "object"))
+            elif receiver.type in ("call_expression", "instance_expression"):
+                found.append(_site(node, name, "chained"))
+            elif receiver.type in ("field_expression", "string"):
+                found.append(_site(node, name, "object", f"receiver-{receiver.type}"))
+            else:
+                found.append(_site(node, name, "other", f"receiver-{receiver.type}"))
+        else:
+            found.append(_site(node, "", "other", f"callee-{function.type}"))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ dart
+
+_DART_SELECTORS = ("selector", "unconditional_assignable_selector", "conditional_assignable_selector")
+
+
+def _dart_symbols(root: Any) -> dict[str, Any]:
+    imports: set[str] = set()
+    classes: set[str] = set()
+    variables: set[str] = set()
+    functions: set[str] = set()
+    has_ancestor = False
+    for node in _walk(root):
+        if node.type == "library_import":
+            alias = next((c for c in _walk(node) if c.type == "identifier"), None)
+            if alias is not None:
+                imports.add(_text(alias))
+        elif node.type in ("class_definition", "mixin_declaration", "enum_declaration", "extension_declaration"):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                classes.add(_text(name))
+            has_ancestor = has_ancestor or any(c.type in ("superclass", "interfaces") for c in node.children)
+        elif node.type in ("formal_parameter", "initialized_variable_definition", "initialized_identifier"):
+            name = node.child_by_field_name("name") or next(
+                (c for c in node.named_children if c.type == "identifier"), None
+            )
+            if name is not None:
+                variables.add(_text(name))
+        elif node.type == "function_signature":
+            name = node.child_by_field_name("name")
+            if name is not None:
+                functions.add(_text(name))
+    return {
+        "imports": imports,
+        "classes": classes,
+        "variables": variables,
+        "declared": functions | classes,
+        "ancestor": has_ancestor,
+    }
+
+
+def _dart_chain(table: dict[str, Any], items: list[Any], found: list[CallSite]) -> None:
+    """A Dart chain is flat: a primary then selectors (`a.b().c()` is identifier, selector, selector, ...)."""
+    primary = items[0]
+    # what the chain has produced so far: ("id", word) | ("self", word) | ("call",) | ("path",) | ("other", type)
+    state: tuple[str, ...]
+    if primary.type == "identifier":
+        state = ("id", _text(primary))
+    elif primary.type in ("this", "super"):
+        state = ("self", primary.type)
+    else:
+        state = ("other", primary.type)
+    name = ""
+    pending = ""  # the member name waiting for its argument part
+    pending_receiver: tuple[str, ...] = state
+    for item in items[1:]:
+        if (
+            item.type == "unconditional_assignable_selector"
+            or item.type == "conditional_assignable_selector"
+            or (
+                item.type == "selector" and item.named_children and "assignable_selector" in item.named_children[0].type
+            )
+        ):
+            holder = item if item.type != "selector" else item.named_children[0]
+            ident = next((c for c in holder.named_children if c.type == "identifier"), None)
+            if holder.named_children and holder.named_children[0].type == "index_selector":
+                state, pending = ("path",), ""
+                continue
+            pending_receiver = state
+            pending = _text(ident) if ident is not None else ""
+            state = ("path",)
+            continue
+        args = next((c for c in _walk(item) if c.type == "argument_part"), None)
+        if args is None:
+            continue
+        if pending:
+            name, receiver = pending, pending_receiver
+            if receiver[0] == "self":
+                found.append(_site(args, name, "inherited", receiver[1]))
+            elif receiver[0] == "call":
+                found.append(_site(args, name, "chained"))
+            elif receiver[0] == "id":
+                word = receiver[1]
+                if word in table["variables"]:
+                    found.append(_site(args, name, "object"))
+                elif word in table["imports"] or word in table["classes"] or word[:1].isupper():
+                    found.append(_site(args, name, "static"))
+                else:
+                    found.append(_site(args, name, "object"))
+            elif receiver[0] == "path":
+                found.append(_site(args, name, "object", "field-path"))
+            else:
+                found.append(_site(args, name, "other", f"receiver-{receiver[1]}"))
+        elif state[0] == "id":
+            word = state[1]
+            if word in table["classes"] or (word[:1].isupper() and word not in table["declared"]):
+                found.append(_site(args, word, "constructor", "dart-capitalised"))
+            elif word in table["declared"] or word in table["imports"] or not table["ancestor"]:
+                found.append(_site(args, word, "static"))
+            else:
+                found.append(_site(args, word, "inherited", "ancestor-method"))
+        else:
+            found.append(_site(args, "", "other", "callee-expression"))
+        state, pending = ("call",), ""
+
+
+def _dart_sites(root: Any) -> list[CallSite]:
+    table = _dart_symbols(root)
+    found: list[CallSite] = []
+    for node in _walk(root):
+        if node.type in ("new_expression", "const_object_expression"):
+            target = next((c for c in node.named_children if c.type == "type_identifier"), None)
+            found.append(_site(node, _text(target), "constructor", "new"))
+        children = node.named_children
+        for index, child in enumerate(children):
+            if child.type in _DART_SELECTORS or child.type == "cascade_section":
+                continue
+            if index + 1 < len(children) and children[index + 1].type in (*_DART_SELECTORS, "cascade_section"):
+                chain = [child]
+                for follower in children[index + 1 :]:
+                    if follower.type not in _DART_SELECTORS:
+                        break
+                    chain.append(follower)
+                _dart_chain(table, chain, found)
+    for node in _walk(root):
+        if node.type == "cascade_section":
+            ident = next((c for c in _walk(node) if c.type == "identifier"), None)
+            args = next((c for c in _walk(node) if c.type == "argument_part"), None)
+            if args is not None:
+                found.append(_site(args, _text(ident), "object", "cascade"))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ c
+
+
+def _c_sites(root: Any) -> list[CallSite]:
+    found: list[CallSite] = []
+    for node in _walk(root):
+        if node.type != "call_expression":
+            continue
+        function = node.child_by_field_name("function")
+        if function.type == "identifier":
+            found.append(_site(node, _text(function), "static"))
+        elif function.type == "field_expression":
+            name = _text(function.child_by_field_name("field"))
+            receiver = _unwrap(function.child_by_field_name("argument"))
+            if receiver.type == "call_expression":
+                found.append(_site(node, name, "chained"))
+            elif receiver.type in ("identifier", "field_expression", "subscript_expression", "pointer_expression"):
+                found.append(_site(node, name, "object"))
+            else:
+                found.append(_site(node, name, "other", f"receiver-{receiver.type}"))
+        else:
+            found.append(_site(node, "", "other", f"callee-{function.type}"))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ objective-c
+
+
+def _objc_symbols(root: Any) -> dict[str, set[str]]:
+    classes: set[str] = set()
+    variables: set[str] = set()
+    for node in _walk(root):
+        if node.type in ("class_interface", "class_implementation", "protocol_declaration"):
+            name = next((c for c in node.named_children if c.type == "identifier"), None)
+            if name is not None:
+                classes.add(_text(name))
+        elif node.type == "method_parameter":
+            name = node.named_children[-1] if node.named_children else None
+            if name is not None and name.type == "identifier":
+                variables.add(_text(name))
+        elif node.type in ("parameter_declaration", "init_declarator"):
+            declarator = node.child_by_field_name("declarator")
+            if declarator is not None:
+                variables.update(_text(c) for c in _walk(declarator) if c.type == "identifier")
+    return {"classes": classes, "variables": variables}
+
+
+def _objc_selector(node: Any) -> str:
+    names = [_text(c) for i, c in enumerate(node.children) if node.field_name_for_child(i) == "method"]
+    return "".join(f"{n}:" for n in names) if any(c.type == ":" for c in node.children) else "".join(names)
+
+
+def _objc_sites(root: Any) -> list[CallSite]:
+    table = _objc_symbols(root)
+    found: list[CallSite] = [s for s in _c_sites(root)]
+    for node in _walk(root):
+        if node.type != "message_expression":
+            continue
+        name = _objc_selector(node)
+        receiver = _unwrap(node.child_by_field_name("receiver"))
+        if receiver.type == "identifier":
+            word = _text(receiver)
+            if word in ("self", "super"):
+                found.append(_site(node, name, "inherited", word))
+            elif word in table["variables"]:
+                found.append(_site(node, name, "object"))
+            elif word in table["classes"] or word[:1].isupper():
+                if name in ("alloc", "new"):
+                    found.append(_site(node, name, "constructor", "alloc-convention"))
+                else:
+                    found.append(_site(node, name, "static", "class-message"))
+            else:
+                found.append(_site(node, name, "object"))
+        elif receiver.type in ("message_expression", "call_expression"):
+            found.append(_site(node, name, "chained"))
+        elif receiver.type in ("field_expression", "subscript_expression", "string_literal"):
+            found.append(_site(node, name, "object", f"receiver-{receiver.type}"))
+        else:
+            found.append(_site(node, name, "other", f"receiver-{receiver.type}"))
+    return found
+
+
 _SITES = {
     "python": _py_sites,
     "java": _java_sites,
@@ -862,7 +1273,13 @@ _SITES = {
     "php": _php_sites,
     "rust": _rs_sites,
     "cpp": _cpp_sites,
+    "swift": _sw_sites,
+    "scala": _sc_sites,
+    "dart": _dart_sites,
+    "c": _c_sites,
+    "objective-c": _objc_sites,
 }
+_GRAMMAR = {"objective-c": "objc"}
 
 
 def classify_calls(lang: str, source: bytes) -> list[CallSite]:
@@ -891,6 +1308,11 @@ def main(argv: list[str] | None = None) -> int:
         ".cpp": "cpp",
         ".cc": "cpp",
         ".hpp": "cpp",
+        ".swift": "swift",
+        ".scala": "scala",
+        ".dart": "dart",
+        ".c": "c",
+        ".m": "objective-c",
     }.get(path.suffix, "")
     for site in classify_calls(lang, path.read_bytes()):
         print(f"{site.line}\t{site.kind}\t{site.callee}\t{site.reason}")

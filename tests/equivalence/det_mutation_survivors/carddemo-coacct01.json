@@ -64,6 +64,20 @@
    ]
   },
   {
+   "id": "5b814a3f3b",
+   "op": "LIT",
+   "line": 87,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the mutated bytes sit in the MQTM image (MQ-GET-QUEUE-MESSAGE, 684 bytes) past offset 56, and the only MQTM read in COACCT01 is MQTM-QNAME (offset 8, 48 bytes, line 197) after a RETRIEVE INTO that overwrites the group; no other byte of the group is read",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
    "id": "7fb0fd27b6",
    "op": "LIT",
    "line": 96,
@@ -71,6 +85,20 @@
    "after": "\"XAAAAA==\"));",
    "verdict": "equivalent",
    "reason": "initial image of ERROR-QUEUE-HANDLE is never read: 2100-OPEN-ERROR-QUEUE stores the handle MQOPEN returns before any use",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "68e96ea7c4",
+   "op": "LIT",
+   "line": 102,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the mutated bytes are in the REPLY-MESSAGE initial image; REPLY-MESSAGE is read only at line 467 (MOVE TO MQ-BUFFER), always after MOVE SPACES TO REPLY-MESSAGE (line 391) in the same paragraph, so the initial image is never observed",
    "tried": [
     "found-then-get-fails",
     "found-then-notfound-with-ids",
@@ -162,6 +190,19 @@
    ]
   },
   {
+   "id": "64bee55f27",
+   "op": "COR",
+   "line": 368,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "store() is reached only after CicsTask.fileFault has let the command go on, and fileFault answers FILENOTFOUND on exactly the same two tests (undefinableFile || undefinedInRegion) before any store call; ACCTDAT is a definable name, so for an undefined file READ never reaches store(): the || to && change moves nothing COACCT01 can observe",
+   "tried": [
+    "acctdat-not-installed",
+    "acctdat-not-installed-two-requests"
+   ]
+  },
+  {
    "id": "39eee20b1f",
    "op": "LIT",
    "line": 373,
@@ -198,6 +239,34 @@
    ]
   },
   {
+   "id": "f1f4b6f49a",
+   "op": "DEL",
+   "line": 421,
+   "before": "System.arraycopy(IMAGE_s_MQ_REASON_CODE, 0, s_MQ_REASON_CODE.bytes, 0, IMAGE_s_MQ_REASON_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_MQ_REASON_CODE, 0, s_MQ_REASON_CODE.bytes, 0, IMAGE_s_MQ_REASON_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "the image arraycopy only sets the initial value of MQ-REASON-CODE (VALUE 0); every read of it (lines 243-614) follows an MQ call that stores the reason code first, so the initial value is never observed",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "4fcab9d4a0",
+   "op": "DEL",
+   "line": 435,
+   "before": "System.arraycopy(IMAGE_s_INPUT_QUEUE_HANDLE, 0, s_INPUT_QUEUE_HANDLE.bytes, 0, IMAGE_s_INPUT_QUEUE_HANDLE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_INPUT_QUEUE_HANDLE, 0, s_INPUT_QUEUE_HANDLE.bytes, 0, IMAGE_s_INPUT_QUEUE_HANDLE.length); */",
+   "verdict": "equivalent",
+   "reason": "INPUT-QUEUE-HANDLE (VALUE 0) is read only at lines 341 and 554, after MOVE MQ-HOBJ TO INPUT-QUEUE-HANDLE at line 244 on the successful OPEN; the failed-OPEN branch ends in termination before either read, so the initial image is never observed",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
    "id": "b18107f0d5",
    "op": "DEL",
    "line": 439,
@@ -207,6 +276,20 @@
    "reason": "every read of f101_MQRC_BUFFER_LENGTH_ERROR follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c3ea9c23a3",
+   "op": "DEL",
+   "line": 439,
+   "before": "System.arraycopy(IMAGE_s_REPLY_MESSAGE, 0, s_REPLY_MESSAGE.bytes, 0, IMAGE_s_REPLY_MESSAGE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_REPLY_MESSAGE, 0, s_REPLY_MESSAGE.bytes, 0, IMAGE_s_REPLY_MESSAGE.length); */",
+   "verdict": "equivalent",
+   "reason": "the image arraycopy sets the initial REPLY-MESSAGE; its only read (line 467) follows MOVE SPACES TO REPLY-MESSAGE (line 391), so the initial image is never observed",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
    ]
   },
   {
@@ -686,6 +769,20 @@
    ]
   },
   {
+   "id": "d708c4e0e3",
+   "op": "LIT",
+   "line": 688,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "the changed text is the message of the default branch of perform(int), which throws only for an index outside 1-12; every perform call in the generated service passes a literal paragraph index in that range, so the branch cannot be taken",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
+   ]
+  },
+  {
    "id": "dd35ce7b95",
    "op": "LIT",
    "line": 696,
@@ -840,6 +937,20 @@
     "a-request-with-pf3",
     "a-short-request",
     "a-three-mixed"
+   ]
+  },
+  {
+   "id": "65076f329d",
+   "op": "AOR",
+   "line": 966,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f10_WS_DATE_TIME.storage(), f10_WS_DATE_TIME.offset() + 0, 15, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f10_WS_DATE_TIME.storage(), f10_WS_DATE_TIME.offset() - 0, 15, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "offset() + 0 to offset() - 0 is the arithmetic identity: both give offset()",
+   "tried": [
+    "found-then-get-fails",
+    "found-then-notfound-with-ids",
+    "short-request-reply-put-fails"
    ]
   },
   {

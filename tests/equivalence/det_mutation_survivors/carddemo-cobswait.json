@@ -12,24 +12,6 @@
  "case": "carddemo-cobswait",
  "survivors": [
   {
-   "id": "e0304c1779",
-   "op": "LIT",
-   "line": 37,
-   "before": "\"AAAAAA==\"));",
-   "after": "\"XAAAAA==\"));",
-   "verdict": "case-gap",
-   "reason": "working storage initialization image; variables are populated by ACCEPT SYSIN or MOVE before being read"
-  },
-  {
-   "id": "5eb496db56",
-   "op": "CON",
-   "line": 48,
-   "before": "private final Field f3_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
-   "after": "private final Field f3_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
-   "verdict": "case-gap",
-   "reason": "field descriptor definition; MVSWAIT site routine stub does not inspect or validate MVSWAIT-TIME"
-  },
-  {
    "id": "34453a6349",
    "op": "LIT",
    "line": 51,
@@ -54,6 +36,20 @@
    ]
   },
   {
+   "id": "e0304c1779",
+   "op": "LIT",
+   "line": 55,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "MVSWAIT-TIME initial image: p0 MOVEs PARM-VALUE into it before its only read (the MVSWAIT call), so the image never reaches an output",
+   "tried": [
+    "wait-one-second",
+    "wait-short-card",
+    "wait-zero"
+   ]
+  },
+  {
    "id": "2aa499d34f",
    "op": "LIT",
    "line": 57,
@@ -67,15 +63,6 @@
     "a-sysin-nondigit",
     "a-sysin-zero"
    ]
-  },
-  {
-   "id": "6865643e57",
-   "op": "DEL",
-   "line": 63,
-   "before": "System.arraycopy(IMAGE_s_MVSWAIT_TIME, 0, s_MVSWAIT_TIME.bytes, 0, IMAGE_s_MVSWAIT_TIME.length);",
-   "after": "/* System.arraycopy(IMAGE_s_MVSWAIT_TIME, 0, s_MVSWAIT_TIME.bytes, 0, IMAGE_s_MVSWAIT_TIME.length); */",
-   "verdict": "case-gap",
-   "reason": "working storage initialization image; variables are populated by ACCEPT SYSIN or MOVE before being read"
   },
   {
    "id": "8f1ab664a0",
@@ -108,13 +95,32 @@
    ]
   },
   {
-   "id": "7c58e7271b",
+   "id": "5eb496db56",
+   "op": "CON",
+   "line": 66,
+   "before": "private final Field f3_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f3_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "scale 1 on the RETURN-CODE field: RETURN-CODE is never written (the MVSWAIT stub returns 0), so its value 0 reads as 0 at any scale",
+   "tried": [
+    "wait-one-second",
+    "wait-short-card",
+    "wait-zero"
+   ]
+  },
+  {
+   "id": "6865643e57",
    "op": "DEL",
-   "line": 65,
-   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
-   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
-   "verdict": "case-gap",
-   "reason": "working storage initialization image; variables are populated by ACCEPT SYSIN or MOVE before being read"
+   "line": 81,
+   "before": "System.arraycopy(IMAGE_s_MVSWAIT_TIME, 0, s_MVSWAIT_TIME.bytes, 0, IMAGE_s_MVSWAIT_TIME.length);",
+   "after": "/* System.arraycopy(IMAGE_s_MVSWAIT_TIME, 0, s_MVSWAIT_TIME.bytes, 0, IMAGE_s_MVSWAIT_TIME.length); */",
+   "verdict": "equivalent",
+   "reason": "the MVSWAIT-TIME image copy only restores zeros over a freshly allocated Storage (already zero) and the MOVE overwrites it before the CALL",
+   "tried": [
+    "wait-one-second",
+    "wait-short-card",
+    "wait-zero"
+   ]
   },
   {
    "id": "04115c9006",
@@ -129,6 +135,20 @@
     "a-sysin-max",
     "a-sysin-nondigit",
     "a-sysin-zero"
+   ]
+  },
+  {
+   "id": "7c58e7271b",
+   "op": "DEL",
+   "line": 83,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "the RETURN-CODE image copy writes zeros over a freshly allocated Storage (already zero), and nothing in the program or the MVSWAIT stub sets RETURN-CODE",
+   "tried": [
+    "wait-one-second",
+    "wait-short-card",
+    "wait-zero"
    ]
   },
   {
@@ -371,11 +391,16 @@
   {
    "id": "546721dea8",
    "op": "CON",
-   "line": 184,
+   "line": 143,
    "before": "return 1;",
    "after": "return 2;",
-   "verdict": "case-gap",
-   "reason": "unreachable return statement after Goback exception in batch main line"
+   "verdict": "unreachable",
+   "reason": "the return after STOP RUN: the statement before it throws Goback unconditionally, so p0's return value is never used",
+   "tried": [
+    "wait-one-second",
+    "wait-short-card",
+    "wait-zero"
+   ]
   }
  ]
 }

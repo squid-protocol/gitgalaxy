@@ -53,6 +53,14 @@ CASES = [
     ("go", "package p\ntype A struct{}\ntype B interface{}\ntype (\n E struct{}\n F[T any] struct{}\n)", 4),
     ("go", "package p\nfunc f() {\n type L struct{}\n _ = L{}\n}", 1),
     ("go", "package p\ntype C int\ntype D = struct{}\nvar v struct{ a int }", 0),
+    ("swift", "class A {}\nstruct S {}\nenum E {}\nactor X {}\nprotocol P {}", 5),
+    ("swift", "extension A { func h() {} }\ntypealias T = Int\nlet v = A()", 0),
+    ("ruby", "class A\n class B; end\nend\nmodule M; end", 3),
+    ("ruby", "class << self; end\nx = Class.new\nS = Struct.new(:a)\n# class Z; end", 0),
+    ("scala", "class A\nobject O\ntrait T\nenum E { case X }\ncase class C(a: Int)", 5),
+    ("scala", "type T = Int\nval o = new A {}\ndef f() = 1", 0),
+    ("dart", "class A {}\nabstract class B {}\nenum E { x }\nmixin M {}", 4),
+    ("dart", "extension X on A {}\ntypedef F = void Function();\nvar a = A();", 0),
     ("python", "class A:\n    class B: pass\ndef f():\n    class C: pass\n", 3),
     ("python", "x = 'class Z:'\n# class Y:\nT = type('T', (), {})\n", 0),
 ]
@@ -67,6 +75,13 @@ def test_a_tsx_file_is_read_with_the_tsx_grammar():
     assert (
         fod.count_declarations("class A { r() { return <div>x</div>; } }\ninterface P {}", "typescript", "a.tsx") == 2
     )
+
+
+def test_lua_has_a_func_start_reading_but_no_class_start_one():
+    assert "lua" in fod.FUNC_LANGUAGES
+    assert "lua" not in fod.LANGUAGES
+    assert fod.languages("class_start") == fod.LANGUAGES
+    assert fod.languages("func_start") == fod.FUNC_LANGUAGES
 
 
 def test_every_language_of_the_slice_is_covered_and_swept():

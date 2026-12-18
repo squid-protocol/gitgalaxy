@@ -505,6 +505,28 @@
    }
   },
   "dart": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 31,
+    "n_family": 253,
+    "n_oracle": 252,
+    "pinned": true,
+    "precision": 0.996,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 31,
+    "n_family": 1980,
+    "n_oracle": 1657,
+    "pinned": true,
+    "precision": 0.837,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
    "test": {
     "corpus": "flutter/flutter@75910740753 packages/flutter/test/widgets",
     "functions": 3235,
@@ -1357,6 +1379,17 @@
     "recall": null,
     "status": "no-instances"
    },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 111,
+    "n_family": 636,
+    "n_oracle": 623,
+    "pinned": true,
+    "precision": 0.98,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 623,
@@ -1887,6 +1920,17 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 37,
+    "n_family": 120,
+    "n_oracle": 112,
+    "pinned": true,
+    "precision": 0.933,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 441,
@@ -1916,6 +1960,17 @@
     "precision": 0.932,
     "recall": 1.0,
     "status": "ok"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 37,
+    "n_family": 437,
+    "n_oracle": 445,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.982,
+    "status": "ok",
+    "unit": "declarations"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -2183,6 +2238,17 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 29,
+    "n_family": 55,
+    "n_oracle": 56,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.982,
+    "status": "ok",
+    "unit": "declarations"
+   },
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 575,
@@ -2222,6 +2288,17 @@
     "precision": 0.904,
     "recall": 1.0,
     "status": "ok"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 29,
+    "n_family": 581,
+    "n_oracle": 574,
+    "pinned": true,
+    "precision": 0.988,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    },
    "io": {
     "corpus": "kafka",
@@ -2427,6 +2504,17 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 54,
+    "n_family": 208,
+    "n_oracle": 102,
+    "pinned": true,
+    "precision": 0.49,
+    "recall": 1.0,
+    "status": "over-counts",
+    "unit": "declarations"
+   },
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 352,
@@ -2466,6 +2554,17 @@
     "precision": 0.947,
     "recall": 1.0,
     "status": "ok"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 54,
+    "n_family": 360,
+    "n_oracle": 353,
+    "pinned": true,
+    "precision": 0.967,
+    "recall": 0.986,
+    "status": "ok",
+    "unit": "declarations"
    },
    "io": {
     "corpus": "vapor",

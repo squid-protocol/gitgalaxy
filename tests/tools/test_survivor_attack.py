@@ -1852,6 +1852,15 @@ def test_caback_binding_deleted_is_settled_while_the_linkage_area_is_unwritten_9
     assert not _unbound(second)
 
 
+def test_a_paragraph_ending_in_a_perform_of_a_throwing_paragraph_throws():
+    lines = ["    private int p0() {", "        perform(9, 9);", "        return 1;", "    }"]
+    assert sa._paragraph_kind(lines, 1, 4) == "falls"
+    assert sa._paragraph_kind(lines, 1, 4, frozenset({9})) == "throws"
+    assert sa._paragraph_kind(lines, 1, 4, frozenset({8})) == "falls"
+    lines[1] = "        perform(8, 9);"  # a THRU range is not one paragraph
+    assert sa._paragraph_kind(lines, 1, 4, frozenset({9})) == "falls"
+
+
 # ---- entry_fill: the entry paragraph blanks a table before anything reads it (#11193) ----
 _B64 = base64.b64encode(b" " * 48).decode()  # 64 chars: 48 spaces
 _FILL_TXT = """\

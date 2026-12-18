@@ -114,6 +114,54 @@
    ]
   },
   {
+   "id": "ec53f787e8",
+   "op": "LIT",
+   "line": 323,
+   "before": "java.util.Map.entry(\"8000-TERMINATION\", 9),",
+   "after": "java.util.Map.entry(\"X000-TERMINATION\", 9),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "9152c3b67d",
+   "op": "LIT",
+   "line": 325,
+   "before": "java.util.Map.entry(\"4100-PUT-REPLY\", 7),",
+   "after": "java.util.Map.entry(\"X100-PUT-REPLY\", 7),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "29f654de60",
+   "op": "LIT",
+   "line": 327,
+   "before": "java.util.Map.entry(\"3000-GET-REQUEST\", 5),",
+   "after": "java.util.Map.entry(\"X000-GET-REQUEST\", 5),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "09ee8605d4",
+   "op": "CON",
+   "line": 329,
+   "before": "java.util.Map.entry(\"2100-OPEN-ERROR-QUEUE\", 3),",
+   "after": "java.util.Map.entry(\"2100-OPEN-ERROR-QUEUE\", 4),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "b4b3866d78",
    "op": "DEL",
    "line": 372,
@@ -524,6 +572,71 @@
    ]
   },
   {
+   "id": "46cd1a7fbf",
+   "op": "ROR",
+   "line": 525,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "equivalent",
+   "reason": "The aid switch has only a default arm that does nothing, and the harness never gives a null aid (an aid:null input is refused), so the replaced argument is never read. Attacked with PF3 and ENTER inputs without a request on the real COBOL oracle: survived.",
+   "tried": [
+    "enter-no-request",
+    "pf3-no-request"
+   ]
+  },
+  {
+   "id": "10b1908a72",
+   "op": "NEG",
+   "line": 530,
+   "before": "if (ca instanceof CarddemoCommarea) {",
+   "after": "if (!(ca instanceof CarddemoCommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored into s_DFHEIBLK f223_EIBCALEN by the port; the COBOL source CODATE01.cbl never names EIBCALEN or DFHCOMMAREA and nothing else reads the EIB block, so the commarea-length test cannot reach any output. Attacked with a PF3 plus one-request input and a two-request SYNCPOINT input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-pf3-one-request",
+    "a-two-requests-sync"
+   ]
+  },
+  {
+   "id": "d52ede29a5",
+   "op": "NEG",
+   "line": 534,
+   "before": "} else if (ca instanceof CoactupcWsThisProgcommarea) {",
+   "after": "} else if (!(ca instanceof CoactupcWsThisProgcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored into s_DFHEIBLK f223_EIBCALEN by the port; the COBOL source CODATE01.cbl never names EIBCALEN or DFHCOMMAREA and nothing else reads the EIB block, so the commarea-length test cannot reach any output. Attacked with a PF3 plus one-request input and a two-request SYNCPOINT input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-pf3-one-request",
+    "a-two-requests-sync"
+   ]
+  },
+  {
+   "id": "d4c2888589",
+   "op": "NEG",
+   "line": 536,
+   "before": "} else if (ca instanceof Copaua0cDfhcommarea) {",
+   "after": "} else if (!(ca instanceof Copaua0cDfhcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored into s_DFHEIBLK f223_EIBCALEN by the port; the COBOL source CODATE01.cbl never names EIBCALEN or DFHCOMMAREA and nothing else reads the EIB block, so the commarea-length test cannot reach any output. Attacked with a PF3 plus one-request input and a two-request SYNCPOINT input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-pf3-one-request",
+    "a-two-requests-sync"
+   ]
+  },
+  {
+   "id": "befb614cac",
+   "op": "ROR",
+   "line": 539,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored into s_DFHEIBLK f223_EIBCALEN by the port; the COBOL source CODATE01.cbl never names EIBCALEN or DFHCOMMAREA and nothing else reads the EIB block, so the commarea-length test cannot reach any output. Attacked with a PF3 plus one-request input and a two-request SYNCPOINT input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-pf3-one-request",
+    "a-two-requests-sync"
+   ]
+  },
+  {
    "id": "84d7a3535d",
    "op": "AOR",
    "line": 635,
@@ -562,6 +675,18 @@
    "reason": "f37_MQ_APPL_REASON_CODE at line 756 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 759 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f8dfe20b3d",
+   "op": "ROR",
+   "line": 813,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {

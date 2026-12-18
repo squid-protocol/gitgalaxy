@@ -480,9 +480,14 @@ def dead_after_throw(
     }
 
 
-def _paragraph_kind(lines: list[str], a: int, b: int) -> str | None:
+_TAIL_PERFORM = re.compile(r"^        perform\((\d+), (\d+)\);$")
+
+
+def _paragraph_kind(lines: list[str], a: int, b: int, throwing: frozenset[int] = frozenset()) -> str | None:
     """`throws` when a paragraph method can leave only by a Goback throw, `falls` when it can also end by returning;
-    either way its only early exit is the HANDLE CONDITION jump `if (to >= 0) return GOTO | to;`. None on any doubt."""
+    either way its only early exit is the HANDLE CONDITION jump `if (to >= 0) return GOTO | to;`. A paragraph whose
+    last statement is an unconditional `perform(x, x);` of a `throwing` paragraph throws too: the `return n;` after it
+    is dead. None on any doubt."""
     body = lines[a - 1 : b]
     if (
         len(body) < 3
@@ -494,6 +499,9 @@ def _paragraph_kind(lines: list[str], a: int, b: int) -> str | None:
     if not all(_GUARD.match(x) for x in body[:-2] if re.match(r"^\s*(?:if \([^)]*\) )?return\b", x)):
         return None
     if body[-3] == "        " + _THROW:
+        return "throws"
+    tail = _TAIL_PERFORM.match(body[-3])
+    if tail and tail.group(1) == tail.group(2) and int(tail.group(1)) in throwing:
         return "throws"
     # an IF / ELSE whose two branches each end with the throw: the `return n;` after it is dead
     if body[-3] == "        }" and body[-4] == "            " + _THROW:
@@ -526,26 +534,36 @@ def _no_labels(text: str) -> bool:
     return True
 
 
-def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]]) -> dict[str, Any] | None:
+def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]], acyclic: bool = True) -> dict[str, Any] | None:
     """The facts every mutant of `flow_plumbing` needs, or None on any doubt: no HANDLE CONDITION / HANDLE ABEND label
     can exist (`handlers` never put into, no `handleAbend`), so `condition()` returns -1 or throws and `to >= 0` never
     holds; and every `perform(a, b)` starts at a paragraph that throws or has a == b, so `run(i)` never returns to
-    `perform()` with `i != thru`, and the loop's tail (`for d`, `next >= 4`, `PerformExit`) is never entered."""
+    `perform()` with `i != thru`, and the loop's tail (`for d`, `next >= 4`, `PerformExit`) is never entered. A paragraph
+    ending in an unconditional perform of a throwing one throws too. `acyclic` (the stack bound's need) refuses a
+    PERFORM cycle; the tail facts do not need it. perform() itself may live in the cobolrt DetProgram (#10799)."""
     lines = text.splitlines()
     if not _no_labels(text):
         return None
     paras = {n: ss[0] for n, ss in spans.items() if re.fullmatch(r"p\d+", n) and len(ss) == 1}
     kinds = {int(n[1:]): _paragraph_kind(lines, *ab) for n, ab in paras.items()}
+    while True:  # a paragraph ending in an unconditional perform of a throwing one throws: run to a fixpoint
+        throwing = frozenset(k for k, v in kinds.items() if v == "throws")
+        again = {int(n[1:]): _paragraph_kind(lines, *ab, throwing) for n, ab in paras.items()}
+        if again == kinds:
+            break
+        kinds = again
     if not kinds or None in kinds.values():
         return None
     perform = spans.get("perform")
-    if not perform or len(perform) != 1:
-        return None
-    pa, pb = perform[0]
-    for_at = next((k for k in range(pa, pb + 1) if lines[k - 1].strip().startswith("for (int d = mine - 1;")), None)
-    fin_at = next((k for k in range(pa, pb + 1) if lines[k - 1].strip().startswith("} finally {")), None)
-    if for_at is None or fin_at is None:
-        return None
+    for_at = fin_at = None  # perform() lives in the cobolrt DetProgram (#10799): no mutant of the service is in it
+    if perform:
+        if len(perform) != 1:
+            return None
+        pa, pb = perform[0]
+        for_at = next((k for k in range(pa, pb + 1) if lines[k - 1].strip().startswith("for (int d = mine - 1;")), None)
+        fin_at = next((k for k in range(pa, pb + 1) if lines[k - 1].strip().startswith("} finally {")), None)
+        if for_at is None or fin_at is None:
+            return None
     graph: dict[int, set[int]] = {}
     for k, ln in enumerate(lines, 1):
         for m in _PERFORM_CALL.finditer(ln):
@@ -567,7 +585,7 @@ def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]]) -> dict[s
         state[node] = 2
         return hit
 
-    if any(cyclic(n) for n in list(graph)):
+    if acyclic and any(cyclic(n) for n in list(graph)):
         return None
     return {"for_at": for_at, "fin_at": fin_at, "kinds": kinds}
 
@@ -618,7 +636,9 @@ def flow_plumbing(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
         # task has a HANDLE ABEND label, and `_no_label_flow` (below) refuses a program that sets one
         old_shape = text.count("paragraph(") == 2 and text.count("PARAGRAPHS") == 2
         resolved = text.count("paragraph(") == 1 and text.count("PARAGRAPHS") == 3 and "resolveCondition(handlers, task, cond, PARAGRAPHS," in text  # fmt: skip
-        if old_shape or resolved:
+        calls = [x for x in text.splitlines() if "paragraph(" in x and "private static int paragraph(" not in x]
+        shared = not calls and text.count("PARAGRAPHS") == 3 and "resolveCondition(handlers, task, cond, PARAGRAPHS," in text  # fmt: skip
+        if old_shape or resolved or shared:
             kind = "paragraph() is called only for a HANDLE ABEND label, and the program has none"
     elif _PERFORM_CALL.search(before) and owner and re.fullmatch(r"p\d+", owner):
         a, b = _PERFORM_CALL.search(before), _PERFORM_CALL.search(after)
@@ -626,8 +646,11 @@ def flow_plumbing(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
             kind = "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read"
     if not kind:
         return None
-    flow = _no_label_flow(text, spans)
+    # recursion (an error path PERFORMing its caller) bounds the stack, not the tail: only the stack bound needs acyclic
+    flow = _no_label_flow(text, spans, acyclic=False)
     if not flow:
+        return None
+    if owner == "perform" and flow["for_at"] is None:
         return None
     if owner == "perform" and not (flow["for_at"] <= line < flow["fin_at"] and not (line == flow["fin_at"] - 1 and "}" == before.strip())):  # fmt: skip
         return None

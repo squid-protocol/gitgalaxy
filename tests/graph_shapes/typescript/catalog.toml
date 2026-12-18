@@ -2164,3 +2164,57 @@ expect = ["app.ts:main -> helpers.ts:fetchRows"]
 "app.ts" = "import * as h from './helpers';\nimport { format } from './format';\nexport function main(x: any) {\n  return h.fetchRows(\n    x,\n    format,\n  );\n}\n"
 "helpers.ts" = "export function fetchRows(a?: any, b?: any) {\n  return [];\n}\n"
 "format.ts" = "export function format(row: any) {\n  return row;\n}\n"
+
+# ------------------------------------------------------------------------------------------------ precision audit (#11157)
+
+[[case]]
+id = "CALL-TS-133"
+kind = "call"
+title = "a method on a Node stream built with new PassThrough() draws an edge to a same-named method of an imported repo class (false edge today)"
+shape = "call:attribute"
+status = "gap"
+issue = 10711
+expect = ["app.ts:main -> util.ts:Jar"]
+observed = ["app.ts:main -> util.ts:Jar", "app.ts:main -> util.ts:once"]
+[case.files]
+"app.ts" = "import { PassThrough } from 'node:stream';\nimport { Jar } from './util';\n\nexport function main() {\n  const stream = new PassThrough();\n  new Jar();\n  stream.once('end', () => {});\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string, fn: () => void) {\n    return event;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-134"
+kind = "call"
+title = "a method on the response parameter of an http callback draws an edge to a same-named repo method (false edge today)"
+shape = "call:attribute"
+status = "gap"
+issue = 10711
+expect = ["app.ts:main -> util.ts:Jar"]
+observed = ["app.ts:main -> util.ts:Jar", "app.ts:main -> util.ts:write"]
+[case.files]
+"app.ts" = "import http from 'node:http';\nimport { Jar } from './util';\n\nexport function main(url: string) {\n  new Jar();\n  return http.request(url, response => {\n    response.write('x');\n  });\n}\n"
+"util.ts" = "export class Jar {\n  write(text: string) {\n    return text;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-135"
+kind = "call"
+title = "a Promise executor's resolve(...) draws an edge to a same-named method inherited from a repo base class (false edge today)"
+shape = "call:absolute"
+status = "gap"
+issue = 10709
+expect = []
+observed = ["app.ts:run -> base.ts:resolve"]
+[case.files]
+"app.ts" = "import { Base } from './base';\n\nexport class App extends Base {\n  run() {\n    return new Promise<number>(resolve => {\n      resolve(1);\n    });\n  }\n}\n"
+"base.ts" = "export class Base {\n  resolve(token: string) {\n    return token;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-136"
+kind = "call"
+title = "a recursive local arrow function in a method draws an edge to a same-named function of another file (false edge today)"
+shape = "call:absolute"
+status = "gap"
+issue = 10709
+expect = ["app.ts:sort -> app.ts:visit"]
+observed = ["app.ts:sort -> app.ts:visit", "app.ts:visit -> util.ts:visit"]
+[case.files]
+"app.ts" = "export class Tree {\n  private sort(root: any): any[] {\n    const visited = new Set<any>();\n    const order: any[] = [];\n    const visit = (node: any) => {\n      visited.add(node);\n      node.imports?.forEach((child: any) => {\n        if (child && !visited.has(child)) {\n          visit(child);\n        }\n      });\n      order.push(node);\n    };\n    visit(root);\n    return order.reverse();\n  }\n}\n"
+"util.ts" = "export function visit(tokens: any) {\n  return tokens;\n}\n"

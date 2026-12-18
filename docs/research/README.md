@@ -20,6 +20,7 @@ This folder holds studies, registrations and the third-party material policy.
 | [doom-corpus-rescan-5460.md](doom-corpus-rescan-5460.md) | DOOM corpus rescan after the #5460 payload-guard fixes (2026-10-18) |
 | [java_call_precision_audit.md](java_call_precision_audit.md) | Java confident call-edge precision audit by resolution step, and the false-edge mechanisms (#11157) |
 | [python_call_precision_audit.md](python_call_precision_audit.md) | Python confident call-edge precision audit by resolution step, and the false-edge mechanisms (#11157) |
+| [typescript_call_precision_audit.md](typescript_call_precision_audit.md) | TypeScript confident call-edge precision audit by resolution step, and the false-edge mechanisms (#11157) |
 | [outcome_label_pilot.md](outcome_label_pilot.md) | Pilot: do strictness and dynamism predict later fix commits? (#2720) |
 | [fix-ripple-preregistration.md](fix-ripple-preregistration.md) | Pre-registered hypotheses for the fix-history vs call-graph study; rerun with `tests/tools/fix_ripple_study.py` ([manifest](fix_ripple_manifest.json), #8958) |
 | [fix-ripple-results.md](fix-ripple-results.md) | The study's four fresh C repositories rerun at pinned commits: recorded vs rerun, H1 to H5 (#8958) |

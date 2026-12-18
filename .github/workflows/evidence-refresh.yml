@@ -1306,8 +1306,17 @@ jobs:
           cd gitgalaxy
           # --crucible (#5054): the cics-crucible clone above is surveyed as one more burned corpus (+~1 min), so the
           # blocker feed below reads its rows and its leak scan runs on it
+          # --estate-crucible (#11407, owner 2026-12-18): the four Open World level apps (BDLD AIXA HKEP MQSA) are burned for
+          # L1-L4; the bare `mainframe_corpus.py fetch` above cloned estate-crucible at its [estate] pin beside gitgalaxy.
+          # Without the clone the survey runs as before rather than failing whole.
+          estate=()
+          if [ -d "$GITHUB_WORKSPACE/estate-crucible/estate/apps" ]; then
+            estate=(--estate-crucible "$GITHUB_WORKSPACE/estate-crucible")
+          else
+            echo "::warning title=Translation survey::no estate-crucible checkout: the Open World levels are not surveyed"
+          fi
           PYTHONPATH="$PWD" python tests/tools/cics_census.py survey --baseline --no-census --no-fetch \
-            --sha "$SHA" --root "$GG_SCRATCH" --crucible "$GITHUB_WORKSPACE/cics-crucible"
+            --sha "$SHA" --root "$GG_SCRATCH" --crucible "$GITHUB_WORKSPACE/cics-crucible" "${estate[@]}"
           {
             echo "## Translation survey (${SHA::12}, burned / pinned corpora, no census)"
             echo '```'

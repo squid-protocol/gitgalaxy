@@ -320,6 +320,12 @@ DEFINITION: dict[str, Any] = {
         # 14. test (Testing & Assertions)
         "test": re.compile(
             r"\b(?:XCTest|XCTestCase|XCTAssert[A-Za-z]*|setUp|tearDown)\b|@(?:Test|Suite)\b|#(?:expect|require)\b"
+            # #11121: the rest of XCTest's own `XCT...` names and fixtures (`XCTFail`, `XCTUnwrap`, `setUpWithError`), its
+            # call words spelled with their label (`wait(for:`, `fulfillment(of:`, `expectation(description:`), and
+            # Swift Testing's `Issue.record(` / `withKnownIssue`. Never a bare `wait(` / `measure(` / `expectation(`.
+            r"|\bXCT(?:Fail|Unwrap|ExpectFailure|Context|Waiter|Attachment|MeasureOptions|Issue)\b|\bXCTest(?:Suite|Expectation|Observation|ObservationCenter)\b"
+            r"|\b(?:setUpWithError|tearDownWithError|waitForExpectations|addTeardownBlock|withKnownIssue)\b"
+            r"|\bwait\(for:|\bfulfillment\(of:|\bexpectation\(description:|\bIssue\.record\("
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

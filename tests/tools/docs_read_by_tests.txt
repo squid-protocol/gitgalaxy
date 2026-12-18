@@ -587,6 +587,7 @@ does_not_exist.md	tests/core_engine
 doom-port-study.md	tests/tools/doom_speedrun
 easytrieve.md	tests/tools/test_language_sheets.py
 est/report.md	tests/tools/test_generated_readers.py
+estate-crucible/report.md	tests/tools/test_evidence_report.py
 estate4_burned_basenames.json	tests/tools/estate4_draw.py
 estate4_candidates.json	tests/cobol_mainframe,tests/tools/equivalence_env.py,tests/tools/estate4_draw.py,tests/tools/estate_journey.py,tests/tools/progress_report.py
 estate4_candidates.md	tests/tools/estate4_draw.py

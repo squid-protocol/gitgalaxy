@@ -18,5 +18,12 @@
    "record": "RPT-LINE"
   }
  },
- "notes": "estate-crucible Batch Badlands (#7065, BDLD): BDLDRPT, the load report, as BDLDNITE step RPT030 runs it (EXEC PGM=BDLDRPT, no PARM). Its PROCEDURE DIVISION USING LS-PARM reads the halfword-prefixed parameter list z/OS passes a main program (IBM Enterprise COBOL for z/OS 6.4 Programming Guide, 'Accessing main program parameters under z/OS'), so the case passes an empty PARM (length 0, the 'REPORT DAILY' arm): with \"parm\": null the harness's driver passes no parameter list and LS-PARM-LEN is unaddressable. The PARM='MONTHLY' run of BDLDRST step RPT030 is not a case: BDLDRPT moves 8 bytes of a 7-byte PARM, and the eighth byte is whatever storage follows the parameter list, on z/OS as in the oracle. The oracle is GnuCOBOL, not z/OS."
+ "notes": "estate-crucible Batch Badlands (#7065, BDLD): BDLDRPT, the load report, as BDLDNITE step RPT030 runs it (EXEC PGM=BDLDRPT, no PARM). Its PROCEDURE DIVISION USING LS-PARM reads the halfword-prefixed parameter list z/OS passes a main program (IBM Enterprise COBOL for z/OS 6.4 Programming Guide, 'Accessing main program parameters under z/OS'), so the case passes an empty PARM (length 0, the 'REPORT DAILY' arm): with \"parm\": null the harness's driver passes no parameter list and LS-PARM-LEN is unaddressable. The PARM='MONTHLY' run of BDLDRST step RPT030 is not a case: BDLDRPT moves 8 bytes of a 7-byte PARM, and the eighth byte is whatever storage follows the parameter list, on z/OS as in the oracle. The oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "parm-eight-bytes",
+   "parm": "WEEKLY01",
+   "why": "a non-empty PARM of exactly 8 bytes (the size of LS-PARM-TEXT): IF LS-PARM-LEN > 0 (l.28) is true, so the PARM text becomes the report line; 8 bytes leave nothing past the parameter list for the MOVE to read (the 7-byte 'MONTHLY' run of BDLDRST is why the base case is not that)"
+  }
+ ]
 }

@@ -1,6 +1,6 @@
 """#5106: DBB MortgageApplication epscsmrd's holes are refused by name and each maps to exactly one refusal_map entry.
 
-The input class: LE condition handler registration (CEEHDLR / CEEHDLU, static and dynamic CALL), SET ... TO ENTRY,
+The input class: LE condition handler registration (CEEHDLR static and dynamic CALL; a dynamic CEEHDLU is lowered, #11114), SET ... TO ENTRY,
 ADDRESS OF a record with no storage of its own, GETMAIN without INITIMG, and the sibling-program CALL (still the generic
 refusal: #4447 / #4404). A handler call is never a silent no-op: it translates to a Hole that names the service.
 """
@@ -51,11 +51,11 @@ def _holes(src: str) -> list[str]:
 def test_a_dynamic_condition_handler_call_is_refused_by_name(stmt):
     holes = _holes(_program(stmt))
     assert len(holes) == 1 and "CEEHDLR:" in holes[0] and "not modelled" in holes[0], holes
-    assert all(w in holes[0] for w in ("SET TO ENTRY", "dispatch", "RESUME / PERCOLATE")), holes
+    assert all(w in holes[0] for w in ("SET TO ENTRY", "NUMVAL guard", "literal CALL")), holes
     assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["le-condition-handling"]
 
 
-@pytest.mark.parametrize("service", ["CEEMGET", "CEEMRCE", "CEE3SRP", "CEESGL"])
+@pytest.mark.parametrize("service", ["CEE3SRP", "CEESGL"])
 def test_a_dynamic_call_of_the_other_le_condition_services_is_refused_by_name(service):
     src = _program("CALL PGM USING FC TOKEN").replace("VALUE 'CEEHDLR'", f"VALUE '{service}'")
     holes = _holes(src)
@@ -1155,3 +1155,74 @@ def test_a_huge_uniform_storage_image_is_built_not_spelled_out():
     for img in (b"\x40" * 64, b"\x00" + b"\x40" * P.UNIFORM_IMAGE_FROM):
         decl = P._image_decl("s_X", base64.b64encode(img).decode("ascii"))
         assert "Base64.getDecoder().decode(" in decl and ".repeat(" not in decl
+
+
+# ---- #11114 (register L8, ASSUMED): a dynamic `CALL id` of CEEHDLU / CEEMGET / CEEMRCE lowers as the literal CALL does.
+# det/dyncall.py resolves the names the item can hold and Gen.dynamic_call re-dispatches each as a literal CALL, so the
+# three services whose lowering reads nothing of the CALL's text take the literal path. CEEHDLR (NUMVAL guard, token
+# kind and SET TO ENTRY handler are read from a literal CALL's text), CEESGL and CEE3SRP (det/bll.py rewrites the
+# literal CALL and its SERVICE LABEL) stay refused by name (the tests above).
+
+_REGISTER = ("SET ROUTINE TO ENTRY 'SIB'", "CALL 'CEEHDLR' USING ROUTINE TOK FC")
+
+
+def _java(stmts: tuple[str, ...], service: str, dynamic: bool):
+    """The unit running `stmts`, the CALL of `service` literal or through PGM (VALUE `service`)."""
+    call = "CALL PGM USING ROUTINE FC" if dynamic else f"CALL '{service}' USING ROUTINE FC"
+    src = _with_sibling((*stmts, call), _HANDLER, " USING A B C D", "MOVE 10 TO C.")
+    return _translated(src.replace("VALUE 'CEEHDLR'", f"VALUE '{service}'"))
+
+
+def test_a_dynamic_ceehdlu_unregisters_as_the_literal_one_does():
+    lit, dyn = (_java(_REGISTER, "CEEHDLU", d) for d in (False, True))
+    assert dyn.stats["holes"] == [] and lit.stats["holes"] == [], (dyn.stats["holes"], lit.stats["holes"])
+    assert dyn.java.count("Ceecond.task().hdlu(") == lit.java.count("Ceecond.task().hdlu(") == 1
+    assert dyn.java.count("Ceecond.task().hdlr(") == 1  # the literal registration is read as before
+
+
+def test_a_dynamic_ceehdlu_alone_leaves_its_routine_a_pointer_that_nothing_registered():
+    r = _java(("SET ROUTINE TO ENTRY 'SIB'",), "CEEHDLU", True)
+    assert r.stats["holes"] == [] and "Ceecond.task().hdlu(" in r.java
+
+
+@pytest.mark.parametrize("stmt", ["CALL PGM USING ROUTINE FC", "CALL PGM USING ROUTINE FC RETURNING FC"])
+def test_a_dynamic_ceehdlu_keeps_the_literal_forms_refusals(stmt):
+    src = _with_sibling(("SET ROUTINE TO ENTRY 'SIB'", stmt), _HANDLER, " USING A B C D").replace(
+        "VALUE 'CEEHDLR'", "VALUE 'CEEHDLU'"
+    )
+    holes = _translated(src).stats["holes"]
+    assert bool(holes) == ("RETURNING" in stmt), holes
+    if holes:
+        assert any("RETURNING" in h for h in holes), holes
+
+
+def test_a_value_table_of_two_services_switches_on_the_item():
+    src = _with_sibling(
+        ("MOVE 'CEEMRCE' TO PGM", "CALL PGM USING TOK FC", "MOVE 'CEEHDLU' TO PGM", "CALL PGM USING ROUTINE FC"),
+        _HANDLER,
+        " USING A B C D",
+    )
+    r = _translated(src)
+    # each CALL has its own reaching MOVE, so each is the one name: no switch, two literal lowerings
+    assert r.stats["holes"] == [], r.stats["holes"]
+    assert "Ceecond.task().mrce(" in r.java and "Ceecond.task().hdlu(" in r.java
+
+
+def test_a_dynamic_ceemget_lowers_as_the_literal_one_does():
+    from test_le_ceemget_11114 import _mget
+
+    lit = _mget("CALL 'CEEMGET' USING CND MSG-PART MSG-PTR FC")
+    dyn = _mget("MOVE 'CEEMGET' TO WS-PGM\n           CALL WS-PGM USING CND MSG-PART MSG-PTR FC")
+    assert lit.stats["holes"] == [] and dyn.stats["holes"] == [], (lit.stats["holes"], dyn.stats["holes"])
+    assert dyn.java.count("cobolrt.le.Ceecond.mget(") == lit.java.count("cobolrt.le.Ceecond.mget(") == 1
+
+
+@pytest.mark.parametrize("service", ["CEEHDLR", "CEESGL", "CEE3SRP"])
+def test_the_services_read_from_the_literal_calls_text_stay_refused_from_a_dynamic_call(service):
+    holes = _translated(
+        _with_sibling("CALL PGM USING ROUTINE TOK FC", _HANDLER, " USING A B C D").replace(
+            "VALUE 'CEEHDLR'", f"VALUE '{service}'"
+        )
+    ).stats["holes"]
+    assert len(holes) == 1 and f"{service}:" in holes[0] and "from a dynamic CALL" in holes[0], holes
+    assert "literal CALL" in holes[0] or "literal one" in holes[0], holes

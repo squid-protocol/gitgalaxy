@@ -50,7 +50,13 @@ def test_the_le_condition_row_names_what_is_still_refused():
         assert needle in note, needle
 
 
-@pytest.mark.parametrize("service", ["CEEHDLR", "CEEHDLU", "CEESGL", "CEEMGET", "CEEMRCE", "CEE3SRP"])
+def test_a_dynamic_call_of_the_three_modelled_from_text_services_is_no_longer_refused():
+    """CEEHDLU / CEEMGET / CEEMRCE lower as the literal CALL does (test_le_dynamic_service_call_11114)."""
+    for service in ("CEEHDLU", "CEEMGET", "CEEMRCE"):
+        assert service not in dyncall.REFUSED_BY_NAME, service
+
+
+@pytest.mark.parametrize("service", ["CEEHDLR", "CEESGL", "CEE3SRP"])
 def test_a_dynamic_call_refusal_is_named_and_maps_to_the_le_row(service):
     text = dyncall.REFUSED_BY_NAME[service]
     assert text.startswith(f"{service}:") and "dynamic CALL" in text, text

@@ -303,8 +303,8 @@ def test_the_twin_gives_ibms_documented_answers(both):
 
 
 def test_the_twin_is_not_reached_by_the_translator_yet():
-    """The three services stay refused by name until the call sites and SET ... TO ENTRY exist: the twin is no proof."""
+    """CEEHDLR / CEESGL stay refused by name from a dynamic CALL (their lowering reads a literal CALL's text; #11114)."""
     from gitgalaxy.tools.cobol_to_java.det import dyncall
 
-    assert all(n in dyncall.REFUSED_BY_NAME for n in ("CEEHDLR", "CEEHDLU", "CEESGL"))
+    assert all(n in dyncall.REFUSED_BY_NAME for n in ("CEEHDLR", "CEESGL"))
     assert "Ceecond" not in (ROOT / "gitgalaxy/tools/cobol_to_java/det/cics_common.py").read_text(encoding="utf-8")

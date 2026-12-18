@@ -120,6 +120,102 @@
     }
    ],
    "why": "#6072: the first child GNP answers AM (neither blank nor GE): 'GNP CALL FAILED' and 9999-ABEND (RC 16) after the first root was written"
+  },
+  {
+   "name": "root-gn-gb-first",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 1,
+     "status": "GB"
+    }
+   ],
+   "why": "the first root GN answers GB: end of database at once, nothing unloaded"
+  },
+  {
+   "name": "root-gn-gb-later",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 4,
+     "status": "GB"
+    }
+   ],
+   "why": "a later root GN answers GB: unload stops after earlier roots"
+  },
+  {
+   "name": "root-gn-ge-later",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 3,
+     "status": "GE"
+    }
+   ],
+   "why": "a later root GN answers GE, neither spaces nor GB: AUTH SUM GN FAILED abend"
+  },
+  {
+   "name": "child-gnp-gb",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GNP",
+     "nth": 2,
+     "status": "GB"
+    }
+   ],
+   "why": "a GNP answers GB, neither spaces nor GE: GNP CALL FAILED abend"
+  },
+  {
+   "name": "child-gnp-ge-first",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GNP",
+     "nth": 1,
+     "status": "GE"
+    }
+   ],
+   "why": "the first GNP answers GE: first root has no child"
+  },
+  {
+   "name": "child-gnp-ge-later",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GNP",
+     "nth": 5,
+     "status": "GE"
+    }
+   ],
+   "why": "a later GNP answers GE early"
+  },
+  {
+   "name": "outfil1-write-error",
+   "plan": [
+    {
+     "dd": "OUTFIL1",
+     "op": "WRITE",
+     "nth": 2,
+     "status": "30"
+    }
+   ],
+   "why": "a root WRITE fails with 30: the program does not check it"
+  },
+  {
+   "name": "outfil2-write-error",
+   "plan": [
+    {
+     "dd": "OUTFIL2",
+     "op": "WRITE",
+     "nth": 2,
+     "status": "30"
+    }
+   ],
+   "why": "a child WRITE fails with 30"
   }
  ],
  "declared_differences": [

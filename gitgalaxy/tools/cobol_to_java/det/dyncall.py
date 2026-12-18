@@ -36,22 +36,24 @@ _READ_ONLY = {"DISPLAY", "GOTO", "CONTINUE", "EXIT", "GOBACK", "STOP", "NEXT-SEN
 # the stand-in Zuidstck.java (#5945, X47)
 REFUSED_BY_NAME = {
     "DSNTIAR": "DSNTIAR: Db2's message text is not modelled (register Q5)",
-    # #5106: IBM LE CEEHDLR / CEEHDLU register and unregister a user condition handler that LE calls, with the
+    # #5106, #11114: IBM LE CEEHDLR / CEEHDLU register and unregister a user condition handler that LE calls, with the
     # condition token, when a condition is raised in the enclosing stack frame (DBB epscsmrd:
-    # REGISTER-EXCEPTION-HANDLER). Three things a registration needs are not modelled: the procedure pointer it is
-    # given (SET ... TO ENTRY, a hole), LE's dispatch of a raised condition to the handler stack, and the handler's
-    # RESUME / PERCOLATE result. A registration that never runs its handler would hide the handler's effect, so it
-    # is refused, never a silent no-op and never a CEE000 the port invented.
-    "CEEHDLR": "CEEHDLR: registering an LE user condition handler is not modelled (the procedure pointer it takes "
-    "(SET TO ENTRY), LE's dispatch of a raised condition to the handler and its RESUME / PERCOLATE result are "
-    "missing, so a no-op registration would hide the handler's effect)",
-    "CEEHDLU": "CEEHDLU: unregistering an LE user condition handler is not modelled (the registration "
-    "(CEEHDLR) is refused, so there is nothing to undo)",
-    # #5106: the LE condition services a handler (or the program around it) calls. None is modelled: each needs a
-    # raised-condition model (the condition token's facility, severity and message number) the port does not have.
+    # REGISTER-EXCEPTION-HANDLER). A LITERAL `CALL 'CEEHDLR'` is modelled (SET TO ENTRY, LE's dispatch of a raised
+    # condition to the handler stack and the handler's RESUME / PERCOLATE result: ASSUMED, register L8); what is
+    # refused here is a CALL whose program name is a data item, which the port cannot tie to a registration. A
+    # registration that never runs its handler would hide the handler's effect, so it is refused, never a silent
+    # no-op and never a CEE000 the port invented.
+    "CEEHDLR": "CEEHDLR: registering an LE user condition handler is not modelled (from a dynamic CALL: only a "
+    "literal CALL 'CEEHDLR' is, with its SET TO ENTRY procedure pointer, LE's dispatch of a raised condition to the "
+    "handler and its RESUME / PERCOLATE result, ASSUMED, register L8)",
+    "CEEHDLU": "CEEHDLU: unregistering an LE user condition handler is not modelled (from a dynamic CALL: only a "
+    "literal CALL 'CEEHDLU' is, ASSUMED, register L8)",
+    # #5106, #11114: the other LE condition services. A literal CALL of each is modelled (register L8); a dynamic one
+    # is refused.
+    "CEESGL": "CEESGL: signalling an LE condition is not modelled (from a dynamic CALL: only a literal one is, LE's "
+    "dispatch of a raised condition to the registered handlers and their RESUME / PERCOLATE result, ASSUMED, "
+    "register L8)",
     "CEEMGET": "CEEMGET: retrieving a message is not modelled from a dynamic CALL (only a literal one is)",
-    "CEESGL": "CEESGL: signalling an LE condition is not modelled (LE's dispatch of a raised condition to the "
-    "registered handlers and their RESUME / PERCOLATE result are missing)",
     "CEEMRCE": "CEEMRCE: moving the LE resume cursor is not modelled from a dynamic CALL (only a literal one is)",
     "CEE3SRP": "CEE3SRP: setting an LE resume point is not modelled from a dynamic CALL (only a literal one is)",
 }

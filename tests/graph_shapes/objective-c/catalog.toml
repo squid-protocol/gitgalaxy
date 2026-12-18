@@ -450,11 +450,8 @@ id = "CALL-OC-020"
 kind = "call"
 title = "function pointer in a struct field"
 shape = "call:selector+dot+in-fn"
-status = "gap"
-issue = 10712
-why = "a struct field's call is drawn to a same-named C function"
+status = "supported"
 expect = []
-observed = ["App.m:run -> util.m:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"util.h\"\n@implementation App\n- (void)run {\n    struct ops o;\n    o.assist();\n}\n@end\n"
@@ -466,11 +463,8 @@ id = "CALL-OC-021"
 kind = "call"
 title = "function pointer through an arrow"
 shape = "call:selector+arrow+in-fn"
-status = "gap"
-issue = 10712
-why = "a struct field's call is drawn to a same-named C function"
+status = "supported"
 expect = []
-observed = ["App.m:run -> util.m:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"util.h\"\n@implementation App\n- (void)run {\n    struct ops *o = 0;\n    o->assist();\n}\n@end\n"

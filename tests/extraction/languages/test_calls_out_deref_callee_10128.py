@@ -62,7 +62,11 @@ def test_a_call_through_a_pointer_is_a_variable_call(lang, statement):
 def test_a_member_pointer_call_keeps_its_receiver(lang, statement):
     unit = _unit(lang, statement)
     assert "target" in unit["calls_out_to"]
-    assert unit["calls_out_qualifiers"]["target"] != [VARIABLE_QUALIFIER]
+    if lang == "objective-c":
+        # #10712: an objc member call outside a send is a struct-field call, a variable call whatever the receiver
+        assert unit["calls_out_qualifiers"]["target"] == [VARIABLE_QUALIFIER]
+    else:
+        assert unit["calls_out_qualifiers"]["target"] != [VARIABLE_QUALIFIER]
 
 
 @pytest.mark.parametrize("lang", _LANGS)

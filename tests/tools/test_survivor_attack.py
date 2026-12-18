@@ -2135,3 +2135,31 @@ def test_packet_shows_the_verdict_a_re_keyed_survivor_had(monkeypatch):
     got = [e["id"] for e in sa.earlier_verdicts("c", '        f4_WS_MESSAGE = "User ID NOT found...    ";')]
     assert got == ["move", "decl"]  # the live survivor itself and an entry on another item are not shown
     assert sa.earlier_verdicts("c", "return 0;") == []
+
+
+def test_runtime_identical_put_binary_layout_and_subscript_one_stride():
+    """#11193: two changes cobolrt provably ignores. putBinary reads only the field's storage, offset, length and byte
+    order, so a scale change, or a digits change within the same byte length, writes the same bytes; Field.at(1, s) is
+    element 1 at the same offset whatever the stride."""
+    put = "        Cobol.putBinary(Field.binary(s_N, 0, 8, 0, true, false), f1_N);"
+    for after, settled in (
+        (put.replace("8, 0, true", "8, 1, true"), True),  # scale
+        (put.replace("8, 0, true", "9, 0, true"), True),  # 8 and 9 digits: both 4 bytes
+        (put.replace("8, 0, true", "10, 0, true"), False),  # 10 digits: 8 bytes
+        (put.replace("8, 0, true", "4, 0, true"), False),  # 4 digits: 2 bytes
+        (put.replace("true, false", "true, true"), False),  # native: byte order
+        (put.replace("s_N, 0,", "s_N, 1,"), False),  # offset
+        (put.replace("f1_N)", "f2_M)"), False),  # the value written
+    ):
+        got = sa.put_binary_layout("", {}, {"line": 1, "before": put, "after": after})
+        assert (got is not None and got["result"] == "runtime-identical") is settled, after
+    assert sa.put_binary_layout("", {}, {"line": 1, "before": "x = Field.binary(s_N, 0, 8, 0, true, false);",
+                                         "after": "x = Field.binary(s_N, 0, 8, 1, true, false);"}) is None  # fmt: skip
+    un = "        Cobol.unstring(f22_T.at(1, 80), null, null, java.util.List.of(), CS, Cobol.Into.of(f1_A));"
+    assert sa.subscript_one_stride("", {}, {"line": 1, "before": un, "after": un.replace("at(1, 80)", "at(1, 81)")})
+    two = un.replace("at(1, 80)", "at(2, 80)")
+    assert (
+        sa.subscript_one_stride("", {}, {"line": 1, "before": two, "after": two.replace("at(2, 80)", "at(2, 81)")})
+        is None
+    )
+    assert sa.subscript_one_stride("", {}, {"line": 1, "before": un, "after": un.replace("f1_A", "f2_B")}) is None

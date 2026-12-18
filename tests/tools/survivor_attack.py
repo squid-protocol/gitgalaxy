@@ -162,6 +162,8 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         cached_wide_truncated,
         pack_spill_unread,
         output_only_arg,
+        put_binary_layout,
+        subscript_one_stride,
         refusal_text,
         exception_ctor,
     ):
@@ -1905,6 +1907,63 @@ def _call_args(line: str, callee: str) -> list[str] | None:
             continue
         cur += ch
     return None
+
+
+# ---- runtime-identical (2026-12-18, #11193): a change the cobolrt runtime provably ignores ----------------------------
+_BIN_FIELD = re.compile(r"Field\.binary\((\w+), (\d+), (\d+), (\d+), (true|false), (true|false)\)")
+
+
+def _binary_length(digits: int) -> int:
+    """cobolrt Field.binaryLength: the bytes a BINARY item of `digits` digits takes."""
+    return 2 if digits <= 4 else 4 if digits <= 9 else 8
+
+
+def put_binary_layout(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`Cobol.putBinary(Field.binary(...), v)` with only the field's scale, or its digits within the same byte length,
+    changed: putBinary writes the raw long into the field's bytes and reads nothing of the field but its storage,
+    offset, length and byte order (Cobol.java), so the bytes written are the same."""
+    before, after = (mutant.get("before") or "").strip(), (mutant.get("after") or "").strip()
+    if not before.startswith("Cobol.putBinary(Field.binary(") or not after.startswith("Cobol.putBinary(Field.binary("):
+        return None
+    b, a = _BIN_FIELD.search(before), _BIN_FIELD.search(after)
+    if not b or not a or before[: b.start()] != after[: a.start()] or before[b.end() :] != after[a.end() :]:
+        return None
+    (bs, bo, bd, _, bsg, bn), (as_, ao, ad, _, asg, an) = b.groups(), a.groups()
+    if (bs, bo, bsg, bn) != (as_, ao, asg, an) or _binary_length(int(bd)) != _binary_length(int(ad)):
+        return None
+    return {
+        "result": "runtime-identical",
+        "fact": (
+            f"putBinary writes the raw long into {bs}'s {_binary_length(int(bd))} bytes at offset {bo}: the field's scale "
+            f"and its digits ({bd} -> {ad}, the same byte length) are never read by it"
+        ),
+    }
+
+
+_AT_ONE = re.compile(r"\.at\(1, (\d+)\)")
+
+
+def subscript_one_stride(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`.at(1, N)` with only the stride N changed: Field.at(index, stride) is offset + (index - 1) * stride, so
+    element 1 is at the same offset whatever the stride, with the same length."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    b, a = list(_AT_ONE.finditer(before)), list(_AT_ONE.finditer(after))
+    if len(b) != len(a) or not b:
+        return None
+    changed = [(x, y) for x, y in zip(b, a, strict=True) if x.group(1) != y.group(1)]
+    if len(changed) != 1 or _AT_ONE.sub(".at(1, N)", before) != _AT_ONE.sub(".at(1, N)", after):
+        return None
+    x, y = changed[0]
+    return {
+        "result": "runtime-identical",
+        "fact": (
+            f"Field.at(1, stride) is element 1 at offset + 0 * stride: the stride {x.group(1)} -> {y.group(1)} moves nothing"
+        ),
+    }
 
 
 def output_only_arg(

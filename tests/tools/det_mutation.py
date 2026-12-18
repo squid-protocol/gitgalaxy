@@ -196,6 +196,7 @@ ATTACK_SETTLED = (
     "caback-commarea-unwritten",
     "refusal-text",
     "exception-ctor",
+    "runtime-identical",  # #11193: a change cobolrt provably ignores (survivor_attack.py put_binary_layout, ...)
 )
 ATTACK_HELD = ("survived", *ATTACK_SETTLED)
 # `unreachable` is about the program, never the tests: code a test does not call is a case or harness gap

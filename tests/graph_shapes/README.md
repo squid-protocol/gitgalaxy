@@ -98,7 +98,7 @@ child) and a binding kind: `static`, `object`, `chained`, `inherited`, `construc
 `unknown` share). Its docstring holds the precedence table; [the spec](call_kind_spec.md) has the overlapping cases, per-language decidability and constructor conventions.
 `graph_shape_miner.with_call_kinds(lang, source, shapes)` fills `Shape.callee` and `.kind` by the call node's span; shape
 keys, families and `pool_counts.json` are unchanged. Covered: Python, Java, JavaScript, TypeScript, Go, C#, Kotlin, PHP, Rust, C++, Swift, Scala, Dart, C, Objective-C, Ruby, Lua, Solidity, PowerShell
-(`tests/tools/test_call_kind.py`, one fixture per language). Grammar pack: tree-sitter-language-pack 1.21.0, pinned by `call_kind.GRAMMAR_PACK` and checked by `test_the_grammar_pack_is_the_pinned_one`.
+(`tests/tools/test_call_kind.py`, one fixture per language). Grammar pack: tree-sitter-language-pack 1.29.0, pinned by `call_kind.GRAMMAR_PACK` and checked by `test_the_grammar_pack_is_the_pinned_one`.
 Not yet: the ~200-site hand-labelled accuracy audit per language.
 
 **JCL** (#10722) has no tree-sitter grammar in the pack. `tests/tools/graph_shape_mainframe.py` reads it lexically

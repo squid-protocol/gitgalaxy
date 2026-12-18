@@ -238,7 +238,7 @@ DEFINITION: dict[str, Any] = {
         # A tag-less body is a named type only when a typedef names it (`typedef struct { ... } Point;`); a bare
         # `union { ... } v;` or `enum { A, B };` inside a function or struct is an unnamed type, not a declaration.
         "class_start": re.compile(
-            r"^[ \t]*(?:typedef[ \t]+|(?=(?:struct|union|enum)\b" + _C_ATTR + r"\s+[" + ID_START + r"]))"
+            r"^[ \t]*(?:typedef\s+|(?=(?:struct|union|enum)\b" + _C_ATTR + r"\s+[" + ID_START + r"]))"
             r"(?:struct|union|enum)\b" + _C_ATTR + r"(?:\s+([" + ID_START + r"][" + ID_CONTINUE + r"]*))?"
             r"(?=[^;(){}=,*]{0,120}\{)",
             re.M,

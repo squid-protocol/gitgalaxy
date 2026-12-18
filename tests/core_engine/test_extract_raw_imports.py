@@ -75,3 +75,30 @@ def test_a_shell_here_string_shift_and_unterminated_opener_blank_nothing():  # #
 def test_a_lua_require_in_a_string_is_text_but_a_real_one_is_read():  # #10717
     src = "local s = \"require('a.b')\"\nlocal l = [==[\nrequire('c.d')\n]==]\nlocal e = 'it\\'s'\nrequire('e.f')\nlocal g = require 'g.h'\n"
     assert _tokens("lua", src) == {"e.f", "g.h"}
+
+
+def test_a_rust_use_in_a_string_is_text_but_a_real_one_is_read():  # #10717
+    src = (
+        'fn f() { let s = "use crate::a::run;"; let t = "x\\"; use crate::b::run;"; }\n'
+        'let r = r#"use crate::c::run; "quoted""#;\n'
+        'let m = "mod d;"; let e = "extern crate f;";\n'
+        "let q = '\"'; let l = '\\'';\n"
+        "use crate::g::run;\n"
+        "fn h<'a>(x: &'a str) { use crate::i::run; }\n"
+    )
+    assert _tokens("rust", src) == {"crate::g::run", "crate::i::run"}
+
+
+def test_a_rust_mod_and_path_attribute_outside_a_string_are_read():  # #10717
+    toks = _tokens("rust", 'let s = "mod a;";\nmod b;\n#[path = "x/y.rs"]\nmod c;\nextern crate d;\n')
+    assert "./b" in toks and "./a" not in toks and "d" in toks
+
+
+def test_a_scala_import_in_a_string_is_text_but_a_real_one_is_read():  # #10717
+    src = 'class M { val s = "import a.B"; val c = \'"\'; val t = "x\\" import c.D" }\nimport e.F\n'
+    assert _tokens("scala", src) == {"e.F"}
+
+
+def test_a_perl_use_in_a_string_is_text_but_a_real_one_is_read():  # #10717
+    src = 'my $s = "use Foo::A;"; my $t = \'require Foo::B;\'; my $u = "a\\" use Foo::C;";\nuse Foo::D;\nrequire Foo::E;\n'
+    assert _tokens("perl", src) == {"Foo::D", "Foo::E"}

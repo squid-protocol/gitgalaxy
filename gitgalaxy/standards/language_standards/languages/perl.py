@@ -304,6 +304,9 @@ DEFINITION: dict[str, Any] = {
         r"(?m)^=(?:pod|head[1-6]|item|over|back|begin|end|encoding|for)\b(?:(?!^=cut\b)[\s\S])*(?:^=cut\b|\Z)"
         + r"|^__(?:END|DATA)__\b[\s\S]*"
     ),
+    # #10717: a `use` / `require` inside a one-line quoted string is text. Escapes are read and a literal ends at its
+    # line, so an apostrophe elsewhere (a regex, `q()`) costs at most that line.
+    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'",
     # #6572: a heredoc body (`<<'EOT'`, `<<EOT`, `<<"EOT"`, `<<~EOT`) is text, never code: its `use A::B;` lines are
     # no imports. This is the OPENER only (galaxyscope._blank_with_heredocs finds the terminator line, with no EOF
     # fallback, so a shift `$x << FOO` with no such line blanks nothing). Searching the terminator in the pattern

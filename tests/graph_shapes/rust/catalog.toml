@@ -154,10 +154,8 @@ id = "IMP-RS-014"
 kind = "import"
 title = "a use path in a string"
 decoy = "string"
-status = "gap"
-issue = 10717
+status = "supported"
 expect = []
-observed = ["src/main.rs -> src/util.rs"]
 [case.files]
 "src/main.rs" = "fn main() { let _s = \"use crate::util::run;\"; }\n"
 "src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"

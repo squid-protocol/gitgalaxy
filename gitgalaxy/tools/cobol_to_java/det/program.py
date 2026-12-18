@@ -1533,8 +1533,8 @@ def _le_pointers(gen: G.Gen, lines: list, proc) -> None:
         known = sum(s.kind == "SETENTRY" and s.data["ptr"] == name for s in stmts)
         known += sum(
             s.kind == "CALL"
-            and s.data.get("dynamic") is None
-            and s.data["program"] in ("CEEHDLR", "CEEHDLU")
+            and bool(_targets(gen, s))
+            and _targets(gen, s) <= {"CEEHDLR", "CEEHDLU"}  # #11114: a dynamic CALL that can only hold CEEHDLU too
             and bool(s.data["args"])
             and isinstance(s.data["args"][0][1], E.Ref)
             and s.data["args"][0][1].name == name

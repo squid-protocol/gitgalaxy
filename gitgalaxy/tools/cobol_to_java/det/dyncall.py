@@ -43,20 +43,23 @@ REFUSED_BY_NAME = {
     # refused here is a CALL whose program name is a data item, which the port cannot tie to a registration. A
     # registration that never runs its handler would hide the handler's effect, so it is refused, never a silent
     # no-op and never a CEE000 the port invented.
-    "CEEHDLR": "CEEHDLR: registering an LE user condition handler is not modelled (from a dynamic CALL: only a "
-    "literal CALL 'CEEHDLR' is, with its SET TO ENTRY procedure pointer, LE's dispatch of a raised condition to the "
-    "handler and its RESUME / PERCOLATE result, ASSUMED, register L8)",
-    "CEEHDLU": "CEEHDLU: unregistering an LE user condition handler is not modelled (from a dynamic CALL: only a "
-    "literal CALL 'CEEHDLU' is, ASSUMED, register L8)",
-    # #5106, #11114: the other LE condition services. A literal CALL of each is modelled (register L8); a dynamic one
-    # is refused.
-    "CEESGL": "CEESGL: signalling an LE condition is not modelled (from a dynamic CALL: only a literal one is, LE's "
-    "dispatch of a raised condition to the registered handlers and their RESUME / PERCOLATE result, ASSUMED, "
-    "register L8)",
-    "CEEMGET": "CEEMGET: retrieving a message is not modelled from a dynamic CALL (only a literal one is)",
-    "CEEMRCE": "CEEMRCE: moving the LE resume cursor is not modelled from a dynamic CALL (only a literal one is)",
-    "CEE3SRP": "CEE3SRP: setting an LE resume point is not modelled from a dynamic CALL (only a literal one is)",
+    # the three LE services whose lowering needs the CALL's own text (det/bll.py rewrites a literal CALL 'CEE3SRP' with
+    # its SERVICE LABEL and a literal CALL 'CEESGL' with the jump after it, and guards FUNCTION NUMVAL in a unit with a
+    # literal CALL 'CEEHDLR'; program._le_token_pointers reads the token of a literal CEEHDLR): a dynamic CALL of one
+    # would skip those, so it is refused. CEEHDLU, CEEMGET and CEEMRCE read nothing of the sort: a dynamic CALL of one
+    # is lowered as the literal one is (#11114, ASSUMED, register L8).
+    "CEEHDLR": "CEEHDLR: registering an LE user condition handler is not modelled from a dynamic CALL (only a "
+    "literal CALL 'CEEHDLR' is: the NUMVAL guard, the token's kind and the handler's SET TO ENTRY are read from the "
+    "text of a literal CALL; ASSUMED, register L8)",
+    "CEESGL": "CEESGL: signalling an LE condition is not modelled from a dynamic CALL (only a literal one is: the "
+    "jump after it to a SERVICE LABEL is made from the text of a literal CALL; ASSUMED, register L8)",
+    "CEE3SRP": "CEE3SRP: setting an LE resume point is not modelled from a dynamic CALL (only a literal one is: its "
+    "SERVICE LABEL is made from the text of a literal CALL; ASSUMED, register L8)",
 }
+
+# the services a dynamic CALL reaches that no estate program or library routine stands behind: CEE3ABD and CEECMI, and
+# the LE condition services lowered as a literal CALL is (#11114, ASSUMED, register L8)
+_SERVICES = ("CEE3ABD", "CEECMI", "CEEHDLU", "CEEMGET", "CEEMRCE")
 
 
 class Unknown(Exception):
@@ -345,8 +348,6 @@ def targets(gen, s: S.Stmt) -> list[str]:
             )
         if n in gen.siblings and n not in gen.callees:  # #5106
             raise Untranslatable(sibling_refusal(n, gen.sibling_why.get(n)))
-        if (
-            n not in ("CEE3ABD", "CEECMI") and n not in gen.callees and n not in LIBRARY and n not in MQ_CALLS
-        ):  # (#4892: MQI)
+        if n not in _SERVICES and n not in gen.callees and n not in LIBRARY and n not in MQ_CALLS:  # (#4892: MQI)
             raise Untranslatable(f"{n}: no program of that name with a CALL entry in the estate")
     return names

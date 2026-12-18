@@ -1603,7 +1603,7 @@
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": -0.227,
       "embedded_python/meow_turtle/app.py": -1.23,
-      "embedded_python/meow_turtle/bldc_driver.py": -0.329,
+      "embedded_python/meow_turtle/bldc_driver.py": -0.308,
       "embedded_python/meow_turtle/boot.py": -0.242,
       "embedded_python/meow_turtle/diagnostics.py": -0.335,
       "embedded_python/meow_turtle/logging.py": -0.398,
@@ -1614,7 +1614,7 @@
       "embedded_python/meow_turtle/sensors.py": -1.337,
       "embedded_python/meow_turtle/tester.py": -0.798,
       "embedded_python/meow_turtle/tsl2591.py": 0.546,
-      "embedded_python/meow_turtle/vibration_driver.py": 0.048
+      "embedded_python/meow_turtle/vibration_driver.py": 0.067
     },
     "erlang": {
       "erlang/SOURCES.md": 0.0
@@ -3168,9 +3168,9 @@
     },
     "objective-c/godot_ios": {
       "objective-c/godot_ios/LICENSE.txt": 0.0,
-      "objective-c/godot_ios/device_metrics.mm": -0.366,
+      "objective-c/godot_ios/device_metrics.mm": -0.463,
       "objective-c/godot_ios/display_layer_ios.mm": -1.353,
-      "objective-c/godot_ios/display_server_ios.mm": 0.121,
+      "objective-c/godot_ios/display_server_ios.mm": -0.064,
       "objective-c/godot_ios/godot_view_ios.mm": 1.679,
       "objective-c/godot_ios/main_ios.mm": 2.886,
       "objective-c/godot_ios/os_ios.mm": 2.021

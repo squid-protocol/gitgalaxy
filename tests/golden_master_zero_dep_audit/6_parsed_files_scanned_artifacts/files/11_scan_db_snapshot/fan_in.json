@@ -39148,7 +39148,7 @@
         "create_func@51": 0,
         "get_name@59": 0,
         "get_singleton@38": 0,
-        "register_ios_driver@55": 1,
+        "register_ios_driver@55": 0,
         "screen_get_dpi@63": 0,
         "screen_get_refresh_rate@104": 0,
         "screen_get_scale@116": 0,

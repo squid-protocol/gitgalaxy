@@ -39163,7 +39163,7 @@
         "apple_embedded_main@44": 1
       },
       "objective-c/godot_ios/os_ios.mm": {
-        "OS_IOS@41": 1,
+        "OS_IOS@41": 0,
         "get_name@48": 0,
         "get_singleton@37": 0,
         "~OS_IOS@46": 0

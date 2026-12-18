@@ -3170,7 +3170,7 @@
       "objective-c/godot_ios/LICENSE.txt": 0,
       "objective-c/godot_ios/device_metrics.mm": 1,
       "objective-c/godot_ios/display_layer_ios.mm": 1,
-      "objective-c/godot_ios/display_server_ios.mm": 1,
+      "objective-c/godot_ios/display_server_ios.mm": 0,
       "objective-c/godot_ios/godot_view_ios.mm": 0,
       "objective-c/godot_ios/main_ios.mm": 0,
       "objective-c/godot_ios/os_ios.mm": 1

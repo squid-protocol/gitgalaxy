@@ -49,6 +49,8 @@ def test_the_class():
 @pytest.mark.parametrize("utility", CLASS)
 @pytest.mark.parametrize("region", ["ULU", "UDR", "DLI", None], ids=["ulu", "udr", "dli", "direct-pgm"])
 def test_every_shape_is_refused_by_name_and_fails_the_step(utility, region):
+    if (utility, region) == ("DFSURGU0", "ULU"):
+        pytest.skip("a DFSRRC00 ULU unload is ASSUMED since #11320 (register X87): test_batch_assumed_steps_11320.py")
     forge = _forge(utility, region)
     step = forge.jobs[0].steps[1]
     todo = forge._step_todo(step)
@@ -96,11 +98,12 @@ def test_another_program_in_a_utility_region_keeps_the_region_refusal():
 
 
 def test_scanned_from_jcl_each_job_is_an_ims_utility_hole(tmp_path):
-    """The parenthesised PARM on a continuation line, and a direct PGM= step."""
+    """The parenthesised PARM on a continuation line (assumed, #11320), and a direct PGM= step (still a hole)."""
     for rel, text in {
         "cbl/HELLO.cbl": PROG,
         "jcl/UNL.jcl": "//UNLJOB   JOB (A),'X'\n//DEL      EXEC PGM=IEFBR14\n//UNLOAD   EXEC PGM=DFSRRC00,REGION=4M,\n"
         "//         PARM=(ULU,DFSURGU0,ZZDBD)\n//DFSURGU1 DD DSN=ZZ.UNLOAD,DISP=(,CATLG)\n",
+        "jcl/APP.jcl": "//APPJOB   JOB (A),'X'\n//GO       EXEC PGM=HELLO\n",  # a utility job is forged beside an application job
         "jcl/PFX.jcl": "//PFXJOB   JOB (A),'X'\n//PFX      EXEC PGM=DFSURG10\n",
     }.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -110,6 +113,7 @@ def test_scanned_from_jcl_each_job_is_an_ims_utility_hole(tmp_path):
     result = s1_wired.measure_ir(
         "synthetic", tmp_path, load_galaxy_ir(scan_to_db(tmp_path, tmp_path.parent / "ims_scan"))
     )
-    got = {j.job: (j.no_hole, j.hole_kind) for j in result.jobs}
-    assert got == {"UNLJOB": (False, "ims-utility"), "PFXJOB": (False, "ims-utility")}
-    assert result.counts()["holes_by_kind"] == {"ims-utility": 2}
+    got = {j.job: (j.no_hole, j.hole_kind) for j in result.jobs if j.job != "APPJOB"}
+    # #11320: the DFSURGU0 ULU unload is ASSUMED (register X87), so UNLJOB has no hole; DFSURG10 stays a hole
+    assert got == {"UNLJOB": (True, ""), "PFXJOB": (False, "ims-utility")}
+    assert result.counts()["holes_by_kind"] == {"ims-utility": 1}

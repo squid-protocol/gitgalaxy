@@ -58,7 +58,10 @@ def test_pli_commands_end_at_the_semicolon_and_drop_sequence_numbers():
 def test_the_split_comes_from_estate4_draw():
     import estate4_draw
 
-    assert cc.burned_names() == {n.lower() for n in estate4_draw.BURNED_NAMES} | {"cics-crucible"}  # #5054
+    assert cc.burned_names() == {n.lower() for n in estate4_draw.BURNED_NAMES} | {
+        "cics-crucible",
+        "estate-crucible",
+    }  # #5054, #11407
     assert cc.is_burned("cics-genapp") and not cc.is_burned("cics-async-api-redbooks")
     assert "cics-async-api-redbooks" in cc.census_names() and "cics-genapp" not in cc.census_names()
 
@@ -151,6 +154,110 @@ def test_a_crucible_checkout_is_one_more_burned_survey_run(tmp_path):
     assert cc.is_burned("cics-crucible")
     assert cc.cics_programs([main], [crucible]) == {("zecs", "A.cbl"), ("cics-crucible", "cases/t/c/src/B.cbl")}
     assert cc.cics_programs([main]) == {("zecs", "A.cbl")}
+
+
+def _estate_crucible(work: Path, name: str = "estate-crucible") -> Path:
+    """A fake estate-crucible checkout: the four level apps and one other app (ACCT); AIXA and ACCT use CICS."""
+    files = {f"estate/apps/{a}/cobol/{a}1.cbl": fixed("PROCEDURE DIVISION.", "    GOBACK.")
+             for a in ("BDLD", "HKEP", "MQSA")}  # fmt: skip
+    files["estate/apps/AIXA/cobol/AIXA1.cbl"] = files["estate/apps/ACCT/cobol/ACCT1.cbl"] = ASSIGN_PROG
+    files["estate/apps/AIXA/csd/AIXA.csd"] = "DEFINE PROGRAM(AIXA1)\n"
+    files["estate/apps/BDLD/copybook/BDLREC.cpy"] = "       01 R PIC X.\n"
+    return corpus(work, name, files)
+
+
+def test_the_estate_crucible_level_apps_are_one_burned_survey_run(tmp_path):
+    """#11407: only BDLD / AIXA / HKEP / MQSA of an estate-crucible checkout are surveyed, as the burned corpus the
+    equivalence cases name (estate-crucible), with their programs as det_survey --program paths; a run without
+    --estate-crucible is unchanged."""
+    main, work = tmp_path / "main", tmp_path / "ws"
+    corpus(main, "zecs", {"A.cbl": ASSIGN_PROG})
+    estate = _estate_crucible(work)
+    assert cc.ESTATE_CRUCIBLE_APPS == ("AIXA", "BDLD", "HKEP", "MQSA")
+    progs = cc.estate_survey_programs(estate)
+    assert progs == [f"estate/apps/{a}/cobol/{a}1.cbl" for a in ("AIXA", "BDLD", "HKEP", "MQSA")]  # no ACCT, no .cpy
+    assert cc.survey_runs(main, None, None, None) == [("b", main, ["zecs"])]
+    assert cc.survey_runs(main, None, None, None, None, estate) == [
+        ("b", main, ["zecs"]),
+        ("estate", work, ["estate-crucible"]),
+    ]
+    assert cc.is_burned("estate-crucible") and cc.is_burned("cics-crucible")
+    assert "estate-crucible" not in cc.census_names()
+
+
+def test_an_estate_crucible_checkout_the_cases_cannot_join_on_is_refused(tmp_path):
+    with pytest.raises(SystemExit, match="must be named estate-crucible"):
+        cc.estate_survey_programs(_estate_crucible(tmp_path, "ec-clone"))
+    with pytest.raises(SystemExit, match="not a directory"):
+        cc.estate_survey_programs(tmp_path / "estate-crucible")
+    partial = corpus(tmp_path / "p", "estate-crucible", {"estate/apps/BDLD/cobol/B.cbl": ASSIGN_PROG})
+    with pytest.raises(SystemExit, match="no estate/apps/AIXA"):
+        cc.estate_survey_programs(partial)
+    with pytest.raises(SystemExit):  # a survey option of the baseline only
+        cc.main(["survey", "--out", str(tmp_path / "o"), "--estate-crucible", str(tmp_path)])
+
+
+def test_run_det_survey_limits_a_run_to_its_programs(tmp_path, monkeypatch):
+    """#11407: `programs` adds det_survey --program to its own run only."""
+    import pr_gates
+
+    seen: dict[str, list[str]] = {}
+
+    def fake_run(argv, cwd, env, stdout, stderr, check):
+        work = Path(argv[argv.index("--work") + 1])
+        seen[work.name] = argv
+        work.mkdir(parents=True)
+        (work / "survey.json").write_text("{}")
+        return type("R", (), {"returncode": 0})()
+
+    monkeypatch.setattr(pr_gates, "environment", lambda e2e=False: {})
+    monkeypatch.setattr(cc.subprocess, "run", fake_run)
+    runs = [("b", tmp_path, ["zecs"]), ("estate", tmp_path, ["estate-crucible"])]
+    assert (
+        cc.run_det_survey(tmp_path / "out", "before", runs, programs={"estate": ["estate/apps/BDLD/cobol/B.cbl"]}) == 0
+    )
+    assert "--program" not in seen["before-b"]
+    est = seen["before-estate"]
+    assert est[est.index("--program") + 1] == "estate/apps/BDLD/cobol/B.cbl" and est.count("--program") == 1
+
+
+def test_the_baseline_surveys_the_estate_crucible_level_apps(tmp_path, monkeypatch, capsys):
+    """#11407: `survey --baseline --estate-crucible DIR` adds the `estate` run, limited to the level apps' programs and
+    recorded in meta.json; a baseline cached without it is not taken for one with it. det_survey and git are stubbed."""
+    main, sha = tmp_path / "main", "b" * 40
+    corpus(main, "zecs", {"A.cbl": ASSIGN_PROG})
+    estate = _estate_crucible(tmp_path / "ws")
+    progs = cc.estate_survey_programs(estate)
+    kws: list[dict] = []
+
+    def fake_run(out, label, runs, **kw):
+        kws.append({"runs": [r[0] for r in runs], **kw})
+        for suffix, _root, names in runs:
+            rows = {n: [{"program": p, "statements": 2, "translated": 2, "holes": []}
+                        for p in (kw.get("programs") or {}).get(suffix, ["A.cbl"])] for n in names}  # fmt: skip
+            (out / f"{label}-{suffix}").mkdir(parents=True, exist_ok=True)
+            (out / f"{label}-{suffix}" / "survey.json").write_text(json.dumps(rows))
+        return 0
+
+    monkeypatch.setattr(cc, "resolve_sha", lambda sha_=None, fetch=False: sha)
+    monkeypatch.setattr(cc, "snapshot", lambda s, dest: dest.mkdir(parents=True, exist_ok=True) or dest)
+    monkeypatch.setattr(cc, "run_det_survey", fake_run)
+    base = ["survey", "--baseline", "--no-fetch", "--root", str(tmp_path / "scratch"), "--corpora", str(main),
+            "--no-census"]  # fmt: skip
+    assert cc.main(base) == 0
+    assert kws[-1]["runs"] == ["b"] and kws[-1].get("programs") is None
+    argv = [*base, "--estate-crucible", str(estate)]
+    assert cc.main(argv) == 2  # cached without the estate: asks for --force
+    assert cc.main([*argv, "--force"]) == 0
+    assert kws[-1]["runs"] == ["b", "estate"] and kws[-1]["programs"] == {"estate": progs}
+    d = tmp_path / "scratch" / "census-cache" / sha
+    meta = json.loads((d / "meta.json").read_text())
+    assert meta["estate_crucible"] is True and meta["estate_programs"] == progs
+    assert meta["runs"]["estate"] == {"root": str(estate.parent), "corpora": ["estate-crucible"]}
+    assert "estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)" in meta["scope"]
+    cics = {tuple(p) for p in json.loads((d / "cics_programs.json").read_text())}
+    assert cics == {("zecs", "A.cbl"), ("estate-crucible", "estate/apps/AIXA/cobol/AIXA1.cbl")}  # never ACCT
+    assert {p for c, p in cc.load_surveys(d, "before") if c == "estate-crucible"} == set(progs)
 
 
 def _survey(d: Path, rows: dict) -> None:

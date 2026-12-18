@@ -61,3 +61,7 @@ updates:
       # the docs lock cannot resolve it (relock failed on #8761). Held at 12.x until the floor moves to 3.11.5.
       - dependency-name: "pymdown-extensions"
         versions: [">=13"]
+      # tree-sitter-language-pack 2.x removed get_parser, which the det translator, callgraph and the tree-sitter
+      # audits call (#11379 failed every suite on ImportError). Held at 1.x until the code moves to the 2.x API.
+      - dependency-name: "tree-sitter-language-pack"
+        versions: [">=2"]

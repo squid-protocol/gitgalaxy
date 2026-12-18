@@ -16860,6 +16860,8 @@ class StructuralExtractor:
                         continue
                     if callee == own_dtor and callee_pos > 0 and safe_block[callee_pos - 1] == "~":
                         continue
+                    if self.primary_lang_id == "zig" and callee_pos > 0 and safe_block[callee_pos - 1] == "@":
+                        continue  # #10712: `@intCast(` is a builtin, never the repo function `intCast`
                     call_len = len(callee)
                     if track_arities and callee == "this" and not qualifier and name[:1].isupper():
                         # #3772: `this(...)` chains to a sibling constructor, which is named like the unit

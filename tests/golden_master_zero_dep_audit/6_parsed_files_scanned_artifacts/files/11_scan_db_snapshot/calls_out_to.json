@@ -274588,7 +274588,8 @@
         "fixDeadCodeElimination@2476": [
           "markBinding",
           "doNotOptimizeAway",
-          "declarations"
+          "declarations",
+          "import"
         ],
         "fromJSType@180": [],
         "genericFailure@32": [
@@ -276338,8 +276339,12 @@
         "AddRef@799": [
           "IUnknown_AddRef"
         ],
-        "AdjustWindowRectExForDpi@109": [],
-        "BringWindowToTop@274": [],
+        "AdjustWindowRectExForDpi@109": [
+          "import"
+        ],
+        "BringWindowToTop@274": [
+          "import"
+        ],
         "BuildActionMap@787": [
           "BuildActionMap"
         ],
@@ -276353,9 +276358,15 @@
           "CreateEffect"
         ],
         "CreateEventA@2600": [],
-        "CreateWindowExW@1396": [],
-        "DefWindowProcW@1609": [],
-        "DirectInput8Create@55": [],
+        "CreateWindowExW@1396": [
+          "import"
+        ],
+        "DefWindowProcW@1609": [
+          "import"
+        ],
+        "DirectInput8Create@55": [
+          "import"
+        ],
         "DispatchMessageW@121": [],
         "EnumAudioEndpoints@4061": [
           "EnumAudioEndpoints"
@@ -276363,7 +276374,9 @@
         "EnumCreatedEffectObjects@769": [
           "EnumCreatedEffectObjects"
         ],
-        "EnumDisplayMonitors@2417": [],
+        "EnumDisplayMonitors@2417": [
+          "import"
+        ],
         "EnumEffects@757": [
           "EnumEffects"
         ],
@@ -276376,8 +276389,12 @@
         "Escape@772": [
           "Escape"
         ],
-        "ExitProcess@2617": [],
-        "GetAsyncKeyState@2341": [],
+        "ExitProcess@2617": [
+          "import"
+        ],
+        "GetAsyncKeyState@2341": [
+          "import"
+        ],
         "GetAt@3886": [
           "GetAt"
         ],
@@ -276396,8 +276413,12 @@
         "GetCapabilities@709": [
           "GetCapabilities"
         ],
-        "GetCapture@2350": [],
-        "GetClientRect@99": [],
+        "GetCapture@2350": [
+          "import"
+        ],
+        "GetClientRect@99": [
+          "import"
+        ],
         "GetCount@3883": [
           "GetCount"
         ],
@@ -276410,7 +276431,9 @@
         "GetCurrentSharedModeEnginePeriod@3732": [
           "GetCurrentSharedModeEnginePeriod"
         ],
-        "GetCursorPos@245": [],
+        "GetCursorPos@245": [
+          "import"
+        ],
         "GetDataFlow@4093": [
           "GetDataFlow"
         ],
@@ -276432,11 +276455,15 @@
         "GetDeviceState@727": [
           "GetDeviceState"
         ],
-        "GetDpiForWindow@4175": [],
+        "GetDpiForWindow@4175": [
+          "import"
+        ],
         "GetEffectInfo@760": [
           "GetEffectInfo"
         ],
-        "GetFocus@2330": [],
+        "GetFocus@2330": [
+          "import"
+        ],
         "GetForceFeedbackState@763": [
           "GetForceFeedbackState"
         ],
@@ -276446,21 +276473,35 @@
         "GetImageInfo@793": [
           "GetImageInfo"
         ],
-        "GetKBCodePage@2333": [],
-        "GetKeyState@2336": [],
-        "GetKeyboardState@2346": [],
+        "GetKBCodePage@2333": [
+          "import"
+        ],
+        "GetKeyState@2336": [
+          "import"
+        ],
+        "GetKeyboardState@2346": [
+          "import"
+        ],
         "GetLastError@35": [],
         "GetMasterVolume@3840": [
           "GetMasterVolume"
         ],
-        "GetMessageTime@118": [],
+        "GetMessageTime@118": [
+          "import"
+        ],
         "GetMixFormat@3609": [
           "GetMixFormat"
         ],
         "GetModuleHandleA@2610": [],
-        "GetModuleHandleW@39": [],
-        "GetMonitorInfoA@2405": [],
-        "GetMonitorInfoW@2411": [],
+        "GetModuleHandleW@39": [
+          "import"
+        ],
+        "GetMonitorInfoA@2405": [
+          "import"
+        ],
+        "GetMonitorInfoW@2411": [
+          "import"
+        ],
         "GetMute@3846": [
           "GetMute"
         ],
@@ -276489,8 +276530,12 @@
         "GetValue@3889": [
           "GetValue"
         ],
-        "GetWindowLongPtrW@231": [],
-        "GetWindowRect@104": [],
+        "GetWindowLongPtrW@231": [
+          "import"
+        ],
+        "GetWindowRect@104": [
+          "import"
+        ],
         "IDirectInput8W_ConfigureDevices@666": [
           "ConfigureDevices"
         ],
@@ -276572,8 +276617,12 @@
         "Item@4020": [
           "Item"
         ],
-        "LoadCursorW@1237": [],
-        "LoadIconW@1218": [],
+        "LoadCursorW@1237": [
+          "import"
+        ],
+        "LoadIconW@1218": [
+          "import"
+        ],
         "MethodMixin@1080": [
           "MethodMixin"
         ],
@@ -276617,9 +276666,15 @@
         "MethodMixin@634": [
           "MethodMixin"
         ],
-        "MonitorFromPoint@2387": [],
-        "MonitorFromRect@2393": [],
-        "MonitorFromWindow@2399": [],
+        "MonitorFromPoint@2387": [
+          "import"
+        ],
+        "MonitorFromRect@2393": [
+          "import"
+        ],
+        "MonitorFromWindow@2399": [
+          "import"
+        ],
         "OnDefaultDeviceChanged@3989": [
           "OnDefaultDeviceChanged"
         ],
@@ -276638,14 +276693,18 @@
         "OpenPropertyStore@3934": [
           "OpenPropertyStore"
         ],
-        "PeekMessageW@123": [],
+        "PeekMessageW@123": [
+          "import"
+        ],
         "Poll@775": [
           "Poll"
         ],
         "QueryInterface@796": [
           "QueryInterface"
         ],
-        "RegisterClassW@1322": [],
+        "RegisterClassW@1322": [
+          "import"
+        ],
         "RegisterEndpointNotificationCallback@4070": [
           "RegisterEndpointNotificationCallback"
         ],
@@ -276658,7 +276717,9 @@
         "ReleaseBuffer@3800": [
           "ReleaseBuffer"
         ],
-        "ReleaseCapture@2358": [],
+        "ReleaseCapture@2358": [
+          "import"
+        ],
         "Reset@3621": [
           "Reset"
         ],
@@ -276674,15 +276735,21 @@
         "SetActionMap@790": [
           "SetActionMap"
         ],
-        "SetCapture@2353": [],
+        "SetCapture@2353": [
+          "import"
+        ],
         "SetClientProperties@3690": [
           "SetClientProperties"
         ],
         "SetCooperativeLevel@739": [
           "SetCooperativeLevel"
         ],
-        "SetCursor@240": [],
-        "SetCursorPos@249": [],
+        "SetCursor@240": [
+          "import"
+        ],
+        "SetCursorPos@249": [
+          "import"
+        ],
         "SetDataFormat@733": [
           "SetDataFormat"
         ],
@@ -276692,7 +276759,9 @@
         "SetEventNotification@736": [
           "SetEventNotification"
         ],
-        "SetForegroundWindow@278": [],
+        "SetForegroundWindow@278": [
+          "import"
+        ],
         "SetMasterVolume@3837": [
           "SetMasterVolume"
         ],
@@ -276705,12 +276774,24 @@
         "SetValue@3892": [
           "SetValue"
         ],
-        "SetWindowLongPtrW@259": [],
-        "SetWindowLongW@268": [],
-        "SetWindowPos@283": [],
-        "SetWindowTextW@346": [],
-        "ShowCursor@1411": [],
-        "ShowWindow@1416": [],
+        "SetWindowLongPtrW@259": [
+          "import"
+        ],
+        "SetWindowLongW@268": [
+          "import"
+        ],
+        "SetWindowPos@283": [
+          "import"
+        ],
+        "SetWindowTextW@346": [
+          "import"
+        ],
+        "ShowCursor@1411": [
+          "import"
+        ],
+        "ShowWindow@1416": [
+          "import"
+        ],
         "Start@3615": [
           "Start"
         ],
@@ -276737,7 +276818,8 @@
           "GetLastError"
         ],
         "eql@393": [
-          "eql"
+          "eql",
+          "import"
         ],
         "getDpiFactor@4188": [
           "assert"
@@ -276828,6 +276910,7 @@
           "flags",
           "create",
           "destroy",
+          "import",
           "init",
           "AOFType",
           "close",
@@ -277623,6 +277706,7 @@
       },
       "zig/tigerbeetle/cluster.zig": {
         "ClusterType@58": [
+          "import",
           "SuperBlockType",
           "StateMachineType",
           "ReplicaType",
@@ -277936,9 +278020,11 @@
       },
       "zig/tigerbeetle/state_machine.zig": {
         "ChangeEventsScanLookupType@4918": [
+          "import",
           "ScanTreeType"
         ],
         "ExpirePendingTransfersType@4761": [
+          "import",
           "ScanRangeType",
           "ScanLookupType"
         ],
@@ -277947,6 +278033,7 @@
         "StateMachineType@221": [
           "assert",
           "ArrayListUnmanaged",
+          "import",
           "GridType",
           "WorkloadType",
           "ForestType",
@@ -278770,6 +278857,7 @@
           "append",
           "clangSupportsDiagnostics",
           "clangMightShellOutForAssembly",
+          "import",
           "targetTriple",
           "appendSlice",
           "isThumb",
@@ -279942,6 +280030,7 @@
           "dupe",
           "append",
           "dump_argv",
+          "import",
           "addDepFilePost",
           "lock",
           "unlock",
@@ -286210,6 +286299,7 @@
           "init",
           "deinit",
           "allocPrint",
+          "import",
           "printPtrDerivation",
           "written",
           "fromInterned"
@@ -293962,6 +294052,7 @@
           "getTarget",
           "zigBackend",
           "archs",
+          "import",
           "toLlvmCallConv",
           "cCallingConvention",
           "eql"
@@ -294762,6 +294853,7 @@
           "flush",
           "finalResult",
           "rename",
+          "import",
           "ParseCommandLineOptions",
           "raiseFileDescriptorLimit",
           "zigTriple",
@@ -294817,6 +294909,7 @@
           "loweringFailed",
           "exit",
           "print",
+          "import",
           "renderAsText",
           "flush",
           "addZoirErrorMessages",
@@ -294933,6 +295026,7 @@
           "writeAll",
           "cleanExit",
           "fatal",
+          "import",
           "GetHostCPUName",
           "GetHostCPUFeatures",
           "detectNativeCpuWithLLVM",
@@ -294943,6 +295037,7 @@
           "check",
           "fatal",
           "dupeZ",
+          "import",
           "initializeLLVMTarget",
           "getFromTriple",
           "create",
@@ -294965,6 +295060,7 @@
           "stdout",
           "writerStreaming",
           "print",
+          "import",
           "renderAsText",
           "flush"
         ],
@@ -295248,6 +295344,7 @@
           "deinit",
           "allocator",
           "argsCopyZ",
+          "import",
           "eql",
           "LinkELF",
           "LinkCOFF",
@@ -295314,6 +295411,7 @@
           "clangMain",
           "lldMain",
           "jitCmd",
+          "import",
           "run",
           "cmdFetch",
           "cmdInit",
@@ -295442,6 +295540,7 @@
           "deinit",
           "appendSlice",
           "append",
+          "import",
           "set",
           "allocator",
           "allocSentinel",
@@ -295462,6 +295561,7 @@
         "serve@4068": [
           "init",
           "start",
+          "import",
           "debugIncremental",
           "deinit",
           "spawn",
@@ -295681,6 +295781,7 @@
           "identifierTokenToNameSlice",
           "eql",
           "count",
+          "import",
           "nameToken",
           "getOrPut",
           "append",
@@ -296221,6 +296322,7 @@
           "final",
           "join",
           "err",
+          "import",
           "getErrorBundleFromStderr",
           "deinit",
           "pushErrorBundle",
@@ -296966,6 +297068,7 @@
           "toOwnedSlice"
         ],
         "workspaceSymbolHandler@1584": [
+          "import",
           "handler"
         ]
       },

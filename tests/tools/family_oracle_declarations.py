@@ -91,7 +91,9 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     "haskell": frozenset({"data_type", "newtype", "class", "type_synonym"}),
     # Elixir has no declaration nodes: `defmodule` is an ordinary call, read by its target (_ELIXIR_CLASS)
     "elixir": frozenset({"call"}),
-    "zig": frozenset({"VarDecl"}),  # a const / var bound to a struct, enum, union or opaque container
+    "zig": frozenset(
+        {"VarDecl", "variable_declaration"}
+    ),  # a const / var bound to a struct, enum, union or opaque container
     "ocaml": frozenset(
         {"module_binding", "module_type_definition", "type_binding", "class_binding", "exception_definition"}
     ),
@@ -188,7 +190,7 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     # Haskell: one `function` node per equation, so a run of equations of one function counts once (see _opens_a_function)
     "haskell": frozenset({"function", "bind"}),
     "elixir": frozenset({"call"}),
-    "zig": frozenset({"FnProto"}),
+    "zig": frozenset({"FnProto", "function_declaration"}),
     "ocaml": frozenset({"let_binding"}),
     "fsharp": frozenset({"function_or_value_defn", "method_or_prop_defn"}),
     "erlang": frozenset({"function_clause"}),  # the engine rule fires on every clause head
@@ -228,9 +230,14 @@ def _elixir_has_body(node) -> bool:
     return False
 
 
+_ZIG_CONTAINERS = ("struct_declaration", "enum_declaration", "union_declaration", "opaque_declaration")
+
+
 def _zig_container(node):
     """The ContainerDecl a `const A = struct {...}` binds, or None."""
     for child in node.named_children:
+        if child.type in _ZIG_CONTAINERS:  # the newer grammar (language pack 1.29): the container is a direct child
+            return child
         if child.type in ("ErrorUnionExpr", "SuffixExpr"):
             return _zig_container(child)
         if child.type == "ContainerDecl":
@@ -244,7 +251,7 @@ def _declares(node, lang: str) -> bool:
     if lang == "elixir":
         return _call_target(node) in _ELIXIR_CLASS
     if lang == "zig":
-        return node.type == "VarDecl" and _zig_container(node) is not None
+        return node.type in ("VarDecl", "variable_declaration") and _zig_container(node) is not None
     if lang == "ocaml" and node.type == "type_binding":
         return node.child_by_field_name("name") is not None
     if lang in ("c", "cpp") or (lang == "objective-c" and node.type in _C_TYPES):
@@ -275,6 +282,8 @@ def _opens_a_function(node, lang: str) -> bool:
         return node.child_by_field_name("name") is not None or bool(family_oracle_ts._assigned_name(node)[0])
     if lang == "elixir":  # `def f(x)` with neither a `do` block nor a `do:` keyword is a bodiless head
         return _call_target(node) in _ELIXIR_FUNC and _elixir_has_body(node)
+    if lang == "zig" and node.type == "function_declaration":  # newer grammar: a prototype has no `body`
+        return node.child_by_field_name("body") is not None
     if lang == "zig":  # a prototype (`extern fn g() void;`) has no Block; a fn type has no name
         parent = node.parent
         return (

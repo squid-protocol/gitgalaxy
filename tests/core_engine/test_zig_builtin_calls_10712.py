@@ -30,3 +30,15 @@ def test_a_plain_call_keeps_its_bare_qualifier():
 def test_import_keeps_its_plain_qualifier():
     go = _go('    const std = @import("std");\n    _ = std;\n    return 0;\n')
     assert "!" not in go.get("calls_out_qualifiers", {}).get("import", [""])
+
+
+def test_at_call_records_its_function_argument_as_a_call():
+    go = _go("    return @call(.auto, intCast, .{a});\n")
+    assert go["calls_out_qualifiers"]["intCast"] == [""]
+    assert go["calls_out_qualifiers"]["call"] == ["!"]
+
+
+def test_at_call_of_a_member_or_expression_records_no_function():
+    for arg in ("a.intCast", "pick(a)", ".{}"):
+        go = _go(f"    return @call(.auto, {arg}, .{{}});\n")
+        assert "intCast" not in go.get("calls_out_qualifiers", {}), arg

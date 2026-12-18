@@ -388,10 +388,8 @@ id = "CALL-ZIG-020"
 kind = "call"
 title = "@call of a function"
 shape = "call:at-call+in-function"
-status = "gap"
-issue = 10712
+status = "supported"
 expect = ["src/main.zig:go -> src/main.zig:helper"]
-observed = []
 [case.files]
 "src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    return @call(.auto, helper, .{});\n}\n"
 
@@ -454,3 +452,23 @@ status = "supported"
 expect = []
 [case.files]
 "src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    const helper_count: i32 = 2;\n    return helper_count;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-027"
+kind = "call"
+title = "@call of a member is not the repository function of the same name"
+shape = "call:at-call+in-function"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go(o: anytype) i32 {\n    return @call(.auto, o.helper, .{});\n}\n"
+
+[[case]]
+id = "CALL-ZIG-028"
+kind = "call"
+title = "@call names the function, not a function called call"
+shape = "call:at-call+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "fn call() i32 {\n    return 2;\n}\n\nfn helper() i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    return @call(.auto, helper, .{});\n}\n"

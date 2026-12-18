@@ -1741,6 +1741,41 @@ def _match_paren_end(text: str, open_at: int, limit: int = 4000) -> int:
     return -1
 
 
+_ZIG_BARE_NAME = re.compile(r"[A-Za-z_]\w*")
+
+
+def _zig_at_call_target(text: str, pos: int) -> tuple[str, str] | None:
+    """`(qualifier, name)` of the function in `@call(.mod, f, .{..})` (`pos` is just past `call`), or None.
+
+    Only a bare identifier counts: `@call(.auto, obj.f, ..)` names a member or a pointer, not the repo function `f`.
+    """
+    k = pos
+    while k < len(text) and text[k] in " \t\r\n":
+        k += 1
+    if k >= len(text) or text[k] != "(":
+        return None
+    end = _match_paren_end(text, k)
+    if end < 0:
+        return None
+    depth = 0
+    commas: list[int] = []
+    for j in range(k + 1, end):
+        ch = text[j]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            commas.append(j)
+            if len(commas) == 2:
+                break
+    if not commas:
+        return None
+    stop = commas[1] if len(commas) > 1 else end
+    arg = text[commas[0] + 1 : stop].strip()
+    return ("", arg) if _ZIG_BARE_NAME.fullmatch(arg) else None
+
+
 _CPP_MEMBER_DECL = re.compile(r"(?<![\w~:.>])(?P<n>~?[A-Za-z_]\w{0,127})[ \t\r\n]*+\(")
 _CPP_DECL_TAIL = re.compile(
     r"[ \t\r\n]*+(?:(?:const|volatile|noexcept|override|final|&&?|->[^;{()]{0,200}|=[ \t]*+(?:0|default|delete))"
@@ -16870,6 +16905,16 @@ class StructuralExtractor:
                         # call (calls_out counts it), marked like a Rust macro so the resolver draws no edge.
                         # `@import` keeps its plain qualifier: the import pass reads it.
                         qualifier = _MACRO_QUALIFIER_PREFIX + qualifier
+                        if callee == "call":
+                            # #10712: `@call(.auto, f, .{})` calls `f`: record it as a call of its own
+                            target = _zig_at_call_target(safe_block, callee_pos + len(callee))
+                            if target:
+                                t_qual, t_name = target
+                                invoked.add(t_name)
+                                raw_calls.append(t_name)
+                                t_seen = qualifiers_seen.setdefault(t_name, [])
+                                if t_qual not in t_seen:
+                                    t_seen.append(t_qual)
                     call_len = len(callee)
                     if track_arities and callee == "this" and not qualifier and name[:1].isupper():
                         # #3772: `this(...)` chains to a sibling constructor, which is named like the unit

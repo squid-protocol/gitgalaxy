@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import json
 import re
 import shlex
@@ -146,6 +147,7 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         paragraph_count_unread,
         annotation_text,
         inert_image,
+        entry_fill,
         cobol_store_dominated,
         map_length_scale,
         goto_flag_bit,
@@ -1021,6 +1023,150 @@ def inert_image(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict
     if _all_reads_dominated(text, spans, lines, owner, changed):
         return {"result": "inert-image", "fact": f"every read of image byte(s) {changed} of {owner} follows a top-level Cobol.store in its own method"}  # fmt: skip
     return None
+
+
+_FILL = re.compile(
+    r"^\s*Cobol\.moveFigurative\(Figurative\.(SPACES|ZEROS), Field\.(alphanumeric|binary)\((f\d+_\w+)\.storage\(\), "
+    r"\3\.offset\(\) ([+-]) (\d+), (\d+)(?:, false|, 0, (?:true|false), false)\), CS\);\s*$"
+)
+_LITERAL_LINE = r'^\s*"[A-Za-z0-9+/=]*"\)*;?,?\s*$'
+_EntryScan = tuple[
+    dict[str, tuple[str, int]], dict[int, tuple[str, int, int, int, dict[int, int]]], dict[str, dict[int, int]]
+]
+
+
+def _fill_parse(line: str, groups: dict[str, tuple[str, int]]) -> tuple[str, int, int, int] | None:
+    """(storage, first byte, end byte, fill byte) of a figurative fill of a group item, else None."""
+    m = _FILL.match(line)
+    if not m or m.group(3) not in groups:
+        return None
+    fig, kind, group, sign, off, size = m.groups()
+    storage, base = groups[group]
+    n = _field_bytes("binary", int(size)) if kind == "binary" else int(size)
+    if n is None or (kind == "binary" and fig != "ZEROS"):
+        return None
+    start = base + (int(off) if sign == "+" else -int(off))
+    return storage, start, start + n, (0x20 if fig == "SPACES" else 0x30 if kind == "alphanumeric" else 0x00)
+
+
+@functools.lru_cache(maxsize=4)
+def _entry_scan(text: str) -> _EntryScan | None:
+    """Walk the head of `p0` (the first paragraph run) up to its first PERFORM / return / throw, noting the unconditional
+    figurative fills of group items.
+    Returns (group items, fill line -> (storage, start, end, byte, bytes written before it), bytes written per storage at
+    the end of the head). A statement naming an item of a storage closes it: later fills no longer dominate its reads."""
+    if "case 0: return p0();" not in text:
+        return None
+    span = methods(text).get("p0")
+    if not span or len(span) != 1:
+        return None
+    lines = text.splitlines()
+    depth = _depth_starts(text)
+    body = depth[span[0][0]]
+    groups: dict[str, tuple[str, int]] = {}
+    fields: dict[str, set[str]] = {}
+    for ln in lines:
+        d = _FIELD_LINE.match(ln)
+        if d:
+            fields.setdefault(d.group(3), set()).add(d.group(1))
+            if d.group(2) == "group":
+                groups[d.group(1)] = (d.group(3), int(d.group(4)))
+    written: dict[str, dict[int, int]] = {}
+    closed: set[str] = set()
+    at: dict[int, tuple[str, int, int, int, dict[int, int]]] = {}
+    for no in range(span[0][0] + 1, span[0][1] + 1):
+        ln = lines[no - 1]
+        code = ln.strip()
+        if not code or code.startswith("//"):
+            continue
+        fill = _fill_parse(ln, groups)
+        if fill and depth[no - 1] == body:
+            st, a, b, v = fill
+            if st not in closed:
+                at[no] = (st, a, b, v, dict(written.get(st, {})))
+                written.setdefault(st, {}).update(dict.fromkeys(range(a, b), v))
+            continue
+        if re.search(r"perform\(|\breturn\b|\bthrow\b|->", code):
+            break
+        for st, names in fields.items():
+            if any(_word(n, ln) for n in names) or _word(st, ln):
+                closed.add(st)
+    return groups, at, written
+
+
+@functools.lru_cache(maxsize=64)
+def _entry_storage_ok(text: str, storage: str) -> bool:
+    """Nothing but the image copy, the `new Storage`, `.unalias()` and the item declarations names the storage, and no
+    item of it is named on a SET ADDRESS line (`DetMvs.`)."""
+    lines = text.splitlines()
+    names = {d.group(1) for ln in lines if (d := _FIELD_LINE.match(ln)) and d.group(3) == storage}
+    copy = re.compile(rf"System\.arraycopy\(IMAGE_{storage}, 0, {storage}\.bytes, 0, IMAGE_{storage}\.length\);")
+    for ln in lines:
+        if _FIELD_LINE.match(ln):
+            continue
+        if "DetMvs." in ln and any(_word(n, ln) for n in names):
+            return False
+        if _word(storage, ln) and not (
+            copy.search(ln) or f"new Storage(IMAGE_{storage}.length)" in ln or ln.strip() == f"{storage}.unalias();"
+        ):
+            return False
+        if _word(f"IMAGE_{storage}", ln) and not (copy.search(ln) or "new Storage" in ln or "Base64" in ln):
+            return False
+    return True
+
+
+def entry_fill(text: str, _spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
+    """The entry paragraph blanks a table before anything reads it (straight-line `moveFigurative` SPACES / ZEROS of
+    group items, ahead of every PERFORM / branch / other use of the storage):
+    - a changed byte of the storage's initial image lies in a blanked range: the fill overwrites it unread;
+    - a fill deleted, or its offset / length moved, is a no-op when every byte of both ranges already holds the fill
+      byte (initial image, or an earlier fill) and both stay inside the storage."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    line = int(mutant["line"])
+    lines = text.splitlines()
+    if line < 2 or line > len(lines):
+        return None
+    scan = _entry_scan(text)
+    if scan is None:
+        return None
+    if re.match(_LITERAL_LINE, before) and re.match(_LITERAL_LINE, after):
+        owner = None
+        for k in range(line - 1, 0, -1):
+            m = re.search(r"IMAGE_(\w+) = Base64", lines[k - 1])
+            if m:
+                owner = m.group(1)
+                break
+            if not re.match(_LITERAL_LINE, lines[k - 1]):
+                return None
+        if owner is None or not _entry_storage_ok(text, owner):
+            return None
+        old = _image(text, owner)
+        new = _image("\n".join([*lines[: line - 1], after, *lines[line:]]), owner)
+        if old is None or new is None or len(old) != len(new):
+            return None
+        changed = [o for o in range(len(old)) if old[o] != new[o]]
+        blanked = scan[2].get(owner, {})
+        if changed and all(o in blanked for o in changed):
+            return {"result": "inert-image", "fact": f"image byte(s) {changed[0]}..{changed[-1]} of {owner} are filled by the entry paragraph before anything reads {owner}"}  # fmt: skip
+        return None
+    groups, at, _ = scan
+    if line not in at:
+        return None
+    st, a, b, v, earlier = at[line]
+    if after.strip().startswith("/*"):
+        a2, b2 = a, a
+    else:
+        mutated = _fill_parse(after, groups)
+        if not mutated or mutated[0] != st or mutated[3] != v:
+            return None
+        a2, b2 = mutated[1], mutated[2]
+    lo, hi = min(a, a2), max(b, b2)
+    img = _image(text, st)
+    if img is None or lo < 0 or hi > len(img) or not _entry_storage_ok(text, st):
+        return None
+    if any(earlier.get(o, img[o]) != v for o in range(lo, hi)):
+        return None
+    return {"result": "inert-image", "fact": f"bytes {lo}..{hi - 1} of {st} already hold the fill byte {v:#04x} when this fill runs: it changes nothing"}  # fmt: skip
 
 
 def cobol_store_dominated(

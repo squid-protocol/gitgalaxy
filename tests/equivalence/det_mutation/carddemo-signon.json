@@ -14,14 +14,15 @@
   "chosen": 1061,
   "coverage": "proven on 29 scenarios, covering 6/6 paragraphs and 17/17 branches",
   "counts": {
-   "killed": 446,
+   "killed": 515,
    "timeout": 0,
-   "survived": 602,
+   "survived": 533,
    "stillborn": 13,
    "error": 0,
    "pending": 0
   },
   "killed": [
+   "00bdfe9a65",
    "00c4740cce",
    "02556daa05",
    "02748200fa",
@@ -41,6 +42,8 @@
    "0f55a1946d",
    "0fa19bbf1f",
    "0fe2fecb6e",
+   "0fed169b76",
+   "10cb710d2d",
    "10e7bf11d2",
    "11d2584121",
    "11e5e6ada2",
@@ -49,8 +52,10 @@
    "12e2f6d4b4",
    "138c17d8d7",
    "139b69341f",
+   "156aeb4435",
    "15915374f8",
    "161b44aaa6",
+   "1643e77603",
    "16d34c2516",
    "18ec76fd40",
    "197e9e53d3",
@@ -59,6 +64,7 @@
    "1bfca45f1b",
    "1c1573fcf8",
    "1c24e5a6e7",
+   "1cee56b9f8",
    "1dac31595d",
    "1db579a496",
    "1dfe639b66",
@@ -73,6 +79,7 @@
    "21b9f13c73",
    "220c7d56d7",
    "22628da0f5",
+   "22bad1cdc3",
    "234bc99faa",
    "2459ce79f4",
    "248baa791e",
@@ -83,6 +90,7 @@
    "2634db4c00",
    "265996ca7b",
    "26723c1779",
+   "271462916b",
    "286f78bcfb",
    "28a7c4e312",
    "292bfcc037",
@@ -99,24 +107,34 @@
    "2d33fc070c",
    "2ea347147c",
    "2ee7b8ef16",
+   "2fdc7111f9",
    "2fe6bda7c7",
    "2fe8ed12fe",
    "3013bdeddc",
    "302a0a4ae4",
    "3060ed05da",
+   "3096716dda",
+   "30a3b5fc59",
+   "30cf53cf76",
+   "31268f218e",
    "31581f913e",
    "3171fc10f6",
    "3178be0168",
    "3194eb0f33",
    "3277af1f43",
    "32ff44536c",
+   "3308112ecd",
+   "33b6c76a06",
    "345c5e556e",
    "34d777cf0a",
    "3518caf562",
    "3535456563",
    "3583ed5b1c",
    "3612a3d9d2",
+   "3719af2e91",
+   "372b057865",
    "3788e0151d",
+   "378a2709c7",
    "37b3388016",
    "3824e4f8ee",
    "38554763d4",
@@ -129,6 +147,7 @@
    "3b82ff4e35",
    "3b83477f8e",
    "3bc9ebd57b",
+   "3c2f67fbcf",
    "3df21a424d",
    "3ea23ab5ef",
    "3f0266c771",
@@ -138,6 +157,7 @@
    "3fce9e475a",
    "40d255bcf7",
    "41b7b829f3",
+   "41e6aae56f",
    "421fd2185b",
    "423574e2bd",
    "42fccb93e1",
@@ -149,12 +169,14 @@
    "45d00e06bb",
    "460780eb45",
    "461818b5d8",
+   "463abbadc7",
    "4699fe77a3",
    "46c9c968bb",
    "4734016241",
    "477289780d",
    "48513de1e5",
    "48afa69356",
+   "490cf1dbb5",
    "4957c7152d",
    "49a48ec57e",
    "49b7ab5757",
@@ -175,6 +197,7 @@
    "522d365376",
    "52e7d68be2",
    "53c92ec11c",
+   "55b122f7ed",
    "55bc5c0609",
    "55da489aab",
    "56316dfea7",
@@ -184,11 +207,14 @@
    "585a8fe360",
    "58976f141c",
    "58b894ed0e",
+   "593011eeb0",
    "59e03fc119",
+   "59e9613afb",
    "5a0046c6ee",
    "5a04c38fef",
    "5a2007f0bc",
    "5a4446f20e",
+   "5a6cbd3fec",
    "5a95ed479c",
    "5ad4c74a95",
    "5b429ffd8f",
@@ -202,6 +228,7 @@
    "5f393ab6ed",
    "5f6a539748",
    "5f6bc6f371",
+   "6080c5c7e8",
    "614a1df34d",
    "614a880ec4",
    "61debabbb9",
@@ -218,16 +245,20 @@
    "673f7e5c7b",
    "6742127bae",
    "674b0ae350",
+   "6790e66cae",
    "67a2b28889",
    "68160940b4",
    "681abfb5cf",
    "684419f09c",
    "69307ddf97",
    "6939f18478",
+   "697ed9ef39",
    "69eba79495",
+   "69ec4ee9be",
    "6a665e2612",
    "6a9f016109",
    "6acb223867",
+   "6afba568f1",
    "6b00ab80d8",
    "6b4d85f7eb",
    "6ba0daf7d2",
@@ -237,14 +268,17 @@
    "6d6daa8664",
    "6da6555093",
    "6e4e3f3d11",
+   "6ee0705fff",
    "6fbb95881c",
    "70af4837bb",
    "70b1fde786",
    "70ca702ee3",
    "70cdadfeee",
    "71b5c95157",
+   "7255137190",
    "7334e34f84",
    "73a0755cdb",
+   "73eadaac69",
    "742f20c1ee",
    "7430be3df5",
    "747231988a",
@@ -259,7 +293,10 @@
    "795f4432e9",
    "79aa048c53",
    "7a315c70f1",
+   "7a618c2a9b",
+   "7ade1e937c",
    "7ca07e9759",
+   "7ca26da893",
    "7ce71fc4b1",
    "7d8b7efe2f",
    "7de26436bc",
@@ -269,6 +306,7 @@
    "7ff390c36d",
    "818b6c131f",
    "81e78ec4ad",
+   "82b14e5df0",
    "83651f19d5",
    "85541cc526",
    "859f2f92f6",
@@ -288,6 +326,7 @@
    "8f30c4f63e",
    "901eb67bde",
    "910db8a6a7",
+   "9127c8d232",
    "91717ea9f9",
    "92764414e3",
    "92e960f988",
@@ -300,6 +339,8 @@
    "9542804f2f",
    "95da00a705",
    "962ef2ac1a",
+   "9640f5913b",
+   "9695e9ffaa",
    "97e1a241a5",
    "984c6f6ce1",
    "988adf4193",
@@ -314,8 +355,11 @@
    "9d18e26fe5",
    "9d658364ba",
    "9de826e6a2",
+   "a04bae1308",
    "a128f5a6fc",
+   "a1f0b92b31",
    "a32a86a6f4",
+   "a3612153b7",
    "a3688cf794",
    "a41d9e4da0",
    "a55794aa98",
@@ -333,9 +377,13 @@
    "ab2b762e34",
    "ab87fb9cc6",
    "abcb507c16",
+   "ac173d899a",
    "acfffd4c5e",
+   "adbbc938aa",
    "adf99a464b",
    "ae0f7f18e4",
+   "ae78ae7060",
+   "af42249dd7",
    "afa4ce2a28",
    "afd3172525",
    "b04068a285",
@@ -343,6 +391,7 @@
    "b09e307827",
    "b1a61c9efd",
    "b29d64f910",
+   "b312478dec",
    "b32f0df912",
    "b40dae3e8a",
    "b56724583c",
@@ -353,11 +402,14 @@
    "b818f9b74b",
    "b84e7eba59",
    "b98bc921e7",
+   "bada61ef37",
    "bae86e3137",
    "baec2d1f1b",
    "bb2497d151",
    "bb501ed047",
+   "bb6a6ca904",
    "bb7ebadef7",
+   "bb9ff7ef75",
    "bc284f4911",
    "bc38cca969",
    "bc8f94020b",
@@ -369,10 +421,12 @@
    "bfa720a2a6",
    "bfe00666ea",
    "c02393e633",
+   "c05f2463a9",
    "c1ad96bd4e",
    "c1bf24c13c",
    "c20f526c55",
    "c2a6a71667",
+   "c2bdc201ab",
    "c2c8798529",
    "c2df6e9d1e",
    "c37e07ddd7",
@@ -380,6 +434,8 @@
    "c529bd3b57",
    "c547a56b9e",
    "c551094435",
+   "c56eedf94a",
+   "c5ff32b88c",
    "c650830629",
    "c6f97e8500",
    "c7bf03fa4d",
@@ -387,6 +443,7 @@
    "ca374cff8b",
    "cbfcf97072",
    "ccdbf45add",
+   "cd3194ed27",
    "ceb8a9686f",
    "cf31b32354",
    "d065dcb55a",
@@ -394,8 +451,10 @@
    "d129c58e10",
    "d32903b3e4",
    "d375338327",
+   "d3c71e8d2b",
    "d3e010d609",
    "d4b92d9028",
+   "d52becfc95",
    "d56502f602",
    "d60a60a60a",
    "d620d9c112",
@@ -403,6 +462,7 @@
    "d6a4d67796",
    "d6c1bd7ffc",
    "d785dca13d",
+   "d87288934a",
    "d8d68549bc",
    "d95c0a7dd4",
    "d98bfd8fea",
@@ -412,17 +472,21 @@
    "daee0cb754",
    "dc6a692e8b",
    "dc83340a3c",
+   "de6b69019a",
    "df2463c55a",
    "df3c6f8807",
    "df6129ed8f",
    "dfdf1dcd98",
    "e0b6d52abe",
    "e13d8e2375",
+   "e1871e7e37",
    "e1d75cd82f",
+   "e20081216a",
    "e2b69aae38",
    "e3b56d0aa1",
    "e40dfc90c9",
    "e51d288372",
+   "e5b39d9f43",
    "e69e8d7241",
    "e794d1da8e",
    "e82ece9e54",
@@ -453,10 +517,15 @@
    "f4da07887b",
    "f4f57c33c6",
    "f6a2714360",
+   "f6a417a1c8",
+   "f6da133062",
    "f6dbf7c607",
    "f705e0e83e",
+   "f73f1ef145",
+   "f7a9dc27c2",
    "f8e85407d7",
    "f90c5395b6",
+   "f91d87a41c",
    "f9f153ac6e",
    "faafbf4b16",
    "faf23f7c0e",
@@ -3334,36 +3403,12 @@
     "after": "java.util.Map.entry(\"MAIN-PARA\", 1)"
    },
    {
-    "id": "f7a9dc27c2",
-    "op": "NEG",
-    "file": "service/Cosgn00cService.java",
-    "line": 415,
-    "before": "if (d == null) {",
-    "after": "if (!(d == null)) {"
-   },
-   {
-    "id": "5a6cbd3fec",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 415,
-    "before": "if (d == null) {",
-    "after": "if (d != null) {"
-   },
-   {
     "id": "c2e893e3ac",
     "op": "DEL",
     "file": "service/Cosgn00cService.java",
     "line": 416,
     "before": "return;",
     "after": "/* return; */"
-   },
-   {
-    "id": "6790e66cae",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 418,
-    "before": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);",
-    "after": "Cobol.move(d.getCdemoFromTranid() != null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);"
    },
    {
     "id": "b7740a1d3c",
@@ -3374,36 +3419,12 @@
     "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base - 0, 4, false), CS);"
    },
    {
-    "id": "e5b39d9f43",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 418,
-    "before": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);",
-    "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 1, 4, false), CS);"
-   },
-   {
     "id": "fa2dbd7f9d",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 418,
     "before": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);",
     "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 5, false), CS);"
-   },
-   {
-    "id": "41e6aae56f",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 419,
-    "before": "Cobol.move(d.getCdemoFromProgram() == null ? \"\" : d.getCdemoFromProgram(), Field.alphanumeric(s, base + 4, 8, false), CS);",
-    "after": "Cobol.move(d.getCdemoFromProgram() != null ? \"\" : d.getCdemoFromProgram(), Field.alphanumeric(s, base + 4, 8, false), CS);"
-   },
-   {
-    "id": "a3612153b7",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 419,
-    "before": "Cobol.move(d.getCdemoFromProgram() == null ? \"\" : d.getCdemoFromProgram(), Field.alphanumeric(s, base + 4, 8, false), CS);",
-    "after": "Cobol.move(d.getCdemoFromProgram() == null ? \"\" : d.getCdemoFromProgram(), Field.alphanumeric(s, base + 5, 8, false), CS);"
    },
    {
     "id": "f8578fbc49",
@@ -3414,44 +3435,12 @@
     "after": "Cobol.move(d.getCdemoFromProgram() == null ? \"\" : d.getCdemoFromProgram(), Field.alphanumeric(s, base + 4, 9, false), CS);"
    },
    {
-    "id": "7ca26da893",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 420,
-    "before": "Cobol.move(d.getCdemoToTranid() == null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 12, 4, false), CS);",
-    "after": "Cobol.move(d.getCdemoToTranid() != null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 12, 4, false), CS);"
-   },
-   {
-    "id": "00bdfe9a65",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 420,
-    "before": "Cobol.move(d.getCdemoToTranid() == null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 12, 4, false), CS);",
-    "after": "Cobol.move(d.getCdemoToTranid() == null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 13, 4, false), CS);"
-   },
-   {
     "id": "ef5f9e7c76",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 420,
     "before": "Cobol.move(d.getCdemoToTranid() == null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 12, 4, false), CS);",
     "after": "Cobol.move(d.getCdemoToTranid() == null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 12, 5, false), CS);"
-   },
-   {
-    "id": "10cb710d2d",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 421,
-    "before": "Cobol.move(d.getCdemoToProgram() == null ? \"\" : d.getCdemoToProgram(), Field.alphanumeric(s, base + 16, 8, false), CS);",
-    "after": "Cobol.move(d.getCdemoToProgram() != null ? \"\" : d.getCdemoToProgram(), Field.alphanumeric(s, base + 16, 8, false), CS);"
-   },
-   {
-    "id": "f6da133062",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 421,
-    "before": "Cobol.move(d.getCdemoToProgram() == null ? \"\" : d.getCdemoToProgram(), Field.alphanumeric(s, base + 16, 8, false), CS);",
-    "after": "Cobol.move(d.getCdemoToProgram() == null ? \"\" : d.getCdemoToProgram(), Field.alphanumeric(s, base + 17, 8, false), CS);"
    },
    {
     "id": "3e3404e67f",
@@ -3462,44 +3451,12 @@
     "after": "Cobol.move(d.getCdemoToProgram() == null ? \"\" : d.getCdemoToProgram(), Field.alphanumeric(s, base + 16, 9, false), CS);"
    },
    {
-    "id": "f91d87a41c",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 422,
-    "before": "Cobol.move(d.getCdemoUserId() == null ? \"\" : d.getCdemoUserId(), Field.alphanumeric(s, base + 24, 8, false), CS);",
-    "after": "Cobol.move(d.getCdemoUserId() != null ? \"\" : d.getCdemoUserId(), Field.alphanumeric(s, base + 24, 8, false), CS);"
-   },
-   {
-    "id": "378a2709c7",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 422,
-    "before": "Cobol.move(d.getCdemoUserId() == null ? \"\" : d.getCdemoUserId(), Field.alphanumeric(s, base + 24, 8, false), CS);",
-    "after": "Cobol.move(d.getCdemoUserId() == null ? \"\" : d.getCdemoUserId(), Field.alphanumeric(s, base + 25, 8, false), CS);"
-   },
-   {
     "id": "cedd2efd8e",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 422,
     "before": "Cobol.move(d.getCdemoUserId() == null ? \"\" : d.getCdemoUserId(), Field.alphanumeric(s, base + 24, 8, false), CS);",
     "after": "Cobol.move(d.getCdemoUserId() == null ? \"\" : d.getCdemoUserId(), Field.alphanumeric(s, base + 24, 9, false), CS);"
-   },
-   {
-    "id": "7a618c2a9b",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 423,
-    "before": "Cobol.move(d.getCdemoUserType() == null ? \"\" : d.getCdemoUserType(), Field.alphanumeric(s, base + 32, 1, false), CS);",
-    "after": "Cobol.move(d.getCdemoUserType() != null ? \"\" : d.getCdemoUserType(), Field.alphanumeric(s, base + 32, 1, false), CS);"
-   },
-   {
-    "id": "7ade1e937c",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 423,
-    "before": "Cobol.move(d.getCdemoUserType() == null ? \"\" : d.getCdemoUserType(), Field.alphanumeric(s, base + 32, 1, false), CS);",
-    "after": "Cobol.move(d.getCdemoUserType() == null ? \"\" : d.getCdemoUserType(), Field.alphanumeric(s, base + 33, 1, false), CS);"
    },
    {
     "id": "d9b122fd51",
@@ -3510,124 +3467,12 @@
     "after": "Cobol.move(d.getCdemoUserType() == null ? \"\" : d.getCdemoUserType(), Field.alphanumeric(s, base + 32, 2, false), CS);"
    },
    {
-    "id": "1643e77603",
-    "op": "DEL",
-    "file": "service/Cosgn00cService.java",
-    "line": 424,
-    "before": "Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 1, 0, false, false, false), CS);",
-    "after": "/* Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 1, 0, false, false, false), CS); */"
-   },
-   {
-    "id": "3096716dda",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 424,
-    "before": "Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 1, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoPgmContext() != null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 1, 0, false, false, false), CS);"
-   },
-   {
-    "id": "af42249dd7",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 424,
-    "before": "Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 1, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 34, 1, 0, false, false, false), CS);"
-   },
-   {
-    "id": "31268f218e",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 424,
-    "before": "Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 1, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 2, 0, false, false, false), CS);"
-   },
-   {
-    "id": "156aeb4435",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 424,
-    "before": "Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 1, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoPgmContext() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoPgmContext().toString()), Field.zoned(s, base + 33, 1, 1, false, false, false), CS);"
-   },
-   {
-    "id": "490cf1dbb5",
-    "op": "DEL",
-    "file": "service/Cosgn00cService.java",
-    "line": 425,
-    "before": "Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 9, 0, false, false, false), CS);",
-    "after": "/* Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 9, 0, false, false, false), CS); */"
-   },
-   {
-    "id": "3719af2e91",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 425,
-    "before": "Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 9, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustId() != null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 9, 0, false, false, false), CS);"
-   },
-   {
-    "id": "59e9613afb",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 425,
-    "before": "Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 9, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 35, 9, 0, false, false, false), CS);"
-   },
-   {
-    "id": "3c2f67fbcf",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 425,
-    "before": "Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 9, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 10, 0, false, false, false), CS);"
-   },
-   {
-    "id": "c2bdc201ab",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 425,
-    "before": "Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 9, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCustId().toString()), Field.zoned(s, base + 34, 9, 1, false, false, false), CS);"
-   },
-   {
-    "id": "9640f5913b",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 426,
-    "before": "Cobol.move(d.getCdemoCustFname() == null ? \"\" : d.getCdemoCustFname(), Field.alphanumeric(s, base + 43, 25, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustFname() != null ? \"\" : d.getCdemoCustFname(), Field.alphanumeric(s, base + 43, 25, false), CS);"
-   },
-   {
-    "id": "d52becfc95",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 426,
-    "before": "Cobol.move(d.getCdemoCustFname() == null ? \"\" : d.getCdemoCustFname(), Field.alphanumeric(s, base + 43, 25, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustFname() == null ? \"\" : d.getCdemoCustFname(), Field.alphanumeric(s, base + 44, 25, false), CS);"
-   },
-   {
     "id": "f99d564848",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 426,
     "before": "Cobol.move(d.getCdemoCustFname() == null ? \"\" : d.getCdemoCustFname(), Field.alphanumeric(s, base + 43, 25, false), CS);",
     "after": "Cobol.move(d.getCdemoCustFname() == null ? \"\" : d.getCdemoCustFname(), Field.alphanumeric(s, base + 43, 26, false), CS);"
-   },
-   {
-    "id": "82b14e5df0",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 427,
-    "before": "Cobol.move(d.getCdemoCustMname() == null ? \"\" : d.getCdemoCustMname(), Field.alphanumeric(s, base + 68, 25, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustMname() != null ? \"\" : d.getCdemoCustMname(), Field.alphanumeric(s, base + 68, 25, false), CS);"
-   },
-   {
-    "id": "2fdc7111f9",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 427,
-    "before": "Cobol.move(d.getCdemoCustMname() == null ? \"\" : d.getCdemoCustMname(), Field.alphanumeric(s, base + 68, 25, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustMname() == null ? \"\" : d.getCdemoCustMname(), Field.alphanumeric(s, base + 69, 25, false), CS);"
    },
    {
     "id": "88605f1cfe",
@@ -3638,84 +3483,12 @@
     "after": "Cobol.move(d.getCdemoCustMname() == null ? \"\" : d.getCdemoCustMname(), Field.alphanumeric(s, base + 68, 26, false), CS);"
    },
    {
-    "id": "593011eeb0",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 428,
-    "before": "Cobol.move(d.getCdemoCustLname() == null ? \"\" : d.getCdemoCustLname(), Field.alphanumeric(s, base + 93, 25, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustLname() != null ? \"\" : d.getCdemoCustLname(), Field.alphanumeric(s, base + 93, 25, false), CS);"
-   },
-   {
-    "id": "c05f2463a9",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 428,
-    "before": "Cobol.move(d.getCdemoCustLname() == null ? \"\" : d.getCdemoCustLname(), Field.alphanumeric(s, base + 93, 25, false), CS);",
-    "after": "Cobol.move(d.getCdemoCustLname() == null ? \"\" : d.getCdemoCustLname(), Field.alphanumeric(s, base + 94, 25, false), CS);"
-   },
-   {
     "id": "d4e46730b8",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 428,
     "before": "Cobol.move(d.getCdemoCustLname() == null ? \"\" : d.getCdemoCustLname(), Field.alphanumeric(s, base + 93, 25, false), CS);",
     "after": "Cobol.move(d.getCdemoCustLname() == null ? \"\" : d.getCdemoCustLname(), Field.alphanumeric(s, base + 93, 26, false), CS);"
-   },
-   {
-    "id": "e20081216a",
-    "op": "DEL",
-    "file": "service/Cosgn00cService.java",
-    "line": 429,
-    "before": "Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 11, 0, false, false, false), CS);",
-    "after": "/* Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 11, 0, false, false, false), CS); */"
-   },
-   {
-    "id": "c5ff32b88c",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 429,
-    "before": "Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 11, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoAcctId() != null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 11, 0, false, false, false), CS);"
-   },
-   {
-    "id": "33b6c76a06",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 429,
-    "before": "Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 11, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 119, 11, 0, false, false, false), CS);"
-   },
-   {
-    "id": "73eadaac69",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 429,
-    "before": "Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 11, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 12, 0, false, false, false), CS);"
-   },
-   {
-    "id": "6afba568f1",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 429,
-    "before": "Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 11, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoAcctId().toString()), Field.zoned(s, base + 118, 11, 1, false, false, false), CS);"
-   },
-   {
-    "id": "30cf53cf76",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 430,
-    "before": "Cobol.move(d.getCdemoAcctStatus() == null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 129, 1, false), CS);",
-    "after": "Cobol.move(d.getCdemoAcctStatus() != null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 129, 1, false), CS);"
-   },
-   {
-    "id": "cd3194ed27",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 430,
-    "before": "Cobol.move(d.getCdemoAcctStatus() == null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 129, 1, false), CS);",
-    "after": "Cobol.move(d.getCdemoAcctStatus() == null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 130, 1, false), CS);"
    },
    {
     "id": "47ccf59041",
@@ -3726,84 +3499,12 @@
     "after": "Cobol.move(d.getCdemoAcctStatus() == null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 129, 2, false), CS);"
    },
    {
-    "id": "ae78ae7060",
-    "op": "DEL",
-    "file": "service/Cosgn00cService.java",
-    "line": 431,
-    "before": "Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 16, 0, false, false, false), CS);",
-    "after": "/* Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 16, 0, false, false, false), CS); */"
-   },
-   {
-    "id": "7255137190",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 431,
-    "before": "Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 16, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoCardNum() != null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 16, 0, false, false, false), CS);"
-   },
-   {
-    "id": "6ee0705fff",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 431,
-    "before": "Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 16, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 131, 16, 0, false, false, false), CS);"
-   },
-   {
-    "id": "a04bae1308",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 431,
-    "before": "Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 16, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 17, 0, false, false, false), CS);"
-   },
-   {
-    "id": "c56eedf94a",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 431,
-    "before": "Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 16, 0, false, false, false), CS);",
-    "after": "Cobol.move(d.getCdemoCardNum() == null ? BigDecimal.ZERO : new BigDecimal(d.getCdemoCardNum().toString()), Field.zoned(s, base + 130, 16, 1, false, false, false), CS);"
-   },
-   {
-    "id": "3308112ecd",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 432,
-    "before": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 7, false), CS);",
-    "after": "Cobol.move(d.getCdemoLastMap() != null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 7, false), CS);"
-   },
-   {
-    "id": "1cee56b9f8",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 432,
-    "before": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 7, false), CS);",
-    "after": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 147, 7, false), CS);"
-   },
-   {
     "id": "4989106eca",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 432,
     "before": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 7, false), CS);",
     "after": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 8, false), CS);"
-   },
-   {
-    "id": "a1f0b92b31",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 433,
-    "before": "Cobol.move(d.getCdemoLastMapset() == null ? \"\" : d.getCdemoLastMapset(), Field.alphanumeric(s, base + 153, 7, false), CS);",
-    "after": "Cobol.move(d.getCdemoLastMapset() != null ? \"\" : d.getCdemoLastMapset(), Field.alphanumeric(s, base + 153, 7, false), CS);"
-   },
-   {
-    "id": "e1871e7e37",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 433,
-    "before": "Cobol.move(d.getCdemoLastMapset() == null ? \"\" : d.getCdemoLastMapset(), Field.alphanumeric(s, base + 153, 7, false), CS);",
-    "after": "Cobol.move(d.getCdemoLastMapset() == null ? \"\" : d.getCdemoLastMapset(), Field.alphanumeric(s, base + 154, 7, false), CS);"
    },
    {
     "id": "c11ead964c",
@@ -3822,36 +3523,12 @@
     "after": "d.setCdemoFromTranid(Cobol.text(Field.alphanumeric(s, base - 0, 4, false), CS));"
    },
    {
-    "id": "372b057865",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 438,
-    "before": "d.setCdemoFromProgram(Cobol.text(Field.alphanumeric(s, base + 4, 8, false), CS));",
-    "after": "d.setCdemoFromProgram(Cobol.text(Field.alphanumeric(s, base + 4, 9, false), CS));"
-   },
-   {
     "id": "f38e5b8a7a",
     "op": "DEL",
     "file": "service/Cosgn00cService.java",
     "line": 439,
     "before": "d.setCdemoToTranid(Cobol.text(Field.alphanumeric(s, base + 12, 4, false), CS));",
     "after": "/* d.setCdemoToTranid(Cobol.text(Field.alphanumeric(s, base + 12, 4, false), CS)); */"
-   },
-   {
-    "id": "30a3b5fc59",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 439,
-    "before": "d.setCdemoToTranid(Cobol.text(Field.alphanumeric(s, base + 12, 4, false), CS));",
-    "after": "d.setCdemoToTranid(Cobol.text(Field.alphanumeric(s, base + 13, 4, false), CS));"
-   },
-   {
-    "id": "6080c5c7e8",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 439,
-    "before": "d.setCdemoToTranid(Cobol.text(Field.alphanumeric(s, base + 12, 4, false), CS));",
-    "after": "d.setCdemoToTranid(Cobol.text(Field.alphanumeric(s, base + 12, 5, false), CS));"
    },
    {
     "id": "c26535eee4",
@@ -3870,52 +3547,12 @@
     "after": "d.setCdemoPgmContext(Cobol.num(Field.zoned(s, base + 34, 1, 0, false, false, false), CS).intValue());"
    },
    {
-    "id": "adbbc938aa",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 443,
-    "before": "d.setCdemoPgmContext(Cobol.num(Field.zoned(s, base + 33, 1, 0, false, false, false), CS).intValue());",
-    "after": "d.setCdemoPgmContext(Cobol.num(Field.zoned(s, base + 33, 2, 0, false, false, false), CS).intValue());"
-   },
-   {
-    "id": "f73f1ef145",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 443,
-    "before": "d.setCdemoPgmContext(Cobol.num(Field.zoned(s, base + 33, 1, 0, false, false, false), CS).intValue());",
-    "after": "d.setCdemoPgmContext(Cobol.num(Field.zoned(s, base + 33, 1, 1, false, false, false), CS).intValue());"
-   },
-   {
-    "id": "9695e9ffaa",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 444,
-    "before": "d.setCdemoCustId(Cobol.num(Field.zoned(s, base + 34, 9, 0, false, false, false), CS).intValue());",
-    "after": "d.setCdemoCustId(Cobol.num(Field.zoned(s, base + 34, 9, 1, false, false, false), CS).intValue());"
-   },
-   {
     "id": "5589df0095",
     "op": "DEL",
     "file": "service/Cosgn00cService.java",
     "line": 445,
     "before": "d.setCdemoCustFname(Cobol.text(Field.alphanumeric(s, base + 43, 25, false), CS));",
     "after": "/* d.setCdemoCustFname(Cobol.text(Field.alphanumeric(s, base + 43, 25, false), CS)); */"
-   },
-   {
-    "id": "bb9ff7ef75",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 445,
-    "before": "d.setCdemoCustFname(Cobol.text(Field.alphanumeric(s, base + 43, 25, false), CS));",
-    "after": "d.setCdemoCustFname(Cobol.text(Field.alphanumeric(s, base + 44, 25, false), CS));"
-   },
-   {
-    "id": "b312478dec",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 445,
-    "before": "d.setCdemoCustFname(Cobol.text(Field.alphanumeric(s, base + 43, 25, false), CS));",
-    "after": "d.setCdemoCustFname(Cobol.text(Field.alphanumeric(s, base + 43, 26, false), CS));"
    },
    {
     "id": "d79bd2f19e",
@@ -3926,36 +3563,12 @@
     "after": "/* d.setCdemoCustMname(Cobol.text(Field.alphanumeric(s, base + 68, 25, false), CS)); */"
    },
    {
-    "id": "0fed169b76",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 446,
-    "before": "d.setCdemoCustMname(Cobol.text(Field.alphanumeric(s, base + 68, 25, false), CS));",
-    "after": "d.setCdemoCustMname(Cobol.text(Field.alphanumeric(s, base + 69, 25, false), CS));"
-   },
-   {
-    "id": "271462916b",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 446,
-    "before": "d.setCdemoCustMname(Cobol.text(Field.alphanumeric(s, base + 68, 25, false), CS));",
-    "after": "d.setCdemoCustMname(Cobol.text(Field.alphanumeric(s, base + 68, 26, false), CS));"
-   },
-   {
     "id": "80cc25f841",
     "op": "DEL",
     "file": "service/Cosgn00cService.java",
     "line": 447,
     "before": "d.setCdemoCustLname(Cobol.text(Field.alphanumeric(s, base + 93, 25, false), CS));",
     "after": "/* d.setCdemoCustLname(Cobol.text(Field.alphanumeric(s, base + 93, 25, false), CS)); */"
-   },
-   {
-    "id": "55b122f7ed",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 448,
-    "before": "d.setCdemoAcctId(Cobol.num(Field.zoned(s, base + 118, 11, 0, false, false, false), CS).longValue());",
-    "after": "d.setCdemoAcctId(Cobol.num(Field.zoned(s, base + 118, 11, 1, false, false, false), CS).longValue());"
    },
    {
     "id": "d0656fc6df",
@@ -3966,36 +3579,12 @@
     "after": "/* d.setCdemoAcctStatus(Cobol.text(Field.alphanumeric(s, base + 129, 1, false), CS)); */"
    },
    {
-    "id": "de6b69019a",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 450,
-    "before": "d.setCdemoCardNum(Cobol.num(Field.zoned(s, base + 130, 16, 0, false, false, false), CS).longValue());",
-    "after": "d.setCdemoCardNum(Cobol.num(Field.zoned(s, base + 130, 16, 1, false, false, false), CS).longValue());"
-   },
-   {
     "id": "05573ddd8e",
     "op": "DEL",
     "file": "service/Cosgn00cService.java",
     "line": 451,
     "before": "d.setCdemoLastMap(Cobol.text(Field.alphanumeric(s, base + 146, 7, false), CS));",
     "after": "/* d.setCdemoLastMap(Cobol.text(Field.alphanumeric(s, base + 146, 7, false), CS)); */"
-   },
-   {
-    "id": "697ed9ef39",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 451,
-    "before": "d.setCdemoLastMap(Cobol.text(Field.alphanumeric(s, base + 146, 7, false), CS));",
-    "after": "d.setCdemoLastMap(Cobol.text(Field.alphanumeric(s, base + 147, 7, false), CS));"
-   },
-   {
-    "id": "69ec4ee9be",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 451,
-    "before": "d.setCdemoLastMap(Cobol.text(Field.alphanumeric(s, base + 146, 7, false), CS));",
-    "after": "d.setCdemoLastMap(Cobol.text(Field.alphanumeric(s, base + 146, 8, false), CS));"
    },
    {
     "id": "1e630b2c79",
@@ -4502,22 +4091,6 @@
     "after": ".typed(CarddemoCommarea.class, 161, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))"
    },
    {
-    "id": "bb6a6ca904",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 577,
-    "before": ".typed(CarddemoCommarea.class, 160, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))",
-    "after": ".typed(CarddemoCommarea.class, 160, (dto, area) -> in_CarddemoCommarea(dto, area, 1), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))"
-   },
-   {
-    "id": "f6a417a1c8",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 577,
-    "before": ".typed(CarddemoCommarea.class, 160, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))",
-    "after": ".typed(CarddemoCommarea.class, 160, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 1))"
-   },
-   {
     "id": "495ecf18b1",
     "op": "DEL",
     "file": "service/Cosgn00cService.java",
@@ -4564,62 +4137,6 @@
     "line": 601,
     "before": "region.run(task, \"COSGN00C\", this::runTask);",
     "after": "region.run(task, \"XOSGN00C\", this::runTask);"
-   },
-   {
-    "id": "bada61ef37",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 615,
-    "before": "CicsTask task = region.linked(\"COSGN00C\", request);",
-    "after": "CicsTask task = region.linked(\"XOSGN00C\", request);"
-   },
-   {
-    "id": "22bad1cdc3",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 616,
-    "before": "region.run(task, \"COSGN00C\", this::runTask);",
-    "after": "region.run(task, \"XOSGN00C\", this::runTask);"
-   },
-   {
-    "id": "463abbadc7",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 622,
-    "before": "CicsTask task = region.linked(\"COSGN00C\", request, area);",
-    "after": "CicsTask task = region.linked(\"XOSGN00C\", request, area);"
-   },
-   {
-    "id": "d3c71e8d2b",
-    "op": "LIT",
-    "file": "service/Cosgn00cService.java",
-    "line": 623,
-    "before": "region.run(task, \"COSGN00C\", this::runTask);",
-    "after": "region.run(task, \"XOSGN00C\", this::runTask);"
-   },
-   {
-    "id": "d87288934a",
-    "op": "DEL",
-    "file": "service/Cosgn00cService.java",
-    "line": 625,
-    "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-    "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */"
-   },
-   {
-    "id": "ac173d899a",
-    "op": "COR",
-    "file": "service/Cosgn00cService.java",
-    "line": 625,
-    "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-    "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;"
-   },
-   {
-    "id": "9127c8d232",
-    "op": "ROR",
-    "file": "service/Cosgn00cService.java",
-    "line": 625,
-    "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-    "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;"
    },
    {
     "id": "efe8bf1394",
@@ -5310,7 +4827,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "d272857838a4cf40efedc7aaa506706d7114a93a9e16c535b29797fdfbc49d71",
    "oracle": "52b6dc0d092d1d04ae6cc01a392924680f0aa34661d8655c8d2f300f8da77879",
-   "survivors": "9bbe41ac47e3fe87a853a17e07d1a8eb34337d6ed152dbafd8ec55ade0689d3c"
+   "survivors": "534e392a470c3fe4e2ae24c97cc5fef0facc9a4d0816676f685a7b6f0fb1a66f"
   },
   "components": {
    "generator": {
@@ -5356,6 +4873,14 @@
    "stale": [
     "case"
    ]
+  },
+  "siblings": {
+   "carddemo-signon-linked": {
+    "case": "51506855c0a1276f541f2bc6030042f95a60aa680c459936ba9a0ea34c9ac1da",
+    "ran": 533,
+    "killed": [],
+    "date": "2026-12-18"
+   }
   }
  }
 }

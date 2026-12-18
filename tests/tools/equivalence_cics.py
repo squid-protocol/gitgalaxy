@@ -844,16 +844,20 @@ def _link_item_bytes(source: str, bodies: list[str], copy_dirs: list[Path]) -> d
     return out
 
 
+# The PROGRAM-ID name may sit on the next line (COTRTLIC's does): skip that line's sequence area, never read it as the name.
+PROGRAM_ID_HEAD = r"^.{6} +PROGRAM-ID\.?(?:[ \t]+|[ \t]*\n.{6}[ \t]+)['\"]?"
+
+
 def as_load_module(source: str, name: str) -> str:
     """`source` with its PROGRAM-ID the load module name `name`: CICS LINKs a PROGRAM resource, whatever the
     PROGRAM-ID inside says (#9631: the health estate's HCP1BU01 is GenApp's LGUCUS01 by PROGRAM-ID)."""
-    return re.sub(r"(?im)^(.{6} +PROGRAM-ID\.?\s+['\"]?)[A-Z0-9#@$-]+", lambda m: m.group(1) + name, source, count=1)
+    return re.sub(rf"(?im)({PROGRAM_ID_HEAD})[A-Z0-9#@$-]+", lambda m: m.group(1) + name, source, count=1)
 
 
 def with_program_id(case: dict, source: Path) -> dict:
     """`case` with `program_id` set when the root program's PROGRAM-ID is not its load module name: the port's facade asks
     the region for its level by PROGRAM-ID (#11318)."""
-    found = re.search(r"(?im)^.{6} +PROGRAM-ID\.?\s+['\"]?([A-Z0-9#@$-]+)", source.read_text(encoding="latin-1"))
+    found = re.search(rf"(?im){PROGRAM_ID_HEAD}([A-Z0-9#@$-]+)", source.read_text(encoding="latin-1"))
     name = found.group(1).upper() if found else ""
     return {**case, "program_id": name} if name and name != case["program"].upper() else case
 

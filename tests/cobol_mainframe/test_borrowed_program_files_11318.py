@@ -155,3 +155,11 @@ def test_a_link_area_of_another_class_still_has_its_length(tmp_path):
     out = subprocess.run([str(jdk / "bin" / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
                           str(classes), "Main"], check=True, capture_output=True, encoding="utf-8").stdout  # fmt: skip
     assert out.split() == ["another-class=5", "own-class=5"]  # EIBCALEN is the LINK LENGTH either way
+
+
+def test_a_program_id_on_the_line_after_its_keyword_is_renamed_not_its_sequence_number():
+    """COTRTLIC writes `PROGRAM-ID.` and its name on the next line: the name is that line's, never its sequence area."""
+    source = "002500 PROGRAM-ID.\n002600     COTRTLIC.\n002700 DATE-WRITTEN.\n"
+    assert ec.as_load_module(source, "OTHER") == "002500 PROGRAM-ID.\n002600     OTHER.\n002700 DATE-WRITTEN.\n"
+    one_line = "000100 PROGRAM-ID. 'LGUCUS01'.\n"
+    assert ec.as_load_module(one_line, "HCP1BU01") == "000100 PROGRAM-ID. 'HCP1BU01'.\n"

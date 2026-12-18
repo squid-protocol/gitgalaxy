@@ -1,5 +1,5 @@
 {
- "commit": "0ef22c458",
+ "commit": "b6439b2a0",
  "components": {
   "capabilities": {
    "groups": [
@@ -727,7 +727,7 @@
      "closed": 11,
      "closed_caught": 1121,
      "closed_survived": 315,
-     "equivalent": 3285,
+     "equivalent": 4168,
      "l5": 11,
      "measured": 42,
      "mutants": 74313,
@@ -737,7 +737,7 @@
      "sampled": 14332,
      "sampled_pct": 19.3,
      "survived": 6250,
-     "unreachable": 272
+     "unreachable": 273
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
@@ -866,7 +866,7 @@
     "closed": 31,
     "closed_caught": 4368,
     "closed_survived": 4644,
-    "equivalent": 9279,
+    "equivalent": 10162,
     "l5": 31,
     "measured": 92,
     "mutants": 137790,
@@ -876,7 +876,7 @@
     "sampled": 39317,
     "sampled_pct": 28.5,
     "survived": 20126,
-    "unreachable": 1529
+    "unreachable": 1530
    }
   },
   "mutation": {
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-18T14:46:59Z",
+  "as_of": "2026-12-18T15:59:52Z",
   "core": {
-   "closed": 288,
-   "open": 20,
+   "closed": 289,
+   "open": 19,
    "total": 308
   },
   "core_last_window": {
-   "closed": 8,
-   "net_closed": -7,
+   "closed": 9,
+   "net_closed": -6,
    "opened": 15
   },
   "core_milestone": {
@@ -1559,7 +1559,7 @@
   },
   "title_counts": {
    "cics": {
-    "closed": 150,
+    "closed": 151,
     "total": 161
    },
    "cobol": {

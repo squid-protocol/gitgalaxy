@@ -6,15 +6,26 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 1078 | 5,201,523 | supported 75.6%, out of contract 0.3%, untested 24.1% |
+| calls | 1078 | 5,201,523 | supported 51.9%, partly supported 23.7%, out of contract 0.3%, untested 24.1% |
 | imports | 247 | 624,201 | supported 44.6%, untested 55.4% |
 
 ![typescript](typescript.svg)
 
 ## Next in the priority order
 
+- calls: #10711: CALL-TS-133, CALL-TS-134 (`call:attribute+in-callback`, `call:attribute`) (1.6% of its calls, score 0.089)
+- calls: #10709: CALL-TS-135, CALL-TS-136 (`call:name+in-callback`, `call:name+name-argument`) (1.5% of its calls, score 0.084)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+name-argument`, `call:chained+multiline`, `call:name+multiline+name-argument` and 2 more) (6.4% of its calls, score 0.028)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.003)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+name-argument`, `call:chained+multiline`, `call:name+multiline+name-argument` and 2 more) (6.4% of its calls, score 0.000)
+
+## Known gaps by uses
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:attribute+in-callback` | 359,198 | 83 | Partly supported | CALL-TS-033, CALL-TS-134 |
+| `call:name+in-callback` | 343,808 | 84 | Partly supported | CALL-TS-037, CALL-TS-135 |
+| `call:attribute` | 272,249 | 103 | Partly supported | CALL-TS-002, CALL-TS-008, CALL-TS-021, CALL-TS-133, IMP-TS-042, IMP-TS-050, IMP-TS-051, IMP-TS-059 |
+| `call:name+name-argument` | 257,184 | 93 | Partly supported | CALL-TS-032, CALL-TS-061, CALL-TS-062, CALL-TS-136 |
 
 ## Most-written untested shapes (most repositories first)
 

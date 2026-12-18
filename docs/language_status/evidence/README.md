@@ -25,7 +25,7 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [CBCUS01C](carddemo-readcust.md) | carddemo-readcust | batch | proven, unapproved |  | 7 | 5/5 / 21/22 | 63/74 / 63/70 | 0 | - |
 | [CBACT03C](carddemo-readxref.md) | carddemo-readxref | batch | proven, unapproved |  | 7 | 5/5 / 21/22 | 69/83 / 69/77 | 0 | - |
 | [CORPT00C](carddemo-report.md) | carddemo-report | cics | proven, unapproved |  | 30 | 10/10 / 52/59 | 59/87 / 59/60 | 0 | - |
-| [COSGN00C](carddemo-signon.md) | carddemo-signon | cics | proven, unapproved |  | 22 | 6/6 / 17/17 | 67/99 / 67/72 | 0 | - |
+| [COSGN00C](carddemo-signon.md) | carddemo-signon | cics | proven, unapproved |  | 26 | 6/6 / 17/17 | 67/99 / 67/72 | 0 | - |
 | [DFSORTST](carddemo-sort-combtran.md) | carddemo-sort-combtran | batch | proven, unapproved |  | 3 | 1/1 / 0/0 | - | 0 | - |
 | [DFSORTST](carddemo-sort-creastmt.md) | carddemo-sort-creastmt | batch | proven, unapproved |  | 1 | 1/1 / 0/0 | - | 0 | - |
 | [DFSORTST](carddemo-sort-creastmt-padded.md) | carddemo-sort-creastmt-padded | batch | proven, unapproved |  | 1 | 1/1 / 0/0 | - | 0 | - |

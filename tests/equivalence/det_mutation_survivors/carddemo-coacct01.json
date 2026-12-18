@@ -300,6 +300,23 @@
    ]
   },
   {
+   "id": "f323757a4c",
+   "op": "DEL",
+   "line": 543,
+   "before": "f213_WS_RESP_CD = 0L;",
+   "after": "/* f213_WS_RESP_CD = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-RESP-CD is set by READ ... RESP (COACCT01.cbl line 402) before every read of it (EVALUATE at 406, the move at 439), so its initial zero is never seen. Attacked with six inputs including a READ NOTFND fault and a second-READ IOERR on the real COBOL oracle: survived.",
+   "tried": [
+    "a-long-request",
+    "a-read-error-second",
+    "a-read-notfnd-fault",
+    "a-request-with-pf3",
+    "a-short-request",
+    "a-three-mixed"
+   ]
+  },
+  {
    "id": "60145f0c70",
    "op": "AOR",
    "line": 575,
@@ -384,6 +401,40 @@
    ]
   },
   {
+   "id": "82995408fc",
+   "op": "NEG",
+   "line": 584,
+   "before": "} else if (ca instanceof Cbstm03bLkM03bArea) {",
+   "after": "} else if (!(ca instanceof Cbstm03bLkM03bArea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored by the port (f266_EIBCALEN); COACCT01.cbl has an empty LINKAGE SECTION and never names EIBCALEN or DFHCOMMAREA, so the commarea type dispatch that sets it is never seen. Attacked with six inputs (requests, faults, PF3) on the real COBOL oracle: survived.",
+   "tried": [
+    "a-long-request",
+    "a-read-error-second",
+    "a-read-notfnd-fault",
+    "a-request-with-pf3",
+    "a-short-request",
+    "a-three-mixed"
+   ]
+  },
+  {
+   "id": "4d7b001572",
+   "op": "NEG",
+   "line": 586,
+   "before": "} else if (ca instanceof CoactupcWsThisProgcommarea) {",
+   "after": "} else if (!(ca instanceof CoactupcWsThisProgcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored by the port (f266_EIBCALEN); COACCT01.cbl has an empty LINKAGE SECTION and never names EIBCALEN or DFHCOMMAREA, so the commarea type dispatch that sets it is never seen. Attacked with six inputs (requests, faults, PF3) on the real COBOL oracle: survived.",
+   "tried": [
+    "a-long-request",
+    "a-read-error-second",
+    "a-read-notfnd-fault",
+    "a-request-with-pf3",
+    "a-short-request",
+    "a-three-mixed"
+   ]
+  },
+  {
    "id": "96f2eca4a6",
    "op": "DEL",
    "line": 587,
@@ -393,6 +444,23 @@
    "reason": "DEL at Java line 587: calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1ca1b8234a",
+   "op": "NEG",
+   "line": 588,
+   "before": "} else if (ca instanceof Copaua0cDfhcommarea) {",
+   "after": "} else if (!(ca instanceof Copaua0cDfhcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only stored by the port (f266_EIBCALEN); COACCT01.cbl has an empty LINKAGE SECTION and never names EIBCALEN or DFHCOMMAREA, so the commarea type dispatch that sets it is never seen. Attacked with six inputs (requests, faults, PF3) on the real COBOL oracle: survived.",
+   "tried": [
+    "a-long-request",
+    "a-read-error-second",
+    "a-read-notfnd-fault",
+    "a-request-with-pf3",
+    "a-short-request",
+    "a-three-mixed"
    ]
   },
   {
@@ -429,6 +497,23 @@
    "reason": "f37_MQ_APPL_REASON_CODE at line 916 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 919 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "60bc1a003d",
+   "op": "BDM",
+   "line": 925,
+   "before": "f26_MQ_MSG_COUNT = Cobol.zoned(f26_MQ_MSG_COUNT.add(t7), 9, 0, false, false, CS);",
+   "after": "f26_MQ_MSG_COUNT = Cobol.zoned(f26_MQ_MSG_COUNT.subtract(t7), 9, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "MQ-MSG-COUNT is written by one ADD 1 (COACCT01.cbl line 375) and never read or displayed, so a different sum is never seen. Attacked with a three-request input on the real COBOL oracle: survived.",
+   "tried": [
+    "a-long-request",
+    "a-read-error-second",
+    "a-read-notfnd-fault",
+    "a-request-with-pf3",
+    "a-short-request",
+    "a-three-mixed"
    ]
   },
   {

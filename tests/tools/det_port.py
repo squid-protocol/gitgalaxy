@@ -149,6 +149,20 @@ def _borrowed_estate(corpus: Path, work: Path) -> Path:
     return estate(mc.require_clone(entry), work / corpus.name)
 
 
+def _host_flavour(owner: Path, host: Path, scratch: Path) -> Path:
+    """#11321: a borrowed program names the runtime its own corpus's project has. When that project gained a generated
+    batch package (a utility job beside programs) and the host has none, the borrowed port would name adapters
+    (CobolFiles, Sysout) the host never builds: translate it against a view of the owner's project without them."""
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    if P.has_batch(owner) == P.has_batch(host):
+        return owner
+    view = scratch / f"{owner.parent.name}-host-flavour"
+    shutil.rmtree(view, ignore_errors=True)
+    shutil.copytree(owner / "src", view / "src", ignore=shutil.ignore_patterns("batch"))
+    return view
+
+
 def _lend_classes(project: Path, owner: Path, java: list[str], port: Path) -> None:
     """#11192: a borrowed program is translated on its own corpus's project (`owner`), so the entity, repository and
     DTO classes its Java names that the home `project` has not are part of the port, and theirs in turn. A class both
@@ -276,12 +290,15 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         x_corpus, x_source = away or (corpus, extra["program_source"])
         try:
             x_project = _borrowed_estate(x_corpus, scratch) if away else project
+            x_layout_project = x_project  # the engine's scan sits beside the owner's own project
+            if away:
+                x_project = _host_flavour(x_project, project, scratch)
             x_stub = _service_stub(x_project, extra["program"], x_source)  # #6839: an HLASM LINK target too
             x = P.translate(program_file(case, corpus, extra["program_source"]), dirs, x_stub, PKG,
                             P.estate_files(x_project), x_project, style, typed, groups,
                             effective_options(case, program=extra["program"]).layers,
                             strict_copy=bool(case.get("strict_copy")),
-                            layouts=engine_layouts(x_project, x_corpus, x_source),
+                            layouts=engine_layouts(x_layout_project, x_corpus, x_source),
                             **profile_kwargs(extra["program"]))  # fmt: skip
             if away:
                 _lend_classes(project, x_project, [x.java, *(c.java for c in getattr(x, "extra", []))], port)

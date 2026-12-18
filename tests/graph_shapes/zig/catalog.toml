@@ -400,10 +400,8 @@ id = "CALL-ZIG-021"
 kind = "call"
 title = "a builtin is not the function of the same name"
 shape = "call:builtin+in-function"
-status = "gap"
-issue = 10712
+status = "supported"
 expect = []
-observed = ["src/main.zig:go -> src/main.zig:intCast"]
 [case.files]
 "src/main.zig" = "fn intCast(a: u8) u8 {\n    return a;\n}\n\npub fn go(a: u32) u8 {\n    return @intCast(a);\n}\n"
 

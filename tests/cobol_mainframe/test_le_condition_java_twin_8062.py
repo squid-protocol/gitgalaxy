@@ -47,6 +47,14 @@ SCENARIOS = [
     *[[f"nofc-sev{s}"] for s in range(4)],
     ["mismatch"],
     ["nested", "h1=77"],
+    # nested conditions: a CEESGL inside a handler
+    ["signal", "g2=3", "h2=10"],
+    ["signal", "g2=2"],
+    ["signal", "g2=4", "h2=10"],
+    ["frames", "g3=1", "h1=10"],
+    ["frames", "g3=1", "h3=21", "h1=10"],
+    ["frames", "g3=2", "h3=30", "n3=2", "h1=10"],
+    ["signal", "g2=3", "g1=3", "h2=10"],
     *[["signal", f"h2={c}"] for c in ("60", "11", "33", "-1")],
     # promote (30 / 31 / 32): the new condition, the frames, the restart, the unhandled severity, the invalid forms
     ["frames", "h3=30", "n3=2", "h1=10"],
@@ -71,7 +79,7 @@ import java.util.*;
 public class Probe {
     static final Object A = new Object(), B = new Object();
     static Object[] live;
-    static final int[] answer = new int[8], second = new int[8], newmode = new int[8], calls = new int[8];
+    static final int[] nest = new int[8], answer = new int[8], second = new int[8], newmode = new int[8], calls = new int[8];
     static Ceecond le;
     static StringBuilder out;
 
@@ -82,7 +90,12 @@ public class Probe {
         return (c, t, rc, nc) -> {
             out.append(String.format("h%d preset=%d token=%s\n", id, rc[0], hex(t)));
             out.append("ctok=" + hex(c) + "\n");
-            int ans = (++calls[id] > 1 && second[id] != 0) ? second[id] : answer[id];
+            if (++calls[id] == 1 && nest[id] > 0) {
+                Storage nf = new Storage(12);
+                le.sgl(item(cond(nest[id] - 1, 60 + id)), item(nf));
+                out.append("nfc=" + hex(nf.bytes) + "\n");
+            }
+            int ans = (calls[id] > 1 && second[id] != 0) ? second[id] : answer[id];
             if (ans != 0) rc[0] = ans;
             if (newmode[id] > 0) { Storage u = cond(newmode[id] - 1, 40 + id); System.arraycopy(u.bytes, 0, nc, 0, 12); }
             if (newmode[id] < 0) { Storage u = cond(1, 40 + id); System.arraycopy(u.bytes, 0, nc, 0, 12); nc[5] = (byte) 0xC9; nc[6] = (byte) 0xC2; nc[7] = (byte) 0xD4; }
@@ -98,12 +111,13 @@ public class Probe {
     }
 
     static int run(String[] argv) {
-        Arrays.fill(answer, 0); Arrays.fill(second, 0); Arrays.fill(newmode, 0); Arrays.fill(calls, 0);
+        Arrays.fill(nest, 0); Arrays.fill(answer, 0); Arrays.fill(second, 0); Arrays.fill(newmode, 0); Arrays.fill(calls, 0);
         for (int i = 1; i < argv.length; i++) {
             int id = argv[i].charAt(1) - '0';
             String v = argv[i].substring(argv[i].indexOf('=') + 1);
             switch (argv[i].charAt(0)) {
                 case 'h': answer[id] = Integer.parseInt(v); break;
+                case 'g': nest[id] = v.charAt(0) - '0' + 1; break;
                 case 's': second[id] = Integer.parseInt(v); break;
                 default: newmode[id] = v.equals("i") ? -1 : v.charAt(0) - '0' + 1;
             }

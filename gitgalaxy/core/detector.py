@@ -16860,6 +16860,16 @@ class StructuralExtractor:
                         continue
                     if callee == own_dtor and callee_pos > 0 and safe_block[callee_pos - 1] == "~":
                         continue
+                    if (
+                        self.primary_lang_id == "zig"
+                        and callee != "import"
+                        and callee_pos > 0
+                        and safe_block[callee_pos - 1] == "@"
+                    ):
+                        # #10712: `@intCast(` is a compiler builtin, never the repo function `intCast`. It stays a
+                        # call (calls_out counts it), marked like a Rust macro so the resolver draws no edge.
+                        # `@import` keeps its plain qualifier: the import pass reads it.
+                        qualifier = _MACRO_QUALIFIER_PREFIX + qualifier
                     call_len = len(callee)
                     if track_arities and callee == "this" and not qualifier and name[:1].isupper():
                         # #3772: `this(...)` chains to a sibling constructor, which is named like the unit

@@ -180,3 +180,16 @@ def test_the_cell_card_names_what_was_counted(extra, noun):
     rows = dict(card.rows)
     assert rows["Parser sample"].startswith(f"3 {noun} the parser saw")
     assert rows["Caution"].startswith(f"under {fvc.SMALL_N} parser {noun}")
+
+
+def test_the_traced_swift_and_ruby_surpluses_are_the_engines_deliberate_forms():
+    """The Swift 0.49 and Ruby 0.933 cells (docs/family_oracle_readings.md): the engine counts `extension X` and
+    `class << self`, the oracle does not. If either side changes, update that page."""
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    swift = LANGUAGE_DEFINITIONS["swift"]["rules"]["class_start"]
+    ruby = LANGUAGE_DEFINITIONS["ruby"]["rules"]["class_start"]
+    assert swift.search("extension Array {\n}")
+    assert ruby.search("  class << self\n")
+    assert fod.count_declarations("extension Array { func h() {} }", "swift") == 0
+    assert fod.count_declarations("class << self\nend\n", "ruby") == 0

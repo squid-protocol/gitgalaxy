@@ -72,6 +72,29 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     "ruby": frozenset({"class", "module"}),
     "scala": frozenset({"class_definition", "object_definition", "trait_definition", "enum_definition"}),
     "dart": frozenset({"class_definition", "enum_declaration", "mixin_declaration"}),
+    # Objective-C: `@interface` / `@protocol` declare a type; `@implementation` fills one in and is not counted (like a Swift
+    # extension). The C `struct` / `enum` readings are shared with C (a body is required).
+    "objective-c": frozenset({"class_interface", "protocol_declaration", "struct_specifier", "enum_specifier"}),
+    "solidity": frozenset(
+        {
+            "contract_declaration",
+            "interface_declaration",
+            "library_declaration",
+            "struct_declaration",
+            "enum_declaration",
+        }
+    ),
+    "powershell": frozenset({"class_statement", "enum_statement"}),
+    # Julia: a `module` is a namespace, not a type
+    "julia": frozenset({"struct_definition", "abstract_definition", "primitive_definition"}),
+}
+# Languages with a declaration reading but no full `family_oracle_ts` Spec (the common families are not scored for them):
+# (file suffixes, tree-sitter grammar name). `.h` is left out of Objective-C: the scan routes it to C or C++ as often.
+EXTRA_PARSERS: dict[str, tuple[tuple[str, ...], str]] = {
+    "objective-c": ((".m", ".mm"), "objc"),
+    "solidity": ((".sol",), "solidity"),
+    "powershell": ((".ps1", ".psm1"), "powershell"),
+    "julia": ((".jl",), "julia"),
 }
 LANGUAGES = ("python", *NODE_TYPES)
 # Lua has a `class_start` rule but no declaration form: a table assigned to a name is a naming habit, not a grammar node
@@ -122,6 +145,12 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
         }
     ),
     "lua": frozenset({"function_declaration"}),
+    "objective-c": frozenset({"function_definition", "method_definition"}),
+    "solidity": frozenset({"function_definition", "constructor_definition", "modifier_definition"}),
+    "powershell": frozenset({"function_statement", "class_method_definition"}),
+    "julia": frozenset(
+        {"function_definition", "assignment"}
+    ),  # `f(x) = ...` is an assignment whose left side is a call
 }
 
 
@@ -141,7 +170,7 @@ def _dart_signature_has_body(node) -> bool:
 def _declares(node, lang: str) -> bool:
     if not node.is_named or node.type not in NODE_TYPES[lang]:
         return False
-    if lang in ("c", "cpp"):
+    if lang in ("c", "cpp") or (lang == "objective-c" and node.type in _C_TYPES):
         if node.child_by_field_name("body") is None:  # a forward declaration or a type use
             return False
         if node.child_by_field_name("name") is not None:
@@ -149,6 +178,10 @@ def _declares(node, lang: str) -> bool:
         return node.parent is not None and node.parent.type == "type_definition"  # `typedef struct {...} Name;`
     if lang in ("javascript", "typescript") and node.type == "class":
         return node.child_by_field_name("name") is not None
+    if (
+        lang == "objective-c" and node.type == "class_interface"
+    ):  # `@interface A (Cat)` extends a type declared elsewhere
+        return node.child_by_field_name("category") is None
     if lang == "swift" and node.type == "class_declaration":  # `extension Foo {}` names an existing type: no new type
         name = node.child_by_field_name("name")
         return name is not None and name.type == "type_identifier"
@@ -165,8 +198,11 @@ def _opens_a_function(node, lang: str) -> bool:
         return node.child_by_field_name("name") is not None or bool(family_oracle_ts._assigned_name(node)[0])
     if lang == "dart":
         return _dart_signature_has_body(node)
-    if lang in ("lua", "ruby"):  # the body is the node itself (`def f; end` has no `body` field when empty)
-        return True
+    if lang == "julia" and node.type == "assignment":  # the short form: only `name(args) = body` declares a function
+        left = node.named_children[0] if node.named_children else None
+        return left is not None and left.type == "call_expression"
+    if lang in ("lua", "ruby", "objective-c", "powershell", "julia"):
+        return True  # the node is the definition (`def f; end` has no `body` field when empty; these have no bodiless form)
     if lang == "kotlin":  # the grammar has no `body` field
         opener = "function_body" if node.type == "function_declaration" else "{"
         return any(c.type == opener for c in node.children)
@@ -174,7 +210,7 @@ def _opens_a_function(node, lang: str) -> bool:
 
 
 def exts(lang: str) -> tuple[str, ...]:
-    return fo.get_oracle(lang).exts
+    return EXTRA_PARSERS[lang][0] if lang in EXTRA_PARSERS else fo.get_oracle(lang).exts
 
 
 def count_declarations(text: str, lang: str, path: str = "", family: str = FAMILY) -> int:
@@ -184,7 +220,10 @@ def count_declarations(text: str, lang: str, path: str = "", family: str = FAMIL
         kinds = ast.ClassDef if family == FAMILY else (ast.FunctionDef, ast.AsyncFunctionDef)
         return sum(isinstance(n, kinds) for n in ast.walk(ast.parse(text)))
     counts = _declares if family == FAMILY else _opens_a_function
-    ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
+    if lang in EXTRA_PARSERS:
+        ts_name = EXTRA_PARSERS[lang][1]
+    else:
+        ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
     root = family_oracle_ts.get_parser(ts_name).parse(text.encode("utf-8", "surrogateescape")).root_node
     total = 0
     stack = [root]

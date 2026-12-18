@@ -61,6 +61,18 @@ CASES = [
     ("scala", "type T = Int\nval o = new A {}\ndef f() = 1", 0),
     ("dart", "class A {}\nabstract class B {}\nenum E { x }\nmixin M {}", 4),
     ("dart", "extension X on A {}\ntypedef F = void Function();\nvar a = A();", 0),
+    ("objective-c", "@interface A : NSObject\n@end\n@protocol P\n@end\nstruct S { int a; };\nenum E { X };", 4),
+    (
+        "objective-c",
+        "@interface A (Cat)\n@end\n@class B;\n@protocol Q;\n@implementation C\n@end\nstruct F;\nenum G x;",
+        0,
+    ),
+    ("solidity", "contract C {}\ninterface I {}\nlibrary L {}\nstruct S { uint a; }\nenum E { A }", 5),
+    ("solidity", "contract D { function f() public {} }\nusing L for uint;\nerror Bad();", 1),
+    ("powershell", "class A { [int] $x }\nenum E { X }", 2),
+    ("powershell", "function g { }\n$s = { 1 }\n# class Z {}", 0),
+    ("julia", "struct S end\nmutable struct M end\nabstract type T end\nprimitive type P 8 end", 4),
+    ("julia", "module X end\nconst A = Int\nfunction f() end", 0),
     ("python", "class A:\n    class B: pass\ndef f():\n    class C: pass\n", 3),
     ("python", "x = 'class Z:'\n# class Y:\nT = type('T', (), {})\n", 0),
 ]
@@ -86,7 +98,7 @@ def test_lua_has_a_func_start_reading_but_no_class_start_one():
 
 def test_every_language_of_the_slice_is_covered_and_swept():
     assert {c[0] for c in CASES} == set(fod.LANGUAGES)
-    assert set(fod.LANGUAGES) <= set(sweep.languages())
+    assert set(fod.LANGUAGES) <= set(sweep.languages()) | set(fod.EXTRA_PARSERS)
 
 
 def _db(tmp_path, rows):

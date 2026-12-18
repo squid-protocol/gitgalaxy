@@ -1154,6 +1154,30 @@
     "status": "ok"
    }
   },
+  "julia": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 30,
+    "n_oracle": 29,
+    "pinned": true,
+    "precision": 0.967,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 30,
+    "n_family": 960,
+    "n_oracle": 977,
+    "pinned": true,
+    "precision": 0.991,
+    "recall": 0.973,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "kotlin": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -1451,6 +1475,30 @@
     "status": "ok"
    }
   },
+  "objective-c": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 35,
+    "n_family": 88,
+    "n_oracle": 24,
+    "pinned": true,
+    "precision": 0.273,
+    "recall": 1.0,
+    "status": "over-counts",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 35,
+    "n_family": 657,
+    "n_oracle": 528,
+    "pinned": true,
+    "precision": 0.804,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "php": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -1613,6 +1661,30 @@
     "precision": 0.923,
     "recall": 1.0,
     "status": "ok"
+   }
+  },
+  "powershell": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 112,
+    "n_family": 33,
+    "n_oracle": 33,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 112,
+    "n_family": 493,
+    "n_oracle": 490,
+    "pinned": true,
+    "precision": 0.994,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    }
   },
   "python": {
@@ -2471,6 +2543,30 @@
     "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
+   }
+  },
+  "solidity": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 28,
+    "n_family": 28,
+    "n_oracle": 41,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.683,
+    "status": "misses",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 28,
+    "n_family": 402,
+    "n_oracle": 340,
+    "pinned": true,
+    "precision": 0.846,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    }
   },
   "swift": {

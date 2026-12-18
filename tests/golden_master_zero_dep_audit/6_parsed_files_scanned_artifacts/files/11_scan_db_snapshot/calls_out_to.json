@@ -209502,7 +209502,6 @@
           "L13.5",
           "fail",
           "memq",
-          "arity-wrapper-apply",
           "fx+",
           "constant",
           "immediate",
@@ -209819,7 +209818,6 @@
           "constant-case",
           "cons*",
           "asm",
-          "code-top-link",
           "aop-cons*"
         ],
         "asm-size*@8537": [
@@ -210988,8 +210986,7 @@
           "safe-assert",
           "not",
           "memq",
-          "fv-type",
-          "fp"
+          "fv-type"
         ],
         "get-ret-fv@544": [
           "get-ptr-fv"
@@ -211576,7 +211573,6 @@
           "f",
           "cdr",
           "next",
-          "ur",
           "ur?",
           "make-tmp",
           "eq?",
@@ -212939,7 +212935,6 @@
           "cadr",
           "safe-assert",
           "memq",
-          "vector",
           "eq?",
           "null?",
           "f",
@@ -215896,7 +215891,6 @@
           "codec-info-tx",
           "iconv-info-encode-desc",
           "memq",
-          "none",
           "eqv?",
           "string-ref",
           "iconv-newline",
@@ -215915,7 +215909,6 @@
           "eqv?",
           "not",
           "memq",
-          "none",
           "format"
         ],
         "eof-err@1618": [
@@ -217329,7 +217322,6 @@
           "letrec-conversion",
           "deterministic-gensym",
           "make-let-values",
-          "void",
           "pair?",
           "null?",
           "cdr",
@@ -218092,7 +218084,6 @@
           "spec-type",
           "car",
           "generate-temporaries",
-          "x",
           "cons",
           "tmp",
           "list?",
@@ -218229,8 +218220,7 @@
           "pair?",
           "exact-integer?",
           "car",
-          "cdr",
-          "posix"
+          "cdr"
         ],
         "check-integer@66": [
           "integer?",

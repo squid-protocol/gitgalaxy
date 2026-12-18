@@ -7089,7 +7089,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   Pinned by `test_det_epscsmrd_holes_5106.py`: the det port and GnuCOBOL linked with ceecond.c and ggframes.c print the
   same lines for an unhandled signal (CEE069), CEE080, resume, a percolate to an earlier handler (last registered
   first), CEEHDLU, a percolate past every handler and result 21, with BINARY and COMP-5 results in both COMP-5 orders,
-  and both refuse an invalid code. Refused at translation, by name: a dynamic `CALL id`; an omitted condition token;
+  and both refuse an invalid code. Refused at translation, by name: a dynamic `CALL id` of CEEHDLR, CEESGL or CEE3SRP (a dynamic CALL of CEEHDLU, CEEMGET or CEEMRCE is lowered as the literal one is: `dyncall.targets` names it, `Gen.dynamic_call` re-dispatches it); an omitted condition token;
   `RETURNING`; a q_data argument that is not a 4-byte binary item; an item that is not the documented size; a handler whose USING is not (12, 4, 4, 12)
   bytes or whose result_code is not a 4-byte binary item (DISPLAY, COMP-3, alphanumeric and group items); a routine
   that is not a PROCEDURE-POINTER, or one used outside SET TO ENTRY / CEEHDLR / CEEHDLU; `SET TO ENTRY` of an
@@ -7131,7 +7131,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   `NEXT SENTENCE` in its paragraph, a CEE3SRP / CEESGL / `SERVICE` in the rest of its arm, a second point in the same
   statement, or a program with BLL cells; a `CEESGL` with a `RETURNING` or `ON EXCEPTION` phrase beside a label; an
   omitted resume_token. A resume to a point of an earlier frame
-  stays refused at runtime, and a dynamic call stays refused. GnuCOBOL has no `SERVICE LABEL`, so there is no oracle
+  stays refused at runtime, and a dynamic CEE3SRP stays refused (a dynamic CEEMRCE is lowered). GnuCOBOL has no `SERVICE LABEL`, so there is no oracle
   comparison: `test_le_resume_cursor_11114.py` compiles and runs the Java against IBM's text only, ASSUMED.
 - **CEESGL's q_data_token** (#11114, the Java only). Programming Reference, "CEESGL--Signal a condition": an optional
   32-bit data object placed in the ISI to reach a condition's qualifying data, read back by CEEGQDT; IBM's COBOL
@@ -7162,7 +7162,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **Harness link** (#11114). The three harness runners (batch `equivalence.py`, CICS `equivalence_cics.py`, CALL driver
   `equivalence_call.py`) link `le_conditions/ceecond.c` and `ggframes.c`, with `-ldl`, when the program or a program it
   CALLs holds a static `CALL 'CEEHDLR' / 'CEEHDLU' / 'CEESGL'` (`equivalence_common.le_condition_models`); a dynamic
-  `CALL id` is not matched and stays refused by name. ggframes.c interposes libcob's module enter / leave, so no other
+  `CALL id` is not matched (a case whose only registration is a dynamic CEEHDLU / CEEMGET / CEEMRCE is not linked: a remaining slice). ggframes.c interposes libcob's module enter / leave, so no other
   program gets it. The files are the evidence component `oracle:le-conditions`, used by a port that names `Ceecond` and
   by the CALL-interface cases. No proof rests on it yet: epscsmrd stays refused.
 - **Fix-up 60** (#11114). IBM, SA38-0682-50, Table 40: 60 "Fix up and resume ... only if the resume cursor has not been moved and only
@@ -7192,7 +7192,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   No burned program registers inside a handler; `test_le_condition_oracle_8062.py` pins the C model and
   `test_le_condition_java_twin_8062.py` the Java twin, row for row.
 - **Remaining slices.** A resume into an XML PARSE processing procedure after its parse has ended, a message longer than 80 characters (CEEMGET segments), CEEMSG,
-  dynamic calls of the services, fix-up (60) for a condition that allows it, ERRCOUNT, and the other conditions LE raises
+  a dynamic CALL of CEEHDLR / CEESGL / CEE3SRP (their lowering reads the literal CALL's text: det/bll.py's NUMVAL guard and SERVICE LABEL rewrite, program._le_token_pointers), linking the oracle model for a case whose only dynamic service is CEEHDLU / CEEMGET / CEEMRCE, fix-up (60) for a condition that allows it, ERRCOUNT, and the other conditions LE raises
   itself (for epscsmrd, IGZ 272 from a national conversion).
   Other epscsmrd holes, not LE: its two GETMAINs without INITIMG (X47: refused, IBM gives no default contents) and EPSCSMRI's
   ARITH(EXTEND) floating-point COMPUTEs (the four sole NUMVAL-C ones are modelled, ASSUMED, #11114: C6) and COMP-5

@@ -124,11 +124,15 @@ def test_the_companion_compiles_and_matches(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     cls = tmp_path / "cls"
-    subprocess.run(["javac", "-d", str(cls), *map(str, src.glob("*.java"))], check=True, capture_output=True)
-    run = subprocess.run(
-        ["java", "-cp", str(cls), "com.example.service.Main"], check=True, capture_output=True, text=True
+    subprocess.run(
+        ["javac", "-encoding", "UTF-8", "-d", str(cls), *map(str, src.glob("*.java"))], check=True, capture_output=True
     )
-    assert run.stdout.split() == ["CLOSED", "NOT_FOUND", "false"]
+    run = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(cls), "com.example.service.Main"],
+        check=True,
+        capture_output=True,
+    )
+    assert run.stdout.decode("utf-8").split() == ["CLOSED", "NOT_FOUND", "false"]
 
 
 def _translate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str) -> P.Result:

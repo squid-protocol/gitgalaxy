@@ -1,0 +1,30 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "health-hcp1bu01",
+  "entries": [
+    {
+      "unit": "WRITE-ERROR-MESSAGE",
+      "line": 192,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "G",
+      "reason": "`IF EIBCALEN > 0` is true never: WRITE-ERROR-MESSAGE has one PERFORM (line 133), inside `IF EIBCALEN IS EQUAL TO ZERO` (line 131), so EIBCALEN is 0 on every entry and the COMMAREA copy (lines 192-206) is skipped (the paragraph is followed by an ABEND)."
+    },
+    {
+      "unit": "WRITE-ERROR-MESSAGE",
+      "line": 193,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "G",
+      "reason": "Nested in `IF EIBCALEN > 0` (line 192), which no entry to WRITE-ERROR-MESSAGE satisfies: WRITE-ERROR-MESSAGE has its only PERFORM (line 133) under `IF EIBCALEN IS EQUAL TO ZERO` (line 131), so EIBCALEN is 0 on every entry, so neither outcome of the inner `IF EIBCALEN < 91` can run."
+    },
+    {
+      "unit": "WRITE-ERROR-MESSAGE",
+      "line": 193,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "G",
+      "reason": "Nested in `IF EIBCALEN > 0` (line 192), which no entry to WRITE-ERROR-MESSAGE satisfies: WRITE-ERROR-MESSAGE has its only PERFORM (line 133) under `IF EIBCALEN IS EQUAL TO ZERO` (line 131), so EIBCALEN is 0 on every entry, so neither outcome of the inner `IF EIBCALEN < 91` can run."
+    }
+  ]
+}

@@ -105,16 +105,20 @@ That snapshot predates #11192, which lifts HCPRESTW to L4.
 
 ## Not here
 
-* **HCP1BU01** (patient update): on the ladder with a borrowed member (owner ruling 2026-12-16, #11170; it still does not
+* **HCP1BU01** (patient update): L2 before #11318 (it ran only as HCPRESTW's LINK target), now with its own case
+  `health-hcp1bu01` (COMMAREA scenarios, #11318): 4 of 4 paragraphs and 5 of 8 branch outcomes taken, the other three
+  stated infeasible (family G, the error path's `IF EIBCALEN > 0` that only a zero EIBCALEN reaches; the solver confirms
+  all three), so the net branch bar is 5 of 5. It is on the ladder with a borrowed member (owner ruling 2026-12-16, #11170; it still does not
   build as published, because `LGCMAREA` is absent from the clone). The borrowing:
 
   | member | source repo | commit | path | licence | used by |
   |---|---|---|---|---|---|
-  | `LGCMAREA` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgcmarea.cpy` | EPL-2.0 (checked 2026-12-15) | case `health-hcprestw` (last `copy_dirs` entry, register X81); the translation survey of HCP1BU01 (register X85) |
-  | `LGUCDB01` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgucdb01.cbl` | EPL-2.0 | case `health-hcprestw` (register X81) |
-  | `LGUCVS01` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgucvs01.cbl` | EPL-2.0 | case `health-hcprestw` (register X81) |
-  | `LGSTSQ` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgstsq.cbl` | EPL-2.0 | case `health-hcprestw` (register X81) |
-  | `LGPOLICY` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgpolicy.cpy` | EPL-2.0 | case `health-hcprestw` (register X81) |
+  | `LGCMAREA` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgcmarea.cpy` | EPL-2.0 (checked 2026-12-15) | cases `health-hcprestw`, `health-hcp1bu01` (last `copy_dirs` entry, register X81); the translation survey of HCP1BU01 (register X85) |
+  | `LGUCDB01` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgucdb01.cbl` | EPL-2.0 | cases `health-hcprestw`, `health-hcp1bu01` (register X81) |
+  | `LGUCVS01` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgucvs01.cbl` | EPL-2.0 | cases `health-hcprestw`, `health-hcp1bu01` (register X81) |
+  | `LGSTSQ` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgstsq.cbl` | EPL-2.0 | cases `health-hcprestw`, `health-hcp1bu01` (register X81) |
+  | `LGPOLICY` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgpolicy.cpy` | EPL-2.0 | cases `health-hcprestw`, `health-hcp1bu01` (register X81) |
+  | `db2cre.jcl` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/cntl/db2cre.jcl` | EPL-2.0 | case `health-hcp1bu01` (`db2.ddl` and `db2.seed`, register X81) |
 
   They are read from the sibling checkout at run time and never copied into this repo. Nothing else is borrowed
   (`test_borrowed_copybook_9631.py`). With `LGCMAREA` the survey translates HCP1BU01 whole and the port compiles. The

@@ -43,6 +43,8 @@ REFUSED_BY_NAME = {
     # refused here is a CALL whose program name is a data item, which the port cannot tie to a registration. A
     # registration that never runs its handler would hide the handler's effect, so it is refused, never a silent
     # no-op and never a CEE000 the port invented.
+    # (#11114: an item holding only that name, VALUE once and no other mention, is no dynamic CALL: det/bll.alias_calls
+    # rewrites its CALLs to the literal before this is reached; what is refused here is any other item.)
     # the three LE services whose lowering needs the CALL's own text (det/bll.py rewrites a literal CALL 'CEE3SRP' with
     # its SERVICE LABEL and a literal CALL 'CEESGL' with the jump after it, and guards FUNCTION NUMVAL in a unit with a
     # literal CALL 'CEEHDLR'; program._le_token_pointers reads the token of a literal CEEHDLR): a dynamic CALL of one

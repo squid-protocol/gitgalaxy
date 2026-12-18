@@ -113,7 +113,20 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     ),
     "erlang": frozenset({"module_attribute", "behaviour_attribute", "record_decl"}),
     "perl": frozenset({"package_statement", "class_statement"}),
+    "apex": frozenset({"class_declaration", "interface_declaration", "enum_declaration"}),
+    # Crystal: a `lib` block (C bindings) and a `union` are not read; the grammar leaves them as call / ERROR nodes
+    "crystal": frozenset({"class_def", "struct_def", "module_def", "enum_def", "annotation_def"}),
+    # Fortran: a derived type, and the module / submodule that holds one (the file's container, as an OCaml module);
+    # an `interface` block names a generic procedure, not a type, and a `program` is a main program
+    "fortran": frozenset({"derived_type_definition", "module", "submodule"}),
+    # R: no declaration node; `setClass("A", ...)` and `A <- R6Class(...)` are calls, read by their target (_R_CLASS)
+    "r": frozenset({"call"}),
+    "matlab": frozenset({"class_definition"}),
+    # Nim: one `type` section holds many definitions, so each `primaryTypeDef` is read (an alias `A = int` has no body form)
+    "nim": frozenset({"primaryTypeDef"}),
 }
+_NIM_TYPE_BODIES = frozenset({"objectDecl", "enumDecl", "tupleDecl", "conceptDecl"})
+_R_CLASS = frozenset({"setClass", "setRefClass", "setClassUnion"})
 _ELIXIR_CLASS = frozenset({"defmodule", "defprotocol", "defimpl"})
 _ELIXIR_FUNC = frozenset({"def", "defp", "defmacro", "defmacrop", "defguard", "defguardp", "defdelegate"})
 # Languages with a declaration reading but no full `family_oracle_ts` Spec (the common families are not scored for them):
@@ -131,11 +144,19 @@ EXTRA_PARSERS: dict[str, tuple[tuple[str, ...], str]] = {
     "fsharp": ((".fs",), "fsharp"),
     "erlang": ((".erl",), "erlang"),
     "perl": ((".pm", ".pl", ".PL", ".t"), "perl"),
+    "apex": ((".cls",), "apex"),
+    "crystal": ((".cr",), "crystal"),
+    "fortran": ((".f90", ".f95", ".f03", ".f08", ".f", ".for", ".F90", ".F"), "fortran"),
+    "r": ((".r", ".R"), "r"),
+    "shell": ((".sh", ".bash"), "bash"),
+    "matlab": ((".m",), "matlab"),
+    "nim": ((".nim",), "nim"),
+    "tcl": ((".tcl",), "tcl"),
 }
 LANGUAGES = ("python", *NODE_TYPES)
 # Lua has a `class_start` rule but no declaration form: a table assigned to a name is a naming habit, not a grammar node
 # (#11122, stated absence of an oracle). It has a `func_start` oracle.
-FUNC_LANGUAGES = (*LANGUAGES, "lua")
+FUNC_LANGUAGES = (*LANGUAGES, "lua", "shell", "tcl")
 
 FUNC_FAMILY = "func_start"
 FUNC_COLUMN = "struct_func_start"
@@ -195,6 +216,16 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     "fsharp": frozenset({"function_or_value_defn", "method_or_prop_defn"}),
     "erlang": frozenset({"function_clause"}),  # the engine rule fires on every clause head
     "perl": frozenset({"subroutine_declaration_statement", "method_declaration_statement"}),
+    "apex": frozenset({"method_declaration", "constructor_declaration"}),
+    "crystal": frozenset({"method_def"}),  # an `abstract def` is its own node; a macro is not a function
+    "fortran": frozenset({"function", "subroutine"}),  # an interface body (inside `interface`) opens no body
+    "r": frozenset({"function_definition"}),  # counted only when bound to a name (see _opens_a_function)
+    "shell": frozenset({"function_definition"}),
+    "matlab": frozenset({"function_definition"}),  # an abstract method is a `function_signature`: no body, not read
+    "nim": frozenset(
+        {"routine"}
+    ),  # proc, func, method, iterator, template, macro, converter; read only with a `= body`
+    "tcl": frozenset({"procedure"}),  # a `proc`; oo::class `method` is an ordinary command and is not read
 }
 
 
@@ -245,9 +276,28 @@ def _zig_container(node):
     return None
 
 
+def _r_class_call(node) -> bool:
+    """`setClass("A", ...)` (a string name) or `A <- R6Class(...)` (bound to a name)."""
+    fn = node.child_by_field_name("function")
+    if fn is None:
+        return False
+    name = fn.text.decode("utf-8", "replace").rsplit("::", 1)[-1]
+    if name in _R_CLASS:
+        args = node.child_by_field_name("arguments")
+        first = next((a for a in args.named_children if a.type == "argument"), None) if args is not None else None
+        value = first.child_by_field_name("value") if first is not None else None
+        return value is not None and value.type == "string"
+    parent = node.parent
+    return name == "R6Class" and parent is not None and parent.type == "binary_operator"
+
+
 def _declares(node, lang: str) -> bool:
     if not node.is_named or node.type not in NODE_TYPES[lang]:
         return False
+    if lang == "r":
+        return _r_class_call(node)
+    if lang == "nim":
+        return any(c.type in _NIM_TYPE_BODIES for c in node.named_children)
     if lang == "elixir":
         return _call_target(node) in _ELIXIR_CLASS
     if lang == "zig":
@@ -310,6 +360,22 @@ def _opens_a_function(node, lang: str) -> bool:
             return any(c.type == "function_declaration_left" for c in node.named_children)
         return True
     if lang == "perl":
+        return node.child_by_field_name("body") is not None
+    if lang == "fortran":
+        return node.parent is None or node.parent.type != "interface"
+    if lang == "r":  # `f <- function(x) ...`, `f = function ...`; an anonymous argument is a closure
+        parent = node.parent
+        if parent is None or parent.type != "binary_operator":
+            return False
+        names = [parent.child_by_field_name(k) for k in ("lhs", "rhs")]
+        return any(n is not None and n.type in ("identifier", "string") for n in names if n is not node)
+    if lang == "nim":  # a forward declaration or an `{.importc.}` prototype has no `= body` block
+        return any(c.type == "block" for c in node.named_children)
+    if lang in ("matlab", "tcl"):
+        return True
+    if lang == "crystal":
+        return True  # an `abstract def` is a different node type: every method_def has a body
+    if lang in ("apex", "shell"):
         return node.child_by_field_name("body") is not None
     if lang == "erlang":
         return True

@@ -116,5 +116,5 @@ structural ones.
 Per language, about 200 call sites drawn at random from pool repositories, hand-labelled by a reader who has not seen
 the classifier's answer; report per-kind precision and recall and the `other` share per language, and commit the sheet.
 The draw, the blind labelling and the sheet are not done; this spec is what the reader labels against. The grammar pack
-version is recorded in `tests/graph_shapes/README.md` (tree-sitter-language-pack 1.21.0); pinning it together with the
-miner commit is a separate checklist line.
+version is pinned in `call_kind.GRAMMAR_PACK` (1.29.0) and checked by a test, so the audit sheet is read against the same
+grammar the classifier ran on.

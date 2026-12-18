@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1681,6 +1681,42 @@
    ]
   },
   {
+   "id": "0d47ae1513",
+   "op": "CON",
+   "line": 361,
+   "before": "Cobol.putBinary(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false), f78_NUMBER_OF_NULLS);",
+   "after": "Cobol.putBinary(Field.binary(s_NUMBER_OF_NULLS, 0, 9, 0, true, false), f78_NUMBER_OF_NULLS);",
+   "verdict": "equivalent",
+   "reason": "Cobol.putBinary writes the raw long into the field's bytes and reads only its length: PIC S9(08) and S9(09) BINARY are both 4 bytes, so pack_f78_NUMBER_OF_NULLS writes the same bytes. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
+   "id": "14226e880f",
+   "op": "CON",
+   "line": 361,
+   "before": "Cobol.putBinary(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false), f78_NUMBER_OF_NULLS);",
+   "after": "Cobol.putBinary(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 1, true, false), f78_NUMBER_OF_NULLS);",
+   "verdict": "equivalent",
+   "reason": "Cobol.putBinary writes the raw long into the field's bytes and reads only its length: scale 1 on pack_f78_NUMBER_OF_NULLS's putBinary field changes nothing written. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
+   "id": "70a63fc4a9",
+   "op": "DEL",
+   "line": 361,
+   "before": "Cobol.putBinary(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false), f78_NUMBER_OF_NULLS);",
+   "after": "/* Cobol.putBinary(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false), f78_NUMBER_OF_NULLS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f78_NUMBER_OF_NULLS's putBinary removed: MOVE ZEROES TO NUMBER-OF-NULLS just set the cached 0, and its bytes still hold the zero image (only the tally writes them, later). NUMBER-OF-NULLS is always 0: no byte of WEB-PATH is X'00' (URI-PATH starts as spaces and takes the URIMAP's PATH, whose characters IBM's URIMAP PATH attribute rules exclude X'00' from; DOT, ADR and SLASH are constants). 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
    "id": "9072433948",
    "op": "DEL",
    "line": 361,
@@ -1694,6 +1730,30 @@
     "hex-nolink-sdr",
     "zc01-delete-with-zc02-installed",
     "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "5480e99cc9",
+   "op": "CON",
+   "line": 362,
+   "before": "return Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false);",
+   "after": "return Field.binary(s_NUMBER_OF_NULLS, 0, 8, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "the INSPECT TALLYING receiver NUMBER-OF-NULLS given scale 1: the tally adds 0 to 0, which reads back 0 at any scale. NUMBER-OF-NULLS is always 0: no byte of WEB-PATH is X'00' (URI-PATH starts as spaces and takes the URIMAP's PATH, whose characters IBM's URIMAP PATH attribute rules exclude X'00' from; DOT, ADR and SLASH are constants). 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
+   "id": "b8dbff2f12",
+   "op": "CON",
+   "line": 362,
+   "before": "return Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false);",
+   "after": "return Field.binary(s_NUMBER_OF_NULLS, 0, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "the INSPECT TALLYING receiver NUMBER-OF-NULLS widened to 9 digits: a tally of at most 512 never meets the 8-digit limit. NUMBER-OF-NULLS is always 0: no byte of WEB-PATH is X'00' (URI-PATH starts as spaces and takes the URIMAP's PATH, whose characters IBM's URIMAP PATH attribute rules exclude X'00' from; DOT, ADR and SLASH are constants). 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
    ]
   },
   {
@@ -1777,6 +1837,42 @@
    ]
   },
   {
+   "id": "1c4cf93bad",
+   "op": "CON",
+   "line": 367,
+   "before": "f78_NUMBER_OF_NULLS = Cobol.num(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false), CS).longValue();",
+   "after": "f78_NUMBER_OF_NULLS = Cobol.num(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 1, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "unpack_f78_NUMBER_OF_NULLS read at scale 1: it reads 0 as 0. NUMBER-OF-NULLS is always 0: no byte of WEB-PATH is X'00' (URI-PATH starts as spaces and takes the URIMAP's PATH, whose characters IBM's URIMAP PATH attribute rules exclude X'00' from; DOT, ADR and SLASH are constants). 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
+   "id": "2361811a83",
+   "op": "DEL",
+   "line": 367,
+   "before": "f78_NUMBER_OF_NULLS = Cobol.num(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false), CS).longValue();",
+   "after": "/* f78_NUMBER_OF_NULLS = Cobol.num(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f78_NUMBER_OF_NULLS's body removed: the cached value stays the 0 that MOVE ZEROES set, the tally's result. NUMBER-OF-NULLS is always 0: no byte of WEB-PATH is X'00' (URI-PATH starts as spaces and takes the URIMAP's PATH, whose characters IBM's URIMAP PATH attribute rules exclude X'00' from; DOT, ADR and SLASH are constants). 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
+   "id": "af2fe666a5",
+   "op": "CON",
+   "line": 367,
+   "before": "f78_NUMBER_OF_NULLS = Cobol.num(Field.binary(s_NUMBER_OF_NULLS, 0, 8, 0, true, false), CS).longValue();",
+   "after": "f78_NUMBER_OF_NULLS = Cobol.num(Field.binary(s_NUMBER_OF_NULLS, 0, 9, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "unpack_f78_NUMBER_OF_NULLS read as 9 digits: the value read, at most 512, is the same. NUMBER-OF-NULLS is always 0: no byte of WEB-PATH is X'00' (URI-PATH starts as spaces and takes the URIMAP's PATH, whose characters IBM's URIMAP PATH attribute rules exclude X'00' from; DOT, ADR and SLASH are constants). 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
    "id": "0ce2853417",
    "op": "ROR",
    "line": 368,
@@ -1822,6 +1918,54 @@
    "reason": "caBack is a no-op runnable as ZECS003 uses no caller commarea in these scenarios."
   },
   {
+   "id": "1710291b35",
+   "op": "DEL",
+   "line": 372,
+   "before": "Cobol.putBinary(Field.binary(s_NUMBER_OF_SPACES, 0, 8, 0, true, false), f77_NUMBER_OF_SPACES);",
+   "after": "/* Cobol.putBinary(Field.binary(s_NUMBER_OF_SPACES, 0, 8, 0, true, false), f77_NUMBER_OF_SPACES); */",
+   "verdict": "equivalent",
+   "reason": "pack_f77_NUMBER_OF_SPACES's putBinary removed: its bytes still hold the zero image, equal to the cached 0. NUMBER-OF-SPACES is 0 on entry (VALUE ZERO in initialState and a zero image, written nowhere else) since 7200 runs once per task. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
+   "id": "63062841c6",
+   "op": "CON",
+   "line": 372,
+   "before": "Cobol.putBinary(Field.binary(s_NUMBER_OF_SPACES, 0, 8, 0, true, false), f77_NUMBER_OF_SPACES);",
+   "after": "Cobol.putBinary(Field.binary(s_NUMBER_OF_SPACES, 0, 8, 1, true, false), f77_NUMBER_OF_SPACES);",
+   "verdict": "equivalent",
+   "reason": "Cobol.putBinary writes the raw long into the field's bytes and reads only its length: scale 1 on pack_f77_NUMBER_OF_SPACES's putBinary field changes nothing written. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
+   "id": "a9ee076337",
+   "op": "CON",
+   "line": 372,
+   "before": "Cobol.putBinary(Field.binary(s_NUMBER_OF_SPACES, 0, 8, 0, true, false), f77_NUMBER_OF_SPACES);",
+   "after": "Cobol.putBinary(Field.binary(s_NUMBER_OF_SPACES, 0, 9, 0, true, false), f77_NUMBER_OF_SPACES);",
+   "verdict": "equivalent",
+   "reason": "Cobol.putBinary writes the raw long into the field's bytes and reads only its length: PIC S9(08) and S9(09) BINARY are both 4 bytes, so pack_f77_NUMBER_OF_SPACES writes the same bytes. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
+   "id": "5e99f9cee5",
+   "op": "CON",
+   "line": 373,
+   "before": "return Field.binary(s_NUMBER_OF_SPACES, 0, 8, 0, true, false);",
+   "after": "return Field.binary(s_NUMBER_OF_SPACES, 0, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "the INSPECT TALLYING receiver NUMBER-OF-SPACES widened to 9 digits: a tally of at most 512 never meets the 8-digit limit. NUMBER-OF-SPACES is 0 on entry (VALUE ZERO in initialState and a zero image, written nowhere else) since 7200 runs once per task. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
    "id": "b6c823208e",
    "op": "LIT",
    "line": 374,
@@ -1829,6 +1973,18 @@
    "after": "@SuppressWarnings(\"Xnchecked\")",
    "verdict": "equivalent",
    "reason": "Compiler annotation string mutation has no runtime effect."
+  },
+  {
+   "id": "0340b7bb8b",
+   "op": "CON",
+   "line": 378,
+   "before": "f77_NUMBER_OF_SPACES = Cobol.num(Field.binary(s_NUMBER_OF_SPACES, 0, 8, 0, true, false), CS).longValue();",
+   "after": "f77_NUMBER_OF_SPACES = Cobol.num(Field.binary(s_NUMBER_OF_SPACES, 0, 9, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "unpack_f77_NUMBER_OF_SPACES read as 9 digits: the value read, at most 512, is the same. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
   },
   {
    "id": "4db01dea51",
@@ -2460,15 +2616,6 @@
    "reason": "Initial state arraycopy is overwritten or unreferenced before any read."
   },
   {
-   "id": "39eaca6495",
-   "op": "DEL",
-   "line": 520,
-   "before": "System.arraycopy(IMAGE_s_WEB_PATH, 0, s_WEB_PATH.bytes, 0, IMAGE_s_WEB_PATH.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WEB_PATH, 0, s_WEB_PATH.bytes, 0, IMAGE_s_WEB_PATH.length); */",
-   "verdict": "equivalent",
-   "reason": "Initial state arraycopy is overwritten or unreferenced before any read."
-  },
-  {
    "id": "dcc3e993ff",
    "op": "DEL",
    "line": 521,
@@ -2629,6 +2776,18 @@
    "after": "f47_TD_MESSAGE = \"X                                                                                         \";",
    "verdict": "equivalent",
    "reason": "Initial working-storage field value in initialState() for an unreferenced variable or one overwritten before read."
+  },
+  {
+   "id": "e25c505c2d",
+   "op": "DEL",
+   "line": 548,
+   "before": "f78_NUMBER_OF_NULLS = 0L;",
+   "after": "/* f78_NUMBER_OF_NULLS = 0L; */",
+   "verdict": "equivalent",
+   "reason": "NUMBER-OF-NULLS's initial cached 0 removed: 7200's MOVE ZEROES sets it before its only reads, the tally and SUBTRACT in 7200. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
   },
   {
    "id": "2c6dcabfa7",
@@ -3649,6 +3808,18 @@
    "reason": "perform(19, 21) vs perform(19, 20); 8000-EXIT immediately returns."
   },
   {
+   "id": "4ff8b2dcf9",
+   "op": "DEL",
+   "line": 941,
+   "before": "f78_NUMBER_OF_NULLS = 0L;",
+   "after": "/* f78_NUMBER_OF_NULLS = 0L; */",
+   "verdict": "equivalent",
+   "reason": "MOVE ZEROES TO NUMBER-OF-NULLS in 7200 removed: the cached value is still the initial 0, since 7200 runs once per task and nothing else writes it. NUMBER-OF-NULLS is always 0: no byte of WEB-PATH is X'00' (URI-PATH starts as spaces and takes the URIMAP's PATH, whose characters IBM's URIMAP PATH attribute rules exclude X'00' from; DOT, ADR and SLASH are constants). 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
+  },
+  {
    "id": "8f80ba36ca",
    "op": "CON",
    "line": 945,
@@ -3665,6 +3836,18 @@
    "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(doc12.resp2()), false, CS); */",
    "verdict": "equivalent",
    "reason": "Dead store write to f156_EIBRESP2; EIBRESP2 is never read anywhere in ZECS003."
+  },
+  {
+   "id": "c82013e59e",
+   "op": "DEL",
+   "line": 957,
+   "before": "unpack_f78_NUMBER_OF_NULLS();",
+   "after": "/* unpack_f78_NUMBER_OF_NULLS(); */",
+   "verdict": "equivalent",
+   "reason": "the call to unpack_f78_NUMBER_OF_NULLS after the tally removed: the cached value stays the 0 MOVE ZEROES set, the tally's result. NUMBER-OF-NULLS is always 0: no byte of WEB-PATH is X'00' (URI-PATH starts as spaces and takes the URIMAP's PATH, whose characters IBM's URIMAP PATH attribute rules exclude X'00' from; DOT, ADR and SLASH are constants). 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
+   "tried": [
+    "replicate-again"
+   ]
   },
   {
    "id": "17949be160",

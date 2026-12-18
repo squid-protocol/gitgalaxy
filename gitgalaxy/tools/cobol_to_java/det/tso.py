@@ -31,10 +31,16 @@ from dataclasses import dataclass
 from .dfsort import Refused
 
 _NAME = r"[A-Za-z0-9@#$]{1,8}"
+# An install-time placeholder a sample's JCL asks the installer to replace (CBSA BANKDATA: "Change @DB2_SUBSYSTEM@ to
+# DBCG"). Accepted for the SSID only, which is recorded and never compared; PROGRAM stays a real load module name.
+_SSID = rf"(?:{_NAME}|@[A-Za-z][A-Za-z0-9_]*@)"
 _KEY = re.compile(r"\s*([A-Za-z]+)\s*(?:\(\s*(.*?)\s*\))?(?=\s|$)", re.DOTALL)
-_PARMS = re.compile(r"\bPARMS\s*\(\s*'((?:[^']|'')*)'\s*\)", re.IGNORECASE)
+_PARMS = re.compile(r"\bPARMS?\s*\(\s*'((?:[^']|'')*)'\s*\)", re.IGNORECASE)
 _QUOTED = re.compile(r"'(?:[^']|'')*'")
-_ALLOWED = {"PROGRAM": "PROGRAM", "PROG": "PROGRAM", "PLAN": "PLAN", "LIB": "LIB", "PARMS": "PARMS"}
+_ALLOWED = {"PROGRAM": "PROGRAM", "PROG": "PROGRAM", "PLAN": "PLAN", "LIB": "LIB", "PARMS": "PARMS", "PARM": "PARMS"}
+# `PARM` is PARMS abbreviated: IBM Db2 13 Application Programming and SQL Guide writes `RUN PROGRAM(DSNTIAUL)
+# PLAN(DSNTIBD1) PARM('SQL')` and `RUN PROGRAM(DSNTIAD) PLAN(DSNTIA!!) PARM('RC0')`; the Command Reference says some
+# keyword abbreviations are supported and does not list them, so only the one IBM's own examples use is read.
 _OTHER = "a TSO / DSN subcommand the oracle has no model of"
 _NOT_MODELLED = "the oracle has no Db2 catalog, and IBM does not say how a later RUN of the plan fails (Messages book)"
 # verb -> the IBM text that is cited and the text that is missing (Db2 13 for z/OS Command Reference, 2026-11-09).
@@ -113,7 +119,7 @@ def parse(systsin: str) -> Run:
             if seen_dsn:
                 raise Refused("a second DSN command")
             seen_dsn = True
-            m = re.fullmatch(rf"\A\s*SYSTEM\s*\(\s*({_NAME})\s*\)\s*", rest, re.IGNORECASE)
+            m = re.fullmatch(rf"\A\s*SYSTEM\s*\(\s*({_SSID})\s*\)\s*", rest, re.IGNORECASE)
             if rest.strip() and not m:
                 raise Refused(f"the DSN operand {rest.strip()[:20]!r} ({_OTHER})")
             ssid = m.group(1).upper() if m else None

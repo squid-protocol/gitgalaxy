@@ -16,6 +16,22 @@ import family_oracle_sweep as sweep  # noqa: E402
 
 # (language, source, functions). Each zero row is an exclusion the reading states.
 CASES = [
+    ("matlab", "function y = top(a)\n  y = a;\nend\nfunction z = h(a)\n  z = a;\nend\n", 2),
+    (
+        "matlab",
+        "classdef A\n  methods (Abstract)\n    q(obj)\n  end\n  methods\n    function f(o)\n    end\n  end\nend\n",
+        1,
+    ),
+    ("matlab", "x = @(a) a + 1;\ny = x(2);\n% function g()\n", 0),
+    (
+        "nim",
+        "proc f(a: int): int = a\nfunc g(): int = 1\nmethod m(o: int) = discard\niterator it(): int = yield 1\n",
+        4,
+    ),
+    ("nim", "template t(x: untyped) = x\nmacro mm(x: untyped) = x\nconverter cv(x: int): string = $x\n", 3),
+    ("nim", "proc fwd(a: int): int\nproc q*(a: int) {.importc.}\nlet l = proc (x: int) = discard\n", 0),
+    ("tcl", "proc foo {a b} { return 1 }\nproc bar {} {}\n", 2),
+    ("tcl", "set x [proc_not 1]\n", 0),
     ("python", "def a(): pass\nasync def b(): pass\nclass C:\n    def m(self):\n        def n(): ...\n", 4),
     ("python", "f = lambda x: x\n# def g():\ns = 'def h():'\nf(1)\n", 0),
     ("c", "int f(void) { return 0; }\nstatic char *g(int a) { return 0; }", 2),
@@ -93,6 +109,20 @@ CASES = [
     ("erlang", "-module(m).\n-spec f() -> ok.", 0),
     ("perl", "sub a { 1 }\nmethod m { 2 }", 2),
     ("perl", "sub fwd;\nmy $f = sub { 2 };", 0),
+    ("apex", "public class A { A() {} void f() {} }", 2),
+    ("apex", "abstract class A { abstract void g(); } interface I { void h(); }", 0),
+    ("crystal", "class A\n  def f(x); end\n  def self.g; end\nend", 2),
+    ("crystal", "class A\n  abstract def g\n  macro m\n  end\nend\nx = ->(a : Int32) { a }", 0),
+    (
+        "fortran",
+        "module m\ncontains\n subroutine s(x)\n end subroutine\n integer function f(x)\n end function\nend module m",
+        2,
+    ),
+    ("fortran", "module m\n interface\n  subroutine ext(x)\n  end subroutine\n end interface\nend module m", 0),
+    ("r", "f <- function(x) x\ng = function(y) { y }", 2),
+    ("r", "lapply(1:3, function(i) i)\n# h <- function() 1", 0),
+    ("shell", "f() { :; }\nfunction g { :; }\nfunction h() { :; }", 3),
+    ("shell", "# k() { :; }\necho 'function z() { :; }'", 0),
     ("lua", "function a() end\nlocal function b() end\nfunction t.m() end", 3),
     ("lua", "local f = function() end\n-- function g() end\nlocal s = 'function h() end'", 0),
 ]
@@ -136,3 +166,8 @@ def test_the_sweep_runs_the_asked_declaration_families(tmp_path, monkeypatch, fa
     scored = {key: r["rule"] for key, r in results.items() if "rule" in r}
     wanted = [family] if family else list(fod.FAMILIES)
     assert scored == {f"{lang} {name}": name for name in wanted for lang in fod.languages(name)}
+
+
+def test_groovy_has_no_func_oracle():
+    """Groovy's pack grammar parses only generic commands: a method is not a node of its own."""
+    assert "groovy" not in fod.FUNC_LANGUAGES

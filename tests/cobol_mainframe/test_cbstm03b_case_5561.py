@@ -52,9 +52,9 @@ def test_end_of_file_missing_record_and_file_state_errors_are_calls_of_their_own
 def test_sequential_files_read_until_the_end_of_file():
     case = _case()
     reads = [n for n, dd, op in _requests(case) if dd == "TRNXFILE" and op == "R" and n.startswith("trnx-read-")]
-    assert len([n for n in reads if n[len("trnx-read-") :].isdigit()]) == 3
+    assert len([n for n in reads if n[len("trnx-read-") :].isdigit()]) == 4
     lines = (CASE / "trnx.txt").read_text(encoding="utf-8").splitlines()
-    assert len(lines) == 3  # the end of file is exactly three READs away
+    assert len(lines) == 4  # the end of file is exactly four READs away
 
 
 def test_every_call_says_what_it_expects():

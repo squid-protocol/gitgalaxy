@@ -221,6 +221,7 @@ def test_an_estate_with_no_application_job_generates_no_utility_job():
     forge = _forge(REPRO_JOB, application=False)
     (job,) = forge.jobs
     assert job.kind == "utility" and not job.forged and not forge.applications
+    assert "estate has no application job" in job.reason  # #11321: the hole is named, not silent
     assert "CobolFiles" not in forge.sources()[("base_pkg", "batch")]
 
 

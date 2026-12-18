@@ -10,7 +10,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 |---|---|---|---|
 | CBL: statements and data movement | `Cobol.java`, `DetProgram.java`, `MoveSpec.java`, `CompareSpec.java`, `ArithSpec.java`, `StringSpec.java`, `JsonGenerate.java`, `JsonParse.java`, `XmlGenerate.java`, `XmlParse.java`, `CobolDataException.java` | 52 | yes |
 | NUM: numeric storage codecs | `Codec.java`, `Zoned.java` | 13 | yes |
-| HFP: COMP-1 / COMP-2 as hexadecimal floating point | `Hfp.java`, `HfpSpec.java` | 14 | yes |
+| HFP: COMP-1 / COMP-2 as hexadecimal floating point | `Hfp.java`, `HfpSpec.java` | 15 | yes |
 | EDIT: numeric editing | `Editing.java`, `EditingSpec.java` | 5 | yes |
 | FUNC: intrinsic functions | `Funcs.java`, `Accept.java`, `FuncSpec.java` | 13 | yes |
 | CICS: EXEC CICS data movement | `cics/CommareaBinding.java`, `cics/DetCics.java`, `cics/DetJustify.java` | 27 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-213 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 65 ASSUMED; 0 measured on z/OS (#4702).
+214 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 66 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -160,6 +160,7 @@ IBM HFP arithmetic, conversions and DISPLAY.
 | RT-HFP-POWER | A floating-point exponentiation: the exact power for an integer exponent, exp(b ln a) at 60 digits for a fractional one, truncated to long HFP | `cobol-pg` Exponentiations evaluated in floating-point arithmetic | - | C6 (MODELLED in the det runtime (HFP, #4271 slice 1); the oracle DIFFERS (IEEE, decimal evaluation): proven by IBM-cited vectors and on exact values; what the oracle cannot decide REFUSED by name) | ASSUMED | uncalibrated |
 | RT-HFP-FLOAT-TO-FIXED | A float moved to a fixed-point item: rounded in the receiver's low-order position, at most 9 (COMP-1) / 18 (COMP-2) significant digits | `cobol-pg` Conversions and precision | - | C6 (MODELLED in the det runtime (HFP, #4271 slice 1); the oracle DIFFERS (IEEE, decimal evaluation): proven by IBM-cited vectors and on exact values; what the oracle cannot decide REFUSED by name) | MATCHED | uncalibrated |
 | RT-HFP-NUMVAL-FLOAT | FUNCTION NUMVAL / NUMVAL-C in a floating-point expression: long HFP of the value under ARITH(COMPAT); more than 18 digits, or more than 15 significant ones, refused by name | `cobol-pg` Converting to numbers (NUMVAL, NUMVAL-C, NUMVAL-F) | ARITH | C6 (MODELLED in the det runtime (HFP, #4271 slice 1); the oracle DIFFERS (IEEE, decimal evaluation): proven by IBM-cited vectors and on exact values; what the oracle cannot decide REFUSED by name) | ASSUMED | uncalibrated |
+| RT-HFP-NUMVAL-EXTENDED | FUNCTION NUMVAL / NUMVAL-C as the whole expression of a statement under ARITH(EXTEND), stored into a fixed-point receiver: the value truncated to 28 hexadecimal digits; more than 31 digits refused by name | `cobol-pg` Converting to numbers (NUMVAL, NUMVAL-C, NUMVAL-F) | ARITH | C6 (MODELLED in the det runtime (HFP, #4271 slice 1); the oracle DIFFERS (IEEE, decimal evaluation): proven by IBM-cited vectors and on exact values; what the oracle cannot decide REFUSED by name) | ASSUMED | uncalibrated |
 | RT-HFP-FLOAT-STATEMENT-STORE | A statement that is floating point only through NUMVAL stores its result into a fixed-point receiver rounded half away from zero, as a float MOVE is | `cobol-lr` ROUNDED phrase | - | C6 (MODELLED in the det runtime (HFP, #4271 slice 1); the oracle DIFFERS (IEEE, decimal evaluation): proven by IBM-cited vectors and on exact values; what the oracle cannot decide REFUSED by name) | MATCHED | uncalibrated |
 | RT-HFP-DISPLAY | DISPLAY of a COMP-1 / COMP-2 item as -.9(8)E-99 / -.9(17)E-99, the mantissa rounded half away from zero | `cobol-lr` DISPLAY statement | - | C6 (MODELLED in the det runtime (HFP, #4271 slice 1); the oracle DIFFERS (IEEE, decimal evaluation): proven by IBM-cited vectors and on exact values; what the oracle cannot decide REFUSED by name) | MATCHED | uncalibrated |
 

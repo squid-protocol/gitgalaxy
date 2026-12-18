@@ -559,7 +559,10 @@ instrument). The rows below are rendered by one table in code (`compiler_options
     can be converted accurately to long-precision floating point ... Otherwise, the result may lose precision in an
     unexpected manner", Programming Guide p. 115). Under ARITH(EXTEND) (the program's PROCESS / CBL cards over the
     estate's PARM, `program.arith_extend`, the resolver TRUNC and NUMPROC use) every floating-point expression is
-    refused by name: extended-precision HFP is not modelled. Proven against the oracle by `test_det_programs.py`
+    refused by name (extended-precision HFP is not modelled), except one **ASSUMED** shape (#11114, rule
+    RT-HFP-NUMVAL-EXTENDED): a COMPUTE whose whole expression is one NUMVAL / NUMVAL-C into fixed-point receivers,
+    where the value is truncated to 28 hex digits (as long truncates to 14), the argument is refused past 31 digits,
+    and the store is RT-HFP-FLOAT-STATEMENT-STORE. Proven against the oracle by `test_det_programs.py`
     NUMVALF (exact values, CBSA's shapes: a COMP-1 and a COMP-2 receiver, a reference-modified argument, signs, CR,
     NUMVAL-C, zero, two NUMVALs added, a NUMVAL comparand, the compare and MOVE that follow), and by vectors in
     `test_det_hfp.py`. **The oracle DIFFERS** where the value is not exact in IEEE and HFP: GnuCOBOL computes NUMVAL in
@@ -588,7 +591,8 @@ instrument). The rows below are rendered by one table in code (`compiler_options
     **Still exact decimal, as the oracle computes it, though IBM evaluates them in
     floating point too:** NUMVAL in a comparison, in a MOVE, in a subscript, in another function's argument
     (`INTEGER(NUMVAL(X))`), and NUMVAL-F (not translated). **Under ARITH(EXTEND)** a fixed-point statement with a
-    NUMVAL operand is refused with the other floating-point expressions.
+    NUMVAL operand is refused with the other floating-point expressions, but the sole-NUMVAL COMPUTE above (#11114,
+    ASSUMED); NUMVAL inside a larger expression, in ADD / SUBTRACT, and NUMVAL-F stay refused.
   - **ASSUMED** (IBM does not document them): a fixed-point value converted to float is truncated to long (then
     rounded to short for a COMP-1); the mantissa of DISPLAY is rounded half away from zero; an arithmetic statement
     that stores a float result in a fixed-point receiver truncates unless ROUNDED (the COBOL rule; except a NUMVAL-only
@@ -623,7 +627,7 @@ instrument). The rows below are rendered by one table in code (`compiler_options
   modification, STRING, a CALL argument, a record read or written -- a file or sort record named by its FD through
   `Gen.check_record_bytes`, #4271 -- a COMMAREA); a float MOVEd to or from a nonnumeric item;
   a comparison with a nonnumeric operand; an intrinsic function in one but NUMVAL / NUMVAL-C (IBM's floating-point functions);
-  any floating-point expression under ARITH(EXTEND); ON SIZE ERROR and ROUNDED into a float, DIVIDE ... REMAINDER
+  any floating-point expression under ARITH(EXTEND) but a sole NUMVAL / NUMVAL-C COMPUTE (#11114); ON SIZE ERROR and ROUNDED into a float, DIVIDE ... REMAINDER
   in floating point. In the runtime: an HFP exponent overflow or underflow (a `**` result included), `0 ** 0` and 0 to a negative power, a negative base with a fractional exponent, an integer exponent past +-1000 (base other than 1 or -1) (what z/OS does depends on the program
   mask and Language Environment), a NUMVAL argument past 18 digits or 15 significant ones. `ggdisplay.c` still
   refuses the DISPLAY of a float on the COBOL side (C8), so no proof compares one.
@@ -861,6 +865,10 @@ instrument). The rows below are rendered by one table in code (`compiler_options
     passed BY REFERENCE to a CALLed program or in a COMMAREA (the callee reads the oracle's order); INITIALIZE and
     group VALUE images, which write numbers. Burned estates reading COMP-5 as numbers only: CardDemo
     `IMSFUNCS.cpy`, cics-async `SEQPNT` / `ASYNCPNT`, DBB `EPSCSMRD`.
+- **Byte-exact overlap (#11114).** A REDEFINES of a record by an OCCURS table, or the reverse, is judged by the bytes
+  each occurrence covers (up to 4096 occurrences), not by whole-table extents: DBB EPSCSMRI's `ELEMENT-NAME PIC X(40)`
+  (bytes 0-39 of each entry) meets none of the COMP-5 items at 40-47. Only false overlaps go; a view whose bytes meet a
+  COMP-5 (or COMP-1 / COMP-2) item is still refused. Pinned by `test_det_arith_extend_numval_11114.py`.
 - **Sharper refusal text (#7646).** The overlap Hole now says how the bytes are covered: "its bytes hold FV COMP-5, as a
   group holding it" or "..., as a REDEFINES overlay of the same storage" (`Gen.overlap_how`; same for COMP-1 / COMP-2,
   C6). Wording only: no program's translation moved. Pinned by `test_det_programs.py`
@@ -7136,7 +7144,9 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   dynamic calls of the services, promote and fix-up, nested conditions and ERRCOUNT, and the other conditions LE raises
   itself (for epscsmrd, IGZ 272 from a national conversion).
   Other epscsmrd holes, not LE: its two GETMAINs without INITIMG (X47: refused, IBM gives no default contents) and EPSCSMRI's
-  ARITH(EXTEND) floating-point COMPUTEs and COMP-5 REDEFINES (C5, C6, C7). `SOAPFAULT CREATE` is modelled by #11071 (X84).
+  ARITH(EXTEND) floating-point COMPUTEs (the four sole NUMVAL-C ones are modelled, ASSUMED, #11114: C6) and COMP-5
+  REDEFINES (byte-exact overlap, C7). What remains there: the short CALL EPSCSMRJ and `ADD ... TO
+  XML2LS-LANG-BUFFER-ADDRESS` (pointer arithmetic through a REDEFINES of a POINTER). `SOAPFAULT CREATE` is modelled by #11071 (X84).
 - **A sibling CALL with fewer arguments than the callee's USING items: a defect in the source, refused** (#11114). DBB `epscsmrd.cbl` has
   three (`EPSCSMRI` calls `EPSCSMRJ`; `EPSCSMRO` calls `EPSCSMRL` and `EPSCSMRK`): each callee names two items and the CALL passes one. IBM,
   Enterprise COBOL for z/OS 6.4 Programming Guide, "Coding the LINKAGE SECTION": "Code the same number of data-names in the identifier list of

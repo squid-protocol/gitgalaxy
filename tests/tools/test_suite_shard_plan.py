@@ -490,7 +490,7 @@ def test_a_busy_queue_does_not_halve_a_leg_the_walls_at_more_parts_say_is_too_sl
 @pytest.mark.parametrize("py", WINDOWS_PYTHONS)
 def test_a_rebalanced_leg_does_not_fall_back_when_its_old_runs_age_out(durations, py):
     top = plan.GATE_MAX_PARTS
-    hist = plan.leg_walls(_runs("windows-latest", py, top, [18.0, 19.0, 18.5]))  # only runs on the larger plan are left
+    hist = plan.leg_walls(_runs("windows-latest", py, top, [19.5, 20.0, 19.8]))  # only runs on the larger plan are left
     assert plan.split_wall("windows-latest", py, top - 1, hist) > plan.SPLIT_ABOVE_MIN
     assert _leg(plan.gate_plan(durations, history=hist), "windows-latest", py)["splits"] == top
 

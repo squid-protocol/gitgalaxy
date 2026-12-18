@@ -2294,6 +2294,31 @@
    "ibm_note": "IBM (Enterprise COBOL 6.4 Programming Guide, SC27-8714-03, \"Converting to numbers\"): \"NUMVAL, NUMVAL-C and NUMVAL-F return long (64-bit) floating-point values in compatibility mode, and return extended-precision (128-bit) floating-point values in extended mode\"; \"At most 15 decimal digits can be converted accurately to long-precision floating point ... Otherwise, the result may lose precision in an unexpected manner.\" Language Reference (SC27-8713-03), NUMVAL: \"If the ARITH(COMPAT) compiler option is in effect, the total number of digits must not exceed 18.\" The long result under ARITH(COMPAT), and the 18-digit and 15-digit refusals (where IBM describes no result), MATCH; ARITH(EXTEND) is refused by name. IBM does not say how the decimal digits become the long value (truncated or rounded), which the runtime truncates (register C6, ASSUMED list): stays ASSUMED. Checked against the text copies"
   },
   {
+   "id": "RT-HFP-NUMVAL-EXTENDED",
+   "family": "HFP",
+   "title": "FUNCTION NUMVAL / NUMVAL-C as the whole expression of a statement under ARITH(EXTEND), stored into a fixed-point receiver: the value truncated to 28 hexadecimal digits; more than 31 digits refused by name",
+   "methods": [
+    "numvalExtended"
+   ],
+   "ibm": {
+    "doc": "cobol-pg",
+    "section": "Converting to numbers (NUMVAL, NUMVAL-C, NUMVAL-F)"
+   },
+   "options": [
+    "ARITH"
+   ],
+   "features": [
+    "data_types: COMP-1",
+    "data_types: COMP-2"
+   ],
+   "register": [
+    "C6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated",
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Programming Guide, SC27-8714-03, \"Converting to numbers\"): \"NUMVAL, NUMVAL-C and NUMVAL-F return long (64-bit) floating-point values in compatibility mode, and return extended-precision (128-bit) floating-point values in extended mode\". ARITH(EXTEND) allows up to 31 digits. IBM does not say how the digits become the extended value, so the runtime truncates to 28 hexadecimal digits as it does to 14 for long (register C6, ASSUMED list); the store into the fixed-point receiver is RT-HFP-FLOAT-STATEMENT-STORE. Only a statement whose whole expression is the one NUMVAL is modelled; every other floating-point expression under ARITH(EXTEND) stays refused by name."
+  },
+  {
    "id": "RT-HFP-FLOAT-STATEMENT-STORE",
    "family": "HFP",
    "title": "A statement that is floating point only through NUMVAL stores its result into a fixed-point receiver rounded half away from zero, as a float MOVE is",

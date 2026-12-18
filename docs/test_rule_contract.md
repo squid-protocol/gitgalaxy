@@ -177,7 +177,7 @@ morphology.
 | shell | 59 | 2 | shunit2 and bats vocabularies, gated on the file (see "Shell framework forms") |
 | solidity | 0 | 2 | conforms (Foundry `test*`/`assertEq` prefix forms) |
 | sqlite | 75 | 2 | conforms (`.testcase`/`PRAGMA integrity_check` statement forms) |
-| swift | 0 | 2 | conforms (`XCTest` family + `@Test`/`#expect`) |
+| swift | 0 | 2 | conforms (`XCTest` family + `@Test`/`#expect`); #11121 adds the rest of XCTest's names and call words, below |
 | tcl | 68 | 2 | conforms (`do_test`/`tcltest::` command forms) |
 | typescript | 310 | 2 | fixed in #11121: the bare `assert(` moved to safety (C1); see below |
 | yaml | 0 | 2 | conforms (workflow command forms) |
@@ -195,6 +195,13 @@ Kotlin (#11121) does the same for a name declared with `fun` (`fun <T> verify(`,
 `_kotlin_test_matches`): only the `fun` keyword proves a declaration, as Kotlin has no `;`.
 **Open:** a helper inherited from a base class declared in another file still counts; so does a kotest `test("name") { }`
 in a file that also declares `fun test(`.
+
+Swift (#11121) adds what the parser oracle reads and the rule missed: `XCTFail`, `XCTUnwrap`, `XCTExpectFailure`, `XCTContext`,
+`XCTWaiter`, `XCTAttachment`, `XCTIssue`, `XCTestSuite`, `setUpWithError` / `tearDownWithError`, `waitForExpectations`,
+`addTeardownBlock`, and the label-anchored `wait(for:`, `fulfillment(of:`, `expectation(description:`; Swift Testing's
+`Issue.record(` and `withKnownIssue`. A bare `wait(` / `measure(` / `expectation(` stays out (C3: the oracle also needs an
+`import XCTest`, which a flat rule cannot see). **Open:** a `testX()` method of an `XCTestCase` subclass, `measure { }`,
+`measureMetrics`, and Swift Testing's `confirmation(`.
 
 ## Ledger dispositions this contract settles
 

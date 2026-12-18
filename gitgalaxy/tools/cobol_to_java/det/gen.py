@@ -142,6 +142,37 @@ def _missing_item(name: str) -> str:
     return "no such item" if _SUPPLIED.fullmatch(name) else "undeclared item"
 
 
+_RANGE_LIMIT = 4096  # occurrences enumerated for an exact byte comparison; more keeps the coarse whole-table answer
+
+
+def _byte_ranges(it: L.Item) -> list[tuple[int, int]] | None:
+    """Every byte range `it` covers within its record, one per occurrence of it and of the OCCURS items it lies in
+    (sorted); None when there are more than _RANGE_LIMIT of them. Subscripts are in range by IBM's rule (an
+    out-of-range one is undefined there, register X8)."""
+    starts = [it.offset]
+    a: L.Item | None = it
+    while a is not None:
+        if a.occurs > 1:
+            if len(starts) * a.occurs > _RANGE_LIMIT:
+                return None
+            starts = [s + k * a.size for s in starts for k in range(a.occurs)]
+        a = a.parent
+    return sorted((s, s + it.size) for s in starts)
+
+
+def _ranges_meet(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> bool:
+    """Whether two sorted lists of byte ranges share a byte."""
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i][0] < b[j][1] and b[j][0] < a[i][1]:
+            return True
+        if a[i][1] <= b[j][1]:
+            i += 1
+        else:
+            j += 1
+    return False
+
+
 class Gen:
     def __init__(self, prog: Program, structured: bool = False):
         self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
@@ -641,8 +672,22 @@ class Gen:
         if not floats:
             return None
         first, full, tables = _extents(it)
+        mine = None  # its exact byte ranges, computed once, only when some float lies outside its tables
         for f, ffirst, ffull, ftables in floats:
-            a, b = (first, ffirst) if set(tables) & set(ftables) else (full, ffull)
+            if set(tables) & set(ftables):
+                a, b = first, ffirst
+            else:
+                a, b = full, ffull
+                if a[0] < b[1] and b[0] < a[1]:
+                    # the whole tables meet: a REDEFINES of a record by a table is judged by the bytes each
+                    # occurrence really covers (#11114: a PIC X name at 0-39 of each 49-byte entry meets no COMP-5
+                    # item at 40-47 of the redefined view)
+                    mine = _byte_ranges(it) if mine is None else mine
+                    theirs = _byte_ranges(f)
+                    if mine is not None and theirs is not None:
+                        if _ranges_meet(mine, theirs):
+                            return f
+                        continue
             if a[0] < b[1] and b[0] < a[1]:
                 return f
         return None
@@ -977,11 +1022,13 @@ class Gen:
         as it is, any other operand converted to long, each operation HFP's own (truncating, one guard digit)."""
         if self.fmode == "IEEE":
             return f"new BigDecimal({self.ieee_num(e)})"
-        if self.arith_extend:
+        sole_numval = self.arith_extend and id(e) == self.float_top and self.numval_store and self.is_numval(e)
+        if self.arith_extend and not sole_numval:
             # IBM: under ARITH(EXTEND) a floating-point expression with a multiplication, an exponentiation or any
             # operand but a COMP-1 / COMP-2 item is computed in extended precision, and NUMVAL returns a 128-bit
             # value (6.4 Programming Guide, Appendix A, "Floating-point data and intermediate results"): the det
-            # runtime models long and short HFP only (registers C5, C6)
+            # runtime models long and short HFP only (registers C5, C6). The one shape modelled (#11114, ASSUMED): a
+            # statement whose whole expression is one NUMVAL / NUMVAL-C, stored in fixed-point receivers
             raise Untranslatable("ARITH(EXTEND): a floating-point expression (extended-precision HFP is not modelled; "
                                  "oracle_assumptions.md C5, C6)")  # fmt: skip
         lng = _b(self.fmode == "LONG")
@@ -1025,7 +1072,8 @@ class Gen:
                     arg = self.numval_arg(e.args[0])
                 finally:
                     self.intr -= 1
-            return f"Hfp.numval({arg}, {_b(e.name == 'NUMVAL-C')})"
+            fn = "numvalExtended" if sole_numval else "numval"
+            return f"Hfp.{fn}({arg}, {_b(e.name == 'NUMVAL-C')})"
         if isinstance(e, E.Func) and e.name == "ANNUITY":
             self._func(e)  # raises its named refusal (the formula and why no result is modelled)
         if isinstance(e, E.Func):

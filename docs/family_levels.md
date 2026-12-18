@@ -30,3 +30,7 @@ count differently. So:
 A split lands as its own PR: contract row and doc, leaf rules per language moved or narrowed with
 a per-function equivalence check against the old family (`old == sum of leaves` except deliberate
 changes, listed), tests, one golden re-bless, one oracle, and a chart row.
+
+## Open: `structural_boundaries`
+
+It is a tally of mixed vocabulary with no oracle; the keep / compute / retire options and the measured token mix are in `docs/structural_boundaries_decision.md` (#11122, waiting for an owner ruling).

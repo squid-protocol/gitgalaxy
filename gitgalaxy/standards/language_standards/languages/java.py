@@ -148,6 +148,8 @@ DEFINITION: dict[str, Any] = {
             "io": "outside_literals+typed_receiver",
             "concurrency": "outside_literals+typed_receiver",
             "events": "outside_literals+typed_receiver",
+            # #11121: `assertX(` / `verify(` of a name the file declares as its own method is not a framework call
+            "test": "outside_literals+java_test_declared",
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,  # #3359 C1 annotation guard; #4124 `X<T>(`

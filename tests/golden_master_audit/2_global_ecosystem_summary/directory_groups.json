@@ -2558,7 +2558,7 @@
         "concurrency": 16.71,
         "dead_code": 1.76,
         "documentation": 98.74,
-        "safety_score": 57.57,
+        "safety_score": 57.63,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,

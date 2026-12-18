@@ -6687,6 +6687,69 @@ def _shell_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Matc
     return [m for m in matches if _counts(m)]
 
 
+# #11121: a Java `test` call word (`assertEagerContext(`, `verify(`) the file declares as a method is the file's own helper, not a framework's
+_JAVA_NOT_A_TYPE = frozenset({"return", "new", "throw", "else", "case", "yield", "assert", "do", "await", "in"})
+
+
+def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the Java `test` calls of a name the file declares itself (the oracle's reading: `assertEagerContext(msg)` defined in the class).
+
+    A name is declared when its bare occurrence (no `.` receiver) follows a type: `void assertX(`, `List<T> verify(`, `int[] expect(`.
+    Every bare call of that name in the file is then the file's own, as is the declaration; a qualified call (`Assert.assertX(`) is not touched.
+    """
+    candidates: list[tuple[re.Match[str], str]] = []
+    declared: set[str] = set()
+    for m in matches:
+        text = m.group(0)
+        if not text.endswith("("):
+            continue
+        name = text[:-1].rstrip()
+        if not name.isidentifier() and not name.replace("$", "_").isidentifier():
+            continue
+        before = code[max(0, m.start() - 120) : m.start()].rstrip()
+        if before.endswith("."):
+            continue
+        candidates.append((m, name))
+        i = len(before)
+        while i > 0 and (before[i - 1].isalnum() or before[i - 1] in "_$"):
+            i -= 1
+        tail = before[i:]
+        if before.endswith((">", "]")) or (tail and tail not in _JAVA_NOT_A_TYPE):
+            declared.add(name)
+    if not declared:
+        return matches
+    drop = {id(m) for m, name in candidates if name in declared}
+    return [m for m in matches if id(m) not in drop]
+
+
+# #11121: a Kotlin declaration `fun [<T>] [Receiver.]name(`; Kotlin has no `;`, so only the `fun` keyword proves a declaration
+_KOTLIN_FUN_DECL = re.compile(r"\bfun\s+(?:<[^>\n]{0,100}>\s*)?(?:[\w.<>?, ]{0,100}\.)?([A-Za-z_]\w{0,100})\s*\(")
+
+
+def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
+
+    The declaration, extension forms (`fun Foo.assertX(`) and generic forms (`fun <T> verify(`) included, and every
+    bare call of the name are dropped; a qualified call (`mock.verify(`), a brace form and `@Test` are untouched.
+    """
+    decls = list(_KOTLIN_FUN_DECL.finditer(code))
+    if not decls:
+        return matches
+    declared = {m.group(1) for m in decls}
+    decl_starts = {
+        m.start(1) for m in decls
+    }  # an extension declaration's name follows a `.` but is still a declaration
+    kept: list[re.Match[str]] = []
+    for m in matches:
+        text = m.group(0)
+        if text.endswith("("):
+            name = text[:-1].rstrip()
+            if name in declared and (m.start() in decl_starts or code[max(0, m.start() - 1) : m.start()] != "."):
+                continue
+        kept.append(m)
+    return kept
+
+
 class StructuralExtractor:
     """
     GitGalaxy Structural Extractor (Primary Heuristic Logic & Function Mapper).
@@ -15088,6 +15151,10 @@ class StructuralExtractor:
             if entries is None or not matches:
                 return matches
             return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
+        if filter_name == "java_test_declared":
+            return _java_test_matches(code, matches)
+        if filter_name == "kotlin_test_declared":
+            return _kotlin_test_matches(code, matches)
         if filter_name == "shell_test_framework":
             return _shell_test_matches(code, matches)
         if filter_name == "perl_literals":
@@ -16836,6 +16903,10 @@ class StructuralExtractor:
                         marked = CONVERSION_CALL_QUALIFIER
                     if callee_pos in deref_names and not qualifier:
                         marked = VARIABLE_QUALIFIER  # #10128: `(*fp)(` is whatever the pointer holds
+                    if self.primary_lang_id == "objective-c" and not is_send and qualifier:
+                        # #10712: `o.f(` / `o->f(` outside a message send is a call through a struct field (or a
+                        # block property): whatever the field holds, never the C function named `f`
+                        marked = VARIABLE_QUALIFIER
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:

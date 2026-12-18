@@ -3011,6 +3011,23 @@ def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit:
     return rc
 
 
+def after_a_kill(case: str, wins: list[str]) -> str:
+    """What a kill leaves to do, in order: each step's check fails the PR when it is skipped (2026-12-18, #11388: the
+    det coverage ledger went stale on a new scenario)."""
+    w = "DIR"
+    return "\n".join(
+        [
+            f"killed {', '.join(wins)}: make the input part of the case, then renew what reads the case:",
+            f"  1. add it to tests/equivalence/{case}/case.json (`try --apply` does it; a CICS scenario's `records` go in the dataset's file)",
+            f"  2. python tests/tools/proof_sweep.py --work {w}/sweep --det-only --cases {case} --faults all"
+            f" && python tests/tools/det_coverage_ledger.py update {w}/sweep",
+            f"  3. python tests/tools/evidence.py prove {case} (it refuses while the coverage ledger is stale)",
+            f"  4. python tests/tools/det_mutation.py refresh {case} --work {w} --run-moved"
+            " (a stated survivor it now kills is a wrong verdict: drop it)",
+        ]
+    )
+
+
 def apply_inputs(case_name: str, inputs: Path) -> int:
     """Append proposals from `inputs` into `tests/equivalence/<case>/case.json` (`calls`, `scenarios`, or `faults`)."""
     case_path = dm.CASES / case_name / "case.json"
@@ -3151,9 +3168,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.apply:
                 apply_inputs(args.base or args.case, args.inputs)
             else:
-                print(
-                    f"killed {', '.join(wins)}: add the input to tests/equivalence/{args.base or args.case}/case.json and re-run the ledger"
-                )
+                print(after_a_kill(args.base or args.case, wins))
         return 0
     results = attack(
         args.case, args.ids.split(","), args.inputs, args.work.resolve(), args.timeout, args.jobs, args.base
@@ -3163,9 +3178,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.apply:
             apply_inputs(args.base or args.case, args.inputs)
         else:
-            print(
-                f"killed {', '.join(wins)}: add the input to tests/equivalence/{args.base or args.case}/case.json and re-run the ledger"
-            )
+            print(after_a_kill(args.base or args.case, wins))
     if any(r["result"] == "port-differs" for r in results.values()):
         print(
             "port-differs: the port is not equal to the COBOL on this input. Stop and report it: that is a real finding"

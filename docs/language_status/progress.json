@@ -1,5 +1,5 @@
 {
- "commit": "b6439b2a0",
+ "commit": "14d524f01",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-18T15:59:52Z",
+  "as_of": "2026-12-18T16:41:13Z",
   "core": {
-   "closed": 289,
-   "open": 19,
+   "closed": 290,
+   "open": 18,
    "total": 308
   },
   "core_last_window": {
-   "closed": 9,
-   "net_closed": -6,
+   "closed": 10,
+   "net_closed": -5,
    "opened": 15
   },
   "core_milestone": {
@@ -1454,9 +1454,9 @@
     "total": 35
    },
    {
-    "closed": 18,
+    "closed": 19,
     "number": 35,
-    "open": 2,
+    "open": 1,
     "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
     "total": 20
    },
@@ -1559,7 +1559,7 @@
   },
   "title_counts": {
    "cics": {
-    "closed": 151,
+    "closed": 152,
     "total": 161
    },
    "cobol": {

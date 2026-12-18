@@ -149,11 +149,187 @@ GO_WANT = [
     ("g", "static"),
 ]
 
+CS = b"""using System.Linq;
+using M = System.Math;
+class Bar { }
+class A : Base {
+    void F(Foo foo) {
+        Run();
+        this.Run();
+        base.Run();
+        foo.Go();
+        this.x.Go();
+        foo.A().B();
+        Helper.S();
+        System.Console.WriteLine(1);
+        new Bar();
+        a[0].Q();
+        foo?.Go();
+        M.Max(1, 2);
+    }
+}
+"""
+CS_WANT = [
+    ("Run", "inherited"),
+    ("Run", "inherited"),
+    ("Run", "inherited"),
+    ("Go", "object"),
+    ("Go", "object"),
+    ("A", "object"),
+    ("B", "chained"),
+    ("S", "static"),
+    ("WriteLine", "static"),
+    ("Bar", "constructor"),
+    ("Q", "object"),
+    ("Go", "object"),
+    ("Max", "static"),
+]
+
+KT = b"""import java.util.List
+import a.b.Helper as H
+class A : Base() {
+    fun f(foo: Foo) {
+        run()
+        this.run()
+        super.run()
+        foo.go()
+        this.x.go()
+        foo.a().b()
+        H.s()
+        Bar()
+        a[0].q()
+        List.of(1)
+    }
+}
+"""
+KT_WANT = [
+    ("Base", "inherited"),
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("a", "object"),
+    ("b", "chained"),
+    ("s", "static"),
+    ("Bar", "constructor"),
+    ("q", "object"),
+    ("of", "static"),
+]
+
+PHP = b"""<?php
+use App\\Helper;
+class A extends Base {
+    function f($foo) {
+        run();
+        $this->run();
+        parent::run();
+        $foo->go();
+        $this->x->go();
+        $foo->a()->b();
+        Helper::s();
+        new Bar();
+        (new Bar())->z();
+        $a[0]->q();
+        $f();
+    }
+}
+"""
+PHP_WANT = [
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("a", "object"),
+    ("b", "chained"),
+    ("s", "static"),
+    ("Bar", "constructor"),
+    ("z", "chained"),
+    ("Bar", "constructor"),
+    ("q", "object"),
+    ("", "other"),
+]
+
+RS = b"""use std::collections::HashMap;
+use crate::util::helper as h;
+struct S;
+impl S {
+    fn f(&self, foo: Foo) {
+        run();
+        self.run();
+        foo.go();
+        self.x.go();
+        foo.a().b();
+        Helper::s();
+        S::new();
+        h::go();
+        a[0].q();
+        Some(1);
+        (self.cb)();
+    }
+}
+"""
+RS_WANT = [
+    ("run", "static"),
+    ("run", "inherited"),
+    ("go", "object"),
+    ("go", "object"),
+    ("a", "object"),
+    ("b", "chained"),
+    ("s", "static"),
+    ("new", "constructor"),
+    ("go", "static"),
+    ("q", "object"),
+    ("Some", "constructor"),
+    ("", "other"),
+]
+
+CPP = b"""#include <x>
+class Bar { };
+class A : public Base {
+    void f(Foo foo, Foo* p) {
+        run();
+        this->run();
+        Base::run();
+        foo.go();
+        p->go();
+        this->x.go();
+        foo.a().b();
+        Helper::s();
+        new Bar(1);
+        Bar(2);
+        a[0].q();
+        (p->cb)();
+    }
+};
+"""
+CPP_WANT = [
+    ("run", "inherited"),
+    ("run", "inherited"),
+    ("run", "static"),
+    ("go", "object"),
+    ("go", "object"),
+    ("go", "object"),
+    ("a", "object"),
+    ("b", "chained"),
+    ("s", "static"),
+    ("Bar", "constructor"),
+    ("Bar", "constructor"),
+    ("q", "object"),
+    ("", "other"),
+]
+
 CASES = [
     ("python", PY, PY_WANT),
     ("java", JAVA, JAVA_WANT),
     ("typescript", TS, TS_WANT),
     ("go", GO, GO_WANT),
+    ("csharp", CS, CS_WANT),
+    ("kotlin", KT, KT_WANT),
+    ("php", PHP, PHP_WANT),
+    ("rust", RS, RS_WANT),
+    ("cpp", CPP, CPP_WANT),
 ]
 
 

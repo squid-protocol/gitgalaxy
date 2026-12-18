@@ -97,9 +97,9 @@ repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS
 child) and a binding kind: `static`, `object`, `chained`, `inherited`, `constructor` or `other` (always with a reason: the
 `unknown` share). Its docstring holds the precedence table and says what each language can decide without type inference.
 `graph_shape_miner.with_call_kinds(lang, source, shapes)` fills `Shape.callee` and `.kind` by the call node's span; shape
-keys, families and `pool_counts.json` are unchanged. Covered: Python, Java, JavaScript, TypeScript, Go
+keys, families and `pool_counts.json` are unchanged. Covered: Python, Java, JavaScript, TypeScript, Go, C#, Kotlin, PHP, Rust, C++
 (`tests/tools/test_call_kind.py`, one fixture per language). Grammar pack at this commit: tree-sitter-language-pack 1.21.0.
-Not yet: C#, Rust, Kotlin, C++, PHP, and the ~200-site hand-labelled accuracy audit per language.
+Not yet: the ~200-site hand-labelled accuracy audit per language.
 
 **JCL** (#10722) has no tree-sitter grammar in the pack. `tests/tools/graph_shape_mainframe.py` reads it lexically
 (statements, continuations, comment statements, in-stream data), each key cited to the z/OS MVS JCL Reference, and

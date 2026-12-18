@@ -235,3 +235,17 @@ def test_an_estate_with_no_application_job_and_no_program_generates_no_utility_j
 
 if __name__ == "__main__":  # pragma: no cover
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_two_jobs_of_one_name_in_files_of_one_stem_get_distinct_spring_names():
+    """#11321: cics-crucible holds ten `DEFVSAM.jcl` files (job DEFVSAM) in different case directories. Job name and
+    file stem alike, so each was named `DEFVSAM#DEFVSAM` and Spring Batch refused the second (DuplicateJobException):
+    every program in the estate failed to build."""
+    step = {"step": "S1", "ordinal": 1, "line": 2, "program": "IEFBR14", "proc": None, "cond": None, "if_cond": None}
+    jobs = [{"file": f"case{n}/jcl/DEFVSAM.jcl", "job": "DEFVSAM", "cond": None, "steps": [step]} for n in (1, 2, 3)]
+    sections = {"job_steps": {"facts": [*jobs, APPJOB]}, "job_dds": {"facts": []}, "job_sysin": {"facts": []}}
+    forge = BatchForge(POSTIT, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    springs = [j.spring for j in forge.applications if j.job == "DEFVSAM"]
+    assert len(springs) == 3 and len(set(springs)) == 3, springs
+    classes = {j.cls for j in forge.applications if j.job == "DEFVSAM"}
+    assert len(classes) == 3, classes

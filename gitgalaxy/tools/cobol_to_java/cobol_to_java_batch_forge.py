@@ -513,6 +513,15 @@ class BatchForge:
             j.spring = job if names.count(job) == 1 else f"{job}#{stem}"
             if j.index and stems.count((job, stem)) > 1:  # #10008: two jobs of one file share the name
                 j.spring += f"#{j.index}"
+        # #11321: files in different directories can share job name and stem (cics-crucible's ten DEFVSAM.jcl): Spring
+        # Batch refuses a second job of one name (DuplicateJobException), so a repeat is numbered
+        spring_taken: set[str] = set()
+        for j in self.applications:
+            first, n = j.spring, 1
+            while j.spring in spring_taken:
+                n += 1
+                j.spring = f"{first}#{n}"
+            spring_taken.add(j.spring)
         # #10008: what a member of several jobs submits is not one generated job, so it is not wired (a TODO says so)
         self.by_file = {j.file: j for j in self.applications if j.index is None}
 

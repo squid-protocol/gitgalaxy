@@ -327,15 +327,6 @@
    "reason": "Initial storage image declaration at line 156: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
-   "id": "87a02be6ba",
-   "op": "LIT",
-   "line": 157,
-   "before": "f6_WS_PGMNAME = \"IMSUNLOD\";",
-   "after": "f6_WS_PGMNAME = \"XMSUNLOD\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 157: condition or expression 'f6_WS_PGMNAME = \"IMSUNLOD\";' is unexercised by current test input scenarios."
-  },
-  {
    "id": "d238be9a90",
    "op": "DEL",
    "line": 166,
@@ -369,15 +360,6 @@
    ]
   },
   {
-   "id": "d39cb81a69",
-   "op": "LIT",
-   "line": 170,
-   "before": "f21_WS_ERR_FLG = \"N\";",
-   "after": "f21_WS_ERR_FLG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 170: condition or expression 'f21_WS_ERR_FLG = \"N\";' is unexercised by current test input scenarios."
-  },
-  {
    "id": "1009ee0957",
    "op": "DEL",
    "line": 171,
@@ -390,33 +372,6 @@
    ]
   },
   {
-   "id": "c5624b62a7",
-   "op": "LIT",
-   "line": 171,
-   "before": "f22_WS_END_OF_AUTHDB_FLAG = \"N\";",
-   "after": "f22_WS_END_OF_AUTHDB_FLAG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 171: condition or expression 'f22_WS_END_OF_AUTHDB_FLAG = \"N' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "551b0c85c8",
-   "op": "LIT",
-   "line": 172,
-   "before": "f23_WS_MORE_AUTHS_FLAG = \"N\";",
-   "after": "f23_WS_MORE_AUTHS_FLAG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 172: condition or expression 'f23_WS_MORE_AUTHS_FLAG = \"N\";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "b362baa748",
-   "op": "LIT",
-   "line": 173,
-   "before": "f24_WS_END_OF_ROOT_SEG = \" \";",
-   "after": "f24_WS_END_OF_ROOT_SEG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 173: condition or expression 'f24_WS_END_OF_ROOT_SEG = \" \";' is unexercised by current test input scenarios."
-  },
-  {
    "id": "b8cacd89e3",
    "op": "LIT",
    "line": 174,
@@ -426,31 +381,23 @@
    "reason": "Execution path in paragraph or method initialState() at line 174: condition or expression 'f25_WS_END_OF_CHILD_SEG = \" \";' is unexercised by current test input scenarios."
   },
   {
-   "id": "6e1a0fa8c1",
+   "id": "87a02be6ba",
    "op": "LIT",
-   "line": 175,
-   "before": "f26_WS_INFILE_STATUS = \"  \";",
-   "after": "f26_WS_INFILE_STATUS = \"X \";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 175: condition or expression 'f26_WS_INFILE_STATUS = \" \";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "cbc716374d",
-   "op": "LIT",
-   "line": 176,
-   "before": "f29_WS_CUSTID_STATUS = \"  \";",
-   "after": "f29_WS_CUSTID_STATUS = \"X \";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 176: condition or expression 'f29_WS_CUSTID_STATUS = \" \";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "b1f455c0f4",
-   "op": "LIT",
-   "line": 178,
-   "before": "f34_IMS_RETURN_CODE = \"  \";",
-   "after": "f34_IMS_RETURN_CODE = \"X \";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 178: condition or expression 'f34_IMS_RETURN_CODE = \" \";' is unexercised by current test input scenarios."
+   "line": 177,
+   "before": "f6_WS_PGMNAME = \"IMSUNLOD\";",
+   "after": "f6_WS_PGMNAME = \"XMSUNLOD\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-PGMNAME (Java 177): WS-PGMNAME is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "890caf6d94",
@@ -465,15 +412,6 @@
    ]
   },
   {
-   "id": "b6cda4d75a",
-   "op": "LIT",
-   "line": 179,
-   "before": "f35_WS_IMS_PSB_SCHD_FLG = \" \";",
-   "after": "f35_WS_IMS_PSB_SCHD_FLG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 179: condition or expression 'f35_WS_IMS_PSB_SCHD_FLG = \" \";' is unexercised by current test input scenarios."
-  },
-  {
    "id": "d3c493bfe7",
    "op": "DEL",
    "line": 180,
@@ -484,15 +422,6 @@
    "tried": [
     "store-dominates-read"
    ]
-  },
-  {
-   "id": "4a134d144a",
-   "op": "LIT",
-   "line": 181,
-   "before": "f45_P_CHKP_FREQ = \"     \";",
-   "after": "f45_P_CHKP_FREQ = \"X    \";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 181: condition or expression 'f45_P_CHKP_FREQ = \" \";' is unexercised by current test input scenarios."
   },
   {
    "id": "96f6803496",
@@ -507,33 +436,6 @@
    ]
   },
   {
-   "id": "ad371157ee",
-   "op": "LIT",
-   "line": 182,
-   "before": "f47_P_CHKP_DIS_FREQ = \"     \";",
-   "after": "f47_P_CHKP_DIS_FREQ = \"X    \";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 182: condition or expression 'f47_P_CHKP_DIS_FREQ = \" \";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "ba60613444",
-   "op": "LIT",
-   "line": 183,
-   "before": "f49_P_DEBUG_FLAG = \" \";",
-   "after": "f49_P_DEBUG_FLAG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 183: condition or expression 'f49_P_DEBUG_FLAG = \" \";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "5bc80aa1d7",
-   "op": "LIT",
-   "line": 184,
-   "before": "f52_FUNC_GU = \"GU  \";",
-   "after": "f52_FUNC_GU = \"XU  \";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 184: condition or expression 'f52_FUNC_GU = \"GU \";' is unexercised by current test input scenarios."
-  },
-  {
    "id": "1499567b09",
    "op": "DEL",
    "line": 185,
@@ -544,24 +446,6 @@
    "tried": [
     "store-dominates-read"
    ]
-  },
-  {
-   "id": "ef29e8c7b7",
-   "op": "LIT",
-   "line": 185,
-   "before": "f53_FUNC_GHU = \"GHU \";",
-   "after": "f53_FUNC_GHU = \"XHU \";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 185: condition or expression 'f53_FUNC_GHU = \"GHU \";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "92c25e177f",
-   "op": "LIT",
-   "line": 186,
-   "before": "f55_FUNC_GHN = \"GHN \";",
-   "after": "f55_FUNC_GHN = \"XHN \";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 186: condition or expression 'f55_FUNC_GHN = \"GHN \";' is unexercised by current test input scenarios."
   },
   {
    "id": "085a406e9e",
@@ -576,15 +460,6 @@
    ]
   },
   {
-   "id": "4ed59f60db",
-   "op": "LIT",
-   "line": 187,
-   "before": "f57_FUNC_GHNP = \"GHNP\";",
-   "after": "f57_FUNC_GHNP = \"XHNP\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 187: condition or expression 'f57_FUNC_GHNP = \"GHNP\";' is unexercised by current test input scenarios."
-  },
-  {
    "id": "335ab81a7b",
    "op": "DEL",
    "line": 188,
@@ -595,15 +470,6 @@
    "tried": [
     "store-dominates-read"
    ]
-  },
-  {
-   "id": "4e121277eb",
-   "op": "LIT",
-   "line": 188,
-   "before": "f58_FUNC_REPL = \"REPL\";",
-   "after": "f58_FUNC_REPL = \"XEPL\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 188: condition or expression 'f58_FUNC_REPL = \"REPL\";' is unexercised by current test input scenarios."
   },
   {
    "id": "14b4164641",
@@ -618,22 +484,118 @@
    ]
   },
   {
-   "id": "50a4d8e568",
-   "op": "LIT",
-   "line": 189,
-   "before": "f59_FUNC_ISRT = \"ISRT\";",
-   "after": "f59_FUNC_ISRT = \"XSRT\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 189: condition or expression 'f59_FUNC_ISRT = \"ISRT\";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "e74e7b583d",
+   "id": "d39cb81a69",
    "op": "LIT",
    "line": 190,
-   "before": "f60_FUNC_DLET = \"DLET\";",
-   "after": "f60_FUNC_DLET = \"XLET\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method initialState() at line 190: condition or expression 'f60_FUNC_DLET = \"DLET\";' is unexercised by current test input scenarios."
+   "before": "f21_WS_ERR_FLG = \"N\";",
+   "after": "f21_WS_ERR_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-ERR-FLG (Java 190): WS-ERR-FLG is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "c5624b62a7",
+   "op": "LIT",
+   "line": 191,
+   "before": "f22_WS_END_OF_AUTHDB_FLAG = \"N\";",
+   "after": "f22_WS_END_OF_AUTHDB_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-END-OF-AUTHDB-FLAG (Java 191): WS-END-OF-AUTHDB-FLAG is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "551b0c85c8",
+   "op": "LIT",
+   "line": 192,
+   "before": "f23_WS_MORE_AUTHS_FLAG = \"N\";",
+   "after": "f23_WS_MORE_AUTHS_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-MORE-AUTHS-FLAG (Java 192): WS-MORE-AUTHS-FLAG is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "b362baa748",
+   "op": "LIT",
+   "line": 193,
+   "before": "f24_WS_END_OF_ROOT_SEG = \" \";",
+   "after": "f24_WS_END_OF_ROOT_SEG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-END-OF-ROOT-SEG (Java 193): its only reads are `UNTIL WS-END-OF-ROOT-SEG = 'Y'` and the MOVE 'Y' that ends the loop, so a first value of X and of space both test not-Y; the 8 new inputs did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "6e1a0fa8c1",
+   "op": "LIT",
+   "line": 195,
+   "before": "f26_WS_INFILE_STATUS = \"  \";",
+   "after": "f26_WS_INFILE_STATUS = \"X \";",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-INFILE-STATUS (Java 195): WS-INFILE-STATUS is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "cbc716374d",
+   "op": "LIT",
+   "line": 196,
+   "before": "f29_WS_CUSTID_STATUS = \"  \";",
+   "after": "f29_WS_CUSTID_STATUS = \"X \";",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-CUSTID-STATUS (Java 196): WS-CUSTID-STATUS is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "5ab1ae7906",
@@ -663,6 +625,44 @@
    "reason": "Test harness entry point dispatch in runProgram() at line 198: auxiliary return value or error framing is not asserted by the harness."
   },
   {
+   "id": "b1f455c0f4",
+   "op": "LIT",
+   "line": 198,
+   "before": "f34_IMS_RETURN_CODE = \"  \";",
+   "after": "f34_IMS_RETURN_CODE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "Initial value of IMS-RETURN-CODE (Java 198): IMS-RETURN-CODE is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "b6cda4d75a",
+   "op": "LIT",
+   "line": 199,
+   "before": "f35_WS_IMS_PSB_SCHD_FLG = \" \";",
+   "after": "f35_WS_IMS_PSB_SCHD_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of WS-IMS-PSB-SCHD-FLG (Java 199): WS-IMS-PSB-SCHD-FLG is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
    "id": "15e76d60ad",
    "op": "CON",
    "line": 200,
@@ -688,6 +688,196 @@
    "after": "perform(0, 11);",
    "verdict": "harness-gap",
    "reason": "Test harness entry point dispatch in runProgram() at line 200: auxiliary return value or error framing is not asserted by the harness."
+  },
+  {
+   "id": "4a134d144a",
+   "op": "LIT",
+   "line": 201,
+   "before": "f45_P_CHKP_FREQ = \"     \";",
+   "after": "f45_P_CHKP_FREQ = \"X    \";",
+   "verdict": "equivalent",
+   "reason": "Initial value of P-CHKP-FREQ (Java 201): P-CHKP-FREQ is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "ad371157ee",
+   "op": "LIT",
+   "line": 202,
+   "before": "f47_P_CHKP_DIS_FREQ = \"     \";",
+   "after": "f47_P_CHKP_DIS_FREQ = \"X    \";",
+   "verdict": "equivalent",
+   "reason": "Initial value of P-CHKP-DIS-FREQ (Java 202): P-CHKP-DIS-FREQ is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "ba60613444",
+   "op": "LIT",
+   "line": 203,
+   "before": "f49_P_DEBUG_FLAG = \" \";",
+   "after": "f49_P_DEBUG_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of P-DEBUG-FLAG (Java 203): P-DEBUG-FLAG is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "5bc80aa1d7",
+   "op": "LIT",
+   "line": 204,
+   "before": "f52_FUNC_GU = \"GU  \";",
+   "after": "f52_FUNC_GU = \"XU  \";",
+   "verdict": "equivalent",
+   "reason": "Initial value of FUNC-GU (Java 204): FUNC-GU is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "ef29e8c7b7",
+   "op": "LIT",
+   "line": 205,
+   "before": "f53_FUNC_GHU = \"GHU \";",
+   "after": "f53_FUNC_GHU = \"XHU \";",
+   "verdict": "equivalent",
+   "reason": "Initial value of FUNC-GHU (Java 205): FUNC-GHU is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "92c25e177f",
+   "op": "LIT",
+   "line": 206,
+   "before": "f55_FUNC_GHN = \"GHN \";",
+   "after": "f55_FUNC_GHN = \"XHN \";",
+   "verdict": "equivalent",
+   "reason": "Initial value of FUNC-GHN (Java 206): FUNC-GHN is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "4ed59f60db",
+   "op": "LIT",
+   "line": 207,
+   "before": "f57_FUNC_GHNP = \"GHNP\";",
+   "after": "f57_FUNC_GHNP = \"XHNP\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of FUNC-GHNP (Java 207): FUNC-GHNP is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "4e121277eb",
+   "op": "LIT",
+   "line": 208,
+   "before": "f58_FUNC_REPL = \"REPL\";",
+   "after": "f58_FUNC_REPL = \"XEPL\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of FUNC-REPL (Java 208): FUNC-REPL is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "50a4d8e568",
+   "op": "LIT",
+   "line": 209,
+   "before": "f59_FUNC_ISRT = \"ISRT\";",
+   "after": "f59_FUNC_ISRT = \"XSRT\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of FUNC-ISRT (Java 209): FUNC-ISRT is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
+   "id": "e74e7b583d",
+   "op": "LIT",
+   "line": 210,
+   "before": "f60_FUNC_DLET = \"DLET\";",
+   "after": "f60_FUNC_DLET = \"XLET\";",
+   "verdict": "equivalent",
+   "reason": "Initial value of FUNC-DLET (Java 210): FUNC-DLET is never named in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the initial value reaches no output; the new fault inputs (DL/I and file status faults, all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
   },
   {
    "id": "bc3f3ea7eb",
@@ -1086,6 +1276,25 @@
    "reason": "Execution path in paragraph or method p3() at line 391: condition or expression 'f15_WS_AUTH_SMRY_PROC_CNT = Co' is unexercised by current test input scenarios."
   },
   {
+   "id": "8315f51427",
+   "op": "LIT",
+   "line": 391,
+   "before": "f22_WS_END_OF_AUTHDB_FLAG = \"Y\";",
+   "after": "f22_WS_END_OF_AUTHDB_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "MOVE 'Y' TO WS-END-OF-AUTHDB-FLAG (Java 391): WS-END-OF-AUTHDB-FLAG is never named elsewhere in PAUDBUNL's PROCEDURE DIVISION and no group holding it is, so the stored value reaches no output; the new GN / GNP / write fault inputs (all fired and equal) did not kill it",
+   "tried": [
+    "child-gnp-gb",
+    "child-gnp-ge-first",
+    "child-gnp-ge-later",
+    "outfil1-write-error",
+    "outfil2-write-error",
+    "root-gn-gb-first",
+    "root-gn-gb-later",
+    "root-gn-ge-later"
+   ]
+  },
+  {
    "id": "84ba166a1b",
    "op": "BDM",
    "line": 391,
@@ -1192,15 +1401,6 @@
    "after": "f25_WS_END_OF_CHILD_SEG = \"X\";",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method p3() at line 406: condition or expression 'f25_WS_END_OF_CHILD_SEG = \" \";' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "8315f51427",
-   "op": "LIT",
-   "line": 416,
-   "before": "f22_WS_END_OF_AUTHDB_FLAG = \"Y\";",
-   "after": "f22_WS_END_OF_AUTHDB_FLAG = \"X\";",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p3() at line 416: condition or expression 'f22_WS_END_OF_AUTHDB_FLAG = \"Y' is unexercised by current test input scenarios."
   },
   {
    "id": "b219967826",

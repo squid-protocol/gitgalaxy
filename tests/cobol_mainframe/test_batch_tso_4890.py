@@ -45,6 +45,18 @@ def test_the_parser_reads_every_operand():
     assert (run.program, run.ssid, run.plan, run.lib, run.parms) == ("POSTIT", "DB2P", "PLN1", "PROD.LOAD", "A'B")
 
 
+def test_an_install_time_token_is_a_subsystem_name_and_parm_abbreviates_parms():
+    """#11321: CBSA BANKDATA ships `DSN SYSTEM(@DB2_SUBSYSTEM@)` (its own text: change it to DBCG) and `PARM(...)`, which
+    IBM's Db2 administration examples use for PARMS. The ssid is recorded, never compared."""
+    run = tso.parse(f"DSN SYSTEM(@DB2_SUBSYSTEM@)\n{RUN} PARM('1,2')\nEND\n")
+    assert (run.ssid, run.parms) == ("@DB2_SUBSYSTEM@", "1,2")
+
+
+def test_a_malformed_token_subsystem_is_still_refused():
+    with pytest.raises(dfsort.Refused):
+        tso.parse(f"DSN SYSTEM(@DB2 SUB@)\n{RUN}\n")
+
+
 @pytest.mark.parametrize(
     ("deck", "named"),
     [

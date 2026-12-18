@@ -474,6 +474,10 @@ class BatchForge:
         # how every program of the estate is ported (det's has_batch, runBatch): a utility job alone must not.
         if not any(j.kind == "application" for j in self.jobs):
             for j in self.jobs:
+                if j.modelled:  # #11321: name the reason, so a modelled-utility job reads as held back, not unmodelled
+                    j.reason = (f"{j.reason}; every step is a modelled utility, but the estate has no application "
+                                "job, so no job is generated (a generated job brings the batch runtime to every "
+                                "program of the estate)")  # fmt: skip
                 j.modelled = False
         taken: set[str] = set()
         for j in self.jobs:

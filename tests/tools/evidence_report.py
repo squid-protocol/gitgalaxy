@@ -35,6 +35,11 @@ caveats of docs/language_status/oracle_assumptions.md. Each program gets the hig
                                each survivor stated equivalent / unreachable in det_mutation_survivors/<case>.json
                                (owner-reviewed), none refuted; the raw score is a column whatever the level
 
+#11407 (owner, 2026-12-18): an estate in ESTATE_LEVEL_CAPS has a shorter ladder. The estate-crucible Open World level
+apps (cics_census.ESTATE_CRUCIBLE_APPS, surveyed by `cics_census.py survey --baseline --estate-crucible DIR`) end at L4:
+det mutation is not run or asked for (the column says not in scope), a program at L4 names no next level, and the index
+shows their L5 cell as n/a. report.json then carries `level_cap` {level, why}.
+
 Oracle backing is a separate per-program column, not a rung: per CICS command, spec entry full / name-only, a
 hand-traced cics-crucible case both runtimes agree with; DIFFERS assumptions reached: not measured.
 
@@ -656,8 +661,26 @@ LEVEL_CAPS: dict[tuple[str, str], tuple[str, str]] = {
 }
 
 
+# Owner-held levels for a whole estate: estate -> (the top level of its ladder, why). At the cap the program's next step
+# is this reason, not the next level; the cap's mutation (L5) is not run for it (MUTATION_NOT_IN_SCOPE).
+ESTATE_LEVEL_CAPS: dict[str, tuple[str, str]] = {
+    cc.ESTATE_CRUCIBLE_CORPUS: (
+        "L4",
+        "the estate-crucible Open World level apps ("
+        + ", ".join(cc.ESTATE_CRUCIBLE_APPS)
+        + ") are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them "
+        "(evidence policy rules 2 and 5; owner 2026-12-18, #11407)",
+    ),
+}
+MUTATION_NOT_IN_SCOPE = "not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)"
+
+
 def capped(estate: str, program: str, level: str, needs: list[str]) -> tuple[str, list[str]]:
-    """`level_of`'s answer, held at the program's owner-ruled cap (LEVEL_CAPS) when it is above it."""
+    """`level_of`'s answer, held at the program's owner-ruled cap (LEVEL_CAPS) when it is above it; for an estate cap
+    (ESTATE_LEVEL_CAPS) the answer at the cap names no next level either, only the cap's reason."""
+    ecap = ESTATE_LEVEL_CAPS.get(estate)
+    if ecap is not None and LEVELS.index(level) >= LEVELS.index(ecap[0]):
+        return ecap[0], [f"none in scope: {ecap[1]}"]
     cap = LEVEL_CAPS.get((estate, Path(program).name.lower()))
     if cap is None or LEVELS.index(level) <= LEVELS.index(cap[0]):
         return level, needs
@@ -860,7 +883,11 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
     for c in candidates:
         p["equivalence"] = {"cases": cases, "chosen": c}
         p["coverage"] = coverage_of(c, ctx["swept"], ctx["ledger"])
-        p["mutation"] = mutation_of(c, prog, ctx.setdefault("mutation", {}))
+        p["mutation"] = (
+            mutation_of(c, prog, ctx.setdefault("mutation", {}))
+            if estate not in ESTATE_LEVEL_CAPS
+            else {"det_port": MUTATION_NOT_IN_SCOPE, "score": None, "current": False, "l5": False}
+        )
         lvl, nxt = capped(estate, prog, *level_of(p, ctx["bars"]))
         key = (
             LEVELS.index(lvl),
@@ -1013,6 +1040,7 @@ def build(measured: dict[str, Any], estate: str, bars: dict[str, float], *, live
     )
     pin = oracle_pin()
     burned = cc.is_burned(estate)
+    ecap = ESTATE_LEVEL_CAPS.get(estate)
     report = {
         "format": FORMAT,
         "estate": estate,
@@ -1025,7 +1053,9 @@ def build(measured: dict[str, Any], estate: str, bars: dict[str, float], *, live
             **pin,
         },
         "not_measured": NOT_MEASURED,
-        "mutation": MUTATION,
+        "mutation": MUTATION if ecap is None else MUTATION_NOT_IN_SCOPE,
+        # #11407: only for a capped estate (an always-present key would change every other report)
+        **({"level_cap": {"level": ecap[0], "why": ecap[1]}} if ecap else {}),
         "measured": measured,
         **({"survey_translator": survey} if ctx["survey_show"] else {}),
         "summary": {
@@ -1199,6 +1229,8 @@ def validate(rep: dict[str, Any], strict: bool = False) -> list[str]:
                 errs.append(f"programs[{i}].{k} missing")
         if p.get("level") not in LEVELS:
             errs.append(f"programs[{i}].level {p.get('level')!r}")
+        elif rep.get("level_cap") and LEVELS.index(p["level"]) > LEVELS.index(rep["level_cap"]["level"]):
+            errs.append(f"programs[{i}].level {p['level']} is above the estate's cap {rep['level_cap']['level']}")
         if "level_current" not in p and not strict:
             continue
         if not isinstance(p.get("level_current"), bool):
@@ -1834,9 +1866,12 @@ def render_index(reports: list[dict[str, Any]]) -> str:
         out += ["| estate | programs | " + " | ".join(LEVELS) + " |", "|---|---|" + "---|" * len(LEVELS)]
         for r in rs:
             h = r["summary"]["histogram"]
+            top = LEVELS.index((r.get("level_cap") or {}).get("level", LEVELS[-1]))
             out.append(
                 f"| [{r['estate']}]({r['estate']}/report.md) | {r['summary']['programs']} | "
-                + " | ".join(cell(h[lv], stale_counts(r["summary"])[lv]) for lv in LEVELS)
+                + " | ".join(
+                    cell(h[lv], stale_counts(r["summary"])[lv]) if i <= top else "n/a" for i, lv in enumerate(LEVELS)
+                )
                 + " |"
             )
         tot = {lv: sum(r["summary"]["histogram"][lv] for r in rs) for lv in LEVELS}
@@ -1847,6 +1882,12 @@ def render_index(reports: list[dict[str, Any]]) -> str:
             + " |"
         )
         out.append("")
+        for r in rs:
+            if r.get("level_cap"):
+                out += [
+                    f"{r['estate']}: the levels above {r['level_cap']['level']} are n/a: {r['level_cap']['why']}.",
+                    "",
+                ]
     return "\n".join(out)
 
 
@@ -2097,6 +2138,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"refreshed {len(files)} files under {_rel(OUT)}")
         return 0
 
+    extra_roots: list[Path] = []
     if args.survey:
         rows = cc.load_surveys(args.survey, args.label)
         survey = {"sha": None, "scope": f"survey {args.label}-*", "label": args.label, "translator": translator_now()}
@@ -2107,6 +2149,8 @@ def main(argv: list[str] | None = None) -> int:
         # the translator the survey ran: the surveyed commit's (the cache snapshots it), else the tree's
         survey = {"sha": meta["sha"], "scope": meta.get("scope"), "label": "before",
                   "translator": translator_at(meta["sha"]) or translator_now()}  # fmt: skip
+        # #11407: the estate-crucible checkout is not under the corpora root; its run recorded where it is
+        extra_roots = [Path(v["root"]) for s, v in meta.get("runs", {}).items() if s == "estate"]
     if not rows:
         raise SystemExit("no survey rows: run `cics_census.py survey --baseline` (or pass --survey DIR)")
     in_survey = sorted({c for c, _ in rows})
@@ -2127,6 +2171,7 @@ def main(argv: list[str] | None = None) -> int:
     roots = [cc.mainframe_root(args.corpora)]
     census = cc.census_root(args.census_corpora, required=False)
     roots += [census] if census else []
+    roots += extra_roots
     sweeps = pb.load_sweeps(args.sweep)
     bars = {"paragraphs": args.bar_paragraphs, "branches": args.bar_branches}
     for e in estates:

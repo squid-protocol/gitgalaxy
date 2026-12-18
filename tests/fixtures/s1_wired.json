@@ -189,9 +189,8 @@
         "jobs": 46,
         "not_measured": 0,
         "tested": 46,
-        "no_hole": 0,
+        "no_hole": 1,
         "holes_by_kind": {
-          "application": 1,
           "build": 9,
           "db2-sql": 30,
           "utility": 6
@@ -203,7 +202,7 @@
           "refused": 4,
           "unacted": 1
         },
-        "wired_both": 0
+        "wired_both": 1
       },
       "census_jobs": [
         "ASMNCOPT",
@@ -253,8 +252,12 @@
         "TMP",
         "ZOSCSEC"
       ],
-      "wired_jobs": [],
-      "wired_keys": []
+      "wired_jobs": [
+        "BANKDATA"
+      ],
+      "wired_keys": [
+        "etc/install/base/installjcl/BANKDATA.jcl#0"
+      ]
     },
     "cics-genapp": {
       "counts": {

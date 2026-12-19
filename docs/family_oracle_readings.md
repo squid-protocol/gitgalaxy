@@ -210,7 +210,7 @@ signatures, which open no body).
 | Haskell | `data`, `newtype`, `class`, `type` synonym; **not** `instance`. Functions: an equation with a body (one per function: a run of equations of one name counts once); a type signature is not a function | class_start 1.0 / 0.988; func_start 0.934 / 0.618 (`misses`) |
 | Elixir | `defmodule`, `defprotocol`, `defimpl` (ordinary calls, read by target). Functions: `def`, `defp`, `defmacro`, `defmacrop`, `defguard`, `defguardp`, `defdelegate` with a `do` block or `do:`; a bodiless head is not counted | class_start 0.836 / 1.0; func_start 0.916 / 1.0 |
 | Zig | a `const` / `var` bound to a `struct`, `enum`, `union` or `opaque`. Functions: a named `fn` with a block (not an `extern` prototype or a `fn` type) | class_start 0.973 / 0.994; func_start 0.822 / 1.0 |
-| OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`) |
+| OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`; 0.992 / 0.908 after #11125) |
 | F# | `type` (record, union, class, abbreviation, delegate), `module`, `namespace`, `exception`; not a `type X with` extension. Functions: a `let` with arguments and a member | class_start 0.965 / 1.0; func_start 0.97 / 0.97 |
 | Erlang | `-module`, `-behaviour`, `-record`. Functions: each clause of a named function (the rule fires on every clause head) | class_start 1.0 / 1.0; func_start 1.0 / 0.935 |
 | Perl | `package`, `class`. Functions: a named `sub` or `method` with a body (not a forward `sub f;` or an anonymous sub) | class_start 0.95 / 1.0; func_start 0.919 / 1.0 |
@@ -221,9 +221,7 @@ What differs (precision / recall as in the baseline cells):
   signature, so a function with no signature (a `where` / `let` helper, a pattern-bound name) is never counted. The
   crucible has 537 signatures against 1253 functions, 506 of them top-level. The rule counts what the author chose to sign. Rule
   unchanged.
-- **OCaml `func_start` recall 0.512, traced to the rule**: the `languages/ocaml.py` comment states "Indented (module-body
-  and local) bindings and the `val` of an interface are not units yet". The oracle counts a binding at any depth (283),
-  of which 236 are directly in a compilation unit or structure, so the column-0 limit is the gap. Rule unchanged.
+- **OCaml `func_start` recall 0.512 (fixed, #11125)**: the rule matched a column-0 binding only ("Indented (module-body and local) bindings ... are not units yet"), while the oracle counts a binding at any depth and 236 of its 283 sit directly in a structure. The rule now takes a `let` / `let rec` / `and` binding with a parameter, or bound to `fun` / `function`, at any indentation (the contract counts a nested function). Crucible: n_family 145 -> 259 against 283, recall 0.512 -> 0.908, precision 1.0 -> 0.992; no other cell moved. The remaining 24 misses are not traced; an interface `val` is not a unit.
 - Not traced: Elixir and Zig `func_start` precision (0.92, 0.82), Elixir `class_start` precision (0.836), Erlang
   `func_start` recall 0.935, Perl and F# surpluses of one or two percent.
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one

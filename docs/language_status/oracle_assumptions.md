@@ -7164,7 +7164,9 @@ that the health estate's own `CUSTOMER` table behaves the same.
   PERFORMed range (PERFORMed alone, or named after THRU) or holds `EXIT PARAGRAPH`; inside a statement, also
   `NEXT SENTENCE` in its paragraph, a CEE3SRP / CEESGL / `SERVICE` in the rest of its arm, a second point in the same
   statement, or a program with BLL cells; a `CEESGL` with a `RETURNING` or `ON EXCEPTION` phrase beside a label; an
-  omitted resume_token. A resume to a point of an earlier frame
+  omitted resume_token. No burned program reaches any of these refused shapes: epscsmrd's two points are a literal
+  `CALL 'CEE3SRP' USING token FC` directly followed by `SERVICE LABEL`, one in a `WHEN` arm and one at the top level, and both lower
+  (`test_le_recovery_point_burned_reach_11114.py`). A resume to a point of an earlier frame
   stays refused at runtime, and a dynamic CEE3SRP stays refused unless its item is an alias (assumption 35; a dynamic CEEMRCE is lowered). GnuCOBOL has no `SERVICE LABEL`, so there is no oracle
   comparison: `test_le_resume_cursor_11114.py` compiles and runs the Java against IBM's text only, ASSUMED.
 - **CEESGL's q_data_token** (#11114, the Java only). Programming Reference, "CEESGL--Signal a condition": an optional

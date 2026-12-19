@@ -36,13 +36,13 @@ def test_the_driver_passes_a_hex_parm_without_a_length_and_a_text_parm_as_before
     assert "USING" not in equivalence.cobol_driver("PROG", None)
 
 
-def _runbatch(tmp_path, size):
+def _runbatch(tmp_path, size, stem="P"):
     pytest.importorskip("tree_sitter_language_pack")
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
-    src = tmp_path / "P.cbl"
+    src = tmp_path / f"{stem}.cbl"
     src.write_text(
-        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P.\n       DATA DIVISION.\n"
+        f"       IDENTIFICATION DIVISION.\n       PROGRAM-ID. {stem}.\n       DATA DIVISION.\n"
         "       WORKING-STORAGE SECTION.\n       01  W PIC X.\n       LINKAGE SECTION.\n"
         f"       01  LK PIC X({size}).\n       PROCEDURE DIVISION USING LK.\n       0000-MAIN.\n"
         "           MOVE 'A' TO W\n           GOBACK.\n",
@@ -52,8 +52,10 @@ def _runbatch(tmp_path, size):
     return res.java
 
 
-@pytest.mark.parametrize("size, raw", [(10, False), (102, False), (103, True), (732, True)])
-def test_only_a_record_too_big_for_a_parm_takes_the_raw_image(tmp_path, size, raw):
-    java = _runbatch(tmp_path, size)
+@pytest.mark.parametrize(
+    "stem, size, raw", [("P", 10, False), ("P", 732, False), ("mqsatmc", 732, True), ("MQSATMC", 10, True)]
+)
+def test_only_a_listed_program_takes_the_raw_image(tmp_path, stem, size, raw):
+    java = _runbatch(tmp_path, size, stem)
     assert "parmText.length >> 8" in java  # a PARM is still written the same way
     assert ('startsWith("hex:")' in java) is raw

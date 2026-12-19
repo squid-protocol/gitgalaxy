@@ -683,7 +683,10 @@ def resolve_estate_options(corpus: str | None, program_name: str, extra_options:
     return list(eff.layers)
 
 
-_MAX_PARM_RECORD = 102  # a z/OS PARM is at most 100 bytes behind its halfword length
+# #11412: programs entered with a raw LINKAGE image (equivalence `parm` "hex:<hex>"), not a PARM: a z/OS PARM is at
+# most 100 bytes behind its halfword length, so a 732-byte MQTMC2 cannot ride one. An opt-in list keeps every other
+# port's text unchanged (a size test alone moved 45 CBSA/CardDemo ports); a sibling (MQSACB2/CB3) adds its stem.
+_RAW_LINKAGE_PROGRAMS = frozenset({"mqsatmc"})
 _ENTRIES = re.compile(r"^    public (?:void runTask\(CicsTask task\)|int runBatch\(List<Dd> dds, String parm\)|"
                       r"int handleCall\([^)]*\)) \{$", re.M)  # fmt: skip
 
@@ -2248,7 +2251,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 f"        {st}.bytes[1] = (byte) parmText.length;",
                 f"        System.arraycopy(parmText, 0, {st}.bytes, 2, Math.min(parmText.length, {st}.bytes.length - 2));",
             ]
-            if u0.size > _MAX_PARM_RECORD:  # #11412: too big for a PARM (100 bytes): the record is passed whole
+            if program.stem.lower() in _RAW_LINKAGE_PROGRAMS:  # #11412: the record is passed whole
                 parm_code = [
                     '        if (parm != null && parm.startsWith("hex:")) {  // a raw LINKAGE image (MQTMC2), no length',
                     "            byte[] raw = java.util.HexFormat.of().parseHex(parm.substring(4));",

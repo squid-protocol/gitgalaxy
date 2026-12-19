@@ -72,32 +72,32 @@
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 10.639,
-        "score": 1063.9
+        "pr": 10.636,
+        "score": 1063.6
       },
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 7.347,
-        "score": 712.436
+        "pr": 7.345,
+        "score": 712.242
       },
       {
         "doc": 100.0,
         "path": "elixir/elixir_stdlib/access.ex",
-        "pr": 5.604,
-        "score": 560.4
+        "pr": 5.602,
+        "score": 560.2
       },
       {
         "doc": 94.8052,
         "path": "nim/nim_stdlib/collections_sequtils.nim",
-        "pr": 5.628,
-        "score": 533.564
+        "pr": 5.627,
+        "score": 533.469
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 4.934,
-        "score": 493.4
+        "pr": 4.933,
+        "score": 493.3
       }
     ]
   }

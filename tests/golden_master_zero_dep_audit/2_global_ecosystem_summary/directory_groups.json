@@ -4699,22 +4699,22 @@
     },
     "ocaml/janestreet_base": {
       "avg_exposures": {
-        "api_exposure": 3.38,
+        "api_exposure": 3.48,
         "churn": 0.0,
-        "cognitive_load": 5.98,
+        "cognitive_load": 5.96,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 23.59,
+        "documentation": 31.45,
         "safety_score": 24.53,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.39,
         "state_flux": 25.74,
-        "tech_debt": 16.11,
-        "verification": 12.27
+        "tech_debt": 26.58,
+        "verification": 12.29
       },
       "file_count": 31,
-      "total_mass": 1428.28
+      "total_mass": 1807.58
     },
     "perl": {
       "avg_exposures": {

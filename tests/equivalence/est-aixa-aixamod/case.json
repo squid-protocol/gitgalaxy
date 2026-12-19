@@ -1,0 +1,84 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAMOD",
+ "program_source": "estate/apps/AIXA/cobol/AIXAMOD.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "MD5050",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "CUSKSD": {
+   "input": "@case/seed.txt",
+   "organization": "indexed",
+   "reclen": 40,
+   "keys": [
+    {
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAMOD.cbl",
+   "record": "CUS-REC",
+   "entity": "CusRec"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAMOD as AIXARU2 step MD5050 runs it (EXEC PGM=AIXAMOD, CUSKSD is PROD.AIXA.CUST, DISP=OLD). The customer KSDS holds three 40-byte records. Each statement is tried in a state IBM does not allow: WRITE on a file opened INPUT is 48, REWRITE is 49, READ after the end is 46, a second OPEN is 41, a READ on a closed file is 47, a second CLOSE is 42 (IBM Enterprise COBOL for z/OS 6.4 Language Reference, file status key values 4x: logic error). The oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "write-rewrite-fail",
+   "plan": [
+    {
+     "dd": "CUSKSD",
+     "op": "WRITE",
+     "nth": 1,
+     "status": "30"
+    },
+    {
+     "dd": "CUSKSD",
+     "op": "REWRITE",
+     "nth": 1,
+     "status": "30"
+    }
+   ],
+   "why": "the WRITE and REWRITE on the INPUT file answer a permanent error (30) instead of the logic errors 48 and 49"
+  },
+  {
+   "name": "past-end-read-and-reopen-fail",
+   "plan": [
+    {
+     "dd": "CUSKSD",
+     "op": "READ",
+     "nth": 5,
+     "status": "30"
+    },
+    {
+     "dd": "CUSKSD",
+     "op": "OPEN",
+     "nth": 2,
+     "status": "30"
+    }
+   ],
+   "why": "the READ past the end answers 30 instead of 46, and the second OPEN of an open file answers 30 instead of 41"
+  },
+  {
+   "name": "closed-read-and-close-fail",
+   "plan": [
+    {
+     "dd": "CUSKSD",
+     "op": "READ",
+     "nth": 6,
+     "status": "30"
+    },
+    {
+     "dd": "CUSKSD",
+     "op": "CLOSE",
+     "nth": 2,
+     "status": "30"
+    }
+   ],
+   "why": "the READ on the closed file and the second CLOSE answer a permanent error (30) instead of 47 and 42"
+  }
+ ]
+}

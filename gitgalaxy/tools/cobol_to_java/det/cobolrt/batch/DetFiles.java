@@ -398,6 +398,8 @@ public final class DetFiles {
         // of an open file, 42 a CLOSE of a closed one, 47 a READ of a file not open, 46 a sequential READ after the
         // end of file (ISO / IBM file statuses)
         private boolean opened;
+        // #11410: the mode of the open, for WRITE (48 on an INPUT file) and REWRITE (49 unless I-O)
+        private String mode = "";
         private boolean atEnd;
         private Function<byte[], Optional<E>> byId;  // the repository's findById on the key's id, when it has one
 
@@ -459,11 +461,13 @@ public final class DetFiles {
         @Override
         public String open(String mode) {
             if (opened) {
-                return "41";
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "41";
             }
             String st = files.open(dd);
             if (st.startsWith("0")) {
                 cursor = records().iterator();
+                this.mode = mode;
                 opened = true;
                 atEnd = false;
             }
@@ -473,7 +477,8 @@ public final class DetFiles {
         @Override
         public String close() {
             if (!opened) {
-                return "42";
+                String planned = files.planned(dd, CobolFiles.Op.CLOSE);
+                return planned != null ? planned : "42";
             }
             String st = files.close(dd);
             if (st.startsWith("0")) {
@@ -485,10 +490,12 @@ public final class DetFiles {
         @Override
         public String readNext() {
             if (!opened) {
-                return "47";
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
             }
             if (atEnd) {
-                return "46";
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "46";
             }
             CobolFiles.Read<byte[]> r = files.readNext(dd, cursor != null ? cursor : List.<byte[]>of().iterator());
             if (r.record() != null) {
@@ -501,7 +508,8 @@ public final class DetFiles {
         @Override
         public String readKey(int off, int len) {
             if (!opened) {
-                return "47";
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
             }
             byte[] key = Arrays.copyOfRange(rec.bytes, offset + off, offset + off + len);
             CobolFiles.Read<byte[]> r = files.read(dd, () -> find(off, len, key));
@@ -517,6 +525,10 @@ public final class DetFiles {
 
         @Override
         public String write(int length) {
+            if (opened && mode.equals("INPUT")) {
+                String planned = files.planned(dd, CobolFiles.Op.WRITE);
+                return planned != null ? planned : "48"; // IBM Language Reference, file status 48: WRITE on a file not open OUTPUT, I-O or EXTEND
+            }
             byte[] b = area();
             byte[] key = Arrays.copyOfRange(b, keyOffset, keyOffset + keyLength);
             return files.writeKeyed(dd, () -> find(keyOffset, keyLength, key).isPresent(),
@@ -525,6 +537,10 @@ public final class DetFiles {
 
         @Override
         public String rewrite(int length) {
+            if (opened && !mode.equals("I-O")) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "49"; // IBM Language Reference, file status 49: REWRITE on a file not open I-O
+            }
             byte[] b = area();
             byte[] key = Arrays.copyOfRange(b, keyOffset, keyOffset + keyLength);
             return files.rewriteKeyed(dd, () -> find(keyOffset, keyLength, key).isPresent(),

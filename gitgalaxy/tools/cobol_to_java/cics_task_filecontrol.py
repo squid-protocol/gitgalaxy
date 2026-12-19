@@ -634,6 +634,62 @@ FILECONTROL_JAVA = """\
         return root().esds.get(file).records();
     }
 
+    /** An RRDS of the region: its records in slot order (record n is relative record number n + 1), each `reclen` bytes. */
+    private final Map<String, Esds> rrds = new java.util.HashMap<>();
+
+    /** The region's RRDS `file` (a case's dataset): its records by relative record number, each `reclen` bytes. */
+    public CicsTask withRrds(String file, int reclen, List<byte[]> records) {
+        root().rrds.put(file, new Esds(reclen, new ArrayList<>(records)));
+        return this;
+    }
+
+    /** The RRDS `file`'s records, as the task leaves them. */
+    public List<byte[]> rrdsRecords(String file) {
+        return root().rrds.get(file).records();
+    }
+
+    /** #11410 (X87) READ FILE(file) INTO RIDFLD(rba) RBA on an ESDS, one record: NORMAL with the record, LENGERR (22,
+     *  RESP2 11) with INTO's `intoLength` bytes of it when it is longer, or the condition the harness planned (then
+     *  nothing is read). Refused, as the stub refuses: an RBA that addresses no record, a file that is no ESDS. */
+    public FileRead<byte[]> readRba(String file, long rba, int intoLength) {
+        int[] planned = root().fileFault("READ", file);
+        if (planned != null) {
+            return new FileRead<>(planned[0], planned[1], null);
+        }
+        Esds e = root().esds.get(file);
+        if (e == null) {
+            throw refused("READ RBA on " + file + ", not an ESDS");
+        }
+        return directRead(e.records().get(rbaRecord("READ", file, e, rba)), intoLength);
+    }
+
+    /** #11410 (X87) READ FILE(file) INTO RIDFLD(rrn) RRN on an RRDS: as readRba, by relative record number (the first is 1);
+     *  an RRN past the last record is NOTFND (13) RESP2 80; RRN 0 is refused. */
+    public FileRead<byte[]> readRrn(String file, long rrn, int intoLength) {
+        int[] planned = root().fileFault("READ", file);
+        if (planned != null) {
+            return new FileRead<>(planned[0], planned[1], null);
+        }
+        Esds e = root().rrds.get(file);
+        if (e == null) {
+            throw refused("READ RRN on " + file + ", not an RRDS");
+        }
+        if (rrn == 0) {
+            throw refused("READ RRN 0 on " + file);
+        }
+        if (rrn > e.records().size()) {
+            return new FileRead<>(13, 80, null);
+        }
+        return directRead(e.records().get((int) rrn - 1), intoLength);
+    }
+
+    private static FileRead<byte[]> directRead(byte[] record, int intoLength) {
+        if (record.length > intoLength) {
+            return new FileRead<>(22, 11, java.util.Arrays.copyOf(record, intoLength));
+        }
+        return new FileRead<>(0, 0, record);
+    }
+
     /** A fullword RIDFLD's RBA: its first four bytes, big-endian, unsigned. */
     public static long rba(byte[] ridfld) {
         long v = 0;

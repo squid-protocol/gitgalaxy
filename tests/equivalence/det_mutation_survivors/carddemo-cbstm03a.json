@@ -624,6 +624,34 @@
    ]
   },
   {
+   "id": "94e06c0be0",
+   "op": "AOR",
+   "line": 147,
+   "before": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base + 0, 8, false), CS);",
+   "after": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base - 0, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "`base - 0` equals `base + 0`: adding or subtracting zero leaves the storage offset unchanged",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "c0aa4950fe",
    "op": "LIT",
    "line": 147,
@@ -729,6 +757,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "3d83fbcf88",
+   "op": "AOR",
+   "line": 156,
+   "before": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base + 0, 8, false), CS));",
+   "after": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base - 0, 8, false), CS));",
+   "verdict": "equivalent",
+   "reason": "`base - 0` equals `base + 0`: adding or subtracting zero leaves the storage offset unchanged",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -2856,6 +2912,34 @@
    ]
   },
   {
+   "id": "305d085f7d",
+   "op": "NEG",
+   "line": 332,
+   "before": "} else if (true) {",
+   "after": "} else if (!(true)) {",
+   "verdict": "equivalent",
+   "reason": "The `else if (true)` arm (WHEN OTHER of EVALUATE LK-M03B-DD) holds only GO TO 9999-GOBACK; skipping the arm falls to the `return 1` after the EVALUATE, the same 9999-GOBACK paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "ce681be20e",
    "op": "LIT",
    "line": 332,
@@ -2889,6 +2973,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "9e27ed89c9",
+   "op": "NEG",
+   "line": 334,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return 1` after the EVALUATE, the 9999-GOBACK paragraph the disabled GO TO 9999-GOBACK names",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -3132,6 +3244,34 @@
    ]
   },
   {
+   "id": "8416951e85",
+   "op": "NEG",
+   "line": 354,
+   "before": "if (true) return GOTO | 3;",
+   "after": "if (!(true)) return GOTO | 3;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "cc1c1b430b",
    "op": "LIT",
    "line": 354,
@@ -3264,6 +3404,34 @@
    ]
   },
   {
+   "id": "0d7e3f9375",
+   "op": "NEG",
+   "line": 365,
+   "before": "if (true) return GOTO | 3;",
+   "after": "if (!(true)) return GOTO | 3;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "814101261e",
    "op": "LIT",
    "line": 365,
@@ -3357,6 +3525,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "38b16b0b9a",
+   "op": "NEG",
+   "line": 373,
+   "before": "if (true) return GOTO | 3;",
+   "after": "if (!(true)) return GOTO | 3;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -3672,6 +3868,34 @@
    ]
   },
   {
+   "id": "408dfafe31",
+   "op": "NEG",
+   "line": 399,
+   "before": "if (true) return GOTO | 6;",
+   "after": "if (!(true)) return GOTO | 6;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "9dbf17130d",
    "op": "LIT",
    "line": 399,
@@ -3804,6 +4028,34 @@
    ]
   },
   {
+   "id": "d0a1b7fe2d",
+   "op": "NEG",
+   "line": 410,
+   "before": "if (true) return GOTO | 6;",
+   "after": "if (!(true)) return GOTO | 6;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "fc6ed1ef7e",
    "op": "LIT",
    "line": 410,
@@ -3897,6 +4149,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "bbc6fe9c77",
+   "op": "NEG",
+   "line": 418,
+   "before": "if (true) return GOTO | 6;",
+   "after": "if (!(true)) return GOTO | 6;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -4212,6 +4492,34 @@
    ]
   },
   {
+   "id": "09f545e3bc",
+   "op": "NEG",
+   "line": 444,
+   "before": "if (true) return GOTO | 9;",
+   "after": "if (!(true)) return GOTO | 9;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "41a104fc88",
    "op": "LIT",
    "line": 444,
@@ -4368,6 +4676,34 @@
    ]
   },
   {
+   "id": "16adfae76c",
+   "op": "NEG",
+   "line": 457,
+   "before": "if (true) return GOTO | 9;",
+   "after": "if (!(true)) return GOTO | 9;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "e9fdc1e1ea",
    "op": "LIT",
    "line": 457,
@@ -4461,6 +4797,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "397a88ca0b",
+   "op": "NEG",
+   "line": 465,
+   "before": "if (true) return GOTO | 9;",
+   "after": "if (!(true)) return GOTO | 9;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -4776,6 +5140,34 @@
    ]
   },
   {
+   "id": "194231920b",
+   "op": "NEG",
+   "line": 491,
+   "before": "if (true) return GOTO | 12;",
+   "after": "if (!(true)) return GOTO | 12;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "59890305e3",
    "op": "LIT",
    "line": 491,
@@ -4944,6 +5336,34 @@
    ]
   },
   {
+   "id": "d6eee52988",
+   "op": "NEG",
+   "line": 504,
+   "before": "if (true) return GOTO | 12;",
+   "after": "if (!(true)) return GOTO | 12;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "57d0c3b910",
    "op": "LIT",
    "line": 505,
@@ -5037,6 +5457,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "ed1075dbe9",
+   "op": "NEG",
+   "line": 512,
+   "before": "if (true) return GOTO | 12;",
+   "after": "if (!(true)) return GOTO | 12;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -6993,6 +7441,62 @@
    "reason": "f150_HTML_BSIC_LN is read only through MOVEs into items of at most 100 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5411262ff5",
+   "op": "AOR",
+   "line": 852,
+   "before": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base + 0, 8, false), CS);",
+   "after": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base - 0, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "`base - 0` equals `base + 0`: adding or subtracting zero leaves the storage offset unchanged",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "86ab14ab38",
+   "op": "AOR",
+   "line": 861,
+   "before": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base + 0, 8, false), CS));",
+   "after": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base - 0, 8, false), CS));",
+   "verdict": "equivalent",
+   "reason": "`base - 0` equals `base + 0`: adding or subtracting zero leaves the storage offset unchanged",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -19514,6 +20018,34 @@
    ]
   },
   {
+   "id": "5576c130fd",
+   "op": "ROR",
+   "line": 2138,
+   "before": "if (alt14 < 0) throw new Hole(\"GO TO with no operand reached before any ALTER\");",
+   "after": "if (alt14 <= 0) throw new Hole(\"GO TO with no operand reached before any ALTER\");",
+   "verdict": "equivalent",
+   "reason": "alt14 starts at 15 and is only ever assigned 15..18 in 0000-START, so it is never 0 and `alt14 <= 0` is false exactly when `alt14 < 0` is",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "1ed666e9f6",
    "op": "CON",
    "line": 2165,
@@ -19574,6 +20106,34 @@
    ]
   },
   {
+   "id": "7f2d56c8f0",
+   "op": "NEG",
+   "line": 2230,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the paragraph the GO TO 0000-START would reach: the paragraph just set WS-FL-DD to the file whose open paragraph follows it, 0000-START ALTERs 8100-FILE-OPEN to that paragraph and GO TO 8100-FILE-OPEN (alt14, read only in p14, set in p1 before each use) goes there, so the next paragraph runs either way with no other state changed",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "29fc38faaf",
    "op": "CON",
    "line": 2257,
@@ -19594,6 +20154,34 @@
    ]
   },
   {
+   "id": "9f6fd86725",
+   "op": "NEG",
+   "line": 2262,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the paragraph the GO TO 0000-START would reach: the paragraph just set WS-FL-DD to the file whose open paragraph follows it, 0000-START ALTERs 8100-FILE-OPEN to that paragraph and GO TO 8100-FILE-OPEN (alt14, read only in p14, set in p1 before each use) goes there, so the next paragraph runs either way with no other state changed",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "fe47c8d385",
    "op": "CON",
    "line": 2289,
@@ -19611,6 +20199,34 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "3bac89326f",
+   "op": "NEG",
+   "line": 2340,
+   "before": "if (true) return GOTO | 20;",
+   "after": "if (!(true)) return GOTO | 20;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph (8500-READTRNX-READ, RC='10' branch: the remaining ELSE IF arms are skipped and the paragraph ends with return 20, the 8599-EXIT index)",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {

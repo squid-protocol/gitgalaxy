@@ -188,7 +188,7 @@ def _members(case: dict[str, Any], corpus: Path) -> dict[str, Path]:
     """{MEMBER: file} of the case's copy_dirs, the member name upper-case and without its suffix."""
     found: dict[str, Path] = {}
     for d in case.get("copy_dirs", []):
-        for p in sorted((corpus / d).iterdir()):
+        for p in sorted(common.copy_dir(corpus, d).iterdir()):
             if p.is_file() and p.suffix.lower() != ".bms":
                 found.setdefault(p.stem.upper(), p)
     return found
@@ -404,7 +404,7 @@ def generate_all(case: dict[str, Any], corpus: Path) -> tuple[dict[str, bytes], 
         # #5233: a COPY inside the record (PAUDBLOD's CIPAUSMY) resolves in the case's copy_dirs, after the file's own directory
         dirs = [
             (corpus / spec["generate"]["copybook"]).parent,
-            *(corpus / d for d in case.get("copy_dirs", [])),
+            *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])),
             corpus,
         ]
         fields = common.layout_fields(

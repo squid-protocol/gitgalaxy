@@ -51,9 +51,9 @@ def test_the_first_time_run_is_recorded_once_with_scan_and_translate():
 
 # #11409 (Open World L1-L4, cap L4): the det sweep's committed ledger for each BDLD program that has a case. A program
 # whose paragraph or net-branch coverage drops below the bar, or whose case is dropped, fails here. BDLDRPT's
-# non-empty PARM scenario lands in its own PR (#11428) and joins this list there.
+# non-empty PARM scenario landed in #11428; the three programs are the whole of BDLD's COBOL.
 REPO = HERE.parent.parent
-LADDER_CASES = ("est-bdld-bdlddb2", "est-bdld-bdldckp")
+LADDER_CASES = ("est-bdld-bdlddb2", "est-bdld-bdldckp", "est-bdld-bdldrpt")
 
 
 def test_the_batch_badlands_cases_hold_l3_and_l4_in_the_det_sweep_ledger():

@@ -423,7 +423,7 @@ def cobol_lines(name: str, difference: dict[str, Any]) -> list[str]:
     """The COBOL lines behind a difference (cobol_source_line.locate), or one line that says why there are none."""
     try:
         import cobol_source_line
-        from equivalence_common import bms_dir
+        from equivalence_common import bms_dir, copy_dir
 
         case = load_case(name)
         root = _corpus_dir(case["corpus"])
@@ -431,7 +431,7 @@ def cobol_lines(name: str, difference: dict[str, Any]) -> list[str]:
         sources = []
         for program, owner, dirs in case_sources(name, case):
             path = CASES / owner / program[len("@case/") :] if program.startswith("@case/") else root / program
-            sources.append((path, [*(root / d for d in dirs), maps]))
+            sources.append((path, [*(copy_dir(root, d) for d in dirs), maps]))
         return cobol_source_line.locate(sources, difference)
     except (Exception, SystemExit) as e:  # a missing corpus exits: the verdict must still be printed
         return [f"COBOL line: not located ({type(e).__name__}: {e})"]

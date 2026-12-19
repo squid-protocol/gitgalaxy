@@ -10,7 +10,7 @@ Context: legacy/mainframe
 | Functions | not measured | | | | |
 | Call links | not measured | | | | |
 | Imports | not measured | | | | |
-| Keywords | decoy test only (35) |  | decoy-test |  | `tests/family_validity_baseline.json` |
+| Keywords | 1 of 50 families: 1 >90; 35 more decoy-tested only | 63 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 58 of 58 passed, 0 failed | 58 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | 100% precision / 100% recall; 0% of 24,080 facts cross-verified, weakest tier draft; blind review of 1,481 sampled items found 3 key errors (at most 0.5% at 95%) | 24,080 facts | answer-key | answer key over 2 corpora, 4 fields; weakest tier draft | `tests/cobol_mainframe/ground_truth_ledger.json` |
 

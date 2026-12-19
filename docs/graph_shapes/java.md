@@ -15,7 +15,7 @@
 
 - imports: #10715: IMP-JV-003 (`import:decl+wildcard`) (19.3% of its imports, score 0.480)
 - calls: #10711: CALL-JV-024, CALL-JV-025, CALL-JV-027 (`call:selector+in-method`, `call:chained+in-method`) (3.8% of its calls, score 0.094)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-method`, `call:selector+in-method+multiline`, `call:new+in-method+multiline` and 2 more) (15.7% of its calls, score 0.071)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-method`, `call:selector+in-method+multiline`, `call:new+in-method+multiline` and 2 more) (15.7% of its calls, score 0.070)
 - calls: #10713: CALL-JV-017 (`call:name+in-method`) (1.9% of its calls, score 0.047)
 - calls: #10710: CALL-JV-013 (`call:selector+in-method+type-args`) (0.4% of its calls, score 0.011)
 

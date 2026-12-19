@@ -6,31 +6,24 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 389 | 549,093 | supported 17.2%, partly supported 2.6%, known gap 49.3%, out of contract 0.2%, untested 30.7% |
+| calls | 389 | 549,093 | supported 66.2%, partly supported 2.6%, known gap 0.3%, out of contract 0.2%, untested 30.7% |
 | imports | 147 | 43,885 | supported 34.2%, known gap 2.4%, untested 63.4% |
 
 ![perl](perl.svg)
 
 ## Next in the priority order
 
-- calls: #10708: CALL-PL-011, CALL-PL-025, CALL-PL-026, CALL-PL-027 and 3 more (`call:name`, `call:name+no-parens`, `call:name+multiline+no-parens` and 4 more) (24.2% of its calls, score 0.120)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method`, `call:method+in-sub`, `call:method+in-sub+no-parens` and 2 more) (12.3% of its calls, score 0.031)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+pragma`, `import:use+qualified+qw`, `import:use+pragma+string-arg` and 2 more) (45.7% of its imports, score 0.013)
 - imports: #10715: IMP-PL-009, IMP-PL-010 (`import:use+base+qw`, `import:use+parent+string-arg`) (1.8% of its imports, score 0.009)
 - calls: #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) (1.4% of its calls, score 0.007)
+- imports: #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) (1.2% of its imports, score 0.006)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method`, `call:method+in-sub`, `call:method+in-sub+no-parens` and 2 more) (12.3% of its calls, score 0.002)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name` | 101,603 | 50 | Known gap | CALL-PL-011 |
-| `call:name+no-parens` | 53,408 | 47 | Known gap | CALL-PL-025 |
-| `call:name+multiline+no-parens` | 50,763 | 28 | Known gap | CALL-PL-026 |
-| `call:amp` | 42,026 | 15 | Known gap | CALL-PL-028 |
 | `call:amp+in-sub` | 14,414 | 14 | Partly supported | CALL-PL-005, CALL-PL-006 |
-| `call:name+multiline` | 10,598 | 29 | Known gap | CALL-PL-027 |
-| `call:name+in-closure` | 6,121 | 18 | Known gap | CALL-PL-030 |
-| `call:class-method` | 4,689 | 25 | Known gap | CALL-PL-031 |
 | `call:bareword+in-sub` | 662 | 14 | Known gap | CALL-PL-003, CALL-PL-004 |
 | `call:super+in-sub` | 660 | 12 | Known gap | CALL-PL-018 |
 | `import:use+base+qw` | 433 | 7 | Known gap | IMP-PL-010 |

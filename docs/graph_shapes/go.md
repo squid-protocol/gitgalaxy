@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10708: CALL-GO-013 (`call:name`) (2.0% of its calls, score 0.030)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-func`, `call:selector+in-defer+in-func`, `call:selector+in-func+multiline` and 2 more) (16.8% of its calls, score 0.018)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-func`, `call:selector+in-defer+in-func`, `call:selector+in-func+multiline` and 2 more) (16.8% of its calls, score 0.017)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:decl+dot+grouped`, `import:decl+blank+grouped`, `import:decl+alias+blank+grouped` and 2 more) (12.3% of its imports, score 0.002)
 
 ## Known gaps by uses

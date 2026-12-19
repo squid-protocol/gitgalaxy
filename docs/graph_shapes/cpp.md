@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - imports: #10716: IMP-CPP-008 (`import:include+dynamic`) (0.2% of its imports, score 0.010)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) (22.7% of its calls, score 0.006)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) (22.7% of its calls, score 0.005)
 
 ## Known gaps by uses
 

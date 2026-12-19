@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 2 most-written untested shapes (`call:function+undeclared`, `call:cics-xctl+identifier`) (16.1% of its calls, score 0.002)
+- calls: probe: write catalog cases for the 2 most-written untested shapes (`call:function+undeclared`, `call:cics-xctl+identifier`) (16.1% of its calls, score 0.001)
 
 ## Most-written untested shapes (most repositories first)
 

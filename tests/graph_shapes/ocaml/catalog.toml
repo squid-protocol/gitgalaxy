@@ -463,3 +463,36 @@ let main xs = List.map succ xs
 "util.ml" = '''
 let map x = x
 '''
+
+[[case]]
+id = "CALL-ML-016"
+kind = "call"
+title = "module-qualified call with labelled arguments"
+shape = "call:qualified+labeled"
+status = "supported"
+expect = ["app.ml:main -> util.ml:helper"]
+[case.files]
+"app.ml" = '''
+let main () = Util.helper ~x:1 ~y:2
+'''
+"util.ml" = '''
+let helper ~x ~y = x + y
+'''
+
+[[case]]
+id = "CALL-ML-017"
+kind = "call"
+title = "module-qualified call with its arguments on the next line"
+shape = "call:qualified+multiline"
+status = "supported"
+expect = ["app.ml:main -> util.ml:helper"]
+[case.files]
+"app.ml" = '''
+let main () =
+  Util.helper
+    1
+    2
+'''
+"util.ml" = '''
+let helper x y = x + y
+'''

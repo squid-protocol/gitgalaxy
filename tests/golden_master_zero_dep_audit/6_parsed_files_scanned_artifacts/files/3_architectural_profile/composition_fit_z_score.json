@@ -4507,7 +4507,7 @@
       "solidity/openzeppelin/Governor.sol": -0.886,
       "solidity/openzeppelin/Proxy.sol": 1.467,
       "solidity/openzeppelin/ReentrancyGuard.sol": 1.074,
-      "solidity/openzeppelin/StorageSlot.sol": 0.213
+      "solidity/openzeppelin/StorageSlot.sol": 0.321
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": -0.427,

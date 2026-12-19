@@ -167,9 +167,9 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(?:function|modifier|error|event)\s+([a-zA-Z_]\w*)(?=\s*\()|^[ \t]*(constructor|fallback|receive)(?=\s*\()",
             re.M,
         ),
-        # 5. class_start: Object / Entity Declarations. Defines structural entities (Contracts, Interfaces, Libraries).
+        # 5. class_start: Object / Entity Declarations. Defines structural entities (Contracts, Interfaces, Libraries, and struct / enum type declarations, class_start contract C1, #11125).
         "class_start": re.compile(
-            r"^[ \t]*(?:abstract\s+)?(?:contract|interface|library)\s+([a-zA-Z_]\w*)(?=\s*(?:is|\{))",
+            r"^[ \t]*(?:abstract\s+)?(?:contract|interface|library|struct|enum)\s+([a-zA-Z_]\w*)(?=\s*(?:is|\{))",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---

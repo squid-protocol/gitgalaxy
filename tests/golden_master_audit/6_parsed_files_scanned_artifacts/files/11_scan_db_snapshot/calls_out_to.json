@@ -129838,6 +129838,8 @@
           "encodeSerializableValue",
           "serializer",
           "UserResponse",
+          "Json",
+          "SerializersModule",
           "contextual"
         ],
         "serialize@80": [
@@ -129884,6 +129886,8 @@
           "encodeSerializableValue",
           "serializer",
           "UserResponse",
+          "Json",
+          "SerializersModule",
           "contextual"
         ],
         "serialize@80": [
@@ -129933,6 +129937,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "toMillis",
           "assertThat",
           "isAtLeast",
@@ -129943,6 +129948,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "AssertionError",
           "body",
           "toMillis",
@@ -129957,6 +129963,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "AssertionError",
           "toMillis",
           "assertThat",
@@ -129975,6 +129982,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "toMillis",
           "assertThat",
           "isAtLeast",
@@ -129991,6 +129999,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "AssertionError",
           "response",
           "toMillis",
@@ -130005,6 +130014,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "toMillis",
           "assertThat",
           "isAtLeast",
@@ -130102,7 +130112,9 @@
         ]
       },
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": {
-        "adapt@289": [],
+        "adapt@289": [
+          "call"
+        ],
         "body404@86": [
           "Builder",
           "baseUrl",
@@ -130114,6 +130126,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "body",
           "fail",
           "assertThat",
@@ -130133,6 +130146,7 @@
           "enqueue",
           "MockResponse",
           "setBody",
+          "runBlocking",
           "assertThat",
           "isEqualTo"
         ],
@@ -130147,6 +130161,7 @@
           "enqueue",
           "MockResponse",
           "setSocketPolicy",
+          "runBlocking",
           "body",
           "fail"
         ],
@@ -130162,6 +130177,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "assertThat",
           "isNull"
         ],
@@ -130177,6 +130193,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "body",
           "fail",
           "assertThat",
@@ -130205,6 +130222,7 @@
           "isCanceled"
         ],
         "checkedExceptionsAreNotSynchronouslyThrownForBody@321": [
+          "runBlocking",
           "Builder",
           "baseUrl",
           "addConverterFactory",
@@ -130218,6 +130236,7 @@
           "fail"
         ],
         "checkedExceptionsAreNotSynchronouslyThrownForResponse@347": [
+          "runBlocking",
           "Builder",
           "baseUrl",
           "addConverterFactory",
@@ -130246,12 +130265,14 @@
           "enqueue",
           "MockResponse",
           "setBody",
+          "runBlocking",
           "body",
           "assertThat",
           "isEqualTo"
         ],
         "enqueue@291": [
-          "enqueue"
+          "enqueue",
+          "callback"
         ],
         "get@276": [
           "getRawType",
@@ -130265,7 +130286,8 @@
           "build",
           "create",
           "enqueue",
-          "MockResponse"
+          "MockResponse",
+          "runBlocking"
         ],
         "headUnit@59": [],
         "isDispatchNeeded@394": [],
@@ -130286,6 +130308,7 @@
           "create",
           "enqueue",
           "MockResponse",
+          "runBlocking",
           "takeRequest",
           "assertThat",
           "isEqualTo"
@@ -130299,6 +130322,7 @@
           "ToStringConverterFactory",
           "build",
           "create",
+          "runBlocking",
           "bodyWithCallType",
           "fail",
           "assertThat",
@@ -130316,6 +130340,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "response",
           "assertThat",
           "code",
@@ -130333,6 +130358,7 @@
           "enqueue",
           "MockResponse",
           "setBody",
+          "runBlocking",
           "assertThat",
           "code",
           "isEqualTo",
@@ -130350,6 +130376,7 @@
           "enqueue",
           "MockResponse",
           "setSocketPolicy",
+          "runBlocking",
           "response",
           "fail"
         ],
@@ -130363,7 +130390,8 @@
           "create",
           "enqueue",
           "MockResponse",
-          "setBody"
+          "setBody",
+          "runBlocking"
         ],
         "unit@56": [],
         "unitNullableBody@205": [
@@ -130375,6 +130403,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "unit"
         ],
         "usesCallAdapterForCall@274": [
@@ -130391,17 +130420,20 @@
           "create",
           "MockResponse",
           "setBody",
+          "runBlocking",
           "assertThat",
           "isEqualTo"
         ]
       },
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": {
         "await@31": [
+          "suspendCancellableCoroutine",
           "invokeOnCancellation",
           "cancel",
           "enqueue"
         ],
         "await@65": [
+          "suspendCancellableCoroutine",
           "invokeOnCancellation",
           "cancel",
           "enqueue"
@@ -130409,6 +130441,7 @@
         "await@87": [],
         "awaitResponse@92": [
           "awaitResponse",
+          "suspendCancellableCoroutine",
           "invokeOnCancellation",
           "cancel",
           "enqueue"
@@ -130447,6 +130480,7 @@
         ],
         "suspendAndThrow@118": [
           "suspendAndThrow",
+          "suspendCoroutineUninterceptedOrReturn",
           "dispatch",
           "intercepted",
           "resumeWithException"
@@ -130503,7 +130537,6 @@
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": {
         "fromApplication@57": [
-          "Augmented",
           "resolveClassName",
           "findMethod",
           "notNull",
@@ -130521,7 +130554,6 @@
         ],
         "with@77": [
           "with",
-          "Augmented",
           "map",
           "toTypedArray"
         ]
@@ -130540,6 +130572,7 @@
         ],
         "fun@41": [
           "StandardEnvironment",
+          "runApplication",
           "setEnvironment",
           "assertThat",
           "isNotNull",
@@ -130995,7 +131028,9 @@
           "DataObject",
           "isEqualTo"
         ],
-        "customKotlinSerializationJson@313": [],
+        "customKotlinSerializationJson@313": [
+          "Json"
+        ],
         "deserializeAlternativeNames@246": [
           "withPropertyValues",
           "getBean",

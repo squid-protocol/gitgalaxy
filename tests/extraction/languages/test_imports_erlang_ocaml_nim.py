@@ -82,3 +82,17 @@ def test_nim_comma_list_bracket_group_multiline_and_nimble_guard() -> None:
         ("chronos/ratelimit.nim", "chronos.nim"),
         ("chronos/ratelimit.nim", "chronos/timer.nim"),
     ]
+
+
+def test_nim_quoted_path_and_except_list_10704() -> None:
+    src = (
+        'import "util"\n'
+        'include "lib/helpers"\n'
+        "import tools except twice, thrice\n"
+        'let s = "import ghost"\n'
+        '# import "commented"\n'
+        '"""\nimport blocked\n"""\n'
+    )
+    d = nim.DEFINITION
+    toks = extract_raw_imports(d["rules"]["_dependency_capture"], src, d)
+    assert toks == {"util", "lib/helpers", "tools"}

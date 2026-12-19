@@ -3100,7 +3100,7 @@
       "nim/nim_stdlib/asyncnet.nim": -2.417,
       "nim/nim_stdlib/asyncstreams.nim": 0.665,
       "nim/nim_stdlib/base64.nim": 0.677,
-      "nim/nim_stdlib/bitops.nim": 0.395,
+      "nim/nim_stdlib/bitops.nim": 0.653,
       "nim/nim_stdlib/browsers.nim": 1.232,
       "nim/nim_stdlib/cgi.nim": 0.981,
       "nim/nim_stdlib/collections_chains.nim": 6.454,
@@ -3119,8 +3119,8 @@
       "nim/nim_stdlib/collections_tableimpl.nim": 1.329,
       "nim/nim_stdlib/colors.nim": -0.26,
       "nim/nim_stdlib/complex.nim": -0.991,
-      "nim/nim_stdlib/concurrency_atomics.nim": 1.449,
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": -0.584,
+      "nim/nim_stdlib/concurrency_atomics.nim": 1.34,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": 0.039,
       "nim/nim_stdlib/copying.txt": 0.0
     },
     "nix": {

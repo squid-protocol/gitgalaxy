@@ -80,7 +80,17 @@ DEFINITION: dict[str, Any] = {
         ),
         # func_start: a routine definition at any indent. Group 1 is the name (a backticked operator keeps its
         # backticks). A `proc` type (`proc (x: int)`) names nothing, so it never matches.
-        "func_start": re.compile(r"^[ \t]*" + _ROUTINE + r"[ \t]+(" + _ROUTINE_NAME + r")(?=[ \t]*[*(\[=:{])", re.M),
+        # A prototype whose head ends in an import / magic pragma (`{.importc.}`, `{.magic: "X".}`, possibly run onto the
+        # next lines) has no `= body`: it declares a routine implemented elsewhere and opens no executable block (C1), so it is not counted (#11125).
+        "func_start": re.compile(
+            r"^[ \t]*"
+            + _ROUTINE
+            + r"[ \t]+("
+            + _ROUTINE_NAME
+            + r")(?=[ \t]*[*(\[=:{])"
+            + r"(?![^\n{]{0,300}\{\.[^}]{0,300}?\b(?:magic|importc|importcpp|importjs|importobjc|importwasm|dynlib)\b[^}]{0,300}\.\}[ \t]*(?:\#[^\n]{0,200})?$)",
+            re.M,
+        ),
         # class_start: a `type` section entry that declares an `object`, `enum`, `tuple`, `concept` or `distinct`
         # type, with or without the `type` keyword on the line (`ref object` / `ptr object` allowed). Group 1 is
         # the name. A plain alias (`type A = int`) is not a class. Group 2 is an object's parent (`object of T`, the

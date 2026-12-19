@@ -1,0 +1,62 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSABKO",
+ "program_source": "estate/apps/MQSA/cobol/MQSABKO.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "BKO110",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible MQSA (#11412): MQSABKO, as MQSARUN step BKO110 runs it (no PARM): MQCONN, MQOPEN for output, one MQPUT under syncpoint on ORDERS.IN, MQBACK (the put is backed out, the queue ends empty), MQCLOSE, MQDISC. COPY MQSMD / MQSOD / MQSPMO come from the MQSA overlays (copy_dirs, register W9). Batch mode (register W11); the compare adds the queues' final contents ('MQ QUEUES'). Fault runs state their own queues or planned MQI failures (equivalence_mq.state, #11412). The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "connect-unknown-qmgr",
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11), RETURN-CODE 12 at once",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "messages": []
+     }
+    }
+   }
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before any put"
+  },
+  {
+   "name": "backout-fails",
+   "mq_faults": [
+    {
+     "call": "MQBACK",
+     "nth": 1,
+     "reason": 2009
+    }
+   ],
+   "why": "MQBACK answers MQRC_CONNECTION_BROKEN (2009): the program displays the failure, RETURN-CODE 12, no close or disconnect"
+  }
+ ]
+}

@@ -153,3 +153,8 @@ settable ("No other attributes can be set using this call"), and names no reason
 leave MQSASET on an outcome nothing states, so MQSET stays refused (rule 8) until the owner rules on the outcome or a source states it.
 `test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_stays_refused` pins this. MQSASET has no case; the other
 MQSET callers (MQSAPRP, MQSAPMH) are not in the core four.
+
+**Put-family cases (#11412).** MQSABKO (MQPUT under syncpoint, then MQBACK) and MQSADYN (the five MQI verb names held in data items, so
+every call is a dynamic `CALL`) run on the batch model and the MQSA overlays with no model change: each case proves on 4 runs at L4 (MQSABKO 1/1 paragraphs, 6/6
+branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS, not modelled), MQSADLQ needs an MQDLH overlay, MQSACNX an MQCNO
+overlay, and MQSAINQ / MQSASET wait on the rulings above.

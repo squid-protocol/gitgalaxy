@@ -948,6 +948,11 @@ def test_a_survey_run_stores_the_translator_fingerprint(tmp_path, monkeypatch):
     # #11211: these two hash every committed evidence record (13 s here, over the 15 s limit on CI); not under test
     monkeypatch.setattr(er, "det_coverage", dict)
     monkeypatch.setattr(er, "record_status", dict)
+    # #11507: callee ledger links walk every case (786 and growing, ~18 s here); not under test either
+    monkeypatch.setattr(er.pb, "ledger_linked", lambda cases: {})
+    monkeypatch.setattr(
+        er.pb, "judge_equivalence", lambda *args, **kw: None
+    )  # its per-case ledger fingerprinting is the cost
     src = tmp_path / "src" / "zecs" / "Source"
     src.mkdir(parents=True)
     (src / "P1.cbl").write_text("000100 PROCEDURE DIVISION.\n")

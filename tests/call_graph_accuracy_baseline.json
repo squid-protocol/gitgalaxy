@@ -247,19 +247,19 @@
   },
   "kotlin": {
     "families": {
-      "fn:no-callee-field": 45,
-      "fn:no-callee-field+generic": 12,
+      "fn:no-callee-field": 21,
+      "fn:no-callee-field+generic": 8,
       "fp:nested-named-function": 1,
       "fp:not-a-call-in-ts": 3,
-      "fp:outside-ts-function": 5
+      "fp:outside-ts-function": 9
     },
-    "fn": 57,
-    "fp": 9,
+    "fn": 29,
+    "fp": 13,
     "matched_functions": 194,
     "parse_failures": 0,
-    "precision_pct": 98.7,
-    "recall_pct": 92.5,
-    "tp": 701
+    "precision_pct": 98.2,
+    "recall_pct": 96.2,
+    "tp": 729
   },
   "lua": {
     "families": {

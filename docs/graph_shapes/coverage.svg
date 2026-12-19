@@ -396,9 +396,9 @@
 <rect x="798.5" y="812.0" width="159.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 107 of 267 uses (40.1%), 2 shapes</title></rect>
 <text class="small" x="802.5" y="822.0">40.1%</text>
 <text class="small" x="20" y="844">ocaml</text>
-<rect x="130.0" y="832.0" width="359.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 12,108 of 13,487 uses (89.8%), 9 shapes</title></rect>
-<text class="seg" x="134.0" y="842.0">89.8%</text>
-<rect x="491.8" y="832.0" width="39.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,379 of 13,487 uses (10.2%), 32 shapes</title></rect>
+<rect x="130.0" y="832.0" width="364.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 12,272 of 13,487 uses (91.0%), 11 shapes</title></rect>
+<text class="seg" x="134.0" y="842.0">91.0%</text>
+<rect x="496.7" y="832.0" width="34.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,215 of 13,487 uses (9.0%), 30 shapes</title></rect>
 <rect x="557.0" y="832.0" width="350.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 868 of 993 uses (87.4%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="842.0">87.4%</text>
 <rect x="909.3" y="832.0" width="48.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 125 of 993 uses (12.6%), 5 shapes</title></rect>

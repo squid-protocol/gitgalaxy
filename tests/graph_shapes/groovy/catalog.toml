@@ -349,10 +349,8 @@ id = "CALL-GV-008"
 kind = "call"
 title = "call a script function from the script body"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["app.groovy:<module> -> app.groovy:helper"]
-observed = []
 [case.files]
 "app.groovy" = '''
 def helper(x) { x }
@@ -483,4 +481,22 @@ class Util {
   static def help(x) { x }
   def run(x) { x }
 }
+'''
+
+[[case]]
+id = "CALL-GV-032"
+kind = "call"
+title = "declarations, imports and annotations in a script draw no call"
+shape = "call:name+decoy"
+status = "supported"
+expect = ["app.groovy:<module> -> app.groovy:helper"]
+[case.files]
+"app.groovy" = '''
+import groovy.transform.Field
+@Field int count = 0
+interface Shape {
+  int area()
+}
+def helper(x) { x }
+helper(1)
 '''

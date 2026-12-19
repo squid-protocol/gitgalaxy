@@ -790,20 +790,6 @@
    ]
   },
   {
-   "id": "91b3ab1887",
-   "op": "NEG",
-   "line": 813,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (!(to >= 0)) return GOTO | to;",
-   "verdict": "harness-gap",
-   "reason": "the negated HANDLE-label test after SYNCPOINT is reached only on a nonzero SYNCPOINT response, which needs a faulted SYNCPOINT; the oracle does not abend on an unhandled faulted SYNCPOINT where the port does, so that input is port-differs before the mutant is applied and cannot be an attack",
-   "tried": [
-    "empty-request-then-reply-fail",
-    "get-fails-second",
-    "two-requests-ids"
-   ]
-  },
-  {
    "id": "f8dfe20b3d",
    "op": "ROR",
    "line": 813,
@@ -816,17 +802,16 @@
    ]
   },
   {
-   "id": "236c24c3f7",
-   "op": "BDM",
-   "line": 843,
-   "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
-   "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).subtract(BigDecimal.valueOf(f133_MQGMO_WAIT));",
-   "verdict": "harness-gap",
-   "reason": "the options lose MQGMO-SYNCPOINT (the WAIT bit is subtracted rather than added). The get then runs outside the unit of work; IBM shows that only on a rollback, where the message returns to the queue, and the stub models GMO_SYNC only on rollback with an abend the harness cannot produce here (open: the harness must compare queue contents after a rolled-back task)",
+   "id": "91b3ab1887",
+   "op": "NEG",
+   "line": 825,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "the negated test `to >= 0` follows the SYNCPOINT's planned condition: DetCics.resolveCondition returns a negative value only for a condition IBM ignores by default, and the only fault a SYNCPOINT takes is INVREQ (UI_FAULT_CONDITIONS), which is not one; CODATE01 has no HANDLE CONDITION or HANDLE ABEND, so an INVREQ without RESP always throws the abend before `to` is read, and a SYNCPOINT that is not faulted never enters the branch. Two inputs (the first and the second request's SYNCPOINT refused) end in the same abend on the oracle and on both ports",
    "tried": [
-    "empty-request-then-reply-fail",
-    "get-fails-second",
-    "two-requests-ids"
+    "syncpoint-invreq",
+    "syncpoint-invreq-second-request"
    ]
   },
   {
@@ -841,6 +826,18 @@
     "empty-request-then-reply-fail",
     "get-fails-second",
     "two-requests-ids"
+   ]
+  },
+  {
+   "id": "236c24c3f7",
+   "op": "BDM",
+   "line": 855,
+   "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).subtract(BigDecimal.valueOf(f133_MQGMO_WAIT));",
+   "verdict": "harness-gap",
+   "reason": "dropping MQGMO_WAIT (the sum minus the option instead of plus): the MQ stub reads the WAIT bit only to refuse a WaitInterval of -1 or below on an empty queue (ggmq.c MQGET) and ends an empty wait at once with 2033, so with the constant interval 5000 the oracle cannot tell a wait from no wait. A real queue manager waits 5 s: the proof does not compare it. The SYNCPOINT fault input (syncpoint-invreq) does not reach this line differently",
+   "tried": [
+    "syncpoint-invreq"
    ]
   },
   {

@@ -862,8 +862,16 @@ CALLS_OUT_PYTHON = re.compile(rf"(?<!\bclass )(?<!\bclass\t)\b([{ID_START}][{ID_
 # ternary is not read. Before `?(` / `!(` a keyword is `try?(`, `as!(` or a negation, and `init?(` is a failable
 # initializer's declaration; after a dot the same word is a member.
 _SWIFT_POSTFIX_KEYWORDS = "as|await|case|else|guard|if|in|init|is|return|throw|try|where|while|yield"
+# #10709 (CALL-SW-007): a receiver-less trailing closure (`helper { }`, `withAnimation { }`, `Task { }`) is a call as
+# well. These words open a block and are never callees; control-flow and declaration headers (`if x {`, `class C {`,
+# `var body: some View {`) have their `{` blanked by swift's `_calls_out_rewrite`, so a name before them is not read.
+_SWIFT_BLOCK_WORDS = (
+    "else|do|defer|repeat|get|set|willSet|didSet|catch|init|deinit|switch|if|while|guard|for|in|where|class|struct|"
+    "enum|extension|protocol|actor|some|any|try|await|return|throw|throws|rethrows|case|default|subscript|func|var|let|"
+    "is|as|lazy|unsafe"
+)
 CALLS_OUT_SWIFT = re.compile(
-    rf"(?<!@)\b(?!(?<!\.)(?:{_SWIFT_POSTFIX_KEYWORDS})[?!]\()((?P<closure_ok>(?<=\.))?[{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?<!@)\b(?!(?<!\.)(?:{_SWIFT_POSTFIX_KEYWORDS})[?!]\()((?P<closure_ok>(?:(?<=\.)|(?<![.\w])(?!(?:{_SWIFT_BLOCK_WORDS})\b)))?[{ID_START}][{ID_CONTINUE}]*)"
     r"(?:<(?:" + _GENERIC_ARG_CHAR + r"|<" + _GENERIC_ARG_CHAR + r"{0,200}>){0,200}>[ \t]*)?"
     r"(?:(?:[?!]|\s*)\(|(?(closure_ok)[ \t]*\{|(?!)))"
 )

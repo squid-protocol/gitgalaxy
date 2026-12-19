@@ -156,10 +156,8 @@ id = "CALL-SW-007"
 kind = "call"
 title = "call of a method with a trailing closure"
 shape = "call:name+in-method+trailing-closure"
-status = "gap"
-issue = 10709
+status = "supported"
 expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
-observed = []
 [case.files]
 "Sources/Main.swift" = "class Main {\n    func helper(_ f: () -> Void) {}\n    func go() { helper { } }\n}\n"
 

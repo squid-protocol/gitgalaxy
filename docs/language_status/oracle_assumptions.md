@@ -8821,7 +8821,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   lengths; no z/OS run backs them), and that the absence of a z/OS statement for MQBEGIN / MQSTAT is not support. Oracle-unbacked.
 - **Overlays for MQSA cases (#11412).** The estate's own `MQSMD` / `MQSOD` / `MQSGMO` / `MQSPMO` are not IBM's layout (no StrucId or Version,
   112-byte MD against IBM's 324), so the MQ models, which read IBM's version-1 structures and refuse any other StrucId, cannot run a
-  program that COPYs them. `tests/equivalence/mq/mqsa_overlays/` holds five GitGalaxy-written members of the same names (`MQSDLH`, MQDLH 172 bytes, added for MQSADLQ), written from
+  program that COPYs them. `tests/equivalence/mq/mqsa_overlays/` holds six GitGalaxy-written members of the same names (`MQSDLH`, MQDLH 172 bytes, added for MQSADLQ; `MQSTM`, MQTM 684 bytes, added for MQSATRG), written from
   the public field tables (never IBM's), that keep the estate's `MQS-` field names over IBM's layout (MD 324, OD 168, GMO 72, PMO 128
   bytes; unnamed IBM fields are FILLER with IBM's initial values; the estate's own values for MsgType, Format and Persistence are
   kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses

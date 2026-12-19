@@ -25539,9 +25539,9 @@
         "app_dir@1052": 0,
         "app_dir@1056": 0,
         "compile_env!@610": 0,
-        "compile_env!@636": 0,
+        "compile_env!@636": 2,
         "compile_env@570": 0,
-        "compile_env@595": 0,
+        "compile_env@595": 2,
         "delete_env@864": 0,
         "do_format_error@1095": 1,
         "do_format_error@1100": 0,
@@ -25771,7 +25771,7 @@
         "put_time_zone_database@452": 0,
         "strftime@641": 0,
         "truncate@438": 0,
-        "truncate@440": 0,
+        "truncate@440": 3,
         "truncate@445": 0
       },
       "elixir/elixir_stdlib/calendar_date.ex": {

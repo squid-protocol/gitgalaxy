@@ -126,6 +126,26 @@ def _holes(literal: str) -> list[str]:
     return out
 
 
+_OWN_MODULE = re.compile(r"^[ \t]*defmodule[ \t]+(" + _MOD + r")", re.M)
+
+
+def _same_name_modules(code: str, start: int, end: int, own: str, delegate_to: str) -> list[str]:
+    """The modules (other than the enclosing one) a unit calls `own` on: its `defdelegate ... to:` target, and each
+    `Mod.own(` in its code (a string or a comment names no call)."""
+    found = [delegate_to] if delegate_to else []
+    if not own:
+        return found
+    body = _LITERAL.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), code[start:end])
+    enclosing = None
+    for m in _OWN_MODULE.finditer(code, 0, start):
+        enclosing = m.group(1)
+    for m in re.finditer(r"(?<![\w.])(" + _MOD + r")\." + re.escape(own) + r"\(", body):
+        mod = m.group(1)
+        if mod != enclosing and mod not in found:
+            found.append(mod)
+    return [m for m in found if m != enclosing]
+
+
 def _elixir_file_calls(code: str, sats: list[Any]) -> None:
     """The callees the string shield and the declaration hide (#10700): the calls inside a string's `#{...}`, and
     the function a `defdelegate` hands its call to (`as:` names it, else its own name). Each unit's span only."""
@@ -145,18 +165,30 @@ def _elixir_file_calls(code: str, sats: list[Any]) -> None:
             for hole in _holes(text):
                 found += _call_names(hole, own)
         blank = _INDENT.match(code, start, end)
+        delegate_to = ""
         head = _DEFDELEGATE.match(code, blank.end() if blank else start, end)
         if head:
             rest = code[head.end() : min(end, head.end() + 400)]
             rest = re.split(r"\n[ \t]*(?:@|def|end\b)", rest, maxsplit=1)[0]
             target = _DELEGATE_TO.search(rest)
             if target:
+                if target.group(1) != "__MODULE__" and not _DELEGATE_AS.search(rest):
+                    delegate_to = target.group(1)
                 as_name = _DELEGATE_AS.search(rest)
                 callee = as_name.group(1) if as_name else own
                 found.append(callee)
         for name in found:
             if name not in callees:
                 callees.append(name)
+        # A function that hands its call to the same name in ANOTHER module (`defdelegate help(x), to: Helper`,
+        # `def get(id), do: Repo.get(id)`): the detector drops a callee spelled like its unit as recursion, so name it
+        # here with the module as qualifier, which the resolver reads as the file that module lives in.
+        for module in _same_name_modules(code, start, end, own, delegate_to):
+            if own not in callees:
+                callees.append(own)
+            quals = sat.setdefault("calls_out_qualifiers", {}).setdefault(own, [])
+            if module not in quals:
+                quals.append(module)
 
 
 def _elixir_calls_out_rewrite(text: str) -> str:

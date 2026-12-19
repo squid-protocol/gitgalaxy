@@ -2150,6 +2150,14 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   for a READ by path or READ NEXT that is followed by a duplicate (steps 10, 11, 18, 21); WRITE and REWRITE give 02 as IBM
   does. Not in the fixture: duplicate order after an out-of-primary-order insert (IBM: order of entry; not exercised), and
   a path over an ESDS. The only burned use of an alternate key (CardDemo CBACT04C) has no DUPLICATES clause.
+- **Variable-length KSDS (#11410, AIXAVKW, AIXAVAR, 2026-12-19; Enterprise COBOL for z/OS 6.4 Language Reference, file status 04, 44, 48,
+  REWRITE and WRITE statements).** `DetFiles.Indexed.withVarying(min, max, sequentialAccess)` keeps each record's length by primary
+  key beside the fixed-length entity. REWRITE may change a KSDS record's length (status 00); WRITE or REWRITE outside the FD's bounds is 44.
+  - **MATCHED** (GnuCOBOL and the port, cases `est-aixa-aixavkw`, `est-aixa-aixavar`): REWRITE at another in-bounds length (00); a
+    sequential-access KSDS opened I-O refuses WRITE with 48 (IBM: WRITE needs OUTPUT or EXTEND), before the length is looked at.
+  - **Still ASSUMED (IBM text, no oracle):** READ of a record shorter or longer than the FD's bounds is 04 (the port gives it;
+    GnuCOBOL gives 00 and the record's length), and WRITE out of bounds is 44 where a random or dynamic access file allows WRITE under I-O.
+    AIXAVAR's three expected outcomes (44, 44, 04) are therefore not reachable on the oracle: its true-branches stay uncovered.
 - **REWRITE of a sequential file opened I-O (#11410, AIXAESU, 2026-12-19; Enterprise COBOL for z/OS 6.4 Language Reference,
   REWRITE statement).** IBM: for a sequential file the record replaced is the one the last successful READ returned, and
   that READ must be the last request on the file (otherwise file status 43); the record keeps its length. `DetFiles.Sequential`

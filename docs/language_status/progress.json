@@ -1,5 +1,5 @@
 {
- "commit": "7aedd9a6c",
+ "commit": "902145846",
  "components": {
   "capabilities": {
    "groups": [
@@ -184,7 +184,7 @@
      "done": null,
      "found": "",
      "group": "Data and messaging",
-     "have": "keyed read, write and browse, in 19 equivalence cases",
+     "have": "keyed read, write and browse, in 21 equivalence cases",
      "name": "VSAM KSDS",
      "note": "",
      "of": null,
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-19T15:53:37Z",
+  "as_of": "2026-12-19T16:23:07Z",
   "core": {
    "closed": 290,
    "open": 21,
@@ -1315,9 +1315,9 @@
   "eta": "not converging",
   "frontier": {
    "closed": 169,
-   "found_last_window": 2,
-   "open": 69,
-   "total": 238
+   "found_last_window": 11,
+   "open": 78,
+   "total": 247
   },
   "frontier_milestone": {
    "closed": 16,
@@ -1646,6 +1646,13 @@
     "open": 4,
     "title": "Cross-Language BLAST Architectural Hardening",
     "total": 5
+   },
+   {
+    "closed": 0,
+    "number": 49,
+    "open": 9,
+    "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
+    "total": 9
    }
   ],
   "sweep": {
@@ -1656,7 +1663,7 @@
   "title_counts": {
    "cics": {
     "closed": 152,
-    "total": 161
+    "total": 162
    },
    "cobol": {
     "closed": 164,

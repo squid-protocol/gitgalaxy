@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `7aedd9a6c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `902145846` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -118,7 +118,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | CICS | Macro resource tables | Reads only | no denominator | FCT, PCT, PPT, DCT, TST, SIT, SRT, JCT, TCT, MCT, PLT, DSNCRCT (12 tables read into the resource map; not run) |
 | Data and messaging | Db2 embedded SQL | Partial | 12 of 14 rules match IBM | 8 verbs refused by name (18 more IBM statement keywords, beyond the modelled ones, each refused by name, never dropped) |
 | Data and messaging | LE callable services | Partial | 13 of 24 rules match IBM | date, time and condition services |
-| Data and messaging | VSAM KSDS | Works | no denominator | keyed read, write and browse, in 19 equivalence cases |
+| Data and messaging | VSAM KSDS | Works | no denominator | keyed read, write and browse, in 21 equivalence cases |
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO |
 | Data and messaging | VSAM RRDS | Refused | no denominator | relative record access under CICS (CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)) |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-19T15:53:37Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-19T16:23:07Z.
 
 - `scope:core`: 21 open, 290 closed.
 - Milestone 28: 2 open, 51 closed.
@@ -181,7 +181,7 @@ Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-
 
 Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
 
-- `scope:frontier`: 2 found in the last 7 days, 238 in total (69 open, 169 closed).
+- `scope:frontier`: 11 found in the last 7 days, 247 in total (78 open, 169 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
 - `scope:sweep`: 11 open, 130 closed.
 - `scope:infra`: 42 open, 581 closed.

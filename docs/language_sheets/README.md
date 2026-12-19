@@ -118,7 +118,7 @@ reference tool exists, or the public corpus is small.
 | [livecode](livecode.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (34) | 59 of 59 passed, 0 failed | not measured |
 | [m4](m4.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (21) | 52 of 52 passed, 0 failed | not measured |
 | [mlir](mlir.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
-| [nim](nim.md) | 3 of 7 | unclassified | not measured | 100% recall / 93.3% precision | not measured | 99.7% precision / 96.7% recall | 2 of 55 families: 1 >90, 1 90-75; 39 more decoy-tested only | not measured | not measured |
+| [nim](nim.md) | 3 of 7 | unclassified | not measured | 91.1% recall / 92.9% precision | not measured | 99.7% precision / 96.7% recall | 2 of 55 families: 1 >90, 1 90-75; 39 more decoy-tested only | not measured | not measured |
 | [nix](nix.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
 | [ocaml](ocaml.md) | 2 of 7 | unclassified | not measured | not measured | not measured | 100% precision / 100% recall | 2 of 55 families: 2 >90; 35 more decoy-tested only | not measured | not measured |
 | [postgresql](postgresql.md) | 2 of 7 | unclassified | not measured | not measured | not measured | not measured | 2 of 48 families: 2 >90; 36 more decoy-tested only | 56 of 57 passed, 1 failed | not measured |

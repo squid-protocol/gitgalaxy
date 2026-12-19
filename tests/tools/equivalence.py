@@ -102,6 +102,7 @@ import cobol_coverage as cov  # noqa: E402 -- #4023
 import equivalence_common
 import equivalence_db2
 import equivalence_ims
+import equivalence_mq
 import le_out_size
 import equivalence_mvs
 import equivalence_oracle
@@ -398,6 +399,18 @@ def run_cobol(
         (src / "EQDRIVER.cbl").write_text(cobol_driver(case["program"], run_parm(case, fault)), encoding="ascii")
     for stub in ("ggabend.c", "ggfault.c", "ggdisplay.c"):
         shutil.copy(FAULTS_DIR / stub, src / stub)
+    mq = case.get("mq")
+    if mq or equivalence_mq.MQ_CALL.search(source):  # #11412 (W11): a batch step's MQI calls, ggmq.c's queue manager
+        if not mq or mq.get("mode") != "batch":
+            raise RuntimeError(
+                'not runnable faithfully: the program CALLs MQ and the case has no "mq" with "mode": "batch"'
+            )
+        shutil.copy(equivalence_mq.MODEL, src / equivalence_mq.MODEL.name)
+        shutil.copy(equivalence_mq.MODEL.with_name("ggmq_batch.c"), src / "ggmq_batch.c")
+        (work / "mq").mkdir(exist_ok=True)
+        (work / "mq" / "mq.cfg").write_text(equivalence_mq.cfg(mq, "ascii"), encoding="ascii")
+        (work / "mq" / "mq.out").unlink(missing_ok=True)
+        (work / "mq" / "events.txt").unlink(missing_ok=True)
     models = sorted(LE_MODELS.glob("*.c"))
     # #11114: the LE condition model, only for a source that calls CEEHDLR / CEEHDLU / CEESGL
     models += equivalence_common.le_condition_models(
@@ -408,6 +421,7 @@ def run_cobol(
     # #4023: traced; CEE3ABD is the abend stub, which records the abend instead of failing the CALL
     sql = f" src/ggsql.c {equivalence_db2.COBOL_LINK}" if db2 else ""
     sql += " src/ggdli.c" if ims else ""
+    sql += " src/ggmq.c src/ggmq_batch.c" if mq else ""
     le = "".join(f" src/{m.name}" for m in models)
     le += (
         f" {equivalence_common.LE_CONDITION_LIBS}"
@@ -442,6 +456,7 @@ def run_cobol(
     # the step's RETURN-CODE is an output like any other (CBTRN02C sets 4 when it rejects): recorded, not fatal
     sqlenv = equivalence_db2.cobol_env("/work/stmts.txt") if db2 else ""
     sqlenv += "GGDLI_DIR=/work/dli GGDLI_OUT=/work/dliout " if ims else ""
+    sqlenv += "GGCICS_DIR=/work/mq GGCICS_OUT=/work/mq " if mq else ""
     if ims and fault is not None and dli_fault_plan(fault_plan(fault)):  # #5857: the DL/I statuses the fault run plans
         (work / "dli.faults").write_text(dli_fault_plan(fault_plan(fault)), encoding="ascii")
         sqlenv += "GGDLI_FAULTS=/work/dli.faults GGDLI_FAULTS_LOG=/work/FAULTS "
@@ -487,6 +502,9 @@ def run_cobol(
     for name in (ims or {}).get("compare", []):  # #4893: each database as the step left it (ggdli.c GGDLIEND)
         f = work / "dliout" / f"{name}.out"
         outs[f"IMS {name}"] = f.read_bytes() if f.is_file() else b""
+    if mq:  # #11412 (W11): the queues the step left (ggmq.c's exit dump), as BatchMq writes them
+        f = work / "mq" / "mq.out"
+        outs["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""
     outs["SYSOUT"] = (work / "stdout.txt").read_bytes() if (work / "stdout.txt").is_file() else b""  # #4056
     if db2 and db2.get("compare_sql"):  # #4507: what Db2 answered the step's statements
         outs["SQL"] = (work / "sqlout.txt").read_bytes() if (work / "sqlout.txt").is_file() else b""

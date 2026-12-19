@@ -2228,7 +2228,7 @@
       "fixed_by": "#11114",
       "refused_by_name": true,
       "new_class": false,
-      "summary": "The det port refused DBB epscsmrd's three short sibling CALLs (EPSCSMRI to EPSCSMRJ, EPSCSMRO to EPSCSMRL and EPSCSMRK): each passes one item and the callee takes two. A trailing REFERENCE item the CALL leaves out is now OMITTED (null; ADDRESS OF = NULL) when the callee names it only in `ADDRESS OF x [NOT] = NULL` guards (register L8 (25), ASSUMED: IBM leaves the address undefined). More items than the callee takes, a BY VALUE or named missing item and a dynamic CALL stay refused by name. Every epscsmrd program now translates with no hole; epscsmrd stays L0 (refused by design)."
+      "summary": "The det port refused DBB epscsmrd's three short sibling CALLs (EPSCSMRI to EPSCSMRJ, EPSCSMRO to EPSCSMRL and EPSCSMRK): each passes one item and the callee takes two. A trailing REFERENCE item the CALL leaves out is now OMITTED (null; ADDRESS OF = NULL) when the callee names it only in `ADDRESS OF x [NOT] = NULL` guards (register L8 (25), ASSUMED: IBM leaves the address undefined). More items than the callee takes, a BY VALUE or named missing item and a dynamic CALL stay refused by name. Every epscsmrd program now translates with no hole; it was left L0 (refused by design) then; the 2026-12-15 ruling lifted that and epscsmrd is L1 with assumed models (#11366)."
     }
   ]
 }

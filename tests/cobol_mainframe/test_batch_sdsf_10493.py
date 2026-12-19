@@ -177,7 +177,7 @@ def test_an_sdsf_only_job_is_generated(deck, method):
     forge = _forge([deck], programs=("SDSF",), beside=True)
     assert (forge.jobs[0].kind, forge.jobs[0].forged) == ("utility", True)
     assert f'steps.{method}("S1"' in forge.sources()[("base_pkg", "batch")][forge.jobs[0].cls]
-    assert not _forge([deck], programs=("SDSF",)).jobs[0].forged  # no application job in the estate (#10492)
+    assert _forge([deck], programs=("SDSF",)).jobs[0].forged  # no application job, but a program to port (#11321)
 
 
 def test_a_step_refused_after_its_deck_was_read_does_not_end_rc_0():

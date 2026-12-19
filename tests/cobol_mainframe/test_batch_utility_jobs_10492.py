@@ -39,7 +39,7 @@ APPJOB = {"file": "jcl/APP.jcl", "job": "APPJOB", "cond": None,
                      "if_cond": None}]}  # fmt: skip
 
 
-def _forge(steps: list[tuple], application: bool = True) -> BatchForge:
+def _forge(steps: list[tuple], application: bool = True, skeletons: dict | None = None) -> BatchForge:
     """`steps`: (name, program, cond, dds, sysin) per step, in JCL order. The estate has a COBOL program (POSTIT) that
     this job does not run; APPJOB runs it, unless `application` says otherwise."""
     rows, dds, decks = [], [], []
@@ -56,7 +56,9 @@ def _forge(steps: list[tuple], application: bool = True) -> BatchForge:
         "job_dds": {"facts": dds},
         "job_sysin": {"facts": decks},
     }
-    return BatchForge(POSTIT, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return BatchForge(
+        POSTIT if skeletons is None else skeletons, {"sections": sections}, "com.gitgalaxy", load_target(None)
+    )
 
 
 def _config(forge: BatchForge) -> str:
@@ -215,15 +217,35 @@ def test_a_build_job_stays_out():
     assert job.kind == "build" and not job.forged and [j.job for j in forge.applications] == ["APPJOB"]
 
 
-def test_an_estate_with_no_application_job_generates_no_utility_job():
-    """A CICS-only estate with a VSAM-define job (GenApp): no CobolFiles, so det's has_batch stays False and its ports
-    keep the standalone Sysout / CobolAbend."""
+def test_an_estate_with_no_application_job_but_a_program_generates_the_utility_job():
+    """#11321: a CICS-only estate with a VSAM-define job (GenApp) gets the job; det's has_batch is then True, so its
+    ports take the batch adapters (every GenApp port re-proved)."""
     forge = _forge(REPRO_JOB, application=False)
     (job,) = forge.jobs
-    assert job.kind == "utility" and not job.forged and not forge.applications
-    assert "estate has no application job" in job.reason  # #11321: the hole is named, not silent
-    assert "CobolFiles" not in forge.sources()[("base_pkg", "batch")]
+    assert job.kind == "utility" and job.forged and not [j for j in forge.jobs if j.kind == "application"]
+    assert "CobolFiles" in forge.sources()[("base_pkg", "batch")]
+
+
+def test_an_estate_with_no_application_job_and_no_program_generates_no_utility_job():
+    """#10492 / #4268: with no skeleton the runtime would name a CobolRecords nothing emits, so the hole is named."""
+    (job,) = _forge(REPRO_JOB, application=False, skeletons={}).jobs
+    assert job.kind == "utility" and not job.forged
+    assert "no application job and no program" in job.reason
 
 
 if __name__ == "__main__":  # pragma: no cover
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_two_jobs_of_one_name_in_files_of_one_stem_get_distinct_spring_names():
+    """#11321: cics-crucible holds ten `DEFVSAM.jcl` files (job DEFVSAM) in different case directories. Job name and
+    file stem alike, so each was named `DEFVSAM#DEFVSAM` and Spring Batch refused the second (DuplicateJobException):
+    every program in the estate failed to build."""
+    step = {"step": "S1", "ordinal": 1, "line": 2, "program": "IEFBR14", "proc": None, "cond": None, "if_cond": None}
+    jobs = [{"file": f"case{n}/jcl/DEFVSAM.jcl", "job": "DEFVSAM", "cond": None, "steps": [step]} for n in (1, 2, 3)]
+    sections = {"job_steps": {"facts": [*jobs, APPJOB]}, "job_dds": {"facts": []}, "job_sysin": {"facts": []}}
+    forge = BatchForge(POSTIT, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    springs = [j.spring for j in forge.applications if j.job == "DEFVSAM"]
+    assert len(springs) == 3 and len(set(springs)) == 3, springs
+    classes = {j.cls for j in forge.applications if j.job == "DEFVSAM"}
+    assert len(classes) == 3, classes

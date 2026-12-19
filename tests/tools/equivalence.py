@@ -402,7 +402,7 @@ def run_cobol(
         (src / "EQDRIVER.cbl").write_text(cobol_driver(case["program"], run_parm(case, fault)), encoding="ascii")
     for stub in ("ggabend.c", "ggfault.c", "ggdisplay.c"):
         shutil.copy(FAULTS_DIR / stub, src / stub)
-    mq = case.get("mq")
+    mq = equivalence_mq.state(case, fault or {})  # #11412: a fault run may state its own queues / planned MQI faults
     if mq or equivalence_mq.MQ_CALL.search(source):  # #11412 (W11): a batch step's MQI calls, ggmq.c's queue manager
         if not mq or mq.get("mode") != "batch":
             raise RuntimeError(
@@ -708,6 +708,12 @@ def enumerated_batch_sql_faults(cobol_work: Path, table: str) -> list[dict[str, 
                     "sql_plan": [f"{prog} {line} 1 {code} {ec.SQLSTATES[code]}"],
                     "why": f"#4173: the first {stmts[key]['kind']} at {prog} line {line} failing (SQLCODE {code})"})  # fmt: skip
     return out
+
+
+def fault_mq_cfg(case: dict[str, Any], fault: dict[str, Any]) -> str:
+    """#11412: the mq.cfg a batch MQ fault run gives the port (the COBOL side writes the same text), '' when it has none."""
+    st = equivalence_mq.state(case, fault) if case.get("mq") else None
+    return equivalence_mq.cfg(st, "ascii") if st else ""
 
 
 def fault_dli_dir(work: Path, fault: dict[str, Any]) -> str:
@@ -1055,7 +1061,7 @@ def main() -> int:
         with equivalence_common.phase("java_runs"):  # #5882: the build, then every run (environments, faults, entries)
             runs = ej.run_java_environments(case, corpus, work / "java", work / "cobol", envs,
                                             port=not args.generated_only, port_dir=args.port,
-                                            faults=tuple((f["name"], fault_plan(f), "\n".join(f.get("sql_plan", [])), run_parm(case, f) if f.get("parm") is not None else "", f["sysin"] if f.get("sysin") is not None else "", fault_dli_dir(work, f))
+                                            faults=tuple((f["name"], fault_plan(f), "\n".join(f.get("sql_plan", [])), run_parm(case, f) if f.get("parm") is not None else "", f["sysin"] if f.get("sysin") is not None else "", fault_dli_dir(work, f), fault_mq_cfg(case, f))
                                                          for f in faults),
                                             stop=differs if args.first_difference else None,
                                             entries=tuple(entries), one_jvm=args.one_jvm)  # fmt: skip

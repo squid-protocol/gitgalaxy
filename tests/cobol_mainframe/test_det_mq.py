@@ -1208,27 +1208,34 @@ def test_a_cics_mqopen_is_a_runtime_call_with_every_item_by_reference():
     ]
 
 
+def _batch_call(mq, g, prog, args, ind):
+    """A batch call's lines without its RETURN-CODE 0 store (W11, #11412), which is asserted here."""
+    *lines, store = mq.call(g, prog, args, ind)
+    assert store == f"{ind}Cobol.store(f_RETURN-CODE, BigDecimal.ZERO, false, CS);"
+    return lines
+
+
 def test_batch_mq_calls_route_to_batch_mq_runtime():
     """W11: a batch program (no CICS) translates all modelled MQI calls onto cobolrt.mq.BatchMq without CicsTask."""
     from gitgalaxy.tools.cobol_to_java.det import mq
 
     g, _ = _gen(False)
-    assert mq.call(g, "MQCONN", _args("OD", "HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQCONN", _args("OD", "HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqconn(f_OD, f_HC, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQCONNX", _args("OD", "OD", "HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQCONNX", _args("OD", "OD", "HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqconnx(f_OD, f_OD, f_HC, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQOPEN", _args("HC", "OD", "OPT", "HO", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQOPEN", _args("HC", "OD", "OPT", "HO", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqopen(f_HC, f_OD, f_OPT, f_HO, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQCMIT", _args("HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQCMIT", _args("HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqcmit(f_HC, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQBACK", _args("HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQBACK", _args("HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqback(f_HC, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQDISC", _args("HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQDISC", _args("HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqdisc(f_HC, f_CC, f_RC);"
     ]
 

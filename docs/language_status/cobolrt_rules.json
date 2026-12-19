@@ -579,7 +579,15 @@
     "lastLength",
     "withAlternates",
     "alternateClash",
-    "keyed"
+    "keyed",
+    "ksdsLengths",
+    "ksdsKey",
+    "seedKsdsLength",
+    "ksdsLength",
+    "forgetKsdsLengths",
+    "withVarying",
+    "lengthOf",
+    "afterRead"
    ]
   },
   {

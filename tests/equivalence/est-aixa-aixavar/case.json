@@ -1,0 +1,36 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAVAR",
+ "program_source": "estate/apps/AIXA/cobol/AIXAVAR.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "VR6060",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "NOTKSD": {
+   "input": "@case/seed.txt",
+   "organization": "indexed",
+   "record_format": "V",
+   "reclen": 50,
+   "varying": {
+    "min": 30,
+    "max": 50
+   },
+   "keys": [
+    {
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAVAR.cbl",
+   "record": "NOT-REC",
+   "layouts": {
+    "50": "NOT-REC"
+   },
+   "entity": "NotRec"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAVAR as AIXARU2 step VR6060 runs it (EXEC PGM=AIXAVAR, NOTKSD is PROD.AIXA.NOTES, DISP=OLD). The KSDS holds two in-bounds notes. Two WRITEs at 60 and at 10 bytes under OPEN I-O with ACCESS SEQUENTIAL: GnuCOBOL answers file status 48 (IBM Enterprise COBOL for z/OS 6.4 Language Reference, WRITE statement: a sequential-access indexed file takes WRITE only under OUTPUT or EXTEND), so the program's expected 44 is not reached and it counts both in WS-BAD; READ NEXT of an in-bounds record is 00. GnuCOBOL gives 00 for a READ of a record shorter than the FD's minimum where IBM gives 04, so no short record is seeded (the port keeps IBM's 04, ASSUMED, register F1). Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS."
+}

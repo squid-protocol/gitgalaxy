@@ -220,3 +220,6 @@ def test_stated_absences_have_no_func_oracle():
     for lang in ("hcl", "css", "dockerfile", "makefile", "batch"):
         assert lang not in fod.FUNC_LANGUAGES
     assert set(fod.SQL_DIALECTS) <= set(fod.FUNC_LANGUAGES)
+    assert {"csd", "rexx", "pli"} <= set(fod.languages(fod.FUNC_FAMILY))
+    for lang in ("yaml", "html"):  # a mapping key or an element is not a declaration (#11125)
+        assert lang not in fod.languages(fod.FUNC_FAMILY)

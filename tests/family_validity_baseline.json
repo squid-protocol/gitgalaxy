@@ -458,6 +458,30 @@
     "unit": "declarations"
    }
   },
+  "csd": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6,
+    "n_family": 59,
+    "n_oracle": 59,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6,
+    "n_family": 42,
+    "n_oracle": 42,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "csharp": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -2065,6 +2089,30 @@
     "status": "ok"
    }
   },
+  "pli": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 25,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 25,
+    "n_family": 63,
+    "n_oracle": 63,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "postgresql": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
@@ -2406,6 +2454,30 @@
     "n_oracle": 449,
     "pinned": true,
     "precision": 0.964,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "rexx": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 47,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 47,
+    "n_family": 136,
+    "n_oracle": 136,
+    "pinned": true,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"

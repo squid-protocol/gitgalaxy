@@ -1,5 +1,5 @@
 {
- "commit": "0322198b4",
+ "commit": "df0ccbdf2",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-19T09:30:45Z",
+  "as_of": "2026-12-19T09:43:40Z",
   "core": {
    "closed": 290,
    "open": 19,
@@ -1703,9 +1703,9 @@
       "XREFFILE"
      ],
      "classes": {
-      "build": 14,
-      "operating": 37,
-      "unclassified": 4
+      "build": 17,
+      "operating": 38,
+      "unclassified": 0
      },
      "denominator": "operating",
      "job_cases": [
@@ -1748,7 +1748,7 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 0,
+      "S0": 1,
       "S1": 6,
       "S2": 31,
       "S3": null,
@@ -1759,7 +1759,7 @@
       "S1",
       "S2"
      ],
-     "of": 37,
+     "of": 38,
      "s1_counts": {
       "flow": {
        "answered": 11,
@@ -1798,6 +1798,11 @@
        "issue": "#10493",
        "kind": "no_oracle",
        "program": "FTP"
+      },
+      "TXT2PDF1": {
+       "issue": "#11320",
+       "kind": "no_oracle",
+       "program": "TXT2PDF"
       }
      },
      "wired_jobs": [

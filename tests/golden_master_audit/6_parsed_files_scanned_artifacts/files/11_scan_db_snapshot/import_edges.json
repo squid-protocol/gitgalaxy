@@ -3744,6 +3744,10 @@
       ]
     },
     "php/wordpress": {
+      "php/wordpress/admin-ajax.php": [
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
       "php/wordpress/class-wp-query.php": [
         "fcall:php/wordpress/formatting.php",
         "fcall:php/wordpress/functions.php",
@@ -3763,6 +3767,11 @@
       ],
       "php/wordpress/wp-login.php": [
         "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
+      "php/wordpress/wp-settings.php": [
+        "fcall:php/wordpress/class-wp-query.php",
         "fcall:php/wordpress/functions.php",
         "fcall:php/wordpress/plugin.php"
       ]

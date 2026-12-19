@@ -13283,7 +13283,7 @@
       },
       "Directory Group Magnitude": 603.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Pointer/Const-Heavy Files": "100.0%"
+        "Pointer/Const-Heavy Modules": "100.0%"
       },
       "File Count": 1,
       "Files": [

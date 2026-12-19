@@ -1348,3 +1348,5 @@ About 80 L4 programs of the burned estates still have no det-port mutation entry
 | PAUDBUNL (carddemo-paudbunl) | 150/368 | 87 | 56 | 7 | 56 | 87/143 (61%) |
 | EPSMPMT (mortgage-mpmt) | 150/307 | 64 | 83 | 3 | 83 | 64/147 (44%) |
 | EPSNBRVL (mortgage-nbrvl) | 150/337 | 91 | 56 | 3 | 56 | 91/147 (62%) |
+
+**COSGN00C: 33 survivors stated equivalent, 91 stay open (2026-12-19, #11193).** Of the 124 unaccounted survivors of `carddemo-signon` (1061 judged, seed 0), 33 are stated `equivalent`, each with its own dataflow reason and 19 aimed scenarios tried on the oracle with none killing (the typed-header `typed2.get` fields the later SEND MAP rewrites, `WS-ERR-FLG` values nothing but the one `IF NOT ERR-FLG-ON` reads, paragraph return numbers `perform` ignores at the THRU paragraph, the unread `resp3`, and moves of values the image already holds). The other 91 stay open: the base64 image literals and field geometry, the LINK / DTO entry case gaps and the harness gaps. COSGN00C is not L5. The other tails (COACCT01, CODATE01, COBSWAIT, CBSTM03B) are already stated harness gaps that need a harness or oracle change, and CBSTM03A has its own PR.

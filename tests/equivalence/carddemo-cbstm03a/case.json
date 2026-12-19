@@ -43,7 +43,7 @@
    "record": "CARD-XREF-RECORD"
   },
   "CUSTFILE": {
-   "input": "app/data/ASCII/custdata.txt",
+   "input": "@case/cust.txt",
    "organization": "indexed",
    "reclen": 500,
    "keys": [
@@ -57,7 +57,7 @@
    "record": "CUSTOMER-RECORD"
   },
   "ACCTFILE": {
-   "input": "app/data/ASCII/acctdata.txt",
+   "input": "@case/acct.txt",
    "organization": "indexed",
    "reclen": 300,
    "keys": [

@@ -7217,7 +7217,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   can only ever hold that name, so `det/bll.alias_calls` reads each `CALL PGM` as the literal CALL and the literal
   model applies unchanged (a CEE3SRP alias still needs its SERVICE LABEL). The oracle links its C model for the same item (`equivalence_common._LE_CONDITION_ALIAS`: a VALUE of CEEHDLR / CEESGL; a MOVE of either stays refused, so is not linked). Any other mention (a MOVE, DISPLAY, CANCEL,
   OCCURS, a child item) keeps the CALL dynamic, and a dynamic CEEHDLR / CEESGL / CEE3SRP stays refused by name.
-- **Remaining slices.** A resume into an XML PARSE processing procedure after its parse has ended, a message longer than 80 characters (CEEMGET segments), CEEMSG,
+- **Remaining slices.** A resume into an XML PARSE processing procedure after its parse has ended, a message longer than 80 characters (CEEMGET segments),
   a dynamic CALL of CEEHDLR / CEESGL / CEE3SRP through an item that is written elsewhere (an alias item is lowered, assumption 35), fix-up (60) for a condition that allows it, ERRCOUNT, and the other conditions LE raises
   itself (for epscsmrd, IGZ 272 from a national conversion).
   Other epscsmrd holes, not LE: its two GETMAINs without INITIMG (X47: refused, IBM gives no default contents) and EPSCSMRI's
@@ -7251,7 +7251,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   CEE000. Assumed: (17) a case-1 token with I_S_info zero gets a serial number as its instance id, and a token holding
   an id so issued keeps it (IBM: an address of the instance information); (18) the insert data is not kept and the reuse
   of the least recently used instance information (MSGQ) is not observable, because its readers print IBM's text
-  (CEEMGET below writes a stand-in that uses no inserts; CEEMSG is refused). Refused by name (exit 98): a token that is not case 1, an I_S_info not issued here, a sequence number below
+  (CEEMGET and CEEMSG below write a stand-in that uses no inserts). Refused by name (exit 98): a token that is not case 1, an I_S_info not issued here, a sequence number below
   1, insert data below 0, above 254 or past its item, a wrong argument width.
 - **CEEMGET** (#11114; `Ceecond.mget` in `cobolrt/le/Ceecond.java`, rule `RT-LE-MESSAGE-GET`, twin in
   `tests/equivalence/le_conditions/ceecond.c`; Programming Reference, "CEEMGET--Get a message": an 80-character
@@ -7263,6 +7263,16 @@ that the health estate's own `CUSTOMER` table behaves the same.
   by name (exit 98): a token that is not case 1 or whose two severities differ (IBM answers an unrecognized token with
   CEE036), a severity above 4, a message number above 9999, a facility ID that is not letters and digits, a msg_ptr
   that is not zero (a later segment), a message area that is not 80 characters, a wrong argument width.
+- **CEEMSG** (#11114; `Ceecond.msg` in `cobolrt/le/Ceecond.java`, rule `RT-LE-MESSAGE-DISPATCH`, twin `CEEMSG` in
+  `tests/equivalence/le_conditions/ceecond.c`; Programming Reference, "CEEMSG--Get, format, and dispatch a message":
+  `CALL "CEEMSG" USING cond_token message_file fc`, message_file a 4-byte binary unit number). The det translator calls it (`gen.le_call`:
+  three items BY REFERENCE; a dynamic `CALL id` of it lowers as the literal CALL, `dyncall._SERVICES`). Assumed: (36)
+  IBM formats the message and writes it to the file; the line written here is CEEMGET's stand-in text (assumption 19: it
+  differs from z/OS by construction, and IBM's insert data, which CEECMI checks and does not keep, is not applied) and a newline, to
+  message file 2, LE's default message file (SYSOUT), taken as standard output, flushed at once; fc is CEE000. The token checks
+  are CEEMGET's, shared (`Ceecond.standIn`, C `standin`). Refused by name (exit 98): those token refusals, a message_file other than 2 (any other
+  unit's DD is not modelled), an omitted token or message_file, a wrong argument width. No burned program calls it;
+  `test_le_ceemsg_11114.py` pins the two twins to each other and the translator's lowering.
 - **A table, POINTERs or a REDEFINES in a sibling CALL's record** (#11114; `DetMvs.refusePointerInto`). IBM: with BY
   REFERENCE the calling program's data item "occupies the same storage area as the data item in the called program"
   (Enterprise COBOL 6.4 Language Reference, "CALL statement"). The port passes a copy of each item and copies it back, which is the same for fixed OCCURS, subordinate

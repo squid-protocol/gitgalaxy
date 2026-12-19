@@ -37,6 +37,9 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         lines = [ind + RUNTIME + "." + prog.lower() + "(" + refs + ");"]
     else:
         refs = ", ".join(arg_exprs)
-        lines = [ind + BATCH_RUNTIME + "." + prog.lower() + "(" + refs + ");"]
+        # RETURN-CODE 0 after the call, as the oracle's stub returns 0 to cobc (register W11, as I1 for CBLTDLI)
+        rc = gen.field_expr(E.Ref("RETURN-CODE"))
+        lines = [ind + BATCH_RUNTIME + "." + prog.lower() + "(" + refs + ");",
+                 f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]  # fmt: skip
     ports = getattr(gen, "ports", None)  # #10906 (proto `ports`)
     return lines if ports is None else ports.mq(prog, lines, ind)  # #10906 (proto `ports`)

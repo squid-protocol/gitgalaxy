@@ -2373,7 +2373,7 @@
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 0,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
-      "java/springboot/SpringApplication.java": 3,
+      "java/springboot/SpringApplication.java": 4,
       "java/springboot/WebMvcAutoConfiguration.java": 0
     },
     "javascript": {
@@ -2828,7 +2828,7 @@
       "lua/SOURCES.md": 0
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/all.lua": 2,
+      "lua/cosmopolitan/all.lua": 1,
       "lua/cosmopolitan/api.lua": 9,
       "lua/cosmopolitan/attrib.lua": 1,
       "lua/cosmopolitan/big.lua": 0,
@@ -2896,7 +2896,7 @@
       "lua/freebsd-src/gfx-orbbw.lua": 0,
       "lua/freebsd-src/hook.lua": 3,
       "lua/freebsd-src/loader.lua": 0,
-      "lua/freebsd-src/menu.lua": 3,
+      "lua/freebsd-src/menu.lua": 0,
       "lua/freebsd-src/password.lua": 1,
       "lua/freebsd-src/screen.lua": 3
     },
@@ -2936,7 +2936,7 @@
       "lua/redis/cf.lua": 0,
       "lua/redis/echo.lua": 0,
       "lua/redis/env.lua": 0,
-      "lua/redis/factorial.lua": 1,
+      "lua/redis/factorial.lua": 0,
       "lua/redis/fib.lua": 0,
       "lua/redis/fibfor.lua": 0,
       "lua/redis/globals.lua": 0,
@@ -2950,7 +2950,7 @@
       "lua/redis/strict.lua": 3,
       "lua/redis/table.lua": 0,
       "lua/redis/trace-calls.lua": 0,
-      "lua/redis/trace-globals.lua": 14,
+      "lua/redis/trace-globals.lua": 0,
       "lua/redis/xd.lua": 0
     },
     "m4": {

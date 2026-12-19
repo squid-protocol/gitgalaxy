@@ -60,7 +60,15 @@ def case_problems(cases: list[str]) -> list[str]:
             out.append(f"{c}: no such case (tests/equivalence/{c}/case.json)")
             continue
         corpus = str(json.loads(f.read_text(encoding="utf-8")).get("corpus", "")).lower()
-        if corpus not in ladder_estates:
+        # owner 2026-12-18 (#11407): the four estate-crucible level apps are development estates for L1-L4 (this chain
+        # never runs mutation); every other estate-crucible app keeps its non-burned status
+        level_app = corpus == "estate-crucible" and bool(
+            re.search(
+                r"/apps/(?:AIXA|BDLD|HKEP|MQSA)/",
+                str(json.loads(f.read_text(encoding="utf-8")).get("program_source", "")),
+            )
+        )
+        if corpus not in ladder_estates and not level_app:
             out.append(f"{c}: corpus {corpus!r} is not a burned estate (mainframe-evidence-policy.md section 2)")
     return out
 

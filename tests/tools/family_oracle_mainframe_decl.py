@@ -17,6 +17,8 @@ reported unmatched, never scored as zero).
          class_start  a `DEFINE PROGRAM(...)` statement
   rexx   func_start   a `::ROUTINE` or `::METHOD` directive, or a label (`name:` opening a statement; comments and strings blanked)
          class_start  a `::CLASS` directive
+  abap   func_start   a `METHOD`, `FORM`, `FUNCTION` or `MODULE` statement (comments and literals blanked; `METHODS` is a declaration)
+         class_start  `CLASS x DEFINITION` or `INTERFACE x` that is not `DEFERRED` / `LOAD`; `CLASS x IMPLEMENTATION` is not a new type
   pli    func_start   a `;`-terminated statement that is `label: ... PROC[EDURE]` (comments and strings blanked)
          class_start  a `DEFINE STRUCTURE` or `DEFINE ORDINAL` statement (a `DEFINE ALIAS` is not a new type)
 """
@@ -25,7 +27,7 @@ from __future__ import annotations
 
 import re
 
-LANGUAGES = ("cobol", "jcl", "hlasm", "bms", "csd", "rexx", "pli")
+LANGUAGES = ("cobol", "jcl", "hlasm", "bms", "csd", "rexx", "pli", "abap")
 EXTS = {
     "cobol": (".cbl", ".cob", ".cobol"),
     "jcl": (".jcl", ".prc", ".proc"),
@@ -34,6 +36,7 @@ EXTS = {
     "csd": (".csd",),
     "rexx": (".rexx", ".rex", ".exec", ".cmd"),
     "pli": (".pli", ".pl1"),
+    "abap": (".abap",),
 }
 _COBOL_UNIT = re.compile(r"^\s*(?:PROGRAM-ID|CLASS-ID|INTERFACE-ID)\b", re.I)  # the name may sit on the next line
 _SECTION_OPS = frozenset({"CSECT", "RSECT", "START", "DFHEIENT"})
@@ -169,6 +172,45 @@ def _pli(text: str, family: str) -> int:
     return sum(1 for stmt in body.split(";") if pattern.match(stmt))
 
 
+_ABAP_FUNC = re.compile(r"^\s*(?:METHOD|FORM|FUNCTION|MODULE)\s+[^\s.,:]+", re.I)
+_ABAP_CLASS = re.compile(r"^\s*(?:CLASS\s+[^\s.,:]+\s+DEFINITION|INTERFACE\s+[^\s.,:]+)(?!\w)", re.I)
+_ABAP_FORWARD = re.compile(r"\b(?:DEFERRED|LOAD)\b", re.I)
+
+
+def _abap_blank(text: str) -> str:
+    """ABAP source with `*` column-1 comment lines, `"` comments and the `'` / backtick / `|` literals turned to spaces."""
+    out: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if (ch == "*" and (i == 0 or text[i - 1] == "\n")) or ch == '"':  # a column-1 `*` line or a `"` tail
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+        elif ch in "'`|":
+            end = i + 1
+            while end < n and text[end] != ch and text[end] != "\n":
+                end += 1
+            end = min(end + 1, n)
+        else:
+            out.append(ch)
+            i += 1
+            continue
+        out.append(re.sub(r"[^\n]", " ", text[i:end]))
+        i = end
+    return "".join(out)
+
+
+def _abap(text: str, family: str) -> int:
+    """Statements split on `.`; each is tested at its start."""
+    total = 0
+    for stmt in _abap_blank(text.replace("\r", "")).split("."):
+        if family == "func_start":
+            total += bool(_ABAP_FUNC.match(stmt))
+        else:
+            total += bool(_ABAP_CLASS.match(stmt)) and not _ABAP_FORWARD.search(stmt)
+    return total
+
+
 def count(text: str, lang: str, family: str) -> int | None:
     """Declarations of `family` the reader sees in `text`, or None where it refuses the source."""
     if lang == "cobol":
@@ -185,4 +227,6 @@ def count(text: str, lang: str, family: str) -> int | None:
         return _rexx(text, family)
     if lang == "pli":
         return _pli(text, family)
+    if lang == "abap":
+        return _abap(text, family)
     raise ValueError(lang)

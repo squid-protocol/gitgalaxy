@@ -60,7 +60,7 @@ def test_the_first_time_run_is_recorded_once_with_scan_and_translate():
 # #11410 (Open World L1-L4, cap L4): the det sweep's committed ledger for each AIXA program that has a case. A program
 # whose paragraph or net-branch coverage drops below the bar, or whose case is dropped, fails here.
 REPO = HERE.parent.parent
-LADDER_CASES = ("est-aixa-aixaesd",)
+LADDER_CASES = ("est-aixa-aixaesd", "est-aixa-aixaesu")
 
 
 def test_the_alternate_index_archipelago_cases_hold_l3_and_l4_in_the_det_sweep_ledger():

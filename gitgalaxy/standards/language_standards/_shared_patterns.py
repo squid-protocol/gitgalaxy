@@ -962,7 +962,8 @@ CALLS_OUT_FSHARP = re.compile(
 # #10702: OCaml applies a function by juxtaposition (`f x`, `M.f ~l:x`), through `|>` and through `@@`. A callee is a
 # lowercase value name behind an optional module path (a capitalised name is a constructor: `Some x`); group 1 is its
 # last segment, so detector.py treats it like CALLS_OUT_C_STYLE. A head is where an expression starts: the line, `=`,
-# `(`, `[`, `;`, `,`, `->`, `<-`, `@@`, or a keyword that opens one. Every repetition is bounded.
+# `(`, `[`, `;`, `,`, `->`, `<-`, `@@`, or a keyword that opens one. Every repetition is bounded. The first argument may
+# sit on the next line, indented (`Util.helper\n    1`).
 _ML_KEYWORDS = (
     "and|as|assert|begin|class|constraint|do|done|downto|else|end|exception|external|for|fun|function|functor|if"
     "|in|include|inherit|initializer|lazy|let|match|method|module|mutable|new|nonrec|object|of|open|or|private|rec"
@@ -988,7 +989,7 @@ CALLS_OUT_OCAML = re.compile(
     rf"(?=(?:{_ML_PIPE}|{_ML_HEAD})?{_ML_QUAL}({_ML_NAME}))"
     rf"(?:{_ML_PIPE}{_ML_QUAL}{_ML_NAME}{_ML_END}"
     rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]*@@(?![{_ML_OP}])"
-    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]+(?={_ML_ARGUMENT}))",
+    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}(?:[ \t]+|[ \t]*\r?\n[ \t]{{1,80}})(?={_ML_ARGUMENT}))",
     re.M,
 )
 

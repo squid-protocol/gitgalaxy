@@ -463,6 +463,22 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-19",
+      "engine_commit": "38510051",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
@@ -486,12 +502,17 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9961,
+      "agreement": 0.9956,
       "eroding": {
         "Guard/Test-Heavy Files": {
           "files": 153,
           "mostly_to": "State Mutators-Led Files",
           "retained": 0.9608
+        },
+        "Pointer/Const-Heavy Files": {
+          "files": 27,
+          "mostly_to": "Pointer/Const-Heavy Modules",
+          "retained": 0.963
         },
         "Unreferenced-Heavy Files": {
           "files": 24,
@@ -519,8 +540,8 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "7aeef15a",
-    "measured_at": "2026-12-18"
+    "engine_commit": "38510051",
+    "measured_at": "2026-12-19"
   },
   "retrain_issue": null,
   "schema": 1,

@@ -6972,6 +6972,30 @@
    ]
   },
   {
+   "id": "dc82692523",
+   "op": "CON",
+   "line": 822,
+   "before": "f149_HTML_ADDR_LN = Cobol.text(Field.alphanumeric(s_HTML_LINES, 235, 100, false), CS);",
+   "after": "f149_HTML_ADDR_LN = Cobol.text(Field.alphanumeric(s_HTML_LINES, 235, 101, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f149_HTML_ADDR_LN is read only through MOVEs into items of at most 100 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "82ad52313b",
+   "op": "CON",
+   "line": 833,
+   "before": "f150_HTML_BSIC_LN = Cobol.text(Field.alphanumeric(s_HTML_LINES, 335, 100, false), CS);",
+   "after": "f150_HTML_BSIC_LN = Cobol.text(Field.alphanumeric(s_HTML_LINES, 335, 101, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f150_HTML_BSIC_LN is read only through MOVEs into items of at most 100 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "3198c31344",
    "op": "CON",
    "line": 1072,

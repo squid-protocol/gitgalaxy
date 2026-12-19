@@ -361,9 +361,11 @@ Scheme and Tcl are read with the language pack's grammar (`family_oracle_declara
 
 What differs:
 
-- **ABAP `class_start` 0.5** is an engine over-count: the rule's lookahead (`[ \t\n.]`) also accepts `CLASS x IMPLEMENTATION.`, the body of a type
-  already counted at its `DEFINITION`. In the crucible that is 41 `IMPLEMENTATION` statements against 43 definitions. Not fixed in this slice
-  (an engine change moves the golden masters); the fix is to require `DEFINITION` after `CLASS` and to exclude `DEFERRED` / `LOAD`.
+- **ABAP `class_start` 0.5 (fixed, #11125)** was an engine over-count: the rule's lookahead (`[ \t\n.]`) also accepted `CLASS x IMPLEMENTATION.`, the body of a type
+  already counted at its `DEFINITION` (41 `IMPLEMENTATION` statements against 43 definitions in the crucible), and the forward forms `DEFINITION DEFERRED` /
+  `DEFINITION LOAD` / `INTERFACE x LOAD`. The rule now requires `DEFINITION` after `CLASS` (the header may span lines) and refuses `DEFERRED` / `LOAD`
+  in the statement. Crucible: n_family 90 -> 45, oracle 45, precision 0.5 -> 1.0, recall 1.0; no other cell moved. Open siblings of the same shape (an owner
+  reading each, not changed): Objective-C `@implementation` and category `@interface`, Swift `extension`.
 - **Scheme `func_start` 0.95**: the rule's regex agrees with the oracle line for line on `racket/io.ss` (172 each), yet the engine reports 177 there
   (also 420 against 394 in `cpnanopass.ss`, 28 against 27 in `nanopass_meta-parser.ss`). The surplus comes from the scan pipeline, not the regex; not traced.
 - Groovy has no reading: the pack's `groovy` grammar parses `class A extends B {` as a generic `command`, so no declaration node exists.

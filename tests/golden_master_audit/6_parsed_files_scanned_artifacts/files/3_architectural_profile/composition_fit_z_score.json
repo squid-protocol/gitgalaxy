@@ -6,7 +6,7 @@
     "abap/abap2xlsx": {
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": -0.166,
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": 0.961,
-      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": -1.33,
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": -1.204,
       "abap/abap2xlsx/src_zcl_excel.clas.abap": 0.215,
       "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": -0.674,
       "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": 0.204,
@@ -14,7 +14,7 @@
       "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": -0.607,
       "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": 1.217,
       "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": -0.377,
-      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 0.911,
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 0.868,
       "abap/abap2xlsx/src_zcl_excel_style.clas.abap": 1.44,
       "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": -0.141,
       "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap": -0.139,
@@ -38,11 +38,11 @@
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": -0.181,
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": -0.274,
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 0.469,
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": -0.757,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": -0.752,
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": 2.285,
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 0.113,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 0.089,
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 0.932,
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 1.594
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 1.568
     },
     "abap/abapgit_ui_pages": {
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": 1.488,
@@ -126,7 +126,7 @@
       "agc_assembly/apollo-11/INTERPRETER.agc": 0.003,
       "agc_assembly/apollo-11/LICENSE.md": 0.0,
       "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.819,
-      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 0.407,
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 0.386,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": -0.7,
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": -0.264,
       "agc_assembly/apollo-11/WAITLIST.agc": -0.191
@@ -546,7 +546,7 @@
       "c/doom/m_fixed.c": -1.01,
       "c/doom/m_fixed.h": 0.479,
       "c/doom/p_mobj.c": -0.329,
-      "c/doom/p_mobj.h": 0.407,
+      "c/doom/p_mobj.h": 0.379,
       "c/doom/r_bsp.c": 0.25,
       "c/doom/r_defs.h": 1.733,
       "c/doom/w_wad.c": 0.625,
@@ -631,9 +631,9 @@
       "cobol/CICS-Cobol/CBL1001v01ManejoCICS.cbl": -0.925
     },
     "cobol/Z-SMS-Gateway": {
-      "cobol/Z-SMS-Gateway/BALANCE.cbl": 0.577,
-      "cobol/Z-SMS-Gateway/HISTORY.cbl": 0.562,
-      "cobol/Z-SMS-Gateway/MESSAGES.cbl": -0.793,
+      "cobol/Z-SMS-Gateway/BALANCE.cbl": 0.555,
+      "cobol/Z-SMS-Gateway/HISTORY.cbl": 0.54,
+      "cobol/Z-SMS-Gateway/MESSAGES.cbl": -0.824,
       "cobol/Z-SMS-Gateway/SENDSMS.cbl": -0.739
     },
     "cobol/aws-mainframe-modernization-carddemo": {
@@ -715,8 +715,8 @@
     },
     "cobol/cash-account-cobol": {
       "cobol/cash-account-cobol/CASH00.cbl": 1.688,
-      "cobol/cash-account-cobol/DCLCASH.cpy": 0.257,
-      "cobol/cash-account-cobol/DCLFRANK.cpy": 0.085
+      "cobol/cash-account-cobol/DCLCASH.cpy": 0.227,
+      "cobol/cash-account-cobol/DCLFRANK.cpy": 0.053
     },
     "cobol/che-che4z-lsp-for-cobol": {
       "cobol/che-che4z-lsp-for-cobol/LICENSE.md": 0.0,
@@ -1163,7 +1163,7 @@
       "cobol/gnucobol/COPYING": 0.0,
       "cobol/gnucobol/numeric-display.cob": -0.627,
       "cobol/gnucobol/numeric-dump.cob": -0.166,
-      "cobol/gnucobol/sqlca.cpy": 0.345,
+      "cobol/gnucobol/sqlca.cpy": 0.306,
       "cobol/gnucobol/sqlda.cpy": -0.334,
       "cobol/gnucobol/tutorial.cob": 0.487,
       "cobol/gnucobol/xfhfcd.cpy": 0.0,
@@ -1404,8 +1404,8 @@
     "css/tailwindcss_atrules": {
       "css/tailwindcss_atrules/index.css": 0.0,
       "css/tailwindcss_atrules/playground_vite_index.css": 0.0,
-      "css/tailwindcss_atrules/preflight.css": 0.791,
-      "css/tailwindcss_atrules/theme.css": -0.091,
+      "css/tailwindcss_atrules/preflight.css": 0.775,
+      "css/tailwindcss_atrules/theme.css": -0.114,
       "css/tailwindcss_atrules/utilities.css": 0.0
     },
     "css/threejs_app_ui": {
@@ -1640,11 +1640,11 @@
     "erlang/ranch_socket_pool": {
       "erlang/ranch_socket_pool/ranch.erl": 0.481,
       "erlang/ranch_socket_pool/ranch_acceptor.erl": 1.299,
-      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 0.457,
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 0.441,
       "erlang/ranch_socket_pool/ranch_app.erl": -0.016,
       "erlang/ranch_socket_pool/ranch_conns_sup.erl": -1.208,
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 1.048,
-      "erlang/ranch_socket_pool/ranch_crc32c.erl": 0.009,
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": -0.013,
       "erlang/ranch_socket_pool/ranch_embedded_sup.erl": -0.28,
       "erlang/ranch_socket_pool/ranch_listener_sup.erl": -0.864,
       "erlang/ranch_socket_pool/ranch_protocol.erl": 0.0,
@@ -1828,7 +1828,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 1.222,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0.033,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0.562,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": -0.074,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": -0.092,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 2.145,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 1.612,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": -0.645,
@@ -2391,7 +2391,7 @@
       "javascript/jquery/ajax.js": 0.851,
       "javascript/jquery/buildFragment.js": -0.994,
       "javascript/jquery/core.js": -1.28,
-      "javascript/jquery/css.js": 0.7,
+      "javascript/jquery/css.js": 0.679,
       "javascript/jquery/deferred.js": -1.23,
       "javascript/jquery/event.js": -0.857,
       "javascript/jquery/tokenize.js": -1.085
@@ -2926,7 +2926,7 @@
       "lua/pandoc/pandoc-list.lua": 0.861,
       "lua/pandoc/pandoc-log.lua": 0.142,
       "lua/pandoc/pandoc-mediabag.lua": 0.501,
-      "lua/pandoc/sample.lua": 1.286,
+      "lua/pandoc/sample.lua": 1.266,
       "lua/pandoc/writer-template.lua": 0.0
     },
     "lua/redis": {
@@ -3106,7 +3106,7 @@
       "nim/nim_stdlib/collections_chains.nim": 6.454,
       "nim/nim_stdlib/collections_critbits.nim": 1.122,
       "nim/nim_stdlib/collections_deques.nim": 0.316,
-      "nim/nim_stdlib/collections_hashcommon.nim": 0.089,
+      "nim/nim_stdlib/collections_hashcommon.nim": 0.064,
       "nim/nim_stdlib/collections_heapqueue.nim": 0.829,
       "nim/nim_stdlib/collections_intsets.nim": 0.0,
       "nim/nim_stdlib/collections_lists.nim": -0.265,
@@ -3116,7 +3116,7 @@
       "nim/nim_stdlib/collections_sets.nim": 0.106,
       "nim/nim_stdlib/collections_sharedlist.nim": -0.999,
       "nim/nim_stdlib/collections_sharedtables.nim": -0.66,
-      "nim/nim_stdlib/collections_tableimpl.nim": 1.357,
+      "nim/nim_stdlib/collections_tableimpl.nim": 1.329,
       "nim/nim_stdlib/colors.nim": -0.26,
       "nim/nim_stdlib/complex.nim": -0.991,
       "nim/nim_stdlib/concurrency_atomics.nim": 1.449,
@@ -3275,7 +3275,7 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": -0.514,
-      "php/guzzle/CurlFactory.php": -0.366,
+      "php/guzzle/CurlFactory.php": -0.384,
       "php/guzzle/CurlMultiHandler.php": 0.147,
       "php/guzzle/Middleware.php": 0.91,
       "php/guzzle/Pool.php": 0.315,
@@ -3320,11 +3320,11 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": -0.224,
-      "php/wordpress/class-wp-query.php": 0.46,
-      "php/wordpress/formatting.php": 1.273,
-      "php/wordpress/functions.php": 0.79,
+      "php/wordpress/class-wp-query.php": 0.505,
+      "php/wordpress/formatting.php": 1.297,
+      "php/wordpress/functions.php": 0.816,
       "php/wordpress/license.txt": 0.0,
-      "php/wordpress/plugin.php": 1.149,
+      "php/wordpress/plugin.php": 1.173,
       "php/wordpress/wp-login.php": 1.864,
       "php/wordpress/wp-settings.php": 1.983
     },
@@ -3865,7 +3865,7 @@
       "python/numpy/generate_umath_doc.py": 1.104,
       "python/numpy/lapack_litemodule.c": 0.029,
       "python/numpy/numpy_api.py": -0.389,
-      "python/numpy/symbolic.py": -1.39,
+      "python/numpy/symbolic.py": -1.413,
       "python/numpy/testutils.py": -0.905,
       "python/numpy/ufunc_docstrings.py": -0.216,
       "python/numpy/verify_c_api_version.py": 1.263
@@ -4094,7 +4094,7 @@
       "rust/serde/serde_core_de_mod.rs": -0.136,
       "rust/serde/serde_core_macros.rs": 0.041,
       "rust/serde/serde_derive_de.rs": -1.717,
-      "rust/serde/serde_internals_ast.rs": 0.401,
+      "rust/serde/serde_internals_ast.rs": 0.378,
       "rust/serde/serde_internals_attr.rs": 0.649,
       "rust/serde/test_annotations.rs": 1.334
     },

@@ -112,10 +112,9 @@
         "Many-Argument Workhorses": 3
       },
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": {
-        "C Struct Operations": 1,
         "Defensive Guards": 1,
         "Interface Declarations": 23,
-        "Test Methods": 1
+        "Test Methods": 2
       },
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": {
         "Interface Declarations": 2,

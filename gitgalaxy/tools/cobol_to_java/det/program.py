@@ -2064,7 +2064,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             fd.handle = (f"new DetFiles.Indexed<{entity}>(files, {G.jstr(fd.dd)}, {storage}, 0, {reclen}, "
                          f"{fd.key_item.offset}, {fd.key_item.size}, {repo}::findAll, e -> e.toRecord(CS), "
                          f"b -> {entity}.fromRecord(b, CS), {repo}::save, CS)"
-                + gen.find_by_id(entity, repo) + alternates)  # fmt: skip
+                + gen.find_by_id(entity, repo) + alternates
+                + (".withSequentialRewrite()" if str(fc["access"]).upper() == "SEQUENTIAL" else ""))  # fmt: skip
         else:
             fd.why = f"ORGANIZATION {fd.organization}"
             continue

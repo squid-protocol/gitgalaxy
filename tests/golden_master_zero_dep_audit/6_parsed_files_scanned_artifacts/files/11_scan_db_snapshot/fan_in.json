@@ -28986,7 +28986,7 @@
         "generateVersionCode@61": 0,
         "generateVersionName@66": 0,
         "generateVersionName@83": 0,
-        "getGodotSigningPassword@125": 0
+        "getGodotSigningPassword@125": 1
       },
       "groovy/godot_android_gradle/java_lib_build.gradle": {
         "singleVariant@170": 0,
@@ -29298,7 +29298,7 @@
         "onlyIf@285": 0,
         "onlyIf@88": 0,
         "onlyIf@93": 0,
-        "property@168": 0,
+        "property@168": 1,
         "setActions@73": 0,
         "setDependsOn@83": 0,
         "setDescription@189": 0,
@@ -29465,7 +29465,7 @@
     "groovy/gradle_dsl_snippets": {
       "groovy/gradle_dsl_snippets/artifacts_defineRepository_groovy_build.gradle": {
         "credentials@141": 0,
-        "credentials@37": 0,
+        "credentials@37": 1,
         "credentials@47": 0
       },
       "groovy/gradle_dsl_snippets/buildCache_cacheable-bundle_groovy_build.gradle": {
@@ -30450,12 +30450,12 @@
     },
     "groovy/spring_boot_gradle": {
       "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": {
-        "gradlePluginPortal@75": 0,
-        "optional@54": 0
+        "gradlePluginPortal@75": 1,
+        "optional@54": 1
       },
       "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": {
-        "dockerTestImplementation@41": 0,
-        "intTestImplementation@85": 0,
+        "dockerTestImplementation@41": 6,
+        "intTestImplementation@85": 3,
         "optional@61": 0
       },
       "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": {
@@ -30464,10 +30464,10 @@
         "getByName@148": 0
       },
       "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata-changelog-generator_build.gradle": {
-        "bootArtifactsFromBom@66": 0
+        "bootArtifactsFromBom@66": 1
       },
       "groovy/spring_boot_gradle/core_spring-boot-test_build.gradle": {
-        "optional@42": 0
+        "optional@42": 1
       }
     },
     "haskell/aeson_core": {

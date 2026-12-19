@@ -179,7 +179,7 @@ types only; the engine's rules are not read. Objective-C `.h` files are skipped 
 | language | reading | cell on the pinned crucible (v1.9.0) |
 |---|---|---|
 | Objective-C | `@interface` (not a category `@interface A (Cat)`), `@protocol`, and `struct` / `enum` with a body; **not** `@implementation` or a forward `@class` / `@protocol P;`. Functions: C functions and `-` / `+` methods with a body | class_start: recall 1.0, precision 0.273 (`over-counts`); func_start 1.0 / 0.804 |
-| Solidity | `contract`, `interface`, `library`, `struct`, `enum`. Functions: function, constructor and modifier **with a body** (interface and `virtual` signatures are not counted) | class_start 0.683 / 1.0 (`misses`); func_start 1.0 / 0.846 |
+| Solidity | `contract`, `interface`, `library`, `struct`, `enum`. Functions: function, constructor and modifier **with a body** (interface and `virtual` signatures are not counted) | class_start 1.0 / 1.0 (was 0.683 recall, fixed #11125); func_start 1.0 / 0.846 |
 | PowerShell | `class`, `enum`. Functions: `function` / `filter` and class methods | class_start 1.0 / 1.0; func_start 1.0 / 0.994 |
 | Julia | `struct`, `mutable struct`, `abstract type`, `primitive type`; a `module` is a namespace, not a type. Functions: `function f` and the short form `f(x) = ...` | class_start 1.0 / 0.967; func_start 0.973 / 0.991 |
 
@@ -189,9 +189,9 @@ What differs:
   `@interface`, `@implementation` and `@protocol`, so every `@implementation` (57 lines in the crucible's `.m` / `.mm`
   files) and every category or class-extension `@interface` counts. The measured surplus is 64. An `@implementation` fills
   in a type already declared; the same owner reading as Swift's `extension` above. Rule unchanged.
-- **Solidity `class_start` (recall 0.683), traced to the rule**: the regex lists `contract|interface|library` only, so a
-  `struct` and an `enum` declared at file or contract level are never counted. The contract names struct and enum as named
-  types; the crucible holds 11 line-start `struct` declarations plus enums, about the 13 missed. Rule unchanged.
+- **Solidity `class_start` (recall 0.683, fixed)**: the regex listed `contract|interface|library` only, so a `struct` and an
+  `enum` declared at file or contract level were never counted, though the contract (C1) names both as named types. The rule
+  now lists `struct` and `enum`: 41 of 41 oracle declarations matched (n_family 28 -> 41), no other cell moved.
 - Julia `func_start` recall 0.973 and PowerShell / Solidity / Objective-C `func_start` precision (0.80-0.99) were not
   traced.
 

@@ -1,5 +1,5 @@
 {
- "commit": "3e809960b",
+ "commit": "a63e6bc79",
  "components": {
   "capabilities": {
    "groups": [
@@ -1288,15 +1288,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-19T21:19:04Z",
+  "as_of": "2026-12-19T23:14:08Z",
   "core": {
-   "closed": 290,
-   "open": 21,
+   "closed": 291,
+   "open": 20,
    "total": 311
   },
   "core_last_window": {
-   "closed": 9,
-   "net_closed": -9,
+   "closed": 10,
+   "net_closed": -8,
    "opened": 18
   },
   "core_milestone": {
@@ -1536,9 +1536,9 @@
     "total": 21
    },
    {
-    "closed": 7,
+    "closed": 8,
     "number": 33,
-    "open": 11,
+    "open": 10,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
     "total": 18
    },

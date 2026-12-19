@@ -8514,6 +8514,12 @@ that the health estate's own `CUSTOMER` table behaves the same.
   table, not a new rule here.
 - **Residual risk.** Real HDAM order, a randomizer's collisions (synonym chains) and the root anchor point are not
   modelled. No z/OS calibration.
+- **A BMP's short PCB mask (#11411).** A program that is a BMP through `CALL 'CBLTDLI'` and declares its DB PCB shorter
+  than IMS's mask (HKEPFIND: 12 bytes, DBD / LEVEL / STATUS) gets the runtime's full-size mask; after each call on that
+  field the runtime copies the mask's leading bytes into the program's field, so `DB-STATUS` reads the call's status.
+  An EXEC DLI program that never passes the field to a call (CBPAUP0C) is untouched. ASSUMED, as the rest of I9: no
+  z/OS calibration. HKEPFIND's case also states its PSB (`ims.psb_source`: the app's PSBGEN plus `CMPAT=YES`, which a
+  BMP needs), a difference from the shipped HKEPPSB.
 
 ## IBM MQ (ggmq.c)
 

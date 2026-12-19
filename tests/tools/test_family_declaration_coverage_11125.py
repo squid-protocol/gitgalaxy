@@ -81,3 +81,22 @@ def test_the_readings_doc_names_the_unscored_languages():
     section = DOC.split("## `class_start` and `func_start`: languages with no cell", 1)[1].split("\n## ", 1)[0]
     for lang in set(CLASS_START_UNSCORED) | set(FUNC_START_UNSCORED):
         assert f"`{lang}`" in section, lang
+
+
+TOP_VOLUME = ("c", "cpp", "typescript", "javascript", "python", "java", "csharp", "kotlin", "rust", "php", "go")
+
+
+def test_top_volume_languages_have_both_cells():
+    cells = json.loads(BASELINE.read_text(encoding="utf-8"))["cells"]
+    for lang in TOP_VOLUME:
+        for family in ("class_start", "func_start"):
+            cell = cells.get(lang, {}).get(family)
+            assert cell and cell.get("status") != "missing", (lang, family)
+            assert cell.get("precision") is not None and cell.get("recall") is not None, (lang, family)
+
+
+def test_both_contracts_are_stated():
+    from gitgalaxy.standards.signal_contracts import CONTRACTS
+
+    for family in ("class_start", "func_start"):
+        assert CONTRACTS[family].status == "stated", family

@@ -17455,9 +17455,12 @@ class StructuralExtractor:
             if chains:
                 sat["calls_out_expr_chains"] = chains
         if receiver_text is not None and self.languages.get(self.primary_lang_id, {}).get("calls_out_receiver_types"):
-            # #10124: a module bucket returns nothing, and a whole file is too long for the signature regex
+            # #10124: a module bucket returns nothing, and a whole file is too long for the signature regex.
+            # #10709: read the declaration before `_calls_out_rewrite` (kotlin blanks `fun f(): T {`'s `T`)
             ret_type = (
-                None if name == "__global_context__" else extract_return_type(self.primary_lang_id, receiver_text)
+                None
+                if name == "__global_context__"
+                else extract_return_type(self.primary_lang_id, typing_text or receiver_text)
             )
             if ret_type:
                 sat["return_type"] = ret_type

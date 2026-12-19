@@ -1,2 +1,2 @@
-Generated output only, never edit by hand. Source: main @ 7aeef15adf2b3574a7a8c297858a0864afba47f6
+Generated output only, never edit by hand. Source: main @ b6dc85c5ee64df83e840d31d94670565eca61a1f
 Writer: tree-sitter-accuracy-history

@@ -1,13 +1,41 @@
 {
- "programs": 274,
+ "programs": 275,
  "non_burned": 0,
  "whole": 274,
  "whole_non_burned": 0,
  "refused": 0,
  "histogram": {
-  "0": 274
+  "0": 274,
+  "2": 1
  },
- "gaps": [],
+ "gaps": [
+  {
+   "gap": "EXEC CICS READ RBA",
+   "only": 0,
+   "only_burned": 0,
+   "only_non_burned": 0,
+   "one_away": 1,
+   "one_away_burned": 1,
+   "one_away_non_burned": 0,
+   "touched": 1,
+   "touched_burned": 1,
+   "touched_non_burned": 0,
+   "refuses_program": false
+  },
+  {
+   "gap": "EXEC CICS READ RRN",
+   "only": 0,
+   "only_burned": 0,
+   "only_non_burned": 0,
+   "one_away": 1,
+   "one_away_burned": 1,
+   "one_away_non_burned": 0,
+   "touched": 1,
+   "touched_burned": 1,
+   "touched_non_burned": 0,
+   "refuses_program": false
+  }
+ ],
  "scope": "programs with an EXEC CICS command",
  "census_surveyed": false,
  "cics_programs_not_surveyed": 0,

@@ -1,10 +1,55 @@
 {
- "sha": "bc924c1c000c79551fe6deb363861c12b5a459b9",
- "surveyed_utc": "2026-12-18T10:20:36Z",
- "scope": "burned + local corpora (no census) + cics-crucible",
+ "sha": "8016fd06841faa301f80b274e96c092c6f95d73c",
+ "surveyed_utc": "2026-12-19T10:17:33Z",
+ "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
  "census": false,
  "crucible": true,
- "seconds": 257,
+ "estate_crucible": true,
+ "estate_programs": [
+  "estate/apps/AIXA/cobol/AIXACIC.cbl",
+  "estate/apps/AIXA/cobol/AIXAESD.cbl",
+  "estate/apps/AIXA/cobol/AIXAESU.cbl",
+  "estate/apps/AIXA/cobol/AIXAFLK.cbl",
+  "estate/apps/AIXA/cobol/AIXAFOP.cbl",
+  "estate/apps/AIXA/cobol/AIXAKS2.cbl",
+  "estate/apps/AIXA/cobol/AIXAKS3.cbl",
+  "estate/apps/AIXA/cobol/AIXAKSD.cbl",
+  "estate/apps/AIXA/cobol/AIXAMOD.cbl",
+  "estate/apps/AIXA/cobol/AIXARRD.cbl",
+  "estate/apps/AIXA/cobol/AIXARRS.cbl",
+  "estate/apps/AIXA/cobol/AIXAUXF.cbl",
+  "estate/apps/AIXA/cobol/AIXAUXR.cbl",
+  "estate/apps/AIXA/cobol/AIXAVAR.cbl",
+  "estate/apps/AIXA/cobol/AIXAVKW.cbl",
+  "estate/apps/AIXA/cobol/AIXAVRW.cbl",
+  "estate/apps/BDLD/cobol/BDLDCKP.cbl",
+  "estate/apps/BDLD/cobol/BDLDDB2.cbl",
+  "estate/apps/BDLD/cobol/BDLDRPT.cbl",
+  "estate/apps/HKEP/cobol/HKEPFIND.cbl",
+  "estate/apps/HKEP/cobol/HKEPWALK.cbl",
+  "estate/apps/MQSA/cobol/MQSABKO.cbl",
+  "estate/apps/MQSA/cobol/MQSACB2.cbl",
+  "estate/apps/MQSA/cobol/MQSACB3.cbl",
+  "estate/apps/MQSA/cobol/MQSACBF.cbl",
+  "estate/apps/MQSA/cobol/MQSACBK.cbl",
+  "estate/apps/MQSA/cobol/MQSACNX.cbl",
+  "estate/apps/MQSA/cobol/MQSADLQ.cbl",
+  "estate/apps/MQSA/cobol/MQSADYN.cbl",
+  "estate/apps/MQSA/cobol/MQSAGET.cbl",
+  "estate/apps/MQSA/cobol/MQSAINQ.cbl",
+  "estate/apps/MQSA/cobol/MQSAMHG.cbl",
+  "estate/apps/MQSA/cobol/MQSAPMH.cbl",
+  "estate/apps/MQSA/cobol/MQSAPRP.cbl",
+  "estate/apps/MQSA/cobol/MQSAPUT.cbl",
+  "estate/apps/MQSA/cobol/MQSAREP.cbl",
+  "estate/apps/MQSA/cobol/MQSARRS.cbl",
+  "estate/apps/MQSA/cobol/MQSASET.cbl",
+  "estate/apps/MQSA/cobol/MQSASRQ.cbl",
+  "estate/apps/MQSA/cobol/MQSASUB.cbl",
+  "estate/apps/MQSA/cobol/MQSATMC.cbl",
+  "estate/apps/MQSA/cobol/MQSATRG.cbl"
+ ],
+ "seconds": 445,
  "runs": {
   "b": {
    "root": "/home/runner/work/gitgalaxy/gitgalaxy/.mainframe_corpora",
@@ -30,7 +75,13 @@
    "corpora": [
     "cics-crucible"
    ]
+  },
+  "estate": {
+   "root": "/home/runner/work/gitgalaxy/gitgalaxy",
+   "corpora": [
+    "estate-crucible"
+   ]
   }
  },
- "translator": "git archive bc924c1c000c79551fe6deb363861c12b5a459b9 (gitgalaxy, tests/tools, pyproject.toml)"
+ "translator": "git archive 8016fd06841faa301f80b274e96c092c6f95d73c (gitgalaxy, tests/tools, pyproject.toml)"
 }

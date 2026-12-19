@@ -173,7 +173,8 @@ def file_control(lines: list[Line]) -> list[dict]:
         for ak in re.finditer(r"\bALTERNATE\s+RECORD\s+KEY\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I):
             d["alt_keys"].append([w for w in ak.group(1).upper().rstrip(".").split() if w not in ("OF", "IN")])
             # #11410: WITH DUPLICATES lets two records share this key (WRITE then answers 02, not 22)
-            d["alt_dups"].append(bool(re.match(r"\s+(?:WITH\s+)?DUPLICATES\b", e[ak.end() :], re.I)))
+            after = [w.rstrip(".") for w in e[ak.end() : ak.end() + 80].upper().split()[:2]]
+            d["alt_dups"].append(after[:1] == ["DUPLICATES"] or after == ["WITH", "DUPLICATES"])
         st = re.search(r"\bFILE\s+STATUS\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I)
         if st:
             d["status"] = [w for w in st.group(1).upper().split() if w not in ("OF", "IN")]

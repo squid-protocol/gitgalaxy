@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-19T05:26:58Z, harness `a07a477a829140126015871fef51d4a519c8ce16+uncommitted` |
-| inputs digest | `3ecb5fa2482476c9657f29c9bc432dd7c8101f2e1732d7948f6da6ac8c352bfe` |
+| proof | proven at 2026-12-19T09:39:59Z, harness `8016fd06841faa301f80b274e96c092c6f95d73c` |
+| inputs digest | `e180ccaeae83bca91a001cdeff3d02d31cfc88f5d3049f4afb6e50a4e2fd91c5` |
 | port | 2 files `ed7b13c3a4ae4a37` |
 | case | 2 files `1132ceef60f23583` |
 | corpus | aws-mainframe-modernization-carddemo @ `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` `d0c4803872ec126e` |
@@ -19,9 +19,9 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
 | harness | 27 files `170d0c8a45ba8724` |
 | oracle | 62 files `605f3a9e37d73f33` |
-| generator | 188 files `3954b8c79643b2cd` |
+| generator | 188 files `009af2b728d02e32` |
 | rules |  `2ea4359bd61e2ae9` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:eae1ab4fb27b` (matches pin: True) |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:078fbf3232ef` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs

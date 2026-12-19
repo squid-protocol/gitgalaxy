@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | not measured | | | | |
 | Call links | not measured | | | | |
 | Imports | not measured | | | | |
-| Keywords | decoy test only (36) |  | decoy-test |  | `tests/family_validity_baseline.json` |
+| Keywords | 2 of 48 families: 2 >90; 36 more decoy-tested only | 37 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 56 of 57 passed, 1 failed | 57 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | not measured | | | | |
 

@@ -829,7 +829,7 @@ end
 id = "CALL-EX-028"
 kind = "call"
 title = "a remote call to the same name in another module"
-shape = "call:remote"
+shape = "call:remote+in-do-keyword"
 status = "supported"
 expect = ["app.ex:help -> helper.ex:help"]
 [case.files]

@@ -282,6 +282,28 @@ What differs:
 - Stated absences, no oracle: **HCL, CSS, Dockerfile, Makefile and Batch** have a `class_start` or `func_start` rule but their grammar
   nodes declare no type or function (a block, a selector, a build stage, a rule target, a label). Groovy and Scheme are stated above.
 
+## `class_start` and `func_start`: the SQL dialects (#11125)
+
+PostgreSQL, SQLite and Db2 SQL share the language pack's `sql` grammar, so one reading is scored per dialect (the engine rules are never read).
+Cells are on the pinned language-crucible v1.9.0 (`.sql`, `.pgsql`, `.ddl`).
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| SQL dialects | Types: a `CREATE TABLE` (also `... AS SELECT`), a `CREATE VIEW`, a `CREATE MATERIALIZED VIEW` and a `CREATE TYPE`. An index, a domain, a sequence and an `ALTER` name no new stored structure or type. Functions: a `CREATE FUNCTION`, `CREATE PROCEDURE` or `CREATE TRIGGER` (a stored routine, which always has a body) | PostgreSQL class_start 1.0 / 0.966 (29), func_start 1.0 / 1.0 (8); SQLite class_start 0.949 / 0.995 (186), func_start 0.0 / no oracle declarations; Db2 class_start 0.933 / 1.0 (14), func_start no instances |
+
+What differs:
+
+- **SQLite `func_start` 0.0 (240 engine hits, 0 oracle)** is a rule counting another construct, traced to `languages/sqlite.py` `func_start`: it matches
+  `CREATE [UNIQUE] INDEX` and `CREATE VIEW` (and `TRIGGER`), and the crucible SQLite files hold indexes and views but no trigger. A view is a structure
+  (this page counts it as `class_start`), an index is neither. Not fixed in this slice (an engine change moves the SQLite golden); whether an index
+  or a view opens "an executable block of logic under its own name" is the contract's question (`docs/func_start_rule_contract.md`).
+- **SQLite `class_start` precision 0.949** comes from files the grammar cannot finish: `dotcmd01.sql` interleaves SQLite shell dot-commands, the parser
+  stops after the first `CREATE TABLE`, and the engine's four are not counted by the oracle. An oracle limit, not an engine surplus.
+- **PostgreSQL `class_start` recall 0.966 (1 miss)** is a template file (`dns_request.sql`, `CREATE TABLE %RANDSTR1%(...)`): the grammar reads the
+  placeholder as a name, the engine's name pattern does not. Oracle leniency on non-SQL text.
+- **Db2 `func_start`** has no instance in the crucible, so the cell reads `no-instances`; its `class_start` cell is 14 declarations (under the
+  chart's small-sample bar). The grammar is PostgreSQL-flavoured: a SQLite `CREATE VIRTUAL TABLE` and Db2-specific clauses parse as `ERROR` nodes and are not read.
+
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 
 The language pack has no grammar for these, so each is read by the repo's own statement reader (`tests/tools/family_oracle_mainframe_decl.py`): the

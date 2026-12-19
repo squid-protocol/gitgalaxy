@@ -16,6 +16,15 @@ import family_oracle_sweep as sweep  # noqa: E402
 
 # (language, source, functions). Each zero row is an exclusion the reading states.
 CASES = [
+    *[
+        (
+            d,
+            "CREATE FUNCTION f(a int) RETURNS int AS $$ select 1 $$ LANGUAGE sql;\nCREATE TRIGGER t BEFORE INSERT ON a FOR EACH ROW EXECUTE FUNCTION f();\n",
+            2,
+        )
+        for d in fod.SQL_DIALECTS
+    ],
+    *[(d, "CREATE VIEW v AS SELECT 1;\nCREATE INDEX i ON a(x);\n", 0) for d in fod.SQL_DIALECTS],
     (
         "ada",
         (
@@ -185,6 +194,22 @@ def test_the_sweep_runs_the_asked_declaration_families(tmp_path, monkeypatch, fa
     assert scored == {f"{lang} {name}": name for name in wanted for lang in fod.languages(name)}
 
 
+_SQL_ROUTINES = (
+    "CREATE FUNCTION f(a int) RETURNS int AS $$ select 1 $$ LANGUAGE sql;\nCREATE OR REPLACE FUNCTION g() RETURNS int LANGUAGE sql AS 'select 1';\n"
+    "CREATE PROCEDURE p() BEGIN SELECT 1; END;\n"
+    "CREATE TRIGGER t BEFORE INSERT ON a FOR EACH ROW EXECUTE FUNCTION f();\n"
+)
+_SQL_NOT_ROUTINES = "CREATE VIEW v AS SELECT 1;\nCREATE INDEX i ON a(x);\nCREATE TABLE a (x int);\nSELECT f(1);\n"
+
+
+@pytest.mark.parametrize("lang", fod.SQL_DIALECTS)
+def test_sql_dialects_read_stored_routines_only(lang):
+    """A function, a procedure and a trigger count; a view, an index and a call do not (#11125). A procedure body the
+    grammar cannot finish (an `ERROR` node) still counts once."""
+    assert fod.count_declarations(_SQL_ROUTINES, lang, family=fod.FUNC_FAMILY) == 4
+    assert fod.count_declarations(_SQL_NOT_ROUTINES, lang, family=fod.FUNC_FAMILY) == 0
+
+
 def test_groovy_has_no_func_oracle():
     """Groovy's pack grammar parses only generic commands: a method is not a node of its own."""
     assert "groovy" not in fod.FUNC_LANGUAGES
@@ -194,3 +219,4 @@ def test_stated_absences_have_no_func_oracle():
     """HCL, CSS, Dockerfile, Makefile and Batch have no function declaration node (#11125)."""
     for lang in ("hcl", "css", "dockerfile", "makefile", "batch"):
         assert lang not in fod.FUNC_LANGUAGES
+    assert set(fod.SQL_DIALECTS) <= set(fod.FUNC_LANGUAGES)

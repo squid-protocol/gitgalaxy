@@ -2150,6 +2150,14 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   for a READ by path or READ NEXT that is followed by a duplicate (steps 10, 11, 18, 21); WRITE and REWRITE give 02 as IBM
   does. Not in the fixture: duplicate order after an out-of-primary-order insert (IBM: order of entry; not exercised), and
   a path over an ESDS. The only burned use of an alternate key (CardDemo CBACT04C) has no DUPLICATES clause.
+- **REWRITE of a sequential file opened I-O (#11410, AIXAESU, 2026-12-19; Enterprise COBOL for z/OS 6.4 Language Reference,
+  REWRITE statement).** IBM: for a sequential file the record replaced is the one the last successful READ returned, and
+  that READ must be the last request on the file (otherwise file status 43); the record keeps its length. `DetFiles.Sequential`
+  holds an I-O file's records, replaces that one in place and writes the file back on CLOSE (`RT-FILE-FILE-STATUS`).
+  - **MATCHED:** the replaced record, the unchanged length, 43 for a REWRITE with no READ just before it. The det port and
+    GnuCOBOL agree on case `est-aixa-aixaesu` (3 records, one rewritten).
+  - **Still ASSUMED:** that 43 is also what GnuCOBOL gives for every misuse (the case reaches none); a variable-length
+    file's REWRITE (`VarSequential`) and a REWRITE of a file opened OUTPUT (AIXAUXR expects 49) stay refused by name.
 
 ### F2. Injected faults — MATCHED
 - Fault runs (`ggfault.c`, CICS `faults.cfg`) give a statement the same status or RESP on both sides, and say which

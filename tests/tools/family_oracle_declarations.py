@@ -128,6 +128,9 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     # Ada: the object-oriented types (a tagged record, a record extension, an interface, their private views); a plain
     # record, an enumeration, a scalar `new Integer` and a task type are data types, not read
     "ada": frozenset({"full_type_declaration", "private_type_declaration", "private_extension_declaration"}),
+    # Scheme: a `(define-record-type name ...)` list; Tcl: a `command` of `oo::class create` / `snit::type` / `itcl::class`
+    "scheme": frozenset({"list"}),
+    "tcl": frozenset({"command"}),
     # SQL: a table, a view (materialized too) and a `CREATE TYPE` name a stored structure or type; an index, a domain,
     # a sequence and an `ALTER` do not
     **{
@@ -135,6 +138,8 @@ NODE_TYPES: dict[str, frozenset[str]] = {
         for d in ("postgresql", "sqlite", "db2_sql")
     },
 }
+_TCL_TYPE_COMMANDS = frozenset({"oo::class", "snit::type", "itcl::class"})
+_SCHEME_LAMBDAS = frozenset({"lambda", "case-lambda", "named-lambda"})
 _NIM_TYPE_BODIES = frozenset({"objectDecl", "enumDecl", "tupleDecl", "conceptDecl"})
 _R_CLASS = frozenset({"setClass", "setRefClass", "setClassUnion"})
 _ELIXIR_CLASS = frozenset({"defmodule", "defprotocol", "defimpl"})
@@ -146,6 +151,7 @@ EXTRA_PARSERS: dict[str, tuple[tuple[str, ...], str]] = {
     "solidity": ((".sol",), "solidity"),
     "powershell": ((".ps1", ".psm1"), "powershell"),
     "julia": ((".jl",), "julia"),
+    "scheme": ((".scm", ".ss", ".sld", ".sls"), "scheme"),
     # `.mli` (ocaml) is left out: it holds signatures (`val f : ...`), which open no body
     "haskell": ((".hs",), "haskell"),
     "elixir": ((".ex", ".exs"), "elixir"),
@@ -172,7 +178,7 @@ SQL_DIALECTS = ("postgresql", "sqlite", "db2_sql")
 LANGUAGES = ("python", *NODE_TYPES)
 # Lua has a `class_start` rule but no declaration form: a table assigned to a name is a naming habit, not a grammar node
 # (#11122, stated absence of an oracle). It has a `func_start` oracle.
-FUNC_LANGUAGES = (*LANGUAGES, "lua", "shell", "tcl")
+FUNC_LANGUAGES = (*LANGUAGES, "lua", "shell")
 
 FUNC_FAMILY = "func_start"
 FUNC_COLUMN = "struct_func_start"
@@ -241,7 +247,9 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     "nim": frozenset(
         {"routine"}
     ),  # proc, func, method, iterator, template, macro, converter; read only with a `= body`
-    "tcl": frozenset({"procedure"}),  # a `proc`; oo::class `method` is an ordinary command and is not read
+    "tcl": frozenset({"procedure"}),
+    # Scheme: a `(define (f x) ...)` or `(define f (lambda ...))` list, at any depth (an internal define opens a body too)
+    "scheme": frozenset({"list"}),  # a `proc`; oo::class `method` is an ordinary command and is not read
     # Ada: a subprogram body, or an expression function; a spec (`subprogram_declaration`), a null or abstract procedure
     # and a generic instantiation have no body and are not read
     "ada": frozenset({"subprogram_body", "expression_function_declaration"}),
@@ -331,9 +339,55 @@ def _ada_object_oriented(node) -> bool:
     return False
 
 
+def _scheme_head(node) -> tuple[str, list]:
+    """The leading symbol of a Scheme list (lower-cased) and its remaining named children."""
+    kids = node.named_children
+    if not kids or kids[0].type != "symbol":
+        return "", []
+    return kids[0].text.decode("utf-8", "replace").lower(), kids[1:]
+
+
+def _scheme_names(item) -> bool:
+    """A name position: a symbol, or a list whose first element is one (`(point mk)`, `(f x)`)."""
+    if item.type == "symbol":
+        return True
+    first = item.named_children[0] if item.type == "list" and item.named_children else None
+    return first is not None and first.type == "symbol"
+
+
+def _scheme_defines_function(node) -> bool:
+    head, rest = _scheme_head(node)
+    if head != "define" or not rest:
+        return False
+    if rest[0].type == "list":
+        return _scheme_names(rest[0])
+    if rest[0].type == "symbol" and len(rest) > 1 and rest[1].type == "list":
+        return _scheme_head(rest[1])[0] in _SCHEME_LAMBDAS
+    return False
+
+
+def _tcl_declares_type(node) -> bool:
+    kids = node.named_children
+    if len(kids) < 2 or kids[0].type != "simple_word" or kids[1].type != "word_list":
+        return False
+    if kids[0].text.decode("utf-8", "replace") not in _TCL_TYPE_COMMANDS:
+        return False
+    words = [w for w in kids[1].named_children if w.type == "simple_word"]
+    if (
+        kids[0].text == b"oo::class"
+    ):  # `oo::class create Name`; `oo::class destroy` and `oo::class configure` are not types
+        return len(words) > 1 and words[0].text == b"create"
+    return bool(words) and kids[1].named_children[0].type == "simple_word"
+
+
 def _declares(node, lang: str) -> bool:
     if not node.is_named or node.type not in NODE_TYPES[lang]:
         return False
+    if lang == "scheme":
+        head, rest = _scheme_head(node)
+        return head == "define-record-type" and bool(rest) and _scheme_names(rest[0])
+    if lang == "tcl":
+        return _tcl_declares_type(node)
     if lang == "ada":
         return _ada_object_oriented(node)
     if lang == "r":
@@ -370,6 +424,8 @@ def _declares(node, lang: str) -> bool:
 def _opens_a_function(node, lang: str) -> bool:
     if not node.is_named or node.type not in FUNC_NODE_TYPES[lang]:
         return False
+    if lang == "scheme":
+        return _scheme_defines_function(node)
     if node.type in _JS_CLOSURES:
         return node.child_by_field_name("name") is not None or bool(family_oracle_ts._assigned_name(node)[0])
     if lang == "elixir":  # `def f(x)` with neither a `do` block nor a `do:` keyword is a bodiless head

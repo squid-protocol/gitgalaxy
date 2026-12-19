@@ -6,14 +6,14 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 41 | 13,487 | supported 81.7%, untested 18.3% |
+| calls | 41 | 13,487 | supported 89.8%, untested 10.2% |
 | imports | 13 | 993 | supported 87.4%, untested 12.6% |
 
 ![ocaml](ocaml.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:qualified+labeled`, `call:qualified+multiline`, `call:name+multiline` and 2 more) (21.5% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+labeled`, `call:name+labeled+multiline` and 2 more) (14.5% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:include+in-module+in-signature`, `import:open+in-expression+in-module`, `import:open+in-signature+override` and 2 more) (13.2% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
@@ -23,8 +23,6 @@
 | `call:name+multiline` | 213 | 4 | other-call-shape |
 | `call:expression` | 131 | 4 | other-call-shape |
 | `call:expression+in-lambda` | 33 | 3 | other-call-shape |
-| `call:qualified+labeled` | 814 | 2 | other-call-shape |
-| `call:qualified+multiline` | 280 | 2 | other-call-shape |
 | `call:name+in-lambda+labeled` | 208 | 2 | other-call-shape |
 | `call:name+labeled+multiline` | 162 | 2 | other-call-shape |
 | `call:qualified+labeled+multiline` | 135 | 2 | other-call-shape |
@@ -40,6 +38,8 @@
 | `call:expression+multiline` | 11 | 2 | other-call-shape |
 | `call:pipe+forward+qualified` | 52 | 1 | other-call-shape |
 | `import:open+in-expression+in-module` | 17 | 1 | dotted-module |
+| `call:name+in-extension+labeled` | 16 | 1 | other-call-shape |
+| `call:pipe+forward+multiline` | 11 | 1 | callee-not-written |
 
 Catalog shapes not seen in the mined sources: 1.
 

@@ -184,7 +184,7 @@ class Observability:
                 continue  # below: what RECEIVE MAP writes, unless every SEND MAP follows a clear
             src = x.data.get("from") if x.kind == "MOVE" else None
             fig = FIG_BYTE.get(src.kind) if isinstance(src, E.Fig) and not src.all_literal else None
-            for it in self.w.writes.targets(x):
+            for it in self._targets(x):
                 st = storage(it)
                 if st not in self.map_storages:
                     continue
@@ -212,6 +212,16 @@ class Observability:
                                 ):
                                     continue
                                 (self.len_written if name[-1:] == "L" and short else self.written)[st].update(span(it))
+
+    _QUALIFIER = re.compile(r"(?i)\b(?:OF|IN)\s+[A-Z0-9][A-Z0-9-]*")
+
+    def _targets(self, x: S.Stmt) -> list[L.Item]:
+        """What a statement may write. For an EXEC the shared reading counts every word, so the group in
+        `APPLIDO OF COSGN0AO` (a qualifier: it names where the receiver is, and is never written) would mark the whole
+        map as written: drop the qualifier words before reading the command's output options."""
+        if x.kind == "EXEC" and re.match(r"\s*EXEC\s+CICS\b", x.text, re.I):
+            return self.w.writes.exec_targets(self._QUALIFIER.sub(" ", x.text))
+        return self.w.writes.targets(x)
 
     def receivable(self, m: str) -> set[str] | None:
         """The fields of map `m` a terminal transmits on RECEIVE MAP: the unprotected ones (an operator can key them)

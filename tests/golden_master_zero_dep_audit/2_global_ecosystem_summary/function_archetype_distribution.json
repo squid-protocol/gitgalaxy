@@ -6,7 +6,7 @@
   "value": {
     "Annotated / Decorated Methods": "3.4% (2110)",
     "Branch-Dense Kernels": "5.1% (3166)",
-    "C Struct Operations": "0.2% (96)",
+    "C Struct Operations": "0.2% (95)",
     "Callbacks & Closures": "3.5% (2193)",
     "Compute Cores": "9.8% (6068)",
     "Defensive Guards": "10.6% (6607)",
@@ -16,7 +16,7 @@
     "Many-Argument Workhorses": "10.7% (6669)",
     "Parameter Forwarders": "11.8% (7333)",
     "State Mutators": "15.0% (9307)",
-    "Test Methods": "1.6% (1001)",
+    "Test Methods": "1.6% (1002)",
     "Type Conversions": "3.7% (2304)"
   }
 }

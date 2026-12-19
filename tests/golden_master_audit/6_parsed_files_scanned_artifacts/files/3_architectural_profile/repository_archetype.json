@@ -38,7 +38,7 @@
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": "Mixed Snippets",
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": "Mixed Snippets",
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "Branchy Pointer/Const-Heavy Files",
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": "Mixed Snippets",
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": "Guard/Test-Heavy Files",
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "Pointer/Const-Heavy Modules",
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": "Guard/Test-Heavy Files",
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "Spiky Guard/Const-Heavy Files",

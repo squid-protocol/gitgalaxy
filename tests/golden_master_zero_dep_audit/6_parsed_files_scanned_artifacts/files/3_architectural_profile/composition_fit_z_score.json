@@ -6,7 +6,7 @@
     "abap/abap2xlsx": {
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": -0.166,
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": 0.961,
-      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": -1.33,
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": -1.204,
       "abap/abap2xlsx/src_zcl_excel.clas.abap": 0.215,
       "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": -0.674,
       "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": 0.204,
@@ -14,7 +14,7 @@
       "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": -0.607,
       "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": 1.217,
       "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": -0.377,
-      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 0.911,
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 0.868,
       "abap/abap2xlsx/src_zcl_excel_style.clas.abap": 1.44,
       "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": -0.141,
       "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap": -0.139,
@@ -38,11 +38,11 @@
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": -0.181,
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": -0.274,
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 0.469,
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": -0.757,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": -0.752,
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": 2.285,
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 0.113,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 0.089,
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 0.932,
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 1.594
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 1.568
     },
     "abap/abapgit_ui_pages": {
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": 1.488,

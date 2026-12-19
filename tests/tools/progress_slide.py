@@ -30,6 +30,7 @@ import progress_report  # noqa: E402
 W = 1280
 PAD = 40
 FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+SUB_CHAR_W = 6.6  # px per character of a 13.5px band subtitle, for wrap()
 
 # Ladder: L0 neutral (inventoried only), then categorical slots yellow, magenta, violet, aqua, blue (searched: passes
 # adjacent CVD + normal-vision both modes). These hues mean a ladder level and nothing else on the slide.
@@ -596,9 +597,12 @@ def render(prog: dict[str, Any]) -> str:
             s.add(f'<line x1="{PAD}" x2="{W - PAD}" y1="{y}" y2="{y}" class="rule"/>')
             y += 16
         s.text(PAD, y + 15, f"{num}. {title}", cls="t1", size=16.5, weight=700)
-        for k, line in enumerate(sub.split("\n")):  # a long subtitle is given as two lines
+        # A subtitle is given as lines, and each is wrapped to the canvas: hand-split lines had been running off
+        # the right edge (band 2 rendered one 296-character line). Unwrapped text lays out exactly as before.
+        lines = [w for given in sub.split("\n") for w in wrap(given, W - 2 * PAD, SUB_CHAR_W)]
+        for k, line in enumerate(lines):
             s.text(PAD, y + 35 + 20 * k, line, cls="t3", size=13.5)
-        y += 48 + 20 * sub.count("\n")
+        y += 28 + 20 * len(lines)
 
     # Aligned 50/50 legends directly above their corresponding bar columns (L0-L5 left, S0-S4 right)
     leg_h = 114
@@ -711,6 +715,8 @@ def render(prog: dict[str, Any]) -> str:
         n_t = sum(e["programs"] for e in tests.values())
         lh = sum(lv["horrors"] for lv in levels)
         lp = sum(lv["pass"] for lv in levels)
+        # #11407: the level apps' ladder ends at this level; no row draws a segment above it
+        cap_lv = (cc.get("level_cap") or {}).get("level")
         parts = []
         if tests:
             parts.append(f"{n_t} CICS test programs, one CICS behaviour each")
@@ -721,8 +727,14 @@ def render(prog: dict[str, Any]) -> str:
             "Our own test suites",
             f"Written by us to break the translator, never in a total: {' and '.join(parts)}.\n"
             "The practice codebases come before translator support, so most programs still have holes. Their first "
-            "translate run is measured once (rule 5) and kept; a later re-measure sits beside it as development data, "
-            f"translate only, nothing proven. The scanner reads {lp} of their {lh} planted traps correctly.",
+            "translate run is measured once (rule 5) and kept, and still sits on the right of each row.\n"
+            + (
+                f"The level apps climb the ladder as development estates, {cap_lv} and no further: no det mutation "
+                "and no L5 for them (owner 2026-12-18, #11407). "
+                if cap_lv
+                else ""
+            )
+            + f"The scanner reads {lp} of their {lh} planted traps correctly.",
         )
         for key, e in tests.items():
             ladder_row(TEST_ESTATE_NAMES.get(key, key), e)
@@ -737,15 +749,44 @@ def render(prog: dict[str, Any]) -> str:
             # the first-time number is measured once (rule 5) and never replaced; a later re-measure is development data
             # and is shown beside it, both translate-only (L0/L1): nothing run or proven
             run = now or tr
-            if now:
+            # #11407: a published evidence report is the measurement; levels.json's first_run / latest_translate are
+            # hand-kept and say nothing above L1, so they never draw the bar once a ladder is there.
+            lad = lv.get("ladder")
+            if tr:
+                right = f"first run {fr['date']}: {tr['whole']} of {tr['programs']} whole"
+            else:
+                right = "first run pending"
+            if lad:
+                left = f"{lad['translated_whole']} of {lad['programs']} translate whole" + (
+                    f", {lad['l4_plus']} at L4" if lad["l4_plus"] else ""
+                )
+            elif now:
                 left = f"translated {now['whole']} of {now['programs']} whole"
-                right = f"first run {fr['date']}: {tr['whole']} of {tr['programs']}" if tr else "no first run"
             elif tr:
                 left = f"translated {tr['whole']} of {tr['programs']} whole"
-                right = f"first run {fr['date']}"
             else:
-                left, right = "Translate not yet run", "first run pending"
-            if run and run.get("programs"):
+                left = "Translate not yet run"
+            if lad:
+                # segments up to the cap, and up to any level actually reached if a report ever goes above it: a
+                # program is never dropped from its own bar
+                capped = LEVELS_IDX.get(cap_lv, len(LEVELS) - 1)
+                used = max((i for i, (nm_, _, _) in enumerate(LEVELS) if lad["levels"][nm_]), default=0)
+                top = max(capped, used) + 1
+                vals = [lad["levels"][nm_] for nm_, _, _ in LEVELS[:top]]
+                stacked(
+                    s,
+                    bar_x,
+                    y + 5,
+                    bar_w,
+                    bar_h,
+                    vals,
+                    [f"lv{i}" for i in range(top)],
+                    [f"{lv['name']}: {v} at {LEVELS[i][0]} {LEVELS[i][1]}" for i, v in enumerate(vals)],
+                    label_cls=LADDER_LABEL_CLS[:top],
+                    names=[nm_ for nm_, _, _ in LEVELS[:top]],
+                    min_w=22,
+                )
+            elif run and run.get("programs"):
                 l1_n = run["whole"]
                 l0_n = run["programs"] - l1_n
                 stacked(

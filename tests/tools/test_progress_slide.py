@@ -2,6 +2,7 @@
 value, GitHub-fed parts read "not measured" offline (never a number), both colour schemes are present, and the
 READMEs show it as a picture linking to the full page."""
 
+import copy
 import json
 import re
 import sys
@@ -289,17 +290,24 @@ def test_external_and_internal_estates_are_apart_and_the_levels_show_their_build
     for lv in report["components"]["crucibles"]["estate_crucible"]["levels"]:
         assert lv["name"] in texts
         assert f"built {lv['built']} of {lv['constructs']} planned constructs ({lv['built_pct'] or 0:.0f}%)" in texts
-        fr, now = lv["first_run"], lv.get("latest_translate")
-        if now:  # a re-measure sits beside the first-time number, which stays
-            assert f"translated {now['whole']} of {now['programs']} whole" in texts
-            assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']}" in texts
-        elif fr:
-            assert f"translated {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
-            assert f"first run {fr['date']}" in texts
+        fr, now, lad = lv["first_run"], lv.get("latest_translate"), lv.get("ladder")
+        if fr:  # the first-time number is measured once (rule 5) and stays on the right, whatever follows
+            assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
         else:
             assert "first run pending" in texts
-    # a level that has no translate run says so instead of drawing a zero
-    unrun = [lv for lv in report["components"]["crucibles"]["estate_crucible"]["levels"] if not lv["first_run"]]
+        if lad:  # #11407: a published ladder is the measurement; the hand-kept numbers do not draw the row
+            left = f"{lad['translated_whole']} of {lad['programs']} translate whole"
+            assert (left + (f", {lad['l4_plus']} at L4" if lad["l4_plus"] else "")) in texts
+        elif now:  # a re-measure sits beside the first-time number, which stays
+            assert f"translated {now['whole']} of {now['programs']} whole" in texts
+        elif fr:
+            assert f"translated {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
+    # a level that has no translate run and no ladder says so instead of drawing a zero
+    unrun = [
+        lv
+        for lv in report["components"]["crucibles"]["estate_crucible"]["levels"]
+        if not lv["first_run"] and not lv.get("ladder")
+    ]
     assert texts.count("Translate not yet run") >= len(unrun)
     assert "not translated yet by design" not in " ".join(texts)
 
@@ -471,3 +479,69 @@ def test_a_test_estates_l5_work_is_shown_apart_and_never_totalled():
     lines = pr._det_mutation_lines(dm)
     assert lines[-1].startswith("| `t` (test estate, not in the total) | 2 | 2 | 1 |")
     assert lines[-2].startswith("| **Total** | 1 | 1 | 1 |")
+
+
+def _with_ladder(report):
+    """The fixture reports hold no estate-crucible report, so give one level a measured ladder (#11407)."""
+    rep = copy.deepcopy(report)
+    ec = rep["components"]["crucibles"]["estate_crucible"]
+    ec["level_cap"] = {"level": "L4", "why": "L1-L4 only (#11407)"}
+    row = ec["levels"][0]
+    row["ladder"] = {
+        "programs": 9,
+        "levels": {"L0": 4, "L1": 2, "L2": 0, "L3": 0, "L4": 3, "L5": 0},
+        "translated_whole": 5,
+        "l4_plus": 3,
+        "l2_plus": 3,
+    }
+    return rep, row
+
+
+def test_a_level_app_with_a_ladder_is_drawn_from_it_not_from_the_hand_kept_numbers(report):
+    """#11407: BDLD/AIXA/HKEP/MQSA climb to L4. Before this, the row could only ever draw L0 and L1, from
+    levels.json's hand-kept latest_translate -- so merged L2-L4 work never reached the slide."""
+    rep, row = _with_ladder(report)
+    titles = _titles(ps.render(rep))
+    name = row["name"]
+    assert f"{name}: 3 at L4 Every branch" in titles
+    assert f"{name}: 4 at L0 Read" in titles and f"{name}: 2 at L1 Translates whole" in titles
+    # the superseded caption, drawn from levels.json, is gone; the measured one replaces it
+    texts = _texts(ps.render(rep))
+    assert "5 of 9 translate whole, 3 at L4" in texts
+    now = row.get("latest_translate")
+    if now:
+        assert f"translated {now['whole']} of {now['programs']} whole" not in texts
+
+
+def test_a_level_app_never_draws_a_segment_above_its_cap(report):
+    """The cap is a ruling (no L5 for these apps), so the bar stops there -- and no program is dropped to do it."""
+    rep, row = _with_ladder(report)
+    titles = [t for t in _titles(ps.render(rep)) if t.startswith(row["name"] + ":")]
+    assert not any("at L5" in t for t in titles)
+    assert sum(int(re.search(r": (\d+) at L", t).group(1)) for t in titles if " at L" in t) == 9
+
+
+def test_a_level_app_above_its_cap_keeps_its_programs_on_the_bar(report):
+    """A report above the cap is a bug upstream, but the slide must still show every program, not swallow it."""
+    rep, row = _with_ladder(report)
+    row["ladder"]["levels"]["L5"] = 1
+    row["ladder"]["programs"] = 10
+    titles = [t for t in _titles(ps.render(rep)) if t.startswith(row["name"] + ":")]
+    assert f"{row['name']}: 1 at L5 Catches planted bugs" in titles
+    assert sum(int(re.search(r": (\d+) at L", t).group(1)) for t in titles if " at L" in t) == 10
+
+
+def test_the_first_run_number_stays_beside_the_ladder(report):
+    """Open World rule 5: the first-time run is measured once and never replaced by a later measurement."""
+    rep, row = _with_ladder(report)
+    texts = _texts(ps.render(rep))
+    fr = row["first_run"]
+    assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
+
+
+def test_a_band_subtitle_is_wrapped_to_the_canvas(report):
+    """Band 2's subtitle had been rendering as one 296-character line, far past the right edge of the slide."""
+    limit = int((ps.W - 2 * ps.PAD) // ps.SUB_CHAR_W)
+    said = [t for t in _texts(ps.render(report)) if "planted traps correctly" in t or "practice codebases" in t]
+    assert said, "band 2's subtitle is missing"
+    assert all(len(t) <= limit for t in said), [len(t) for t in said]

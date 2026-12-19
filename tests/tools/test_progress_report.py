@@ -560,3 +560,70 @@ def test_the_recorded_s_fixtures_share_their_job_keys():  # #10208: job_class an
 def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():
     sy = pr.system_ladder(None, ["TRANREPT"])
     assert sy["jobs"] is None and set(sy["levels"].values()) == {None}
+
+
+def _ow_program(app, name, level, whole=True):
+    return {"program": f"estate/apps/{app}/cobol/{name}.cbl", "level": level, "translation": {"whole": whole}}
+
+
+OW_REPORT = {
+    "estate": "estate-crucible",
+    "burned": True,
+    "level_cap": {"level": "L4", "why": "L1-L4 only (#11407)"},
+    "programs": [
+        _ow_program("BDLD", "BDLDRPT", "L4"),
+        _ow_program("BDLD", "BDLDDB2", "L4"),
+        _ow_program("AIXA", "AIXAESD", "L4"),
+        _ow_program("AIXA", "AIXAKSD", "L0", whole=False),
+        _ow_program("MQSA", "MQSAPUT", "L1"),
+    ],
+}
+
+
+def test_the_open_world_report_is_split_per_level_app():
+    """#11407: one report covers four apps; the page and the slide draw one row each, so it is split by app."""
+    out = pr.open_world_ladders(OW_REPORT)
+    assert sorted(out) == ["AIXA", "BDLD", "MQSA"]  # HKEP has no program here, so it gets no row
+    assert out["BDLD"]["programs"] == 2 and out["BDLD"]["levels"]["L4"] == 2
+    assert out["AIXA"]["levels"] == {"L0": 1, "L1": 0, "L2": 0, "L3": 0, "L4": 1, "L5": 0}
+    assert out["AIXA"]["translated_whole"] == 1 and out["AIXA"]["l4_plus"] == 1
+    assert out["MQSA"]["levels"]["L1"] == 1
+    assert pr.open_world_ladders(None) == {} and pr.open_world_ladders({}) == {}
+
+
+def test_a_program_outside_the_ruled_apps_is_refused_not_silently_dropped():
+    """The ruling names four apps; anything else in the survey is a bug that must not vanish from the counts."""
+    bad = {"programs": [_ow_program("BDLD", "BDLDRPT", "L4"), _ow_program("OTHER", "X", "L1")]}
+    with pytest.raises(RuntimeError, match="OTHER"):
+        pr.open_world_ladders(bad)
+
+
+def test_a_level_row_carries_its_measured_ladder_and_the_cap():
+    plan = {"levels": [{"name": "Batch Badlands", "region": 1, "app": "BDLD", "about": "JCL", "issues": [1],
+                        "constructs": [{"name": "c", "horrors": ["H1"]}],
+                        "members_at_pin": {"cobol": 5, "jcl": 19}}]}  # fmt: skip
+    out = pr.crucibles_component(
+        {"crucible_ref": "v1", "programs": {}}, {"pinned_ref": "v2", "horrors": {"H1": "PASS"}}, plan, OW_REPORT
+    )
+    ec = out["estate_crucible"]
+    assert ec["level_cap"] == {"level": "L4", "why": "L1-L4 only (#11407)"}
+    row = ec["levels"][0]
+    assert row["ladder"]["programs"] == 2 and row["ladder"]["levels"]["L4"] == 2
+    # members_at_pin counts COBOL members, the ladder counts surveyed programs: they are not the same number
+    assert row["programs"] == 5
+    # with no report the row keeps its hand-kept fields and says nothing above L1
+    plain = pr.crucibles_component({"crucible_ref": "v1", "programs": {}}, {"pinned_ref": "v2", "horrors": {}}, plan)
+    assert plain["estate_crucible"]["levels"][0]["ladder"] is None
+    assert "level_cap" not in plain["estate_crucible"]
+
+
+def test_the_page_shows_the_level_apps_with_their_cap():
+    plan = {"levels": [{"name": "Batch Badlands", "region": 1, "app": "BDLD", "about": "JCL", "issues": [1],
+                        "constructs": [{"name": "c", "horrors": ["H1"]}],
+                        "members_at_pin": {"cobol": 5, "jcl": 19}}]}  # fmt: skip
+    cc = pr.crucibles_component(
+        {"crucible_ref": "v1", "programs": {}}, {"pinned_ref": "v2", "horrors": {"H1": "PASS"}}, plan, OW_REPORT
+    )["estate_crucible"]
+    lines = "\n".join(pr._open_world_lines(cc))
+    assert "#11407" in lines and "capped at L4" in lines
+    assert "| Batch Badlands | `BDLD` | 2 | 0 | 0 | 0 | 0 | 2 | n/a | 2 |" in lines

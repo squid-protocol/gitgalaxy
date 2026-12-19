@@ -559,6 +559,48 @@
    "why": "11193: SEND TEXT has no RESP, so INVREQ abends the task (IBM CICS TS SEND TEXT conditions)"
   },
   {
+   "name": "send-map-invmpsz",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "",
+     "PASSWDI": ""
+    }
+   },
+   "faults": [
+    {
+     "cmd": "SEND-MAP",
+     "map": "COSGN0A",
+     "resp": "INVMPSZ"
+    }
+   ],
+   "why": "11193: SEND MAP INVMPSZ (RESP 38, IBM states no RESP2) abends the task, so the map's planned constants show"
+  },
+  {
+   "name": "send-text-tsioerr",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {}
+   },
+   "faults": [
+    {
+     "cmd": "SEND-TEXT",
+     "resp": "TSIOERR"
+    }
+   ],
+   "why": "11193: SEND TEXT TSIOERR (RESP 35, IBM states no RESP2) abends the task, so the text's planned constants show"
+  },
+  {
    "name": "pf24-key",
    "aid": "DFHPF24",
    "commarea": {

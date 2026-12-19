@@ -251,18 +251,30 @@ public class Cosgn00cService {
         }
         int[] planned = ws.task.planned("SEND-MAP", Cosgn0aScreen.MAP);
         if (planned[0] != 0) {
-            // no RESP on the SEND MAP: a planned fault abends the task (INVREQ is the only one planned, #11193)
-            ws.task.abendOnCondition("INVREQ");
+            // no RESP on the SEND MAP: a planned fault abends the task with its own condition (IBM CICS TS SEND MAP)
+            ws.task.abendOnCondition(condition(planned[0]));
             ws.done = true;                                   // the abended task goes no further
             return;
         }
         ws.task.sendMap(Cosgn0aScreen.MAP, Cosgn0aScreen.MAPSET, screen, sub, "ERASE", "CURSOR");
     }
 
+    /** The condition a planned RESP code names (the ones IBM lists for SEND MAP and SEND TEXT). */
+    private static String condition(int resp) {
+        return switch (resp) {
+            case 22 -> "LENGERR";
+            case 35 -> "TSIOERR";
+            case 38 -> "INVMPSZ";
+            case 81 -> "TERMERR";
+            default -> "INVREQ";
+        };
+    }
+
     // SEND-PLAIN-TEXT
     private void sendPlainText(Ws ws) {
-        if (ws.task.planned("SEND-TEXT", "-")[0] != 0) {
-            ws.task.abendOnCondition("INVREQ");                // no RESP on the SEND TEXT
+        int[] planned = ws.task.planned("SEND-TEXT", "-");
+        if (planned[0] != 0) {
+            ws.task.abendOnCondition(condition(planned[0]));   // no RESP on the SEND TEXT
             ws.done = true;
             return;
         }

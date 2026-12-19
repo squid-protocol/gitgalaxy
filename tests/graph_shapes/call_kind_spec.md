@@ -2,7 +2,8 @@
 
 The contract for `tests/tools/call_kind.py`, written down so a reader (and the hand-labelled accuracy audit) can
 judge a classification against a rule, not against the code. Behaviour quoted below was observed on the classifier at
-the commit that added this page; the fixtures that pin it are `tests/tools/test_call_kind.py`. Where the spec and the
+the commit that added this page; the fixtures that pin it are `tests/tools/test_call_kind.py` (one whole-file fixture per language) and
+`tests/tools/test_call_kind_spec_rows.py` (one test per cell of the overlapping-case table below). Where the spec and the
 classifier disagree, the row is marked **gap** and the classifier is what ships until a fix lands.
 
 Out of scope: resolving the target (the engine's resolver does that) and any study outcome. This page says how a call
@@ -75,6 +76,8 @@ Rule behind the table: **`inherited` is decided by the receiver token, never by 
 
 **gap** rows:
 - PHP `$this->x->f()` is `object` with reason `receiver-member_access_expression` (the right kind, a noisy reason).
+- PHP `Cls::$inst->f()` (a static property as receiver) is `other` / `receiver-scoped_property_access_expression`; the
+  table's rule says `object`.
 - TypeScript `x.f()` on an imported name is `other` / `imported-binding-kind-unknown` (section 4); not a defect.
 
 ## 4. Decidability without type inference

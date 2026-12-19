@@ -1566,7 +1566,7 @@
       "elixir/elixir_stdlib/base.ex": 1,
       "elixir/elixir_stdlib/behaviour.ex": 0,
       "elixir/elixir_stdlib/bitwise.ex": 1,
-      "elixir/elixir_stdlib/calendar.ex": 3,
+      "elixir/elixir_stdlib/calendar.ex": 4,
       "elixir/elixir_stdlib/calendar_date.ex": 1,
       "elixir/elixir_stdlib/calendar_date_range.ex": 8,
       "elixir/elixir_stdlib/calendar_duration.ex": 0,

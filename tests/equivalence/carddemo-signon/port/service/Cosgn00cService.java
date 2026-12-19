@@ -180,8 +180,10 @@ public class Cosgn00cService {
     private void processEnterKey(Ws ws) {
         // EXEC CICS RECEIVE MAP('COSGN0A') MAPSET('COSGN00') RESP(WS-RESP-CD) -- RESP never tested;
         // on MAPFAIL the input storage is left as it was.
-        Optional<Cosgn0aScreen> received = ws.task.receive(Cosgn0aScreen.MAP, Cosgn0aScreen.MAPSET,
-                Cosgn0aScreen.class);
+        // a planned fault (register X71) answers the command and the map is not read, as on MAPFAIL
+        Optional<Cosgn0aScreen> received = ws.task.planned("RECEIVE-MAP", Cosgn0aScreen.MAP)[0] != 0
+                ? Optional.empty()
+                : ws.task.receive(Cosgn0aScreen.MAP, Cosgn0aScreen.MAPSET, Cosgn0aScreen.class);
         if (received.isPresent()) {
             Cosgn0aScreen in = received.get();
             // RECEIVE MAP clears the map to LOW-VALUES; a field the terminal sent nothing for stays so (#4659)
@@ -247,11 +249,35 @@ public class Cosgn00cService {
         if (ws.cursor != null) {
             sub.cursor(ws.cursor);                            // MOVE -1 TO USERIDL / PASSWDL
         }
+        int[] planned = ws.task.planned("SEND-MAP", Cosgn0aScreen.MAP);
+        if (planned[0] != 0) {
+            // no RESP on the SEND MAP: a planned fault abends the task with its own condition (IBM CICS TS SEND MAP)
+            ws.task.abendOnCondition(condition(planned[0]));
+            ws.done = true;                                   // the abended task goes no further
+            return;
+        }
         ws.task.sendMap(Cosgn0aScreen.MAP, Cosgn0aScreen.MAPSET, screen, sub, "ERASE", "CURSOR");
+    }
+
+    /** The condition a planned RESP code names (the ones IBM lists for SEND MAP and SEND TEXT). */
+    private static String condition(int resp) {
+        return switch (resp) {
+            case 22 -> "LENGERR";
+            case 35 -> "TSIOERR";
+            case 38 -> "INVMPSZ";
+            case 81 -> "TERMERR";
+            default -> "INVREQ";
+        };
     }
 
     // SEND-PLAIN-TEXT
     private void sendPlainText(Ws ws) {
+        int[] planned = ws.task.planned("SEND-TEXT", "-");
+        if (planned[0] != 0) {
+            ws.task.abendOnCondition(condition(planned[0]));   // no RESP on the SEND TEXT
+            ws.done = true;
+            return;
+        }
         ws.task.sendText(ws.message, 80, "ERASE", "FREEKB");
         ws.task.returnTransid(null, null);                    // EXEC CICS RETURN
         ws.done = true;

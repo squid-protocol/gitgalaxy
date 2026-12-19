@@ -3254,7 +3254,7 @@
       "perl/exiftool/exiftool": "Pointer/Const-Heavy Modules"
     },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": "Closure-Heavy Files",
+      "perl/mojo/IOLoop.pm": "Spiky Guard/Const-Heavy Files",
       "perl/mojo/Makefile.PL": "Mixed Snippets",
       "perl/mojo/Promise.pm": "Spiky Guard/Const-Heavy Files",
       "perl/mojo/Template.pm": "Pointer/Const-Heavy Modules",

@@ -1,5 +1,5 @@
 {
- "commit": "1b492085d",
+ "commit": "4cefa82a8",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 167,
+    "entries": 168,
     "refused": 75
    },
    "rows": [
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-19T02:44:51Z",
+  "as_of": "2026-12-19T03:12:22Z",
   "core": {
    "closed": 290,
    "open": 19,
@@ -1218,9 +1218,9 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 168,
+   "closed": 169,
    "found_last_window": 2,
-   "open": 70,
+   "open": 69,
    "total": 238
   },
   "frontier_milestone": {
@@ -1564,7 +1564,7 @@
    },
    "cobol": {
     "closed": 163,
-    "total": 170
+    "total": 171
    }
   },
   "window_days": 7

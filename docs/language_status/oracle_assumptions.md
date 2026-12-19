@@ -230,6 +230,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | I6 | IMS | an HD reorganization unload (DFSURGU0) read by the record layout observed in CardDemo's; the segment counts its trailer records must match what was read | ASSUMED | yes (carddemo-paudbunl: 22 roots, 202 children) |
 | I7 | IMS | det/dli.py, DetDli.java and ggdli.c model IMS MPP / BMP message calls on the I/O PCB and Alternate TP PCBs (TPPCB in psb.cfg): GU / GN over tm.in (QC / QD), ISRT (QF / QH, optional 8-byte MFS MODNAME), PURG (2-arg and 3-arg), CHNG on modifiable Alternate TP PCBs (A1 / AD), and tm.out output queues | ASSUMED | yes (translator and runtime models; no burned MPP program yet) |
 | I8 | IMS | equivalence_ims.py parses PCB TYPE=TP (MODIFY=YES / NAME= / LTERM=) into psb.cfg TPPCB lines and formats tm.in; DetDli.java and ggdli.c model conversational SPA (GU returns SPA, GN returns input segments, first ISRT updates or terminates SPA); det/mfs.py parses MFS FMT/DFLD/MID/MOD decks and maps screen fields to/from LLZZ segments | ASSUMED | yes (translator/harness helpers and runtime models) |
+| I9 | IMS | equivalence_ims.py takes ACCESS=HDAM / PHDAM and reads their roots in the order the DBD's sequence field or the seed gives, because IMS's own order is its randomizer's; a segment with no sequence field is read in load order and refused by ggdli.c and DetDli.java on ISRT, REPL and DLET, with nothing in the key feedback; an LCHILD to a DBD the case does not ship is ignored; a case may state its PSB (ims.psb_source) | ASSUMED | yes (harness reader, stub and runtime) |
 | W1 | MQ | CMQV / CMQODV / CMQMDV / CMQGMOV / CMQPMOV / CMQTML: stand-ins from IBM's docs, version-1 layouts, only the constants the model gives meaning to | ASSUMED | yes (carddemo-codate01, #4892) |
 | W2 | MQ | MQGMO_WAIT on an empty queue: 2033 at once (no concurrent producer); MQWI_UNLIMITED refused | ASSUMED | yes (carddemo-codate01, #4892) |
 | W3 | MQ | the queue manager and its local queues are case facts; MSGDLVSQ(PRIORITY), DEFPRTY / DEFPSIST stated (default 0 / NO) | ASSUMED | yes (carddemo-codate01, #4892) |
@@ -8464,6 +8465,34 @@ that the health estate's own `CUSTOMER` table behaves the same.
   `DIF` binary control blocks) is not modelled; `det/mfs.py` operates directly on logical field dicts and `LLZZ`
   segments. Deferred program switch (`ISRT` of SPA to an alternate PCB) stays unmodelled. Oracle-unbacked.
 
+### I9. DL/I HDAM / PHDAM databases: root order stated, segments with no sequence field read-only, LCHILD to an absent DBD tolerated (#11427)
+- **What is modelled.**
+  - **HDAM / PHDAM access.** `dbd()` accepts them beside HIDAM, PHIDAM, HISAM and SHISAM. The rest of the model is
+    unchanged: the hierarchy is the DBD's, roots and twins are held in hierarchic sequence, and the seed must already be
+    in it.
+  - **No sequence field.** Under HDAM / PHDAM only, a segment may declare none (IBM's FIELD macro makes the sequence
+    field optional). Its twins stay in the order the seed loaded them. `ggdli.c` and `DetDli.java` read, walk and qualify
+    on its search fields, and refuse an ISRT, REPL or DLET of it by name (`of a segment with no sequence field (twin
+    order is the load order: read-only)`); a C command code on one is refused as before. HIDAM and the other access
+    methods keep refusing a segment with no sequence field.
+  - **LCHILD to an absent DBD.** An `LCHILD NAME=(x,DBD)` with no `POINTER=` whose DBD the case does not ship is
+    ignored: no logical-child segment is reachable, and the PSB must not name one. An LCHILD to a DBD the case ships, a
+    `POINTER=` other than the primary index, `SOURCE=` and logical `PARENT=` still refuse.
+  - **A stated PSB.** `ims.psb_source` holds PSBGEN text in the case, for a database the app's own PSB leaves out. The
+    text is ours, written from the DBD, never an IBM or vendor member (mainframe-evidence-policy rule 6).
+- **What we assume (declared difference: oracle-backed by nothing, IBM is silent on what a randomizer returns here).**
+  1. **Root order.** IMS places an HDAM root by its randomizer, so a GN walk returns roots in an order GitGalaxy does not
+     know. The model returns them in key order (a declared sequence field) or load order. A program whose output depends
+     on that order is not proven by this model: report it as ASSUMED. A GU on a qualified root does not depend on it.
+  2. **Key feedback of a keyless segment.** It adds no bytes (the concatenated key is the keyed ancestors' only);
+     `KEYLEN=0` is accepted for a PCB whose segments are all keyless. IBM is silent: no IBM text for this case is cited.
+  3. **Twin order of keyless segments.** Load order. IBM's default insert rule is not modelled: no ISRT reaches one.
+- **GA on a climbing GN.** A GN that returns a segment above the last one answers `GA` on both runtimes (register I1), so
+  a loop that runs while the status is blank (HKEPWALK) stops at the first climb. That is the model's reading of IBM's
+  table, not a new rule here.
+- **Residual risk.** Real HDAM order, a randomizer's collisions (synonym chains) and the root anchor point are not
+  modelled. No z/OS calibration.
+
 ## IBM MQ (ggmq.c)
 
 ### W1. The MQ copybooks — GitGalaxy-written stand-ins of the version-1 structures and the modelled constants only
@@ -8971,4 +9000,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 167 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 168 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

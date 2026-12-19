@@ -2071,6 +2071,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                          f"{fd.key_item.offset}, {fd.key_item.size}, {repo}::findAll, e -> e.toRecord(CS), "
                          f"b -> {entity}.fromRecord(b, CS), {repo}::save, CS)"
                 + gen.find_by_id(entity, repo) + alternates
+                + (".withSequentialRewrite()" if str(fc["access"]).upper() == "SEQUENTIAL" else "")
                 + (f".withVarying({ksds_bounds[0]}, {ksds_bounds[1]}, {str(fc['access'] == 'SEQUENTIAL').lower()})" if ksds_bounds else ""))  # fmt: skip
         else:
             fd.why = f"ORGANIZATION {fd.organization}"

@@ -9903,11 +9903,11 @@
         "Type Conversions": 2
       },
       "nim/nim_stdlib/bitops.nim": {
-        "Annotated / Decorated Methods": 42,
+        "Annotated / Decorated Methods": 34,
         "Branch-Dense Kernels": 4,
         "Defensive Guards": 10,
-        "Encapsulated Accessors": 11,
-        "Generic / Templated Code": 10,
+        "Encapsulated Accessors": 3,
+        "Generic / Templated Code": 6,
         "Test Methods": 24,
         "Type Conversions": 3
       },
@@ -10038,18 +10038,17 @@
         "Test Methods": 1
       },
       "nim/nim_stdlib/concurrency_atomics.nim": {
-        "Annotated / Decorated Methods": 32,
+        "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 4,
         "Defensive Guards": 1,
         "Encapsulated Accessors": 2,
-        "Generic / Templated Code": 38,
+        "Generic / Templated Code": 16,
         "Parameter Forwarders": 2,
         "Type Conversions": 13
       },
       "nim/nim_stdlib/concurrency_cpuinfo.nim": {
-        "Annotated / Decorated Methods": 3,
+        "Annotated / Decorated Methods": 2,
         "Defensive Guards": 1,
-        "Encapsulated Accessors": 1,
         "Generic / Templated Code": 1,
         "Type Conversions": 1
       },

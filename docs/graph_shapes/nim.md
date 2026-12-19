@@ -7,23 +7,14 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 12 | 162,341 | supported 99.6%, untested 0.4% |
-| imports | 53 | 4,368 | supported 91.6%, known gap 1.4%, untested 6.9% |
+| imports | 53 | 4,368 | supported 93.1%, untested 6.9% |
 
 ![nim](nim.svg)
 
 ## Next in the priority order
 
-- imports: #10704: IMP-NIM-006, IMP-NIM-008, IMP-NIM-013 (`import:include+string`, `import:import+except`, `import:import+string`) (2.6% of its imports, score 0.000)
 - calls: probe: write catalog cases for the 4 most-written untested shapes (`call:qualified+command+multiline`, `call:qualified+chained+multiline`, `call:qualified+chained+command` and 1 more) (12.7% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:from+multi+path`, `import:include+path`, `import:import+path+relative` and 2 more) (7.7% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `import:include+string` | 44 | 2 | Known gap | IMP-NIM-013 |
-| `import:import+except` | 13 | 1 | Known gap | IMP-NIM-008 |
-| `import:import+string` | 6 | 1 | Known gap | IMP-NIM-006 |
 
 ## Most-written untested shapes (most repositories first)
 

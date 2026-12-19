@@ -1,5 +1,5 @@
 {
- "commit": "4cefa82a8",
+ "commit": "f872155b4",
  "components": {
   "capabilities": {
    "groups": [
@@ -727,7 +727,7 @@
      "closed": 11,
      "closed_caught": 1121,
      "closed_survived": 315,
-     "equivalent": 4266,
+     "equivalent": 4310,
      "l5": 11,
      "measured": 42,
      "mutants": 74313,
@@ -737,7 +737,7 @@
      "sampled": 14332,
      "sampled_pct": 19.3,
      "survived": 6250,
-     "unreachable": 283
+     "unreachable": 293
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
@@ -866,7 +866,7 @@
     "closed": 31,
     "closed_caught": 4368,
     "closed_survived": 4644,
-    "equivalent": 10292,
+    "equivalent": 10336,
     "l5": 31,
     "measured": 92,
     "mutants": 137790,
@@ -876,7 +876,7 @@
     "sampled": 39317,
     "sampled_pct": 28.5,
     "survived": 20126,
-    "unreachable": 1540
+    "unreachable": 1550
    }
   },
   "mutation": {
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-19T03:12:22Z",
+  "as_of": "2026-12-19T03:16:51Z",
   "core": {
    "closed": 290,
    "open": 19,
@@ -1230,8 +1230,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 579,
-   "open": 44,
+   "closed": 580,
+   "open": 43,
    "total": 623
   },
   "measured": true,
@@ -1314,9 +1314,9 @@
     "total": 13
    },
    {
-    "closed": 118,
+    "closed": 119,
     "number": 14,
-    "open": 21,
+    "open": 20,
     "title": "Compiler call-graph comparison",
     "total": 139
    },
@@ -1563,7 +1563,7 @@
     "total": 161
    },
    "cobol": {
-    "closed": 163,
+    "closed": 164,
     "total": 171
    }
   },

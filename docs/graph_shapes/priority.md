@@ -9,7 +9,7 @@ Every open gap and untested shape, ranked by language popularity first and then 
 - **fix** slices are one engine-fix issue's known gap cases in one language. **probe** slices write catalog cases for a language's most-written untested shapes, scored at the rate tested shapes turned out to be gaps (an untested shape may already work).
 - Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0; one repository counts for at most 200 uses of a shape.
 
-Total on the table: 3.57 points of known gaps and 0.543 points of expected gaps behind untested shapes.
+Total on the table: 3.57 points of known gaps and 0.542 points of expected gaps behind untested shapes.
 
 ## The next 60 slices
 

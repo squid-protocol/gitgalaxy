@@ -274,9 +274,8 @@
 <rect x="130.0" y="572.0" width="399.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 161,721 of 162,341 uses (99.6%), 8 shapes</title></rect>
 <text class="seg" x="134.0" y="582.0">99.6%</text>
 <rect x="531.5" y="572.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 620 of 162,341 uses (0.4%), 4 shapes</title></rect>
-<rect x="557.0" y="572.0" width="367.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 4,003 of 4,368 uses (91.6%), 10 shapes</title></rect>
-<text class="seg" x="561.0" y="582.0">91.6%</text>
-<rect x="926.3" y="572.0" width="3.8" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 63 of 4,368 uses (1.4%), 3 shapes</title></rect>
+<rect x="557.0" y="572.0" width="373.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 4,066 of 4,368 uses (93.1%), 13 shapes</title></rect>
+<text class="seg" x="561.0" y="582.0">93.1%</text>
 <rect x="932.1" y="572.0" width="25.9" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 302 of 4,368 uses (6.9%), 40 shapes</title></rect>
 <text class="small" x="20" y="604">fortran</text>
 <rect x="130.0" y="592.0" width="226.4" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 83,265 of 146,916 uses (56.7%), 10 shapes</title></rect>

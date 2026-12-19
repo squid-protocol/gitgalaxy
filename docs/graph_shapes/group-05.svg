@@ -532,10 +532,9 @@
 <rect x="554.6" y="245.9" width="42.6" height="36.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+chained+command+multiline: 16 uses in 2 repos (callee-not-written); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">All 12 shapes drawn.</text>
-<text class="head" x="20" y="332">Imports: 53 shapes, 4,368 uses. Supported 91.6%, partly 0.0%, known gap 1.4%, untested 6.9%</text>
-<rect x="64.0" y="340.0" width="815.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 4,003 of 4,368 uses (91.6%), 10 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">91.6%</text>
-<rect x="881.5" y="340.0" width="10.9" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 63 of 4,368 uses (1.4%), 3 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 53 shapes, 4,368 uses. Supported 93.1%, partly 0.0%, known gap 0.0%, untested 6.9%</text>
+<rect x="64.0" y="340.0" width="828.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 4,066 of 4,368 uses (93.1%), 13 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">93.1%</text>
 <rect x="894.3" y="340.0" width="59.7" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 302 of 4,368 uses (6.9%), 40 shapes</title></rect>
 <text class="small" x="898.3" y="352.0">6.9%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
@@ -557,7 +556,7 @@
 <rect x="165.0" y="415.6" width="14.8" height="42.4" rx="2" fill="#4f9be8"><title>import:include: 77 uses in 2 repos (bare-name); Supported; IMP-NIM-011</title></rect>
 <rect x="181.8" y="415.7" width="14.8" height="42.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+multi+path: 76 uses in 2 repos (path-with-dirs); Untested</title></rect>
 <rect x="198.6" y="419.8" width="14.8" height="38.2" rx="2" fill="#4f9be8"><title>import:import+relative: 50 uses in 1 repos (relative-path); Supported; IMP-NIM-005</title></rect>
-<rect x="215.5" y="421.0" width="14.8" height="37.0" rx="2" fill="#e5534b"><title>import:include+string: 44 uses in 2 repos (path-with-dirs); Known gap; IMP-NIM-013</title></rect>
+<rect x="215.5" y="421.0" width="14.8" height="37.0" rx="2" fill="#4f9be8"><title>import:include+string: 44 uses in 2 repos (path-with-dirs); Supported; IMP-NIM-013</title></rect>
 <rect x="232.3" y="421.5" width="14.8" height="36.5" rx="2" fill="#4f9be8"><title>import:from+multi: 42 uses in 1 repos (bare-name); Supported; IMP-NIM-010</title></rect>
 <rect x="249.1" y="422.5" width="14.8" height="35.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include+path: 38 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="266.0" y="424.8" width="14.8" height="33.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+path+relative: 30 uses in 1 repos (relative-path); Untested</title></rect>
@@ -565,12 +564,12 @@
 <rect x="299.6" y="427.4" width="14.8" height="30.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+path: 23 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="316.5" y="427.8" width="14.8" height="30.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+bracket+path+string: 22 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="333.3" y="430.9" width="14.8" height="27.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+multi+path: 16 uses in 1 repos (path-with-dirs); Untested</title></rect>
-<rect x="350.1" y="432.9" width="14.8" height="25.1" rx="2" fill="#e5534b"><title>import:import+except: 13 uses in 1 repos (bare-name); Known gap; IMP-NIM-008</title></rect>
+<rect x="350.1" y="432.9" width="14.8" height="25.1" rx="2" fill="#4f9be8"><title>import:import+except: 13 uses in 1 repos (bare-name); Supported; IMP-NIM-008</title></rect>
 <rect x="366.9" y="433.7" width="14.8" height="24.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+path+string: 12 uses in 1 repos (relative-path); Untested</title></rect>
 <rect x="383.8" y="434.6" width="14.8" height="23.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+except+path: 11 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="400.6" y="435.5" width="14.8" height="22.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+multi+relative: 10 uses in 1 repos (relative-path); Untested</title></rect>
 <rect x="417.4" y="440.5" width="14.8" height="17.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+as: 6 uses in 1 repos (bare-name); Untested</title></rect>
-<rect x="434.3" y="440.5" width="14.8" height="17.5" rx="2" fill="#e5534b"><title>import:import+string: 6 uses in 1 repos (relative-path); Known gap; IMP-NIM-006</title></rect>
+<rect x="434.3" y="440.5" width="14.8" height="17.5" rx="2" fill="#4f9be8"><title>import:import+string: 6 uses in 1 repos (relative-path); Supported; IMP-NIM-006</title></rect>
 <rect x="451.1" y="442.3" width="14.8" height="15.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+multi+path+string: 5 uses in 1 repos (relative-path); Untested</title></rect>
 <rect x="467.9" y="444.5" width="14.8" height="13.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+relative: 4 uses in 1 repos (relative-path); Untested</title></rect>
 <rect x="484.8" y="444.5" width="14.8" height="13.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+bracket+multi+path: 4 uses in 1 repos (path-with-dirs); Untested</title></rect>

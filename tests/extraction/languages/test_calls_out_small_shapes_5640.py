@@ -21,6 +21,8 @@ import pytest
 
 from gitgalaxy.core.call_resolver import resolve_calls
 from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _EXTRACTION_DIR = str(Path(__file__).resolve().parent.parent)
@@ -303,15 +305,42 @@ def test_lua_anonymous_function_calls_belong_to_the_enclosing_unit():
     assert set(_calls("lua", code, "f")) == {"foo", "g", "bar"}
 
 
-def test_lua_top_level_function_expression_is_not_a_named_unit():
-    """`repl = function(r) ... end` at file level has no enclosing named unit (anonymous is never func_start, #5685):
-    its calls sit in a synthetic bucket the DB does not store, so the #5630 oracle, which hands them to the previous
-    unit, reports them as `run_command` misses (edge-classic debugger.lua:456)."""
+def test_lua_top_level_function_expression_is_a_unit_named_for_its_variable():
+    """`repl = function(r) ... end` at file level (edge-classic debugger.lua:456) was an anonymous bucket the DB does
+    not store (#5685), so its calls had no owner. #10709 (CALL-LUA-010): the binding names the unit `repl`."""
     code = "local function a()\n  x()\nend\nrepl = function(r)\n  while not frame_has_line(1) do y() end\nend\n"
     functions = _functions("lua", code)
     assert functions["a"]["calls_out_to"] == ["x"]
-    assert "repl" not in functions
-    assert {"frame_has_line", "y"} <= set(functions["Anonymous_Block"]["calls_out_to"])
+    assert {"frame_has_line", "y"} <= set(functions["repl"]["calls_out_to"])
+
+
+_LUA_PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+
+
+def _lua_units(code: str) -> dict:
+    stream = _LUA_PRISM.split_streams(code, "lua")["code_stream"]
+    res = StructuralExtractor("lua", LANGUAGE_DEFINITIONS).splice(stream, "", raw_content=code)
+    return {f["name"]: f for f in res["functions"]}
+
+
+@pytest.mark.parametrize(
+    "head, name",
+    [
+        ("local go = function()", "go"),
+        ("go = function()", "go"),
+        ("M.go = function(a, b)", "M.go"),
+        ("local go = function (a)", "go"),
+    ],
+)
+def test_lua_assigned_anonymous_function_owns_its_calls_10709(head, name):
+    fns = _lua_units("local function helper()\n  return 1\nend\n\n" + head + "\n  return helper()\nend\n")
+    assert name in fns
+    assert "helper" in fns[name]["calls_out_to"]
+
+
+def test_lua_a_string_holding_the_binding_is_not_a_unit_10709():
+    fns = _lua_units('local function helper()\n  return 1\nend\n\nlocal s = "go = function()"\nreturn s\n')
+    assert "go" not in fns
 
 
 def test_tcl_command_after_a_closing_brace():

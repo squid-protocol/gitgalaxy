@@ -683,6 +683,7 @@ def resolve_estate_options(corpus: str | None, program_name: str, extra_options:
     return list(eff.layers)
 
 
+_MAX_PARM_RECORD = 102  # a z/OS PARM is at most 100 bytes behind its halfword length
 _ENTRIES = re.compile(r"^    public (?:void runTask\(CicsTask task\)|int runBatch\(List<Dd> dds, String parm\)|"
                       r"int handleCall\([^)]*\)) \{$", re.M)  # fmt: skip
 
@@ -2247,6 +2248,15 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 f"        {st}.bytes[1] = (byte) parmText.length;",
                 f"        System.arraycopy(parmText, 0, {st}.bytes, 2, Math.min(parmText.length, {st}.bytes.length - 2));",
             ]
+            if u0.size > _MAX_PARM_RECORD:  # #11412: too big for a PARM (100 bytes): the record is passed whole
+                parm_code = [
+                    '        if (parm != null && parm.startsWith("hex:")) {  // a raw LINKAGE image (MQTMC2), no length',
+                    "            byte[] raw = java.util.HexFormat.of().parseHex(parm.substring(4));",
+                    f"            System.arraycopy(raw, 0, {st}.bytes, 0, Math.min(raw.length, {st}.bytes.length));",
+                    "        } else {",
+                    *("    " + line for line in parm_code),
+                    "        }",
+                ]
 
     # the CALL entry: the stub's handleCall signature -- a CobolRef<String> the text of a PIC X USING item, a
     # contract DTO (the call forge's type for a group USING item, IBM DBB EPSNBRVL's EPS-NUMBER-VALIDATION) carried

@@ -1,11 +1,11 @@
-"""#11411 Open World L1-L4 (cap L4): the Hierarchy Keep's HKEPFIND case holds L3 and L4 in the det sweep's committed
+"""#11411 Open World L1-L4 (cap L4): the Hierarchy Keep's HKEPFIND and HKEPWALK cases hold L3 and L4 in the det sweep's committed
 ledger, and the level carries no det mutation ledger (mainframe-evidence-policy.md rule 2, #11407)."""
 
 import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-LADDER_CASES = ("est-hkep-hkepfind",)
+LADDER_CASES = ("est-hkep-hkepfind", "est-hkep-hkepwalk")
 
 
 def test_the_hierarchy_keep_cases_hold_l3_and_l4_in_the_det_sweep_ledger():

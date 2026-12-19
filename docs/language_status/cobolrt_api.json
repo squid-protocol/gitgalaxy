@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 161, "types_public": 125, "members": 1469, "members_public": 945, "members_internal": 524},
+  "summary": {"types": 161, "types_public": 125, "members": 1473, "members_public": 947, "members_internal": 526},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -200,7 +200,7 @@
       {"id": "cics.CicsTask.ended()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.enq(String,boolean)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness", "runtime"]},
       {"id": "cics.CicsTask.enqChecked(String,boolean,Integer,Integer)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter", "harness"]},
-      {"id": "cics.CicsTask.esdsRecords(String)", "kind": "method", "returns": "List<byte[]>", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cics.CicsTask.esdsRecords(String)", "kind": "method", "returns": "List<byte[]>", "visibility": "internal", "evidence": []},
       {"id": "cics.CicsTask.events()", "kind": "method", "returns": "List<Map<String, Object>>", "visibility": "public", "evidence": ["model-port", "harness"]},
       {"id": "cics.CicsTask.exactCommarea()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["det-port", "model-port", "harness", "runtime"]},
       {"id": "cics.CicsTask.extractTcpip(Integer,int,Integer,int,Integer,int,Integer,int,boolean,boolean,boolean,boolean)", "kind": "method", "returns": "cics.CicsTask.TcpipExtracted", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -285,6 +285,8 @@
       {"id": "cics.CicsTask.readInto(String,byte[],boolean,int,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cics.CicsTask.readInvalid(String,boolean,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<T>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cics.CicsTask.readInvalidEvent(String,byte[],boolean,boolean,boolean,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<T>", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cics.CicsTask.readRba(String,long,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter-dynamic"]},
+      {"id": "cics.CicsTask.readRrn(String,long,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter-dynamic"]},
       {"id": "cics.CicsTask.readSearch(String,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<T>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cics.CicsTask.readSearchEvent(String,byte[],boolean,Integer,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.readSearchEvent(String,byte[],boolean,boolean,Integer,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
@@ -334,6 +336,7 @@
       {"id": "cics.CicsTask.rewriteToken(String,int,byte[],Runnable)", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.rewriteqTs(String,int,byte[])", "kind": "method", "returns": "cics.CicsTask.TsResult", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.rollback()", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness"]},
+      {"id": "cics.CicsTask.rrdsRecords(String)", "kind": "method", "returns": "List<byte[]>", "visibility": "internal", "evidence": []},
       {"id": "cics.CicsTask.run(String)", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["harness"]},
       {"id": "cics.CicsTask.runTransid(String)", "kind": "method", "returns": "cics.CicsTask.RunResult", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.runTransid(String,String)", "kind": "method", "returns": "cics.CicsTask.RunResult", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
@@ -423,6 +426,7 @@
       {"id": "cics.CicsTask.withRequests(Map)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cics.CicsTask.withResource(String,Object,Consumer)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cics.CicsTask.withRetrieveData(List)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cics.CicsTask.withRrds(String,int,List)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": []},
       {"id": "cics.CicsTask.withRunChild(boolean)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cics.CicsTask.withScreen(int,int)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cics.CicsTask.withSnapshot(UnaryOperator)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},

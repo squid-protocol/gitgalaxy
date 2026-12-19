@@ -1,0 +1,49 @@
+{
+ "corpus": "estate-crucible",
+ "program": "HKEPWALK",
+ "program_source": "estate/apps/HKEP/cobol/HKEPWALK.cbl",
+ "copy_dirs": [],
+ "job": null,
+ "step": null,
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "ims": {
+  "dbd": [
+   "estate/apps/HKEP/asm/HKEPDB2.asm"
+  ],
+  "psb_source": "         PCB    TYPE=DB,DBDNAME=HKEPDB2,PROCOPT=G,KEYLEN=16\n         SENSEG NAME=KEEP\n         SENSEG NAME=WALL,PARENT=KEEP\n         PSBGEN PSBNAME=HKEPPSB,LANG=COBOL,CMPAT=YES\n         END\n",
+  "seed": {
+   "HKEPDB2": {
+    "segments": [
+     {
+      "segment": "KEEP",
+      "text": "K0001234 THE KEEP"
+     },
+     {
+      "segment": "WALL",
+      "text": "W0000001 NORTH WALL"
+     }
+    ]
+   }
+  },
+  "compare": [
+   "HKEPDB2"
+  ]
+ },
+ "notes": "estate-crucible The Hierarchy Keep (#7065, HKEP; ladder #11411): HKEPWALK, unqualified GN calls through the DB PCB of PSB HKEPPSB (stated in the case: the app's own PSBGEN with CMPAT=YES added, as HKEPFIND's case does; register I9) over DBD HKEPDB2 (HDAM, keyed KEEP / WALL, an LCHILD to the absent HKEPDB3: register I9). The app ships no JCL; the program is entered with the I/O PCB then the DB PCB, as a BMP does, and both are declared shorter than IMS's mask (the BMP short-mask rule, I9). The seed holds one KEEP and one WALL: the base run walks KEEP, WALL, then GB ends 1000-SCAN (a PERFORM of itself, register C20) and one more GN restarts at the first root and displays 'RESTARTED AT FIRST ROOT'. The fault run makes that restart GN answer GB. The oracle is GnuCOBOL plus our DL/I stub, not z/OS.",
+ "faults": [
+  {
+   "name": "restart-gb",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 4,
+     "status": "GB"
+    }
+   ],
+   "why": "GB: the restart GN reaches the end of the database (IBM IMS Application Programming, status codes: end of database), so IF DB-STATUS = SPACES is false in 2000-RESTART and nothing is displayed"
+  }
+ ]
+}

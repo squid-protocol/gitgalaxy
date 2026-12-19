@@ -38789,7 +38789,7 @@
         "initWithStringEncoding@649": 0,
         "initWithStringEncoding@860": 1,
         "initWithURLRequest@166": 0,
-        "initWithURLRequest@665": 3,
+        "initWithURLRequest@665": 2,
         "inputStream@1055": 0,
         "isEmpty@889": 0,
         "multipartFormRequestWithMethod@380": 5,
@@ -39050,7 +39050,7 @@
         "updateCurrentStateForNetworkActivityChange@56": 0
       },
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": {
-        "af_notificationObserver@39": 1,
+        "af_notificationObserver@39": 0,
         "af_startAnimating@90": 0,
         "af_stopAnimating@96": 0,
         "dealloc@104": 0,
@@ -39104,7 +39104,7 @@
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": {
         "af_beginRefreshing@89": 0,
         "af_endRefreshing@95": 0,
-        "af_notificationObserver@40": 1,
+        "af_notificationObserver@40": 0,
         "dealloc@103": 0,
         "initWithActivityRefreshControl@32": 0,
         "initWithActivityRefreshControl@57": 0,

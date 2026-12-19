@@ -94,6 +94,7 @@ CASES = [
         "@interface A (Cat)\n@end\n@class B;\n@protocol Q;\n@implementation C\n@end\nstruct F;\nenum G x;",
         0,
     ),
+    ("objective-c", "@interface A ()\n@end\n@interface B : NSObject\n@end", 1),
     ("solidity", "contract C {}\ninterface I {}\nlibrary L {}\nstruct S { uint a; }\nenum E { A }", 5),
     ("solidity", "contract D { function f() public {} }\nusing L for uint;\nerror Bad();", 1),
     ("powershell", "class A { [int] $x }\nenum E { X }", 2),

@@ -38787,7 +38787,7 @@
         "initWithField@85": 0,
         "initWithField@92": 1,
         "initWithStringEncoding@649": 0,
-        "initWithStringEncoding@860": 2,
+        "initWithStringEncoding@860": 1,
         "initWithURLRequest@166": 0,
         "initWithURLRequest@665": 1,
         "inputStream@1055": 0,
@@ -39055,7 +39055,7 @@
         "af_stopAnimating@96": 0,
         "dealloc@104": 0,
         "initWithActivityIndicatorView@31": 0,
-        "initWithActivityIndicatorView@56": 1,
+        "initWithActivityIndicatorView@56": 0,
         "setAnimatingWithStateOfTask@33": 0,
         "setAnimatingWithStateOfTask@48": 0,
         "setAnimatingWithStateOfTask@65": 0
@@ -39107,7 +39107,7 @@
         "af_notificationObserver@40": 1,
         "dealloc@103": 0,
         "initWithActivityRefreshControl@32": 0,
-        "initWithActivityRefreshControl@57": 1,
+        "initWithActivityRefreshControl@57": 0,
         "setRefreshingWithStateOfTask@34": 0,
         "setRefreshingWithStateOfTask@49": 0,
         "setRefreshingWithStateOfTask@66": 0

@@ -9123,8 +9123,8 @@
         "Const/Pointer-Heavy Modules": "10.0%",
         "Mixed Snippets": "40.0%",
         "Pointer/Const-Heavy Files": "10.0%",
-        "Spiky Guard/Const-Heavy Files": "10.0%",
-        "Unreferenced-Heavy Files": "20.0%"
+        "Spiky Guard/Const-Heavy Files": "20.0%",
+        "Unreferenced-Heavy Files": "10.0%"
       },
       "File Count": 10,
       "Files": [

@@ -27,7 +27,20 @@ def test_the_java_model_returns_at_once_and_touches_no_storage():
 
 def test_the_c_twin_is_the_entry_the_oracle_links_and_returns_zero():
     text = TWIN.read_text(encoding="utf-8")
-    assert re.search(r"int MVSWAIT\(unsigned char \*\w+\)\s*\{\s*\(void\)\w+;\s*return 0;\s*\}", text)
+    body = text[text.index("int MVSWAIT(") :]
+    assert re.search(r"return 0;\s*\}\s*$", body)  # R15 = 0, and nothing is written to the caller
+    assert "delay[0] =" not in body and "*delay =" not in body
+
+
+def test_both_twins_record_the_wait_value_as_a_compared_output():
+    """#11193: the argument is a side channel the equivalence run compares, so a mutant of the wait value is seen."""
+    c = TWIN.read_text(encoding="utf-8")
+    j = LE.read_text(encoding="utf-8")
+    assert "GGC_MVSWAIT_OUT" in c and '"%02X%02X%02X%02X\\n"' in c
+    assert "gitgalaxy.mvswait.out" in j and "StandardOpenOption.APPEND" in j
+    for harness, key in (("equivalence.py", "GGC_MVSWAIT_OUT"), ("equivalence_java.py", "gitgalaxy.mvswait.out")):
+        text = (ROOT / "tests" / "tools" / harness).read_text(encoding="utf-8")
+        assert key in text and 'MVSWAIT"] =' in text
 
 
 def test_the_rule_is_registered():

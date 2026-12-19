@@ -39522,7 +39522,7 @@
         "sorted_copy@991": 1,
         "split_n@1058": 1,
         "sub@1095": 0,
-        "subo@1085": 0,
+        "subo@1085": 1,
         "sum@539": 0,
         "to_array@366": 0,
         "to_sequence@1009": 2,

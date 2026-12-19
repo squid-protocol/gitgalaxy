@@ -1102,9 +1102,9 @@
 <rect x="1842" y="440" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="1862.0" y="453">100</text>
 <text class="sided" x="1845" y="448">P</text>
-<rect x="1884" y="440" width="40" height="18" fill="#1f3b5c"/>
-<text class="num" x="1904.0" y="453">68</text>
-<text class="side" x="1887" y="448">R</text>
+<rect x="1884" y="440" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1904.0" y="453">100</text>
+<text class="sided" x="1887" y="448">P</text>
 <rect x="1926" y="440" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="1946.0" y="453">95</text>
 <text class="side" x="1929" y="448">P</text>

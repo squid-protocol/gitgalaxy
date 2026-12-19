@@ -1,5 +1,5 @@
 {
- "commit": "a76ebca4f",
+ "commit": "b6dc85c5e",
  "components": {
   "capabilities": {
    "groups": [
@@ -723,20 +723,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 7607,
-     "closed": 11,
-     "closed_caught": 1121,
-     "closed_survived": 315,
+     "caught": 7742,
+     "closed": 20,
+     "closed_caught": 3886,
+     "closed_survived": 2407,
      "equivalent": 4526,
-     "l5": 11,
+     "l5": 20,
      "measured": 42,
      "mutants": 74313,
      "programs": 44,
-     "raw_pct": 54.9,
+     "raw_pct": 55.9,
      "ready": 0,
      "sampled": 14332,
      "sampled_pct": 19.3,
-     "survived": 6250,
+     "survived": 6115,
      "unreachable": 487
     },
     "cics-async-api-credit-card-application-example": {
@@ -758,11 +758,11 @@
     },
     "cics-banking-sample-application-cbsa": {
      "caught": 3413,
-     "closed": 11,
-     "closed_caught": 2324,
-     "closed_survived": 3509,
+     "closed": 12,
+     "closed_caught": 2658,
+     "closed_survived": 3759,
      "equivalent": 3332,
-     "l5": 11,
+     "l5": 12,
      "measured": 23,
      "mutants": 46729,
      "programs": 31,
@@ -778,17 +778,17 @@
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 1014,
+     "equivalent": 1888,
      "l5": 0,
      "measured": 11,
-     "mutants": 9317,
+     "mutants": 9365,
      "programs": 31,
      "raw_pct": 27.2,
      "ready": 0,
-     "sampled": 9317,
+     "sampled": 9365,
      "sampled_pct": 100.0,
      "survived": 6704,
-     "unreachable": 0
+     "unreachable": 1
     },
     "dbb-mortgage-application": {
      "caught": 303,
@@ -825,58 +825,58 @@
      "unreachable": 0
     },
     "zecs": {
-     "caught": 1141,
-     "closed": 2,
-     "closed_caught": 325,
-     "closed_survived": 349,
+     "caught": 1143,
+     "closed": 4,
+     "closed_caught": 1143,
+     "closed_survived": 1031,
      "equivalent": 887,
-     "l5": 2,
+     "l5": 4,
      "measured": 4,
      "mutants": 2252,
      "programs": 7,
-     "raw_pct": 52.5,
+     "raw_pct": 52.6,
      "ready": 0,
      "sampled": 2252,
      "sampled_pct": 100.0,
-     "survived": 1033,
+     "survived": 1031,
      "unreachable": 325
     }
    },
    "test_estates": {
     "cics-crucible": {
      "caught": 6327,
-     "closed": 13,
-     "closed_caught": 1324,
-     "closed_survived": 1415,
-     "equivalent": 4431,
-     "l5": 13,
+     "closed": 14,
+     "closed_caught": 1367,
+     "closed_survived": 1488,
+     "equivalent": 7365,
+     "l5": 14,
      "measured": 69,
-     "mutants": 32944,
+     "mutants": 33199,
      "programs": 139,
      "raw_pct": 32.0,
      "ready": 0,
-     "sampled": 19982,
+     "sampled": 20145,
      "sampled_pct": 60.7,
      "survived": 13453,
      "unreachable": 365
     }
    },
    "total": {
-    "caught": 18246,
-    "closed": 31,
-    "closed_caught": 4368,
-    "closed_survived": 4644,
-    "equivalent": 10552,
-    "l5": 31,
+    "caught": 18383,
+    "closed": 43,
+    "closed_caught": 8285,
+    "closed_survived": 7668,
+    "equivalent": 11426,
+    "l5": 43,
     "measured": 92,
-    "mutants": 137790,
+    "mutants": 137838,
     "programs": 158,
-    "raw_pct": 47.6,
+    "raw_pct": 47.9,
     "ready": 0,
-    "sampled": 39317,
-    "sampled_pct": 28.5,
-    "survived": 20126,
-    "unreachable": 1744
+    "sampled": 39365,
+    "sampled_pct": 28.6,
+    "survived": 19989,
+    "unreachable": 1745
    }
   },
   "mutation": {
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-19T10:45:17Z",
+  "as_of": "2026-12-19T12:36:27Z",
   "core": {
    "closed": 290,
    "open": 19,
@@ -1618,14 +1618,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 11,
+    "l5": 20,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 31,
-     "L5": 11
+     "L4": 22,
+     "L5": 20
     },
     "netted": {
      "infeasible_netted": 157,
@@ -1930,14 +1930,14 @@
     "l2_plus_pct": 100.0,
     "l4_plus": 31,
     "l4_plus_pct": 100.0,
-    "l5": 11,
+    "l5": 12,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 20,
-     "L5": 11
+     "L4": 19,
+     "L5": 12
     },
     "netted": {
      "infeasible_netted": 120,
@@ -2243,14 +2243,14 @@
     "l2_plus_pct": 100.0,
     "l4_plus": 7,
     "l4_plus_pct": 100.0,
-    "l5": 2,
+    "l5": 4,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 5,
-     "L5": 2
+     "L4": 3,
+     "L5": 4
     },
     "netted": {
      "infeasible_netted": 173,
@@ -2320,14 +2320,14 @@
     "l2_plus_pct": 100.0,
     "l4_plus": 139,
     "l4_plus_pct": 100.0,
-    "l5": 13,
+    "l5": 14,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 126,
-     "L5": 13
+     "L4": 125,
+     "L5": 14
     },
     "netted": {
      "infeasible_netted": 25,
@@ -2344,14 +2344,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 31,
+   "l5": 43,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 122,
-    "L5": 31
+    "L4": 110,
+    "L5": 43
    },
    "netted": {
     "infeasible_netted": 504,

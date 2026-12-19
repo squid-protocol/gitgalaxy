@@ -69,6 +69,8 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 INIT_LIST_QUALIFIER = "<init>"
 # #10702: languages whose `Mod.f` qualifier names a module by its file's stem, with no import statement needed.
 _MODULE_PATH_LANGS = frozenset({"ocaml"})
+# #10700: an Elixir module name's CamelCase seam (`MyApp` -> `my_app`), to read the file stem it lives in.
+_ELIXIR_SNAKE = re.compile(r"([a-z0-9])([A-Z])")
 # #10128: the qualifier of a C++ `operator T()` call written in an expression.
 CONVERSION_CALL_QUALIFIER = "<conv>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
@@ -2885,6 +2887,13 @@ def _resolve_one(
         # #10702: `Util.helper 1` names the module Util with no `open`: the file `util.ml` (its stem, case-folded).
         # Only a free function of that one module answers; no such file in the scan is a library module (`List.map`).
         via = [d for d in bucket.defs if d.owner_key is None and d.stem.casefold() == head.casefold()]
+        if via:
+            return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
+    if not local and caller.lang == "elixir" and last[:1].isupper():
+        # #10700: `Helper.help(x)` names the module Helper, which lives in the file `helper.ex` (`MyApp.Helper` too:
+        # the leaf, snake-cased). Only a function of that file answers; a module the scan lacks is a library's.
+        snake = _ELIXIR_SNAKE.sub(r"\1_\2", last).casefold()
+        via = [d for d in bucket.defs if d.owner_key is None and d.stem.casefold() == snake]
         if via:
             return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
     # #4991: `util.propertyKeyTypes.has(k)`: the receiver is a PROPERTY of the imported module (a

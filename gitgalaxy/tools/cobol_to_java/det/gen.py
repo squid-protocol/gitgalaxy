@@ -4734,8 +4734,10 @@ class Gen:
             self.check_record_bytes(fd.record, f"READ {fd.select}")
             if fd.handle is None:
                 raise Untranslatable(f"{fd.select}: {fd.why}")
-            if fd.varying is not None:
-                raise Untranslatable(f"READ of the variable-length file {fd.select}")
+            if fd.varying is not None and (
+                s.data["key"] is not None or not (s.data["next"] or fd.access == "SEQUENTIAL")
+            ):
+                raise Untranslatable(f"keyed READ of the variable-length file {fd.select}")
             v = jname(fd.select)
             seq = s.data["next"] or fd.access == "SEQUENTIAL" or fd.organization == "SEQUENTIAL"
             st = self.tmpname("st")
@@ -4748,6 +4750,12 @@ class Gen:
                 out.append(f"{ind}String {st} = {v}.readKey({key.offset}, {key.size});")
             out += self.status(fd, st, ind)
             out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
+            if fd.varying is not None and fd.varying["depending"] is not None:
+                # #11410: the DEPENDING ON item holds each record's length as it is read (as the sort's USING does)
+                target = self.field_expr(E.Ref(fd.varying["depending"]))
+                out.append(f'{ind}if ({st}.startsWith("0")) {{')
+                out.append(f"{ind}    Cobol.move(java.math.BigDecimal.valueOf({v}.lastLength()), {target}, CS);")
+                out.append(f"{ind}}}")
             if s.data["into"] is not None:
                 rec = self.ids[id(fd.record)]
                 out.append(f'{ind}if ({st}.startsWith("0")) {{')
@@ -4769,10 +4777,8 @@ class Gen:
                 out.append(ind + self.move(s.data["from"], s.data["record"]))
             st = self.tmpname("st")
             if fd.varying is not None:  # the record's length is the DEPENDING ON item's value when it is written
-                if k == "REWRITE":
-                    raise Untranslatable(f"REWRITE of the variable-length file {fd.select}")
                 length = self.int_expr(E.Ref(fd.varying["depending"]))
-                out.append(f"{ind}String {st} = {v}.write({length});")
+                out.append(f"{ind}String {st} = {v}.{k.lower()}({length});")
             else:
                 out.append(f"{ind}String {st} = {v}.{k.lower()}({rec_item.size});")
             out += self.status(fd, st, ind)

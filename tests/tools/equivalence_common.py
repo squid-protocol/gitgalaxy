@@ -347,6 +347,12 @@ def bms_dir(corpus: Path) -> Path:
     return out
 
 
+def copy_dir(corpus: Path, rel: str) -> Path:
+    """A copy_dirs / include_dirs entry of a case (#11412): relative to the corpus, or `@repo/<path>` -- a directory of
+    this repository (the MQSA overlays), which no path relative to a corpus clone reaches."""
+    return REPO_ROOT / rel[len("@repo/") :] if rel.startswith("@repo/") else corpus / rel
+
+
 def case_path(corpus: Path, rel: str) -> Path:
     """A path a case names: relative to the corpus, or `@bms/<MAPSET>.cpy` -- a generated symbolic map (bms_dir)."""
     return bms_dir(corpus) / rel[len("@bms/") :] if rel.startswith("@bms/") else corpus / rel
@@ -377,7 +383,7 @@ def stage_copybooks(case: dict[str, Any], corpus: Path, src: Path) -> None:
     A BMS map source (`.bms`, assembler macros) is no COPY member: GenApp keeps ssmap.bms beside its programs, and
     staged as SSMAP.cpy it would shadow the generated symbolic map that `COPY SSMAP` means (#4270)."""
     for cpy in case.get("copy_dirs", []):
-        for p in (corpus / cpy).iterdir():
+        for p in copy_dir(corpus, cpy).iterdir():
             if p.is_file() and p.suffix.lower() != ".bms":
                 data = _tab_stops(p.read_bytes(), p.name)
                 (src / p.name).write_bytes(data)

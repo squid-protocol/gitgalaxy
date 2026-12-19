@@ -230,9 +230,15 @@ class EngineLayouts:
         return bool(unexpanded) and all(str(m).upper() in outside for m in unexpanded)
 
     def replaced(self, rec: Item, lines: list) -> bool:
-        """#11412: does `rec` hold text from a library outside the estate (a case's `copy_dirs`, e.g. the MQSA overlays)? The
-        engine scanned the estate's own member of that name, so its layout is not this record's."""
-        return any(self.rel(lines[x.line - 1].file) is None for x in rec.walk() if 0 < x.line <= len(lines))
+        """#11412: does `rec` hold text from the repo's own overlays (a case's `@repo/tests/equivalence/...` copy_dirs)? The
+        engine scanned the estate's member of that name, so its layout is not this record's."""
+        from gitgalaxy.tools.cobol_to_java.det.source import _OVERLAYS
+
+        return any(
+            Path(lines[x.line - 1].file).resolve().is_relative_to(_OVERLAYS)
+            for x in rec.walk()
+            if 0 < x.line <= len(lines)
+        )
 
     def apply(self, records: list[Item], lines: list) -> list[Item]:
         """`records` (layout.parse of `lines`) with the engine's layouts taken; LayoutDisagrees where one cannot be

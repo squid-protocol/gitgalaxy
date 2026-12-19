@@ -771,6 +771,8 @@ def copy_names(lines: list[Line]) -> set[str]:
     return names
 
 
+# #11412: a case's stand-in members
+_OVERLAYS = (Path(__file__).resolve().parents[4] / "tests" / "equivalence").resolve()
 _SHIPPED_COPY = (Path(__file__).parent / "copy").resolve()  # DFHEIBLK, DFHAID, DFHBMSCA: a fallback, never a rival
 
 
@@ -814,9 +816,10 @@ def expand(lines: list[Line], dirs: list[Path], depth: int = 0, chain: frozenset
         name = m.member
         member = engine.member(ln.file, name, m.library or None, where) if engine is not None else None
         if member is not None and engine is not None and engine.in_estate(member):
-            # #11412: a member a case's copy_dirs lay over the estate's own (outside it, e.g. the MQSA overlays) is the
-            # one the oracle compiled: the compiler's first directory wins, not the scan's estate member
-            over = _search_member(name, [d for d in dirs if not engine.in_estate(d / "x")], seen, where, m.file_name)
+            # #11412: a member the repo's own overlays (`@repo/tests/equivalence/...` in a case's copy_dirs) lay over the
+            # estate's is the one the oracle compiled: the compiler's first directory wins, not the scan's estate member
+            lay = [d for d in dirs if d.resolve().is_relative_to(_OVERLAYS)]
+            over = _search_member(name, lay, seen, where, m.file_name) if lay else None
             if over is not None and over.resolve() != member.resolve() and over.resolve() not in seen:
                 return over
         if member is not None and member.resolve() in seen:

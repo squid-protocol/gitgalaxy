@@ -211,7 +211,7 @@ def test_an_esds_browse_by_rba_translates_and_the_rest_of_rba_is_refused():
     """#4213 (IBM DBB EPSMLIST): STARTBR / READNEXT / READPREV ... RBA reach the stub with 'RBA' in GG-FLAGS.
     IBM, EXEC CICS STARTBR: EQUAL "is the default for a direct ESDS browse" and GTEQ "is not valid for directly
     browsing an ESDS", so an RBA browse is EQUAL and GTEQ with RBA is refused; READ / WRITE / DELETE by RBA, XRBA,
-    RRN and KEYLENGTH with RBA are not modelled (refused by name)."""
+    RRN and KEYLENGTH with RBA are not modelled (refused by name). READ by RBA / RRN is modelled (#11410, X13)."""
     assert ec.translate_command("STARTBR DATASET('EPSMORTF') RIDFLD(RID-LENGTH) RBA EQUAL RESP(R)")[:3] == [
         "MOVE 'EPSMORTF' TO GG-NAME1",
         "MOVE 'EQUAL RBA' TO GG-FLAGS",
@@ -234,9 +234,25 @@ def test_an_esds_browse_by_rba_translates_and_the_rest_of_rba_is_refused():
         "READNEXT FILE(F) INTO(R) RIDFLD(K) XRBA",
         "READPREV FILE(F) INTO(R) RIDFLD(K) RRN",
         "READNEXT FILE(F) INTO(R) RIDFLD(K) RBA KEYLENGTH(4)",
-        "READ FILE(F) INTO(R) RIDFLD(K) RBA",
         "WRITE FILE(F) FROM(R) RIDFLD(K) RBA",
         "DELETE FILE(F) RIDFLD(K) RBA",
+    ):
+        with pytest.raises(ec.Unsupported):
+            ec.translate_command(bad)
+
+
+def test_a_direct_read_by_rba_or_rrn_translates_and_the_rest_of_it_is_refused():
+    """#11410 (AIXACIC): READ ... RBA / RRN reaches the stub with the word in GG-FLAGS; UPDATE, TOKEN, GTEQ, GENERIC,
+    KEYLENGTH, XRBA and RBA with RRN together are refused by name (IBM lists no such READ form modelled here)."""
+    for word in ("RBA", "RRN"):
+        got = ec.translate_command(f"READ FILE('F') INTO(R) RIDFLD(K) {word} RESP(RC)")
+        assert f"MOVE '{word}' TO GG-FLAGS" in got
+    for bad in (
+        "READ FILE(F) INTO(R) RIDFLD(K) RBA UPDATE",
+        "READ FILE(F) INTO(R) RIDFLD(K) RRN GTEQ",
+        "READ FILE(F) INTO(R) RIDFLD(K) RBA KEYLENGTH(4)",
+        "READ FILE(F) INTO(R) RIDFLD(K) XRBA",
+        "READ FILE(F) INTO(R) RIDFLD(K) RBA RRN",
     ):
         with pytest.raises(ec.Unsupported):
             ec.translate_command(bad)

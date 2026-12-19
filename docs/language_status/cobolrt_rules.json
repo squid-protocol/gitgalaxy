@@ -574,7 +574,10 @@
    "about": "Each SELECT over its FD record, through CobolFiles.",
    "plumbing": [
     "frames",
-    "lastLength"
+    "lastLength",
+    "withAlternates",
+    "alternateClash",
+    "keyed"
    ]
   },
   {

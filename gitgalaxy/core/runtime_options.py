@@ -29,6 +29,10 @@ RUNTIME_OPTION_TABLE: dict[str, dict[str, Any]] = {
     "le.runtime_options.ABTERMENC": {"kind": "value", "default": "ABEND", "honoured": ("ABEND",), "policy": "refuse",
         "reason": "ABTERMENC(RETCODE) ends an unhandled condition with a return code instead of an abend; the "
                   "harness compares the abend"},
+    "le.runtime_options.ERRCOUNT": {"kind": "value", "default": "0", "honoured": ("0",), "policy": "refuse",
+        "reason": "ERRCOUNT(n) ends the enclave once n conditions of severity 2, 3 or 4 have occurred (IBM Programming "
+                  "Reference, \"ERRCOUNT\"; 0 is unlimited); the ASSUMED LE condition model counts none (register L8, "
+                  "assumption 4), so a nonzero limit is refused by name (#11114)"},
     "le.source.CEEOPTS": {"kind": "value", "default": "", "honoured": None, "policy": None,
         "reason": "the CEEOPTS member is only a carrier: what it sets is read into the le.runtime_options rows, each judged"},
     "le.source.CEEUOPT": {"kind": "value", "default": "", "honoured": None, "policy": None,
@@ -273,6 +277,13 @@ def _normal_trap(state: str) -> str | None:
     return None
 
 
+def _normal_errcount(state: str) -> str | None:
+    """ERRCOUNT(n): a decimal count, 0 to 32767 (IBM: 0 is unlimited); leading zeros are the same number."""
+    if re.fullmatch(r"\d{1,5}", state) and int(state) <= 32767:
+        return str(int(state))
+    return None
+
+
 LE_OPTIONS: dict[str, dict[str, Any]] = {
     "STORAGE": {"normal": _normal_storage,
         "grammar": "up to four comma-separated fields: allocated-storage init, freed-storage init, stack init (each NONE "
@@ -280,6 +291,7 @@ LE_OPTIONS: dict[str, dict[str, Any]] = {
     "TRAP": {"normal": _normal_trap, "grammar": "ON or OFF, optionally followed by SPIE or NOSPIE"},
     "ABTERMENC": {"normal": lambda state: state if state in ("ABEND", "RETCODE") else None,
         "grammar": "ABEND or RETCODE"},
+    "ERRCOUNT": {"normal": _normal_errcount, "grammar": "a whole number 0 to 32767 (0 is unlimited)"},
 }  # fmt: skip
 
 
@@ -379,6 +391,7 @@ def _cics_hits(path: str, value: Any, source: str | None) -> list[dict[str, Any]
 RUNTIME_USED_BY: dict[str, list[str]] = {
     "le.runtime_options.STORAGE": ["aws-mainframe-modernization-carddemo", "cics-banking-sample-application-cbsa"],
     "le.runtime_options.TRAP": ["aws-mainframe-modernization-carddemo", "cics-banking-sample-application-cbsa", "cics-genapp", "dbb-mortgage-application", "example-health-apis", "zecs"],
+    "le.runtime_options.ERRCOUNT": [],
     "le.runtime_options.ABTERMENC": ["aws-mainframe-modernization-carddemo", "cics-banking-sample-application-cbsa", "cics-genapp", "dbb-mortgage-application", "example-health-apis"],
     "db2.format.DATE": ["aws-mainframe-modernization-carddemo", "cics-banking-sample-application-cbsa"],
     "db2.format.TIME": [],
@@ -434,6 +447,8 @@ def runtime_unhonoured(
                 continue
             if row["kind"] == "ccsid":
                 state = state.lstrip("0")  # 037 is 37
+            if path == "le.runtime_options.ERRCOUNT":
+                state = _normal_errcount(state) or state  # 00 is 0; a malformed one was refused above
             src = (sources or {}).get(path)
             if bad := _le_hits(path, value, src) or _db2_hits(path, value, src) or _cics_hits(path, value, src):
                 out.extend(bad)

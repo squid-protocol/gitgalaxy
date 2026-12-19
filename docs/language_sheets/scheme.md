@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | not measured | | | | |
 | Call links | 99.9% precision / 88.8% recall | 5,934 calls | tree-sitter | tree-sitter call nodes (which names a function calls) | `tests/call_graph_accuracy_baseline.json` |
 | Imports | 100% precision / 100% recall | 1,825 imports | tree-sitter | import statements in ashinn/chibi-scheme | `tests/import_graph_accuracy_baseline.json` |
-| Keywords | decoy test only (21) |  | decoy-test |  | `tests/family_validity_baseline.json` |
+| Keywords | 2 of 46 families: 2 >90; 21 more decoy-tested only | 637 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 59 of 59 passed, 0 failed | 59 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | not measured | | | | |
 

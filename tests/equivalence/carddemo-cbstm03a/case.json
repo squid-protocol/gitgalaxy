@@ -29,7 +29,7 @@
    "record": "TRNX-RECORD"
   },
   "XREFFILE": {
-   "input": "app/data/ASCII/cardxref.txt",
+   "input": "@case/xref.txt",
    "organization": "indexed",
    "reclen": 50,
    "keys": [

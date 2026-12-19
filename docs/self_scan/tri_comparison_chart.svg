@@ -957,14 +957,14 @@
 <text class="lang-label" x="20" y="1771.5">nim</text>
 <rect class="bar-track" x="154" y="1751" width="88" height="34" rx="2"/>
 <rect x="154" y="1751" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="198.0" y="1759">908*</text>
-<rect x="154" y="1763" width="78.4" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="198.0" y="1759">834*</text>
+<rect x="154" y="1763" width="85.4" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="198.0" y="1771">809*</text>
 <rect class="bar-track" x="286" y="1751" width="88" height="34" rx="2"/>
-<rect x="286" y="1751" width="78.4" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="330.0" y="1759">809/908*</text>
-<rect x="286" y="1763" width="88.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="330.0" y="1771">809/809*</text>
+<rect x="286" y="1751" width="77.8" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="330.0" y="1759">737/834*</text>
+<rect x="286" y="1763" width="80.2" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="330.0" y="1771">737/809*</text>
 <rect class="bar-track" x="418" y="1751" width="88" height="34" rx="2"/>
 <rect x="418" y="1751" width="88.0" height="10" rx="2" fill="#2a78d6"/>
 <text class="bar-value-label" x="462.0" y="1759">53</text>
@@ -977,9 +977,9 @@
 <text class="bar-value-label" x="594.0" y="1771">53/53</text>
 <rect class="bar-track" x="682" y="1751" width="88" height="34" rx="2"/>
 <rect x="682" y="1751" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="726.0" y="1759">809*</text>
+<text class="bar-value-label" x="726.0" y="1759">737*</text>
 <rect x="682" y="1763" width="88.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="726.0" y="1771">809*</text>
+<text class="bar-value-label" x="726.0" y="1771">737*</text>
 <text class="lang-label" x="20" y="1815.5">objective-c</text>
 <rect class="bar-track" x="154" y="1795" width="88" height="34" rx="2"/>
 <rect x="154" y="1795" width="88.0" height="10" rx="2" fill="#2a78d6"/>

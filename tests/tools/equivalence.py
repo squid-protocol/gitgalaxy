@@ -175,8 +175,33 @@ def _keyed_fd(name: str, reclen: int, keys: list[dict[str, Any]]) -> tuple[list[
     return sel, fd
 
 
-def cobol_loader(name: str, reclen: int, keys: list[dict[str, Any]]) -> str:
-    """Loads fixed-length records (file IN) into an indexed file keyed like the program's."""
+def _varying_fd(
+    name: str, reclen: int, keys: list[dict[str, Any]], bounds: tuple[int, int]
+) -> tuple[list[str], list[str]]:
+    """#11410: `_keyed_fd` for a variable-length KSDS: the indexed FD is RECORD VARYING `bounds` DEPENDING ON LEN-V."""
+    sel, fd = _keyed_fd(name, reclen, keys)
+    fd[0] = f"FD  {name}-F RECORD VARYING FROM {bounds[0]} TO {bounds[1]} DEPENDING ON LEN-V."
+    return sel, fd
+
+
+def cobol_loader(name: str, reclen: int, keys: list[dict[str, Any]], varying: tuple[int, int] | None = None) -> str:
+    """Loads fixed-length records (file IN) into an indexed file keyed like the program's. `varying` (#11410): the
+    records are variable-length (framed as `_varseq_input` frames them) and the indexed FD is RECORD VARYING FROM
+    min TO max: a case may state a wider range than the program's FD to load a record the program's FD calls
+    outside its bounds."""
+    if varying is not None:
+        sel, fd = _varying_fd(name, reclen, keys, varying)
+        return _cbl([
+            "IDENTIFICATION DIVISION.", f"PROGRAM-ID. LD{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+            "FILE-CONTROL.", "    SELECT IN-F ASSIGN TO INFILE ORGANIZATION IS SEQUENTIAL.", *sel,
+            "DATA DIVISION.", "FILE SECTION.", f"FD  IN-F RECORD VARYING FROM 1 TO {reclen} DEPENDING ON LEN-V.",
+            f"01  IN-R PIC X({reclen}).", *fd,
+            "WORKING-STORAGE SECTION.", "01  EOF PIC X VALUE 'N'.", "01  LEN-V PIC 9(4) VALUE 0.",
+            "PROCEDURE DIVISION.", f"    OPEN INPUT IN-F OUTPUT {name}-F",
+            "    PERFORM UNTIL EOF = 'Y'", "        READ IN-F AT END MOVE 'Y' TO EOF",
+            f"        NOT AT END WRITE {name}-R FROM IN-R", "          INVALID KEY DISPLAY 'DUPLICATE ' IN-R(1:20)",
+            "          END-WRITE", "        END-READ", "    END-PERFORM", f"    CLOSE IN-F {name}-F", "    STOP RUN.",
+        ])  # fmt: skip
     sel, fd = _keyed_fd(name, reclen, keys)
     return _cbl([
         "IDENTIFICATION DIVISION.", f"PROGRAM-ID. LD{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
@@ -186,12 +211,27 @@ def cobol_loader(name: str, reclen: int, keys: list[dict[str, Any]]) -> str:
         "PROCEDURE DIVISION.", f"    OPEN INPUT IN-F OUTPUT {name}-F",
         "    PERFORM UNTIL EOF = 'Y'", "        READ IN-F AT END MOVE 'Y' TO EOF",
         f"        NOT AT END WRITE {name}-R FROM IN-R", "          INVALID KEY DISPLAY 'DUPLICATE ' IN-R(1:40)",
-        "          END-WRITE", "        END-READ", "    END-PERFORM", f"    CLOSE IN-F {name}-F", "    STOP RUN.",
+        "          END-WRITE", "        END-READ", "    END-PERFORM",
+        f"    CLOSE IN-F {name}-F", "    STOP RUN.",
     ])  # fmt: skip
 
 
-def cobol_unloader(name: str, reclen: int, keys: list[dict[str, Any]]) -> str:
-    """Unloads an indexed file, in primary-key order, to fixed-length records (file OUT)."""
+def cobol_unloader(name: str, reclen: int, keys: list[dict[str, Any]], varying: tuple[int, int] | None = None) -> str:
+    """Unloads an indexed file, in primary-key order, to fixed-length records (file OUT). `varying` (#11410): to
+    variable-length records, each framed at the length the READ reported (`split_varseq` reads them back)."""
+    if varying is not None:
+        sel, fd = _varying_fd(name, reclen, keys, varying)
+        return _cbl([
+            "IDENTIFICATION DIVISION.", f"PROGRAM-ID. UL{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+            "FILE-CONTROL.", "    SELECT OUT-F ASSIGN TO OUTFILE ORGANIZATION IS SEQUENTIAL.", *sel,
+            "DATA DIVISION.", "FILE SECTION.", f"FD  OUT-F RECORD VARYING FROM 1 TO {reclen} DEPENDING ON LEN-V.",
+            f"01  OUT-R PIC X({reclen}).", *fd,
+            "WORKING-STORAGE SECTION.", "01  EOF PIC X VALUE 'N'.", "01  LEN-V PIC 9(4) VALUE 0.",
+            "PROCEDURE DIVISION.", f"    OPEN INPUT {name}-F OUTPUT OUT-F",
+            "    PERFORM UNTIL EOF = 'Y'", f"        READ {name}-F NEXT AT END MOVE 'Y' TO EOF",
+            f"        NOT AT END WRITE OUT-R FROM {name}-R", "        END-READ", "    END-PERFORM",
+            f"    CLOSE {name}-F OUT-F", "    STOP RUN.",
+        ])  # fmt: skip
     sel, fd = _keyed_fd(name, reclen, keys)
     return _cbl([
         "IDENTIFICATION DIVISION.", f"PROGRAM-ID. UL{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
@@ -203,6 +243,16 @@ def cobol_unloader(name: str, reclen: int, keys: list[dict[str, Any]]) -> str:
         f"        NOT AT END WRITE OUT-R FROM {name}-R", "        END-READ", "    END-PERFORM",
         f"    CLOSE {name}-F OUT-F", "    STOP RUN.",
     ])  # fmt: skip
+
+
+def _varying_bounds(spec: dict[str, Any]) -> tuple[int, int] | None:
+    """#11410: the RECORD VARYING bounds a variable-length indexed dataset is loaded and unloaded under: its
+    `varying` {min, max} (a case may state a wider range than the program's FD, to hold a record that FD calls
+    out of bounds); None for a fixed-length one."""
+    if spec.get("record_format") != "V":
+        return None
+    v = spec["varying"]
+    return (v["min"], v["max"])
 
 
 def cobol_driver(program: str, parm: str | None) -> str:
@@ -369,8 +419,9 @@ def run_cobol(
         elif "input" in spec:
             (work / f"{dd}.in").write_bytes(_fixed(_input_path(case, corpus, spec["input"]), spec["reclen"], enc))
         if spec.get("organization") == "indexed":
-            (src / f"LD{dd}.cbl").write_text(cobol_loader(dd, spec["reclen"], spec["keys"]), encoding="ascii")
-            (src / f"UL{dd}.cbl").write_text(cobol_unloader(dd, spec["reclen"], spec["keys"]), encoding="ascii")
+            vb = _varying_bounds(spec)  # #11410: a variable-length KSDS
+            (src / f"LD{dd}.cbl").write_text(cobol_loader(dd, spec["reclen"], spec["keys"], vb), encoding="ascii")
+            (src / f"UL{dd}.cbl").write_text(cobol_unloader(dd, spec["reclen"], spec["keys"], vb), encoding="ascii")
             if not _reuse_shared_binary(shared, work, f"ld{dd}"):
                 script.append(f"cobc -x {flags} -o ld{dd} src/LD{dd}.cbl")
             if not _reuse_shared_binary(shared, work, f"ul{dd}"):

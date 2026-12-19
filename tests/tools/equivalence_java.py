@@ -238,11 +238,21 @@ def equivalence_test(case: dict[str, Any]) -> str:
         ent = spec.get("entity")
         if ent:
             fields.append(f"    @Autowired {PKG}.repository.vsam.{ent}Repository {ent[0].lower()}{ent[1:]}Repository;")
-        if ent and "input" in spec:
+        repo_var = f"{ent[0].lower()}{ent[1:]}Repository" if ent else ""
+        key0 = (spec.get("keys") or [{}])[0]
+        framed = bool(ent) and spec.get("record_format") == "V"  # #11410: a variable-length KSDS
+        if framed and "input" in spec:
+            loads.append(f'        loadVarying("{dd}", {spec["reclen"]}, {key0.get("offset", 0)}, '
+                         f"{key0.get('length', 1)}, {ent}::fromRecord, {repo_var});")  # fmt: skip
+        elif ent and "input" in spec:
             loads.append(
                 f'        load("{dd}", {spec["reclen"]}, {ent}::fromRecord, {ent[0].lower()}{ent[1:]}Repository);'
             )
-        if spec.get("compare") and ent:
+        if spec.get("compare") and framed:
+            dumps.append(f'        dumpVarying("{dd}", {spec["reclen"]}, {key0.get("offset", 0)}, '
+                         f"{key0.get('length', 1)}, {repo_var}.findAll().stream()"
+                         ".map(r -> r.toRecord(TEXT)).sorted(java.util.Arrays::compare).toList());")  # fmt: skip
+        elif spec.get("compare") and ent:
             dumps.append(f'        dump("{dd}", {ent[0].lower()}{ent[1:]}Repository.findAll().stream()'
                          f'.map(r -> r.toRecord(TEXT)).sorted(java.util.Arrays::compare).toList());')  # fmt: skip
         elif spec.get("compare"):
@@ -352,6 +362,37 @@ class EquivalenceRunTest {{
             rows.add(fromRecord.apply(java.util.Arrays.copyOfRange(data, i, i + reclen), TEXT));
         }}
         repo.saveAll(rows);
+    }}
+
+    /** #11410: a variable-length KSDS: each framed record (a halfword length and two zero bytes, then its data) is
+     *  one entity padded to `reclen`; its length is remembered by primary key (DetFiles.seedKsdsLength). */
+    <E> void loadVarying(String dd, int reclen, int keyOffset, int keyLength, BiFunction<byte[], Charset, E> fromRecord,
+            JpaRepository<E, ?> repo) throws IOException {{
+        byte[] data = Files.readAllBytes(in.resolve(dd + ".in"));
+        {PKG}.cobolrt.batch.DetFiles.forgetKsdsLengths(dd);
+        List<E> rows = new ArrayList<>();
+        for (int i = 0; i + 4 <= data.length; ) {{
+            int n = ((data[i] & 0xff) << 8) | (data[i + 1] & 0xff);
+            byte[] rec = new byte[reclen];
+            java.util.Arrays.fill(rec, (byte) ' ');
+            System.arraycopy(data, i + 4, rec, 0, n);
+            {PKG}.cobolrt.batch.DetFiles.seedKsdsLength(dd, java.util.Arrays.copyOfRange(rec, keyOffset, keyOffset + keyLength), n);
+            rows.add(fromRecord.apply(rec, TEXT));
+            i += 4 + n;
+        }}
+        repo.saveAll(rows);
+    }}
+
+    /** The dump of a variable-length KSDS: each record framed at the length it has. */
+    void dumpVarying(String dd, int reclen, int keyOffset, int keyLength, List<byte[]> records) throws IOException {{
+        try (var o = Files.newOutputStream(out.resolve(dd + ".out"))) {{
+            for (byte[] r : records) {{
+                int n = {PKG}.cobolrt.batch.DetFiles.ksdsLength(dd,
+                        java.util.Arrays.copyOfRange(r, keyOffset, keyOffset + keyLength), reclen);
+                o.write(new byte[] {{(byte) (n >> 8), (byte) n, 0, 0}});
+                o.write(r, 0, n);
+            }}
+        }}
     }}
 
     void dump(String dd, List<byte[]> records) throws IOException {{
@@ -1389,16 +1430,20 @@ def _runner(launcher: Path, java_bin: Path, classpath: str, shell: dict[str, str
 
     has_spring_asm = "spring-core" in classpath
     has_spring_boot = has_spring_asm and "spring-boot-test" in classpath and "spring-data-jpa" in classpath
-    key = hashlib.sha256((
-        str(launcher)
-        + RUNNER
-        + (LINE_COV_SRC if has_spring_asm else "")
-        + (WARM_RUNNER_SRC if has_spring_boot else "")
-    ).encode()).hexdigest()[:12]
+    key = hashlib.sha256(
+        (
+            str(launcher)
+            + RUNNER
+            + (LINE_COV_SRC if has_spring_asm else "")
+            + (WARM_RUNNER_SRC if has_spring_boot else "")
+        ).encode()
+    ).hexdigest()[:12]
     runner = Path(tempfile.gettempdir()) / f"gitgalaxy-equivalence-runner-{key}"
-    if ((runner / "EquivalenceMain.class").is_file()
-            and (not has_spring_asm or (runner / "EquivalenceLineCov.class").is_file())
-            and (not has_spring_boot or (runner / "EquivalenceWarmRunner.class").is_file())):
+    if (
+        (runner / "EquivalenceMain.class").is_file()
+        and (not has_spring_asm or (runner / "EquivalenceLineCov.class").is_file())
+        and (not has_spring_boot or (runner / "EquivalenceWarmRunner.class").is_file())
+    ):
         return runner
     build = Path(tempfile.mkdtemp(prefix="equivalence-runner-"))
     (build / "EquivalenceMain.java").write_text(RUNNER, encoding="utf-8")

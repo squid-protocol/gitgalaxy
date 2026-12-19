@@ -224840,6 +224840,7 @@
           "httpMethod",
           "encodesParametersInURL",
           "URLComponents",
+          "Result",
           "mapError",
           "encoderFailed",
           "get",
@@ -225230,6 +225231,7 @@
           "asURLRequest"
         ],
         "cancelAllRequests@262": [
+          "withAllRequests",
           "forEach",
           "cancel",
           "async",
@@ -225320,6 +225322,7 @@
           "performDataRequest",
           "performDownloadRequest",
           "performDataStreamRequest",
+          "WebSocketRequest",
           "performWebSocketRequest",
           "fatalError",
           "type"
@@ -225690,7 +225693,6 @@
           "removeAll",
           "formUnion",
           "first",
-          "includesPassthroughArguments",
           "unexpectedValueForOption",
           "update",
           "insert",
@@ -226125,6 +226127,7 @@
           "activeThreadPool",
           "submit",
           "requestedProduceMore",
+          "Result",
           "readNextChunk",
           "failure",
           "CancellationError",
@@ -226214,7 +226217,8 @@
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
         "asyncDo@31": [
           "isolated",
-          "body"
+          "body",
+          "Task"
         ]
       },
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": {
@@ -226367,6 +226371,7 @@
           "value"
         ],
         "lock@82": [
+          "LockKey",
           "withLock",
           "withLockedValue",
           "insertOrReturn",
@@ -226434,6 +226439,7 @@
           "makePromise",
           "completeWithTask",
           "shouldUpgrade",
+          "Task",
           "onUpgrade"
         ],
         "webSocket@46": [],

@@ -54631,7 +54631,7 @@
         "webSocketRequest@510": 0,
         "webSocketRequest@530": 0,
         "webSocketRequest@561": 0,
-        "withAllRequests@247": 0
+        "withAllRequests@247": 1
       }
     },
     "swift/ghostty_macos": {

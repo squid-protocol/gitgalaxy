@@ -54631,7 +54631,7 @@
         "webSocketRequest@510": 9e-06,
         "webSocketRequest@530": 9e-06,
         "webSocketRequest@561": 9e-06,
-        "withAllRequests@247": 9e-06
+        "withAllRequests@247": 1.7e-05
       }
     },
     "swift/ghostty_macos": {
@@ -55137,7 +55137,7 @@
         "new_entry@53": 1.2e-05,
         "open_dep_map@745": 2.6e-05,
         "open_entry@103": 1.3e-05,
-        "open_file_map@536": 5.5e-05,
+        "open_file_map@536": 5.4e-05,
         "port_registered@630": 1e-05,
         "property_retrieve@395": 1e-05,
         "property_store@380": 1.1e-05,

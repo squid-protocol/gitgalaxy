@@ -323,7 +323,6 @@ def test_an_esds_browse_by_rba_is_translated_and_the_rest_refused():
         "STARTBR FILE(F) RIDFLD(RID) RRN",
         "READNEXT FILE(F) INTO(REC) RIDFLD(RID) XRBA",
         "READPREV FILE(F) INTO(REC) RIDFLD(RID) RRN",
-        "READ FILE(F) INTO(REC) RIDFLD(RID) RBA",
         "WRITE FILE(F) FROM(REC) RIDFLD(RID) RBA",
         "DELETE FILE(F) RIDFLD(RID) RBA",
     ):

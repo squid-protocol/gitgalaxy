@@ -205,18 +205,24 @@ class FileControlCommands:
         by RBA, and GTEQ / KEYLENGTH / GENERIC / REQID in an RBA browse are not (IBM: GTEQ "is not valid for directly
         browsing an ESDS")."""
 
-        for o in ("XRBA", "RRN"):
-            if o in opts:
-                raise CicsError(f"{verb} {o}: not modelled")
-        if "RBA" not in opts:
+        if "XRBA" in opts or ("RRN" in opts and verb != "READ"):
+            raise CicsError(f"{verb} {'XRBA' if 'XRBA' in opts else 'RRN'}: not modelled")
+        if "RBA" not in opts and "RRN" not in opts:
             return False
-        if verb not in ("STARTBR", "READNEXT", "READPREV"):
-            raise CicsError(f"{verb} RBA: not modelled")
+        how = "RRN" if "RRN" in opts else "RBA"
+        if "RRN" in opts and "RBA" in opts:
+            raise CicsError(f"{verb} RBA with RRN: not modelled")
+        if verb == "READ":  # #11410 (X87): one record by RBA (an ESDS) or RRN (an RRDS), INTO only, no hold, no search
+            for o in ("UPDATE", "TOKEN", "GTEQ", "KEYLENGTH", "GENERIC", "REQID"):
+                if o in opts:
+                    raise CicsError(f"READ {how} {o}: not modelled")
+        elif verb not in ("STARTBR", "READNEXT", "READPREV"):
+            raise CicsError(f"{verb} {how}: not modelled")
         for o in ("GTEQ", "KEYLENGTH", "GENERIC", "REQID"):
             if o in opts:
                 raise CicsError(f"{verb} RBA {o}: not modelled")
         if self.size(opts["RIDFLD"]) < 4:
-            raise CicsError(f"{verb} RBA: RIDFLD {opts['RIDFLD']} is shorter than the fullword an RBA is")
+            raise CicsError(f"{verb} {how}: RIDFLD {opts['RIDFLD']} is shorter than the fullword an {how} is")
         return True
 
     def rba_browse(self, verb: str, opts: dict, ind: str) -> list[str]:
@@ -224,6 +230,15 @@ class FileControlCommands:
         file = self.file_name(_arg(opts.get("DATASET") or opts.get("FILE")))
         rid = self.field(opts["RIDFLD"])
         rba = f"CicsTask.rba(DetCics.bytes({rid}, 4))"
+        if verb == "READ":  # #11410 (X87): CicsTask.readRba / readRrn; LENGERR copies what INTO takes
+            r = self.g.tmpname("read")
+            fn = "readRrn" if "RRN" in opts else "readRba"
+            into = self.field(opts["INTO"])
+            return [f"{ind}CicsTask.FileRead<byte[]> {r} = task.{fn}({file}, {rba}, {self.size(opts['INTO'])});",
+                    f"{ind}if ({r}.record() != null) {{",
+                    f"{ind}    DetCics.put({into}, {r}.record());",
+                    f"{ind}}}",
+                    *self.outcome(opts, f"{r}.resp()", f"{r}.resp2()", ind)]  # fmt: skip
         if verb == "STARTBR":
             r = self.g.tmpname("resp")
             return [f"{ind}int {r} = task.startbrRba({file}, {rba});", *self.outcome(opts, r, "task.resp2()", ind)]
@@ -350,9 +365,9 @@ class FileControlCommands:
         n = self.constant_int(arg)
         into = self.size(_arg(opts.get("INTO")))
         fixed = re.fullmatch(r"(?is)\d+|LENGTH\s+OF\s+.+", arg.strip()) is not None
-        if n is not None and n == into and (fixed or "RBA" in opts):
+        if n is not None and n == into and (fixed or "RBA" in opts or "RRN" in opts):
             return None
-        if "RBA" not in opts:
+        if "RBA" not in opts and "RRN" not in opts:
             return arg
         raise CicsError(f"{verb} LENGTH({arg}): not INTO's length (LENGERR, the length read: not modelled)")
 

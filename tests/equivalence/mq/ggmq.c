@@ -8,7 +8,8 @@
  * The queue manager's state is a stated fact of the case ($GGCICS_DIR/mq.cfg, written by tests/tools/equivalence_mq.py):
  *   QMGR <name> <ccsid>                      the queue manager the task is connected to (CICS: the region's)
  *   MODE BATCH | CICS                        optional; default CICS (W10), BATCH enables batch Hconn and UOW (W11)
- *   Q <name> <defpriority> <defpersistence>  each queue it holds (a local queue; any other name is unknown)
+ *   Q <name> <defpriority> <defpersistence> [<maxdepth>]  each queue it holds (a local queue; any other name is unknown);
+ *                                            maxdepth is the case's stated MQIA_MAX_Q_DEPTH (W13), absent when unstated
  *   M <name> <MQMD hex> <data hex | ->       each message on a queue at the task's start, in delivery order
  * IBM is the reference (IBM MQ documentation, "MQI calls" and the reason codes cited per check); what IBM leaves to the
  * installation or the moment is a register assumption, and every call, option or structure version not modelled stops
@@ -39,7 +40,7 @@ typedef struct {
 } msg_t;
 
 static char qnames[MAXQ][49];
-static int qprio[MAXQ], qpers[MAXQ], nq = 0;
+static int qprio[MAXQ], qpers[MAXQ], qmaxd[MAXQ], nq = 0; /* qmaxd: stated MAXDEPTH, -1 when the case states none (W13) */
 static char qmgr[49] = "";
 static int qmgr_ccsid = 37;
 static msg_t *msgs = NULL;
@@ -144,7 +145,7 @@ static void load(const char *call) {
     static unsigned char data[65536];
     while (fgets(line, sizeof line, f)) {
         char a[64], b[64], c[1024], e[sizeof line];
-        int x, y;
+        int x, y, z, nf;
         if (sscanf(line, "QMGR %48s %d", a, &x) == 2) {
             strcpy(qmgr, a);
             qmgr_ccsid = x;
@@ -158,10 +159,11 @@ static void load(const char *call) {
             } else {
                 refuse(call, "a malformed mq.cfg MODE line");
             }
-        } else if (sscanf(line, "Q %48s %d %d", a, &x, &y) == 3 && nq < MAXQ) {
+        } else if ((nf = sscanf(line, "Q %48s %d %d %d", a, &x, &y, &z)) >= 3 && nq < MAXQ) {
             strcpy(qnames[nq], a);
             qprio[nq] = x;
-            qpers[nq++] = y;
+            qpers[nq] = y;
+            qmaxd[nq++] = nf == 4 ? z : -1;
         } else if (sscanf(line, "FAULT %15s %d %d", a, &x, &y) == 3 && nfaults < MAXF) {
             strcpy(faults[nfaults].verb, a);
             faults[nfaults].nth = x;
@@ -698,13 +700,21 @@ int MQINQ(unsigned char *hconn, unsigned char *hobj, unsigned char *selcount, un
         int ii = 0, ci = 0;
         for (int i = 0; i < sc; i++) {
             int sel = be32(selectors + 4 * i);
-            if (sel == 2 || sel == 3 || sel == 5 || sel == 6 || sel == 20) {
+            if (sel == 2 || sel == 3 || sel == 5 || sel == 6 || sel == 15 || sel == 20) {
                 int val = 0;
+                if (sel == 15 && qmaxd[q] < 0) refuse("MQINQ", "MQIA_MAX_Q_DEPTH on a queue whose case states no max_depth (IBM gives no default for an installation's MAXDEPTH)");
                 if (sel == 2) val = qmgr_ccsid;
                 else if (sel == 3) {
                     for (int k = 0; k < nmsgs; k++)
                         if (msgs[k].q == q && msgs[k].state == AVAIL) val++;
                 } else if (sel == 5) val = qpers[q];
+                else if (sel == 15) {
+                    val = qmaxd[q];
+                    int held = 0;
+                    for (int k = 0; k < nmsgs; k++)
+                        if (msgs[k].q == q && msgs[k].state == AVAIL) held++;
+                    if (held > val) refuse("MQINQ", "MQIA_MAX_Q_DEPTH below the queue's current depth (MQPUT does not enforce MAXDEPTH, MQRC_Q_FULL is not modelled)");
+                }
                 else if (sel == 6) val = qprio[q];
                 else val = 1; /* MQQT_LOCAL */
                 if (ii < ic) put32(intattrs + 4 * ii, val);
@@ -719,7 +729,7 @@ int MQINQ(unsigned char *hconn, unsigned char *hobj, unsigned char *selcount, un
                 if (avail < 48 && !r) r = 2008; /* MQRC_CHAR_ATTRS_TOO_SHORT */
                 ci += take;
             } else {
-                refuse("MQINQ", "an MQINQ selector other than CURRENT_Q_DEPTH, DEF_PRIORITY, DEF_PERSISTENCE, Q_TYPE, CODED_CHAR_SET_ID, Q_NAME, Q_MGR_NAME");
+                refuse("MQINQ", "an MQINQ selector other than CURRENT_Q_DEPTH, MAX_Q_DEPTH, DEF_PRIORITY, DEF_PERSISTENCE, Q_TYPE, CODED_CHAR_SET_ID, Q_NAME, Q_MGR_NAME");
             }
         }
     }

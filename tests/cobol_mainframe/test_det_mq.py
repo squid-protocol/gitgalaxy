@@ -107,9 +107,14 @@ G_BROWSE_FIRST, G_BROWSE_NEXT, G_UNDER_CURSOR = 16, 32, 256
 P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID, P_NEW_CORREL_ID = 2, 4, 32, 16384, 64, 128
 
 
-def q(name: str, *msgs: str, priority: int = 0, persistence: int = 0, **_) -> tuple[str, dict]:
-    return name, {"priority": priority, "persistence": persistence,
-                  "messages": [{"data": m, "format": "MQSTR"} for m in msgs]}  # fmt: skip
+def q(
+    name: str, *msgs: str, priority: int = 0, persistence: int = 0, max_depth: int | None = None, **_
+) -> tuple[str, dict]:
+    attrs: dict = {"priority": priority, "persistence": persistence,
+                   "messages": [{"data": m, "format": "MQSTR"} for m in msgs]}  # fmt: skip
+    if max_depth is not None:
+        attrs["max_depth"] = max_depth
+    return name, attrs
 
 
 def state(*queues: tuple[str, dict], mode: str | None = None) -> dict:
@@ -224,6 +229,25 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (INQ(2, [2016], 0, 10), "1/2008"),  # MQRC_CHAR_ATTRS_TOO_SHORT
             (INQ(2, [999], 1, 0), REFUSED),  # unmodelled selector
         ],
+    ),
+    (
+        "inquire-max-q-depth",  # W13 (#11412): MQIA_MAX_Q_DEPTH (15) answers the case's stated max_depth, beside the depth
+        state(q("A", "m1", "m2", max_depth=7)),
+        [
+            (OPEN("A", INQUIRE), "0/0"),
+            (INQ(1, [3, 15], 2, 0), "0/0"),
+            (INQ(1, [15, 3], 1, 0), "1/2022"),  # MQRC_INT_ATTR_COUNT_TOO_SMALL: one slot for two integer selectors
+        ],
+    ),
+    (
+        "inquire-max-q-depth-unstated-refused",  # no source gives MAXDEPTH's installation default: refused by name
+        state(q("A", "m1")),
+        [(OPEN("A", INQUIRE), "0/0"), (INQ(1, [15], 1, 0), REFUSED)],
+    ),
+    (
+        "inquire-max-q-depth-below-depth-refused",  # MQPUT does not enforce MAXDEPTH (Q_FULL not modelled): no answer
+        state(q("A", "m1", "m2", max_depth=1)),
+        [(OPEN("A", INQUIRE), "0/0"), (INQ(1, [15], 1, 0), REFUSED)],
     ),
     ("open-remote-qmgr-refused", state(q("A")), [(OPEN("A", OUTPUT, qmgr="OTHER"), REFUSED)]),
     ("open-not-a-queue-refused", state(q("A")), [(OPEN("A", OUTPUT, objtype=5), REFUSED)]),

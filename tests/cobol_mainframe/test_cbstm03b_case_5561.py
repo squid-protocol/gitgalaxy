@@ -35,7 +35,8 @@ def test_every_file_is_opened_read_and_closed():
 def test_request_blocks_are_one_fixed_width():
     case = _case()
     assert {len(c["args"]) for c in case["calls"]} == {1}
-    assert len({len(c["args"][0]) for c in case["calls"]}) == 1
+    # the 40 fixed columns (DD..KEY-LN), then at most a short FLDT prefix (#11193: a call that fills the output field)
+    assert {len(c["args"][0]) for c in case["calls"] if len(c["args"][0]) != 40} <= {48}
     assert case["using"][0]["size"] == 1040
 
 

@@ -5,7 +5,7 @@ side's MQI calls and left queues look like when compared. The register's W famil
 
 A case's (or a scenario's own) "mq":
     {"qmgr": "CSQ1", "ccsid": 37,
-     "queues": {"NAME": {"priority": 0, "persistence": 0, "messages": [MESSAGE, ...]}, ...}}
+     "queues": {"NAME": {"priority": 0, "persistence": 0, "max_depth": 5000 (optional, MQINQ MQIA_MAX_Q_DEPTH), "messages": [MESSAGE, ...]}, ...}}
 a scenario's "mq_messages": {"NAME": [MESSAGE, ...]} replaces those queues' messages only. A MESSAGE:
     {"data": "text" | "hex": "C1C2", "format": "MQSTR", "msgid": "...", "correlid": "...", "replytoq": "...",
      "replytoqmgr": "...", "msgtype": 8, "priority": n, "persistence": n, "ccsid": n, "encoding": 785}
@@ -125,7 +125,12 @@ def cfg(st: dict[str, Any], enc: str) -> str:
     for name, q in st["queues"].items():
         if not re.fullmatch(r"[A-Za-z0-9._/%]{1,48}", name):
             raise ValueError(f"{name!r}: not a queue name (IBM: 1-48 of A-Z a-z 0-9 . / _ %)")
-        lines.append(f"Q {name} {q.get('priority', 0)} {q.get('persistence', 0)}")
+        line = f"Q {name} {q.get('priority', 0)} {q.get('persistence', 0)}"
+        if "max_depth" in q:
+            if not isinstance(q["max_depth"], int) or isinstance(q["max_depth"], bool) or q["max_depth"] < 0:
+                raise ValueError(f"{name}: max_depth must be a non-negative integer (IBM MQIA_MAX_Q_DEPTH)")
+            line += f" {q['max_depth']}"
+        lines.append(line)
     lines += [f"FAULT {f['call']} {f['nth']} {f['reason']}" for f in st.get("faults", [])]
     for name, q in st["queues"].items():
         for msg in q.get("messages", []):

@@ -26,6 +26,8 @@ sys.path.insert(0, str(ROOT / "tests" / "tools"))
 
 import support_matrix as sm  # noqa: E402
 
+from gitgalaxy.core.source_text import read_source  # noqa: E402
+
 PKG = "t"
 SRC = (
     Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA") or ROOT / ".mainframe_corpora")
@@ -38,7 +40,7 @@ def _units() -> list[str | None]:
     """The first program (None) and every other PROGRAM-ID of the source, read from it."""
     if not SRC.is_file():
         return [None]
-    ids = re.findall(r"PROGRAM-ID\.\s+'?([A-Z0-9-]+)", SRC.read_text(errors="replace").upper())
+    ids = re.findall(r"PROGRAM-ID\.\s+'?([A-Z0-9-]+)", read_source(SRC).text.upper())
     return [None, *ids[1:]]
 
 

@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-aixa-aixaks2",
+  "entries": [
+    {
+      "unit": "0000-MAIN",
+      "line": 32,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "G",
+      "reason": "`IF WS-CUS-STATUS NOT = '00'` after `OPEN I-O CUS-FILE` (31) is true only when the OPEN of CUSKSD returns another file status. AIXARU2 step KS2030 allocates CUSKSD with DISP=OLD to the cataloged cluster PROD.AIXA.CUST (and CUSKSD1 / CUSKSD2 to its two paths); a DD that does not allocate fails the step in allocation, before AIXAKS2 starts, so the program never sees status 35, and an existing empty KSDS opens I-O with '00' (the case's seed is exactly that). A harness that omits the dataset tests the allocator, not this program, and IBM and GnuCOBOL answer differently there, so it is not stated as a scenario."
+    }
+  ]
+}

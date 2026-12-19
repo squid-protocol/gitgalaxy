@@ -39,7 +39,7 @@ REPO_ROOT = TOOLS.parent.parent
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO_ROOT))
 
-from equivalence_common import declared_differences, engine_layouts, program_file  # noqa: E402 -- #5649: the engine's layouts, shared with equivalence_java
+from equivalence_common import copy_dir as common_copy_dir, declared_differences, engine_layouts, program_file  # noqa: E402 -- #5649: the engine's layouts, shared with equivalence_java
 from gitgalaxy.core.estate_options import effective_options  # noqa: E402 -- #4704: the one options resolver
 
 PKG = "com.gitgalaxy.modernized"
@@ -243,8 +243,8 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
 
     case = eq.load_case(name)
     stub = _service_stub(project, case["program"], case["program_source"])
-    dirs = [corpus / d for d in case.get("copy_dirs", ["app/cpy"])]
-    dirs += [corpus / d for d in (case.get("db2") or {}).get("include_dirs", [])]  # DCLGEN members
+    dirs = [common_copy_dir(corpus, d) for d in case.get("copy_dirs", ["app/cpy"])]
+    dirs += [common_copy_dir(corpus, d) for d in (case.get("db2") or {}).get("include_dirs", [])]  # DCLGEN members
     # symbolic maps the estate does not check in, generated from its BMS sources (after its own copybooks)
     from gitgalaxy.tools.cobol_to_java.det.source import bms_copybooks
 

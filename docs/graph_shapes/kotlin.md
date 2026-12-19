@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 284 | 1,247,284 | supported 59.3%, known gap 2.0%, untested 38.7% |
+| calls | 284 | 1,247,284 | supported 61.3%, untested 38.7% |
 | imports | 3 | 181,725 | supported 10.3%, partly supported 89.7% |
 
 ![kotlin](kotlin.svg)
@@ -14,15 +14,13 @@
 ## Next in the priority order
 
 - imports: #10715: IMP-KT-002 (`import:import`) (30.1% of its imports, score 0.832)
-- calls: #10709: CALL-KT-008 (`call:name+in-method+trailing-lambda`) (1.7% of its calls, score 0.048)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) (10.2% of its calls, score 0.026)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) (10.2% of its calls, score 0.003)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `import:import` | 162,968 | 20 | Partly supported | IMP-KT-001, IMP-KT-002, IMP-KT-005 |
-| `call:name+in-method+trailing-lambda` | 24,995 | 15 | Known gap | CALL-KT-008 |
 
 ## Most-written untested shapes (most repositories first)
 

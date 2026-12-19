@@ -23,12 +23,11 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 249 shapes, 133,328 uses. Supported 36.6%, partly 0.1%, known gap 0.0%, untested 63.3%</text>
-<rect x="64.0" y="104.0" width="324.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 48,821 of 133,328 uses (36.6%), 16 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">36.6%</text>
-<rect x="390.6" y="104.0" width="0.5" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 109 of 133,328 uses (0.1%), 1 shapes</title></rect>
-<rect x="391.4" y="104.0" width="562.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 84,398 of 133,328 uses (63.3%), 232 shapes</title></rect>
-<text class="small" x="395.4" y="116.0">63.3%</text>
+<text class="head" x="20" y="96">Calls: 249 shapes, 133,328 uses. Supported 37.1%, partly 0.0%, known gap 0.0%, untested 62.9%</text>
+<rect x="64.0" y="104.0" width="328.7" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 49,425 of 133,328 uses (37.1%), 18 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">37.1%</text>
+<rect x="394.7" y="104.0" width="559.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 83,903 of 133,328 uses (62.9%), 231 shapes</title></rect>
+<text class="small" x="398.7" y="116.0">62.9%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -64,7 +63,7 @@
 <rect x="287.0" y="197.5" width="9.2" height="84.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-test+multiline: 657 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="298.1" y="200.6" width="9.2" height="81.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained: 518 uses in 3 repos (bare-name-call); Untested</title></rect>
 <rect x="309.3" y="200.6" width="9.2" height="81.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-test+multiline: 517 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="320.4" y="201.2" width="9.2" height="80.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-do-keyword: 495 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="320.4" y="201.2" width="9.2" height="80.8" rx="2" fill="#4f9be8"><title>call:remote+in-do-keyword: 495 uses in 4 repos (receiver-qualified-call); Supported; CALL-EX-028</title></rect>
 <rect x="331.6" y="201.7" width="9.2" height="80.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+in-test: 475 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="342.8" y="201.9" width="9.2" height="80.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 469 uses in 5 repos (bare-name-call); Untested</title></rect>
 <rect x="353.9" y="203.2" width="9.2" height="78.8" rx="2" fill="#4f9be8"><title>call:variable-module: 423 uses in 6 repos (receiver-qualified-call); Supported; CALL-EX-017</title></rect>
@@ -89,7 +88,7 @@
 <rect x="565.8" y="219.5" width="9.2" height="62.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-pipe+in-test: 121 uses in 2 repos (bare-name-call); Untested</title></rect>
 <rect x="576.9" y="220.2" width="9.2" height="61.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-guard+in-test: 115 uses in 2 repos (bare-name-call); Untested</title></rect>
 <rect x="588.1" y="220.4" width="9.2" height="61.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+multiline: 113 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="599.2" y="220.9" width="9.2" height="61.1" rx="2" fill="#2f6aa8"><title>call:delegate: 109 uses in 4 repos (other-call-shape); Partly supported; CALL-EX-011, CALL-EX-025</title></rect>
+<rect x="599.2" y="220.9" width="9.2" height="61.1" rx="2" fill="#4f9be8"><title>call:delegate: 109 uses in 4 repos (other-call-shape); Supported; CALL-EX-011, CALL-EX-025, CALL-EX-027</title></rect>
 <rect x="610.4" y="222.0" width="9.2" height="60.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:variable-module+in-test: 100 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="621.5" y="222.4" width="9.2" height="59.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-pipe: 97 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="632.6" y="222.5" width="9.2" height="59.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-quote: 96 uses in 2 repos (bare-name-call); Untested</title></rect>

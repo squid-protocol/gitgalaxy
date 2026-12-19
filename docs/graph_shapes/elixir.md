@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 249 | 133,328 | supported 36.6%, partly supported 0.1%, untested 63.3% |
+| calls | 249 | 133,328 | supported 37.1%, untested 62.9% |
 | imports | 67 | 1,538 | supported 90.2%, untested 9.8% |
 
 ![elixir](elixir.svg)
@@ -14,14 +14,7 @@
 ## Next in the priority order
 
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:remote+multiline`, `call:name+in-fn+in-test`, `call:name+in-test` and 2 more) (12.0% of its calls, score 0.000)
-- calls: #10700: CALL-EX-011 (`call:delegate`) (0.2% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+multiline+opts`, `import:require+in-function+in-quote`, `import:import+in-quote` and 2 more) (3.1% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:delegate` | 109 | 4 | Partly supported | CALL-EX-011, CALL-EX-025 |
 
 ## Most-written untested shapes (most repositories first)
 
@@ -30,7 +23,6 @@
 | `call:name+multiline` | 469 | 5 | bare-name-call |
 | `call:remote+in-quote` | 313 | 5 | receiver-qualified-call |
 | `call:remote+multiline` | 1,037 | 4 | receiver-qualified-call |
-| `call:remote+in-do-keyword` | 495 | 4 | receiver-qualified-call |
 | `call:name+in-quote` | 384 | 4 | bare-name-call |
 | `call:remote+in-interpolation` | 267 | 4 | receiver-qualified-call |
 | `call:erlang+in-pipe` | 91 | 4 | receiver-qualified-call |
@@ -47,5 +39,6 @@
 | `call:name+in-attribute+in-interpolation` | 10 | 4 | bare-name-call |
 | `import:require+in-function+in-quote` | 10 | 4 | bare-name |
 | `call:name+in-test` | 37,240 | 3 | bare-name-call |
+| `call:remote+in-test` | 12,389 | 3 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

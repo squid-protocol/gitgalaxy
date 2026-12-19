@@ -205,7 +205,7 @@ signatures, which open no body).
 | Haskell | `data`, `newtype`, `class`, `type` synonym; **not** `instance`. Functions: an equation with a body (one per function: a run of equations of one name counts once); a type signature is not a function | class_start 1.0 / 0.988; func_start 0.934 / 0.618 (`misses`) |
 | Elixir | `defmodule`, `defprotocol`, `defimpl` (ordinary calls, read by target). Functions: `def`, `defp`, `defmacro`, `defmacrop`, `defguard`, `defguardp`, `defdelegate` with a `do` block or `do:`; a bodiless head is not counted | class_start 0.836 / 1.0; func_start 0.916 / 1.0 |
 | Zig | a `const` / `var` bound to a `struct`, `enum`, `union` or `opaque`. Functions: a named `fn` with a block (not an `extern` prototype or a `fn` type) | class_start 0.973 / 0.994; func_start 0.822 / 1.0 |
-| OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`) |
+| OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`; 0.992 / 0.908 after #11125) |
 | F# | `type` (record, union, class, abbreviation, delegate), `module`, `namespace`, `exception`; not a `type X with` extension. Functions: a `let` with arguments and a member | class_start 0.965 / 1.0; func_start 0.97 / 0.97 |
 | Erlang | `-module`, `-behaviour`, `-record`. Functions: each clause of a named function (the rule fires on every clause head) | class_start 1.0 / 1.0; func_start 1.0 / 0.935 |
 | Perl | `package`, `class`. Functions: a named `sub` or `method` with a body (not a forward `sub f;` or an anonymous sub) | class_start 0.95 / 1.0; func_start 0.919 / 1.0 |
@@ -216,9 +216,7 @@ What differs (precision / recall as in the baseline cells):
   signature, so a function with no signature (a `where` / `let` helper, a pattern-bound name) is never counted. The
   crucible has 537 signatures against 1253 functions, 506 of them top-level. The rule counts what the author chose to sign. Rule
   unchanged.
-- **OCaml `func_start` recall 0.512, traced to the rule**: the `languages/ocaml.py` comment states "Indented (module-body
-  and local) bindings and the `val` of an interface are not units yet". The oracle counts a binding at any depth (283),
-  of which 236 are directly in a compilation unit or structure, so the column-0 limit is the gap. Rule unchanged.
+- **OCaml `func_start` recall 0.512 (fixed, #11125)**: the rule matched a column-0 binding only ("Indented (module-body and local) bindings ... are not units yet"), while the oracle counts a binding at any depth and 236 of its 283 sit directly in a structure. The rule now takes a `let` / `let rec` / `and` binding with a parameter, or bound to `fun` / `function`, at any indentation (the contract counts a nested function). Crucible: n_family 145 -> 259 against 283, recall 0.512 -> 0.908, precision 1.0 -> 0.992; no other cell moved. The remaining 24 misses are not traced; an interface `val` is not a unit.
 - Not traced: Elixir and Zig `func_start` precision (0.92, 0.82), Elixir `class_start` precision (0.836), Erlang
   `func_start` recall 0.935, Perl and F# surpluses of one or two percent.
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one
@@ -256,13 +254,16 @@ Same oracle, three more languages from `EXTRA_PARSERS`; the engine rule is never
 | Language | Reading | Cell (precision / recall) |
 |---|---|---|
 | MATLAB | `classdef`. Functions: a `function` block, local functions and class methods included (an abstract method signature in `methods (Abstract)` has no body and is not counted) | class_start 1.0 / 1.0 (one instance in the crucible); func_start 1.0 / 1.0 |
-| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.753 / 1.0 |
+| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.82 / 1.0 (was 0.753, fixed #11125) |
 | Tcl | none (func_start only; Tcl has no type declaration). Functions: `proc` | func_start 0.937 / 1.0 |
 
 What differs:
 
-- **Nim `func_start` 0.753** is an over-count traced to the rule: `languages/nim.py` `func_start` matches the routine head only, so a
-  bodiless `{.magic: "..."}` or `{.importc.}` prototype counts (`bitops.nim`: 104 engine vs 18 parser). It stays an `over-counts` cell.
+- **Nim `func_start` 0.753 (fixed, #11125)** was an engine over-count traced to the rule: `languages/nim.py` `func_start` matched the routine head only, so a
+  bodiless `{.magic: "..."}` or `{.importc.}` prototype counted (`bitops.nim`: 104 engine vs 18 parser). The rule now refuses a head whose pragma
+  (`magic`, `importc`, `importcpp`, `importjs`, `importobjc`, `importwasm`, `dynlib`) closes the declaration, on the head line or run onto the next lines.
+  Crucible: n_family 908 -> 834, oracle 684, precision 0.753 -> 0.82, recall 1.0. Left (not read as bodiless by the rule): a forward declaration
+  with no pragma (`proc f(x: int): int`), which a multi-line head makes ambiguous for a line rule.
   Nim `class_start` 0.943 is also an over-count, not traced in this slice.
 - **Tcl `func_start` 0.937** over-counts, not traced in this slice.
 - **Groovy has no oracle**: the language pack's grammar parses a class or method as a generic `command` node, so no node
@@ -365,9 +366,11 @@ Scheme and Tcl are read with the language pack's grammar (`family_oracle_declara
 
 What differs:
 
-- **ABAP `class_start` 0.5** is an engine over-count: the rule's lookahead (`[ \t\n.]`) also accepts `CLASS x IMPLEMENTATION.`, the body of a type
-  already counted at its `DEFINITION`. In the crucible that is 41 `IMPLEMENTATION` statements against 43 definitions. Not fixed in this slice
-  (an engine change moves the golden masters); the fix is to require `DEFINITION` after `CLASS` and to exclude `DEFERRED` / `LOAD`.
+- **ABAP `class_start` 0.5 (fixed, #11125)** was an engine over-count: the rule's lookahead (`[ \t\n.]`) also accepted `CLASS x IMPLEMENTATION.`, the body of a type
+  already counted at its `DEFINITION` (41 `IMPLEMENTATION` statements against 43 definitions in the crucible), and the forward forms `DEFINITION DEFERRED` /
+  `DEFINITION LOAD` / `INTERFACE x LOAD`. The rule now requires `DEFINITION` after `CLASS` (the header may span lines) and refuses `DEFERRED` / `LOAD`
+  in the statement. Crucible: n_family 90 -> 45, oracle 45, precision 0.5 -> 1.0, recall 1.0; no other cell moved. Open siblings of the same shape (an owner
+  reading each, not changed): Objective-C `@implementation` and category `@interface`, Swift `extension`.
 - **Scheme `func_start` 0.95**: the rule's regex agrees with the oracle line for line on `racket/io.ss` (172 each), yet the engine reports 177 there
   (also 420 against 394 in `cpnanopass.ss`, 28 against 27 in `nanopass_meta-parser.ss`). The surplus comes from the scan pipeline, not the regex; not traced.
 - Groovy has no reading: the pack's `groovy` grammar parses `class A extends B {` as a generic `command`, so no declaration node exists.

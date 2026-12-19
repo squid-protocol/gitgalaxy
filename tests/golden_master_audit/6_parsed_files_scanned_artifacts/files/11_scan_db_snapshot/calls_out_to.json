@@ -141754,19 +141754,10 @@
         ]
       },
       "nim/nim_stdlib/bitops.nim": {
-        "bitScanForward64@462": [],
-        "bitScanForward64@474": [],
-        "bitScanForward@460": [],
-        "bitScanForward@472": [],
-        "bitScanReverse64@456": [],
-        "bitScanReverse64@480": [],
-        "bitScanReverse@454": [],
-        "bitScanReverse@478": [],
         "bitand@41": [
           "bindSym",
           "newCall"
         ],
-        "bitnot@32": [],
         "bitor@48": [
           "bindSym",
           "newCall"
@@ -141783,14 +141774,6 @@
           "bindSym",
           "newCall"
         ],
-        "builtin_clz@445": [],
-        "builtin_clzll@446": [],
-        "builtin_ctz@449": [],
-        "builtin_ctzll@450": [],
-        "builtin_ffs@441": [],
-        "builtin_ffsll@442": [],
-        "builtin_parity@437": [],
-        "builtin_parityll@438": [],
         "builtin_rotl16@665": [],
         "builtin_rotl16@691": [],
         "builtin_rotl16@717": [],
@@ -141942,9 +141925,6 @@
         "icc_scan_impl@483": [
           "fnc"
         ],
-        "internalBitand@35": [],
-        "internalBitor@37": [],
-        "internalBitxor@39": [],
         "mask@129": [
           "mask",
           "doAssert",
@@ -144209,23 +144189,9 @@
         "atomicInc@438": [
           "fetchAdd"
         ],
-        "atomic_compare_exchange_strong_explicit@340": [],
-        "atomic_compare_exchange_weak_explicit@341": [],
-        "atomic_exchange_explicit@339": [],
-        "atomic_fetch_add_explicit@344": [],
-        "atomic_fetch_and_explicit@346": [],
-        "atomic_fetch_or_explicit@347": [],
-        "atomic_fetch_sub_explicit@345": [],
-        "atomic_fetch_xor_explicit@348": [],
-        "atomic_load_explicit@337": [],
-        "atomic_store_explicit@338": [],
-        "clear@157": [],
         "clear@247": [
           "interlockedAnd"
         ],
-        "clear@354": [],
-        "compareExchange@114": [],
-        "compareExchange@119": [],
         "compareExchange@257": [
           "nonAtomicType",
           "interlockedCompareExchange"
@@ -144245,8 +144211,6 @@
           "compareExchangeFailureOrder"
         ],
         "compareExchangeFailureOrder@385": [],
-        "compareExchangeWeak@123": [],
-        "compareExchangeWeak@126": [],
         "compareExchangeWeak@264": [
           "compareExchange"
         ],
@@ -144263,7 +144227,6 @@
         "compareExchangeWeak@435": [
           "compareExchangeFailureOrder"
         ],
-        "exchange@110": [],
         "exchange@255": [
           "interlockedExchange",
           "nonAtomicType"
@@ -144275,10 +144238,6 @@
         "exchange@415": [
           "withLock"
         ],
-        "fence@160": [],
-        "fence@240": [],
-        "fence@356": [],
-        "fetchAdd@132": [],
         "fetchAdd@267": [
           "load",
           "compareExchangeWeak"
@@ -144287,7 +144246,6 @@
           "atomic_fetch_add_explicit",
           "nonAtomicType"
         ],
-        "fetchAnd@140": [],
         "fetchAnd@279": [
           "interlockedAnd",
           "nonAtomicType"
@@ -144296,7 +144254,6 @@
           "atomic_fetch_and_explicit",
           "nonAtomicType"
         ],
-        "fetchOr@144": [],
         "fetchOr@281": [
           "interlockedOr",
           "nonAtomicType"
@@ -144305,7 +144262,6 @@
           "atomic_fetch_or_explicit",
           "nonAtomicType"
         ],
-        "fetchSub@136": [],
         "fetchSub@273": [
           "load",
           "compareExchangeWeak"
@@ -144314,7 +144270,6 @@
           "atomic_fetch_sub_explicit",
           "nonAtomicType"
         ],
-        "fetchXor@148": [],
         "fetchXor@283": [
           "interlockedXor",
           "nonAtomicType"
@@ -144323,27 +144278,6 @@
           "atomic_fetch_xor_explicit",
           "nonAtomicType"
         ],
-        "interlockedAnd@225": [],
-        "interlockedAnd@226": [],
-        "interlockedAnd@227": [],
-        "interlockedAnd@228": [],
-        "interlockedCompareExchange@220": [],
-        "interlockedCompareExchange@221": [],
-        "interlockedCompareExchange@222": [],
-        "interlockedCompareExchange@223": [],
-        "interlockedExchange@215": [],
-        "interlockedExchange@216": [],
-        "interlockedExchange@217": [],
-        "interlockedExchange@218": [],
-        "interlockedOr@230": [],
-        "interlockedOr@231": [],
-        "interlockedOr@232": [],
-        "interlockedOr@233": [],
-        "interlockedXor@235": [],
-        "interlockedXor@236": [],
-        "interlockedXor@237": [],
-        "interlockedXor@238": [],
-        "load@103": [],
         "load@250": [
           "interlockedOr",
           "nonAtomicType"
@@ -144357,10 +144291,6 @@
         "maybeWrapStd@289": [],
         "maybeWrapStd@293": [],
         "nonAtomicType@182": [],
-        "signalFence@163": [],
-        "signalFence@241": [],
-        "signalFence@357": [],
-        "store@106": [],
         "store@252": [
           "interlockedExchange",
           "nonAtomicType"
@@ -144372,18 +144302,15 @@
         "store@411": [
           "withLock"
         ],
-        "testAndSet@154": [],
         "testAndSet@245": [
           "interlockedOr"
         ],
-        "testAndSet@353": [],
         "withLock@400": [
           "testAndSet",
           "clear"
         ]
       },
       "nim/nim_stdlib/concurrency_cpuinfo.nim": {
-        "affinitySpaceTotal@63": [],
         "countProcessors@110": [
           "countProcessorsImpl"
         ],
@@ -144402,7 +144329,6 @@
           "sysconf",
           "affinitySpaceTotal"
         ],
-        "getSystemInfo@71": [],
         "sysctl@55": [],
         "sysctlbyname@49": []
       }
@@ -147602,10 +147528,96 @@
       }
     },
     "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/applicative.ml": {
+        "all@20": [
+          "fold_right",
+          "map2"
+        ],
+        "all@220": [],
+        "all@68": [
+          "fold_right",
+          "map2"
+        ],
+        "all_unit@24": [
+          "fold"
+        ],
+        "all_unit@71": [
+          "fold"
+        ],
+        "apply@215": [
+          "f"
+        ],
+        "apply@50": [
+          "map2",
+          "f"
+        ],
+        "both@21": [
+          "map2"
+        ],
+        "both@216": [],
+        "both@61": [
+          "map2"
+        ],
+        "custom_map@129": [
+          "map"
+        ],
+        "custom_map@142": [
+          "map",
+          "fst",
+          "snd"
+        ],
+        "derived_map@52": [
+          "map2"
+        ],
+        "derived_map@9": [],
+        "map2@101": [
+          "bind",
+          "map",
+          "f"
+        ],
+        "map2@128": [
+          "map2"
+        ],
+        "map2@141": [
+          "map2",
+          "fst",
+          "snd"
+        ],
+        "map2@18": [
+          "map"
+        ],
+        "map2@218": [
+          "f"
+        ],
+        "map3@19": [
+          "map"
+        ],
+        "map3@217": [
+          "f"
+        ],
+        "map3@63": [
+          "map2",
+          "both",
+          "f"
+        ],
+        "map@219": [
+          "f"
+        ],
+        "return@127": [],
+        "return@140": [],
+        "return@214": []
+      },
       "ocaml/janestreet_base/array.ml": {
+        "aux@844": [
+          "f",
+          "unsafe_get"
+        ],
         "blito@1054": [
           "length",
           "blit"
+        ],
+        "build_heap@120": [
+          "heapify"
         ],
         "cartesian_product@1011": [
           "length",
@@ -147617,12 +147629,20 @@
           "length",
           "raise_length_mismatch"
         ],
+        "choose_pivots@184": [
+          "five_element_sort",
+          "get"
+        ],
         "chunks_of@1071": [
           "invalid_argf",
           "length",
           "init",
           "min",
           "sub"
+        ],
+        "compare_and_swap@151": [
+          "get",
+          "swap"
         ],
         "concat_map@656": [
           "concat",
@@ -147653,10 +147673,12 @@
           "unsafe_get",
           "bool_to_int"
         ],
+        "dual_pivot_partition@202": [
+          "choose_pivots",
+          "loop"
+        ],
         "exists2_exn@695": [
           "check_length2_exn",
-          "f",
-          "unsafe_get",
           "length"
         ],
         "exists@405": [
@@ -147670,6 +147692,12 @@
           "length",
           "unsafe_get",
           "decr"
+        ],
+        "fill@672": [
+          "unsafe_set"
+        ],
+        "fill@686": [
+          "unsafe_set"
         ],
         "filter@714": [
           "filter_map"
@@ -147710,9 +147738,11 @@
           "raise"
         ],
         "find_map@573": [
-          "length",
-          "unsafe_get",
-          "loop"
+          "length"
+        ],
+        "find_map_exn@592": [
+          "raise",
+          "magic_uncontended__promise_deeply_immutable"
         ],
         "find_mapi@602": [
           "length",
@@ -147720,6 +147750,10 @@
           "unsafe_get",
           "f",
           "incr"
+        ],
+        "find_mapi_exn@619": [
+          "raise",
+          "magic_uncontended__promise_deeply_immutable"
         ],
         "find_or_null@898": [
           "t",
@@ -147736,6 +147770,9 @@
         "findi_exn@801": [],
         "findi_or_null@906": [
           "t"
+        ],
+        "five_element_sort@150": [
+          "compare_and_swap"
         ],
         "fold2_exn@887": [
           "check_length2_exn",
@@ -147754,9 +147791,7 @@
           "f"
         ],
         "fold_result@560": [
-          "length",
-          "unsafe_get",
-          "loop"
+          "length"
         ],
         "fold_until@761": [
           "t",
@@ -147764,21 +147799,14 @@
           "finish"
         ],
         "foldi@629": [
-          "length",
-          "unsafe_get",
-          "loop"
+          "length"
         ],
         "foldi_right@843": [
-          "f",
-          "unsafe_get",
           "aux",
           "length"
         ],
         "foldi_until@746": [
-          "length",
-          "unsafe_get",
-          "loop",
-          "finish"
+          "length"
         ],
         "folding_map@312": [
           "ref",
@@ -147792,8 +147820,6 @@
         ],
         "for_all2_exn@703": [
           "check_length2_exn",
-          "f",
-          "unsafe_get",
           "length"
         ],
         "for_all@370": [
@@ -147815,6 +147841,14 @@
         ],
         "get_or_null@308": [
           "unsafe_get"
+        ],
+        "heapify@100": [
+          "get",
+          "swap"
+        ],
+        "insert_loop@78": [
+          "get",
+          "set"
         ],
         "invariant@1096": [
           "iter"
@@ -147839,12 +147873,54 @@
           "finish"
         ],
         "iteri_until@543": [
-          "length",
-          "unsafe_get",
-          "loop"
+          "length"
         ],
         "last_exn@997": [
           "length"
+        ],
+        "loop@211": [
+          "get",
+          "swap",
+          "scan_backwards"
+        ],
+        "loop@343": [
+          "unsafe_get"
+        ],
+        "loop@430": [
+          "unsafe_get",
+          "select",
+          "x"
+        ],
+        "loop@457": [
+          "unsafe_get"
+        ],
+        "loop@545": [
+          "unsafe_get"
+        ],
+        "loop@562": [
+          "unsafe_get"
+        ],
+        "loop@578": [
+          "unsafe_get"
+        ],
+        "loop@631": [
+          "unsafe_get"
+        ],
+        "loop@697": [
+          "f",
+          "unsafe_get"
+        ],
+        "loop@705": [
+          "f",
+          "unsafe_get"
+        ],
+        "loop@748": [
+          "unsafe_get",
+          "finish"
+        ],
+        "loop@782": [
+          "sexp_of_elt",
+          "unsafe_get"
         ],
         "map2_exn@882": [
           "check_length2_exn",
@@ -147878,12 +147954,10 @@
         "of_array@367": [],
         "of_list_map@667": [
           "create",
-          "unsafe_set",
           "fill"
         ],
         "of_list_mapi@681": [
           "create",
-          "unsafe_set",
           "fill"
         ],
         "of_list_rev@521": [
@@ -147945,11 +148019,29 @@
           "incr",
           "decr"
         ],
+        "scan_backwards@223": [
+          "get"
+        ],
         "sexp_of_t@781": [
-          "loop",
-          "sexp_of_elt",
-          "unsafe_get",
           "length"
+        ],
+        "sort@129": [
+          "build_heap",
+          "swap",
+          "heapify"
+        ],
+        "sort@257": [
+          "intro_sort"
+        ],
+        "sort@280": [
+          "get_pos_len_exn",
+          "length",
+          "sort"
+        ],
+        "sort@87": [
+          "get",
+          "insert_loop",
+          "set"
         ],
         "sorted_copy@991": [
           "copy",
@@ -147967,6 +148059,10 @@
         "sum@539": [
           "fold",
           "f"
+        ],
+        "swap@55": [
+          "get",
+          "set"
         ],
         "to_array@366": [],
         "to_sequence@1009": [
@@ -148001,13 +148097,18 @@
           "length",
           "unsafe_blit"
         ],
+        "copy@84": [
+          "length",
+          "unsafe_sub"
+        ],
         "create_float_uninitialized@74": [
           "invalid_argf"
         ],
+        "fill@151": [
+          "unsafe_set"
+        ],
         "fold@194": [
-          "length",
-          "loop",
-          "unsafe_get"
+          "length"
         ],
         "fold_right@108": [
           "ref",
@@ -148029,6 +148130,13 @@
           "f",
           "unsafe_get"
         ],
+        "loop@196": [
+          "unsafe_get"
+        ],
+        "magic_create_uninitialized@23": [
+          "create",
+          "magic"
+        ],
         "map@205": [
           "length",
           "create",
@@ -148046,7 +148154,6 @@
         "of_list@147": [
           "create",
           "length",
-          "unsafe_set",
           "fill"
         ],
         "stable_sort@234": [
@@ -148054,6 +148161,9 @@
         ],
         "swap@167": [
           "unsafe_set"
+        ],
+        "tolist@139": [
+          "unsafe_get"
         ]
       },
       "ocaml/janestreet_base/array_permute.ml": {
@@ -148074,6 +148184,42 @@
           "height",
           "update_height"
         ],
+        "call_if_found@258": [
+          "if_found"
+        ],
+        "call_if_found@274": [
+          "if_found"
+        ],
+        "call_if_found@290": [
+          "if_found"
+        ],
+        "call_if_found@306": [
+          "if_found"
+        ],
+        "call_if_found@322": [
+          "if_found"
+        ],
+        "call_if_found@338": [
+          "if_found"
+        ],
+        "call_if_not_found@259": [
+          "if_not_found"
+        ],
+        "call_if_not_found@275": [
+          "if_not_found"
+        ],
+        "call_if_not_found@291": [
+          "if_not_found"
+        ],
+        "call_if_not_found@307": [
+          "if_not_found"
+        ],
+        "call_if_not_found@323": [
+          "if_not_found"
+        ],
+        "call_if_not_found@339": [
+          "if_not_found"
+        ],
         "choose_exn@500": [],
         "exists@482": [
           "f"
@@ -148084,23 +148230,44 @@
         ],
         "get_empty@41": [],
         "height@48": [],
-        "invariant@54": [
+        "if_found@354": [],
+        "if_found@360": [],
+        "if_not_found@355": [],
+        "if_not_found@361": [],
+        "inv@55": [
           "height",
-          "inv",
           "legal_left_key",
           "legal_right_key",
           "max",
-          "abs",
-          "compare"
+          "abs"
         ],
+        "invariant@54": [],
         "invariant@79": [],
         "is_empty@43": [],
         "iter@472": [
           "f"
         ],
         "last@515": [],
+        "legal_left_key@65": [
+          "compare"
+        ],
+        "legal_right_key@70": [
+          "compare"
+        ],
         "mapi_inplace@490": [
           "f"
+        ],
+        "max@11": [],
+        "merge@384": [
+          "min_elt",
+          "balance",
+          "remove_min_elt",
+          "max",
+          "height"
+        ],
+        "min_elt@366": [],
+        "remove_min_elt@373": [
+          "balance"
         ],
         "update_height@86": [
           "max",
@@ -148114,9 +148281,31 @@
         "initialize_module@71": [
           "maybe_set_recording"
         ],
+        "maybe_set_recording@52": [
+          "string_starts_with",
+          "set_recording"
+        ],
+        "most_recent@45": [
+          "get_raw_backtrace"
+        ],
+        "most_recent_for_exn@47": [
+          "most_recent"
+        ],
         "sexp_of_t@40": [
           "map",
           "to_string_list"
+        ],
+        "string_contains_pair@13": [
+          "length",
+          "string_contains_pair_starting_at"
+        ],
+        "string_contains_pair_starting_at@15": [
+          "equal",
+          "get"
+        ],
+        "string_starts_with@9": [
+          "length",
+          "get"
         ],
         "to_string@35": [
           "raw_backtrace_to_string"
@@ -148124,12 +148313,15 @@
         "to_string_list@39": [
           "split_lines",
           "to_string"
+        ],
+        "with_recording@64": [
+          "am_recording",
+          "set_recording",
+          "protect"
         ]
       },
       "ocaml/janestreet_base/binary_search.ml": {
         "binary_search_segmented@105": [
-          "not",
-          "is_left",
           "find_first_satisfying"
         ],
         "find_first_satisfying@42": [
@@ -148148,14 +148340,73 @@
         "find_range_near_first_satisfying@27": [
           "get"
         ],
+        "is_left@106": [],
+        "is_right@111": [
+          "not",
+          "is_left"
+        ],
         "linear_search_first_satisfying@11": [
           "get"
         ]
       },
+      "ocaml/janestreet_base/binary_searchable.ml": {
+        "binary_search@16": [
+          "binary_search"
+        ],
+        "binary_search_segmented@20": [
+          "binary_search_segmented"
+        ]
+      },
       "ocaml/janestreet_base/blit.ml": {
+        "blit@34": [
+          "check_pos_len_exn",
+          "length",
+          "unsafe_blit"
+        ],
+        "blit@92": [
+          "check_pos_len_exn",
+          "length",
+          "unsafe_blit"
+        ],
+        "create_like@150": [
+          "create"
+        ],
+        "create_like@180": [
+          "create"
+        ],
         "possibly_unsafe_bytes_to_string@6": [
           "unsafe_to_string"
+        ],
+        "sub@117": [
+          "check_pos_len_exn",
+          "length",
+          "create_like",
+          "unsafe_blit"
+        ],
+        "sub@192": [
+          "possibly_unsafe_bytes_to_string"
+        ],
+        "sub@59": [
+          "check_pos_len_exn",
+          "length",
+          "create_like",
+          "unsafe_blit"
+        ],
+        "subo@127": [
+          "sub",
+          "length"
+        ],
+        "subo@193": [
+          "possibly_unsafe_bytes_to_string"
+        ],
+        "subo@66": [
+          "sub",
+          "length"
         ]
+      },
+      "ocaml/janestreet_base/blit_intf.ml": {
+        "type@122": [],
+        "type@83": []
       },
       "ocaml/janestreet_base/bool.ml": {
         "between@39": [],
@@ -148170,6 +148421,9 @@
         ],
         "clamp_unchecked@40": [],
         "invariant@38": [],
+        "of_string@14": [
+          "invalid_argf"
+        ],
         "to_int@58": [
           "bool_to_int"
         ]
@@ -148185,6 +148439,13 @@
         "blito@37": [
           "blito"
         ],
+        "create@25": [
+          "create"
+        ],
+        "length@20": [],
+        "length@26": [
+          "length"
+        ],
         "sexp_of_t@13": [
           "sexp_of_string",
           "contents"
@@ -148192,8 +148453,17 @@
         "sub@45": [
           "sub"
         ],
+        "sub@49": [
+          "unsafe_to_string"
+        ],
         "subo@46": [
           "subo"
+        ],
+        "subo@54": [
+          "unsafe_to_string"
+        ],
+        "unsafe_blit@28": [
+          "blit"
         ],
         "unsafe_blit@41": [
           "unsafe_blit"
@@ -224840,6 +225110,7 @@
           "httpMethod",
           "encodesParametersInURL",
           "URLComponents",
+          "Result",
           "mapError",
           "encoderFailed",
           "get",
@@ -225230,6 +225501,7 @@
           "asURLRequest"
         ],
         "cancelAllRequests@262": [
+          "withAllRequests",
           "forEach",
           "cancel",
           "async",
@@ -225320,6 +225592,7 @@
           "performDataRequest",
           "performDownloadRequest",
           "performDataStreamRequest",
+          "WebSocketRequest",
           "performWebSocketRequest",
           "fatalError",
           "type"
@@ -225690,7 +225963,6 @@
           "removeAll",
           "formUnion",
           "first",
-          "includesPassthroughArguments",
           "unexpectedValueForOption",
           "update",
           "insert",
@@ -226125,6 +226397,7 @@
           "activeThreadPool",
           "submit",
           "requestedProduceMore",
+          "Result",
           "readNextChunk",
           "failure",
           "CancellationError",
@@ -226214,7 +226487,8 @@
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
         "asyncDo@31": [
           "isolated",
-          "body"
+          "body",
+          "Task"
         ]
       },
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": {
@@ -226367,6 +226641,7 @@
           "value"
         ],
         "lock@82": [
+          "LockKey",
           "withLock",
           "withLockedValue",
           "insertOrReturn",
@@ -226434,6 +226709,7 @@
           "makePromise",
           "completeWithTask",
           "shouldUpgrade",
+          "Task",
           "onUpgrade"
         ],
         "webSocket@46": [],

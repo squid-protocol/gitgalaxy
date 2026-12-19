@@ -628,6 +628,65 @@ def _as_declared(
     ]
 
 
+def _corpus_file(corpus: Path, dsn: str) -> str | None:
+    """`@corpus/<path>` of the one corpus file named for the data set `dsn` (the shipped copy of a sequential data set),
+    None when the corpus ships none. Two files of one name are refused: which one the JCL means is not stated."""
+    found = sorted(p for p in corpus.rglob(dsn) if p.is_file() and ".git" not in p.relative_to(corpus).parts)
+    if len(found) > 1:
+        raise Unsupported(f"the JCL names {dsn} and the corpus ships {len(found)} files of that name")
+    return f"{CORPUS_PREFIX}{found[0].relative_to(corpus).as_posix()}" if found else None
+
+
+def read_dd_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
+    """S3 batch 1 (#11323): the job with each IDCAMS step's DD-to-dataset wiring read from its `@corpus/` JCL deck, so a
+    case states only what the JCL does not (a record length, a key). A step is read when it leaves a cluster DD's data
+    set out. A cluster DD (`keys` or `organization`, no
+    `cluster`) is the data set the JCL names for that DD; a sequential DD the case neither feeds, makes up nor reads
+    from a generation is the corpus file named for the data set the JCL names, when the corpus ships one. What a case
+    states itself is kept and still checked against the JCL (`_check_wiring`). A JCL form the readers refuse
+    (`jcl_idcams_steps`, `jcl_utility_steps`) is refused by name here, as it is when the step runs."""
+    steps = []
+    for step in job.get("steps", []):
+        spec = step.get("idcams")
+        if not (isinstance(spec, dict) and str(spec.get("deck", "")).startswith(CORPUS_PREFIX)
+                and isinstance(spec.get("dds"), dict) and corpus is not None):  # fmt: skip
+            steps.append(step)
+            continue
+        if not any(
+            "path" not in d and "cluster" not in d and ("keys" in d or "organization" in d)
+            for d in spec["dds"].values()
+        ):  # a step that states its own clusters reads no wiring
+            steps.append(step)
+            continue
+        if spec.get("generations") or "submits" in step:  # their JCL has IEBGENER / INTRDR forms, read by the step run
+            steps.append(step)
+            continue
+        src = corpus / spec["deck"][len(CORPUS_PREFIX) :]
+        if not src.is_file():
+            raise Unsupported(f"step {step['case']}: no corpus JCL {spec['deck']}")
+        try:
+            left, _, _, rest = jcl_utility_steps(src.read_text(encoding="latin-1"))
+            step_ids: list[str] = []
+            jcl = _as_declared(jcl_idcams_steps(rest, None, step_ids), step_ids, spec["dds"])
+        except Unsupported as e:
+            raise Unsupported(f"step {step['case']}: {e}") from e
+        wired = {dd: dsn for _, dds in jcl for dd, dsn in dds.items() if dsn}
+        dds, inputs = {}, dict(step.get("inputs", {}))
+        for dd, d in spec["dds"].items():
+            if "path" not in d and "cluster" not in d and ("keys" in d or "organization" in d):
+                if dd not in wired:
+                    raise Unsupported(f"step {step['case']}: DD {dd} names no data set in the JCL")
+                d = {"cluster": wired[dd], **d}
+            elif (dd in wired and "path" not in d and "cluster" not in d and "keys" not in d and dd not in inputs
+                    and not any(dd in step.get(k, {}) for k in ("feeds", "made_up", "gdg_in", "gdg_out"))
+                    and wired[dd] not in left  # a data set an earlier utility step leaves is that step's, not the shipped file
+                    and (file := _corpus_file(corpus, wired[dd]))):  # fmt: skip
+                inputs[dd] = file
+            dds[dd] = d
+        steps.append({**step, "idcams": {**spec, "dds": dds}, **({"inputs": inputs} if inputs else {})})
+    return {**job, "steps": steps}
+
+
 def _check_carried(jcl: list[tuple[str, dict[str, str | None]]], dds: dict[str, Any], results: list[Any]) -> None:
     """Each JCL step is handed a sequential DD as the case starts it, so one that serves two steps must not be changed
     by either: what a step writes is not carried to the next."""
@@ -1012,7 +1071,12 @@ def run_case(
     import equivalence_java as ej
     import mainframe_corpus as mc
 
+    utility_corpus = None  # #10497: a job of utility steps names its corpus itself
+    if job.get("corpus"):
+        (entry,) = mc.select([job["corpus"]])
+        utility_corpus = mc.require_clone(entry)
     try:
+        job = read_dd_wiring(job, utility_corpus)  # #11323: the DD-to-dataset wiring the JCL states
         cases = load_steps(job, api.load_case)
         check_job(job, cases)
     except Unsupported as e:
@@ -1024,10 +1088,6 @@ def run_case(
     outputs: dict[str, dict[str, bytes]] = {}  # step case -> {dd: COBOL output bytes}
     catalog = _catalog(api, job, cases)
     jobs = gdg.job_names(job)
-    utility_corpus = None  # #10497: a job of utility steps names its corpus itself
-    if job.get("corpus"):
-        (entry,) = mc.select([job["corpus"]])
-        utility_corpus = mc.require_clone(entry)
     if source := job.get("utility_steps"):  # #10497: the JCL's leading utility steps, ahead of the case's own
         src = utility_corpus / source[len(CORPUS_PREFIX) :]
         if not src.is_file():

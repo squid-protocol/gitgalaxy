@@ -14,6 +14,7 @@
       "jcl_elsewhere": [
         "scripts/compile_batch.jcl.template"
       ],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [
         "ACCTFILE",
@@ -109,6 +110,7 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
       "operating_keys": {},
@@ -126,6 +128,9 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {
+        "etc/install/base/installjcl/DFH$SIP1.jcl": "CICS system initialization table overrides (SIT parameters such as APPLID=, GRPLIST=, START=): keyword=value lines with sequence numbers, read by a CICS region's SYSIN, not a job stream"
+      },
       "jcl_ext_without_jcl": [
         "etc/install/base/installjcl/DFH$SIP1.jcl"
       ],
@@ -151,6 +156,7 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [
         "GENADB2",
@@ -177,6 +183,7 @@
         "WaziDeploy/zDeploy/deployment-configuration/templates/cics_csd_dfhcsdup.jcl.j2",
         "WaziDeploy/zDeploy/deployment-configuration/templates/jcl_expert_validation.jcl.j2"
       ],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
       "operating_keys": {},
@@ -194,6 +201,9 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/LINKPARM.jcl": "one linkage-editor control statement (INCLUDE SYSLIB(DSNCLI)), 24 bytes: input to a link step that another member runs, so it is neither a job nor a step fragment"
+      },
       "jcl_ext_without_jcl": [
         "HCAZ_Source/IBMUSER.ZMOBILE.JCL/LINKPARM.jcl"
       ],
@@ -219,6 +229,7 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
       "operating_keys": {},

@@ -959,11 +959,9 @@
    "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
    "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).subtract(BigDecimal.valueOf(f133_MQGMO_WAIT));",
    "verdict": "harness-gap",
-   "reason": "lost SYNCPOINT: only a faulted SYNCPOINT shows it, and with no RESP the COBOL stub continues while the Java port abends, so every mutant reads port-differs on that input",
+   "reason": "dropping MQGMO_WAIT (the sum minus the option instead of plus): the MQ stub reads the WAIT bit only to refuse a WaitInterval of -1 or below on an empty queue (ggmq.c MQGET) and ends an empty wait at once with 2033, so with the constant interval 5000 the oracle cannot tell a wait from no wait. A real queue manager waits 5 s: the proof does not compare it. The SYNCPOINT fault input (syncpoint-invreq) does not reach this line differently",
    "tried": [
-    "found-then-get-fails",
-    "found-then-notfound-with-ids",
-    "short-request-reply-put-fails"
+    "syncpoint-invreq"
    ]
   },
   {

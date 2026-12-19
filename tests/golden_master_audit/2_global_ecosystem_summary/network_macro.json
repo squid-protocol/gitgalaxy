@@ -4,10 +4,10 @@
     "network_macro"
   ],
   "value": {
-    "articulation_points": 291,
+    "articulation_points": 290,
     "assortativity": -0.0624,
-    "avg_path_length": 2.2503,
-    "cyclic_density": 0.0493,
-    "modularity": 0.8981
+    "avg_path_length": 2.2471,
+    "cyclic_density": 0.0495,
+    "modularity": 0.8986
   }
 }

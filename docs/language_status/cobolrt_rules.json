@@ -578,8 +578,17 @@
     "frames",
     "lastLength",
     "withAlternates",
+    "withSequentialRewrite",
     "alternateClash",
-    "keyed"
+    "keyed",
+    "ksdsLengths",
+    "ksdsKey",
+    "seedKsdsLength",
+    "ksdsLength",
+    "forgetKsdsLengths",
+    "withVarying",
+    "lengthOf",
+    "afterRead"
    ]
   },
   {

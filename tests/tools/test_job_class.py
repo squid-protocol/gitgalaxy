@@ -205,3 +205,18 @@ def test_the_settled_carddemo_unclassified_jobs_are_named(estate):
     assert "CEMT SET FIL" in by["OPENF"].reason and "wait step" in by["WAIT"].reason
     assert by["PDF"].reason.startswith("loads or moves data: TXT2PDF REXX")
     assert "TXT2PDF" in by["PDF"].steps[0].runs
+
+
+def test_every_jcl_extension_file_without_jcl_in_the_record_is_settled_with_a_reason():
+    """#11321: a `.jcl` file with no `//` statement is named and explained, never left as a bare count."""
+    for estate, rec in jc.load().items():
+        listed = rec["jcl_ext_without_jcl"]
+        assert set(rec["jcl_ext_settled"]) == set(listed), estate
+        assert all(len(r) > 40 for r in rec["jcl_ext_settled"].values()), (estate, listed)
+    assert set(jc.JCL_EXT_NOT_JCL) <= set(jc.load())
+
+
+def test_settled_files_table_has_no_entry_the_record_does_not_list():
+    rec = jc.load()
+    for estate, files in jc.JCL_EXT_NOT_JCL.items():
+        assert set(files) <= set(rec[estate]["jcl_ext_without_jcl"]), estate

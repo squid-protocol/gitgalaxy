@@ -113,7 +113,10 @@ def command(
     if verb == "SYNCPOINT":
         ec._check_spec("SYNCPOINT", opts, (verb,))
         mode = "MOVE 'ROLLBACK' TO GG-FLAGS" if "ROLLBACK" in opts else "MOVE SPACES TO GG-FLAGS"
-        return [mode] + ec._call("GGCSYNC", []) + ec._resp(opts, False, labels)
+        # IBM lists INVREQ for SYNCPOINT, and a planned one (X71) reaches the program: with no RESP / NOHANDLE the default
+        # action is an abend (or a HANDLE CONDITION label), as the det port does (#11193); can_fail=False let the oracle
+        # run on past it
+        return [mode] + ec._call("GGCSYNC", []) + ec._resp(opts, True, labels)
     if verb == "INQUIRE" and "PROGRAM" in opts:  # #4023 follow-up: is the program installed (COMEN01C's option check)
         ec._check_spec("INQUIRE PROGRAM", opts, (verb,), lambda bad: ["INQUIRE PROGRAM"])
         if not opts["PROGRAM"]:

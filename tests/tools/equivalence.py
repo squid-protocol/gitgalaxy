@@ -175,8 +175,33 @@ def _keyed_fd(name: str, reclen: int, keys: list[dict[str, Any]]) -> tuple[list[
     return sel, fd
 
 
-def cobol_loader(name: str, reclen: int, keys: list[dict[str, Any]]) -> str:
-    """Loads fixed-length records (file IN) into an indexed file keyed like the program's."""
+def _varying_fd(
+    name: str, reclen: int, keys: list[dict[str, Any]], bounds: tuple[int, int]
+) -> tuple[list[str], list[str]]:
+    """#11410: `_keyed_fd` for a variable-length KSDS: the indexed FD is RECORD VARYING `bounds` DEPENDING ON LEN-V."""
+    sel, fd = _keyed_fd(name, reclen, keys)
+    fd[0] = f"FD  {name}-F RECORD VARYING FROM {bounds[0]} TO {bounds[1]} DEPENDING ON LEN-V."
+    return sel, fd
+
+
+def cobol_loader(name: str, reclen: int, keys: list[dict[str, Any]], varying: tuple[int, int] | None = None) -> str:
+    """Loads fixed-length records (file IN) into an indexed file keyed like the program's. `varying` (#11410): the
+    records are variable-length (framed as `_varseq_input` frames them) and the indexed FD is RECORD VARYING FROM
+    min TO max: a case may state a wider range than the program's FD to load a record the program's FD calls
+    outside its bounds."""
+    if varying is not None:
+        sel, fd = _varying_fd(name, reclen, keys, varying)
+        return _cbl([
+            "IDENTIFICATION DIVISION.", f"PROGRAM-ID. LD{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+            "FILE-CONTROL.", "    SELECT IN-F ASSIGN TO INFILE ORGANIZATION IS SEQUENTIAL.", *sel,
+            "DATA DIVISION.", "FILE SECTION.", f"FD  IN-F RECORD VARYING FROM 1 TO {reclen} DEPENDING ON LEN-V.",
+            f"01  IN-R PIC X({reclen}).", *fd,
+            "WORKING-STORAGE SECTION.", "01  EOF PIC X VALUE 'N'.", "01  LEN-V PIC 9(4) VALUE 0.",
+            "PROCEDURE DIVISION.", f"    OPEN INPUT IN-F OUTPUT {name}-F",
+            "    PERFORM UNTIL EOF = 'Y'", "        READ IN-F AT END MOVE 'Y' TO EOF",
+            f"        NOT AT END WRITE {name}-R FROM IN-R", "          INVALID KEY DISPLAY 'DUPLICATE ' IN-R(1:20)",
+            "          END-WRITE", "        END-READ", "    END-PERFORM", f"    CLOSE IN-F {name}-F", "    STOP RUN.",
+        ])  # fmt: skip
     sel, fd = _keyed_fd(name, reclen, keys)
     return _cbl([
         "IDENTIFICATION DIVISION.", f"PROGRAM-ID. LD{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
@@ -186,12 +211,27 @@ def cobol_loader(name: str, reclen: int, keys: list[dict[str, Any]]) -> str:
         "PROCEDURE DIVISION.", f"    OPEN INPUT IN-F OUTPUT {name}-F",
         "    PERFORM UNTIL EOF = 'Y'", "        READ IN-F AT END MOVE 'Y' TO EOF",
         f"        NOT AT END WRITE {name}-R FROM IN-R", "          INVALID KEY DISPLAY 'DUPLICATE ' IN-R(1:40)",
-        "          END-WRITE", "        END-READ", "    END-PERFORM", f"    CLOSE IN-F {name}-F", "    STOP RUN.",
+        "          END-WRITE", "        END-READ", "    END-PERFORM",
+        f"    CLOSE IN-F {name}-F", "    STOP RUN.",
     ])  # fmt: skip
 
 
-def cobol_unloader(name: str, reclen: int, keys: list[dict[str, Any]]) -> str:
-    """Unloads an indexed file, in primary-key order, to fixed-length records (file OUT)."""
+def cobol_unloader(name: str, reclen: int, keys: list[dict[str, Any]], varying: tuple[int, int] | None = None) -> str:
+    """Unloads an indexed file, in primary-key order, to fixed-length records (file OUT). `varying` (#11410): to
+    variable-length records, each framed at the length the READ reported (`split_varseq` reads them back)."""
+    if varying is not None:
+        sel, fd = _varying_fd(name, reclen, keys, varying)
+        return _cbl([
+            "IDENTIFICATION DIVISION.", f"PROGRAM-ID. UL{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+            "FILE-CONTROL.", "    SELECT OUT-F ASSIGN TO OUTFILE ORGANIZATION IS SEQUENTIAL.", *sel,
+            "DATA DIVISION.", "FILE SECTION.", f"FD  OUT-F RECORD VARYING FROM 1 TO {reclen} DEPENDING ON LEN-V.",
+            f"01  OUT-R PIC X({reclen}).", *fd,
+            "WORKING-STORAGE SECTION.", "01  EOF PIC X VALUE 'N'.", "01  LEN-V PIC 9(4) VALUE 0.",
+            "PROCEDURE DIVISION.", f"    OPEN INPUT {name}-F OUTPUT OUT-F",
+            "    PERFORM UNTIL EOF = 'Y'", f"        READ {name}-F NEXT AT END MOVE 'Y' TO EOF",
+            f"        NOT AT END WRITE OUT-R FROM {name}-R", "        END-READ", "    END-PERFORM",
+            f"    CLOSE {name}-F OUT-F", "    STOP RUN.",
+        ])  # fmt: skip
     sel, fd = _keyed_fd(name, reclen, keys)
     return _cbl([
         "IDENTIFICATION DIVISION.", f"PROGRAM-ID. UL{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
@@ -203,6 +243,16 @@ def cobol_unloader(name: str, reclen: int, keys: list[dict[str, Any]]) -> str:
         f"        NOT AT END WRITE OUT-R FROM {name}-R", "        END-READ", "    END-PERFORM",
         f"    CLOSE {name}-F OUT-F", "    STOP RUN.",
     ])  # fmt: skip
+
+
+def _varying_bounds(spec: dict[str, Any]) -> tuple[int, int] | None:
+    """#11410: the RECORD VARYING bounds a variable-length indexed dataset is loaded and unloaded under: its
+    `varying` {min, max} (a case may state a wider range than the program's FD, to hold a record that FD calls
+    out of bounds); None for a fixed-length one."""
+    if spec.get("record_format") != "V":
+        return None
+    v = spec["varying"]
+    return (v["min"], v["max"])
 
 
 def cobol_driver(program: str, parm: str | None) -> str:
@@ -369,8 +419,9 @@ def run_cobol(
         elif "input" in spec:
             (work / f"{dd}.in").write_bytes(_fixed(_input_path(case, corpus, spec["input"]), spec["reclen"], enc))
         if spec.get("organization") == "indexed":
-            (src / f"LD{dd}.cbl").write_text(cobol_loader(dd, spec["reclen"], spec["keys"]), encoding="ascii")
-            (src / f"UL{dd}.cbl").write_text(cobol_unloader(dd, spec["reclen"], spec["keys"]), encoding="ascii")
+            vb = _varying_bounds(spec)  # #11410: a variable-length KSDS
+            (src / f"LD{dd}.cbl").write_text(cobol_loader(dd, spec["reclen"], spec["keys"], vb), encoding="ascii")
+            (src / f"UL{dd}.cbl").write_text(cobol_unloader(dd, spec["reclen"], spec["keys"], vb), encoding="ascii")
             if not _reuse_shared_binary(shared, work, f"ld{dd}"):
                 script.append(f"cobc -x {flags} -o ld{dd} src/LD{dd}.cbl")
             if not _reuse_shared_binary(shared, work, f"ul{dd}"):
@@ -402,7 +453,7 @@ def run_cobol(
         (src / "EQDRIVER.cbl").write_text(cobol_driver(case["program"], run_parm(case, fault)), encoding="ascii")
     for stub in ("ggabend.c", "ggfault.c", "ggdisplay.c"):
         shutil.copy(FAULTS_DIR / stub, src / stub)
-    mq = case.get("mq")
+    mq = equivalence_mq.state(case, fault or {})  # #11412: a fault run may state its own queues / planned MQI faults
     if mq or equivalence_mq.MQ_CALL.search(source):  # #11412 (W11): a batch step's MQI calls, ggmq.c's queue manager
         if not mq or mq.get("mode") != "batch":
             raise RuntimeError(
@@ -465,6 +516,8 @@ def run_cobol(
         sqlenv += "GGDLI_FAULTS=/work/dli.faults GGDLI_FAULTS_LOG=/work/FAULTS "
     sqlenv += le_out_size.env(program)  # #5003: the output item's size, which the LE date models cannot see
     sqlenv += f"GGMVS_STEP='{case['mvs_step']}' " if case.get("mvs_step") is not None else ""
+    sqlenv += "GGC_MVSWAIT_OUT=/work/mvswait.out "  # #11193: the wait value MVSWAIT was called with (le/mvswait.c)
+    (work / "mvswait.out").unlink(missing_ok=True)
     if db2:  # #4173: each statement the step runs traced; a fault run's SQL faults, those that fire logged
         # #4507: and what Db2 answered each one (equivalence_db2.cobol_outcomes)
         sqlenv += "GGSQL_TRACE=/work/sqltrace.txt GGSQL_OUTCOMES=/work/sqlout.txt GGSQL_FAULTS_LOG=/work/FAULTS "
@@ -508,6 +561,8 @@ def run_cobol(
     if mq:  # #11412 (W11): the queues the step left (ggmq.c's exit dump), as BatchMq writes them
         f = work / "mq" / "mq.out"
         outs["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""
+    if (work / "mvswait.out").is_file():  # #11193: a CALL 'MVSWAIT' records its argument, as Mvswait.java does
+        outs["MVSWAIT"] = (work / "mvswait.out").read_bytes()
     outs["SYSOUT"] = (work / "stdout.txt").read_bytes() if (work / "stdout.txt").is_file() else b""  # #4056
     if db2 and db2.get("compare_sql"):  # #4507: what Db2 answered the step's statements
         outs["SQL"] = (work / "sqlout.txt").read_bytes() if (work / "sqlout.txt").is_file() else b""
@@ -710,6 +765,12 @@ def enumerated_batch_sql_faults(cobol_work: Path, table: str) -> list[dict[str, 
     return out
 
 
+def fault_mq_cfg(case: dict[str, Any], fault: dict[str, Any]) -> str:
+    """#11412: the mq.cfg a batch MQ fault run gives the port (the COBOL side writes the same text), '' when it has none."""
+    st = equivalence_mq.state(case, fault) if case.get("mq") else None
+    return equivalence_mq.cfg(st, "ascii") if st else ""
+
+
 def fault_dli_dir(work: Path, fault: dict[str, Any]) -> str:
     """#6967: the directory the fault's COBOL run staged its own IMS databases in, for the Java run to read; "" when the
     fault states no `ims_seed` (it reads the case's)."""
@@ -816,6 +877,15 @@ def compare_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes], jav
             run["outputs"][f"IMS {name}"] = d
             if d["diffs"]:
                 why.append(f"IMS {name}: {d['equal']}/{d['records']} segments equal")
+        mv = (cobol.get("MVSWAIT", b""), java.get("MVSWAIT", b""))  # #11193: the wait value each side's MVSWAIT got
+        if mv[0] != mv[1]:
+            run["outputs"]["MVSWAIT"] = {
+                "cobol": mv[0].decode("ascii", "replace"),
+                "java": mv[1].decode("ascii", "replace"),
+            }
+            why.append(
+                f"MVSWAIT: COBOL {mv[0].decode('ascii', 'replace').strip()!r}, Java {mv[1].decode('ascii', 'replace').strip()!r}"
+            )
         # #4507: what Db2 answered each side's statements (not a run with planned SQL faults: those are compared as
         # fired faults)
         if (case.get("db2") or {}).get("compare_sql") and not (fault or {}).get("sql_plan"):
@@ -1055,7 +1125,7 @@ def main() -> int:
         with equivalence_common.phase("java_runs"):  # #5882: the build, then every run (environments, faults, entries)
             runs = ej.run_java_environments(case, corpus, work / "java", work / "cobol", envs,
                                             port=not args.generated_only, port_dir=args.port,
-                                            faults=tuple((f["name"], fault_plan(f), "\n".join(f.get("sql_plan", [])), run_parm(case, f) if f.get("parm") is not None else "", f["sysin"] if f.get("sysin") is not None else "", fault_dli_dir(work, f))
+                                            faults=tuple((f["name"], fault_plan(f), "\n".join(f.get("sql_plan", [])), run_parm(case, f) if f.get("parm") is not None else "", f["sysin"] if f.get("sysin") is not None else "", fault_dli_dir(work, f), fault_mq_cfg(case, f))
                                                          for f in faults),
                                             stop=differs if args.first_difference else None,
                                             entries=tuple(entries), one_jvm=args.one_jvm)  # fmt: skip

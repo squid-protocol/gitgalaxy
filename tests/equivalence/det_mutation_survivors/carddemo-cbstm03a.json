@@ -60,6 +60,210 @@
    ]
   },
   {
+   "id": "43a0ac08be",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of FD-STMTFILE-REC (CBSTM03A.CBL FD): every STMT-FILE WRITE is preceded by a whole-record MOVE ... TO FD-STMTFILE-REC in the port, so the image byte is overwritten before any write reads it.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "b3dc45008a",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of FD-HTMLFILE-REC: every HTML-FILE WRITE follows a whole-record MOVE or the STRING after MOVE SPACES TO FD-HTMLFILE-REC, so the image byte is never read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "21d94e05de",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDAwMDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDAwMDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Initial-image bytes 0 and 300 of TRNX-RECORD: both MOVE WS-M03B-FLDT TO TRNX-RECORD sites (after the RC check) precede every field read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "51816bd196",
+   "op": "LIT",
+   "line": 73,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image bytes 0 and 300 of TRNX-RECORD: both MOVE WS-M03B-FLDT TO TRNX-RECORD sites (after the RC check) precede every field read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "f3539f4148",
+   "op": "LIT",
+   "line": 75,
+   "before": "\"ICAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of CARD-XREF-RECORD: its fields are first read after the whole-record MOVE WS-M03B-FLDT TO CARD-XREF-RECORD that follows the RC check, so the image byte is overwritten first.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "d17ce072f7",
+   "op": "LIT",
+   "line": 77,
+   "before": "\"MDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwICAgICAgICAgICAg\",",
+   "after": "\"XDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Initial-image bytes 0 and 300 of CUSTOMER-RECORD: whole-record MOVE WS-M03B-FLDT TO CUSTOMER-RECORD (after the RC check) precedes every field read, so the image is overwritten first.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "3aeef3a9fe",
+   "op": "LIT",
+   "line": 78,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image bytes 0 and 300 of CUSTOMER-RECORD: whole-record MOVE WS-M03B-FLDT TO CUSTOMER-RECORD (after the RC check) precedes every field read, so the image is overwritten first.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "30cf8219d4",
+   "op": "LIT",
+   "line": 80,
+   "before": "\"MDAwMDAwMDAwMDAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XDAwMDAwMDAwMDAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of ACCOUNT-RECORD: whole-record MOVE WS-M03B-FLDT TO ACCOUNT-RECORD precedes every field read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "c343dfc51d",
+   "op": "LIT",
+   "line": 82,
+   "before": "\"AAAAAAAAAAA=\"));",
+   "after": "\"XAAAAAAAAAA=\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of the COMP variables block is CR-CNT, lifted to a Java int; only CR-JMP (offset 4) and TR-JMP (offset 6) read the storage, so byte 0 is never read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "c3765b9181",
+   "op": "LIT",
+   "line": 84,
+   "before": "\"AAAAAAAM\"));",
+   "after": "\"XAAAAAAM\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of the COMP-3 variables block: the port defines no Field over this storage (items are lifted to Java locals), so the image byte is never read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "9d5657991a",
+   "op": "LIT",
+   "line": 86,
+   "before": "\"VFJOWEZJTEUwMDAwMDAwMDAweyAgICAgICAgICAgICAgICBO\"));",
+   "after": "\"XFJOWEZJTEUwMDAwMDAwMDAweyAgICAgICAgICAgICAgICBO\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of the miscellaneous WORKING-STORAGE block: the port keeps WS-FL-DD as a lifted Java String and defines no Field over this storage, so no image byte is ever read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "2acc4d64a9",
+   "op": "LIT",
+   "line": 88,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of WS-M03B-DD: MOVE of the DD name precedes every CALL, and CBSTM03B reads DD only inside a CALL.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
    "id": "7927fdd387",
    "op": "LIT",
    "line": 102,
@@ -7441,6 +7645,91 @@
    "reason": "image byte(s) 0..0 of s_WS_TRN_TBL_CNTR are filled by the entry paragraph before anything reads s_WS_TRN_TBL_CNTR (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "ba2fa181e3",
+   "op": "LIT",
+   "line": 678,
+   "before": "\"AAAAAAAAAAA=\"));",
+   "after": "\"XAAAAAAAAAA=\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of BUMP-TIOT (TIOT-INDEX, 8 bytes): MOVE TIOT-POINT TO TIOT-INDEX overwrites the whole group before its first use in the pointer advance.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "7c3fbb40e9",
+   "op": "LIT",
+   "line": 680,
+   "before": "\"AAAAAAAAAAA=\"));",
+   "after": "\"XAAAAAAAAAA=\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of ALIGN-PSA: no Field is defined over it and nothing reads it.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "30a02a06b2",
+   "op": "LIT",
+   "line": 682,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Initial-image bytes 0 and 300 of PSA-BLOCK: only the setAddress target and the TCB-POINT field at offset 536 are used, so neither byte is read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "42a4293418",
+   "op": "LIT",
+   "line": 683,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image bytes 0 and 300 of PSA-BLOCK: only the setAddress target and the TCB-POINT field at offset 536 are used, so neither byte is read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "3ce1adc964",
+   "op": "LIT",
+   "line": 685,
+   "before": "\"ICAgICAgICAgICAgAAAAAAAAAAA=\"));",
+   "after": "\"XCAgICAgICAgICAgAAAAAAAAAAA=\"));",
+   "verdict": "equivalent",
+   "reason": "Initial-image byte 0 of TCB-BLOCK: only TIOT-POINT at offset 12 is read, so byte 0 is never read.",
+   "tried": [
+    "full-width-acct",
+    "full-width-cust",
+    "full-width-estate",
+    "full-width-trnx-1",
+    "full-width-trnx-2",
+    "full-width-trnx-3"
    ]
   },
   {

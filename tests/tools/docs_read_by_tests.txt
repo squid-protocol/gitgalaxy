@@ -443,6 +443,7 @@ docs/language_status/estate4_burned_basenames.json	tests/tools/estate4_draw.py
 docs/language_status/estate4_candidates.json	tests/cobol_mainframe,tests/tools/equivalence_env.py,tests/tools/estate4_draw.py,tests/tools/estate_journey.py,tests/tools/progress_report.py
 docs/language_status/estate4_candidates.md	tests/tools/estate4_draw.py
 docs/language_status/estate4_candidates_requests.json	tests/cobol_mainframe,tests/tools/estate4_draw.py
+docs/language_status/estate4_dbb_mortgage.md	tests/cobol_mainframe
 docs/language_status/estate4_devdata_repos.json	tests/tools/estate4_draw.py
 docs/language_status/estate_*_candidates_counts_partial.json	tests/tools/estate4_draw.py
 docs/language_status/estate_batch_candidates.json	tests/tools/estate4_draw.py
@@ -463,6 +464,7 @@ docs/language_status/evidence_report/	tests/tools/estate_intake.py,tests/tools/e
 docs/language_status/evidence_report/README.md	tests/tools/test_generated_branch.py
 docs/language_status/evidence_report/est/report.json	tests/tools/test_generated_readers.py
 docs/language_status/evidence_report/estate	tests/tools/test_generated_branch.py
+docs/language_status/evidence_report/estate-crucible/report.json	tests/tools/progress_report.py
 docs/language_status/evidence_report/new/report.json	tests/tools/test_generated_readers.py
 docs/language_status/fact_ownership.md	tests/tools/test_progress_report.py
 docs/language_status/forged_utility_refusals.md	tests/tools/forged_utility_refusals.py
@@ -497,6 +499,7 @@ docs/language_status/register/Q4.md	tests/cobol_mainframe
 docs/language_status/register/Q5.md	tests/cobol_mainframe
 docs/language_status/register/X17.md	tests/cobol_mainframe
 docs/language_status/register/X18.md	tests/cobol_mainframe
+docs/language_status/register/X47.md	tests/cobol_mainframe
 docs/language_status/register/X54.md	tests/cobol_mainframe
 docs/language_status/register/X55.md	tests/core_engine
 docs/language_status/register/X56.md	gitgalaxy
@@ -592,7 +595,7 @@ estate4_burned_basenames.json	tests/tools/estate4_draw.py
 estate4_candidates.json	tests/cobol_mainframe,tests/tools/equivalence_env.py,tests/tools/estate4_draw.py,tests/tools/estate_journey.py,tests/tools/progress_report.py
 estate4_candidates.md	tests/tools/estate4_draw.py
 estate4_candidates_requests.json	tests/cobol_mainframe,tests/tools/estate4_draw.py
-estate4_dbb_mortgage.md	tests/tools/test_status_page_snapshots.py
+estate4_dbb_mortgage.md	tests/cobol_mainframe,tests/tools/test_status_page_snapshots.py
 estate4_devdata_repos.json	tests/tools/estate4_draw.py
 estate_batch_candidates.json	tests/tools/estate4_draw.py
 estate_batch_candidates_requests.json	tests/tools/estate4_draw.py

@@ -2,14 +2,14 @@
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "counts": {
-        "build": 14,
+        "build": 17,
         "jcl_elsewhere": 1,
         "jcl_ext_without_jcl": 0,
         "jcl_fragments": 0,
         "jobs": 55,
         "mixed": 6,
-        "operating": 37,
-        "unclassified": 4
+        "operating": 38,
+        "unclassified": 0
       },
       "jcl_elsewhere": [
         "scripts/compile_batch.jcl.template"
@@ -50,6 +50,7 @@
         "TRANFILE",
         "TRANREPT",
         "TRANTYPE",
+        "TXT2PDF1",
         "UNLDGSAM",
         "UNLDPADB",
         "XREFFILE"
@@ -89,32 +90,12 @@
         "app/jcl/TRANFILE.jcl#0": "TRANFILE",
         "app/jcl/TRANREPT.jcl#0": "TRANREPT",
         "app/jcl/TRANTYPE.jcl#0": "TRANTYPE",
+        "app/jcl/TXT2PDF1.JCL#0": "TXT2PDF1",
         "app/jcl/XREFFILE.jcl#0": "XREFFILE",
         "samples/jcl/REPRTEST.jcl#0": "REPRTEST",
         "samples/jcl/SORTTEST.jcl#0": "SORTTEST"
       },
-      "unclassified": [
-        {
-          "file": "app/jcl/CLOSEFIL.jcl",
-          "job": "CLOSEFIL",
-          "reason": "only neutral steps: operator display"
-        },
-        {
-          "file": "app/jcl/OPENFIL.jcl",
-          "job": "OPENFIL",
-          "reason": "only neutral steps: operator display"
-        },
-        {
-          "file": "app/jcl/TXT2PDF1.JCL",
-          "job": "TXT2PDF1",
-          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
-        },
-        {
-          "file": "app/jcl/WAITSTEP.jcl",
-          "job": "WAITSTEP",
-          "reason": "only neutral steps: wait"
-        }
-      ]
+      "unclassified": []
     },
     "cics-async-api-credit-card-application-example": {
       "counts": {

@@ -48,6 +48,30 @@ public final class BatchMq {
         active = null;
     }
 
+    /** The equivalence harness's queue dump (register W11): at the JVM's end, the step's unit of work is committed and the
+     *  queues it leaves are written to `out` as the oracle's ggmq.c writes mq.out ("Q name", then "M md-hex data-hex"). */
+    private static void dumpAtExit(String out) {
+        if (out.isEmpty()) {
+            return;
+        }
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            Map<String, List<String>> left = end();
+            if (left == null) {
+                return;
+            }
+            StringBuilder text = new StringBuilder();
+            left.forEach((queue, messages) -> {
+                text.append("Q ").append(queue).append('\n');
+                messages.forEach(m -> text.append("M ").append(m.toUpperCase()).append('\n'));
+            });
+            try {
+                java.nio.file.Files.writeString(Path.of(out), text.toString());
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }));
+    }
+
     private static QueueManager qm(String call) {
         if (active == null) {
             String cfg = System.getProperty("gitgalaxy.mq.cfg", "");
@@ -56,6 +80,7 @@ public final class BatchMq {
                 String time = System.getProperty("gitgalaxy.mq.time", "00000000");
                 try {
                     attach(Path.of(cfg), NOOP_SINK, date, time);
+                    dumpAtExit(System.getProperty("gitgalaxy.mq.out", ""));
                 } catch (IOException e) {
                     throw new UncheckedIOException(e);
                 }

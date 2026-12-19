@@ -275,10 +275,10 @@ language-crucible v1.9.0 (49 matched files).
 
 What differs:
 
-- **Ada `class_start` recall 0.462 (6 of 13)** is a miss, traced to `languages/ada.py` `class_start`: the pattern needs `type NAME is`
-  and cannot see a discriminant part, so `type Root (<>) is tagged private;` and `type State (Name_Len : Natural) is new Dependency (Name_Len) with record`
-  are not counted. The 7 missed declarations are all of that shape. Not fixed in this slice (an engine change moves the Ada golden).
-  The engine also has no reading for `interface` types; the crucible has none.
+- **Ada `class_start` was recall 0.462 (6 of 13), now 1.0 (13 of 13, precision 1.0)**: the rule needed `type NAME is` and could not see a discriminant part,
+  so `type Root (<>) is tagged private;` and `type State (Name_Len : Natural) is new Dependency (Name_Len) with record` were not counted.
+  Fixed in `languages/ada.py` `class_start` (#11125): one bounded discriminant group after the type name and after the parent name, and the
+  `interface` forms (`is [limited|task|protected|synchronized] interface`, `new A and B with`), which the oracle reads and the crucible does not hold.
 - Stated absences, no oracle: **HCL, CSS, Dockerfile, Makefile and Batch** have a `class_start` or `func_start` rule but their grammar
   nodes declare no type or function (a block, a selector, a build stage, a rule target, a label). Groovy and Scheme are stated above.
 

@@ -624,6 +624,34 @@
    ]
   },
   {
+   "id": "94e06c0be0",
+   "op": "AOR",
+   "line": 147,
+   "before": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base + 0, 8, false), CS);",
+   "after": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base - 0, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "`base - 0` equals `base + 0`: adding or subtracting zero leaves the storage offset unchanged",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "c0aa4950fe",
    "op": "LIT",
    "line": 147,
@@ -729,6 +757,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "3d83fbcf88",
+   "op": "AOR",
+   "line": 156,
+   "before": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base + 0, 8, false), CS));",
+   "after": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base - 0, 8, false), CS));",
+   "verdict": "equivalent",
+   "reason": "`base - 0` equals `base + 0`: adding or subtracting zero leaves the storage offset unchanged",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -2856,6 +2912,34 @@
    ]
   },
   {
+   "id": "305d085f7d",
+   "op": "NEG",
+   "line": 332,
+   "before": "} else if (true) {",
+   "after": "} else if (!(true)) {",
+   "verdict": "equivalent",
+   "reason": "The `else if (true)` arm (WHEN OTHER of EVALUATE LK-M03B-DD) holds only GO TO 9999-GOBACK; skipping the arm falls to the `return 1` after the EVALUATE, the same 9999-GOBACK paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "ce681be20e",
    "op": "LIT",
    "line": 332,
@@ -2889,6 +2973,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "9e27ed89c9",
+   "op": "NEG",
+   "line": 334,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return 1` after the EVALUATE, the 9999-GOBACK paragraph the disabled GO TO 9999-GOBACK names",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -3132,6 +3244,34 @@
    ]
   },
   {
+   "id": "8416951e85",
+   "op": "NEG",
+   "line": 354,
+   "before": "if (true) return GOTO | 3;",
+   "after": "if (!(true)) return GOTO | 3;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "cc1c1b430b",
    "op": "LIT",
    "line": 354,
@@ -3264,6 +3404,34 @@
    ]
   },
   {
+   "id": "0d7e3f9375",
+   "op": "NEG",
+   "line": 365,
+   "before": "if (true) return GOTO | 3;",
+   "after": "if (!(true)) return GOTO | 3;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "814101261e",
    "op": "LIT",
    "line": 365,
@@ -3357,6 +3525,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "38b16b0b9a",
+   "op": "NEG",
+   "line": 373,
+   "before": "if (true) return GOTO | 3;",
+   "after": "if (!(true)) return GOTO | 3;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -3672,6 +3868,34 @@
    ]
   },
   {
+   "id": "408dfafe31",
+   "op": "NEG",
+   "line": 399,
+   "before": "if (true) return GOTO | 6;",
+   "after": "if (!(true)) return GOTO | 6;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "9dbf17130d",
    "op": "LIT",
    "line": 399,
@@ -3804,6 +4028,34 @@
    ]
   },
   {
+   "id": "d0a1b7fe2d",
+   "op": "NEG",
+   "line": 410,
+   "before": "if (true) return GOTO | 6;",
+   "after": "if (!(true)) return GOTO | 6;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "fc6ed1ef7e",
    "op": "LIT",
    "line": 410,
@@ -3897,6 +4149,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "bbc6fe9c77",
+   "op": "NEG",
+   "line": 418,
+   "before": "if (true) return GOTO | 6;",
+   "after": "if (!(true)) return GOTO | 6;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -4212,6 +4492,34 @@
    ]
   },
   {
+   "id": "09f545e3bc",
+   "op": "NEG",
+   "line": 444,
+   "before": "if (true) return GOTO | 9;",
+   "after": "if (!(true)) return GOTO | 9;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "41a104fc88",
    "op": "LIT",
    "line": 444,
@@ -4368,6 +4676,34 @@
    ]
   },
   {
+   "id": "16adfae76c",
+   "op": "NEG",
+   "line": 457,
+   "before": "if (true) return GOTO | 9;",
+   "after": "if (!(true)) return GOTO | 9;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "e9fdc1e1ea",
    "op": "LIT",
    "line": 457,
@@ -4461,6 +4797,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "397a88ca0b",
+   "op": "NEG",
+   "line": 465,
+   "before": "if (true) return GOTO | 9;",
+   "after": "if (!(true)) return GOTO | 9;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -4776,6 +5140,34 @@
    ]
   },
   {
+   "id": "194231920b",
+   "op": "NEG",
+   "line": 491,
+   "before": "if (true) return GOTO | 12;",
+   "after": "if (!(true)) return GOTO | 12;",
+   "verdict": "equivalent",
+   "reason": "Falls through past the other LK-M03B-OPER tests to the paragraph's closing `return N`, the paragraph the GO TO names: the 88-levels O/R/K/C test one PIC X(1) field, the branch body moves only to the file status, FD record and LK-M03B-FLDT and never alters OPER, so no later IF in the paragraph can be true",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "59890305e3",
    "op": "LIT",
    "line": 491,
@@ -4944,6 +5336,34 @@
    ]
   },
   {
+   "id": "d6eee52988",
+   "op": "NEG",
+   "line": 504,
+   "before": "if (true) return GOTO | 12;",
+   "after": "if (!(true)) return GOTO | 12;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
    "id": "57d0c3b910",
    "op": "LIT",
    "line": 505,
@@ -5037,6 +5457,34 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "ed1075dbe9",
+   "op": "NEG",
+   "line": 512,
+   "before": "if (true) return GOTO | 12;",
+   "after": "if (!(true)) return GOTO | 12;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -6993,6 +7441,62 @@
    "reason": "f150_HTML_BSIC_LN is read only through MOVEs into items of at most 100 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5411262ff5",
+   "op": "AOR",
+   "line": 852,
+   "before": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base + 0, 8, false), CS);",
+   "after": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base - 0, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "`base - 0` equals `base + 0`: adding or subtracting zero leaves the storage offset unchanged",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "86ab14ab38",
+   "op": "AOR",
+   "line": 861,
+   "before": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base + 0, 8, false), CS));",
+   "after": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base - 0, 8, false), CS));",
+   "verdict": "equivalent",
+   "reason": "`base - 0` equals `base + 0`: adding or subtracting zero leaves the storage offset unchanged",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
    ]
   },
   {
@@ -13020,6 +13524,26 @@
    ]
   },
   {
+   "id": "bcd5b395b0",
+   "op": "CON",
+   "line": 1225,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 0, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 0, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "11d7f395e8",
    "op": "CON",
    "line": 1226,
@@ -13080,6 +13604,26 @@
    ]
   },
   {
+   "id": "f747909b53",
+   "op": "CON",
+   "line": 1226,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 2, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 2, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "6ac7c8676f",
    "op": "CON",
    "line": 1227,
@@ -13101,6 +13645,26 @@
    "reason": "bytes 4..79 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "8ba6eba5b3",
+   "op": "CON",
+   "line": 1227,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 4, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 4, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -13188,6 +13752,26 @@
    ]
   },
   {
+   "id": "4ec2051d5c",
+   "op": "CON",
+   "line": 1228,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 6, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 6, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "a98411881d",
    "op": "CON",
    "line": 1228,
@@ -13209,6 +13793,26 @@
    "reason": "bytes 8..82 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "385226a19e",
+   "op": "CON",
+   "line": 1229,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 8, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 8, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -13320,6 +13924,26 @@
    ]
   },
   {
+   "id": "c590f2274f",
+   "op": "CON",
+   "line": 1230,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 10, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 10, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "0c7a3f861b",
    "op": "CON",
    "line": 1231,
@@ -13341,6 +13965,26 @@
    "reason": "bytes 12..86 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "91f66cf638",
+   "op": "CON",
+   "line": 1231,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 12, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 12, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -13416,6 +14060,26 @@
    ]
   },
   {
+   "id": "ab132c3ade",
+   "op": "CON",
+   "line": 1232,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 14, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 14, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "c3b6729b03",
    "op": "CON",
    "line": 1232,
@@ -13437,6 +14101,26 @@
    "reason": "bytes 14..89 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "3913222a81",
+   "op": "CON",
+   "line": 1233,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 16, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 16, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -13512,6 +14196,26 @@
    ]
   },
   {
+   "id": "34981504b9",
+   "op": "CON",
+   "line": 1234,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 18, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 18, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "4c6c4f016a",
    "op": "CON",
    "line": 1234,
@@ -13584,6 +14288,26 @@
    ]
   },
   {
+   "id": "71e1b99e7b",
+   "op": "CON",
+   "line": 1235,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 20, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 20, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "7344382e7f",
    "op": "CON",
    "line": 1235,
@@ -13629,6 +14353,26 @@
    "reason": "bytes 22..96 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "78bff19d27",
+   "op": "CON",
+   "line": 1236,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 22, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 22, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -13689,6 +14433,26 @@
    "reason": "bytes 24..27 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "39c2e8883e",
+   "op": "CON",
+   "line": 1237,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 24, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 24, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -13788,6 +14552,26 @@
    ]
   },
   {
+   "id": "8658f35550",
+   "op": "CON",
+   "line": 1238,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 26, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 26, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "f9841d005a",
    "op": "DEL",
    "line": 1238,
@@ -13809,6 +14593,26 @@
    "reason": "bytes 28..30 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "5c1e117b74",
+   "op": "CON",
+   "line": 1239,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 28, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 28, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -13848,6 +14652,26 @@
    ]
   },
   {
+   "id": "3cba2d6640",
+   "op": "CON",
+   "line": 1240,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 30, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 30, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "d11cc67725",
    "op": "CON",
    "line": 1240,
@@ -13884,6 +14708,26 @@
    ]
   },
   {
+   "id": "e8c93a4dce",
+   "op": "CON",
+   "line": 1241,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 32, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 32, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "947405ba89",
    "op": "CON",
    "line": 1242,
@@ -13905,6 +14749,26 @@
    "reason": "bytes 34..37 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "cffd963554",
+   "op": "CON",
+   "line": 1242,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 34, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 34, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -13932,6 +14796,26 @@
    ]
   },
   {
+   "id": "df55e8f3c3",
+   "op": "CON",
+   "line": 1243,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 36, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 36, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "3255070ce7",
    "op": "CON",
    "line": 1244,
@@ -13956,6 +14840,26 @@
    ]
   },
   {
+   "id": "bbfdef2200",
+   "op": "CON",
+   "line": 1244,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 38, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 38, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "1783ff9664",
    "op": "CON",
    "line": 1245,
@@ -13977,6 +14881,46 @@
    "reason": "bytes 40..43 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "9548fd0cd6",
+   "op": "CON",
+   "line": 1245,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 40, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 40, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "9bc6f1cc9e",
+   "op": "CON",
+   "line": 1246,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 42, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 42, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -14013,6 +14957,26 @@
    "reason": "bytes 44..46 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "c8256c75df",
+   "op": "CON",
+   "line": 1247,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 44, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 44, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -14064,6 +15028,46 @@
    ]
   },
   {
+   "id": "f404982d99",
+   "op": "CON",
+   "line": 1248,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 46, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 46, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "3948dbe475",
+   "op": "CON",
+   "line": 1249,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 48, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 48, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "7760b164f9",
    "op": "CON",
    "line": 1249,
@@ -14100,6 +15104,26 @@
    ]
   },
   {
+   "id": "c49e11fc5b",
+   "op": "CON",
+   "line": 1250,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 50, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 50, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "eb12b82bd8",
    "op": "CON",
    "line": 1250,
@@ -14109,6 +15133,26 @@
    "reason": "bytes 50..53 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "20788bb0b9",
+   "op": "CON",
+   "line": 1251,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 52, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 52, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -14160,6 +15204,26 @@
    ]
   },
   {
+   "id": "a5c141cb43",
+   "op": "CON",
+   "line": 1252,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 54, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 54, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "82a8f80c16",
    "op": "CON",
    "line": 1253,
@@ -14181,6 +15245,46 @@
    "reason": "bytes 56..58 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "d6ec71e343",
+   "op": "CON",
+   "line": 1253,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 56, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 56, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "2394432c69",
+   "op": "CON",
+   "line": 1254,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 58, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 58, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -14220,6 +15324,26 @@
    ]
   },
   {
+   "id": "6b92f71e96",
+   "op": "CON",
+   "line": 1255,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 60, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 60, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "e44bd71539",
    "op": "CON",
    "line": 1255,
@@ -14241,6 +15365,26 @@
    "reason": "bytes 62..65 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "a95629d532",
+   "op": "CON",
+   "line": 1256,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 62, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 62, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -14280,6 +15424,26 @@
    ]
   },
   {
+   "id": "cbffd10920",
+   "op": "CON",
+   "line": 1257,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 64, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 64, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "46a206381a",
    "op": "CON",
    "line": 1258,
@@ -14289,6 +15453,26 @@
    "reason": "bytes 66..68 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "95935dd5f6",
+   "op": "CON",
+   "line": 1258,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 66, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 66, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -14316,6 +15500,26 @@
    ]
   },
   {
+   "id": "4f12908656",
+   "op": "CON",
+   "line": 1259,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 68, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 68, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "541fe46a31",
    "op": "CON",
    "line": 1259,
@@ -14325,6 +15529,26 @@
    "reason": "bytes 68..70 of s_WS_TRN_TBL_CNTR already hold the fill byte 0x00 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "0a90b9bb73",
+   "op": "CON",
+   "line": 1260,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 70, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 70, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -14352,6 +15576,386 @@
    ]
   },
   {
+   "id": "d63347265b",
+   "op": "CON",
+   "line": 1261,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 72, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 72, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "2a128f73a5",
+   "op": "CON",
+   "line": 1262,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 74, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 74, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "e58cdd7ec2",
+   "op": "CON",
+   "line": 1263,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 76, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 76, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "29f6788e8e",
+   "op": "CON",
+   "line": 1264,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 78, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 78, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "2c797ff6b9",
+   "op": "CON",
+   "line": 1265,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 80, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 80, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "0c0364fa68",
+   "op": "CON",
+   "line": 1266,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 82, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 82, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "9b264ab58f",
+   "op": "CON",
+   "line": 1267,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 84, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 84, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "88732da2ae",
+   "op": "CON",
+   "line": 1268,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 86, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 86, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "9358747578",
+   "op": "CON",
+   "line": 1269,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 88, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 88, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "2668942c6f",
+   "op": "CON",
+   "line": 1270,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 90, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 90, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "454021c6ba",
+   "op": "CON",
+   "line": 1271,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 92, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 92, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "2898fbe5ac",
+   "op": "CON",
+   "line": 1272,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 94, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 94, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "ff283727fe",
+   "op": "CON",
+   "line": 1273,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 96, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 96, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "86bdfe7988",
+   "op": "CON",
+   "line": 1274,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 98, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 98, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "e127afe197",
+   "op": "CON",
+   "line": 1275,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 100, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f158_WS_TRN_TBL_CNTR.storage(), f158_WS_TRN_TBL_CNTR.offset() + 100, 4, 1, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "geometry of one field of INITIALIZE WS-TRN-TBL-CNTR (COBOL line 294, run once before 0000-START): every WS-TRCT(n) the program reads is for n <= CR-CNT, and each of those is stored first (MOVE TR-CNT TO WS-TRCT at 8500-READTRNX-READ when the card changes and at 8599-EXIT for the last card, unconditionally), so which bytes the INITIALIZE zeroes is never observed for a subscript in range (51 cards, 10 transactions per card; beyond that IBM leaves the subscript undefined)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "228ccffa4a",
+   "op": "NEG",
+   "line": 1305,
+   "before": "} else if (true) {",
+   "after": "} else if (!(true)) {",
+   "verdict": "unreachable",
+   "reason": "the WHEN OTHER arm of 0000-START's EVALUATE WS-FL-DD (GO TO 9999-GOBACK) and the fall-through after it: WS-FL-DD is VALUE 'TRNXFILE' and is moved only the literals 'READTRNX', 'CUSTFILE', 'ACCTFILE' and 'XREFFILE' (COBOL lines 760, 779, 797, 851), each matched by an earlier WHEN, so no input reaches OTHER (read, open and close faults on all four datasets and 2 data trials tried, all survived)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "5c80409130",
+   "op": "NEG",
+   "line": 1307,
+   "before": "if (true) return GOTO | 3;",
+   "after": "if (!(true)) return GOTO | 3;",
+   "verdict": "unreachable",
+   "reason": "the WHEN OTHER arm of 0000-START's EVALUATE WS-FL-DD (GO TO 9999-GOBACK) and the fall-through after it: WS-FL-DD is VALUE 'TRNXFILE' and is moved only the literals 'READTRNX', 'CUSTFILE', 'ACCTFILE' and 'XREFFILE' (COBOL lines 760, 779, 797, 851), each matched by an earlier WHEN, so no input reaches OTHER (read, open and close faults on all four datasets and 2 data trials tried, all survived)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "f7a008e5a3",
+   "op": "CON",
+   "line": 1307,
+   "before": "if (true) return GOTO | 3;",
+   "after": "if (true) return GOTO | 4;",
+   "verdict": "unreachable",
+   "reason": "the WHEN OTHER arm of 0000-START's EVALUATE WS-FL-DD (GO TO 9999-GOBACK) and the fall-through after it: WS-FL-DD is VALUE 'TRNXFILE' and is moved only the literals 'READTRNX', 'CUSTFILE', 'ACCTFILE' and 'XREFFILE' (COBOL lines 760, 779, 797, 851), each matched by an earlier WHEN, so no input reaches OTHER (read, open and close faults on all four datasets and 2 data trials tried, all survived)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "0ba02d97a9",
+   "op": "CON",
+   "line": 1309,
+   "before": "return 2;",
+   "after": "return 3;",
+   "verdict": "unreachable",
+   "reason": "the WHEN OTHER arm of 0000-START's EVALUATE WS-FL-DD (GO TO 9999-GOBACK) and the fall-through after it: WS-FL-DD is VALUE 'TRNXFILE' and is moved only the literals 'READTRNX', 'CUSTFILE', 'ACCTFILE' and 'XREFFILE' (COBOL lines 760, 779, 797, 851), each matched by an earlier WHEN, so no input reaches OTHER (read, open and close faults on all four datasets and 2 data trials tried, all survived)",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
    "id": "7764149110",
    "op": "CON",
    "line": 1355,
@@ -14361,6 +15965,66 @@
    "reason": "line 1355 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "7ceb64b502",
+   "op": "CON",
+   "line": 1385,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "6cd742a5e6",
+   "op": "CON",
+   "line": 1424,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "c7cf15519e",
+   "op": "CON",
+   "line": 1463,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   },
   {
@@ -18351,6 +20015,318 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "5576c130fd",
+   "op": "ROR",
+   "line": 2138,
+   "before": "if (alt14 < 0) throw new Hole(\"GO TO with no operand reached before any ALTER\");",
+   "after": "if (alt14 <= 0) throw new Hole(\"GO TO with no operand reached before any ALTER\");",
+   "verdict": "equivalent",
+   "reason": "alt14 starts at 15 and is only ever assigned 15..18 in 0000-START, so it is never 0 and `alt14 <= 0` is false exactly when `alt14 < 0` is",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "1ed666e9f6",
+   "op": "CON",
+   "line": 2165,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "22e4b06845",
+   "op": "CON",
+   "line": 2185,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "c219ae08ef",
+   "op": "CON",
+   "line": 2225,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "7f2d56c8f0",
+   "op": "NEG",
+   "line": 2230,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the paragraph the GO TO 0000-START would reach: the paragraph just set WS-FL-DD to the file whose open paragraph follows it, 0000-START ALTERs 8100-FILE-OPEN to that paragraph and GO TO 8100-FILE-OPEN (alt14, read only in p14, set in p1 before each use) goes there, so the next paragraph runs either way with no other state changed",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "29fc38faaf",
+   "op": "CON",
+   "line": 2257,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "9f6fd86725",
+   "op": "NEG",
+   "line": 2262,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the paragraph the GO TO 0000-START would reach: the paragraph just set WS-FL-DD to the file whose open paragraph follows it, 0000-START ALTERs 8100-FILE-OPEN to that paragraph and GO TO 8100-FILE-OPEN (alt14, read only in p14, set in p1 before each use) goes there, so the next paragraph runs either way with no other state changed",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "fe47c8d385",
+   "op": "CON",
+   "line": 2289,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "3bac89326f",
+   "op": "NEG",
+   "line": 2340,
+   "before": "if (true) return GOTO | 20;",
+   "after": "if (!(true)) return GOTO | 20;",
+   "verdict": "equivalent",
+   "reason": "Falls through to the `return N` that names the same paragraph as the disabled GO TO N (the end of the IF/ELSE chain or the paragraph), so control reaches the same paragraph (8500-READTRNX-READ, RC='10' branch: the remaining ELSE IF arms are skipped and the paragraph ends with return 20, the 8599-EXIT index)",
+   "tried": [
+    "parm-1",
+    "parm-8",
+    "parm-9",
+    "parm-empty",
+    "trnx-bulk-0",
+    "trnx-bulk-1",
+    "trnx-bulk-2",
+    "trnx-bulk-3",
+    "trnx-bulk-4",
+    "trnx-bulk-5",
+    "trnx-bulk-6",
+    "trnx-bulk-7",
+    "trnx-card1-more",
+    "trnx-card2-more",
+    "trnx-max-desc",
+    "trnx-neg-amt",
+    "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "6932336a17",
+   "op": "CON",
+   "line": 2347,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "d8ae705136",
+   "op": "CON",
+   "line": 2386,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "e12efb5b8e",
+   "op": "CON",
+   "line": 2414,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "bd92574c10",
+   "op": "CON",
+   "line": 2442,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
+   ]
+  },
+  {
+   "id": "de20258ede",
+   "op": "CON",
+   "line": 2470,
+   "before": "perform(25, 25);",
+   "after": "perform(25, 26);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM's last paragraph: p25 (9999-ABEND-PROGRAM) DISPLAYs and CALLs CEE3ABD, which throws CobolAbend and never returns, so the PERFORM range end (25 or 26) is never consulted; the abend is reached by the XREFFILE / CUSTFILE / ACCTFILE / TRNXFILE read-fault scenarios already in the case and by 10 new fault and data trials, none separating the mutant",
+   "tried": [
+    "acctfile-read-23",
+    "acctfile-read2",
+    "custfile-read-23",
+    "custfile-read2",
+    "trnx-read-3rd",
+    "xref-new-card",
+    "xreffile-read-23",
+    "xreffile-read-2nd",
+    "xreffile-read2"
    ]
   }
  ]

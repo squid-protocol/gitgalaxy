@@ -55,3 +55,26 @@ def test_the_first_time_run_is_recorded_once_with_scan_and_translate():
     assert run["scan"]["horrors"] == run["scan"]["pass"] + len(run["scan"]["fail"])
     t = run["translate"]
     assert t["programs"] == t["whole"] + t["holes"] + t["refused"]
+
+
+# #11410 (Open World L1-L4, cap L4): the det sweep's committed ledger for each AIXA program that has a case. A program
+# whose paragraph or net-branch coverage drops below the bar, or whose case is dropped, fails here.
+REPO = HERE.parent.parent
+LADDER_CASES = ("est-aixa-aixaesd",)
+
+
+def test_the_alternate_index_archipelago_cases_hold_l3_and_l4_in_the_det_sweep_ledger():
+    for case in LADDER_CASES:
+        ledger = json.loads(
+            (REPO / "tests" / "equivalence" / "det_sweep_coverage" / f"{case}.json").read_text(encoding="utf-8")
+        )
+        paragraphs, branches = ledger["paragraphs"], ledger["branches"]
+        assert paragraphs["live"] > 0 and paragraphs["covered"] == paragraphs["live"], (case, paragraphs)
+        assert branches["covered"] == branches["total"], (case, branches)
+
+
+def test_the_alternate_index_archipelago_cases_carry_no_det_mutation_ledger():
+    # The level apps are capped at L4: no L5 work (mainframe-evidence-policy.md rule 2, #11407).
+    mutation = REPO / "tests" / "equivalence" / "det_mutation_survivors"
+    stray = sorted(p.name for p in mutation.glob("*aixa*")) if mutation.is_dir() else []
+    assert stray == []

@@ -245,6 +245,42 @@ def cobol_unloader(name: str, reclen: int, keys: list[dict[str, Any]], varying: 
     ])  # fmt: skip
 
 
+def cobol_relative_loader(name: str, reclen: int) -> str:
+    """#11410: loads slot-prefixed records (a four-digit slot number, then the record: file IN) into a relative file
+    (ORGANIZATION RELATIVE), each at its slot."""
+    return _cbl([
+        "IDENTIFICATION DIVISION.", f"PROGRAM-ID. LD{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+        "FILE-CONTROL.", "    SELECT IN-F ASSIGN TO INFILE ORGANIZATION IS SEQUENTIAL.",
+        f"    SELECT {name}-F ASSIGN TO {name}", "        ORGANIZATION IS RELATIVE", "        ACCESS MODE IS RANDOM",
+        "        RELATIVE KEY IS WS-SLOT.",
+        "DATA DIVISION.", "FILE SECTION.", "FD  IN-F.", "01  IN-R.", "    05 IN-SLOT PIC 9(4).",
+        f"    05 IN-REC PIC X({reclen}).", f"FD  {name}-F.", f"01  {name}-R PIC X({reclen}).",
+        "WORKING-STORAGE SECTION.", "01  EOF PIC X VALUE 'N'.", "01  WS-SLOT PIC 9(4) VALUE 0.",
+        "PROCEDURE DIVISION.", f"    OPEN INPUT IN-F OUTPUT {name}-F",
+        "    PERFORM UNTIL EOF = 'Y'", "        READ IN-F AT END MOVE 'Y' TO EOF",
+        "        NOT AT END MOVE IN-SLOT TO WS-SLOT", f"          WRITE {name}-R FROM IN-REC",
+        "            INVALID KEY DISPLAY 'DUPLICATE ' IN-SLOT", "          END-WRITE", "        END-READ",
+        "    END-PERFORM", f"    CLOSE IN-F {name}-F", "    STOP RUN.",
+    ])  # fmt: skip
+
+
+def cobol_relative_unloader(name: str, reclen: int) -> str:
+    """#11410: unloads a relative file, in slot order, to slot-prefixed records (file OUT)."""
+    return _cbl([
+        "IDENTIFICATION DIVISION.", f"PROGRAM-ID. UL{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+        "FILE-CONTROL.", "    SELECT OUT-F ASSIGN TO OUTFILE ORGANIZATION IS SEQUENTIAL.",
+        f"    SELECT {name}-F ASSIGN TO {name}", "        ORGANIZATION IS RELATIVE", "        ACCESS MODE IS SEQUENTIAL",
+        "        RELATIVE KEY IS WS-SLOT.",
+        "DATA DIVISION.", "FILE SECTION.", "FD  OUT-F.", "01  OUT-R.", "    05 OUT-SLOT PIC 9(4).",
+        f"    05 OUT-REC PIC X({reclen}).", f"FD  {name}-F.", f"01  {name}-R PIC X({reclen}).",
+        "WORKING-STORAGE SECTION.", "01  EOF PIC X VALUE 'N'.", "01  WS-SLOT PIC 9(4) VALUE 0.",
+        "PROCEDURE DIVISION.", f"    OPEN INPUT {name}-F OUTPUT OUT-F",
+        "    PERFORM UNTIL EOF = 'Y'", f"        READ {name}-F NEXT AT END MOVE 'Y' TO EOF",
+        "        NOT AT END MOVE WS-SLOT TO OUT-SLOT", f"          MOVE {name}-R TO OUT-REC", "          WRITE OUT-R",
+        "        END-READ", "    END-PERFORM", f"    CLOSE {name}-F OUT-F", "    STOP RUN.",
+    ])  # fmt: skip
+
+
 def _varying_bounds(spec: dict[str, Any]) -> tuple[int, int] | None:
     """#11410: the RECORD VARYING bounds a variable-length indexed dataset is loaded and unloaded under: its
     `varying` {min, max} (a case may state a wider range than the program's FD, to hold a record that FD calls
@@ -417,8 +453,17 @@ def run_cobol(
         elif "input" in spec and spec.get("record_format") == "V":  # #11410: framed records, none padded
             (work / f"{dd}.in").write_bytes(_varseq_input(_input_path(case, corpus, spec["input"]), enc))
         elif "input" in spec:
-            (work / f"{dd}.in").write_bytes(_fixed(_input_path(case, corpus, spec["input"]), spec["reclen"], enc))
-        if spec.get("organization") == "indexed":
+            # #11410: a relative dataset's lines are a four-digit slot number then the record
+            width = spec["reclen"] + (4 if spec.get("organization") == "relative" else 0)
+            (work / f"{dd}.in").write_bytes(_fixed(_input_path(case, corpus, spec["input"]), width, enc))
+        if spec.get("organization") == "relative":
+            (src / f"LD{dd}.cbl").write_text(cobol_relative_loader(dd, spec["reclen"]), encoding="ascii")
+            (src / f"UL{dd}.cbl").write_text(cobol_relative_unloader(dd, spec["reclen"]), encoding="ascii")
+            script.append(f"cobc -x {flags} -o ld{dd} src/LD{dd}.cbl")
+            script.append(f"cobc -x {flags} -o ul{dd} src/UL{dd}.cbl")
+            if "input" in spec:
+                script.append(f"INFILE=/work/{dd}.in {dd}=/work/{dd}.idx ./ld{dd}")
+        elif spec.get("organization") == "indexed":
             vb = _varying_bounds(spec)  # #11410: a variable-length KSDS
             (src / f"LD{dd}.cbl").write_text(cobol_loader(dd, spec["reclen"], spec["keys"], vb), encoding="ascii")
             (src / f"UL{dd}.cbl").write_text(cobol_unloader(dd, spec["reclen"], spec["keys"], vb), encoding="ascii")
@@ -531,7 +576,7 @@ def run_cobol(
                   f"{sqlenv}./program {'< /work/SYSIN.in ' if sysin is not None else ''}> /work/stdout.txt 2>&1; echo $? > /work/RETURN-CODE; set -e")  # fmt: skip
     # after an abend (or an OPEN a fault refused) an output may not exist: unloaded if it does
     for dd, spec in case["datasets"].items():
-        if spec.get("compare") and spec.get("organization") == "indexed":
+        if spec.get("compare") and spec.get("organization") in ("indexed", "relative"):
             script.append(f"[ ! -e /work/{dd}.idx ] || {dd}=/work/{dd}.idx OUTFILE=/work/{dd}.out ./ul{dd} || true")
         elif spec.get("compare"):
             script.append(f"[ ! -e /work/{dd}.idx ] || cp /work/{dd}.idx /work/{dd}.out")
@@ -863,11 +908,16 @@ def compare_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes], jav
             # were compared before only as "bytes outside the layout"); a file's record is compared whole, every
             # occurrence, whatever an OCCURS DEPENDING ON count says: the bytes are the file's
             fields = layout_fields(corpus, spec["copybook"], spec.get("record"), occurrences=True)
-            d = diff_records(left, right, spec["reclen"], fields, case.get("code_page", "cp037"),
+            reclen = spec["reclen"]
+            if spec.get("organization") == "relative":  # #11410: each record is its four-digit slot, then the record
+                fields = [{"name": "RELATIVE-SLOT", "offset": 0, "bytes": 4, "pic": "9(4)", "usage": None,
+                           "sign_separate": False}] + [{**f, "offset": f["offset"] + 4} for f in fields]  # fmt: skip
+                reclen += 4
+            d = diff_records(left, right, reclen, fields, case.get("code_page", "cp037"),
                              data_encoding(case),
                              oracle_comp5_reversed="comp5_byte_order" in declared_differences(case))  # fmt: skip
-            if d["layout_bytes"] != spec["reclen"]:  # #3820: the copybook's layout does not fill the record
-                print(f"{case['program']} {dd}: layout is {d['layout_bytes']} bytes, reclen {spec['reclen']}")
+            if d["layout_bytes"] != reclen:  # #3820: the copybook's layout does not fill the record
+                print(f"{case['program']} {dd}: layout is {d['layout_bytes']} bytes, reclen {reclen}")
             run["outputs"][dd] = d
             if d["equal"] != d["records"] or d["diffs"]:
                 why.append(f"{dd}: {d['equal']}/{d['records']} records equal")

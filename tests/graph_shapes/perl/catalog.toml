@@ -290,10 +290,8 @@ id = "CALL-PL-011"
 kind = "call"
 title = "a module-level call"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.pl:<module> -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nhelper();\n"
 
@@ -444,10 +442,8 @@ id = "CALL-PL-025"
 kind = "call"
 title = "a call with no parentheses outside a sub"
 shape = "call:name+no-parens"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.pl:<module> -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nhelper 1, 2;\n"
 
@@ -456,10 +452,8 @@ id = "CALL-PL-026"
 kind = "call"
 title = "a call with no parentheses whose arguments run over several lines"
 shape = "call:name+multiline+no-parens"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.pl:<module> -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nhelper 1,\n    2,\n    3;\n"
 
@@ -468,10 +462,8 @@ id = "CALL-PL-027"
 kind = "call"
 title = "a call with parentheses whose arguments run over several lines"
 shape = "call:name+multiline"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.pl:<module> -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nhelper(1,\n    2,\n    3);\n"
 
@@ -480,10 +472,8 @@ id = "CALL-PL-028"
 kind = "call"
 title = "a call with the ampersand sigil outside a sub"
 shape = "call:amp"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.pl:<module> -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\n&helper(1);\n"
 
@@ -502,10 +492,8 @@ id = "CALL-PL-030"
 kind = "call"
 title = "a call with parentheses inside an anonymous sub at file level"
 shape = "call:name+in-closure"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.pl:<module> -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nmy $f = sub {\n    helper(1);\n};\n"
 
@@ -514,10 +502,18 @@ id = "CALL-PL-031"
 kind = "call"
 title = "a class method call outside a sub"
 shape = "call:class-method"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.pl:<module> -> lib/Helper.pm:help"]
-observed = []
 [case.files]
 "main.pl" = "use Helper;\nHelper->help(1);\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-032"
+kind = "call"
+title = "file-level declarations, a forward declaration and the data section run nothing (decoy: name)"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "package Foo;\nuse strict;\nuse POSIX qw(floor);\nour @ISA = ('Base');\nmy %h = (helper => 1);\nsub helper { return 1; }\nsub later;\n1;\n__END__\nhelper();\n"

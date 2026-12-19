@@ -3236,39 +3236,39 @@
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": 0.0,
-      "perl/ack3_tests/file-permission.t": 5.006
+      "perl/ack3_tests/file-permission.t": 5.988
     },
     "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": 6.338,
+      "perl/bugzilla/Auth.pm": 6.352,
       "perl/bugzilla/Bug.pm": 7.444,
-      "perl/bugzilla/CGI.pm": 5.885,
-      "perl/bugzilla/DB.pm": 5.467,
+      "perl/bugzilla/CGI.pm": 5.83,
+      "perl/bugzilla/DB.pm": 5.49,
       "perl/bugzilla/Requirements.pm": 6.543
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 7.604,
+      "perl/exiftool/ExifTool.pm": 7.6,
       "perl/exiftool/META.json": 1.346,
       "perl/exiftool/Makefile.PL": 2.265,
       "perl/exiftool/README": 0.0,
-      "perl/exiftool/RandomAccess.pm": 7.778,
-      "perl/exiftool/exiftool": 7.887
+      "perl/exiftool/RandomAccess.pm": 7.928,
+      "perl/exiftool/exiftool": 7.871
     },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": 6.443,
+      "perl/mojo/IOLoop.pm": 6.32,
       "perl/mojo/Makefile.PL": 3.787,
-      "perl/mojo/Promise.pm": 6.486,
-      "perl/mojo/Template.pm": 8.756,
-      "perl/mojo/WebSocket.pm": 7.143
+      "perl/mojo/Promise.pm": 6.235,
+      "perl/mojo/Template.pm": 8.652,
+      "perl/mojo/WebSocket.pm": 7.234
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 6.088,
+      "perl/spamassassin/AsyncLoop.pm": 6.056,
       "perl/spamassassin/Bayes.pm": 3.872,
-      "perl/spamassassin/HTML.pm": 7.638,
-      "perl/spamassassin/Makefile.PL": 6.885,
+      "perl/spamassassin/HTML.pm": 7.621,
+      "perl/spamassassin/Makefile.PL": 6.886,
       "perl/spamassassin/Message.pm": 6.711,
       "perl/spamassassin/Parser.pm": 5.968,
-      "perl/spamassassin/PerMsgStatus.pm": 7.486,
-      "perl/spamassassin/SpamAssassin.pm": 5.951
+      "perl/spamassassin/PerMsgStatus.pm": 7.479,
+      "perl/spamassassin/SpamAssassin.pm": 5.941
     },
     "php": {
       "php/SOURCES.md": 0.0

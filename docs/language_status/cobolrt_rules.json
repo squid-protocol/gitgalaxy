@@ -3819,12 +3819,33 @@
    "title": "CEEMGET: a case-1 condition token's message is written as a stand-in (facility, number, severity letter, our words; IBM's text is not shipped), blank-padded to 80, msg_ptr 0, CEE000; other tokens, a later segment, numbers above 9999 and widths refused by name",
    "methods": [
     "le/Ceecond.java:mget",
+    "le/Ceecond.java:standIn",
     "le/Ceecond.java:facility"
    ],
    "site": "le/Ceecond.java:mget",
    "ibm": {
     "doc": "le-pr",
     "section": "CEEMGET--Get a message"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-LE-MESSAGE-DISPATCH",
+   "family": "LE",
+   "title": "CEEMSG: a case-1 condition token's message (the CEEMGET stand-in text; IBM's text is not shipped) is written as one line to message file 2 (the default message file, standard output), CEE000; other tokens, a message file other than 2, numbers above 9999 and widths refused by name",
+   "methods": [
+    "le/Ceecond.java:msg",
+    "le/Ceecond.java:standIn"
+   ],
+   "site": "le/Ceecond.java:msg",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEEMSG--Get, format, and dispatch a message"
    },
    "options": [],
    "register": [

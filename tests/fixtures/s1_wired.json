@@ -266,10 +266,10 @@
         "jobs": 29,
         "not_measured": 0,
         "tested": 29,
-        "no_hole": 2,
+        "no_hole": 3,
         "holes_by_kind": {
           "build": 21,
-          "db2-sql": 3,
+          "db2-sql": 2,
           "utility": 3
         },
         "flow_matches": 29,
@@ -277,7 +277,7 @@
           "modelled_tests": 5,
           "modelled_no_tests": 24
         },
-        "wired_both": 2
+        "wired_both": 3
       },
       "census_jobs": [
         "<CMASAPPL>",
@@ -300,10 +300,12 @@
       ],
       "wired_jobs": [
         "EYUWREP",
+        "GENADB2",
         "GENAVSAM"
       ],
       "wired_keys": [
         "base/cntl/adef121.jcl#0",
+        "base/cntl/db2cre.jcl#0",
         "base/cntl/defwrep.jcl#0"
       ]
     },

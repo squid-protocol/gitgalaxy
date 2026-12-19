@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.source_text import read_source
+
 REPO = Path(__file__).resolve().parents[2]
 CORPORA = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", REPO / ".mainframe_corpora"))
 SRC = CORPORA / "dbb-mortgage-application" / "zBuilder" / "MortgageApplication" / "cobol"
@@ -23,7 +25,7 @@ CALL_RE = re.compile(r"\bCALL\s+('[^']*'|\"[^\"]*\"|[A-Za-z][A-Za-z0-9-]*)", re.
 
 
 def _code(path: Path) -> str:
-    lines = path.read_text(errors="replace").splitlines()
+    lines = read_source(path).text.splitlines()
     return "\n".join(ln[6:72] for ln in lines if len(ln) > 6 and ln[6] not in "*/")
 
 

@@ -1,5 +1,5 @@
 {
- "commit": "3c1bc6b39",
+ "commit": "2d1b58ef8",
  "components": {
   "capabilities": {
    "groups": [
@@ -184,7 +184,7 @@
      "done": null,
      "found": "",
      "group": "Data and messaging",
-     "have": "keyed read, write and browse, in 21 equivalence cases",
+     "have": "keyed read, write and browse, in 22 equivalence cases",
      "name": "VSAM KSDS",
      "note": "",
      "of": null,
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-19T20:54:25Z",
+  "as_of": "2026-12-19T21:04:57Z",
   "core": {
    "closed": 290,
    "open": 21,

@@ -32,7 +32,7 @@ METHOD_CALLS_FREE = {
     # ObjC / ObjC++ (.mm): a method is reached by a message send, so a bare `f(` is the C function
     "objective-c": (
         "a.mm",
-        "int f(int a) {\n    return a;\n}\n@implementation S\n- (int)f:(int)a {\n    return f(a);\n}\n@end\n",
+        "int f(int a) {\n    return a;\n}\n@interface S\n@end\n@implementation S\n- (int)f:(int)a {\n    return f(a);\n}\n@end\n",
     ),
 }
 
@@ -166,6 +166,8 @@ def test_objc_message_send_or_missing_free_target_stays_recursion(code):
 
 
 def test_objc_class_method_bare_call_reaches_the_free_function():
-    code = "int f(void) {\n    return 1;\n}\n@implementation S\n+ (int)f {\n    return f();\n}\n@end\n"
+    code = (
+        "int f(void) {\n    return 1;\n}\n@interface S\n@end\n@implementation S\n+ (int)f {\n    return f();\n}\n@end\n"
+    )
     _, edges = _scan("objective-c", "a.mm", code)
     assert [(s, d) for s, d, _, _ in edges] == [("f", "f")]

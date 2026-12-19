@@ -543,8 +543,8 @@ def linked_programs(case: dict[str, Any], corpus: Path, project: Path, sources: 
                 files.setdefault(f.relative_to(other).as_posix(), f)
             origins[prog] = f"committed model port ({proving[0].name})"
             continue
-        dirs = [corpus / d for d in case.get("copy_dirs", ["app/cpy"])]
-        dirs += [corpus / d for d in (case.get("db2") or {}).get("include_dirs", [])]
+        dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", ["app/cpy"])]
+        dirs += [common.copy_dir(corpus, d) for d in (case.get("db2") or {}).get("include_dirs", [])]
         # #4047: on --reuse the project's file is the earlier run's translation, not the stub: translate the kept stub
         kept = project.parent / GENERATED_KEEP / rel
         stub = (kept if kept.is_file() else project / "src/main/java" / PKG_DIR / rel).read_text(encoding="utf-8")

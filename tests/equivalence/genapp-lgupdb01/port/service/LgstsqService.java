@@ -1,17 +1,25 @@
 // gitgalaxy-det-port: COBOL LGSTSQ (lgstsq.cbl), translated by rule, statement for statement
 package com.gitgalaxy.modernized.service;
 
-import com.gitgalaxy.modernized.cobolrt.standalone.CobolAbend;
-import com.gitgalaxy.modernized.cobolrt.standalone.Sysout;
+import com.gitgalaxy.modernized.batch.CobolAbend;
+import com.gitgalaxy.modernized.batch.CobolFiles;
+import com.gitgalaxy.modernized.batch.DatasetResolver;
+import com.gitgalaxy.modernized.batch.Dd;
+import com.gitgalaxy.modernized.batch.MainframeClock;
+import com.gitgalaxy.modernized.batch.Sysout;
+import com.gitgalaxy.modernized.cobolrt.batch.DetFiles;
 import com.gitgalaxy.modernized.cobolrt.Cobol;
 import com.gitgalaxy.modernized.cobolrt.Field;
 import com.gitgalaxy.modernized.cobolrt.Figurative;
+import com.gitgalaxy.modernized.cobolrt.CobolProfile;
 import com.gitgalaxy.modernized.cobolrt.Funcs;
+import com.gitgalaxy.modernized.cobolrt.DetProgram;
 import com.gitgalaxy.modernized.cobolrt.Hole;
 import com.gitgalaxy.modernized.cobolrt.Storage;
 import com.gitgalaxy.modernized.entity.vsam.CobolRecords;
 import com.gitgalaxy.modernized.cics.CicsTask;
 import com.gitgalaxy.modernized.cobolrt.cics.DetCics;
+import com.gitgalaxy.modernized.cobolrt.cics.CommareaBinding;
 import com.gitgalaxy.modernized.dto.screen.*;
 import com.gitgalaxy.modernized.dto.contract.*;
 import com.gitgalaxy.modernized.entity.vsam.*;
@@ -22,16 +30,20 @@ import java.util.Base64;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
+// (C) Copyright IBM Corp. 2011, 2020                             *
+// By default queue name of GENAERRS is used if                   *
+//  parm Q=nnnn is passed then Queue name GENAnnnn is used        *
 /**
  * LGSTSQ: a deterministic port (gitgalaxy/tools/cobol_to_java/det). Storage is the program's own bytes;
  * each statement is the runtime's (cobolrt) rule for it; untranslated statements throw Hole.
  * Statements: 26, translated 26, holes 0.
  */
 @Service
-public class LgstsqService {
+public class LgstsqService extends DetProgram {
 
     private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());
-    private static final int GOTO = 1 << 20;
+    public static final String COBOLRT_VERSION = "0.1.0";
+    public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, "IBM037", CobolProfile.ZonedataMode.PFD);
     private static final BigDecimal D5 = new BigDecimal("5");
     private static final BigDecimal D7 = new BigDecimal("7");
 
@@ -179,6 +191,7 @@ public class LgstsqService {
     private final Field f15_WRITE_MSG_REST = Field.alphanumeric(s_WRITE_MSG, 12, 83, false);
     private final Field f17_STSQ_NAME = Field.alphanumeric(s_STSQ, 0, 8, false);
     private final Field f20_STSQ_EXT = Field.alphanumeric(s_STSQ, 4, 4, false);
+    // Delete policy commarea description
     private final Field f24_COMMA_DATA = Field.alphanumeric(s_DFHCOMMAREA, 0, 90, false);
     private final Field f26_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);
     private final Field f27_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);
@@ -203,58 +216,23 @@ public class LgstsqService {
     private Runnable caBack = () -> { };
 
     /** The program ends because of an abend: a LINKed program's COMMAREA writes stay its caller's. */
-    private Goback abended() {
-        if (task.level() > 1) {
-            caBack.run();
-        }
-        return new Goback();
-    }
+    private Goback abended() { return DetCics.abended(task, caBack, Goback::new); }
 
-    @SuppressWarnings("unchecked")
-    private <E> DetCics.Store<E> store(String name) {
-        throw new Hole("CICS file " + name + ": the program names no file the generated project stores");
-    }
+    private <E> DetCics.Store<E> store(String name) { return DetCics.noStore(task, name, CS); }
 
     private static final java.util.Map<String, Integer> PARAGRAPHS = java.util.Map.ofEntries(
             java.util.Map.entry("A-EXIT", 1),
             java.util.Map.entry("MAINLINE", 0)
     );
 
-    private static int paragraph(String name) {
-        Integer i = PARAGRAPHS.get(name);
-        if (i == null) {
-            throw new IllegalStateException("no paragraph " + name);
-        }
-        return i;
-    }
+    private static int paragraph(String name) { return DetCics.paragraph(PARAGRAPHS, name); }
 
     /** A condition the command did not return in RESP: its HANDLE CONDITION label, or -1 (go on) when IGNOREd
      *  (#4414); else CICS's default action -- -1 for one whose default is to ignore it (#4413: EOC); else the
      *  ERROR label (#4502: IBM, HANDLE CONDITION: "if the default action for such a condition terminates the
      *  task abnormally, and the condition ERROR has been specified, the action for ERROR is taken"); else an
      *  abend, to this program's HANDLE ABEND exit or ending the task. */
-    private int condition(String cond) {
-        Integer h = handlers.get(cond);
-        if (h != null) {
-            return h;
-        }
-        if (DetCics.ignoredByDefault(cond)) {
-            return -1;
-        }
-        Integer error = handlers.get("ERROR");
-        if (error != null) {
-            return error;
-        }
-        String label = task.abendOnCondition(cond);
-        if (label == null) {
-            throw abended();
-        }
-        return paragraph(label);
-    }
-
-    private static int cx(CicsTask task, int whole) {
-        return task.eibcalen() == null ? whole : task.eibcalen();
-    }
+    private int condition(String cond) { return DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended); }
 
     private void in_LgstsqDfhcommarea(LgstsqDfhcommarea d, Storage s, int base) {
         if (d == null) {
@@ -273,17 +251,15 @@ public class LgstsqService {
         return d;
     }
 
-    /** #4270 (X23): DFHCOMMAREA's whole record again, with what the task left in its EIBCALEN bytes. */
-    private void caWhole(byte[] whole) {
-        if (s_DFHCOMMAREA.bytes != whole) {
-            System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);
-            s_DFHCOMMAREA.bytes = whole;
-        }
-    }
 
+    private final DatasetResolver datasets;
+    private final CobolFiles files;
+    private final MainframeClock clock;
 
-
-    public LgstsqService() {
+    public LgstsqService(DatasetResolver datasets, CobolFiles files, MainframeClock clock) {
+        this.datasets = datasets;
+        this.files = files;
+        this.clock = clock;
     }
 
     /** WORKING-STORAGE (and every storage) as its VALUE clauses set it: each entry point starts from here. */
@@ -306,7 +282,7 @@ public class LgstsqService {
      *  initial storage; RETURN-CODE. */
     public int runProgram() {
         initialState();
-        performDepth = 0;
+        resetPerform();
         try {
             perform(0, 1);
         } catch (Goback g) {
@@ -334,55 +310,18 @@ public class LgstsqService {
             switch (task.aid() == null ? "" : task.aid()) {
                 default -> { }
             }
-            Object ca = task.hasCommarea() ? task.commarea(Object.class) : null;
-            int calen = 0;
-            if (ca instanceof LgstsqDfhcommarea x) {
-                in_LgstsqDfhcommarea(x, s_DFHCOMMAREA, 0);
-                caBack = () -> fill_LgstsqDfhcommarea(x, s_DFHCOMMAREA, 0);
-                calen = cx(task, 90);
-            }
-            s_DFHCOMMAREA.beyond = null;
-            if (ca instanceof byte[] cb0) {
-                byte[] cb = DetCics.commareaIn(cb0, CS);
-                System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));
-                if (cb.length > s_DFHCOMMAREA.bytes.length) {
-                    s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length);
-                }
-                calen = cx(task, cb.length);
-            }
-            byte[] raw = task.linkArea();
-            if (raw != null) {
-                System.arraycopy(raw, 0, s_DFHCOMMAREA.bytes, 0, Math.min(raw.length, s_DFHCOMMAREA.bytes.length));
-                int keep = s_DFHCOMMAREA.bytes.length;
-                s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;
-                Runnable typed = caBack;
-                caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };
-            }
-            byte[] caWhole = null;
-            if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {
-                caWhole = s_DFHCOMMAREA.bytes;
-                s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen);
-                Runnable typed = caBack;
-                byte[] whole = caWhole;
-                caBack = () -> { caWhole(whole); typed.run(); };
-            }
-            Cobol.store(f33_EIBCALEN, BigDecimal.valueOf(calen), false, CS);
-            try {
+            CommareaBinding ca = CommareaBinding.of(task, s_DFHCOMMAREA, CS)
+                    .typed(LgstsqDfhcommarea.class, 90, (dto, area) -> in_LgstsqDfhcommarea(dto, area, 0), (dto, area) -> fill_LgstsqDfhcommarea(dto, area, 0))
+                    .bind();
+            caBack = ca::toCaller;
+            Cobol.store(f33_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);
+            ca.run(() -> {
                 try {
                     perform(0, 1);
                 } catch (Goback g) {
                     // RETURN / XCTL / an abend ended the program
                 }
-            } catch (IndexOutOfBoundsException e) {
-                if (caWhole == null) {
-                    throw e;
-                }
-                throw new DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled");
-            } finally {
-                if (caWhole != null) {
-                    caWhole(caWhole);
-                }
-            }
+            });
             if (!task.ended()) {
                 caBack.run();
                 task.returnTransid(null, null);  // a GOBACK is a RETURN
@@ -414,75 +353,36 @@ public class LgstsqService {
 
     /** The bytes the last byte-carrying handleLink's program left in the LINK COMMAREA (a copy; null: it
      *  took none -- its DTO is the COMMAREA). @facade-helper */
-    public byte[] lastLinkBytes() {
-        return lastLinkBytes == null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);
+    public byte[] lastLinkBytes() { return DetCics.copyBytes(lastLinkBytes); }
+
+
+    private static Dd dd(List<Dd> dds, String name) {
+        return dds.stream().filter(d -> name.equals(d.name())).findFirst().orElse(null);
     }
 
-
-    /** GOBACK / STOP RUN. */
-    private static final class Goback extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        Goback() {
-            super(null, null, false, false);
-        }
-    }
-
-    /** The active PERFORMs' last paragraphs, outermost first. */
-    private int[] performThru = new int[64];
-    private int performDepth = 0;
-
-    /** Control reached the end of an outer active PERFORM's range: that PERFORM returns (`depth`). */
-    private static final class PerformExit extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-        final int depth;
-
-        PerformExit(int depth) {
-            super(null, null, false, false);
-            this.depth = depth;
-        }
-    }
-
-    /** PERFORM from THRU thru. When control falls off the end of a paragraph, the innermost active PERFORM
-     *  whose range ends there returns -- this one, or an outer one a GO TO reached the end of, abandoning
-     *  the PERFORMs inside it (GnuCOBOL, as IBM: test_det_programs.py, GOTOOUT). */
-    private void perform(int from, int thru) {
-        int mine = performDepth;
-        if (mine == performThru.length) {
-            performThru = java.util.Arrays.copyOf(performThru, mine * 2);
-        }
-        performThru[performDepth++] = thru;
+    /** The batch entry. */
+    public int runBatch(List<Dd> dds, String parm) {
+        boolean truncBefore = Cobol.swapTruncBinary(true);  // TRUNC(STD)
+        boolean pfdBefore = Cobol.swapNumprocPfd(false);  // NUMPROC(NOPFD)
         try {
-            int i = from;
-            while (true) {
-                int next = run(i);
-                boolean jumped = (next & GOTO) != 0;
-                next &= ~GOTO;
-                if (!jumped) {
-                    if (i == thru) {
-                        return;
-                    }
-                    for (int d = mine - 1; d >= 0; d--) {
-                        if (performThru[d] == i) {
-                            throw new PerformExit(d);
-                        }
-                    }
-                }
-                if (next >= 2) {
-                    throw new Goback();
-                }
-                i = next;
+            initialState();
+            try {
+                perform(0, 1);
+            } catch (Goback g) {
+                // the program ended
             }
-        } catch (PerformExit e) {
-            if (e.depth != mine) {
-                throw e;
-            }
+            return Cobol.num(f57_GG_RETURN_CODE, CS).intValue();
         } finally {
-            performDepth = mine;
+            Cobol.swapTruncBinary(truncBefore);
+            Cobol.swapNumprocPfd(pfdBefore);
         }
     }
 
-    private int run(int i) {
+    @Override
+    protected int paragraphCount() { return 2; }
+
+    @Override
+    protected int run(int i) {
         switch (i) {
             case 0: return p0();
             case 1: return p1();
@@ -547,11 +447,15 @@ public class LgstsqService {
         // ADD 5 TO WS-RECV-LEN
         BigDecimal t6 = D5;
         Cobol.store(f7_WS_RECV_LEN, Cobol.receiverNum(f7_WS_RECV_LEN, CS).add(t6), false, CS);
+        // Write output message to TDQ CSMT
         // EXEC CICS WRITEQ TD QUEUE(STDQ-NAME) FROM(WRITE-MSG) RESP(WS-RESP) LENGTH(WS-RECV-LEN) END-EXEC
         int resp8 = task.writeqTd(f22_STDQ_NAME.strip(), new String(DetCics.padded(f8_WRITE_MSG, Cobol.num(f7_WS_RECV_LEN, CS).intValue(), "WRITEQ TD", CS), CS));
         Cobol.store(f54_EIBRESP, BigDecimal.valueOf(resp8), false, CS);
         Cobol.store(f55_EIBRESP2, BigDecimal.valueOf(0), false, CS);
         f2_WS_RESP = Cobol.binary(BigDecimal.valueOf(resp8), 8, true, false, CS);
+        // Write output message to Genapp TSQ
+        // If no space is available then the task will not wait for
+        //  storage to become available but will ignore the request...
         // EXEC CICS WRITEQ TS QUEUE(STSQ-NAME) FROM(WRITE-MSG) RESP(WS-RESP) NOSUSPEND LENGTH(WS-RECV-LEN) END-EXEC
         CicsTask.TsResult ts9 = task.writeqTs(Cobol.text(f17_STSQ_NAME, CS).strip(), DetCics.toRegion(DetCics.padded(f8_WRITE_MSG, Cobol.num(f7_WS_RECV_LEN, CS).intValue(), "WRITEQ TS", CS), CS, REGION));
         Cobol.store(f54_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts9.resp())), false, CS);

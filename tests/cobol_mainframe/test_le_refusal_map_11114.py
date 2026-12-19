@@ -46,8 +46,15 @@ def test_an_le_row_is_labelled_assumed_and_names_the_register(row):
 
 def test_the_le_condition_row_names_what_is_still_refused():
     note = _entries()["le-condition-handling"]["note"]
-    for needle in ("dynamic `CALL id`", "IGZ 272", "CEEMSG", "ERRCOUNT", "no LE runtime"):
+    for needle in ("dynamic `CALL id`", "IGZ 272", "ERRCOUNT", "no LE runtime"):
         assert needle in note, needle
+
+
+def test_the_le_condition_row_models_ceemsg_and_classifies_its_refusal():
+    entry = _entries()["le-condition-handling"]
+    assert "CEEMSG" in entry["note"] and "CEEMSG and ERRCOUNT" not in entry["note"]
+    refusal = "CALL CEEMSG: a message_file other than 2 (the default message file)"
+    assert [e["id"] for e in sm.classify(refusal, sm.load_map())] == ["le-condition-handling"]
 
 
 def test_a_dynamic_call_of_the_three_modelled_from_text_services_is_no_longer_refused():

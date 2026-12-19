@@ -176,12 +176,22 @@ public final class DetDli {
         return -1;
     }
 
+    /** #11427 (I9): a segment with no sequence field is read-only here: ISRT, REPL and DLET of one are refused. */
+    private static void needKey(int seg) {
+        if (SEGS.get(seg).key < 0) {
+            throw refuse(
+                    "an ISRT, REPL or DLET of a segment with no sequence field (twin order is the load order: read-only)");
+        }
+    }
+
     private static int keyCmp(Node a, byte[] b, int at) {
+        needKey(a.seg);
         Fld k = FLDS.get(SEGS.get(a.seg).key);
         return Arrays.compareUnsigned(a.data, k.start - 1, k.start - 1 + k.bytes, b, at, at + k.bytes);
     }
 
     private static int keyAt(Node n) {
+        needKey(n.seg);
         return FLDS.get(SEGS.get(n.seg).key).start - 1;
     }
 
@@ -265,11 +275,7 @@ public final class DetDli {
                 FLDS.add(f);
             }
         }
-        for (Segm s : SEGS) {
-            if (s.key < 0) {
-                throw refuse("a segment with no sequence field");
-            }
-        }
+        // #11427 (I9): a segment with no sequence field loads and reads; every write path refuses it (needKey)
         for (int d = 0; d < DBS.size(); d++) {
             loadDb(d);
         }
@@ -302,7 +308,8 @@ public final class DetDli {
             }
             if (!parent.kids.isEmpty()) {
                 Node prev = parent.kids.get(parent.kids.size() - 1);
-                if (prev.seg > s || (prev.seg == s && keyCmp(prev, n.data, keyAt(n)) >= 0)) {
+                if (prev.seg > s
+                        || (prev.seg == s && sg.key >= 0 && keyCmp(prev, n.data, keyAt(n)) >= 0)) {
                     throw refuse("a seed not in hierarchic sequence (twins in byte order of their keys)");
                 }
             }
@@ -1470,6 +1477,9 @@ public final class DetDli {
         byte[] b = p.mask.storage().bytes;
         int len = 0;
         for (Node a : path) {
+            if (SEGS.get(a.seg).key < 0) {
+                continue; // I9: no sequence field: nothing in the key feedback (ASSUMED)
+            }
             Fld k = FLDS.get(SEGS.get(a.seg).key);
             if (len + k.bytes > p.keylen) {
                 throw refuse("a concatenated key longer than the PCB's KEYLEN");
@@ -1820,6 +1830,7 @@ public final class DetDli {
             }
         }
         byte[] b = io.storage().bytes;
+        needKey(t);
         int key = io.offset() + FLDS.get(sg.key).start - 1;
         for (Node c : parent.kids) {
             if (c.seg == t && keyCmp(c, b, key) == 0) {
@@ -1864,6 +1875,7 @@ public final class DetDli {
             return;
         }
         byte[] b = io.storage().bytes;
+        needKey(t);
         int key = io.offset() + FLDS.get(sg.key).start - 1;
         if (!parent.kids.isEmpty()) {
             Node last = parent.kids.get(parent.kids.size() - 1);
@@ -1909,6 +1921,7 @@ public final class DetDli {
             int t = s[i].seg;
             Segm sg = SEGS.get(t);
             boolean coded = i == k - 1 || s[i].path;
+            needKey(t);
             int key = at + FLDS.get(sg.key).start - 1;
             if (coded && at + sg.bytes > b.length) {
                 throw refuse("a path ISRT whose I/O area is shorter than the segments it names");

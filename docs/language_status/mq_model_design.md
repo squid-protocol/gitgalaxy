@@ -139,3 +139,8 @@ MQSAREP whole and MQSASET with the one MQSET hole (the estate's `MQSCNO` and `MQ
 `tests/equivalence/mq/mqsa_overlays/`: the estate's field names over IBM's layout, used as a case's only copy_dirs (a member held
 by two directories is `CopyAmbiguous`). Cases and L2-L4 for those programs are the next slices; MQSET stays refused until a
 slice builds it for MQSASET.
+
+**Repo-local copy_dirs (#11412).** A case's `copy_dirs` were read as `corpus / d`, always relative to the corpus clone, so a case
+could not name `tests/equivalence/mq/mqsa_overlays`. An entry `@repo/<path>` now resolves to that path under this repository, through
+the one resolver `equivalence_common.copy_dir` that every tool reading `copy_dirs` (or `db2.include_dirs`) calls;
+`test_copy_dirs_repo_form_11412.py` fails a tool that joins them to the corpus again. The MQSAGET case is the slice after it.

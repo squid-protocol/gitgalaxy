@@ -128,6 +128,12 @@ NODE_TYPES: dict[str, frozenset[str]] = {
     # Ada: the object-oriented types (a tagged record, a record extension, an interface, their private views); a plain
     # record, an enumeration, a scalar `new Integer` and a task type are data types, not read
     "ada": frozenset({"full_type_declaration", "private_type_declaration", "private_extension_declaration"}),
+    # SQL: a table, a view (materialized too) and a `CREATE TYPE` name a stored structure or type; an index, a domain,
+    # a sequence and an `ALTER` do not
+    **{
+        d: frozenset({"create_table", "create_view", "create_materialized_view", "create_type"})
+        for d in ("postgresql", "sqlite", "db2_sql")
+    },
 }
 _NIM_TYPE_BODIES = frozenset({"objectDecl", "enumDecl", "tupleDecl", "conceptDecl"})
 _R_CLASS = frozenset({"setClass", "setRefClass", "setClassUnion"})
@@ -157,7 +163,12 @@ EXTRA_PARSERS: dict[str, tuple[tuple[str, ...], str]] = {
     "nim": ((".nim",), "nim"),
     "tcl": ((".tcl",), "tcl"),
     "ada": ((".adb", ".ads", ".ada"), "ada"),
+    # The three SQL dialects share the pack's `sql` grammar (PostgreSQL-flavoured): one reading, scored per dialect
+    "postgresql": ((".sql", ".pgsql"), "sql"),
+    "sqlite": ((".sql",), "sql"),
+    "db2_sql": ((".sql", ".ddl"), "sql"),
 }
+SQL_DIALECTS = ("postgresql", "sqlite", "db2_sql")
 LANGUAGES = ("python", *NODE_TYPES)
 # Lua has a `class_start` rule but no declaration form: a table assigned to a name is a naming habit, not a grammar node
 # (#11122, stated absence of an oracle). It has a `func_start` oracle.
@@ -234,6 +245,12 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     # Ada: a subprogram body, or an expression function; a spec (`subprogram_declaration`), a null or abstract procedure
     # and a generic instantiation have no body and are not read
     "ada": frozenset({"subprogram_body", "expression_function_declaration"}),
+    # SQL: a stored function, procedure or trigger (the stored routines that open a body); a view or an index is a
+    # structure, not a function, so a rule counting one over-counts here (#11125)
+    **{
+        d: frozenset({"create_function", "create_procedure", "create_trigger"})
+        for d in ("postgresql", "sqlite", "db2_sql")
+    },
 }
 
 
@@ -396,7 +413,12 @@ def _opens_a_function(node, lang: str) -> bool:
         return any(n is not None and n.type in ("identifier", "string") for n in names if n is not node)
     if lang == "nim":  # a forward declaration or an `{.importc.}` prototype has no `= body` block
         return any(c.type == "block" for c in node.named_children)
-    if lang in ("matlab", "tcl", "ada"):
+    if lang in (
+        "matlab",
+        "tcl",
+        "ada",
+        *SQL_DIALECTS,
+    ):  # a stored routine always has a body; `CREATE FUNCTION f()` alone is invalid SQL
         return True
     if lang == "crystal":
         return True  # an `abstract def` is a different node type: every method_def has a body

@@ -206,7 +206,9 @@ def redefines_choices(items: list[dict[str, Any]], record: str = "") -> list[str
 def copy_dirs(base: Path, case: dict[str, Any], cpy: str) -> list[Path]:
     """Where a COPY inside the record resolves, as the generator reads it (#5233): the file's own directory, the case's
     `copy_dirs`, then the corpus."""
-    return [(base / cpy).parent, *(base / d for d in case.get("copy_dirs", [])), base]
+    import equivalence_common as common
+
+    return [(base / cpy).parent, *(common.copy_dir(base, d) for d in case.get("copy_dirs", [])), base]
 
 
 def record_limit(roots: list[Path], case: dict[str, Any], dataset: str) -> tuple[str, str]:

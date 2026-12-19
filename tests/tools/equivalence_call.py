@@ -96,7 +96,7 @@ def item_layout(
     #4778 `occurrences`: every occurrence of a table a field of its own, by subscript (common.layout_fields): the
     layout an item a call left is compared by; without it, the fields as a DTO lists them (an argument is built)."""
     rec = u["record"]
-    dirs = [corpus / d for d in case.get("copy_dirs", [])]
+    dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])]
     fields = common.layout_fields(corpus, rec["copybook"], rec.get("name"), copy_dirs=[*dirs, corpus],
                                   occurrences=occurrences)  # fmt: skip
     end = max((f["offset"] + f["bytes"] for f in fields), default=0)

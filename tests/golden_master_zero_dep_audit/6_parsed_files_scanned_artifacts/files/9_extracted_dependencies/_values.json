@@ -12025,7 +12025,8 @@
         "genode/env",
         "std/jsffi",
         "std/posix",
-        "std/private/win_getsysteminfo"
+        "std/private/win_getsysteminfo",
+        "system/inclrtl"
       ],
       "nim/nim_stdlib/copying.txt": []
     },

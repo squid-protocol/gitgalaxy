@@ -453,6 +453,24 @@ def classify_job(steps: list[Step]) -> tuple[str, bool, str]:
     return "unclassified", False, f"only neutral steps: {first(NEUTRAL)}" if v[NEUTRAL] else "no steps"
 
 
+# JCL-extension files with no `//` statement, each settled by reading the file (#11321). Keyed by estate, then by the
+# estate-relative path. Not JCL at all, so no job: they stay out of the census and out of the S ladder's denominator.
+JCL_EXT_NOT_JCL: dict[str, dict[str, str]] = {
+    "cics-banking-sample-application-cbsa": {
+        "etc/install/base/installjcl/DFH$SIP1.jcl": (
+            "CICS system initialization table overrides (SIT parameters such as APPLID=, GRPLIST=, START=): "
+            "keyword=value lines with sequence numbers, read by a CICS region's SYSIN, not a job stream"
+        ),
+    },
+    "example-health-apis": {
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/LINKPARM.jcl": (
+            "one linkage-editor control statement (INCLUDE SYSLIB(DSNCLI)), 24 bytes: input to a link step "
+            "that another member runs, so it is neither a job nor a step fragment"
+        ),
+    },
+}
+
+
 @dataclass
 class Result:
     estate: str
@@ -529,6 +547,8 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
                 ],
                 "jcl_elsewhere": r.jcl_elsewhere,
                 "jcl_ext_without_jcl": r.jcl_ext_without_jcl,
+                # the named reason each such file is not a job; "" would mean it is still unsettled
+                "jcl_ext_settled": {f: JCL_EXT_NOT_JCL.get(r.estate, {}).get(f, "") for f in r.jcl_ext_without_jcl},
             }
             for r in results
         },

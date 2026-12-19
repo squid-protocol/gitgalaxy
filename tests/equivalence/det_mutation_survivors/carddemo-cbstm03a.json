@@ -688,6 +688,18 @@
    ]
   },
   {
+   "id": "e7c499b515",
+   "op": "ROR",
+   "line": 149,
+   "before": "Cobol.move(d.getLkM03BRc() == null ? \"\" : d.getLkM03BRc(), Field.alphanumeric(s, base + 9, 2, false), CS);",
+   "after": "Cobol.move(d.getLkM03BRc() != null ? \"\" : d.getLkM03BRc(), Field.alphanumeric(s, base + 9, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The mutant blanks LK-M03B-RC on entry to CBSTM03B. Every file paragraph exit (1900/2900/3900/4900-EXIT) MOVEs the file status to LK-M03B-RC, and OPEN, READ, READ-K and CLOSE all reach it. CBSTM03A only calls with the four file DDs, so the WHEN OTHER arm that would return the entry RC is never taken. The blank-card XREFFILE record attack left the output identical.",
+   "tried": [
+    "xref-blank-card"
+   ]
+  },
+  {
    "id": "9caf554e46",
    "op": "LIT",
    "line": 150,
@@ -721,6 +733,18 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "7bee24702a",
+   "op": "ROR",
+   "line": 152,
+   "before": "Cobol.move(d.getLkM03BFldt() == null ? \"\" : d.getLkM03BFldt(), Field.alphanumeric(s, base + 40, 1000, false), CS);",
+   "after": "Cobol.move(d.getLkM03BFldt() != null ? \"\" : d.getLkM03BFldt(), Field.alphanumeric(s, base + 40, 1000, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The mutant blanks LK-M03B-FLDT on entry to CBSTM03B. CBSTM03A MOVEs SPACES to FLDT before every read call (CBSTM03A.CBL lines 350, 376, 400, 745, 834), so the entry value is already blank, and CBSTM03B leaves FLDT alone on OPEN and CLOSE. The blank-card XREFFILE record attack left the output identical.",
+   "tried": [
+    "xref-blank-card"
    ]
   },
   {
@@ -7469,6 +7493,42 @@
     "trnx-max-desc",
     "trnx-neg-amt",
     "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "624bc204a2",
+   "op": "ROR",
+   "line": 853,
+   "before": "Cobol.move(d.getLkM03BOper() == null ? \"\" : d.getLkM03BOper(), Field.alphanumeric(s, base + 8, 1, false), CS);",
+   "after": "Cobol.move(d.getLkM03BOper() != null ? \"\" : d.getLkM03BOper(), Field.alphanumeric(s, base + 8, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03A's copy-back of CBSTM03B's linkage area blanks OPER after the CALL. CBSTM03A never reads OPER, and every later CALL is preceded by SET M03B-<op> TO TRUE (CBSTM03A.CBL lines 348, 371, 395, 732, 744, 767, 785, 803, 833, 858, 875, 891, 907), so the blank never reaches CBSTM03B. A blank-card XREFFILE record (the attack that killed the DD mutant) and an extra TRNX record both left the output identical.",
+   "tried": [
+    "xref-blank-card"
+   ]
+  },
+  {
+   "id": "60734e31a8",
+   "op": "ROR",
+   "line": 855,
+   "before": "Cobol.move(d.getLkM03BKey() == null ? \"\" : d.getLkM03BKey(), Field.alphanumeric(s, base + 11, 25, false), CS);",
+   "after": "Cobol.move(d.getLkM03BKey() != null ? \"\" : d.getLkM03BKey(), Field.alphanumeric(s, base + 11, 25, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The mutant blanks LK-M03B-KEY after the CALL. CBSTM03B reads KEY only under M03B-READ-K (CUSTFILE and ACCTFILE reads), and CBSTM03A MOVEs the key before each of those calls (CBSTM03A.CBL lines 372-374, 396-398), so a blank KEY is never read. The blank-card XREFFILE record attack left the output identical.",
+   "tried": [
+    "xref-blank-card"
+   ]
+  },
+  {
+   "id": "d5b5daa364",
+   "op": "ROR",
+   "line": 856,
+   "before": "Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 4, 0, true, false, false), CS);",
+   "after": "Cobol.move(d.getLkM03BKeyLn() != null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 4, 0, true, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The mutant blanks LK-M03B-KEY-LN after the CALL. CBSTM03B reads KEY-LN only under M03B-READ-K, and CBSTM03A MOVEs it immediately before each K call (CBSTM03A.CBL lines 372-374, 396-398). The blank-card XREFFILE record attack left the output identical.",
+   "tried": [
+    "xref-blank-card"
    ]
   },
   {

@@ -410,7 +410,7 @@ CALLS_OUT_KOTLIN = re.compile(
 # #10709: names in a declaration position (`class C {`, `object : Base {`, `fun f(): Int {`, `A, B {`) sit before a
 # `{` without calling anything; same-length blanking keeps CALLS_OUT_KOTLIN's bare trailing lambda off them.
 _KOTLIN_DECL_BEFORE_BRACE = re.compile(
-    r"(?:\b(?:class|object|interface)[ \t]+|(?<![?:]):[ \t]*|,[ \t]*\n?[ \t]*)"
+    r"(?:\b(?:class|object|interface)[ \t]+|(?<![?:]):[ \t]*|,[ \t]*(?:\n[ \t]*)?)"
     r"((?:[\w]+\.)*[\w]+)(?=(?:<[^<>{}\n]{0,200}(?:<[^<>{}\n]{0,200}>[^<>{}\n]{0,200})*>)?\??[ \t]*\{)"
 )
 

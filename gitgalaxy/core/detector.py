@@ -9806,7 +9806,7 @@ class StructuralExtractor:
             if m:
                 return m.group(1)
             # #10709: `name = function(` / `local name = function(` names its anonymous function
-            m = re.search(r"([a-zA-Z_][\w.:]*)[ \t]*=[ \t]*function[ \t]*\(", line)
+            m = re.search(r"(?<![\w.:])([a-zA-Z_][\w.:]*)[ \t]*=[ \t]*function[ \t]*\(", line)
             if m:
                 return m.group(1)
         elif lang_key == "vb":

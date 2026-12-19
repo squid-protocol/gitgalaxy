@@ -3208,12 +3208,12 @@
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 54,
-    "n_family": 208,
+    "n_family": 102,
     "n_oracle": 102,
     "pinned": true,
-    "precision": 0.49,
+    "precision": 1.0,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    },
    "closures": {

@@ -143,7 +143,7 @@ habit with no declaration node, so that cell stays unmeasured (a stated absence 
 
 | language | reading added | cell on the pinned crucible (v1.9.0) |
 |---|---|---|
-| Swift | `class_declaration` (class, struct, enum, actor) and `protocol_declaration`, **not** an `extension` (it names an existing type). Functions: `func`, `init`, `deinit` with a body; protocol requirements are not counted | class_start: recall 1.0, precision 0.49 (`over-counts`); func_start: 0.986 / 0.967 |
+| Swift | `class_declaration` (class, struct, enum, actor) and `protocol_declaration`, **not** an `extension` (it names an existing type). Functions: `func`, `init`, `deinit` with a body; protocol requirements are not counted | class_start: recall 1.0, precision 1.0 (was 0.49, fixed #11125); func_start: 0.986 / 0.967 |
 | Ruby | `class` and `module` (a module is Ruby's mixin type, read like a trait); `class << self` and `Class.new` are not. Functions: `def` and `def self.x` | class_start 1.0 / 0.933; func_start 0.982 / 1.0 |
 | Scala | `class`, `object`, `trait`, `enum` definitions. Functions: `def` with a body; abstract `def` is not counted | class_start 0.982 / 1.0; func_start 1.0 / 0.988 |
 | Dart | `class`, `enum`, `mixin`; a named `extension` is not a type. Functions: a function, getter, setter, constructor, factory or operator signature **followed by a body** (the grammar keeps the two as siblings) | class_start 1.0 / 0.996; func_start 1.0 / 0.837 |
@@ -151,12 +151,11 @@ habit with no declaration node, so that cell stays unmeasured (a stated absence 
 
 What differs, read against the source:
 
-- **Swift `class_start` (0.49), traced**: the engine rule (`languages/swift.py`, `class_start`) lists `extension` among its
-  keywords on purpose: its comment says "an `extension X` counts as a declaration of X" so the name extractor can recover
-  the extended type. The measured surplus is 106 and the crucible holds 106 extension lines, so every surplus hit is an
-  extension. Whether an extension is a named-type declaration is a reading for the owner: the contract says "named type",
-  and an extension adds to one. The oracle follows the contract; the rule was not changed. Dart's rule also lists
-  `extension` (0.996 there, because Dart code rarely declares them).
+- **Swift `class_start` (0.49, fixed #11125)**: the engine rule listed `extension`, so every `extension X` line counted. The
+  surplus was 106 and the crucible holds 106 extension lines. An extension names a type declared elsewhere, so it is not a
+  named-type declaration (contract C5, like ABAP `IMPLEMENTATION`). The rule no longer lists it: 102 declarations vs 102,
+  precision 1.0. Dart's rule still lists `extension` (0.996 there). `_declaration_capture` (`import struct Mod.Name`) still
+  reads an extension's name: that is an import resolver, not `class_start`.
 - **Ruby `class_start` (0.933), traced**: the engine rule has a `<<\s*self` / `<<\s*@ivar` alternative, so `class << self`
   (the singleton class) counts. The crucible holds 8 such lines (7 under `ruby/`, 1 in `shell/brew/brew.rb`, which the
   scan reads as Ruby), exactly the 8 surplus. The oracle does not count a `singleton_class` node: it opens the eigenclass of

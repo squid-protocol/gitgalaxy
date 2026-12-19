@@ -198,11 +198,14 @@ CLASS_CASES: dict[str, Any] = {
         ("class TargetEntity {", None),
         ("public struct TargetEntity: Protocol", None),
         ("actor TargetEntity", None),
-        ("extension TargetEntity {", None),  # extension declaration
+        ("public final class Outer.Inner: Base", None),  # a type declared with a qualified name
         ("macro TargetEntity()", None),  # macro declaration (Swift 5.9+)
     ],
     "invalid": [
         "let obj = TargetEntity()",
+        "extension TargetEntity {",  # #11125: names a type declared elsewhere, not a new declaration
+        "public extension Outer.Inner: Equatable {",
+        "// extension TargetEntity {",
         "func classMethod()",
         "guard let x = TargetEntity else",
     ],

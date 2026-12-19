@@ -200,14 +200,15 @@ DEFINITION: dict[str, Any] = {
         # extractor (detector.py's _CLASS_START_NAMED_EXTRACTION_LANGS)
         # can recover real names instead of flooding class_data with one
         # "Anonymous_Class" phantom per match. Widened to an optional
-        # dotted chain (`\.[a-zA-Z_]\w*`) so nested-type extensions
-        # (`extension AFError.ParameterEncoderFailureReason { ... }`,
-        # mainstream in real Swift error-handling code) capture their
-        # full qualified name instead of truncating at the first dot.
+        # dotted chain (`\.[a-zA-Z_]\w*`) so a nested type declared with a
+        # qualified name captures its full name.
+        # #11125: an `extension X` names a type declared elsewhere, so it is
+        # not a named-type declaration (docs/class_start_rule_contract.md C5):
+        # class_start precision 0.49 -> the 106 extension lines were the surplus.
         "class_start": re.compile(
             r"^[ \t]*(?:@["
             + ID_CONTINUE
-            + r".]+(?:\([^)]*\))?[ \t]*){0,5}(?:(?:public|private|fileprivate|internal|open|package|final|distributed|indirect)[ \t]+){0,5}(?:class|struct|enum|protocol|actor|extension|macro)\s+(["
+            + r".]+(?:\([^)]*\))?[ \t]*){0,5}(?:(?:public|private|fileprivate|internal|open|package|final|distributed|indirect)[ \t]+){0,5}(?:class|struct|enum|protocol|actor|macro)\s+(["
             + ID_START
             + r"]["
             + ID_CONTINUE

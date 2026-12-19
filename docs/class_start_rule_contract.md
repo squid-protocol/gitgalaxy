@@ -79,8 +79,8 @@ makefile (`makefile-class-start-no-entity-declaration`), shell
 
 **C5 · A declaration, once.** The hit is the declaration of the type, not the block that implements an already declared
 type and not a forward declaration. ABAP `CLASS x IMPLEMENTATION` and `CLASS x DEFINITION DEFERRED|LOAD` /
-`INTERFACE x LOAD` do not count (#11125, `docs/family_oracle_readings.md`). Objective-C `@implementation` and Swift
-`extension` are the same shape and are an open owner reading.
+`INTERFACE x LOAD` do not count (#11125, `docs/family_oracle_readings.md`). Swift `extension` does not count either
+(#11125; precision 0.49 -> 1.0). Objective-C `@implementation` is the same shape (#11528).
 
 ## The audit (corpus values, no rule change)
 

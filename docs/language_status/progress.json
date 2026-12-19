@@ -1,5 +1,5 @@
 {
- "commit": "0da9cf0e9",
+ "commit": "fc79f5e1c",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-18T22:50:07Z",
+  "as_of": "2026-12-19T00:48:39Z",
   "core": {
    "closed": 290,
    "open": 19,
    "total": 309
   },
   "core_last_window": {
-   "closed": 10,
-   "net_closed": -6,
+   "closed": 9,
+   "net_closed": -7,
    "opened": 16
   },
   "core_milestone": {
@@ -2044,8 +2044,8 @@
      "job_cases": [],
      "jobs": 29,
      "levels": {
-      "S0": 2,
-      "S1": 0,
+      "S0": 1,
+      "S1": 1,
       "S2": 0,
       "S3": null,
       "S4": null
@@ -2065,16 +2065,19 @@
       "holes_by_kind": {
        "build": 21,
        "db2-sql": 3,
-       "utility": 5
+       "utility": 3
       },
       "jobs": 29,
-      "no_hole": 0,
+      "no_hole": 2,
       "not_measured": 0,
       "tested": 29,
-      "wired_both": 0
+      "wired_both": 2
      },
      "s2_without_s1": [],
-     "wired_jobs": []
+     "wired_jobs": [
+      "EYUWREP",
+      "GENAVSAM"
+     ]
     },
     "translated_whole": 31
    },

@@ -48,6 +48,10 @@ DEFINITION: dict[str, Any] = {
     + "|"
     + r'(?!"\.\.?"/)"(?:[^"\\\n]|\\.){0,20000}"',
     "import_name_quote": '"',
+    # #10704: `import "util"` names its module in a one-line string, so only a multi-line literal and a `#` comment are
+    # blanked (the one-line strings stay for quote parity); an import keyword inside one never starts a line.
+    "import_capture_multiline_only": True,
+    "import_capture_blank_comment_prefix": "#",
     # Nim resolves relative to the importing file first, and imports `.nim` modules (never `.nimble` manifests).
     "imports_resolve_from_importer_dir": True,
     "import_target_langs": frozenset({"nim"}),
@@ -153,7 +157,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:getAst|newNimNode|newIdentNode|parseExpr|parseStmt|getTypeImpl|getTypeInst|astToStr|bindSym|genSym"
             r"|NimNode|typedesc|compiles|declared|hasCustomPragma)\b|\bnnk[A-Z]\w*|\bquote[ \t]+do\b"
         ),
-        "import": re.compile(r"^[ \t]*(?:import|from|include)[ \t]+[./A-Za-z_]", re.M),
+        "import": re.compile(r"^[ \t]*(?:import|from|include)[ \t]+[./\"A-Za-z_]", re.M),
         # Group 1: `from <module> import ...`; Group 2: single-line `import`/`include` comma-separated list
         # (including `prefix/[a, b]` bracket groups, stopping before `except`); Group 3: multi-line `import`/`include`
         # followed by indented module lines (bounded to 40 lines).
@@ -167,7 +171,7 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*)*)[ \t]+import\b"
-            r"|^[ \t]*(?:import|include)[ \t]+([^\n]+)"
+            r"|^[ \t]*(?:import|include)[ \t]+((?:[^ \t\n]++|[ \t]++(?!except\b))+)"
             r"|^[ \t]*(?:import|include)[ \t]*\r?\n((?:(?:[ \t]+[^\n]*|[ \t]*)\r?\n?){1,40})",
             re.M,
         ),

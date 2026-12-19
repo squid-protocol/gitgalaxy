@@ -104,9 +104,7 @@ id = "IMP-NIM-006"
 kind = "import"
 title = "import of a quoted path"
 shape = "import:import+string"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim -> util.nim"]
 [case.files]
 "app.nim" = '''
@@ -142,9 +140,7 @@ id = "IMP-NIM-008"
 kind = "import"
 title = "import with an except list"
 shape = "import:import+except"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim -> util.nim"]
 [case.files]
 "app.nim" = '''
@@ -234,9 +230,7 @@ id = "IMP-NIM-013"
 kind = "import"
 title = "include of a quoted path"
 shape = "import:include+string"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim -> util.nim"]
 [case.files]
 "app.nim" = '''

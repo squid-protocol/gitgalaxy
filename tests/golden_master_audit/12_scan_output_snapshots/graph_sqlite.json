@@ -2652,7 +2652,7 @@
       "nim/nim_stdlib/colors.nim": "fdddbb7fd1f3",
       "nim/nim_stdlib/complex.nim": "be0537b4c758",
       "nim/nim_stdlib/concurrency_atomics.nim": "1eab59085a45",
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": "fb3009f0547b",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "2708724454dd",
       "nim/nim_stdlib/copying.txt": "0be9a19766e8",
       "nix/SOURCES.md": "046130ebfba8",
       "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "ab6b05511065",
@@ -6759,7 +6759,7 @@
       "nim/nim_stdlib/colors.nim": "691c11b46d51",
       "nim/nim_stdlib/complex.nim": "d5c66d2e1504",
       "nim/nim_stdlib/concurrency_atomics.nim": "4403c3a8b40e",
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": "f8271d433124",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "9ae16b989fcd",
       "nix/SOURCES.md": "ff111c6ac112",
       "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "71ccf2e151fd",
       "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "71ccf2e151fd",
@@ -13292,7 +13292,7 @@
       "nim/nim_stdlib/collections_tableimpl.nim": "0928f5f2c58c",
       "nim/nim_stdlib/colors.nim": "31810c3d4ba5",
       "nim/nim_stdlib/complex.nim": "7390f2292a05",
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": "994b128e5733",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "976d870ffda6",
       "nix/ghostty/build.zig": "238427179e5d",
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "b7d9aab010e0",
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "1d161735e062",
@@ -14075,7 +14075,7 @@
       "Directory Groups": 447,
       "Functions": 67016,
       "Inbound Dependencies": 965,
-      "Outbound Dependencies": 13918
+      "Outbound Dependencies": 13919
     }
   }
 }

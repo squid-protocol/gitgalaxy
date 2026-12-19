@@ -3120,7 +3120,7 @@
       "nim/nim_stdlib/colors.nim": 6.144,
       "nim/nim_stdlib/complex.nim": 8.619,
       "nim/nim_stdlib/concurrency_atomics.nim": 8.845,
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": 8.534,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": 8.536,
       "nim/nim_stdlib/copying.txt": 0.0
     },
     "nix": {

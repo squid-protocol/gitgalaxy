@@ -103,7 +103,7 @@ reference tool exists, or the public corpus is small.
 
 | language | measured | context | Detection | Functions | Call links | Imports | Keywords | Rosetta | Answer key |
 |---|---|---|---|---|---|---|---|---|---|
-| [abap](abap.md) | 3 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | 2 of 48 families: 1 >90, 1 75-50; 33 more decoy-tested only | 58 of 58 passed, 0 failed | not measured |
+| [abap](abap.md) | 3 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | 2 of 48 families: 2 >90; 33 more decoy-tested only | 58 of 58 passed, 0 failed | not measured |
 | [acs](acs.md) | 1 of 7 | unclassified | not measured | not measured | not measured | not measured | decoy test only (21) | 50 of 50 passed, 0 failed | not measured |
 | [assembly](assembly.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (25) | 58 of 58 passed, 0 failed | not measured |
 | [batch](batch.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |

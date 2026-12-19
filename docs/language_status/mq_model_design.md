@@ -144,3 +144,12 @@ slice builds it for MQSASET.
 could not name `tests/equivalence/mq/mqsa_overlays`. An entry `@repo/<path>` now resolves to that path under this repository, through
 the one resolver `equivalence_common.copy_dir` that every tool reading `copy_dirs` (or `db2.include_dirs`) calls;
 `test_copy_dirs_repo_form_11412.py` fails a tool that joins them to the corpus again. The MQSAGET case is the slice after it.
+
+**MQSET is not a slice yet (#11412, read 2026-12-19).** MQSASET's comment says it inhibits puts, but its one selector is 6, which
+the model's MQINQ reads as `MQIA_DEF_PRIORITY`, and it opens with `MQOO_SET` (64, not in the model's modelled options). IBM's MQSET
+page (9.4, Table 1) lists only `MQIA_DIST_LISTS`, `INHIBIT_GET`, `INHIBIT_PUT`, the four `TRIGGER_*` integers and `MQCA_TRIGGER_DATA` as
+settable ("No other attributes can be set using this call"), and names no reason code for another selector (`MQRC_SELECTOR_ERROR`
+2067 is "attribute selector not valid"; the page does not say a non-settable one is that). A model of the settable attributes would
+leave MQSASET on an outcome nothing states, so MQSET stays refused (rule 8) until the owner rules on the outcome or a source states it.
+`test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_stays_refused` pins this. MQSASET has no case; the other
+MQSET callers (MQSAPRP, MQSAPMH) are not in the core four.

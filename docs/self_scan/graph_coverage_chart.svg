@@ -1502,11 +1502,11 @@
 <text class="n" x="324" y="1481">n=510 imports</text>
 <text class="n" x="324" y="1493">repos 2 · files 2,019</text>
 </g>
-<g><title>swift callee names: precision 99.3% of 909, recall 98.4% of 918</title>
+<g><title>swift callee names: precision 99.3% of 909, recall 98.4% of 918 (raw 99.3% / 98.4%; 2 shapes without a verdict)</title>
 <text class="pr" x="426" y="1480.5">Precision</text>
 <rect class="track" x="472" y="1473" width="110" height="8" rx="2"/>
 <rect x="472" y="1473" width="109.2" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1481">99.3%</text>
+<text class="val" x="587" y="1481">99.3%*</text>
 <text class="pr" x="426" y="1492.5">Recall</text>
 <rect class="track" x="472" y="1485" width="110" height="8" rx="2"/>
 <rect x="472" y="1485" width="108.2" height="8" rx="2" fill="#eda100"/>

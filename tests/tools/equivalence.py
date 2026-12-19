@@ -516,6 +516,8 @@ def run_cobol(
         sqlenv += "GGDLI_FAULTS=/work/dli.faults GGDLI_FAULTS_LOG=/work/FAULTS "
     sqlenv += le_out_size.env(program)  # #5003: the output item's size, which the LE date models cannot see
     sqlenv += f"GGMVS_STEP='{case['mvs_step']}' " if case.get("mvs_step") is not None else ""
+    sqlenv += "GGC_MVSWAIT_OUT=/work/mvswait.out "  # #11193: the wait value MVSWAIT was called with (le/mvswait.c)
+    (work / "mvswait.out").unlink(missing_ok=True)
     if db2:  # #4173: each statement the step runs traced; a fault run's SQL faults, those that fire logged
         # #4507: and what Db2 answered each one (equivalence_db2.cobol_outcomes)
         sqlenv += "GGSQL_TRACE=/work/sqltrace.txt GGSQL_OUTCOMES=/work/sqlout.txt GGSQL_FAULTS_LOG=/work/FAULTS "
@@ -559,6 +561,8 @@ def run_cobol(
     if mq:  # #11412 (W11): the queues the step left (ggmq.c's exit dump), as BatchMq writes them
         f = work / "mq" / "mq.out"
         outs["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""
+    if (work / "mvswait.out").is_file():  # #11193: a CALL 'MVSWAIT' records its argument, as Mvswait.java does
+        outs["MVSWAIT"] = (work / "mvswait.out").read_bytes()
     outs["SYSOUT"] = (work / "stdout.txt").read_bytes() if (work / "stdout.txt").is_file() else b""  # #4056
     if db2 and db2.get("compare_sql"):  # #4507: what Db2 answered the step's statements
         outs["SQL"] = (work / "sqlout.txt").read_bytes() if (work / "sqlout.txt").is_file() else b""
@@ -873,6 +877,15 @@ def compare_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes], jav
             run["outputs"][f"IMS {name}"] = d
             if d["diffs"]:
                 why.append(f"IMS {name}: {d['equal']}/{d['records']} segments equal")
+        mv = (cobol.get("MVSWAIT", b""), java.get("MVSWAIT", b""))  # #11193: the wait value each side's MVSWAIT got
+        if mv[0] != mv[1]:
+            run["outputs"]["MVSWAIT"] = {
+                "cobol": mv[0].decode("ascii", "replace"),
+                "java": mv[1].decode("ascii", "replace"),
+            }
+            why.append(
+                f"MVSWAIT: COBOL {mv[0].decode('ascii', 'replace').strip()!r}, Java {mv[1].decode('ascii', 'replace').strip()!r}"
+            )
         # #4507: what Db2 answered each side's statements (not a run with planned SQL faults: those are compared as
         # fired faults)
         if (case.get("db2") or {}).get("compare_sql") and not (fault or {}).get("sql_plan"):

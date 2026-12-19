@@ -21,6 +21,8 @@ _VALUE = r"[" + SMALL + r"][" + ID_CONTINUE + r"']*"
 _NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"']*"
 # `let` / `let rec` / `and`, never `rec` itself as the bound name.
 _BINDER = r"^(?:let|and)[ \t]+(?:rec[ \t]+)?(?!rec\b)"
+# The same, at any indentation (func_start only: args and the rest keep the column-0 reading).
+_BINDER_ANY_DEPTH = r"^[ \t]*(?:let|and)[ \t]+(?:rec[ \t]+)?(?!rec\b)"
 # One parameter: `x`, `(x : int)`, `~lbl`, `~lbl:x`, `?(opt = 1)`, `~(x : t)`.
 _PARAM = r"[~?]?(?:\([^()\n]+\)|[^\s=:|()~?]+)(?::(?:\([^()\n]+\)|[^\s=:|()~?]+))?"
 
@@ -68,12 +70,13 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:module|type|let|in|and|val|external|exception|open|include|struct|sig|end|begin|match|with"
             r"|function|class|object|functor)\b"
         ),
-        # func_start: a column-0 `let` / `let rec` / `and` binding that takes a parameter (`let f x =`,
+        # func_start: a `let` / `let rec` / `and` binding, at any indentation, that takes a parameter (`let f x =`,
         # `let f ~lbl (x : t) =`) or is bound straight to `fun` / `function` (`let f = fun x ->`). A bare
-        # `let x = 1`, `let x : int = 3`, `let () =` and `let _ =` are values. Indented (module-body and local) bindings
-        # and the `val` of an interface are not units yet.
+        # `let x = 1`, `let x : int = 3`, `let () =` and `let _ =` are values. #11125: a binding in a `struct` body or a
+        # local `let f x = ... in` is a named function like a column-0 one (the contract counts a nested function);
+        # it was column-0 only (recall 0.512). The `val` of an interface is not a unit yet.
         "func_start": re.compile(
-            _BINDER
+            _BINDER_ANY_DEPTH
             + r"("
             + _VALUE
             + r")(?=[ \t]+[~?(\[{"

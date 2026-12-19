@@ -76,7 +76,24 @@ def test_func_start_forms():
     assert _starts(src) == ["f", "g", "h", "k", "it'"]
 
 
-def test_values_and_indented_bindings_are_not_units():
+def test_indented_bindings_with_parameters_are_units():
+    """#11125: a `struct`-body binding and a local `let f x = ... in` are named functions, like a column-0 one."""
+    src = (
+        "module M = struct\n"
+        "  let helper z = z\n"
+        "  let rec loop ~n (acc : int) =\n    loop ~n acc\n"
+        "  and other = fun x -> x\n"
+        "  let value = 3\n"
+        "  let () = ()\n"
+        "end\n"
+        "let outer a =\n  let inner b = b + a in\n  let k = 1 in\n  inner k\n"
+        "(* let commented y = y *)\n"
+        "  val sig_only : int -> int\n"
+    )
+    assert _starts(src) == ["helper", "loop", "other", "outer", "inner"]
+
+
+def test_values_are_not_units():
     src = (
         "let x = 1\n"
         "let () = ()\n"
@@ -84,7 +101,7 @@ def test_values_and_indented_bindings_are_not_units():
         "let v : int = 3\n"
         "let (a, b) = (1, 2)\n"
         "let rec = 1\n"
-        "  let helper z = z\n"
+        "  let helper = 1\n"
         "(* let commented y = y *)\n"
         "let r = ref 0\n"
     )

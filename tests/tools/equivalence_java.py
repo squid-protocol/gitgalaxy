@@ -1975,6 +1975,8 @@ def _run_all(case: dict[str, Any], project: Path, work: Path, inputs: Path, envs
                 f" -Dgitgalaxy.sqlfaults.log={area / 'out' / 'FAULTS'}"
             )
         own = {"dli_dir": Path(rest[3])} if len(rest) > 3 and rest[3] else {}  # #6967: this run's own IMS seed
+        if len(rest) > 4 and rest[4]:  # #11412: this run's own queue manager (mq.cfg), as the COBOL side read it
+            own["mq_cfg"] = rest[4]
         read = _run_area(case, project, area, inputs, envs[0], props, sessions.get() if sessions else None, **own)
         read.setdefault("FAULTS", b"")
         runs[f"fault:{name}"] = read
@@ -1993,7 +1995,7 @@ def _run_all(case: dict[str, Any], project: Path, work: Path, inputs: Path, envs
 
 def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env: dict[str, str],
               props: str = "", session: JvmSession | None = None,
-              dli_dir: Path | None = None) -> dict[str, bytes]:  # fmt: skip
+              dli_dir: Path | None = None, mq_cfg: str | None = None) -> dict[str, bytes]:  # fmt: skip
     """One run of the step from a fresh datasets area: {dd: bytes}, RETURN-CODE or ABEND, and FAULTS."""
     datasets = area / "datasets"
     datasets.mkdir(parents=True, exist_ok=True)
@@ -2023,7 +2025,7 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
         mqdir = area / "out" / "mq"
         shutil.rmtree(mqdir, ignore_errors=True)
         mqdir.mkdir(parents=True)
-        (mqdir / "mq.cfg").write_text(equivalence_mq.cfg(case["mq"], "ascii"), encoding="ascii")
+        (mqdir / "mq.cfg").write_text(mq_cfg or equivalence_mq.cfg(case["mq"], "ascii"), encoding="ascii")
         clock = re.match(r"(\d{4})/(\d\d)/(\d\d) (\d\d):(\d\d):(\d\d)\.(\d\d)", case.get("clock") or "")
         stamp = (
             f" -Dgitgalaxy.mq.date={''.join(clock.group(1, 2, 3))} -Dgitgalaxy.mq.time={''.join(clock.group(4, 5, 6, 7))}"

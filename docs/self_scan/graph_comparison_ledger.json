@@ -34891,11 +34891,11 @@
         "fp:not-a-call-in-ts": 1
       },
       "kotlin": {
-        "fn:no-callee-field": 45,
-        "fn:no-callee-field+generic": 12,
+        "fn:no-callee-field": 21,
+        "fn:no-callee-field+generic": 8,
         "fp:nested-named-function": 1,
         "fp:not-a-call-in-ts": 3,
-        "fp:outside-ts-function": 5
+        "fp:outside-ts-function": 9
       },
       "lua": {
         "fn:bare-name-call": 2,

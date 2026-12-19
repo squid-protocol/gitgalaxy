@@ -50,7 +50,7 @@ for the same metrics tracked over time across pushes to main.
 | Javascript | 99.0% | 98.4% | 100.0% | 100.0% |
 | Julia | 97.8% | 99.5% | 100.0% | 100.0% |
 | Kotlin | 79.3% | 79.3% | 100.0% | 89.7% |
-| Lua | 100.0% | 83.8% | N/A | 0.0% |
+| Lua | 100.0% | 100.0% | N/A | 0.0% |
 | Makefile | 42.9% | 100.0% | N/A | N/A |
 | Matlab | 100.0% | 100.0% | 100.0% | 100.0% |
 | Nim | 100.0% | 93.3% | 100.0% | 100.0% |

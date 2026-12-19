@@ -464,6 +464,7 @@ docs/language_status/evidence_report/	tests/tools/estate_intake.py,tests/tools/e
 docs/language_status/evidence_report/README.md	tests/tools/test_generated_branch.py
 docs/language_status/evidence_report/est/report.json	tests/tools/test_generated_readers.py
 docs/language_status/evidence_report/estate	tests/tools/test_generated_branch.py
+docs/language_status/evidence_report/estate-crucible/report.json	tests/tools/progress_report.py
 docs/language_status/evidence_report/new/report.json	tests/tools/test_generated_readers.py
 docs/language_status/fact_ownership.md	tests/tools/test_progress_report.py
 docs/language_status/forged_utility_refusals.md	tests/tools/forged_utility_refusals.py

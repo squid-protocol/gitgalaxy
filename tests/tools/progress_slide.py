@@ -30,7 +30,9 @@ import progress_report  # noqa: E402
 W = 1280
 PAD = 40
 FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-SUB_CHAR_W = 6.6  # px per character of a 13.5px band subtitle, for wrap()
+SUB_CHAR_W = 7.0  # px per character of 13.5px prose, for wrap(): section, band and fresh_section subtitles
+NOTE_CHAR_W = 6.8  # the same, for the 13px notes under the ladder bars
+WHY_W = 652  # room for a below-L4 reason: from its column at PAD + 460 to the issue number on the right
 
 # Ladder: L0 neutral (inventoried only), then categorical slots yellow, magenta, violet, aqua, blue (searched: passes
 # adjacent CVD + normal-vision both modes). These hues mean a ladder level and nothing else on the slide.
@@ -249,10 +251,18 @@ def fresh_section(s: Svg, y: float, fr: dict[str, Any]) -> float:
     two cells wide. The census rehearsal is a row of the ladder below (census_row), not part of this section."""
     blind, planned = fr.get("blind") or [], fr.get("planned") or 0
     s.text(PAD, y, f"Blind trials: {len(blind)} of {planned} drawn", cls="t1", size=21, weight=700)
-    s.text(PAD, y + 24, "Measured from the first run on the estate, before any fix, then after each merged PR. First-contact "
-           "scores stay apart from the totals below; closed draws graduate into the ladder. The translator uses no model.",
-           cls="t3", size=13.5)  # fmt: skip
-    y += 46
+    # Wrapped to the canvas, as section() and band() are: this subtitle had been one 209-character line running
+    # off the right edge. An extra line pushes the panels below it down, so nothing overlaps.
+    sub = wrap(
+        "Measured from the first run on the estate, before any fix, then after each merged PR. First-contact "
+        "scores stay apart from the totals below; closed draws graduate into the ladder. The translator uses "
+        "no model.",
+        W - 2 * PAD,
+        SUB_CHAR_W,
+    )
+    for k, line in enumerate(sub):
+        s.text(PAD, y + 24 + 20 * k, line, cls="t3", size=13.5)
+    y += 46 + 20 * (len(sub) - 1)
 
     # two cards, every blind draw summed (so they scale to all draws)
     def l1_sum(key: str) -> tuple[int, int]:
@@ -383,8 +393,12 @@ def render(prog: dict[str, Any]) -> str:
     def section(title: str, sub: str, gap_after: int = 46) -> None:
         nonlocal y
         s.text(PAD, y, title, cls="t1", size=21, weight=700)
-        s.text(PAD, y + 24, sub, cls="t3", size=13.5)
-        y += gap_after
+        # Wrapped to the canvas, like band(): several section subtitles were rendering as one line of 170-210
+        # characters, running off the right edge. Each extra line pushes what follows, so nothing collides.
+        lines = [w for given in sub.split("\n") for w in wrap(given, W - 2 * PAD, SUB_CHAR_W)]
+        for k, line in enumerate(lines):
+            s.text(PAD, y + 24 + 20 * k, line, cls="t3", size=13.5)
+        y += gap_after + 20 * (len(lines) - 1)
 
     # ---------------------------------------------------------------- header: what this is, in one breath
     s.text(PAD, y + 26, "COBOL to Java: where we stand", cls="t1", size=32, weight=700)
@@ -396,16 +410,17 @@ def render(prog: dict[str, Any]) -> str:
         size=15,
         weight=600,
     )
-    s.text(
-        PAD,
-        y + 78,
+    # wrapped like every other run of prose on the slide, so a longer commit line cannot run off the edge
+    strap = wrap(
         "'Same output' means equal to GnuCOBOL run under IBM's documented rules; not yet measured on a real IBM "
         f"mainframe (z/OS). Built from commit {prog['commit'][:9]}"
         + (f" on {iss['as_of'][:10]}." if measured else f"; GitHub counts {NOT_MEASURED}."),
-        cls="t3",
-        size=13.5,
+        W - 2 * PAD,
+        SUB_CHAR_W,
     )
-    y += 112
+    for k, line in enumerate(strap):
+        s.text(PAD, y + 78 + 20 * k, line, cls="t3", size=13.5)
+    y += 112 + 20 * (len(strap) - 1)
 
     # ---------------------------------------------------------------- headline: the four facts, real codebases first
     net = tot.get("netted") or {}
@@ -670,8 +685,9 @@ def render(prog: dict[str, Any]) -> str:
         f"and {m['raw_kill_pct']:.1f}% raw over {m['ports']} ports. They feed no level."
     )
     for t in notes:
-        s.text(bar_x, y + 8, t, cls="t3", size=13)
-        y += 20
+        for line in wrap(t, W - PAD - bar_x, NOTE_CHAR_W):  # they start at bar_x, so they have less room
+            s.text(bar_x, y + 8, line, cls="t3", size=13)
+            y += 20
     y += 14
 
     # the programs not at L4 yet, each named with its ruling, right under the bars they explain
@@ -682,7 +698,13 @@ def render(prog: dict[str, Any]) -> str:
             groups.setdefault((b["kind"], b["estate"], b["level"], b["why"], b["issue"]), []).append(b["program"])
         n_below = len(below)
         n_open = sum(1 for b in below if b["kind"] == "open")
-        bh = 58 + 26 * len(groups)
+        # A reason is wrapped, so a long ruling cannot run off the card (one read 577 characters). Each extra
+        # line makes its own row taller, and the card grows to match.
+        rows = [
+            (key, progs, wrap(key[3], WHY_W, NOTE_CHAR_W))
+            for key, progs in sorted(groups.items(), key=lambda kv: (kv[0][2], kv[0][1]))
+        ]
+        bh = 58 + 26 * len(rows) + 20 * sum(len(lines) - 1 for _, _, lines in rows)
         s.rect(PAD, y, W - 2 * PAD, bh, "card", rx=10)
         s.text(PAD + 18, y + 27, f"The {n_below} not at every branch yet, each named: none dropped", cls="t1",
                size=15.5, weight=700)  # fmt: skip
@@ -695,17 +717,18 @@ def render(prog: dict[str, Any]) -> str:
             size=13.5,
         )
         yy = y + 76
-        for (kind, estate, lv, why, issue), progs in sorted(groups.items(), key=lambda kv: (kv[0][2], kv[0][1])):
+        for (kind, estate, lv, _why, issue), progs, why_lines in rows:
             s.rect(PAD + 18, yy - 13, 32, 18, f"lv{LEVELS_IDX[lv]}", rx=3)
             s.text(PAD + 34, yy + 1, lv, cls="on-dark" if lv in ("L3", "L5") else "on-light", size=12, weight=700,
                    anchor="middle")  # fmt: skip
             s.text(PAD + 60, yy, f"{ESTATE_NAMES.get(estate, estate)} {', '.join(progs)}", cls="t1", size=14,
                    weight=600)  # fmt: skip
             s.text(PAD + 340, yy, ladder_exclusions.KIND_SHORT.get(kind, kind), cls="t2", size=13.5, weight=700)
-            s.text(PAD + 460, yy, why, cls="t3", size=13)
+            for k, line in enumerate(why_lines):
+                s.text(PAD + 460, yy + 20 * k, line, cls="t3", size=13)
             if issue:
                 s.text(W - PAD - 18, yy, issue, cls="t2", size=13, weight=600, anchor="end")
-            yy += 26
+            yy += 26 + 20 * (len(why_lines) - 1)
         y += bh + 22
 
     tests = lad.get("test_estates") or {}

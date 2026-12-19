@@ -318,9 +318,10 @@ def test_every_program_below_l4_is_named_with_its_reason(report):
     if not below:
         pytest.skip("the fixture estates have no program below L4")
     assert f"The {len(below)} not at every branch yet, each named: none dropped" in texts
+    joined = " ".join(" ".join(texts).split())  # a long reason is wrapped over several lines, and stays whole
     for b in below:
         assert any(b["program"] in t for t in texts), b["program"]
-        assert b["why"] in texts
+        assert " ".join(b["why"].split()) in joined, b["why"]
 
 
 def test_a_test_estate_is_shown_and_never_counted():
@@ -539,9 +540,51 @@ def test_the_first_run_number_stays_beside_the_ladder(report):
     assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
 
 
-def test_a_band_subtitle_is_wrapped_to_the_canvas(report):
-    """Band 2's subtitle had been rendering as one 296-character line, far past the right edge of the slide."""
-    limit = int((ps.W - 2 * ps.PAD) // ps.SUB_CHAR_W)
-    said = [t for t in _texts(ps.render(report)) if "planted traps correctly" in t or "practice codebases" in t]
-    assert said, "band 2's subtitle is missing"
-    assert all(len(t) <= limit for t in said), [len(t) for t in said]
+def _overflowing(svg, char_em=0.52):
+    """Text whose estimated right edge falls outside the canvas. `char_em` is an average advance per character for the
+    slide's sans; it only has to be close, because the generator wraps with a slightly wider estimate than this."""
+    out = []
+    for e in ET.fromstring(svg).iter("{http://www.w3.org/2000/svg}text"):
+        txt = (e.text or "").strip()
+        if not txt:
+            continue
+        w = len(txt) * char_em * float(e.get("font-size") or 13)
+        x, anchor = float(e.get("x", 0)), e.get("text-anchor")
+        left = x - w / 2 if anchor == "middle" else (x - w if anchor == "end" else x)
+        if left < 0 or left + w > ps.W:
+            out.append((round(left + w - ps.W), len(txt), txt[:60]))
+    return out
+
+
+def test_no_text_runs_off_the_canvas(report):
+    """Prose on the slide is wrapped, wherever it is drawn from. Four runs of text used to overflow the 1280px
+    canvas -- band 2's subtitle by 838px -- because each was hand-split, or not split at all."""
+    assert _overflowing(ps.render(report)) == []
+
+
+def test_a_long_below_l4_reason_is_wrapped_and_kept_whole(report):
+    """A ruling's reason is data: one in the fixtures runs 577 characters. It must wrap onto the card, not run off
+    the edge and not be cut short -- the section's whole point is that no program is dropped."""
+    rep = copy.deepcopy(report)
+    below = rep["ladder"]["below_l4"]
+    if not below:
+        pytest.skip("the fixture estates have no program below L4")
+    words = [f"word{i}" for i in range(90)]
+    below[0]["why"] = " ".join(words)
+    svg = ps.render(rep)
+    assert _overflowing(svg) == []
+    joined = " ".join(_texts(svg))
+    for w in words:
+        assert w in joined, w
+
+
+def test_the_card_grows_with_a_wrapped_reason(report):
+    """The below-L4 card's height is computed from its rows, so a wrapped reason must not spill out of it."""
+    if not report["ladder"]["below_l4"]:
+        pytest.skip("the fixture estates have no program below L4")
+    short = copy.deepcopy(report)
+    short["ladder"]["below_l4"][0]["why"] = "short"
+    tall = copy.deepcopy(report)
+    tall["ladder"]["below_l4"][0]["why"] = " ".join(f"word{i}" for i in range(90))
+    height = lambda svg: int(re.search(r'viewBox="0 0 \d+ (\d+)"', svg).group(1))  # noqa: E731
+    assert height(ps.render(tall)) > height(ps.render(short))

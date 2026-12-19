@@ -274,7 +274,7 @@ def cics_inputs(case: dict[str, Any], corpus: Path) -> dict[str, dict[str, Any]]
         if not spec.get("copybook") or not spec.get("input"):
             continue
         src = corpus / spec["copybook"]
-        dirs = [src.parent, *(corpus / d for d in case.get("copy_dirs", [])), corpus]
+        dirs = [src.parent, *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])), corpus]
         fields = common.layout_fields(corpus, spec["copybook"], spec.get("record"), dirs)
         reclen = max(f["offset"] + f["bytes"] for f in fields)
         data = eq_cics().case_file_records(case, corpus, spec, reclen, common.data_encoding(case))
@@ -647,7 +647,7 @@ def input_layout(case: dict[str, Any], corpus: Path, dd: str) -> list[dict[str, 
         return None
     level01 = re.compile(rf"^.{{6}}\s*01\s+{re.escape(record)}\s*\.", re.I | re.M)
     candidates = [own or case["program_source"]] + [
-        str(p.relative_to(corpus)) for d in case.get("copy_dirs", []) for p in sorted((corpus / d).glob("*"))
+        os.path.relpath(p, corpus) for d in case.get("copy_dirs", []) for p in sorted(common.copy_dir(corpus, d).glob("*"))
         if p.is_file()
     ]  # fmt: skip
     for rel in candidates:

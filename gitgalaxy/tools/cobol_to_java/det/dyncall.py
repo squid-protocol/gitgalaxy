@@ -48,7 +48,7 @@ REFUSED_BY_NAME = {
     # the three LE services whose lowering needs the CALL's own text (det/bll.py rewrites a literal CALL 'CEE3SRP' with
     # its SERVICE LABEL and a literal CALL 'CEESGL' with the jump after it, and guards FUNCTION NUMVAL in a unit with a
     # literal CALL 'CEEHDLR'; program._le_token_pointers reads the token of a literal CEEHDLR): a dynamic CALL of one
-    # would skip those, so it is refused. CEEHDLU, CEEMGET and CEEMRCE read nothing of the sort: a dynamic CALL of one
+    # would skip those, so it is refused. CEEHDLU, CEEMGET, CEEMSG and CEEMRCE read nothing of the sort: a dynamic CALL of one
     # is lowered as the literal one is (#11114, ASSUMED, register L8).
     "CEEHDLR": "CEEHDLR: registering an LE user condition handler is not modelled from a dynamic CALL (only a "
     "literal CALL 'CEEHDLR' is: the NUMVAL guard, the token's kind and the handler's SET TO ENTRY are read from the "
@@ -61,7 +61,7 @@ REFUSED_BY_NAME = {
 
 # the services a dynamic CALL reaches that no estate program or library routine stands behind: CEE3ABD and CEECMI, and
 # the LE condition services lowered as a literal CALL is (#11114, ASSUMED, register L8)
-_SERVICES = ("CEE3ABD", "CEECMI", "CEEHDLU", "CEEMGET", "CEEMRCE")
+_SERVICES = ("CEE3ABD", "CEECMI", "CEEHDLU", "CEEMGET", "CEEMRCE", "CEEMSG")
 
 
 class Unknown(Exception):

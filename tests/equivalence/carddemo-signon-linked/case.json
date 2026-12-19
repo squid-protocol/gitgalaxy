@@ -1,0 +1,382 @@
+{
+ "kind": "cics",
+ "corpus": "aws-mainframe-modernization-carddemo",
+ "program": "COSGN00C",
+ "program_source": "app/cbl/COSGN00C.cbl",
+ "copy_dirs": [
+  "app/cpy",
+  "app/cpy-bms"
+ ],
+ "transid": "CC00",
+ "clock": "2022/07/18 10:30:15.00",
+ "region": {
+  "applid": "CARDDEMO",
+  "sysid": "CICA"
+ },
+ "datasets": {
+  "AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS": {
+   "input": "@case/usrsec.txt",
+   "entity": "SecUserData",
+   "copybook": "app/cpy/CSUSR01Y.cpy",
+   "record": "SEC-USER-DATA"
+  }
+ },
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "app/cpy/COCOM01Y.cpy",
+    "record": "CARDDEMO-COMMAREA"
+   }
+  ]
+ },
+ "screens": {
+  "COSGN0A": {
+   "copybook": "app/cpy-bms/COSGN00.CPY",
+   "input": "COSGN0AI",
+   "output": "COSGN0AO"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "link-first-entry",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "why": "#11193: the first-entry screen, entered by LINK (the case is `linked`): COSGN00C runs as a LINKed program, so the typed CarddemoCommarea binding and the COMMAREA hand-back run with every field populated"
+  },
+  {
+   "name": "link-user-signs-on",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "why": "#11193: a user signs on by LINK; the XCTL carries the area"
+  },
+  {
+   "name": "link-admin-signs-on",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "ADMIN001",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "why": "#11193: an administrator signs on by LINK"
+  },
+  {
+   "name": "link-wrong-password",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "WRONGPWD"
+    }
+   },
+   "why": "#11193: wrong password by LINK: the screen is shown again and the area handed back"
+  },
+  {
+   "name": "link-bytes-full-area-with-tail",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "link_bytes": true,
+   "commarea_tail_hex": "4142434445464748494A",
+   "why": "#11193: COSGN00C handed its COMMAREA as raw bytes (`link_bytes`) with ten bytes past the layout, so the raw-link entry and lastLinkBytes / caBack run"
+  },
+  {
+   "name": "link-bytes-user-signs-on",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "link_bytes": true,
+   "commarea_tail_hex": "4142434445464748494A",
+   "why": "#11193: the raw-byte LINK with a sign-on, so the XCTL path carries the longer area"
+  },
+  {
+   "name": "link-short-commarea",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "commarea_length": 100,
+   "why": "#11193: the caller passed 100 of the 160 bytes by LINK"
+  },
+  {
+   "name": "dto-first-entry",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "dto_entry": true,
+   "why": "#11193: a typed LINK given the DTO alone (`dto_entry`): the port's in_CarddemoCommarea maps every field, no bytes to hide a defect there; the first-entry screen"
+  },
+  {
+   "name": "dto-user-signs-on",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "dto_entry": true,
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "why": "#11193: a typed LINK given the DTO alone (`dto_entry`): the port's in_CarddemoCommarea maps every field, no bytes to hide a defect there; a user signs on"
+  },
+  {
+   "name": "dto-admin-signs-on",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "dto_entry": true,
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "ADMIN001",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "why": "#11193: a typed LINK given the DTO alone (`dto_entry`): the port's in_CarddemoCommarea maps every field, no bytes to hide a defect there; an administrator signs on"
+  },
+  {
+   "name": "dto-wrong-password",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET"
+   },
+   "dto_entry": true,
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "WRONGPWD"
+    }
+   },
+   "why": "#11193: a typed LINK given the DTO alone (`dto_entry`): the port's in_CarddemoCommarea maps every field, no bytes to hide a defect there; wrong password"
+  },
+  {
+   "name": "dto-empty-commarea",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "dto_entry": true,
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "why": "#11193: a typed LINK given the DTO alone (`dto_entry`): a DTO with every text field unset (null), so each field's null default in in_CarddemoCommarea runs"
+  },
+  {
+   "name": "dto-null-commarea",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "dto_entry": true,
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "why": "#11193: a typed LINK given the DTO alone (`dto_entry`): no DTO at all, so the null guard in in_CarddemoCommarea returns"
+  }
+ ],
+ "notes": "COSGN00C as a LINKed program: the COMMAREA sibling of carddemo-signon, which is a terminal transaction (CC00). No CardDemo program LINKs COSGN00C by this entry, but any program may, with a COMMAREA. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
+ "linked": true,
+ "startcode": "D"
+}

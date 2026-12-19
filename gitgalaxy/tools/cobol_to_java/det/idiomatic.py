@@ -16,10 +16,13 @@ Four semantics-preserving passes that make generated Java read and classify like
    the sender's bytes.
 8. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS or LOW-VALUES into such an item is ``putRaw`` of that
    byte, repeated to its width.
+9. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
+   more plain-literal 88s name the states of.
 """
 
 from __future__ import annotations
 
+import decimal
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -830,6 +833,181 @@ def build_record_dtos(service: str, package: str, records: list[L.Item]) -> tupl
         f"    private {cls_name}() {{}}",
         "",
         *record_decls,
+        "}",
+        "",
+    ]
+    return cls_name, "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class StatusView:
+    """One status item as a Java enum (#10907): its type name, whether it is a number, and each constant as
+    (constant name, its 88, the literal texts the 88 tests for)."""
+
+    item: L.Item
+    type_name: str
+    numeric: bool
+    constants: tuple[tuple[str, L.Item, tuple[str, ...]], ...]
+
+
+def _status_values(cn: L.Item, numeric: bool, width: int) -> tuple[str, ...] | None:
+    """The plain literals of an 88, or None when it is anything else (a range, a figurative, a hex literal, a WHEN SET
+    TO FALSE, a literal the item cannot hold): such an item is not an enum."""
+    if cn.false_values or not cn.values:
+        return None
+    out: list[str] = []
+    for v in cn.values:
+        if not (isinstance(v, tuple) and len(v) == 2 and v[0] in ("lit", "num")):
+            return None
+        kind, raw = v
+        if numeric:
+            if kind != "num" or not isinstance(raw, (decimal.Decimal, int)):
+                return None  # a quoted literal on a number is a text compare the enum does not model
+            text = format(decimal.Decimal(raw), "f")
+        elif kind != "lit" or not isinstance(raw, str) or len(raw) > width:
+            return None
+        else:
+            text = raw
+        out.append(text)
+    return tuple(out)
+
+
+def status_views(records: list[L.Item]) -> list[StatusView]:
+    """The elementary items `build_status_enums` makes enums of: a named WORKING / LOCAL-STORAGE / LINKAGE item (an
+    alphanumeric or a number) that is not repeated or redefined, with two or more 88s, every one a plain literal list
+    that does not overlap another's. One 88 alone is a flag, not a set of states: it keeps its boolean method."""
+    views: list[StatusView] = []
+    seen_types: set[str] = set()
+    for rec in records:
+        if rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE", "LINKAGE") or rec.redefines:
+            continue
+        if rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB"):
+            continue
+        for it in rec.walk():
+            if it.name == "FILLER" or len(it.conditions) < 2 or it.children or not it.pic or it.redefines:
+                continue
+            if it.occurs != 1 or it.depending or _under_repeat_or_redefines(it):
+                continue
+            if it.category not in ("NUMERIC", "ALPHANUMERIC") or it.usage not in ("DISPLAY", "BINARY", "PACKED"):
+                continue
+            numeric = it.category == "NUMERIC"
+            vals = [_status_values(cn, numeric, it.size) for cn in it.conditions]
+            if any(v is None for v in vals):
+                continue
+            keys = [decimal.Decimal(t) if numeric else t.ljust(it.size) for v in vals if v for t in v]
+            if len(set(keys)) != len(keys):  # two 88s (or one twice) name the same state
+                continue
+            type_name = G.legal_ident(_pascal(it.name), "S")
+            if type_name in seen_types:
+                continue
+            seen_types.add(type_name)
+            names = _drop_common_words([cn.name for cn in it.conditions])
+            if len({_const(n) for n in names}) != len(names):
+                continue
+            consts = tuple((_const(n), cn, v) for n, cn, v in zip(names, it.conditions, vals, strict=True) if v)
+            views.append(StatusView(it, type_name, numeric, consts))
+    return views
+
+
+def _drop_common_words(names: list[str]) -> list[str]:
+    """The 88 names without the leading words they all share (ACCT-ACTIVE, ACCT-CLOSED -> ACTIVE, CLOSED), when every
+    name keeps at least one word."""
+    words = [n.split("-") for n in names]
+    k = 0
+    while all(len(w) > k + 1 for w in words) and len({w[k] for w in words}) == 1:
+        k += 1
+    return ["-".join(w[k:]) for w in words]
+
+
+def _const(name: str) -> str:
+    """ACCT-ACTIVE -> ACCT_ACTIVE; a leading digit gets an underscore; a Java keyword is not a constant name."""
+    base = re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_").upper() or "S"
+    return f"_{base}" if base[:1].isdigit() else base
+
+
+def _jstr(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def build_status_enums(service: str, package: str, records: list[L.Item]) -> tuple[str, str] | None:
+    """Emit `<Service>Statuses.java`: a Java `enum` per `status_views` item, one constant per 88 with the literals it
+    tests for. A companion only: the port keeps its `isX()` methods, so the proof is the det port's own."""
+    decls: list[str] = []
+    for view in status_views(records):
+        it = view.item
+        decls += [f"    /** COBOL {it.name} ({it.section}): {len(view.constants)} states, one per 88. */"]
+        decls += [f"    public enum {view.type_name} {{"]
+        for k, (cname, cn, vals) in enumerate(view.constants):
+            end = ";" if k == len(view.constants) - 1 else ","
+            args = ", ".join(_jstr(v) for v in vals)
+            decls += [f"        /** 88 {cn.name}. */", f"        {cname}({args}){end}"]
+        decls += [
+            "",
+            "        private final String[] codes;",
+            "",
+            f"        {view.type_name}(String... codes) {{",
+            "            this.codes = codes;",
+            "        }",
+            "",
+        ]
+        if view.numeric:
+            decls += [
+                "        /** Whether the item's value is one of this state's numbers (as the 88 compares). */",
+                "        public boolean matches(BigDecimal value) {",
+                "            for (String code : codes) {",
+                "                if (value.compareTo(new BigDecimal(code)) == 0) {",
+                "                    return true;",
+                "                }",
+                "            }",
+                "            return false;",
+                "        }",
+                "",
+                "        /** The state of a value, or empty when no 88 names it. */",
+                f"        public static Optional<{view.type_name}> of(BigDecimal value) {{",
+            ]
+        else:
+            decls += [
+                f"        /** Whether the item's text (space-padded to its {it.size} bytes) is one of this state's values. */",
+                "        public boolean matches(String text) {",
+                f'            String padded = String.format("%-{it.size}s", text);',
+                "            for (String code : codes) {",
+                f'                if (padded.equals(String.format("%-{it.size}s", code))) {{',
+                "                    return true;",
+                "                }",
+                "            }",
+                "            return false;",
+                "        }",
+                "",
+                "        /** The state of a text, or empty when no 88 names it. */",
+                f"        public static Optional<{view.type_name}> of(String text) {{",
+            ]
+        decls += [
+            f"            for ({view.type_name} s : values()) {{",
+            "                if (s.matches(value)) {" if view.numeric else "                if (s.matches(text)) {",
+            "                    return Optional.of(s);",
+            "                }",
+            "            }",
+            "            return Optional.empty();",
+            "        }",
+            "    }",
+            "",
+        ]
+    if not decls:
+        return None
+    cls_name = f"{service}Statuses"
+    needs_bd = any(v.numeric for v in status_views(records))
+    lines = [
+        f"package {package}.service;",
+        "",
+        *(["import java.math.BigDecimal;"] if needs_bd else []),
+        "import java.util.Optional;",
+        "",
+        f"/** Java 17 enums for the COBOL status items of {{@link {service}}}: one constant per 88-level condition name. */",
+        f"public final class {cls_name} {{",
+        "",
+        f"    private {cls_name}() {{}}",
+        "",
+        *decls,
         "}",
         "",
     ]

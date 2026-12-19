@@ -2525,6 +2525,12 @@ class Gen:
             self.le_big_endian(prog, args)
             refs = ", ".join(self.field_expr(a) for _, a in args)
             return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.mget({refs}, CS);"]
+        if prog == "CEEMSG":  # #11114: dispatches the CEEMGET stand-in to the default message file (register L8)
+            if len(args) != 3 or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
+                raise Untranslatable("CALL CEEMSG: 3 items BY REFERENCE expected")
+            self.le_big_endian(prog, args)
+            refs = ", ".join(self.field_expr(a) for _, a in args)
+            return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.msg({refs});"]
         want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3, "CEE3SRP": 2, "CEEMRCE": 2}[prog]
         if len(args) != want or any(m != "REFERENCE" for m, _ in args):
             raise Untranslatable(f"CALL {prog}: {want} items BY REFERENCE expected (another form is not modelled)")
@@ -3996,7 +4002,16 @@ class Gen:
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
-        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE", "CEECMI", "CEEMGET") or prog.startswith(
+        if prog in (
+            "CEEHDLR",
+            "CEEHDLU",
+            "CEESGL",
+            "CEE3SRP",
+            "CEEMRCE",
+            "CEECMI",
+            "CEEMGET",
+            "CEEMSG",
+        ) or prog.startswith(
             ("GGCLESRP", "GGCLERES", "GGCLENV")
         ):  # #11114: LE condition handling (register L8, ASSUMED)
             return self.le_call(prog, s, ind)

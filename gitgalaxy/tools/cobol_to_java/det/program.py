@@ -2741,6 +2741,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     for v in IDIOM.record_views(records)
                     if v.rec.section == "LINKAGE" and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
                 )
+            if proto("enums", structured):  # #10907: a companion only, the port is unchanged
+                enums = IDIOM.build_status_enums(service, package, records)
+                if enums is not None:
+                    siblings_out.append(Result(enums[1], enums[0], {"companion": "statuses", "for": service}))
+                    idiom_stats["status_enums"] = enums[0]
             java, idiom_stats["literal_equals"] = IDIOM.plain_literal_equality(java)
             java, idiom_stats["field_equals"] = IDIOM.plain_field_equality(java)
             java, idiom_stats["figurative_equals"] = IDIOM.plain_figurative_equality(java)

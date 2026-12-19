@@ -1046,9 +1046,9 @@
 <rect x="1044" y="440" width="40" height="18" fill="#1f3b5c"/>
 <text class="num" x="1064.0" y="453">50</text>
 <text class="side" x="1047" y="448">P</text>
-<rect x="1086" y="440" width="40" height="18" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.6"/>
-<text class="num" x="1106.0" y="453">46</text>
-<text class="side" x="1089" y="448">R</text>
+<rect x="1086" y="440" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1106.0" y="453">100</text>
+<text class="sided" x="1089" y="448">P</text>
 <rect x="1128" y="440" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="1148.0" y="453">100</text>
 <text class="sided" x="1131" y="448">P</text>

@@ -435,6 +435,35 @@ public final class DetFiles {
      * fromRecord / toRecord. Records are found by comparing key bytes (any key, primary or alternate); the
      * sequential order is the primary key's EBCDIC (cp037) collating sequence, as VSAM's.
      */
+    /** #11410: the length of each record of a variable-length KSDS, by DD then primary-key bytes. The entity holds the
+     *  record padded to the FD's largest size, so the length a record has lives here: the equivalence test seeds it
+     *  from the framed input, a WRITE / REWRITE sets it and a READ reports it. A record with no entry is the
+     *  largest size. */
+    private static final java.util.Map<String, java.util.Map<String, Integer>> KSDS_LENGTHS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static java.util.Map<String, Integer> ksdsLengths(String dd) {
+        return KSDS_LENGTHS.computeIfAbsent(dd, k -> new java.util.concurrent.ConcurrentHashMap<>());
+    }
+
+    private static String ksdsKey(byte[] key) {
+        return new String(key, java.nio.charset.StandardCharsets.ISO_8859_1);
+    }
+
+    /** The test's seed: the record with this primary key is `length` bytes long. */
+    public static void seedKsdsLength(String dd, byte[] key, int length) {
+        ksdsLengths(dd).put(ksdsKey(key), length);
+    }
+
+    /** The test's dump: the length of the record with this primary key (`dflt` when none is recorded). */
+    public static int ksdsLength(String dd, byte[] key, int dflt) {
+        return ksdsLengths(dd).getOrDefault(ksdsKey(key), dflt);
+    }
+
+    public static void forgetKsdsLengths(String dd) {
+        ksdsLengths(dd).clear();
+    }
+
     public static final class Indexed<E> implements DetFile {
         private static final Charset EBCDIC = Charset.forName("IBM037");
         private final CobolFiles files;
@@ -461,6 +490,46 @@ public final class DetFiles {
         private boolean sequentialRewrite;
         private boolean lastReadOk;
         private Function<byte[], Optional<E>> byId;  // the repository's findById on the key's id, when it has one
+        // #11410: RECORD VARYING min TO max (a variable-length KSDS): each record's length, by primary key
+        private int vmin = -1;
+        private int vmax = -1;
+        private java.util.Map<String, Integer> lengths;
+        private int last;
+        private boolean seqAccess;
+
+        /** The FD is RECORD VARYING FROM min TO max: WRITE / REWRITE at a length outside it is status 44 (IBM, file
+         *  status 44: a record outside the file's bounds), a REWRITE may change the length (a KSDS, unlike a
+         *  sequential file), and READ reports each record's length (lastLength) and status 04 when it is outside. */
+        public Indexed<E> withVarying(int min, int max, boolean sequentialAccess) {
+            seqAccess = sequentialAccess;
+            vmin = min;
+            vmax = max;
+            lengths = ksdsLengths(dd);
+            return this;
+        }
+
+        private int lengthOf(byte[] record) {
+            return lengths.getOrDefault(ksdsKey(Arrays.copyOfRange(record, keyOffset, keyOffset + keyLength)), reclen);
+        }
+
+        /** After a READ copied `record` into the area: its length, the rest of the area spaces, and 04 (IBM: the
+         *  record's length is outside the FD's bounds) when that length is outside them. */
+        private String afterRead(byte[] record, String status) {
+            if (vmin < 0 || record == null) {
+                return status;
+            }
+            last = lengthOf(record);
+            Arrays.fill(rec.bytes, offset + last, offset + reclen, (byte) ' ');
+            return status.startsWith("0") && (last < vmin || last > vmax) ? "04" : status;
+        }
+
+        @Override
+        public int lastLength() {
+            if (vmin < 0) {
+                throw new UnsupportedOperationException("lastLength of a file of fixed-length records");
+            }
+            return last;
+        }
 
         /** ACCESS MODE IS SEQUENTIAL (IBM Language Reference, REWRITE statement, file status 43): REWRITE answers 43
          *  unless the last request on the file was a successful READ. */
@@ -569,7 +638,7 @@ public final class DetFiles {
             }
             atEnd = r.status().equals("10");
             lastReadOk = r.status().startsWith("0");
-            return r.status();
+            return afterRead(r.record(), r.status());
         }
 
         @Override
@@ -585,7 +654,7 @@ public final class DetFiles {
                 System.arraycopy(r.record(), 0, rec.bytes, offset, reclen);
             }
             lastReadOk = r.status().startsWith("0");
-            return r.status();
+            return afterRead(r.record(), r.status());
         }
 
         private byte[] area() {
@@ -630,12 +699,20 @@ public final class DetFiles {
             return clash;
         }
 
-        private String keyed(boolean write) {
+        private String keyed(boolean write, int length) {
             byte[] b = area();
+            if (vmin >= 0) {  // the record is `length` bytes: the rest of its stored area is spaces
+                Arrays.fill(b, length, reclen, (byte) ' ');
+            }
             byte[] key = Arrays.copyOfRange(b, keyOffset, keyOffset + keyLength);
             int clash = alternateClash(b);
             java.util.function.BooleanSupplier exists = () -> find(keyOffset, keyLength, key).isPresent();
-            Runnable run = () -> save.accept(fromRecord.apply(b));
+            Runnable run = () -> {
+                save.accept(fromRecord.apply(b));
+                if (vmin >= 0) {
+                    lengths.put(ksdsKey(key), length);
+                }
+            };
             if (write) {
                 String st = files.writeKeyed(dd, () -> exists.getAsBoolean() || clash == 22, run::run);
                 return st.equals("00") && clash == 2 ? "02" : st;
@@ -652,7 +729,16 @@ public final class DetFiles {
                 String planned = files.planned(dd, CobolFiles.Op.WRITE);
                 return planned != null ? planned : "48"; // IBM Language Reference, file status 48: WRITE on a file not open OUTPUT, I-O or EXTEND
             }
-            return keyed(true);
+            if (vmin >= 0 && seqAccess && mode.equals("I-O")) {
+                // a sequential-access KSDS takes WRITE only under OUTPUT or EXTEND (IBM Language Reference, WRITE statement,
+                // file status 48); GnuCOBOL gives 48 too (#11410, AIXAVAR), before it looks at the length
+                String planned = files.planned(dd, CobolFiles.Op.WRITE);
+                return planned != null ? planned : "48";
+            }
+            if (vmin >= 0 && (length < vmin || length > vmax)) {
+                return "44"; // IBM Language Reference, file status 44: a record outside the file's bounds
+            }
+            return keyed(true, length);
         }
 
         @Override
@@ -667,7 +753,11 @@ public final class DetFiles {
                 String planned = files.planned(dd, CobolFiles.Op.REWRITE);
                 return planned != null ? planned : "43"; // IBM Language Reference, file status 43: no READ before the REWRITE
             }
-            return keyed(false);
+            if (vmin >= 0 && (length < vmin || length > vmax)) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "44";
+            }
+            return keyed(false, length);
         }
     }
 }

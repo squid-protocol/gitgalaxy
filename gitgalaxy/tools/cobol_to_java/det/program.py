@@ -2024,18 +2024,24 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         varying = clauses.get("varying")
         # #4891: a CALLed program's DDs are those of the step that is running it, not the list it was built with
         step_dds = "datasets.bound(dds)" if re.search(r"public int handleCall\(", stub) else "dds"
+        ksds_bounds = (
+            None  # #11410: a variable-length KSDS (RECORD VARYING min TO max), kept as entities at the largest size
+        )
         if varying is not None or clauses.get("mode_v"):
             # variable-length records: written at the DEPENDING ON item's length, framed as GnuCOBOL frames them
-            if fd.organization != "SEQUENTIAL" or varying is None or varying["depending"] is None:
-                fd.why = ("variable-length records without RECORD VARYING ... DEPENDING ON" if fd.organization ==
-                          "SEQUENTIAL" else f"variable-length records, ORGANIZATION {fd.organization}")  # fmt: skip
+            if fd.organization not in ("SEQUENTIAL", "INDEXED") or varying is None or varying["depending"] is None:
+                fd.why = ("variable-length records without RECORD VARYING ... DEPENDING ON" if fd.organization in
+                          ("SEQUENTIAL", "INDEXED") else f"variable-length records, ORGANIZATION {fd.organization}")  # fmt: skip
                 continue
             fd.varying = varying
-            file_decls.append(f"    private DetFiles.DetFile {v};")
-            fd.handle = (f"new DetFiles.VarSequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, "
-                         f"{G.jstr(fd.dd)})), {storage}, 0, {varying['min'] or 1}, {varying['max'] or reclen})")  # fmt: skip
-            file_inits.append(f"        {v} = {fd.handle};")
-            continue
+            if fd.organization == "INDEXED":
+                ksds_bounds = (varying["min"] or 1, varying["max"] or reclen)
+            else:
+                file_decls.append(f"    private DetFiles.DetFile {v};")
+                fd.handle = (f"new DetFiles.VarSequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, "
+                             f"{G.jstr(fd.dd)})), {storage}, 0, {varying['min'] or 1}, {varying['max'] or reclen})")  # fmt: skip
+                file_inits.append(f"        {v} = {fd.handle};")
+                continue
         file_decls.append(f"    private DetFiles.DetFile {v};")
         if fd.organization in ("SEQUENTIAL", "LINE"):
             fd.handle = (f"new DetFiles.Sequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, {G.jstr(fd.dd)})), "
@@ -2065,7 +2071,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                          f"{fd.key_item.offset}, {fd.key_item.size}, {repo}::findAll, e -> e.toRecord(CS), "
                          f"b -> {entity}.fromRecord(b, CS), {repo}::save, CS)"
                 + gen.find_by_id(entity, repo) + alternates
-                + (".withSequentialRewrite()" if str(fc["access"]).upper() == "SEQUENTIAL" else ""))  # fmt: skip
+                + (".withSequentialRewrite()" if str(fc["access"]).upper() == "SEQUENTIAL" else "")
+                + (f".withVarying({ksds_bounds[0]}, {ksds_bounds[1]}, {str(fc['access'] == 'SEQUENTIAL').lower()})" if ksds_bounds else ""))  # fmt: skip
         else:
             fd.why = f"ORGANIZATION {fd.organization}"
             continue

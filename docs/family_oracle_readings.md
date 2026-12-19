@@ -304,6 +304,28 @@ What differs:
 - **Db2 `func_start`** has no instance in the crucible, so the cell reads `no-instances`; its `class_start` cell is 14 declarations (under the
   chart's small-sample bar). The grammar is PostgreSQL-flavoured: a SQLite `CREATE VIRTUAL TABLE` and Db2-specific clauses parse as `ERROR` nodes and are not read.
 
+## `class_start` and `func_start`: CICS CSD, REXX and PL/I (#11125)
+
+Three more statement readers in `tests/tools/family_oracle_mainframe_decl.py` (the language pack has no grammar for them). Each blanks comments
+and quoted strings first, then reads statements; none reads the engine's regex, but a reader this close to the construct's text is less
+independent of the engine than a grammar, so the cells are an upper bound on agreement. Cells are on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| CICS CSD | Types: a `DEFINE PROGRAM(...)` statement (the deployable module). Functions: a `DEFINE TRANSACTION(...)`. A `*` line and a block comment are blanked; a FILE, MAPSET or other resource is neither | class_start 1.0 / 1.0 (59); func_start 1.0 / 1.0 (42) |
+| REXX | Types: a `::CLASS` directive (ooRexx). Functions: a `::ROUTINE` / `::METHOD` directive, and a label (`name:` opening a statement); a label in a string or a `--` / block comment and `a::b` are not | class_start `no-instances` (no ooRexx class in the crucible); func_start 1.0 / 1.0 (136) |
+| PL/I | Types: `DEFINE STRUCTURE` or `DEFINE ORDINAL` (an `ALIAS` is not a new type). Functions: a `label: ... PROC[EDURE]` statement, labels stacked or on the line above; margin sequence numbers (columns 73-80) and national letters (`SØKER`) are read as the compiler does | class_start `no-instances` (Enterprise PL/I types only); func_start 1.0 / 1.0 (63) |
+
+What differs, and what the first read of the PL/I reader got wrong:
+
+- The first PL/I reader scored 28 against the engine's 63. Both gaps were in the reader, not the rule: columns 73-80 sequence numbers ran into the next
+  statement and hid a labelled `PROC`, and an ASCII-only identifier class dropped labels with `Ø`. Fixed in the reader; the rule needed no change.
+- No engine rule was changed in this slice (no golden moves). CSD and REXX `func_start` agree with the engine on every file, so there is no surplus to trace.
+- **Stated absences, no oracle (not forced):** **YAML and HTML** have a `class_start` / `func_start` rule, but a mapping key or an element is not a
+  declaration of a type or a function. **abap, assembly, agc_assembly, m4, yacc, livecode, embedded_python**: a pack grammar or reader is not
+  available or a label is not a function (assembly's `asm` grammar would only read labels). **clist, easytrieve, acs, zscript** have a rule but no
+  pinned crucible corpus, so no cell can be scored. These are open sibling gaps, none needed by a burned-estate program.
+
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 
 The language pack has no grammar for these, so each is read by the repo's own statement reader (`tests/tools/family_oracle_mainframe_decl.py`): the

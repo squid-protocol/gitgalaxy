@@ -129838,6 +129838,8 @@
           "encodeSerializableValue",
           "serializer",
           "UserResponse",
+          "Json",
+          "SerializersModule",
           "contextual"
         ],
         "serialize@80": [
@@ -129884,6 +129886,8 @@
           "encodeSerializableValue",
           "serializer",
           "UserResponse",
+          "Json",
+          "SerializersModule",
           "contextual"
         ],
         "serialize@80": [
@@ -129933,6 +129937,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "toMillis",
           "assertThat",
           "isAtLeast",
@@ -129943,6 +129948,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "AssertionError",
           "body",
           "toMillis",
@@ -129957,6 +129963,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "AssertionError",
           "toMillis",
           "assertThat",
@@ -129975,6 +129982,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "toMillis",
           "assertThat",
           "isAtLeast",
@@ -129991,6 +129999,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "AssertionError",
           "response",
           "toMillis",
@@ -130005,6 +130014,7 @@
           "setVariancePercent",
           "setFailurePercent",
           "nanoTime",
+          "runBlocking",
           "toMillis",
           "assertThat",
           "isAtLeast",
@@ -130102,7 +130112,9 @@
         ]
       },
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": {
-        "adapt@289": [],
+        "adapt@289": [
+          "call"
+        ],
         "body404@86": [
           "Builder",
           "baseUrl",
@@ -130114,6 +130126,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "body",
           "fail",
           "assertThat",
@@ -130133,6 +130146,7 @@
           "enqueue",
           "MockResponse",
           "setBody",
+          "runBlocking",
           "assertThat",
           "isEqualTo"
         ],
@@ -130147,6 +130161,7 @@
           "enqueue",
           "MockResponse",
           "setSocketPolicy",
+          "runBlocking",
           "body",
           "fail"
         ],
@@ -130162,6 +130177,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "assertThat",
           "isNull"
         ],
@@ -130177,6 +130193,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "body",
           "fail",
           "assertThat",
@@ -130205,6 +130222,7 @@
           "isCanceled"
         ],
         "checkedExceptionsAreNotSynchronouslyThrownForBody@321": [
+          "runBlocking",
           "Builder",
           "baseUrl",
           "addConverterFactory",
@@ -130218,6 +130236,7 @@
           "fail"
         ],
         "checkedExceptionsAreNotSynchronouslyThrownForResponse@347": [
+          "runBlocking",
           "Builder",
           "baseUrl",
           "addConverterFactory",
@@ -130246,12 +130265,14 @@
           "enqueue",
           "MockResponse",
           "setBody",
+          "runBlocking",
           "body",
           "assertThat",
           "isEqualTo"
         ],
         "enqueue@291": [
-          "enqueue"
+          "enqueue",
+          "callback"
         ],
         "get@276": [
           "getRawType",
@@ -130265,7 +130286,8 @@
           "build",
           "create",
           "enqueue",
-          "MockResponse"
+          "MockResponse",
+          "runBlocking"
         ],
         "headUnit@59": [],
         "isDispatchNeeded@394": [],
@@ -130286,6 +130308,7 @@
           "create",
           "enqueue",
           "MockResponse",
+          "runBlocking",
           "takeRequest",
           "assertThat",
           "isEqualTo"
@@ -130299,6 +130322,7 @@
           "ToStringConverterFactory",
           "build",
           "create",
+          "runBlocking",
           "bodyWithCallType",
           "fail",
           "assertThat",
@@ -130316,6 +130340,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "response",
           "assertThat",
           "code",
@@ -130333,6 +130358,7 @@
           "enqueue",
           "MockResponse",
           "setBody",
+          "runBlocking",
           "assertThat",
           "code",
           "isEqualTo",
@@ -130350,6 +130376,7 @@
           "enqueue",
           "MockResponse",
           "setSocketPolicy",
+          "runBlocking",
           "response",
           "fail"
         ],
@@ -130363,7 +130390,8 @@
           "create",
           "enqueue",
           "MockResponse",
-          "setBody"
+          "setBody",
+          "runBlocking"
         ],
         "unit@56": [],
         "unitNullableBody@205": [
@@ -130375,6 +130403,7 @@
           "enqueue",
           "MockResponse",
           "setResponseCode",
+          "runBlocking",
           "unit"
         ],
         "usesCallAdapterForCall@274": [
@@ -130391,17 +130420,20 @@
           "create",
           "MockResponse",
           "setBody",
+          "runBlocking",
           "assertThat",
           "isEqualTo"
         ]
       },
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": {
         "await@31": [
+          "suspendCancellableCoroutine",
           "invokeOnCancellation",
           "cancel",
           "enqueue"
         ],
         "await@65": [
+          "suspendCancellableCoroutine",
           "invokeOnCancellation",
           "cancel",
           "enqueue"
@@ -130409,6 +130441,7 @@
         "await@87": [],
         "awaitResponse@92": [
           "awaitResponse",
+          "suspendCancellableCoroutine",
           "invokeOnCancellation",
           "cancel",
           "enqueue"
@@ -130447,6 +130480,7 @@
         ],
         "suspendAndThrow@118": [
           "suspendAndThrow",
+          "suspendCoroutineUninterceptedOrReturn",
           "dispatch",
           "intercepted",
           "resumeWithException"
@@ -130503,7 +130537,6 @@
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": {
         "fromApplication@57": [
-          "Augmented",
           "resolveClassName",
           "findMethod",
           "notNull",
@@ -130521,7 +130554,6 @@
         ],
         "with@77": [
           "with",
-          "Augmented",
           "map",
           "toTypedArray"
         ]
@@ -130540,6 +130572,7 @@
         ],
         "fun@41": [
           "StandardEnvironment",
+          "runApplication",
           "setEnvironment",
           "assertThat",
           "isNotNull",
@@ -130995,7 +131028,9 @@
           "DataObject",
           "isEqualTo"
         ],
-        "customKotlinSerializationJson@313": [],
+        "customKotlinSerializationJson@313": [
+          "Json"
+        ],
         "deserializeAlternativeNames@246": [
           "withPropertyValues",
           "getBean",
@@ -135458,6 +135493,18 @@
           "print",
           "sub"
         ],
+        "dofile@143": [
+          "showmem",
+          "clock",
+          "print",
+          "format",
+          "report",
+          "assert",
+          "loadfile",
+          "dump",
+          "load",
+          "f"
+        ],
         "report@141": [
           "print"
         ],
@@ -135468,6 +135515,16 @@
       "lua/cosmopolitan/api.lua": {
         "B@317": [],
         "F@516": [],
+        "F@804": [
+          "udataval",
+          "insert",
+          "newuserdata",
+          "assert",
+          "getmetatable",
+          "load",
+          "collectgarbage",
+          "type"
+        ],
         "O@254": [
           "setmetatable"
         ],
@@ -135561,6 +135618,9 @@
           "close"
         ],
         "f@345": [],
+        "f@352": [
+          "unpack"
+        ],
         "f@406": [],
         "foo@431": [],
         "foo@441": [],
@@ -135568,6 +135628,9 @@
         "foo@500": [],
         "foo@512": [],
         "import@251": [],
+        "p.preload.pl@319": [
+          "xuxu"
+        ],
         "removefiles@109": [
           "pairs",
           "remove",
@@ -135634,12 +135697,37 @@
         "bit.rshift@159": [],
         "checkfield@183": [
           "assert"
+        ],
+        "package.preload.bit32@102": [
+          "bnot",
+          "band",
+          "lrotate",
+          "checkfield",
+          "assert"
         ]
       },
       "lua/cosmopolitan/bwcoercion.lua": {
         "checkargs@36": [
           "toint",
           "trymt"
+        ],
+        "smt.__band@49": [
+          "checkargs"
+        ],
+        "smt.__bnot@74": [
+          "checkargs"
+        ],
+        "smt.__bor@54": [
+          "checkargs"
+        ],
+        "smt.__bxor@59": [
+          "checkargs"
+        ],
+        "smt.__shl@64": [
+          "checkargs"
+        ],
+        "smt.__shr@69": [
+          "checkargs"
         ],
         "toint@10": [
           "tonumber",
@@ -135655,6 +135743,14 @@
         ]
       },
       "lua/cosmopolitan/calls.lua": {
+        "F@228": [
+          "f"
+        ],
+        "Z@218": [
+          "a",
+          "le",
+          "f"
+        ],
         "a.b.c.f1@59": [],
         "a.b.c:f2@60": [
           "f2"
@@ -135716,6 +135812,9 @@
           "f"
         ],
         "h@378": [],
+        "h@444": [
+          "upvaluejoin"
+        ],
         "loop@161": [
           "assert",
           "pcall"
@@ -135793,7 +135892,11 @@
         ],
         "f1@432": [],
         "f@30": [],
-        "foo@45": []
+        "foo@45": [],
+        "foo@58": [
+          "f"
+        ],
+        "foo@73": []
       },
       "lua/cosmopolitan/constructs.lua": {
         "F@305": [
@@ -135818,9 +135921,11 @@
         "f@133": [
           "type"
         ],
+        "f@149": [],
         "f@169": [
           "sin"
         ],
+        "f@185": [],
         "f@205": [],
         "f@222": [],
         "g@212": [],
@@ -135834,6 +135939,46 @@
         "h@277": []
       },
       "lua/cosmopolitan/coroutine.lua": {
+        "__add@782": [
+          "yield",
+          "val"
+        ],
+        "__band@797": [
+          "yield",
+          "val"
+        ],
+        "__bor@801": [
+          "yield",
+          "val"
+        ],
+        "__bxor@803": [
+          "yield",
+          "val"
+        ],
+        "__concat@806": [
+          "yield",
+          "val"
+        ],
+        "__idiv@787": [
+          "yield",
+          "val"
+        ],
+        "__le@902": [
+          "yield",
+          "val"
+        ],
+        "__lt@906": [
+          "yield",
+          "val"
+        ],
+        "__shl@793": [
+          "yield",
+          "val"
+        ],
+        "__shr@795": [
+          "yield",
+          "val"
+        ],
         "all@383": [
           "yield"
         ],
@@ -135852,6 +135997,12 @@
         "eqtab@24": [
           "assert"
         ],
+        "f@293": [
+          "wrap",
+          "xpcall",
+          "pcall",
+          "error"
+        ],
         "f@310": [
           "yield",
           "error"
@@ -135861,6 +136012,9 @@
           "isyieldable"
         ],
         "f@404": [],
+        "f@956": [
+          "yield"
+        ],
         "fact@519": [
           "assert"
         ],
@@ -135986,12 +136140,20 @@
         "foo@49": [
           "gsub"
         ],
+        "foo@59": [
+          "gsub"
+        ],
         "loop@22": [],
         "stack@72": [
           "wrap"
         ]
       },
       "lua/cosmopolitan/db.lua": {
+        "__gc@898": [
+          "setmetatable",
+          "getinfo",
+          "assert"
+        ],
         "a:f@458": [
           "f"
         ],
@@ -136245,6 +136407,14 @@
           "setmetatable",
           "rawSet"
         ],
+        "__call@404": [
+          "f"
+        ],
+        "__concat@376": [
+          "setmetatable",
+          "assert",
+          "type"
+        ],
         "checkcap@145": [
           "assert",
           "type"
@@ -136260,6 +136430,35 @@
         ],
         "rawSet@253": [
           "pairs"
+        ],
+        "t.__concat@348": [
+          "assert",
+          "type",
+          "setmetatable"
+        ],
+        "t.__eq@220": [
+          "assert",
+          "type"
+        ],
+        "t.__eq@287": [
+          "pairs",
+          "next"
+        ],
+        "t.__le@213": [
+          "assert",
+          "type"
+        ],
+        "t.__le@271": [
+          "pairs"
+        ],
+        "t.__lt@205": [
+          "collectgarbage",
+          "assert",
+          "type"
+        ],
+        "t.__lt@263": [
+          "pairs",
+          "next"
         ],
         "test@229": [
           "assert",
@@ -136340,6 +136539,16 @@
           "GC1",
           "GC2"
         ],
+        "__gc@312": [
+          "setmetatable",
+          "assert",
+          "type",
+          "next"
+        ],
+        "__gc@685": [
+          "setmetatable",
+          "collectgarbage"
+        ],
         "a:test@120": [
           "test",
           "load",
@@ -136369,12 +136578,23 @@
         "gcinfo@23": [
           "collectgarbage"
         ],
+        "m.__gc@448": [
+          "assert",
+          "next",
+          "getmetatable"
+        ],
         "newproxy@402": [
           "setmetatable",
           "newuserdata",
           "getmetatable"
         ],
-        "nop@21": []
+        "nop@21": [],
+        "tt.__gc@643": [
+          "assert",
+          "getmetatable",
+          "setmetatable",
+          "print"
+        ]
       },
       "lua/cosmopolitan/gengc.lua": {
         "foo@43": [],
@@ -136522,6 +136742,9 @@
         ]
       },
       "lua/cosmopolitan/locals.lua": {
+        "__close@225": [
+          "setmetatable"
+        ],
         "a@304": [],
         "additems@127": [],
         "bar@329": [
@@ -136565,6 +136788,12 @@
         ],
         "foo@159": [],
         "foo@249": [],
+        "foo@258": [
+          "func2close",
+          "assert",
+          "getinfo"
+        ],
+        "foo@273": [],
         "foo@323": [
           "func2close",
           "assert"
@@ -136734,6 +136963,12 @@
           "execute",
           "format"
         ],
+        "prepfile@30": [
+          "output",
+          "write",
+          "assert",
+          "close"
+        ],
         "runback@521": [
           "format",
           "popen",
@@ -136822,6 +137057,13 @@
         ]
       },
       "lua/cosmopolitan/nextvar.lua": {
+        "__index@794": [
+          "setmetatable"
+        ],
+        "__pairs@807": [
+          "setmetatable",
+          "yield"
+        ],
         "check@12": [
           "querytab",
           "print",
@@ -136965,6 +137207,9 @@
         ]
       },
       "lua/cosmopolitan/sort.lua": {
+        "__newindex@154": [
+          "format"
+        ],
         "check@202": [
           "assert",
           "checkerror"
@@ -137064,11 +137309,41 @@
       "lua/darwin-xnu/benchmark.lua": {
         "QueueTest@55": [
           "insert"
+        ],
+        "modify_argparser@15": [
+          "argument",
+          "option",
+          "flag"
+        ]
+      },
+      "lua/darwin-xnu/bridgetime.lua": {
+        "format_timestamp_arm@24": [
+          "convert_timestamp_to_nanoseconds",
+          "format"
+        ],
+        "format_timestamp_intel@30": [
+          "format"
+        ],
+        "format_timestamp_ns@35": [
+          "format"
+        ],
+        "get_prefix@13": [
+          "convert_timestamp_to_nanoseconds",
+          "format"
+        ],
+        "trace_codename@3": [
+          "debugid",
+          "single",
+          "printf"
         ]
       },
       "lua/darwin-xnu/fault_throughput.lua": {
         "QueueTest@57": [
           "insert"
+        ],
+        "modify_argparser@16": [
+          "option",
+          "flag"
         ]
       },
       "lua/darwin-xnu/kqtrace.lua": {
@@ -137122,6 +137397,43 @@
           "event_prefix_string",
           "qos_string",
           "state_string"
+        ],
+        "trace_eventname@3": [
+          "debugid",
+          "single",
+          "printf"
+        ]
+      },
+      "lua/darwin-xnu/perf_madvise.lua": {
+        "modify_argparser@16": [
+          "argument",
+          "option"
+        ]
+      },
+      "lua/darwin-xnu/wqtrace.lua": {
+        "get_prefix@14": [
+          "convert_timestamp_to_nanoseconds",
+          "debugid_is_start",
+          "debugid_is_end",
+          "format"
+        ],
+        "get_thactive@99": [
+          "format",
+          "parse_thactive_req_qos"
+        ],
+        "parse_pthread_priority@45": [
+          "format"
+        ],
+        "parse_thactive_req_qos@92": [
+          "parse_thread_qos"
+        ],
+        "parse_thread_qos@70": [
+          "format"
+        ],
+        "trace_codename@3": [
+          "debugid",
+          "single",
+          "printf"
         ]
       }
     },
@@ -137324,6 +137636,45 @@
           "printc",
           "cli_execute_unparsed",
           "command_error"
+        ],
+        "process@258": [
+          "upper",
+          "setEnv"
+        ],
+        "process@270": [
+          "setKey",
+          "setEnv"
+        ],
+        "process@279": [
+          "setKey",
+          "setEnv"
+        ],
+        "process@288": [
+          "setKey",
+          "setEnv"
+        ],
+        "process@297": [
+          "setKey",
+          "setEnv"
+        ],
+        "process@306": [
+          "setKey",
+          "setEnv"
+        ],
+        "process@315": [
+          "setKey",
+          "setEnv"
+        ],
+        "process@325": [
+          "cli_execute_unparsed",
+          "print",
+          "format"
+        ],
+        "process@336": [
+          "processEnvVar",
+          "print",
+          "format",
+          "setEnv"
         ],
         "processEnv@504": [
           "ipairs",
@@ -137628,6 +137979,10 @@
           "escapefg",
           "resetfg"
         ],
+        "alternate_name@288": [
+          "highlight",
+          "multiUserPrompt"
+        ],
         "bootenvSet@55": [
           "setenv",
           "reload",
@@ -137636,6 +137991,52 @@
         ],
         "cli.menu@584": [
           "run"
+        ],
+        "entries@221": [
+          "isSingleUserBoot",
+          "deepCopyTable"
+        ],
+        "func@133": [
+          "bootenvSet"
+        ],
+        "func@147": [
+          "setCarouselIndex",
+          "bootenvSet",
+          "bootenvDefault"
+        ],
+        "func@292": [
+          "setSingleUser",
+          "boot"
+        ],
+        "func@304": [
+          "setSingleUser",
+          "boot"
+        ],
+        "func@315": [
+          "nextConsoleChoice"
+        ],
+        "func@323": [
+          "setenv"
+        ],
+        "func@331": [
+          "perform"
+        ],
+        "func@357": [
+          "getenv",
+          "perform",
+          "selectKernel"
+        ],
+        "func@381": [
+          "changeRewindCheckpoint",
+          "isRewinded",
+          "bootenvSet",
+          "bootenvDefaultRewinded",
+          "bootenvDefault",
+          "setCarouselIndex"
+        ],
+        "func@413": [
+          "perform",
+          "getenv"
         ],
         "menu.autoboot@541": [
           "getenv",
@@ -137676,7 +138077,73 @@
         ],
         "multiUserPrompt@64": [
           "getenv"
-        ]
+        ],
+        "name@114": [
+          "escapefg",
+          "resetfg",
+          "highlight"
+        ],
+        "name@143": [
+          "highlight",
+          "bootenvDefault"
+        ],
+        "name@180": [
+          "OnOff",
+          "highlight"
+        ],
+        "name@190": [
+          "OnOff",
+          "highlight"
+        ],
+        "name@200": [
+          "OnOff",
+          "highlight"
+        ],
+        "name@210": [
+          "OnOff",
+          "highlight"
+        ],
+        "name@282": [
+          "highlight",
+          "multiUserPrompt"
+        ],
+        "name@312": [
+          "highlight",
+          "getConsoleName"
+        ],
+        "name@340": [
+          "escapefg",
+          "resetfg"
+        ],
+        "name@373": [
+          "isRewinded",
+          "highlight"
+        ],
+        "name@409": [
+          "highlight",
+          "getenv"
+        ],
+        "name@424": [
+          "highlight"
+        ],
+        "visible@140": [
+          "isRewinded"
+        ],
+        "visible@391": [
+          "isZFSBoot",
+          "isCheckpointed"
+        ],
+        "visible@399": [
+          "isZFSBoot",
+          "bootenvList"
+        ],
+        "visible@417": [
+          "getenv"
+        ],
+        "visible@427": [
+          "loaderTooOld"
+        ],
+        "visible@433": []
       },
       "lua/freebsd-src/password.lua": {
         "clear_incorrect_text_prompt@92": [
@@ -137793,10 +138260,23 @@
         ]
       },
       "lua/pandoc/count_words.lua": {
+        "Code@22": [
+          "gsub",
+          "len"
+        ],
+        "CodeBlock@30": [
+          "gsub",
+          "len"
+        ],
         "Pandoc@39": [
           "walk_block",
           "Div",
           "Para"
+        ],
+        "Space@18": [],
+        "Str@9": [
+          "match",
+          "len"
         ]
       },
       "lua/pandoc/creole.lua": {
@@ -137828,6 +138308,14 @@
         "Pandoc@3": [
           "Pandoc",
           "insert"
+        ]
+      },
+      "lua/pandoc/hello-world-doc.lua": {
+        "Pandoc@3": [
+          "Str",
+          "Space",
+          "Para",
+          "Pandoc"
         ]
       },
       "lua/pandoc/implicit-doc-filter.lua": {
@@ -137862,6 +138350,14 @@
           "RawBlock",
           "CodeBlock"
         ]
+      },
+      "lua/pandoc/markdown-reader.lua": {
+        "RawBlock@3": [
+          "read"
+        ]
+      },
+      "lua/pandoc/math.lua": {
+        "Math@3": []
       },
       "lua/pandoc/sample.lua": {
         "BlockQuote@220": [],
@@ -138010,6 +138506,15 @@
         ]
       },
       "lua/redis/factorial.lua": {
+        "F@16": [
+          "f"
+        ],
+        "Y@4": [
+          "f",
+          "a",
+          "g",
+          "c"
+        ],
         "test@26": [
           "write",
           "factorial"
@@ -138092,6 +138597,16 @@
         ]
       },
       "lua/redis/strict.lua": {
+        "mt.__index@35": [
+          "what",
+          "error",
+          "rawget"
+        ],
+        "mt.__newindex@24": [
+          "what",
+          "error",
+          "rawset"
+        ],
         "what@19": [
           "getinfo"
         ]
@@ -138101,6 +138616,21 @@
           "getinfo",
           "write",
           "rep"
+        ]
+      },
+      "lua/redis/trace-globals.lua": {
+        "log@14": [
+          "getinfo",
+          "write",
+          "tostring"
+        ],
+        "set@23": [
+          "log"
+        ],
+        "tostring@6": [
+          "type",
+          "format",
+          "_tostring"
         ]
       }
     },

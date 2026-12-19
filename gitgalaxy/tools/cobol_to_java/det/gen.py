@@ -4787,7 +4787,24 @@ class Gen:
             out += self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
             return out
         if k == "START":
-            raise Untranslatable("START")
+            # #11410 (AIXAKSD): START of an indexed file by its primary or an alternate key (IBM, START statement)
+            fd = self.p.files.get(s.data["file"])
+            if fd is None:
+                raise Untranslatable(f"START {s.data['file']}: no SELECT")
+            if fd.handle is None:
+                raise Untranslatable(f"{fd.select}: {fd.why}")
+            if fd.organization != "INDEXED" or fd.varying is not None:
+                raise Untranslatable(f"START of the {fd.organization.lower()} file {fd.select}")
+            key = self.resolve(s.data["key"]) if s.data["key"] is not None else fd.key_item
+            if key is None or key.record is not fd.record:
+                raise Untranslatable(f"START {fd.select}: its key is not in its record")
+            st = self.tmpname("st")
+            out.append(f"{ind}String {st} = {jname(fd.select)}.start({jstr(s.data['op'])}, {key.offset}, {key.size});")
+            out += self.status(fd, st, ind)
+            out += self.unhandled_io(fd, s, st, ind, (), ("21", "22", "23", "24"))
+            out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+            out += self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
+            return out
         raise Untranslatable(k)
 
     def file_port(self, verb: str, fd: FileDef, lines: list[str], ind: str, after: str = "") -> list[str]:

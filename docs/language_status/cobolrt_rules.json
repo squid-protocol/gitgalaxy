@@ -453,7 +453,8 @@
     "planned",
     "clear",
     "connectQmgr",
-    "checkMd"
+    "checkMd",
+    "dumpAtExit"
    ]
   },
   {

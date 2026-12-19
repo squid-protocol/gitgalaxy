@@ -404,6 +404,7 @@
     "findFld",
     "keyCmp",
     "keyAt",
+    "needKey",
     "fullword",
     "text",
     "dbFirst",

@@ -255,10 +255,25 @@ def _varying_bounds(spec: dict[str, Any]) -> tuple[int, int] | None:
     return (v["min"], v["max"])
 
 
+RAW_LINKAGE_PREFIX = "hex:"  # #11412: a `parm` "hex:<hex>" is the program's LINKAGE record itself (MQTMC2), not a PARM
+
+
+def raw_linkage_lines(parm: str) -> list[str]:
+    """#11412: the driver's JCL-PARM record for a `hex:` parm: the image's bytes as they are, in 16-byte pieces. A
+    trigger monitor passes MQTMC2 (732 bytes) whole, with no halfword length: a z/OS PARM is at most 100 bytes."""
+    digits = parm[len(RAW_LINKAGE_PREFIX) :]
+    if not digits or len(digits) % 2 or not re.fullmatch(r"[0-9A-Fa-f]+", digits):
+        raise SystemExit(f"a `hex:` parm is a non-empty even run of hex digits, got {parm[:40]!r}")
+    pieces = [digits[i : i + 32] for i in range(0, len(digits), 32)]
+    return ["01  JCL-PARM."] + [f"    05 PIC X({len(d) // 2}) VALUE X'{d.upper()}'." for d in pieces]
+
+
 def cobol_driver(program: str, parm: str | None) -> str:
     """Runs `program` as the JCL step does: the PARM in a halfword-length-prefixed LINKAGE area."""
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. EQDRIVER.", "DATA DIVISION.", "WORKING-STORAGE SECTION."]
-    if parm is not None:
+    if parm is not None and parm.startswith(RAW_LINKAGE_PREFIX):  # #11412: a raw image, no length halfword
+        lines += raw_linkage_lines(parm)
+    elif parm is not None:
         lines += ["01  JCL-PARM.", f"    05 PARM-LEN PIC S9(4) COMP VALUE {len(parm)}.",
                   f"    05 PARM-TEXT PIC X({max(len(parm), 1)}) VALUE '{parm}'."]  # fmt: skip
     lines += ["PROCEDURE DIVISION.", f"    CALL '{program}'" + (" USING JCL-PARM" if parm is not None else ""),

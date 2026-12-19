@@ -376,6 +376,52 @@ def test_ada_generics_instantiation_does_not_collide_with_tagged_type_derivation
     assert not ADA_RULES["class_start"].search(instantiation), "class_start incorrectly fired on generic instantiation"
 
 
+@pytest.mark.parametrize(
+    "decl",
+    [
+        "type Root (<>) is tagged private;",
+        "type Root (N : Natural) is tagged record",
+        "type State (Name_Len : Natural) is new Dependency (Name_Len) with record",
+        "type State\n  (Name_Len : Natural)\n  is new Dependency (Name_Len)\n  with record",
+        "type Shape is interface;",
+        "type Shape is limited interface;",
+        "type Both is task interface;",
+        "type Circle is new Root and Shape with record",
+        "type Circle is new Root and Shape and Other with private;",
+    ],
+)
+def test_ada_class_start_discriminant_and_interface_forms(decl):
+    """#11125: a discriminant part and an interface type are tagged-type declarations the oracle reads."""
+    assert ADA_RULES["class_start"].search(decl), decl
+
+
+@pytest.mark.parametrize(
+    "decl",
+    [
+        "type Buffer (N : Natural) is record",  # untagged discriminated record
+        "type Buffer (N : Natural) is private;",
+        "type Idx is range 1 .. 10;",
+        "package P is new Gen (Integer);",
+        "function F is new Gen (Integer);",
+        "-- type Foo is a tagged note",
+        "type Color is (Red, Green);",
+        "X : Interface_Count := 0;",
+    ],
+)
+def test_ada_class_start_discriminant_and_interface_decoys(decl):
+    """An untagged discriminated record, a plain private type, an instantiation and an identifier are not tagged types."""
+    assert not ADA_RULES["class_start"].search(decl), decl
+
+
+def test_ada_class_start_discriminant_is_redos_immune():
+    for payload in (
+        "type Foo (" + "A" * 200000,
+        "type Foo is new Bar (" + "(" * 50000,
+        "type Foo is new " + "A and " * 50000,
+    ):
+        assert_redos_immune(ADA_RULES["class_start"], payload, timeout_sec=3.0)
+
+
 def test_ada_explicit_casts_vs_pointers_no_false_collision():
     """
     Known ambiguity pattern from the issue template (already found in C:

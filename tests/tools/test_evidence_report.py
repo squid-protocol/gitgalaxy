@@ -259,6 +259,14 @@ def test_the_estate_crucible_report_is_burned_capped_at_l4_and_runs_no_mutation(
     """#11407: the level apps' programs join their equivalence cases by (estate-crucible, program_source); full
     coverage stops at L4 with mutation not in scope (never measured, never asked for); the index shows L5 as n/a."""
     monkeypatch.setattr(er, "mutation_of", lambda *a: pytest.fail("det mutation is out of scope for the estate"))
+    # #11448: build() judges every equivalence case (371 fingerprint hashes, ~13 s, over the per-test limit on CI);
+    # this report joins one case (the AIXA program has none), so judge only that one.
+    real_runs = er.pb.equivalence_runs
+
+    def only_bdldrpt():
+        return {k: [r for r in v if r.case == "est-bdld-bdldrpt"] for k, v in real_runs().items()}
+
+    monkeypatch.setattr(er.pb, "equivalence_runs", only_bdldrpt)
     whole = {"statements": 8, "translated": 8, "holes": []}
     rep = er.build(_ec_measured({BDLDRPT: whole, "estate/apps/AIXA/cobol/AIXA1.cbl": whole}), EC, BARS)
     assert er.validate(rep, strict=True) == []

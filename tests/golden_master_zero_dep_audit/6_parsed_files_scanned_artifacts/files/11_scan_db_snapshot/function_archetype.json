@@ -309,7 +309,7 @@
         "zif_abapgit_sap_package~read_description@37": "Interface Declarations",
         "zif_abapgit_sap_package~read_parent@98": "Interface Declarations",
         "zif_abapgit_sap_package~read_responsible@41": "Interface Declarations",
-        "zif_abapgit_sap_package~update_tree@106": "C Struct Operations",
+        "zif_abapgit_sap_package~update_tree@106": "Test Methods",
         "zif_abapgit_sap_package~validate_name@33": "Interface Declarations"
       },
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": {

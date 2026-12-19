@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 161, "types_public": 125, "members": 1478, "members_public": 952, "members_internal": 526},
+  "summary": {"types": 164, "types_public": 125, "members": 1484, "members_public": 952, "members_internal": 532},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -96,6 +96,7 @@
       {"id": "batch.JclSteps.copy(String,String,String,String,String,List)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness"]},
       {"id": "batch.JclSteps.copy(String,String,String,String,String,List,String,String)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness", "runtime"]},
       {"id": "batch.JclSteps.dropping(Tasklet,List)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness"]},
+      {"id": "batch.JclSteps.dsntep2(String,String,String,String,String,List,String,String)", "kind": "method", "returns": "Tasklet", "visibility": "internal", "evidence": ["harness"]},
       {"id": "batch.JclSteps.dsntiaul(String,String,String,String,String,List,String,String)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness"]},
       {"id": "batch.JclSteps.ended(String,String,String,String,String,int,String)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness"]},
       {"id": "batch.JclSteps.idcams(String,String,String,String,String,List,String)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness"]},
@@ -1326,7 +1327,7 @@
       {"id": "cobolrt.batch.DetFiles.Indexed.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.withAlternates(Object...)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.withFindById(Function)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
-      {"id": "cobolrt.batch.DetFiles.Indexed.withVarying(int,int,boolean)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "public", "evidence": ["det-port", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.withVarying(int,int,boolean)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]}
     ]},
     {"id": "cobolrt.batch.DetFiles.Sequential", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": ["cobolrt.batch.DetFiles.DetFile"], "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "signature", "harness"], "members": [
@@ -1499,6 +1500,17 @@
       {"id": "cobolrt.dli.DetDli.ssa(String)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.dli.DetDli.ssa(String,String,String,Field)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.dli.DetDli.terminate()", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]}
+    ]},
+    {"id": "cobolrt.job.Dsntep2", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["emitter", "signature", "harness", "runtime"], "members": [
+      {"id": "cobolrt.job.Dsntep2.run(String,String,Connection,Map)", "kind": "method", "static": true, "returns": "cobolrt.job.Dsntep2.Result", "visibility": "internal", "evidence": ["emitter", "harness", "runtime"]}
+    ]},
+    {"id": "cobolrt.job.Dsntep2.Refused", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": ["RuntimeException"], "visibility": "internal", "evidence": ["runtime"], "members": [
+      {"id": "cobolrt.job.Dsntep2.Refused.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": []}
+    ]},
+    {"id": "cobolrt.job.Dsntep2.Result", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["signature", "harness", "runtime"], "members": [
+      {"id": "cobolrt.job.Dsntep2.Result.<init>()", "kind": "constructor", "visibility": "internal", "evidence": []},
+      {"id": "cobolrt.job.Dsntep2.Result.log", "kind": "field", "returns": "List<String>", "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "cobolrt.job.Dsntep2.Result.rc", "kind": "field", "returns": "int", "visibility": "internal", "evidence": ["runtime"]}
     ]},
     {"id": "cobolrt.job.Dsntiaul", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntiaul.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["emitter", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.job.Dsntiaul.run(String,String,Connection,Map)", "kind": "method", "static": true, "returns": "Map<String, cobolrt.job.Dsntiaul.Unload>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]}

@@ -79,12 +79,15 @@ def statements(sysin: str) -> list[str]:
     return out
 
 
+_SYSPRINT = "SYSPRINT"  # a DD name of the step, not a config key
+
+
 def check(parms: str | None, sysin: str, dds: Mapping[str, str]) -> list[str]:
     """What can be refused before the database is read: SYSIN's statements. `dds` maps a DD name to its kind
     (`SYSOUT`, `DUMMY`, or anything else for a data set)."""
     if parms is not None and parms.strip() and not _PARMS.fullmatch(parms.strip()):
         raise Refused("DSNTEP2 with a parameter but ALIGN(MID) / ALIGN(LHS)")
-    if dds.get("SYSPRINT") not in ("SYSOUT", "DUMMY"):
+    if dds.get(_SYSPRINT) not in ("SYSOUT", "DUMMY"):
         raise Refused("a SYSPRINT that is not SYSOUT or DUMMY")
     return statements(sysin)
 

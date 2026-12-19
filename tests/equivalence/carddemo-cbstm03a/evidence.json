@@ -27,8 +27,8 @@
    "paths": [
     "tests/equivalence/carddemo-cbstm03a/**"
    ],
-   "files": 2,
-   "sha256": "1132ceef60f23583e7a4a24354e673f0fbdb6a2e28df6af18bc3ef942f774b77"
+   "files": 3,
+   "sha256": "b8efcafffdff7f0fa54fc58ae979362a9f4a9d09ae2f7ece35ac266f43d4dcf2"
   },
   "harness": {
    "paths": [
@@ -61,9 +61,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "170d0c8a45ba87242bb8f7c8b1f8651c4ba3085cfc1807adc696dc7768640b05",
+   "sha256": "136f5d60b95a49481e33378e8acf54fa7fcce121ac742a140abd5fe3babbb0ec",
    "components": {
-    "harness:core": "9ac886e57a5f4012bba6120a2a3acdee0acc5df494c5f3f44f9d45bf03a35ab7"
+    "harness:core": "29e3f3a40f8c70d9312e42539b20acaece28d4401833ab57e3d1204a16c69531"
    }
   },
   "oracle": {
@@ -80,7 +80,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 62,
-   "sha256": "605f3a9e37d73f33b21d4284a0b5516cbf89c073a5ef904051b780bfc1faa077",
+   "sha256": "ca7adfec910ca7be44f7aaad0615970236679fab6a2a09ff34aa60aa997078ef",
    "components": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:file-io": "e74b2733865b6c48f5ccf8d292c81c28e4827e0229e7383baeb7a3a26327f501",
@@ -92,7 +92,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 188,
-   "sha256": "3954b8c79643b2cdece399bcbbef7391fa1fe9a60ad5551855dced4913c8ff32",
+   "sha256": "4165b92c598d748c1e39ab6f77c17623fdff20740f2bd15a9d07493f07afa414",
    "components": {
     "generator:cobolrt/Cobol.java": "836a2c86df3e4e8cb32cc31d750a7639d558a8510e4a6b7c027e11693883f43b",
     "generator:cobolrt/CobolDataException.java": "182ffa3fa36fe906b28566801e9a7fd7631fb5e8dd282402cd4ea2825c459b91",
@@ -110,14 +110,14 @@
     "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
     "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
     "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-    "generator:cobolrt/batch/DetFiles.java": "2f7966fcf44dee36f4a469cd1e73124aace4b49e04ff5c830e921fc51859560c",
+    "generator:cobolrt/batch/DetFiles.java": "9c8cf99dd89f71f209fbf05d74ffba93d2c1bb23317d0111fb8d4e4ddd97f0cd",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "9bb4f8f9c8ff1f8027ffb82d0dc5dde52ea6fd45a1fcd2574e6f2dec6beda08c",
+    "generator:core": "d0eb21da9eb986929a19157327c49e071cc04e002296895993d7c368e84c8d6c",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
-    "generator:det/source": "b009fc02e0401d45d7d05470fa6a2316aaaf1ae057d50d42871b596bd96450d8"
+    "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
    }
   },
   "corpus": {
@@ -203,7 +203,7 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "2ea4359bd61e2ae94156fc02b492fec78f2b01343bd8caf0145d63057bab2d33",
+   "sha256": "3188d1244a935256f9780b31ae606612d74a7b4121d0c8fa2b2f994eca37e2d2",
    "by_id": {
     "RT-CBL-COMPARE-FIGURATIVE": "406b42c42c21477805fea5f5918835fcb0ddc9eaf68473dd4f455ba1dd8a34da",
     "RT-NUM-BINARY-BYTE-ORDER": "7cfe36accd3177003c7af4af7418eef4776c902b443b97fdc58c27858dbfdab5",
@@ -211,30 +211,30 @@
     "RT-NUM-ZONED-OVERPUNCH": "26a371dc9f63363ee2d264d454ea50821ee61a2cc240ada6834982ad3a5b9314"
    }
   },
-  "digest": "3ecb5fa2482476c9657f29c9bc432dd7c8101f2e1732d7948f6da6ac8c352bfe"
+  "digest": "a81e4c084ad0b461db84fed7875d45dc45723648573f4c72b253474f30add31e"
  },
  "proof": {
-  "at": "2026-12-19T05:26:58Z",
+  "at": "2026-12-19T12:53:34Z",
   "verdict": "proven",
   "runs": 14,
   "fault_runs": 13,
   "environments": null,
   "outputs": {
    "STMTFILE": {
-    "equal": 956,
-    "records": 956
+    "equal": 975,
+    "records": 975
    },
    "HTMLFILE": {
-    "equal": 3266,
-    "records": 3266
+    "equal": 3330,
+    "records": 3330
    }
   },
   "return_code_equal": true,
   "sysout_compared": true,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "a07a477a829140126015871fef51d4a519c8ce16+uncommitted",
-  "inputs_digest": "3ecb5fa2482476c9657f29c9bc432dd7c8101f2e1732d7948f6da6ac8c352bfe"
+  "harness_commit": "4aa972df8f08a7d5e38eb0bd333b4ac5ae5040a0+uncommitted",
+  "inputs_digest": "a81e4c084ad0b461db84fed7875d45dc45723648573f4c72b253474f30add31e"
  },
  "coverage": {
   "paragraphs": {
@@ -270,7 +270,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "3ecb5fa2482476c9657f29c9bc432dd7c8101f2e1732d7948f6da6ac8c352bfe"
+  "inputs_digest": "a81e4c084ad0b461db84fed7875d45dc45723648573f4c72b253474f30add31e"
  },
  "reach": {
   "entry_points": [
@@ -343,7 +343,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics.c",
-    "sha256": "890a382e9dd66fe8928fc3eafcbce96222b3d0381f545b9065eb20ffc484ec45"
+    "sha256": "b49c71ca864690e9d551018d21d920fbca2a54f5d16f3da42d5fc8408b799d8d"
    },
    {
     "path": "tests/equivalence/cics/ggcics_conditions.c",
@@ -367,7 +367,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics_filecontrol.c",
-    "sha256": "bcf1c9d8735a997cbc83c807dca64ed1fae0337d499c6415010719bbbf503d80"
+    "sha256": "b144e14c8fde3e74613177b013d1012b3ef7929f4bb9278293f62a74136a3842"
    },
    {
     "path": "tests/equivalence/cics/ggcics_filewrite.c",
@@ -603,9 +603,9 @@
   "total_rules": 4,
   "counts": {
    "RT-CBL-COMPARE-FIGURATIVE": 26,
-   "RT-NUM-BINARY-BYTE-ORDER": 1149,
+   "RT-NUM-BINARY-BYTE-ORDER": 1159,
    "RT-NUM-PACKED-SIGN": 12,
-   "RT-NUM-ZONED-OVERPUNCH": 544
+   "RT-NUM-ZONED-OVERPUNCH": 554
   },
   "by_status": {
    "MATCHED": 3,
@@ -629,7 +629,7 @@
    },
    {
     "id": "RT-NUM-BINARY-BYTE-ORDER",
-    "hits": 1149,
+    "hits": 1159,
     "family": "NUM",
     "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)",
     "status": "DIFFERS",
@@ -645,7 +645,7 @@
    },
    {
     "id": "RT-NUM-ZONED-OVERPUNCH",
-    "hits": 544,
+    "hits": 554,
     "family": "NUM",
     "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -",
     "status": "MATCHED",

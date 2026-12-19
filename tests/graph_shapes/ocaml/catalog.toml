@@ -518,6 +518,7 @@ expect = []
 let helper x = x
 
 let main xs = List.map (fun e -> (fun y -> y) e) xs
+'''
 
 [[case]]
 id = "CALL-ML-016"

@@ -5,7 +5,7 @@
  "case": "carddemo-cbstm03a",
  "entry": {
   "program": "CBSTM03A",
-  "commit": "dc77bb8945010bddbfd72ebba8eae20abde3e51a",
+  "commit": "9d471f83f794333e3e9b60905e9e940d93c198d3+uncommitted",
   "date": "2026-12-19",
   "mode": "fast+one-jvm",
   "seed": 0,
@@ -14,9 +14,9 @@
   "chosen": 3735,
   "coverage": "proven on 14 runs, covering 25/25 paragraphs and 43/46 branches",
   "counts": {
-   "killed": 1453,
-   "timeout": 8,
-   "survived": 2033,
+   "killed": 1459,
+   "timeout": 9,
+   "survived": 2026,
    "stillborn": 241,
    "error": 0,
    "pending": 0
@@ -708,6 +708,7 @@
    "7a8428243a",
    "7a883f3d8f",
    "7a9f3145d5",
+   "7aa5b0e774",
    "7af3193d76",
    "7b4262f622",
    "7b83fdf5c9",
@@ -925,6 +926,7 @@
    "a0460c2041",
    "a08ca55ee2",
    "a095ae9978",
+   "a0bcb9bdd8",
    "a0dda39d22",
    "a11671bc51",
    "a120301ddb",
@@ -1032,6 +1034,7 @@
    "b1f3824a35",
    "b1f882599e",
    "b1fa3ecb8f",
+   "b2405b55fd",
    "b246834c61",
    "b2477a56bf",
    "b263404e48",
@@ -1209,6 +1212,7 @@
    "d32f77443e",
    "d337912ee6",
    "d38cfb3440",
+   "d392eb6efe",
    "d3aaeb093b",
    "d3bbcf7daf",
    "d3e9fa17db",
@@ -1309,6 +1313,7 @@
    "e2c048bb04",
    "e2e5b48087",
    "e2f2be4cf6",
+   "e2fc7d3930",
    "e305dc6d88",
    "e3487f96e9",
    "e36b1ddc12",
@@ -1358,6 +1363,7 @@
    "eb91d1d634",
    "ebb2f9c7d5",
    "ebd8c88f62",
+   "ec08e8b830",
    "ec1975f7b4",
    "ec41570edc",
    "ec8949ab1a",
@@ -1450,6 +1456,7 @@
    "f9470791f3",
    "f97d1cf28f",
    "f998f869f0",
+   "f99989ce95",
    "f9a124feaa",
    "f9ba4d5054",
    "f9bb4b3d23",
@@ -6593,22 +6600,6 @@
     "after": "private final Field f23_XREF_ACCT_ID = Field.zoned(s_CARD_XREF_RECORD, 25, 11, 1, false, false, false);"
    },
    {
-    "id": "7aa5b0e774",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 728,
-    "before": "private final Field f27_CUST_FIRST_NAME = Field.alphanumeric(s_CUSTOMER_RECORD, 9, 25, false);",
-    "after": "private final Field f27_CUST_FIRST_NAME = Field.alphanumeric(s_CUSTOMER_RECORD, 9, 26, false);"
-   },
-   {
-    "id": "d392eb6efe",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 729,
-    "before": "private final Field f28_CUST_MIDDLE_NAME = Field.alphanumeric(s_CUSTOMER_RECORD, 34, 25, false);",
-    "after": "private final Field f28_CUST_MIDDLE_NAME = Field.alphanumeric(s_CUSTOMER_RECORD, 34, 26, false);"
-   },
-   {
     "id": "39d918eacd",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
@@ -6631,14 +6622,6 @@
     "line": 732,
     "before": "private final Field f31_CUST_ADDR_LINE_2 = Field.alphanumeric(s_CUSTOMER_RECORD, 134, 50, false);",
     "after": "private final Field f31_CUST_ADDR_LINE_2 = Field.alphanumeric(s_CUSTOMER_RECORD, 134, 51, false);"
-   },
-   {
-    "id": "ec08e8b830",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 733,
-    "before": "private final Field f32_CUST_ADDR_LINE_3 = Field.alphanumeric(s_CUSTOMER_RECORD, 184, 50, false);",
-    "after": "private final Field f32_CUST_ADDR_LINE_3 = Field.alphanumeric(s_CUSTOMER_RECORD, 184, 51, false);"
    },
    {
     "id": "d3c13b7960",
@@ -6737,14 +6720,6 @@
     "after": "private final Field f83_ST_LINE1 = Field.group(s_STATEMENT_LINES, 80, 81);"
    },
    {
-    "id": "a0bcb9bdd8",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 753,
-    "before": "private final Field f84_ST_NAME = Field.alphanumeric(s_STATEMENT_LINES, 80, 75, false);",
-    "after": "private final Field f84_ST_NAME = Field.alphanumeric(s_STATEMENT_LINES, 80, 76, false);"
-   },
-   {
     "id": "905c90b474",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
@@ -6753,28 +6728,12 @@
     "after": "private final Field f86_ST_LINE2 = Field.group(s_STATEMENT_LINES, 160, 81);"
    },
    {
-    "id": "f99989ce95",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 755,
-    "before": "private final Field f87_ST_ADD1 = Field.alphanumeric(s_STATEMENT_LINES, 160, 50, false);",
-    "after": "private final Field f87_ST_ADD1 = Field.alphanumeric(s_STATEMENT_LINES, 160, 51, false);"
-   },
-   {
     "id": "767c3a0c24",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
     "line": 756,
     "before": "private final Field f89_ST_LINE3 = Field.group(s_STATEMENT_LINES, 240, 80);",
     "after": "private final Field f89_ST_LINE3 = Field.group(s_STATEMENT_LINES, 240, 81);"
-   },
-   {
-    "id": "e2fc7d3930",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 757,
-    "before": "private final Field f90_ST_ADD2 = Field.alphanumeric(s_STATEMENT_LINES, 240, 50, false);",
-    "after": "private final Field f90_ST_ADD2 = Field.alphanumeric(s_STATEMENT_LINES, 240, 51, false);"
    },
    {
     "id": "ce2429ff89",
@@ -6887,14 +6846,6 @@
     "line": 781,
     "before": "private final Field f148_L23_NAME = Field.alphanumeric(s_HTML_LINES, 185, 50, false);",
     "after": "private final Field f148_L23_NAME = Field.alphanumeric(s_HTML_LINES, 186, 50, false);"
-   },
-   {
-    "id": "b2405b55fd",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 781,
-    "before": "private final Field f148_L23_NAME = Field.alphanumeric(s_HTML_LINES, 185, 50, false);",
-    "after": "private final Field f148_L23_NAME = Field.alphanumeric(s_HTML_LINES, 185, 51, false);"
    },
    {
     "id": "6028a03779",
@@ -17995,13 +17946,13 @@
   ],
   "inputs": {
    "port": "bd6d9a2da5b360a6d3056c607d7bb2ee660903652fb7ae24cb83a3bf633453f1",
-   "runtime": "057a6d04b259c62377dcd1a3fdafba5facb2100c7e01df269d21e4b08aa3958e",
-   "generator": "4165b92c598d748c1e39ab6f77c17623fdff20740f2bd15a9d07493f07afa414",
-   "case": "b8efcafffdff7f0fa54fc58ae979362a9f4a9d09ae2f7ece35ac266f43d4dcf2",
+   "runtime": "46d52792fe09c4da72f472a5a4468b6efcb5bcc7d08486367f44b44948f3f36f",
+   "generator": "7993bab7216082f3ef78b42b45c2194d15003aea53c0412a37c0e68a73e42620",
+   "case": "5512fca570dfe5e564867ae87b4d47c6e41aa7542e4e563ac779b525ee95c0ba",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "136f5d60b95a49481e33378e8acf54fa7fcce121ac742a140abd5fe3babbb0ec",
    "oracle": "ca7adfec910ca7be44f7aaad0615970236679fab6a2a09ff34aa60aa997078ef",
-   "survivors": "a892c731153536b0fae5158d580b19a522b03efffc3e766ccac7d9d49029d6ca"
+   "survivors": "0ab6fc17762e6e09633a6ec494b1b6649267e25404838d3464ac74aa8169d685"
   },
   "components": {
    "generator": {
@@ -18021,7 +17972,7 @@
     "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
     "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
     "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-    "generator:cobolrt/batch/DetFiles.java": "9c8cf99dd89f71f209fbf05d74ffba93d2c1bb23317d0111fb8d4e4ddd97f0cd",
+    "generator:cobolrt/batch/DetFiles.java": "72466dc2cabd55f445e25fe149c43a56e3ec65eef003bc8afab7641578e066bf",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
     "generator:core": "d0eb21da9eb986929a19157327c49e071cc04e002296895993d7c368e84c8d6c",

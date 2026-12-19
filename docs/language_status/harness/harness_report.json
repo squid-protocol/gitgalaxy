@@ -189,7 +189,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 22
+   "tests": 32
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -252,7 +252,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 34
+   "tests": 35
   },
   {
    "corpus": "cics-async-api-credit-card-application-example",
@@ -900,7 +900,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 44
+   "tests": 45
   },
   {
    "corpus": "zecs",
@@ -1813,7 +1813,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 22
+   "tests": 32
   },
   "carddemo-tranadd": {
    "generated": [],
@@ -1859,7 +1859,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 34
+   "tests": 35
   },
   "carddemo-userlist": {
    "generated": [],
@@ -2808,7 +2808,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 44
+   "tests": 45
   },
   "zecs-zecsplt": {
    "generated": [],

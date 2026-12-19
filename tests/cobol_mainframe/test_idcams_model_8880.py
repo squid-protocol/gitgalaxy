@@ -5,6 +5,7 @@ condition codes -- and every command or keyword the model does not cover refused
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -354,6 +355,11 @@ def test_a_utility_step_after_an_idcams_step_is_still_refused():
 
 def test_the_dusrsecj_case_is_a_job_of_idcams_steps_the_readers_accept():
     job = json.loads((TOOLS.parent / "equivalence" / "jobs" / "carddemo-job-dusrsecj.json").read_text("utf-8"))
+    # #11323: the case leaves its cluster to the JCL, which the runner reads from the corpus clone
+    clone = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", "")) / job["corpus"]
+    if not clone.is_dir():
+        pytest.skip("needs the CardDemo clone to read the DD wiring from its JCL")
+    job = ej_job.read_dd_wiring(job, clone)
     ej_job.check_job(job, ej_job.load_steps(job, None))
 
 

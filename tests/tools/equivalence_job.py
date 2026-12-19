@@ -665,7 +665,7 @@ def read_dd_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
         if not src.is_file():
             raise Unsupported(f"step {step['case']}: no corpus JCL {spec['deck']}")
         try:
-            _, _, _, rest = jcl_utility_steps(src.read_text(encoding="latin-1"))
+            left, _, _, rest = jcl_utility_steps(src.read_text(encoding="latin-1"))
             step_ids: list[str] = []
             jcl = _as_declared(jcl_idcams_steps(rest, None, step_ids), step_ids, spec["dds"])
         except Unsupported as e:
@@ -679,6 +679,7 @@ def read_dd_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
                 d = {"cluster": wired[dd], **d}
             elif (dd in wired and "path" not in d and "cluster" not in d and "keys" not in d and dd not in inputs
                     and not any(dd in step.get(k, {}) for k in ("feeds", "made_up", "gdg_in", "gdg_out"))
+                    and wired[dd] not in left  # a data set an earlier utility step leaves is that step's, not the shipped file
                     and (file := _corpus_file(corpus, wired[dd]))):  # fmt: skip
                 inputs[dd] = file
             dds[dd] = d

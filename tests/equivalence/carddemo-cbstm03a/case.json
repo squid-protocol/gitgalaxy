@@ -24,7 +24,9 @@
      "length": 32
     }
    ],
-   "entity": "FdTrnxfileRec"
+   "entity": "FdTrnxfileRec",
+   "copybook": "app/cpy/COSTM01.CPY",
+   "record": "TRNX-RECORD"
   },
   "XREFFILE": {
    "input": "app/data/ASCII/cardxref.txt",
@@ -36,7 +38,9 @@
      "length": 16
     }
    ],
-   "entity": "CardXrefRecord"
+   "entity": "CardXrefRecord",
+   "copybook": "app/cpy/CVACT03Y.cpy",
+   "record": "CARD-XREF-RECORD"
   },
   "CUSTFILE": {
    "input": "app/data/ASCII/custdata.txt",
@@ -48,7 +52,9 @@
      "length": 9
     }
    ],
-   "entity": "CustomerRecord"
+   "entity": "CustomerRecord",
+   "copybook": "app/cpy/CUSTREC.cpy",
+   "record": "CUSTOMER-RECORD"
   },
   "ACCTFILE": {
    "input": "app/data/ASCII/acctdata.txt",
@@ -60,7 +66,9 @@
      "length": 11
     }
    ],
-   "entity": "AccountRecord"
+   "entity": "AccountRecord",
+   "copybook": "app/cpy/CVACT01Y.cpy",
+   "record": "ACCOUNT-RECORD"
   },
   "STMTFILE": {
    "organization": "sequential",

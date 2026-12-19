@@ -9395,10 +9395,10 @@
       },
       "Directory Group Magnitude": 982.22,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Closure-Heavy Files": "40.0%",
+        "Closure-Heavy Files": "20.0%",
         "Mixed Snippets": "20.0%",
         "Pointer/Const-Heavy Modules": "20.0%",
-        "Spiky Guard/Const-Heavy Files": "20.0%"
+        "Spiky Guard/Const-Heavy Files": "40.0%"
       },
       "File Count": 5,
       "Files": [

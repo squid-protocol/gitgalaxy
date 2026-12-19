@@ -2078,6 +2078,9 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
             else ""
         )
         props = f"{props} -Dgitgalaxy.mq.cfg={mqdir / 'mq.cfg'} -Dgitgalaxy.mq.out={mqdir / 'mq.out'}{stamp}"
+    mvswait = area / "out" / "mvswait.out"  # #11193: the wait value a CALL 'MVSWAIT' passed (Mvswait.java)
+    mvswait.unlink(missing_ok=True)
+    props = f"{props} -Dgitgalaxy.mvswait.out={mvswait}"
     if case.get("mvs_step") is not None:  # #5856 (A2): the job step whose control blocks DetMvs lays
         props = f"{props} -Dgitgalaxy.mvs.step={case['mvs_step']}"
     if case.get("sysin") is not None and "-Dequivalence.sysin=" not in props:  # #5106: what the COBOL side read
@@ -2101,6 +2104,8 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     if (case.get("mq") or {}).get("mode") == "batch":  # #11412 (W11): BatchMq's exit dump
         f = area / "out" / "mq" / "mq.out"
         read["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""
+    if mvswait.is_file():
+        read["MVSWAIT"] = mvswait.read_bytes()
     for extra in ("RETURN-CODE", "ABEND"):  # a code, not a record: whitespace is not data
         if extra in read:
             read[extra] = read[extra].strip()

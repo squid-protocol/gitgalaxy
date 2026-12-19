@@ -802,3 +802,18 @@ def test_a_jcl_form_the_reader_does_not_model_is_refused_by_name_when_reading_th
     jcl = JCL.replace("//S2      EXEC", "// IF (S1.RC = 0) THEN\n//S2      EXEC", 1)
     with pytest.raises(ej_job.Unsupported, match="IF statement"):
         ej_job.read_dd_wiring(_bare(), _corpus(tmp_path, jcl=jcl))
+
+
+def test_a_data_set_a_leading_utility_step_leaves_is_not_bound_to_the_shipped_file(tmp_path):
+    """DUSRSECJ: IEBGENER writes the sequential data set that REPRO reads, and the corpus also ships a file of that
+    name. The job's own step is the source, so the reader binds no `inputs` (a bound file would be a second input)."""
+    gen = (
+        "//GEN     EXEC PGM=IEBGENER\n//SYSUT1   DD *\n0001aaaa\n/*\n"
+        "//SYSUT2   DD DSN=APP.IN.PS,DISP=(NEW,CATLG,DELETE),\n"
+        "//            DCB=(LRECL=80,RECFM=FB,DSORG=PS,BLKSIZE=0)\n"
+        "//SYSPRINT DD SYSOUT=*\n//SYSIN    DD DUMMY\n"
+    )
+    jcl = JCL.replace("//S1      EXEC", gen + "//S1      EXEC", 1)
+    step = ej_job.read_dd_wiring(_bare(), _corpus(tmp_path, jcl=jcl))["steps"][0]
+    assert "inputs" not in step
+    assert step["idcams"]["dds"]["OUTDD"]["cluster"] == "APP.K"

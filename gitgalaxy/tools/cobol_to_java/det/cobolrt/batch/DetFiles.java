@@ -495,6 +495,9 @@ public final class DetFiles {
         // #11410: the mode of the open, for WRITE (48 on an INPUT file) and REWRITE (49 unless I-O)
         private String mode = "";
         private boolean atEnd;
+        // #11410: ACCESS MODE IS SEQUENTIAL: a REWRITE needs a successful READ as the file's last request (else 43)
+        private boolean sequentialRewrite;
+        private boolean lastReadOk;
         private Function<byte[], Optional<E>> byId;  // the repository's findById on the key's id, when it has one
         // #11410: RECORD VARYING min TO max (a variable-length KSDS): each record's length, by primary key
         private int vmin = -1;
@@ -535,6 +538,13 @@ public final class DetFiles {
                 throw new UnsupportedOperationException("lastLength of a file of fixed-length records");
             }
             return last;
+        }
+
+        /** ACCESS MODE IS SEQUENTIAL (IBM Language Reference, REWRITE statement, file status 43): REWRITE answers 43
+         *  unless the last request on the file was a successful READ. */
+        public Indexed<E> withSequentialRewrite() {
+            this.sequentialRewrite = true;
+            return this;
         }
 
         /** A primary-key READ / WRITE / REWRITE through findById (verified against the key bytes). */
@@ -636,11 +646,13 @@ public final class DetFiles {
                 System.arraycopy(r.record(), 0, rec.bytes, offset, reclen);
             }
             atEnd = r.status().equals("10");
+            lastReadOk = r.status().startsWith("0");
             return afterRead(r.record(), r.status());
         }
 
         @Override
         public String readKey(int off, int len) {
+            lastReadOk = false;
             if (!opened) {
                 String planned = files.planned(dd, CobolFiles.Op.READ);
                 return planned != null ? planned : "47";
@@ -650,6 +662,7 @@ public final class DetFiles {
             if (r.record() != null) {
                 System.arraycopy(r.record(), 0, rec.bytes, offset, reclen);
             }
+            lastReadOk = r.status().startsWith("0");
             return afterRead(r.record(), r.status());
         }
 
@@ -720,6 +733,7 @@ public final class DetFiles {
 
         @Override
         public String write(int length) {
+            lastReadOk = false;
             if (opened && mode.equals("INPUT")) {
                 String planned = files.planned(dd, CobolFiles.Op.WRITE);
                 return planned != null ? planned : "48"; // IBM Language Reference, file status 48: WRITE on a file not open OUTPUT, I-O or EXTEND
@@ -738,9 +752,15 @@ public final class DetFiles {
 
         @Override
         public String rewrite(int length) {
+            boolean read = lastReadOk;
+            lastReadOk = false;
             if (opened && !mode.equals("I-O")) {
                 String planned = files.planned(dd, CobolFiles.Op.REWRITE);
                 return planned != null ? planned : "49"; // IBM Language Reference, file status 49: REWRITE on a file not open I-O
+            }
+            if (opened && sequentialRewrite && !read) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "43"; // IBM Language Reference, file status 43: no READ before the REWRITE
             }
             if (vmin >= 0 && (length < vmin || length > vmax)) {
                 String planned = files.planned(dd, CobolFiles.Op.REWRITE);

@@ -60,3 +60,16 @@ def test_each_burned_block_is_bound_by_set_address_of():
         re.findall(r"EXEC CICS GETMAIN SET\(([A-Z0-9-]+)\)[^.]*?END-EXEC SET ADDRESS OF [A-Z0-9-]+ TO \1\b", text)
     )
     assert n_getmain == n_bound
+
+
+def test_the_recorded_rule_matches_the_runtime():
+    """The decision (stand-in zero fill, ASSUMED, no L2+) is the same in the register, the refusal map and the code."""
+    import json
+
+    x47 = (REPO / "docs/language_status/register/X47.md").read_text(encoding="utf-8")
+    assert "stand-in zero fill, ASSUMED" in x47 and "no L2+ level rests on it" in x47
+    entries = {e["id"]: e for e in json.loads((REPO / "docs/language_status/refusal_map.json").read_text())["entries"]}
+    note = entries["getmain-initimg"]["note"]
+    assert "zero bytes" in note and "ASSUMED" in note and "no L2+" in note
+    storage = (REPO / "gitgalaxy/tools/cobol_to_java/cics_task_storage.py").read_text(encoding="utf-8")
+    assert "getmainUndefined" in storage and "new byte[(int) length]" in storage

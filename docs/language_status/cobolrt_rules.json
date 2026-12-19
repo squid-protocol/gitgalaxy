@@ -578,6 +578,7 @@
     "frames",
     "lastLength",
     "withAlternates",
+    "withSequentialRewrite",
     "alternateClash",
     "keyed",
     "ksdsLengths",

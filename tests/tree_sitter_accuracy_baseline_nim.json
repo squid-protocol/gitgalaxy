@@ -1,12 +1,12 @@
 {
-  "args_comparable": 809,
-  "args_exact_match": 706,
+  "args_comparable": 737,
+  "args_exact_match": 642,
   "corpus_path": "language-crucible/data/nim",
   "extra_classes": 0,
-  "extra_functions": 58,
+  "extra_functions": 56,
   "files_scanned": 30,
   "found_classes": 46,
-  "found_functions": 809,
+  "found_functions": 737,
   "real_classes": 46,
   "real_functions": 809
 }

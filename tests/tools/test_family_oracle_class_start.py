@@ -126,6 +126,16 @@ CASES = [
     ("fortran", "program p\nend program\ninterface\n subroutine s()\n end subroutine\nend interface", 0),
     ("r", 'setClass("A", representation(x = "numeric"))\nB <- R6Class("B")\nC <- R6::R6Class("C")', 3),
     ("r", 'setClass(nm)\nx <- function() 1\n# setClass("Z")', 0),
+    (
+        "scheme",
+        "(define (f x) x)\n(define g (lambda (y) (define (h) 1) y))\n(define v 3)\n; (define (c) 1)\n#| (define (d) 1) |#\n(define-record-type point (mk x) p? (x px))\n(define-record-type (pt) (mk) p?)\n(define k (let loop () 1))\n",
+        2,
+    ),  # a record type, named plain or as a `(name ...)` list; a define, a comment and a block comment are not
+    (
+        "tcl",
+        "oo::class create Foo {\n method bar {} {}\n}\nsnit::type Bar {}\nitcl::class Baz {}\noo::class destroy Foo\n# oo::class create X\nproc p {} {}\n",
+        3,
+    ),  # oo::class create, snit::type and itcl::class; `oo::class destroy`, a comment and a proc are not
     ("python", "class A:\n    class B: pass\ndef f():\n    class C: pass\n", 3),
     ("python", "x = 'class Z:'\n# class Y:\nT = type('T', (), {})\n", 0),
 ]
@@ -275,10 +285,10 @@ def test_sql_dialects_read_tables_views_and_types(lang):
     assert fod.exts(lang)[0] == ".sql"
 
 
-def test_groovy_and_tcl_have_no_class_oracle():
-    """Groovy's pack grammar parses only generic commands (a class is a `command`), Tcl has no type declaration."""
+def test_groovy_has_no_class_oracle():
+    """Groovy's pack grammar parses only generic commands (a class is a `command`): no reading is possible (#11125)."""
     assert "groovy" not in fod.LANGUAGES
-    assert "tcl" not in fod.LANGUAGES
+    assert {"scheme", "tcl"} <= set(fod.LANGUAGES)
 
 
 def test_stated_absences_have_no_class_oracle():

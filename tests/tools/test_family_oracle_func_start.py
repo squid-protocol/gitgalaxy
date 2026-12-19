@@ -58,6 +58,12 @@ CASES = [
     ("nim", "proc fwd(a: int): int\nproc q*(a: int) {.importc.}\nlet l = proc (x: int) = discard\n", 0),
     ("tcl", "proc foo {a b} { return 1 }\nproc bar {} {}\n", 2),
     ("tcl", "set x [proc_not 1]\n", 0),
+    (
+        "scheme",
+        "(define (f x) x)\n(define g (lambda (y) (define (h) 1) y))\n(define v 3)\n; (define (c) 1)\n#| (define (d) 1) |#\n(define-record-type point (mk x) p? (x px))\n(define-record-type (pt) (mk) p?)\n(define k (let loop () 1))\n",
+        3,
+    ),  # a procedure define, a lambda-bound define and an internal define; a value define and comments are not
+    ("scheme", "(define v 3)\n(define k (let loop () 1))\n(display (define-x 1))\n", 0),
     ("python", "def a(): pass\nasync def b(): pass\nclass C:\n    def m(self):\n        def n(): ...\n", 4),
     ("python", "f = lambda x: x\n# def g():\ns = 'def h():'\nf(1)\n", 0),
     ("c", "int f(void) { return 0; }\nstatic char *g(int a) { return 0; }", 2),

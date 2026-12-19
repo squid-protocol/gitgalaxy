@@ -36,6 +36,7 @@ PLI = (
     "A: PROC OPTIONS(MAIN);\n /* B: PROC; */ DCL S CHAR(5) INIT('C: PROC;');\n B: C: PROCEDURE;\n"
     " DEFINE STRUCTURE 1 T, 2 X FIXED;\n DEFINE ALIAS Q FIXED;\n DEFINE ORDINAL O (a,b);\n DCL E ENTRY;\n END;\n"
 )
+ABAP = "* CLASS c DEFINITION.\nCLASS lcl DEFINITION DEFERRED.\nCLASS lcl DEFINITION FINAL.\n  PUBLIC SECTION.\n    METHODS run.\n    CLASS-METHODS s.\nENDCLASS.\nCLASS lcl IMPLEMENTATION.\n  METHOD run. WRITE 'CLASS x DEFINITION.'. ENDMETHOD. \" METHOD q.\nENDCLASS.\nINTERFACE lif PUBLIC.\nENDINTERFACE.\nINTERFACE lx LOAD.\nINTERFACES lif.\nFORM f1 USING a.\nENDFORM.\nFUNCTION zf.\nENDFUNCTION.\nPERFORM f1.\nMODULE m1 OUTPUT.\nENDMODULE.\n"
 # (language, source, class_start, func_start)
 CASES = [
     ("cobol", COBOL, 1, 2),  # name on the next line; section and paragraph count, the commented-out one does not
@@ -44,6 +45,12 @@ CASES = [
     ("bms", BMS, 1, 1),
     ("csd", CSD, 1, 1),  # a `*` line and a block comment are blanked; a FILE is neither
     ("rexx", REXX, 1, 3),  # a method and two labels; a label in a string or a `--` comment and `a::b` are not
+    (
+        "abap",
+        ABAP,
+        2,
+        4,
+    ),  # a definition and an interface; DEFERRED / LOAD, IMPLEMENTATION, METHODS, comments, literals, PERFORM are not
     (
         "pli",
         PLI,

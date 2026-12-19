@@ -45,10 +45,10 @@
 <text class="bar-value-label" x="330.0" y="175">0/455</text>
 <rect class="bar-track" x="418" y="167" width="88" height="34" rx="2"/>
 <rect x="418" y="167" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="462.0" y="175">90</text>
+<text class="bar-value-label" x="462.0" y="175">45</text>
 <rect class="bar-track" x="550" y="167" width="88" height="34" rx="2"/>
 <rect x="550" y="167" width="2.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="594.0" y="175">0/90</text>
+<text class="bar-value-label" x="594.0" y="175">0/45</text>
 <rect class="bar-track" x="682" y="167" width="88" height="34" rx="2"/>
 <text class="lang-label" x="20" y="231.5">ada</text>
 <rect class="bar-track" x="154" y="211" width="88" height="34" rx="2"/>

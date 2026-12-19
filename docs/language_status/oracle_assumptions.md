@@ -1704,6 +1704,7 @@ file's paths.
 | `le.runtime_options.STORAGE` (IBM default `NONE,NONE,NONE,0K`) | yes: STORAGE(heap-init, stack-init, ...) decides what WORKING-STORAGE with no VALUE clause holds; a run that reads none is IBM's, and one that does is register L3's assumption | GnuCOBOL's own initial storage | same | NONE,NONE,NONE,0K honoured; any other is a declared difference (applied: GnuCOBOL's initial storage (spaces; zeros in a numeric DISPLAY item)) | C18 |
 | `le.runtime_options.TRAP` (IBM default `ON,SPIE`) | yes: TRAP(OFF) leaves a program exception untrapped (the run continues past it, undefined); the oracle and the det port both end the run on one | none | none | any value but ON,SPIE, ON,NOSPIE, ON refused by name | C18 |
 | `le.runtime_options.ABTERMENC` (IBM default `ABEND`) | yes: ABTERMENC(RETCODE) ends an unhandled condition with a return code instead of an abend; the harness compares the abend | none | none | any value but ABEND refused by name | C18 |
+| `le.runtime_options.ERRCOUNT` (IBM default `0`) | yes: ERRCOUNT(n) ends the enclave once n conditions of severity 2, 3 or 4 have occurred (IBM Programming Reference, "ERRCOUNT"; 0 is unlimited); the ASSUMED LE condition model counts none (register L8, assumption 4), so a nonzero limit is refused by name (#11114) | none | none | any value but 0 refused by name | C18, L8 |
 | `le.source.CEEOPTS` (IBM default ``) | no: the CEEOPTS member is only a carrier: what it sets is read into the le.runtime_options rows, each judged | none needed | -- | recorded only | C18 |
 | `le.source.CEEUOPT` (IBM default ``) | no: the CEEUOPT module is only a carrier: what it sets is read into the le.runtime_options rows, each judged | none needed | -- | recorded only | C18 |
 | `le.source.CEEDOPT` (IBM default ``) | no: the CEEDOPT installation default is only a carrier: what it sets is read into the le.runtime_options rows, each judged | none needed | -- | recorded only | C18 |
@@ -1742,6 +1743,7 @@ SQL `DECIMAL(16..31)`; DECPT a decimal-point SQL literal; the CCSID rows any `EX
 | `le.runtime_options.STORAGE` | aws-mainframe-modernization-carddemo, cics-banking-sample-application-cbsa |
 | `le.runtime_options.TRAP` | aws-mainframe-modernization-carddemo, cics-banking-sample-application-cbsa, cics-genapp, dbb-mortgage-application, example-health-apis, zecs |
 | `le.runtime_options.ABTERMENC` | aws-mainframe-modernization-carddemo, cics-banking-sample-application-cbsa, cics-genapp, dbb-mortgage-application, example-health-apis |
+| `le.runtime_options.ERRCOUNT` | none: no burned program depends on it |
 | `db2.format.DATE` | aws-mainframe-modernization-carddemo, cics-banking-sample-application-cbsa |
 | `db2.format.TIME` | none: no burned program depends on it |
 | `db2.format.DEC` | none: no burned program depends on it |
@@ -1825,6 +1827,7 @@ well-formed and resolves as before. Rendered from `LE_OPTIONS`.
 | `le.runtime_options.STORAGE` | up to four comma-separated fields: allocated-storage init, freed-storage init, stack init (each NONE or a two-digit hex byte), reserve size (digits, optional K); an omitted field is allowed | a value outside this syntax is refused by name; a well-formed one is judged by the row above |
 | `le.runtime_options.TRAP` | ON or OFF, optionally followed by SPIE or NOSPIE | a value outside this syntax is refused by name; a well-formed one is judged by the row above |
 | `le.runtime_options.ABTERMENC` | ABEND or RETCODE | a value outside this syntax is refused by name; a well-formed one is judged by the row above |
+| `le.runtime_options.ERRCOUNT` | a whole number 0 to 32767 (0 is unlimited) | a value outside this syntax is refused by name; a well-formed one is judged by the row above |
 
 
 ### Db2 format and CCSID options, judged for syntax (#4707)
@@ -7054,7 +7057,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **Assumed.** (1) The token bytes (case 1, control 1, facility "CEE" in EBCDIC, ISI zero; CEE000 all zero), as L7.
   (2) A CEESGL whose condition a handler resumed returns CEE000 in its fc: IBM states the unhandled CEE069 only.
   (3) COBOL's own condition handler, between two frames' user handlers, percolates a condition CEESGL raised.
-  (4) ERRCOUNT is its default 0 (unlimited), so counting severity 2+ conditions never ends the enclave. (5) Of two
+  (4) ERRCOUNT is its default 0 (unlimited), so counting severity 2+ conditions never ends the enclave. The runtime option table now enforces it (#11114, C18 row `le.runtime_options.ERRCOUNT`): an estate that records ERRCOUNT(0), under any spelling of zero, is run; any other value is refused by name and no count is modelled. (5) Of two
   registrations of one routine in one frame, CEEHDLU removes the later. (6) "An invalid entry variable" is read as a
   null entry; IBM does not list what else is invalid.
 - **Conflict recorded.** The ERRCOUNT usage note says any unhandled condition of severity 2, 3 or 4 ends the enclave;
@@ -7219,7 +7222,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   model applies unchanged (a CEE3SRP alias still needs its SERVICE LABEL). The oracle links its C model for the same item (`equivalence_common._LE_CONDITION_ALIAS`: a VALUE of CEEHDLR / CEESGL; a MOVE of either stays refused, so is not linked). Any other mention (a MOVE, DISPLAY, CANCEL,
   OCCURS, a child item) keeps the CALL dynamic, and a dynamic CEEHDLR / CEESGL / CEE3SRP stays refused by name.
 - **Remaining slices.** A resume into an XML PARSE processing procedure after its parse has ended, a message longer than 80 characters (CEEMGET segments),
-  a dynamic CALL of CEEHDLR / CEESGL / CEE3SRP through an item that is written elsewhere (an alias item is lowered, assumption 35), fix-up (60) for a condition that allows it, ERRCOUNT, and the other conditions LE raises
+  a dynamic CALL of CEEHDLR / CEESGL / CEE3SRP through an item that is written elsewhere (an alias item is lowered, assumption 35), fix-up (60) for a condition that allows it, a nonzero ERRCOUNT (refused by name by the option table; its count is not modelled), and the other conditions LE raises
   itself (for epscsmrd, IGZ 272 from a national conversion).
   Other epscsmrd holes, not LE: its two GETMAINs without INITIMG (X47: refused, IBM gives no default contents) and EPSCSMRI's
   ARITH(EXTEND) floating-point COMPUTEs (the four sole NUMVAL-C ones are modelled, ASSUMED, #11114: C6) and COMP-5

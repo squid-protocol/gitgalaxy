@@ -72,6 +72,13 @@ def _gmo() -> bytes:
     return b"".join([_c("GMO ", 4), _l(1), _l(0), _l(0), _l(0), _l(0), _c("", 48)])
 
 
+def _dlh() -> bytes:
+    return b"".join([
+        _c("DLH ", 4), _l(1), _l(0), _c("", 48), _c("", 48), _l(785), _l(0), _c("MQSTR", 8), _l(0), _c("", 28),
+        _c("", 8), _c("", 8),
+    ])  # fmt: skip
+
+
 def _pmo() -> bytes:
     return b"".join([_c("PMO ", 4), _l(1), _l(0), _l(-1), _l(0), _l(0), _l(0), _l(0), _c("", 48), _c("", 48)])
 
@@ -79,13 +86,14 @@ def _pmo() -> bytes:
 # MQSGMO's MQS-GMO-MATCH has no version-1 field: it follows the 72-byte structure and is inert
 @pytest.mark.parametrize("name, want, tail", [
     ("MQSMD", _md(), b""), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0)), ("MQSPMO", _pmo(), b""),
+    ("MQSDLH", _dlh(), b""),
 ])  # fmt: skip
 def test_each_overlay_is_ibms_version_1_structure_with_its_initial_values(name, want, tail):
     assert _image(name) == want + tail
-    assert len(want) == {"MQSMD": 324, "MQSOD": 168, "MQSGMO": 72, "MQSPMO": 128}[name]
+    assert len(want) == {"MQSMD": 324, "MQSOD": 168, "MQSGMO": 72, "MQSPMO": 128, "MQSDLH": 172}[name]
 
 
-@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO"])
+@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO", "MQSDLH"])
 def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
     head = (OVERLAYS / f"{name}.cpy").read_text(encoding="ascii").split("PIC", 1)[0]
     assert "GitGalaxy-written" in head and "NOT IBM's member" in head and "W9" in head
@@ -98,6 +106,9 @@ IBM_OFFSET = {
     "MQS-OBJTYPE": 8, "MQS-OBJNAME": 12, "MQS-OBJQMGR": 60,
     "MQS-GMO-OPTIONS": 8, "MQS-GMO-WAITINT": 12, "MQS-GMO-MATCH": 72,
     "MQS-PMO-OPTIONS": 8, "MQS-PMO-CONTEXT": 16,
+    "MQS-DLH-STRUCID": 0, "MQS-DLH-VERSION": 4, "MQS-DLH-REASON": 8, "MQS-DLH-DESTQ": 12, "MQS-DLH-DESTQMGR": 60,
+    "MQS-DLH-ENCODING": 108, "MQS-DLH-CCSID": 112, "MQS-DLH-FORMAT": 116, "MQS-DLH-APPLTYPE": 124,
+    "MQS-DLH-APPLNAME": 128, "MQS-DLH-PUTDATE": 156, "MQS-DLH-PUTTIME": 164,
 }  # fmt: skip
 
 
@@ -109,7 +120,7 @@ def _estate() -> Path | None:
     return None
 
 
-@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO"])
+@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO", "MQSDLH"])
 def test_every_estate_field_sits_in_the_overlay_at_ibms_offset(name):
     items = {n: o for n, o, _ in _items(OVERLAYS / f"{name}.cpy") if n != "FILLER"}
     estate = _estate()
@@ -123,7 +134,7 @@ def test_every_estate_field_sits_in_the_overlay_at_ibms_offset(name):
         assert items.get(f) == IBM_OFFSET[f], f
 
 
-CORE = {"MQSAGET": 0, "MQSAPUT": 0, "MQSAINQ": 0, "MQSADYN": 0, "MQSAREP": 0, "MQSASET": 1}
+CORE = {"MQSAGET": 0, "MQSAPUT": 0, "MQSAINQ": 0, "MQSADYN": 0, "MQSAREP": 0, "MQSADLQ": 0, "MQSABKO": 0, "MQSASET": 1}
 
 
 @pytest.mark.parametrize("prog, holes", sorted(CORE.items()))

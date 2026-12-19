@@ -3031,6 +3031,7 @@
         "fcall:java/springboot/SpringApplication.java"
       ],
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": [
+        "fcall:java/springboot/SpringApplication.java",
         "fcall:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt",
         "import:powershell/roslyn/Test.ps1"
       ],

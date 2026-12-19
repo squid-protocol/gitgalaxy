@@ -35085,12 +35085,12 @@
         "fp:self-receiver-call": 1
       },
       "kotlin": {
-        "fn:bare-name-call": 224,
+        "fn:bare-name-call": 216,
         "fn:caller-not-extracted": 24,
-        "fn:chained-call": 45,
+        "fn:chained-call": 42,
         "fn:not-extracted": 35,
         "fn:other-call-shape": 1,
-        "fn:receiver-qualified-call": 287,
+        "fn:receiver-qualified-call": 286,
         "fn:self-receiver-call": 14,
         "fn:template-call": 2,
         "fp:bare-name-call": 9,

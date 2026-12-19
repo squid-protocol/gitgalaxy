@@ -35330,9 +35330,9 @@
         "fun@41": 0,
         "fun@51": 1,
         "fun@59": 0,
-        "fun@71": 1,
-        "fun@77": 1,
-        "fun@85": 1
+        "fun@71": 3,
+        "fun@77": 3,
+        "fun@85": 2
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": {
         "constructor@63": 0,

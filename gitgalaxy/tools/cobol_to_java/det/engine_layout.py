@@ -229,6 +229,11 @@ class EngineLayouts:
         outside = {Path(f).stem.upper() for f in used if self.rel(f) is None}
         return bool(unexpanded) and all(str(m).upper() in outside for m in unexpanded)
 
+    def replaced(self, rec: Item, lines: list) -> bool:
+        """#11412: does `rec` hold text from a library outside the estate (a case's `copy_dirs`, e.g. the MQSA overlays)? The
+        engine scanned the estate's own member of that name, so its layout is not this record's."""
+        return any(self.rel(lines[x.line - 1].file) is None for x in rec.walk() if 0 < x.line <= len(lines))
+
     def apply(self, records: list[Item], lines: list) -> list[Item]:
         """`records` (layout.parse of `lines`) with the engine's layouts taken; LayoutDisagrees where one cannot be
         consumed. `consumed` / `own` are this call's."""
@@ -243,6 +248,11 @@ class EngineLayouts:
                 self.own.append(rec.name)
                 continue
             where = f"{rel}:{src.line}: {rec.level:02d} {rec.name}"
+            if self.replaced(rec, lines):
+                self.own.append(
+                    rec.name
+                )  # #11412: a member a case's copy_dirs lays over the estate's own: the scan read the other
+                continue
             if lay.get("bytes") is None and self.outside(rec, lines, lay.get("unexpanded") or []):
                 self.own.append(rec.name)  # #9631: a member the scan of the estate never saw
                 continue

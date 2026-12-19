@@ -2017,6 +2017,20 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
         shutil.rmtree(dliout, ignore_errors=True)
         dliout.mkdir(parents=True)
         props = f"{props} -Dgitgalaxy.dli.dir={dli_dir or inputs / 'dli'} -Dgitgalaxy.dli.out={dliout}"
+    if (case.get("mq") or {}).get("mode") == "batch":  # #11412 (W11): the step's queue manager, as the oracle's mq.cfg
+        import equivalence_mq
+
+        mqdir = area / "out" / "mq"
+        shutil.rmtree(mqdir, ignore_errors=True)
+        mqdir.mkdir(parents=True)
+        (mqdir / "mq.cfg").write_text(equivalence_mq.cfg(case["mq"], "ascii"), encoding="ascii")
+        clock = re.match(r"(\d{4})/(\d\d)/(\d\d) (\d\d):(\d\d):(\d\d)\.(\d\d)", case.get("clock") or "")
+        stamp = (
+            f" -Dgitgalaxy.mq.date={''.join(clock.group(1, 2, 3))} -Dgitgalaxy.mq.time={''.join(clock.group(4, 5, 6, 7))}"
+            if clock
+            else ""
+        )
+        props = f"{props} -Dgitgalaxy.mq.cfg={mqdir / 'mq.cfg'} -Dgitgalaxy.mq.out={mqdir / 'mq.out'}{stamp}"
     if case.get("mvs_step") is not None:  # #5856 (A2): the job step whose control blocks DetMvs lays
         props = f"{props} -Dgitgalaxy.mvs.step={case['mvs_step']}"
     if case.get("sysin") is not None and "-Dequivalence.sysin=" not in props:  # #5106: what the COBOL side read
@@ -2037,6 +2051,9 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     for name in (case.get("ims") or {}).get("compare", []):  # #4893: DetDli.leave's databases
         f = area / "out" / "dli" / f"{name}.out"
         read[f"IMS {name}"] = f.read_bytes() if f.is_file() else b""
+    if (case.get("mq") or {}).get("mode") == "batch":  # #11412 (W11): BatchMq's exit dump
+        f = area / "out" / "mq" / "mq.out"
+        read["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""
     for extra in ("RETURN-CODE", "ABEND"):  # a code, not a record: whitespace is not data
         if extra in read:
             read[extra] = read[extra].strip()

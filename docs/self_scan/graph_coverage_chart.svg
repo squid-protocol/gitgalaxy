@@ -801,27 +801,27 @@
 <text class="n" x="324" y="835">n=377 imports</text>
 <text class="n" x="324" y="847">repos 1 · files 131</text>
 </g>
-<g><title>kotlin callee names: precision 98.9% of 710, recall 92.5% of 758</title>
+<g><title>kotlin callee names: precision 98.4% of 742, recall 96.2% of 758 (raw 98.2% / 96.2%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="834.5">Precision</text>
 <rect class="track" x="472" y="827" width="110" height="8" rx="2"/>
-<rect x="472" y="827" width="108.8" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="835">98.9%</text>
+<rect x="472" y="827" width="108.2" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="835">98.4%*</text>
 <text class="pr" x="426" y="846.5">Recall</text>
 <rect class="track" x="472" y="839" width="110" height="8" rx="2"/>
-<rect x="472" y="839" width="101.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="847">92.5%</text>
+<rect x="472" y="839" width="105.8" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="847">96.2%</text>
 <text class="n" x="630" y="835">n=758 calls</text>
 <text class="n" x="630" y="847">functions 194</text>
 </g>
-<g><title>kotlin call resolution: precision 98.4% of 768, recall 54.5% of 1,386; vs scip-java (kotlin) 0.13.2; corpus import_graph</title>
+<g><title>kotlin call resolution: precision 98.5% of 778, recall 55.3% of 1,386; vs scip-java (kotlin) 0.13.2; corpus import_graph</title>
 <text class="pr" x="732" y="834.5">Precision</text>
 <rect class="track" x="778" y="827" width="110" height="8" rx="2"/>
-<rect x="778" y="827" width="108.2" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="893" y="835">98.4%</text>
+<rect x="778" y="827" width="108.3" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="893" y="835">98.5%</text>
 <text class="pr" x="732" y="846.5">Recall</text>
 <rect class="track" x="778" y="839" width="110" height="8" rx="2"/>
-<rect x="778" y="839" width="60.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="893" y="847">54.5%</text>
+<rect x="778" y="839" width="60.8" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="893" y="847">55.3%</text>
 <text class="n" x="936" y="835">n=1,386 edges</text>
 <text class="n" x="936" y="847">vs scip-java (kotlin) 0.13.2</text>
 </g>

@@ -1741,6 +1741,9 @@
         "fcall:elixir/elixir_stdlib/calendar.ex",
         "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
       ],
+      "elixir/elixir_stdlib/calendar_time.ex": [
+        "fcall:elixir/elixir_stdlib/calendar.ex"
+      ],
       "elixir/elixir_stdlib/code_fragment.ex": [
         "fcall:elixir/elixir_stdlib/access.ex",
         "fcall:elixir/elixir_stdlib/application.ex",
@@ -3028,6 +3031,7 @@
         "fcall:java/springboot/SpringApplication.java"
       ],
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": [
+        "fcall:java/springboot/SpringApplication.java",
         "fcall:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt",
         "import:powershell/roslyn/Test.ps1"
       ],
@@ -3187,7 +3191,6 @@
         "import:lua/cosmopolitan/tracegc.lua"
       ],
       "lua/cosmopolitan/api.lua": [
-        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/attrib.lua": [
@@ -3214,11 +3217,7 @@
       ],
       "lua/cosmopolitan/closure.lua": [
         "fcall:lua/cosmopolitan/calls.lua",
-        "fcall:lua/redis/factorial.lua",
         "import:elixir/phoenix_framework/debug.ex"
-      ],
-      "lua/cosmopolitan/code.lua": [
-        "fcall:lua/freebsd-src/menu.lua"
       ],
       "lua/cosmopolitan/constructs.lua": [
         "import:elixir/phoenix_framework/debug.ex"
@@ -3226,7 +3225,6 @@
       "lua/cosmopolitan/coroutine.lua": [
         "fcall:lua/cosmopolitan/closure.lua",
         "fcall:lua/cosmopolitan/nextvar.lua",
-        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/cstack.lua": [
@@ -3236,25 +3234,18 @@
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/errors.lua": [
-        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/events.lua": [
         "fcall:lua/cosmopolitan/closure.lua",
-        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/files.lua": [
         "fcall:lua/cosmopolitan/api.lua",
-        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
-      ],
-      "lua/cosmopolitan/finger.lua": [
-        "fcall:lua/redis/trace-globals.lua"
       ],
       "lua/cosmopolitan/gc.lua": [
         "fcall:lua/cosmopolitan/nextvar.lua",
-        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/gengc.lua": [
@@ -3273,18 +3264,11 @@
       "lua/cosmopolitan/main.lua": [
         "fcall:lua/cosmopolitan/api.lua"
       ],
-      "lua/cosmopolitan/math.lua": [
-        "fcall:lua/redis/trace-globals.lua"
-      ],
-      "lua/cosmopolitan/maxmind.lua": [
-        "fcall:lua/redis/trace-globals.lua"
-      ],
       "lua/cosmopolitan/nextvar.lua": [
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/strings.lua": [
-        "fcall:lua/cosmopolitan/nextvar.lua",
-        "fcall:lua/redis/trace-globals.lua"
+        "fcall:lua/cosmopolitan/nextvar.lua"
       ]
     },
     "lua/darwin-xnu": {
@@ -3326,11 +3310,9 @@
         "fcall:lua/cosmopolitan/api.lua",
         "fcall:lua/cosmopolitan/nextvar.lua",
         "fcall:lua/freebsd-src/cli.lua",
-        "fcall:lua/redis/trace-globals.lua",
         "import:lua/freebsd-src/hook.lua"
       ],
       "lua/freebsd-src/core.lua": [
-        "fcall:lua/cosmopolitan/all.lua",
         "fcall:lua/cosmopolitan/nextvar.lua",
         "fcall:lua/freebsd-src/config.lua",
         "import:lua/freebsd-src/hook.lua"
@@ -3338,13 +3320,8 @@
       "lua/freebsd-src/drawer.lua": [
         "fcall:lua/freebsd-src/config.lua",
         "fcall:lua/freebsd-src/core.lua",
-        "fcall:lua/freebsd-src/menu.lua",
-        "fcall:lua/redis/trace-globals.lua",
         "import:lua/freebsd-src/color.lua",
         "import:lua/freebsd-src/screen.lua"
-      ],
-      "lua/freebsd-src/hook.lua": [
-        "fcall:lua/freebsd-src/menu.lua"
       ],
       "lua/freebsd-src/loader.lua": [
         "fcall:lua/freebsd-src/config.lua",
@@ -3369,15 +3346,11 @@
       ]
     },
     "lua/pandoc": {
-      "lua/pandoc/blocks-filter.lua": [
-        "fcall:lua/redis/trace-globals.lua"
-      ],
       "lua/pandoc/count_words.lua": [
         "fcall:lua/cosmopolitan/api.lua"
       ],
       "lua/pandoc/creole.lua": [
-        "fcall:lua/cosmopolitan/api.lua",
-        "fcall:lua/redis/trace-globals.lua"
+        "fcall:lua/cosmopolitan/api.lua"
       ],
       "lua/pandoc/manfilter.lua": [
         "fcall:lua/cosmopolitan/api.lua"

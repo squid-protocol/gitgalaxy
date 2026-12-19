@@ -8885,6 +8885,12 @@ that the health estate's own `CUSTOMER` table behaves the same.
   `MQHC_UNUSABLE_HCONN` (`-1`) on `MQDISC` (IBM documents the output value on z/OS as undefined); single local queue
   manager and single connection per batch task; under CICS, `MQCMIT` / `MQBACK` answer `2/2012` without checking
   `Hconn` first (matching the CICS-MQ adapter stub). No z/OS run backs these. Oracle-unbacked.
+- **RETURN-CODE after a batch MQI call (#11412, MQSAGET).** The oracle's stub (`ggmq.c`) returns 0 to cobc, and cobc sets
+  RETURN-CODE from the callee's return value, so RETURN-CODE is 0 after every batch `CALL 'MQ...'`; the port stores 0
+  after each such call (`det/mq.py`, as `det/dli.py` does for CBLTDLI, register I1). MQSAGET's backout path
+  (`MOVE 8 TO RETURN-CODE`, then MQCMIT / MQCLOSE / MQDISC) ends 0 for that reason. IBM's text read says the MQI
+  completion and reason travel in the parameters and gives no R15 value for the batch stubs: ASSUMED, no z/OS run backs it.
+  Under CICS the call does not touch RETURN-CODE.
 
 ### W12. MQCONNX (MQCNO v1), MQMD v2 inert grouping fields, and MQ structure stand-in copybooks (#4514, slices 4–5)
 - **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal

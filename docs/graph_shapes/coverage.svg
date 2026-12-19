@@ -148,9 +148,8 @@
 <rect x="920.3" y="312.0" width="1.4" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 965 of 115,322 uses (0.8%), 1 shapes</title></rect>
 <rect x="923.6" y="312.0" width="34.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 10,408 of 115,322 uses (9.0%), 27 shapes</title></rect>
 <text class="small" x="20" y="344">php</text>
-<rect x="130.0" y="332.0" width="320.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,561,166 of 1,950,812 uses (80.0%), 12 shapes</title></rect>
-<text class="seg" x="134.0" y="342.0">80.0%</text>
-<rect x="452.5" y="332.0" width="9.2" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 54,234 of 1,950,812 uses (2.8%), 2 shapes</title></rect>
+<rect x="130.0" y="332.0" width="331.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,615,400 of 1,950,812 uses (82.8%), 14 shapes</title></rect>
+<text class="seg" x="134.0" y="342.0">82.8%</text>
 <rect x="463.7" y="332.0" width="67.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 335,412 of 1,950,812 uses (17.2%), 72 shapes</title></rect>
 <text class="small" x="467.7" y="342.0">17.2%</text>
 <rect x="557.0" y="332.0" width="390.4" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 210,546 of 216,220 uses (97.4%), 7 shapes</title></rect>

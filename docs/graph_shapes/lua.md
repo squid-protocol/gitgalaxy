@@ -15,8 +15,8 @@
 
 - imports: #10715: IMP-LUA-004 (`import:require`) (11.8% of its imports, score 0.001)
 - calls: #10709: CALL-LUA-010 (`call:name+in-closure`) (7.4% of its calls, score 0.001)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector`, `call:selector+in-closure`, `call:name+multiline` and 2 more) (34.6% of its calls, score 0.000)
 - calls: #10711: CALL-LUA-003, CALL-LUA-004 (`call:method+in-function`, `call:self+in-function`) (4.1% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector`, `call:selector+in-closure`, `call:name+multiline` and 2 more) (34.6% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 2 most-written untested shapes (`import:require+bare`, `import:loadfile+bare`) (40.1% of its imports, score 0.000)
 
 ## Known gaps by uses

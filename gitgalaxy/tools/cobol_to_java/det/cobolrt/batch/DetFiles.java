@@ -112,6 +112,8 @@ public final class DetFiles {
         private boolean changed;
         private int lastRead = -1;
         private Path heldPath;
+        /** #11410: the file is open in a mode other than I-O (REWRITE is then status 49). */
+        private boolean openNotIo;
 
         public Sequential(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int reclen) {
             this.files = files;
@@ -131,6 +133,7 @@ public final class DetFiles {
             if (!st.startsWith("0")) {
                 return st;
             }
+            openNotIo = !mode.equals("I-O");
             try {
                 if (input) {
                     List<byte[]> recs = new ArrayList<>();
@@ -169,6 +172,7 @@ public final class DetFiles {
         @Override
         public String close() {
             return files.close(dd, () -> {
+                openNotIo = false;
                 if (out != null) {
                     out.close();
                     out = null;
@@ -220,10 +224,15 @@ public final class DetFiles {
         }
 
         /** REWRITE replaces the record the last successful READ returned (IBM: that READ must be the last request
-         *  on the file; else status 43) with the record area. A file not open I-O is not modelled here. */
+         *  on the file; else status 43) with the record area. A file open in another mode is status 49 (IBM Language
+         *  Reference, file status 49: REWRITE on a file not open I-O). */
         // [rule RT-FILE-FILE-STATUS]
         @Override
         public String rewrite(int length) {
+            if (held == null && openNotIo) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "49";
+            }
             if (held == null) {
                 throw new UnsupportedOperationException("REWRITE of a sequential file not open I-O");
             }

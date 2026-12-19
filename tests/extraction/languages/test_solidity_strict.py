@@ -107,6 +107,8 @@ _SOLIDITY_ADVERSARIAL_CASES = [
     ("class_start", "interface\nIToken\n{", "contractingParty = 0x0;"),
     ("class_start", "library\nMath\n{", "libraryAddress = 0x123;"),
     ("class_start", "contract\nToken\n \nis\nERC20\n{", "abstracted = true;"),
+    ("class_start", "    struct Point {", "structure = 1;"),
+    ("class_start", "enum\nState\n{", "enumerate(x);"),
     # --- structural_boundaries ---
     ("structural_boundaries", "pragma\nsolidity\n^0.8.20;", 'pragmaVersion = "0.8";'),
     ("structural_boundaries", "uint256\npublic\nconstant", "uint256Amount = 5;"),
@@ -160,6 +162,14 @@ def test_solidity_class_start_captures_name_with_inheritance():
     m3 = pattern.search("interface IERC20 {")
     assert m3 is not None
     assert m3.group(1) == "IERC20"
+
+    m4 = pattern.search("    struct Point {\n        uint x;\n    }")
+    assert m4 is not None
+    assert m4.group(1) == "Point"
+
+    m5 = pattern.search("enum State { Open, Closed }")
+    assert m5 is not None
+    assert m5.group(1) == "State"
 
     poison = "contract" + " " * 60000
     assert_redos_immune(pattern, poison, timeout_sec=3.0)

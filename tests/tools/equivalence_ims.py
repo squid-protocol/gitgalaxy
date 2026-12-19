@@ -296,7 +296,7 @@ def _layout(case: dict[str, Any], corpus: Path, seg: str) -> list[dict[str, Any]
     spec = case["ims"].get("segments", {}).get(seg)
     if not spec:
         return None
-    dirs = [corpus / d for d in case.get("copy_dirs", [])]
+    dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])]
     return common.layout_fields(corpus, spec["copybook"], spec.get("record"), copy_dirs=[*dirs, corpus],
                                 occurrences=True)  # fmt: skip
 
@@ -627,7 +627,7 @@ def diff_gsam(case: dict[str, Any], corpus: Path, name: str, reclen: int, cobol:
     spec = case["ims"].get("gsam", {}).get(name)
     layout = None
     if spec and "copybook" in spec:
-        dirs = [corpus / d for d in case.get("copy_dirs", [])]
+        dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])]
         layout = common.layout_fields(corpus, spec["copybook"], spec.get("record"), copy_dirs=[*dirs, corpus],
                                       occurrences=True)  # fmt: skip
     diffs: list[dict[str, Any]] = []

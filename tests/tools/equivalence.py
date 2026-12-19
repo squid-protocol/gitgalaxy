@@ -330,7 +330,9 @@ def run_cobol(
     program, option_flags = compile_options(case, source)
     db2 = case.get("db2")
     if db2:  # a Db2 program: its EXEC SQL precompiled into calls of the SQL stub (equivalence_sql.py)
-        dirs = [corpus / d for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
+        dirs = [
+            equivalence_common.copy_dir(corpus, d) for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]
+        ]
         try:
             program, table = equivalence_sql.precompile(
                 program, dirs, program_file(case, corpus), program=case["program"]

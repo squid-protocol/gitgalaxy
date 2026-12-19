@@ -140,10 +140,7 @@ MQSAREP whole and MQSASET with the one MQSET hole (the estate's `MQSCNO` and `MQ
 by two directories is `CopyAmbiguous`). Cases and L2-L4 for those programs are the next slices; MQSET stays refused until a
 slice builds it for MQSASET.
 
-**Blocker found building the first case (#11412).** A case's `copy_dirs` are read as `corpus / d` (tests/tools: `equivalence_common.stage_copybooks`,
-`equivalence.py`, `equivalence_java.py`, `equivalence_cics.py`, `equivalence_ims.py`, `equivalence_call.py`, `equivalence_inputs.py`, `det_port.py`,
-`branch_solver.py`, `strengthen.py`, `construct_map.py`, `harness_report.py`, `fact_crosscheck.py`, `java_cleanup.py`), always relative to the
-corpus clone: `equivalence.py run` on a case naming `tests/equivalence/mq/mqsa_overlays` fails with FileNotFoundError under the estate-crucible
-clone, and no portable relative path reaches a repo directory from it. Nothing loads cases through one function, so a case cannot name the overlays
-until copy_dirs gain a repo-local form (`@repo/<path>`, resolved the way `@case/` and `@bms/` are) at every site above. That mechanical change comes
-first; the MQSAGET case is the slice after it.
+**Repo-local copy_dirs (#11412).** A case's `copy_dirs` were read as `corpus / d`, always relative to the corpus clone, so a case
+could not name `tests/equivalence/mq/mqsa_overlays`. An entry `@repo/<path>` now resolves to that path under this repository, through
+the one resolver `equivalence_common.copy_dir` that every tool reading `copy_dirs` (or `db2.include_dirs`) calls;
+`test_copy_dirs_repo_form_11412.py` fails a tool that joins them to the corpus again. The MQSAGET case is the slice after it.

@@ -224,13 +224,13 @@
     {
       "id": "procedure-pointer",
       "match": "SET TO ENTRY: procedure / function pointers",
-      "note": "Procedure / function pointers: `SET ptr TO ENTRY 'NAME'` of a program in the same source is modelled only as an LE handler (a Ceecond.Handler over that program's CALL entry; ASSUMED, register L8, #11114). Any other use of a procedure pointer, SET TO ENTRY of an identifier or of a program outside the source, or a pointer named outside SET TO ENTRY / CEEHDLR / CEEHDLU, is refused by name and matches here (#5042 is the data-pointer lane). The only burned user is DBB epscsmrd `SET ROUTINE TO ENTRY 'EPSCSMRF'`.",
+      "note": "Every use in the burned source is modelled; the shapes left refused are reached by no burned program (register L8, \"Not reached by any burned program\", #11114). Procedure / function pointers: `SET ptr TO ENTRY 'NAME'` of a program in the same source is modelled only as an LE handler (a Ceecond.Handler over that program's CALL entry; ASSUMED, register L8, #11114). Any other use of a procedure pointer, SET TO ENTRY of an identifier or of a program outside the source, or a pointer named outside SET TO ENTRY / CEEHDLR / CEEHDLU, is refused by name and matches here (#5042 is the data-pointer lane). The only burned user is DBB epscsmrd `SET ROUTINE TO ENTRY 'EPSCSMRF'`.",
       "issue": 5106
     },
     {
       "id": "address-of-record",
       "match": "^SET-(?:POINTER|ADDRESS) ADDRESS OF \\S+: (?:not a LINKAGE 01 record|a subordinate item)",
-      "note": "SET ptr TO ADDRESS OF rec / SET ADDRESS OF rec TO ...: a LINKAGE 01 record has storage a pointer can address (det/gen.py address_record). Since #11114 a WORKING-STORAGE, LOCAL-STORAGE or LINKAGE record is also addressable as the LE handler token (`DetMvs.addressOf`, ASSUMED, register L8: the handle is no z/OS address), and a qualified or LINKAGE item is a SET ADDRESS OF target. What still matches here is refused by name: a subordinate item that is not one of those (an offset into its record), a table element, and a CICS-unit pointer named outside SET TO ADDRESS OF and CEEHDLR. DBB epscsmrd's ERROR-RESPONSE, handed to the LE handler as TOKEN, is the burned consumer (#5106).",
+      "note": "Every use in the burned source is modelled; the shapes left refused are reached by no burned program (register L8, \"Not reached by any burned program\", #11114). SET ptr TO ADDRESS OF rec / SET ADDRESS OF rec TO ...: a LINKAGE 01 record has storage a pointer can address (det/gen.py address_record). Since #11114 a WORKING-STORAGE, LOCAL-STORAGE or LINKAGE record is also addressable as the LE handler token (`DetMvs.addressOf`, ASSUMED, register L8: the handle is no z/OS address), and a qualified or LINKAGE item is a SET ADDRESS OF target. What still matches here is refused by name: a subordinate item that is not one of those (an offset into its record), a table element, and a CICS-unit pointer named outside SET TO ADDRESS OF and CEEHDLR. DBB epscsmrd's ERROR-RESPONSE, handed to the LE handler as TOKEN, is the burned consumer (#5106).",
       "issue": 5106
     },
     {

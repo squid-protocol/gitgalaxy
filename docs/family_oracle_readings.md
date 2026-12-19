@@ -372,6 +372,28 @@ What differs:
 - Groovy has no reading: the pack's `groovy` grammar parses `class A extends B {` as a generic `command`, so no declaration node exists.
 - No engine rule was changed in this slice (no golden moves).
 
+## `class_start` and `func_start`: languages with no cell (#11122)
+
+Every language whose profile has a `class_start` or `func_start` rule is either scored (`tests/family_validity_baseline.json`) or
+listed here with the reason it is not. `tests/tools/test_family_declaration_coverage_11125.py` pins both lists, so a language
+that gets a cell, or loses its rule, fails until its line is removed. The oracle is unmeasured for these; the signal is not
+claimed correct.
+
+| Languages | Family | Why there is no cell |
+|---|---|---|
+| `hcl`, `html`, `css`, `yaml`, `dockerfile` | both | Config or markup: the grammar has no node for a named type or callable. |
+| `assembly`, `agc_assembly` | `func_start` (and `class_start` for `assembly`) | A label is a jump target as often as a callable; no declaration form. |
+| `makefile` | `func_start` | A target is a rule, not a callable. |
+| `groovy` | both | The pack's grammar parses a class or method as a generic `command` node (checked 2026-12-19: no node type names a declaration). |
+| `batch` | `func_start` | The grammar reads every `:label`, even `:eof`, as `function_definition` and cannot see `call :x`, so it cannot separate a subroutine from the labels the rule's call-target filter drops. |
+| `livecode`, `yacc`, `zscript` | both | No grammar in the language pack. |
+| `m4`, `acs`, `clist`, `easytrieve` | `func_start` | No grammar in the language pack. |
+| `embedded_python` | both | A snippet profile reached only inside a host file; scored under the host language. |
+| `lua` | `class_start` | A table bound to a name is a naming habit, not a grammar node (`func_start` is scored). |
+
+The class sweep for #11122's first two checklist lines is finished: every other rule-bearing language has a cell. The remaining
+line, `structural_boundaries`, waits for the owner's ruling in `docs/structural_boundaries_decision.md`.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

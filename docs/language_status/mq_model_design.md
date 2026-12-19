@@ -163,3 +163,12 @@ overlay, and MQSASET waits on the ruling above.
 second; it now answers the second from a per-queue `max_depth` the case states (`Q <name> <prio> <pers> <maxdepth>` in mq.cfg, both twins),
 and still refuses it on a queue that states none (no source gives an installation's MAXDEPTH) or whose stated max is below its current
 depth. `MQPUT` does not enforce MAXDEPTH (`MQRC_Q_FULL` is not modelled). The case proves on 5 runs at L4 (1/1 paragraphs, 6/6 branches).
+
+**MQSATMC: a raw LINKAGE image (#11412).** A trigger monitor starts MQSATMC with the 732-byte MQTMC2 as its one parameter, with no halfword
+length; a PARM is at most 100 bytes and is length-prefixed, so the case's `parm` cannot be it. A `parm` written `hex:<hex>` is now the
+LINKAGE record itself: the COBOL driver passes the bytes as they are (`equivalence.raw_linkage_lines`), and the det port copies them to the
+record (`program.py`, `_RAW_LINKAGE_PROGRAMS`) for the programs listed there (MQSATMC); every other program is written as a PARM as before, so no existing
+port moves (a size test alone moved 45 CBSA / CardDemo ports, so the list is opt-in). The model never reads an MQTMC2: the image is data (queue and queue-manager names), so no model change. The `MQSTMC2` overlay is the
+estate's names over IBM's MQTMC2 version 2 layout. That a z/OS trigger monitor passes the structure in this form is the IBM-documented shape
+and is ASSUMED, not calibrated. Left on this path: MQSACB2 / MQSACB3 are entered by MQCB with several USING records, which a single raw image
+does not give them.

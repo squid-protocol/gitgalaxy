@@ -413,3 +413,13 @@ def test_an_esds_is_compared_in_arrival_order():
         (tmp / "s.LOG.out").write_bytes(b"BBAA")
         diff = ec.compare_files({"datasets": {"LOG": {}}}, Path("."), files, {"LOG": b"AABB"}, tmp, "s")
         assert diff["LOG"]["equal"] == 0 and diff["LOG"]["records"] == 2
+
+
+@pytest.mark.parametrize("verb", ["SYNCPOINT", "SYNCPOINT ROLLBACK"])
+def test_a_syncpoint_with_no_resp_takes_the_condition_default_action(verb):
+    """#11193: a planned INVREQ on a SYNCPOINT with no RESP / NOHANDLE abends (IBM's default action), as the det port
+    does; the stub's SYNCPOINT used to run on past it."""
+    bare = ec.translate_command(verb)
+    assert "    CALL 'GGCCOND' USING GG-CICS" in bare
+    for tail in (" RESP(X)", " NOHANDLE"):
+        assert not any("GGCCOND" in ln for ln in ec.translate_command(verb + tail))

@@ -18,22 +18,22 @@
         "state_mutation": 99.6756
       },
       {
+        "btw": 0.0,
+        "path": "lua/cosmopolitan/all.lua",
+        "score": 0.002,
+        "state_mutation": 99.9973
+      },
+      {
+        "btw": 0.0,
+        "path": "lua/freebsd-src/core.lua",
+        "score": 0.002,
+        "state_mutation": 99.9994
+      },
+      {
         "btw": 0.0001,
         "path": "python/fastapi/fastapi/__init__.py",
         "score": 0.001,
         "state_mutation": 16.7982
-      },
-      {
-        "btw": 0.0,
-        "path": "crystal/crystal_stdlib_http/common.cr",
-        "score": 0.001,
-        "state_mutation": 100.0
-      },
-      {
-        "btw": 0.0,
-        "path": "lua/cosmopolitan/api.lua",
-        "score": 0.001,
-        "state_mutation": 99.6557
       }
     ],
     "fragile_dependency_chain": [
@@ -72,32 +72,32 @@
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 10.661,
-        "score": 1066.1
+        "pr": 10.659,
+        "score": 1065.9
       },
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 7.365,
-        "score": 714.182
-      },
-      {
-        "doc": 100.0,
-        "path": "elixir/elixir_stdlib/access.ex",
-        "pr": 5.501,
-        "score": 550.1
+        "pr": 7.364,
+        "score": 714.085
       },
       {
         "doc": 94.8052,
         "path": "nim/nim_stdlib/collections_sequtils.nim",
-        "pr": 5.64,
-        "score": 534.701
+        "pr": 5.639,
+        "score": 534.607
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 4.946,
-        "score": 494.6
+        "pr": 4.945,
+        "score": 494.5
+      },
+      {
+        "doc": 100.0,
+        "path": "elixir/elixir_stdlib/access.ex",
+        "pr": 4.78,
+        "score": 478.0
       }
     ]
   }

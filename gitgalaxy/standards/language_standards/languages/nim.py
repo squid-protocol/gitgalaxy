@@ -171,7 +171,7 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*)*)[ \t]+import\b"
-            r"|^[ \t]*(?:import|include)[ \t]+((?:(?![ \t]+except\b)[^\n])+)"
+            r"|^[ \t]*(?:import|include)[ \t]+((?:[^ \t\n]++|[ \t]++(?!except\b))+)"
             r"|^[ \t]*(?:import|include)[ \t]*\r?\n((?:(?:[ \t]+[^\n]*|[ \t]*)\r?\n?){1,40})",
             re.M,
         ),

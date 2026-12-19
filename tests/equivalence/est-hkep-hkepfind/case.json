@@ -1,0 +1,49 @@
+{
+ "corpus": "estate-crucible",
+ "program": "HKEPFIND",
+ "program_source": "estate/apps/HKEP/cobol/HKEPFIND.cbl",
+ "copy_dirs": [],
+ "job": null,
+ "step": null,
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "ims": {
+  "dbd": [
+   "estate/apps/HKEP/asm/HKEPDB2.asm"
+  ],
+  "psb_source": "         PCB    TYPE=DB,DBDNAME=HKEPDB2,PROCOPT=G,KEYLEN=16\n         SENSEG NAME=KEEP\n         SENSEG NAME=WALL,PARENT=KEEP\n         PSBGEN PSBNAME=HKEPPSB,LANG=COBOL,CMPAT=YES\n         END\n",
+  "seed": {
+   "HKEPDB2": {
+    "segments": [
+     {
+      "segment": "KEEP",
+      "text": "K0001234 THE KEEP"
+     },
+     {
+      "segment": "WALL",
+      "text": "W0000001 NORTH WALL"
+     }
+    ]
+   }
+  },
+  "compare": [
+   "HKEPDB2"
+  ]
+ },
+ "notes": "estate-crucible The Hierarchy Keep (#7065, HKEP; ladder #11411): HKEPFIND, one GU on KEEP qualified by KEEPKEY = 'K0001234', through the DB PCB of PSB HKEPPSB (stated in the case: the app's own PSBGEN with CMPAT=YES added, since the harness enters a program USING its I/O PCB as IMS does with CMPAT=YES; the DB PCB, DBD, PROCOPT and sensitive segments are the app's, an ASSUMED difference, register I9) over DBD HKEPDB2 (HDAM, keyed KEEP / WALL, an LCHILD to the absent HKEPDB3: register I9). The app ships no JCL; the program is entered with the I/O PCB then the DB PCB, as a BMP does. The seed holds that KEEP and one WALL, so the base run finds it (status blank, 'KEEP FOUND'). The not-found run is a fault: the GU answers GE. A qualified GU does not depend on HDAM's root order (I9 assumption 1). The oracle is GnuCOBOL plus our DL/I stub, not z/OS.",
+ "faults": [
+  {
+   "name": "gu-not-found",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GU",
+     "nth": 1,
+     "status": "GE"
+    }
+   ],
+   "why": "GE: the GU finds no KEEP with that key (IBM IMS Application Programming, status codes: segment not found), so IF DB-STATUS = SPACES is false and nothing is displayed"
+  }
+ ]
+}

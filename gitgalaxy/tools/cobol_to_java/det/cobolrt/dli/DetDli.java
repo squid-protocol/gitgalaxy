@@ -67,6 +67,8 @@ public final class DetDli {
         int sensegs;
         String procopt;
         Field mask;
+        boolean callerPassed;
+        Field callerMask; // #11411: the program's own, shorter LINKAGE view of a BMP's PCB; mirrored from `mask`
         int pos = POS_START;
         Node at;
         int par = PAR_NONE;
@@ -582,9 +584,20 @@ public final class DetDli {
                     throw refuse("a PCB mask shorter than the PCB (36 bytes and the KEYLEN)");
                 }
                 // a BMP's EXEC DLI names PCB(n), never the mask (CBPAUP0C declares it PIC X): the runtime's own mask
+                p.callerMask = p.mask;
                 p.mask = Field.group(new Storage(36 + p.keylen), 0, 36 + p.keylen);
             }
             initMask(p);
+            mirror(p);
+        }
+    }
+
+    /** #11411: a CALL 'CBLTDLI' BMP declares its DB PCB shorter than IMS's mask (HKEPFIND: 12 bytes): its bytes are the mask's first ones. */
+    private static void mirror(Pcb p) {
+        Field c = p.callerMask;
+        if (c != null && p.callerPassed) {
+            int n = Math.min(c.length(), p.mask.length());
+            System.arraycopy(p.mask.storage().bytes, p.mask.offset(), c.storage().bytes, c.offset(), n);
         }
     }
 
@@ -1502,6 +1515,11 @@ public final class DetDli {
             if (p.mask.storage() == mask.storage() && p.mask.offset() == mask.offset()) {
                 return p;
             }
+            Field c = p.callerMask;
+            if (c != null && c.storage() == mask.storage() && c.offset() == mask.offset()) {
+                p.callerPassed = true; // a CALL names the program's own field: only then is it the PCB the program reads
+                return p;
+            }
         }
         throw refuse("a PCB the program was not passed");
     }
@@ -2237,6 +2255,14 @@ public final class DetDli {
             throw refuse("a call before the program's DL/I entry");
         }
         Pcb p = findPcb(pcb);
+        try {
+            call(p, function);
+        } finally {
+            mirror(p);
+        }
+    }
+
+    private static void call(Pcb p, Field function) {
         String fn = new String(function.storage().bytes, function.offset(), 4, StandardCharsets.ISO_8859_1);
         if (p.tp) {
             tmCall(p, fn, null, new Field[0]);
@@ -2253,6 +2279,14 @@ public final class DetDli {
             throw refuse("a call before the program's DL/I entry");
         }
         Pcb p = findPcb(pcb);
+        try {
+            call(p, function, io, ssas);
+        } finally {
+            mirror(p);
+        }
+    }
+
+    private static void call(Pcb p, Field function, Field io, Field... ssas) {
         String fn = new String(function.storage().bytes, function.offset(), 4, StandardCharsets.ISO_8859_1);
         if (p.tp) {
             tmCall(p, fn, io, ssas);

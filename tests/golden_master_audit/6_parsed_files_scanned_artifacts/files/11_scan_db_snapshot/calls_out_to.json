@@ -147660,6 +147660,7 @@
           "filter_mapi"
         ],
         "find@467": [
+          "t",
           "f"
         ],
         "find_consecutive_duplicate@914": [
@@ -147669,6 +147670,7 @@
           "incr"
         ],
         "find_exn@475": [
+          "t",
           "f",
           "raise"
         ],
@@ -147685,15 +147687,21 @@
           "incr"
         ],
         "find_or_null@898": [
+          "t",
           "f"
         ],
-        "findi@484": [],
+        "findi@484": [
+          "t"
+        ],
         "findi@795": [],
         "findi_exn@492": [
+          "t",
           "raise"
         ],
         "findi_exn@801": [],
-        "findi_or_null@906": [],
+        "findi_or_null@906": [
+          "t"
+        ],
         "fold2_exn@887": [
           "check_length2_exn",
           "foldi",
@@ -147716,6 +147724,7 @@
           "loop"
         ],
         "fold_until@761": [
+          "t",
           "f",
           "finish"
         ],
@@ -147917,6 +147926,7 @@
         ],
         "sub@1095": [],
         "subo@1085": [
+          "sub",
           "length"
         ],
         "sum@539": [
@@ -148115,6 +148125,8 @@
       "ocaml/janestreet_base/bool.ml": {
         "between@39": [],
         "clamp@47": [
+          "create_s",
+          "message",
           "sexp_of_t",
           "clamp_unchecked"
         ],

@@ -245,9 +245,11 @@ public final class DetFiles {
      * A sequential file of variable-length records (RECORD IS VARYING ... DEPENDING ON): each WRITE writes as many
      * bytes of the record area as the DEPENDING ON item holds, framed as GnuCOBOL frames a variable-length record
      * (COB_VARSEQ_FORMAT 0: the length as a big-endian halfword, two zero bytes, then the data). A length outside
-     * the FD's FROM / TO range is status 44 (a boundary violation), and nothing is written. Input is read only for
-     * a SORT / MERGE USING: each record is read at its own length, the rest of the record area is spaces (as
-     * GnuCOBOL leaves it) and lastLength() is the length read. The translator refuses a READ statement of such a file.
+     * the FD's FROM / TO range is status 44 (a boundary violation), and nothing is written. Input is read
+     * (a READ statement, or a SORT / MERGE USING): each record is read at its own length, the rest of the record area
+     * is spaces (as GnuCOBOL leaves it) and lastLength() is the length read. Opened I-O (#11410) the file is held in
+     * memory: REWRITE replaces the record the last READ returned, at that record's own length (another length is
+     * status 44), and CLOSE writes the records back. A keyed READ is refused by the translator.
      */
     public static final class VarSequential implements DetFile {
         private final CobolFiles files;
@@ -260,6 +262,13 @@ public final class DetFiles {
         private Iterator<byte[]> cursor;
         private int last;
         private OutputStream out;
+        /** An I-O file (#11410): its records (REWRITE replaces one in place, at the length it has; CLOSE frames
+         *  them back) and the index of the record the last successful READ returned (-1 when the last request
+         *  was not one). */
+        private List<byte[]> held;
+        private boolean changed;
+        private int lastRead = -1;
+        private Path heldPath;
 
         public VarSequential(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int min,
                 int max) {
@@ -274,12 +283,12 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
-            if (mode.equals("I-O")) {
-                throw new UnsupportedOperationException("OPEN " + mode + " of a variable-length file");
-            }
-            boolean input = mode.equals("INPUT");
+            boolean input = mode.equals("INPUT") || mode.equals("I-O");
             Path p = path.get();
             List<Path> parts = DatasetResolver.parts(dd, mode, p);
+            if (mode.equals("I-O") && parts != null) {
+                throw new UnsupportedOperationException("OPEN I-O of the concatenated variable-length file " + dd);
+            }
             String st = files.open(dd, p, input);
             if (!st.startsWith("0")) {
                 return st;
@@ -291,6 +300,13 @@ public final class DetFiles {
                         recs.addAll(frames(Files.readAllBytes(part)));
                     }
                     cursor = recs.iterator();
+                    if (mode.equals("I-O")) {
+                        held = recs;
+                        heldPath = p;
+                        changed = false;
+                        lastRead = -1;
+                        cursor = null;
+                    }
                 } else if (p != null) {
                     if (p.getParent() != null) {
                         Files.createDirectories(p.getParent());
@@ -311,6 +327,19 @@ public final class DetFiles {
                 if (out != null) {
                     out.close();
                     out = null;
+                }
+                if (held != null) {
+                    if (changed) {
+                        try (OutputStream o = Files.newOutputStream(heldPath)) {
+                            for (byte[] r : held) {
+                                o.write(new byte[] {(byte) (r.length >> 8), (byte) r.length, 0, 0});
+                                o.write(r);
+                            }
+                        }
+                    }
+                    held = null;
+                    cursor = null;
+                    lastRead = -1;
                 }
             });
         }
@@ -333,11 +362,18 @@ public final class DetFiles {
 
         @Override
         public String readNext() {
+            if (held != null && cursor == null) {
+                cursor = held.iterator();
+                lastRead = -1;
+            }
             CobolFiles.Read<byte[]> r = files.readNext(dd, cursor != null ? cursor : List.<byte[]>of().iterator());
             if (r.record() != null) {
                 last = r.record().length;
                 System.arraycopy(r.record(), 0, rec.bytes, offset, last);
                 Arrays.fill(rec.bytes, offset + last, offset + max, (byte) ' ');
+                lastRead = held != null ? lastRead + 1 : -1;
+            } else {
+                lastRead = -1;
             }
             return r.status();
         }
@@ -368,9 +404,29 @@ public final class DetFiles {
             });
         }
 
+        // [rule RT-FILE-FILE-STATUS]
         @Override
         public String rewrite(int length) {
-            throw new UnsupportedOperationException("REWRITE of a sequential file");
+            if (held == null) {
+                throw new UnsupportedOperationException("REWRITE of a variable-length file not open I-O");
+            }
+            int at = lastRead;
+            lastRead = -1;
+            if (at < 0) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "43";
+            }
+            if (length != held.get(at).length) {
+                // a sequential REWRITE cannot change the record's length (IBM: boundary violation); a planned fault
+                // is the stub's, and it answers first
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "44";
+            }
+            byte[] b = Arrays.copyOfRange(rec.bytes, offset, offset + length);
+            return files.rewrite(dd, () -> {
+                held.set(at, b);
+                changed = true;
+            });
         }
     }
 

@@ -113,6 +113,7 @@ from equivalence_common import (
     IMAGE,
     _fixed,
     _input_path,
+    _varseq_input,
     bound_violation,
     compare_sysout,
     comp5_layout_guard,
@@ -363,6 +364,8 @@ def run_cobol(
     for dd, spec in case["datasets"].items():
         if dd in generated:
             (work / f"{dd}.in").write_bytes(generated[dd])
+        elif "input" in spec and spec.get("record_format") == "V":  # #11410: framed records, none padded
+            (work / f"{dd}.in").write_bytes(_varseq_input(_input_path(case, corpus, spec["input"]), enc))
         elif "input" in spec:
             (work / f"{dd}.in").write_bytes(_fixed(_input_path(case, corpus, spec["input"]), spec["reclen"], enc))
         if spec.get("organization") == "indexed":

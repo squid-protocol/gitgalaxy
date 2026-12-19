@@ -1018,6 +1018,19 @@ def _as_text(raw: bytes, enc: str) -> Any:
         return raw
 
 
+def _varseq_input(src: Path, enc: str = DEFAULT_DATA_ENCODING) -> bytes:
+    """#11410: a text corpus file as a variable-length sequential INPUT dataset, framed as `split_varseq` reads it:
+    each non-empty line (CR dropped) is one record of exactly its own length, behind its 4-byte header. A record
+    is never padded: its length is what a READ reports and a REWRITE must match."""
+    nl, cr = "\n".encode(enc), "\r".encode(enc)
+    out = bytearray()
+    for line in src.read_bytes().split(nl):
+        line = line.rstrip(cr)
+        if line:
+            out += len(line).to_bytes(2, "big") + b"\0\0" + line
+    return bytes(out)
+
+
 def split_varseq(data: bytes) -> list[bytes]:
     """A variable-length sequential file (RECORDING MODE V / RECORD VARYING) as GnuCOBOL writes it
     (COB_VARSEQ_FORMAT 0, its default): per record a 4-byte header -- the data length as a big-endian halfword,

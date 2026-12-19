@@ -154,6 +154,8 @@ def file_control(lines: list[Line]) -> list[dict]:
     for entry in re.split(r"\bSELECT\b", m.group(1), flags=re.I)[1:]:
         e = " " + entry.strip().rstrip(".") + " "
         words = e.split()
+        if len(words) > 1 and words[0].upper() == "OPTIONAL":  # #11410: SELECT OPTIONAL name: the name follows
+            words = words[1:]
         d: dict[str, Any] = {"select": words[0].upper().rstrip("."), "organization": "SEQUENTIAL", "access": "SEQUENTIAL",
              "status": None, "record_key": None, "alt_keys": [], "alt_dups": []}  # fmt: skip
         a = re.search(r"\bASSIGN\s+(?:TO\s+)?(\S+)", e, re.I)

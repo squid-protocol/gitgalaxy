@@ -5,7 +5,7 @@ description: "Evidence brief for the owner: keep, compute or retire the structur
 
 Status: **waiting for an owner ruling.** The contract (`signal_contracts.py`, `docs/domain_sensor_contracts.md`) is
 `declared` and the family has no parser oracle and no cell on the validity chart. `class_start` (#11281) and `func_start`
-(#11284) now have both; this is the last family of #11122 without one. The family's display name is wrong too (the
+(#11284) have both; this is the last family of #11122 without one. The family's display name is wrong too (the
 column `struct_linear`, #8009).
 
 ## What the rule counts (measured)
@@ -55,5 +55,11 @@ Whichever is ruled, the next PR is: the oracle (or the retirement), the cell on 
 `declared` to `stated` (or removed).
 
 ## Sibling gaps carried from #11122
-`class_start` C `struct X` used as a type (precision 0.18); `func_start` over-counts in C# (0.73), Kotlin (0.76) and
-TypeScript (0.74), tied to the unsettled reading of a bodiless signature.
+`class_start` and `func_start` now have a cell for every top-volume language
+(`tests/tools/test_family_declaration_coverage_11125.py` pins it); both contracts are `stated`. This decision is the one
+open item of #11122.
+
+Measured on the pinned crucible (`tests/family_validity_baseline.json`, 2026-12-19):
+- `class_start` C is 0.978 precision (the `struct X` type-use miscount is fixed); C# is 0.909 and Kotlin 0.883.
+- `func_start` over-counts in TypeScript (0.743), C# (0.728) and Kotlin (0.764), tied to the unsettled reading of a
+  bodiless signature. JavaScript (0.877) and Rust (0.896) read `ok`.

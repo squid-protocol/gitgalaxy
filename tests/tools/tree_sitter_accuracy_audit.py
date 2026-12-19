@@ -694,7 +694,14 @@ NODE_MAPS = {
     "solidity": {
         "ts_lang": "solidity",
         "func_node_types": {"function_definition", "modifier_definition", "constructor_definition"},
-        "class_node_types": {"contract_declaration", "interface_declaration", "library_declaration"},
+        # #11125: class_start counts struct and enum declarations (contract C1), so the oracle must too.
+        "class_node_types": {
+            "contract_declaration",
+            "interface_declaration",
+            "library_declaration",
+            "struct_declaration",
+            "enum_declaration",
+        },
     },
     "zig": {
         "ts_lang": "zig",

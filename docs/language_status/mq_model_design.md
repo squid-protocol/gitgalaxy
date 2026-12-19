@@ -157,4 +157,9 @@ MQSET callers (MQSAPRP, MQSAPMH) are not in the core four.
 **Put-family cases (#11412).** MQSABKO (MQPUT under syncpoint, then MQBACK) and MQSADYN (the five MQI verb names held in data items, so
 every call is a dynamic `CALL`) run on the batch model and the MQSA overlays with no model change: each case proves on 4 runs at L4 (MQSABKO 1/1 paragraphs, 6/6
 branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS, not modelled), MQSADLQ needs an MQDLH overlay, MQSACNX an MQCNO
-overlay, and MQSAINQ / MQSASET wait on the rulings above.
+overlay, and MQSASET waits on the ruling above.
+
+**MQSAINQ (#11412).** It inquires `MQIA_CURRENT_Q_DEPTH` (3) and `MQIA_MAX_Q_DEPTH` (15). The model answered the first and refused the
+second; it now answers the second from a per-queue `max_depth` the case states (`Q <name> <prio> <pers> <maxdepth>` in mq.cfg, both twins),
+and still refuses it on a queue that states none (no source gives an installation's MAXDEPTH) or whose stated max is below its current
+depth. `MQPUT` does not enforce MAXDEPTH (`MQRC_Q_FULL` is not modelled). The case proves on 5 runs at L4 (1/1 paragraphs, 6/6 branches).

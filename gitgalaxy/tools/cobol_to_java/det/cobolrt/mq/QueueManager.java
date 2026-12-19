@@ -71,7 +71,7 @@ public final class QueueManager {
     }
 
     private final List<String> qnames = new ArrayList<>();
-    private final List<int[]> qdefaults = new ArrayList<>();  // {priority, persistence}
+    private final List<int[]> qdefaults = new ArrayList<>();  // {priority, persistence, stated MAXDEPTH or -1}
     private String qmgr = "";
     private int qmgrCcsid = 37;
     private final List<Msg> msgs = new ArrayList<>();
@@ -104,9 +104,11 @@ public final class QueueManager {
                 } else {
                     throw refused("MQ", "a malformed mq.cfg MODE line");
                 }
-            } else if (w[0].equals("Q") && w.length == 4) {
+            } else if (w[0].equals("Q") && (w.length == 4 || w.length == 5)) {
                 qnames.add(w[1]);
-                qdefaults.add(new int[] {Integer.parseInt(w[2]), Integer.parseInt(w[3])});
+                // [priority, persistence, stated MAXDEPTH or -1 when the case states none] (W13)
+                qdefaults.add(new int[] {Integer.parseInt(w[2]), Integer.parseInt(w[3]),
+                    w.length == 5 ? Integer.parseInt(w[4]) : -1});
             } else if (w[0].equals("FAULT") && w.length == 4) {
                 faults.add(new String[] {w[1], w[2], w[3]});
             } else if (w[0].equals("M") && w.length == 4) {
@@ -782,8 +784,12 @@ public final class QueueManager {
             int ci = 0;
             for (int i = 0; i < sc; i++) {
                 int sel = be32(selectors, 4 * i);
-                if (sel == 2 || sel == 3 || sel == 5 || sel == 6 || sel == 20) {
+                if (sel == 2 || sel == 3 || sel == 5 || sel == 6 || sel == 15 || sel == 20) {
                     int val = 0;
+                    if (sel == 15 && qdefaults.get(q)[2] < 0) {
+                        throw refused("MQINQ", "MQIA_MAX_Q_DEPTH on a queue whose case states no max_depth "
+                                + "(IBM gives no default for an installation's MAXDEPTH)");
+                    }
                     if (sel == 2) {
                         val = qmgrCcsid;
                     } else if (sel == 3) {
@@ -794,6 +800,13 @@ public final class QueueManager {
                         }
                     } else if (sel == 5) {
                         val = qdefaults.get(q)[1];
+                    } else if (sel == 15) {
+                        val = qdefaults.get(q)[2];
+                        final int qq = q;
+                        if (msgs.stream().filter(x -> x.q == qq && x.state == AVAIL).count() > val) {
+                            throw refused("MQINQ", "MQIA_MAX_Q_DEPTH below the queue's current depth (MQPUT does not "
+                                    + "enforce MAXDEPTH, MQRC_Q_FULL is not modelled)");
+                        }
                     } else if (sel == 6) {
                         val = qdefaults.get(q)[0];
                     } else {
@@ -818,7 +831,7 @@ public final class QueueManager {
                     }
                     ci += take;
                 } else {
-                    throw refused("MQINQ", "an MQINQ selector other than CURRENT_Q_DEPTH, DEF_PRIORITY, "
+                    throw refused("MQINQ", "an MQINQ selector other than CURRENT_Q_DEPTH, MAX_Q_DEPTH, DEF_PRIORITY, "
                             + "DEF_PERSISTENCE, Q_TYPE, CODED_CHAR_SET_ID, Q_NAME, Q_MGR_NAME");
                 }
             }

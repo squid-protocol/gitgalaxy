@@ -6,16 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 184 | 439,121 | supported 72.3%, known gap 1.5%, untested 26.2% |
+| calls | 184 | 439,121 | supported 73.2%, known gap 0.6%, untested 26.2% |
 | imports | 4 | 16,161 | supported 99.7%, untested 0.3% |
 
 ![swift](swift.svg)
 
 ## Next in the priority order
 
-- calls: #10709: CALL-SW-007 (`call:name+in-method+trailing-closure`) (2.1% of its calls, score 0.015)
 - calls: #10708: CALL-SW-024 (`call:implicit-member`) (1.5% of its calls, score 0.011)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+in-accessor`, `call:selector` and 2 more) (12.4% of its calls, score 0.007)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+in-accessor`, `call:selector` and 2 more) (12.4% of its calls, score 0.004)
 - calls: #10707: CALL-SW-003 (`call:super+in-method`) (0.4% of its calls, score 0.003)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:import+attribute+kind`) (0.7% of its imports, score 0.000)
 
@@ -23,7 +22,6 @@
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name+in-method+trailing-closure` | 4,170 | 13 | Known gap | CALL-SW-007 |
 | `call:implicit-member` | 1,904 | 14 | Known gap | CALL-SW-024 |
 | `call:super+in-method` | 519 | 15 | Known gap | CALL-SW-003 |
 

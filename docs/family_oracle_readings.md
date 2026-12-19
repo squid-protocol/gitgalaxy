@@ -346,7 +346,28 @@ What differs:
   lines 3, 5 and 12). Not fixed in this slice. 98 of the 440 COBOL files are programs the parser refuses (unmatched, not scored).
 - **JCL `class_start` recall 0.983**: the engine misses two JOB cards in a burned estate's installer jobs (`sampcma.jcl`, `sampwui.jcl`) whose
   job names are placeholders (`<NAME>`). `<` is not a valid JCL name character, so the reader is looser than IBM's grammar and the engine's name class is right. No engine change.
-- Not covered: PL/I, REXX, CSD, ABAP, Ada, assembly, Easytrieve and CLIST have a rule and no cell (listed in the PR as sibling gaps).
+- Not covered here: assembly, Easytrieve and CLIST have a rule and no cell (see the Scheme, Tcl and ABAP section below for the others).
+
+## `class_start` and `func_start`: Scheme, Tcl types and ABAP (#11125)
+
+Scheme and Tcl are read with the language pack's grammar (`family_oracle_declarations.py`), ABAP with the repo's own statement reader
+(`family_oracle_mainframe_decl.py`: statements split on `.`, `*` / `"` comments and `'` / backtick / `|` literals blanked). Cells are on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Scheme | Types: a `(define-record-type name ...)` list, the name plain or as a `(name ...)` list. Functions: `(define (f ...) ...)` and `(define f (lambda / case-lambda / named-lambda ...))`, at any depth (an internal define opens a body); a value define, a `let loop` and comments are not | class_start 1.0 / 1.0 (12 files); func_start 0.95 / 1.0 |
+| Tcl | Types: `oo::class create Name`, `snit::type Name`, `itcl::class Name` (`oo::class destroy` is not a type). Functions: unchanged (`proc`) | class_start `no-instances` (32 files, no type declared in the crucible) |
+| ABAP | Types: `CLASS x DEFINITION` and `INTERFACE x` that are not `DEFERRED` / `LOAD`. Functions: `METHOD`, `FORM`, `FUNCTION`, `MODULE` statements (`METHODS` and `PERFORM` are not) | class_start 0.5 / 1.0 (over-counts); func_start 1.0 / 1.0 |
+
+What differs:
+
+- **ABAP `class_start` 0.5** is an engine over-count: the rule's lookahead (`[ \t\n.]`) also accepts `CLASS x IMPLEMENTATION.`, the body of a type
+  already counted at its `DEFINITION`. In the crucible that is 41 `IMPLEMENTATION` statements against 43 definitions. Not fixed in this slice
+  (an engine change moves the golden masters); the fix is to require `DEFINITION` after `CLASS` and to exclude `DEFERRED` / `LOAD`.
+- **Scheme `func_start` 0.95**: the rule's regex agrees with the oracle line for line on `racket/io.ss` (172 each), yet the engine reports 177 there
+  (also 420 against 394 in `cpnanopass.ss`, 28 against 27 in `nanopass_meta-parser.ss`). The surplus comes from the scan pipeline, not the regex; not traced.
+- Groovy has no reading: the pack's `groovy` grammar parses `class A extends B {` as a generic `command`, so no declaration node exists.
+- No engine rule was changed in this slice (no golden moves).
 
 ## Open owner questions
 

@@ -191,10 +191,10 @@
         "jobs": 46,
         "not_measured": 0,
         "tested": 46,
-        "no_hole": 1,
+        "no_hole": 2,
         "holes_by_kind": {
           "build": 9,
-          "db2-sql": 30,
+          "db2-sql": 29,
           "utility": 6
         },
         "flow_matches": 41,
@@ -204,7 +204,7 @@
           "refused": 4,
           "unacted": 1
         },
-        "wired_both": 1
+        "wired_both": 2
       },
       "census_jobs": [
         "ASMNCOPT",
@@ -255,9 +255,11 @@
         "ZOSCSEC"
       ],
       "wired_jobs": [
-        "BANKDATA"
+        "BANKDATA",
+        "BTCHSQL"
       ],
       "wired_keys": [
+        "etc/install/base/db2jcl/BTCHSQL.jcl#0",
         "etc/install/base/installjcl/BANKDATA.jcl#0"
       ]
     },

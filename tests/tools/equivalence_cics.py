@@ -1766,7 +1766,7 @@ def commarea_fields(corpus: Path, case: dict[str, Any], occurrences: bool = Fals
     out, at = [], 0
     for seg in case["commarea"]["segments"]:
         src = corpus / seg["copybook"]
-        dirs = [src.parent, *(corpus / d for d in case.get("copy_dirs", [])), corpus]
+        dirs = [src.parent, *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])), corpus]
         fields = common.layout_fields(corpus, seg["copybook"], seg["record"], dirs, occurrences)
         out += [dict(f, offset=f["offset"] + at) for f in fields]
         at += max(f["offset"] + f["bytes"] for f in fields)
@@ -2180,7 +2180,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     db2 = case.get("db2")
     dumps: list[tuple[str, str, list[str]]] = []
     if db2:  # a Db2 program: its EXEC SQL precompiled into calls of the SQL stub, before the EXEC CICS translation
-        dirs = [corpus / d for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
+        dirs = [common.copy_dir(corpus, d) for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
         try:
             source, table = equivalence_sql.precompile(
                 source, dirs, common.program_file(case, corpus), program=case["program"]
@@ -2288,7 +2288,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         if re.search(r"\bEXEC\s+SQL\b", x_source, re.I):  # its statements join the task's table, ids of its own
             if not db2:
                 raise Unsupported(f'{extra["program"]}: EXEC SQL in a case with no "db2" section')
-            x_dirs = [corpus / d for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
+            x_dirs = [common.copy_dir(corpus, d) for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
             stmts_file = work / "stmts.txt"
             have = stmts_file.read_text(encoding="latin-1")
             first = sql_first_id(have)
@@ -5065,7 +5065,7 @@ def compare_files(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]
         fields = []
         if spec.get("copybook"):  # the COPY members of a record in a program's own source: the case's copy_dirs
             src = corpus / spec["copybook"]
-            dirs = [src.parent, *(corpus / d for d in case.get("copy_dirs", [])), corpus]
+            dirs = [src.parent, *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])), corpus]
             fields = common.layout_fields(corpus, spec["copybook"], spec.get("record"), dirs, occurrences=True)  # #4765
         # #7646: a declared comp5_byte_order reads the oracle's COMP-5 fields as z/OS holds them, so raw equality no
         # longer means equal (a port that kept the oracle's little-endian image differs); undeclared: exactly as before

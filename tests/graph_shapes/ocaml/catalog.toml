@@ -463,3 +463,92 @@ let main xs = List.map succ xs
 "util.ml" = '''
 let map x = x
 '''
+
+[[case]]
+id = "CALL-ML-018"
+kind = "call"
+title = "apply a lambda written in place"
+shape = "call:expression"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main () = (fun x -> x + 1) 2
+'''
+
+[[case]]
+id = "CALL-ML-019"
+kind = "call"
+title = "apply the result of another call"
+shape = "call:expression"
+status = "supported"
+expect = ["app.ml:main -> app.ml:helper"]
+[case.files]
+"app.ml" = '''
+let helper x = fun y -> x + y
+
+let main () = (helper 1) 2
+'''
+
+[[case]]
+id = "CALL-ML-020"
+kind = "call"
+title = "apply a function held in a record field"
+shape = "call:expression"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main r = r.handler 1
+'''
+
+[[case]]
+id = "CALL-ML-021"
+kind = "call"
+title = "apply a lambda inside a lambda"
+shape = "call:expression+in-lambda"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main xs = List.map (fun e -> (fun y -> y) e) xs
+'''
+
+[[case]]
+id = "CALL-ML-016"
+kind = "call"
+title = "module-qualified call with labelled arguments"
+shape = "call:qualified+labeled"
+status = "supported"
+expect = ["app.ml:main -> util.ml:helper"]
+[case.files]
+"app.ml" = '''
+let main () = Util.helper ~x:1 ~y:2
+'''
+"util.ml" = '''
+let helper ~x ~y = x + y
+'''
+
+[[case]]
+id = "CALL-ML-017"
+kind = "call"
+title = "module-qualified call with its arguments on the next line"
+shape = "call:qualified+multiline"
+status = "supported"
+expect = ["app.ml:main -> util.ml:helper"]
+[case.files]
+"app.ml" = '''
+let main () =
+  Util.helper
+    1
+    2
+'''
+"util.ml" = '''
+let helper x y = x + y
+'''

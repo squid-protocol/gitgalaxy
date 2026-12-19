@@ -510,10 +510,8 @@ id = "CALL-EX-011"
 kind = "call"
 title = "a delegated function"
 shape = "call:delegate"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:help -> helper.ex:help"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -800,6 +798,63 @@ defmodule App do
   def run(x) do
     "literal \#{help(x)} text"
   end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-027"
+kind = "call"
+title = "a delegated function renamed with as:"
+shape = "call:delegate"
+status = "supported"
+expect = ["app.ex:help -> helper.ex:assist"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  defdelegate help(x), to: Helper, as: :assist
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def assist(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-028"
+kind = "call"
+title = "a remote call to the same name in another module"
+shape = "call:remote+in-do-keyword"
+status = "supported"
+expect = ["app.ex:help -> helper.ex:help"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def help(x), do: Helper.help(x)
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-029"
+kind = "call"
+title = "a remote call to its own name through its own module is recursion"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def help(x), do: App.help(x - 1)
 end
 '''
 "helper.ex" = '''

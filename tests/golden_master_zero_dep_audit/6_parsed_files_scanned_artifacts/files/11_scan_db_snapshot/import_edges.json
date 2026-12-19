@@ -1741,6 +1741,9 @@
         "fcall:elixir/elixir_stdlib/calendar.ex",
         "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
       ],
+      "elixir/elixir_stdlib/calendar_time.ex": [
+        "fcall:elixir/elixir_stdlib/calendar.ex"
+      ],
       "elixir/elixir_stdlib/code_fragment.ex": [
         "fcall:elixir/elixir_stdlib/access.ex",
         "fcall:elixir/elixir_stdlib/application.ex",

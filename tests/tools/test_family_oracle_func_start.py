@@ -16,6 +16,15 @@ import family_oracle_sweep as sweep  # noqa: E402
 
 # (language, source, functions). Each zero row is an exclusion the reading states.
 CASES = [
+    *[
+        (
+            d,
+            "CREATE FUNCTION f(a int) RETURNS int AS $$ select 1 $$ LANGUAGE sql;\nCREATE TRIGGER t BEFORE INSERT ON a FOR EACH ROW EXECUTE FUNCTION f();\n",
+            2,
+        )
+        for d in fod.SQL_DIALECTS
+    ],
+    *[(d, "CREATE VIEW v AS SELECT 1;\nCREATE INDEX i ON a(x);\n", 0) for d in fod.SQL_DIALECTS],
     (
         "ada",
         (
@@ -49,6 +58,12 @@ CASES = [
     ("nim", "proc fwd(a: int): int\nproc q*(a: int) {.importc.}\nlet l = proc (x: int) = discard\n", 0),
     ("tcl", "proc foo {a b} { return 1 }\nproc bar {} {}\n", 2),
     ("tcl", "set x [proc_not 1]\n", 0),
+    (
+        "scheme",
+        "(define (f x) x)\n(define g (lambda (y) (define (h) 1) y))\n(define v 3)\n; (define (c) 1)\n#| (define (d) 1) |#\n(define-record-type point (mk x) p? (x px))\n(define-record-type (pt) (mk) p?)\n(define k (let loop () 1))\n",
+        3,
+    ),  # a procedure define, a lambda-bound define and an internal define; a value define and comments are not
+    ("scheme", "(define v 3)\n(define k (let loop () 1))\n(display (define-x 1))\n", 0),
     ("python", "def a(): pass\nasync def b(): pass\nclass C:\n    def m(self):\n        def n(): ...\n", 4),
     ("python", "f = lambda x: x\n# def g():\ns = 'def h():'\nf(1)\n", 0),
     ("c", "int f(void) { return 0; }\nstatic char *g(int a) { return 0; }", 2),
@@ -185,6 +200,22 @@ def test_the_sweep_runs_the_asked_declaration_families(tmp_path, monkeypatch, fa
     assert scored == {f"{lang} {name}": name for name in wanted for lang in fod.languages(name)}
 
 
+_SQL_ROUTINES = (
+    "CREATE FUNCTION f(a int) RETURNS int AS $$ select 1 $$ LANGUAGE sql;\nCREATE OR REPLACE FUNCTION g() RETURNS int LANGUAGE sql AS 'select 1';\n"
+    "CREATE PROCEDURE p() BEGIN SELECT 1; END;\n"
+    "CREATE TRIGGER t BEFORE INSERT ON a FOR EACH ROW EXECUTE FUNCTION f();\n"
+)
+_SQL_NOT_ROUTINES = "CREATE VIEW v AS SELECT 1;\nCREATE INDEX i ON a(x);\nCREATE TABLE a (x int);\nSELECT f(1);\n"
+
+
+@pytest.mark.parametrize("lang", fod.SQL_DIALECTS)
+def test_sql_dialects_read_stored_routines_only(lang):
+    """A function, a procedure and a trigger count; a view, an index and a call do not (#11125). A procedure body the
+    grammar cannot finish (an `ERROR` node) still counts once."""
+    assert fod.count_declarations(_SQL_ROUTINES, lang, family=fod.FUNC_FAMILY) == 4
+    assert fod.count_declarations(_SQL_NOT_ROUTINES, lang, family=fod.FUNC_FAMILY) == 0
+
+
 def test_groovy_has_no_func_oracle():
     """Groovy's pack grammar parses only generic commands: a method is not a node of its own."""
     assert "groovy" not in fod.FUNC_LANGUAGES
@@ -194,3 +225,7 @@ def test_stated_absences_have_no_func_oracle():
     """HCL, CSS, Dockerfile, Makefile and Batch have no function declaration node (#11125)."""
     for lang in ("hcl", "css", "dockerfile", "makefile", "batch"):
         assert lang not in fod.FUNC_LANGUAGES
+    assert set(fod.SQL_DIALECTS) <= set(fod.FUNC_LANGUAGES)
+    assert {"csd", "rexx", "pli"} <= set(fod.languages(fod.FUNC_FAMILY))
+    for lang in ("yaml", "html"):  # a mapping key or an element is not a declaration (#11125)
+        assert lang not in fod.languages(fod.FUNC_FAMILY)

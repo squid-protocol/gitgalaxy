@@ -4,6 +4,7 @@
     "le.runtime_options.STORAGE": "NONE,NONE,NONE,0K",
     "le.runtime_options.TRAP": "ON,SPIE",
     "le.runtime_options.ABTERMENC": "ABEND",
+    "le.runtime_options.ERRCOUNT": "0",
     "le.source.CEEOPTS": "",
     "le.source.CEEUOPT": "",
     "le.source.CEEDOPT": "",

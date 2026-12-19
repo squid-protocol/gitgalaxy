@@ -622,6 +622,23 @@
    },
    "plain_entry": true,
    "why": "#9630: the facade is entered by handleTransaction and the request object is copied in at offset 0 (MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA), so the object compared after the task holds the fields the program read"
+  },
+  {
+   "name": "pf5-deletes-short-user-id",
+   "aid": "DFHPF5",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR3A": {
+     "USRIDINI": "OPS"
+    }
+   },
+   "why": "#11193 (det-port mutant 5dcd5378e4): a user id shorter than 8 characters ends the 'User x has been deleted ...' message at its first space (STRING DELIMITED BY SPACE); usrsec.txt holds OPS, as COUSR02C's does"
   }
  ],
  "notes": "CardDemo's delete-user screen (transaction CU03, program COUSR03C): entered from the user list with a selected user it reads the user FOR UPDATE and shows it; ENTER looks a user up, PF5 reads it FOR UPDATE and DELETEs it -- even when the read found nothing, so the DELETE then has no record held (INVREQ, 'Unable to Update User...'); PF3 / PF12 return, PF4 clears. Each scenario's USRSEC file is compared after the task. usrsec.txt is CardDemo's own DUSRSECJ in-stream data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

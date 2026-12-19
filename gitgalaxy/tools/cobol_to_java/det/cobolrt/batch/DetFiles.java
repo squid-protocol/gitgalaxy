@@ -106,6 +106,12 @@ public final class DetFiles {
         private final int reclen;
         private Iterator<byte[]> cursor;
         private OutputStream out;
+        /** An I-O file: its records (REWRITE replaces one in place; CLOSE writes them back) and the index of the
+         *  record the last successful READ returned (-1 when the last request was not one). */
+        private List<byte[]> held;
+        private boolean changed;
+        private int lastRead = -1;
+        private Path heldPath;
 
         public Sequential(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int reclen) {
             this.files = files;
@@ -139,6 +145,13 @@ public final class DetFiles {
                         }
                     }
                     cursor = recs.iterator();
+                    if (mode.equals("I-O") && parts == null) {
+                        held = recs;
+                        heldPath = p;
+                        changed = false;
+                        lastRead = -1;
+                        cursor = null;
+                    }
                 } else if (p != null) {
                     if (p.getParent() != null) {
                         Files.createDirectories(p.getParent());
@@ -160,14 +173,33 @@ public final class DetFiles {
                     out.close();
                     out = null;
                 }
+                if (held != null) {
+                    if (changed) {
+                        try (OutputStream o = Files.newOutputStream(heldPath)) {
+                            for (byte[] r : held) {
+                                o.write(r);
+                            }
+                        }
+                    }
+                    held = null;
+                    cursor = null;
+                    lastRead = -1;
+                }
             });
         }
 
         @Override
         public String readNext() {
+            if (held != null && cursor == null) {
+                cursor = held.iterator();
+                lastRead = -1;
+            }
             CobolFiles.Read<byte[]> r = files.readNext(dd, cursor != null ? cursor : List.<byte[]>of().iterator());
             if (r.record() != null) {
                 System.arraycopy(r.record(), 0, rec.bytes, offset, reclen);
+                lastRead = held != null ? lastRead + 1 : -1;
+            } else {
+                lastRead = -1;
             }
             return r.status();
         }
@@ -187,9 +219,25 @@ public final class DetFiles {
             });
         }
 
+        /** REWRITE replaces the record the last successful READ returned (IBM: that READ must be the last request
+         *  on the file; else status 43) with the record area. A file not open I-O is not modelled here. */
+        // [rule RT-FILE-FILE-STATUS]
         @Override
         public String rewrite(int length) {
-            throw new UnsupportedOperationException("REWRITE of a sequential file");
+            if (held == null) {
+                throw new UnsupportedOperationException("REWRITE of a sequential file not open I-O");
+            }
+            int at = lastRead;
+            lastRead = -1;
+            if (at < 0) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "43";
+            }
+            byte[] b = Arrays.copyOfRange(rec.bytes, offset, offset + reclen);
+            return files.rewrite(dd, () -> {
+                held.set(at, b);
+                changed = true;
+            });
         }
     }
 

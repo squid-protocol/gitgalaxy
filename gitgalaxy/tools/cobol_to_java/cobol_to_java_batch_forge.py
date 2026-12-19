@@ -482,14 +482,15 @@ class BatchForge:
         }
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
-        # #10492: only beside an application job. A generated job brings the batch runtime (CobolFiles), which changes
-        # how every program of the estate is ported (det's has_batch, runBatch): a utility job alone must not.
-        if not any(j.kind == "application" for j in self.jobs):
+        # #10492, narrowed by #11321: a job of utilities is generated beside an application job, or in an estate that has
+        # programs to port (GenApp's IDCAMS job). It is held back only in an estate with neither: its runtime would
+        # name a CobolRecords no skeleton gives it (#4268). With programs, the generated batch runtime is the one det's
+        # has_batch sees, so every program's port takes the batch adapters (Sysout, CobolAbend): re-proved, #11321.
+        if not self.programs and not any(j.kind == "application" for j in self.jobs):
             for j in self.jobs:
-                if j.modelled:  # #11321: name the reason, so a modelled-utility job reads as held back, not unmodelled
+                if j.modelled:  # name the reason, so a modelled-utility job reads as held back, not unmodelled
                     j.reason = (f"{j.reason}; every step is a modelled utility, but the estate has no application "
-                                "job, so no job is generated (a generated job brings the batch runtime to every "
-                                "program of the estate)")  # fmt: skip
+                                "job and no program, so no job is generated")  # fmt: skip
                 j.modelled = False
         taken: set[str] = set()
         for j in self.jobs:
@@ -512,6 +513,15 @@ class BatchForge:
             j.spring = job if names.count(job) == 1 else f"{job}#{stem}"
             if j.index and stems.count((job, stem)) > 1:  # #10008: two jobs of one file share the name
                 j.spring += f"#{j.index}"
+        # #11321: files in different directories can share job name and stem (cics-crucible's ten DEFVSAM.jcl): Spring
+        # Batch refuses a second job of one name (DuplicateJobException), so a repeat is numbered
+        spring_taken: set[str] = set()
+        for j in self.applications:
+            first, n = j.spring, 1
+            while j.spring in spring_taken:
+                n += 1
+                j.spring = f"{first}#{n}"
+            spring_taken.add(j.spring)
         # #10008: what a member of several jobs submits is not one generated job, so it is not wired (a TODO says so)
         self.by_file = {j.file: j for j in self.applications if j.index is None}
 

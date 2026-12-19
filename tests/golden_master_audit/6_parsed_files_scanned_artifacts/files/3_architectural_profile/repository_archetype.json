@@ -2833,7 +2833,7 @@
       "lua/cosmopolitan/attrib.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/big.lua": "Closure/Test-Heavy Files",
       "lua/cosmopolitan/binarytrees.lua": "Spiky Guard/Const-Heavy Files",
-      "lua/cosmopolitan/bitwise.lua": "Spiky Guard/Const-Heavy Files",
+      "lua/cosmopolitan/bitwise.lua": "Const/Pointer-Heavy Modules",
       "lua/cosmopolitan/bwcoercion.lua": "Closure/Test-Heavy Files",
       "lua/cosmopolitan/call-lua-module.lua": "Macro-Heavy Files",
       "lua/cosmopolitan/calls.lua": "Annotation/Test-Heavy Files",
@@ -2846,7 +2846,7 @@
       "lua/cosmopolitan/cstack.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/db.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/errors.lua": "Annotation/Test-Heavy Files",
-      "lua/cosmopolitan/events.lua": "Const/Pointer-Heavy Modules",
+      "lua/cosmopolitan/events.lua": "Spiky Guard/Const-Heavy Files",
       "lua/cosmopolitan/fetch.lua": "Const/Guard-Heavy Files",
       "lua/cosmopolitan/files.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/finger.lua": "Macro-Heavy Files",
@@ -2857,7 +2857,7 @@
       "lua/cosmopolitan/heavy.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/hitcounter.lua": "Macro-Heavy Files",
       "lua/cosmopolitan/literals.lua": "Annotation/Test-Heavy Files",
-      "lua/cosmopolitan/locals.lua": "Spiky Guard/Const-Heavy Files",
+      "lua/cosmopolitan/locals.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/main.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/math.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/maxmind.lua": "Guard/Const-Heavy Files",
@@ -2878,8 +2878,8 @@
       "lua/darwin-xnu/fault_throughput.lua": "Annotation/Test-Heavy Files",
       "lua/darwin-xnu/kqtrace.lua": "Const/Pointer-Heavy Modules",
       "lua/darwin-xnu/ktruss.lua": "Closure/Test-Heavy Files",
-      "lua/darwin-xnu/perf_madvise.lua": "Mixed Snippets",
-      "lua/darwin-xnu/wqtrace.lua": "Closure/Test-Heavy Files"
+      "lua/darwin-xnu/perf_madvise.lua": "Closure-Heavy Files",
+      "lua/darwin-xnu/wqtrace.lua": "Const/Guard-Heavy Files"
     },
     "lua/freebsd-src": {
       "lua/freebsd-src/COPYRIGHT": "Static: Literature & Documentation",
@@ -2896,7 +2896,7 @@
       "lua/freebsd-src/gfx-orbbw.lua": "Macro-Heavy Files",
       "lua/freebsd-src/hook.lua": "Closure-Heavy Files",
       "lua/freebsd-src/loader.lua": "Mixed Snippets",
-      "lua/freebsd-src/menu.lua": "Const/Guard-Heavy Files",
+      "lua/freebsd-src/menu.lua": "Closure/Test-Heavy Files",
       "lua/freebsd-src/password.lua": "Const/Guard-Heavy Files",
       "lua/freebsd-src/screen.lua": "Closure-Heavy Files"
     },

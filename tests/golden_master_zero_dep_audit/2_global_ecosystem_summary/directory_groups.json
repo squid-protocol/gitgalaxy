@@ -3977,9 +3977,9 @@
     },
     "lua/cosmopolitan": {
       "avg_exposures": {
-        "api_exposure": 10.53,
+        "api_exposure": 12.4,
         "churn": 0.0,
-        "cognitive_load": 41.97,
+        "cognitive_load": 42.24,
         "concurrency": 20.9,
         "dead_code": 0.88,
         "documentation": 86.05,
@@ -3988,26 +3988,26 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 73.48,
-        "tech_debt": 14.35,
+        "tech_debt": 14.53,
         "verification": 38.49
       },
       "file_count": 43,
-      "total_mass": 9384.1
+      "total_mass": 9401.1
     },
     "lua/darwin-xnu": {
       "avg_exposures": {
         "api_exposure": 2.02,
         "churn": 0.0,
-        "cognitive_load": 38.12,
+        "cognitive_load": 41.69,
         "concurrency": 0.0,
         "dead_code": 1.22,
-        "documentation": 42.86,
+        "documentation": 85.71,
         "safety_score": 59.55,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 85.53,
-        "tech_debt": 0.0,
+        "tech_debt": 9.76,
         "verification": 35.67
       },
       "file_count": 7,
@@ -4017,7 +4017,7 @@
       "avg_exposures": {
         "api_exposure": 26.12,
         "churn": 0.0,
-        "cognitive_load": 24.14,
+        "cognitive_load": 25.74,
         "concurrency": 0.0,
         "dead_code": 0.31,
         "documentation": 52.94,
@@ -4034,31 +4034,31 @@
     },
     "lua/pandoc": {
       "avg_exposures": {
-        "api_exposure": 2.53,
+        "api_exposure": 3.32,
         "churn": 0.0,
-        "cognitive_load": 8.71,
+        "cognitive_load": 9.7,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 25.93,
+        "documentation": 31.48,
         "safety_score": 30.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.3,
         "state_flux": 31.14,
-        "tech_debt": 26.5,
+        "tech_debt": 31.6,
         "verification": 5.05
       },
       "file_count": 27,
-      "total_mass": 742.56
+      "total_mass": 743.56
     },
     "lua/redis": {
       "avg_exposures": {
-        "api_exposure": 3.66,
+        "api_exposure": 5.34,
         "churn": 0.0,
         "cognitive_load": 20.73,
         "concurrency": 6.54,
         "dead_code": 0.45,
-        "documentation": 45.45,
+        "documentation": 50.0,
         "safety_score": 37.36,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -4068,7 +4068,7 @@
         "verification": 2.2
       },
       "file_count": 22,
-      "total_mass": 404.6
+      "total_mass": 406.6
     },
     "m4": {
       "avg_exposures": {

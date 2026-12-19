@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 public final class Dsntep2 {
     private static final int MAXERRORS = 10;
     private static final int COLUMNS = 72;
-    private static final Pattern PARMS = Pattern.compile("/?\\s*ALIGN\\s*\\(\\s*(MID|LHS)\\s*\\)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PARMS = Pattern.compile("/?ALIGN\\((MID|LHS)\\)", Pattern.CASE_INSENSITIVE);
     private static final Pattern SQLID = Pattern.compile("SET\\s+CURRENT\\s+SQLID\\s*=\\s*'[^']{1,8}'",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern SELECT = Pattern.compile("SELECT\\b.*", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
@@ -109,7 +109,8 @@ public final class Dsntep2 {
     /** Run the step; {@code dds} maps each DD name of the step to its kind (SYSOUT, DUMMY or a data set's). */
     // [rule RT-DSNT-TEP2-RUN]
     public static Result run(String parms, String sysin, Connection db, Map<String, String> dds) throws SQLException {
-        if (parms != null && !parms.trim().isEmpty() && !PARMS.matcher(parms.trim()).matches()) {
+        String squeezed = parms == null ? "" : parms.replaceAll("\\s+", "");
+        if (!squeezed.isEmpty() && !PARMS.matcher(squeezed).matches()) {
             throw new Refused("DSNTEP2 with a parameter but ALIGN(MID) / ALIGN(LHS)");
         }
         String print = dds.get("SYSPRINT");

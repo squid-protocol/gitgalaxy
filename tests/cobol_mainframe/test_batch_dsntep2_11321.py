@@ -201,3 +201,10 @@ def test_the_generated_twin_agrees_with_the_python_model(tmp_path):
         "8 2",
         "refused DSNTEP2 with a parameter but ALIGN(MID) / ALIGN(LHS)",
     ]
+
+
+def test_a_parameter_of_blanks_is_refused_without_backtracking():
+    """The ALIGN check strips blanks, then matches: a long run of tabs ends in a refusal, not a stall (redos-recheck)."""
+    with pytest.raises(dsntep2.Refused):
+        dsntep2.check("\t" * 60000 + ")", " SELECT 1 FROM T;", {"SYSPRINT": "SYSOUT"})
+    assert dsntep2.check("/ALIGN ( MID ) ", " SELECT 1 FROM T;", {"SYSPRINT": "SYSOUT"})

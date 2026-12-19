@@ -35,7 +35,7 @@ from . import tso
 from .dfsort import Refused
 
 MAXERRORS = 10  # IBM's documented default
-_PARMS = re.compile(r"/?\s*ALIGN\s*\(\s*(MID|LHS)\s*\)", re.IGNORECASE)
+_PARMS = re.compile(r"/?ALIGN\((MID|LHS)\)", re.IGNORECASE)  # matched over the parameter with its blanks removed
 _SQLID = re.compile(r"SET\s+CURRENT\s+SQLID\s*=\s*'([^']{1,8})'", re.IGNORECASE)
 _SELECT = re.compile(r"SELECT\b", re.IGNORECASE)
 
@@ -85,7 +85,8 @@ _SYSPRINT = "SYSPRINT"  # a DD name of the step, not a config key
 def check(parms: str | None, sysin: str, dds: Mapping[str, str]) -> list[str]:
     """What can be refused before the database is read: SYSIN's statements. `dds` maps a DD name to its kind
     (`SYSOUT`, `DUMMY`, or anything else for a data set)."""
-    if parms is not None and parms.strip() and not _PARMS.fullmatch(parms.strip()):
+    squeezed = "".join(parms.split()) if parms is not None else ""
+    if squeezed and not _PARMS.fullmatch(squeezed):
         raise Refused("DSNTEP2 with a parameter but ALIGN(MID) / ALIGN(LHS)")
     if dds.get(_SYSPRINT) not in ("SYSOUT", "DUMMY"):
         raise Refused("a SYSPRINT that is not SYSOUT or DUMMY")

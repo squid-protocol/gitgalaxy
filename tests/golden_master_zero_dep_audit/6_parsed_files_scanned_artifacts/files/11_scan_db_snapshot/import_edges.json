@@ -3597,7 +3597,6 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/applicative.ml": [
-        "fcall:ocaml/janestreet_base/array0.ml",
         "import:ocaml/janestreet_base/applicative_intf.ml"
       ],
       "ocaml/janestreet_base/applicative.mli": [
@@ -3606,6 +3605,7 @@
       "ocaml/janestreet_base/array.ml": [
         "fcall:ocaml/janestreet_base/array0.ml",
         "fcall:ocaml/janestreet_base/backtrace.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/array_intf.ml",
         "import:ocaml/janestreet_base/binary_searchable.ml"
       ],
@@ -3617,17 +3617,21 @@
         "import:ocaml/janestreet_base/array.ml"
       ],
       "ocaml/janestreet_base/array_intf.ml": [
+        "fcall:ocaml/janestreet_base/array0.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/binary_searchable.ml",
         "import:ocaml/janestreet_base/blit.ml"
       ],
       "ocaml/janestreet_base/array_permute.ml": [
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/array0.ml"
       ],
       "ocaml/janestreet_base/base.ml": [
         "fcall:ocaml/janestreet_base/backtrace.ml"
       ],
       "ocaml/janestreet_base/binary_search.ml": [
-        "fcall:ocaml/janestreet_base/backtrace.ml"
+        "fcall:ocaml/janestreet_base/backtrace.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml"
       ],
       "ocaml/janestreet_base/binary_searchable.ml": [
         "fcall:ocaml/janestreet_base/binary_search.ml",

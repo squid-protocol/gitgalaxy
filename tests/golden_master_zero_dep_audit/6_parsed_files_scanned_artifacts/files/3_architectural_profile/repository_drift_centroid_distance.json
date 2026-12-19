@@ -3310,23 +3310,23 @@
       "php/symfony/Application.php": 6.333,
       "php/symfony/ContainerBuilder.php": 6.487,
       "php/symfony/EventDispatcher.php": 9.945,
-      "php/symfony/HttpKernel.php": 7.127,
+      "php/symfony/HttpKernel.php": 7.277,
       "php/symfony/Parser.php": 5.634,
-      "php/symfony/Request.php": 6.505,
+      "php/symfony/Request.php": 6.496,
       "php/symfony/Router.php": 4.936
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 1.725
     },
     "php/wordpress": {
-      "php/wordpress/admin-ajax.php": 2.168,
+      "php/wordpress/admin-ajax.php": 2.166,
       "php/wordpress/class-wp-query.php": 6.306,
       "php/wordpress/formatting.php": 6.616,
-      "php/wordpress/functions.php": 4.929,
+      "php/wordpress/functions.php": 4.87,
       "php/wordpress/license.txt": 0.0,
-      "php/wordpress/plugin.php": 5.248,
-      "php/wordpress/wp-login.php": 7.991,
-      "php/wordpress/wp-settings.php": 3.935
+      "php/wordpress/plugin.php": 5.268,
+      "php/wordpress/wp-login.php": 7.994,
+      "php/wordpress/wp-settings.php": 3.914
     },
     "plaintext": {
       "plaintext/SOURCES.md": 0.0
@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": 0.0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 8.785
+      "sql/baseline/schema.php": 8.852
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0.0,

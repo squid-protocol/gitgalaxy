@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": "Static: Literature & Documentation"
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": "Pointer/Const-Heavy Files"
+      "sql/baseline/schema.php": "Pointer/Const-Heavy Modules"
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": "Static: Literature & Documentation",

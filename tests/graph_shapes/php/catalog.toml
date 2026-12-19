@@ -286,7 +286,7 @@ kind = "call"
 title = "call in a closure"
 shape = "call:name+in-closure"
 status = "supported"
-expect = []
+expect = ["app/Main.php:<module> -> app/part.php:helper"]
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\n$f = function () { helper(); };\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
@@ -296,10 +296,8 @@ id = "CALL-PHP-012"
 kind = "call"
 title = "call at module level"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["app/Main.php:<module> -> app/part.php:helper"]
-observed = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\nhelper();\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
@@ -309,10 +307,8 @@ id = "CALL-PHP-013"
 kind = "call"
 title = "call with arguments on a later line"
 shape = "call:name+multiline"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["app/Main.php:<module> -> app/part.php:helper"]
-observed = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\nhelper(\n    1\n);\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
@@ -359,4 +355,26 @@ status = "supported"
 expect = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\n$helper = 1;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-032"
+kind = "call"
+title = "an interface method head and a use line are no module calls"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\ninterface Sizer {\n    public function helper(): int;\n}\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-033"
+kind = "call"
+title = "call in inline HTML outside the php tags"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n?>\n<p>helper()</p>\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"

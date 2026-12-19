@@ -155,7 +155,7 @@ def file_control(lines: list[Line]) -> list[dict]:
         e = " " + entry.strip().rstrip(".") + " "
         words = e.split()
         d: dict[str, Any] = {"select": words[0].upper().rstrip("."), "organization": "SEQUENTIAL", "access": "SEQUENTIAL",
-             "status": None, "record_key": None, "alt_keys": []}  # fmt: skip
+             "status": None, "record_key": None, "alt_keys": [], "alt_dups": []}  # fmt: skip
         a = re.search(r"\bASSIGN\s+(?:TO\s+)?(\S+)", e, re.I)
         d["assign"] = a.group(1).upper().strip("'\"").rstrip(".") if a else d["select"]
         d["assign"] = d["assign"].split("-")[-1] if d["assign"].startswith(("UT-S-", "S-")) else d["assign"]
@@ -172,11 +172,26 @@ def file_control(lines: list[Line]) -> list[dict]:
             d["record_key"] = k.group(1).upper().split()
         for ak in re.finditer(r"\bALTERNATE\s+RECORD\s+KEY\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I):
             d["alt_keys"].append([w for w in ak.group(1).upper().rstrip(".").split() if w not in ("OF", "IN")])
+            # #11410: WITH DUPLICATES lets two records share this key (WRITE then answers 02, not 22)
+            d["alt_dups"].append(bool(re.match(r"\s+(?:WITH\s+)?DUPLICATES\b", e[ak.end() :], re.I)))
         st = re.search(r"\bFILE\s+STATUS\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I)
         if st:
             d["status"] = [w for w in st.group(1).upper().split() if w not in ("OF", "IN")]
         out.append(d)
     return out
+
+
+def _alternate_keys(gen: Any, fc: dict) -> str:
+    """#11410: `.withAlternates(off, len, dup, ...)` for the SELECT's ALTERNATE RECORD KEYs, "" when there are none or
+    one does not resolve (the file then checks its primary key only, as before)."""
+    parts: list[str] = []
+    for key, dup in zip(fc["alt_keys"], fc["alt_dups"], strict=True):
+        try:
+            item = gen.resolve(E.Ref(key[0], [q for q in key[1:] if q not in ("OF", "IN")]))
+        except G.Untranslatable:
+            return ""
+        parts.append(f"{item.offset}, {item.size}, {'true' if dup else 'false'}")
+    return f".withAlternates({', '.join(parts)})" if parts else ""
 
 
 def _keys_outside_record(gen: Any, fd: Any, fc: dict, records: list) -> str | None:
@@ -2041,11 +2056,12 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             repo_cls = repo[0].upper() + repo[1:]
             entity = repo_cls[: -len("Repository")]
             fd.entity, fd.repository = entity, repo
+            alternates = _alternate_keys(gen, fc)
             ctor_repos.append((repo_cls, repo))
             fd.handle = (f"new DetFiles.Indexed<{entity}>(files, {G.jstr(fd.dd)}, {storage}, 0, {reclen}, "
                          f"{fd.key_item.offset}, {fd.key_item.size}, {repo}::findAll, e -> e.toRecord(CS), "
                          f"b -> {entity}.fromRecord(b, CS), {repo}::save, CS)"
-                + gen.find_by_id(entity, repo))  # fmt: skip
+                + gen.find_by_id(entity, repo) + alternates)  # fmt: skip
         else:
             fd.why = f"ORGANIZATION {fd.organization}"
             continue

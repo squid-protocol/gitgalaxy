@@ -515,20 +515,67 @@ public final class DetFiles {
             return Arrays.copyOfRange(rec.bytes, offset, offset + reclen);
         }
 
-        @Override
-        public String write(int length) {
+        /** #11410: the ALTERNATE RECORD KEYs, each {offset, length, 1 when WITH DUPLICATES}. */
+        private int[][] alternates = new int[0][];
+
+        /** Declares the alternate keys (offset, length, duplicates) triples: WRITE and REWRITE then answer 22 for a
+         *  duplicate on a unique one and 02 for a duplicate on a WITH DUPLICATES one (IBM, WRITE / REWRITE statement,
+         *  file status 02 and 22). */
+        public Indexed<E> withAlternates(Object... triples) {
+            alternates = new int[triples.length / 3][];
+            for (int i = 0; i < alternates.length; i++) {
+                alternates[i] = new int[] {(Integer) triples[3 * i], (Integer) triples[3 * i + 1],
+                        Boolean.TRUE.equals(triples[3 * i + 2]) ? 1 : 0};
+            }
+            return this;
+        }
+
+        /** 0: no alternate key clashes; 2: only WITH DUPLICATES keys repeat one; 22: a unique key repeats one. The
+         *  record `b` itself (same primary key) is not another record. */
+        private int alternateClash(byte[] b) {
+            if (alternates.length == 0) {
+                return 0;
+            }
+            int clash = 0;
+            for (byte[] other : records()) {
+                if (Arrays.equals(other, keyOffset, keyOffset + keyLength, b, keyOffset, keyOffset + keyLength)) {
+                    continue;
+                }
+                for (int[] a : alternates) {
+                    if (Arrays.equals(other, a[0], a[0] + a[1], b, a[0], a[0] + a[1])) {
+                        if (a[2] == 0) {
+                            return 22;
+                        }
+                        clash = 2;
+                    }
+                }
+            }
+            return clash;
+        }
+
+        private String keyed(boolean write) {
             byte[] b = area();
             byte[] key = Arrays.copyOfRange(b, keyOffset, keyOffset + keyLength);
-            return files.writeKeyed(dd, () -> find(keyOffset, keyLength, key).isPresent(),
-                    () -> save.accept(fromRecord.apply(b)));
+            int clash = alternateClash(b);
+            java.util.function.BooleanSupplier exists = () -> find(keyOffset, keyLength, key).isPresent();
+            Runnable run = () -> save.accept(fromRecord.apply(b));
+            if (write) {
+                String st = files.writeKeyed(dd, () -> exists.getAsBoolean() || clash == 22, run::run);
+                return st.equals("00") && clash == 2 ? "02" : st;
+            }
+            // REWRITE of a record whose unique alternate key another record holds: 22, nothing replaced
+            String st = files.rewriteKeyed(dd, exists, clash == 22 ? () -> { } : run::run);
+            return clash == 22 && st.equals("00") ? "22" : st.equals("00") && clash == 2 ? "02" : st;
+        }
+
+        @Override
+        public String write(int length) {
+            return keyed(true);
         }
 
         @Override
         public String rewrite(int length) {
-            byte[] b = area();
-            byte[] key = Arrays.copyOfRange(b, keyOffset, keyOffset + keyLength);
-            return files.rewriteKeyed(dd, () -> find(keyOffset, keyLength, key).isPresent(),
-                    () -> save.accept(fromRecord.apply(b)));
+            return keyed(false);
         }
     }
 }

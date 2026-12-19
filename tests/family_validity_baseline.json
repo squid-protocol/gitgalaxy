@@ -1868,12 +1868,12 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 30,
-    "n_family": 908,
+    "n_family": 834,
     "n_oracle": 684,
     "pinned": true,
-    "precision": 0.753,
+    "precision": 0.82,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    }
   },

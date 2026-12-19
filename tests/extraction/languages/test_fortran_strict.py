@@ -616,7 +616,7 @@ _FORTRAN_DEEP_CASES = [
     # class_start
     ("class_start", "SUBMODULE (parent:child) my_sub", "END MODULE my_module"),
     ("class_start", "BLOCK DATA my_data", "END TYPE my_type"),
-    ("class_start", "INTERFACE my_intf", "TYPE(my_type) :: x"),
+    ("class_start", "MODULE my_mod", "INTERFACE my_intf"),
     ("class_start", "TYPE, ABSTRACT, EXTENDS(base) :: my_type", "TYPE(my_type) FUNCTION foo()"),
     ("class_start", "TYPE my_type", "SUBMODULE_NAME = 'abc'"),
     ("class_start", "TYPE :: my_type", "BLOCK_DATA_VAR = 1"),

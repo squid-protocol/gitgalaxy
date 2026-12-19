@@ -780,12 +780,12 @@
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 40,
-    "n_family": 32,
+    "n_family": 27,
     "n_oracle": 24,
     "pinned": true,
-    "precision": 0.75,
+    "precision": 0.889,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    },
    "func_start": {

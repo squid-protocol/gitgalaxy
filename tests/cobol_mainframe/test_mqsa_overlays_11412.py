@@ -138,3 +138,29 @@ def test_the_core_programs_translate_on_the_overlays_alone(prog, holes):
     assert len(res.stats["holes"]) == holes
     if holes:  # MQSASET: MQSET is refused by name (register W6), the one hole
         assert "MQSET" in res.stats["holes"][0] and "not modelled" in res.stats["holes"][0]
+
+
+# IBM MQ 9.4, "MQSET - Set object attributes", Table 1: the only attributes MQSET sets are MQIA_DIST_LISTS,
+# INHIBIT_GET, INHIBIT_PUT, TRIGGER_CONTROL / DEPTH / MSG_PRIORITY / TYPE and MQCA_TRIGGER_DATA ("No other attributes
+# can be set using this call"). The page names no reason code for any other selector.
+MQSET_SETTABLE_NAMES = {
+    "MQIA_DIST_LISTS", "MQIA_INHIBIT_GET", "MQIA_INHIBIT_PUT", "MQIA_TRIGGER_CONTROL",
+    "MQIA_TRIGGER_DEPTH", "MQIA_TRIGGER_MSG_PRIORITY", "MQIA_TRIGGER_TYPE", "MQCA_TRIGGER_DATA",
+}  # fmt: skip
+MQIA_DEF_PRIORITY = 6  # the selector the model's MQINQ reads as DEF_PRIORITY (QueueManager.mqinq)
+
+
+def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_stays_refused():
+    """#11412: MQSASET's comment says 'inhibit puts' but its one selector is 6 = MQIA_DEF_PRIORITY, which MQSET cannot
+    set, and IBM states no outcome for it. Building MQSET would put an assumed reason code in the oracle (rule 8), so it
+    stays in UNMODELLED until an owner ruling or a z/OS-grounded text names the outcome."""
+    from gitgalaxy.standards import mq
+
+    assert "MQSET" in mq.UNMODELLED and "MQSET" not in mq.CALLS
+    assert "MQIA_DEF_PRIORITY" not in MQSET_SETTABLE_NAMES
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    text = (estate / "estate/apps/MQSA/cobol/MQSASET.cbl").read_text()
+    assert re.search(rf"WS-SEL-INHIBIT\s+PIC S9\(9\) COMP VALUE {MQIA_DEF_PRIORITY}\.", text)
+    assert re.search(r"MOVE 64 TO WS-OO-OPTIONS", text)  # MQOO_SET, not modelled by mqopen either

@@ -397,11 +397,28 @@ CALLS_OUT_TYPESCRIPT = re.compile(
 _KOTLIN_STDLIB_LAMBDA = "run|with|apply|let|also|takeIf|takeUnless|repeat|times|map|filter|forEach"
 # #3641: `f!!(x)` calls `f`; after these keywords `!!(` is a double negation (a property after a dot).
 _KOTLIN_NEGATION_PREFIXES = "else|in|return|throw"
+# #10709: a receiver-less trailing lambda (`helper { 1 }`, `launch { .. }`) is a call as well. These words open a
+# block and are never callees; the declaration positions that name a type before `{` (`class C {`, `: Base {`) are
+# blanked by `kotlin_calls_out_rewrite`.
+_KOTLIN_BLOCK_WORDS = "else|try|finally|do|when|init|catch|get|set|constructor|object|class|interface|if|for|while|by"
 CALLS_OUT_KOTLIN = re.compile(
-    rf"(?<!@)\b(?!(?<!\.)(?:{_KOTLIN_NEGATION_PREFIXES})!)((?P<lambda_ok>(?<=\.)(?!(?:{_KOTLIN_STDLIB_LAMBDA})\b))?[{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?<!@)\b(?!(?<!\.)(?:{_KOTLIN_NEGATION_PREFIXES})!)((?P<lambda_ok>(?:(?<=\.)(?!(?:{_KOTLIN_STDLIB_LAMBDA})\b)|(?<![.\w])(?!(?:{_KOTLIN_STDLIB_LAMBDA}|{_KOTLIN_BLOCK_WORDS})\b)))?[{ID_START}][{ID_CONTINUE}]*)"
     r"(?:<(?:" + _GENERIC_ARG_CHAR + r"|<" + _GENERIC_ARG_CHAR + r"{0,200}>){0,200}>[ \t]*)?"
     r"(?:(?:!!)?\s*\(|(?(lambda_ok)[ \t]*\{|(?!)))"
 )
+
+# #10709: names in a declaration position (`class C {`, `object : Base {`, `fun f(): Int {`, `A, B {`) sit before a
+# `{` without calling anything; same-length blanking keeps CALLS_OUT_KOTLIN's bare trailing lambda off them.
+_KOTLIN_DECL_BEFORE_BRACE = re.compile(
+    r"(?:\b(?:class|object|interface)[ \t]+|(?<![?:]):[ \t]*|,[ \t]*\n?[ \t]*)"
+    r"((?:[\w]+\.)*[\w]+)(?=(?:<[^<>{}\n]{0,200}(?:<[^<>{}\n]{0,200}>[^<>{}\n]{0,200})*>)?\??[ \t]*\{)"
+)
+
+
+def kotlin_calls_out_rewrite(text: str) -> str:
+    """Kotlin's `_calls_out_rewrite` (#10709): blank a type name that sits before a `{` in a declaration position."""
+    return _KOTLIN_DECL_BEFORE_BRACE.sub(lambda m: m.group(0)[: m.start(1) - m.start()] + " " * len(m.group(1)), text)
+
 
 # #6454: Dart's form of the C3 generic pattern. A Dart type argument may be nullable
 # (`ValueNotifier<String?>(null)`, `Completer<T?>()`), so `?` is allowed inside the list; `:` is

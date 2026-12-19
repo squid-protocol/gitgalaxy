@@ -8722,7 +8722,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   the public field tables (never IBM's), that keep the estate's `MQS-` field names over IBM's layout (MD 324, OD 168, GMO 72, PMO 128
   bytes; unnamed IBM fields are FILLER with IBM's initial values; the estate's own values for MsgType, Format and Persistence are
   kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses
-  a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. The estate's files stay untouched. The overlays hold
+  a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. **Not yet nameable (#11412):** copy_dirs resolve against the corpus clone at every harness site, so the overlay directory needs a repo-local form first (mq_model_design.md, section 7). The estate's files stay untouched. The overlays hold
   no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). Still refused:
   MQSET (MQSASET), MQSUB, message handles, callbacks; the estate's other members (`MQSCNO`, `MQSSD`, `MQSTM` ...) have no overlay yet.
 - **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's

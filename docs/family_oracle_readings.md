@@ -236,14 +236,18 @@ engine rule is never read. Cells are on the pinned language-crucible v1.9.0.
 |---|---|---|
 | Apex | `class`, `interface`, `enum` declarations. Functions: a method or constructor with a body (not an `abstract` or interface method) | class_start 1.0 / 1.0; func_start 0.797 / 1.0 |
 | Crystal | `class`, `struct`, `module`, `enum`, `annotation`. Functions: `def` (not `abstract def`, not `macro`) | class_start 0.915 / 1.0; func_start 0.915 / 0.995 |
-| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.75 / 1.0; func_start 0.793 / 1.0 |
+| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.793 / 1.0 |
 | R | `setClass`, `setRefClass`, `setClassUnion` with a string name and `R6Class` bound by assignment (ordinary calls, read by target). Functions: a `function` bound to a name (not an anonymous argument) | class_start no instances (the crucible has no S4 / R6 class); func_start 0.964 / 1.0 |
 | shell | none (func_start only). Functions: `name() { }`, `function name { }`, `function name() { }` | func_start 0.968 / 0.998 |
 
 What differs:
 
-- **Apex `func_start` 0.797, Fortran `class_start` 0.75 and `func_start` 0.793** are over-counts (the engine reports more
+- **Apex `func_start` 0.797 and Fortran `func_start` 0.793** are over-counts (the engine reports more
   than the parser): not traced to a rule line in this slice, so they stay `over-counts` cells.
+- **Fortran `class_start` 0.75, traced and fixed (0.889, `ok`)**: the rule's `INTERFACE\s+name` alternative counted an interface block
+  (a generic or bare `interface` names no type), and its `\s+` separators crossed a newline, so a bare `interface` captured the next
+  line's word and `module subroutine f` read as a module named `subroutine`. The interface alternative is gone and the separators stay on
+  one line. The 5 declarations left over are in 3 `.F` files (wrf, preprocessor-heavy) where the parser reads fewer: an oracle limit.
 - Oracle limits: Crystal `lib` / `fun` blocks and `union` parse to ERROR nodes and are not read; Fortran `program` and
   interface blocks are not read; Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
 - R `class_start` has no instance in the crucible, so its cell is `no-instances`, not a pass.

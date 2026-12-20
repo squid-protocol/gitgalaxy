@@ -5211,7 +5211,9 @@
     "uowEnd",
     "end",
     "mqcmit",
-    "mqback"
+    "mqback",
+    "srrcmit",
+    "srrback"
    ],
    "ibm": {
     "doc": "mq-dev",

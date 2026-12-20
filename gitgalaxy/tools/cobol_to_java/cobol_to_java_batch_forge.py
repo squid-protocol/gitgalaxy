@@ -63,7 +63,7 @@ from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
 from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
-from gitgalaxy.tools.cobol_to_java.det import beans, dfsort, dsntiaul, idcams, idcams_model, ims_region, tso
+from gitgalaxy.tools.cobol_to_java.det import beans, dfsort, dsntiad, dsntiaul, idcams, idcams_model, ims_region, tso
 from gitgalaxy.tools.cobol_to_java.java_target import JavaTarget, record_charset_java
 
 SUBPACKAGE = "batch"
@@ -121,6 +121,8 @@ _ASSUMED_NOTE = {
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
     "FTP": "FTP not run (ASSUMED, X87): nothing was sent or received",
 }
+_SYSIN = "SYSIN"  # a DD name of the step, not a config key
+_DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
@@ -930,6 +932,22 @@ class BatchForge:
             return None
         return decks[0]
 
+    def _dsntiad_assume(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#11321 (register Q12, ASSUMED): a `RUN PROGRAM(DSNTIAD)` step with no PARMS and one in-stream SYSIN of
+        non-SELECT statements (`det/dsntiad.py`) is not run: no Db2 storage objects here, so it ends RC 0 and logs it."""
+        if st.program != "DSNTIAD" or st.key or st.refused or st.symbol_refused:
+            return
+        decks = self._deck(unit, ordinal, st, "SYSIN")
+        if (unit, ordinal, st.proc_step) in self.sysin_symbolic or len(decks) != 1:
+            return
+        if any(d.get("dd") == _SYSIN and d.get("dsn") for d in st.dds):
+            return
+        try:
+            dsntiad.check(st.parm, decks[0])
+        except dfsort.Refused:
+            return
+        st.assumed = _DSNTIAD_NOTE
+
     def _ims_refusal(self, st: Step) -> str | None:
         """#4890: a DFSRRC00 step's PARM is the IMS region (`det/ims_region.py`), not the program's parameter: the program
         runs with no PARM; a region type, option or program the model does not read is refused by name."""
@@ -1275,6 +1293,7 @@ class BatchForge:
             if tso and pick.get("via") == "RUN PROGRAM":
                 st.refused = self._tso_refusal(unit, ordinal, st, member_text)
                 st.dsntiaul = self._dsntiaul_deck(unit, ordinal, st, member_text)
+                self._dsntiad_assume(unit, ordinal, st)
             elif pick.get("via") == "DFSRRC00":
                 st.refused = self._ims_refusal(st)
             return

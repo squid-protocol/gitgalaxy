@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 165, "types_public": 128, "members": 1516, "members_public": 975, "members_internal": 541},
+  "summary": {"types": 165, "types_public": 128, "members": 1517, "members_public": 976, "members_internal": 541},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -819,6 +819,7 @@
       {"id": "cobolrt.Cobol.divide(BigDecimal,Dc)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.divideIntr(BigDecimal,BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter"]},
       {"id": "cobolrt.Cobol.fit(String,int)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.Cobol.fixedBytes(String,int,Charset)", "kind": "method", "static": true, "returns": "byte[]", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.hex(String,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.inspect(Field,Charset,Clause...)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.intOperand(Field,Charset,boolean)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter"]},

@@ -1338,6 +1338,7 @@
    "methods": [
     "text",
     "putText",
+    "fixedBytes",
     "fit",
     "moveText"
    ],

@@ -946,6 +946,27 @@ public final class Cobol {
         System.arraycopy(b, 0, f.st.bytes, f.at(), Math.min(b.length, f.len));
     }
 
+    /** A String as the bytes a MOVE of a nonnumeric value leaves in an alphanumeric item of `width` bytes (#10912): its
+     *  characters encoded in the record charset, cut at the width and padded with spaces. `item.putRaw(...)` of it is
+     *  `move(String, item, cs)` for a plain (not JUSTIFIED) alphanumeric or alphabetic item. */
+    // [rule RT-CBL-ALPHANUMERIC-TEXT]
+    public static byte[] fixedBytes(String s, int width, Charset cs) {
+        byte[] out = new byte[width];
+        int copy = Math.min(width, s.length());
+        if (cs instanceof Lossless ll) {
+            for (int i = 0; i < copy; i++) {
+                out[i] = ll.encodeChar(s.charAt(i));
+            }
+            Arrays.fill(out, copy, width, Codec.space(cs));
+            return out;
+        }
+        byte[] b = s.getBytes(cs);
+        int n = Math.min(width, b.length);
+        System.arraycopy(b, 0, out, 0, n);
+        Arrays.fill(out, n, width, Codec.space(cs));
+        return out;
+    }
+
     // -------------------------------------------------------------------------------------- arithmetic store
 
     /** No ON SIZE ERROR: low-order digits beyond the scale dropped (or rounded half away from zero), high-order

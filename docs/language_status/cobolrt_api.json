@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 165, "types_public": 126, "members": 1516, "members_public": 974, "members_internal": 542},
+  "summary": {"types": 165, "types_public": 128, "members": 1516, "members_public": 975, "members_internal": 541},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -1531,13 +1531,13 @@
       {"id": "cobolrt.dli.DetDli.ssa(String,String,String,Field)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.dli.DetDli.terminate()", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]}
     ]},
-    {"id": "cobolrt.job.Dsntep2", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["emitter", "signature", "harness", "runtime"], "members": [
-      {"id": "cobolrt.job.Dsntep2.run(String,String,Connection,Map)", "kind": "method", "static": true, "returns": "cobolrt.job.Dsntep2.Result", "visibility": "internal", "evidence": ["emitter", "harness", "runtime"]}
+    {"id": "cobolrt.job.Dsntep2", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["emitter", "signature", "harness", "runtime"], "members": [
+      {"id": "cobolrt.job.Dsntep2.run(String,String,Connection,Map)", "kind": "method", "static": true, "returns": "cobolrt.job.Dsntep2.Result", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]}
     ]},
     {"id": "cobolrt.job.Dsntep2.Refused", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": ["RuntimeException"], "visibility": "internal", "evidence": ["runtime"], "members": [
       {"id": "cobolrt.job.Dsntep2.Refused.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": []}
     ]},
-    {"id": "cobolrt.job.Dsntep2.Result", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["signature", "harness", "runtime"], "members": [
+    {"id": "cobolrt.job.Dsntep2.Result", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.job.Dsntep2.Result.<init>()", "kind": "constructor", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.job.Dsntep2.Result.log", "kind": "field", "returns": "List<String>", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.job.Dsntep2.Result.rc", "kind": "field", "returns": "int", "visibility": "internal", "evidence": ["runtime"]}

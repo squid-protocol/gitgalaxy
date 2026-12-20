@@ -2131,8 +2131,10 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   before either runtime ran it. First run (2026-11-02), oracle only: 64 of 66 steps match. GnuCOBOL 3.1.2 answers 00 where
   IBM's invalid-key rule gives 23 for a REWRITE (step 49) and a DELETE (step 51, a second DELETE of one slot) of an EMPTY
   slot inside the file's extent; past the extent it answers 23. The harness never loosens the expectation: a case that
-  reaches this is out of scope on the COBOL side until the oracle is calibrated or wrapped. The det runtime has no
-  relative-file model yet (`ORGANIZATION RELATIVE` is refused by name); its slice must print expected.txt, 23s included.
+  reaches this is out of scope on the COBOL side until the oracle is calibrated or wrapped. The det runtime models a
+  RELATIVE file read and written by key (`DetFiles.Relative`, `ACCESS RANDOM` or `DYNAMIC`; 00, 22, 23, 41, 42, 47, 48, 49;
+  AIXARRD, #11410); START, DELETE, READ NEXT and sequential access stay refused by name, so RRDLVL still refuses and its slice must
+  print expected.txt, 23s included.
 - **IBM trace (#8700, 2026-11-20; Enterprise COBOL for z/OS 6.4 Language Reference, "File status key" and READ statement, local manual text).**
   IBM: "a value is placed in the specified file status key ... during execution of any request on that file; the value
   indicates the status of that request. The value is placed in the file status key before execution of any EXCEPTION/ERROR

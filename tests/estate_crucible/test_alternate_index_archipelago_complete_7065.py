@@ -68,6 +68,7 @@ LADDER_CASES = (
     "est-aixa-aixauxr",
     "est-aixa-aixavkw",
     "est-aixa-aixavrw",
+    "est-aixa-aixarrd",
 )
 # L4 net of reviewed infeasible outcomes: covered + stated == total (a stated outcome a run reaches refutes it).
 NET_L4_CASES = {"est-aixa-aixaks2": 1}

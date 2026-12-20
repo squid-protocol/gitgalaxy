@@ -892,18 +892,6 @@
    ]
   },
   {
-   "id": "e7c499b515",
-   "op": "ROR",
-   "line": 149,
-   "before": "Cobol.move(d.getLkM03BRc() == null ? \"\" : d.getLkM03BRc(), Field.alphanumeric(s, base + 9, 2, false), CS);",
-   "after": "Cobol.move(d.getLkM03BRc() != null ? \"\" : d.getLkM03BRc(), Field.alphanumeric(s, base + 9, 2, false), CS);",
-   "verdict": "equivalent",
-   "reason": "The mutant blanks LK-M03B-RC on entry to CBSTM03B. Every file paragraph exit (1900/2900/3900/4900-EXIT) MOVEs the file status to LK-M03B-RC, and OPEN, READ, READ-K and CLOSE all reach it. CBSTM03A only calls with the four file DDs, so the WHEN OTHER arm that would return the entry RC is never taken. The blank-card XREFFILE record attack left the output identical.",
-   "tried": [
-    "xref-blank-card"
-   ]
-  },
-  {
    "id": "9caf554e46",
    "op": "LIT",
    "line": 150,
@@ -937,18 +925,6 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
-   ]
-  },
-  {
-   "id": "7bee24702a",
-   "op": "ROR",
-   "line": 152,
-   "before": "Cobol.move(d.getLkM03BFldt() == null ? \"\" : d.getLkM03BFldt(), Field.alphanumeric(s, base + 40, 1000, false), CS);",
-   "after": "Cobol.move(d.getLkM03BFldt() != null ? \"\" : d.getLkM03BFldt(), Field.alphanumeric(s, base + 40, 1000, false), CS);",
-   "verdict": "equivalent",
-   "reason": "The mutant blanks LK-M03B-FLDT on entry to CBSTM03B. CBSTM03A MOVEs SPACES to FLDT before every read call (CBSTM03A.CBL lines 350, 376, 400, 745, 834), so the entry value is already blank, and CBSTM03B leaves FLDT alone on OPEN and CLOSE. The blank-card XREFFILE record attack left the output identical.",
-   "tried": [
-    "xref-blank-card"
    ]
   },
   {

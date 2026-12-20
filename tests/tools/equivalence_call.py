@@ -465,12 +465,17 @@ def run_java_dto(case: dict[str, Any], corpus: Path, work: Path, port: bool, por
     inputs = work / "in"
     inputs.mkdir(parents=True, exist_ok=True)
     (inputs / "calls.json").write_text(json.dumps(dto_args(case, corpus, java_root, types)), encoding="utf-8")
-    if takes_areas(svc.read_text(encoding="utf-8") if svc else ""):
-        test.write_text(java_test_dto(case, types, areas=True), encoding="utf-8")
+    svc_text = svc.read_text(encoding="utf-8") if svc else ""
+    probe = probes_jvm_profile(svc_text)
+    if probe:
+        test.write_text(java_test_dto(case, types, probe_jvm=True), encoding="utf-8")
+    if takes_areas(svc_text):
+        test.write_text(java_test_dto(case, types, areas=True, probe_jvm=probe), encoding="utf-8")
         # #4778: each call's items as the very bytes the COBOL side's CALL passed (EQCALLDR's MOVEs)
-        (inputs / "areas.json").write_text(json.dumps([[arg_bytes(case, corpus, u, a).hex().upper()
-                                                         for u, a in zip(case["using"], call["args"], strict=False)]  # reason: length may differ
-                                                        for call in case["calls"]]), encoding="utf-8")  # fmt: skip
+        (inputs / "areas.json").write_text(json.dumps([None if call.get("via") == "dto" else
+                                                       [arg_bytes(case, corpus, u, a).hex().upper()
+                                                        for u, a in zip(case["using"], call["args"], strict=False)]  # reason: length may differ
+                                                       for call in case["calls"]]), encoding="utf-8")  # fmt: skip
     stage_java_datasets(case, corpus, work, inputs)
     (work / "java_root.txt").write_text(str(java_root), encoding="utf-8")
     (work / "handle_call_types.json").write_text(json.dumps(types), encoding="utf-8")
@@ -483,11 +488,18 @@ def takes_areas(svc_text: str) -> bool:
     return re.search(r"public void withCallAreas\(byte\[\]\.\.\. \w+\)", svc_text) is not None
 
 
-def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False) -> str:
+def probes_jvm_profile(svc_text: str) -> bool:
+    """#11193: whether the port swaps the JVM-wide TRUNC / NUMPROC profile around its run (a det port's handleCall)."""
+    return "Cobol.swapTruncBinary(" in svc_text and "Cobol.swapNumprocPfd(" in svc_text
+
+
+def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False, probe_jvm: bool = False) -> str:
     """The generated JUnit run for group items: each call's items built (a DTO from its JSON), handleCall, and the
     items as the call left them written as JSON with the RETURN-CODE. #4778 `areas`: the port takes the items' bytes
     too (withCallAreas): each call's (in/areas.json) passed before handleCall, and what it left in them written
-    beside the items (base64)."""
+    beside the items (base64). #11193: a call whose `via` is "dto" is made without them (its areas.json entry is
+    null), so the port's DTO path (in_ / fill_) runs and is compared by the DTO's fields. `probe_jvm`: the caller's
+    TRUNC / NUMPROC are set to the opposite of the program's before each call and must be back after it."""
     import equivalence_java as ej
 
     svc = ej._service_class(case["program"])
@@ -502,25 +514,43 @@ def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False) -
             outs.append(f"            items.add(mapper.valueToTree(a{i}));")
         refs.append(f"a{i}")
     give = (
-        "            byte[][] areas = new byte[ab.get(n).size()][];\n"
-        "            for (int k = 0; k < areas.length; k++) {\n"
-        "                areas[k] = java.util.HexFormat.of().parseHex(ab.get(n).get(k).asText());\n"
+        "            byte[][] areas = null;\n"
+        "            if (!ab.get(n).isNull()) {\n"
+        "                areas = new byte[ab.get(n).size()][];\n"
+        "                for (int k = 0; k < areas.length; k++) {\n"
+        "                    areas[k] = java.util.HexFormat.of().parseHex(ab.get(n).get(k).asText());\n"
+        "                }\n"
+        f"                {var}.withCallAreas(areas);\n"
         "            }\n"
-        f"            {var}.withCallAreas(areas);\n"
         if areas
         else ""
     )
     left = (
-        "            java.util.List<String> left = new java.util.ArrayList<>();\n"
-        "            for (byte[] a : areas) {\n"
-        "                left.add(java.util.Base64.getEncoder().encodeToString(a));\n"
+        "            java.util.List<String> left = null;\n"
+        "            if (areas != null) {\n"
+        "                left = new java.util.ArrayList<>();\n"
+        "                for (byte[] a : areas) {\n"
+        "                    left.add(java.util.Base64.getEncoder().encodeToString(a));\n"
+        "                }\n"
         "            }\n"
         if areas
         else ""
     )
+    jvm_before = (
+        "            boolean truncWas = Cobol.swapTruncBinary(false);\n"
+        "            boolean pfdWas = Cobol.swapNumprocPfd(true);\n"
+        if probe_jvm
+        else ""
+    )
+    jvm_after = (
+        "            boolean truncNow = Cobol.swapTruncBinary(truncWas);\n"
+        "            boolean pfdNow = Cobol.swapNumprocPfd(pfdWas);\n"
+        if probe_jvm
+        else ""
+    )
     body = (
         "\n".join(sets)
-        + f"\n{give}            int rc = {var}.handleCall({', '.join(refs)});\n"
+        + f"\n{give}{jvm_before}            int rc = {var}.handleCall({', '.join(refs)});\n{jvm_after}"
         + "            java.util.List<Object> items = new java.util.ArrayList<>();\n"
         + "\n".join(outs)
         + ("\n" + left.rstrip("\n") if areas else "")
@@ -529,7 +559,10 @@ def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False) -
     )
     read_areas = '        JsonNode ab = mapper.readTree(in.resolve("areas.json").toFile());\n' if areas else ""
     put_areas = '            rec.put("areas", left);\n' if areas else ""
+    put_jvm = '            rec.put("jvm_restored", !truncNow && pfdNow);\n' if probe_jvm else ""
     cobolref = f"import {ej.PKG}.call.CobolRef;\n" if "CobolRef<String>" in types else ""
+    if probe_jvm:
+        cobolref += f"import {ej.PKG}.cobolrt.Cobol;\n"
     ds = java_datasets(case, text=False)
     return (
         f"""package {ej.PKG};
@@ -566,7 +599,7 @@ class EquivalenceRunTest {{
 {body}
             Map<String, Object> rec = new LinkedHashMap<>();
             rec.put("items", items);
-{put_areas}            rec.put("rc", rc);
+{put_areas}{put_jvm}            rec.put("rc", rc);
             records.add(rec);
         }}
         mapper.writeValue(out.resolve("CALLS.json").toFile(), records);
@@ -621,6 +654,8 @@ def compare_dto(case: dict[str, Any], corpus: Path, cobol: bytes, java_json: byt
                 for name in skipped:
                     not_compared.setdefault(f"{u['name']}.{name}", UNNAMED_IN_A_DTO)
             off += u["size"]
+        if jrec.get("jvm_restored") is False:  # #11193: the port handed back a JVM-wide setting it had changed
+            fields.append({"field": "TRUNC/NUMPROC", "cobol": "restored", "java": "not restored"})
         crc = int(rec[off : off + RC_BYTES].decode("ascii")) if rec[off : off + RC_BYTES].strip() else 0
         if crc != jrec.get("rc"):
             fields.append({"field": "RETURN-CODE", "cobol": crc, "java": jrec.get("rc")})

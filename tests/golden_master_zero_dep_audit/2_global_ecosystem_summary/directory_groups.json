@@ -2149,7 +2149,7 @@
         "verification": 35.5
       },
       "file_count": 14,
-      "total_mass": 1324.9
+      "total_mass": 1315.76
     },
     "embedded_python": {
       "avg_exposures": {
@@ -4492,10 +4492,10 @@
       "avg_exposures": {
         "api_exposure": 0.14,
         "churn": 0.0,
-        "cognitive_load": 20.16,
+        "cognitive_load": 20.11,
         "concurrency": 21.72,
         "dead_code": 2.96,
-        "documentation": 71.65,
+        "documentation": 72.11,
         "safety_score": 35.34,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -4505,7 +4505,7 @@
         "verification": 37.41
       },
       "file_count": 31,
-      "total_mass": 5772.94
+      "total_mass": 5641.04
     },
     "nix": {
       "avg_exposures": {

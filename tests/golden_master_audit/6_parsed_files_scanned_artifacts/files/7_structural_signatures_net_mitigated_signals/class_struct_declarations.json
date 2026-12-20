@@ -1559,9 +1559,9 @@
     },
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": 1,
-      "elixir/elixir_stdlib/agent.ex": 2,
+      "elixir/elixir_stdlib/agent.ex": 1,
       "elixir/elixir_stdlib/agent_server.ex": 1,
-      "elixir/elixir_stdlib/application.ex": 6,
+      "elixir/elixir_stdlib/application.ex": 1,
       "elixir/elixir_stdlib/atom.ex": 1,
       "elixir/elixir_stdlib/base.ex": 1,
       "elixir/elixir_stdlib/behaviour.ex": 1,
@@ -1583,7 +1583,7 @@
     },
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0,
-      "elixir/phoenix_framework/channel.ex": 2,
+      "elixir/phoenix_framework/channel.ex": 1,
       "elixir/phoenix_framework/channel_server.ex": 1,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 1,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 1,
@@ -1592,9 +1592,9 @@
       "elixir/phoenix_framework/controller_pipeline.ex": 1,
       "elixir/phoenix_framework/debug.ex": 1,
       "elixir/phoenix_framework/digester.ex": 1,
-      "elixir/phoenix_framework/digester_compressor.ex": 2,
+      "elixir/phoenix_framework/digester_compressor.ex": 1,
       "elixir/phoenix_framework/digester_gzip.ex": 1,
-      "elixir/phoenix_framework/endpoint.ex": 2,
+      "elixir/phoenix_framework/endpoint.ex": 1,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 1
     },
     "embedded_python": {
@@ -2698,7 +2698,7 @@
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 2,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 1,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 16,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 1,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 2,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 3,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 0,

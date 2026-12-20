@@ -157,7 +157,7 @@ def file_control(lines: list[Line]) -> list[dict]:
         if len(words) > 1 and words[0].upper() == "OPTIONAL":  # #11410: SELECT OPTIONAL name: the name follows
             words = words[1:]
         d: dict[str, Any] = {"select": words[0].upper().rstrip("."), "organization": "SEQUENTIAL", "access": "SEQUENTIAL",
-             "status": None, "record_key": None, "alt_keys": [], "alt_dups": []}  # fmt: skip
+             "status": None, "record_key": None, "alt_keys": [], "alt_dups": [], "relative_key": None}  # fmt: skip
         a = re.search(r"\bASSIGN\s+(?:TO\s+)?(\S+)", e, re.I)
         d["assign"] = a.group(1).upper().strip("'\"").rstrip(".") if a else d["select"]
         d["assign"] = d["assign"].split("-")[-1] if d["assign"].startswith(("UT-S-", "S-")) else d["assign"]
@@ -177,6 +177,9 @@ def file_control(lines: list[Line]) -> list[dict]:
             # #11410: WITH DUPLICATES lets two records share this key (WRITE then answers 02, not 22)
             after = [w.rstrip(".") for w in e[ak.end() : ak.end() + 80].upper().split()[:2]]
             d["alt_dups"].append(after[:1] == ["DUPLICATES"] or after == ["WITH", "DUPLICATES"])
+        rk = re.search(r"\bRELATIVE\s+KEY\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I)
+        if rk:  # #11410: ORGANIZATION RELATIVE: the item (not in the record) whose value is the slot number
+            d["relative_key"] = [w for w in rk.group(1).upper().rstrip(".").split() if w not in ("OF", "IN")]
         st = re.search(r"\bFILE\s+STATUS\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I)
         if st:
             d["status"] = [w for w in st.group(1).upper().split() if w not in ("OF", "IN")]
@@ -683,6 +686,11 @@ def resolve_estate_options(corpus: str | None, program_name: str, extra_options:
     return list(eff.layers)
 
 
+# #11412: programs entered with a raw LINKAGE image (equivalence `parm` "hex:<hex>"), not a PARM: a z/OS PARM is at
+# most 100 bytes behind its halfword length, so a 732-byte MQTMC2 cannot ride one. An opt-in list keeps every other
+# port's text unchanged (a size test alone moved 45 CBSA/CardDemo ports). MQSACB2 / MQSACB3 are entered with
+# several USING records: the images are joined by `|`, one per record in USING order.
+_RAW_LINKAGE_PROGRAMS = frozenset({"mqsatmc", "mqsacb2", "mqsacb3"})
 _ENTRIES = re.compile(r"^    public (?:void runTask\(CicsTask task\)|int runBatch\(List<Dd> dds, String parm\)|"
                       r"int handleCall\([^)]*\)) \{$", re.M)  # fmt: skip
 
@@ -1980,6 +1988,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         fd = G.FileDef(fc["select"], fc["assign"], fc["organization"], fc["access"], fc["status"],
                        " ".join(fc["record_key"]) if fc["record_key"] else None)  # fmt: skip
         fd.fd = fc["select"]
+        fd.relative_key = fc["relative_key"]
         recs = [r for r in records if r.section == "FILE" and r.fd == fc["select"]]
         if not recs:
             # the FD names the file by its SELECT name: match FD entries
@@ -2073,8 +2082,14 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 + gen.find_by_id(entity, repo) + alternates
                 + (".withSequentialRewrite()" if str(fc["access"]).upper() == "SEQUENTIAL" else "")
                 + (f".withVarying({ksds_bounds[0]}, {ksds_bounds[1]}, {str(fc['access'] == 'SEQUENTIAL').lower()})" if ksds_bounds else ""))  # fmt: skip
+        elif fd.organization == "RELATIVE" and fd.relative_key is not None and fd.access in ("RANDOM", "DYNAMIC"):
+            # #11410: a slot table over the dataset, read and written by the RELATIVE KEY item's value
+            fd.handle = (f"new DetFiles.Relative(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, "
+                         f"{G.jstr(fd.dd)})), {storage}, 0, {reclen})")  # fmt: skip
         else:
-            fd.why = f"ORGANIZATION {fd.organization}"
+            fd.why = f"ORGANIZATION {fd.organization}" + (
+                " ACCESS " + fd.access if fd.organization == "RELATIVE" else ""
+            )
             continue
         file_inits.append(f"        {v} = {fd.handle};")
 
@@ -2248,6 +2263,27 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 f"        {st}.bytes[1] = (byte) parmText.length;",
                 f"        System.arraycopy(parmText, 0, {st}.bytes, 2, Math.min(parmText.length, {st}.bytes.length - 2));",
             ]
+            if program.stem.lower() in _RAW_LINKAGE_PROGRAMS:  # #11412: the record is passed whole
+                copies: list[str] = []
+                for k, name in enumerate(using):
+                    raw_rec = next((x for x in linkage if x.name == name), None)
+                    if raw_rec is None:
+                        continue
+                    bs = f"{_storage_name(roots[id(raw_rec)])}.bytes"
+                    copies += [
+                        f"            if (rawRecs.length > {k}) {{",
+                        f"                byte[] raw{k} = java.util.HexFormat.of().parseHex(rawRecs[{k}]);",
+                        f"                System.arraycopy(raw{k}, 0, {bs}, 0, Math.min(raw{k}.length, {bs}.length));",
+                        "            }",
+                    ]
+                parm_code = [
+                    '        if (parm != null && parm.startsWith("hex:")) {  // raw LINKAGE images (MQTMC2), no length',
+                    '            String[] rawRecs = parm.substring(4).split("[|]");',
+                    *copies,
+                    "        } else {",
+                    *("    " + line for line in parm_code),
+                    "        }",
+                ]
 
     # the CALL entry: the stub's handleCall signature -- a CobolRef<String> the text of a PIC X USING item, a
     # contract DTO (the call forge's type for a group USING item, IBM DBB EPSNBRVL's EPS-NUMBER-VALIDATION) carried

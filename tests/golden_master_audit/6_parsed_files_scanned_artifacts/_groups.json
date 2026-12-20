@@ -4330,10 +4330,10 @@
         "Testing Exposure": "35.5%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1324.9,
+      "Directory Group Magnitude": 1315.76,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "21.4%",
-        "Mixed Snippets": "7.1%",
+        "Macro-Heavy Files": "7.1%",
         "Spiky Guard/Const-Heavy Files": "64.3%",
         "Static: Literature & Documentation": "7.1%"
       },
@@ -8823,10 +8823,10 @@
     "nim/nim_stdlib": {
       "Average Risk Exposures": {
         "API Exposure": "0.14%",
-        "Cognitive Load Exposure": "20.16%",
+        "Cognitive Load Exposure": "20.11%",
         "Commented Logic Exposure": "2.96%",
         "Concurrency Exposure": "21.72%",
-        "Documentation Exposure": "71.65%",
+        "Documentation Exposure": "72.11%",
         "Error & Exception Exposure": "35.34%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "48.39%",
@@ -8836,7 +8836,7 @@
         "Testing Exposure": "37.41%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 5772.94,
+      "Directory Group Magnitude": 5641.04,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "3.2%",
         "Closure-Heavy Files": "3.2%",

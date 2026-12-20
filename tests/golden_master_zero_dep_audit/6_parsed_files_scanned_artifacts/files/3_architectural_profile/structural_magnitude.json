@@ -1592,7 +1592,7 @@
       "elixir/phoenix_framework/controller_pipeline.ex": 104.08,
       "elixir/phoenix_framework/debug.ex": 49.52,
       "elixir/phoenix_framework/digester.ex": 171.1,
-      "elixir/phoenix_framework/digester_compressor.ex": 24.84,
+      "elixir/phoenix_framework/digester_compressor.ex": 15.7,
       "elixir/phoenix_framework/digester_gzip.ex": 6.92,
       "elixir/phoenix_framework/endpoint.ex": 192.24,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 61.94
@@ -3100,7 +3100,7 @@
       "nim/nim_stdlib/asyncnet.nim": 445.18,
       "nim/nim_stdlib/asyncstreams.nim": 65.4,
       "nim/nim_stdlib/base64.nim": 131.88,
-      "nim/nim_stdlib/bitops.nim": 461.42,
+      "nim/nim_stdlib/bitops.nim": 428.12,
       "nim/nim_stdlib/browsers.nim": 18.94,
       "nim/nim_stdlib/cgi.nim": 107.56,
       "nim/nim_stdlib/collections_chains.nim": 31.48,
@@ -3119,8 +3119,8 @@
       "nim/nim_stdlib/collections_tableimpl.nim": 159.98,
       "nim/nim_stdlib/colors.nim": 99.3,
       "nim/nim_stdlib/complex.nim": 196.94,
-      "nim/nim_stdlib/concurrency_atomics.nim": 284.1,
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": 27.16,
+      "nim/nim_stdlib/concurrency_atomics.nim": 188.5,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": 24.16,
       "nim/nim_stdlib/copying.txt": 1.0
     },
     "nix": {

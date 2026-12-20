@@ -104,6 +104,13 @@ public final class QueueManager {
                 } else {
                     throw refused("MQ", "a malformed mq.cfg MODE line");
                 }
+            } else if (w[0].equals("CONNECTED") && w.length == 1) {
+                if (!batchMode) {
+                    throw refused("MQ", "a CONNECTED mq.cfg line outside MODE BATCH");
+                }
+                connected = true;
+                activeHconn = 1;
+                hconnSeq = 1;
             } else if (w[0].equals("Q") && (w.length == 4 || w.length == 5)) {
                 qnames.add(w[1]);
                 // [priority, persistence, stated MAXDEPTH or -1 when the case states none] (W13)

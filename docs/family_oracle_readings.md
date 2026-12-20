@@ -217,7 +217,14 @@ What differs (precision / recall as in the baseline cells):
   crucible has 537 signatures against 1253 functions, 506 of them top-level. The rule counts what the author chose to sign. Rule
   unchanged.
 - **OCaml `func_start` recall 0.512 (fixed, #11125)**: the rule matched a column-0 binding only ("Indented (module-body and local) bindings ... are not units yet"), while the oracle counts a binding at any depth and 236 of its 283 sit directly in a structure. The rule now takes a `let` / `let rec` / `and` binding with a parameter, or bound to `fun` / `function`, at any indentation (the contract counts a nested function). Crucible: n_family 145 -> 259 against 283, recall 0.512 -> 0.908, precision 1.0 -> 0.992; no other cell moved. The remaining 24 misses are not traced; an interface `val` is not a unit.
-- Not traced: Elixir and Zig `func_start` precision (0.92, 0.82), Elixir `class_start` precision (0.836), Erlang
+- **Elixir `class_start` 0.836 and `func_start` 0.916, Kotlin `class_start` 0.883 (fixed, #11122)**: `class_start` and
+  `func_start` are exempt from the default string mask, so a `defmodule` / `def` in a `@moduledoc` / `@doc` heredoc (a
+  usage example; 9 of the Elixir `class_start` surplus, 43 of the `func_start`) and a `class` in a Kotlin raw string (15
+  surplus lines in one retrofit test file, which embeds source) were counted. Both languages now name `outside_literals` for the
+  two rules, as Ruby and Crystal already did (#10123). Crucible: Elixir `class_start` 55 -> 46 against 46 (precision
+  1.0), `func_start` 1058 -> 1015 against 969 (0.955); Kotlin `class_start` 128 -> 113 against 113 (1.0). Kotlin
+  `func_start` did not move (its surplus is bodiless signatures, open above).
+- Not traced: Zig `func_start` precision (0.82), the rest of Elixir `func_start`'s surplus (46), Erlang
   `func_start` recall 0.935, Perl and F# surpluses of one or two percent.
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one
   declaration.
@@ -250,13 +257,16 @@ Same oracle, three more languages from `EXTRA_PARSERS`; the engine rule is never
 | Language | Reading | Cell (precision / recall) |
 |---|---|---|
 | MATLAB | `classdef`. Functions: a `function` block, local functions and class methods included (an abstract method signature in `methods (Abstract)` has no body and is not counted) | class_start 1.0 / 1.0 (one instance in the crucible); func_start 1.0 / 1.0 |
-| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.753 / 1.0 |
+| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.82 / 1.0 (was 0.753, fixed #11125) |
 | Tcl | none (func_start only; Tcl has no type declaration). Functions: `proc` | func_start 0.937 / 1.0 |
 
 What differs:
 
-- **Nim `func_start` 0.753** is an over-count traced to the rule: `languages/nim.py` `func_start` matches the routine head only, so a
-  bodiless `{.magic: "..."}` or `{.importc.}` prototype counts (`bitops.nim`: 104 engine vs 18 parser). It stays an `over-counts` cell.
+- **Nim `func_start` 0.753 (fixed, #11125)** was an engine over-count traced to the rule: `languages/nim.py` `func_start` matched the routine head only, so a
+  bodiless `{.magic: "..."}` or `{.importc.}` prototype counted (`bitops.nim`: 104 engine vs 18 parser). The rule now refuses a head whose pragma
+  (`magic`, `importc`, `importcpp`, `importjs`, `importobjc`, `importwasm`, `dynlib`) closes the declaration, on the head line or run onto the next lines.
+  Crucible: n_family 908 -> 834, oracle 684, precision 0.753 -> 0.82, recall 1.0. Left (not read as bodiless by the rule): a forward declaration
+  with no pragma (`proc f(x: int): int`), which a multi-line head makes ambiguous for a line rule.
   Nim `class_start` 0.943 is also an over-count, not traced in this slice.
 - **Tcl `func_start` 0.937** over-counts, not traced in this slice.
 - **Groovy has no oracle**: the language pack's grammar parses a class or method as a generic `command` node, so no node
@@ -368,6 +378,28 @@ What differs:
   (also 420 against 394 in `cpnanopass.ss`, 28 against 27 in `nanopass_meta-parser.ss`). The surplus comes from the scan pipeline, not the regex; not traced.
 - Groovy has no reading: the pack's `groovy` grammar parses `class A extends B {` as a generic `command`, so no declaration node exists.
 - No engine rule was changed in this slice (no golden moves).
+
+## `class_start` and `func_start`: languages with no cell (#11122)
+
+Every language whose profile has a `class_start` or `func_start` rule is either scored (`tests/family_validity_baseline.json`) or
+listed here with the reason it is not. `tests/tools/test_family_declaration_coverage_11125.py` pins both lists, so a language
+that gets a cell, or loses its rule, fails until its line is removed. The oracle is unmeasured for these; the signal is not
+claimed correct.
+
+| Languages | Family | Why there is no cell |
+|---|---|---|
+| `hcl`, `html`, `css`, `yaml`, `dockerfile` | both | Config or markup: the grammar has no node for a named type or callable. |
+| `assembly`, `agc_assembly` | `func_start` (and `class_start` for `assembly`) | A label is a jump target as often as a callable; no declaration form. |
+| `makefile` | `func_start` | A target is a rule, not a callable. |
+| `groovy` | both | The pack's grammar parses a class or method as a generic `command` node (checked 2026-12-19: no node type names a declaration). |
+| `batch` | `func_start` | The grammar reads every `:label`, even `:eof`, as `function_definition` and cannot see `call :x`, so it cannot separate a subroutine from the labels the rule's call-target filter drops. |
+| `livecode`, `yacc`, `zscript` | both | No grammar in the language pack. |
+| `m4`, `acs`, `clist`, `easytrieve` | `func_start` | No grammar in the language pack. |
+| `embedded_python` | both | A snippet profile reached only inside a host file; scored under the host language. |
+| `lua` | `class_start` | A table bound to a name is a naming habit, not a grammar node (`func_start` is scored). |
+
+The class sweep for #11122's first two checklist lines is finished: every other rule-bearing language has a cell. The remaining
+line, `structural_boundaries`, waits for the owner's ruling in `docs/structural_boundaries_decision.md`.
 
 ## Open owner questions
 

@@ -384,7 +384,7 @@ docs/ex.py	tests/tools/test_doom_speedrun.py
 docs/examples/demo.c/	tests/core_engine
 docs/examples/demo.py	tests/tools/test_doom_speedrun.py
 docs/family_levels.md	tests/tools/test_structural_boundaries_brief_11122.py
-docs/family_oracle_readings.md	tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
+docs/family_oracle_readings.md	tests/tools/test_family_declaration_coverage_11125.py,tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
 docs/family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
 docs/flaky.md	tests/tools/test_gate_controls_docs.py
 docs/func_start_rule_contract.md	gitgalaxy
@@ -499,6 +499,7 @@ docs/language_status/register/Q4.md	tests/cobol_mainframe
 docs/language_status/register/Q5.md	tests/cobol_mainframe
 docs/language_status/register/X17.md	tests/cobol_mainframe
 docs/language_status/register/X18.md	tests/cobol_mainframe
+docs/language_status/register/X47.md	tests/cobol_mainframe
 docs/language_status/register/X54.md	tests/cobol_mainframe
 docs/language_status/register/X55.md	tests/core_engine
 docs/language_status/register/X56.md	gitgalaxy
@@ -602,7 +603,7 @@ estate_intake.md	tests/cobol_mainframe
 estate_journey.md	tests/tools/estate_journey.py,tests/tools/test_estate_journey.py
 evidence.md	tests/tools/bugfix_kit.py,tests/tools/det_mutation.py,tests/tools/test_det_mutation.py
 family_levels.md	tests/tools/test_structural_boundaries_brief_11122.py
-family_oracle_readings.md	tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
+family_oracle_readings.md	tests/tools/test_family_declaration_coverage_11125.py,tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
 family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
 feed.md	tests/tools/blocker_estate_feed.py
 file.md	tests/extraction

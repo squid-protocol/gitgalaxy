@@ -2088,8 +2088,13 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             and fd.access in ("RANDOM", "DYNAMIC", "SEQUENTIAL")
         ):
             # #11410: a slot table over the dataset, read and written by the RELATIVE KEY item's value
+            try:
+                key_digits = gen.resolve(E.Ref(fd.relative_key[0], fd.relative_key[1:])).digits
+            except G.Untranslatable:
+                key_digits = 0
             fd.handle = (f"new DetFiles.Relative(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, "
-                         f"{G.jstr(fd.dd)})), {storage}, 0, {reclen})")  # fmt: skip
+                         f"{G.jstr(fd.dd)})), {storage}, 0, {reclen})"
+                         + (f".withKeyDigits({key_digits})" if key_digits else ""))  # fmt: skip
         else:
             fd.why = f"ORGANIZATION {fd.organization}" + (
                 " ACCESS " + fd.access if fd.organization == "RELATIVE" else ""

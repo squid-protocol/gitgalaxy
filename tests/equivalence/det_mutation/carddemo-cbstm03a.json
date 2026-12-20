@@ -5,7 +5,7 @@
  "case": "carddemo-cbstm03a",
  "entry": {
   "program": "CBSTM03A",
-  "commit": "e25a12861b32899aa3e28392095ebee11bf519a9+uncommitted",
+  "commit": "847e1e1c49b01f82ac64e16577e1c69c66d8f46a+uncommitted",
   "date": "2026-12-20",
   "mode": "fast+one-jvm",
   "seed": 0,
@@ -14,9 +14,9 @@
   "chosen": 3732,
   "coverage": "proven on 14 runs, covering 25/25 paragraphs and 43/46 branches",
   "counts": {
-   "killed": 1492,
-   "timeout": 11,
-   "survived": 1988,
+   "killed": 1497,
+   "timeout": 8,
+   "survived": 1986,
    "stillborn": 241,
    "error": 0,
    "pending": 0
@@ -96,6 +96,7 @@
    "0d44125dfe",
    "0d51de7c27",
    "0d876f0188",
+   "0dc217c6d7",
    "0e0c68b65c",
    "0e34d856ae",
    "0e4f2c7051",
@@ -874,6 +875,7 @@
    "949847fdb9",
    "94c4504ff0",
    "94d126d5fc",
+   "94d7f88fe1",
    "94db0c638c",
    "94e137c552",
    "9539c9ea42",
@@ -7587,6 +7589,22 @@
     "after": "/* f61_TR_CNT = 0L; */"
    },
    {
+    "id": "08fcaf8f70",
+    "op": "DEL",
+    "file": "service/Cbstm03aService.java",
+    "line": 938,
+    "before": "f62_CR_JMP = 0L;",
+    "after": "/* f62_CR_JMP = 0L; */"
+   },
+   {
+    "id": "083d0ce77c",
+    "op": "DEL",
+    "file": "service/Cbstm03aService.java",
+    "line": 939,
+    "before": "f63_TR_JMP = 0L;",
+    "after": "/* f63_TR_JMP = 0L; */"
+   },
+   {
     "id": "bf05a0eea5",
     "op": "LIT",
     "file": "service/Cbstm03aService.java",
@@ -13139,6 +13157,14 @@
     "after": "perform(5, 6);"
    },
    {
+    "id": "71c061d169",
+    "op": "DEL",
+    "file": "service/Cbstm03aService.java",
+    "line": 1331,
+    "before": "f62_CR_JMP = 1L;",
+    "after": "/* f62_CR_JMP = 1L; */"
+   },
+   {
     "id": "7764149110",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
@@ -13299,6 +13325,38 @@
     "after": "return 8;"
    },
    {
+    "id": "e270fd2b68",
+    "op": "DEL",
+    "file": "service/Cbstm03aService.java",
+    "line": 1476,
+    "before": "f62_CR_JMP = 1L;",
+    "after": "/* f62_CR_JMP = 1L; */"
+   },
+   {
+    "id": "7c6ccd91bf",
+    "op": "CON",
+    "file": "service/Cbstm03aService.java",
+    "line": 1477,
+    "before": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 0))) {",
+    "after": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 1))) {"
+   },
+   {
+    "id": "f4d6fcba92",
+    "op": "DEL",
+    "file": "service/Cbstm03aService.java",
+    "line": 1481,
+    "before": "Cobol.move(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f5_TRNX_CARD_NUM, CS);",
+    "after": "/* Cobol.move(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f5_TRNX_CARD_NUM, CS); */"
+   },
+   {
+    "id": "cbed8e6622",
+    "op": "CON",
+    "file": "service/Cbstm03aService.java",
+    "line": 1481,
+    "before": "Cobol.move(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f5_TRNX_CARD_NUM, CS);",
+    "after": "Cobol.move(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3357), f5_TRNX_CARD_NUM, CS);"
+   },
+   {
     "id": "2a3a325778",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
@@ -13313,6 +13371,22 @@
     "line": 1493,
     "before": "f65_WS_TOTAL_AMT = Cobol.packed(f65_WS_TOTAL_AMT.add(t13), 11, 2, true, false, CS);",
     "after": "f65_WS_TOTAL_AMT = Cobol.packed(f65_WS_TOTAL_AMT.add(t13), 11, 3, true, false, CS);"
+   },
+   {
+    "id": "eb679e88b6",
+    "op": "CON",
+    "file": "service/Cbstm03aService.java",
+    "line": 1494,
+    "before": "f63_TR_JMP = Cobol.binary(BigDecimal.valueOf(f63_TR_JMP).add(D1), 4, true, false, CS);",
+    "after": "f63_TR_JMP = Cobol.binary(BigDecimal.valueOf(f63_TR_JMP).add(D1), 5, true, false, CS);"
+   },
+   {
+    "id": "cd388be4e1",
+    "op": "CON",
+    "file": "service/Cbstm03aService.java",
+    "line": 1497,
+    "before": "f62_CR_JMP = Cobol.binary(BigDecimal.valueOf(f62_CR_JMP).add(D1), 4, true, false, CS);",
+    "after": "f62_CR_JMP = Cobol.binary(BigDecimal.valueOf(f62_CR_JMP).add(D1), 5, true, false, CS);"
    },
    {
     "id": "74ec8dfce5",
@@ -15835,14 +15909,6 @@
     "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"X\", CS), Cobol.StringPart.delimited(f126_ST_TRANID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));"
    },
    {
-    "id": "0dc217c6d7",
-    "op": "LIT",
-    "file": "service/Cbstm03aService.java",
-    "line": 2073,
-    "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f126_ST_TRANID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
-    "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f126_ST_TRANID, \"X\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));"
-   },
-   {
     "id": "d7068d2cf3",
     "op": "LIT",
     "file": "service/Cbstm03aService.java",
@@ -15937,14 +16003,6 @@
     "line": 2094,
     "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f128_ST_TRANDT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
     "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"X\", CS), Cobol.StringPart.delimited(f128_ST_TRANDT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));"
-   },
-   {
-    "id": "94d7f88fe1",
-    "op": "LIT",
-    "file": "service/Cbstm03aService.java",
-    "line": 2094,
-    "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f128_ST_TRANDT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
-    "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f128_ST_TRANDT, \"X\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));"
    },
    {
     "id": "172d4d8072",
@@ -16947,6 +17005,22 @@
     "after": "/* fill_Cbstm03bLkM03bArea(d, s, base); */"
    },
    {
+    "id": "92dc949f6b",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 193,
+    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 33, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "b91a82fe43",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 194,
+    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
+   },
+   {
     "id": "058ac17c4f",
     "op": "CON",
     "file": "service/Cbstm03bService.java",
@@ -17169,6 +17243,86 @@
     "line": 276,
     "before": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2));",
     "after": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 3));"
+   },
+   {
+    "id": "9c0bb8de28",
+    "op": "LIT",
+    "file": "service/Cbstm03bService.java",
+    "line": 277,
+    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"XRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "f1c9be378d",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 277,
+    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 1, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "240ef0bc7f",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 277,
+    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 351, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "7c2270bac0",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 277,
+    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 1, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "dc401726ff",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 277,
+    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 33, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "27c50f9db5",
+    "op": "LIT",
+    "file": "service/Cbstm03bService.java",
+    "line": 278,
+    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"YREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "ebb2b1cc00",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 278,
+    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 1, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "035b347770",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 278,
+    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 51, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "3646439ee6",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 278,
+    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 1, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "fec89915ce",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 278,
+    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
    },
    {
     "id": "3890ef6f9a",
@@ -17505,185 +17659,17 @@
     "line": 527,
     "before": "return 14;",
     "after": "return 15;"
-   },
-   {
-    "id": "035b347770",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 278,
-    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
-    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 51, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "083d0ce77c",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 939,
-    "before": "f63_TR_JMP = 0L;",
-    "after": "/* f63_TR_JMP = 0L; */"
-   },
-   {
-    "id": "08fcaf8f70",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 938,
-    "before": "f62_CR_JMP = 0L;",
-    "after": "/* f62_CR_JMP = 0L; */"
-   },
-   {
-    "id": "240ef0bc7f",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 277,
-    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
-    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 351, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "27c50f9db5",
-    "op": "LIT",
-    "file": "service/Cbstm03bService.java",
-    "line": 278,
-    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
-    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"YREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "3646439ee6",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 278,
-    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
-    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 1, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "71c061d169",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 1331,
-    "before": "f62_CR_JMP = 1L;",
-    "after": "/* f62_CR_JMP = 1L; */"
-   },
-   {
-    "id": "7c2270bac0",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 277,
-    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
-    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 1, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "7c6ccd91bf",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 1477,
-    "before": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 0))) {",
-    "after": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 1))) {"
-   },
-   {
-    "id": "92dc949f6b",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 193,
-    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
-    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 33, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "9c0bb8de28",
-    "op": "LIT",
-    "file": "service/Cbstm03bService.java",
-    "line": 277,
-    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
-    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"XRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "b91a82fe43",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 194,
-    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
-    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "cbed8e6622",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 1481,
-    "before": "Cobol.move(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f5_TRNX_CARD_NUM, CS);",
-    "after": "Cobol.move(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3357), f5_TRNX_CARD_NUM, CS);"
-   },
-   {
-    "id": "cd388be4e1",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 1497,
-    "before": "f62_CR_JMP = Cobol.binary(BigDecimal.valueOf(f62_CR_JMP).add(D1), 4, true, false, CS);",
-    "after": "f62_CR_JMP = Cobol.binary(BigDecimal.valueOf(f62_CR_JMP).add(D1), 5, true, false, CS);"
-   },
-   {
-    "id": "dc401726ff",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 277,
-    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
-    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 33, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "e270fd2b68",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 1476,
-    "before": "f62_CR_JMP = 1L;",
-    "after": "/* f62_CR_JMP = 1L; */"
-   },
-   {
-    "id": "eb679e88b6",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 1494,
-    "before": "f63_TR_JMP = Cobol.binary(BigDecimal.valueOf(f63_TR_JMP).add(D1), 4, true, false, CS);",
-    "after": "f63_TR_JMP = Cobol.binary(BigDecimal.valueOf(f63_TR_JMP).add(D1), 5, true, false, CS);"
-   },
-   {
-    "id": "ebb2b1cc00",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 278,
-    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
-    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 1, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "f1c9be378d",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 277,
-    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
-    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 1, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
-   },
-   {
-    "id": "f4d6fcba92",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 1481,
-    "before": "Cobol.move(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f5_TRNX_CARD_NUM, CS);",
-    "after": "/* Cobol.move(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f5_TRNX_CARD_NUM, CS); */"
-   },
-   {
-    "id": "fec89915ce",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 278,
-    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
-    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
    }
   ],
   "inputs": {
    "port": "5df4731f555bf2dc94166a88611144bcdd7c9e10f3c7fd9f505b3544c11f2cd3",
    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
-   "case": "f536fe03965e62a980e0de2067077b5c72befc2fc579dbfc14ce2ed12fd5d7d6",
+   "case": "a0a3e25696491d8ea44f3005d61653c6599742dac078169f704467b24c8e43b7",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "7415cb46b34d190baad400d188ba04246a5694bf7283c03017447f7a28dd2011"
+   "survivors": "4324bd8bf7eaf2d8450b0e10e049218bb5f687e349336c194fbcc2959d99b075"
   },
   "components": {
    "generator": {
@@ -17725,7 +17711,7 @@
   "siblings": {
    "carddemo-cbstm03b": {
     "case": "cbccea63588c315c55ef86fd6abd2a7b48be2640a15ac9eaa67afd12362187bc",
-    "ran": 2026,
+    "ran": 2023,
     "killed": [
      "0800d6e4b0",
      "1041f4adec",
@@ -17748,7 +17734,6 @@
      "938d68812c",
      "9539c9ea42",
      "970bae045f",
-     "9978a7fb6f",
      "9f3fb77461",
      "ab316b51ea",
      "aedd47c9e8",
@@ -17768,14 +17753,6 @@
     ],
     "date": "2026-12-20"
    }
-  },
-  "refreshed": {
-   "from": "2026-12-19",
-   "survivors_rerun": 1969,
-   "fresh": 56,
-   "stale": [
-    "case"
-   ]
   }
  }
 }

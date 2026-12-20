@@ -20,13 +20,13 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 8 | yes |
 | DATA: items and storage | `Field.java`, `Storage.java`, `Lossless.java`, `Figurative.java`, `Hole.java`, `RuleTelemetry.java`, `CobolProfile.java`, `CobolRuntime.java` | 5 | yes |
 | SORT: SORT / MERGE and collating sequences | `Sort.java`, `SortSpec.java` | 7 | yes |
-| FILE: batch files | `batch/DetFiles.java` | 4 | yes |
+| FILE: batch files | `batch/DetFiles.java` | 5 | yes |
 | SYS: standalone SYSOUT and abends | `standalone/CobolAbend.java`, `standalone/Sysout.java` | 2 | yes |
 | MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 2 | yes |
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-216 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 68 ASSUMED; 0 measured on z/OS (#4702).
+217 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 69 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -356,6 +356,7 @@ Each SELECT over its FD record, through CobolFiles.
 | RT-FILE-FILE-STATUS | OPEN / CLOSE / READ / WRITE / REWRITE through CobolFiles, returning the FILE STATUS (the harness's planned statuses apply) | `cobol-lr` File status key | - | F1 (ASSUMED); F2 (MATCHED) | ASSUMED | uncalibrated |
 | RT-FILE-KEYED-READ | A keyed READ / WRITE / REWRITE: the record whose key bytes equal the record area's, found by the repository and verified against the key bytes | `cobol-lr` READ statement: KEY phrase | - | F1 (ASSUMED); F5 (REFUSED (key outside the record)) | ASSUMED | uncalibrated |
 | RT-FILE-RELATIVE | A relative file (ORGANIZATION RELATIVE, RELATIVE KEY): a slot outside 1 to 9999 is a hole, never a guessed status | `cobol-lr` File status key | - | F1 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-FILE-CLOSE-LOCK | CLOSE file WITH LOCK: a later OPEN of that file is status 38 | `cobol-lr` CLOSE statement | - | F1 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-FILE-UNBOUND-FILE | A keyed file with no store bound: OPEN and CLOSE (their statuses) only; a record operation is a hole | none: a record operation the translator could not bind is not modelled | - | - | REFUSED | uncalibrated |
 
 ## SYS: standalone SYSOUT and abends

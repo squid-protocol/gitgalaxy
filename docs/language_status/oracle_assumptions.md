@@ -2136,6 +2136,12 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   AIXARRD, #11410), and its sequential READ NEXT, START (`=`, `>`, `>=`, `NOT LESS`) and DELETE by RELATIVE KEY (AIXARRS,
   #11410); START `<`, a READ by KEY phrase and DELETE on a non-relative file stay refused by name, so RRDLVL still refuses and
   its slice must print expected.txt, 23s included.
+- **CLOSE WITH LOCK and relative-key overflow (AIXAFLK, #11410; ASSUMED, not oracle-calibrated).** IBM: an OPEN of a file
+  closed WITH LOCK is status 38, and a sequential READ of a relative record whose number has more digits than the RELATIVE KEY
+  item holds is status 14 (Enterprise COBOL for z/OS 6.4 Language Reference, File status key). The det runtime answers both
+  (`closeWithLock` on the sequential, relative and indexed handles; `Relative.withKeyDigits`). No AIXAFLK equivalence case
+  exists yet: its fill loop ends only on a failing WRITE and the harness cannot plan a fault on the base run, so neither
+  status has been compared with GnuCOBOL. Status 34 (extent full) stays a planned fault only.
 - **IBM trace (#8700, 2026-11-20; Enterprise COBOL for z/OS 6.4 Language Reference, "File status key" and READ statement, local manual text).**
   IBM: "a value is placed in the specified file status key ... during execution of any request on that file; the value
   indicates the status of that request. The value is placed in the file status key before execution of any EXCEPTION/ERROR

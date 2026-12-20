@@ -1,5 +1,5 @@
 {
- "commit": "737496747",
+ "commit": "410bdf43b",
  "components": {
   "capabilities": {
    "groups": [
@@ -22,7 +22,7 @@
      "have": "statements, numerics, editing, functions, files",
      "name": "Statements and data",
      "note": "",
-     "of": 116,
+     "of": 117,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 216
+    "of": 217
    }
   },
   "cics": {
@@ -449,7 +449,7 @@
      "MATCHED": 4
     },
     "FILE": {
-     "ASSUMED": 3,
+     "ASSUMED": 4,
      "REFUSED": 1
     },
     "FUNC": {
@@ -497,9 +497,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 216,
+   "rules": 217,
    "status": {
-    "ASSUMED": 68,
+    "ASSUMED": 69,
     "DIFFERS": 29,
     "MATCHED": 105,
     "REFUSED": 14
@@ -823,7 +823,7 @@
      "closed": 20,
      "closed_caught": 3886,
      "closed_survived": 2407,
-     "equivalent": 4698,
+     "equivalent": 4706,
      "l5": 20,
      "measured": 42,
      "mutants": 74313,
@@ -962,7 +962,7 @@
     "closed": 43,
     "closed_caught": 8285,
     "closed_survived": 7668,
-    "equivalent": 11598,
+    "equivalent": 11606,
     "l5": 43,
     "measured": 92,
     "mutants": 137838,
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T06:01:18Z",
+  "as_of": "2026-12-20T07:29:03Z",
   "core": {
    "closed": 291,
    "open": 20,

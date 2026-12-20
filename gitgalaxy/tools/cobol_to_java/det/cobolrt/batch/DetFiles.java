@@ -43,6 +43,12 @@ public final class DetFiles {
 
         String rewrite(int length);
 
+        /** START: position the file at the first record whose key (bytes [keyOffset, keyOffset + keyLength) of the
+         *  record area) satisfies `op` ("=", ">" or ">="): READ NEXT continues from there (an indexed file only). */
+        default String start(String op, int keyOffset, int keyLength) {
+            throw new UnsupportedOperationException("START of a file that is not indexed");
+        }
+
         /** A READ of a relative file at the RELATIVE KEY's value (#11410). */
         default String readSlot(int slot) {
             throw new UnsupportedOperationException("a relative READ of a file that is not relative");
@@ -824,6 +830,51 @@ public final class DetFiles {
             atEnd = r.status().equals("10");
             lastReadOk = r.status().startsWith("0");
             return afterRead(r.record(), r.status());
+        }
+
+        /** #11410 (AIXAKSD): START by the primary key or an ALTERNATE RECORD KEY (IBM, START statement; file status 23
+         *  when no record satisfies the condition, 47 when the file is not open INPUT or I-O). The records are taken in
+         *  the key's order, those with an equal alternate key in the order they were added; READ NEXT then goes on
+         *  from the first one the condition accepts. A planned fault answers without moving the position. */
+        @Override
+        public String start(String op, int off, int len) {
+            lastReadOk = false;
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.START);
+                return planned != null ? planned : "47";
+            }
+            boolean declared = off == keyOffset && len == keyLength;
+            for (int[] a : alternates) {
+                declared |= a[0] == off && a[1] == len;
+            }
+            if (!declared) {
+                throw new UnsupportedOperationException("START on a field that is not a key of the file");
+            }
+            byte[] key = ebcdic(Arrays.copyOfRange(rec.bytes, offset + off, offset + off + len));
+            return files.start(dd, () -> {
+                List<byte[]> byKey = new ArrayList<>();
+                for (E e : all.get()) {
+                    byKey.add(Arrays.copyOf(toRecord.apply(e), reclen));
+                }
+                byKey.sort(Comparator.comparing(b -> ebcdic(Arrays.copyOfRange(b, off, off + len)),
+                        Arrays::compareUnsigned));
+                List<byte[]> from = new ArrayList<>();
+                boolean equal = false;
+                for (byte[] b : byKey) {
+                    int c = Arrays.compareUnsigned(ebcdic(Arrays.copyOfRange(b, off, off + len)), key);
+                    equal |= c == 0;
+                    if (c > 0 || (c == 0 && !op.equals(">"))) {
+                        from.add(b);
+                    }
+                }
+                cursor = from.iterator();
+                atEnd = false;
+                return op.equals("=") ? equal : !from.isEmpty();
+            });
+        }
+
+        private byte[] ebcdic(byte[] b) {
+            return new String(b, cs).getBytes(EBCDIC);
         }
 
         @Override

@@ -49,7 +49,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 | CBCUS01C | carddemo-readcust | 91 | E3 | 7 runs / 6 fault | gnucobol-models | 5/5 / 21/22 (net 5/5 / 21/21) | 63/74, open 7 | 0 | - | mutation score stale: harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CBACT03C | carddemo-readxref | 91 | E3 | 7 runs / 6 fault | gnucobol-models | 5/5 / 21/22 (net 5/5 / 21/21) | 69/83, open 8 | 0 | - | mutation score stale: harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CORPT00C | carddemo-report | 383 | E1 | 30 runs / 2 fault | gnucobol-models | 10/10 / 52/59 (net 10/10 / 52/52) | 59/87, open 0 | 0 | - | 1 hole(s) in the port itself (stub or ported_unproven method) |
-| COSGN00C | carddemo-signon | 140 | E3 | 32 runs / 10 fault | gnucobol-models | 6/6 / 17/17 | 67/99, open 5 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bcb4f6f82) |
+| COSGN00C | carddemo-signon | 140 | E3 | 34 runs / 10 fault | gnucobol-models | 6/6 / 17/17 | 67/99, open 5 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bcb4f6f82) |
 | DFSORTST | carddemo-sort-combtran | - | E3 | 3 runs / 2 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |
 | DFSORTST | carddemo-sort-creastmt | - | E3 | 1 runs / 0 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |
 | DFSORTST | carddemo-sort-creastmt-padded | - | E3 | 1 runs / 0 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |

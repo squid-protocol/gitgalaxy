@@ -760,7 +760,61 @@
    ],
    "via": "dto",
    "why": "#11193: every LK-M03B-AREA field filled with non-blank data on an unhandled DD, so the DTO-to-storage move and the copy back are observable"
+  },
+  {
+   "name": "trnx-open-faulted",
+   "args": [
+    "TRNXFILEO                           000{"
+   ],
+   "why": "#11193: the 7th OPEN of TRNXFILE (file_faults plans it to fail, FILE STATUS 35): RC 35. Only a fault planned on this DD name reaches it, so a DD literal changed in the port's file table (the fault-plan key) misses it and returns 00"
+  },
+  {
+   "name": "xref-open-faulted",
+   "args": [
+    "XREFFILEO                           000{"
+   ],
+   "why": "#11193: the 4th OPEN of XREFFILE (file_faults plans it to fail, FILE STATUS 35): RC 35. Only a fault planned on this DD name reaches it, so a DD literal changed in the port's file table (the fault-plan key) misses it and returns 00"
+  },
+  {
+   "name": "cust-open-faulted",
+   "args": [
+    "CUSTFILEO                           000{"
+   ],
+   "why": "#11193: the 4th OPEN of CUSTFILE (file_faults plans it to fail, FILE STATUS 35): RC 35. Only a fault planned on this DD name reaches it, so a DD literal changed in the port's file table (the fault-plan key) misses it and returns 00"
+  },
+  {
+   "name": "acct-open-faulted",
+   "args": [
+    "ACCTFILEO                           000{"
+   ],
+   "why": "#11193: the 4th OPEN of ACCTFILE (file_faults plans it to fail, FILE STATUS 35): RC 35. Only a fault planned on this DD name reaches it, so a DD literal changed in the port's file table (the fault-plan key) misses it and returns 00"
   }
  ],
- "notes": "CardDemo CBSTM03B, the file-I/O subprogram CBSTM03A CALLs (CBSTM03A is not a case: it needs the report writer's files). One request block, LK-M03B-AREA (DD X(8), OPER X(1), RC X(2), KEY X(25), KEY-LN S9(4), FLDT X(1000)); KEY-LN is spelled as the corpus spells a positive zoned number ('{' = +0, 'I' = +9, as in its data files): GnuCOBOL rewrites an unsigned digit it reads as a length to that form in place, which IBM would not; the item is compared whole -- the file status the program returns in RC and the record it READs INTO FLDT. Each file is driven through OPEN, READ (TRNXFILE / XREFFILE, sequential access) or keyed READ (CUSTFILE / ACCTFILE, random access) and CLOSE; the end of file (10, then 46), a missing record (23), and the file-state errors (READ before OPEN 47, a second OPEN 41, CLOSE of a closed file 42) are calls of their own. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here) so its end of file is three READs away; the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. #11193: the calls named dto-* repeat a lifecycle of each file with `via: dto` (no withCallAreas): the port's DTO path (in_/fill_) runs and the DTO's named fields are compared, as a model port's are; every byte of the item is compared by the other calls."
+ "notes": "CardDemo CBSTM03B, the file-I/O subprogram CBSTM03A CALLs (CBSTM03A is not a case: it needs the report writer's files). One request block, LK-M03B-AREA (DD X(8), OPER X(1), RC X(2), KEY X(25), KEY-LN S9(4), FLDT X(1000)); KEY-LN is spelled as the corpus spells a positive zoned number ('{' = +0, 'I' = +9, as in its data files): GnuCOBOL rewrites an unsigned digit it reads as a length to that form in place, which IBM would not; the item is compared whole -- the file status the program returns in RC and the record it READs INTO FLDT. Each file is driven through OPEN, READ (TRNXFILE / XREFFILE, sequential access) or keyed READ (CUSTFILE / ACCTFILE, random access) and CLOSE; the end of file (10, then 46), a missing record (23), and the file-state errors (READ before OPEN 47, a second OPEN 41, CLOSE of a closed file 42) are calls of their own. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here) so its end of file is three READs away; the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. #11193: the calls named dto-* repeat a lifecycle of each file with `via: dto` (no withCallAreas): the port's DTO path (in_/fill_) runs and the DTO's named fields are compared, as a model port's are; every byte of the item is compared by the other calls.",
+ "file_faults": [
+  {
+   "dd": "TRNXFILE",
+   "op": "OPEN",
+   "nth": 7,
+   "status": "35"
+  },
+  {
+   "dd": "XREFFILE",
+   "op": "OPEN",
+   "nth": 4,
+   "status": "35"
+  },
+  {
+   "dd": "CUSTFILE",
+   "op": "OPEN",
+   "nth": 4,
+   "status": "35"
+  },
+  {
+   "dd": "ACCTFILE",
+   "op": "OPEN",
+   "nth": 4,
+   "status": "35"
+  }
+ ]
 }

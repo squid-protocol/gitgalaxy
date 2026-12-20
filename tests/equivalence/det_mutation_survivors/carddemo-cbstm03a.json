@@ -60,6 +60,40 @@
    ]
   },
   {
+   "id": "9c4ebaf8e8",
+   "op": "LIT",
+   "line": 66,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "8da5867921",
+   "op": "LIT",
+   "line": 67,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "43a0ac08be",
    "op": "LIT",
    "line": 68,
@@ -74,6 +108,23 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "873d57fb0d",
+   "op": "LIT",
+   "line": 69,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -94,6 +145,23 @@
    ]
   },
   {
+   "id": "8371894bdd",
+   "op": "LIT",
+   "line": 71,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "21d94e05de",
    "op": "LIT",
    "line": 72,
@@ -111,6 +179,23 @@
    ]
   },
   {
+   "id": "b84ed088f9",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "51816bd196",
    "op": "LIT",
    "line": 73,
@@ -125,6 +210,23 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "b59fdd3bd6",
+   "op": "LIT",
+   "line": 74,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -213,6 +315,23 @@
    ]
   },
   {
+   "id": "95291f426c",
+   "op": "LIT",
+   "line": 84,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of the initial image of LK-M03B-AREA (offsets 0, 300, 600 or 900). The only entry the case uses is handleCall, which copies the caller's whole 1040-byte area over it (or fills it from the DTO) before PERFORM, so the initial byte is never read. The standalone runBatch entry of CBSTM03B is not run by this case.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "c3765b9181",
    "op": "LIT",
    "line": 84,
@@ -227,6 +346,40 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "36a1359282",
+   "op": "LIT",
+   "line": 85,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of the initial image of LK-M03B-AREA (offsets 0, 300, 600 or 900). The only entry the case uses is handleCall, which copies the caller's whole 1040-byte area over it (or fills it from the DTO) before PERFORM, so the initial byte is never read. The standalone runBatch entry of CBSTM03B is not run by this case.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "98f5995187",
+   "op": "LIT",
+   "line": 86,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of the initial image of LK-M03B-AREA (offsets 0, 300, 600 or 900). The only entry the case uses is handleCall, which copies the caller's whole 1040-byte area over it (or fills it from the DTO) before PERFORM, so the initial byte is never read. The standalone runBatch entry of CBSTM03B is not run by this case.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -247,6 +400,23 @@
    ]
   },
   {
+   "id": "c06ea5e8f2",
+   "op": "LIT",
+   "line": 87,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of the initial image of LK-M03B-AREA (offsets 0, 300, 600 or 900). The only entry the case uses is handleCall, which copies the caller's whole 1040-byte area over it (or fills it from the DTO) before PERFORM, so the initial byte is never read. The standalone runBatch entry of CBSTM03B is not run by this case.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "2acc4d64a9",
    "op": "LIT",
    "line": 88,
@@ -261,6 +431,91 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "69dc43aa7b",
+   "op": "LIT",
+   "line": 89,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated base64 chunk puts a backslash in one byte of WS-M03B-FLDT (offsets 260, 560 or 860 of the 1000-byte item). CBSTM03A runs MOVE SPACES TO WS-M03B-FLDT before each of its three CALLs 'CBSTM03B' (the XREF, CUSTFILE and ACCTFILE calls) and reads WS-M03B-FLDT only after a CALL, so the initial-storage byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "60dbc49b1f",
+   "op": "LIT",
+   "line": 90,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated base64 chunk puts a backslash in one byte of WS-M03B-FLDT (offsets 260, 560 or 860 of the 1000-byte item). CBSTM03A runs MOVE SPACES TO WS-M03B-FLDT before each of its three CALLs 'CBSTM03B' (the XREF, CUSTFILE and ACCTFILE calls) and reads WS-M03B-FLDT only after a CALL, so the initial-storage byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "4c2a21a369",
+   "op": "LIT",
+   "line": 91,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated base64 chunk puts a backslash in one byte of WS-M03B-FLDT (offsets 260, 560 or 860 of the 1000-byte item). CBSTM03A runs MOVE SPACES TO WS-M03B-FLDT before each of its three CALLs 'CBSTM03B' (the XREF, CUSTFILE and ACCTFILE calls) and reads WS-M03B-FLDT only after a CALL, so the initial-storage byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "4cd23d761d",
+   "op": "LIT",
+   "line": 99,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxoMz5TdGF0ZW1lbnQgZm9yIEFjY291bnQgTnVtYmVyOiAgICAgICAgICAgICAgICAgICAgIDwvaDM+PHAgc3R5bGU9ImZvbnQtc2l6ZToxNnB4Ij4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxoMz5TdGF0ZW1lbnQgZm9yIEFjY291bnQgTnVtYmVyOiAgICAgICAgICAgICAgICAgICAgIDwvaDM+PHAgc3R5bGU9ImZvbnQtc2l6ZToxNnB4Ij4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes byte 0 of HTML-LINES, the first byte of HTML-FIXED-LN. initialState assigns f141_HTML_FIXED_LN (100 blanks) after the image copy, and every WRITE of the line follows a SET HTML-Lnn TO TRUE, so the byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "1e4c974774",
+   "op": "LIT",
+   "line": 100,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes byte 300 of HTML-LINES, inside HTML-ADDR-LN (bytes 235-334). initialState assigns f149_HTML_ADDR_LN (100 blanks) after the image copy, and the program does MOVE SPACES TO HTML-ADDR-LN before each STRING into it, so the byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -9118,6 +9373,40 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "44dfe1a9f5",
+   "op": "LIT",
+   "line": 687,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "IMAGE_s_TIOT_BLOCK / IMAGE_s_TIOT_ENTRY is the initial storage of a BASED record. p0 runs SET ADDRESS OF TIOT-BLOCK / TIOT-ENTRY (DetMvs.setAddress) before the first read, which aliases the record onto the MVS control-block model, so the image byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "98b14d3d11",
+   "op": "LIT",
+   "line": 689,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "IMAGE_s_TIOT_BLOCK / IMAGE_s_TIOT_ENTRY is the initial storage of a BASED record. p0 runs SET ADDRESS OF TIOT-BLOCK / TIOT-ENTRY (DetMvs.setAddress) before the first read, which aliases the record onto the MVS control-block model, so the image byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {

@@ -1,8 +1,8 @@
 """#11410 Open World L1-L4 (cap L4): the Alternate Index Archipelago's committed det-sweep ledgers hold L3 (every live
 paragraph) and L4 (every net branch outcome: covered, or a reviewed infeasible entry) for every case but AIXAVAR, whose one
 open arm (`3000-ODD-READ` 60:true, a record below the FD minimum: IBM answers 04, GnuCOBOL 00, register F1) waits on the
-oracle. The level carries no det mutation ledger (mainframe-evidence-policy.md rule 2, #11407). AIXAFLK joins when its case
-lands (#11584)."""
+oracle. AIXAFLK joined when its case landed (#11584). The level carries no det mutation ledger
+(mainframe-evidence-policy.md rule 2, #11407)."""
 
 import json
 from pathlib import Path
@@ -13,6 +13,7 @@ AT_L4 = (
     "est-aixa-aixacic",
     "est-aixa-aixaesd",
     "est-aixa-aixaesu",
+    "est-aixa-aixaflk",
     "est-aixa-aixafop",
     "est-aixa-aixaks2",
     "est-aixa-aixaks3",
@@ -59,3 +60,8 @@ def test_the_archipelago_cases_carry_no_det_mutation_ledger():
     mutation = EQ / "det_mutation_survivors"
     stray = sorted(p.name for p in mutation.glob("*aixa*")) if mutation.is_dir() else []
     assert stray == []
+
+
+def test_every_archipelago_case_is_pinned():
+    cases = {p.name for p in EQ.glob("est-aixa-*") if p.is_dir()}
+    assert cases == set(AT_L4) | {HELD}

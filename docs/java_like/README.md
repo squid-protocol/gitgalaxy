@@ -325,6 +325,9 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **BMS screens**: each `dto/screen` view model the service names: mapset, map, and each named field's position, length,
   attributes, OCCURS, JUSTIFY, INITIAL and Java property.
 
-Not yet in it: the implicit end at the last line of a PROCEDURE DIVISION, IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
+- **Implicit program end** (schema 10): an `end` effect marked `implicit` at the last statement of the PROCEDURE DIVISION
+  when control can fall off it (the last statement is not GOBACK, STOP RUN, EXIT PROGRAM or an EXEC CICS RETURN, XCTL or ABEND).
+
+Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
 programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

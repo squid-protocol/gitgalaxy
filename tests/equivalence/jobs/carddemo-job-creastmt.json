@@ -1,7 +1,8 @@
 {
   "kind": "job",
   "job": "CREASTMT",
-  "ibm_stops": {"step": "carddemo-sort-creastmt", "reason": "ICE043A"},
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "ibm_stops": {"step": "carddemo-sort-creastmt", "reason": "ICE043A", "cond_jcl": {"deck": "@corpus/app/jcl/CREASTMT.JCL", "step": "STEP010"}},
   "steps": [
     {"case": "carddemo-sort-creastmt"},
     {"case": "creastmt-step020",

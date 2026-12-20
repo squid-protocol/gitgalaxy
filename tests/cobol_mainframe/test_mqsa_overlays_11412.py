@@ -205,3 +205,56 @@ def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_stays_
     text = (estate / "estate/apps/MQSA/cobol/MQSASET.cbl").read_text()
     assert re.search(rf"WS-SEL-INHIBIT\s+PIC S9\(9\) COMP VALUE {MQIA_DEF_PRIORITY}\.", text)
     assert re.search(r"MOVE 64 TO WS-OO-OPTIONS", text)  # MQOO_SET, not modelled by mqopen either
+
+
+# The other MQSA programs (#11412): each calls a verb or option the MQ model refuses by name (design doc, section 3), so
+# none has a case. Measured holes per program, translated on the overlays plus the estate members the overlays do not
+# replace (a COPY member held by two directories is ambiguous). A verb that leaves the refused set moves a count here.
+BLOCKED = {
+    "MQSACBF": {"MQCB": 2, "MQCTL": 2, "SET TO ENTRY": 1},
+    "MQSACBK": {"MQCB": 2, "MQCTL": 2},
+    "MQSASUB": {"MQSUB": 1},
+    "MQSASRQ": {"MQSUB": 1, "MQSUBRQ": 1},
+    "MQSAMHG": {"MQCRTMH": 1, "MQDLTMH": 1, "MQINQMP": 1},
+    "MQSAPMH": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1},
+    "MQSAPRP": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1, "MQINQMP": 1},
+    "MQSARRS": {"SRRCMIT": 1, "SRRBACK": 1},
+}
+
+
+@pytest.mark.parametrize("prog, verbs", sorted(BLOCKED.items()))
+def test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case(prog, verbs, tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    import shutil
+
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    for c in (estate / "estate/apps/MQSA/copybook").glob("*.cpy"):
+        if not (OVERLAYS / c.name).exists():
+            shutil.copy(c, tmp_path / c.name)
+    res = P.translate(
+        estate / f"estate/apps/MQSA/cobol/{prog}.cbl", [OVERLAYS, tmp_path], "public class S {\n}\n", "pkg"
+    )
+    got: dict[str, int] = {}
+    for h in res.stats["holes"]:
+        m = re.search(r"CALL (?:CALL )?([A-Z]+)|SETENTRY (SET TO ENTRY)", h)
+        key = m.group(1) or m.group(2)
+        got[key] = got.get(key, 0) + 1
+    assert got == verbs
+    assert not (ROOT / "tests/equivalence" / f"est-mqsa-{prog.lower()}").exists()
+
+
+def test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses():
+    """#11412: MQSACNX has no translation hole; what stops it is run time. It sets MQS-CNO-OPTIONS to 2, and the model
+    (ggmq.c MQCONNX) accepts only MQCNO_NONE / MQCNO_STANDARD_BINDING (0): any other option is a refusal. IBM's meaning of
+    2 and the outcome on z/OS are unread here, so no outcome is stated: it waits on an owner ruling."""
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    assert re.search(r"MOVE 2 TO MQS-CNO-OPTIONS", (estate / "estate/apps/MQSA/cobol/MQSACNX.cbl").read_text())
+    c = (ROOT / "tests/equivalence/mq/ggmq.c").read_text()
+    assert re.search(r"be32\(cno \+ 8\) != 0\) refuse\(\"MQCONNX\"", c)
+    assert not (ROOT / "tests/equivalence/est-mqsa-mqsacnx").exists()

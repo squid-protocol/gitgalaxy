@@ -172,3 +172,18 @@ port moves (a size test alone moved 45 CBSA / CardDemo ports, so the list is opt
 estate's names over IBM's MQTMC2 version 2 layout. That a z/OS trigger monitor passes the structure in this form is the IBM-documented shape
 and is ASSUMED, not calibrated. Left on this path: MQSACB2 / MQSACB3 are entered by MQCB with several USING records, which a single raw image
 does not give them.
+
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-20).** Eleven of the estate's 21 programs have a case at L4. The
+other ten each stop on a named refusal; `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes.
+
+| Program | What stops it | Needs |
+|---|---|---|
+| MQSACBF, MQSACBK | MQCB, MQCTL (and, for CBF, `SET ... TO ENTRY`): asynchronous consumption (section 3) | a model, or refused by design |
+| MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
+| MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
+| MQSARRS | `SRRCMIT` / `SRRBACK`: RRS, not modelled (register W11) | a model |
+| MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |
+| MQSASET | selector 6 is not settable (above) | owner ruling o552 |
+
+`test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these
+verbs, so building a model for them is frontier work (policy rule 8: no model on assumptions alone).

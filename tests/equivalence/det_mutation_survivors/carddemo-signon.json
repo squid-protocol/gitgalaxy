@@ -5164,6 +5164,36 @@
    ]
   },
   {
+   "id": "26fb51ea7d",
+   "op": "CON",
+   "line": 210,
+   "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
+   "after": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 81, false);",
+   "verdict": "equivalent",
+   "reason": "WS-MESSAGE width 81 (byte 92 included): MOVE SPACES at 687 and every message MOVE rewrite all 81 bytes before any read; the ERRMSGO move truncates to its 78 bytes and SEND TEXT cuts the text to 80 (substring, then length 80 at 857), so byte 92 never reaches the oracle-visible output. WS-USRSEC-FILE is a Java String, not storage. Same three attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "79ccdfe959",
+   "op": "CON",
+   "line": 210,
+   "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
+   "after": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 13, 80, false);",
+   "verdict": "equivalent",
+   "reason": "WS-MESSAGE moved to offset 13 (bytes 13..92 instead of 12..91): the field is only written (MOVE SPACES at 687, then one message literal per path, each padding all 80 bytes) and read back through the same field (ERRMSGO move 813, SEND TEXT 855), so the shifted window round-trips the same text; byte 92 (the old WS-USRSEC-FILE image slot) is a Java String in the port and never read from storage, and byte 12 is read by nothing. Over-long *I fields and full-COMMAREA XCTL/PF3 inputs, and a null AID, all left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "34df243173",
    "op": "CON",
    "line": 211,
@@ -5173,6 +5203,36 @@
    "reason": "Field declaration unobservable: field_observability: map attribute PGMNAMEA: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c66a3b5dc6",
+   "op": "CON",
+   "line": 211,
+   "before": "private final Field f9_WS_USER_ID = Field.alphanumeric(s_WS_VARIABLES, 109, 8, false);",
+   "after": "private final Field f9_WS_USER_ID = Field.alphanumeric(s_WS_VARIABLES, 109, 9, false);",
+   "verdict": "equivalent",
+   "reason": "WS-USER-ID width 9 takes byte 117, the first byte of WS-USER-PWD: line 795 pads it with a space and line 798 rewrites it with the password before any read; the READ key is truncated to the dataset key length 8 (Store.find copies the first 8 bytes) and the MOVE to CDEMO-USER-ID truncates to 8. So the ninth byte reaches nothing. Over-long USERIDI (9 chars), full-COMMAREA XCTL and null AID left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "c9b8fd55b0",
+   "op": "CON",
+   "line": 213,
+   "before": "private final Field f11_CARDDEMO_COMMAREA = Field.group(s_CARDDEMO_COMMAREA, 0, 160);",
+   "after": "private final Field f11_CARDDEMO_COMMAREA = Field.group(s_CARDDEMO_COMMAREA, 0, 161);",
+   "verdict": "equivalent",
+   "reason": "CARDDEMO-COMMAREA group width 161: the group Field is used at 718, 937 and 947 only for its storage and offset (out_CarddemoCommarea(storage, offset) with the 160 length passed separately), so the field's own width is never consulted; the storage is 160 bytes. Full-COMMAREA XCTL and PF3 inputs left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5188,6 +5248,51 @@
    ]
   },
   {
+   "id": "e93e217eb0",
+   "op": "CON",
+   "line": 214,
+   "before": "private final Field f13_CDEMO_FROM_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 4, false);",
+   "after": "private final Field f13_CDEMO_FROM_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 5, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-FROM-TRANID width 5: the field is written once, at 925, with a MOVE that now also writes a space into byte 4 (the FROM-PROGRAM slot); line 927 rewrites byte 4 with the program name's first byte straight after, and nothing reads FROM-TRANID in between (it is never read). Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "ecb5a683b4",
+   "op": "CON",
+   "line": 215,
+   "before": "private final Field f14_CDEMO_FROM_PROGRAM = Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 8, false);",
+   "after": "private final Field f14_CDEMO_FROM_PROGRAM = Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 9, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-FROM-PROGRAM width 9: written once at 927; the ninth byte is byte 12, which the 8-byte program name's move pads with a space, the value the image already holds there; the byte is read by nothing before the COMMAREA is handed on, and the oracle sees the 160-byte layout identical. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "32e9548ce5",
+   "op": "CON",
+   "line": 216,
+   "before": "private final Field f17_CDEMO_USER_ID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 8, false);",
+   "after": "private final Field f17_CDEMO_USER_ID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 9, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-USER-ID width 9: the extra byte is 32, CDEMO-USER-TYPE, which the CDEMO-USER-ID moves (796, 929) now pad with a space; the image holds a space there, and line 931 rewrites USER-TYPE from SEC-USR-TYPE before the COMMAREA is used (isCdemoUsrtypAdmin at 937 follows it). On the paths that never reach 931 byte 32 is never read. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "86d31a524b",
    "op": "CON",
    "line": 217,
@@ -5197,6 +5302,51 @@
    "reason": "Field declaration unobservable: field_observability: map attribute CURTIMEA: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "00d907821a",
+   "op": "CON",
+   "line": 218,
+   "before": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 0, false, false, false);",
+   "after": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 34, 1, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-PGM-CONTEXT at offset 34 instead of 33: the field is only written (ZEROS, line 933) and never read; bytes 33 and 34 both hold the image's '0' and ZEROS writes '0', so the 160-byte COMMAREA the XCTL carries is byte-identical. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "3a856c8fd6",
+   "op": "CON",
+   "line": 218,
+   "before": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 0, false, false, false);",
+   "after": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 2, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-PGM-CONTEXT width 2: written only by MOVE ZEROS (933), which fills both bytes with '0'; byte 34 already holds '0' in the image and nothing reads the field, so the outgoing COMMAREA is the same bytes. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "715f40f7fd",
+   "op": "CON",
+   "line": 218,
+   "before": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 0, false, false, false);",
+   "after": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 1, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-PGM-CONTEXT scale 1: only written (ZEROS at 933) and never read; the stored digit '0' is the same byte at scale 0 or 1 (zero has no fraction digit to differ), so the COMMAREA bytes are identical. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5236,6 +5386,34 @@
    ]
   },
   {
+   "id": "29f1e4a30f",
+   "op": "CON",
+   "line": 222,
+   "before": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 20, 4, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TRNNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TRNNAMEI is written at map bytes 20..23 instead of 19..22. The byte left unwritten at 19 is the first byte of TRNNAMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of TITLE01L (map offset 23), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE01L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "ff901911d2",
+   "op": "CON",
+   "line": 222,
+   "before": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 5, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TRNNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TRNNAMEI is 5 bytes wide instead of 4, so a 5th byte lands at 23. Nothing else reads that position. The extra byte is the high byte of TITLE01L (map offset 23), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE01L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "207146f7f6",
    "op": "CON",
    "line": 223,
@@ -5269,6 +5447,34 @@
    "reason": "field_observability: map attribute TITLE01A: bytes 25 and 26 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "52daec9193",
+   "op": "CON",
+   "line": 225,
+   "before": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 41, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TITLE01I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE01I is 41 bytes wide instead of 40, so a 41th byte lands at 70. Nothing else reads that position. The extra byte is the high byte of CURDATEL (map offset 70), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURDATEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "da72fcddd8",
+   "op": "CON",
+   "line": 225,
+   "before": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 31, 40, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TITLE01I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE01I is written at map bytes 31..70 instead of 30..69. The byte left unwritten at 30 is the first byte of TITLE01O, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of CURDATEL (map offset 70), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURDATEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5308,6 +5514,34 @@
    ]
   },
   {
+   "id": "597297f58f",
+   "op": "CON",
+   "line": 228,
+   "before": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 78, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of CURDATEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURDATEI is written at map bytes 78..85 instead of 77..84. The byte left unwritten at 77 is the first byte of CURDATEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of PGMNAMEL (map offset 85), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and PGMNAMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "8984906aec",
+   "op": "CON",
+   "line": 228,
+   "before": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of CURDATEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURDATEI is 9 bytes wide instead of 8, so a 9th byte lands at 85. Nothing else reads that position. The extra byte is the high byte of PGMNAMEL (map offset 85), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and PGMNAMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "5c7cf04d10",
    "op": "CON",
    "line": 229,
@@ -5344,6 +5578,34 @@
    ]
   },
   {
+   "id": "d7e5790030",
+   "op": "CON",
+   "line": 231,
+   "before": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of PGMNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): PGMNAMEI is 9 bytes wide instead of 8, so a 9th byte lands at 100. Nothing else reads that position. The extra byte is the high byte of TITLE02L (map offset 100), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE02L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "e409b7ad86",
+   "op": "CON",
+   "line": 231,
+   "before": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 93, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of PGMNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): PGMNAMEI is written at map bytes 93..100 instead of 92..99. The byte left unwritten at 92 is the first byte of PGMNAMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of TITLE02L (map offset 100), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE02L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "395d264f85",
    "op": "CON",
    "line": 232,
@@ -5377,6 +5639,34 @@
    "reason": "field_observability: map attribute TITLE02A: bytes 102 and 103 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ab5c8884aa",
+   "op": "CON",
+   "line": 234,
+   "before": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 41, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TITLE02I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE02I is 41 bytes wide instead of 40, so a 41th byte lands at 147. Nothing else reads that position. The extra byte is the high byte of CURTIMEL (map offset 147), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURTIMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "c844331cf9",
+   "op": "CON",
+   "line": 234,
+   "before": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 108, 40, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TITLE02I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE02I is written at map bytes 108..147 instead of 107..146. The byte left unwritten at 107 is the first byte of TITLE02O, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of CURTIMEL (map offset 147), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURTIMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5428,6 +5718,34 @@
    ]
   },
   {
+   "id": "30b5bb762f",
+   "op": "CON",
+   "line": 237,
+   "before": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 155, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of CURTIMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURTIMEI is written at map bytes 155..163 instead of 154..162. The byte left unwritten at 154 is the first byte of CURTIMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of APPLIDL (map offset 163), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and APPLIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "3f3cc7204c",
+   "op": "CON",
+   "line": 237,
+   "before": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 10, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of CURTIMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURTIMEI is 10 bytes wide instead of 9, so a 10th byte lands at 163. Nothing else reads that position. The extra byte is the high byte of APPLIDL (map offset 163), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and APPLIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "64d55a91ac",
    "op": "CON",
    "line": 238,
@@ -5473,6 +5791,34 @@
    "reason": "Field declaration unobservable: field_observability: map attribute TITLE01H: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9da9722139",
+   "op": "CON",
+   "line": 240,
+   "before": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of APPLIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): APPLIDI is 9 bytes wide instead of 8, so a 9th byte lands at 178. Nothing else reads that position. The extra byte is the high byte of SYSIDL (map offset 178), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and SYSIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "bc8eca4c74",
+   "op": "CON",
+   "line": 240,
+   "before": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 171, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of APPLIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): APPLIDI is written at map bytes 171..178 instead of 170..177. The byte left unwritten at 170 is the first byte of APPLIDO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of SYSIDL (map offset 178), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and SYSIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5524,6 +5870,35 @@
    ]
   },
   {
+   "id": "73b565a9f8",
+   "op": "CON",
+   "line": 243,
+   "before": "private final Field f82_SYSIDI = Field.alphanumeric(s_COSGN0AI, 185, 8, false);",
+   "after": "private final Field f82_SYSIDI = Field.alphanumeric(s_COSGN0AI, 185, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of SYSIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): SYSIDI is 9 bytes wide instead of 8, so a 9th byte lands at 193. Nothing else reads that position. The extra byte is the high byte of USERIDL (map offset 193), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and USERIDL is then rewritten by the receive of USERID or by MOVE -1 TO USERIDL on every path that sends after a receive. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "605a19a023",
+   "op": "CON",
+   "line": 244,
+   "before": "private final Field f83_USERIDL = Field.binary(s_COSGN0AI, 193, 4, 0, true, false);",
+   "after": "private final Field f83_USERIDL = Field.binary(s_COSGN0AI, 193, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "USERIDL scale 1: the length item is written with -1 (cursor) or the stripped length and read only by DetCics.subfields through the scale-aware Cobol.num, so -1.0 still equals -1 and values up to 8 fit four digits; the program itself never reads it. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "a4acd8df34",
    "op": "CON",
    "line": 244,
@@ -5557,6 +5932,21 @@
    "reason": "field_observability: map attribute USERIDA: bytes 195 and 196 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "aec2578479",
+   "op": "CON",
+   "line": 247,
+   "before": "private final Field f89_PASSWDL = Field.binary(s_COSGN0AI, 208, 4, 0, true, false);",
+   "after": "private final Field f89_PASSWDL = Field.binary(s_COSGN0AI, 208, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "PASSWDL scale 1: same as USERIDL: written with -1 or the stripped length (at most 8), read only by DetCics.subfields through Cobol.num, which compares by value, so -1.0 == -1 and the cursor decision is unchanged. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5692,6 +6082,20 @@
    ]
   },
   {
+   "id": "0e2d2b04c1",
+   "op": "CON",
+   "line": 256,
+   "before": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 5, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TRNNAMEO: TRNNAMEO is 5 bytes wide instead of 4: a 5th byte is moved in as a space and read back at 23. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE01L (map offset 23), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "1e134242b2",
    "op": "CON",
    "line": 256,
@@ -5701,6 +6105,20 @@
    "reason": "Field declaration unobservable: field_observability: map attribute SYSIDC: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "83e83094e7",
+   "op": "CON",
+   "line": 256,
+   "before": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 20, 4, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TRNNAMEO: TRNNAMEO is read and written at map bytes 20..23 instead of 19..22. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE01L (map offset 23), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5740,6 +6158,20 @@
    ]
   },
   {
+   "id": "582b51f99f",
+   "op": "CON",
+   "line": 259,
+   "before": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 41, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TITLE01O: TITLE01O is 41 bytes wide instead of 40: a 41th byte is moved in as a space and read back at 70. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURDATEL (map offset 70), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "ae7ac8c702",
    "op": "CON",
    "line": 259,
@@ -5749,6 +6181,20 @@
    "reason": "Field declaration unobservable: field_observability: map attribute USERIDC: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f7c3915d7e",
+   "op": "CON",
+   "line": 259,
+   "before": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 31, 40, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TITLE01O: TITLE01O is read and written at map bytes 31..70 instead of 30..69. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURDATEL (map offset 70), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5800,6 +6246,34 @@
    ]
   },
   {
+   "id": "4d7785f1c7",
+   "op": "CON",
+   "line": 262,
+   "before": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of CURDATEO: CURDATEO is 9 bytes wide instead of 8: a 9th byte is moved in as a space and read back at 85. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of PGMNAMEL (map offset 85), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "cce9810930",
+   "op": "CON",
+   "line": 262,
+   "before": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 78, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of CURDATEO: CURDATEO is read and written at map bytes 78..85 instead of 77..84. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of PGMNAMEL (map offset 85), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "60c228a760",
    "op": "CON",
    "line": 263,
@@ -5833,6 +6307,34 @@
    "reason": "field_observability: map attribute PGMNAMEH: bytes 90 and 91 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "27ad126094",
+   "op": "CON",
+   "line": 265,
+   "before": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of PGMNAMEO: PGMNAMEO is 9 bytes wide instead of 8: a 9th byte is moved in as a space and read back at 100. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE02L (map offset 100), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "300160d97e",
+   "op": "CON",
+   "line": 265,
+   "before": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 93, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of PGMNAMEO: PGMNAMEO is read and written at map bytes 93..100 instead of 92..99. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE02L (map offset 100), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5884,6 +6386,34 @@
    ]
   },
   {
+   "id": "a81ce1f4b6",
+   "op": "CON",
+   "line": 268,
+   "before": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 41, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TITLE02O: TITLE02O is 41 bytes wide instead of 40: a 41th byte is moved in as a space and read back at 147. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURTIMEL (map offset 147), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "eecaf07cb0",
+   "op": "CON",
+   "line": 268,
+   "before": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 108, 40, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TITLE02O: TITLE02O is read and written at map bytes 108..147 instead of 107..146. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURTIMEL (map offset 147), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "f41cc950c3",
    "op": "CON",
    "line": 269,
@@ -5908,6 +6438,34 @@
    ]
   },
   {
+   "id": "7c8f2f223d",
+   "op": "CON",
+   "line": 271,
+   "before": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 155, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of CURTIMEO: CURTIMEO is read and written at map bytes 155..163 instead of 154..162. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of APPLIDL (map offset 163), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "abf898f129",
+   "op": "CON",
+   "line": 271,
+   "before": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 10, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of CURTIMEO: CURTIMEO is 10 bytes wide instead of 9: a 10th byte is moved in as a space and read back at 163. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of APPLIDL (map offset 163), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "e20e001007",
    "op": "CON",
    "line": 272,
@@ -5929,6 +6487,20 @@
    "reason": "field_observability: map attribute APPLIDH: bytes 168 and 169 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4d5842963c",
+   "op": "CON",
+   "line": 274,
+   "before": "private final Field f144_APPLIDO = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f144_APPLIDO = Field.alphanumeric(s_COSGN0AI, 171, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of APPLIDO: APPLIDO is read and written at map bytes 171..178 instead of 170..177. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of SYSIDL (map offset 178), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -6052,6 +6624,21 @@
    ]
   },
   {
+   "id": "f8dac80594",
+   "op": "CON",
+   "line": 287,
+   "before": "private final Field f174_WS_CURDATE_DATA = Field.group(s_WS_DATE_TIME, 0, 16);",
+   "after": "private final Field f174_WS_CURDATE_DATA = Field.group(s_WS_DATE_TIME, 0, 17);",
+   "verdict": "equivalent",
+   "reason": "WS-CURDATE-DATA group width 17: the MOVE of FUNCTION CURRENT-DATE (21 chars) now writes a seventeenth byte, '+', into byte 16, the first byte of WS-CURDATE-MM; the MOVE WS-CURDATE-MONTH TO WS-CURDATE-MM in POPULATE-HEADER-INFO rewrites it before the MM-DD-YY group is moved to CURDATEO. Nothing reads byte 16 in between. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "9c0cf13475",
    "op": "CON",
    "line": 288,
@@ -6061,6 +6648,36 @@
    "reason": "Field declaration unobservable: field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHCLEAR at (3, 1) as without (EIBAID is compared only with DFHENTER, DFHPF3)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b26a502d95",
+   "op": "CON",
+   "line": 288,
+   "before": "private final Field f176_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false);",
+   "after": "private final Field f176_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 5, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "WS-CURDATE-YEAR width 5: the field is read only as WS-CURDATE-YEAR(3:2) (line 889), bytes 2 and 3, which are the same at width 4 or 5; the fifth byte is read by nothing and the writes are by the group move. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "d5536a9e99",
+   "op": "CON",
+   "line": 288,
+   "before": "private final Field f176_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false);",
+   "after": "private final Field f176_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 1, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "WS-CURDATE-YEAR scale 1: read only through the reference modification (3:2), which takes display bytes, the same at scale 0 or 1; the field is never numerically read or written. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -6376,6 +6993,21 @@
    ]
   },
   {
+   "id": "b5cebd526c",
+   "op": "CON",
+   "line": 302,
+   "before": "private final Field f215_SEC_USER_DATA = Field.group(s_SEC_USER_DATA, 0, 80);",
+   "after": "private final Field f215_SEC_USER_DATA = Field.group(s_SEC_USER_DATA, 0, 81);",
+   "verdict": "equivalent",
+   "reason": "SEC-USER-DATA group width 81: written only by DetCics.put at 914, which copies min(record length, field length); the record is 80 bytes, so the 81st byte is never written and the group is never read as a whole. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "4602fe3eda",
    "op": "CON",
    "line": 303,
@@ -6421,6 +7053,21 @@
    "reason": "Field declaration unobservable: field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF7 at (18, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b0df92fa49",
+   "op": "CON",
+   "line": 304,
+   "before": "private final Field f220_SEC_USR_TYPE = Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false);",
+   "after": "private final Field f220_SEC_USR_TYPE = Field.alphanumeric(s_SEC_USER_DATA, 56, 2, false);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-TYPE width 2: read once, by the MOVE to CDEMO-USER-TYPE (931), a one-byte target that truncates to the first byte, which is the same as at width 1. The second byte is a spare byte of the record that nothing else reads. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -7000,6 +7647,51 @@
    ]
   },
   {
+   "id": "1c491a7b40",
+   "op": "CON",
+   "line": 346,
+   "before": "private final Field f337_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f337_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN scale 1: written once by runTask (580) with the COMMAREA length (at most 160, 1600 at scale 1, still within four digits) and read once, == 0 at line 690; zero stays zero at any scale, and a nonzero stays nonzero. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "e035b630ad",
+   "op": "CON",
+   "line": 347,
+   "before": "private final Field f338_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 1, false);",
+   "after": "private final Field f338_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 2, false);",
+   "verdict": "equivalent",
+   "reason": "EIBAID width 2: byte 27 is a space in the EIBLK image and nothing writes it, so the two-byte compare against a one-byte DFHxxx constant pads the constant with a space and is equal exactly when the one-byte compare is. A null-AID scenario and every AID value in the case left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "e505285e5f",
+   "op": "CON",
+   "line": 347,
+   "before": "private final Field f338_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 1, false);",
+   "after": "private final Field f338_EIBAID = Field.alphanumeric(s_DFHEIBLK, 27, 1, false);",
+   "verdict": "equivalent",
+   "reason": "EIBAID at offset 27: the writes (the AID switch, 538-573) and the compares (699, 702) all go through the same shifted byte, and the null-AID case moves DFHNULL's 0x00 in and out of the same byte; bytes 26 and 27 both hold spaces in the EIBLK image, so no read sees the other byte. A null-AID scenario, every AID value in the case, and full-COMMAREA inputs left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "73f82cfa96",
    "op": "CON",
    "line": 349,
@@ -7036,6 +7728,21 @@
    ]
   },
   {
+   "id": "0abdceb76b",
+   "op": "CON",
+   "line": 350,
+   "before": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG-RETURN-CODE width 5: same as the offset mutant: runTask never touches it and only the standalone runProgram path reads it, so no CICS input reaches it. Over-long fields, full-COMMAREA inputs, a null AID and every AID value left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "2509c6fbe6",
    "op": "CON",
    "line": 350,
@@ -7045,6 +7752,21 @@
    "reason": "f361_GG_RETURN_CODE is only read, from s_GG_RETURN_CODE, which nothing writes after its all-zero image: any window inside it reads 0 (zero-image-read)",
    "tried": [
     "zero-image-read"
+   ]
+  },
+  {
+   "id": "d6be97306a",
+   "op": "CON",
+   "line": 350,
+   "before": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG-RETURN-CODE at offset 1: runTask, the CICS entry, neither reads nor writes GG-RETURN-CODE; only runProgram (a standalone entry with a step RETURN-CODE, lines 518 and 659) does, and a CICS transaction has no such step. The field is not reachable from any input to the CICS port. Over-long fields, full-COMMAREA inputs, a null AID and every AID value left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {

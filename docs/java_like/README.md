@@ -255,6 +255,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   indicator items, and the written arguments of a library (`CEE...`) or sibling `CALL`: packed as the operand, unpacked
   right after the call. Measured, translate only: 67 of 370 case ports move. A typed number passed to a library
   `CALL` stays bytes (the library may write non-numeric bytes); CICS `INTO` is a later slice.
+  The `UNSTRING` sending item and `DELIMITED BY` items stay typed too (packed as the operand, never unpacked: they
+  are only read; an item that is also a receiver of the same statement stays bytes), and so does a `PERFORM VARYING`
+  variable (initialised, stepped and tested typed). Not typed yet: a `MOVE` of a typed DISPLAY number to a typed
+  binary item (so `VARYING bin FROM disp` stays bytes).
   A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
   group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
   its own and a typed number in a written group still do.

@@ -2548,6 +2548,23 @@
    ]
   },
   {
+   "id": "d82bfd65f0",
+   "op": "CON",
+   "line": 247,
+   "before": "perform(0, 13);",
+   "after": "perform(0, 14);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B perform(0,13)->(0,14): paragraph 0 ends `return 1` and paragraph 1 throws Goback, so i==13 is never reached at the top level",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "4ba56365a3",
    "op": "LIT",
    "line": 248,
@@ -3926,6 +3943,23 @@
    ]
   },
   {
+   "id": "37710a57c7",
+   "op": "CON",
+   "line": 294,
+   "before": "protected int paragraphCount() { return 14; }",
+   "after": "protected int paragraphCount() { return 15; }",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B paragraphCount 14->15: paragraph 13 is only ever a thru",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "9756d828c3",
    "op": "LIT",
    "line": 295,
@@ -4377,6 +4411,23 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "1023f5497a",
+   "op": "CON",
+   "line": 331,
+   "before": "perform(11, 13);",
+   "after": "perform(11, 14);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B perform(11,13)->(11,14): leaves the outer perform by PerformExit instead of returning to paragraph 0, whose remaining code is `return 1` into the Goback paragraph: same end state",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -5216,6 +5267,23 @@
    ]
   },
   {
+   "id": "75e91373a1",
+   "op": "CON",
+   "line": 388,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B: the paragraph is the thru of its own nested perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "dc49511c1e",
    "op": "LIT",
    "line": 388,
@@ -5837,6 +5905,23 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "000039d027",
+   "op": "CON",
+   "line": 433,
+   "before": "return 8;",
+   "after": "return 9;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B: the paragraph is the thru of its own nested perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -6500,6 +6585,23 @@
    ]
   },
   {
+   "id": "c5513432f7",
+   "op": "CON",
+   "line": 480,
+   "before": "return 11;",
+   "after": "return 12;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B: the paragraph is the thru of its own nested perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "01af48964b",
    "op": "LIT",
    "line": 481,
@@ -7064,6 +7166,23 @@
    ]
   },
   {
+   "id": "09024f0a2a",
+   "op": "CON",
+   "line": 521,
+   "before": "return 13;",
+   "after": "return 14;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B p12 return 13->14: next>=paragraphCount throws Goback, which skips only the no-op paragraph 13 and paragraph 0's `return 1` into the Goback paragraph: same end state",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "cbd70f3c7e",
    "op": "LIT",
    "line": 521,
@@ -7133,6 +7252,23 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "aa190421b9",
+   "op": "CON",
+   "line": 527,
+   "before": "return 14;",
+   "after": "return 15;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B: the paragraph is the thru of its own nested perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -10504,6 +10640,91 @@
     "trnx-star-in-id-and-desc",
     "xref-card-without-transactions",
     "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "1c5342527e",
+   "op": "CON",
+   "line": 960,
+   "before": "perform(0, 25);",
+   "after": "perform(0, 26);",
+   "verdict": "unreachable",
+   "reason": "inside runProgram: the batch step CREASTMT/STEP040 enters through runBatch, never runProgram (same precedent as the CBSTM03B runProgram entries)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "74ba79a510",
+   "op": "DEL",
+   "line": 960,
+   "before": "perform(0, 25);",
+   "after": "/* perform(0, 25); */",
+   "verdict": "unreachable",
+   "reason": "inside runProgram: the batch step CREASTMT/STEP040 enters through runBatch, never runProgram (same precedent as the CBSTM03B runProgram entries)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "9f23c9c7bd",
+   "op": "CON",
+   "line": 960,
+   "before": "perform(0, 25);",
+   "after": "perform(1, 25);",
+   "verdict": "unreachable",
+   "reason": "inside runProgram: the batch step CREASTMT/STEP040 enters through runBatch, never runProgram (same precedent as the CBSTM03B runProgram entries)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "fab988383c",
+   "op": "CON",
+   "line": 981,
+   "before": "perform(0, 25);",
+   "after": "perform(0, 26);",
+   "verdict": "equivalent",
+   "reason": "runBatch perform(0,25)->(0,26): paragraph 25 abends and never returns, and no paragraph returns to i==26, so the wider thru is never reached",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b0762662bf",
+   "op": "CON",
+   "line": 993,
+   "before": "protected int paragraphCount() { return 26; }",
+   "after": "protected int paragraphCount() { return 27; }",
+   "verdict": "equivalent",
+   "reason": "paragraphCount 26->27: next==26 is possible only if paragraph 25 returned, and it abends",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -18883,6 +19104,23 @@
    ]
   },
   {
+   "id": "24d1afd994",
+   "op": "CON",
+   "line": 1288,
+   "before": "if (true) return GOTO | 14;",
+   "after": "if (true) return GOTO | 15;",
+   "verdict": "equivalent",
+   "reason": "paragraph 14 is only `return GOTO | alt14` and alt14 is set to 15 just before it, so the GOTO target is the same",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "228ccffa4a",
    "op": "NEG",
    "line": 1305,
@@ -18960,6 +19198,23 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "85a3dc046f",
+   "op": "CON",
+   "line": 1325,
+   "before": "perform(5, 5);",
+   "after": "perform(5, 6);",
+   "verdict": "harness-gap",
+   "reason": "perform(5,5)->(5,6) runs paragraph 6 (3000-ACCTFILE-GET, an idempotent keyed READ) twice; a fault run compares only the abend, so an extra keyed read cannot be told apart",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -19083,6 +19338,23 @@
    ]
   },
   {
+   "id": "4a13cbd36a",
+   "op": "CON",
+   "line": 1392,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "e45af3c02f",
    "op": "DEL",
    "line": 1404,
@@ -19191,6 +19463,23 @@
    ]
   },
   {
+   "id": "dcc7480ea8",
+   "op": "CON",
+   "line": 1431,
+   "before": "return 6;",
+   "after": "return 7;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "188bfd95c3",
    "op": "DEL",
    "line": 1443,
@@ -19296,6 +19585,23 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "4be75a5167",
+   "op": "CON",
+   "line": 1470,
+   "before": "return 7;",
+   "after": "return 8;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -19758,6 +20064,23 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "7c0e01dbfa",
+   "op": "CON",
+   "line": 1564,
+   "before": "return 8;",
+   "after": "return 9;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -20430,6 +20753,23 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "36e3372504",
+   "op": "CON",
+   "line": 1664,
+   "before": "return 9;",
+   "after": "return 10;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -21354,6 +21694,23 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "5d092104f6",
+   "op": "CON",
+   "line": 1807,
+   "before": "return 11;",
+   "after": "return 12;",
+   "verdict": "equivalent",
+   "reason": "this EXIT paragraph is the thru of its own perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -23247,6 +23604,23 @@
    ]
   },
   {
+   "id": "6bdd32c520",
+   "op": "CON",
+   "line": 2043,
+   "before": "return 13;",
+   "after": "return 14;",
+   "verdict": "equivalent",
+   "reason": "this EXIT paragraph is the thru of its own perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "0bfb127e8c",
    "op": "CON",
    "line": 2054,
@@ -23971,6 +24345,23 @@
    ]
   },
   {
+   "id": "c7f0c3cbfc",
+   "op": "CON",
+   "line": 2134,
+   "before": "return 14;",
+   "after": "return 15;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "5576c130fd",
    "op": "ROR",
    "line": 2138,
@@ -23996,6 +24387,23 @@
     "trnx-max-desc",
     "trnx-neg-amt",
     "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "2bbde67cfd",
+   "op": "CON",
+   "line": 2142,
+   "before": "return 15;",
+   "after": "return 16;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -24127,6 +24535,23 @@
    ]
   },
   {
+   "id": "60b4196d5a",
+   "op": "CON",
+   "line": 2202,
+   "before": "return 16;",
+   "after": "return 17;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "99eee7b0f8",
    "op": "DEL",
    "line": 2212,
@@ -24216,6 +24641,23 @@
     "trnx-max-desc",
     "trnx-neg-amt",
     "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "eba291a0a5",
+   "op": "CON",
+   "line": 2234,
+   "before": "return 17;",
+   "after": "return 18;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -24311,6 +24753,23 @@
    ]
   },
   {
+   "id": "899b55fab2",
+   "op": "CON",
+   "line": 2266,
+   "before": "return 18;",
+   "after": "return 19;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "f30f1a5458",
    "op": "DEL",
    "line": 2276,
@@ -24372,6 +24831,23 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "9b9aac6aaf",
+   "op": "CON",
+   "line": 2296,
+   "before": "return 19;",
+   "after": "return 20;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -24467,6 +24943,40 @@
    ]
   },
   {
+   "id": "669f6236d8",
+   "op": "CON",
+   "line": 2351,
+   "before": "return 20;",
+   "after": "return 21;",
+   "verdict": "equivalent",
+   "reason": "the return is reached only after perform(25,25), paragraph 25 abends and never returns",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "e61d41234a",
+   "op": "CON",
+   "line": 2363,
+   "before": "return 21;",
+   "after": "return 22;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "08ac5591a0",
    "op": "DEL",
    "line": 2373,
@@ -24528,6 +25038,23 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "8d5d617ed2",
+   "op": "CON",
+   "line": 2391,
+   "before": "return 22;",
+   "after": "return 23;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -24595,6 +25122,23 @@
    ]
   },
   {
+   "id": "50a8dac116",
+   "op": "CON",
+   "line": 2419,
+   "before": "return 23;",
+   "after": "return 24;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "203423eeff",
    "op": "DEL",
    "line": 2429,
@@ -24659,6 +25203,23 @@
    ]
   },
   {
+   "id": "be1f9d2c66",
+   "op": "CON",
+   "line": 2447,
+   "before": "return 24;",
+   "after": "return 25;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "4f7b0337bb",
    "op": "DEL",
    "line": 2457,
@@ -24720,6 +25281,40 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "4606d2551d",
+   "op": "CON",
+   "line": 2475,
+   "before": "return 25;",
+   "after": "return 26;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "129d42f5d9",
+   "op": "CON",
+   "line": 2484,
+   "before": "return 26;",
+   "after": "return 27;",
+   "verdict": "equivalent",
+   "reason": "the return is reached only after perform(25,25), paragraph 25 abends and never returns",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   }
  ]

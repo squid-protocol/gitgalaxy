@@ -1938,6 +1938,12 @@
     4,
     4
    ],
+   "est-mqsa-mqsarrs": [
+    1,
+    1,
+    6,
+    6
+   ],
    "est-mqsa-mqsatmc": [
     1,
     1,
@@ -2851,10 +2857,8 @@
     "status": "shown equal, unapproved"
    },
    "carddemo-copaus1c": {
-    "stale": [
-     "generator"
-    ],
-    "status": "stale"
+    "stale": [],
+    "status": "shown equal, unapproved"
    },
    "carddemo-dailyval": {
     "stale": [],
@@ -2953,40 +2957,32 @@
     "status": "shown equal, unapproved"
    },
    "cbsa-inqacc": {
-    "stale": [
-     "generator"
-    ],
-    "status": "stale"
+    "stale": [],
+    "status": "shown equal, unapproved"
    },
    "cbsa-updacc": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgapdb01": {
-    "stale": [
-     "generator"
-    ],
-    "status": "stale"
+    "stale": [],
+    "status": "shown equal, unapproved"
    },
    "genapp-lgapvs01": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgicdb01": {
-    "stale": [
-     "generator"
-    ],
-    "status": "stale"
+    "stale": [],
+    "status": "shown equal, unapproved"
    },
    "genapp-lgstsq": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgupdb01": {
-    "stale": [
-     "generator"
-    ],
-    "status": "stale"
+    "stale": [],
+    "status": "shown equal, unapproved"
    },
    "genapp-lgupvs01": {
     "stale": [],
@@ -2996,10 +2992,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
+   "sha": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
    "translator": {
-    "files": 226,
-    "sha256": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
+    "files": 229,
+    "sha256": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
    }
   },
   "sweeps": {}
@@ -5430,8 +5426,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha d1eaa69110ac6540e630a686f47a12d36b0a29dc",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha d1eaa69110ac6540e630a686f47a12d36b0a29dc",
+   "python tests/tools/cics_census.py survey --baseline --sha 2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -5452,13 +5448,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
+   "sha": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
    "translator": {
-    "files": 226,
-    "sha256": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
+    "files": 229,
+    "sha256": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
    }
   },
-  "translator_commit": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
+  "translator_commit": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5501,6 +5497,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
+  "fingerprint": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
  }
 }

@@ -7782,6 +7782,19 @@
    ]
   },
   {
+   "id": "4b7925d976",
+   "op": "COR",
+   "line": 387,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "store() has one call site, the lookup lambda handed to task.read for USRSEC; CicsTask.read calls fileFault first and returns FILENOTFOUND without calling the lookup whenever undefinedInRegion(USRSEC) is true, so inside store() that term is always false and the name 'USRSEC' has no blank, so || and && agree",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "13f0ce5bdd",
    "op": "LIT",
    "line": 391,
@@ -8395,6 +8408,36 @@
    "reason": "every read of s_DFHBMSCA's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "b8e1cb09a9",
+   "op": "DEL",
+   "line": 485,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "the program names no field of DFHCOMMAREA: its COMMAREA is the CARDDEMO-COMMAREA record, loaded from the DTO by typed()/in_CarddemoCommarea or from the caller's bytes by loadCommarea; the write-back to a caller copies only min(raw.length, bytes loaded) bytes of that storage, so the image's spaces past the loaded bytes (zeros without the copy) never reach any output",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
+   ]
+  },
+  {
+   "id": "ec6d02eaa9",
+   "op": "DEL",
+   "line": 486,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "the only DFHEIBLK fields the Java names are EIBTIME, EIBDATE, EIBTRNID, EIBTASKN, EIBTRMID, EIBCALEN and EIBAID (all stored or moved at entry, after initialState) and EIBRESP / EIBRESP2, which are only stored and never read; the image holds zero bytes at EIBRESP and the unset-AID case compares EIBAID only with DFHENTER and DFHPF3, so a NUL in place of the image's space takes the same OTHER branch",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
    ]
   },
   {
@@ -10117,6 +10160,21 @@
    ]
   },
   {
+   "id": "0989960ce5",
+   "op": "CON",
+   "line": 718,
+   "before": "task.returnTransid(f3_WS_TRANID.strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), BigDecimal.valueOf(160).intValue(), Cobol.commarea(f11_CARDDEMO_COMMAREA, 160).bytes);",
+   "after": "task.returnTransid(f3_WS_TRANID.strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), BigDecimal.valueOf(160).intValue(), Cobol.commarea(f11_CARDDEMO_COMMAREA, 161).bytes);",
+   "verdict": "equivalent",
+   "reason": "the RETURN TRANSID passes LENGTH 160 and returnTransid(..., area) stores areaOf(area, 160), which copies min(160, area.length) bytes, so the 161st byte Cobol.commarea(.., 161) adds is cut off; the event's commarea is the DTO snapshot, which does not use that array",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "b526b7bce7",
    "op": "CON",
    "line": 720,
@@ -10857,6 +10915,19 @@
    ]
   },
   {
+   "id": "518058a5fa",
+   "op": "CON",
+   "line": 857,
+   "before": "if (planned10[0] == 0) task.sendText(text9.substring(0, Math.min(text9.length(), BigDecimal.valueOf(80).intValue())), BigDecimal.valueOf(80).intValue(), \"ERASE\", \"FREEKB\");",
+   "after": "if (planned10[0] == 0) task.sendText(text9.substring(0, Math.min(text9.length(), BigDecimal.valueOf(81).intValue())), BigDecimal.valueOf(80).intValue(), \"ERASE\", \"FREEKB\");",
+   "verdict": "equivalent",
+   "reason": "text9 is Cobol.text of WS-MESSAGE, PIC X(80), always 80 characters, so Math.min(text9.length(), 81) and Math.min(text9.length(), 80) are both 80 and substring(0, 80) is identical",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "4278a2e747",
    "op": "DEL",
    "line": 858,
@@ -11154,6 +11225,21 @@
    ]
   },
   {
+   "id": "0182c5b9ff",
+   "op": "CON",
+   "line": 937,
+   "before": "String xr13 = task.xctl(\"COADM01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 160).bytes);",
+   "after": "String xr13 = task.xctl(\"COADM01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 161).bytes);",
+   "verdict": "harness-gap",
+   "reason": "XCTL COADM01C without LENGTH passes the 160-byte record in IBM; the mutant passes 161 bytes, so the target's EIBCALEN and area differ, but the XCTL event's area is turned into the DTO's fields by java_area (equivalence_cics.py), which drops bytes past the record: the comparison does not see the extra byte",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "61598b104b",
    "op": "DEL",
    "line": 939,
@@ -11246,6 +11332,21 @@
     "admin-xctl-invreq",
     "user-xctl-fails-b",
     "user-xctl-invreq"
+   ]
+  },
+  {
+   "id": "3d6111616a",
+   "op": "CON",
+   "line": 947,
+   "before": "String xr14 = task.xctl(\"COMEN01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 160).bytes);",
+   "after": "String xr14 = task.xctl(\"COMEN01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 161).bytes);",
+   "verdict": "harness-gap",
+   "reason": "XCTL COMEN01C without LENGTH passes the 160-byte record in IBM; the mutant passes 161 bytes, so the target's EIBCALEN and area differ, but the XCTL event's area is turned into the DTO's fields by java_area (equivalence_cics.py), which drops bytes past the record: the comparison does not see the extra byte",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
    ]
   },
   {

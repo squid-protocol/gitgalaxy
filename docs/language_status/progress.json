@@ -1,5 +1,5 @@
 {
- "commit": "ef316a56c",
+ "commit": "d9324228e",
  "components": {
   "capabilities": {
    "groups": [
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T15:12:40Z",
+  "as_of": "2026-12-20T15:45:33Z",
   "core": {
    "closed": 291,
    "open": 23,
@@ -1657,8 +1657,8 @@
   ],
   "sweep": {
    "closed": 130,
-   "open": 11,
-   "total": 141
+   "open": 12,
+   "total": 142
   },
   "title_counts": {
    "cics": {

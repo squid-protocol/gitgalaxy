@@ -6,7 +6,7 @@
    "claim": "0572a6280715e0cf0cb60d72dc48272a97b8d83acd1fae176a0ee0ca2f2bca8e",
    "inputs": {
     "port": "4c31b2e8b293c09948cbf61540a5c917d3ca8731428efa34fc46c74941a5d2fc",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "3dd950e89459f619ea4d7e0f287627367ddb860cd54f80d2931ad3245a5d41f5",
     "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -47,7 +47,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -141,7 +141,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:43:47+00:00"
+   "at": "2026-12-20T12:56:13+00:00"
   },
   "asynccc-crdtchk": {
    "claim": "f9a9bec514073b247d5dde00cffc3918c15ed7677a7285f173f34188b7033870",
@@ -247,7 +247,7 @@
    "claim": "04a3ecef99f15a05d56275099e7d48be17e909ea5114664e5b80348f5d3aae7c",
    "inputs": {
     "port": "aac9ed5d33f6348b21c0fa41d62eca3c001cf1bc13a68a7f8eaf0230408a8c3b",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "2d70f7bec9986aef6d62a83b6542d4c3eeab5df8fa5bd82146b055f160697a58",
     "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -288,7 +288,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -382,7 +382,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:55:10+00:00"
+   "at": "2026-12-20T12:41:14+00:00"
   },
   "asynccc-getaddr": {
    "claim": "b764347a1562b34866525f33607392e98c4c9516322f674b855b90c9d10ce145",
@@ -588,7 +588,7 @@
    "claim": "31006ecd42f5c156fff07e21444c5d05a95b35bf52986259b34c8fa8d2799495",
    "inputs": {
     "port": "a3dde47c35231959b4e4a961736ef481fd6bb6786c500cb7798e23355a89722c",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "33cb95b5605f67828e3459bba5828bac9ce7727b918f7440fc3e7ddd7c1a6860",
     "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -629,7 +629,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -723,7 +723,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:45:14+00:00"
+   "at": "2026-12-20T12:57:26+00:00"
   },
   "asynccc-updcsdb": {
    "claim": "d8d678db84aa1b944d530b22d730c85208c0bc2b2ed6dcda7240c8a57eca7368",
@@ -1130,8 +1130,8 @@
    "claim": "98dbd29f74bd1b48a8b4502890a945cb671c1ad127da8c269eb2653fd5a7e932",
    "inputs": {
     "port": "1930eee5ded99adcf6f0fad50b1b774f556020a2cb4b64eb3d05f3640e17b1fb",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "d5c75def8181e2b20d3ddf617e5c507fb7b76f8fcc9530ae2374f3d80b7d3171",
     "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -1156,7 +1156,7 @@
      "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
      "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/dli/DetDli.java": "bdd9e563547a896adadced978b6afef962405bdcd151c98b64ccd012b9864724",
      "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
      "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
@@ -1177,7 +1177,57 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:55:18+00:00"
+   "at": "2026-12-20T12:56:13+00:00"
+  },
+  "carddemo-cbstm03a": {
+   "claim": "b61373a10b6adc9402d466804bdb4181c47ae972b1f563957a226b26b57e0b68",
+   "inputs": {
+    "port": "5df4731f555bf2dc94166a88611144bcdd7c9e10f3c7fd9f505b3544c11f2cd3",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
+    "case": "a0a3e25696491d8ea44f3005d61653c6599742dac078169f704467b24c8e43b7",
+    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
+    "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
+    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
+    "survivors": "4324bd8bf7eaf2d8450b0e10e049218bb5f687e349336c194fbcc2959d99b075"
+   },
+   "components": {
+    "generator": {
+     "generator:cobolrt/Cobol.java": "836a2c86df3e4e8cb32cc31d750a7639d558a8510e4a6b7c027e11693883f43b",
+     "generator:cobolrt/CobolDataException.java": "182ffa3fa36fe906b28566801e9a7fd7631fb5e8dd282402cd4ea2825c459b91",
+     "generator:cobolrt/CobolProfile.java": "23eb67a406877bf9faa2ef41e391e47a9761c86347f0bbc2d8755d4588624518",
+     "generator:cobolrt/Codec.java": "2a3e22ff504b6f209d8ac047ed24688bd150a0b256ff42cab11d63e32ffc6356",
+     "generator:cobolrt/DetMvs.java": "a0ec173645a0a27376d9cd19e48e17d51510fa49c0f946f48f8cd09bdabc6ca4",
+     "generator:cobolrt/Editing.java": "e3ee0c8b1a9d8c853efeeac164b835b7303855a397a6224bfc8cfb6ff5ca52f1",
+     "generator:cobolrt/Field.java": "a4b12b313ae25789fa34988528c85c91a2d0c80f85555e154070ee9f2725809b",
+     "generator:cobolrt/Figurative.java": "be9444226c7a0e96840cee639b855212ab715c4cc37222519b2f3a14cbbad867",
+     "generator:cobolrt/Funcs.java": "e973873982d606a38046b7da9464fdd25b9d580d3d19bba22afbd7915ae27149",
+     "generator:cobolrt/Hfp.java": "165f59b7dcffcc586e1da9180b760b9803902c810dd646888441465cb0e6a4c3",
+     "generator:cobolrt/Hole.java": "ef69982f0dadcfd31c7396b6dc5ad16712b01cdbde71b007fe90ce14bd116c0f",
+     "generator:cobolrt/Lossless.java": "6b510bebf0c87c1beb6aec682d8bb5039291afdff4ef806dcf56cce7808485f9",
+     "generator:cobolrt/RuleTelemetry.java": "f733e9cb01c8c770c01d7acb574b1e073139abb499e9581b6937836b4236d8de",
+     "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
+     "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
+     "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
+     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
+     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
+     "generator:core": "7b890d82f96b27567ba10153df9f684eb48c165a3ed14a95abdfcdd9cab0a7ac",
+     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
+     "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
+     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
+     "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
+    },
+    "harness": {
+     "harness:core": "5afc5729b30e7cf2fa269f4d65c44702f44f955c669120ff2422f455444648ae"
+    },
+    "oracle": {
+     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+     "oracle:file-io": "e74b2733865b6c48f5ccf8d292c81c28e4827e0229e7383baeb7a3a26327f501",
+     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+    }
+   },
+   "at": "2026-12-20T12:57:28+00:00"
   },
   "carddemo-coacct01": {
    "claim": "2fe15f25bc1f3fd391658c000e0f1ddac6009026976bf7ff06c10512adde9bbc",
@@ -1314,8 +1364,8 @@
    "claim": "a88f97022664e4e97c03f4ffddfbc1ad07c4516f99e5d8eb10da9273c04e2697",
    "inputs": {
     "port": "c74d8a7dc5827763661183f44fe7900e1c7b31e17a226862ebe63f4d4525f6f8",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "1f96377670f603b881680e2deb921646eda8ba322e3088000cc850e6a7e1802b",
     "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -1339,7 +1389,7 @@
      "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
      "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetMq.java": "2f52f54ab55e3f5468ae73ff988faefb53c9bdc33350edd9ebaf510a5c37a3e7",
      "generator:cobolrt/dli/DetDli.java": "bdd9e563547a896adadced978b6afef962405bdcd151c98b64ccd012b9864724",
@@ -1382,7 +1432,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:43:50+00:00"
+   "at": "2026-12-20T12:57:29+00:00"
   },
   "carddemo-dailyval": {
    "claim": "6201af6bc02e7f653e4cba60afb991cc7634b66359fea76ea91c3f68b9dd7b7e",
@@ -1654,13 +1704,13 @@
    "claim": "11988d011d2d113427305108294d857465aa2750b4d089ff95def72b1be58863",
    "inputs": {
     "port": "508a5b3fb2eb24759c48241f8cf8697deb1e144affe235afe5694621c7f33c3d",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "733c04ce3a3569ca6eb20f83418ade28e600b4f3037c271b29568a6a0ca186ff",
     "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
     "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-    "survivors": "78384857bb87b3a99266070292e51f6de2df0151388968d80fdd68814cfab21c"
+    "survivors": "3a404a0b38cb70a98ddbdc5f6b427238eb4266269493735be9a38e9da0d139f2"
    },
    "components": {
     "generator": {
@@ -1698,14 +1748,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:58:48+00:00"
+   "at": "2026-12-20T12:58:29+00:00"
   },
   "carddemo-sort-combtran": {
    "claim": "45a6e43060a6b2330f173b596344a18c734a4270a38f87948ef8395431617364",
    "inputs": {
     "port": "f7e8bf4bbd7dfcaf40d20ec8bfe03a00a6d8a98fea9699d9b62dd1dcd2c5efeb",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "5c9da8ef6f046072464231ff9a8c5879393e0b48bc39c6e1dd8bcb6b9ff1b1bc",
     "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -1729,7 +1779,7 @@
      "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
      "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
      "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
@@ -1748,14 +1798,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:49:36+00:00"
+   "at": "2026-12-20T12:58:29+00:00"
   },
   "carddemo-sort-creastmt": {
    "claim": "64cbfb2be44b625b12994a4a12c319014782b18d9d48a089c517185db255416b",
    "inputs": {
     "port": "be750f94690992f637def49b4367a11302f431b5209840083093890cb104f0b2",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "56b1298de70617e998fc4ebbfb93298cb1a09c9f0ad0833db476c87e83f497b8",
     "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -1779,7 +1829,7 @@
      "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
      "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
      "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
@@ -1798,14 +1848,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:51:52+00:00"
+   "at": "2026-12-20T12:47:39+00:00"
   },
   "carddemo-sort-tranrept": {
    "claim": "86951c6843394a61b1f47681f3cb44eb0de485e7afb1e81d6b12652e8e336a7a",
    "inputs": {
     "port": "6a7315223e5c39a22157ac036152b56b22fdf197c17dd61904b0ec5f0350e07b",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "107f3a4ce60bb132b717d2335fab8ec1289878742a016c296b17a3c765a2558c",
     "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -1829,7 +1879,7 @@
      "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
      "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
      "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
@@ -1848,7 +1898,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:51:52+00:00"
+   "at": "2026-12-20T12:47:40+00:00"
   },
   "carddemo-tranadd": {
    "claim": "445552aa409786c036f3c98e6bb2fe244e50585324cc0a6203341d8cbd15850e",
@@ -2191,8 +2241,8 @@
    "claim": "cc609d1cef7bd52274975762bbd2a370f35571836e4b1be7d928011246011cb4",
    "inputs": {
     "port": "c04fdcc9e5e1bfae7d6827557fc782321ec606fc3bd4c9ddbce2e13149e50532",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "99b0cba3f972bfa923f87a50a4fbda7ca8c9abbe8c92a03055ad3c15aecddc50",
     "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -2232,7 +2282,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -2326,14 +2376,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:58:50+00:00"
+   "at": "2026-12-20T12:58:48+00:00"
   },
   "cbsa-crdtagy1": {
    "claim": "d58710d09837c14020ec0905beef418bda8a570917d20425b7026f2b31bce24c",
    "inputs": {
     "port": "e80de0ecac265e90fe9f716562a28a743d30852e731bdc5e8cb765161c409ac8",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "de59c65a17442aad36b44ba72f82ead39bba05ed80e33ee52f2614cba12c324a",
     "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -2373,7 +2423,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -2467,14 +2517,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:52:51+00:00"
+   "at": "2026-12-20T12:58:48+00:00"
   },
   "cbsa-crdtagy2": {
    "claim": "fbed8c6459e5ff85ad7188416e94d96aabf587d61e4f0bf8f6fc42c0dc3cb1c1",
    "inputs": {
     "port": "9710e7f852dfa29acc2a454cca9d0ff1d15635ac1465cc13b6e8abf16f497963",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "7fa971325cb2f38c155c8138cb322051b0fdc09b0146a1738a26da20436ca824",
     "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -2514,7 +2564,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -2608,14 +2658,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:58:51+00:00"
+   "at": "2026-12-20T12:59:23+00:00"
   },
   "cbsa-crdtagy3": {
    "claim": "187ab116c3cbbad2223a563779f5dc84c4b949d0c8dc5c03f806435f322985d0",
    "inputs": {
     "port": "7e6ebc3bec5918fba9dd0ab0314ef266b0b827a74a1bdb36e6ead2bb9c5648c9",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "a417c07e8ba1be13472e8d30d98f696cfd8a6657c13d23ab67a53729601fae84",
     "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -2655,7 +2705,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -2749,14 +2799,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:51:49+00:00"
+   "at": "2026-12-20T12:49:52+00:00"
   },
   "cbsa-crdtagy4": {
    "claim": "38cae7e1effc1ece0f9d38ca8df8a43a09f2c0540c2ac0947600ac6401248db0",
    "inputs": {
     "port": "cc9bfb837c5793419e2dec6989e2d168d5c9f56397e1440b9fc79b7e4f4e5a6f",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "d1081a8f29069b1891a1e33071c462fcbb11bf746eaaa56c24159a028ca3afc7",
     "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -2796,7 +2846,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -2890,14 +2940,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:52:51+00:00"
+   "at": "2026-12-20T12:58:49+00:00"
   },
   "cbsa-crdtagy5": {
    "claim": "bba62ad63ae517a781220b8adeff5c5f7f04385e5a67556e6aa3f782ed284a6b",
    "inputs": {
     "port": "ce95e69218c41a86caa395a11810acc714ef74c15732c8c357bfac2032a14cdd",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "8f072345a778bbbf625cdde45dd1d9d6b5f54d1679acaa84c2d2564dda8f1aef",
     "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -2937,7 +2987,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -3031,7 +3081,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:51:50+00:00"
+   "at": "2026-12-20T12:58:49+00:00"
   },
   "cbsa-getcompy": {
    "claim": "190be5230f6b9eaba702a9e3d0f817f2f08a0201881a9380f53aadd81ad30277",
@@ -3187,8 +3237,8 @@
    "claim": "e5e8dfd25367e4080720764ba915d343218abc67f25901ed9c033506bd732c9c",
    "inputs": {
     "port": "b1b57e457b3d1913cc4aaf136a70f7ea6ebee8ca9b6a3bf3924243e874c6fede",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "576b51e0926c9f9acc3546b156719dd619cd566366a77cb4e9d9d11aa7f01217",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -3228,7 +3278,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -3322,7 +3372,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:51:50+00:00"
+   "at": "2026-12-20T12:49:52+00:00"
   },
   "cruc-ca-address-commarea-callee": {
    "claim": "38945d2f82898a377e878a4fc96e029589c880ed7e128fdd4da45dcf8dfdce94",
@@ -3378,8 +3428,8 @@
    "claim": "a3681f5d0e8f38ce216d24319c34bae18dbe9b5ec2437d85306dc1d761111bdc",
    "inputs": {
     "port": "fb0bcae209a46a63e19696465291092def87f6e0091cde5e47953d8d03639ec1",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "5784c358c2fd50752a9febee238389d6bdfdbe63c704790d433b8b4e807f5259",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -3419,7 +3469,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -3513,7 +3563,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:53:38+00:00"
+   "at": "2026-12-20T12:58:49+00:00"
   },
   "cruc-ca-address-cwa-callee": {
    "claim": "dd3958a7e65871af63e33988bde55a6c1a9db9e8305089206af4f9d1f914fa7d",
@@ -3569,8 +3619,8 @@
    "claim": "0b852f51bcd703d45469e8f4672df8cbe3182fc72452cb988fcb77b09dbfbeb6",
    "inputs": {
     "port": "ee8cdb56d363f2122bb48418bfc71b9fa738a3a1882f916053fc6a5e68018f44",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "2e369ae80272004875cfdea65c602fa90288687bf75c7bbdf0a0f656ad0bf998",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -3610,7 +3660,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -3704,7 +3754,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:58:52+00:00"
+   "at": "2026-12-20T12:58:50+00:00"
   },
   "cruc-ca-address-eib-commarea-callee": {
    "claim": "2a615bcd55991a171695b335b83e4f061c6f3e1188ac3a95f5fe613e93eba22c",
@@ -3810,8 +3860,8 @@
    "claim": "d6e35f7acf9ff101c53db5816eb05f747e229f23d2c1c1eed50877fcc6a0e1ce",
    "inputs": {
     "port": "8dc0998386e85faee2cd61ed1061e844e68597f421ca9d00d0bd5a9331e35c9b",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "5f5f5672abed29fdcb7f441d469f770ce2148948ce28b618e0274ffd155c634b",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -3851,7 +3901,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -3945,7 +3995,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:51:51+00:00"
+   "at": "2026-12-20T13:00:04+00:00"
   },
   "cruc-ca-bll-cells": {
    "claim": "c2c93406e6329b15df1420731148bbc8252f17738d6ef88c21404cea7444c30d",
@@ -4101,8 +4151,8 @@
    "claim": "08506cb7fd5425581e2449dca376f85e4beb2e7300a4847c018b33f712da2c64",
    "inputs": {
     "port": "e515e1e7982808c0de98ad64aee6452c8270af149eb5679f20e00127af2010bd",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "91ab14fe6c66c7f0b045618d4473f2f10a5b483b03a0ce8cae49bb0089e098d8",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -4142,7 +4192,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -4236,7 +4286,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:58:53+00:00"
+   "at": "2026-12-20T12:58:50+00:00"
   },
   "cruc-ca-channel-containers-callee": {
    "claim": "b076c025e76d3e4a6956f5efb48898b65bb09a9da4e168432954c10597c5f360",
@@ -4542,8 +4592,8 @@
    "claim": "55042c5bb1999d02dab3f81ba573c5519e03b7599b9cce776487da0cbbbf21b2",
    "inputs": {
     "port": "88acf05aec52c400ea1c241c523185a8ed0b4524445e3c4adacedd2b72b1fa5e",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "937c7151b695dae50a6998f6b9ef69cc83d14cf47182bc7f77708fd3998676bf",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -4583,7 +4633,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -4677,7 +4727,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:51:51+00:00"
+   "at": "2026-12-20T12:49:53+00:00"
   },
   "cruc-gt-chld": {
    "claim": "663a27d7f6a53e006802ea61f21f756b0521e0df754577351838c2d8f3248ba5",
@@ -4933,8 +4983,8 @@
    "claim": "e811fc1a5c22728261185ce514e0dcd5b016fefb4506231a3bde620f3243f52d",
    "inputs": {
     "port": "6bbf53f180ea4406fd9abc89dc02731ce1eed2d93ccdf6508ad504dbdc5a2ac9",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "213120398dc733eab014077836319c11a90fefe4abae0d4eda025e4a86f0f096",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -4974,7 +5024,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -5068,7 +5118,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:58:56+00:00"
+   "at": "2026-12-20T12:49:53+00:00"
   },
   "cruc-gt-show": {
    "claim": "f0111bc1f522ccdb16c93d97a11c8866171d5101eaa0cf12e91603e227b3dc6a",
@@ -5124,8 +5174,8 @@
    "claim": "155803a2cfe6bd92a85ef82e9bfccf74ccf6e4f070b29b4582a50660d99ff662",
    "inputs": {
     "port": "d8f6132a7d242f985e43a3dbc96dd8ef816bf530660532676596eda4bfd53f11",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "548abe0b07c88b8472eaea509eb61f760dcbf16f0c91c8104520b0200c4f058a",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -5165,7 +5215,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -5259,7 +5309,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:51:52+00:00"
+   "at": "2026-12-20T12:58:50+00:00"
   },
   "cruc-gt-stxs": {
    "claim": "522cb9268a0156b35037107b5e8c0d03099e1817877ba48aabc7037ecf71ece4",
@@ -5315,8 +5365,8 @@
    "claim": "e153ac8a822fd66aa67af4a323b0a63d5ba5f256710bac0ec8634b14169f7176",
    "inputs": {
     "port": "670ff14082d7658f2fdc2c0b02fdc69fd977ae2f711752cd77ff2cac8979e62a",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "1e514ecb9e07df4b0bd4b22e9ae5a097f89e74ff6a3187d0b4f7c57260b5bb81",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -5356,7 +5406,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -5450,7 +5500,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:53:40+00:00"
+   "at": "2026-12-20T12:58:50+00:00"
   },
   "cruc-gt-unext": {
    "claim": "24b2a6b56733a2b0599e5338aa9c78533db10cfa6af8f98acee1f9273629571f",
@@ -5506,8 +5556,8 @@
    "claim": "e0e9660ad6e0751d7d26412223c8112f5102c9d99789b235ecb40c12401735d1",
    "inputs": {
     "port": "5309ff7b01097720067dc2a22197df4875dfe1fc409f74ea8d8733ebae5d063c",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "59d0fb4ef9fc98217d532bfe41b1cfb3b8971e37750e54fcbd93c4fc344dfd19",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -5547,7 +5597,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -5641,7 +5691,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:58:57+00:00"
+   "at": "2026-12-20T13:00:05+00:00"
   },
   "cruc-gt-web-client": {
    "claim": "5ee161137f1c1b98c7b89a3c07e53ad99c88ba434889c60d0b2ab4a439d9040f",
@@ -5897,8 +5947,8 @@
    "claim": "7e60cb7fbd6c123cfc916bba6dc0afbf996bc0c401071abc98eeb898fcbabff3",
    "inputs": {
     "port": "66da90e1ccd308132c6e0d5e9e93f0438f8155f797e561f099213d6778e99021",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "5a2b1e2fd0cad9b1a152c7d5c1c101e10ed865ff12a9065329ba4ea25392ebe9",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -5938,7 +5988,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -6032,7 +6082,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:58:58+00:00"
+   "at": "2026-12-20T12:49:53+00:00"
   },
   "cruc-hc-abend-link-sub": {
    "claim": "f476232a6ed76f96124bd7cbac44009b275ac44e23bbf4127f32121ee31976e1",
@@ -6838,8 +6888,8 @@
    "claim": "5e5f31a8b9c9b5693842bb4e8bc7b9a405d66b583a05a8ae46a6a83bcd0b86a7",
    "inputs": {
     "port": "2b97f6507a0cce64ed7cb82888e5c5e7d25fe6539703c7809550f52e62607605",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "7a4413f12217b8997ca0c659791440a9d4407984bab65d1e8ddca56225971818",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -6879,7 +6929,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -6973,14 +7023,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:54:22+00:00"
+   "at": "2026-12-20T13:01:18+00:00"
   },
   "cruc-pc-confirm": {
    "claim": "7bb02fe5d95697982c65403fcbc598d4e4ca7d8489afdc71acaf0fbd71950db9",
    "inputs": {
     "port": "ca1ad6e22ba553a40da2f5c6d0184a91d87a334f8ae7da12e97c97ef2eff6f8a",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "4fb43e959620519f4dff0388985f943c0d9411d4a9b72fce4e2095a3eb7f74a2",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -7020,7 +7070,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -7114,7 +7164,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:59:00+00:00"
+   "at": "2026-12-20T12:50:33+00:00"
   },
   "cruc-pc-detl": {
    "claim": "a10e943f93a23d8aaba9106f9182e437fa904098d975aef460416fb956e38395",
@@ -7170,8 +7220,8 @@
    "claim": "8ecb15ad978a7748ba6e9739bb7e35a2f19247a6ef3383a76d3ad6a633cec6ba",
    "inputs": {
     "port": "dd6476518411b975ed4e667ad245b207ba58080c758ae1a1e39bb59ccf0ea2d8",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "b60ebccc13674d345bfdf1d02c8fd91278a6106ee7461267efadfa6ab7a7d36f",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -7211,7 +7261,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -7305,7 +7355,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:54:22+00:00"
+   "at": "2026-12-20T12:50:34+00:00"
   },
   "cruc-pc-immediate-l": {
    "claim": "a7dcc9e6235b74e7abed32e8c5324f47a7deed09a695cadfc87b1388007157f8",
@@ -7411,8 +7461,8 @@
    "claim": "2ef71cdba1e8844a4f9280301867577475ada97543e0ba2a78e7de8e21088bdf",
    "inputs": {
     "port": "05a6e0881e32b31387d7e584c4072c90e5c7033f941524d6831ebc7ed47188a9",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "1d8b109854f9650af5574dadceb268bbf1666a6ba8b5d478093aacb25bdc76ae",
     "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -7452,7 +7502,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -7546,7 +7596,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:53:14+00:00"
+   "at": "2026-12-20T12:50:34+00:00"
   },
   "cruc-pc-return-channel-b": {
    "claim": "300c0ec81bab567df07e68dd721a3d88438ca0fe2c68c94a53ff096a34e0dd5e",
@@ -7752,8 +7802,8 @@
    "claim": "8124dbfb1c93530315b2faad3f450968f26e1377a242facb04d26a5281782051",
    "inputs": {
     "port": "614757dc8b454ea2696af7a50055004ddce2d468704ea7562e53300d30c7a187",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "412db1099b7856d12c227184c0c1b8c8dbe9b78be7647f39ffa006157f216a56",
     "corpus": "c5e4d52071fad96bed24e9ba06f30417340bfc5e998e7c1cd5f2383be73d6ff6",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -7793,7 +7843,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -7887,14 +7937,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:53:14+00:00"
+   "at": "2026-12-20T12:50:35+00:00"
   },
   "genapp-lgapvs01": {
    "claim": "eb84d116a8f8828283b7b739eb934dd6dbaa25d539a0fc205579f31374c748b2",
    "inputs": {
     "port": "88661ae194e593ea89c96b98dc78e96eab831d9f31a543331f9edf81d4f60e91",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "64f0943e1913a306eaedaa9fea3ad601465966ed121c1f3bb7b112b067cda18a",
     "corpus": "c5e4d52071fad96bed24e9ba06f30417340bfc5e998e7c1cd5f2383be73d6ff6",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -7934,7 +7984,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -8028,7 +8078,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:59:01+00:00"
+   "at": "2026-12-20T12:59:24+00:00"
   },
   "genapp-lgastat1": {
    "claim": "b42c88c08e5314684527be5568107fb77440b8fde445bcb4e3bb8a4505c9f095",
@@ -8084,8 +8134,8 @@
    "claim": "545a5195bbe4c25bddf2eb7346dff225bd05d6a938999221f0277cd4c58ce562",
    "inputs": {
     "port": "12454cd2f58ed8ae647d1fb44046638431ab172dd486b5c3097908a2c27d913c",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "b78ad1d8d90066c70a31a991aa0905520c2545a2be873aa2ea523a5b6edf47ec",
     "corpus": "c5e4d52071fad96bed24e9ba06f30417340bfc5e998e7c1cd5f2383be73d6ff6",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -8125,7 +8175,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -8219,7 +8269,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:54:24+00:00"
+   "at": "2026-12-20T12:59:24+00:00"
   },
   "genapp-lgicvs01": {
    "claim": "0482c0181a5f635134f6876b9c15da9d2cd4fcd7d3852fa6c001bcacc5b878f8",
@@ -8425,8 +8475,8 @@
    "claim": "83c73dc64ee22d830170b03a5a3843482a839cedc0e44fc3e4172954f1f961a8",
    "inputs": {
     "port": "6bfa777270aafb79c2e918f1078642d9605972321d49d4fe38baf6f36ed6dd2d",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "e5248dcddd13c42b8425c65a8ea14936637facc86438ca88289e2b2e6e92c75a",
     "corpus": "c5e4d52071fad96bed24e9ba06f30417340bfc5e998e7c1cd5f2383be73d6ff6",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -8466,7 +8516,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -8560,14 +8610,14 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:59:03+00:00"
+   "at": "2026-12-20T13:01:18+00:00"
   },
   "genapp-lgupvs01": {
    "claim": "104f1fb35a141e2826f2f0d5f427b6a142bc0caf11477146243204f0612f6169",
    "inputs": {
     "port": "5c494fa95ed069634b613b78cb4ab012b66580fe2b2a84fee367b67aeaca0da0",
-    "runtime": "662287dce551e128f4822462522ae0de071b3792066fafa66f7531d0efb4e62a",
-    "generator": "064bff0dbabee0f2ba1c575de900397fd16b7c27c090f1e168a5fddc47b30146",
+    "runtime": "20db5f8ed91e6935911f6ae8b06630417b0efafe7db314e1e3d3c82881a88c20",
+    "generator": "af4d435baf99ade0972ef6ab33ee244b2383b148f419930f5435d7437715c264",
     "case": "2588025cead00e15d21183406db08569dde95bbeb8c0110a94481ba85859cc0d",
     "corpus": "c5e4d52071fad96bed24e9ba06f30417340bfc5e998e7c1cd5f2383be73d6ff6",
     "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
@@ -8607,7 +8657,7 @@
      "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
      "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
      "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-     "generator:cobolrt/batch/DetFiles.java": "cef26beb06fec82a44d833e94a1911889b7f45f78cfd9863956a83196ba72b3e",
+     "generator:cobolrt/batch/DetFiles.java": "f733dd3d1461010e2ae9a6727003d9ea3b600467e47e7d053a82a8c702384b9c",
      "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
      "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
      "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
@@ -8701,7 +8751,7 @@
      "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
     }
    },
-   "at": "2026-12-20T09:54:25+00:00"
+   "at": "2026-12-20T12:50:35+00:00"
   },
   "genapp-lgwebst5": {
    "claim": "35868f90fd39e409d769a4a708852ffef73436da90e3db26399b8535a3660ad2",

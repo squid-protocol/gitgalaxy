@@ -3242,7 +3242,7 @@ class Gen:
             return [c, *self.unstring(s, ind)]
         if k == "INSPECT":
             return [c, *self.inspect(s, ind)]
-        if k in ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "START"):
+        if k in ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "START", "DELETE"):
             return [c, *self.io(s, ind)]
         if k == "EXEC":
             words = s.text.split()
@@ -4714,6 +4714,10 @@ class Gen:
     def io(self, s: S.Stmt, ind: str) -> list[str]:
         k = s.kind
         out = []
+        if k in ("DELETE", "START") and self.p.files.get(s.data["file"]) is not None:
+            rel = self.p.files[s.data["file"]]
+            if k == "DELETE" or rel.organization == "RELATIVE":
+                return self.relative_io(s, rel, ind)
         if k in ("OPEN", "CLOSE"):
             for entry in s.data["files"]:
                 mode, name = entry if k == "OPEN" else (None, entry)
@@ -4741,12 +4745,18 @@ class Gen:
                 raise Untranslatable(f"keyed READ of the variable-length file {fd.select}")
             v = jname(fd.select)
             if fd.organization == "RELATIVE":
-                if s.data["next"] or s.data["key"] is not None:
-                    raise Untranslatable(f"READ {fd.select}: NEXT / KEY on a relative file is not modelled")
+                if s.data["key"] is not None:
+                    raise Untranslatable(f"READ {fd.select}: KEY on a relative file is not modelled")
                 st = self.tmpname("st")
-                out.append(
-                    f"{ind}String {st} = {v}.readSlot({self.int_expr(E.Ref(fd.relative_key[0], fd.relative_key[1:]))});"
-                )
+                rk = E.Ref(fd.relative_key[0], fd.relative_key[1:])
+                if (
+                    s.data["next"] or fd.access == "SEQUENTIAL"
+                ):  # #11410: the next occupied slot; the key item gets its number
+                    out.append(f"{ind}String {st} = {v}.readNext();")
+                    out += [f'{ind}if ({st}.startsWith("0")) {{',
+                            f"{ind}    {self.move_text(f'BigDecimal.valueOf({v}.lastSlot())', rk)}", f"{ind}}}"]  # fmt: skip
+                else:
+                    out.append(f"{ind}String {st} = {v}.readSlot({self.int_expr(rk)});")
                 out += self.status(fd, st, ind)
                 out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
                 if s.data["into"] is not None:
@@ -4808,6 +4818,29 @@ class Gen:
         if k == "START":
             raise Untranslatable("START")
         raise Untranslatable(k)
+
+    def relative_io(self, s: S.Stmt, fd: FileDef, ind: str) -> list[str]:
+        """#11410: DELETE and START of a RELATIVE file (IBM, DELETE / START statements; the RELATIVE KEY item names the
+        slot). Any other file's DELETE stays refused as it was."""
+        k = s.kind
+        if fd.organization != "RELATIVE" or fd.handle is None or fd.relative_key is None:
+            raise Untranslatable(
+                f"{k} not modelled" if k == "DELETE" else f"START of the {fd.organization.lower()} file"
+            )
+        v = jname(fd.select)
+        rk = E.Ref(fd.relative_key[0], fd.relative_key[1:])
+        if k == "START":
+            key = s.data["key"]
+            if key is not None and (key.name, list(key.qualifiers)) != (fd.relative_key[0], list(fd.relative_key[1:])):
+                raise Untranslatable(f"START {fd.select}: its key is not the RELATIVE KEY")
+            call = f"{v}.startSlot({jstr(s.data['op'])}, {self.int_expr(rk)})"
+        else:
+            call = f"{v}.deleteSlot({self.int_expr(rk)})"
+        st = self.tmpname("st")
+        out = [f"{ind}String {st} = {call};", *self.status(fd, st, ind)]
+        out += self.unhandled_io(fd, s, st, ind, (), ("21", "22", "23", "24"))
+        out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+        return out + self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
 
     def file_port(self, verb: str, fd: FileDef, lines: list[str], ind: str, after: str = "") -> list[str]:
         """#10906 (proto `ports`): one file verb's lines as a port call (unchanged with the switch off)."""

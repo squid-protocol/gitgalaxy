@@ -48,6 +48,34 @@
    ]
   },
   {
+   "id": "d723806f97",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"ICAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 0 of the COSGN0AI image. That byte sits in the 12-byte TIOA prefix before TRNNAMEL (offset 12); no *I or *O field is declared over it and SEND MAP builds its values from the named *O fields only",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "0be8387853",
+   "op": "LIT",
+   "line": 69,
+   "before": "\"ICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 300 of the COSGN0AI image, inside ERRMSGO (offsets 230-307); MAIN-PARA's first statements MOVE SPACES TO ERRMSGO OF COSGN0AO before anything reads the map, and SEND-SIGNON-SCREEN moves WS-MESSAGE over it again",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "4153256c01",
    "op": "LIT",
    "line": 71,
@@ -81,6 +109,34 @@
    "reason": "image byte(s) [0] of s_CCDA_COMMON_MESSAGES lie in no item the program names (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "95197f0344",
+   "op": "LIT",
+   "line": 77,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 0 of the SEC-USER-DATA image, the first byte of SEC-USR-ID (offsets 0-7); COSGN00C reads only SEC-USR-PWD and SEC-USR-TYPE, and only after READ INTO has filled the record",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "da4c646558",
+   "op": "LIT",
+   "line": 79,
+   "before": "\"ACdfaj1XWGgiJT4sMTIzNDU2Nzg5OiNAQUJDREVGR0hJWy48\"));",
+   "after": "\"XCdfaj1XWGgiJT4sMTIzNDU2Nzg5OiNAQUJDREVGR0hJWy48\"));",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 0 of the DFHAID image, which is DFHNULL; COSGN00C compares EIBAID with DFHENTER and DFHPF3 only and names no other DFHAID constant",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5058,6 +5114,20 @@
    ]
   },
   {
+   "id": "dbeb7334eb",
+   "op": "LIT",
+   "line": 196,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 0 of the DFHBMSCA image; COSGN00C copies DFHBMSCA (line 58) but no statement names one of its attribute-byte constants",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "1747918442",
    "op": "CON",
    "line": 202,
@@ -5094,6 +5164,36 @@
    ]
   },
   {
+   "id": "26fb51ea7d",
+   "op": "CON",
+   "line": 210,
+   "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
+   "after": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 81, false);",
+   "verdict": "equivalent",
+   "reason": "WS-MESSAGE width 81 (byte 92 included): MOVE SPACES at 687 and every message MOVE rewrite all 81 bytes before any read; the ERRMSGO move truncates to its 78 bytes and SEND TEXT cuts the text to 80 (substring, then length 80 at 857), so byte 92 never reaches the oracle-visible output. WS-USRSEC-FILE is a Java String, not storage. Same three attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "79ccdfe959",
+   "op": "CON",
+   "line": 210,
+   "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
+   "after": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 13, 80, false);",
+   "verdict": "equivalent",
+   "reason": "WS-MESSAGE moved to offset 13 (bytes 13..92 instead of 12..91): the field is only written (MOVE SPACES at 687, then one message literal per path, each padding all 80 bytes) and read back through the same field (ERRMSGO move 813, SEND TEXT 855), so the shifted window round-trips the same text; byte 92 (the old WS-USRSEC-FILE image slot) is a Java String in the port and never read from storage, and byte 12 is read by nothing. Over-long *I fields and full-COMMAREA XCTL/PF3 inputs, and a null AID, all left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "34df243173",
    "op": "CON",
    "line": 211,
@@ -5103,6 +5203,36 @@
    "reason": "Field declaration unobservable: field_observability: map attribute PGMNAMEA: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c66a3b5dc6",
+   "op": "CON",
+   "line": 211,
+   "before": "private final Field f9_WS_USER_ID = Field.alphanumeric(s_WS_VARIABLES, 109, 8, false);",
+   "after": "private final Field f9_WS_USER_ID = Field.alphanumeric(s_WS_VARIABLES, 109, 9, false);",
+   "verdict": "equivalent",
+   "reason": "WS-USER-ID width 9 takes byte 117, the first byte of WS-USER-PWD: line 795 pads it with a space and line 798 rewrites it with the password before any read; the READ key is truncated to the dataset key length 8 (Store.find copies the first 8 bytes) and the MOVE to CDEMO-USER-ID truncates to 8. So the ninth byte reaches nothing. Over-long USERIDI (9 chars), full-COMMAREA XCTL and null AID left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "c9b8fd55b0",
+   "op": "CON",
+   "line": 213,
+   "before": "private final Field f11_CARDDEMO_COMMAREA = Field.group(s_CARDDEMO_COMMAREA, 0, 160);",
+   "after": "private final Field f11_CARDDEMO_COMMAREA = Field.group(s_CARDDEMO_COMMAREA, 0, 161);",
+   "verdict": "equivalent",
+   "reason": "CARDDEMO-COMMAREA group width 161: the group Field is used at 718, 937 and 947 only for its storage and offset (out_CarddemoCommarea(storage, offset) with the 160 length passed separately), so the field's own width is never consulted; the storage is 160 bytes. Full-COMMAREA XCTL and PF3 inputs left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5118,6 +5248,51 @@
    ]
   },
   {
+   "id": "e93e217eb0",
+   "op": "CON",
+   "line": 214,
+   "before": "private final Field f13_CDEMO_FROM_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 4, false);",
+   "after": "private final Field f13_CDEMO_FROM_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 5, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-FROM-TRANID width 5: the field is written once, at 925, with a MOVE that now also writes a space into byte 4 (the FROM-PROGRAM slot); line 927 rewrites byte 4 with the program name's first byte straight after, and nothing reads FROM-TRANID in between (it is never read). Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "ecb5a683b4",
+   "op": "CON",
+   "line": 215,
+   "before": "private final Field f14_CDEMO_FROM_PROGRAM = Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 8, false);",
+   "after": "private final Field f14_CDEMO_FROM_PROGRAM = Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 9, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-FROM-PROGRAM width 9: written once at 927; the ninth byte is byte 12, which the 8-byte program name's move pads with a space, the value the image already holds there; the byte is read by nothing before the COMMAREA is handed on, and the oracle sees the 160-byte layout identical. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "32e9548ce5",
+   "op": "CON",
+   "line": 216,
+   "before": "private final Field f17_CDEMO_USER_ID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 8, false);",
+   "after": "private final Field f17_CDEMO_USER_ID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 9, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-USER-ID width 9: the extra byte is 32, CDEMO-USER-TYPE, which the CDEMO-USER-ID moves (796, 929) now pad with a space; the image holds a space there, and line 931 rewrites USER-TYPE from SEC-USR-TYPE before the COMMAREA is used (isCdemoUsrtypAdmin at 937 follows it). On the paths that never reach 931 byte 32 is never read. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "86d31a524b",
    "op": "CON",
    "line": 217,
@@ -5127,6 +5302,51 @@
    "reason": "Field declaration unobservable: field_observability: map attribute CURTIMEA: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "00d907821a",
+   "op": "CON",
+   "line": 218,
+   "before": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 0, false, false, false);",
+   "after": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 34, 1, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-PGM-CONTEXT at offset 34 instead of 33: the field is only written (ZEROS, line 933) and never read; bytes 33 and 34 both hold the image's '0' and ZEROS writes '0', so the 160-byte COMMAREA the XCTL carries is byte-identical. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "3a856c8fd6",
+   "op": "CON",
+   "line": 218,
+   "before": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 0, false, false, false);",
+   "after": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 2, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-PGM-CONTEXT width 2: written only by MOVE ZEROS (933), which fills both bytes with '0'; byte 34 already holds '0' in the image and nothing reads the field, so the outgoing COMMAREA is the same bytes. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "715f40f7fd",
+   "op": "CON",
+   "line": 218,
+   "before": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 0, false, false, false);",
+   "after": "private final Field f19_CDEMO_PGM_CONTEXT = Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 1, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-PGM-CONTEXT scale 1: only written (ZEROS at 933) and never read; the stored digit '0' is the same byte at scale 0 or 1 (zero has no fraction digit to differ), so the COMMAREA bytes are identical. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5166,6 +5386,34 @@
    ]
   },
   {
+   "id": "29f1e4a30f",
+   "op": "CON",
+   "line": 222,
+   "before": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 20, 4, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TRNNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TRNNAMEI is written at map bytes 20..23 instead of 19..22. The byte left unwritten at 19 is the first byte of TRNNAMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of TITLE01L (map offset 23), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE01L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "ff901911d2",
+   "op": "CON",
+   "line": 222,
+   "before": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 5, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TRNNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TRNNAMEI is 5 bytes wide instead of 4, so a 5th byte lands at 23. Nothing else reads that position. The extra byte is the high byte of TITLE01L (map offset 23), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE01L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "207146f7f6",
    "op": "CON",
    "line": 223,
@@ -5199,6 +5447,34 @@
    "reason": "field_observability: map attribute TITLE01A: bytes 25 and 26 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "52daec9193",
+   "op": "CON",
+   "line": 225,
+   "before": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 41, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TITLE01I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE01I is 41 bytes wide instead of 40, so a 41th byte lands at 70. Nothing else reads that position. The extra byte is the high byte of CURDATEL (map offset 70), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURDATEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "da72fcddd8",
+   "op": "CON",
+   "line": 225,
+   "before": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 31, 40, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TITLE01I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE01I is written at map bytes 31..70 instead of 30..69. The byte left unwritten at 30 is the first byte of TITLE01O, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of CURDATEL (map offset 70), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURDATEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5238,6 +5514,34 @@
    ]
   },
   {
+   "id": "597297f58f",
+   "op": "CON",
+   "line": 228,
+   "before": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 78, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of CURDATEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURDATEI is written at map bytes 78..85 instead of 77..84. The byte left unwritten at 77 is the first byte of CURDATEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of PGMNAMEL (map offset 85), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and PGMNAMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "8984906aec",
+   "op": "CON",
+   "line": 228,
+   "before": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of CURDATEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURDATEI is 9 bytes wide instead of 8, so a 9th byte lands at 85. Nothing else reads that position. The extra byte is the high byte of PGMNAMEL (map offset 85), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and PGMNAMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "5c7cf04d10",
    "op": "CON",
    "line": 229,
@@ -5274,6 +5578,34 @@
    ]
   },
   {
+   "id": "d7e5790030",
+   "op": "CON",
+   "line": 231,
+   "before": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of PGMNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): PGMNAMEI is 9 bytes wide instead of 8, so a 9th byte lands at 100. Nothing else reads that position. The extra byte is the high byte of TITLE02L (map offset 100), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE02L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "e409b7ad86",
+   "op": "CON",
+   "line": 231,
+   "before": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 93, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of PGMNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): PGMNAMEI is written at map bytes 93..100 instead of 92..99. The byte left unwritten at 92 is the first byte of PGMNAMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of TITLE02L (map offset 100), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE02L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "395d264f85",
    "op": "CON",
    "line": 232,
@@ -5307,6 +5639,34 @@
    "reason": "field_observability: map attribute TITLE02A: bytes 102 and 103 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ab5c8884aa",
+   "op": "CON",
+   "line": 234,
+   "before": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 41, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TITLE02I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE02I is 41 bytes wide instead of 40, so a 41th byte lands at 147. Nothing else reads that position. The extra byte is the high byte of CURTIMEL (map offset 147), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURTIMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "c844331cf9",
+   "op": "CON",
+   "line": 234,
+   "before": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 108, 40, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TITLE02I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE02I is written at map bytes 108..147 instead of 107..146. The byte left unwritten at 107 is the first byte of TITLE02O, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of CURTIMEL (map offset 147), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURTIMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5358,6 +5718,34 @@
    ]
   },
   {
+   "id": "30b5bb762f",
+   "op": "CON",
+   "line": 237,
+   "before": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 155, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of CURTIMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURTIMEI is written at map bytes 155..163 instead of 154..162. The byte left unwritten at 154 is the first byte of CURTIMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of APPLIDL (map offset 163), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and APPLIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "3f3cc7204c",
+   "op": "CON",
+   "line": 237,
+   "before": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 10, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of CURTIMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURTIMEI is 10 bytes wide instead of 9, so a 10th byte lands at 163. Nothing else reads that position. The extra byte is the high byte of APPLIDL (map offset 163), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and APPLIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "64d55a91ac",
    "op": "CON",
    "line": 238,
@@ -5403,6 +5791,34 @@
    "reason": "Field declaration unobservable: field_observability: map attribute TITLE01H: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9da9722139",
+   "op": "CON",
+   "line": 240,
+   "before": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of APPLIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): APPLIDI is 9 bytes wide instead of 8, so a 9th byte lands at 178. Nothing else reads that position. The extra byte is the high byte of SYSIDL (map offset 178), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and SYSIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "bc8eca4c74",
+   "op": "CON",
+   "line": 240,
+   "before": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 171, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of APPLIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): APPLIDI is written at map bytes 171..178 instead of 170..177. The byte left unwritten at 170 is the first byte of APPLIDO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of SYSIDL (map offset 178), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and SYSIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5454,6 +5870,35 @@
    ]
   },
   {
+   "id": "73b565a9f8",
+   "op": "CON",
+   "line": 243,
+   "before": "private final Field f82_SYSIDI = Field.alphanumeric(s_COSGN0AI, 185, 8, false);",
+   "after": "private final Field f82_SYSIDI = Field.alphanumeric(s_COSGN0AI, 185, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of SYSIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): SYSIDI is 9 bytes wide instead of 8, so a 9th byte lands at 193. Nothing else reads that position. The extra byte is the high byte of USERIDL (map offset 193), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and USERIDL is then rewritten by the receive of USERID or by MOVE -1 TO USERIDL on every path that sends after a receive. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "605a19a023",
+   "op": "CON",
+   "line": 244,
+   "before": "private final Field f83_USERIDL = Field.binary(s_COSGN0AI, 193, 4, 0, true, false);",
+   "after": "private final Field f83_USERIDL = Field.binary(s_COSGN0AI, 193, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "USERIDL scale 1: the length item is written with -1 (cursor) or the stripped length and read only by DetCics.subfields through the scale-aware Cobol.num, so -1.0 still equals -1 and values up to 8 fit four digits; the program itself never reads it. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "a4acd8df34",
    "op": "CON",
    "line": 244,
@@ -5487,6 +5932,21 @@
    "reason": "field_observability: map attribute USERIDA: bytes 195 and 196 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "aec2578479",
+   "op": "CON",
+   "line": 247,
+   "before": "private final Field f89_PASSWDL = Field.binary(s_COSGN0AI, 208, 4, 0, true, false);",
+   "after": "private final Field f89_PASSWDL = Field.binary(s_COSGN0AI, 208, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "PASSWDL scale 1: same as USERIDL: written with -1 or the stripped length (at most 8), read only by DetCics.subfields through Cobol.num, which compares by value, so -1.0 == -1 and the cursor decision is unchanged. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5622,6 +6082,20 @@
    ]
   },
   {
+   "id": "0e2d2b04c1",
+   "op": "CON",
+   "line": 256,
+   "before": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 5, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TRNNAMEO: TRNNAMEO is 5 bytes wide instead of 4: a 5th byte is moved in as a space and read back at 23. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE01L (map offset 23), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "1e134242b2",
    "op": "CON",
    "line": 256,
@@ -5631,6 +6105,20 @@
    "reason": "Field declaration unobservable: field_observability: map attribute SYSIDC: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "83e83094e7",
+   "op": "CON",
+   "line": 256,
+   "before": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 20, 4, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TRNNAMEO: TRNNAMEO is read and written at map bytes 20..23 instead of 19..22. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE01L (map offset 23), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5670,6 +6158,20 @@
    ]
   },
   {
+   "id": "582b51f99f",
+   "op": "CON",
+   "line": 259,
+   "before": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 41, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TITLE01O: TITLE01O is 41 bytes wide instead of 40: a 41th byte is moved in as a space and read back at 70. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURDATEL (map offset 70), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "ae7ac8c702",
    "op": "CON",
    "line": 259,
@@ -5679,6 +6181,20 @@
    "reason": "Field declaration unobservable: field_observability: map attribute USERIDC: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f7c3915d7e",
+   "op": "CON",
+   "line": 259,
+   "before": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 31, 40, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TITLE01O: TITLE01O is read and written at map bytes 31..70 instead of 30..69. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURDATEL (map offset 70), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5730,6 +6246,34 @@
    ]
   },
   {
+   "id": "4d7785f1c7",
+   "op": "CON",
+   "line": 262,
+   "before": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of CURDATEO: CURDATEO is 9 bytes wide instead of 8: a 9th byte is moved in as a space and read back at 85. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of PGMNAMEL (map offset 85), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "cce9810930",
+   "op": "CON",
+   "line": 262,
+   "before": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 78, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of CURDATEO: CURDATEO is read and written at map bytes 78..85 instead of 77..84. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of PGMNAMEL (map offset 85), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "60c228a760",
    "op": "CON",
    "line": 263,
@@ -5763,6 +6307,34 @@
    "reason": "field_observability: map attribute PGMNAMEH: bytes 90 and 91 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "27ad126094",
+   "op": "CON",
+   "line": 265,
+   "before": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of PGMNAMEO: PGMNAMEO is 9 bytes wide instead of 8: a 9th byte is moved in as a space and read back at 100. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE02L (map offset 100), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "300160d97e",
+   "op": "CON",
+   "line": 265,
+   "before": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 93, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of PGMNAMEO: PGMNAMEO is read and written at map bytes 93..100 instead of 92..99. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE02L (map offset 100), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5814,6 +6386,34 @@
    ]
   },
   {
+   "id": "a81ce1f4b6",
+   "op": "CON",
+   "line": 268,
+   "before": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 41, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of TITLE02O: TITLE02O is 41 bytes wide instead of 40: a 41th byte is moved in as a space and read back at 147. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURTIMEL (map offset 147), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "eecaf07cb0",
+   "op": "CON",
+   "line": 268,
+   "before": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 108, 40, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of TITLE02O: TITLE02O is read and written at map bytes 108..147 instead of 107..146. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURTIMEL (map offset 147), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "f41cc950c3",
    "op": "CON",
    "line": 269,
@@ -5838,6 +6438,34 @@
    ]
   },
   {
+   "id": "7c8f2f223d",
+   "op": "CON",
+   "line": 271,
+   "before": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 155, 9, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of CURTIMEO: CURTIMEO is read and written at map bytes 155..163 instead of 154..162. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of APPLIDL (map offset 163), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "abf898f129",
+   "op": "CON",
+   "line": 271,
+   "before": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 10, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, width+1 of CURTIMEO: CURTIMEO is 10 bytes wide instead of 9: a 10th byte is moved in as a space and read back at 163. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of APPLIDL (map offset 163), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "e20e001007",
    "op": "CON",
    "line": 272,
@@ -5859,6 +6487,20 @@
    "reason": "field_observability: map attribute APPLIDH: bytes 168 and 169 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4d5842963c",
+   "op": "CON",
+   "line": 274,
+   "before": "private final Field f144_APPLIDO = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f144_APPLIDO = Field.alphanumeric(s_COSGN0AI, 171, 8, false);",
+   "verdict": "equivalent",
+   "reason": "Map geometry, offset+1 of APPLIDO: APPLIDO is read and written at map bytes 171..178 instead of 170..177. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of SYSIDL (map offset 178), read only for -1, which a header text byte cannot make.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5982,6 +6624,21 @@
    ]
   },
   {
+   "id": "f8dac80594",
+   "op": "CON",
+   "line": 287,
+   "before": "private final Field f174_WS_CURDATE_DATA = Field.group(s_WS_DATE_TIME, 0, 16);",
+   "after": "private final Field f174_WS_CURDATE_DATA = Field.group(s_WS_DATE_TIME, 0, 17);",
+   "verdict": "equivalent",
+   "reason": "WS-CURDATE-DATA group width 17: the MOVE of FUNCTION CURRENT-DATE (21 chars) now writes a seventeenth byte, '+', into byte 16, the first byte of WS-CURDATE-MM; the MOVE WS-CURDATE-MONTH TO WS-CURDATE-MM in POPULATE-HEADER-INFO rewrites it before the MM-DD-YY group is moved to CURDATEO. Nothing reads byte 16 in between. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "9c0cf13475",
    "op": "CON",
    "line": 288,
@@ -5991,6 +6648,36 @@
    "reason": "Field declaration unobservable: field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHCLEAR at (3, 1) as without (EIBAID is compared only with DFHENTER, DFHPF3)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b26a502d95",
+   "op": "CON",
+   "line": 288,
+   "before": "private final Field f176_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false);",
+   "after": "private final Field f176_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 5, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "WS-CURDATE-YEAR width 5: the field is read only as WS-CURDATE-YEAR(3:2) (line 889), bytes 2 and 3, which are the same at width 4 or 5; the fifth byte is read by nothing and the writes are by the group move. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "d5536a9e99",
+   "op": "CON",
+   "line": 288,
+   "before": "private final Field f176_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false);",
+   "after": "private final Field f176_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 1, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "WS-CURDATE-YEAR scale 1: read only through the reference modification (3:2), which takes display bytes, the same at scale 0 or 1; the field is never numerically read or written. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -6306,6 +6993,21 @@
    ]
   },
   {
+   "id": "b5cebd526c",
+   "op": "CON",
+   "line": 302,
+   "before": "private final Field f215_SEC_USER_DATA = Field.group(s_SEC_USER_DATA, 0, 80);",
+   "after": "private final Field f215_SEC_USER_DATA = Field.group(s_SEC_USER_DATA, 0, 81);",
+   "verdict": "equivalent",
+   "reason": "SEC-USER-DATA group width 81: written only by DetCics.put at 914, which copies min(record length, field length); the record is 80 bytes, so the 81st byte is never written and the group is never read as a whole. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "4602fe3eda",
    "op": "CON",
    "line": 303,
@@ -6351,6 +7053,21 @@
    "reason": "Field declaration unobservable: field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF7 at (18, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b0df92fa49",
+   "op": "CON",
+   "line": 304,
+   "before": "private final Field f220_SEC_USR_TYPE = Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false);",
+   "after": "private final Field f220_SEC_USR_TYPE = Field.alphanumeric(s_SEC_USER_DATA, 56, 2, false);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-TYPE width 2: read once, by the MOVE to CDEMO-USER-TYPE (931), a one-byte target that truncates to the first byte, which is the same as at width 1. The second byte is a spare byte of the record that nothing else reads. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -6930,6 +7647,51 @@
    ]
   },
   {
+   "id": "1c491a7b40",
+   "op": "CON",
+   "line": 346,
+   "before": "private final Field f337_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f337_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN scale 1: written once by runTask (580) with the COMMAREA length (at most 160, 1600 at scale 1, still within four digits) and read once, == 0 at line 690; zero stays zero at any scale, and a nonzero stays nonzero. Same attacks left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "e035b630ad",
+   "op": "CON",
+   "line": 347,
+   "before": "private final Field f338_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 1, false);",
+   "after": "private final Field f338_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 2, false);",
+   "verdict": "equivalent",
+   "reason": "EIBAID width 2: byte 27 is a space in the EIBLK image and nothing writes it, so the two-byte compare against a one-byte DFHxxx constant pads the constant with a space and is equal exactly when the one-byte compare is. A null-AID scenario and every AID value in the case left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "e505285e5f",
+   "op": "CON",
+   "line": 347,
+   "before": "private final Field f338_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 1, false);",
+   "after": "private final Field f338_EIBAID = Field.alphanumeric(s_DFHEIBLK, 27, 1, false);",
+   "verdict": "equivalent",
+   "reason": "EIBAID at offset 27: the writes (the AID switch, 538-573) and the compares (699, 702) all go through the same shifted byte, and the null-AID case moves DFHNULL's 0x00 in and out of the same byte; bytes 26 and 27 both hold spaces in the EIBLK image, so no read sees the other byte. A null-AID scenario, every AID value in the case, and full-COMMAREA inputs left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "73f82cfa96",
    "op": "CON",
    "line": 349,
@@ -6966,6 +7728,21 @@
    ]
   },
   {
+   "id": "0abdceb76b",
+   "op": "CON",
+   "line": 350,
+   "before": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG-RETURN-CODE width 5: same as the offset mutant: runTask never touches it and only the standalone runProgram path reads it, so no CICS input reaches it. Over-long fields, full-COMMAREA inputs, a null AID and every AID value left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "2509c6fbe6",
    "op": "CON",
    "line": 350,
@@ -6975,6 +7752,21 @@
    "reason": "f361_GG_RETURN_CODE is only read, from s_GG_RETURN_CODE, which nothing writes after its all-zero image: any window inside it reads 0 (zero-image-read)",
    "tried": [
     "zero-image-read"
+   ]
+  },
+  {
+   "id": "d6be97306a",
+   "op": "CON",
+   "line": 350,
+   "before": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG-RETURN-CODE at offset 1: runTask, the CICS entry, neither reads nor writes GG-RETURN-CODE; only runProgram (a standalone entry with a step RETURN-CODE, lines 518 and 659) does, and a CICS transaction has no such step. The field is not reachable from any input to the CICS port. Over-long fields, full-COMMAREA inputs, a null AID and every AID value left it unchanged.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "aid-null",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -6990,6 +7782,19 @@
    ]
   },
   {
+   "id": "4b7925d976",
+   "op": "COR",
+   "line": 387,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "store() has one call site, the lookup lambda handed to task.read for USRSEC; CicsTask.read calls fileFault first and returns FILENOTFOUND without calling the lookup whenever undefinedInRegion(USRSEC) is true, so inside store() that term is always false and the name 'USRSEC' has no blank, so || and && agree",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "13f0ce5bdd",
    "op": "LIT",
    "line": 391,
@@ -7001,6 +7806,20 @@
     "cm-full-admin",
     "cm-full-pf3",
     "cm-full-user"
+   ]
+  },
+  {
+   "id": "480f39874e",
+   "op": "LIT",
+   "line": 391,
+   "before": "case \"USRSEC\" -> new DetCics.Store<SecUserData>(secUserDataRepository::findAll, e -> e.toRecord(CS), b -> SecUserData.fromRecord(b, CS), e -> task.write(\"USRSEC\", () -> secUserDataRepository.save(e)), e -> task.write(\"USRSEC\", () -> secUserDataRepository.delete(e)), 0, 8, CS).withFindById(rec -> secUserDataRepository.findById(id_SecUserData(rec))).withLengths(CicsTask.recordLengths(\"SecUserData\"));",
+   "after": "case \"USRSEC\" -> new DetCics.Store<SecUserData>(secUserDataRepository::findAll, e -> e.toRecord(CS), b -> SecUserData.fromRecord(b, CS), e -> task.write(\"USRSEC\", () -> secUserDataRepository.save(e)), e -> task.write(\"USRSEC\", () -> secUserDataRepository.delete(e)), 0, 8, CS).withFindById(rec -> secUserDataRepository.findById(id_SecUserData(rec))).withLengths(CicsTask.recordLengths(\"XecUserData\"));",
+   "verdict": "equivalent",
+   "reason": "CicsTask.recordLengths(entity) is RECORD_LENGTHS.get(entity), and the registry holds an entry only for a variable-length file the case declares (#6839); carddemo-signon declares none, so the lookup returns null (fixed-length) for \"SecUserData\" and for the mutated name \"XecUserData\" alike, and withLengths(null) leaves USRSEC a fixed-length store. Port text and case read; attack on record (3 batches, 0 kills). A case declaring USRSEC variable-length would be a different case.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -7195,43 +8014,12 @@
    "line": 416,
    "before": "return;",
    "after": "/* return; */",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 416) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "unreachable",
+   "reason": "the `return` of in_CarddemoCommarea's null guard (Java line 416): the only caller is CommareaBinding.typed, which calls it only when type.isInstance(ca), and no null is an instance, so d is never null and deleting the return changes nothing; attacked through carddemo-signon-linked's DTO entry",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7240,43 +8028,12 @@
    "line": 418,
    "before": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);",
    "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base - 0, 4, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 418) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 418) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7285,43 +8042,12 @@
    "line": 418,
    "before": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);",
    "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 5, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 418) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 418) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7330,43 +8056,12 @@
    "line": 419,
    "before": "Cobol.move(d.getCdemoFromProgram() == null ? \"\" : d.getCdemoFromProgram(), Field.alphanumeric(s, base + 4, 8, false), CS);",
    "after": "Cobol.move(d.getCdemoFromProgram() == null ? \"\" : d.getCdemoFromProgram(), Field.alphanumeric(s, base + 4, 9, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 419) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 419) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7375,43 +8070,12 @@
    "line": 420,
    "before": "Cobol.move(d.getCdemoToTranid() == null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 12, 4, false), CS);",
    "after": "Cobol.move(d.getCdemoToTranid() == null ? \"\" : d.getCdemoToTranid(), Field.alphanumeric(s, base + 12, 5, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 420) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 420) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7420,43 +8084,12 @@
    "line": 421,
    "before": "Cobol.move(d.getCdemoToProgram() == null ? \"\" : d.getCdemoToProgram(), Field.alphanumeric(s, base + 16, 8, false), CS);",
    "after": "Cobol.move(d.getCdemoToProgram() == null ? \"\" : d.getCdemoToProgram(), Field.alphanumeric(s, base + 16, 9, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 421) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 421) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7465,43 +8098,12 @@
    "line": 422,
    "before": "Cobol.move(d.getCdemoUserId() == null ? \"\" : d.getCdemoUserId(), Field.alphanumeric(s, base + 24, 8, false), CS);",
    "after": "Cobol.move(d.getCdemoUserId() == null ? \"\" : d.getCdemoUserId(), Field.alphanumeric(s, base + 24, 9, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 422) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 422) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7510,43 +8112,12 @@
    "line": 423,
    "before": "Cobol.move(d.getCdemoUserType() == null ? \"\" : d.getCdemoUserType(), Field.alphanumeric(s, base + 32, 1, false), CS);",
    "after": "Cobol.move(d.getCdemoUserType() == null ? \"\" : d.getCdemoUserType(), Field.alphanumeric(s, base + 32, 2, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 423) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 423) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7555,43 +8126,12 @@
    "line": 426,
    "before": "Cobol.move(d.getCdemoCustFname() == null ? \"\" : d.getCdemoCustFname(), Field.alphanumeric(s, base + 43, 25, false), CS);",
    "after": "Cobol.move(d.getCdemoCustFname() == null ? \"\" : d.getCdemoCustFname(), Field.alphanumeric(s, base + 43, 26, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 426) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 426) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7600,43 +8140,12 @@
    "line": 427,
    "before": "Cobol.move(d.getCdemoCustMname() == null ? \"\" : d.getCdemoCustMname(), Field.alphanumeric(s, base + 68, 25, false), CS);",
    "after": "Cobol.move(d.getCdemoCustMname() == null ? \"\" : d.getCdemoCustMname(), Field.alphanumeric(s, base + 68, 26, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 427) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 427) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7645,43 +8154,12 @@
    "line": 428,
    "before": "Cobol.move(d.getCdemoCustLname() == null ? \"\" : d.getCdemoCustLname(), Field.alphanumeric(s, base + 93, 25, false), CS);",
    "after": "Cobol.move(d.getCdemoCustLname() == null ? \"\" : d.getCdemoCustLname(), Field.alphanumeric(s, base + 93, 26, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 428) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 428) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7690,43 +8168,12 @@
    "line": 430,
    "before": "Cobol.move(d.getCdemoAcctStatus() == null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 129, 1, false), CS);",
    "after": "Cobol.move(d.getCdemoAcctStatus() == null ? \"\" : d.getCdemoAcctStatus(), Field.alphanumeric(s, base + 129, 2, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 430) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 430) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7735,43 +8182,12 @@
    "line": 432,
    "before": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 7, false), CS);",
    "after": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 8, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 432) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 432) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7780,43 +8196,12 @@
    "line": 433,
    "before": "Cobol.move(d.getCdemoLastMapset() == null ? \"\" : d.getCdemoLastMapset(), Field.alphanumeric(s, base + 153, 7, false), CS);",
    "after": "Cobol.move(d.getCdemoLastMapset() == null ? \"\" : d.getCdemoLastMapset(), Field.alphanumeric(s, base + 153, 8, false), CS);",
-   "verdict": "case-gap",
-   "reason": "in_CarddemoCommarea (Java line 433) moves a typed caller DTO into CARDDEMO-COMMAREA; it is reached only from CommareaBinding.typed when a program LINKs to COSGN00C with a DTO argument, and this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK): an input that enters at LINK level would reach this line",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea (Java line 433) moves the typed caller DTO into s_DFHCOMMAREA, the storage of the program's DFHCOMMAREA; COSGN00C never references DFHCOMMAREA (no field of it is declared in the port, and the COBOL source has no read of it), so nothing reads what is moved there, and the area is written back to the DTO through fill_CarddemoCommarea, which reads the same layout, so a changed width spills only into the next field's bytes, which the next move overwrites (the last field's spill past byte 160 is dropped or kept in `beyond` and not read). Attacked as a LINK through carddemo-signon-linked's DTO entry with every COMMAREA field filled",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password"
    ]
   },
   {
@@ -7960,6 +8345,21 @@
    ]
   },
   {
+   "id": "bebce3be86",
+   "op": "DEL",
+   "line": 476,
+   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "The deleted copy sets WS-VARIABLES' VALUE image at each task start. Its storage-backed fields are all written before any read: WS-MESSAGE by MOVE SPACES at the top of MAIN-PARA (CBL 77), WS-USER-ID and WS-USER-PWD by the MOVEs in PROCESS-ENTER-KEY (CBL 130-136) before READ-USER-SEC-FILE (CBL 139), and WS-RESP-CD / WS-REAS-CD by the RESP clauses (CBL 113-114, 217-218) before EVALUATE WS-RESP-CD (CBL 221). No paragraph reads WS-VARIABLES as a group.",
+   "tried": [
+    "admin-commarea-159",
+    "admin-wrong-pw-short",
+    "user-commarea-1",
+    "user-commarea-160-pf3"
+   ]
+  },
+  {
    "id": "026474f17c",
    "op": "DEL",
    "line": 479,
@@ -7984,6 +8384,21 @@
    ]
   },
   {
+   "id": "1555398aa7",
+   "op": "DEL",
+   "line": 482,
+   "before": "System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length); */",
+   "verdict": "equivalent",
+   "reason": "The deleted copy sets SEC-USER-DATA's 80-space image at each task start. SEC-USR-PWD and SEC-USR-TYPE are read only under WHEN 0 of EVALUATE WS-RESP-CD (CBL 221-227), i.e. after READ INTO (CBL 213) filled the record; a non-zero RESP never reads them.",
+   "tried": [
+    "admin-commarea-159",
+    "admin-wrong-pw-short",
+    "user-commarea-1",
+    "user-commarea-160-pf3"
+   ]
+  },
+  {
    "id": "1d472e5de8",
    "op": "DEL",
    "line": 484,
@@ -7993,6 +8408,36 @@
    "reason": "every read of s_DFHBMSCA's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "b8e1cb09a9",
+   "op": "DEL",
+   "line": 485,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "the program names no field of DFHCOMMAREA: its COMMAREA is the CARDDEMO-COMMAREA record, loaded from the DTO by typed()/in_CarddemoCommarea or from the caller's bytes by loadCommarea; the write-back to a caller copies only min(raw.length, bytes loaded) bytes of that storage, so the image's spaces past the loaded bytes (zeros without the copy) never reach any output",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
+   ]
+  },
+  {
+   "id": "ec6d02eaa9",
+   "op": "DEL",
+   "line": 486,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "the only DFHEIBLK fields the Java names are EIBTIME, EIBDATE, EIBTRNID, EIBTASKN, EIBTRMID, EIBCALEN and EIBAID (all stored or moved at entry, after initialState) and EIBRESP / EIBRESP2, which are only stored and never read; the image holds zero bytes at EIBRESP and the unset-AID case compares EIBAID only with DFHENTER and DFHPF3, so a NUL in place of the image's space takes the same OTHER branch",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
    ]
   },
   {
@@ -8041,6 +8486,20 @@
    "reason": "every read of f8_WS_REAS_CD follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "bb4d6fbc5a",
+   "op": "LIT",
+   "line": 496,
+   "before": "f172_CCDA_THANK_YOU = \"Thank you for using CCDA application... \";",
+   "after": "f172_CCDA_THANK_YOU = \"Xhank you for using CCDA application... \";",
+   "verdict": "equivalent",
+   "reason": "CCDA-THANK-YOU (the first character is changed) is a member of the COTTL01Y title group that COSGN00C never names: it moves CCDA-TITLE01 and CCDA-TITLE02 only, and its thank-you text is CCDA-MSG-THANK-YOU from CSMSG01Y",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -9436,43 +9895,14 @@
    "line": 577,
    "before": ".typed(CarddemoCommarea.class, 160, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))",
    "after": ".typed(CarddemoCommarea.class, 161, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))",
-   "verdict": "case-gap",
-   "reason": "a LINKed entry the case lacks (Java line 577): handleLink / the typed CarddemoCommarea binding is reached only when a program LINKs to COSGN00C; this case is a terminal transaction (linked is a case-level flag, so no scenario can enter by LINK)",
+   "verdict": "equivalent",
+   "reason": "the typed size 160 -> 161 (Java line 577) only sets EIBCALEN for a DTO entry (161 instead of 160); COSGN00C reads EIBCALEN only against zero (first entry or not), and the DTO-entered area is never otherwise read; attacked as a LINK through carddemo-signon-linked's DTO entry, short and raw-byte entries",
    "tried": [
-    "aid-clear",
-    "aid-opid",
-    "aid-pa1",
-    "aid-pa2",
-    "aid-pa3",
-    "aid-pf1",
-    "aid-pf10",
-    "aid-pf11",
-    "aid-pf12",
-    "aid-pf13",
-    "aid-pf14",
-    "aid-pf15",
-    "aid-pf16",
-    "aid-pf17",
-    "aid-pf18",
-    "aid-pf19",
-    "aid-pf2",
-    "aid-pf20",
-    "aid-pf21",
-    "aid-pf22",
-    "aid-pf23",
-    "aid-pf24",
-    "aid-pf5",
-    "aid-pf6",
-    "aid-pf8",
-    "aid-pf9",
-    "aid-trig",
-    "all-screen-fields-admin",
-    "all-screen-fields-bad-password",
-    "all-screen-fields-pf3",
-    "full-commarea-admin",
-    "full-commarea-bad-password",
-    "full-commarea-pf3",
-    "full-commarea-user"
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password",
+    "try-link-bytes-user-signs-on",
+    "try-link-short-commarea"
    ]
   },
   {
@@ -9527,6 +9957,48 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "ed876b1740",
+   "op": "DEL",
+   "line": 593,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "Cobol.swapTruncBinary(truncBefore) in the finally block of runTask restores the process-wide TRUNC flag after the program has ended; every entry sets TRUNC again on entry (line before the try), and nothing of COSGN00C runs after the finally, so a stale flag is visible only to a different program run later in the same JVM, not to any input of this program. Three inputs over a second run in one JVM (menu re-entry, no terminal, XCTL abend) left the mutant equal to the port.",
+   "tried": [
+    "try-abend-xctl-pgmiderr",
+    "try-no-terminal-signon",
+    "try-user-then-fromprog"
+   ]
+  },
+  {
+   "id": "059f0c67f3",
+   "op": "DEL",
+   "line": 594,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "Deleting the restore Cobol.swapNumprocPfd(pfdBefore) leaves NUMPROC(NOPFD) in the thread profile after COSGN00C ends. The program sets NOPFD on entry (line 524) and the thread default is NOPFD (CobolProfile.DEFAULTS), and COSGN00C is the entry program of this case (no caller runs under PFD), so the value before is NOPFD and the restore writes what is already there; each XCTL target swaps its own setting on entry. Port text read; attack on record (3 batches, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "afb6059c29",
+   "op": "LIT",
+   "line": 601,
+   "before": "region.run(task, \"COSGN00C\", this::runTask);",
+   "after": "region.run(task, \"XOSGN00C\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "the literal COSGN00C in handleTransaction's region.run is the name the region's default Programs table defines and then runs (defined(p) compares the same string, run(p, t) ignores p), and CicsTask.run(program) takes the same value; COSGN00C XCTLs only to COADM01C and COMEN01C, never to itself, so no PROGRAM lookup compares against it. Three inputs (menu re-entry with context 1, a task with no terminal, an XCTL PGMIDERR abend on COMEN01C) left the mutant equal to the port.",
+   "tried": [
+    "try-abend-xctl-pgmiderr",
+    "try-no-terminal-signon",
+    "try-user-then-fromprog"
    ]
   },
   {
@@ -9713,6 +10185,21 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "0989960ce5",
+   "op": "CON",
+   "line": 718,
+   "before": "task.returnTransid(f3_WS_TRANID.strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), BigDecimal.valueOf(160).intValue(), Cobol.commarea(f11_CARDDEMO_COMMAREA, 160).bytes);",
+   "after": "task.returnTransid(f3_WS_TRANID.strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), BigDecimal.valueOf(160).intValue(), Cobol.commarea(f11_CARDDEMO_COMMAREA, 161).bytes);",
+   "verdict": "equivalent",
+   "reason": "the RETURN TRANSID passes LENGTH 160 and returnTransid(..., area) stores areaOf(area, 160), which copies min(160, area.length) bytes, so the 161st byte Cobol.commarea(.., 161) adds is cut off; the event's commarea is the DTO snapshot, which does not use that array",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
    ]
   },
   {
@@ -10354,15 +10841,6 @@
    ]
   },
   {
-   "id": "b4b4f731fc",
-   "op": "DEL",
-   "line": 838,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "a LINKed entry the case lacks: this case is a terminal transaction (linked is a case-level flag, so no scenario can enter COSGN00C by LINK), and any program may LINK to it with a COMMAREA; an input that enters at LINK level would reach this line"
-  },
-  {
    "id": "75df2cd3cc",
    "op": "CON",
    "line": 842,
@@ -10465,6 +10943,19 @@
    ]
   },
   {
+   "id": "518058a5fa",
+   "op": "CON",
+   "line": 857,
+   "before": "if (planned10[0] == 0) task.sendText(text9.substring(0, Math.min(text9.length(), BigDecimal.valueOf(80).intValue())), BigDecimal.valueOf(80).intValue(), \"ERASE\", \"FREEKB\");",
+   "after": "if (planned10[0] == 0) task.sendText(text9.substring(0, Math.min(text9.length(), BigDecimal.valueOf(81).intValue())), BigDecimal.valueOf(80).intValue(), \"ERASE\", \"FREEKB\");",
+   "verdict": "equivalent",
+   "reason": "text9 is Cobol.text of WS-MESSAGE, PIC X(80), always 80 characters, so Math.min(text9.length(), 81) and Math.min(text9.length(), 80) are both 80 and substring(0, 80) is identical",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "4278a2e747",
    "op": "DEL",
    "line": 858,
@@ -10546,6 +11037,37 @@
    "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "b4b4f731fc",
+   "op": "DEL",
+   "line": 865,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack.run() (Java line 865) hands the DFHCOMMAREA storage back to the LINK caller's DTO / byte area; COSGN00C never writes DFHCOMMAREA, so what it would hand back equals what came in, and the exact-length restore only re-extends storage nothing reads; attacked as a LINK through carddemo-signon-linked's DTO, short-COMMAREA and raw-byte entries",
+   "tried": [
+    "try-dto-first-entry",
+    "try-dto-user-signs-on",
+    "try-dto-wrong-password",
+    "try-link-bytes-user-signs-on",
+    "try-link-short-commarea"
+   ]
+  },
+  {
+   "id": "7ad3e61618",
+   "op": "DEL",
+   "line": 866,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "The deleted task.returnTransid(null, null) follows EXEC CICS RETURN in SEND-PLAIN-TEXT (CBL 164-170), which then throws Goback. runTask catches Goback and, when the task has not ended, runs the same caBack.run() and task.returnTransid(null, null) (a GOBACK is a RETURN), so the task ends with the same RETURN and the same COMMAREA copy back; the earlier caBack.run() is repeated there idempotently. The PF3 thank-you path, which reaches it, survived.",
+   "tried": [
+    "admin-commarea-159",
+    "admin-wrong-pw-short",
+    "user-commarea-1",
+    "user-commarea-160-pf3"
    ]
   },
   {
@@ -10731,6 +11253,21 @@
    ]
   },
   {
+   "id": "0182c5b9ff",
+   "op": "CON",
+   "line": 937,
+   "before": "String xr13 = task.xctl(\"COADM01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 160).bytes);",
+   "after": "String xr13 = task.xctl(\"COADM01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 161).bytes);",
+   "verdict": "harness-gap",
+   "reason": "XCTL COADM01C without LENGTH passes the 160-byte record in IBM; the mutant passes 161 bytes, so the target's EIBCALEN and area differ, but the XCTL event's area is turned into the DTO's fields by java_area (equivalence_cics.py), which drops bytes past the record: the comparison does not see the extra byte",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "61598b104b",
    "op": "DEL",
    "line": 939,
@@ -10823,6 +11360,21 @@
     "admin-xctl-invreq",
     "user-xctl-fails-b",
     "user-xctl-invreq"
+   ]
+  },
+  {
+   "id": "3d6111616a",
+   "op": "CON",
+   "line": 947,
+   "before": "String xr14 = task.xctl(\"COMEN01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 160).bytes);",
+   "after": "String xr14 = task.xctl(\"COMEN01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 161).bytes);",
+   "verdict": "harness-gap",
+   "reason": "XCTL COMEN01C without LENGTH passes the 160-byte record in IBM; the mutant passes 161 bytes, so the target's EIBCALEN and area differ, but the XCTL event's area is turned into the DTO's fields by java_area (equivalence_cics.py), which drops bytes past the record: the comparison does not see the extra byte",
+   "tried": [
+    "first-entry-then-key-pf7-no-commarea",
+    "long-commarea-admin",
+    "long-commarea-user",
+    "usrsec-not-installed"
    ]
   },
   {

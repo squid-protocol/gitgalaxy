@@ -143,7 +143,7 @@ habit with no declaration node, so that cell stays unmeasured (a stated absence 
 
 | language | reading added | cell on the pinned crucible (v1.9.0) |
 |---|---|---|
-| Swift | `class_declaration` (class, struct, enum, actor) and `protocol_declaration`, **not** an `extension` (it names an existing type). Functions: `func`, `init`, `deinit` with a body; protocol requirements are not counted | class_start: recall 1.0, precision 0.49 (`over-counts`); func_start: 0.986 / 0.967 |
+| Swift | `class_declaration` (class, struct, enum, actor) and `protocol_declaration`, **not** an `extension` (it names an existing type). Functions: `func`, `init`, `deinit` with a body; protocol requirements are not counted | class_start: 1.0 / 1.0 after #11122 (was precision 0.49); func_start: 0.986 / 0.967 |
 | Ruby | `class` and `module` (a module is Ruby's mixin type, read like a trait); `class << self` and `Class.new` are not. Functions: `def` and `def self.x` | class_start 1.0 / 0.933; func_start 0.982 / 1.0 |
 | Scala | `class`, `object`, `trait`, `enum` definitions. Functions: `def` with a body; abstract `def` is not counted | class_start 0.982 / 1.0; func_start 1.0 / 0.988 |
 | Dart | `class`, `enum`, `mixin`; a named `extension` is not a type. Functions: a function, getter, setter, constructor, factory or operator signature **followed by a body** (the grammar keeps the two as siblings) | class_start 1.0 / 0.996; func_start 1.0 / 0.837 |
@@ -151,12 +151,10 @@ habit with no declaration node, so that cell stays unmeasured (a stated absence 
 
 What differs, read against the source:
 
-- **Swift `class_start` (0.49), traced**: the engine rule (`languages/swift.py`, `class_start`) lists `extension` among its
-  keywords on purpose: its comment says "an `extension X` counts as a declaration of X" so the name extractor can recover
-  the extended type. The measured surplus is 106 and the crucible holds 106 extension lines, so every surplus hit is an
-  extension. Whether an extension is a named-type declaration is a reading for the owner: the contract says "named type",
-  and an extension adds to one. The oracle follows the contract; the rule was not changed. Dart's rule also lists
-  `extension` (0.996 there, because Dart code rarely declares them).
+- **Swift `class_start` (0.49), traced, then fixed (#11122)**: the rule listed `extension`, and every one of the 106
+  surplus hits was an `extension X` line (the crucible holds 106). An extension adds to a type declared elsewhere, so under
+  contract C5 (ABAP `IMPLEMENTATION`, Objective-C `@implementation`) it is no declaration: the rule no longer lists it. The
+  import resolver still reads an extension's name. Dart's rule also lists `extension` (0.996; open: `extension type` is a type).
 - **Ruby `class_start` (0.933), traced**: the engine rule has a `<<\s*self` / `<<\s*@ivar` alternative, so `class << self`
   (the singleton class) counts. The crucible holds 8 such lines (7 under `ruby/`, 1 in `shell/brew/brew.rb`, which the
   scan reads as Ruby), exactly the 8 surplus. The oracle does not count a `singleton_class` node: it opens the eigenclass of
@@ -217,7 +215,14 @@ What differs (precision / recall as in the baseline cells):
   crucible has 537 signatures against 1253 functions, 506 of them top-level. The rule counts what the author chose to sign. Rule
   unchanged.
 - **OCaml `func_start` recall 0.512 (fixed, #11125)**: the rule matched a column-0 binding only ("Indented (module-body and local) bindings ... are not units yet"), while the oracle counts a binding at any depth and 236 of its 283 sit directly in a structure. The rule now takes a `let` / `let rec` / `and` binding with a parameter, or bound to `fun` / `function`, at any indentation (the contract counts a nested function). Crucible: n_family 145 -> 259 against 283, recall 0.512 -> 0.908, precision 1.0 -> 0.992; no other cell moved. The remaining 24 misses are not traced; an interface `val` is not a unit.
-- Not traced: Elixir and Zig `func_start` precision (0.92, 0.82), Elixir `class_start` precision (0.836), Erlang
+- **Elixir `class_start` 0.836 and `func_start` 0.916, Kotlin `class_start` 0.883 (fixed, #11122)**: `class_start` and
+  `func_start` are exempt from the default string mask, so a `defmodule` / `def` in a `@moduledoc` / `@doc` heredoc (a
+  usage example; 9 of the Elixir `class_start` surplus, 43 of the `func_start`) and a `class` in a Kotlin raw string (15
+  surplus lines in one retrofit test file, which embeds source) were counted. Both languages now name `outside_literals` for the
+  two rules, as Ruby and Crystal already did (#10123). Crucible: Elixir `class_start` 55 -> 46 against 46 (precision
+  1.0), `func_start` 1058 -> 1015 against 969 (0.955); Kotlin `class_start` 128 -> 113 against 113 (1.0). Kotlin
+  `func_start` did not move (its surplus is bodiless signatures, open above).
+- Not traced: Zig `func_start` precision (0.82), the rest of Elixir `func_start`'s surplus (46), Erlang
   `func_start` recall 0.935, Perl and F# surpluses of one or two percent.
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one
   declaration.
@@ -231,14 +236,18 @@ engine rule is never read. Cells are on the pinned language-crucible v1.9.0.
 |---|---|---|
 | Apex | `class`, `interface`, `enum` declarations. Functions: a method or constructor with a body (not an `abstract` or interface method) | class_start 1.0 / 1.0; func_start 0.797 / 1.0 |
 | Crystal | `class`, `struct`, `module`, `enum`, `annotation`. Functions: `def` (not `abstract def`, not `macro`) | class_start 0.915 / 1.0; func_start 0.915 / 0.995 |
-| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.75 / 1.0; func_start 0.793 / 1.0 |
+| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.793 / 1.0 |
 | R | `setClass`, `setRefClass`, `setClassUnion` with a string name and `R6Class` bound by assignment (ordinary calls, read by target). Functions: a `function` bound to a name (not an anonymous argument) | class_start no instances (the crucible has no S4 / R6 class); func_start 0.964 / 1.0 |
 | shell | none (func_start only). Functions: `name() { }`, `function name { }`, `function name() { }` | func_start 0.968 / 0.998 |
 
 What differs:
 
-- **Apex `func_start` 0.797, Fortran `class_start` 0.75 and `func_start` 0.793** are over-counts (the engine reports more
+- **Apex `func_start` 0.797 and Fortran `func_start` 0.793** are over-counts (the engine reports more
   than the parser): not traced to a rule line in this slice, so they stay `over-counts` cells.
+- **Fortran `class_start` 0.75, traced and fixed (0.889, `ok`)**: the rule's `INTERFACE\s+name` alternative counted an interface block
+  (a generic or bare `interface` names no type), and its `\s+` separators crossed a newline, so a bare `interface` captured the next
+  line's word and `module subroutine f` read as a module named `subroutine`. The interface alternative is gone and the separators stay on
+  one line. The 5 declarations left over are in 3 `.F` files (wrf, preprocessor-heavy) where the parser reads fewer: an oracle limit.
 - Oracle limits: Crystal `lib` / `fun` blocks and `union` parse to ERROR nodes and are not read; Fortran `program` and
   interface blocks are not read; Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
 - R `class_start` has no instance in the crucible, so its cell is `no-instances`, not a pass.
@@ -250,13 +259,16 @@ Same oracle, three more languages from `EXTRA_PARSERS`; the engine rule is never
 | Language | Reading | Cell (precision / recall) |
 |---|---|---|
 | MATLAB | `classdef`. Functions: a `function` block, local functions and class methods included (an abstract method signature in `methods (Abstract)` has no body and is not counted) | class_start 1.0 / 1.0 (one instance in the crucible); func_start 1.0 / 1.0 |
-| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.753 / 1.0 |
+| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.82 / 1.0 (was 0.753, fixed #11125) |
 | Tcl | none (func_start only; Tcl has no type declaration). Functions: `proc` | func_start 0.937 / 1.0 |
 
 What differs:
 
-- **Nim `func_start` 0.753** is an over-count traced to the rule: `languages/nim.py` `func_start` matches the routine head only, so a
-  bodiless `{.magic: "..."}` or `{.importc.}` prototype counts (`bitops.nim`: 104 engine vs 18 parser). It stays an `over-counts` cell.
+- **Nim `func_start` 0.753 (fixed, #11125)** was an engine over-count traced to the rule: `languages/nim.py` `func_start` matched the routine head only, so a
+  bodiless `{.magic: "..."}` or `{.importc.}` prototype counted (`bitops.nim`: 104 engine vs 18 parser). The rule now refuses a head whose pragma
+  (`magic`, `importc`, `importcpp`, `importjs`, `importobjc`, `importwasm`, `dynlib`) closes the declaration, on the head line or run onto the next lines.
+  Crucible: n_family 908 -> 834, oracle 684, precision 0.753 -> 0.82, recall 1.0. Left (not read as bodiless by the rule): a forward declaration
+  with no pragma (`proc f(x: int): int`), which a multi-line head makes ambiguous for a line rule.
   Nim `class_start` 0.943 is also an over-count, not traced in this slice.
 - **Tcl `func_start` 0.937** over-counts, not traced in this slice.
 - **Groovy has no oracle**: the language pack's grammar parses a class or method as a generic `command` node, so no node
@@ -369,6 +381,28 @@ What differs:
 - Groovy has no reading: the pack's `groovy` grammar parses `class A extends B {` as a generic `command`, so no declaration node exists.
 - No engine rule was changed in this slice (no golden moves).
 
+## `class_start` and `func_start`: languages with no cell (#11122)
+
+Every language whose profile has a `class_start` or `func_start` rule is either scored (`tests/family_validity_baseline.json`) or
+listed here with the reason it is not. `tests/tools/test_family_declaration_coverage_11125.py` pins both lists, so a language
+that gets a cell, or loses its rule, fails until its line is removed. The oracle is unmeasured for these; the signal is not
+claimed correct.
+
+| Languages | Family | Why there is no cell |
+|---|---|---|
+| `hcl`, `html`, `css`, `yaml`, `dockerfile` | both | Config or markup: the grammar has no node for a named type or callable. |
+| `assembly`, `agc_assembly` | `func_start` (and `class_start` for `assembly`) | A label is a jump target as often as a callable; no declaration form. |
+| `makefile` | `func_start` | A target is a rule, not a callable. |
+| `groovy` | both | The pack's grammar parses a class or method as a generic `command` node (checked 2026-12-19: no node type names a declaration). |
+| `batch` | `func_start` | The grammar reads every `:label`, even `:eof`, as `function_definition` and cannot see `call :x`, so it cannot separate a subroutine from the labels the rule's call-target filter drops. |
+| `livecode`, `yacc`, `zscript` | both | No grammar in the language pack. |
+| `m4`, `acs`, `clist`, `easytrieve` | `func_start` | No grammar in the language pack. |
+| `embedded_python` | both | A snippet profile reached only inside a host file; scored under the host language. |
+| `lua` | `class_start` | A table bound to a name is a naming habit, not a grammar node (`func_start` is scored). |
+
+The class sweep for #11122's first two checklist lines is finished: every other rule-bearing language has a cell. The remaining
+line, `structural_boundaries`, waits for the owner's ruling in `docs/structural_boundaries_decision.md`.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.
@@ -377,3 +411,17 @@ Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structu
 2. Is `??` (and `??=`) a `short_circuit` operator in C# and PHP? Until ruled it counts under `branch`.
 Answered, no longer open: the `llm_api` absence entries (a rule only for python, javascript and typescript; every other
 language is a stated absence, #9275, `### llm_api stated absences` in `docs/unplanted_family_contracts.md`).
+
+## `func_start`: Haskell and Apex (#11122)
+
+- **Haskell (recall 0.62 -> 0.93, precision 0.93 -> 0.82): an oracle over-read, fixed in the oracle.** The grammar reads
+  a `let` or `where` value binding with no patterns (`lhs = expr`) as a `function` node, and the oracle counted it: 538 of
+  its 1253 declarations on the crucible. A value is not a named executable block (the contract's sentence), so the oracle
+  now counts an equation only when it takes patterns, binds a lambda (`\x ->`, `\case`) or is a top-level declaration
+  (`main = do`), matching the reading OCaml's oracle already has (`let v = 1` is a value). The engine rule is unchanged: it
+  counts a top-level type signature and an indented equation with parameters, so it also counts the signature of a
+  top-level value; the 99 surplus hits are not traced further (precision 0.82, above the 0.8 bar).
+- **Apex (precision 0.80 -> 0.93): a real engine defect, fixed.** The method branch accepted `return`, `throw` and `else`
+  as the return type, so `return getRecords(field, value);` read as a method `getRecords` (and `return (List<X>) v;` as a
+  method named `return`). Those words are now excluded from the gate, the type and the name. Not a bodiless-signature
+  case: the Apex surplus was all statements, so the open reading above does not apply to Apex.

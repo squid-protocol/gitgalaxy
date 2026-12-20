@@ -32,8 +32,8 @@ from .dfsort import Refused
 
 _NAME = r"[A-Za-z0-9@#$]{1,8}"
 # An install-time placeholder a sample's JCL asks the installer to replace (CBSA BANKDATA: "Change @DB2_SUBSYSTEM@ to
-# DBCG"). Accepted for the SSID only, which is recorded and never compared; PROGRAM stays a real load module name.
-_SSID = rf"(?:{_NAME}|@[A-Za-z][A-Za-z0-9_]*@)"
+# DBCG"; GenApp `db2cre.jcl`: `SYSTEM(<DB2SSID>)`). Accepted for the SSID only, which is recorded and never compared; PROGRAM stays a real load module name.
+_SSID = rf"(?:{_NAME}|@[A-Za-z][A-Za-z0-9_]*@|<[A-Za-z][A-Za-z0-9_]*>)"
 _KEY = re.compile(r"\s*([A-Za-z]+)\s*(?:\(\s*(.*?)\s*\))?(?=\s|$)", re.DOTALL)
 _PARMS = re.compile(r"\bPARMS?\s*\(\s*'((?:[^']|'')*)'\s*\)", re.IGNORECASE)
 _QUOTED = re.compile(r"'(?:[^']|'')*'")

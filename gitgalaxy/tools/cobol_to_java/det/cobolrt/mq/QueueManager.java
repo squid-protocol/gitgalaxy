@@ -104,6 +104,13 @@ public final class QueueManager {
                 } else {
                     throw refused("MQ", "a malformed mq.cfg MODE line");
                 }
+            } else if (w[0].equals("CONNECTED") && w.length == 1) {
+                if (!batchMode) {
+                    throw refused("MQ", "a CONNECTED mq.cfg line outside MODE BATCH");
+                }
+                connected = true;
+                activeHconn = 1;
+                hconnSeq = 1;
             } else if (w[0].equals("Q") && (w.length == 4 || w.length == 5)) {
                 qnames.add(w[1]);
                 // [priority, persistence, stated MAXDEPTH or -1 when the case states none] (W13)
@@ -359,6 +366,23 @@ public final class QueueManager {
         }
         done(cc, rc, r);
         sink.event("MQBACK", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** SRRCMIT (ReturnCode) -- W11 (#11508). RRS commits the unit of recovery, which MQ joins through CSQBRSTB: the
+     *  local unit of work commits as MQCMIT's does. ASSUMED: return code 0 and no MQ event; with no unit of work open
+     *  it is a no-op. */
+    // [rule RT-MQ-UNIT-OF-WORK]
+    public void srrcmit(Ref returnCode) {
+        uowEnd(false);
+        put32(returnCode, 0, 0);
+    }
+
+    /** SRRBACK (ReturnCode) -- W11 (#11508). RRS backs out the unit of recovery: the local unit of work backs out as
+     *  MQBACK's does (puts dropped, gets reinstated with BackoutCount + 1). ASSUMED: return code 0. */
+    // [rule RT-MQ-UNIT-OF-WORK]
+    public void srrback(Ref returnCode) {
+        uowEnd(true);
+        put32(returnCode, 0, 0);
     }
 
     /** IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED otherwise */

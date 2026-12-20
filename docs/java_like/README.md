@@ -255,6 +255,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   indicator items, and the written arguments of a library (`CEE...`) or sibling `CALL`: packed as the operand, unpacked
   right after the call. Measured, translate only: 67 of 370 case ports move. A typed number passed to a library
   `CALL` stays bytes (the library may write non-numeric bytes); CICS `INTO` is a later slice.
+  The `UNSTRING` sending item and `DELIMITED BY` items stay typed too (packed as the operand, never unpacked: they
+  are only read; an item that is also a receiver of the same statement stays bytes), and so does a `PERFORM VARYING`
+  variable (initialised, stepped and tested typed). Not typed yet: a `MOVE` of a typed DISPLAY number to a typed
+  binary item (so `VARYING bin FROM disp` stays bytes).
   A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
   group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
   its own and a typed number in a written group still do.
@@ -300,7 +304,8 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   EXEC SQL statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, USING
   arguments with their BY modes, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the
   item and its FROM source, such as SYSIN, DATE, DAY or TIME), CANCEL (one per program named) and FUNCTION CURRENT-DATE
-  (a clock read), the file verbs (OPEN and CLOSE one per file, with the open mode; READ, WRITE, REWRITE, DELETE, START),
+  (a clock read), the file verbs (OPEN and CLOSE one per file, with the open mode; READ, WRITE, REWRITE, DELETE, START,
+  each with the condition phrases it writes: AT END, NOT AT END, INVALID KEY, NOT INVALID KEY, AT END-OF-PAGE),
   SORT / MERGE with their keys, files and procedures and their RELEASE / RETURN (not an in-memory table SORT), how the
   program ends (STOP RUN, GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names
   RETURN-CODE; none of these COBOL statements is read from Assembler sources. Effects are read from the program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
@@ -313,14 +318,16 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **facade and COMMAREA DTOs**: every `dto/contract` class the service names, with nested parts: per property the
   COBOL name, PIC, IBM offset and bytes. A DTO or host variable that cannot be laid out is listed with the reason.
 
-- **file records**: each FILE-CONTROL file's organization and keys, and every 01 of its FD / SD with each field's
+- **file records**: each FILE-CONTROL file's organization and keys (the FILE-CONTROL effect lists its FILE STATUS items), and every 01 of its FD / SD with each field's
   offset, bytes, PIC, usage, OCCURS and REDEFINES (FILLER included); a file with no FD record is listed with the reason;
 - **VSAM entities**: each `entity/vsam` class (and key class) the service names, with its record length and per field the
   COBOL name, PIC, offset, bytes and Java property;
 - **BMS screens**: each `dto/screen` view model the service names: mapset, map, and each named field's position, length,
   attributes, OCCURS, JUSTIFY, INITIAL and Java property.
 
-Not yet in it: a file verb's condition phrases (AT END, INVALID KEY, END-OF-PAGE) and FILE STATUS items, the implicit
-end at the last line of a PROCEDURE DIVISION, IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
+- **Implicit program end** (schema 10): an `end` effect marked `implicit` at the last statement of the PROCEDURE DIVISION
+  when control can fall off it (the last statement is not GOBACK, STOP RUN, EXIT PROGRAM or an EXEC CICS RETURN, XCTL or ABEND).
+
+Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
 programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

@@ -33,6 +33,12 @@ public final class DetFiles {
 
         String close();
 
+        /** CLOSE ... WITH LOCK (#11410): a CLOSE, after which an OPEN of the file is status 38 (IBM Language Reference,
+         *  CLOSE statement and file status 38). */
+        default String closeWithLock() {
+            throw new UnsupportedOperationException("CLOSE WITH LOCK of a file the det runtime does not lock");
+        }
+
         String readNext();
 
         /** A keyed READ: the record whose bytes [keyOffset, keyOffset + keyLength) equal the record area's. */
@@ -42,6 +48,42 @@ public final class DetFiles {
         String write(int length);
 
         String rewrite(int length);
+
+        /** START: position the file at the first record whose key (bytes [keyOffset, keyOffset + keyLength) of the
+         *  record area) satisfies `op` ("=", ">" or ">="): READ NEXT continues from there (an indexed file only). */
+        default String start(String op, int keyOffset, int keyLength) {
+            throw new UnsupportedOperationException("START of a file that is not indexed");
+        }
+
+        /** A READ of a relative file at the RELATIVE KEY's value (#11410). */
+        default String readSlot(int slot) {
+            throw new UnsupportedOperationException("a relative READ of a file that is not relative");
+        }
+
+        /** A WRITE of a relative file at the RELATIVE KEY's value (#11410). */
+        default String writeSlot(int slot, int length) {
+            throw new UnsupportedOperationException("a relative WRITE of a file that is not relative");
+        }
+
+        /** A REWRITE of a relative file at the RELATIVE KEY's value (#11410). */
+        default String rewriteSlot(int slot, int length) {
+            throw new UnsupportedOperationException("a relative REWRITE of a file that is not relative");
+        }
+
+        /** A DELETE of a relative file's record at the RELATIVE KEY's value (#11410). */
+        default String deleteSlot(int slot) {
+            throw new UnsupportedOperationException("a relative DELETE of a file that is not relative");
+        }
+
+        /** START of a relative file: position at the first slot that satisfies `op` ("=", ">" or ">=") (#11410). */
+        default String startSlot(String op, int slot) {
+            throw new UnsupportedOperationException("a relative START of a file that is not relative");
+        }
+
+        /** The slot number the last sequential READ of a relative file returned (#11410). */
+        default int lastSlot() {
+            throw new UnsupportedOperationException("lastSlot of a file that is not relative");
+        }
 
         /** The length of the record the last READ returned (a variable-length file only). */
         default int lastLength() {
@@ -96,8 +138,260 @@ public final class DetFiles {
         }
     }
 
+    /**
+     * A relative file (VSAM RRDS, ORGANIZATION IS RELATIVE) read and written by the RELATIVE KEY's slot number
+     * (#11410). The dataset holds each occupied slot as a four-digit slot number then the record, in slot order.
+     * Statuses follow IBM (Enterprise COBOL Language Reference, "File status key"): a WRITE of an occupied slot is
+     * 22, a READ or REWRITE of an empty slot 23, an operation on a file not open 47 (48 for a WRITE on an INPUT file,
+     * 49 for a REWRITE on one not open I-O), an OPEN of an open file 41, a CLOSE of a closed one 42. A slot outside
+     * 1 to 9999 and the sequential READ, START and DELETE verbs are holes: the port stops by name, never guesses.
+     */
+    public static final class Relative implements DetFile {
+        private boolean locked;
+
+        private final CobolFiles files;
+        private final String dd;
+        private final Supplier<Path> path;
+        private final Storage rec;
+        private final int offset;
+        private final int reclen;
+        private final java.util.TreeMap<Integer, byte[]> slots = new java.util.TreeMap<>();
+        private boolean opened;
+        private String mode = "";
+        private boolean changed;
+        private Path heldPath;
+        /** #11410: the next sequential READ returns the first slot at or after this one; the last slot it returned. */
+        private int pos = 1;
+        private int lastSlot;
+        private int keyDigits;
+
+        public Relative(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int reclen) {
+            this.files = files;
+            this.dd = dd;
+            this.path = path;
+            this.rec = rec;
+            this.offset = offset;
+            this.reclen = reclen;
+        }
+
+        private static RuntimeException hole(String what) {
+            return new __PACKAGE__.cobolrt.Hole(what + " on a relative file: not modelled");
+        }
+
+        @Override
+        public String open(String mode) {
+            if (locked) {
+                // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "38";
+            }
+            if (opened) {
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "41";
+            }
+            Path p = path.get();
+            boolean input = mode.equals("INPUT") || mode.equals("I-O") || mode.equals("EXTEND");
+            String st = files.open(dd, p, input);
+            if (!st.startsWith("0")) {
+                return st;
+            }
+            slots.clear();
+            changed = false;
+            pos = 1;
+            heldPath = p;
+            try {
+                if (input) {
+                    byte[] all = Files.readAllBytes(p);
+                    int w = 4 + reclen;
+                    for (int i = 0; i + w <= all.length; i += w) {
+                        int slot = Integer.parseInt(new String(all, i, 4, java.nio.charset.StandardCharsets.US_ASCII));
+                        slots.put(slot, Arrays.copyOfRange(all, i + 4, i + w));
+                    }
+                } else {
+                    changed = true;
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            this.mode = mode;
+            opened = true;
+            return st;
+        }
+
+        // [rule RT-FILE-CLOSE-LOCK]
+        @Override
+        public String closeWithLock() {
+            String st = close();
+            if (st.startsWith("0")) {
+                locked = true;
+            }
+            return st;
+        }
+
+        @Override
+        public String close() {
+            if (!opened) {
+                String planned = files.planned(dd, CobolFiles.Op.CLOSE);
+                return planned != null ? planned : "42";
+            }
+            opened = false;
+            return files.close(dd, () -> {
+                if (changed && !mode.equals("INPUT")) {
+                    try (OutputStream o = Files.newOutputStream(heldPath)) {
+                        for (java.util.Map.Entry<Integer, byte[]> e : slots.entrySet()) {
+                            o.write(String.format("%04d", e.getKey()).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                            o.write(e.getValue());
+                        }
+                    }
+                }
+            });
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public String readNext() {
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
+            }
+            CobolFiles.Read<java.util.Map.Entry<Integer, byte[]>> r =
+                    files.readNext(dd, slots.tailMap(pos, true).entrySet().iterator());
+            if (r.record() != null) {
+                int slot = r.record().getKey();
+                pos = slot + 1;
+                if (keyDigits > 0 && slot >= Math.pow(10, keyDigits)) {
+                    // IBM file status 14: the relative record number has more significant digits than the RELATIVE KEY
+                    // item holds; the record is not delivered and the key item is left as it was
+                    return "14";
+                }
+                System.arraycopy(r.record().getValue(), 0, rec.bytes, offset, reclen);
+                lastSlot = slot;
+            }
+            return r.status();
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        /** The digits of the RELATIVE KEY item (#11410): a sequential READ of a slot past them is status 14. */
+        public Relative withKeyDigits(int digits) {
+            this.keyDigits = digits;
+            return this;
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public int lastSlot() {
+            return lastSlot;
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public String startSlot(String op, int slot) {
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.START);
+                return planned != null ? planned : "47";
+            }
+            int k = checked(slot);
+            return files.start(dd, () -> {
+                java.util.Map.Entry<Integer, byte[]> e = op.equals(">") ? slots.higherEntry(k) : slots.ceilingEntry(k);
+                if (e == null || (op.equals("=") && e.getKey() != k)) {
+                    return false;
+                }
+                pos = e.getKey();
+                return true;
+            });
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public String deleteSlot(int slot) {
+            if (!opened || !mode.equals("I-O")) {
+                String planned = files.planned(dd, CobolFiles.Op.DELETE);
+                return planned != null ? planned : opened ? "49" : "47";
+            }
+            int k = checked(slot);
+            if (!slots.containsKey(k)) {
+                String planned = files.planned(dd, CobolFiles.Op.DELETE);
+                return planned != null ? planned : "23";
+            }
+            return files.delete(dd, () -> {
+                slots.remove(k);
+                changed = true;
+            });
+        }
+
+        @Override
+        public String readKey(int keyOffset, int keyLength) {
+            throw hole("a keyed READ by a record key");
+        }
+
+        @Override
+        public String write(int length) {
+            throw hole("a WRITE with no RELATIVE KEY value");
+        }
+
+        @Override
+        public String rewrite(int length) {
+            throw hole("a REWRITE with no RELATIVE KEY value");
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        private int checked(int slot) {
+            if (slot < 1 || slot > 9999) {
+                throw hole("RELATIVE KEY " + slot + " outside 1 to 9999");
+            }
+            return slot;
+        }
+
+        // [rule RT-FILE-FILE-STATUS]
+        @Override
+        public String readSlot(int slot) {
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
+            }
+            int k = checked(slot);
+            CobolFiles.Read<byte[]> r = files.read(dd, () -> Optional.ofNullable(slots.get(k)));
+            if (r.record() != null) {
+                System.arraycopy(r.record(), 0, rec.bytes, offset, reclen);
+            }
+            return r.status();
+        }
+
+        // [rule RT-FILE-FILE-STATUS]
+        @Override
+        public String writeSlot(int slot, int length) {
+            if (!opened || mode.equals("INPUT")) {
+                String planned = files.planned(dd, CobolFiles.Op.WRITE);
+                return planned != null ? planned : opened ? "48" : "47";
+            }
+            int k = checked(slot);
+            byte[] b = Arrays.copyOfRange(rec.bytes, offset, offset + reclen);
+            return files.writeKeyed(dd, () -> slots.containsKey(k), () -> {
+                slots.put(k, b);
+                changed = true;
+            });
+        }
+
+        // [rule RT-FILE-FILE-STATUS]
+        @Override
+        public String rewriteSlot(int slot, int length) {
+            if (!opened || !mode.equals("I-O")) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : opened ? "49" : "47";
+            }
+            int k = checked(slot);
+            byte[] b = Arrays.copyOfRange(rec.bytes, offset, offset + reclen);
+            return files.rewriteKeyed(dd, () -> slots.containsKey(k), () -> {
+                slots.put(k, b);
+                changed = true;
+            });
+        }
+    }
+
     /** A sequential (QSAM) dataset: fixed-length records, read and written as raw bytes. */
     public static final class Sequential implements DetFile {
+        private boolean locked;
+
         private final CobolFiles files;
         private final String dd;
         private final Supplier<Path> path;
@@ -112,6 +406,10 @@ public final class DetFiles {
         private boolean changed;
         private int lastRead = -1;
         private Path heldPath;
+        /** #11410: the file is open in a mode other than I-O (REWRITE is then status 49). */
+        private boolean openNotIo;
+        private boolean opened;
+        private boolean closeRan;
 
         public Sequential(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int reclen) {
             this.files = files;
@@ -124,13 +422,30 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
+            if (locked) {
+                // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "38";
+            }
             Path p = path.get();
             List<Path> parts = DatasetResolver.parts(dd, mode, p);
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
-            String st = files.open(dd, p, input);
+            String st = files.planned(dd, CobolFiles.Op.OPEN);
+            if (st != null) {
+                // an injected OPEN status answers for the statement and the file is not touched (an OPEN EXTEND leaves
+                // no file behind)
+                if (st.startsWith("0")) {
+                    opened = true;
+                }
+                return st;
+            }
+            // IBM file status 35 (F1, AIXAFLK #11410): OPEN EXTEND of a non-OPTIONAL file that is not there
+            st = (input || mode.equals("EXTEND")) && (p == null || !Files.exists(p)) ? "35" : "00";
             if (!st.startsWith("0")) {
                 return st;
             }
+            openNotIo = !mode.equals("I-O");
+            opened = true;
             try {
                 if (input) {
                     List<byte[]> recs = new ArrayList<>();
@@ -166,9 +481,28 @@ public final class DetFiles {
             return st;
         }
 
+        // [rule RT-FILE-CLOSE-LOCK]
+        @Override
+        public String closeWithLock() {
+            closeRan = false;
+            String st = close();
+            // an injected CLOSE status answers for the statement and the file is not touched, so it is not locked
+            if (st.startsWith("0") && closeRan) {
+                locked = true;
+            }
+            return st;
+        }
+
         @Override
         public String close() {
-            return files.close(dd, () -> {
+            if (!opened) {
+                // IBM file status 42: CLOSE of a file that is not open (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.CLOSE);
+                return planned != null ? planned : "42";
+            }
+            String st = files.close(dd, () -> {
+                closeRan = true;
+                openNotIo = false;
                 if (out != null) {
                     out.close();
                     out = null;
@@ -186,6 +520,10 @@ public final class DetFiles {
                     lastRead = -1;
                 }
             });
+            if (st.startsWith("0")) {
+                opened = false;
+            }
+            return st;
         }
 
         @Override
@@ -220,10 +558,15 @@ public final class DetFiles {
         }
 
         /** REWRITE replaces the record the last successful READ returned (IBM: that READ must be the last request
-         *  on the file; else status 43) with the record area. A file not open I-O is not modelled here. */
+         *  on the file; else status 43) with the record area. A file open in another mode is status 49 (IBM Language
+         *  Reference, file status 49: REWRITE on a file not open I-O). */
         // [rule RT-FILE-FILE-STATUS]
         @Override
         public String rewrite(int length) {
+            if (held == null && openNotIo) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "49";
+            }
             if (held == null) {
                 throw new UnsupportedOperationException("REWRITE of a sequential file not open I-O");
             }
@@ -252,6 +595,8 @@ public final class DetFiles {
      * status 44), and CLOSE writes the records back. A keyed READ is refused by the translator.
      */
     public static final class VarSequential implements DetFile {
+        private boolean locked;
+
         private final CobolFiles files;
         private final String dd;
         private final Supplier<Path> path;
@@ -283,13 +628,19 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
+            if (locked) {
+                // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "38";
+            }
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
             Path p = path.get();
             List<Path> parts = DatasetResolver.parts(dd, mode, p);
             if (mode.equals("I-O") && parts != null) {
                 throw new UnsupportedOperationException("OPEN I-O of the concatenated variable-length file " + dd);
             }
-            String st = files.open(dd, p, input);
+            // IBM file status 35 (F1, AIXAFLK #11410): OPEN EXTEND of a non-OPTIONAL file that is not there
+            String st = files.open(dd, p, input || mode.equals("EXTEND"));
             if (!st.startsWith("0")) {
                 return st;
             }
@@ -317,6 +668,16 @@ public final class DetFiles {
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
+            }
+            return st;
+        }
+
+        // [rule RT-FILE-CLOSE-LOCK]
+        @Override
+        public String closeWithLock() {
+            String st = close();
+            if (st.startsWith("0")) {
+                locked = true;
             }
             return st;
         }
@@ -465,6 +826,8 @@ public final class DetFiles {
     }
 
     public static final class Indexed<E> implements DetFile {
+        private boolean locked;
+
         private static final Charset EBCDIC = Charset.forName("IBM037");
         private final CobolFiles files;
         private final String dd;
@@ -486,6 +849,9 @@ public final class DetFiles {
         // #11410: the mode of the open, for WRITE (48 on an INPUT file) and REWRITE (49 unless I-O)
         private String mode = "";
         private boolean atEnd;
+        // #11410: ACCESS MODE IS SEQUENTIAL: a REWRITE needs a successful READ as the file's last request (else 43)
+        private boolean sequentialRewrite;
+        private boolean lastReadOk;
         private Function<byte[], Optional<E>> byId;  // the repository's findById on the key's id, when it has one
         // #11410: RECORD VARYING min TO max (a variable-length KSDS): each record's length, by primary key
         private int vmin = -1;
@@ -526,6 +892,13 @@ public final class DetFiles {
                 throw new UnsupportedOperationException("lastLength of a file of fixed-length records");
             }
             return last;
+        }
+
+        /** ACCESS MODE IS SEQUENTIAL (IBM Language Reference, REWRITE statement, file status 43): REWRITE answers 43
+         *  unless the last request on the file was a successful READ. */
+        public Indexed<E> withSequentialRewrite() {
+            this.sequentialRewrite = true;
+            return this;
         }
 
         /** A primary-key READ / WRITE / REWRITE through findById (verified against the key bytes). */
@@ -585,6 +958,11 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
+            if (locked) {
+                // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "38";
+            }
             if (opened) {
                 String planned = files.planned(dd, CobolFiles.Op.OPEN);
                 return planned != null ? planned : "41";
@@ -595,6 +973,16 @@ public final class DetFiles {
                 this.mode = mode;
                 opened = true;
                 atEnd = false;
+            }
+            return st;
+        }
+
+        // [rule RT-FILE-CLOSE-LOCK]
+        @Override
+        public String closeWithLock() {
+            String st = close();
+            if (st.startsWith("0")) {
+                locked = true;
             }
             return st;
         }
@@ -627,11 +1015,58 @@ public final class DetFiles {
                 System.arraycopy(r.record(), 0, rec.bytes, offset, reclen);
             }
             atEnd = r.status().equals("10");
+            lastReadOk = r.status().startsWith("0");
             return afterRead(r.record(), r.status());
+        }
+
+        /** #11410 (AIXAKSD): START by the primary key or an ALTERNATE RECORD KEY (IBM, START statement; file status 23
+         *  when no record satisfies the condition, 47 when the file is not open INPUT or I-O). The records are taken in
+         *  the key's order, those with an equal alternate key in the order they were added; READ NEXT then goes on
+         *  from the first one the condition accepts. A planned fault answers without moving the position. */
+        @Override
+        public String start(String op, int off, int len) {
+            lastReadOk = false;
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.START);
+                return planned != null ? planned : "47";
+            }
+            boolean declared = off == keyOffset && len == keyLength;
+            for (int[] a : alternates) {
+                declared |= a[0] == off && a[1] == len;
+            }
+            if (!declared) {
+                throw new UnsupportedOperationException("START on a field that is not a key of the file");
+            }
+            byte[] key = ebcdic(Arrays.copyOfRange(rec.bytes, offset + off, offset + off + len));
+            return files.start(dd, () -> {
+                List<byte[]> byKey = new ArrayList<>();
+                for (E e : all.get()) {
+                    byKey.add(Arrays.copyOf(toRecord.apply(e), reclen));
+                }
+                byKey.sort(Comparator.comparing(b -> ebcdic(Arrays.copyOfRange(b, off, off + len)),
+                        Arrays::compareUnsigned));
+                List<byte[]> from = new ArrayList<>();
+                boolean equal = false;
+                for (byte[] b : byKey) {
+                    int c = Arrays.compareUnsigned(ebcdic(Arrays.copyOfRange(b, off, off + len)), key);
+                    equal |= c == 0;
+                    if (c > 0 || (c == 0 && !op.equals(">"))) {
+                        from.add(b);
+                    }
+                }
+                cursor = from.iterator();
+                atEnd = false;
+                return op.equals("=") ? equal : !from.isEmpty();
+            });
+        }
+
+        private byte[] ebcdic(byte[] b) {
+            return new String(b, cs).getBytes(EBCDIC);
         }
 
         @Override
         public String readKey(int off, int len) {
+            lastReadOk = false;
             if (!opened) {
                 String planned = files.planned(dd, CobolFiles.Op.READ);
                 return planned != null ? planned : "47";
@@ -641,6 +1076,7 @@ public final class DetFiles {
             if (r.record() != null) {
                 System.arraycopy(r.record(), 0, rec.bytes, offset, reclen);
             }
+            lastReadOk = r.status().startsWith("0");
             return afterRead(r.record(), r.status());
         }
 
@@ -711,6 +1147,7 @@ public final class DetFiles {
 
         @Override
         public String write(int length) {
+            lastReadOk = false;
             if (opened && mode.equals("INPUT")) {
                 String planned = files.planned(dd, CobolFiles.Op.WRITE);
                 return planned != null ? planned : "48"; // IBM Language Reference, file status 48: WRITE on a file not open OUTPUT, I-O or EXTEND
@@ -729,9 +1166,15 @@ public final class DetFiles {
 
         @Override
         public String rewrite(int length) {
+            boolean read = lastReadOk;
+            lastReadOk = false;
             if (opened && !mode.equals("I-O")) {
                 String planned = files.planned(dd, CobolFiles.Op.REWRITE);
                 return planned != null ? planned : "49"; // IBM Language Reference, file status 49: REWRITE on a file not open I-O
+            }
+            if (opened && sequentialRewrite && !read) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : "43"; // IBM Language Reference, file status 43: no READ before the REWRITE
             }
             if (vmin >= 0 && (length < vmin || length > vmax)) {
                 String planned = files.planned(dd, CobolFiles.Op.REWRITE);

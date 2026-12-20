@@ -1,6 +1,7 @@
 """#10497: CardDemo's sort / backup / report utility jobs (SORTTEST, REPRTEST, PRTCATBL)."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -22,7 +23,12 @@ SYSIN = " SORT FIELDS=(TRAN-CARD-NUM,A) \n INCLUDE COND=(TRAN-PROC-DT,EQ,PARM-DA
 
 
 def _job(name):
-    return json.loads((JOBS / f"{name}.json").read_text())
+    """The case as the runner reads it (#11323): the GDG wiring and LIMITs come from the corpus JCL, so these need the clone."""
+    job = json.loads((JOBS / f"{name}.json").read_text())
+    clone = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", "")) / job["corpus"]
+    if not clone.is_dir():
+        pytest.skip(f"no {job['corpus']} clone")
+    return equivalence_job.read_gdg_wiring(equivalence_job.read_dd_wiring(job, clone), clone)
 
 
 def _cases(job):

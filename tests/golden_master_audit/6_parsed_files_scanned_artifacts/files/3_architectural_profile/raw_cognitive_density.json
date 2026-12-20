@@ -173,16 +173,16 @@
       "apex/apex-recipes/sfdx-project.json": 0.0
     },
     "apex/fflib_apex_common": {
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 0.419,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 0.422,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 0.265,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 0.895,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 0.891,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 0.687,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 0.67,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 0.665,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 0.234,
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 0.0
     },
@@ -3100,7 +3100,7 @@
       "nim/nim_stdlib/asyncnet.nim": 0.814,
       "nim/nim_stdlib/asyncstreams.nim": 0.443,
       "nim/nim_stdlib/base64.nim": 0.748,
-      "nim/nim_stdlib/bitops.nim": 0.538,
+      "nim/nim_stdlib/bitops.nim": 0.533,
       "nim/nim_stdlib/browsers.nim": 0.32,
       "nim/nim_stdlib/cgi.nim": 0.249,
       "nim/nim_stdlib/collections_chains.nim": 0.88,
@@ -3119,8 +3119,8 @@
       "nim/nim_stdlib/collections_tableimpl.nim": 0.717,
       "nim/nim_stdlib/colors.nim": 0.067,
       "nim/nim_stdlib/complex.nim": 0.379,
-      "nim/nim_stdlib/concurrency_atomics.nim": 1.347,
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": 0.542,
+      "nim/nim_stdlib/concurrency_atomics.nim": 1.314,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": 0.528,
       "nim/nim_stdlib/copying.txt": 0.0
     },
     "nix": {

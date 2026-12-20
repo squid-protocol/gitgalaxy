@@ -8,6 +8,8 @@
  * The queue manager's state is a stated fact of the case ($GGCICS_DIR/mq.cfg, written by tests/tools/equivalence_mq.py):
  *   QMGR <name> <ccsid>                      the queue manager the task is connected to (CICS: the region's)
  *   MODE BATCH | CICS                        optional; default CICS (W10), BATCH enables batch Hconn and UOW (W11)
+ *   CONNECTED                                optional, after MODE BATCH: the task starts connected, Hconn 1 (a callback
+ *                                            consumer is entered on the connection its registrar made; #11412, W9)
  *   Q <name> <defpriority> <defpersistence> [<maxdepth>]  each queue it holds (a local queue; any other name is unknown);
  *                                            maxdepth is the case's stated MQIA_MAX_Q_DEPTH (W13), absent when unstated
  *   M <name> <MQMD hex> <data hex | ->       each message on a queue at the task's start, in delivery order
@@ -159,6 +161,10 @@ static void load(const char *call) {
             } else {
                 refuse(call, "a malformed mq.cfg MODE line");
             }
+        } else if (strncmp(line, "CONNECTED", 9) == 0) {
+            if (!batch_mode) refuse(call, "a CONNECTED mq.cfg line outside MODE BATCH");
+            connected = 1;
+            active_hconn = hconn_seq = 1;
         } else if ((nf = sscanf(line, "Q %48s %d %d %d", a, &x, &y, &z)) >= 3 && nq < MAXQ) {
             strcpy(qnames[nq], a);
             qprio[nq] = x;
@@ -673,6 +679,23 @@ int MQBACK(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
     if (r == 0) ggmq_uow_end(1);
     done(cc, rc, r);
     ev("MQBACK", "", comp(r), r, "", NULL, 0);
+    return 0;
+}
+
+/* SRRCMIT (ReturnCode) / SRRBACK (ReturnCode) -- W11 (#11508). RRS commits / backs out the unit of recovery MQ joins
+ * through CSQBRSTB: the local unit of work ends as MQCMIT / MQBACK ends it. ASSUMED: return code 0, no MQ event. The
+ * twin of QueueManager.srrcmit / srrback. */
+int SRRCMIT(unsigned char *retcode) {
+    load("SRRCMIT");
+    ggmq_uow_end(0);
+    put32(retcode, 0);
+    return 0;
+}
+
+int SRRBACK(unsigned char *retcode) {
+    load("SRRBACK");
+    ggmq_uow_end(1);
+    put32(retcode, 0);
     return 0;
 }
 

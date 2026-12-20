@@ -21,7 +21,7 @@
     },
     "apex": {
       "files": 19,
-      "impact": 1057.3,
+      "impact": 1043.3,
       "loc": 2344
     },
     "assembly": {
@@ -106,7 +106,7 @@
     },
     "elixir": {
       "files": 33,
-      "impact": 4897.400000000001,
+      "impact": 4888.26,
       "loc": 13403
     },
     "embedded_python": {
@@ -231,7 +231,7 @@
     },
     "nim": {
       "files": 30,
-      "impact": 5771.939999999999,
+      "impact": 5640.039999999998,
       "loc": 7867
     },
     "nix": {

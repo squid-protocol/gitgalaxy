@@ -79,6 +79,9 @@ DEFINITION: dict[str, Any] = {
             "short_circuit": "outside_literals",
             # #9330: `and` / `or` in a message string is not an operator
             "bitwise_ops": "outside_literals",
+            # #11122: a `class` / `fun` written in a raw string (a test's embedded source) declares nothing
+            "class_start": "outside_literals",
+            "func_start": "outside_literals",
             "args": "outside_literals",  # #9784: a signature inside a raw string declares nothing
             # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
             "test": "outside_literals+kotlin_test_declared",
@@ -480,6 +483,8 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\bthrow\b|(?<![\w.])(?:TODO|error|exitProcess)\b[ \t]*[(\"]|\bSystem\.exit\("
             r"|\bRuntime\.getRuntime\(\)\.halt\("
+            # #10894 (2026-12-11 ruling): a test framework's unconditional fail (JUnit `Assertions.fail`, `Assert.fail`, `kotlin.test.fail`)
+            r"|\b(?:Assert|Assertions)\.fail\b|\bkotlin\.test\.fail\b"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),

@@ -245,6 +245,42 @@ def cobol_unloader(name: str, reclen: int, keys: list[dict[str, Any]], varying: 
     ])  # fmt: skip
 
 
+def cobol_relative_loader(name: str, reclen: int) -> str:
+    """#11410: loads slot-prefixed records (a four-digit slot number, then the record: file IN) into a relative file
+    (ORGANIZATION RELATIVE), each at its slot."""
+    return _cbl([
+        "IDENTIFICATION DIVISION.", f"PROGRAM-ID. LD{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+        "FILE-CONTROL.", "    SELECT IN-F ASSIGN TO INFILE ORGANIZATION IS SEQUENTIAL.",
+        f"    SELECT {name}-F ASSIGN TO {name}", "        ORGANIZATION IS RELATIVE", "        ACCESS MODE IS RANDOM",
+        "        RELATIVE KEY IS WS-SLOT.",
+        "DATA DIVISION.", "FILE SECTION.", "FD  IN-F.", "01  IN-R.", "    05 IN-SLOT PIC 9(4).",
+        f"    05 IN-REC PIC X({reclen}).", f"FD  {name}-F.", f"01  {name}-R PIC X({reclen}).",
+        "WORKING-STORAGE SECTION.", "01  EOF PIC X VALUE 'N'.", "01  WS-SLOT PIC 9(4) VALUE 0.",
+        "PROCEDURE DIVISION.", f"    OPEN INPUT IN-F OUTPUT {name}-F",
+        "    PERFORM UNTIL EOF = 'Y'", "        READ IN-F AT END MOVE 'Y' TO EOF",
+        "        NOT AT END MOVE IN-SLOT TO WS-SLOT", f"          WRITE {name}-R FROM IN-REC",
+        "            INVALID KEY DISPLAY 'DUPLICATE ' IN-SLOT", "          END-WRITE", "        END-READ",
+        "    END-PERFORM", f"    CLOSE IN-F {name}-F", "    STOP RUN.",
+    ])  # fmt: skip
+
+
+def cobol_relative_unloader(name: str, reclen: int) -> str:
+    """#11410: unloads a relative file, in slot order, to slot-prefixed records (file OUT)."""
+    return _cbl([
+        "IDENTIFICATION DIVISION.", f"PROGRAM-ID. UL{name[:6]}.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+        "FILE-CONTROL.", "    SELECT OUT-F ASSIGN TO OUTFILE ORGANIZATION IS SEQUENTIAL.",
+        f"    SELECT {name}-F ASSIGN TO {name}", "        ORGANIZATION IS RELATIVE", "        ACCESS MODE IS SEQUENTIAL",
+        "        RELATIVE KEY IS WS-SLOT.",
+        "DATA DIVISION.", "FILE SECTION.", "FD  OUT-F.", "01  OUT-R.", "    05 OUT-SLOT PIC 9(4).",
+        f"    05 OUT-REC PIC X({reclen}).", f"FD  {name}-F.", f"01  {name}-R PIC X({reclen}).",
+        "WORKING-STORAGE SECTION.", "01  EOF PIC X VALUE 'N'.", "01  WS-SLOT PIC 9(4) VALUE 0.",
+        "PROCEDURE DIVISION.", f"    OPEN INPUT {name}-F OUTPUT OUT-F",
+        "    PERFORM UNTIL EOF = 'Y'", f"        READ {name}-F NEXT AT END MOVE 'Y' TO EOF",
+        "        NOT AT END MOVE WS-SLOT TO OUT-SLOT", f"          MOVE {name}-R TO OUT-REC", "          WRITE OUT-R",
+        "        END-READ", "    END-PERFORM", f"    CLOSE {name}-F OUT-F", "    STOP RUN.",
+    ])  # fmt: skip
+
+
 def _varying_bounds(spec: dict[str, Any]) -> tuple[int, int] | None:
     """#11410: the RECORD VARYING bounds a variable-length indexed dataset is loaded and unloaded under: its
     `varying` {min, max} (a case may state a wider range than the program's FD, to hold a record that FD calls
@@ -255,14 +291,50 @@ def _varying_bounds(spec: dict[str, Any]) -> tuple[int, int] | None:
     return (v["min"], v["max"])
 
 
+RAW_LINKAGE_PREFIX = "hex:"  # #11412: a `parm` "hex:<hex>" is the program's LINKAGE record itself (MQTMC2), not a PARM
+
+
+def raw_linkage_images(parm: str) -> list[str]:
+    """#11412: the hex runs of a `hex:` parm: one per LINKAGE record, separated by `|` (a callback consumer is entered
+    with several USING records; MQSATMC takes one)."""
+    runs = parm[len(RAW_LINKAGE_PREFIX) :].split("|")
+    for digits in runs:
+        if not digits or len(digits) % 2 or not re.fullmatch(r"[0-9A-Fa-f]+", digits):
+            raise SystemExit(f"a `hex:` parm is non-empty even runs of hex digits joined by `|`, got {parm[:40]!r}")
+    return runs
+
+
+def raw_record_name(k: int) -> str:
+    """The driver's name for the k-th (0-based) raw record: JCL-PARM, then JCL-PARM-2, JCL-PARM-3 ..."""
+    return "JCL-PARM" if k == 0 else f"JCL-PARM-{k + 1}"
+
+
+def raw_linkage_lines(parm: str) -> list[str]:
+    """#11412: the driver's JCL-PARM record(s) for a `hex:` parm: each image's bytes as they are, in 16-byte pieces. A
+    trigger monitor passes MQTMC2 (732 bytes) whole, with no halfword length: a z/OS PARM is at most 100 bytes."""
+    lines: list[str] = []
+    for k, digits in enumerate(raw_linkage_images(parm)):
+        pieces = [digits[i : i + 32] for i in range(0, len(digits), 32)]
+        lines += [f"01  {raw_record_name(k)}."] + [f"    05 PIC X({len(d) // 2}) VALUE X'{d.upper()}'." for d in pieces]
+    return lines
+
+
 def cobol_driver(program: str, parm: str | None) -> str:
     """Runs `program` as the JCL step does: the PARM in a halfword-length-prefixed LINKAGE area."""
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. EQDRIVER.", "DATA DIVISION.", "WORKING-STORAGE SECTION."]
-    if parm is not None:
+    names = ["JCL-PARM"]
+    if parm is not None and parm.startswith(RAW_LINKAGE_PREFIX):  # #11412: raw images, no length halfword
+        lines += raw_linkage_lines(parm)
+        names = [raw_record_name(k) for k in range(len(raw_linkage_images(parm)))]
+    elif parm is not None:
         lines += ["01  JCL-PARM.", f"    05 PARM-LEN PIC S9(4) COMP VALUE {len(parm)}.",
                   f"    05 PARM-TEXT PIC X({max(len(parm), 1)}) VALUE '{parm}'."]  # fmt: skip
-    lines += ["PROCEDURE DIVISION.", f"    CALL '{program}'" + (" USING JCL-PARM" if parm is not None else ""),
-              "    STOP RUN."]  # fmt: skip
+    call = [f"    CALL '{program}'"]
+    if parm is not None and len(names) == 1:
+        call[0] += f" USING {names[0]}"
+    elif parm is not None:  # several USING records, one per line (the source line is 65 columns)
+        call += [f"        {'USING ' if k == 0 else '      '}{n}" for k, n in enumerate(names)]
+    lines += ["PROCEDURE DIVISION.", *call, "    STOP RUN."]
     return _cbl(lines)
 
 
@@ -417,8 +489,17 @@ def run_cobol(
         elif "input" in spec and spec.get("record_format") == "V":  # #11410: framed records, none padded
             (work / f"{dd}.in").write_bytes(_varseq_input(_input_path(case, corpus, spec["input"]), enc))
         elif "input" in spec:
-            (work / f"{dd}.in").write_bytes(_fixed(_input_path(case, corpus, spec["input"]), spec["reclen"], enc))
-        if spec.get("organization") == "indexed":
+            # #11410: a relative dataset's lines are a four-digit slot number then the record
+            width = spec["reclen"] + (4 if spec.get("organization") == "relative" else 0)
+            (work / f"{dd}.in").write_bytes(_fixed(_input_path(case, corpus, spec["input"]), width, enc))
+        if spec.get("organization") == "relative":
+            (src / f"LD{dd}.cbl").write_text(cobol_relative_loader(dd, spec["reclen"]), encoding="ascii")
+            (src / f"UL{dd}.cbl").write_text(cobol_relative_unloader(dd, spec["reclen"]), encoding="ascii")
+            script.append(f"cobc -x {flags} -o ld{dd} src/LD{dd}.cbl")
+            script.append(f"cobc -x {flags} -o ul{dd} src/UL{dd}.cbl")
+            if "input" in spec:
+                script.append(f"INFILE=/work/{dd}.in {dd}=/work/{dd}.idx ./ld{dd}")
+        elif spec.get("organization") == "indexed":
             vb = _varying_bounds(spec)  # #11410: a variable-length KSDS
             (src / f"LD{dd}.cbl").write_text(cobol_loader(dd, spec["reclen"], spec["keys"], vb), encoding="ascii")
             (src / f"UL{dd}.cbl").write_text(cobol_unloader(dd, spec["reclen"], spec["keys"], vb), encoding="ascii")
@@ -516,6 +597,8 @@ def run_cobol(
         sqlenv += "GGDLI_FAULTS=/work/dli.faults GGDLI_FAULTS_LOG=/work/FAULTS "
     sqlenv += le_out_size.env(program)  # #5003: the output item's size, which the LE date models cannot see
     sqlenv += f"GGMVS_STEP='{case['mvs_step']}' " if case.get("mvs_step") is not None else ""
+    sqlenv += "GGC_MVSWAIT_OUT=/work/mvswait.out "  # #11193: the wait value MVSWAIT was called with (le/mvswait.c)
+    (work / "mvswait.out").unlink(missing_ok=True)
     if db2:  # #4173: each statement the step runs traced; a fault run's SQL faults, those that fire logged
         # #4507: and what Db2 answered each one (equivalence_db2.cobol_outcomes)
         sqlenv += "GGSQL_TRACE=/work/sqltrace.txt GGSQL_OUTCOMES=/work/sqlout.txt GGSQL_FAULTS_LOG=/work/FAULTS "
@@ -529,7 +612,7 @@ def run_cobol(
                   f"{sqlenv}./program {'< /work/SYSIN.in ' if sysin is not None else ''}> /work/stdout.txt 2>&1; echo $? > /work/RETURN-CODE; set -e")  # fmt: skip
     # after an abend (or an OPEN a fault refused) an output may not exist: unloaded if it does
     for dd, spec in case["datasets"].items():
-        if spec.get("compare") and spec.get("organization") == "indexed":
+        if spec.get("compare") and spec.get("organization") in ("indexed", "relative"):
             script.append(f"[ ! -e /work/{dd}.idx ] || {dd}=/work/{dd}.idx OUTFILE=/work/{dd}.out ./ul{dd} || true")
         elif spec.get("compare"):
             script.append(f"[ ! -e /work/{dd}.idx ] || cp /work/{dd}.idx /work/{dd}.out")
@@ -559,6 +642,8 @@ def run_cobol(
     if mq:  # #11412 (W11): the queues the step left (ggmq.c's exit dump), as BatchMq writes them
         f = work / "mq" / "mq.out"
         outs["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""
+    if (work / "mvswait.out").is_file():  # #11193: a CALL 'MVSWAIT' records its argument, as Mvswait.java does
+        outs["MVSWAIT"] = (work / "mvswait.out").read_bytes()
     outs["SYSOUT"] = (work / "stdout.txt").read_bytes() if (work / "stdout.txt").is_file() else b""  # #4056
     if db2 and db2.get("compare_sql"):  # #4507: what Db2 answered the step's statements
         outs["SQL"] = (work / "sqlout.txt").read_bytes() if (work / "sqlout.txt").is_file() else b""
@@ -859,11 +944,16 @@ def compare_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes], jav
             # were compared before only as "bytes outside the layout"); a file's record is compared whole, every
             # occurrence, whatever an OCCURS DEPENDING ON count says: the bytes are the file's
             fields = layout_fields(corpus, spec["copybook"], spec.get("record"), occurrences=True)
-            d = diff_records(left, right, spec["reclen"], fields, case.get("code_page", "cp037"),
+            reclen = spec["reclen"]
+            if spec.get("organization") == "relative":  # #11410: each record is its four-digit slot, then the record
+                fields = [{"name": "RELATIVE-SLOT", "offset": 0, "bytes": 4, "pic": "9(4)", "usage": None,
+                           "sign_separate": False}] + [{**f, "offset": f["offset"] + 4} for f in fields]  # fmt: skip
+                reclen += 4
+            d = diff_records(left, right, reclen, fields, case.get("code_page", "cp037"),
                              data_encoding(case),
                              oracle_comp5_reversed="comp5_byte_order" in declared_differences(case))  # fmt: skip
-            if d["layout_bytes"] != spec["reclen"]:  # #3820: the copybook's layout does not fill the record
-                print(f"{case['program']} {dd}: layout is {d['layout_bytes']} bytes, reclen {spec['reclen']}")
+            if d["layout_bytes"] != reclen:  # #3820: the copybook's layout does not fill the record
+                print(f"{case['program']} {dd}: layout is {d['layout_bytes']} bytes, reclen {reclen}")
             run["outputs"][dd] = d
             if d["equal"] != d["records"] or d["diffs"]:
                 why.append(f"{dd}: {d['equal']}/{d['records']} records equal")
@@ -873,6 +963,15 @@ def compare_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes], jav
             run["outputs"][f"IMS {name}"] = d
             if d["diffs"]:
                 why.append(f"IMS {name}: {d['equal']}/{d['records']} segments equal")
+        mv = (cobol.get("MVSWAIT", b""), java.get("MVSWAIT", b""))  # #11193: the wait value each side's MVSWAIT got
+        if mv[0] != mv[1]:
+            run["outputs"]["MVSWAIT"] = {
+                "cobol": mv[0].decode("ascii", "replace"),
+                "java": mv[1].decode("ascii", "replace"),
+            }
+            why.append(
+                f"MVSWAIT: COBOL {mv[0].decode('ascii', 'replace').strip()!r}, Java {mv[1].decode('ascii', 'replace').strip()!r}"
+            )
         # #4507: what Db2 answered each side's statements (not a run with planned SQL faults: those are compared as
         # fired faults)
         if (case.get("db2") or {}).get("compare_sql") and not (fault or {}).get("sql_plan"):

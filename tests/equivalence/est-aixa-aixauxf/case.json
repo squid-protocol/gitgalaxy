@@ -1,0 +1,34 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAUXF",
+ "program_source": "estate/apps/AIXA/cobol/AIXAUXF.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "UX9090",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "UXOUT": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAUXF.cbl",
+   "record": "UX-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAUXF as AIXARU2 step UX9090 runs it (UXOUT is a z/OS UNIX file, PATH=, ORDWR OCREAT). The program OPENs it I-O and reports status 37 as a refusal (IBM Enterprise COBOL for z/OS 6.4 Programmer's Guide, file status 37). Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS, and a difference in the status there is for the run to show.",
+ "faults": [
+  {
+   "name": "open-io-refused-37",
+   "plan": [
+    {
+     "dd": "UXOUT",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "37"
+    }
+   ],
+   "why": "37: OPEN I-O of a z/OS UNIX file (DD PATH=) is refused (IBM Enterprise COBOL for z/OS 6.4 Language Reference, File status key values, 37): the program takes the REFUSED arm. GnuCOBOL opens an ordinary file I-O, so the status is planned on both sides; the program's own comment says this is what z/OS gives"
+  }
+ ]
+}

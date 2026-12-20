@@ -578,6 +578,7 @@
     "frames",
     "lastLength",
     "withAlternates",
+    "withSequentialRewrite",
     "alternateClash",
     "keyed",
     "ksdsLengths",
@@ -587,7 +588,9 @@
     "forgetKsdsLengths",
     "withVarying",
     "lengthOf",
-    "afterRead"
+    "afterRead",
+    "start",
+    "ebcdic"
    ]
   },
   {
@@ -4900,7 +4903,10 @@
     "close",
     "readNext",
     "write",
-    "rewrite"
+    "rewrite",
+    "readSlot",
+    "writeSlot",
+    "rewriteSlot"
    ],
    "site": "open@1",
    "ibm": {
@@ -4949,6 +4955,51 @@
    "register": [
     "F1",
     "F5"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FILE-RELATIVE",
+   "family": "FILE",
+   "title": "A relative file (ORGANIZATION RELATIVE, RELATIVE KEY): a slot outside 1 to 9999 is a hole, never a guessed status",
+   "methods": [
+    "checked",
+    "readNext",
+    "startSlot",
+    "deleteSlot",
+    "lastSlot",
+    "withKeyDigits"
+   ],
+   "site": "checked",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "File status key"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, File status key): a WRITE to an occupied slot is 22, a READ or REWRITE of an empty slot 23. IBM does not give the slot range the port holds; 1 to 9999 is the width of the oracle's slot-prefixed dataset format, so a slot outside it stops the port by name. READ NEXT walks the occupied slots in slot order (10 past the last); START (=, >, >=) positions on one (23 when none); DELETE removes a slot (23 when empty); a START with another operator stays a hole; a sequential READ of a slot with more digits than the RELATIVE KEY item holds is 14 (AIXAFLK). Declared in F1",
+   "options": [],
+   "register": [
+    "F1"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FILE-CLOSE-LOCK",
+   "family": "FILE",
+   "title": "CLOSE file WITH LOCK: a later OPEN of that file is status 38",
+   "methods": [
+    "closeWithLock"
+   ],
+   "site": "closeWithLock",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "CLOSE statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, CLOSE statement, WITH LOCK; File status key 38): a file closed WITH LOCK cannot be opened again in the run, and the OPEN is answered 38. GnuCOBOL answers 38 too. Modelled for sequential, relative and indexed files (AIXAFLK, #11410). Declared in F1",
+   "options": [],
+   "register": [
+    "F1"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
@@ -5161,7 +5212,9 @@
     "uowEnd",
     "end",
     "mqcmit",
-    "mqback"
+    "mqback",
+    "srrcmit",
+    "srrback"
    ],
    "ibm": {
     "doc": "mq-dev",

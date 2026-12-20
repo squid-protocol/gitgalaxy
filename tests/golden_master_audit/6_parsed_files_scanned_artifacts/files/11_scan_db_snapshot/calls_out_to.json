@@ -8687,9 +8687,6 @@
         "newInstance@91": [
           "fflib_SObjectUnitOfWork"
         ],
-        "return@385": [
-          "construct"
-        ],
         "selectById@233": [
           "size",
           "DeveloperException",
@@ -8849,12 +8846,6 @@
           "keySet",
           "add",
           "removeStartIgnoreCase"
-        ],
-        "return@335": [
-          "values"
-        ],
-        "return@355": [
-          "values"
         ],
         "size@293": [
           "size"
@@ -9061,8 +9052,9 @@
         "getRecords@57": [
           "getObjects"
         ],
-        "getRecordsByFieldValue@212": [],
-        "getRecordsByFieldValues@214": [],
+        "getRecordsByFieldValue@212": [
+          "getRecordsByFieldValues"
+        ],
         "getRecordsByFieldValues@223": [
           "getRecords",
           "contains",
@@ -9082,7 +9074,6 @@
           "add"
         ],
         "getRecordsWithBlankFieldValues@241": [],
-        "getRecordsWithBlankFieldValues@243": [],
         "getRecordsWithBlankFieldValues@253": [
           "getRecords",
           "isNotBlank",
@@ -9090,7 +9081,6 @@
           "add"
         ],
         "getRecordsWithNotBlankFieldValues@298": [],
-        "getRecordsWithNotBlankFieldValues@300": [],
         "getRecordsWithNotBlankFieldValues@310": [
           "getRecords",
           "isNotBlank",
@@ -9155,7 +9145,9 @@
           "setItemPrefix",
           "toString"
         ],
-        "getStringValue@73": [],
+        "getStringValue@73": [
+          "toString"
+        ],
         "setDelimiter@98": [],
         "setItemPrefix@93": [],
         "toString@109": [
@@ -9163,8 +9155,7 @@
         ],
         "toString@65": [
           "join"
-        ],
-        "toString@75": []
+        ]
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
         "DataTransferObject@193": [],
@@ -141754,19 +141745,10 @@
         ]
       },
       "nim/nim_stdlib/bitops.nim": {
-        "bitScanForward64@462": [],
-        "bitScanForward64@474": [],
-        "bitScanForward@460": [],
-        "bitScanForward@472": [],
-        "bitScanReverse64@456": [],
-        "bitScanReverse64@480": [],
-        "bitScanReverse@454": [],
-        "bitScanReverse@478": [],
         "bitand@41": [
           "bindSym",
           "newCall"
         ],
-        "bitnot@32": [],
         "bitor@48": [
           "bindSym",
           "newCall"
@@ -141783,14 +141765,6 @@
           "bindSym",
           "newCall"
         ],
-        "builtin_clz@445": [],
-        "builtin_clzll@446": [],
-        "builtin_ctz@449": [],
-        "builtin_ctzll@450": [],
-        "builtin_ffs@441": [],
-        "builtin_ffsll@442": [],
-        "builtin_parity@437": [],
-        "builtin_parityll@438": [],
         "builtin_rotl16@665": [],
         "builtin_rotl16@691": [],
         "builtin_rotl16@717": [],
@@ -141942,9 +141916,6 @@
         "icc_scan_impl@483": [
           "fnc"
         ],
-        "internalBitand@35": [],
-        "internalBitor@37": [],
-        "internalBitxor@39": [],
         "mask@129": [
           "mask",
           "doAssert",
@@ -144209,23 +144180,9 @@
         "atomicInc@438": [
           "fetchAdd"
         ],
-        "atomic_compare_exchange_strong_explicit@340": [],
-        "atomic_compare_exchange_weak_explicit@341": [],
-        "atomic_exchange_explicit@339": [],
-        "atomic_fetch_add_explicit@344": [],
-        "atomic_fetch_and_explicit@346": [],
-        "atomic_fetch_or_explicit@347": [],
-        "atomic_fetch_sub_explicit@345": [],
-        "atomic_fetch_xor_explicit@348": [],
-        "atomic_load_explicit@337": [],
-        "atomic_store_explicit@338": [],
-        "clear@157": [],
         "clear@247": [
           "interlockedAnd"
         ],
-        "clear@354": [],
-        "compareExchange@114": [],
-        "compareExchange@119": [],
         "compareExchange@257": [
           "nonAtomicType",
           "interlockedCompareExchange"
@@ -144245,8 +144202,6 @@
           "compareExchangeFailureOrder"
         ],
         "compareExchangeFailureOrder@385": [],
-        "compareExchangeWeak@123": [],
-        "compareExchangeWeak@126": [],
         "compareExchangeWeak@264": [
           "compareExchange"
         ],
@@ -144263,7 +144218,6 @@
         "compareExchangeWeak@435": [
           "compareExchangeFailureOrder"
         ],
-        "exchange@110": [],
         "exchange@255": [
           "interlockedExchange",
           "nonAtomicType"
@@ -144275,10 +144229,6 @@
         "exchange@415": [
           "withLock"
         ],
-        "fence@160": [],
-        "fence@240": [],
-        "fence@356": [],
-        "fetchAdd@132": [],
         "fetchAdd@267": [
           "load",
           "compareExchangeWeak"
@@ -144287,7 +144237,6 @@
           "atomic_fetch_add_explicit",
           "nonAtomicType"
         ],
-        "fetchAnd@140": [],
         "fetchAnd@279": [
           "interlockedAnd",
           "nonAtomicType"
@@ -144296,7 +144245,6 @@
           "atomic_fetch_and_explicit",
           "nonAtomicType"
         ],
-        "fetchOr@144": [],
         "fetchOr@281": [
           "interlockedOr",
           "nonAtomicType"
@@ -144305,7 +144253,6 @@
           "atomic_fetch_or_explicit",
           "nonAtomicType"
         ],
-        "fetchSub@136": [],
         "fetchSub@273": [
           "load",
           "compareExchangeWeak"
@@ -144314,7 +144261,6 @@
           "atomic_fetch_sub_explicit",
           "nonAtomicType"
         ],
-        "fetchXor@148": [],
         "fetchXor@283": [
           "interlockedXor",
           "nonAtomicType"
@@ -144323,27 +144269,6 @@
           "atomic_fetch_xor_explicit",
           "nonAtomicType"
         ],
-        "interlockedAnd@225": [],
-        "interlockedAnd@226": [],
-        "interlockedAnd@227": [],
-        "interlockedAnd@228": [],
-        "interlockedCompareExchange@220": [],
-        "interlockedCompareExchange@221": [],
-        "interlockedCompareExchange@222": [],
-        "interlockedCompareExchange@223": [],
-        "interlockedExchange@215": [],
-        "interlockedExchange@216": [],
-        "interlockedExchange@217": [],
-        "interlockedExchange@218": [],
-        "interlockedOr@230": [],
-        "interlockedOr@231": [],
-        "interlockedOr@232": [],
-        "interlockedOr@233": [],
-        "interlockedXor@235": [],
-        "interlockedXor@236": [],
-        "interlockedXor@237": [],
-        "interlockedXor@238": [],
-        "load@103": [],
         "load@250": [
           "interlockedOr",
           "nonAtomicType"
@@ -144357,10 +144282,6 @@
         "maybeWrapStd@289": [],
         "maybeWrapStd@293": [],
         "nonAtomicType@182": [],
-        "signalFence@163": [],
-        "signalFence@241": [],
-        "signalFence@357": [],
-        "store@106": [],
         "store@252": [
           "interlockedExchange",
           "nonAtomicType"
@@ -144372,18 +144293,15 @@
         "store@411": [
           "withLock"
         ],
-        "testAndSet@154": [],
         "testAndSet@245": [
           "interlockedOr"
         ],
-        "testAndSet@353": [],
         "withLock@400": [
           "testAndSet",
           "clear"
         ]
       },
       "nim/nim_stdlib/concurrency_cpuinfo.nim": {
-        "affinitySpaceTotal@63": [],
         "countProcessors@110": [
           "countProcessorsImpl"
         ],
@@ -144402,7 +144320,6 @@
           "sysconf",
           "affinitySpaceTotal"
         ],
-        "getSystemInfo@71": [],
         "sysctl@55": [],
         "sysctlbyname@49": []
       }
@@ -226193,6 +226110,7 @@
           "map",
           "insert",
           "append",
+          "CommandInfoV0",
           "allArguments",
           "compactMap"
         ],
@@ -226272,7 +226190,8 @@
           "recursiveSubcommand",
           "contains",
           "aliasMatchingCommand",
-          "addChild"
+          "addChild",
+          "Tree"
         ],
         "path@46": [
           "predicate",

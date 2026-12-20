@@ -1,0 +1,134 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAFLK",
+ "program_source": "estate/apps/AIXA/cobol/AIXAFLK.cbl",
+ "copy_dirs": [],
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SLOTS": {
+   "input": "@case/seed.txt",
+   "organization": "relative",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAFLK.cbl",
+   "record": "SLOT-REC"
+  },
+  "LOGESD": {
+   "organization": "sequential",
+   "reclen": 60,
+   "compare": false
+  }
+ },
+ "faults": [
+  {
+   "name": "fill-34",
+   "plan": [
+    {
+     "dd": "LOGESD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "00"
+    },
+    {
+     "dd": "LOGESD",
+     "op": "WRITE",
+     "nth": 1,
+     "status": "34"
+    },
+    {
+     "dd": "LOGESD",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "00"
+    }
+   ],
+   "why": "the log OPEN EXTEND answers 00, the first WRITE answers 34 (extent full) and the CLOSE 00: the 34 arm of 2100-LOG-STATUS; the reopen of the unopened file is a real OPEN INPUT"
+  },
+  {
+   "name": "fill-34-lock-38",
+   "plan": [
+    {
+     "dd": "LOGESD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "00"
+    },
+    {
+     "dd": "LOGESD",
+     "op": "WRITE",
+     "nth": 1,
+     "status": "34"
+    },
+    {
+     "dd": "LOGESD",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "00"
+    },
+    {
+     "dd": "LOGESD",
+     "op": "OPEN",
+     "nth": 2,
+     "status": "38"
+    }
+   ],
+   "why": "as fill-34, then the OPEN INPUT after CLOSE WITH LOCK answers 38: the 38 arm of 3000-LOCK-STATUS"
+  },
+  {
+   "name": "fill-34-reopen-00",
+   "plan": [
+    {
+     "dd": "LOGESD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "00"
+    },
+    {
+     "dd": "LOGESD",
+     "op": "WRITE",
+     "nth": 1,
+     "status": "34"
+    },
+    {
+     "dd": "LOGESD",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "00"
+    },
+    {
+     "dd": "LOGESD",
+     "op": "OPEN",
+     "nth": 2,
+     "status": "00"
+    }
+   ],
+   "why": "as fill-34, then the reopen answers 00: the 00 arm of 3000-LOCK-STATUS"
+  },
+  {
+   "name": "slots-end-10",
+   "plan": [
+    {
+     "dd": "SLOTS",
+     "op": "READ",
+     "nth": 1,
+     "status": "10"
+    }
+   ],
+   "why": "the first READ NEXT answers 10 (end of file): the 10 arm of 1100-SLOT-STATUS, no 14"
+  },
+  {
+   "name": "slots-read-30",
+   "plan": [
+    {
+     "dd": "SLOTS",
+     "op": "READ",
+     "nth": 1,
+     "status": "30"
+    }
+   ],
+   "why": "a permanent error (30) on the first READ NEXT: the other-status arm of 1100-SLOT-STATUS"
+  }
+ ],
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAFLK is not run by an estate job; the case runs it directly. SLOTS is an RRDS of slots 3, 5 and 100: the sequential READ NEXT of slot 100, whose number has more digits than the 2-digit RELATIVE KEY item holds, answers 14 (IBM, Enterprise COBOL for z/OS 6.4 Language Reference, File status key; GnuCOBOL answers 14 too). LOGESD has no input, so OPEN EXTEND of it fails in the run and the fill loop never starts (its UNTIL ends only on a failing WRITE, which an unbounded GnuCOBOL file never gives): status 34 (extent full) and 38 (OPEN after CLOSE WITH LOCK) are injected faults on the log (OPEN, WRITE and CLOSE of the log answer as planned), compared on both sides at the same statement. Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS, and the 34 is assumed (IBM-documented), not oracle-calibrated."
+}

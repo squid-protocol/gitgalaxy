@@ -588,7 +588,9 @@
     "forgetKsdsLengths",
     "withVarying",
     "lengthOf",
-    "afterRead"
+    "afterRead",
+    "start",
+    "ebcdic"
    ]
   },
   {
@@ -4900,7 +4902,10 @@
     "close",
     "readNext",
     "write",
-    "rewrite"
+    "rewrite",
+    "readSlot",
+    "writeSlot",
+    "rewriteSlot"
    ],
    "site": "open@1",
    "ibm": {
@@ -4949,6 +4954,26 @@
    "register": [
     "F1",
     "F5"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FILE-RELATIVE",
+   "family": "FILE",
+   "title": "A relative file (ORGANIZATION RELATIVE, RELATIVE KEY): a slot outside 1 to 9999 is a hole, never a guessed status",
+   "methods": [
+    "checked"
+   ],
+   "site": "checked",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "File status key"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, File status key): a WRITE to an occupied slot is 22, a READ or REWRITE of an empty slot 23. IBM does not give the slot range the port holds; 1 to 9999 is the width of the oracle's slot-prefixed dataset format, so a slot outside it stops the port by name. The sequential READ, START and DELETE verbs stay holes. Declared in F1",
+   "options": [],
+   "register": [
+    "F1"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

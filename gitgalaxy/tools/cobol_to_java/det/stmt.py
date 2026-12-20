@@ -1085,8 +1085,10 @@ def _start(p: E.Parser, text: str, line: int) -> Stmt:
     if p.accept("KEY"):
         p.accept("IS")
         op, neg = p._rel_op()
-        if neg:
-            raise E.ExprError("START KEY NOT")
+        if neg:  # #11410: NOT LESS THAN is >= (IBM, START statement: the key condition's relational operators)
+            op = {"<": ">=", ">": "<=", ">=": "<", "<=": ">"}.get(op, "<>")
+        if op not in ("=", ">", ">="):  # IBM 6.4 has EQUAL, GREATER, NOT LESS and their ORs: the rest is a hole
+            return Stmt("HOLE", line, text, {"why": f"START KEY {op}: only =, > and >= (NOT LESS) are modelled"})
         key = p.ref()
     return Stmt("START", line, text, {"file": f, "op": op, "key": key})
 

@@ -284,7 +284,7 @@ def test_the_committed_file_loads_are_job_cases_both_readers_find():
         job = json.loads(loads[name].read_text(encoding="utf-8"))
         clone = corpora / job["corpus"]
         # #11323: a case may leave the JCL's DD-to-dataset wiring to the runner; read it when the clone is here
-        wired = ej_job.read_dd_wiring(job, clone) if clone.is_dir() else job
+        wired = ej_job.read_gdg_wiring(ej_job.read_dd_wiring(job, clone), clone) if clone.is_dir() else job
         if clone.is_dir() or not _leaves_wiring_to_jcl(job):
             _check({**wired, "name": loads[name].stem})
         corpus = job["corpus"]

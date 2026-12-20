@@ -5,6 +5,7 @@ side's MQI calls and left queues look like when compared. The register's W famil
 
 A case's (or a scenario's own) "mq":
     {"qmgr": "CSQ1", "ccsid": 37,
+     "connected": true (optional, batch only: the task is entered already connected, Hconn 1),
      "queues": {"NAME": {"priority": 0, "persistence": 0, "max_depth": 5000 (optional, MQINQ MQIA_MAX_Q_DEPTH), "messages": [MESSAGE, ...]}, ...}}
 a scenario's "mq_messages": {"NAME": [MESSAGE, ...]} replaces those queues' messages only. A MESSAGE:
     {"data": "text" | "hex": "C1C2", "format": "MQSTR", "msgid": "...", "correlid": "...", "replytoq": "...",
@@ -121,6 +122,10 @@ def cfg(st: dict[str, Any], enc: str) -> str:
             raise ValueError(f"{mode!r}: mq mode must be 'cics' or 'batch'")
         if mode == "batch":
             lines.append("MODE BATCH")
+    if st.get("connected"):  # #11412: a callback consumer is entered on a connection its registrar made (MQCB)
+        if mode != "batch":
+            raise ValueError("mq 'connected' needs mode 'batch' (W11 Hconn)")
+        lines.append("CONNECTED")
     n = 0
     for name, q in st["queues"].items():
         if not re.fullmatch(r"[A-Za-z0-9._/%]{1,48}", name):

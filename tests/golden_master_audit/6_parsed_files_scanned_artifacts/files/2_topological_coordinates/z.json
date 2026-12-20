@@ -1592,7 +1592,7 @@
       "elixir/phoenix_framework/controller_pipeline.ex": 3407.49,
       "elixir/phoenix_framework/debug.ex": 3817.83,
       "elixir/phoenix_framework/digester.ex": 3970.01,
-      "elixir/phoenix_framework/digester_compressor.ex": 3990.93,
+      "elixir/phoenix_framework/digester_compressor.ex": 3986.98,
       "elixir/phoenix_framework/digester_gzip.ex": 2946.85,
       "elixir/phoenix_framework/endpoint.ex": 3082.76,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 3908.31

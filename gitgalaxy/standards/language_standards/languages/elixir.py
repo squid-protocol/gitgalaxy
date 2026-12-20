@@ -230,6 +230,12 @@ DEFINITION: dict[str, Any] = {
     + r"|#[^\n]*"
     + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"',
     "rules": {
+        # #11122: a `defmodule` / `def` in a `@moduledoc` / `@doc` heredoc (a usage example) declares nothing; these two
+        # families are exempt from the default string mask, so the filter is named here (ruby's #10123 precedent)
+        "_scope_filters": {
+            "func_start": "outside_literals",
+            "class_start": "outside_literals",
+        },
         # #10700: a parenthesised call, bare or `Mod.fun(`; paren-less calls, captures and `apply` come later.
         "calls_out": CALLS_OUT_ELIXIR,
         "_calls_out_rewrite": _elixir_calls_out_rewrite,

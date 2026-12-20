@@ -43,6 +43,27 @@ public final class DetFiles {
 
         String rewrite(int length);
 
+        /** START: position the file at the first record whose key (bytes [keyOffset, keyOffset + keyLength) of the
+         *  record area) satisfies `op` ("=", ">" or ">="): READ NEXT continues from there (an indexed file only). */
+        default String start(String op, int keyOffset, int keyLength) {
+            throw new UnsupportedOperationException("START of a file that is not indexed");
+        }
+
+        /** A READ of a relative file at the RELATIVE KEY's value (#11410). */
+        default String readSlot(int slot) {
+            throw new UnsupportedOperationException("a relative READ of a file that is not relative");
+        }
+
+        /** A WRITE of a relative file at the RELATIVE KEY's value (#11410). */
+        default String writeSlot(int slot, int length) {
+            throw new UnsupportedOperationException("a relative WRITE of a file that is not relative");
+        }
+
+        /** A REWRITE of a relative file at the RELATIVE KEY's value (#11410). */
+        default String rewriteSlot(int slot, int length) {
+            throw new UnsupportedOperationException("a relative REWRITE of a file that is not relative");
+        }
+
         /** The length of the record the last READ returned (a variable-length file only). */
         default int lastLength() {
             throw new UnsupportedOperationException("lastLength of a file of fixed-length records");
@@ -93,6 +114,167 @@ public final class DetFiles {
         @Override
         public String rewrite(int length) {
             throw hole();
+        }
+    }
+
+    /**
+     * A relative file (VSAM RRDS, ORGANIZATION IS RELATIVE) read and written by the RELATIVE KEY's slot number
+     * (#11410). The dataset holds each occupied slot as a four-digit slot number then the record, in slot order.
+     * Statuses follow IBM (Enterprise COBOL Language Reference, "File status key"): a WRITE of an occupied slot is
+     * 22, a READ or REWRITE of an empty slot 23, an operation on a file not open 47 (48 for a WRITE on an INPUT file,
+     * 49 for a REWRITE on one not open I-O), an OPEN of an open file 41, a CLOSE of a closed one 42. A slot outside
+     * 1 to 9999 and the sequential READ, START and DELETE verbs are holes: the port stops by name, never guesses.
+     */
+    public static final class Relative implements DetFile {
+        private final CobolFiles files;
+        private final String dd;
+        private final Supplier<Path> path;
+        private final Storage rec;
+        private final int offset;
+        private final int reclen;
+        private final java.util.TreeMap<Integer, byte[]> slots = new java.util.TreeMap<>();
+        private boolean opened;
+        private String mode = "";
+        private boolean changed;
+        private Path heldPath;
+
+        public Relative(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int reclen) {
+            this.files = files;
+            this.dd = dd;
+            this.path = path;
+            this.rec = rec;
+            this.offset = offset;
+            this.reclen = reclen;
+        }
+
+        private static RuntimeException hole(String what) {
+            return new __PACKAGE__.cobolrt.Hole(what + " on a relative file: not modelled");
+        }
+
+        @Override
+        public String open(String mode) {
+            if (opened) {
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "41";
+            }
+            Path p = path.get();
+            boolean input = mode.equals("INPUT") || mode.equals("I-O") || mode.equals("EXTEND");
+            String st = files.open(dd, p, input);
+            if (!st.startsWith("0")) {
+                return st;
+            }
+            slots.clear();
+            changed = false;
+            heldPath = p;
+            try {
+                if (input) {
+                    byte[] all = Files.readAllBytes(p);
+                    int w = 4 + reclen;
+                    for (int i = 0; i + w <= all.length; i += w) {
+                        int slot = Integer.parseInt(new String(all, i, 4, java.nio.charset.StandardCharsets.US_ASCII));
+                        slots.put(slot, Arrays.copyOfRange(all, i + 4, i + w));
+                    }
+                } else {
+                    changed = true;
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            this.mode = mode;
+            opened = true;
+            return st;
+        }
+
+        @Override
+        public String close() {
+            if (!opened) {
+                String planned = files.planned(dd, CobolFiles.Op.CLOSE);
+                return planned != null ? planned : "42";
+            }
+            opened = false;
+            return files.close(dd, () -> {
+                if (changed && !mode.equals("INPUT")) {
+                    try (OutputStream o = Files.newOutputStream(heldPath)) {
+                        for (java.util.Map.Entry<Integer, byte[]> e : slots.entrySet()) {
+                            o.write(String.format("%04d", e.getKey()).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                            o.write(e.getValue());
+                        }
+                    }
+                }
+            });
+        }
+
+        @Override
+        public String readNext() {
+            throw hole("a sequential READ");
+        }
+
+        @Override
+        public String readKey(int keyOffset, int keyLength) {
+            throw hole("a keyed READ by a record key");
+        }
+
+        @Override
+        public String write(int length) {
+            throw hole("a WRITE with no RELATIVE KEY value");
+        }
+
+        @Override
+        public String rewrite(int length) {
+            throw hole("a REWRITE with no RELATIVE KEY value");
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        private int checked(int slot) {
+            if (slot < 1 || slot > 9999) {
+                throw hole("RELATIVE KEY " + slot + " outside 1 to 9999");
+            }
+            return slot;
+        }
+
+        // [rule RT-FILE-FILE-STATUS]
+        @Override
+        public String readSlot(int slot) {
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
+            }
+            int k = checked(slot);
+            CobolFiles.Read<byte[]> r = files.read(dd, () -> Optional.ofNullable(slots.get(k)));
+            if (r.record() != null) {
+                System.arraycopy(r.record(), 0, rec.bytes, offset, reclen);
+            }
+            return r.status();
+        }
+
+        // [rule RT-FILE-FILE-STATUS]
+        @Override
+        public String writeSlot(int slot, int length) {
+            if (!opened || mode.equals("INPUT")) {
+                String planned = files.planned(dd, CobolFiles.Op.WRITE);
+                return planned != null ? planned : opened ? "48" : "47";
+            }
+            int k = checked(slot);
+            byte[] b = Arrays.copyOfRange(rec.bytes, offset, offset + reclen);
+            return files.writeKeyed(dd, () -> slots.containsKey(k), () -> {
+                slots.put(k, b);
+                changed = true;
+            });
+        }
+
+        // [rule RT-FILE-FILE-STATUS]
+        @Override
+        public String rewriteSlot(int slot, int length) {
+            if (!opened || !mode.equals("I-O")) {
+                String planned = files.planned(dd, CobolFiles.Op.REWRITE);
+                return planned != null ? planned : opened ? "49" : "47";
+            }
+            int k = checked(slot);
+            byte[] b = Arrays.copyOfRange(rec.bytes, offset, offset + reclen);
+            return files.rewriteKeyed(dd, () -> slots.containsKey(k), () -> {
+                slots.put(k, b);
+                changed = true;
+            });
         }
     }
 
@@ -648,6 +830,51 @@ public final class DetFiles {
             atEnd = r.status().equals("10");
             lastReadOk = r.status().startsWith("0");
             return afterRead(r.record(), r.status());
+        }
+
+        /** #11410 (AIXAKSD): START by the primary key or an ALTERNATE RECORD KEY (IBM, START statement; file status 23
+         *  when no record satisfies the condition, 47 when the file is not open INPUT or I-O). The records are taken in
+         *  the key's order, those with an equal alternate key in the order they were added; READ NEXT then goes on
+         *  from the first one the condition accepts. A planned fault answers without moving the position. */
+        @Override
+        public String start(String op, int off, int len) {
+            lastReadOk = false;
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.START);
+                return planned != null ? planned : "47";
+            }
+            boolean declared = off == keyOffset && len == keyLength;
+            for (int[] a : alternates) {
+                declared |= a[0] == off && a[1] == len;
+            }
+            if (!declared) {
+                throw new UnsupportedOperationException("START on a field that is not a key of the file");
+            }
+            byte[] key = ebcdic(Arrays.copyOfRange(rec.bytes, offset + off, offset + off + len));
+            return files.start(dd, () -> {
+                List<byte[]> byKey = new ArrayList<>();
+                for (E e : all.get()) {
+                    byKey.add(Arrays.copyOf(toRecord.apply(e), reclen));
+                }
+                byKey.sort(Comparator.comparing(b -> ebcdic(Arrays.copyOfRange(b, off, off + len)),
+                        Arrays::compareUnsigned));
+                List<byte[]> from = new ArrayList<>();
+                boolean equal = false;
+                for (byte[] b : byKey) {
+                    int c = Arrays.compareUnsigned(ebcdic(Arrays.copyOfRange(b, off, off + len)), key);
+                    equal |= c == 0;
+                    if (c > 0 || (c == 0 && !op.equals(">"))) {
+                        from.add(b);
+                    }
+                }
+                cursor = from.iterator();
+                atEnd = false;
+                return op.equals("=") ? equal : !from.isEmpty();
+            });
+        }
+
+        private byte[] ebcdic(byte[] b) {
+            return new String(b, cs).getBytes(EBCDIC);
         }
 
         @Override

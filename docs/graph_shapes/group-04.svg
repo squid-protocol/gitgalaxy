@@ -446,11 +446,9 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 34 shapes, 295,915 uses. Supported 66.2%, partly 30.0%, known gap 0.0%, untested 3.8%</text>
-<rect x="64.0" y="104.0" width="588.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 195,889 of 295,915 uses (66.2%), 8 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">66.2%</text>
-<rect x="654.5" y="104.0" width="265.5" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 88,734 of 295,915 uses (30.0%), 1 shapes</title></rect>
-<text class="seg" x="658.5" y="116.0">30.0%</text>
+<text class="head" x="20" y="96">Calls: 34 shapes, 295,915 uses. Supported 96.2%, partly 0.0%, known gap 0.0%, untested 3.8%</text>
+<rect x="64.0" y="104.0" width="856.0" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 284,623 of 295,915 uses (96.2%), 9 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">96.2%</text>
 <rect x="922.0" y="104.0" width="32.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 11,292 of 295,915 uses (3.8%), 25 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
@@ -465,7 +463,7 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
 <rect x="64.0" y="133.4" width="24.2" height="148.6" rx="2" fill="#4f9be8"><title>call:method: 89,776 uses in 31 repos (receiver-qualified-call); Supported; CALL-GV-003, CALL-GV-005, CALL-GV-015</title></rect>
-<rect x="90.2" y="133.6" width="24.2" height="148.4" rx="2" fill="#2f6aa8"><title>call:name: 88,734 uses in 32 repos (bare-name-call); Partly supported; CALL-GV-001, CALL-GV-008</title></rect>
+<rect x="90.2" y="133.6" width="24.2" height="148.4" rx="2" fill="#4f9be8"><title>call:name: 88,734 uses in 32 repos (bare-name-call); Supported; CALL-GV-001, CALL-GV-008</title></rect>
 <rect x="116.5" y="145.3" width="24.2" height="136.7" rx="2" fill="#4f9be8"><title>call:name+in-closure: 36,030 uses in 35 repos (bare-name-call); Supported; CALL-GV-007</title></rect>
 <rect x="142.7" y="153.1" width="24.2" height="128.9" rx="2" fill="#4f9be8"><title>call:constructor: 19,859 uses in 29 repos (constructor-call); Supported; CALL-GV-004</title></rect>
 <rect x="168.9" y="153.4" width="24.2" height="128.6" rx="2" fill="#4f9be8"><title>call:method+chained: 19,418 uses in 23 repos (chained-call); Supported; CALL-GV-010</title></rect>

@@ -206,10 +206,8 @@
 <text class="seg" x="561.0" y="442.0">99.7%</text>
 <rect x="958.8" y="432.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 50 of 16,161 uses (0.3%), 1 shapes</title></rect>
 <text class="small" x="20" y="464">groovy</text>
-<rect x="130.0" y="452.0" width="264.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 195,889 of 295,915 uses (66.2%), 8 shapes</title></rect>
-<text class="seg" x="134.0" y="462.0">66.2%</text>
-<rect x="396.8" y="452.0" width="118.8" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 88,734 of 295,915 uses (30.0%), 1 shapes</title></rect>
-<text class="seg" x="400.8" y="462.0">30.0%</text>
+<rect x="130.0" y="452.0" width="385.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 284,623 of 295,915 uses (96.2%), 9 shapes</title></rect>
+<text class="seg" x="134.0" y="462.0">96.2%</text>
 <rect x="517.6" y="452.0" width="13.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 11,292 of 295,915 uses (3.8%), 25 shapes</title></rect>
 <rect x="557.0" y="452.0" width="372.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 37,490 of 40,325 uses (93.0%), 5 shapes</title></rect>
 <text class="seg" x="561.0" y="462.0">93.0%</text>

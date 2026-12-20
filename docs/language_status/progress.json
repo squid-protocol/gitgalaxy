@@ -1,5 +1,5 @@
 {
- "commit": "00ccf5518",
+ "commit": "3995b2c22",
  "components": {
   "capabilities": {
    "groups": [
@@ -823,7 +823,7 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 4946,
+     "equivalent": 5046,
      "l5": 21,
      "measured": 42,
      "mutants": 74225,
@@ -833,7 +833,7 @@
      "sampled": 14287,
      "sampled_pct": 19.2,
      "survived": 6013,
-     "unreachable": 535
+     "unreachable": 537
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
@@ -962,7 +962,7 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 11846,
+    "equivalent": 11946,
     "l5": 44,
     "measured": 92,
     "mutants": 137760,
@@ -972,7 +972,7 @@
     "sampled": 39317,
     "sampled_pct": 28.5,
     "survived": 19885,
-    "unreachable": 1793
+    "unreachable": 1795
    }
   },
   "mutation": {
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T17:14:31Z",
+  "as_of": "2026-12-20T19:48:03Z",
   "core": {
    "closed": 291,
    "open": 23,
@@ -1326,8 +1326,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 581,
-   "open": 43,
+   "closed": 582,
+   "open": 42,
    "total": 624
   },
   "measured": true,
@@ -1550,9 +1550,9 @@
     "total": 35
    },
    {
-    "closed": 19,
+    "closed": 20,
     "number": 35,
-    "open": 1,
+    "open": 0,
     "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
     "total": 20
    },

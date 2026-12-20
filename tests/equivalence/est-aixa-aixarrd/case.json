@@ -1,0 +1,35 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXARRD",
+ "program_source": "estate/apps/AIXA/cobol/AIXARRD.cbl",
+ "copy_dirs": [],
+ "job": "AIXARUN",
+ "step": "RRD020",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SLOTS": {
+   "input": "@case/seed.txt",
+   "organization": "relative",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXARRD.cbl",
+   "record": "SLOT-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXARRD as AIXARUN step RRD020 runs it (EXEC PGM=AIXARRD, SLOTS is PROD.AIXA.SLOTS, DISP=OLD). A relative-record data set (RRDS) of two occupied slots (5 and 12), each dataset line a four-digit slot number then the 40-byte record: WRITE slot 3 (empty: stored), READ slot 9 (empty: status 23, INVALID KEY, RETURN-CODE 4). The faults answer the WRITE 22 (a slot taken, INVALID KEY) and the READ 30 (no INVALID KEY, status not 23). IBM (Enterprise COBOL for z/OS 6.4 Language Reference, File status key): READ of a slot with no record is 23. Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "write-taken",
+   "plan": [
+    {"dd": "SLOTS", "op": "WRITE", "nth": 1, "status": "22"}
+   ]
+  },
+  {
+   "name": "read-30",
+   "plan": [
+    {"dd": "SLOTS", "op": "READ", "nth": 1, "status": "30"}
+   ]
+  }
+ ]
+}

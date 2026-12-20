@@ -421,6 +421,34 @@ def _declares(node, lang: str) -> bool:
     return True
 
 
+def _haskell_is_function(node) -> bool:
+    """A Haskell equation is a function when it takes patterns, binds a lambda (`\\x ->`, `\\case`), or is a top-level
+    declaration (`main = do`). A nested `lhs = expr` in a `let` or `where` is a value, not a named executable block (#11122)."""
+    if node.child_by_field_name("patterns") is not None:
+        return True
+    parent = node.parent
+    if (
+        parent is not None
+        and parent.type == "declarations"
+        and parent.parent is not None
+        and parent.parent.type == "haskell"
+    ):
+        return True
+    match = node.child_by_field_name("match")
+    return match is not None and any(
+        c.type in ("lambda", "lambda_case", "lambda_cases") for c in _descendants(match, depth=3)
+    )
+
+
+def _descendants(node, depth: int):
+    stack = [(node, 0)]
+    while stack:
+        cur, level = stack.pop()
+        yield cur
+        if level < depth:
+            stack.extend((c, level + 1) for c in cur.children)
+
+
 def _opens_a_function(node, lang: str) -> bool:
     if not node.is_named or node.type not in FUNC_NODE_TYPES[lang]:
         return False
@@ -442,6 +470,8 @@ def _opens_a_function(node, lang: str) -> bool:
         )
     if lang == "haskell":
         if node.child_by_field_name("match") is None:  # the type `Int -> Int` of a signature is also a `function` node
+            return False
+        if not _haskell_is_function(node):
             return False
         prev = node.prev_named_sibling
         name = node.child_by_field_name("name")

@@ -173,17 +173,17 @@
       "apex/apex-recipes/sfdx-project.json": 0.0
     },
     "apex/fflib_apex_common": {
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 0.442,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 0.58,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": 0.23,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": 0.0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 0.885,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": -0.176,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": -0.357,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 0.389,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": -0.111,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 1.489,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 0.198,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 1.649,
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 0.297
     },
     "assembly": {

@@ -11,10 +11,10 @@
     "Compute Cores": "9.8% (6072)",
     "Defensive Guards": "10.6% (6612)",
     "Encapsulated Accessors": "4.3% (2695)",
-    "Generic / Templated Code": "5.4% (3352)",
+    "Generic / Templated Code": "5.4% (3346)",
     "Interface Declarations": "15.0% (9353)",
     "Many-Argument Workhorses": "10.7% (6669)",
-    "Parameter Forwarders": "11.8% (7333)",
+    "Parameter Forwarders": "11.8% (7332)",
     "State Mutators": "14.9% (9307)",
     "Test Methods": "1.6% (1002)",
     "Type Conversions": "3.7% (2305)"

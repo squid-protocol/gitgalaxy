@@ -163,10 +163,14 @@ DEFINITION: dict[str, Any] = {
             # multi-line SObject-builder calls) can't satisfy the #1221 gate as
             # "return type = new, name = ClassName". Mirrors csharp's own GHOST ARGS
             # SHIELD, which already excludes `new` from its equivalent prefix group.
-            r"^[ \t]*(?=@|(?:public|private|global|protected|static|override|virtual|abstract|testMethod)\b|(?!new\b)[a-zA-Z_][\w.]*[ \t\n]+)"
+            #
+            # #11122: `return`, `throw` and `else` are statement keywords, never a return type or a
+            # method name: `return foo(x);` read as "return type = return, name = foo" (the oracle
+            # parser: 0 methods there). Excluded from the gate, the type and the name.
+            r"^[ \t]*(?=@|(?:public|private|global|protected|static|override|virtual|abstract|testMethod)\b|(?!(?:new|return|throw|else)\b)[a-zA-Z_][\w.]*[ \t\n]+)"
             r"(?:@[\w.]+\b(?:\s*\((?:[^)(]|\([^)(]*\))*\))?\s*){0,5}"
             r"(?:(?:public|private|global|protected|static|override|virtual|abstract|testMethod)\s+){0,5}"
-            r"(?:(?!new\b)[a-zA-Z_][\w.]*(?:\s*<(?:[^<>]|<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)*>)?(?:\s*\[\s*\])*\s+)?(?!(?:class|interface|enum|if|for|while|switch|catch)\b)([a-zA-Z_]\w*)(?=\s*\()|"
+            r"(?:(?!(?:new|return|throw|else)\b)[a-zA-Z_][\w.]*(?:\s*<(?:[^<>]|<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)*>)?(?:\s*\[\s*\])*\s+)?(?!(?:class|interface|enum|if|for|while|switch|catch|return|throw)\b)([a-zA-Z_]\w*)(?=\s*\()|"
             r"^[ \t]*trigger\s+([a-zA-Z_]\w*)(?=\s+on\b)",
             re.M,
         ),

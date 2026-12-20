@@ -143,7 +143,7 @@ habit with no declaration node, so that cell stays unmeasured (a stated absence 
 
 | language | reading added | cell on the pinned crucible (v1.9.0) |
 |---|---|---|
-| Swift | `class_declaration` (class, struct, enum, actor) and `protocol_declaration`, **not** an `extension` (it names an existing type). Functions: `func`, `init`, `deinit` with a body; protocol requirements are not counted | class_start: recall 1.0, precision 0.49 (`over-counts`); func_start: 0.986 / 0.967 |
+| Swift | `class_declaration` (class, struct, enum, actor) and `protocol_declaration`, **not** an `extension` (it names an existing type). Functions: `func`, `init`, `deinit` with a body; protocol requirements are not counted | class_start: 1.0 / 1.0 after #11122 (was precision 0.49); func_start: 0.986 / 0.967 |
 | Ruby | `class` and `module` (a module is Ruby's mixin type, read like a trait); `class << self` and `Class.new` are not. Functions: `def` and `def self.x` | class_start 1.0 / 0.933; func_start 0.982 / 1.0 |
 | Scala | `class`, `object`, `trait`, `enum` definitions. Functions: `def` with a body; abstract `def` is not counted | class_start 0.982 / 1.0; func_start 1.0 / 0.988 |
 | Dart | `class`, `enum`, `mixin`; a named `extension` is not a type. Functions: a function, getter, setter, constructor, factory or operator signature **followed by a body** (the grammar keeps the two as siblings) | class_start 1.0 / 0.996; func_start 1.0 / 0.837 |
@@ -151,12 +151,10 @@ habit with no declaration node, so that cell stays unmeasured (a stated absence 
 
 What differs, read against the source:
 
-- **Swift `class_start` (0.49), traced**: the engine rule (`languages/swift.py`, `class_start`) lists `extension` among its
-  keywords on purpose: its comment says "an `extension X` counts as a declaration of X" so the name extractor can recover
-  the extended type. The measured surplus is 106 and the crucible holds 106 extension lines, so every surplus hit is an
-  extension. Whether an extension is a named-type declaration is a reading for the owner: the contract says "named type",
-  and an extension adds to one. The oracle follows the contract; the rule was not changed. Dart's rule also lists
-  `extension` (0.996 there, because Dart code rarely declares them).
+- **Swift `class_start` (0.49), traced, then fixed (#11122)**: the rule listed `extension`, and every one of the 106
+  surplus hits was an `extension X` line (the crucible holds 106). An extension adds to a type declared elsewhere, so under
+  contract C5 (ABAP `IMPLEMENTATION`, Objective-C `@implementation`) it is no declaration: the rule no longer lists it. The
+  import resolver still reads an extension's name. Dart's rule also lists `extension` (0.996; open: `extension type` is a type).
 - **Ruby `class_start` (0.933), traced**: the engine rule has a `<<\s*self` / `<<\s*@ivar` alternative, so `class << self`
   (the singleton class) counts. The crucible holds 8 such lines (7 under `ruby/`, 1 in `shell/brew/brew.rb`, which the
   scan reads as Ruby), exactly the 8 surplus. The oracle does not count a `singleton_class` node: it opens the eigenclass of
@@ -415,3 +413,17 @@ Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structu
 2. Is `??` (and `??=`) a `short_circuit` operator in C# and PHP? Until ruled it counts under `branch`.
 Answered, no longer open: the `llm_api` absence entries (a rule only for python, javascript and typescript; every other
 language is a stated absence, #9275, `### llm_api stated absences` in `docs/unplanted_family_contracts.md`).
+
+## `func_start`: Haskell and Apex (#11122)
+
+- **Haskell (recall 0.62 -> 0.93, precision 0.93 -> 0.82): an oracle over-read, fixed in the oracle.** The grammar reads
+  a `let` or `where` value binding with no patterns (`lhs = expr`) as a `function` node, and the oracle counted it: 538 of
+  its 1253 declarations on the crucible. A value is not a named executable block (the contract's sentence), so the oracle
+  now counts an equation only when it takes patterns, binds a lambda (`\x ->`, `\case`) or is a top-level declaration
+  (`main = do`), matching the reading OCaml's oracle already has (`let v = 1` is a value). The engine rule is unchanged: it
+  counts a top-level type signature and an indented equation with parameters, so it also counts the signature of a
+  top-level value; the 99 surplus hits are not traced further (precision 0.82, above the 0.8 bar).
+- **Apex (precision 0.80 -> 0.93): a real engine defect, fixed.** The method branch accepted `return`, `throw` and `else`
+  as the return type, so `return getRecords(field, value);` read as a method `getRecords` (and `return (List<X>) v;` as a
+  method named `return`). Those words are now excluded from the gate, the type and the name. Not a bodiless-signature
+  case: the Apex surplus was all statements, so the open reading above does not apply to Apex.

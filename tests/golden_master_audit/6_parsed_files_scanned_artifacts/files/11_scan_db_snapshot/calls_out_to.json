@@ -8687,9 +8687,6 @@
         "newInstance@91": [
           "fflib_SObjectUnitOfWork"
         ],
-        "return@385": [
-          "construct"
-        ],
         "selectById@233": [
           "size",
           "DeveloperException",
@@ -8849,12 +8846,6 @@
           "keySet",
           "add",
           "removeStartIgnoreCase"
-        ],
-        "return@335": [
-          "values"
-        ],
-        "return@355": [
-          "values"
         ],
         "size@293": [
           "size"
@@ -9061,8 +9052,9 @@
         "getRecords@57": [
           "getObjects"
         ],
-        "getRecordsByFieldValue@212": [],
-        "getRecordsByFieldValues@214": [],
+        "getRecordsByFieldValue@212": [
+          "getRecordsByFieldValues"
+        ],
         "getRecordsByFieldValues@223": [
           "getRecords",
           "contains",
@@ -9082,7 +9074,6 @@
           "add"
         ],
         "getRecordsWithBlankFieldValues@241": [],
-        "getRecordsWithBlankFieldValues@243": [],
         "getRecordsWithBlankFieldValues@253": [
           "getRecords",
           "isNotBlank",
@@ -9090,7 +9081,6 @@
           "add"
         ],
         "getRecordsWithNotBlankFieldValues@298": [],
-        "getRecordsWithNotBlankFieldValues@300": [],
         "getRecordsWithNotBlankFieldValues@310": [
           "getRecords",
           "isNotBlank",
@@ -9155,7 +9145,9 @@
           "setItemPrefix",
           "toString"
         ],
-        "getStringValue@73": [],
+        "getStringValue@73": [
+          "toString"
+        ],
         "setDelimiter@98": [],
         "setItemPrefix@93": [],
         "toString@109": [
@@ -9163,8 +9155,7 @@
         ],
         "toString@65": [
           "join"
-        ],
-        "toString@75": []
+        ]
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
         "DataTransferObject@193": [],
@@ -226119,6 +226110,7 @@
           "map",
           "insert",
           "append",
+          "CommandInfoV0",
           "allArguments",
           "compactMap"
         ],
@@ -226198,7 +226190,8 @@
           "recursiveSubcommand",
           "contains",
           "aliasMatchingCommand",
-          "addChild"
+          "addChild",
+          "Tree"
         ],
         "path@46": [
           "predicate",

@@ -421,6 +421,34 @@ def _declares(node, lang: str) -> bool:
     return True
 
 
+def _haskell_is_function(node) -> bool:
+    """A Haskell equation is a function when it takes patterns, binds a lambda (`\\x ->`, `\\case`), or is a top-level
+    declaration (`main = do`). A nested `lhs = expr` in a `let` or `where` is a value, not a named executable block (#11122)."""
+    if node.child_by_field_name("patterns") is not None:
+        return True
+    parent = node.parent
+    if (
+        parent is not None
+        and parent.type == "declarations"
+        and parent.parent is not None
+        and parent.parent.type == "haskell"
+    ):
+        return True
+    match = node.child_by_field_name("match")
+    return match is not None and any(
+        c.type in ("lambda", "lambda_case", "lambda_cases") for c in _descendants(match, depth=3)
+    )
+
+
+def _descendants(node, depth: int):
+    stack = [(node, 0)]
+    while stack:
+        cur, level = stack.pop()
+        yield cur
+        if level < depth:
+            stack.extend((c, level + 1) for c in cur.children)
+
+
 def _opens_a_function(node, lang: str) -> bool:
     if not node.is_named or node.type not in FUNC_NODE_TYPES[lang]:
         return False
@@ -442,6 +470,8 @@ def _opens_a_function(node, lang: str) -> bool:
         )
     if lang == "haskell":
         if node.child_by_field_name("match") is None:  # the type `Int -> Int` of a signature is also a `function` node
+            return False
+        if not _haskell_is_function(node):
             return False
         prev = node.prev_named_sibling
         name = node.child_by_field_name("name")
@@ -501,6 +531,20 @@ def exts(lang: str) -> tuple[str, ...]:
     return EXTRA_PARSERS[lang][0] if lang in EXTRA_PARSERS else fo.get_oracle(lang).exts
 
 
+# Languages whose grammar cannot read some real files: tree-sitter c_sharp stops at ERROR nodes (roslyn
+# LanguageParser.cs: ERROR from line 1 and from line 5200, 157 declarations read against 474 real), so a parser count
+# there is an undercount and the engine would read as over-counting (#11122). Such a file is unmeasurable, not scored.
+GRAMMAR_ERROR_UNMEASURABLE = frozenset({"csharp"})
+
+
+def grammar_cannot_read(text: str, lang: str, path: str = "") -> bool:
+    """True when `lang` is in GRAMMAR_ERROR_UNMEASURABLE and its parse of `text` holds an error node."""
+    if lang not in GRAMMAR_ERROR_UNMEASURABLE:
+        return False
+    ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
+    return bool(family_oracle_ts.get_parser(ts_name).parse(text.encode("utf-8", "surrogateescape")).root_node.has_error)
+
+
 def count_declarations(text: str, lang: str, path: str = "", family: str = FAMILY) -> int:
     """How many declarations of `family` a parser reads in `text`. Raises SyntaxError / ValueError where `ast` cannot read
     Python."""
@@ -540,7 +584,9 @@ def score(db: Path, src: Path, lang: str, family: str = FAMILY) -> dict:
             continue
         path = fo.resolve_source(str(rel), src)
         try:
-            want = count_declarations(read_source(path).text, lang, str(rel), family) if path else None
+            text = read_source(path).text if path else None
+            unreadable = text is not None and grammar_cannot_read(text, lang, str(rel))
+            want = None if text is None or unreadable else count_declarations(text, lang, str(rel), family)
         except (SyntaxError, ValueError):
             want = None
         if want is None:

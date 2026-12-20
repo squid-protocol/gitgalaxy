@@ -675,7 +675,7 @@
     "apex/fflib_apex_common": {
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": {
         "Compute Cores": 4,
-        "Generic / Templated Code": 15,
+        "Generic / Templated Code": 14,
         "State Mutators": 4,
         "Test Methods": 7
       },
@@ -693,7 +693,7 @@
         "Branch-Dense Kernels": 2,
         "Compute Cores": 6,
         "Encapsulated Accessors": 2,
-        "Generic / Templated Code": 11,
+        "Generic / Templated Code": 9,
         "Parameter Forwarders": 11,
         "State Mutators": 1,
         "Test Methods": 2
@@ -710,14 +710,14 @@
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": {
         "Defensive Guards": 1,
         "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 19,
+        "Generic / Templated Code": 16,
         "Parameter Forwarders": 6,
         "State Mutators": 3,
         "Test Methods": 3
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": {
         "Generic / Templated Code": 7,
-        "Parameter Forwarders": 6,
+        "Parameter Forwarders": 5,
         "State Mutators": 4
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {

@@ -41,7 +41,7 @@ from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 10
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -52,6 +52,10 @@ _SELECT = re.compile(
     r"(?<![A-Z0-9-])SELECT\s+(?:OPTIONAL\s+)?([A-Z0-9-]+)\s+ASSIGN\s+(?:TO\s+)?(\S+?)\s*(?:\.|\s)", re.I
 )
 _ORG = re.compile(r"\bORGANIZATION\s+(?:IS\s+)?([A-Z-]+)", re.I)
+_STATUS = re.compile(r"\bFILE\s+STATUS\s+(?:IS\s+)?([^.]*)", re.I)
+# the words after FILE STATUS that start the next SELECT clause (a second status item is a data name)
+_SELECT_CLAUSES = {"ACCESS", "ORGANIZATION", "RECORD", "ALTERNATE", "RESERVE", "LOCK", "SHARING", "PASSWORD",
+                   "RELATIVE", "ASSIGN", "PADDING", "COLLATING", "FILE", "STATUS", "IS", "KEY"}  # fmt: skip
 _DISPLAY = re.compile(r"(?<![A-Z0-9-])DISPLAY(?![A-Z0-9-])(.*)", re.I)
 _LITERAL = re.compile("'[^'\\n]*'|\"[^\"\\n]*\"")
 _HOST = re.compile(r":([A-Za-z][A-Za-z0-9-]*)")
@@ -240,6 +244,49 @@ def _file_list(verb: str, line: int, words: list[str], upper: list[str], i: int)
     return out
 
 
+def _phrase_at(upper: list[str], i: int) -> tuple[str, int] | None:
+    """The condition phrase whose first word is token `i` (as its canonical name) and the index after its words."""
+    j = i + (upper[i] == "NOT")
+    word = upper[j] if j < len(upper) else ""
+    after = upper[j + 1] if j + 1 < len(upper) else ""
+    name = {"INVALID": "INVALID KEY", "END": "AT END", "END-OF-PAGE": "AT END-OF-PAGE", "EOP": "AT END-OF-PAGE"}.get(
+        word
+    )
+    if word == "AT" and after in ("END", "END-OF-PAGE", "EOP"):
+        name, j = {"END": "AT END"}.get(after, "AT END-OF-PAGE"), j + 1
+    elif name is None:
+        return None
+    j += 1
+    if word == "INVALID" and j < len(upper) and upper[j] == "KEY":
+        j += 1
+    return ("NOT " if upper[i] == "NOT" else "") + name, j
+
+
+def _conditions(verb: str, upper: list[str], i: int) -> list[str]:
+    """The condition phrases of the file statement `verb` whose operands end at token `i`: the phrase headers at its
+    own level, not those of a statement nested in a phrase body (a nested one takes the phrases that follow it)."""
+    found: list[str] = []
+    nested: list[str] = []  # the file verbs opened inside a phrase body and not yet closed
+    body = False
+    while i < len(upper) and upper[i] != ".":
+        word = upper[i]
+        header = _phrase_at(upper, i) if not nested else None
+        if header:
+            found.append(header[0])
+            body, i = True, header[1]
+            continue
+        if word == f"END-{verb}" or (word.startswith("END-") and word[4:] in _FILE_VERBS and nested):
+            if not nested:
+                break
+            nested.pop()
+        elif word in _FILE_VERBS and body:
+            nested.append(word)
+        elif (word in ("ELSE", "THEN") and not nested) or (not body and word in _VERBS):
+            break
+        i += 1
+    return found
+
+
 def _file_effect(verb: str, line: int, words: list[str], upper: list[str], i: int) -> dict[str, Any]:
     """The READ / WRITE / REWRITE / DELETE / START / RELEASE / RETURN whose file or record is token `i`."""
     target, i = _operand(words, upper, i)
@@ -269,6 +316,9 @@ def _file_effect(verb: str, line: int, words: list[str], upper: list[str], i: in
             effect["key"], i = _operand(words, upper, i)
             continue
         i += 1
+    # _ends stops at the first word of a condition phrase: the phrases run from there
+    if phrases := _conditions(verb, upper, i):
+        effect["conditions"] = phrases
     return effect
 
 
@@ -285,6 +335,31 @@ def _end_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[s
     if i < len(words) and upper[i] in ("RETURNING", "GIVING"):
         effect["returning"], _ = _operand(words, upper, i + 1)
     return effect
+
+
+def _implicit_end(upper: list[str], body: int, tokens: list[re.Match], starts: list[int], enders: list[int], tail: int):
+    """The end of the PROCEDURE DIVISION as (line, offset, effect), or None when its last statement ends the program
+    (GOBACK, STOP RUN, EXIT PROGRAM, or an EXEC CICS RETURN / XCTL / ABEND at `enders`) or the text has no
+    PROCEDURE DIVISION. Control that reaches the last line falls
+    off it, and the runtime ends the run there as a GOBACK does."""
+    if upper[body : body + 2] != ["PROCEDURE", "DIVISION"]:
+        return None
+    last = len(upper) - 1
+    while last > body + 1 and upper[last] == ".":
+        last -= 1
+    if last <= body + 1:
+        return None
+    first = last
+    while first > body + 2 and upper[first] not in _VERBS and upper[first - 1] != ".":
+        first -= 1
+    end = upper[first : first + 2]
+    if end[:1] == ["GOBACK"] or end in (["STOP", "RUN"], ["EXIT", "PROGRAM"]):
+        return None
+    if any(e >= tokens[last].end() for e in enders):
+        return None
+    at = max(tokens[last].start(), tail - 1)  # an EXEC block after the last word is the last statement
+    return _line_of(starts, at), at, {"kind": "end", "line": _line_of(starts, at), "verb": "END OF PROCEDURE DIVISION",
+                                     "implicit": True}  # fmt: skip
 
 
 def _statement_span(upper: list[str], i: int, body: int) -> tuple[int, int]:
@@ -345,7 +420,7 @@ def _sorts(rest: str, starts: list[int], at: int) -> list[tuple[int, int, dict[s
     return out
 
 
-def _statements(rest: str, starts: list[int]) -> list[tuple[int, int, dict[str, Any]]]:
+def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> list[tuple[int, int, dict[str, Any]]]:
     """Every COBOL statement effect of `rest` (EXEC blocks blanked) as (line, offset, effect). All but CALL are read
     after PROCEDURE DIVISION when the text has one (an identification paragraph is free text)."""
     tokens = list(_TOKEN.finditer(rest))
@@ -385,6 +460,8 @@ def _statements(rest: str, starts: list[int]) -> list[tuple[int, int, dict[str, 
         else:
             continue
         out += [(line, at, effect) for effect in found]
+    if implicit := _implicit_end(upper, body, tokens, starts, enders, tail):
+        out.append(implicit)
     return out
 
 
@@ -393,10 +470,13 @@ def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, An
     Assembler source) reads no COBOL statement: its CALL or OPEN is a macro, not the COBOL one."""
     found: list[tuple[int, int, dict[str, Any]]] = []
     masked = list(text)
+    enders: list[int] = []  # EXEC CICS commands that end the task
     for m in _EXEC.finditer(text):
         line = _line_of(starts, m.start())
         body = m.group(2)
         kind = m.group(1).upper()
+        if kind == "CICS" and body.split()[:1] and body.split()[0].upper() in ("RETURN", "XCTL", "ABEND"):
+            enders.append(m.start())
         if kind != "SQL" or not _DECLARE_TABLE.match(body.strip()):
             read = {"CICS": _cics_effect, "SQL": _sql_effect, "DLI": _dli_effect}[kind]
             found.append((line, m.start(), read(line, body)))
@@ -407,16 +487,25 @@ def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, An
     for m in _SELECT.finditer(rest):
         org = _ORG.search(rest[m.end() : m.end() + 400].split(" SELECT ")[0])
         line = _line_of(starts, m.start())
-        found.append((line, m.start(), {"kind": "file", "line": line, "select": m.group(1).upper(),
-                                     "assign": m.group(2).strip("'\".").upper(),
-                                     "organization": org.group(1).upper() if org else "SEQUENTIAL"}))  # fmt: skip
+        entry = {"kind": "file", "line": line, "select": m.group(1).upper(),
+                 "assign": m.group(2).strip("'\".").upper(),
+                 "organization": org.group(1).upper() if org else "SEQUENTIAL"}  # fmt: skip
+        status = _STATUS.search(rest[m.end() : m.end() + 600].split(" SELECT ")[0])
+        names: list[str] = []
+        for name in status.group(1).upper().split() if status else []:
+            if name in _SELECT_CLAUSES:
+                break
+            names.append(name)
+        if names:
+            entry["file_status"] = names
+        found.append((line, m.start(), entry))
     bare = _LITERAL.sub(lambda m: "_" * len(m.group(0)), rest)  # a literal that says "display" is no statement
     for m in _DISPLAY.finditer(bare):
         operand = " ".join(rest[m.start(1) : m.end(1)].split()).rstrip(".")
         line = _line_of(starts, m.start())
         found.append((line, m.start(), {"kind": "sysout", "line": line, "operand": operand[:120]}))
     if cobol:
-        found += _statements(rest, starts)
+        found += _statements(rest, starts, enders, max((m.end() for m in _EXEC.finditer(text)), default=0))
     return [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
 
 
@@ -764,6 +853,8 @@ def _effect_line(e: dict[str, Any]) -> str:
     if e["kind"] in ("sort", "merge"):
         return f"- {where}: {_sort_text(e)}"
     if e["kind"] == "end":
+        if e.get("implicit"):
+            return f"- {where}: the run ends here when control falls off the end of the PROCEDURE DIVISION"
         returning = f", RETURNING `{e['returning']}`" if "returning" in e else ""
         return f"- {where}: the program ends here (`{e['verb']}`{returning})"
     if e["kind"] == "operator":
@@ -771,7 +862,8 @@ def _effect_line(e: dict[str, Any]) -> str:
     if e["kind"] == "return_code":
         return f"- {where}: RETURN-CODE `{e['text']}`"
     if e["kind"] == "file":
-        return f"- {where}: file `{e['select']}` assigned to `{e['assign']}`, {e['organization']}"
+        status = f", FILE STATUS {', '.join(f'`{n}`' for n in e['file_status'])}" if e.get("file_status") else ""
+        return f"- {where}: file `{e['select']}` assigned to `{e['assign']}`, {e['organization']}{status}"
     return f"- {where}: SYSOUT `DISPLAY {e['operand']}`"
 
 
@@ -786,6 +878,8 @@ def _io_text(e: dict[str, Any]) -> str:
         out += f" KEY {e['relation'] + ' ' if 'relation' in e else ''}`{e['key']}`"
     if "advancing" in e:
         out += f" {e['advancing']}"
+    if "conditions" in e:
+        out += " (handles " + ", ".join(e["conditions"]) + ")"
     return out
 
 

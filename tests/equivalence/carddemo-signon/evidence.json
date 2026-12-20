@@ -26,7 +26,7 @@
     "tests/equivalence/carddemo-signon/**"
    ],
    "files": 2,
-   "sha256": "40255bdb510b72ac9a31149e1ab4bd796eac66320f240f6baf3279966152c258"
+   "sha256": "733c04ce3a3569ca6eb20f83418ade28e600b4f3037c271b29568a6a0ca186ff"
   },
   "harness": {
    "paths": [
@@ -59,10 +59,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "263cbc7ec3086521dab0898a2027e044e180a81cb5542779927257ce2497bad9",
+   "sha256": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
    "components": {
     "harness:cics": "73e8035307e841476eb087c0c6a9cd49d39f0c1a6d6d9cc247f6722dbef9f394",
-    "harness:core": "d83e15b015e6ed991e7067737e9de98011476a129ad3e24e9e6f229c0e6ef65a"
+    "harness:core": "5afc5729b30e7cf2fa269f4d65c44702f44f955c669120ff2422f455444648ae"
    }
   },
   "oracle": {
@@ -91,7 +91,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 188,
-   "sha256": "7b2b56e652c8b78588ccc9bc0445a213d8d17dcd84e44790277513cc5007541b",
+   "sha256": "48ab572580a717ce297aad416f631744b008819bd3473f2921268decde6e66f1",
    "components": {
     "generator:core": "d0eb21da9eb986929a19157327c49e071cc04e002296895993d7c368e84c8d6c",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
@@ -201,14 +201,14 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "8f25b8ec5d79b2af0ed4b097972a46c0baeffe67ea5153a065fe3e21962b1440"
+   "sha256": "08d415683c34de7a796dcd4885d0f9cb425efd3ceafaa038f6b5d0c82a84eedd"
   },
-  "digest": "3f37b9ceab8e2c0c488d22aace949c185627e995dcdc6d6990abffb994386cf8"
+  "digest": "ead4aaf27a167a35552e8f0ff66f95c7d789e62202ceffaf8c5bd6570bc75a81"
  },
  "proof": {
-  "at": "2026-12-20T00:39:20Z",
+  "at": "2026-12-20T03:26:23Z",
   "verdict": "proven",
-  "runs": 33,
+  "runs": 34,
   "fault_runs": 10,
   "environments": null,
   "outputs": {
@@ -502,6 +502,14 @@
      "RETURN",
      "SEND-MAP"
     ]
+   },
+   "aid-null": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
    }
   },
   "return_code_equal": null,
@@ -510,16 +518,16 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 33,
-   "passed": 33,
+   "runs": 34,
+   "passed": 34,
    "entry_points": [
     "handleTransaction"
    ],
    "failed": [],
    "error": null
   },
-  "harness_commit": "7548498d7bb3e05895724340db150e2b23bcf2fd+uncommitted",
-  "inputs_digest": "3f37b9ceab8e2c0c488d22aace949c185627e995dcdc6d6990abffb994386cf8"
+  "harness_commit": "e6197265c1994327bfd0df15a7a82bb89903821a+uncommitted",
+  "inputs_digest": "ead4aaf27a167a35552e8f0ff66f95c7d789e62202ceffaf8c5bd6570bc75a81"
  },
  "coverage": {
   "paragraphs": {
@@ -536,7 +544,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "3f37b9ceab8e2c0c488d22aace949c185627e995dcdc6d6990abffb994386cf8"
+  "inputs_digest": "ead4aaf27a167a35552e8f0ff66f95c7d789e62202ceffaf8c5bd6570bc75a81"
  },
  "reach": {
   "entry_points": [

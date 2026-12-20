@@ -1,0 +1,59 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAKSD",
+ "program_source": "estate/apps/AIXA/cobol/AIXAKSD.cbl",
+ "copy_dirs": [],
+ "job": "AIXARUN",
+ "step": "KSD010",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "ORDKSD": {
+   "input": "@case/seed.txt",
+   "organization": "indexed",
+   "reclen": 40,
+   "keys": [
+    {
+     "offset": 0,
+     "length": 8
+    },
+    {
+     "offset": 8,
+     "length": 8,
+     "duplicates": true
+    }
+   ],
+   "entity": "OrdRec",
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAKSD.cbl",
+   "record": "ORD-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAKSD as AIXARUN step KSD010 runs it (EXEC PGM=AIXAKSD, ORDKSD is PROD.AIXA.ORDER, DISP=OLD; its alternate index is reached through the path, DD ORDKSD1). The order KSDS holds one record, ORD00005 for CUST0002. Three WRITEs: ORD00001 for CUST0001 adds (00); ORD00002 for the same customer repeats the alternate key WITH DUPLICATES (02); ORD00001 again repeats the prime key (22). START ORD-CUST EQUAL CUST0001 then positions on the first of the two CUST0001 orders (IBM Enterprise COBOL for z/OS 6.4 Language Reference, START statement), READ NEXT returns both in the order they were added and then ORD00005 (another customer, which ends the browse). The probe READs ORD99999 (23). The oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "start-23",
+   "plan": [
+    {
+     "dd": "ORDKSD",
+     "op": "START",
+     "nth": 1,
+     "status": "23"
+    }
+   ],
+   "why": "the START answers 23: INVALID KEY ends the browse before any READ NEXT"
+  },
+  {
+   "name": "read-next-10",
+   "plan": [
+    {
+     "dd": "ORDKSD",
+     "op": "READ",
+     "nth": 1,
+     "status": "10"
+    }
+   ],
+   "why": "the first READ NEXT answers end of file (10): AT END and the status test both end the browse"
+  }
+ ]
+}

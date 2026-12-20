@@ -117,6 +117,11 @@ _APEX_SIMPLE_CASES = [
     ),
     # func_start
     ("func_start", "public void doThing() {", "public class Foo {"),
+    # #11122: a statement keyword is never a return type or a method name
+    ("func_start", "public Integer count() {", "    return getRecords(field, value);"),
+    ("func_start", "public Integer count() {", "    return (List<Account>) values.values();"),
+    ("func_start", "public Integer count() {", "    throw buildError(code);"),
+    ("func_start", "public Integer count() {", "    else notify(user);"),
     ("func_start", "global static List<Account> getAccounts() {", "global class AccountService {"),
     ("func_start", "private \n void \n helperMethod \n () {", "private String varName;"),
     ("func_start", "@AuraEnabled\npublic static String performAction(Id recId)", "@AuraEnabled public Integer count;"),

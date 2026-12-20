@@ -258,14 +258,16 @@ def test_the_cell_card_names_what_was_counted(extra, noun):
     assert rows["Caution"].startswith(f"under {fvc.SMALL_N} parser {noun}")
 
 
-def test_the_traced_swift_and_ruby_surpluses_are_the_engines_deliberate_forms():
-    """The Swift 0.49 and Ruby 0.933 cells (docs/family_oracle_readings.md): the engine counts `extension X` and
-    `class << self`, the oracle does not. If either side changes, update that page."""
+def test_swift_extension_is_no_declaration_for_rule_or_oracle_and_ruby_singleton_is_still_open():
+    """Swift `extension X` reopens a type (contract C5, #11122): neither the rule nor the oracle counts it.
+    Ruby's `class << self` is still an open reading (rule counts it, oracle does not): update
+    docs/family_oracle_readings.md if either side changes."""
     from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
     swift = LANGUAGE_DEFINITIONS["swift"]["rules"]["class_start"]
     ruby = LANGUAGE_DEFINITIONS["ruby"]["rules"]["class_start"]
-    assert swift.search("extension Array {\n}")
+    assert not swift.search("extension Array {\n}")
+    assert swift.search("struct Array {\n}")
     assert ruby.search("  class << self\n")
     assert fod.count_declarations("extension Array { func h() {} }", "swift") == 0
     assert fod.count_declarations("class << self\nend\n", "ruby") == 0

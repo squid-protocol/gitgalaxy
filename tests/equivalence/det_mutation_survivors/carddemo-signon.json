@@ -48,6 +48,34 @@
    ]
   },
   {
+   "id": "d723806f97",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"ICAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 0 of the COSGN0AI image. That byte sits in the 12-byte TIOA prefix before TRNNAMEL (offset 12); no *I or *O field is declared over it and SEND MAP builds its values from the named *O fields only",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "0be8387853",
+   "op": "LIT",
+   "line": 69,
+   "before": "\"ICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 300 of the COSGN0AI image, inside ERRMSGO (offsets 230-307); MAIN-PARA's first statements MOVE SPACES TO ERRMSGO OF COSGN0AO before anything reads the map, and SEND-SIGNON-SCREEN moves WS-MESSAGE over it again",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "4153256c01",
    "op": "LIT",
    "line": 71,
@@ -81,6 +109,34 @@
    "reason": "image byte(s) [0] of s_CCDA_COMMON_MESSAGES lie in no item the program names (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "95197f0344",
+   "op": "LIT",
+   "line": 77,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 0 of the SEC-USER-DATA image, the first byte of SEC-USR-ID (offsets 0-7); COSGN00C reads only SEC-USR-PWD and SEC-USR-TYPE, and only after READ INTO has filled the record",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "da4c646558",
+   "op": "LIT",
+   "line": 79,
+   "before": "\"ACdfaj1XWGgiJT4sMTIzNDU2Nzg5OiNAQUJDREVGR0hJWy48\"));",
+   "after": "\"XCdfaj1XWGgiJT4sMTIzNDU2Nzg5OiNAQUJDREVGR0hJWy48\"));",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 0 of the DFHAID image, which is DFHNULL; COSGN00C compares EIBAID with DFHENTER and DFHPF3 only and names no other DFHAID constant",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5058,6 +5114,20 @@
    ]
   },
   {
+   "id": "dbeb7334eb",
+   "op": "LIT",
+   "line": 196,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "The changed base64 character alters byte 0 of the DFHBMSCA image; COSGN00C copies DFHBMSCA (line 58) but no statement names one of its attribute-byte constants",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "1747918442",
    "op": "CON",
    "line": 202,
@@ -7607,6 +7677,20 @@
    "reason": "every read of f8_WS_REAS_CD follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "bb4d6fbc5a",
+   "op": "LIT",
+   "line": 496,
+   "before": "f172_CCDA_THANK_YOU = \"Thank you for using CCDA application... \";",
+   "after": "f172_CCDA_THANK_YOU = \"Xhank you for using CCDA application... \";",
+   "verdict": "equivalent",
+   "reason": "CCDA-THANK-YOU (the first character is changed) is a member of the COTTL01Y title group that COSGN00C never names: it moves CCDA-TITLE01 and CCDA-TITLE02 only, and its thank-you text is CCDA-MSG-THANK-YOU from CSMSG01Y",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {

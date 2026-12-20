@@ -1,0 +1,159 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-dbunldgs",
+ "survivors": [
+  {
+   "id": "8f1ed0e301",
+   "op": "LIT",
+   "line": 64,
+   "before": "\"SU1TVU5MT0QwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk4gICAgICAgICAgUk1BRDAwMDA=\"));",
+   "after": "\"XU1TVU5MT0QwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk4gICAgICAgICAgUk1BRDAwMDA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_WS_VARIABLES lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "d1ceb849cd",
+   "op": "LIT",
+   "line": 66,
+   "before": "\"ICAg\"));",
+   "after": "\"XCAg\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_WS_IMS_VARIABLES lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3a1e62aa4e",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"MDAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XDAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_PRM_INFO lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "b5b9a12e67",
+   "op": "DEL",
+   "line": 182,
+   "before": "System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_IMS_VARIABLES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "ad89ed77d9",
+   "op": "DEL",
+   "line": 185,
+   "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_PRM_INFO's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "cbe6704f9c",
+   "op": "DEL",
+   "line": 198,
+   "before": "f11_WS_DAY_DIFF = 0L;",
+   "after": "/* f11_WS_DAY_DIFF = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f11_WS_DAY_DIFF follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9c6f9697c8",
+   "op": "DEL",
+   "line": 199,
+   "before": "f12_IDX = 0L;",
+   "after": "/* f12_IDX = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f12_IDX follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "215ee12d0d",
+   "op": "DEL",
+   "line": 203,
+   "before": "f16_WS_TOT_REC_WRITTEN = 0L;",
+   "after": "/* f16_WS_TOT_REC_WRITTEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f16_WS_TOT_REC_WRITTEN follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "17ccc96e2c",
+   "op": "DEL",
+   "line": 205,
+   "before": "f18_WS_NO_SUMRY_DELETED = 0L;",
+   "after": "/* f18_WS_NO_SUMRY_DELETED = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f18_WS_NO_SUMRY_DELETED follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "fc40282685",
+   "op": "DEL",
+   "line": 206,
+   "before": "f19_WS_NO_DTL_READ = 0L;",
+   "after": "/* f19_WS_NO_DTL_READ = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f19_WS_NO_DTL_READ follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1e09e14486",
+   "op": "DEL",
+   "line": 230,
+   "before": "f61_PARMCOUNT = 4L;",
+   "after": "/* f61_PARMCOUNT = 4L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f61_PARMCOUNT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "b29287941d",
+   "op": "CON",
+   "line": 571,
+   "before": "return 14;",
+   "after": "return 15;",
+   "verdict": "equivalent",
+   "reason": "line 571 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  }
+ ]
+}

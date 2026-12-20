@@ -500,15 +500,7 @@ public final class DetFiles {
                 String planned = files.planned(dd, CobolFiles.Op.CLOSE);
                 return planned != null ? planned : "42";
             }
-            String st = closeOpen();
-            if (st.startsWith("0")) {
-                opened = false;
-            }
-            return st;
-        }
-
-        private String closeOpen() {
-            return files.close(dd, () -> {
+            String st = files.close(dd, () -> {
                 closeRan = true;
                 openNotIo = false;
                 if (out != null) {
@@ -528,6 +520,10 @@ public final class DetFiles {
                     lastRead = -1;
                 }
             });
+            if (st.startsWith("0")) {
+                opened = false;
+            }
+            return st;
         }
 
         @Override

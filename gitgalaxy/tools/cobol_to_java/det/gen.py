@@ -4747,7 +4747,10 @@ class Gen:
                 st = self.tmpname("st")
                 if fd.handle is None:
                     raise Untranslatable(f"{name}: {fd.why}")
-                call = f"{v}.open({jstr(mode or 'INPUT')})" if k == "OPEN" else f"{v}.close()"
+                if k == "OPEN":
+                    call = f"{v}.open({jstr(mode or 'INPUT')})"
+                else:
+                    call = f"{v}.closeWithLock()" if name in s.data.get("locks", ()) else f"{v}.close()"
                 cmd = [f"{ind}String {st} = {call};", *self.status(fd, st, ind)]
                 out += self.file_port(k, fd, cmd, ind)
             return out

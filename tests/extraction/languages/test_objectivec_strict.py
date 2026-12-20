@@ -108,10 +108,10 @@ _OBJC_SIMPLE_CASES = [
     ("func_start", "static void (*my_func_ptr)(int) {", "struct Node {"),
     ("func_start", 'extern "C" void my_export_func(void);', "typedef int MyInt;"),
     ("class_start", "@interface MyClass // comment", "@interfaceFoo"),
-    ("class_start", "@implementation MyClass {", "@implementationBar"),
+    ("class_start", "@protocol MyProto {", "@implementationBar"),
     ("class_start", "@interface MyClass /* comment */", "my_struct"),
     ("class_start", "@interface MyClass: NSObject", "@class Foo;"),
-    ("class_start", "@interface MyClass (Category)", "int my_interface = 1;"),
+    ("class_start", "@interface MyClass <P>", "int my_interface = 1;"),
     ("structural_boundaries", "@interface Foo : NSObject", "@interfaceFoo"),
     ("structural_boundaries", "__strong id obj = nil;", "my_strong_var"),
     ("structural_boundaries", "@synthesize prop = _prop;", "@synthesize_it"),
@@ -163,6 +163,54 @@ def test_objectivec_class_start_captures_name():
     m = pattern.search("@interface MyClass : NSObject")
     assert m is not None
     assert m.group(1) == "MyClass"
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "@implementation MyClass",
+        "@implementation MyClass : NSObject {",
+        "@implementation MyClass (Cat)",
+        "@interface MyClass (Cat)",
+        "@interface MyClass ()",
+        "@interface MyClass (Cat) <P>",
+    ],
+)
+def test_objectivec_class_start_skips_implementation_category_extension_11125(src):
+    assert OBJC_RULES["class_start"].search(src) is None
+
+
+@pytest.mark.parametrize(
+    "src,name",
+    [
+        ("@interface MyClass : NSObject", "MyClass"),
+        ("@interface MyClass<T> : NSObject", "MyClass"),
+        ("@protocol P <NSObject>", "P"),
+        ("@protocol P\n- (void)m;\n@end", "P"),
+        ("struct Point {\n int x;\n};", "Point"),
+        ("typedef struct Node {\n int v;\n} Node;", "Node"),
+        ("typedef enum Mode : NSInteger {\n A,\n} Mode;", "Mode"),
+        ("union Val {\n int i;\n};", "Val"),
+    ],
+)
+def test_objectivec_class_start_counts_declarations_11125(src, name):
+    m = OBJC_RULES["class_start"].search(src)
+    assert m is not None and m.group(m.lastindex) == name
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "struct Point *p;",
+        "struct Point p = {0};",
+        "struct Point;",
+        "typedef struct { int x; } Point;",
+        "enum { A, B };",
+        "    struct Foo foo(int a) {",
+    ],
+)
+def test_objectivec_class_start_skips_struct_use_and_unnamed_11125(src):
+    assert OBJC_RULES["class_start"].search(src) is None
 
 
 def test_objectivec_import_dependency_capture():

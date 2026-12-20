@@ -451,12 +451,22 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 5. class_start: Object / Entity Declarations. Defines OO boundaries.
+        # #11125 (ABAP IMPLEMENTATION precedent): an `@implementation` fills in a type already declared,
+        # and a category / class extension `@interface A (Cat)` / `A ()` reopens one: neither declares a type.
         "class_start": re.compile(
-            r"^[ \t]*@\s*(?:interface|implementation|protocol)(?:\\?\s)+(["
+            r"^[ \t]*@\s*(?:interface|protocol)(?:\\?\s)+(["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*)(?=(?:\\?\s)*(?:[:(<{/\n]|$))",
+            + r"]*)(?=(?:\\?\s)*(?:[:<{/\n]|$))"
+            # #11125: ObjC is a C superset, and the contract (C1) names a struct, union and enum: a tagged one
+            # counts at its body (`struct Name {`, `typedef enum Name : int {`); a use (`struct Name *p;`), a forward
+            # declaration or a tag-less body (`typedef struct {...} T;`) does not. The name is group 2 here.
+            r"|^[ \t]*(?:typedef[ \t]+)?(?:struct|union|enum)[ \t]+(["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*)(?=[^;(){}=,*]{0,120}\{)",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---

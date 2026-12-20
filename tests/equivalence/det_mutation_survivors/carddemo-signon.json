@@ -11034,10 +11034,12 @@
    "before": "task.returnTransid(null, null);",
    "after": "/* task.returnTransid(null, null); */",
    "verdict": "equivalent",
-   "reason": "the deleted returnTransid(null, null) follows caBack.run() and ends in throw new Goback(); runTask catches Goback and, since the task has not ended, runs caBack.run() and the same returnTransid(null, null) (the GOBACK is a RETURN), so one RETURN event with the same COMMAREA write-back is made either way (caBack is idempotent: it writes the same storage twice)",
+   "reason": "The deleted task.returnTransid(null, null) follows EXEC CICS RETURN in SEND-PLAIN-TEXT (CBL 164-170), which then throws Goback. runTask catches Goback and, when the task has not ended, runs the same caBack.run() and task.returnTransid(null, null) (a GOBACK is a RETURN), so the task ends with the same RETURN and the same COMMAREA copy back; the earlier caBack.run() is repeated there idempotently. The PF3 thank-you path, which reaches it, survived.",
    "tried": [
-    "first-entry-then-key-pf7-no-commarea",
-    "usrsec-not-installed"
+    "admin-commarea-159",
+    "admin-wrong-pw-short",
+    "user-commarea-1",
+    "user-commarea-160-pf3"
    ]
   },
   {

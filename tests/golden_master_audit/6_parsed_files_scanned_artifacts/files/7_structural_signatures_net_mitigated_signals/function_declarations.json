@@ -4557,7 +4557,7 @@
       "sql/sqlite/000-mandelbrot.sql": 0,
       "sql/sqlite/001-sudoku.sql": 0,
       "sql/sqlite/LICENSE.md": 0,
-      "sql/sqlite/dotcmd01.sql": 6
+      "sql/sqlite/dotcmd01.sql": 0
     },
     "sql/sqlmap_postgresql": {
       "sql/sqlmap_postgresql/dns_request.sql": 0
@@ -4576,37 +4576,37 @@
     },
     "sqlite/mediawiki_sqlite_alterpatches": {
       "sqlite/mediawiki_sqlite_alterpatches/COPYING": 0,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": 3,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": 2,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": 3,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": 2,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": 2,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": 6,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": 6,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": 5,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": 5,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": 1,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": 1,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": 5,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": 2
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": 0
     },
     "sqlite/mediawiki_sqlite_tables": {
       "sqlite/mediawiki_sqlite_tables/COPYING": 0,
-      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 8,
-      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 1,
-      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 1,
-      "sqlite/mediawiki_sqlite_tables/patch-file.sql": 8,
+      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-file.sql": 0,
       "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": 0,
       "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": 0,
-      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 2,
+      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 0,
       "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": 0,
-      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 2,
-      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 134
+      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 0
     },
     "sqlite/prisma_sqlite_migrations": {
       "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql": 0,
@@ -4642,10 +4642,10 @@
     "sqlite/sqlite_cli_scripts": {
       "sqlite/sqlite_cli_scripts/LICENSE.md": 0,
       "sqlite/sqlite_cli_scripts/dblwidth-a.sql": 0,
-      "sqlite/sqlite_cli_scripts/dotcmd01.sql": 6,
+      "sqlite/sqlite_cli_scripts/dotcmd01.sql": 0,
       "sqlite/sqlite_cli_scripts/fptest01.sql": 0,
       "sqlite/sqlite_cli_scripts/import01.sql": 0,
-      "sqlite/sqlite_cli_scripts/imposter1.sql": 1,
+      "sqlite/sqlite_cli_scripts/imposter1.sql": 0,
       "sqlite/sqlite_cli_scripts/intck01.sql": 0,
       "sqlite/sqlite_cli_scripts/modeA.sql": 0,
       "sqlite/sqlite_cli_scripts/regexp1.sql": 0,
@@ -4656,11 +4656,11 @@
     "sqlite/yii2_sqlite_schema": {
       "sqlite/yii2_sqlite_schema/LICENSE.md": 0,
       "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": 0,
-      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": 2,
-      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": 2,
-      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": 2,
+      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": 0,
       "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": 0,
-      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": 2
+      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": 0
     },
     "swift": {
       "swift/SOURCES.md": 0

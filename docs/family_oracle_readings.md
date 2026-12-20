@@ -295,14 +295,14 @@ Cells are on the pinned language-crucible v1.9.0 (`.sql`, `.pgsql`, `.ddl`).
 
 | Language | Reading | Cell (precision / recall) |
 |---|---|---|
-| SQL dialects | Types: a `CREATE TABLE` (also `... AS SELECT`), a `CREATE VIEW`, a `CREATE MATERIALIZED VIEW` and a `CREATE TYPE`. An index, a domain, a sequence and an `ALTER` name no new stored structure or type. Functions: a `CREATE FUNCTION`, `CREATE PROCEDURE` or `CREATE TRIGGER` (a stored routine, which always has a body) | PostgreSQL class_start 1.0 / 0.966 (29), func_start 1.0 / 1.0 (8); SQLite class_start 0.949 / 0.995 (186), func_start 0.0 / no oracle declarations; Db2 class_start 0.933 / 1.0 (14), func_start no instances |
+| SQL dialects | Types: a `CREATE TABLE` (also `... AS SELECT`), a `CREATE VIEW`, a `CREATE MATERIALIZED VIEW` and a `CREATE TYPE`. An index, a domain, a sequence and an `ALTER` name no new stored structure or type. Functions: a `CREATE FUNCTION`, `CREATE PROCEDURE` or `CREATE TRIGGER` (a stored routine, which always has a body) | PostgreSQL class_start 1.0 / 0.966 (29), func_start 1.0 / 1.0 (8); SQLite class_start 0.949 / 0.995 (186), func_start no instances (was 0.0 before #11122); Db2 class_start 0.933 / 1.0 (14), func_start no instances |
 
 What differs:
 
-- **SQLite `func_start` 0.0 (240 engine hits, 0 oracle)** is a rule counting another construct, traced to `languages/sqlite.py` `func_start`: it matches
-  `CREATE [UNIQUE] INDEX` and `CREATE VIEW` (and `TRIGGER`), and the crucible SQLite files hold indexes and views but no trigger. A view is a structure
-  (this page counts it as `class_start`), an index is neither. Not fixed in this slice (an engine change moves the SQLite golden); whether an index
-  or a view opens "an executable block of logic under its own name" is the contract's question (`docs/func_start_rule_contract.md`).
+- **SQLite `func_start` 0.0 (240 engine hits, 0 oracle), fixed (#11122)**: the rule matched `CREATE [UNIQUE] INDEX` and `CREATE VIEW` as well as
+  `TRIGGER`, and the crucible SQLite files hold indexes and views but no trigger. A view is a structure (this page counts it as `class_start`) and an
+  index names nothing executable, so the rule now matches `CREATE TRIGGER` only, the stored-routine reading PostgreSQL and Db2 already use. The cell
+  reads `no-instances` (0 / 0).
 - **SQLite `class_start` precision 0.949** comes from files the grammar cannot finish: `dotcmd01.sql` interleaves SQLite shell dot-commands, the parser
   stops after the first `CREATE TABLE`, and the engine's four are not counted by the oracle. An oracle limit, not an engine surplus.
 - **PostgreSQL `class_start` recall 0.966 (1 miss)** is a template file (`dns_request.sql`, `CREATE TABLE %RANDSTR1%(...)`): the grammar reads the

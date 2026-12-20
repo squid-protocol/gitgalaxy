@@ -4576,10 +4576,10 @@
     },
     "sqlite/mediawiki_sqlite_alterpatches": {
       "sqlite/mediawiki_sqlite_alterpatches/COPYING": "Static: Literature & Documentation",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": "Mixed Snippets",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": "Mixed Snippets",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": "Macro-Heavy Files",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": "Macro-Heavy Files",
       "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": "Mixed Snippets",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": "Mixed Snippets",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": "Macro-Heavy Files",
       "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": "Mixed Snippets",
       "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": "Mixed Snippets",
       "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": "Mixed Snippets",

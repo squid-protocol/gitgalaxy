@@ -4557,7 +4557,7 @@
       "sql/sqlite/000-mandelbrot.sql": 3.888,
       "sql/sqlite/001-sudoku.sql": 3.674,
       "sql/sqlite/LICENSE.md": 0.0,
-      "sql/sqlite/dotcmd01.sql": 5.393
+      "sql/sqlite/dotcmd01.sql": 5.402
     },
     "sql/sqlmap_postgresql": {
       "sql/sqlmap_postgresql/dns_request.sql": 4.56
@@ -4576,37 +4576,37 @@
     },
     "sqlite/mediawiki_sqlite_alterpatches": {
       "sqlite/mediawiki_sqlite_alterpatches/COPYING": 0.0,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": 3.86,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": 3.78,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": 4.009,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": 3.78,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": 3.907,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": 4.895,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": 4.074,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": 4.38,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": 3.946,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": 4.164,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": 3.008,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": 3.452,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": 4.172,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": 4.014,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": 4.765,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": 4.765,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": 3.224,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": 4.38
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": 3.867,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": 3.798,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": 4.055,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": 3.798,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": 3.944,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": 4.902,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": 4.119,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": 4.409,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": 3.928,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": 4.131,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": 2.853,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": 3.28,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": 4.171,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": 4.022,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": 4.805,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": 4.805,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": 3.039,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": 4.409
     },
     "sqlite/mediawiki_sqlite_tables": {
       "sqlite/mediawiki_sqlite_tables/COPYING": 0.0,
-      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 3.656,
-      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 5.879,
-      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 4.806,
-      "sqlite/mediawiki_sqlite_tables/patch-file.sql": 4.522,
+      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 3.263,
+      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 5.683,
+      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 4.591,
+      "sqlite/mediawiki_sqlite_tables/patch-file.sql": 4.228,
       "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": 2.42,
       "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": 5.069,
-      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 5.197,
+      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 4.999,
       "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": 5.105,
-      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 6.596,
-      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 4.444
+      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 6.585,
+      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 4.183
     },
     "sqlite/prisma_sqlite_migrations": {
       "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql": 0.0,
@@ -4642,10 +4642,10 @@
     "sqlite/sqlite_cli_scripts": {
       "sqlite/sqlite_cli_scripts/LICENSE.md": 0.0,
       "sqlite/sqlite_cli_scripts/dblwidth-a.sql": 4.433,
-      "sqlite/sqlite_cli_scripts/dotcmd01.sql": 5.393,
+      "sqlite/sqlite_cli_scripts/dotcmd01.sql": 5.402,
       "sqlite/sqlite_cli_scripts/fptest01.sql": 4.623,
       "sqlite/sqlite_cli_scripts/import01.sql": 4.64,
-      "sqlite/sqlite_cli_scripts/imposter1.sql": 5.308,
+      "sqlite/sqlite_cli_scripts/imposter1.sql": 5.348,
       "sqlite/sqlite_cli_scripts/intck01.sql": 3.935,
       "sqlite/sqlite_cli_scripts/modeA.sql": 4.889,
       "sqlite/sqlite_cli_scripts/regexp1.sql": 5.709,
@@ -4656,11 +4656,11 @@
     "sqlite/yii2_sqlite_schema": {
       "sqlite/yii2_sqlite_schema/LICENSE.md": 0.0,
       "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": 5.868,
-      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": 6.17,
-      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": 6.351,
-      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": 6.234,
+      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": 6.041,
+      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": 6.19,
+      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": 6.175,
       "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": 5.868,
-      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": 5.771
+      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": 5.794
     },
     "swift": {
       "swift/SOURCES.md": 0.0

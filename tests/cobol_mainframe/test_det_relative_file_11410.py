@@ -2,8 +2,8 @@
 
 IBM (Enterprise COBOL for z/OS 6.4 Language Reference, "File status key"): a WRITE to an occupied slot is 22, a READ or
 REWRITE of an empty slot 23, an operation on a file that is not open 47 (WRITE on an INPUT file 48, REWRITE on a file
-not open I-O 49), an OPEN of an open file 41 and a CLOSE of a closed one 42. The sequential READ, START and DELETE
-verbs and a slot outside 1 to 9999 are holes (the port stops by name). Each row of the driver is one situation.
+not open I-O 49), an OPEN of an open file 41 and a CLOSE of a closed one 42. READ NEXT, START (= > >=) and DELETE are
+modelled (AIXARRS); a slot outside 1 to 9999 is a hole (the port stops by name). Each row of the driver is one situation.
 """
 
 from __future__ import annotations
@@ -61,7 +61,10 @@ public class Main {
         put(rec, "ABCX");
         log.append(" rewrite5=").append(f.rewriteSlot(5, 4));
         log.append(" slot0=").append(hole(() -> f.readSlot(0))).append(hole(() -> f.writeSlot(10000, 4)));
-        log.append(" next=").append(hole(f::readNext));
+        log.append(" next=").append(f.readNext()).append(f.lastSlot()).append(f.readNext()).append(f.lastSlot());
+        log.append(" start=").append(f.startSlot(">=", 12)).append(f.readNext()).append(f.lastSlot());
+        log.append(" end=").append(f.readNext()).append(f.startSlot(">", 12)).append(f.startSlot("=", 4));
+        log.append(" delete=").append(f.writeSlot(7, 4)).append(f.deleteSlot(7)).append(f.deleteSlot(7));
         log.append(" closeOk=").append(f.close());
         log.append(" file=").append(Files.readString(p, StandardCharsets.ISO_8859_1));
         log.append(" input=").append(f.open("INPUT"));
@@ -76,6 +79,13 @@ public class Main {
         f.writeSlot(2, 4);
         f.close();
         log.append(" output=").append(Files.readString(p, StandardCharsets.ISO_8859_1));
+        Path q = Files.createTempFile("rrds", ".dat");
+        Files.writeString(q, "0005abcd0123wxyz", StandardCharsets.ISO_8859_1);
+        DetFiles.Relative g = new DetFiles.Relative(new CobolFiles("", ""), "SLOTS", () -> q, rec, 0, 4).withKeyDigits(2);
+        StringBuilder more = new StringBuilder("keyOpen=").append(g.open("INPUT"));
+        more.append(" n1=").append(g.readNext()).append(" n2=").append(g.readNext()).append(" n3=").append(g.readNext());
+        more.append(" lock=").append(g.closeWithLock()).append(g.open("INPUT")).append(g.open("OUTPUT"));
+        System.out.println(more);
         System.out.println(log);
     }
 }
@@ -117,9 +127,15 @@ def test_read_write_and_rewrite_answer_by_slot_with_ibm_statuses(out):
     assert " rewrite5=00 " in out
 
 
-def test_unmodelled_verbs_and_a_slot_out_of_range_are_holes_not_guesses(out):
+def test_a_slot_out_of_range_is_a_hole_not_a_guess(out):
     assert " slot0=HOLEHOLE " in out
-    assert " next=HOLE " in out
+
+
+def test_sequential_read_start_and_delete_walk_the_occupied_slots(out):
+    assert " next=003005 " in out  # READ NEXT skips empty slots, the slot number follows each record
+    assert " start=000012 " in out  # START >= 12 positions on slot 12
+    assert " end=102323 " in out  # past the last slot 10; START > 12 and START = 4 find none: 23
+    assert " delete=000023 " in out  # a slot stored, deleted, then deleted again (empty: 23)
 
 
 def test_close_writes_the_slots_back_in_slot_order_and_an_input_file_is_left_alone(out):
@@ -129,3 +145,8 @@ def test_close_writes_the_slots_back_in_slot_order_and_an_input_file_is_left_alo
     assert " fileKept=0003NEW30005ABCX0012wxyz" in out
     assert " outputRead=47 " in out  # an OUTPUT file cannot be READ
     assert out.endswith(" output=0002ONLY")
+
+
+def test_a_slot_wider_than_the_key_item_answers_14_and_a_locked_file_answers_38_on_open(out):
+    assert "keyOpen=00 n1=00 n2=14 n3=10 " in out  # slot 123 does not fit PIC 9(2): 14; the walk goes on to the end
+    assert " lock=003838" in out  # CLOSE WITH LOCK, then an OPEN of that file: 38 (IBM file status 38)

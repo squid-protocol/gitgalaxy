@@ -253,6 +253,8 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
                 native(select, s.kind, (area.upper(),))
         elif s.kind == "START":
             native(d["file"], "START")
+        elif s.kind == "DELETE":
+            native(d["file"], "DELETE")
         elif s.kind == "HOLE" and s.text.upper().startswith("DELETE "):
             native(s.text.split()[1].rstrip(".").upper(), "DELETE")
         elif s.kind == "EXEC" and _EXEC_CICS.match(s.text):

@@ -129,6 +129,16 @@ CASES = [
     ("julia", "y = g(2)\nz = x -> x + 1\nA[1] = 2", 0),
     ("haskell", "f :: Int -> Int\nf 0 = 1\nf n = n\nv = 2", 2),
     ("haskell", "data T = A\nclass C a where\n  m :: a", 0),
+    # #11122: a nested value binding (`let`/`where` with no patterns, not a lambda) is not a function; a top-level
+    # declaration, an equation with patterns and a lambda binding are
+    (
+        "haskell",
+        (
+            "module M where\nf x = let lhs = 1\n          g y = y\n      in g x\nh = \\x -> x\nk = \\case\n  1 -> 2\n"
+            "main = do\n  let v = 3\n  print v\n  where w = 4\n        q a = a\n"
+        ),
+        6,
+    ),
     ("elixir", "defmodule A do\n  def f(x), do: x\n  defp g(x) do x end\nend", 2),
     ("elixir", "def h(x)\nf(1)", 0),
     ("zig", "pub fn f(a: u8) void {}\nconst T = struct { fn m() void {} };", 2),
@@ -229,3 +239,26 @@ def test_stated_absences_have_no_func_oracle():
     assert {"csd", "rexx", "pli"} <= set(fod.languages(fod.FUNC_FAMILY))
     for lang in ("yaml", "html"):  # a mapping key or an element is not a declaration (#11125)
         assert lang not in fod.languages(fod.FUNC_FAMILY)
+
+
+def test_csharp_file_the_grammar_cannot_read_is_unmeasurable(tmp_path):
+    """A C# file with a grammar error is unmatched, not scored: the parser undercounts it (#11122). A clean file and
+    another language are unaffected."""
+    broken = "class A { void F() { } }\nclass B { void G( { } }\n"
+    clean = "class A { void F() { } }\n"
+    assert fod.grammar_cannot_read(broken, "csharp", "a.cs")
+    assert not fod.grammar_cannot_read(clean, "csharp", "a.cs")
+    assert not fod.grammar_cannot_read(broken, "java", "a.java")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "ok.cs").write_text(clean)
+    (src / "bad.cs").write_text(broken)
+    db = tmp_path / "scan.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE file_data (file_path TEXT, language TEXT, struct_func_start INT)")
+    con.executemany("INSERT INTO file_data VALUES (?, 'csharp', ?)", [("ok.cs", 1), ("bad.cs", 9)])
+    con.commit()
+    con.close()
+    out = fod.score(db, src, "csharp", fod.FUNC_FAMILY)
+    assert (out["matched"], out["unmatched"]) == (1, 1)
+    assert out["families"][0]["precision"] == 1.0

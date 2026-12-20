@@ -33,6 +33,12 @@ public final class DetFiles {
 
         String close();
 
+        /** CLOSE ... WITH LOCK (#11410): a CLOSE, after which an OPEN of the file is status 38 (IBM Language Reference,
+         *  CLOSE statement and file status 38). */
+        default String closeWithLock() {
+            throw new UnsupportedOperationException("CLOSE WITH LOCK of a file the det runtime does not lock");
+        }
+
         String readNext();
 
         /** A keyed READ: the record whose bytes [keyOffset, keyOffset + keyLength) equal the record area's. */
@@ -62,6 +68,21 @@ public final class DetFiles {
         /** A REWRITE of a relative file at the RELATIVE KEY's value (#11410). */
         default String rewriteSlot(int slot, int length) {
             throw new UnsupportedOperationException("a relative REWRITE of a file that is not relative");
+        }
+
+        /** A DELETE of a relative file's record at the RELATIVE KEY's value (#11410). */
+        default String deleteSlot(int slot) {
+            throw new UnsupportedOperationException("a relative DELETE of a file that is not relative");
+        }
+
+        /** START of a relative file: position at the first slot that satisfies `op` ("=", ">" or ">=") (#11410). */
+        default String startSlot(String op, int slot) {
+            throw new UnsupportedOperationException("a relative START of a file that is not relative");
+        }
+
+        /** The slot number the last sequential READ of a relative file returned (#11410). */
+        default int lastSlot() {
+            throw new UnsupportedOperationException("lastSlot of a file that is not relative");
         }
 
         /** The length of the record the last READ returned (a variable-length file only). */
@@ -126,6 +147,8 @@ public final class DetFiles {
      * 1 to 9999 and the sequential READ, START and DELETE verbs are holes: the port stops by name, never guesses.
      */
     public static final class Relative implements DetFile {
+        private boolean locked;
+
         private final CobolFiles files;
         private final String dd;
         private final Supplier<Path> path;
@@ -137,6 +160,10 @@ public final class DetFiles {
         private String mode = "";
         private boolean changed;
         private Path heldPath;
+        /** #11410: the next sequential READ returns the first slot at or after this one; the last slot it returned. */
+        private int pos = 1;
+        private int lastSlot;
+        private int keyDigits;
 
         public Relative(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int reclen) {
             this.files = files;
@@ -153,6 +180,9 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
+            if (locked) {
+                return "38"; // IBM file status 38: OPEN of a file closed WITH LOCK
+            }
             if (opened) {
                 String planned = files.planned(dd, CobolFiles.Op.OPEN);
                 return planned != null ? planned : "41";
@@ -165,6 +195,7 @@ public final class DetFiles {
             }
             slots.clear();
             changed = false;
+            pos = 1;
             heldPath = p;
             try {
                 if (input) {
@@ -182,6 +213,16 @@ public final class DetFiles {
             }
             this.mode = mode;
             opened = true;
+            return st;
+        }
+
+        // [rule RT-FILE-CLOSE-LOCK]
+        @Override
+        public String closeWithLock() {
+            String st = close();
+            if (st.startsWith("0")) {
+                locked = true;
+            }
             return st;
         }
 
@@ -204,9 +245,76 @@ public final class DetFiles {
             });
         }
 
+        // [rule RT-FILE-RELATIVE]
         @Override
         public String readNext() {
-            throw hole("a sequential READ");
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
+            }
+            CobolFiles.Read<java.util.Map.Entry<Integer, byte[]>> r =
+                    files.readNext(dd, slots.tailMap(pos, true).entrySet().iterator());
+            if (r.record() != null) {
+                int slot = r.record().getKey();
+                pos = slot + 1;
+                if (keyDigits > 0 && slot >= Math.pow(10, keyDigits)) {
+                    // IBM file status 14: the relative record number has more significant digits than the RELATIVE KEY
+                    // item holds; the record is not delivered and the key item is left as it was
+                    return "14";
+                }
+                System.arraycopy(r.record().getValue(), 0, rec.bytes, offset, reclen);
+                lastSlot = slot;
+            }
+            return r.status();
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        /** The digits of the RELATIVE KEY item (#11410): a sequential READ of a slot past them is status 14. */
+        public Relative withKeyDigits(int digits) {
+            this.keyDigits = digits;
+            return this;
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public int lastSlot() {
+            return lastSlot;
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public String startSlot(String op, int slot) {
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.START);
+                return planned != null ? planned : "47";
+            }
+            int k = checked(slot);
+            return files.start(dd, () -> {
+                java.util.Map.Entry<Integer, byte[]> e = op.equals(">") ? slots.higherEntry(k) : slots.ceilingEntry(k);
+                if (e == null || (op.equals("=") && e.getKey() != k)) {
+                    return false;
+                }
+                pos = e.getKey();
+                return true;
+            });
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public String deleteSlot(int slot) {
+            if (!opened || !mode.equals("I-O")) {
+                String planned = files.planned(dd, CobolFiles.Op.DELETE);
+                return planned != null ? planned : opened ? "49" : "47";
+            }
+            int k = checked(slot);
+            if (!slots.containsKey(k)) {
+                String planned = files.planned(dd, CobolFiles.Op.DELETE);
+                return planned != null ? planned : "23";
+            }
+            return files.delete(dd, () -> {
+                slots.remove(k);
+                changed = true;
+            });
         }
 
         @Override
@@ -280,6 +388,8 @@ public final class DetFiles {
 
     /** A sequential (QSAM) dataset: fixed-length records, read and written as raw bytes. */
     public static final class Sequential implements DetFile {
+        private boolean locked;
+
         private final CobolFiles files;
         private final String dd;
         private final Supplier<Path> path;
@@ -308,6 +418,9 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
+            if (locked) {
+                return "38"; // IBM file status 38: OPEN of a file closed WITH LOCK
+            }
             Path p = path.get();
             List<Path> parts = DatasetResolver.parts(dd, mode, p);
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
@@ -347,6 +460,16 @@ public final class DetFiles {
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
+            }
+            return st;
+        }
+
+        // [rule RT-FILE-CLOSE-LOCK]
+        @Override
+        public String closeWithLock() {
+            String st = close();
+            if (st.startsWith("0")) {
+                locked = true;
             }
             return st;
         }
@@ -443,6 +566,8 @@ public final class DetFiles {
      * status 44), and CLOSE writes the records back. A keyed READ is refused by the translator.
      */
     public static final class VarSequential implements DetFile {
+        private boolean locked;
+
         private final CobolFiles files;
         private final String dd;
         private final Supplier<Path> path;
@@ -474,6 +599,9 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
+            if (locked) {
+                return "38"; // IBM file status 38: OPEN of a file closed WITH LOCK
+            }
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
             Path p = path.get();
             List<Path> parts = DatasetResolver.parts(dd, mode, p);
@@ -508,6 +636,16 @@ public final class DetFiles {
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
+            }
+            return st;
+        }
+
+        // [rule RT-FILE-CLOSE-LOCK]
+        @Override
+        public String closeWithLock() {
+            String st = close();
+            if (st.startsWith("0")) {
+                locked = true;
             }
             return st;
         }
@@ -656,6 +794,8 @@ public final class DetFiles {
     }
 
     public static final class Indexed<E> implements DetFile {
+        private boolean locked;
+
         private static final Charset EBCDIC = Charset.forName("IBM037");
         private final CobolFiles files;
         private final String dd;
@@ -786,6 +926,9 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
+            if (locked) {
+                return "38"; // IBM file status 38: OPEN of a file closed WITH LOCK
+            }
             if (opened) {
                 String planned = files.planned(dd, CobolFiles.Op.OPEN);
                 return planned != null ? planned : "41";
@@ -796,6 +939,16 @@ public final class DetFiles {
                 this.mode = mode;
                 opened = true;
                 atEnd = false;
+            }
+            return st;
+        }
+
+        // [rule RT-FILE-CLOSE-LOCK]
+        @Override
+        public String closeWithLock() {
+            String st = close();
+            if (st.startsWith("0")) {
+                locked = true;
             }
             return st;
         }

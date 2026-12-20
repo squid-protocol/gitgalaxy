@@ -534,10 +534,10 @@
     "apex/fflib_apex_common": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "8.33%",
+        "Cognitive Load Exposure": "8.3%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "32.21%",
+        "Documentation Exposure": "32.33%",
         "Error & Exception Exposure": "31.14%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -547,7 +547,7 @@
         "Testing Exposure": "28.24%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 854.34,
+      "Directory Group Magnitude": 840.34,
       "Ecosystem Fingerprint (Archetypes)": {
         "Generic/Annotation-Heavy Files": "41.7%",
         "Guard/Test-Heavy Files": "8.3%",

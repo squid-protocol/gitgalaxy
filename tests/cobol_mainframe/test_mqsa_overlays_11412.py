@@ -258,3 +258,28 @@ def test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuse
     c = (ROOT / "tests/equivalence/mq/ggmq.c").read_text()
     assert re.search(r"be32\(cno \+ 8\) != 0\) refuse\(\"MQCONNX\"", c)
     assert not (ROOT / "tests/equivalence/est-mqsa-mqsacnx").exists()
+
+
+# The core calls (#11412, checklist c8d2ce27): MQSAGET, MQSAPUT and MQSAINQ each hold a case that runs on the batch MQ model
+# and the overlays alone, with fault runs that state their MQ world and say why. MQSASET is the one core program with no
+# case (test above). A case dropped or a fault run left without a reason fails here.
+CORE_CASES = {
+    "MQSAGET": {"two-orders", "open-not-authorized", "get-inhibited", "connect-unknown-qmgr"},
+    "MQSAPUT": {"connect-unknown-qmgr", "open-not-authorized", "first-put-inhibited", "second-put-inhibited"},
+    "MQSAINQ": {"connect-unknown-qmgr", "open-not-authorized", "inquire-fails", "empty-queue"},
+}
+
+
+@pytest.mark.parametrize("prog, runs", sorted(CORE_CASES.items()))
+def test_the_core_mqsa_programs_hold_a_batch_mq_case_with_stated_fault_runs(prog, runs):
+    import json
+
+    case = json.loads((ROOT / f"tests/equivalence/est-mqsa-{prog.lower()}/case.json").read_text())
+    assert case["program"] == prog
+    assert case["corpus"] == "estate-crucible"
+    assert case["copy_dirs"] == ["@repo/tests/equivalence/mq/mqsa_overlays"]  # the overlays alone (CopyAmbiguous)
+    assert case["mq"]["mode"] == "batch"
+    assert {f["name"] for f in case["faults"]} >= runs
+    for f in case["faults"]:
+        assert f.get("why", "").strip(), f["name"]
+        assert f.get("mq_faults") or f.get("mq_messages") or f.get("mq_overrides") or f.get("mq"), f["name"]

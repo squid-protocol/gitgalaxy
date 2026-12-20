@@ -2082,10 +2082,19 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 + gen.find_by_id(entity, repo) + alternates
                 + (".withSequentialRewrite()" if str(fc["access"]).upper() == "SEQUENTIAL" else "")
                 + (f".withVarying({ksds_bounds[0]}, {ksds_bounds[1]}, {str(fc['access'] == 'SEQUENTIAL').lower()})" if ksds_bounds else ""))  # fmt: skip
-        elif fd.organization == "RELATIVE" and fd.relative_key is not None and fd.access in ("RANDOM", "DYNAMIC"):
+        elif (
+            fd.organization == "RELATIVE"
+            and fd.relative_key is not None
+            and fd.access in ("RANDOM", "DYNAMIC", "SEQUENTIAL")
+        ):
             # #11410: a slot table over the dataset, read and written by the RELATIVE KEY item's value
+            try:
+                key_digits = gen.resolve(E.Ref(fd.relative_key[0], fd.relative_key[1:])).digits
+            except G.Untranslatable:
+                key_digits = 0
             fd.handle = (f"new DetFiles.Relative(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, "
-                         f"{G.jstr(fd.dd)})), {storage}, 0, {reclen})")  # fmt: skip
+                         f"{G.jstr(fd.dd)})), {storage}, 0, {reclen})"
+                         + (f".withKeyDigits({key_digits})" if key_digits else ""))  # fmt: skip
         else:
             fd.why = f"ORGANIZATION {fd.organization}" + (
                 " ACCESS " + fd.access if fd.organization == "RELATIVE" else ""
@@ -2840,7 +2849,7 @@ def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:
     names = {r.name for r in records if r.section == "FILE" and r.fd == fd.fd}
     for p in proc.paragraphs:
         for s in S.walk(p.body):
-            if s.kind in ("READ", "START") and s.data.get("file") == fd.select:
+            if s.kind in ("READ", "START", "DELETE") and s.data.get("file") == fd.select:
                 return True
             if s.kind in ("WRITE", "REWRITE") and s.data["record"].name in names:
                 return True

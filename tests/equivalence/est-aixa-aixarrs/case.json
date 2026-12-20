@@ -1,0 +1,75 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXARRS",
+ "program_source": "estate/apps/AIXA/cobol/AIXARRS.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "RRS010",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SLOTIN": {
+   "input": "@case/seed.txt",
+   "organization": "relative",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXARRS.cbl",
+   "record": "IN-REC"
+  },
+  "SLOTOUT": {
+   "input": "@case/seed_out.txt",
+   "organization": "relative",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXARRS.cbl",
+   "record": "OUT-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXARRS as AIXARU2 step RRS010 runs it (SLOTIN is PROD.AIXA.SLOTS read after START ... NOT LESS THAN slot 5, SLOTOUT is PROD.AIXA.SLOTS.OUT, DISP=OLD). Relative-record data sets (RRDS): each dataset line is a four-digit slot number then the 40-byte record. SLOTIN holds slots 3, 5, 8 and 12 (slot 3 is below the START key and skipped); SLOTOUT holds slots 8 (taken: the WRITE answers 22 and the REWRITE replaces it) and 99 (the DELETE removes it). The faults answer START 23 (INVALID KEY, nothing copied), a REWRITE 23 (SLOT LOST), a DELETE 23 (SLOT 99 NOT THERE) and a sequential READ 30 (no AT END). IBM (Enterprise COBOL for z/OS 6.4 Language Reference, File status key; START, DELETE and WRITE statements): START with no record at or after the key, and a REWRITE or DELETE of a slot with no record, are 23; a WRITE of an occupied slot is 22. Scenarios never REWRITE or DELETE an empty slot inside the extent (GnuCOBOL answers 00 where IBM answers 23, register F1). Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "start-23",
+   "plan": [
+    {
+     "dd": "SLOTIN",
+     "op": "START",
+     "nth": 1,
+     "status": "23"
+    }
+   ]
+  },
+  {
+   "name": "rewrite-23",
+   "plan": [
+    {
+     "dd": "SLOTOUT",
+     "op": "REWRITE",
+     "nth": 1,
+     "status": "23"
+    }
+   ]
+  },
+  {
+   "name": "delete-23",
+   "plan": [
+    {
+     "dd": "SLOTOUT",
+     "op": "DELETE",
+     "nth": 1,
+     "status": "23"
+    }
+   ]
+  },
+  {
+   "name": "read-30",
+   "plan": [
+    {
+     "dd": "SLOTIN",
+     "op": "READ",
+     "nth": 1,
+     "status": "30"
+    }
+   ]
+  }
+ ]
+}

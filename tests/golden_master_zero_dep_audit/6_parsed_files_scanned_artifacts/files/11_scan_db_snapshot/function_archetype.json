@@ -2436,7 +2436,6 @@
         "newInstance@62": "Compute Cores",
         "newInstance@75": "Compute Cores",
         "newInstance@91": "Generic / Templated Code",
-        "return@385": "Generic / Templated Code",
         "selectById@233": "Generic / Templated Code",
         "selectByRelationship@261": "Generic / Templated Code",
         "setMock@115": "Test Methods",
@@ -2493,8 +2492,6 @@
         "getSObjectType@88": "Parameter Forwarders",
         "keySet@300": "Generic / Templated Code",
         "keySet@303": "Generic / Templated Code",
-        "return@335": "Generic / Templated Code",
-        "return@355": "Generic / Templated Code",
         "size@293": "Parameter Forwarders",
         "values@334": "Generic / Templated Code",
         "values@354": "Generic / Templated Code"
@@ -2562,15 +2559,12 @@
         "getRecordIds@62": "Generic / Templated Code",
         "getRecords@57": "Generic / Templated Code",
         "getRecordsByFieldValue@212": "Generic / Templated Code",
-        "getRecordsByFieldValues@214": "Generic / Templated Code",
         "getRecordsByFieldValues@223": "Generic / Templated Code",
         "getRecordsWithAllBlankFieldValues@274": "Generic / Templated Code",
         "getRecordsWithAllNotBlankFieldValues@332": "Generic / Templated Code",
         "getRecordsWithBlankFieldValues@241": "Generic / Templated Code",
-        "getRecordsWithBlankFieldValues@243": "Generic / Templated Code",
         "getRecordsWithBlankFieldValues@253": "Generic / Templated Code",
         "getRecordsWithNotBlankFieldValues@298": "Generic / Templated Code",
-        "getRecordsWithNotBlankFieldValues@300": "Generic / Templated Code",
         "getRecordsWithNotBlankFieldValues@310": "Generic / Templated Code",
         "getSObjectType@72": "Parameter Forwarders",
         "getStringFieldValues@179": "Generic / Templated Code",
@@ -2594,8 +2588,7 @@
         "setDelimiter@98": "State Mutators",
         "setItemPrefix@93": "State Mutators",
         "toString@109": "Parameter Forwarders",
-        "toString@65": "Parameter Forwarders",
-        "toString@75": "Parameter Forwarders"
+        "toString@65": "Parameter Forwarders"
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
         "DataTransferObject@193": "State Mutators",

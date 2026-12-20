@@ -1034,10 +1034,16 @@ def _open(p: E.Parser, text: str, line: int) -> Stmt:
 
 
 def _close(p: E.Parser, text: str, line: int) -> Stmt:
-    files = []
+    files: list[str] = []
+    locks: list[str] = []
     while not p.done():
+        if files and p.up() == "WITH" and p.up(1) == "LOCK":  # #11410: CLOSE file WITH LOCK (a later OPEN is status 38)
+            p.take()
+            p.take()
+            locks.append(files[-1])
+            continue
         files.append(p.take().upper())
-    return Stmt("CLOSE", line, text, {"files": files})
+    return Stmt("CLOSE", line, text, {"files": files, "locks": locks})
 
 
 def _read(p: E.Parser, text: str, line: int) -> Stmt:

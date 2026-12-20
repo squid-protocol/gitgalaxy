@@ -79,6 +79,13 @@ public class Main {
         f.writeSlot(2, 4);
         f.close();
         log.append(" output=").append(Files.readString(p, StandardCharsets.ISO_8859_1));
+        Path q = Files.createTempFile("rrds", ".dat");
+        Files.writeString(q, "0005abcd0123wxyz", StandardCharsets.ISO_8859_1);
+        DetFiles.Relative g = new DetFiles.Relative(new CobolFiles("", ""), "SLOTS", () -> q, rec, 0, 4).withKeyDigits(2);
+        StringBuilder more = new StringBuilder("keyOpen=").append(g.open("INPUT"));
+        more.append(" n1=").append(g.readNext()).append(" n2=").append(g.readNext()).append(" n3=").append(g.readNext());
+        more.append(" lock=").append(g.closeWithLock()).append(g.open("INPUT")).append(g.open("OUTPUT"));
+        System.out.println(more);
         System.out.println(log);
     }
 }
@@ -138,3 +145,8 @@ def test_close_writes_the_slots_back_in_slot_order_and_an_input_file_is_left_alo
     assert " fileKept=0003NEW30005ABCX0012wxyz" in out
     assert " outputRead=47 " in out  # an OUTPUT file cannot be READ
     assert out.endswith(" output=0002ONLY")
+
+
+def test_a_slot_wider_than_the_key_item_answers_14_and_a_locked_file_answers_38_on_open(out):
+    assert "keyOpen=00 n1=00 n2=14 n3=10 " in out  # slot 123 does not fit PIC 9(2): 14; the walk goes on to the end
+    assert " lock=003838" in out  # CLOSE WITH LOCK, then an OPEN of that file: 38 (IBM file status 38)

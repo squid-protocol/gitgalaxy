@@ -2493,12 +2493,26 @@ class Gen:
         """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED)."""
         ptr, target = s.data["ptr"], s.data["target"]
         if target not in self.le_entries:
-            why = self.le_entry_why.get(target, "only a sibling handler program of this source is modelled")
+            why = self.le_entry_why.get(target) or self.entry_refusal_why(ptr, target)
             raise Untranslatable(f"{self._ENTRY_HOLE} {ptr} TO ENTRY '{target}': {why} (register L8)")
         if ptr in self.le_ptr_why:
             raise Untranslatable(f"{self._ENTRY_HOLE} {self.le_ptr_why[ptr]} (register L8)")
         self.le_handlers[id(s)] = (target, ptr)
         return [f"{ind}{self.le_slot(ptr)} = {self.le_handler_name(target)};"]
+
+    def entry_refusal_why(self, ptr: str, target: str) -> str:
+        """#11509: why `SET ptr TO ENTRY 'target'` is not an LE handler registration, by class (register L8): the target
+        is a program of its own file (link-edited, never a sibling of this source), and/or the pointer is an entry
+        address handed to a non-LE consumer (a callback descriptor member), whose bytes no model reads."""
+        parts = [
+            f"{target} is not a program of this source (an estate program in its own file has no entry address here)"
+        ]
+        if ptr not in self.le_proc_ptrs:
+            parts.append(
+                f"{ptr} is never given to CEEHDLR / CEEHDLU or CALLed through, so it is an entry address for a "
+                "non-LE consumer (its bytes are not modelled)"
+            )
+        return "; ".join(parts)
 
     def le_slot(self, ptr: str) -> str:
         return self.le_slots.setdefault(ptr, "lePtr" + re.sub(r"[^A-Za-z0-9]", "_", ptr.title().replace("-", "")))

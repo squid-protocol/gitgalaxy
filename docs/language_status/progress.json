@@ -1,5 +1,5 @@
 {
- "commit": "b28f0db77",
+ "commit": "ef316a56c",
  "components": {
   "capabilities": {
    "groups": [
@@ -823,17 +823,17 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 4817,
+     "equivalent": 4872,
      "l5": 21,
      "measured": 42,
-     "mutants": 74310,
+     "mutants": 74225,
      "programs": 44,
      "raw_pct": 56.5,
      "ready": 0,
-     "sampled": 14329,
-     "sampled_pct": 19.3,
+     "sampled": 14287,
+     "sampled_pct": 19.2,
      "survived": 6013,
-     "unreachable": 489
+     "unreachable": 532
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
@@ -860,11 +860,11 @@
      "equivalent": 3332,
      "l5": 12,
      "measured": 23,
-     "mutants": 46729,
+     "mutants": 46739,
      "programs": 31,
      "raw_pct": 42.7,
      "ready": 0,
-     "sampled": 8237,
+     "sampled": 8234,
      "sampled_pct": 17.6,
      "survived": 4581,
      "unreachable": 863
@@ -947,11 +947,11 @@
      "equivalent": 7367,
      "l5": 14,
      "measured": 69,
-     "mutants": 33199,
+     "mutants": 33171,
      "programs": 139,
      "raw_pct": 31.9,
      "ready": 0,
-     "sampled": 20145,
+     "sampled": 20127,
      "sampled_pct": 60.7,
      "survived": 13452,
      "unreachable": 365
@@ -962,17 +962,17 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 11717,
+    "equivalent": 11772,
     "l5": 44,
     "measured": 92,
-    "mutants": 137835,
+    "mutants": 137760,
     "programs": 158,
     "raw_pct": 48.1,
     "ready": 0,
-    "sampled": 39362,
-    "sampled_pct": 28.6,
+    "sampled": 39317,
+    "sampled_pct": 28.5,
     "survived": 19885,
-    "unreachable": 1747
+    "unreachable": 1790
    }
   },
   "mutation": {
@@ -1288,22 +1288,22 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T13:36:54Z",
+  "as_of": "2026-12-20T15:12:40Z",
   "core": {
    "closed": 291,
-   "open": 20,
-   "total": 311
+   "open": 23,
+   "total": 314
   },
   "core_last_window": {
    "closed": 10,
-   "net_closed": -8,
-   "opened": 18
+   "net_closed": -11,
+   "opened": 21
   },
   "core_milestone": {
    "closed": 51,
    "number": 28,
-   "open": 2,
-   "total": 53
+   "open": 5,
+   "total": 56
   },
   "epics": {
    "4890": "open",
@@ -1327,8 +1327,8 @@
   },
   "infra": {
    "closed": 581,
-   "open": 42,
-   "total": 623
+   "open": 43,
+   "total": 624
   },
   "measured": true,
   "milestones": [
@@ -1503,9 +1503,9 @@
    {
     "closed": 149,
     "number": 28,
-    "open": 2,
+    "open": 5,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
-    "total": 151
+    "total": 154
    },
    {
     "closed": 1,

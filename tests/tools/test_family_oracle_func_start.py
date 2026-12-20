@@ -129,6 +129,16 @@ CASES = [
     ("julia", "y = g(2)\nz = x -> x + 1\nA[1] = 2", 0),
     ("haskell", "f :: Int -> Int\nf 0 = 1\nf n = n\nv = 2", 2),
     ("haskell", "data T = A\nclass C a where\n  m :: a", 0),
+    # #11122: a nested value binding (`let`/`where` with no patterns, not a lambda) is not a function; a top-level
+    # declaration, an equation with patterns and a lambda binding are
+    (
+        "haskell",
+        (
+            "module M where\nf x = let lhs = 1\n          g y = y\n      in g x\nh = \\x -> x\nk = \\case\n  1 -> 2\n"
+            "main = do\n  let v = 3\n  print v\n  where w = 4\n        q a = a\n"
+        ),
+        6,
+    ),
     ("elixir", "defmodule A do\n  def f(x), do: x\n  defp g(x) do x end\nend", 2),
     ("elixir", "def h(x)\nf(1)", 0),
     ("zig", "pub fn f(a: u8) void {}\nconst T = struct { fn m() void {} };", 2),

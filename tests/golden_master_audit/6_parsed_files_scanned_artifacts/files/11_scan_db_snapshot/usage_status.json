@@ -2436,7 +2436,6 @@
         "newInstance@62": 0,
         "newInstance@75": 0,
         "newInstance@91": 0,
-        "return@385": 0,
         "selectById@233": 0,
         "selectByRelationship@261": 1,
         "setMock@115": 0,
@@ -2493,8 +2492,6 @@
         "getSObjectType@88": 0,
         "keySet@300": 0,
         "keySet@303": 0,
-        "return@335": 0,
-        "return@355": 0,
         "size@293": 1,
         "values@334": 0,
         "values@354": 0
@@ -2562,15 +2559,12 @@
         "getRecordIds@62": 1,
         "getRecords@57": 0,
         "getRecordsByFieldValue@212": 1,
-        "getRecordsByFieldValues@214": 0,
         "getRecordsByFieldValues@223": 0,
         "getRecordsWithAllBlankFieldValues@274": 1,
         "getRecordsWithAllNotBlankFieldValues@332": 1,
         "getRecordsWithBlankFieldValues@241": 0,
-        "getRecordsWithBlankFieldValues@243": 0,
         "getRecordsWithBlankFieldValues@253": 0,
         "getRecordsWithNotBlankFieldValues@298": 0,
-        "getRecordsWithNotBlankFieldValues@300": 0,
         "getRecordsWithNotBlankFieldValues@310": 0,
         "getSObjectType@72": 0,
         "getStringFieldValues@179": 1,
@@ -2594,8 +2588,7 @@
         "setDelimiter@98": 1,
         "setItemPrefix@93": 0,
         "toString@109": 0,
-        "toString@65": 0,
-        "toString@75": 0
+        "toString@65": 0
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
         "DataTransferObject@193": 0,

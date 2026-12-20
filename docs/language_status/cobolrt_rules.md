@@ -24,9 +24,9 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | SYS: standalone SYSOUT and abends | `standalone/CobolAbend.java`, `standalone/Sysout.java` | 2 | yes |
 | MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 2 | yes |
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
-| DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
+| DSNT: DSNTIAUL unload and DSNTEP2 SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java` | 4 | yes |
 
-217 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 69 ASSUMED; 0 measured on z/OS (#4702).
+219 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 70 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -390,7 +390,7 @@ The IDCAMS step (REPRO, DELETE, DEFINE CLUSTER/AIX/PATH, BLDINDEX, SET MAXCC, IF
 | RT-IDC-BLDINDEX | BLDINDEX builds an alternate index from its base: records ordered by alternate key, ties in primary-key order (checked against GnuCOBOL BDB alternate keys) | `idcams` BLDINDEX | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 | RT-IDC-REPRO | REPRO between sequential, ESDS, KSDS and a path: the record copy, the order of a KSDS, and a duplicate key refused | `idcams` REPRO | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 
-## DSNT: DSNTIAUL unload step (job harness)
+## DSNT: DSNTIAUL unload and DSNTEP2 SQL steps (job harness)
 
 IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).
 
@@ -398,3 +398,5 @@ IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYS
 |---|---|---|---|---|---|---|
 | RT-DSNT-SYSIN | SYSIN read as SELECT statements ending in a semicolon, columns 1-72; any other statement or a comment is refused by name | `db2-app` DSNTIAUL sample program | - | F7 (ASSUMED) | MATCHED | uncalibrated |
 | RT-DSNT-RECORD | Each SELECT unloaded to its SYSRECnn: fixed CHAR(n) NOT NULL columns as their cp037 bytes back to back (the record bytes are assumed) | `db2-app` DSNTIAUL sample program | - | F7 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-DSNT-TEP2-SYSIN | DSNTEP2 SYSIN read as SELECT and SET CURRENT SQLID statements ending in a semicolon, columns 1-72; any other statement, a comment or a * record is refused by name | `db2-app` DSNTEP2 and DSNTEP4 sample programs | - | Q11 (ASSUMED) | MATCHED | uncalibrated |
+| RT-DSNT-TEP2-RUN | DSNTEP2 step: PARMS none or ALIGN, SYSPRINT SYSOUT or DUMMY; each SELECT run and its rows counted, RC 0 or 8, stop after MAXERRORS 10 (the report and the RC after a failed statement are assumed) | `db2-app` DSNTEP2 and DSNTEP4 sample programs | - | Q11 (ASSUMED) | ASSUMED | uncalibrated |

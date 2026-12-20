@@ -1,5 +1,5 @@
 {
- "commit": "d3990e91d",
+ "commit": "85e619643",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 169,
+    "entries": 170,
     "refused": 75
    },
    "rows": [
@@ -291,13 +291,13 @@
      "unit": ""
     },
     {
-     "done": 1,
+     "done": 2,
      "found": "",
      "group": "Batch",
      "have": "PARMS('SQL') SELECT unload to SYSRECnn; other modes refused by name",
      "name": "Db2 unload (DSNTIAUL)",
      "note": "",
-     "of": 2,
+     "of": 4,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 217
+    "of": 219
    }
   },
   "cics": {
@@ -441,8 +441,8 @@
      "MATCHED": 3
     },
     "DSNT": {
-     "ASSUMED": 1,
-     "MATCHED": 1
+     "ASSUMED": 2,
+     "MATCHED": 2
     },
     "EDIT": {
      "DIFFERS": 1,
@@ -497,11 +497,11 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 217,
+   "rules": 219,
    "status": {
-    "ASSUMED": 69,
+    "ASSUMED": 70,
     "DIFFERS": 29,
-    "MATCHED": 105,
+    "MATCHED": 106,
     "REFUSED": 14
    }
   },
@@ -823,7 +823,7 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 4872,
+     "equivalent": 4929,
      "l5": 21,
      "measured": 42,
      "mutants": 74225,
@@ -833,7 +833,7 @@
      "sampled": 14287,
      "sampled_pct": 19.2,
      "survived": 6013,
-     "unreachable": 532
+     "unreachable": 535
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
@@ -962,7 +962,7 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 11772,
+    "equivalent": 11829,
     "l5": 44,
     "measured": 92,
     "mutants": 137760,
@@ -972,7 +972,7 @@
     "sampled": 39317,
     "sampled_pct": 28.5,
     "survived": 19885,
-    "unreachable": 1790
+    "unreachable": 1793
    }
   },
   "mutation": {
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T15:47:30Z",
+  "as_of": "2026-12-20T16:52:43Z",
   "core": {
    "closed": 291,
    "open": 23,
@@ -1592,25 +1592,11 @@
     "total": 299
    },
    {
-    "closed": 0,
-    "number": 41,
-    "open": 0,
-    "title": "Graveyard Shift 1 \ud83c\udf19 \u2014 POSTTRAN \u2192 INTCALC, one chain",
-    "total": 0
-   },
-   {
     "closed": 17,
     "number": 42,
     "open": 0,
     "title": "Night Shift \ud83c\udf19 \u2014 CardDemo's nightly in the translation proofs",
     "total": 17
-   },
-   {
-    "closed": 0,
-    "number": 43,
-    "open": 0,
-    "title": "Graveyard Shift 3 \ud83c\udf19 \u2014 the nightly as Spring Batch",
-    "total": 0
    },
    {
     "closed": 151,
@@ -2071,8 +2057,8 @@
      "job_cases": [],
      "jobs": 46,
      "levels": {
-      "S0": 1,
-      "S1": 1,
+      "S0": 0,
+      "S1": 2,
       "S2": 0,
       "S3": null,
       "S4": null
@@ -2093,18 +2079,19 @@
       "flow_matches": 41,
       "holes_by_kind": {
        "build": 9,
-       "db2-sql": 30,
+       "db2-sql": 29,
        "utility": 6
       },
       "jobs": 46,
-      "no_hole": 1,
+      "no_hole": 2,
       "not_measured": 0,
       "tested": 46,
-      "wired_both": 1
+      "wired_both": 2
      },
      "s2_without_s1": [],
      "wired_jobs": [
-      "BANKDATA"
+      "BANKDATA",
+      "BTCHSQL"
      ]
     },
     "translated_whole": 31
@@ -2309,8 +2296,8 @@
      "job_cases": [],
      "jobs": 8,
      "levels": {
-      "S0": 2,
-      "S1": 0,
+      "S0": 0,
+      "S1": 2,
       "S2": 0,
       "S3": null,
       "S4": null
@@ -2329,16 +2316,18 @@
       "flow_matches": 8,
       "holes_by_kind": {
        "build": 4,
-       "db2-sql": 4
+       "db2-sql": 1
       },
       "jobs": 8,
-      "no_hole": 0,
+      "no_hole": 3,
       "not_measured": 0,
       "tested": 8,
-      "wired_both": 0
+      "wired_both": 3
      },
      "s2_without_s1": [],
-     "wired_jobs": []
+     "wired_jobs": [
+      "HCZMDB2"
+     ]
     },
     "translated_whole": 29
    },

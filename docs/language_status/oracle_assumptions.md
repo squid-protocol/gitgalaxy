@@ -222,6 +222,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | Q8 | Db2 | Positioned UPDATE / DELETE: the Java side by row id | MATCHED | yes (GenApp LGUPDB01) |
 | Q9 | Db2 | More host variables than columns: SQLWARN3, the rest untouched | MATCHED (declared difference: SQLWARN3) | yes (GenApp LGUPDB01) |
 | Q10 | Db2 | A statement the driver fails with no Db2 SQLCODE (a blank timestamp host variable) | REFUSED (the task; an enumerated fault task not judged) | yes (GenApp LGTESTP4: its add's enumerated fault task `add--sql-lgapdb01-316` (SELECT LASTCHANGED faulted), not run) |
+| Q11 | Db2 | GnuCOBOL has no DSNTEP2, so det/dsntep2.py models RUN PROGRAM(DSNTEP2) as a stubbed step: SELECT and SET CURRENT SQLID statements of SYSIN run, the rows are counted and logged, RC 0 or 8; everything else is refused by name (#11321) | ASSUMED | — |
 | Q12 | Db2 | GnuCOBOL has no DSNTIAD and the generated job has no Db2 storage objects, so det/dsntiad.py decides which RUN PROGRAM(DSNTIAD) decks the batch forge may stub: no PARMS, one in-stream SYSIN of non-SELECT statements; the step ends RC 0 and logs that no SQL ran (#11321) | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_dsntiad_11321.py) |
 | I1 | IMS | CBLTDLI GU GHU GN GHN GNP GHNP ISRT REPL DLET on a stated hierarchy (DBD / PSB sources, a seed), status codes from IBM's table, RETURN-CODE 0 after each call | ASSUMED | yes (CardDemo PAUDBUNL, carddemo-paudbunl, #4893) |
 | I2 | IMS | twins and qualifications compare the field's stored bytes; a C / X key's order is the data page's (ASCII on both sides), not EBCDIC's; a P qualification only where packed and logical comparison agree | DIFFERS | no (CardDemo's keys are packed and binary bytes, the same in both pages) |
@@ -7732,6 +7733,30 @@ that the health estate's own `CUSTOMER` table behaves the same.
   so the COBOL stub stops the task by name ("the CLI failed it in the client") instead of passing -99999 on as an
   SQLCODE: an enumerated fault task (M2) that reaches it is not judged; a declared scenario stops the case.
 
+### Q11. DSNTEP2 batch step — the report, the RC after a failed statement and SET CURRENT SQLID are our own assumptions
+- `gitgalaxy/tools/cobol_to_java/det/dsntep2.py` (`run(step, sysin, execute, dds)`) and its Java twin
+  `cobolrt/job/Dsntep2.java` run the same statements and refuse the same inputs (`test_batch_dsntep2_11321.py`, a JDBC
+  stub). No job case runs it against a real Db2 yet: the step is generated, not executed-equivalent.
+- **Generated Java (#11321):** the batch forge lowers such a step (IKJEFT01, `RUN PROGRAM(DSNTEP2)`, one in-stream SYSIN
+  of SELECT / `SET CURRENT SQLID` statements, SYSPRINT SYSOUT or DUMMY, PARMS none or `/ALIGN(MID|LHS)`) to
+  `JclSteps.dsntep2`; every other shape stays a `db2-sql` hole. First wired job: CBSA `BTCHSQL`.
+- **IBM.** Db2 13 for z/OS Application Programming and SQL Guide (SC28-2762-00), "DSNTEP2 and DSNTEP4 sample programs": DSNTEP2 runs
+  dynamically executable SQL read from SYSIN, each statement ending with a semicolon (the default SQLTERM), of which the
+  first 72 columns are read; the parameters are PKGSET, ALIGN, MIXED / NOMIXED, PREPWARN, SQLFORMAT, SQLTERM and TOLWARN;
+  the return code is 0 for success, 4 for a warning, 8 for an SQL error and 12 for a statement over 2097152 bytes, a
+  severe SQLCODE or a message-formatting error; MAXERRORS defaults to 10. Db2 13 Messages lists the DSNTEP2 messages.
+- **ASSUMED** (not documented by IBM; listed for z/OS verification, never proven): (1) the SYSPRINT report: the
+  model prints none, it logs one line per statement and a SELECT's row count, and the rows are not reproduced;
+  (2) a run that has a failed statement and goes on ends with RC 8 (the highest RC it reached), and stops after the tenth
+  error; (3) `SET CURRENT SQLID` changes no schema the later statements resolve against; (4) PLAN, the subsystem and LIB
+  are recorded, not compared (the generated job has one application DataSource). There is no z/OS DSNTEP2 run in this
+  repository to compare with.
+- **Refused:** any PARMS but none or ALIGN (PKGSET, SQLTERM, TOLWARN, MIXED, SQLFORMAT and PREPWARN change what runs or
+  is reported), a statement that is not a SELECT or `SET CURRENT SQLID` (DDL and DML are not modelled), `--` and `/*`
+  comments and `--#SET` control statements, a `*` in column 1, a literal continued onto the next record, a SYSPRINT that
+  is a data set, and DSNTEP4. RC 4 (warnings) and RC 12 (severe SQLCODEs) are not modelled: a severe error fails the
+  step instead.
+
 ### Q12. DSNTIAD batch step — the SQL is not run: RC 0 and a log line, an assumption listed for z/OS verification
 - `gitgalaxy/tools/cobol_to_java/det/dsntiad.py` (`check(parms, sysin)`) reads the deck; the forge
   (`BatchForge._dsntiad_assume`) then lowers the step to `steps.ended(..., 0, <note>)`, the same stub as register X87. No
@@ -9133,4 +9158,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 169 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 170 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

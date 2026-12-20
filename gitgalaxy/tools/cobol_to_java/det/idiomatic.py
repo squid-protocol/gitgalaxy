@@ -719,7 +719,15 @@ _PLAIN_ALNUM_DECL = re.compile(
 )
 _STRING_DECL = re.compile(r"^\s+private String (\w+)\b")
 # A getter that is a String whatever the record holds: `d.getX() == null ? "" : d.getX()`.
-_NULL_SAFE_STRING = re.compile(r'([\w.]+\(\)) == null \? "" : \1')
+_NULL_SAFE_JOIN = ' == null ? "" : '
+
+
+def _null_safe_string(sender: str) -> bool:
+    """True for ``g() == null ? "" : g()``; split on the fixed text, not a backreference regex (ReDoS recheck)."""
+    head, sep, tail = sender.partition(_NULL_SAFE_JOIN)
+    if not sep or head != tail or not head.endswith("()") or len(head) < 3:
+        return False
+    return head[:-2].replace(".", "").replace("_", "").isalnum() and head[0] != "."
 
 
 def plain_text_move(java: str) -> tuple[str, int]:
@@ -734,7 +742,7 @@ def plain_text_move(java: str) -> tuple[str, int]:
 
     def plain(args: list[str]) -> str | None:
         sender, receiver = args[0], args[1]
-        if sender not in strings and not _NULL_SAFE_STRING.fullmatch(sender):
+        if sender not in strings and not _null_safe_string(sender):
             return None
         if not (receiver.isidentifier() or _INLINE_VIEW.fullmatch(receiver)):
             return None  # a subscript or reference modification keeps the runtime

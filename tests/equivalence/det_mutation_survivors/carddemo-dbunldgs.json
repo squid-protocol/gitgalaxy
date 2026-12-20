@@ -1,0 +1,483 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-dbunldgs",
+ "survivors": [
+  {
+   "id": "8f1ed0e301",
+   "op": "LIT",
+   "line": 64,
+   "before": "\"SU1TVU5MT0QwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk4gICAgICAgICAgUk1BRDAwMDA=\"));",
+   "after": "\"XU1TVU5MT0QwMDAwMDAwMDAwMDAwMDAwAAAAAAAAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwAAAAAAAAAAAAAAAAAAAAAAAAAABOTk4gICAgICAgICAgUk1BRDAwMDA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_WS_VARIABLES lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "d1ceb849cd",
+   "op": "LIT",
+   "line": 66,
+   "before": "\"ICAg\"));",
+   "after": "\"XCAg\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_WS_IMS_VARIABLES lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3a1e62aa4e",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"MDAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XDAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_PRM_INFO lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "b5b9a12e67",
+   "op": "DEL",
+   "line": 182,
+   "before": "System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_IMS_VARIABLES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "ad89ed77d9",
+   "op": "DEL",
+   "line": 185,
+   "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_PRM_INFO's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "f2e9c97e09",
+   "op": "LIT",
+   "line": 193,
+   "before": "f1_OPFIL1_REC = \"                                                                                                    \";",
+   "after": "f1_OPFIL1_REC = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "OPFIL1-REC and CHILD-SEG-REC are only MOVE targets: no WRITE of either is active, so their contents reach no output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "b926e1fc2b",
+   "op": "LIT",
+   "line": 194,
+   "before": "f4_CHILD_SEG_REC = \"                                                                                                                                                                                                        \";",
+   "after": "f4_CHILD_SEG_REC = \"X                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "OPFIL1-REC and CHILD-SEG-REC are only MOVE targets: no WRITE of either is active, so their contents reach no output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "e9fbc910ce",
+   "op": "LIT",
+   "line": 195,
+   "before": "f6_WS_PGMNAME = \"IMSUNLOD\";",
+   "after": "f6_WS_PGMNAME = \"XMSUNLOD\";",
+   "verdict": "equivalent",
+   "reason": "WS-PGMNAME is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "cbe6704f9c",
+   "op": "DEL",
+   "line": 198,
+   "before": "f11_WS_DAY_DIFF = 0L;",
+   "after": "/* f11_WS_DAY_DIFF = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f11_WS_DAY_DIFF follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9c6f9697c8",
+   "op": "DEL",
+   "line": 199,
+   "before": "f12_IDX = 0L;",
+   "after": "/* f12_IDX = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f12_IDX follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "215ee12d0d",
+   "op": "DEL",
+   "line": 203,
+   "before": "f16_WS_TOT_REC_WRITTEN = 0L;",
+   "after": "/* f16_WS_TOT_REC_WRITTEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f16_WS_TOT_REC_WRITTEN follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "debef4b9ca",
+   "op": "DEL",
+   "line": 204,
+   "before": "f17_WS_NO_SUMRY_READ = 0L;",
+   "after": "/* f17_WS_NO_SUMRY_READ = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-READ is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD 1 writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "17ccc96e2c",
+   "op": "DEL",
+   "line": 205,
+   "before": "f18_WS_NO_SUMRY_DELETED = 0L;",
+   "after": "/* f18_WS_NO_SUMRY_DELETED = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f18_WS_NO_SUMRY_DELETED follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "fc40282685",
+   "op": "DEL",
+   "line": 206,
+   "before": "f19_WS_NO_DTL_READ = 0L;",
+   "after": "/* f19_WS_NO_DTL_READ = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f19_WS_NO_DTL_READ follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "627a470872",
+   "op": "LIT",
+   "line": 211,
+   "before": "f24_WS_END_OF_ROOT_SEG = \" \";",
+   "after": "f24_WS_END_OF_ROOT_SEG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-END-OF-ROOT-SEG is tested only against 'Y' (END-OF-ROOT-SEG); ' ' and 'X' both fail that test.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "fd86b9a15e",
+   "op": "LIT",
+   "line": 214,
+   "before": "f27_WS_OUTFL1_STATUS = \"  \";",
+   "after": "f27_WS_OUTFL1_STATUS = \"X \";",
+   "verdict": "equivalent",
+   "reason": "WS-OUTFL1-STATUS is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "16e02bc07e",
+   "op": "LIT",
+   "line": 218,
+   "before": "f34_IMS_RETURN_CODE = \"  \";",
+   "after": "f34_IMS_RETURN_CODE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "IMS-RETURN-CODE is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "a72d6c0689",
+   "op": "LIT",
+   "line": 219,
+   "before": "f35_WS_IMS_PSB_SCHD_FLG = \" \";",
+   "after": "f35_WS_IMS_PSB_SCHD_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-IMS-PSB-SCHD-FLG is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "79aede065a",
+   "op": "LIT",
+   "line": 222,
+   "before": "f47_P_CHKP_DIS_FREQ = \"     \";",
+   "after": "f47_P_CHKP_DIS_FREQ = \"X    \";",
+   "verdict": "equivalent",
+   "reason": "P-CHKP-DIS-FREQ is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "2f596f253c",
+   "op": "LIT",
+   "line": 223,
+   "before": "f49_P_DEBUG_FLAG = \" \";",
+   "after": "f49_P_DEBUG_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "P-DEBUG-FLAG is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "1e09e14486",
+   "op": "DEL",
+   "line": 230,
+   "before": "f61_PARMCOUNT = 4L;",
+   "after": "/* f61_PARMCOUNT = 4L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f61_PARMCOUNT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7ad9a9be88",
+   "op": "DEL",
+   "line": 237,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "line 237-239 is in runProgram, the standalone entry; this IMS BMP case enters through runBatch (its own perform(0, 14)), so runProgram is never called",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "8ea18e7db1",
+   "op": "CON",
+   "line": 239,
+   "before": "perform(0, 14);",
+   "after": "perform(1, 14);",
+   "verdict": "unreachable",
+   "reason": "line 237-239 is in runProgram, the standalone entry; this IMS BMP case enters through runBatch (its own perform(0, 14)), so runProgram is never called",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "ced0153b7d",
+   "op": "CON",
+   "line": 239,
+   "before": "perform(0, 14);",
+   "after": "perform(0, 15);",
+   "verdict": "unreachable",
+   "reason": "line 237-239 is in runProgram, the standalone entry; this IMS BMP case enters through runBatch (its own perform(0, 14)), so runProgram is never called",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "382d5aaffa",
+   "op": "LIT",
+   "line": 294,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "default arm of the paragraph dispatch switch: every paragraph number the port performs is a case label, so no input reaches it",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "96e9152238",
+   "op": "DEL",
+   "line": 372,
+   "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t1), 8, true, false, CS);",
+   "after": "/* f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t1), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-READ is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD 1 writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "f28ebbd08b",
+   "op": "BDM",
+   "line": 372,
+   "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t1), 8, true, false, CS);",
+   "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).subtract(t1), 8, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-READ is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD 1 writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "94b8717a23",
+   "op": "CON",
+   "line": 375,
+   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS);",
+   "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-SMRY-PROC-CNT is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "94f10e753c",
+   "op": "BDM",
+   "line": 375,
+   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS);",
+   "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.subtract(t3), 8, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-SMRY-PROC-CNT is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "cc5e9dc498",
+   "op": "CON",
+   "line": 375,
+   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS);",
+   "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 9, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-SMRY-PROC-CNT is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "b9c5b6b420",
+   "op": "DEL",
+   "line": 377,
+   "before": "f1_OPFIL1_REC = Cobol.moveText(f62_PENDING_AUTH_SUMMARY, 100, CS);",
+   "after": "/* f1_OPFIL1_REC = Cobol.moveText(f62_PENDING_AUTH_SUMMARY, 100, CS); */",
+   "verdict": "equivalent",
+   "reason": "OPFIL1-REC and CHILD-SEG-REC are only MOVE targets: no WRITE of either is active, so their contents reach no output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "f690f662f9",
+   "op": "BDM",
+   "line": 440,
+   "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t5), 8, true, false, CS);",
+   "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).subtract(t5), 8, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-READ is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD 1 writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "fc40ac1b41",
+   "op": "DEL",
+   "line": 440,
+   "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t5), 8, true, false, CS);",
+   "after": "/* f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t5), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-READ is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD 1 writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "0e99b8ea23",
+   "op": "CON",
+   "line": 443,
+   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t7), 8, 0, false, false, CS);",
+   "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t7), 8, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-SMRY-PROC-CNT is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "ef9731b4ab",
+   "op": "BDM",
+   "line": 443,
+   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t7), 8, 0, false, false, CS);",
+   "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.subtract(t7), 8, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-SMRY-PROC-CNT is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD writes it.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "733d104a17",
+   "op": "DEL",
+   "line": 445,
+   "before": "f4_CHILD_SEG_REC = Cobol.moveText(f76_PENDING_AUTH_DETAILS, 200, CS);",
+   "after": "/* f4_CHILD_SEG_REC = Cobol.moveText(f76_PENDING_AUTH_DETAILS, 200, CS); */",
+   "verdict": "equivalent",
+   "reason": "OPFIL1-REC and CHILD-SEG-REC are only MOVE targets: no WRITE of either is active, so their contents reach no output.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "4bce64c741",
+   "op": "CON",
+   "line": 475,
+   "before": "return 7;",
+   "after": "return 8;",
+   "verdict": "equivalent",
+   "reason": "3000-EXIT's return value is unused: every PERFORM reaching it has THRU = that paragraph, and DetProgram.perform returns at i == thru when the paragraph did not jump.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "540ade4101",
+   "op": "CON",
+   "line": 497,
+   "before": "perform(13, 13);",
+   "after": "perform(13, 14);",
+   "verdict": "equivalent",
+   "reason": "Paragraph 13 (9999-ABEND) always throws Goback, so the THRU bound after it is never consulted.",
+   "tried": [
+    "gn-error-late"
+   ]
+  },
+  {
+   "id": "b29287941d",
+   "op": "CON",
+   "line": 571,
+   "before": "return 14;",
+   "after": "return 15;",
+   "verdict": "equivalent",
+   "reason": "line 571 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  }
+ ]
+}

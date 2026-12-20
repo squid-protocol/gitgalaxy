@@ -9960,6 +9960,20 @@
    ]
   },
   {
+   "id": "ed876b1740",
+   "op": "DEL",
+   "line": 593,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "Cobol.swapTruncBinary(truncBefore) in the finally block of runTask restores the process-wide TRUNC flag after the program has ended; every entry sets TRUNC again on entry (line before the try), and nothing of COSGN00C runs after the finally, so a stale flag is visible only to a different program run later in the same JVM, not to any input of this program. Three inputs over a second run in one JVM (menu re-entry, no terminal, XCTL abend) left the mutant equal to the port.",
+   "tried": [
+    "try-abend-xctl-pgmiderr",
+    "try-no-terminal-signon",
+    "try-user-then-fromprog"
+   ]
+  },
+  {
    "id": "059f0c67f3",
    "op": "DEL",
    "line": 594,
@@ -9971,6 +9985,20 @@
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
     "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "afb6059c29",
+   "op": "LIT",
+   "line": 601,
+   "before": "region.run(task, \"COSGN00C\", this::runTask);",
+   "after": "region.run(task, \"XOSGN00C\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "the literal COSGN00C in handleTransaction's region.run is the name the region's default Programs table defines and then runs (defined(p) compares the same string, run(p, t) ignores p), and CicsTask.run(program) takes the same value; COSGN00C XCTLs only to COADM01C and COMEN01C, never to itself, so no PROGRAM lookup compares against it. Three inputs (menu re-entry with context 1, a task with no terminal, an XCTL PGMIDERR abend on COMEN01C) left the mutant equal to the port.",
+   "tried": [
+    "try-abend-xctl-pgmiderr",
+    "try-no-terminal-signon",
+    "try-user-then-fromprog"
    ]
   },
   {

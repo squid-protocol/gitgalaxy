@@ -7825,6 +7825,270 @@
    ]
   },
   {
+   "id": "7504bd649d",
+   "op": "DEL",
+   "line": 892,
+   "before": "s_FD_STMTFILE_REC.unalias();",
+   "after": "/* s_FD_STMTFILE_REC.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_FD_STMTFILE_REC.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_FD_STMTFILE_REC (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "7a49aa1613",
+   "op": "DEL",
+   "line": 893,
+   "before": "s_FD_HTMLFILE_REC.unalias();",
+   "after": "/* s_FD_HTMLFILE_REC.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_FD_HTMLFILE_REC.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_FD_HTMLFILE_REC (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "77b98662cb",
+   "op": "DEL",
+   "line": 894,
+   "before": "s_TRNX_RECORD.unalias();",
+   "after": "/* s_TRNX_RECORD.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_TRNX_RECORD.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_TRNX_RECORD (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "71f0c0923f",
+   "op": "DEL",
+   "line": 895,
+   "before": "s_CARD_XREF_RECORD.unalias();",
+   "after": "/* s_CARD_XREF_RECORD.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_CARD_XREF_RECORD.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_CARD_XREF_RECORD (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "566df35739",
+   "op": "DEL",
+   "line": 896,
+   "before": "s_CUSTOMER_RECORD.unalias();",
+   "after": "/* s_CUSTOMER_RECORD.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_CUSTOMER_RECORD.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_CUSTOMER_RECORD (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "7ae9f6cc6a",
+   "op": "DEL",
+   "line": 897,
+   "before": "s_ACCOUNT_RECORD.unalias();",
+   "after": "/* s_ACCOUNT_RECORD.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_ACCOUNT_RECORD.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_ACCOUNT_RECORD (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "60b5ff79c9",
+   "op": "DEL",
+   "line": 898,
+   "before": "s_COMP_VARIABLES.unalias();",
+   "after": "/* s_COMP_VARIABLES.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_COMP_VARIABLES.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_COMP_VARIABLES (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "8db1246dec",
+   "op": "DEL",
+   "line": 899,
+   "before": "s_COMP3_VARIABLES.unalias();",
+   "after": "/* s_COMP3_VARIABLES.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_COMP3_VARIABLES.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_COMP3_VARIABLES (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "f52a02bb24",
+   "op": "DEL",
+   "line": 900,
+   "before": "s_MISC_VARIABLES.unalias();",
+   "after": "/* s_MISC_VARIABLES.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_MISC_VARIABLES.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_MISC_VARIABLES (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "0f7dd69329",
+   "op": "DEL",
+   "line": 901,
+   "before": "s_WS_M03B_AREA.unalias();",
+   "after": "/* s_WS_M03B_AREA.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_WS_M03B_AREA.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_WS_M03B_AREA (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "ef6631647b",
+   "op": "DEL",
+   "line": 902,
+   "before": "s_STATEMENT_LINES.unalias();",
+   "after": "/* s_STATEMENT_LINES.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_STATEMENT_LINES.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_STATEMENT_LINES (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "76c5e09994",
+   "op": "DEL",
+   "line": 903,
+   "before": "s_HTML_LINES.unalias();",
+   "after": "/* s_HTML_LINES.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_HTML_LINES.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_HTML_LINES (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "851d1435a6",
+   "op": "DEL",
+   "line": 904,
+   "before": "s_WS_TRNX_TABLE.unalias();",
+   "after": "/* s_WS_TRNX_TABLE.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_WS_TRNX_TABLE.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_WS_TRNX_TABLE (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "9fabe42ff8",
+   "op": "DEL",
+   "line": 905,
+   "before": "s_WS_TRN_TBL_CNTR.unalias();",
+   "after": "/* s_WS_TRN_TBL_CNTR.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_WS_TRN_TBL_CNTR.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_WS_TRN_TBL_CNTR (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "5b0c28858e",
+   "op": "DEL",
+   "line": 906,
+   "before": "s_PSAPTR.unalias();",
+   "after": "/* s_PSAPTR.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_PSAPTR.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_PSAPTR (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "93b385c1c3",
+   "op": "DEL",
+   "line": 907,
+   "before": "s_BUMP_TIOT.unalias();",
+   "after": "/* s_BUMP_TIOT.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_BUMP_TIOT.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_BUMP_TIOT (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "a8550a9ea0",
+   "op": "DEL",
+   "line": 908,
+   "before": "s_ALIGN_PSA.unalias();",
+   "after": "/* s_ALIGN_PSA.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_ALIGN_PSA.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_ALIGN_PSA (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "0510911423",
+   "op": "DEL",
+   "line": 909,
+   "before": "s_PSA_BLOCK.unalias();",
+   "after": "/* s_PSA_BLOCK.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_PSA_BLOCK.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_PSA_BLOCK (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "a8697a41a2",
+   "op": "DEL",
+   "line": 910,
+   "before": "s_TCB_BLOCK.unalias();",
+   "after": "/* s_TCB_BLOCK.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_TCB_BLOCK.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_TCB_BLOCK (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "77ae078c36",
+   "op": "DEL",
+   "line": 911,
+   "before": "s_TIOT_BLOCK.unalias();",
+   "after": "/* s_TIOT_BLOCK.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_TIOT_BLOCK.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_TIOT_BLOCK (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "00367dfe95",
+   "op": "DEL",
+   "line": 912,
+   "before": "s_TIOT_ENTRY.unalias();",
+   "after": "/* s_TIOT_ENTRY.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_TIOT_ENTRY.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_TIOT_ENTRY (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "e55764da9b",
+   "op": "DEL",
+   "line": 913,
+   "before": "s_GG_RETURN_CODE.unalias();",
+   "after": "/* s_GG_RETURN_CODE.unalias(); */",
+   "verdict": "equivalent",
+   "reason": "Deleting `s_GG_RETURN_CODE.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_GG_RETURN_CODE (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
+   "tried": [
+    "unalias-parm-probe"
+   ]
+  },
+  {
    "id": "3198c31344",
    "op": "CON",
    "line": 1072,

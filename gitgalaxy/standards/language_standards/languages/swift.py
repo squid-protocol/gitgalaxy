@@ -199,15 +199,15 @@ DEFINITION: dict[str, Any] = {
         # #1295: name wrapped in a capture group so the named-entity
         # extractor (detector.py's _CLASS_START_NAMED_EXTRACTION_LANGS)
         # can recover real names instead of flooding class_data with one
-        # "Anonymous_Class" phantom per match. Widened to an optional
-        # dotted chain (`\.[a-zA-Z_]\w*`) so nested-type extensions
-        # (`extension AFError.ParameterEncoderFailureReason { ... }`,
-        # mainstream in real Swift error-handling code) capture their
-        # full qualified name instead of truncating at the first dot.
+        # "Anonymous_Class" phantom per match. The optional dotted chain
+        # (`\.[a-zA-Z_]\w*`) keeps a nested type (`struct A.B`) whole.
+        # #11122 / contract C5: `extension X` is NOT counted -- it adds to a
+        # type declared elsewhere (ABAP IMPLEMENTATION #11499, Objective-C
+        # @implementation #11564); the import resolver still reads its name.
         "class_start": re.compile(
             r"^[ \t]*(?:@["
             + ID_CONTINUE
-            + r".]+(?:\([^)]*\))?[ \t]*){0,5}(?:(?:public|private|fileprivate|internal|open|package|final|distributed|indirect)[ \t]+){0,5}(?:class|struct|enum|protocol|actor|extension|macro)\s+(["
+            + r".]+(?:\([^)]*\))?[ \t]*){0,5}(?:(?:public|private|fileprivate|internal|open|package|final|distributed|indirect)[ \t]+){0,5}(?:class|struct|enum|protocol|actor|macro)\s+(["
             + ID_START
             + r"]["
             + ID_CONTINUE

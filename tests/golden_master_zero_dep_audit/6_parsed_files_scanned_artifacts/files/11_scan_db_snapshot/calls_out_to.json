@@ -226119,6 +226119,7 @@
           "map",
           "insert",
           "append",
+          "CommandInfoV0",
           "allArguments",
           "compactMap"
         ],
@@ -226198,7 +226199,8 @@
           "recursiveSubcommand",
           "contains",
           "aliasMatchingCommand",
-          "addChild"
+          "addChild",
+          "Tree"
         ],
         "path@46": [
           "predicate",

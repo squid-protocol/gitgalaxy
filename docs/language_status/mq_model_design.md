@@ -187,3 +187,8 @@ other ten each stop on a named refusal; `test_the_blocked_mqsa_programs_hold_exa
 
 `test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these
 verbs, so building a model for them is frontier work (policy rule 8: no model on assumptions alone).
+
+**The core four (#11412, checklist c8d2ce27, 2026-12-20).** MQSAGET (4 fault runs), MQSAPUT (4) and MQSAINQ (4) hold batch-model cases at L4
+(#11504, #11511, #11535); `test_the_core_mqsa_programs_hold_a_batch_mq_case_with_stated_fault_runs` pins each case's overlay-only copy_dirs,
+batch mode and stated fault runs. MQSASET is the fourth: no case, because no outcome for selector 6 is stated (owner ruling o552). Evidence
+levels are read from the evidence report, never from this page.

@@ -72,10 +72,7 @@ LADDER_CASES = (
     "est-aixa-aixarrs",
 )
 # L4 net of reviewed infeasible outcomes: covered + stated == total (a stated outcome a run reaches refutes it).
-NET_L4_CASES = {"est-aixa-aixaks2": 1}
-# Held at L3: paragraphs all run, one branch open. AIXAVAR 60:true needs a stored record outside the FD's 30..50 bytes:
-# IBM answers 04, GnuCOBOL 00 (register F1), so no oracle-backed input exists and it is not infeasible.
-HELD_AT_L3 = {"est-aixa-aixavar": (2, 1)}
+NET_L4_CASES = {"est-aixa-aixaks2": 1, "est-aixa-aixavar": 2}
 
 
 def _ledger(case):
@@ -88,19 +85,13 @@ def _stated(case):
     return len(json.loads(path.read_text(encoding="utf-8"))["entries"]) if path.is_file() else 0
 
 
-def test_the_net_l4_and_held_cases_keep_their_bar():
+def test_the_net_l4_cases_keep_their_bar():
     for case, stated in NET_L4_CASES.items():
         ledger = _ledger(case)
         paragraphs, branches = ledger["paragraphs"], ledger["branches"]
         assert paragraphs["covered"] == paragraphs["live"], (case, paragraphs)
         assert _stated(case) == stated, case
         assert branches["covered"] + stated == branches["total"], (case, branches)
-    for case, (stated, open_outcomes) in HELD_AT_L3.items():
-        ledger = _ledger(case)
-        paragraphs, branches = ledger["paragraphs"], ledger["branches"]
-        assert paragraphs["covered"] == paragraphs["live"], (case, paragraphs)
-        assert _stated(case) == stated, case
-        assert branches["total"] - branches["covered"] - stated == open_outcomes, (case, branches)
 
 
 def test_the_alternate_index_archipelago_cases_hold_l3_and_l4_in_the_det_sweep_ledger():

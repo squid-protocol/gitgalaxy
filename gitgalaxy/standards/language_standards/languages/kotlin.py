@@ -79,6 +79,9 @@ DEFINITION: dict[str, Any] = {
             "short_circuit": "outside_literals",
             # #9330: `and` / `or` in a message string is not an operator
             "bitwise_ops": "outside_literals",
+            # #11122: a `class` / `fun` written in a raw string (a test's embedded source) declares nothing
+            "class_start": "outside_literals",
+            "func_start": "outside_literals",
             "args": "outside_literals",  # #9784: a signature inside a raw string declares nothing
             # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
             "test": "outside_literals+kotlin_test_declared",

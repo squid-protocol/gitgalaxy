@@ -217,7 +217,14 @@ What differs (precision / recall as in the baseline cells):
   crucible has 537 signatures against 1253 functions, 506 of them top-level. The rule counts what the author chose to sign. Rule
   unchanged.
 - **OCaml `func_start` recall 0.512 (fixed, #11125)**: the rule matched a column-0 binding only ("Indented (module-body and local) bindings ... are not units yet"), while the oracle counts a binding at any depth and 236 of its 283 sit directly in a structure. The rule now takes a `let` / `let rec` / `and` binding with a parameter, or bound to `fun` / `function`, at any indentation (the contract counts a nested function). Crucible: n_family 145 -> 259 against 283, recall 0.512 -> 0.908, precision 1.0 -> 0.992; no other cell moved. The remaining 24 misses are not traced; an interface `val` is not a unit.
-- Not traced: Elixir and Zig `func_start` precision (0.92, 0.82), Elixir `class_start` precision (0.836), Erlang
+- **Elixir `class_start` 0.836 and `func_start` 0.916, Kotlin `class_start` 0.883 (fixed, #11122)**: `class_start` and
+  `func_start` are exempt from the default string mask, so a `defmodule` / `def` in a `@moduledoc` / `@doc` heredoc (a
+  usage example; 9 of the Elixir `class_start` surplus, 43 of the `func_start`) and a `class` in a Kotlin raw string (15
+  surplus lines in one retrofit test file, which embeds source) were counted. Both languages now name `outside_literals` for the
+  two rules, as Ruby and Crystal already did (#10123). Crucible: Elixir `class_start` 55 -> 46 against 46 (precision
+  1.0), `func_start` 1058 -> 1015 against 969 (0.955); Kotlin `class_start` 128 -> 113 against 113 (1.0). Kotlin
+  `func_start` did not move (its surplus is bodiless signatures, open above).
+- Not traced: Zig `func_start` precision (0.82), the rest of Elixir `func_start`'s surplus (46), Erlang
   `func_start` recall 0.935, Perl and F# surpluses of one or two percent.
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one
   declaration.

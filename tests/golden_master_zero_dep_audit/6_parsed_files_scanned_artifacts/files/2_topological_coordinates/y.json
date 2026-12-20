@@ -1592,7 +1592,7 @@
       "elixir/phoenix_framework/controller_pipeline.ex": -129.32,
       "elixir/phoenix_framework/debug.ex": -52.4,
       "elixir/phoenix_framework/digester.ex": -119.34,
-      "elixir/phoenix_framework/digester_compressor.ex": -72.15,
+      "elixir/phoenix_framework/digester_compressor.ex": -72.16,
       "elixir/phoenix_framework/digester_gzip.ex": -90.26,
       "elixir/phoenix_framework/endpoint.ex": -123.22,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": -113.89

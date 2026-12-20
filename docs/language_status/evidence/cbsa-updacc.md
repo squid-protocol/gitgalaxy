@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-19T09:50:22Z, harness `8016fd06841faa301f80b274e96c092c6f95d73c` |
-| inputs digest | `84fd117000b7e3937c680425353ab5b44006d0b5610426c934de3fb2095c1408` |
+| proof | proven at 2026-12-20T09:54:43Z, harness `52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0` |
+| inputs digest | `9f0f911236247a2162524a559a6cf9864535b4081253d502a860faa050e570de` |
 | port | 1 files `24b6d4456a62d826` |
 | case | 2 files `008f3455b236c9ab` |
 | corpus | cics-banking-sample-application-cbsa @ `417334533178ab6e753cc64b0e0e5cf0b4952704` `7a4c86e6d6688f15` |
@@ -17,11 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `8ca112619bacfa8a` |
 | runtime options | `150386a124b56e8e` (cics 5, db2 8, le 3): cics.program_definition.CONCURRENCY=THREADSAFE, cics.program_definition.EXECKEY=USER, cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS('SP,EDF') via the program's CBL card, db2.bind.ACTION=REPLACE, db2.bind.ISOLATION=UR, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (CICS + SQL on the compile PARM / CBL cards), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `3fb9a52d3da63e71` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=OPT |
-| harness | 27 files `170d0c8a45ba8724` |
-| oracle | 62 files `605f3a9e37d73f33` |
-| generator | 188 files `009af2b728d02e32` |
-| rules |  `2ea4359bd61e2ae9` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:3673347bc4ec` (matches pin: True) |
+| harness | 27 files `fe776073fdd94244` |
+| oracle | 62 files `6cd5b520a2d2c633` |
+| generator | 188 files `064bff0dbabee0f2` |
+| rules |  `32c2517ddcf2e641` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:3f7948fa250b` (matches pin: True) |
 | written by | model `claude-sonnet-5-5`, attempt 1 |
 
 ## Proof outputs

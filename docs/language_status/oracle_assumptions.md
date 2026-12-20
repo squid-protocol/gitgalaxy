@@ -2139,9 +2139,14 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
 - **CLOSE WITH LOCK and relative-key overflow (AIXAFLK, #11410; ASSUMED, not oracle-calibrated).** IBM: an OPEN of a file
   closed WITH LOCK is status 38, and a sequential READ of a relative record whose number has more digits than the RELATIVE KEY
   item holds is status 14 (Enterprise COBOL for z/OS 6.4 Language Reference, File status key). The det runtime answers both
-  (`closeWithLock` on the sequential, relative and indexed handles; `Relative.withKeyDigits`). No AIXAFLK equivalence case
-  exists yet: its fill loop ends only on a failing WRITE and the harness cannot plan a fault on the base run, so neither
-  status has been compared with GnuCOBOL. Status 34 (extent full) stays a planned fault only.
+  (`closeWithLock` on the sequential, relative and indexed handles; `Relative.withKeyDigits`). The AIXAFLK case
+  (`est-aixa-aixaflk`) compares 14 with GnuCOBOL on its base run (slot 100 against a two-digit key). Its fill loop ends only
+  on a failing WRITE, so the base run gives LOGESD no input: GnuCOBOL answers the OPEN EXTEND of the absent, non-OPTIONAL
+  file with a failure, the loop never starts, and 35 (the det runtime's answer there) is compared. Status 34 (extent
+  full) and 38 (the reopen after the lock) are planned faults, injected on both sides, so they test the program's reaction
+  and the runtime's plan handling, not the IBM status itself: IBM-documented, still ASSUMED. The det sequential handle
+  answers 42 to a CLOSE of a file that is not open, and an injected OPEN or CLOSE status answers for the statement without
+  touching the file (it creates no file and takes no lock).
 - **IBM trace (#8700, 2026-11-20; Enterprise COBOL for z/OS 6.4 Language Reference, "File status key" and READ statement, local manual text).**
   IBM: "a value is placed in the specified file status key ... during execution of any request on that file; the value
   indicates the status of that request. The value is placed in the file status key before execution of any EXCEPTION/ERROR

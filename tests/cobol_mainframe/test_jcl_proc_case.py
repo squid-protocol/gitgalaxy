@@ -152,9 +152,9 @@ def test_a_backward_reference_and_a_modifier_for_a_call_or_an_absent_step_are_re
     _refused(outer + inner + "//C EXEC PO\n//NOPE.D DD DSN=B\n", "absent from the procedure or itself calls")
 
 
-def test_a_sysout_over_a_dsn_dd_and_a_call_parm_through_nesting_are_refused():
+def test_an_in_stream_over_a_dsn_dd_and_a_call_parm_through_nesting_are_refused():
     proc = "//J JOB\n//PR PROC\n//A EXEC PGM=X\n//D DD DSN=A\n// PEND\n"
-    _refused(proc + "//C EXEC PR\n//A.D DD SYSOUT=A\n", "SYSOUT")
+    _refused(proc + "//C EXEC PR\n//A.D DD *\n", "DATA")
     nest = "//J JOB\n//PI PROC\n//B EXEC PGM=X\n// PEND\n//PO PROC\n//S1 EXEC PI\n// PEND\n"
     _refused(nest + "//C EXEC PO,PARM=Q\n", "calls procedures")
 
@@ -236,3 +236,23 @@ def test_a_procedure_that_calls_itself_is_refused_past_15_levels_in_if_flow():
     text = "//J JOB\n//PO PROC\n//S1 EXEC PO\n// PEND\n//C EXEC PO\n"
     with pytest.raises(JclProcRefused, match="15 levels"):
         expand_flow_rows(job_flow.jcl_job_flow(text), "J", text, {})
+
+
+_SYSOUT_BASE = "//J JOB\n//PR PROC\n//A EXEC PGM=X\n//D DD DSN=P.DATA,DISP=SHR\n//E DD DSN=P.OTHER,DISP=SHR\n// PEND\n"
+
+
+def test_a_sysout_override_of_a_dataset_dd_replaces_its_dsn_10086():
+    got = resolve_job(_SYSOUT_BASE + "//C EXEC PR\n//A.D DD SYSOUT=A\n", {}, "J")
+    assert list(got["C.A"]["dd"]) == ["E"]
+
+
+def test_a_sysout_override_of_a_dd_the_procedure_lacks_adds_none_10086():
+    got = resolve_job(_SYSOUT_BASE + "//C EXEC PR\n//A.NEW DD SYSOUT=A\n", {}, "J")
+    assert list(got["C.A"]["dd"]) == ["D", "E"]
+
+
+def test_in_stream_and_dsn_naming_sysout_overrides_of_a_dataset_dd_stay_refused_10086():
+    with pytest.raises(JclProcRefused, match="not answered"):
+        resolve_job(_SYSOUT_BASE + "//C EXEC PR\n//A.D DD *\n", {}, "J")
+    with pytest.raises(JclProcRefused, match="not answered"):
+        resolve_job(_SYSOUT_BASE + "//C EXEC PR\n//A.D DD SYSOUT=A,DSN=X.Y\n", {}, "J")

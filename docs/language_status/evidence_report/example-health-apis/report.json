@@ -1770,6 +1770,12 @@
     10,
     10
    ],
+   "est-aixa-aixacic": [
+    3,
+    3,
+    4,
+    4
+   ],
    "est-aixa-aixaesd": [
     4,
     4,
@@ -1779,6 +1785,78 @@
    "est-aixa-aixaesu": [
     3,
     3,
+    2,
+    2
+   ],
+   "est-aixa-aixafop": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "est-aixa-aixaks2": [
+    4,
+    4,
+    5,
+    6
+   ],
+   "est-aixa-aixaks3": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "est-aixa-aixaksd": [
+    6,
+    6,
+    13,
+    14
+   ],
+   "est-aixa-aixamod": [
+    6,
+    6,
+    12,
+    12
+   ],
+   "est-aixa-aixarrd": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "est-aixa-aixarrs": [
+    5,
+    5,
+    2,
+    2
+   ],
+   "est-aixa-aixauxf": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "est-aixa-aixauxr": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "est-aixa-aixavar": [
+    4,
+    4,
+    3,
+    6
+   ],
+   "est-aixa-aixavkw": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "est-aixa-aixavrw": [
+    2,
+    2,
     2,
     2
    ],
@@ -1799,6 +1877,84 @@
     1,
     2,
     2
+   ],
+   "est-hkep-hkepfind": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "est-hkep-hkepwalk": [
+    3,
+    3,
+    4,
+    4
+   ],
+   "est-mqsa-mqsabko": [
+    1,
+    1,
+    6,
+    6
+   ],
+   "est-mqsa-mqsacb2": [
+    2,
+    2,
+    4,
+    4
+   ],
+   "est-mqsa-mqsacb3": [
+    2,
+    2,
+    4,
+    4
+   ],
+   "est-mqsa-mqsadlq": [
+    2,
+    2,
+    6,
+    6
+   ],
+   "est-mqsa-mqsadyn": [
+    2,
+    2,
+    6,
+    6
+   ],
+   "est-mqsa-mqsaget": [
+    5,
+    5,
+    8,
+    8
+   ],
+   "est-mqsa-mqsainq": [
+    1,
+    1,
+    6,
+    6
+   ],
+   "est-mqsa-mqsaput": [
+    3,
+    3,
+    8,
+    8
+   ],
+   "est-mqsa-mqsarep": [
+    1,
+    1,
+    4,
+    4
+   ],
+   "est-mqsa-mqsatmc": [
+    1,
+    1,
+    4,
+    4
+   ],
+   "est-mqsa-mqsatrg": [
+    2,
+    2,
+    6,
+    6
    ],
    "genapp-lgacdb01": [
     4,
@@ -3207,10 +3363,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "8016fd06841faa301f80b274e96c092c6f95d73c",
+   "sha": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
    "translator": {
     "files": 226,
-    "sha256": "2306fec286e189ca5abfc9998e80cf596064b1332250f1db5208dc7558cbb7c9"
+    "sha256": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
    }
   },
   "sweeps": {}
@@ -16589,8 +16745,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 8016fd06841faa301f80b274e96c092c6f95d73c",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 8016fd06841faa301f80b274e96c092c6f95d73c",
+   "python tests/tools/cics_census.py survey --baseline --sha 52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1bu01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (27) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -16611,13 +16767,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "8016fd06841faa301f80b274e96c092c6f95d73c",
+   "sha": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
    "translator": {
     "files": 226,
-    "sha256": "2306fec286e189ca5abfc9998e80cf596064b1332250f1db5208dc7558cbb7c9"
+    "sha256": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
    }
   },
-  "translator_commit": "8016fd06841faa301f80b274e96c092c6f95d73c",
+  "translator_commit": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -16660,6 +16816,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "2306fec286e189ca5abfc9998e80cf596064b1332250f1db5208dc7558cbb7c9"
+  "fingerprint": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
  }
 }

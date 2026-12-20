@@ -970,29 +970,56 @@ def _verbs(body: str) -> list[dict]:
         ("READ IN-A.", [{"kind": "read", "file": "IN-A"}]),
         (
             "READ IN-A NEXT RECORD INTO WS-REC (1:8) AT END CONTINUE END-READ.",
-            [{"kind": "read", "file": "IN-A", "direction": "NEXT", "into": "WS-REC(1:8)"}],
+            [{"kind": "read", "file": "IN-A", "direction": "NEXT", "into": "WS-REC(1:8)", "conditions": ["AT END"]}],
         ),
         (
             "READ MAST INTO WS-REC KEY IS K-ID OF MAST-REC\n    INVALID KEY CONTINUE END-READ.",
-            [{"kind": "read", "file": "MAST", "into": "WS-REC", "key": "K-ID OF MAST-REC"}],
+            [
+                {
+                    "kind": "read",
+                    "file": "MAST",
+                    "into": "WS-REC",
+                    "key": "K-ID OF MAST-REC",
+                    "conditions": ["INVALID KEY"],
+                }
+            ],
         ),
-        ("READ IN-A END CONTINUE END-READ.", [{"kind": "read", "file": "IN-A"}]),
+        ("READ IN-A END CONTINUE END-READ.", [{"kind": "read", "file": "IN-A", "conditions": ["AT END"]}]),
         ("WRITE OUT-REC.", [{"kind": "write", "record": "OUT-REC"}]),
         (
             "WRITE PRT-REC FROM WS-LINE AFTER ADVANCING 2 LINES\n    AT END-OF-PAGE CONTINUE END-WRITE.",
-            [{"kind": "write", "record": "PRT-REC", "from": "WS-LINE", "advancing": "AFTER ADVANCING 2 LINES"}],
+            [
+                {
+                    "kind": "write",
+                    "record": "PRT-REC",
+                    "from": "WS-LINE",
+                    "advancing": "AFTER ADVANCING 2 LINES",
+                    "conditions": ["AT END-OF-PAGE"],
+                }
+            ],
         ),
         ("REWRITE MAST-REC FROM WS-REC.", [{"kind": "rewrite", "record": "MAST-REC", "from": "WS-REC"}]),
-        ("DELETE MAST RECORD INVALID KEY CONTINUE END-DELETE.", [{"kind": "delete", "file": "MAST"}]),
         (
-            "START MAST KEY IS NOT LESS THAN K-ID INVALID KEY CONTINUE END-START.",
-            [{"kind": "start", "file": "MAST", "relation": "NOT LESS THAN", "key": "K-ID"}],
+            "DELETE MAST RECORD INVALID KEY CONTINUE END-DELETE.",
+            [{"kind": "delete", "file": "MAST", "conditions": ["INVALID KEY"]}],
+        ),
+        (
+            "START MAST KEY IS NOT LESS THAN K-ID\n    INVALID KEY CONTINUE END-START.",
+            [
+                {
+                    "kind": "start",
+                    "file": "MAST",
+                    "relation": "NOT LESS THAN",
+                    "key": "K-ID",
+                    "conditions": ["INVALID KEY"],
+                }
+            ],
         ),
         ("START MAST KEY >= K-ID.", [{"kind": "start", "file": "MAST", "relation": ">=", "key": "K-ID"}]),
         ("RELEASE S-REC FROM IN-REC.", [{"kind": "release", "record": "S-REC", "from": "IN-REC"}]),
         (
             "RETURN SORT-F INTO WS-REC AT END CONTINUE END-RETURN.",
-            [{"kind": "return", "file": "SORT-F", "into": "WS-REC"}],
+            [{"kind": "return", "file": "SORT-F", "into": "WS-REC", "conditions": ["AT END"]}],
         ),
         ("GOBACK.", [{"kind": "end", "verb": "GOBACK"}]),
         ("STOP RUN RETURNING WS-RC.", [{"kind": "end", "verb": "STOP RUN", "returning": "WS-RC"}]),
@@ -1149,3 +1176,82 @@ def test_class_sweep_every_carddemo_batch_verb_the_translator_parses_is_listed()
         assert got == want, path.name
         checked += 1
     assert checked >= 15
+
+
+@pytest.mark.parametrize(
+    "body, conditions",
+    [
+        ("READ A AT END CONTINUE NOT AT END CONTINUE END-READ.", ["AT END", "NOT AT END"]),
+        ("READ A NEXT RECORD END CONTINUE NOT END CONTINUE.", ["AT END", "NOT AT END"]),
+        ("READ A INVALID CONTINUE NOT INVALID KEY CONTINUE END-READ.", ["INVALID KEY", "NOT INVALID KEY"]),
+        ("WRITE R AFTER 1 EOP CONTINUE NOT AT EOP CONTINUE END-WRITE.", ["AT END-OF-PAGE", "NOT AT END-OF-PAGE"]),
+        ("REWRITE R INVALID KEY CONTINUE.", ["INVALID KEY"]),
+        (
+            "READ A\n  AT END\n    READ B AT END CONTINUE END-READ\n  NOT AT END CONTINUE\nEND-READ.",
+            ["AT END", "NOT AT END"],
+        ),
+        ("READ A AT END IF X = 1 PERFORM P END-IF NOT AT END CONTINUE END-READ.", ["AT END", "NOT AT END"]),
+        ("READ A\nMOVE 1 TO X.", []),
+        ("READ A END-READ\nIF X NOT = 1 CONTINUE END-IF.", []),
+        ("READ A INTO W\nPERFORM P1 UNTIL EOF.\nREAD B AT END CONTINUE.", []),
+        ("IF Y READ A ELSE READ B AT END CONTINUE END-IF.", []),
+    ],
+)
+def test_file_verb_condition_phrases(body: str, conditions: list) -> None:
+    first = _verbs(body)[0]
+    assert first.get("conditions", []) == conditions
+
+
+def test_a_nested_statements_phrases_are_its_own() -> None:
+    nested = _verbs("READ A AT END READ B AT END CONTINUE END-READ END-READ.")
+    assert [(e["file"], e["conditions"]) for e in nested] == [("A", ["AT END"]), ("B", ["AT END"])]
+    unterminated = _verbs("READ A AT END READ B NOT AT END CONTINUE END-READ.")
+    assert [(e["file"], e["conditions"]) for e in unterminated] == [("A", ["AT END"]), ("B", ["NOT AT END"])]
+
+
+def test_phrases_of_a_period_scoped_statement_stop_at_the_period() -> None:
+    effects = _verbs("READ A AT END CONTINUE.\nREAD B.")
+    assert [e.get("conditions") for e in effects] == [["AT END"], None]
+
+
+@pytest.mark.parametrize(
+    "select, status",
+    [
+        ("SELECT F ASSIGN TO D FILE STATUS IS ST.", ["ST"]),
+        ("SELECT F ASSIGN TO D FILE STATUS ST.", ["ST"]),
+        ("SELECT F ASSIGN TO D ORGANIZATION IS INDEXED\n  RECORD KEY IS K FILE STATUS IS ST VS.", ["ST", "VS"]),
+        ("SELECT F ASSIGN TO D FILE STATUS IS ST ACCESS MODE IS DYNAMIC.", ["ST"]),
+        ("SELECT F ASSIGN TO D\n  FILE STATUS IS ST\n  .\nSELECT G ASSIGN TO E.", ["ST"]),
+        ("SELECT F ASSIGN TO D.\nSELECT G ASSIGN TO E FILE STATUS IS ST.", None),
+    ],
+)
+def test_select_lists_its_file_status_items(select: str, status: list | None) -> None:
+    src = "       FILE-CONTROL.\n" + "".join(f"           {x}\n" for x in select.split("\n"))
+    first = [e for e in K.source_effects(src) if e["kind"] == "file"][0]
+    assert first.get("file_status") == status
+
+
+def test_conditions_and_status_render_and_are_deterministic() -> None:
+    src = (
+        "       FILE-CONTROL.\n           SELECT F ASSIGN TO D FILE STATUS IS ST.\n"
+        "       PROCEDURE DIVISION.\n           READ F AT END CONTINUE NOT AT END CONTINUE END-READ.\n"
+    )
+    effects = K.source_effects(src)
+    assert effects == K.source_effects(src)
+    lines = [K._effect_line(e) for e in effects]
+    assert "FILE STATUS `ST`" in lines[0]
+    assert lines[1].endswith("READ `F` (handles AT END, NOT AT END)")
+
+
+def test_every_carddemo_condition_phrase_in_source_is_listed() -> None:
+    """Program by program: the phrases the contract lists are the AT END / INVALID KEY headers the source spells."""
+    checked = 0
+    for path in sorted(_corpus(CARDDEMO).rglob("*.[cC][bB][lL]")):
+        text = read_source(path).text
+        if re.search(r"(?<![A-Z0-9-])SEARCH(?![A-Z0-9-])", text.upper()):
+            continue  # a table SEARCH's AT END is no file phrase
+        listed = sum(len(e.get("conditions", [])) for e in K.source_effects(text))
+        spelled = len(re.findall(r"(?<![A-Z0-9-])(?:AT\s+END|INVALID\s+KEY)(?![A-Z0-9-])", text.upper()))
+        assert listed == spelled, path.name
+        checked += listed
+    assert checked > 0

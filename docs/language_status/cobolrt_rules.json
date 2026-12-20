@@ -588,7 +588,9 @@
     "forgetKsdsLengths",
     "withVarying",
     "lengthOf",
-    "afterRead"
+    "afterRead",
+    "start",
+    "ebcdic"
    ]
   },
   {

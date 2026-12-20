@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 162, "types_public": 126, "members": 1498, "members_public": 968, "members_internal": 530},
+  "summary": {"types": 162, "types_public": 126, "members": 1500, "members_public": 971, "members_internal": 529},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -20,7 +20,7 @@
       {"id": "batch.CobolFiles.readNext(String,Iterator)", "kind": "method", "returns": "batch.CobolFiles.Read<T>", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.rewrite(String,Io)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.rewriteKeyed(String,BooleanSupplier,Io)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["runtime"]},
-      {"id": "batch.CobolFiles.start(String,BooleanSupplier)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness", "runtime"]},
+      {"id": "batch.CobolFiles.start(String,BooleanSupplier)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness", "runtime"]},
       {"id": "batch.CobolFiles.write(String,Io)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.writeKeyed(String,BooleanSupplier,Io)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["runtime"]}
     ]},
@@ -1318,6 +1318,7 @@
       {"id": "cobolrt.batch.DetFiles.DetFile.readSlot(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.rewriteSlot(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.start(String,int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.startSlot(String,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.writeSlot(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]}
@@ -1330,6 +1331,7 @@
       {"id": "cobolrt.batch.DetFiles.Indexed.readKey(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.readNext()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.start(String,int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.withAlternates(Object...)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.withFindById(Function)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.withSequentialRewrite()", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "internal", "evidence": ["harness"]},

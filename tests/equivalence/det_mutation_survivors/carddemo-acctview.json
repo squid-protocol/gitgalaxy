@@ -1,0 +1,87 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-acctview",
+ "survivors": [
+  {
+   "id": "6167929a18",
+   "op": "CON",
+   "line": 359,
+   "before": "private final Field f244_CURTIMEL = Field.binary(s_CACTVWAI, 147, 4, 0, true, false);",
+   "after": "private final Field f244_CURTIMEL = Field.binary(s_CACTVWAI, 147, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f244_CURTIMEL is only stored as a text length and read as == -1, which no scale makes true (map-length-scale)",
+   "tried": [
+    "map-length-scale"
+   ]
+  },
+  {
+   "id": "5dc0cff34a",
+   "op": "CON",
+   "line": 621,
+   "before": "private final Field f764_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f764_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f764_EIBTIME is only stored into: bytes 1..4 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "acb717edc5",
+   "op": "AOR",
+   "line": 1179,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f63_CC_WORK_AREA.storage(), f63_CC_WORK_AREA.offset() + 0, 5, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f63_CC_WORK_AREA.storage(), f63_CC_WORK_AREA.offset() - 0, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 0..4 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "a9309d5853",
+   "op": "DEL",
+   "line": 1180,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f63_CC_WORK_AREA.storage(), f63_CC_WORK_AREA.offset() + 5, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f63_CC_WORK_AREA.storage(), f63_CC_WORK_AREA.offset() + 5, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "bytes 5..12 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "06e4f18ff6",
+   "op": "DEL",
+   "line": 1833,
+   "before": "Cobol.store(f793_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f793_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f793_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "823837eb8b",
+   "op": "LIT",
+   "line": 2238,
+   "before": "Cobol.move(\"PFK07\", f64_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK07\", f64_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f64_CCARD_AID at line 2238 is unconditionally overwritten by f64_CCARD_AID at line 2241 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  }
+ ]
+}

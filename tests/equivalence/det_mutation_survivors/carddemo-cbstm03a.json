@@ -7709,6 +7709,306 @@
    ]
   },
   {
+   "id": "439f933e13",
+   "op": "CON",
+   "line": 719,
+   "before": "private final Field f6_TRNX_ID = Field.alphanumeric(s_TRNX_RECORD, 16, 16, false);",
+   "after": "private final Field f6_TRNX_ID = Field.alphanumeric(s_TRNX_RECORD, 16, 17, false);",
+   "verdict": "equivalent",
+   "reason": "TRNX-ID (16 to 17 bytes): as a MOVE sender (CBL 2047, 2316) its receivers are 16 bytes, so the extra byte is cut. As a receiver (CBL 1484) the 17th byte, the first byte of TRNX-REST, is space-padded and the very next statement MOVEs WS-TRAN-REST into the whole of TRNX-REST (CBL 1486), overwriting it before any read.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "3a294765db",
+   "op": "CON",
+   "line": 721,
+   "before": "private final Field f11_TRNX_DESC = Field.alphanumeric(s_TRNX_RECORD, 48, 100, false);",
+   "after": "private final Field f11_TRNX_DESC = Field.alphanumeric(s_TRNX_RECORD, 48, 101, false);",
+   "verdict": "equivalent",
+   "reason": "TRNX-DESC (100 to 101 bytes) is read only by MOVE TRNX-DESC TO ST-TRANDT (CBL 2049), a 49-byte receiver: the move truncates on the right, so bytes past 49 are never used.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "1e44d35a09",
+   "op": "CON",
+   "line": 750,
+   "before": "private final Field f78_STATEMENT_LINES = Field.group(s_STATEMENT_LINES, 0, 1360);",
+   "after": "private final Field f78_STATEMENT_LINES = Field.group(s_STATEMENT_LINES, 0, 1361);",
+   "verdict": "equivalent",
+   "reason": "The group's length (1360 to 1361) is never read: every use of STATEMENT-LINES in the port is a figurative MOVE to a sub-field addressed by storage() and offset() (CBL 1568-1578), none uses its length.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "a7388cbbae",
+   "op": "CON",
+   "line": 751,
+   "before": "private final Field f79_ST_LINE0 = Field.group(s_STATEMENT_LINES, 0, 80);",
+   "after": "private final Field f79_ST_LINE0 = Field.group(s_STATEMENT_LINES, 0, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "5925589438",
+   "op": "CON",
+   "line": 752,
+   "before": "private final Field f83_ST_LINE1 = Field.group(s_STATEMENT_LINES, 80, 80);",
+   "after": "private final Field f83_ST_LINE1 = Field.group(s_STATEMENT_LINES, 80, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "905c90b474",
+   "op": "CON",
+   "line": 754,
+   "before": "private final Field f86_ST_LINE2 = Field.group(s_STATEMENT_LINES, 160, 80);",
+   "after": "private final Field f86_ST_LINE2 = Field.group(s_STATEMENT_LINES, 160, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "767c3a0c24",
+   "op": "CON",
+   "line": 756,
+   "before": "private final Field f89_ST_LINE3 = Field.group(s_STATEMENT_LINES, 240, 80);",
+   "after": "private final Field f89_ST_LINE3 = Field.group(s_STATEMENT_LINES, 240, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "ce2429ff89",
+   "op": "CON",
+   "line": 758,
+   "before": "private final Field f92_ST_LINE4 = Field.group(s_STATEMENT_LINES, 320, 80);",
+   "after": "private final Field f92_ST_LINE4 = Field.group(s_STATEMENT_LINES, 320, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "5b308890db",
+   "op": "CON",
+   "line": 759,
+   "before": "private final Field f93_ST_ADD3 = Field.alphanumeric(s_STATEMENT_LINES, 320, 80, false);",
+   "after": "private final Field f93_ST_ADD3 = Field.alphanumeric(s_STATEMENT_LINES, 320, 81, false);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD3 (80 to 81 bytes) is first cleared to SPACES (CBL 1571) and then filled by STRING from ADDR-LINE-3, state, country and zip (at most 50+1+2+1+3+1+10 = 68 bytes, so no overflow and the 81st byte is never written). It is read as the source of STRING DELIMITED BY two spaces (CBL 1840): the 12 or more trailing spaces end the scan before byte 81.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "0ed3917245",
+   "op": "CON",
+   "line": 760,
+   "before": "private final Field f94_ST_LINE5 = Field.group(s_STATEMENT_LINES, 400, 80);",
+   "after": "private final Field f94_ST_LINE5 = Field.group(s_STATEMENT_LINES, 400, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "6dae8bfec9",
+   "op": "CON",
+   "line": 761,
+   "before": "private final Field f96_ST_LINE6 = Field.group(s_STATEMENT_LINES, 480, 80);",
+   "after": "private final Field f96_ST_LINE6 = Field.group(s_STATEMENT_LINES, 480, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "6f06695539",
+   "op": "CON",
+   "line": 762,
+   "before": "private final Field f100_ST_LINE7 = Field.group(s_STATEMENT_LINES, 560, 80);",
+   "after": "private final Field f100_ST_LINE7 = Field.group(s_STATEMENT_LINES, 560, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "1fa00ff885",
+   "op": "CON",
+   "line": 764,
+   "before": "private final Field f104_ST_LINE8 = Field.group(s_STATEMENT_LINES, 640, 80);",
+   "after": "private final Field f104_ST_LINE8 = Field.group(s_STATEMENT_LINES, 640, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "05f206e8f9",
+   "op": "CON",
+   "line": 766,
+   "before": "private final Field f109_ST_LINE9 = Field.group(s_STATEMENT_LINES, 720, 80);",
+   "after": "private final Field f109_ST_LINE9 = Field.group(s_STATEMENT_LINES, 720, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "85eef487ab",
+   "op": "CON",
+   "line": 768,
+   "before": "private final Field f113_ST_LINE10 = Field.group(s_STATEMENT_LINES, 800, 80);",
+   "after": "private final Field f113_ST_LINE10 = Field.group(s_STATEMENT_LINES, 800, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "9ca0183c15",
+   "op": "CON",
+   "line": 769,
+   "before": "private final Field f115_ST_LINE11 = Field.group(s_STATEMENT_LINES, 880, 80);",
+   "after": "private final Field f115_ST_LINE11 = Field.group(s_STATEMENT_LINES, 880, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "ab2603bbba",
+   "op": "CON",
+   "line": 770,
+   "before": "private final Field f119_ST_LINE12 = Field.group(s_STATEMENT_LINES, 960, 80);",
+   "after": "private final Field f119_ST_LINE12 = Field.group(s_STATEMENT_LINES, 960, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "4361cbd78b",
+   "op": "CON",
+   "line": 771,
+   "before": "private final Field f121_ST_LINE13 = Field.group(s_STATEMENT_LINES, 1040, 80);",
+   "after": "private final Field f121_ST_LINE13 = Field.group(s_STATEMENT_LINES, 1040, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "fa307c1898",
+   "op": "CON",
+   "line": 772,
+   "before": "private final Field f125_ST_LINE14 = Field.group(s_STATEMENT_LINES, 1120, 80);",
+   "after": "private final Field f125_ST_LINE14 = Field.group(s_STATEMENT_LINES, 1120, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
+   "id": "d4b520d4b0",
+   "op": "CON",
+   "line": 776,
+   "before": "private final Field f131_ST_LINE14A = Field.group(s_STATEMENT_LINES, 1200, 80);",
+   "after": "private final Field f131_ST_LINE14A = Field.group(s_STATEMENT_LINES, 1200, 81);",
+   "verdict": "equivalent",
+   "reason": "Field.group of one 80-byte statement line, one byte longer. Every use of it in the program is `MOVE ST-LINEn TO FD-STMTFILE-REC` (CBL 1502-1660), an 80-byte alphanumeric receiver: a group MOVE truncates on the right, so the extra byte (the first byte of the next line) is never stored. The attack put distinct data in every customer, account and transaction field of a new card chain, and the output was unchanged.",
+   "tried": [
+    "chain-acct",
+    "chain-cust",
+    "chain-trnx",
+    "chain-xref"
+   ]
+  },
+  {
    "id": "dc82692523",
    "op": "CON",
    "line": 822,

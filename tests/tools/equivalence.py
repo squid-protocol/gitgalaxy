@@ -258,26 +258,47 @@ def _varying_bounds(spec: dict[str, Any]) -> tuple[int, int] | None:
 RAW_LINKAGE_PREFIX = "hex:"  # #11412: a `parm` "hex:<hex>" is the program's LINKAGE record itself (MQTMC2), not a PARM
 
 
+def raw_linkage_images(parm: str) -> list[str]:
+    """#11412: the hex runs of a `hex:` parm: one per LINKAGE record, separated by `|` (a callback consumer is entered
+    with several USING records; MQSATMC takes one)."""
+    runs = parm[len(RAW_LINKAGE_PREFIX) :].split("|")
+    for digits in runs:
+        if not digits or len(digits) % 2 or not re.fullmatch(r"[0-9A-Fa-f]+", digits):
+            raise SystemExit(f"a `hex:` parm is non-empty even runs of hex digits joined by `|`, got {parm[:40]!r}")
+    return runs
+
+
+def raw_record_name(k: int) -> str:
+    """The driver's name for the k-th (0-based) raw record: JCL-PARM, then JCL-PARM-2, JCL-PARM-3 ..."""
+    return "JCL-PARM" if k == 0 else f"JCL-PARM-{k + 1}"
+
+
 def raw_linkage_lines(parm: str) -> list[str]:
-    """#11412: the driver's JCL-PARM record for a `hex:` parm: the image's bytes as they are, in 16-byte pieces. A
+    """#11412: the driver's JCL-PARM record(s) for a `hex:` parm: each image's bytes as they are, in 16-byte pieces. A
     trigger monitor passes MQTMC2 (732 bytes) whole, with no halfword length: a z/OS PARM is at most 100 bytes."""
-    digits = parm[len(RAW_LINKAGE_PREFIX) :]
-    if not digits or len(digits) % 2 or not re.fullmatch(r"[0-9A-Fa-f]+", digits):
-        raise SystemExit(f"a `hex:` parm is a non-empty even run of hex digits, got {parm[:40]!r}")
-    pieces = [digits[i : i + 32] for i in range(0, len(digits), 32)]
-    return ["01  JCL-PARM."] + [f"    05 PIC X({len(d) // 2}) VALUE X'{d.upper()}'." for d in pieces]
+    lines: list[str] = []
+    for k, digits in enumerate(raw_linkage_images(parm)):
+        pieces = [digits[i : i + 32] for i in range(0, len(digits), 32)]
+        lines += [f"01  {raw_record_name(k)}."] + [f"    05 PIC X({len(d) // 2}) VALUE X'{d.upper()}'." for d in pieces]
+    return lines
 
 
 def cobol_driver(program: str, parm: str | None) -> str:
     """Runs `program` as the JCL step does: the PARM in a halfword-length-prefixed LINKAGE area."""
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. EQDRIVER.", "DATA DIVISION.", "WORKING-STORAGE SECTION."]
-    if parm is not None and parm.startswith(RAW_LINKAGE_PREFIX):  # #11412: a raw image, no length halfword
+    names = ["JCL-PARM"]
+    if parm is not None and parm.startswith(RAW_LINKAGE_PREFIX):  # #11412: raw images, no length halfword
         lines += raw_linkage_lines(parm)
+        names = [raw_record_name(k) for k in range(len(raw_linkage_images(parm)))]
     elif parm is not None:
         lines += ["01  JCL-PARM.", f"    05 PARM-LEN PIC S9(4) COMP VALUE {len(parm)}.",
                   f"    05 PARM-TEXT PIC X({max(len(parm), 1)}) VALUE '{parm}'."]  # fmt: skip
-    lines += ["PROCEDURE DIVISION.", f"    CALL '{program}'" + (" USING JCL-PARM" if parm is not None else ""),
-              "    STOP RUN."]  # fmt: skip
+    call = [f"    CALL '{program}'"]
+    if parm is not None and len(names) == 1:
+        call[0] += f" USING {names[0]}"
+    elif parm is not None:  # several USING records, one per line (the source line is 65 columns)
+        call += [f"        {'USING ' if k == 0 else '      '}{n}" for k, n in enumerate(names)]
+    lines += ["PROCEDURE DIVISION.", *call, "    STOP RUN."]
     return _cbl(lines)
 
 

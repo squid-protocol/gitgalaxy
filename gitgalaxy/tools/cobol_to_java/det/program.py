@@ -685,8 +685,9 @@ def resolve_estate_options(corpus: str | None, program_name: str, extra_options:
 
 # #11412: programs entered with a raw LINKAGE image (equivalence `parm` "hex:<hex>"), not a PARM: a z/OS PARM is at
 # most 100 bytes behind its halfword length, so a 732-byte MQTMC2 cannot ride one. An opt-in list keeps every other
-# port's text unchanged (a size test alone moved 45 CBSA/CardDemo ports); a sibling (MQSACB2/CB3) adds its stem.
-_RAW_LINKAGE_PROGRAMS = frozenset({"mqsatmc"})
+# port's text unchanged (a size test alone moved 45 CBSA/CardDemo ports). MQSACB2 / MQSACB3 are entered with
+# several USING records: the images are joined by `|`, one per record in USING order.
+_RAW_LINKAGE_PROGRAMS = frozenset({"mqsatmc", "mqsacb2", "mqsacb3"})
 _ENTRIES = re.compile(r"^    public (?:void runTask\(CicsTask task\)|int runBatch\(List<Dd> dds, String parm\)|"
                       r"int handleCall\([^)]*\)) \{$", re.M)  # fmt: skip
 
@@ -2253,10 +2254,23 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 f"        System.arraycopy(parmText, 0, {st}.bytes, 2, Math.min(parmText.length, {st}.bytes.length - 2));",
             ]
             if program.stem.lower() in _RAW_LINKAGE_PROGRAMS:  # #11412: the record is passed whole
+                copies = [
+                    line
+                    for k, name in enumerate(using)
+                    for r in [next((r for r in linkage if r.name == name), None)]
+                    if r is not None
+                    for line in (
+                        f"            if (rawRecs.length > {k}) {{",
+                        f"                byte[] raw{k} = java.util.HexFormat.of().parseHex(rawRecs[{k}]);",
+                        f"                System.arraycopy(raw{k}, 0, {_storage_name(roots[id(r)])}.bytes, 0,"
+                        f" Math.min(raw{k}.length, {_storage_name(roots[id(r)])}.bytes.length));",
+                        "            }",
+                    )
+                ]
                 parm_code = [
-                    '        if (parm != null && parm.startsWith("hex:")) {  // a raw LINKAGE image (MQTMC2), no length',
-                    "            byte[] raw = java.util.HexFormat.of().parseHex(parm.substring(4));",
-                    f"            System.arraycopy(raw, 0, {st}.bytes, 0, Math.min(raw.length, {st}.bytes.length));",
+                    '        if (parm != null && parm.startsWith("hex:")) {  // raw LINKAGE images (MQTMC2), no length',
+                    '            String[] rawRecs = parm.substring(4).split("[|]");',
+                    *copies,
                     "        } else {",
                     *("    " + line for line in parm_code),
                     "        }",

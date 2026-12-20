@@ -183,7 +183,7 @@
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "Large Core Modules",
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "Large Core Modules",
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "Generic / Templated Code Files",
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "Large Core Modules",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "Generic / Templated Code Files",
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "Test Methods Files"
     },
     "assembly": {

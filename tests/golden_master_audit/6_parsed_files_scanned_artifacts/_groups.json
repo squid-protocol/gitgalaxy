@@ -4330,10 +4330,10 @@
         "Testing Exposure": "35.5%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1324.9,
+      "Directory Group Magnitude": 1315.76,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "21.4%",
-        "Mixed Snippets": "7.1%",
+        "Macro-Heavy Files": "7.1%",
         "Spiky Guard/Const-Heavy Files": "64.3%",
         "Static: Literature & Documentation": "7.1%"
       },

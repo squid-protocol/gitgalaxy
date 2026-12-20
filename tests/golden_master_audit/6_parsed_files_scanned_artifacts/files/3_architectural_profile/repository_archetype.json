@@ -1592,7 +1592,7 @@
       "elixir/phoenix_framework/controller_pipeline.ex": "Spiky Guard/Const-Heavy Files",
       "elixir/phoenix_framework/debug.ex": "Spiky Guard/Const-Heavy Files",
       "elixir/phoenix_framework/digester.ex": "Spiky Guard/Const-Heavy Files",
-      "elixir/phoenix_framework/digester_compressor.ex": "Mixed Snippets",
+      "elixir/phoenix_framework/digester_compressor.ex": "Macro-Heavy Files",
       "elixir/phoenix_framework/digester_gzip.ex": "Annotation/Test-Heavy Files",
       "elixir/phoenix_framework/endpoint.ex": "Spiky Guard/Const-Heavy Files",
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "Spiky Guard/Const-Heavy Files"

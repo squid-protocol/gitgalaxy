@@ -615,9 +615,7 @@ NODE_MAPS = {
     "objective-c": {
         "ts_lang": "objc",
         "func_node_types": {"function_definition", "method_definition", "method_declaration"},
-        # #11125: class_start counts an `@interface` / `@protocol` declaration and a tagged struct / union / enum
-        # body; an `@implementation`, a forward `@class` and a category / extension are no declaration of a type
-        "class_node_types": {"class_interface", "struct_specifier", "union_specifier", "enum_specifier"},
+        "class_node_types": {"class_declaration", "class_implementation", "class_interface"},
     },
     "typescript": {
         "ts_lang": "typescript",
@@ -1251,13 +1249,6 @@ def _julia_type_name(node: Any) -> str | None:
             return cur.text.decode("utf8")
         stack.extend(reversed(cur.named_children))
     return None
-
-
-def _objc_is_no_type_declaration(node: Any) -> bool:
-    """#11125: an ObjC bodyless struct/union/enum, or an `@interface A (Cat)` / `A ()` category, declares no type."""
-    if node.type == "class_interface":
-        return any(c.type in ("(", "category") for c in node.children)
-    return node.child_by_field_name("body") is None
 
 
 def _get_node_name(node: Any) -> str | None:
@@ -2972,8 +2963,6 @@ def measure(lang: str, verbose: bool = False) -> dict:
                         # #11122: cpp's class_start now names a plain `enum Name {` too, so an unscoped enum
                         # with a body is a real class-analog here, as it already is for C
                         if lang in ("c", "cpp") and node.child_by_field_name("body") is None:
-                            pass
-                        elif lang == "objective-c" and _objc_is_no_type_declaration(node):
                             pass
                         else:
                             name = _get_node_name(node)

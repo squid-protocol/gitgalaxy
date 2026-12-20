@@ -77,7 +77,8 @@
         {"name": "logic-error file status 41 / 42 / 46 / 47 / 48 / 49", "horrors": ["H-0132"]},
         {"name": "variable-length records: file status 44 / 04", "horrors": ["H-0134"]},
         {"name": "REWRITE with a changed record length: file status 44 (ESDS), 00 (KSDS)", "horrors": ["H-0135", "H-0136"]},
-        {"name": "z/OS UNIX byte-stream OPEN I-O / REWRITE: file status 37 / 49", "horrors": ["H-0137", "H-0138"]}
+        {"name": "z/OS UNIX byte-stream OPEN I-O / REWRITE: file status 37 / 49", "horrors": ["H-0137", "H-0138"]},
+        {"name": "file status 21, 43 and 46 told apart after sequential access to a KSDS", "horrors": ["H-0126"]}
       ]
     },
     {
@@ -117,10 +118,14 @@
         {"name": "MQCB / MQCTL callback consumer", "horrors": ["H-0142"]},
         {"name": "MQSUBRQ subscription request", "horrors": ["H-0143"]},
         {"name": "a message handle on MQGET", "horrors": ["H-0144"]},
-        {"name": "MQSTAT (no IBM page read confirms it on z/OS)", "horrors": []},
+        {"name": "MQSTAT (async put status, planted after the z/OS confirmation)", "horrors": ["H-0152"]},
         {"name": "a message handle on MQPUT (MQPMO version 3)", "horrors": ["H-0146"]},
         {"name": "the MQCB callback routine itself", "horrors": ["H-0145"]},
-        {"name": "an MQCB callback named by function pointer (SET ... TO ENTRY)", "horrors": ["H-0147"]}
+        {"name": "an MQCB callback named by function pointer (SET ... TO ENTRY)", "horrors": ["H-0147"]},
+        {"name": "MQ browse, model queue, browse with lock / unlock, get under the cursor, browse marks", "horrors": ["H-0153", "H-0154", "H-0155", "H-0156", "H-0157", "H-0158", "H-0159"]},
+        {"name": "message groups and segments: MQPUT, logical-order and complete-message MQGET, available and match options", "horrors": ["H-0160", "H-0161", "H-0162", "H-0163", "H-0164", "H-0165", "H-0166", "H-0167", "H-0168"]},
+        {"name": "GroupStatus / SegmentStatus loops, MQPUT1 of group members, incomplete group and message reasons", "horrors": ["H-0169", "H-0170", "H-0171", "H-0172", "H-0173", "H-0174", "H-0175"]},
+        {"name": "MQMHBUF, MQDLTMP and MQBUFMH message-handle calls", "horrors": ["H-0176", "H-0177", "H-0178"]}
       ]
     },
     {
@@ -145,6 +150,8 @@
         {"name": "PSBGEN and SENSEG", "horrors": ["H-0117"]},
         {"name": "FIELD and LCHILD", "horrors": ["H-0118", "H-0119"]},
         {"name": "qualified SSAs", "horrors": ["H-0120"]},
+        {"name": "GHU then REPL and DLET on the held segment (HKEPUPD)", "horrors": ["H-0148", "H-0149"]},
+        {"name": "ISRT of a root and of a child under a qualified parent SSA (HKEPADD)", "horrors": ["H-0150", "H-0151"]},
         {"name": "EXEC DLI", "horrors": []},
         {"name": "a DFSRRC00 batch step", "horrors": []},
         {"name": "IMS TM and MFS", "horrors": []}

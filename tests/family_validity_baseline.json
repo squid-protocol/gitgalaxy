@@ -63,12 +63,12 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 19,
-    "n_family": 296,
+    "n_family": 253,
     "n_oracle": 236,
     "pinned": true,
-    "precision": 0.797,
+    "precision": 0.933,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    }
   },
@@ -1004,11 +1004,11 @@
     "corpus": "language-crucible v1.9.0",
     "functions": 41,
     "n_family": 829,
-    "n_oracle": 1253,
+    "n_oracle": 730,
     "pinned": true,
-    "precision": 0.934,
-    "recall": 0.618,
-    "status": "misses",
+    "precision": 0.819,
+    "recall": 0.93,
+    "status": "ok",
     "unit": "declarations"
    }
   },

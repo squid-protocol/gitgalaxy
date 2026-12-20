@@ -30752,20 +30752,6 @@
           "Structural Impact": 3.8
         },
         {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "50.0%",
-          "End Line": 394,
-          "Function Name": "return",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 10,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 385,
-          "Structural Impact": 3.5
-        },
-        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "25.0%",
           "End Line": 81,
@@ -31393,20 +31379,6 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 357,
-          "Function Name": "return",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 23,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 335,
-          "Structural Impact": 2.9
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
           "End Line": 255,
           "Function Name": "NamespacedAttributeMap",
           "Has Header Comment": 0,
@@ -31543,20 +31515,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 348,
           "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 360,
-          "Function Name": "return",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 355,
-          "Structural Impact": 1.3
         },
         {
           "Control Flow Branches": 0,
@@ -32713,48 +32671,6 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 214,
-          "Function Name": "getRecordsByFieldValues",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 214,
-          "Structural Impact": 1.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 244,
-          "Function Name": "getRecordsWithBlankFieldValues",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 2,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 243,
-          "Structural Impact": 1.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 301,
-          "Function Name": "getRecordsWithNotBlankFieldValues",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 2,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 300,
-          "Structural Impact": 1.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
           "End Line": 392,
           "Function Name": "ErrorFactory",
           "Has Header Comment": 0,
@@ -32823,20 +32739,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 148,
           "Structural Impact": 3.9
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 113,
-          "Function Name": "toString",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 39,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 75,
-          "Structural Impact": 3.0
         },
         {
           "Control Flow Branches": 0,

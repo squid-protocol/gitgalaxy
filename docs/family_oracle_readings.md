@@ -407,3 +407,17 @@ Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structu
 2. Is `??` (and `??=`) a `short_circuit` operator in C# and PHP? Until ruled it counts under `branch`.
 Answered, no longer open: the `llm_api` absence entries (a rule only for python, javascript and typescript; every other
 language is a stated absence, #9275, `### llm_api stated absences` in `docs/unplanted_family_contracts.md`).
+
+## `func_start`: Haskell and Apex (#11122)
+
+- **Haskell (recall 0.62 -> 0.93, precision 0.93 -> 0.82): an oracle over-read, fixed in the oracle.** The grammar reads
+  a `let` or `where` value binding with no patterns (`lhs = expr`) as a `function` node, and the oracle counted it: 538 of
+  its 1253 declarations on the crucible. A value is not a named executable block (the contract's sentence), so the oracle
+  now counts an equation only when it takes patterns, binds a lambda (`\x ->`, `\case`) or is a top-level declaration
+  (`main = do`), matching the reading OCaml's oracle already has (`let v = 1` is a value). The engine rule is unchanged: it
+  counts a top-level type signature and an indented equation with parameters, so it also counts the signature of a
+  top-level value; the 99 surplus hits are not traced further (precision 0.82, above the 0.8 bar).
+- **Apex (precision 0.80 -> 0.93): a real engine defect, fixed.** The method branch accepted `return`, `throw` and `else`
+  as the return type, so `return getRecords(field, value);` read as a method `getRecords` (and `return (List<X>) v;` as a
+  method named `return`). Those words are now excluded from the gate, the type and the name. Not a bodiless-signature
+  case: the Apex surplus was all statements, so the open reading above does not apply to Apex.

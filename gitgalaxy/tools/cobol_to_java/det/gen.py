@@ -101,6 +101,7 @@ class FileDef:
     varying: dict | None = None  # RECORD VARYING ... DEPENDING ON: {min, max, depending} (program.fd_entries)
     sort: bool = False  # an SD (sort-merge) file: SORT / MERGE / RELEASE / RETURN only
     sort_length: int | None = None  # its records' length: the longest record's, when they differ (sort_min_length)
+    relative_key: list | None = None  # ORGANIZATION RELATIVE: the RELATIVE KEY item [name, qualifiers...]
     sort_min_length: int | None = None  # the shortest record's length (the keys lie within it)
 
 
@@ -4739,6 +4740,21 @@ class Gen:
             ):
                 raise Untranslatable(f"keyed READ of the variable-length file {fd.select}")
             v = jname(fd.select)
+            if fd.organization == "RELATIVE":
+                if s.data["next"] or s.data["key"] is not None:
+                    raise Untranslatable(f"READ {fd.select}: NEXT / KEY on a relative file is not modelled")
+                st = self.tmpname("st")
+                out.append(
+                    f"{ind}String {st} = {v}.readSlot({self.int_expr(E.Ref(fd.relative_key[0], fd.relative_key[1:]))});"
+                )
+                out += self.status(fd, st, ind)
+                out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
+                if s.data["into"] is not None:
+                    rec = self.ids[id(fd.record)]
+                    out += [f'{ind}if ({st}.startsWith("0")) {{',
+                            f"{ind}    Cobol.move({rec}, {self.field_expr(s.data['into'])}, CS);", f"{ind}}}"]  # fmt: skip
+                out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+                return out + self.io_phrases(s, st, ind, at_end="10", invalid=("21", "22", "23", "24"))
             seq = s.data["next"] or fd.access == "SEQUENTIAL" or fd.organization == "SEQUENTIAL"
             st = self.tmpname("st")
             if seq and s.data["key"] is None:
@@ -4776,7 +4792,10 @@ class Gen:
             if s.data["from"] is not None:
                 out.append(ind + self.move(s.data["from"], s.data["record"]))
             st = self.tmpname("st")
-            if fd.varying is not None:  # the record's length is the DEPENDING ON item's value when it is written
+            if fd.organization == "RELATIVE":
+                slot = self.int_expr(E.Ref(fd.relative_key[0], fd.relative_key[1:]))
+                out.append(f"{ind}String {st} = {v}.{k.lower()}Slot({slot}, {rec_item.size});")
+            elif fd.varying is not None:  # the record's length is the DEPENDING ON item's value when it is written
                 length = self.int_expr(E.Ref(fd.varying["depending"]))
                 out.append(f"{ind}String {st} = {v}.{k.lower()}({length});")
             else:

@@ -924,6 +924,15 @@ def test_a_sibling_run_that_missed_a_survivor_is_refused(monkeypatch):
     assert CASE not in written
 
 
+def test_a_survivor_the_sibling_kind_never_runs_stays_a_survivor(monkeypatch):
+    """#11193: a call-kind sibling leaves `dd` / `runBatch` out of scope, so those survivors are not judged."""
+    written, _, results = sibling_env(monkeypatch, ("killed", "survived"))
+    padded, n = dm.pad_unreached(CASE, results[:1])
+    assert n == 1 and [r["verdict"] for r in padded] == ["killed", "survived"]
+    assert dm.apply_sibling(CASE, "other-case", padded) == 0
+    assert [s["id"] for s in written[CASE]["survived"]] == [S2["id"]]
+
+
 def test_a_moved_sibling_case_stales_the_entry(monkeypatch):
     sibling_env(monkeypatch, ("killed", "survived"), sib_sha="now")
     e = entry(siblings={"other-case": {"case": "then", "killed": ["x"], "ran": 2}}, inputs={"port": "p", **FP})

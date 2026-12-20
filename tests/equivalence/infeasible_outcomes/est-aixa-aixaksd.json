@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-aixa-aixaksd",
+  "entries": [
+    {
+      "unit": "0000-MAIN",
+      "line": 34,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "G",
+      "reason": "`IF WS-ORD-STATUS NOT = '00'` after `OPEN I-O ORD-FILE` (33) is true only when the OPEN of ORDKSD returns another file status. AIXARUN step KSD010 allocates ORDKSD with DISP=OLD to the cataloged cluster PROD.AIXA.ORDER (and ORDKSD1 to its path); a DD that does not allocate fails the step in allocation, before AIXAKSD starts, so the program never sees status 35, and an existing KSDS opens I-O with '00' (the case's seed is exactly that). A harness that omits the dataset tests the allocator, not this program, and IBM and GnuCOBOL answer differently there, so it is not stated as a scenario."
+    }
+  ]
+}

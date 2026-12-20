@@ -98,7 +98,11 @@ DEFINITION: dict[str, Any] = {
         # entity name. `ENTITY` is now optional after `VIEW`/`PROJECTION
         # VIEW` instead of a same-tier alternative.
         "class_start": re.compile(
-            r"^[ \t]*(?:CLASS|INTERFACE)\s+([a-zA-Z0-9_-]+)(?=[ \t]+DEFINITION|[ \t\n\.]|$)"
+            # A type's DECLARATION: `CLASS x DEFINITION` / `INTERFACE x`. Not `CLASS x IMPLEMENTATION` (the body of
+            # a type counted at its DEFINITION) and not a forward declaration (`DEFINITION DEFERRED|LOAD`,
+            # `INTERFACE x DEFERRED|LOAD`) (#11125, class_start contract C1).
+            r"^[ \t]*(?:CLASS\s+(?=[a-zA-Z0-9_-]+\s+DEFINITION\b)|INTERFACE\s+)([a-zA-Z0-9_-]+)(?![a-zA-Z0-9_-])"
+            r"(?![^.\n]*\b(?:DEFERRED|LOAD)\b)"
             r"|^[ \t]*DEFINE\s+(?:ROOT\s+)?(?:(?:VIEW|PROJECTION\s+VIEW)(?:\s+ENTITY)?|(?:ABSTRACT\s+|CUSTOM\s+)?ENTITY|BEHAVIOR\s+FOR)\s+([a-zA-Z0-9_-]+)",
             re.I | re.M,
         ),

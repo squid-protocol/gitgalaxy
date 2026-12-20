@@ -61,6 +61,8 @@ from gitgalaxy.core.java_module_text import module_text as java_module_text
 from gitgalaxy.core.network_risk_sensor import CASE_INSENSITIVE_IMPORT_LANGS
 from gitgalaxy.core.perl_module_text import PERL_MODULE_LANGS
 from gitgalaxy.core.perl_module_text import module_text as perl_module_text
+from gitgalaxy.core.php_module_text import PHP_MODULE_LANGS
+from gitgalaxy.core.php_module_text import module_text as php_module_text
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
@@ -10124,6 +10126,7 @@ class StructuralExtractor:
                             or lang_id == "solidity"
                             or lang_id in JAVA_MODULE_LANGS
                             or lang_id in PERL_MODULE_LANGS
+                            or lang_id in PHP_MODULE_LANGS
                         ):
                             module_sat = self._module_level_unit(code, sats, rules, offset)
                             if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
@@ -13561,6 +13564,8 @@ class StructuralExtractor:
             text = java_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         elif self._call_lang() in PERL_MODULE_LANGS:
             text = perl_module_text(text)
+        elif self._call_lang() in PHP_MODULE_LANGS:
+            text = php_module_text(text)
         if not text.strip():
             return None
         loc = sum(1 for line in text.splitlines() if line.strip())
@@ -17450,9 +17455,12 @@ class StructuralExtractor:
             if chains:
                 sat["calls_out_expr_chains"] = chains
         if receiver_text is not None and self.languages.get(self.primary_lang_id, {}).get("calls_out_receiver_types"):
-            # #10124: a module bucket returns nothing, and a whole file is too long for the signature regex
+            # #10124: a module bucket returns nothing, and a whole file is too long for the signature regex.
+            # #10709: read the declaration before `_calls_out_rewrite` (kotlin blanks `fun f(): T {`'s `T`)
             ret_type = (
-                None if name == "__global_context__" else extract_return_type(self.primary_lang_id, receiver_text)
+                None
+                if name == "__global_context__"
+                else extract_return_type(self.primary_lang_id, typing_text or receiver_text)
             )
             if ret_type:
                 sat["return_type"] = ret_type

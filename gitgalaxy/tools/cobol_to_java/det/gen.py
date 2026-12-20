@@ -101,6 +101,7 @@ class FileDef:
     varying: dict | None = None  # RECORD VARYING ... DEPENDING ON: {min, max, depending} (program.fd_entries)
     sort: bool = False  # an SD (sort-merge) file: SORT / MERGE / RELEASE / RETURN only
     sort_length: int | None = None  # its records' length: the longest record's, when they differ (sort_min_length)
+    relative_key: list | None = None  # ORGANIZATION RELATIVE: the RELATIVE KEY item [name, qualifiers...]
     sort_min_length: int | None = None  # the shortest record's length (the keys lie within it)
 
 
@@ -2492,12 +2493,26 @@ class Gen:
         """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED)."""
         ptr, target = s.data["ptr"], s.data["target"]
         if target not in self.le_entries:
-            why = self.le_entry_why.get(target, "only a sibling handler program of this source is modelled")
+            why = self.le_entry_why.get(target) or self.entry_refusal_why(ptr, target)
             raise Untranslatable(f"{self._ENTRY_HOLE} {ptr} TO ENTRY '{target}': {why} (register L8)")
         if ptr in self.le_ptr_why:
             raise Untranslatable(f"{self._ENTRY_HOLE} {self.le_ptr_why[ptr]} (register L8)")
         self.le_handlers[id(s)] = (target, ptr)
         return [f"{ind}{self.le_slot(ptr)} = {self.le_handler_name(target)};"]
+
+    def entry_refusal_why(self, ptr: str, target: str) -> str:
+        """#11509: why `SET ptr TO ENTRY 'target'` is not an LE handler registration, by class (register L8): the target
+        is a program of its own file (link-edited, never a sibling of this source), and/or the pointer is an entry
+        address handed to a non-LE consumer (a callback descriptor member), whose bytes no model reads."""
+        parts = [
+            f"{target} is not a program of this source (an estate program in its own file has no entry address here)"
+        ]
+        if ptr not in self.le_proc_ptrs:
+            parts.append(
+                f"{ptr} is never given to CEEHDLR / CEEHDLU or CALLed through, so it is an entry address for a "
+                "non-LE consumer (its bytes are not modelled)"
+            )
+        return "; ".join(parts)
 
     def le_slot(self, ptr: str) -> str:
         return self.le_slots.setdefault(ptr, "lePtr" + re.sub(r"[^A-Za-z0-9]", "_", ptr.title().replace("-", "")))
@@ -3241,7 +3256,7 @@ class Gen:
             return [c, *self.unstring(s, ind)]
         if k == "INSPECT":
             return [c, *self.inspect(s, ind)]
-        if k in ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "START"):
+        if k in ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "START", "DELETE"):
             return [c, *self.io(s, ind)]
         if k == "EXEC":
             words = s.text.split()
@@ -3831,13 +3846,21 @@ class Gen:
             return [f"{ind}while (!({cond})) {{", *body, f"{ind}}}"]
         if d["varying"] is not None:
             var, frm, by, until = d["varying"]
-            f = self.field_expr(var)
-            init = (
-                self.move(frm, var)
-                if not isinstance(frm, (E.Bin, E.Neg))
-                else f"Cobol.store({f}, {self.num(frm)}, false, CS);"
-            )
-            step = f"Cobol.store({f}, Cobol.receiverNum({f}, CS).add({self.num(by)}), false, CS);"  # #4692: read before stored
+            if self.lift(var) is not None:  # #10822: a typed variable is read and stored typed, never through its bytes
+                init = (
+                    self.move(frm, var)
+                    if not isinstance(frm, (E.Bin, E.Neg))
+                    else self.store_into(var, self.num(frm), False)
+                )
+                step = self.store_into(var, f"{self.num(var)}.add({self.num(by)})", False)  # read before stored
+            else:
+                f = self.field_expr(var)
+                init = (
+                    self.move(frm, var)
+                    if not isinstance(frm, (E.Bin, E.Neg))
+                    else f"Cobol.store({f}, {self.num(frm)}, false, CS);"
+                )
+                step = f"Cobol.store({f}, Cobol.receiverNum({f}, CS).add({self.num(by)}), false, CS);"  # #4692: read before stored
             self.leak = leak_before
             until_code = self.cond_top(until)
             self.leak = leak_after
@@ -4566,8 +4589,19 @@ class Gen:
         d = s.data
         self.unstring_operands(d)
         delims = []
+        reads: dict[str, None] = {}  # #10822: a typed sender / delimiter is packed as the operand; read-only, no unpack
+        written = {id(self.resolve(t)) for t, _, _ in d["intos"]}
+        for x in (d.get("pointer"), d.get("tallying"), *(y for _, dl, cnt in d["intos"] for y in (dl, cnt))):
+            if isinstance(x, E.Ref):
+                written.add(id(self.resolve(x)))
+
+        def operand_text(e) -> str:
+            if isinstance(e, E.Ref) and id(self.resolve(e)) not in written:
+                return self.receiver(e, reads)
+            return self.str_arg(e)
+
         for operand, every in d["delims"]:
-            a = self.str_arg(operand)
+            a = operand_text(operand)
             delims.append(f"Cobol.Delim.of({a}, {_b(every)})" if isinstance(operand, E.Ref)
                           else f"Cobol.Delim.of({a}, {_b(every)}, CS)")  # fmt: skip
         intos = []
@@ -4581,7 +4615,7 @@ class Gen:
             intos.append(x)
         ptr = self.receiver(d["pointer"], unpacks, counter=True) if d.get("pointer") is not None else "null"
         tal = self.receiver(d["tallying"], unpacks, counter=True) if d.get("tallying") is not None else "null"
-        call = (f"Cobol.unstring({self.field_expr(d['src'])}, {ptr}, {tal}, java.util.List.of({', '.join(delims)}), "
+        call = (f"Cobol.unstring({operand_text(d['src'])}, {ptr}, {tal}, java.util.List.of({', '.join(delims)}), "
                 f"CS, {', '.join(intos)})")  # fmt: skip
         return self.overflow(s, call, ind, unpacks)
 
@@ -4713,6 +4747,10 @@ class Gen:
     def io(self, s: S.Stmt, ind: str) -> list[str]:
         k = s.kind
         out = []
+        if k in ("DELETE", "START") and self.p.files.get(s.data["file"]) is not None:
+            rel = self.p.files[s.data["file"]]
+            if k == "DELETE" or rel.organization == "RELATIVE":
+                return self.relative_io(s, rel, ind)
         if k in ("OPEN", "CLOSE"):
             for entry in s.data["files"]:
                 mode, name = entry if k == "OPEN" else (None, entry)
@@ -4723,7 +4761,10 @@ class Gen:
                 st = self.tmpname("st")
                 if fd.handle is None:
                     raise Untranslatable(f"{name}: {fd.why}")
-                call = f"{v}.open({jstr(mode or 'INPUT')})" if k == "OPEN" else f"{v}.close()"
+                if k == "OPEN":
+                    call = f"{v}.open({jstr(mode or 'INPUT')})"
+                else:
+                    call = f"{v}.closeWithLock()" if name in s.data.get("locks", ()) else f"{v}.close()"
                 cmd = [f"{ind}String {st} = {call};", *self.status(fd, st, ind)]
                 out += self.file_port(k, fd, cmd, ind)
             return out
@@ -4734,9 +4775,32 @@ class Gen:
             self.check_record_bytes(fd.record, f"READ {fd.select}")
             if fd.handle is None:
                 raise Untranslatable(f"{fd.select}: {fd.why}")
-            if fd.varying is not None:
-                raise Untranslatable(f"READ of the variable-length file {fd.select}")
+            if fd.varying is not None and (
+                s.data["key"] is not None or not (s.data["next"] or fd.access == "SEQUENTIAL")
+            ):
+                raise Untranslatable(f"keyed READ of the variable-length file {fd.select}")
             v = jname(fd.select)
+            if fd.organization == "RELATIVE":
+                if s.data["key"] is not None:
+                    raise Untranslatable(f"READ {fd.select}: KEY on a relative file is not modelled")
+                st = self.tmpname("st")
+                rk = E.Ref(fd.relative_key[0], fd.relative_key[1:])
+                if (
+                    s.data["next"] or fd.access == "SEQUENTIAL"
+                ):  # #11410: the next occupied slot; the key item gets its number
+                    out.append(f"{ind}String {st} = {v}.readNext();")
+                    out += [f'{ind}if ({st}.startsWith("0")) {{',
+                            f"{ind}    {self.move_text(f'BigDecimal.valueOf({v}.lastSlot())', rk)}", f"{ind}}}"]  # fmt: skip
+                else:
+                    out.append(f"{ind}String {st} = {v}.readSlot({self.int_expr(rk)});")
+                out += self.status(fd, st, ind)
+                out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
+                if s.data["into"] is not None:
+                    rec = self.ids[id(fd.record)]
+                    out += [f'{ind}if ({st}.startsWith("0")) {{',
+                            f"{ind}    Cobol.move({rec}, {self.field_expr(s.data['into'])}, CS);", f"{ind}}}"]  # fmt: skip
+                out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+                return out + self.io_phrases(s, st, ind, at_end="10", invalid=("21", "22", "23", "24"))
             seq = s.data["next"] or fd.access == "SEQUENTIAL" or fd.organization == "SEQUENTIAL"
             st = self.tmpname("st")
             if seq and s.data["key"] is None:
@@ -4748,6 +4812,12 @@ class Gen:
                 out.append(f"{ind}String {st} = {v}.readKey({key.offset}, {key.size});")
             out += self.status(fd, st, ind)
             out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
+            if fd.varying is not None and fd.varying["depending"] is not None:
+                # #11410: the DEPENDING ON item holds each record's length as it is read (as the sort's USING does)
+                target = self.field_expr(E.Ref(fd.varying["depending"]))
+                out.append(f'{ind}if ({st}.startsWith("0")) {{')
+                out.append(f"{ind}    Cobol.move(java.math.BigDecimal.valueOf({v}.lastLength()), {target}, CS);")
+                out.append(f"{ind}}}")
             if s.data["into"] is not None:
                 rec = self.ids[id(fd.record)]
                 out.append(f'{ind}if ({st}.startsWith("0")) {{')
@@ -4768,11 +4838,12 @@ class Gen:
             if s.data["from"] is not None:
                 out.append(ind + self.move(s.data["from"], s.data["record"]))
             st = self.tmpname("st")
-            if fd.varying is not None:  # the record's length is the DEPENDING ON item's value when it is written
-                if k == "REWRITE":
-                    raise Untranslatable(f"REWRITE of the variable-length file {fd.select}")
+            if fd.organization == "RELATIVE":
+                slot = self.int_expr(E.Ref(fd.relative_key[0], fd.relative_key[1:]))
+                out.append(f"{ind}String {st} = {v}.{k.lower()}Slot({slot}, {rec_item.size});")
+            elif fd.varying is not None:  # the record's length is the DEPENDING ON item's value when it is written
                 length = self.int_expr(E.Ref(fd.varying["depending"]))
-                out.append(f"{ind}String {st} = {v}.write({length});")
+                out.append(f"{ind}String {st} = {v}.{k.lower()}({length});")
             else:
                 out.append(f"{ind}String {st} = {v}.{k.lower()}({rec_item.size});")
             out += self.status(fd, st, ind)
@@ -4781,8 +4852,48 @@ class Gen:
             out += self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
             return out
         if k == "START":
-            raise Untranslatable("START")
+            # #11410 (AIXAKSD): START of an indexed file by its primary or an alternate key (IBM, START statement)
+            fd = self.p.files.get(s.data["file"])
+            if fd is None:
+                raise Untranslatable(f"START {s.data['file']}: no SELECT")
+            if fd.handle is None:
+                raise Untranslatable(f"{fd.select}: {fd.why}")
+            if fd.organization != "INDEXED" or fd.varying is not None:
+                raise Untranslatable(f"START of the {fd.organization.lower()} file {fd.select}")
+            key = self.resolve(s.data["key"]) if s.data["key"] is not None else fd.key_item
+            if key is None or key.record is not fd.record:
+                raise Untranslatable(f"START {fd.select}: its key is not in its record")
+            st = self.tmpname("st")
+            out.append(f"{ind}String {st} = {jname(fd.select)}.start({jstr(s.data['op'])}, {key.offset}, {key.size});")
+            out += self.status(fd, st, ind)
+            out += self.unhandled_io(fd, s, st, ind, (), ("21", "22", "23", "24"))
+            out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+            out += self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
+            return out
         raise Untranslatable(k)
+
+    def relative_io(self, s: S.Stmt, fd: FileDef, ind: str) -> list[str]:
+        """#11410: DELETE and START of a RELATIVE file (IBM, DELETE / START statements; the RELATIVE KEY item names the
+        slot). Any other file's DELETE stays refused as it was."""
+        k = s.kind
+        if fd.organization != "RELATIVE" or fd.handle is None or fd.relative_key is None:
+            raise Untranslatable(
+                f"{k} not modelled" if k == "DELETE" else f"START of the {fd.organization.lower()} file"
+            )
+        v = jname(fd.select)
+        rk = E.Ref(fd.relative_key[0], fd.relative_key[1:])
+        if k == "START":
+            key = s.data["key"]
+            if key is not None and (key.name, list(key.qualifiers)) != (fd.relative_key[0], list(fd.relative_key[1:])):
+                raise Untranslatable(f"START {fd.select}: its key is not the RELATIVE KEY")
+            call = f"{v}.startSlot({jstr(s.data['op'])}, {self.int_expr(rk)})"
+        else:
+            call = f"{v}.deleteSlot({self.int_expr(rk)})"
+        st = self.tmpname("st")
+        out = [f"{ind}String {st} = {call};", *self.status(fd, st, ind)]
+        out += self.unhandled_io(fd, s, st, ind, (), ("21", "22", "23", "24"))
+        out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+        return out + self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
 
     def file_port(self, verb: str, fd: FileDef, lines: list[str], ind: str, after: str = "") -> list[str]:
         """#10906 (proto `ports`): one file verb's lines as a port call (unchanged with the switch off)."""

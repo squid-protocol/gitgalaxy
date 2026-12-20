@@ -1,0 +1,49 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAVKW",
+ "program_source": "estate/apps/AIXA/cobol/AIXAVKW.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "VK8080",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "NOTUPD": {
+   "input": "@case/seed.txt",
+   "organization": "indexed",
+   "record_format": "V",
+   "reclen": 50,
+   "varying": {
+    "min": 30,
+    "max": 50
+   },
+   "keys": [
+    {
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAVKW.cbl",
+   "record": "NOT-REC",
+   "layouts": {
+    "50": "NOT-REC"
+   },
+   "entity": "NotRec"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAVKW as AIXARU2 step VK8080 runs it (EXEC PGM=AIXAVKW, NOTUPD is PROD.AIXA.NOTES, DISP=OLD). A variable-length KSDS of three notes: OPEN I-O, READ the first, then REWRITE it at 40 bytes, a length change (IBM Enterprise COBOL for z/OS 6.4 Language Reference, REWRITE statement: a KSDS REWRITE may change the length, within the FD's bounds). Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "rewrite-30",
+   "plan": [
+    {
+     "dd": "NOTUPD",
+     "op": "REWRITE",
+     "nth": 1,
+     "status": "30"
+    }
+   ]
+  }
+ ]
+}

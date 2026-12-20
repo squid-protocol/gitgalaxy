@@ -694,7 +694,14 @@ NODE_MAPS = {
     "solidity": {
         "ts_lang": "solidity",
         "func_node_types": {"function_definition", "modifier_definition", "constructor_definition"},
-        "class_node_types": {"contract_declaration", "interface_declaration", "library_declaration"},
+        # #11125: class_start counts struct and enum declarations (contract C1), so the oracle must too.
+        "class_node_types": {
+            "contract_declaration",
+            "interface_declaration",
+            "library_declaration",
+            "struct_declaration",
+            "enum_declaration",
+        },
     },
     "zig": {
         "ts_lang": "zig",
@@ -728,9 +735,9 @@ NODE_MAPS = {
         "class_node_types": {
             "module_statement",
             "derived_type_statement",
-            "interface_statement",
             "submodule_statement",
         },
+        # #11125: an interface block names no type (class_start contract), so interface_statement is not measured.
     },
     "makefile": {
         "ts_lang": "make",
@@ -2680,6 +2687,12 @@ def measure_gg_only(lang: str) -> dict | None:
     return {"files_scanned": len(files), "found_functions": found_functions, "found_classes": found_classes}
 
 
+def _is_swift_extension(node) -> bool:
+    """True for tree-sitter-swift's `class_declaration` node spelled `extension` (its declaration_kind token)."""
+    kind = node.child_by_field_name("declaration_kind")
+    return kind is not None and kind.text == b"extension"
+
+
 def measure(lang: str, verbose: bool = False) -> dict:
     """Runs the full pinned-corpus scan + tree-sitter diff, returns the metrics dict."""
     if lang not in NODE_MAPS:
@@ -2934,7 +2947,9 @@ def measure(lang: str, verbose: bool = False) -> dict:
                                     start_line = node.start_point[0] + 1
                                     real_funcs.setdefault(name, []).append((start_line, _get_param_count(node, lang)))
                                     real_func_node_by_occ[(name, start_line)] = node
-                    elif node.type in class_node_types:
+                    elif node.type in class_node_types and not (lang == "swift" and _is_swift_extension(node)):
+                        # #11122 contract C5: a Swift `extension` adds members to a type declared elsewhere,
+                        # so it is not a type declaration (tree-sitter-swift reuses `class_declaration` for it)
                         raw_class_name = _get_node_name(node)
                         if raw_class_name:
                             raw_ts_classes.add(raw_class_name)

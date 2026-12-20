@@ -1,0 +1,50 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAVAR",
+ "program_source": "estate/apps/AIXA/cobol/AIXAVAR.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "VR6060",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "NOTKSD": {
+   "input": "@case/seed.txt",
+   "organization": "indexed",
+   "record_format": "V",
+   "reclen": 50,
+   "varying": {
+    "min": 30,
+    "max": 50
+   },
+   "keys": [
+    {
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAVAR.cbl",
+   "record": "NOT-REC",
+   "layouts": {
+    "50": "NOT-REC"
+   },
+   "entity": "NotRec"
+  }
+ },
+ "faults": [
+  {
+   "name": "odd-read-04",
+   "plan": [
+    {
+     "dd": "NOTKSD",
+     "op": "READ",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "04: a READ of a record whose length is outside the FD's 30 to 50 bytes answers 04 (IBM Enterprise COBOL for z/OS 6.4 Language Reference, File status key values, 04): the program takes the 3000-ODD-READ true arm. GnuCOBOL answers 00 for a record shorter than the FD minimum, so no short record is seeded and the 04 is planned on both sides at the first READ NEXT (ASSUMED, IBM text, not oracle-calibrated; register F1)."
+  }
+ ],
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAVAR as AIXARU2 step VR6060 runs it (EXEC PGM=AIXAVAR, NOTKSD is PROD.AIXA.NOTES, DISP=OLD). The KSDS holds two in-bounds notes. Two WRITEs at 60 and at 10 bytes under OPEN I-O with ACCESS SEQUENTIAL: GnuCOBOL answers file status 48 (IBM Enterprise COBOL for z/OS 6.4 Language Reference, WRITE statement: a sequential-access indexed file takes WRITE only under OUTPUT or EXTEND), so the program's expected 44 is not reached and it counts both in WS-BAD; READ NEXT of an in-bounds record is 00. GnuCOBOL gives 00 for a READ of a record shorter than the FD's minimum where IBM gives 04, so no short record is seeded: the 04 is an injected fault on the first READ NEXT (planned on both sides, compared at the same statement; ASSUMED, IBM-documented, register F1), which takes the 3000-ODD-READ true arm. Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS."
+}

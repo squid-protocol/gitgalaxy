@@ -21,6 +21,9 @@ Every denominator is fixed:
                      translator's, so it never feeds a level
   capabilities       capability_ledger.py: what exists, counted from the code, with the zeros left in
   test estates       cics-crucible's report, shown next to the ladder and never in its fixed denominator
+  Open World levels  estate-crucible's report (#11407), split per level app (cics_census.ESTATE_CRUCIBLE_APPS) and
+                     capped at L4: development estates for the L1-L4 ladder only, no det mutation and no L5. Shown
+                     beside the ladder, never in its fixed denominator
   crucibles          tests/cics_crucible/coverage.json and tests/estate_crucible/baseline.json
   eras               feature_inventory `eras` (era_tags.py) against each program's level
   fresh code         estates first met after the burned ones: the census rehearsal and the blind draws, each from its
@@ -94,6 +97,8 @@ SOURCES = {
     "det_mutation": "the estate reports, tests/equivalence/det_mutation/, tests/equivalence/det_mutation_survivors/",
     "capabilities": "tests/tools/capability_ledger.py, from the code",
     "crucibles": "tests/cics_crucible/coverage.json, tests/estate_crucible/baseline.json and levels.json",
+    "open_world": "docs/language_status/evidence_report/estate-crucible/report.json (evidence_report.py, "
+    "generated branch), split per level app",
     "eras": "tests/fixtures/feature_inventory/<estate>.json (era_tags.py)",
     "issues": "GitHub issues by scope:* label (progress_issues_cache.json)",
     "fresh": "docs/language_status/estate_journey/journey.json, tests/cobol_mainframe/trials.json, "
@@ -423,9 +428,43 @@ def det_mutation_component(
     return {"estates": estates, "total": total}
 
 
-def estate_levels(plan: dict[str, Any], baseline: dict[str, Any]) -> list[dict[str, Any]]:
+def _open_world_app(program: str) -> str | None:
+    """The Open World level app a surveyed estate-crucible program sits in: `estate/apps/<APP>/cobol/<X>.cbl`."""
+    parts = program.replace("\\", "/").split("/")
+    for i, part in enumerate(parts[:-1]):
+        if part == "apps":
+            return parts[i + 1].upper()
+    return None
+
+
+def open_world_ladders(report: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """#11407: estate-crucible publishes ONE evidence report covering the four Open World level apps, while the page
+    and the slide draw one row per app -- so its programs are split by `estate/apps/<APP>/` and laddered per app.
+    The app list is cics_census.ESTATE_CRUCIBLE_APPS, never a second copy here; a surveyed program outside those
+    apps means the survey took more than the ruling allows, so it raises rather than landing in a silent bucket."""
+    if not report:
+        return {}
+    import cics_census
+
+    apps = set(cics_census.ESTATE_CRUCIBLE_APPS)
+    per: dict[str, list[dict[str, Any]]] = {a: [] for a in apps}
+    for prog in report.get("programs") or []:
+        app = _open_world_app(prog["program"])
+        if app not in apps:
+            raise RuntimeError(f"estate-crucible report: {prog['program']} is not under one of {sorted(apps)} (#11407)")
+        per[app].append(prog)
+    return {a: ladder(progs) for a, progs in sorted(per.items()) if progs}
+
+
+def estate_levels(
+    plan: dict[str, Any], baseline: dict[str, Any], ladders: dict[str, dict[str, Any]] | None = None
+) -> list[dict[str, Any]]:
     """Each Open World level's progress at the pinned estate-crucible release: a planned construct is built when every
-    horror it names is in the pinned baseline; the horrors and passes count only built constructs."""
+    horror it names is in the pinned baseline; the horrors and passes count only built constructs.
+
+    `ladders` (#11407) is open_world_ladders(): the level app's measured L0-L4 ladder, when its evidence report is
+    published. Without it the row still carries first_run / latest_translate, which are hand-kept in levels.json and
+    say nothing above L1 -- so a row with a ladder must be drawn from the ladder, never from those two."""
     horrors = baseline.get("horrors") or {}
     out = []
     for lv in plan.get("levels") or []:
@@ -447,6 +486,8 @@ def estate_levels(plan: dict[str, Any], baseline: dict[str, Any]) -> list[dict[s
                 "next": [c["name"] for c in cons if c not in built],
                 "first_run": lv.get("first_run"),
                 "latest_translate": lv.get("latest_translate"),
+                # the measured ladder, or None while the app has no published evidence report
+                "ladder": (ladders or {}).get(lv["app"]),
                 "programs": (lv.get("members_at_pin") or {}).get("cobol", 0),
                 "jobs": (lv.get("members_at_pin") or {}).get("jcl", 0),
             }
@@ -488,7 +529,10 @@ def below_l4(reports: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def crucibles_component(
-    cics: dict[str, Any], estate: dict[str, Any], levels_plan: dict[str, Any] | None = None
+    cics: dict[str, Any],
+    estate: dict[str, Any],
+    levels_plan: dict[str, Any] | None = None,
+    open_world_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     progs = cics["programs"]
     horrors = estate.get("horrors") or {}
@@ -502,7 +546,10 @@ def crucibles_component(
             "ref": estate.get("pinned_ref"),
             "horrors": len(horrors),
             "pass": sum(1 for v in horrors.values() if v == "PASS"),
-            "levels": estate_levels(levels_plan or {}, estate),
+            "levels": estate_levels(levels_plan or {}, estate, open_world_ladders(open_world_report)),
+            # #11407: the four level apps are development estates for the L1-L4 ladder only. Carried only
+            # when the report states it, as evidence_report.py writes it: absent means nothing is capped.
+            **({"level_cap": cap} if (cap := (open_world_report or {}).get("level_cap")) else {}),
         },
     }
 
@@ -801,6 +848,7 @@ def build(
     job_classes: dict[str, dict[str, Any]] | None = None,
     s2_unprovable: dict[str, dict[str, dict[str, str]]] | None = None,
     s2_assumed: dict[str, dict[str, dict[str, Any]]] | None = None,
+    open_world_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     per, pairs, undated = {}, {}, {}
     for name in sorted(reports):
@@ -865,7 +913,7 @@ def build(
                 "test_estates": det_mutation_component(test_estates or {}, ledger or {}, claims or {})["estates"],
             },
             "capabilities": capability_ledger.build(rules, cics),
-            "crucibles": crucibles_component(cics_crucible, estate_crucible, estate_levels_plan),
+            "crucibles": crucibles_component(cics_crucible, estate_crucible, estate_levels_plan, open_world_report),
         },
         "eras": era_table(pairs),
         "eras_undated": undated,  # estate -> programs: no feature inventory, so not in the era table (never "none")
@@ -904,6 +952,12 @@ def gather() -> dict[str, Any]:
         for n in TEST_ESTATES
         if (f := readiness_report._reports() / n / "report.json").is_file()
     }
+    # #11407: the Open World level apps, published as one report under cics_census.ESTATE_CRUCIBLE_CORPUS. It is
+    # not a burned estate and not a test estate: it is shown per level app, never in either denominator.
+    import cics_census
+
+    ow_file = readiness_report._reports() / cics_census.ESTATE_CRUCIBLE_CORPUS / "report.json"
+    open_world = readiness_report._load(ow_file) if ow_file.is_file() else None
     return build(
         reports,
         inv,
@@ -931,6 +985,7 @@ def gather() -> dict[str, Any]:
         job_class.load(),
         s2_job_proofs.load_unprovable(),
         s2_job_proofs.load_assumed(),
+        open_world,
     )
 
 
@@ -1044,6 +1099,34 @@ def _test_estate_lines(estates: dict[str, dict[str, Any]]) -> list[str]:
     return [*out, ""]
 
 
+def _open_world_lines(cc: dict[str, Any]) -> list[str]:
+    """#11407: the Open World level apps, L1-L4 development estates. Each row is the app's measured ladder; an app
+    whose evidence report is not published yet says so rather than showing its hand-kept translate-only numbers as
+    though they were a ladder."""
+    levels = [lv for lv in (cc.get("levels") or []) if lv.get("ladder") or lv.get("programs")]
+    if not levels:
+        return []
+    cap = (cc.get("level_cap") or {}).get("level")
+    top = LEVELS.index(cap) if cap in LEVELS else len(LEVELS) - 1
+    out = [
+        "Open World level apps of estate-crucible: development estates for the L1-L4 ladder only "
+        + (f"(capped at {cap}: " if cap else "(")
+        + "no det mutation, no L5; owner 2026-12-18, #11407). Written before translator support, so most programs "
+        "still have holes; never in the denominator above.",
+        "",
+        "| Open World level | App | Programs | L0 | L1 | L2 | L3 | L4 | L5 | Whole |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for lv in levels:
+        r = lv.get("ladder")
+        if not r:
+            out.append(f"| {lv['name']} | `{lv['app']}` | {lv['programs']} |" + " not surveyed yet |" * 7)
+            continue
+        cells = " | ".join("n/a" if i > top else str(r["levels"][x]) for i, x in enumerate(LEVELS))
+        out.append(f"| {lv['name']} | `{lv['app']}` | {r['programs']} | {cells} | {r['translated_whole']} |")
+    return [*out, ""]
+
+
 def _det_mutation_lines(dm: dict[str, Any]) -> list[str]:
     def line(name: str, r: dict[str, Any]) -> str:
         raw = f"{r['raw_pct']}% ({r['caught']} of {r['caught'] + r['survived']})" if r["measured"] else "not measured"
@@ -1130,6 +1213,7 @@ def render(rep: dict[str, Any]) -> str:
         "surviving translator mutant accounted for (`definition_of_done.md`).",
         "",
         *_test_estate_lines(lad["test_estates"]),
+        *_open_world_lines(rep["components"]["crucibles"]["estate_crucible"]),
         *_system_ladder_lines(lad["estates"], rep["sources"].get("system", "")),
         *_fresh_lines(rep.get("fresh") or {}, rep["sources"].get("fresh", "")),
         "## L5: what it rests on",

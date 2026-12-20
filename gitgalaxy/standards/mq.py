@@ -47,8 +47,13 @@ MQLONG = frozenset(
         "SelectorCount",
         "IntAttrCount",
         "CharAttrLength",
+        "ReturnCode",
     }
 )
+
+# the RRS syncpoint calls (W11, #11508): z/OS batch only, one fullword return code and no Hconn, so not an MQI call of
+# CALLS above; under CICS they stay a translation hole (RRS is not the CICS syncpoint manager)
+RRS_CALLS: dict[str, tuple[str, ...]] = {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
 
 # the MQI calls not modelled, each refused by name (a translation hole; the oracle has no symbol for them)
 UNMODELLED: dict[str, str] = {

@@ -3227,7 +3227,7 @@
       "ocaml/janestreet_base/bool.mli": 0,
       "ocaml/janestreet_base/bool0.ml": 1,
       "ocaml/janestreet_base/bool0.mli": 0,
-      "ocaml/janestreet_base/buffer.ml": 3,
+      "ocaml/janestreet_base/buffer.ml": 7,
       "ocaml/janestreet_base/buffer.mli": 0,
       "ocaml/janestreet_base/buffer_intf.ml": 1
     },
@@ -3320,11 +3320,11 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 0,
+      "php/wordpress/class-wp-query.php": 1,
       "php/wordpress/formatting.php": 5,
-      "php/wordpress/functions.php": 5,
+      "php/wordpress/functions.php": 7,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 5,
+      "php/wordpress/plugin.php": 7,
       "php/wordpress/wp-login.php": 0,
       "php/wordpress/wp-settings.php": 0
     },
@@ -4705,7 +4705,7 @@
     },
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0,
-      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 1,
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 0,
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 0,
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 0,
@@ -4716,13 +4716,13 @@
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 0,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 0,
       "swift/swift_nio_core/Sources_NIO_Exports.swift": 0,
-      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 1
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0
     },
     "swift/vapor_sources": {
       "swift/vapor_sources/Sources_Vapor_Application.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 0,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 1,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 0,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 0,

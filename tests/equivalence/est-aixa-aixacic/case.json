@@ -1,0 +1,53 @@
+{
+ "kind": "cics",
+ "corpus": "estate-crucible",
+ "program": "AIXACIC",
+ "program_source": "estate/apps/AIXA/cobol/AIXACIC.cbl",
+ "copy_dirs": [],
+ "transid": "AXLK",
+ "clock": "2026/12/18 10:30:15.00",
+ "datasets": {
+  "PROD.AIXA.LOG": {
+   "input": "@case/aixalog.txt"
+  },
+  "PROD.AIXA.SLOTS": {
+   "input": "@case/aixaslt.txt"
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "scenarios": [
+  {
+   "name": "both-found",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "why": "1000: READ AIXALOG RBA 0 reads the first 60-byte record of the audit-log ESDS (NORMAL); 2000: READ AIXASLT RRN 3 reads the third 40-byte slot of the RRDS (NORMAL); neither IF takes its true arm"
+  },
+  {
+   "name": "slot-beyond-last",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "datasets": {
+    "PROD.AIXA.SLOTS": {
+     "input": "@case/aixaslt-short.txt"
+    }
+   },
+   "why": "2000: the slot file holds two records, so RRN 3 is past the last: NOTFND (RESP2 80), RETURN-CODE 4; the log read is NORMAL"
+  },
+  {
+   "name": "log-read-ioerr",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "faults": [
+    {
+     "cmd": "READ",
+     "file": "AIXALOG",
+     "resp": "IOERR",
+     "resp2": 120
+    }
+   ],
+   "why": "1000: a planned IOERR on the READ of AIXALOG (an RBA read of an existing record cannot fail otherwise: an RBA that addresses no record is refused, register X87), so the IF true arm moves 4 to RETURN-CODE; the slot read is NORMAL"
+  }
+ ],
+ "notes": "estate-crucible Alternate Index Archipelago (#11410, AIXA): AIXACIC, transaction AXLK, reads one record of the audit-log ESDS AIXALOG by RBA and one slot of the RRDS AIXASLT by RRN (register X87). The files are defined in jcl/AIXADEF.jcl (NONINDEXED RECORDSIZE(60 60), NUMBERED RECORDSIZE(40 40)). The oracle is GnuCOBOL plus the stub, not z/OS."
+}

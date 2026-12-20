@@ -427,8 +427,10 @@ id = "CALL-SOL-025"
 kind = "call"
 title = "struct constructor is no function call"
 shape = "call:type-named+in-function"
-status = "supported"
+status = "gap"
+issue = 11125  # struct is now a class_start symbol (#11125), so the engine draws an edge to it
 expect = []
+observed = ["contracts/Main.sol:go -> contracts/Main.sol:Point"]
 [case.files]
 "contracts/Main.sol" = "contract Main {\n    struct Point { uint x; }\n\n    function go() public {\n        Point(1);\n    }\n}\n"
 

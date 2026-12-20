@@ -77,6 +77,11 @@ makefile (`makefile-class-start-no-entity-declaration`), shell
 0 and the count is n/a (#2795), not red. (yacc's `%union` question is the open
 `yacc-union-class-start-gap`.)
 
+**C5 · A declaration, once.** The hit is the declaration of the type, not the block that implements an already declared
+type and not a forward declaration. ABAP `CLASS x IMPLEMENTATION` and `CLASS x DEFINITION DEFERRED|LOAD` /
+`INTERFACE x LOAD` do not count (#11125, `docs/family_oracle_readings.md`). Swift `extension` is the same shape and does not count (#11122);
+Objective-C `@implementation` is the same shape (open PR #11564).
+
 ## The audit (corpus values, no rule change)
 
 `rule_probe.py class_start all`, unchanged before/after. rosetta = hits across

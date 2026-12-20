@@ -107,9 +107,14 @@ G_BROWSE_FIRST, G_BROWSE_NEXT, G_UNDER_CURSOR = 16, 32, 256
 P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID, P_NEW_CORREL_ID = 2, 4, 32, 16384, 64, 128
 
 
-def q(name: str, *msgs: str, priority: int = 0, persistence: int = 0, **_) -> tuple[str, dict]:
-    return name, {"priority": priority, "persistence": persistence,
-                  "messages": [{"data": m, "format": "MQSTR"} for m in msgs]}  # fmt: skip
+def q(
+    name: str, *msgs: str, priority: int = 0, persistence: int = 0, max_depth: int | None = None, **_
+) -> tuple[str, dict]:
+    attrs: dict = {"priority": priority, "persistence": persistence,
+                   "messages": [{"data": m, "format": "MQSTR"} for m in msgs]}  # fmt: skip
+    if max_depth is not None:
+        attrs["max_depth"] = max_depth
+    return name, attrs
 
 
 def state(*queues: tuple[str, dict], mode: str | None = None) -> dict:
@@ -224,6 +229,25 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (INQ(2, [2016], 0, 10), "1/2008"),  # MQRC_CHAR_ATTRS_TOO_SHORT
             (INQ(2, [999], 1, 0), REFUSED),  # unmodelled selector
         ],
+    ),
+    (
+        "inquire-max-q-depth",  # W13 (#11412): MQIA_MAX_Q_DEPTH (15) answers the case's stated max_depth, beside the depth
+        state(q("A", "m1", "m2", max_depth=7)),
+        [
+            (OPEN("A", INQUIRE), "0/0"),
+            (INQ(1, [3, 15], 2, 0), "0/0"),
+            (INQ(1, [15, 3], 1, 0), "1/2022"),  # MQRC_INT_ATTR_COUNT_TOO_SMALL: one slot for two integer selectors
+        ],
+    ),
+    (
+        "inquire-max-q-depth-unstated-refused",  # no source gives MAXDEPTH's installation default: refused by name
+        state(q("A", "m1")),
+        [(OPEN("A", INQUIRE), "0/0"), (INQ(1, [15], 1, 0), REFUSED)],
+    ),
+    (
+        "inquire-max-q-depth-below-depth-refused",  # MQPUT does not enforce MAXDEPTH (Q_FULL not modelled): no answer
+        state(q("A", "m1", "m2", max_depth=1)),
+        [(OPEN("A", INQUIRE), "0/0"), (INQ(1, [15], 1, 0), REFUSED)],
     ),
     ("open-remote-qmgr-refused", state(q("A")), [(OPEN("A", OUTPUT, qmgr="OTHER"), REFUSED)]),
     ("open-not-a-queue-refused", state(q("A")), [(OPEN("A", OUTPUT, objtype=5), REFUSED)]),
@@ -1208,27 +1232,34 @@ def test_a_cics_mqopen_is_a_runtime_call_with_every_item_by_reference():
     ]
 
 
+def _batch_call(mq, g, prog, args, ind):
+    """A batch call's lines without its RETURN-CODE 0 store (W11, #11412), which is asserted here."""
+    *lines, store = mq.call(g, prog, args, ind)
+    assert store == f"{ind}Cobol.store(f_RETURN-CODE, BigDecimal.ZERO, false, CS);"
+    return lines
+
+
 def test_batch_mq_calls_route_to_batch_mq_runtime():
     """W11: a batch program (no CICS) translates all modelled MQI calls onto cobolrt.mq.BatchMq without CicsTask."""
     from gitgalaxy.tools.cobol_to_java.det import mq
 
     g, _ = _gen(False)
-    assert mq.call(g, "MQCONN", _args("OD", "HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQCONN", _args("OD", "HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqconn(f_OD, f_HC, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQCONNX", _args("OD", "OD", "HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQCONNX", _args("OD", "OD", "HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqconnx(f_OD, f_OD, f_HC, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQOPEN", _args("HC", "OD", "OPT", "HO", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQOPEN", _args("HC", "OD", "OPT", "HO", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqopen(f_HC, f_OD, f_OPT, f_HO, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQCMIT", _args("HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQCMIT", _args("HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqcmit(f_HC, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQBACK", _args("HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQBACK", _args("HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqback(f_HC, f_CC, f_RC);"
     ]
-    assert mq.call(g, "MQDISC", _args("HC", "CC", "RC"), "  ") == [
+    assert _batch_call(mq, g, "MQDISC", _args("HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqdisc(f_HC, f_CC, f_RC);"
     ]
 

@@ -983,7 +983,6 @@ class EngineFile:
 _PLAIN_VALUE = re.compile("[A-Z0-9@#$." + "-]*|" + r"\+[0-9]{1,3}")  # `+n`: a GDG generation
 _PARM_VALUE = re.compile("[^&'(), ]*")
 _QUALIFIER = "[A-Z@#$]" + "[A-Z0-9@#$-]{0,7}"
-_DSNAME = re.compile(rf"(?=[^(]{{1,44}}(?:\(|$)){_QUALIFIER}(?:\.{_QUALIFIER})*(?:\([A-Z0-9@#$+-]{{1,8}}\))?")
 # a name a symbol formed: IBM's own nested-symbols example (JCL Reference, Table 13) binds `X&A..&B..&C` to X.456.789, so
 # a qualifier AFTER the first may start with a digit when its symbol gave it; the first still starts with a letter
 _BOUND_QUALIFIER = "[A-Z0-9@#$-]{1,8}"

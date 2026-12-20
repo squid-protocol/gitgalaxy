@@ -112,7 +112,8 @@ def test_a_name_containing_display_is_no_sysout() -> None:
 
 
 def test_a_program_with_no_effects_has_empty_lists() -> None:
-    assert K.source_effects("       PROCEDURE DIVISION.\n           CONTINUE.\n") == []
+    assert [e["kind"] for e in K.source_effects("       PROCEDURE DIVISION.\n           CONTINUE.\n")] == ["end"]
+    assert K.source_effects("       WORKING-STORAGE SECTION.\n       01 A PIC X.\n") == []
     c = K.build_contract("Demo", "class Demo {}", "", "x.cbl")
     assert c["entry_points"] == [] and c["effects"] == [] and c["records"] == []
     assert "- none" in K.render_markdown(c)
@@ -654,7 +655,7 @@ def test_nested_replacing_and_twice(tmp_path: Path) -> None:
         "INNER.cpy": "           DISPLAY 'INNER'.\n",
     }
     effects = _expanded(tmp_path, program, members)
-    assert _where(effects) == [("sysout", "INNER.cpy", 1), ("cics", "OUTER.cpy", 2)] * 2
+    assert _where(effects) == [("sysout", "INNER.cpy", 1), ("cics", "OUTER.cpy", 2)] * 2 + [("end", "OUTER.cpy", 2)]
     assert [e["options"]["QUEUE"] for e in effects if e["kind"] == "cics"] == ["'ONE'", "'TWO'"]
 
 
@@ -670,7 +671,8 @@ def test_file_control_from_a_copybook(tmp_path: Path) -> None:
            CONTINUE.
 """
     member = "           SELECT IN-FILE ASSIGN TO INFILE\n               ORGANIZATION IS INDEXED.\n"
-    (effect,) = _expanded(tmp_path, program, {"SELECTS.cpy": member})
+    effect, tail = _expanded(tmp_path, program, {"SELECTS.cpy": member})
+    assert tail["kind"] == "end" and tail["implicit"]
     assert (effect["select"], effect["organization"], effect["copybook"], effect["line"]) == (
         "IN-FILE",
         "INDEXED",
@@ -900,7 +902,7 @@ def test_accept_cancel_and_clock_words_that_are_no_statement() -> None:
         "           EXEC CICS HANDLE ABEND CANCEL END-EXEC.\n"
         "           EXEC CICS CANCEL REQID('R') END-EXEC.\n"
     )
-    assert [e["kind"] for e in K.source_effects(src)] == ["sysout", "cics", "cics"]
+    assert [e["kind"] for e in K.source_effects(src)] == ["sysout", "cics", "cics", "end"]
     asm = "         ACCEPT WS-A\n         CANCEL SUBPGM\n         MVC   A,FUNCTION CURRENT-DATE\n"
     assert K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"] == []
 
@@ -923,6 +925,7 @@ def test_input_effects_from_a_member_keep_order_and_render(tmp_path: Path) -> No
         ("cancel", "PROCS.cpy", 1),
         ("accept", "PROCS.cpy", 2),
         ("clock", None, 9),
+        ("end", None, 9),
     ]
     md = K.render_markdown({**K.build_contract("Demo", JAVA, "", "x.cbl"), "effects": effects})
     assert "- line 7: input `ACCEPT WS-A FROM SYSIN`" in md
@@ -950,7 +953,11 @@ BATCH_VERBS = ("open", "close", "read", "write", "rewrite", "delete", "start", "
 
 def _verbs(body: str) -> list[dict]:
     src = "       PROCEDURE DIVISION.\n" + "".join(f"           {line}\n" for line in body.split("\n"))
-    return [{k: v for k, v in e.items() if k != "line"} for e in K.source_effects(src) if e["kind"] in BATCH_VERBS]
+    return [
+        {k: v for k, v in e.items() if k != "line"}
+        for e in K.source_effects(src)
+        if e["kind"] in BATCH_VERBS and not e.get("implicit")
+    ]
 
 
 @pytest.mark.parametrize(
@@ -970,29 +977,56 @@ def _verbs(body: str) -> list[dict]:
         ("READ IN-A.", [{"kind": "read", "file": "IN-A"}]),
         (
             "READ IN-A NEXT RECORD INTO WS-REC (1:8) AT END CONTINUE END-READ.",
-            [{"kind": "read", "file": "IN-A", "direction": "NEXT", "into": "WS-REC(1:8)"}],
+            [{"kind": "read", "file": "IN-A", "direction": "NEXT", "into": "WS-REC(1:8)", "conditions": ["AT END"]}],
         ),
         (
             "READ MAST INTO WS-REC KEY IS K-ID OF MAST-REC\n    INVALID KEY CONTINUE END-READ.",
-            [{"kind": "read", "file": "MAST", "into": "WS-REC", "key": "K-ID OF MAST-REC"}],
+            [
+                {
+                    "kind": "read",
+                    "file": "MAST",
+                    "into": "WS-REC",
+                    "key": "K-ID OF MAST-REC",
+                    "conditions": ["INVALID KEY"],
+                }
+            ],
         ),
-        ("READ IN-A END CONTINUE END-READ.", [{"kind": "read", "file": "IN-A"}]),
+        ("READ IN-A END CONTINUE END-READ.", [{"kind": "read", "file": "IN-A", "conditions": ["AT END"]}]),
         ("WRITE OUT-REC.", [{"kind": "write", "record": "OUT-REC"}]),
         (
             "WRITE PRT-REC FROM WS-LINE AFTER ADVANCING 2 LINES\n    AT END-OF-PAGE CONTINUE END-WRITE.",
-            [{"kind": "write", "record": "PRT-REC", "from": "WS-LINE", "advancing": "AFTER ADVANCING 2 LINES"}],
+            [
+                {
+                    "kind": "write",
+                    "record": "PRT-REC",
+                    "from": "WS-LINE",
+                    "advancing": "AFTER ADVANCING 2 LINES",
+                    "conditions": ["AT END-OF-PAGE"],
+                }
+            ],
         ),
         ("REWRITE MAST-REC FROM WS-REC.", [{"kind": "rewrite", "record": "MAST-REC", "from": "WS-REC"}]),
-        ("DELETE MAST RECORD INVALID KEY CONTINUE END-DELETE.", [{"kind": "delete", "file": "MAST"}]),
         (
-            "START MAST KEY IS NOT LESS THAN K-ID INVALID KEY CONTINUE END-START.",
-            [{"kind": "start", "file": "MAST", "relation": "NOT LESS THAN", "key": "K-ID"}],
+            "DELETE MAST RECORD INVALID KEY CONTINUE END-DELETE.",
+            [{"kind": "delete", "file": "MAST", "conditions": ["INVALID KEY"]}],
+        ),
+        (
+            "START MAST KEY IS NOT LESS THAN K-ID\n    INVALID KEY CONTINUE END-START.",
+            [
+                {
+                    "kind": "start",
+                    "file": "MAST",
+                    "relation": "NOT LESS THAN",
+                    "key": "K-ID",
+                    "conditions": ["INVALID KEY"],
+                }
+            ],
         ),
         ("START MAST KEY >= K-ID.", [{"kind": "start", "file": "MAST", "relation": ">=", "key": "K-ID"}]),
         ("RELEASE S-REC FROM IN-REC.", [{"kind": "release", "record": "S-REC", "from": "IN-REC"}]),
         (
             "RETURN SORT-F INTO WS-REC AT END CONTINUE END-RETURN.",
-            [{"kind": "return", "file": "SORT-F", "into": "WS-REC"}],
+            [{"kind": "return", "file": "SORT-F", "into": "WS-REC", "conditions": ["AT END"]}],
         ),
         ("GOBACK.", [{"kind": "end", "verb": "GOBACK"}]),
         ("STOP RUN RETURNING WS-RC.", [{"kind": "end", "verb": "STOP RUN", "returning": "WS-RC"}]),
@@ -1109,6 +1143,7 @@ def test_pinned_carddemo_batch_program_is_listed_exactly() -> None:
         ("read", 93, "CARDFILE-FILE"),
         ("open", 120, "CARDFILE-FILE"),
         ("close", 138, "CARDFILE-FILE"),
+        ("end", 174, None),
     ]
 
 
@@ -1145,7 +1180,135 @@ def test_class_sweep_every_carddemo_batch_verb_the_translator_parses_is_listed()
                 want[st.kind.lower()] += 1
             elif st.kind == "GOBACK" or (st.kind in ("STOP", "EXIT") and re.search("RUN|PROGRAM", st.text.upper())):
                 want["end"] += 1
-        got = Counter(e["kind"] for e in K.source_effects(text) if e["kind"] in listed)
+        got = Counter(e["kind"] for e in K.source_effects(text) if e["kind"] in listed and not e.get("implicit"))
         assert got == want, path.name
+        checked += 1
+    assert checked >= 15
+
+
+@pytest.mark.parametrize(
+    "body, conditions",
+    [
+        ("READ A AT END CONTINUE NOT AT END CONTINUE END-READ.", ["AT END", "NOT AT END"]),
+        ("READ A NEXT RECORD END CONTINUE NOT END CONTINUE.", ["AT END", "NOT AT END"]),
+        ("READ A INVALID CONTINUE NOT INVALID KEY CONTINUE END-READ.", ["INVALID KEY", "NOT INVALID KEY"]),
+        ("WRITE R AFTER 1 EOP CONTINUE NOT AT EOP CONTINUE END-WRITE.", ["AT END-OF-PAGE", "NOT AT END-OF-PAGE"]),
+        ("REWRITE R INVALID KEY CONTINUE.", ["INVALID KEY"]),
+        (
+            "READ A\n  AT END\n    READ B AT END CONTINUE END-READ\n  NOT AT END CONTINUE\nEND-READ.",
+            ["AT END", "NOT AT END"],
+        ),
+        ("READ A AT END IF X = 1 PERFORM P END-IF NOT AT END CONTINUE END-READ.", ["AT END", "NOT AT END"]),
+        ("READ A\nMOVE 1 TO X.", []),
+        ("READ A END-READ\nIF X NOT = 1 CONTINUE END-IF.", []),
+        ("READ A INTO W\nPERFORM P1 UNTIL EOF.\nREAD B AT END CONTINUE.", []),
+        ("IF Y READ A ELSE READ B AT END CONTINUE END-IF.", []),
+    ],
+)
+def test_file_verb_condition_phrases(body: str, conditions: list) -> None:
+    first = _verbs(body)[0]
+    assert first.get("conditions", []) == conditions
+
+
+def test_a_nested_statements_phrases_are_its_own() -> None:
+    nested = _verbs("READ A AT END READ B AT END CONTINUE END-READ END-READ.")
+    assert [(e["file"], e["conditions"]) for e in nested] == [("A", ["AT END"]), ("B", ["AT END"])]
+    unterminated = _verbs("READ A AT END READ B NOT AT END CONTINUE END-READ.")
+    assert [(e["file"], e["conditions"]) for e in unterminated] == [("A", ["AT END"]), ("B", ["NOT AT END"])]
+
+
+def test_phrases_of_a_period_scoped_statement_stop_at_the_period() -> None:
+    effects = _verbs("READ A AT END CONTINUE.\nREAD B.")
+    assert [e.get("conditions") for e in effects] == [["AT END"], None]
+
+
+@pytest.mark.parametrize(
+    "select, status",
+    [
+        ("SELECT F ASSIGN TO D FILE STATUS IS ST.", ["ST"]),
+        ("SELECT F ASSIGN TO D FILE STATUS ST.", ["ST"]),
+        ("SELECT F ASSIGN TO D ORGANIZATION IS INDEXED\n  RECORD KEY IS K FILE STATUS IS ST VS.", ["ST", "VS"]),
+        ("SELECT F ASSIGN TO D FILE STATUS IS ST ACCESS MODE IS DYNAMIC.", ["ST"]),
+        ("SELECT F ASSIGN TO D\n  FILE STATUS IS ST\n  .\nSELECT G ASSIGN TO E.", ["ST"]),
+        ("SELECT F ASSIGN TO D.\nSELECT G ASSIGN TO E FILE STATUS IS ST.", None),
+    ],
+)
+def test_select_lists_its_file_status_items(select: str, status: list | None) -> None:
+    src = "       FILE-CONTROL.\n" + "".join(f"           {x}\n" for x in select.split("\n"))
+    first = [e for e in K.source_effects(src) if e["kind"] == "file"][0]
+    assert first.get("file_status") == status
+
+
+def test_conditions_and_status_render_and_are_deterministic() -> None:
+    src = (
+        "       FILE-CONTROL.\n           SELECT F ASSIGN TO D FILE STATUS IS ST.\n"
+        "       PROCEDURE DIVISION.\n           READ F AT END CONTINUE NOT AT END CONTINUE END-READ.\n"
+    )
+    effects = K.source_effects(src)
+    assert effects == K.source_effects(src)
+    lines = [K._effect_line(e) for e in effects]
+    assert "FILE STATUS `ST`" in lines[0]
+    assert lines[1].endswith("READ `F` (handles AT END, NOT AT END)")
+
+
+def test_every_carddemo_condition_phrase_in_source_is_listed() -> None:
+    """Program by program: the phrases the contract lists are the AT END / INVALID KEY headers the source spells."""
+    checked = 0
+    for path in sorted(_corpus(CARDDEMO).rglob("*.[cC][bB][lL]")):
+        text = read_source(path).text
+        if re.search(r"(?<![A-Z0-9-])SEARCH(?![A-Z0-9-])", text.upper()):
+            continue  # a table SEARCH's AT END is no file phrase
+        listed = sum(len(e.get("conditions", [])) for e in K.source_effects(text))
+        spelled = len(re.findall(r"(?<![A-Z0-9-])(?:AT\s+END|INVALID\s+KEY)(?![A-Z0-9-])", text.upper()))
+        assert listed == spelled, path.name
+        checked += listed
+    assert checked > 0
+
+
+def _implicit(src: str) -> list[dict]:
+    return [e for e in K.source_effects(src) if e.get("implicit")]
+
+
+@pytest.mark.parametrize(
+    ("last", "implicit"),
+    [
+        ("DISPLAY 'DONE'.", True),
+        ("PERFORM 100-X.", True),
+        ("CONTINUE.", True),
+        ("GOBACK.", False),
+        ("STOP RUN.", False),
+        ("EXIT PROGRAM.", False),
+        ("EXEC CICS RETURN END-EXEC.", False),
+        ("EXEC CICS XCTL PROGRAM('P') END-EXEC.", False),
+        ("EXEC CICS ABEND ABCODE('A') END-EXEC.", False),
+        ("EXEC CICS SEND TEXT FROM(A) END-EXEC.", True),
+    ],
+)
+def test_implicit_end_only_when_control_can_fall_off_the_end(last: str, implicit: bool) -> None:
+    src = f"       PROCEDURE DIVISION.\n           DISPLAY 'A'.\n           {last}\n"
+    got = _implicit(src)
+    assert bool(got) is implicit
+    if implicit:
+        (e,) = got
+        assert e["kind"] == "end" and e["verb"] == "END OF PROCEDURE DIVISION" and e["line"] == 3
+
+
+def test_implicit_end_none_without_a_procedure_division_and_renders() -> None:
+    assert _implicit("       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 A PIC X.\n") == []
+    src = "       PROCEDURE DIVISION.\n           DISPLAY 'A'.\n"
+    c = K.build_contract("Demo", "class Demo {}", src, "x.cbl")
+    assert "control falls off the end of the PROCEDURE DIVISION" in K.render_markdown(c)
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", "class Demo {}", src, "x.cbl"))
+
+
+def test_class_sweep_every_carddemo_program_end_is_listed_once() -> None:
+    """Each program lists one program-end effect at its last statement unless that statement already ends the run."""
+    checked = 0
+    for path in sorted(_corpus(CARDDEMO).rglob("*.[cC][bB][lL]")):
+        text = read_source(path).text
+        ends = [e for e in K.source_effects(text) if e["kind"] == "end"]
+        assert len([e for e in ends if e.get("implicit")]) <= 1, path.name
+        if "EXEC CICS" not in text:
+            assert ends, path.name  # a batch program ends by an explicit verb or by falling off its end
         checked += 1
     assert checked >= 15

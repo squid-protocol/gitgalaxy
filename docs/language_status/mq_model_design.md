@@ -153,3 +153,42 @@ settable ("No other attributes can be set using this call"), and names no reason
 leave MQSASET on an outcome nothing states, so MQSET stays refused (rule 8) until the owner rules on the outcome or a source states it.
 `test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_stays_refused` pins this. MQSASET has no case; the other
 MQSET callers (MQSAPRP, MQSAPMH) are not in the core four.
+
+**Put-family cases (#11412).** MQSABKO (MQPUT under syncpoint, then MQBACK) and MQSADYN (the five MQI verb names held in data items, so
+every call is a dynamic `CALL`) run on the batch model and the MQSA overlays with no model change: each case proves on 4 runs at L4 (MQSABKO 1/1 paragraphs, 6/6
+branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS, not modelled), MQSADLQ needs an MQDLH overlay, MQSACNX an MQCNO
+overlay, and MQSASET waits on the ruling above.
+
+**MQSAINQ (#11412).** It inquires `MQIA_CURRENT_Q_DEPTH` (3) and `MQIA_MAX_Q_DEPTH` (15). The model answered the first and refused the
+second; it now answers the second from a per-queue `max_depth` the case states (`Q <name> <prio> <pers> <maxdepth>` in mq.cfg, both twins),
+and still refuses it on a queue that states none (no source gives an installation's MAXDEPTH) or whose stated max is below its current
+depth. `MQPUT` does not enforce MAXDEPTH (`MQRC_Q_FULL` is not modelled). The case proves on 5 runs at L4 (1/1 paragraphs, 6/6 branches).
+
+**MQSATMC: a raw LINKAGE image (#11412).** A trigger monitor starts MQSATMC with the 732-byte MQTMC2 as its one parameter, with no halfword
+length; a PARM is at most 100 bytes and is length-prefixed, so the case's `parm` cannot be it. A `parm` written `hex:<hex>` is now the
+LINKAGE record itself: the COBOL driver passes the bytes as they are (`equivalence.raw_linkage_lines`), and the det port copies them to the
+record (`program.py`, `_RAW_LINKAGE_PROGRAMS`) for the programs listed there (MQSATMC); every other program is written as a PARM as before, so no existing
+port moves (a size test alone moved 45 CBSA / CardDemo ports, so the list is opt-in). The model never reads an MQTMC2: the image is data (queue and queue-manager names), so no model change. The `MQSTMC2` overlay is the
+estate's names over IBM's MQTMC2 version 2 layout. That a z/OS trigger monitor passes the structure in this form is the IBM-documented shape
+and is ASSUMED, not calibrated. Left on this path: MQSACB2 / MQSACB3 are entered by MQCB with several USING records, which a single raw image
+does not give them.
+
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-20).** Eleven of the estate's 21 programs have a case at L4. The
+other ten each stop on a named refusal; `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes.
+
+| Program | What stops it | Needs |
+|---|---|---|
+| MQSACBF, MQSACBK | MQCB, MQCTL (and, for CBF, `SET ... TO ENTRY 'MQSACB3'`, refused by class since #11509: MQSACB3 is a program of its own file and the pointer is a callback-descriptor member for the queue manager, not an LE handler; no burned program calls through such a pointer): asynchronous consumption (section 3) | a model, or refused by design |
+| MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
+| MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
+| MQSARRS | `SRRCMIT` / `SRRBACK`: RRS, not modelled (register W11) | a model |
+| MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |
+| MQSASET | selector 6 is not settable (above) | owner ruling o552 |
+
+`test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these
+verbs, so building a model for them is frontier work (policy rule 8: no model on assumptions alone).
+
+**The core four (#11412, checklist c8d2ce27, 2026-12-20).** MQSAGET (4 fault runs), MQSAPUT (4) and MQSAINQ (4) hold batch-model cases at L4
+(#11504, #11511, #11535); `test_the_core_mqsa_programs_hold_a_batch_mq_case_with_stated_fault_runs` pins each case's overlay-only copy_dirs,
+batch mode and stated fault runs. MQSASET is the fourth: no case, because no outcome for selector 6 is stated (owner ruling o552). Evidence
+levels are read from the evidence report, never from this page.

@@ -1,0 +1,27 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAKS2",
+ "program_source": "estate/apps/AIXA/cobol/AIXAKS2.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "KS2030",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "CUSKSD": {
+   "input": "@case/seed.txt",
+   "organization": "indexed",
+   "reclen": 40,
+   "keys": [
+    {"offset": 0, "length": 8},
+    {"offset": 8, "length": 9},
+    {"offset": 17, "length": 20, "duplicates": true}
+   ],
+   "entity": "CusRec",
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAKS2.cbl",
+   "record": "CUS-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAKS2 as AIXARU2 step KS2030 runs it (EXEC PGM=AIXAKS2, CUSKSD is PROD.AIXA.CUST, DISP=OLD). The cluster starts empty. Three WRITEs: the first adds a record, the second adds one with a new tax id and the same name (status 02, a duplicate on an alternate key WITH DUPLICATES), the third repeats the first tax id (status 22, a duplicate on a unique alternate key; IBM Enterprise COBOL for z/OS 6.4 Language Reference, WRITE statement, INVALID KEY / file status 02 and 22). The probe READs by tax id. The oracle is GnuCOBOL, not z/OS."
+}

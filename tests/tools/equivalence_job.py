@@ -28,7 +28,9 @@ datasets; not modelled in the job). A step that abended feeds nothing (the job s
 `@corpus/` names a file in the step's corpus (CardDemo's shipped data) instead of one beside the job case.
 A job may declare `"ibm_stops": {"step": case, "reason": "ICE043A"}` (#8884, CREASTMT): that lowered DFSORT step writes
 fewer bytes than a later step's DD LRECL, so IBM ends the step (ICE043A reason 9, SC23-6879) and COND=(0,NE) bypasses the
-rest. The harness proves the steps up to it, reports the later ones as not reached, and refuses the declaration when no
+rest. Its `"cond_jcl": {"deck": "@corpus/..", "step": NAME}` (#11323, S3 batch 3) has the harness read that JCL and refuse the
+stop unless every later step carries `COND=(0,NE)` (any other COND, a missing one or a JCL `IF` is refused by name).
+The harness proves the steps up to it, reports the later ones as not reached, and refuses the declaration when no
 later step reads such a short DFSORT output. The job is proven for the steps IBM runs, nothing more. The stop ends the JCL
 job that step belongs to (its `job` key, #8885), not the case: a step of a later job runs, and is refused when it reads a step
 the stop never reached.
@@ -628,6 +630,206 @@ def _as_declared(
     ]
 
 
+def _corpus_file(corpus: Path, dsn: str) -> str | None:
+    """`@corpus/<path>` of the one corpus file named for the data set `dsn` (the shipped copy of a sequential data set),
+    None when the corpus ships none. Two files of one name are refused: which one the JCL means is not stated."""
+    found = sorted(p for p in corpus.rglob(dsn) if p.is_file() and ".git" not in p.relative_to(corpus).parts)
+    if len(found) > 1:
+        raise Unsupported(f"the JCL names {dsn} and the corpus ships {len(found)} files of that name")
+    return f"{CORPUS_PREFIX}{found[0].relative_to(corpus).as_posix()}" if found else None
+
+
+def read_dd_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
+    """S3 batch 1 (#11323): the job with each IDCAMS step's DD-to-dataset wiring read from its `@corpus/` JCL deck, so a
+    case states only what the JCL does not (a record length, a key). A step is read when it leaves a cluster DD's data
+    set out. A cluster DD (`keys` or `organization`, no
+    `cluster`) is the data set the JCL names for that DD; a sequential DD the case neither feeds, makes up nor reads
+    from a generation is the corpus file named for the data set the JCL names, when the corpus ships one. What a case
+    states itself is kept and still checked against the JCL (`_check_wiring`). A JCL form the readers refuse
+    (`jcl_idcams_steps`, `jcl_utility_steps`) is refused by name here, as it is when the step runs."""
+    steps = []
+    for step in job.get("steps", []):
+        spec = step.get("idcams")
+        if not (isinstance(spec, dict) and str(spec.get("deck", "")).startswith(CORPUS_PREFIX)
+                and isinstance(spec.get("dds"), dict) and corpus is not None):  # fmt: skip
+            steps.append(step)
+            continue
+        if not any(
+            "path" not in d and "cluster" not in d and ("keys" in d or "organization" in d)
+            for d in spec["dds"].values()
+        ):  # a step that states its own clusters reads no wiring
+            steps.append(step)
+            continue
+        if spec.get("generations") or "submits" in step:  # their JCL has IEBGENER / INTRDR forms, read by the step run
+            steps.append(step)
+            continue
+        src = corpus / spec["deck"][len(CORPUS_PREFIX) :]
+        if not src.is_file():
+            raise Unsupported(f"step {step['case']}: no corpus JCL {spec['deck']}")
+        try:
+            left, _, _, rest = jcl_utility_steps(src.read_text(encoding="latin-1"))
+            step_ids: list[str] = []
+            jcl = _as_declared(jcl_idcams_steps(rest, None, step_ids), step_ids, spec["dds"])
+        except Unsupported as e:
+            raise Unsupported(f"step {step['case']}: {e}") from e
+        wired = {dd: dsn for _, dds in jcl for dd, dsn in dds.items() if dsn}
+        dds, inputs = {}, dict(step.get("inputs", {}))
+        for dd, d in spec["dds"].items():
+            if "path" not in d and "cluster" not in d and ("keys" in d or "organization" in d):
+                if dd not in wired:
+                    raise Unsupported(f"step {step['case']}: DD {dd} names no data set in the JCL")
+                d = {"cluster": wired[dd], **d}
+            elif (dd in wired and "path" not in d and "cluster" not in d and "keys" not in d and dd not in inputs
+                    and not any(dd in step.get(k, {}) for k in ("feeds", "made_up", "gdg_in", "gdg_out"))
+                    and wired[dd] not in left  # a data set an earlier utility step leaves is that step's, not the shipped file
+                    and (file := _corpus_file(corpus, wired[dd]))):  # fmt: skip
+                inputs[dd] = file
+            dds[dd] = d
+        steps.append({**step, "idcams": {**spec, "dds": dds}, **({"inputs": inputs} if inputs else {})})
+    return {**job, "steps": steps}
+
+
+_GDG_DSN = re.compile(r"^(?P<base>[A-Z0-9@#$.\-]+)\((?P<gen>0|[+-][0-9]+)\)$", re.I)
+_DEFINE_GDG = re.compile(r"DEFINE\s+GENERATIONDATAGROUP\b", re.I)
+
+
+def _gdg_limits(deck: str, bases: list[str]) -> dict[str, int]:
+    """LIMIT(n) of each base in `bases`, from the `DEFINE GENERATIONDATAGROUP` statements of an IDCAMS job's text (#11323).
+    A base the deck defines twice or not at all is refused by name. SCRATCH / NOSCRATCH / EMPTY are not read: the model
+    refuses the roll-off they decide (`equivalence_gdg`), so a run that reaches it stops by name."""
+    chunks = _DEFINE_GDG.split(re.sub(r"-[ \t]*\n", " ", deck.replace("\r\n", "\n")))[1:]
+    limits: dict[str, int] = {}
+    for base in bases:
+        named = [c for c in chunks if re.search(rf"\bNAME\(\s*{re.escape(base)}\s*\)", c, re.I)]
+        found = [int(m[1]) for c in named if (m := re.search(r"\bLIMIT\(\s*(\d+)\s*\)", c, re.I))]
+        if len(named) != 1 or len(found) != 1:
+            raise Unsupported(
+                f"GDG {base}: the JCL defines it {len(named)} times with {len(found)} LIMIT, one is needed"
+            )
+        limits[base] = found[0]
+    return limits
+
+
+def _jcl_step_dds(text: str, step: str) -> dict[str, tuple[str, str]]:
+    """{DD: (DSN, DISP status)} of the DDs naming a data set in the named EXEC step of a JCL job; a PROC step's override
+    DD (`PRC001.FILEOUT`) is under its DD name. Refused: no such step, a repeated DD."""
+    out: dict[str, tuple[str, str]] = {}
+    seen = False
+    for _, name, op, operands in job_flow._statements(text.replace("\r\n", "\n")):
+        if op == "EXEC":
+            if seen:
+                break
+            seen = name == step
+        elif op == "DD" and seen and name and (dsn := re.search(r"\bDSN(?:AME)?=([^,\s]+)", operands)):
+            if _dd_name(name) in out:
+                raise Unsupported(f"JCL step {step}: DD {_dd_name(name)} is repeated")
+            disp = next((v for k, v in job_flow._split(operands) if k == "DISP"), None)
+            out[_dd_name(name)] = (dsn[1], job_flow._disp(disp) or "NEW")
+    if not seen and not out:
+        raise Unsupported(f"the JCL has no step {step}")
+    return out
+
+
+def read_gdg_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
+    """S3 batch 2 (#11323): the generation wiring a case leaves to its JCL. A step with `"gdg_jcl": {"deck": "@corpus/..",
+    "step": "STEP"}` gets `gdg_in` / `gdg_out` from the DDs of that JCL step naming `BASE(0)`, `BASE(-n)` or `BASE(+n)`: a DD
+    allocated NEW writes the base (`gdg_out`, the model takes only `(+1)`), any other disposition reads it (`gdg_in`). What the
+    case states itself is kept and must agree. A `gdgs` entry whose `limit` is `"@corpus/<deck>"` takes the LIMIT of its
+    `DEFINE GENERATIONDATAGROUP` in that deck. A JCL form the readers refuse is refused by name here."""
+
+    def _text(ref: Any, what: str) -> str:
+        if not (isinstance(ref, str) and ref.startswith(CORPUS_PREFIX)) or corpus is None:
+            raise Unsupported(f"{what}: needs an `@corpus/` JCL and the corpus clone")
+        src = corpus / ref[len(CORPUS_PREFIX) :]
+        if not src.is_file():
+            raise Unsupported(f"{what}: no corpus JCL {ref}")
+        return src.read_text(encoding="latin-1")
+
+    gdgs = {}
+    for base, spec in (job.get("gdgs") or {}).items():
+        if isinstance(spec, dict) and isinstance(spec.get("limit"), str) and spec["limit"].startswith(CORPUS_PREFIX):
+            spec = {**spec, "limit": _gdg_limits(_text(spec["limit"], f"GDG {base}"), [base])[base]}
+        gdgs[base] = spec
+    steps = []
+    for step in job.get("steps", []):
+        ref = step.get("gdg_jcl")
+        if ref is None:
+            steps.append(step)
+            continue
+        if not (isinstance(ref, dict) and set(ref) == {"deck", "step"}):
+            raise Unsupported(f"step {step['case']}: gdg_jcl is {{'deck': '@corpus/..', 'step': NAME}}, not {ref!r}")
+        read: dict[str, dict[str, Any]] = {"gdg_in": {}, "gdg_out": {}}
+        for dd, (dsn, status) in _jcl_step_dds(_text(ref["deck"], f"step {step['case']}"), ref["step"]).items():
+            if not (m := _GDG_DSN.match(dsn)):
+                continue
+            if status == "NEW":
+                if m["gen"] != "+1":
+                    raise Unsupported(f"step {step['case']}: DD {dd} creates {dsn}; only (+1) is modelled")
+                read["gdg_out"][dd] = m["base"].upper()
+            else:
+                read["gdg_in"][dd] = {"base": m["base"].upper(), "gen": m["gen"]}
+        if not (read["gdg_in"] or read["gdg_out"]):
+            raise Unsupported(f"step {step['case']}: JCL step {ref['step']} names no generation data set")
+        merged = {k: v for k, v in step.items() if k != "gdg_jcl"}
+        for kind, got in read.items():
+            if bad := next((dd for dd, v in step.get(kind, {}).items() if got.get(dd) != v), None):
+                raise Unsupported(f"step {step['case']}: {kind} {bad} disagrees with the JCL step {ref['step']}")
+            if got:
+                merged[kind] = {**got, **step.get(kind, {})}
+        steps.append(merged)
+    return {**job, **({"gdgs": gdgs} if gdgs else {}), "steps": steps}
+
+
+def jcl_cond_after(text: str, step: str) -> list[str]:
+    """The names of the EXEC steps after `step` in a JCL job, each of which carries `COND=(0,NE)` (S3 batch 3, #11323).
+    Refused by name: no such step, a JCL `IF` / `PROC` / `INCLUDE`, any other COND on a later step, and a later step that
+    has no COND (it would run after the stop). `COND=(0,NE)` bypasses a step once an earlier step ended above 0."""
+    later: list[str] = []
+    seen = False
+    for _, name, op, operands in job_flow._statements(text.replace("\r\n", "\n")):
+        if op in ("IF", "PROC", "INCLUDE"):
+            raise Unsupported(f"the JCL deck's job has a {op} statement: only COND=(0,NE) is read")
+        if op != "EXEC":
+            continue
+        if not seen:
+            seen = name == step
+            continue
+        conds = [v.replace(" ", "").upper() for k, v in job_flow._split(operands) if k == "COND"]
+        if conds != ["(0,NE)"]:
+            raise Unsupported(
+                f"JCL step {name} after {step}: COND is {conds[0] if conds else 'absent'}, only COND=(0,NE) is read "
+                f"(a step without it runs after the stop)"
+            )
+        later.append(name)
+    if not seen:
+        raise Unsupported(f"the JCL has no step {step}")
+    return later
+
+
+def read_cond_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
+    """S3 batch 3 (#11323): the COND a job case leaves to its JCL. `"ibm_stops": {"step": .., "reason": "ICE043A",
+    "cond_jcl": {"deck": "@corpus/..", "step": NAME}}` is checked against that JCL: every later step must carry
+    `COND=(0,NE)`, which is what makes the stop end the job. The key is dropped once read. A case that states no `cond_jcl`
+    passes through unchanged."""
+    spec = job.get("ibm_stops")
+    ref = spec.get("cond_jcl") if isinstance(spec, dict) else None
+    if ref is None:
+        return job
+    if (
+        not (isinstance(ref, dict) and set(ref) == {"deck", "step"} and str(ref["deck"]).startswith(CORPUS_PREFIX))
+        or corpus is None
+    ):
+        raise Unsupported(
+            f"ibm_stops cond_jcl is {{'deck': '@corpus/..', 'step': NAME}} with the corpus clone, not {ref!r}"
+        )
+    src = corpus / ref["deck"][len(CORPUS_PREFIX) :]
+    if not src.is_file():
+        raise Unsupported(f"ibm_stops cond_jcl: no corpus JCL {ref['deck']}")
+    if not jcl_cond_after(src.read_text(encoding="latin-1"), ref["step"]):
+        raise Unsupported(f"ibm_stops cond_jcl: JCL step {ref['step']} has no later step for COND=(0,NE) to bypass")
+    return {**job, "ibm_stops": {k: v for k, v in spec.items() if k != "cond_jcl"}}
+
+
 def _check_carried(jcl: list[tuple[str, dict[str, str | None]]], dds: dict[str, Any], results: list[Any]) -> None:
     """Each JCL step is handed a sequential DD as the case starts it, so one that serves two steps must not be changed
     by either: what a step writes is not carried to the next."""
@@ -763,6 +965,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "job",
         "gdg_in",
         "gdg_out",
+        "gdg_jcl",
         "idcams",
         "dsntiaul",
         "forged_job",
@@ -1012,7 +1215,14 @@ def run_case(
     import equivalence_java as ej
     import mainframe_corpus as mc
 
+    utility_corpus = None  # #10497: a job of utility steps names its corpus itself
+    if job.get("corpus"):
+        (entry,) = mc.select([job["corpus"]])
+        utility_corpus = mc.require_clone(entry)
     try:
+        job = read_dd_wiring(job, utility_corpus)  # #11323: the DD-to-dataset wiring the JCL states
+        job = read_gdg_wiring(job, utility_corpus)  # #11323: the generation wiring and LIMITs the JCL states
+        job = read_cond_wiring(job, utility_corpus)  # #11323: the COND the JCL states for the steps after a stop
         cases = load_steps(job, api.load_case)
         check_job(job, cases)
     except Unsupported as e:
@@ -1024,10 +1234,6 @@ def run_case(
     outputs: dict[str, dict[str, bytes]] = {}  # step case -> {dd: COBOL output bytes}
     catalog = _catalog(api, job, cases)
     jobs = gdg.job_names(job)
-    utility_corpus = None  # #10497: a job of utility steps names its corpus itself
-    if job.get("corpus"):
-        (entry,) = mc.select([job["corpus"]])
-        utility_corpus = mc.require_clone(entry)
     if source := job.get("utility_steps"):  # #10497: the JCL's leading utility steps, ahead of the case's own
         src = utility_corpus / source[len(CORPUS_PREFIX) :]
         if not src.is_file():

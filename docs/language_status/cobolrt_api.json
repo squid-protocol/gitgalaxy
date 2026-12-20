@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 161, "types_public": 125, "members": 1468, "members_public": 945, "members_internal": 523},
+  "summary": {"types": 162, "types_public": 126, "members": 1510, "members_public": 974, "members_internal": 536},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -12,15 +12,15 @@
       {"id": "batch.CobolFiles.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
       {"id": "batch.CobolFiles.close(String)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.close(String,Io)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
-      {"id": "batch.CobolFiles.delete(String,Io)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "batch.CobolFiles.delete(String,Io)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness", "runtime"]},
       {"id": "batch.CobolFiles.open(String)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.open(String,Path,boolean)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.planned(String,Op)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.CobolFiles.read(String,Supplier)", "kind": "method", "returns": "batch.CobolFiles.Read<T>", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.readNext(String,Iterator)", "kind": "method", "returns": "batch.CobolFiles.Read<T>", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
-      {"id": "batch.CobolFiles.rewrite(String,Io)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["model-port", "harness"]},
+      {"id": "batch.CobolFiles.rewrite(String,Io)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.rewriteKeyed(String,BooleanSupplier,Io)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["runtime"]},
-      {"id": "batch.CobolFiles.start(String,BooleanSupplier)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "batch.CobolFiles.start(String,BooleanSupplier)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness", "runtime"]},
       {"id": "batch.CobolFiles.write(String,Io)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.CobolFiles.writeKeyed(String,BooleanSupplier,Io)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["runtime"]}
     ]},
@@ -28,13 +28,13 @@
       {"id": "batch.CobolFiles.Io.run()", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]}
     ]},
     {"id": "batch.CobolFiles.Op", "kind": "enum", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": [], "visibility": "internal", "evidence": ["harness", "runtime"], "members": [
-      {"id": "batch.CobolFiles.Op.CLOSE", "kind": "constant", "static": true, "visibility": "internal", "evidence": []},
-      {"id": "batch.CobolFiles.Op.DELETE", "kind": "constant", "static": true, "visibility": "internal", "evidence": []},
-      {"id": "batch.CobolFiles.Op.OPEN", "kind": "constant", "static": true, "visibility": "internal", "evidence": []},
-      {"id": "batch.CobolFiles.Op.READ", "kind": "constant", "static": true, "visibility": "internal", "evidence": []},
-      {"id": "batch.CobolFiles.Op.REWRITE", "kind": "constant", "static": true, "visibility": "internal", "evidence": []},
-      {"id": "batch.CobolFiles.Op.START", "kind": "constant", "static": true, "visibility": "internal", "evidence": []},
-      {"id": "batch.CobolFiles.Op.WRITE", "kind": "constant", "static": true, "visibility": "internal", "evidence": []}
+      {"id": "batch.CobolFiles.Op.CLOSE", "kind": "constant", "static": true, "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.CobolFiles.Op.DELETE", "kind": "constant", "static": true, "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.CobolFiles.Op.OPEN", "kind": "constant", "static": true, "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.CobolFiles.Op.READ", "kind": "constant", "static": true, "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.CobolFiles.Op.REWRITE", "kind": "constant", "static": true, "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.CobolFiles.Op.START", "kind": "constant", "static": true, "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.CobolFiles.Op.WRITE", "kind": "constant", "static": true, "visibility": "internal", "evidence": ["runtime"]}
     ]},
     {"id": "batch.CobolFiles.Read", "kind": "record", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": [], "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolFiles.Read.<init>(String,T)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -200,7 +200,7 @@
       {"id": "cics.CicsTask.ended()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.enq(String,boolean)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness", "runtime"]},
       {"id": "cics.CicsTask.enqChecked(String,boolean,Integer,Integer)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter", "harness"]},
-      {"id": "cics.CicsTask.esdsRecords(String)", "kind": "method", "returns": "List<byte[]>", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cics.CicsTask.esdsRecords(String)", "kind": "method", "returns": "List<byte[]>", "visibility": "internal", "evidence": []},
       {"id": "cics.CicsTask.events()", "kind": "method", "returns": "List<Map<String, Object>>", "visibility": "public", "evidence": ["model-port", "harness"]},
       {"id": "cics.CicsTask.exactCommarea()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["det-port", "model-port", "harness", "runtime"]},
       {"id": "cics.CicsTask.extractTcpip(Integer,int,Integer,int,Integer,int,Integer,int,boolean,boolean,boolean,boolean)", "kind": "method", "returns": "cics.CicsTask.TcpipExtracted", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -285,6 +285,8 @@
       {"id": "cics.CicsTask.readInto(String,byte[],boolean,int,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cics.CicsTask.readInvalid(String,boolean,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<T>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cics.CicsTask.readInvalidEvent(String,byte[],boolean,boolean,boolean,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<T>", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cics.CicsTask.readRba(String,long,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter-dynamic"]},
+      {"id": "cics.CicsTask.readRrn(String,long,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter-dynamic"]},
       {"id": "cics.CicsTask.readSearch(String,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<T>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cics.CicsTask.readSearchEvent(String,byte[],boolean,Integer,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.readSearchEvent(String,byte[],boolean,boolean,Integer,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
@@ -334,6 +336,7 @@
       {"id": "cics.CicsTask.rewriteToken(String,int,byte[],Runnable)", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.rewriteqTs(String,int,byte[])", "kind": "method", "returns": "cics.CicsTask.TsResult", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.rollback()", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness"]},
+      {"id": "cics.CicsTask.rrdsRecords(String)", "kind": "method", "returns": "List<byte[]>", "visibility": "internal", "evidence": []},
       {"id": "cics.CicsTask.run(String)", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["harness"]},
       {"id": "cics.CicsTask.runTransid(String)", "kind": "method", "returns": "cics.CicsTask.RunResult", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.runTransid(String,String)", "kind": "method", "returns": "cics.CicsTask.RunResult", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
@@ -423,6 +426,7 @@
       {"id": "cics.CicsTask.withRequests(Map)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cics.CicsTask.withResource(String,Object,Consumer)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cics.CicsTask.withRetrieveData(List)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cics.CicsTask.withRrds(String,int,List)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": []},
       {"id": "cics.CicsTask.withRunChild(boolean)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cics.CicsTask.withScreen(int,int)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cics.CicsTask.withSnapshot(UnaryOperator)", "kind": "method", "returns": "cics.CicsTask", "visibility": "internal", "evidence": ["harness"]},
@@ -835,7 +839,7 @@
       {"id": "cobolrt.Cobol.packed(BigDecimal,int,int,boolean,boolean,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.power(BigDecimal,BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.power(BigDecimal,Dc)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness", "runtime"]},
-      {"id": "cobolrt.Cobol.putBinary(Field,long)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.Cobol.putBinary(Field,long)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cobolrt.Cobol.putRawUnsigned(Field,long)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.putText(Field,String,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.rawUnsigned(Field)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -908,7 +912,7 @@
     ]},
     {"id": "cobolrt.CobolProfile", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolProfile.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.CobolProfile.<init>(TruncMode,NumprocMode,ArithMode,boolean,boolean,boolean,String)", "kind": "constructor", "visibility": "public", "evidence": ["det-port"]},
-      {"id": "cobolrt.CobolProfile.<init>(TruncMode,NumprocMode,ArithMode,boolean,boolean,boolean,String,ZonedataMode)", "kind": "constructor", "visibility": "public", "evidence": []},
+      {"id": "cobolrt.CobolProfile.<init>(TruncMode,NumprocMode,ArithMode,boolean,boolean,boolean,String,ZonedataMode)", "kind": "constructor", "visibility": "public", "evidence": ["det-port"]},
       {"id": "cobolrt.CobolProfile.arith()", "kind": "method", "returns": "cobolrt.CobolProfile.ArithMode", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.arithExtend()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.codepage()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": []},
@@ -955,10 +959,10 @@
       {"id": "cobolrt.CobolProfile.TruncMode.OPT", "kind": "constant", "static": true, "visibility": "public", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.TruncMode.STD", "kind": "constant", "static": true, "visibility": "public", "evidence": ["det-port", "runtime"]}
     ]},
-    {"id": "cobolrt.CobolProfile.ZonedataMode", "kind": "enum", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolProfile.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["harness", "runtime"], "members": [
+    {"id": "cobolrt.CobolProfile.ZonedataMode", "kind": "enum", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolProfile.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.CobolProfile.ZonedataMode.MIG", "kind": "constant", "static": true, "visibility": "public", "evidence": []},
       {"id": "cobolrt.CobolProfile.ZonedataMode.NOPFD", "kind": "constant", "static": true, "visibility": "public", "evidence": []},
-      {"id": "cobolrt.CobolProfile.ZonedataMode.PFD", "kind": "constant", "static": true, "visibility": "public", "evidence": []}
+      {"id": "cobolrt.CobolProfile.ZonedataMode.PFD", "kind": "constant", "static": true, "visibility": "public", "evidence": ["det-port"]}
     ]},
     {"id": "cobolrt.CobolRuntime", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolRuntime.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["harness", "runtime"], "members": [
       {"id": "cobolrt.CobolRuntime.API_SCHEMA", "kind": "field", "static": true, "returns": "int", "visibility": "public", "evidence": []},
@@ -988,15 +992,15 @@
       {"id": "cobolrt.DetMvs.setAddress(Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cobolrt.DetMvs.setAddressOfItem(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]}
     ]},
-    {"id": "cobolrt.DetProgram", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/DetProgram.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["harness", "runtime"], "members": [
+    {"id": "cobolrt.DetProgram", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/DetProgram.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "harness", "runtime"], "members": [
       {"id": "cobolrt.DetProgram.<init>()", "kind": "constructor", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.DetProgram.GOTO", "kind": "field", "static": true, "returns": "int", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.DetProgram.enterPerform()", "kind": "method", "returns": "void", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.DetProgram.exitPerform()", "kind": "method", "returns": "void", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.DetProgram.paragraphCount()", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness", "runtime"]},
-      {"id": "cobolrt.DetProgram.perform(int,int)", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.DetProgram.perform(int,int)", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["det-port", "harness"]},
       {"id": "cobolrt.DetProgram.performLimit", "kind": "field", "returns": "int", "visibility": "internal", "evidence": []},
-      {"id": "cobolrt.DetProgram.resetPerform()", "kind": "method", "returns": "void", "visibility": "public", "evidence": []},
+      {"id": "cobolrt.DetProgram.resetPerform()", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["det-port"]},
       {"id": "cobolrt.DetProgram.run(int)", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness", "runtime"]}
     ]},
     {"id": "cobolrt.EditingSpec", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/EditingSpec.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["harness"], "members": [
@@ -1298,30 +1302,65 @@
       {"id": "cobolrt.XmlParse.parse(Field,Field,Field,Field,Charset,Runnable)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.XmlParse.tryParse(Field,Field,Field,Field,Charset,Runnable)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter-dynamic", "harness", "runtime"]}
     ]},
-    {"id": "cobolrt.batch.DetFiles", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness"], "members": [
+    {"id": "cobolrt.batch.DetFiles", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
+      {"id": "cobolrt.batch.DetFiles.forgetKsdsLengths(String)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.ksdsLength(String,byte[],int)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.seedKsdsLength(String,byte[],int)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]}
     ]},
-    {"id": "cobolrt.batch.DetFiles.DetFile", "kind": "interface", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "signature", "harness"], "members": [
-      {"id": "cobolrt.batch.DetFiles.DetFile.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
+    {"id": "cobolrt.batch.DetFiles.DetFile", "kind": "interface", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "signature", "harness", "runtime"], "members": [
+      {"id": "cobolrt.batch.DetFiles.DetFile.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness", "runtime"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.closeWithLock()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.deleteSlot(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.lastLength()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter-dynamic"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.lastSlot()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.open(String)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.readKey(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.readNext()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.readSlot(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.DetFile.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
-      {"id": "cobolrt.batch.DetFiles.DetFile.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]}
+      {"id": "cobolrt.batch.DetFiles.DetFile.rewriteSlot(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.start(String,int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.startSlot(String,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.DetFile.writeSlot(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]}
     ]},
-    {"id": "cobolrt.batch.DetFiles.Indexed", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": ["cobolrt.batch.DetFiles.DetFile"], "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "signature", "harness"], "members": [
+    {"id": "cobolrt.batch.DetFiles.Indexed", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": ["cobolrt.batch.DetFiles.DetFile"], "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.batch.DetFiles.Indexed.<init>(CobolFiles,String,Storage,int,int,int,int,Supplier,Function,Function,java.util.function.Consumer,Charset)", "kind": "constructor", "visibility": "public", "evidence": ["det-port", "model-port"]},
-      {"id": "cobolrt.batch.DetFiles.Indexed.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness", "runtime"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.closeWithLock()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.lastLength()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter-dynamic"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.open(String)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.readKey(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.readNext()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.start(String,int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.withAlternates(Object...)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.withFindById(Function)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.withSequentialRewrite()", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Indexed.withVarying(int,int,boolean)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Indexed<E>", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.Indexed.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]}
     ]},
-    {"id": "cobolrt.batch.DetFiles.Sequential", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": ["cobolrt.batch.DetFiles.DetFile"], "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "signature", "harness"], "members": [
+    {"id": "cobolrt.batch.DetFiles.Relative", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": ["cobolrt.batch.DetFiles.DetFile"], "visibility": "public", "evidence": ["harness", "runtime"], "members": [
+      {"id": "cobolrt.batch.DetFiles.Relative.<init>(CobolFiles,String,Supplier,Storage,int,int)", "kind": "constructor", "visibility": "public", "evidence": []},
+      {"id": "cobolrt.batch.DetFiles.Relative.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness", "runtime"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.closeWithLock()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.deleteSlot(int)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.lastSlot()", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.open(String)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.readKey(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": []},
+      {"id": "cobolrt.batch.DetFiles.Relative.readNext()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.readSlot(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.rewriteSlot(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.startSlot(String,int)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.withKeyDigits(int)", "kind": "method", "returns": "cobolrt.batch.DetFiles.Relative", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.Relative.writeSlot(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]}
+    ]},
+    {"id": "cobolrt.batch.DetFiles.Sequential", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": ["cobolrt.batch.DetFiles.DetFile"], "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.batch.DetFiles.Sequential.<init>(CobolFiles,String,Supplier,Storage,int,int)", "kind": "constructor", "visibility": "public", "evidence": ["det-port"]},
-      {"id": "cobolrt.batch.DetFiles.Sequential.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
+      {"id": "cobolrt.batch.DetFiles.Sequential.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness", "runtime"]},
+      {"id": "cobolrt.batch.DetFiles.Sequential.closeWithLock()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.batch.DetFiles.Sequential.open(String)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.batch.DetFiles.Sequential.readKey(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic"]},
       {"id": "cobolrt.batch.DetFiles.Sequential.readNext()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
@@ -1337,9 +1376,10 @@
       {"id": "cobolrt.batch.DetFiles.Unbound.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.Unbound.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]}
     ]},
-    {"id": "cobolrt.batch.DetFiles.VarSequential", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": ["cobolrt.batch.DetFiles.DetFile"], "visibility": "public", "evidence": ["harness"], "members": [
+    {"id": "cobolrt.batch.DetFiles.VarSequential", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": ["cobolrt.batch.DetFiles.DetFile"], "visibility": "public", "evidence": ["harness", "runtime"], "members": [
       {"id": "cobolrt.batch.DetFiles.VarSequential.<init>(CobolFiles,String,Supplier,Storage,int,int,int)", "kind": "constructor", "visibility": "public", "evidence": []},
-      {"id": "cobolrt.batch.DetFiles.VarSequential.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.batch.DetFiles.VarSequential.close()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness", "runtime"]},
+      {"id": "cobolrt.batch.DetFiles.VarSequential.closeWithLock()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.VarSequential.lastLength()", "kind": "method", "returns": "int", "visibility": "public", "evidence": []},
       {"id": "cobolrt.batch.DetFiles.VarSequential.open(String)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.VarSequential.readKey(int,int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": []},
@@ -1347,14 +1387,14 @@
       {"id": "cobolrt.batch.DetFiles.VarSequential.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.VarSequential.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]}
     ]},
-    {"id": "cobolrt.cics.CommareaBinding", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/cics/CommareaBinding.java", "variants": ["det-batch", "det-standalone"], "supers": [], "visibility": "public", "evidence": ["emitter", "model-port", "signature", "harness"], "members": [
-      {"id": "cobolrt.cics.CommareaBinding.bind()", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["model-port", "harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.calen()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["model-port", "harness"]},
+    {"id": "cobolrt.cics.CommareaBinding", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/cics/CommareaBinding.java", "variants": ["det-batch", "det-standalone"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness"], "members": [
+      {"id": "cobolrt.cics.CommareaBinding.bind()", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.calen()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
       {"id": "cobolrt.cics.CommareaBinding.layouts()", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.of(CicsTask,Storage,Charset)", "kind": "method", "static": true, "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.run(Runnable)", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["model-port", "harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.toCaller()", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["model-port", "harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.typed(Class,int,BiConsumer,BiConsumer)", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["model-port", "harness"]}
+      {"id": "cobolrt.cics.CommareaBinding.of(CicsTask,Storage,Charset)", "kind": "method", "static": true, "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.run(Runnable)", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.toCaller()", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.typed(Class,int,BiConsumer,BiConsumer)", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]}
     ]},
     {"id": "cobolrt.cics.DetCics", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/cics/DetCics.java", "variants": ["det-batch", "det-standalone"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.cics.DetCics.NO_COMMAREA", "kind": "field", "static": true, "returns": "long", "visibility": "internal", "evidence": []},
@@ -1471,7 +1511,7 @@
       {"id": "cobolrt.cics.DetMq.mqput1(CicsTask,Field,Field,Field,Field,Field,Field,Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "harness"]}
     ]},
     {"id": "cobolrt.dli.DetDli", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/dli/DetDli.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness", "runtime"], "members": [
-      {"id": "cobolrt.dli.DetDli.call(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.dli.DetDli.call(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cobolrt.dli.DetDli.call(Field,Field,Field,Field...)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cobolrt.dli.DetDli.checkpoint(Field)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cobolrt.dli.DetDli.enter(Field...)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -1652,7 +1692,7 @@
       {"id": "cobolrt.mq.BatchMq.attach(Path,QueueManager.Sink,String,String)", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.mq.BatchMq.attach(Path,String,String)", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.BatchMq.clear()", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness"]},
-      {"id": "cobolrt.mq.BatchMq.end()", "kind": "method", "static": true, "returns": "Map<String, List<String>>", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.mq.BatchMq.end()", "kind": "method", "static": true, "returns": "Map<String, List<String>>", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.mq.BatchMq.mqback(Field,Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.mq.BatchMq.mqclose(Field,Field,Field,Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.mq.BatchMq.mqcmit(Field,Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]},
@@ -1664,6 +1704,8 @@
       {"id": "cobolrt.mq.BatchMq.mqopen(Field,Field,Field,Field,Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.mq.BatchMq.mqput(Field,Field,Field,Field,Field,Field,Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.mq.BatchMq.mqput1(Field,Field,Field,Field,Field,Field,Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.mq.BatchMq.srrback(Field)", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.mq.BatchMq.srrcmit(Field)", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.BatchMq.uowEnd(boolean)", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness"]}
     ]},
     {"id": "cobolrt.mq.QueueManager", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/mq/QueueManager.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["harness", "runtime"], "members": [
@@ -1680,6 +1722,8 @@
       {"id": "cobolrt.mq.QueueManager.mqopen(Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.mqput(Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.mqput1(Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.mq.QueueManager.srrback(Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.mq.QueueManager.srrcmit(Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.uowEnd(boolean)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]}
     ]},
     {"id": "cobolrt.mq.QueueManager.Ref", "kind": "record", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/mq/QueueManager.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["harness", "runtime"], "members": [

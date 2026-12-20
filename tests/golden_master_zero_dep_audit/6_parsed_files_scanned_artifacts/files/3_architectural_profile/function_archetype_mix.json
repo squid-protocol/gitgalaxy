@@ -112,10 +112,9 @@
         "Many-Argument Workhorses": 3
       },
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": {
-        "C Struct Operations": 1,
         "Defensive Guards": 1,
         "Interface Declarations": 23,
-        "Test Methods": 1
+        "Test Methods": 2
       },
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": {
         "Interface Declarations": 2,
@@ -676,7 +675,7 @@
     "apex/fflib_apex_common": {
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": {
         "Compute Cores": 4,
-        "Generic / Templated Code": 15,
+        "Generic / Templated Code": 14,
         "State Mutators": 4,
         "Test Methods": 7
       },
@@ -694,7 +693,7 @@
         "Branch-Dense Kernels": 2,
         "Compute Cores": 6,
         "Encapsulated Accessors": 2,
-        "Generic / Templated Code": 11,
+        "Generic / Templated Code": 9,
         "Parameter Forwarders": 11,
         "State Mutators": 1,
         "Test Methods": 2
@@ -711,14 +710,14 @@
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": {
         "Defensive Guards": 1,
         "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 19,
+        "Generic / Templated Code": 16,
         "Parameter Forwarders": 6,
         "State Mutators": 3,
         "Test Methods": 3
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": {
         "Generic / Templated Code": 7,
-        "Parameter Forwarders": 6,
+        "Parameter Forwarders": 5,
         "State Mutators": 4
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
@@ -9904,11 +9903,11 @@
         "Type Conversions": 2
       },
       "nim/nim_stdlib/bitops.nim": {
-        "Annotated / Decorated Methods": 42,
+        "Annotated / Decorated Methods": 34,
         "Branch-Dense Kernels": 4,
         "Defensive Guards": 10,
-        "Encapsulated Accessors": 11,
-        "Generic / Templated Code": 10,
+        "Encapsulated Accessors": 3,
+        "Generic / Templated Code": 6,
         "Test Methods": 24,
         "Type Conversions": 3
       },
@@ -10039,18 +10038,17 @@
         "Test Methods": 1
       },
       "nim/nim_stdlib/concurrency_atomics.nim": {
-        "Annotated / Decorated Methods": 32,
+        "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 4,
         "Defensive Guards": 1,
         "Encapsulated Accessors": 2,
-        "Generic / Templated Code": 38,
+        "Generic / Templated Code": 16,
         "Parameter Forwarders": 2,
         "Type Conversions": 13
       },
       "nim/nim_stdlib/concurrency_cpuinfo.nim": {
-        "Annotated / Decorated Methods": 3,
+        "Annotated / Decorated Methods": 2,
         "Defensive Guards": 1,
-        "Encapsulated Accessors": 1,
         "Generic / Templated Code": 1,
         "Type Conversions": 1
       },
@@ -10281,26 +10279,32 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/LICENSE.md": {},
-      "ocaml/janestreet_base/applicative.ml": {},
+      "ocaml/janestreet_base/applicative.ml": {
+        "Annotated / Decorated Methods": 4,
+        "Callbacks & Closures": 6,
+        "Interface Declarations": 16
+      },
       "ocaml/janestreet_base/applicative.mli": {},
       "ocaml/janestreet_base/applicative_intf.ml": {},
       "ocaml/janestreet_base/array.ml": {
-        "Annotated / Decorated Methods": 26,
-        "Branch-Dense Kernels": 11,
+        "Annotated / Decorated Methods": 30,
+        "Branch-Dense Kernels": 21,
         "Callbacks & Closures": 13,
-        "Compute Cores": 15,
-        "Defensive Guards": 4,
-        "Interface Declarations": 2,
+        "Compute Cores": 18,
+        "Defensive Guards": 6,
+        "Interface Declarations": 13,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 18
       },
       "ocaml/janestreet_base/array.mli": {},
       "ocaml/janestreet_base/array0.ml": {
-        "Annotated / Decorated Methods": 1,
-        "Branch-Dense Kernels": 1,
+        "Annotated / Decorated Methods": 2,
+        "Branch-Dense Kernels": 3,
         "Compute Cores": 6,
         "Defensive Guards": 1,
-        "Parameter Forwarders": 3
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3,
+        "Type Conversions": 1
       },
       "ocaml/janestreet_base/array0.mli": {},
       "ocaml/janestreet_base/array_intf.ml": {},
@@ -10309,38 +10313,48 @@
       },
       "ocaml/janestreet_base/array_permute.mli": {},
       "ocaml/janestreet_base/avltree.ml": {
-        "Branch-Dense Kernels": 9,
-        "Callbacks & Closures": 1,
-        "Interface Declarations": 1,
+        "Branch-Dense Kernels": 14,
+        "Callbacks & Closures": 2,
+        "Compute Cores": 1,
+        "Interface Declarations": 17,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 1
       },
       "ocaml/janestreet_base/avltree.mli": {},
       "ocaml/janestreet_base/backtrace.ml": {
-        "Branch-Dense Kernels": 1,
+        "Annotated / Decorated Methods": 1,
+        "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 1,
-        "Interface Declarations": 2,
+        "Defensive Guards": 1,
+        "Interface Declarations": 6,
         "Parameter Forwarders": 1
       },
       "ocaml/janestreet_base/backtrace.mli": {},
       "ocaml/janestreet_base/base.ml": {},
       "ocaml/janestreet_base/binary_search.ml": {
-        "Branch-Dense Kernels": 1,
+        "Branch-Dense Kernels": 2,
         "Compute Cores": 2,
         "Defensive Guards": 1,
+        "Interface Declarations": 1,
         "Parameter Forwarders": 1
       },
       "ocaml/janestreet_base/binary_search.mli": {},
-      "ocaml/janestreet_base/binary_searchable.ml": {},
+      "ocaml/janestreet_base/binary_searchable.ml": {
+        "Interface Declarations": 2
+      },
       "ocaml/janestreet_base/binary_searchable.mli": {},
       "ocaml/janestreet_base/binary_searchable_intf.ml": {},
       "ocaml/janestreet_base/blit.ml": {
+        "Defensive Guards": 2,
+        "Interface Declarations": 8,
         "Parameter Forwarders": 1
       },
       "ocaml/janestreet_base/blit.mli": {},
-      "ocaml/janestreet_base/blit_intf.ml": {},
+      "ocaml/janestreet_base/blit_intf.ml": {
+        "Generic / Templated Code": 2
+      },
       "ocaml/janestreet_base/bool.ml": {
-        "Branch-Dense Kernels": 1,
+        "Branch-Dense Kernels": 2,
         "Compute Cores": 1,
         "Parameter Forwarders": 4
       },
@@ -10348,7 +10362,7 @@
       "ocaml/janestreet_base/bool0.ml": {},
       "ocaml/janestreet_base/bool0.mli": {},
       "ocaml/janestreet_base/buffer.ml": {
-        "Interface Declarations": 1,
+        "Interface Declarations": 7,
         "Parameter Forwarders": 9
       },
       "ocaml/janestreet_base/buffer.mli": {},

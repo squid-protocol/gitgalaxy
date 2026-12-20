@@ -120,7 +120,8 @@ def test_creastmt_declares_the_ice043a_stop_at_step010_and_is_refused_by_name_wi
     job, cases = _creastmt()
     assert cases["carddemo-sort-creastmt"]["datasets"]["SORTOUT"]["reclen"] == 328
     all_cases = ej.load_steps(job, eq.load_case)
-    assert job["ibm_stops"] == {"step": "carddemo-sort-creastmt", "reason": "ICE043A"}
+    stated = {k: v for k, v in job["ibm_stops"].items() if k != "cond_jcl"}  # #11323: the COND is read from the JCL
+    assert stated == {"step": "carddemo-sort-creastmt", "reason": "ICE043A"}
     assert ej.ibm_stop(job) == 0
     ej.check_job(job, all_cases)
     del job["ibm_stops"]

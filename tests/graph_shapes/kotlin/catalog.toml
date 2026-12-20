@@ -170,10 +170,8 @@ id = "CALL-KT-008"
 kind = "call"
 title = "call with a trailing lambda"
 shape = "call:name+in-method+trailing-lambda"
-status = "gap"
-issue = 10709
+status = "supported"
 expect = ["Main.kt:go -> Main.kt:helper"]
-observed = []
 [case.files]
 "Main.kt" = "class Main {\n    fun helper(f: () -> Int) {}\n    fun go() { helper { 1 } }\n}\n"
 

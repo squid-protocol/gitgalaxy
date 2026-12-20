@@ -3623,7 +3623,6 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/applicative.ml": [
-        "fcall:ocaml/janestreet_base/array0.ml",
         "import:ocaml/janestreet_base/applicative_intf.ml"
       ],
       "ocaml/janestreet_base/applicative.mli": [
@@ -3632,6 +3631,7 @@
       "ocaml/janestreet_base/array.ml": [
         "fcall:ocaml/janestreet_base/array0.ml",
         "fcall:ocaml/janestreet_base/backtrace.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/array_intf.ml",
         "import:ocaml/janestreet_base/binary_searchable.ml"
       ],
@@ -3643,17 +3643,21 @@
         "import:ocaml/janestreet_base/array.ml"
       ],
       "ocaml/janestreet_base/array_intf.ml": [
+        "fcall:ocaml/janestreet_base/array0.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/binary_searchable.ml",
         "import:ocaml/janestreet_base/blit.ml"
       ],
       "ocaml/janestreet_base/array_permute.ml": [
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/array0.ml"
       ],
       "ocaml/janestreet_base/base.ml": [
         "fcall:ocaml/janestreet_base/backtrace.ml"
       ],
       "ocaml/janestreet_base/binary_search.ml": [
-        "fcall:ocaml/janestreet_base/backtrace.ml"
+        "fcall:ocaml/janestreet_base/backtrace.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml"
       ],
       "ocaml/janestreet_base/binary_searchable.ml": [
         "fcall:ocaml/janestreet_base/binary_search.ml",
@@ -3770,6 +3774,10 @@
       ]
     },
     "php/wordpress": {
+      "php/wordpress/admin-ajax.php": [
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
       "php/wordpress/class-wp-query.php": [
         "fcall:php/wordpress/formatting.php",
         "fcall:php/wordpress/functions.php",
@@ -3789,6 +3797,11 @@
       ],
       "php/wordpress/wp-login.php": [
         "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
+      "php/wordpress/wp-settings.php": [
+        "fcall:php/wordpress/class-wp-query.php",
         "fcall:php/wordpress/functions.php",
         "fcall:php/wordpress/plugin.php"
       ]
@@ -5567,16 +5580,12 @@
     "swift/alamofire": {
       "swift/alamofire/ParameterEncoder.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
-      ],
-      "swift/alamofire/Request.swift": [
-        "fcall:swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift"
       ]
     },
     "swift/swift_argument_parser": {
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift",
-        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift",
-        "fcall:swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift"
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift"
       ],
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift"
@@ -5588,11 +5597,6 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift"
-      ]
-    },
-    "swift/swift_nio_core": {
-      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": [
-        "fcall:swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift"
       ]
     },
     "tcl/macports_port_api": {

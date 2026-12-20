@@ -294,7 +294,9 @@ def _literal(value: str) -> str | None:
 
 def _cfg_flags(case: dict[str, Any], f: dict[str, Any]) -> str:
     """files.cfg's sixth column: the file's flags, comma-separated -- NONE (RECOVERY(NONE)) and ESDS (#4213)."""
-    flags = (["NONE"] if _recovery(case, f) else []) + (["ESDS"] if f.get("organization") == "ESDS" else [])
+    flags = (["NONE"] if _recovery(case, f) else []) + (
+        [f["organization"]] if f.get("organization") in ("ESDS", "RRDS") else []
+    )
     flags += ["VAR"] if variable_file(case, f["base"]) else []  # #6839: records keep their own lengths
     return " " + ",".join(flags) if flags else ""
 
@@ -1442,12 +1444,14 @@ def stub_files(
                 raise Unsupported(f"CICS file {e['name']}: AIX {key.name} has no base cluster define")
         base = substitute_install_symbols(d.name, symbols)  # #5089: the define's name with the case's install symbols
         stated = ((datasets or {}).get(base) or {}).get("vsam") or {}
-        if key is d and (d.organization or "").upper() == "NONINDEXED":  # #4213: an ESDS: no key, browsed by RBA
+        org = (d.organization or "").upper() if key is d else ""
+        if org in ("NONINDEXED", "NUMBERED"):  # #4213: an ESDS (no key, by RBA); #11410: an RRDS (by RRN)
+            kind = "ESDS" if org == "NONINDEXED" else "RRDS"
             reclen = d.record_max if d.record_max is not None else stated.get("reclen")
             if reclen is None or (d.record_avg is not None and d.record_avg != reclen):
-                raise Unsupported(f"CICS file {e['name']}: ESDS {d.name} without fixed-length records (RECORDSIZE)")
+                raise Unsupported(f"CICS file {e['name']}: {kind} {d.name} without fixed-length records (RECORDSIZE)")
             out.append({"file": e["name"], "dsname": dsn, "base": base, "key_offset": 0, "key_length": 0,
-                        "reclen": reclen, "via": via, "organization": "ESDS"})  # fmt: skip
+                        "reclen": reclen, "via": via, "organization": kind})  # fmt: skip
             continue
         koff = key.key_offset if key.key_offset is not None else stated.get("key_offset")
         klen = key.key_length if key.key_length is not None else stated.get("key_length")
@@ -3882,12 +3886,15 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
     for dsn, spec in case.get("datasets", {}).items():
         if by_base[dsn].get("runtime"):  # #4771: stated for the COBOL leg; the project stores no file named at run time
             continue
-        if by_base[dsn].get("organization") == "ESDS":  # #4213: the region's ESDS, on the task (CicsTask.withEsds)
+        if by_base[dsn].get("organization") in ("ESDS", "RRDS"):  # #4213: the region's ESDS / #11410 RRDS, on the task
             f = by_base[dsn]
+            kind = "Esds" if f["organization"] == "ESDS" else "Rrds"
             csd_java += (
-                f'            task.withEsds("{f["file"]}", {f["reclen"]}, records(sc, "{dsn}", {f["reclen"]}));\n'
+                f'            task.with{kind}("{f["file"]}", {f["reclen"]}, records(sc, "{dsn}", {f["reclen"]}));\n'
             )
-            dumps.append(f'            dump(sc.get("name").asText() + ".{dsn}.out", task.esdsRecords("{f["file"]}"));')
+            dumps.append(
+                f'            dump(sc.get("name").asText() + ".{dsn}.out", task.{kind.lower()}Records("{f["file"]}"));'
+            )
             continue
         ent = spec["entity"]
         check_entity_table(src, dsn, ent)
@@ -5050,7 +5057,7 @@ def compare_files(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]
         right = right_file.read_bytes() if right_file.is_file() else b""
 
         def by_key(data: bytes) -> bytes:
-            if f.get("organization") == "ESDS":  # #4213: an ESDS's order is its records' RBAs: data, kept
+            if f.get("organization") in ("ESDS", "RRDS"):  # #4213: an ESDS's order is its records' RBAs: data, kept
                 return data
             recs = [data[i : i + reclen] for i in range(0, len(data) - reclen + 1, reclen)]
             return b"".join(sorted(recs, key=lambda r: r[f["key_offset"] : f["key_offset"] + f["key_length"]]))

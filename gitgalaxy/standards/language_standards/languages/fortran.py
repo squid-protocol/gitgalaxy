@@ -252,7 +252,10 @@ DEFINITION: dict[str, Any] = {
         # named-entity extractor; previously class_start only fed a
         # numeric signal count that never surfaced the bad name.
         "class_start": re.compile(
-            r"^[ \t]*(?!\bEND\b)(?:(?:MODULE|BLOCK\s+DATA|INTERFACE)\s+|SUBMODULE\s*(?:\([^)]*\))?\s+)(?!PROCEDURE\b)([A-Za-z_]\w*)|"
+            # An interface block names no type (a bare one captured the next line's word, #11125); the separators stay on
+            # one line so a header never reads the following line, and `module subroutine|function|procedure` is a
+            # submodule interface body, not a module.
+            r"^[ \t]*(?!\bEND\b)(?:(?:MODULE|BLOCK[ \t]+DATA)[ \t]+|SUBMODULE[ \t]*(?:\([^)]*\))?[ \t]+)(?!(?:PROCEDURE|SUBROUTINE|FUNCTION)\b)([A-Za-z_]\w*)|"
             r"^[ \t]*(?!\bEND\b)TYPE(?:[ \t]*::\s*|,[^:]*::\s*|\s+)([A-Za-z_]\w*)(?=[ \t]*(?:!|\n|$))",
             re.I | re.M,
         ),

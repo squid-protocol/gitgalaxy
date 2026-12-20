@@ -198,11 +198,14 @@ CLASS_CASES: dict[str, Any] = {
         ("class TargetEntity {", None),
         ("public struct TargetEntity: Protocol", None),
         ("actor TargetEntity", None),
-        ("extension TargetEntity {", None),  # extension declaration
+        ("struct TargetEntity.Nested {", None),  # a nested type stays whole
         ("macro TargetEntity()", None),  # macro declaration (Swift 5.9+)
     ],
     "invalid": [
         "let obj = TargetEntity()",
+        "extension TargetEntity {",  # reopens a type (C5)
+        "public extension TargetEntity.Nested: Protocol {",
+        "// extension TargetEntity {",
         "func classMethod()",
         "guard let x = TargetEntity else",
     ],

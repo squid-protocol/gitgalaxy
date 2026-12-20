@@ -178,7 +178,7 @@ other ten each stop on a named refusal; `test_the_blocked_mqsa_programs_hold_exa
 
 | Program | What stops it | Needs |
 |---|---|---|
-| MQSACBF, MQSACBK | MQCB, MQCTL (and, for CBF, `SET ... TO ENTRY`): asynchronous consumption (section 3) | a model, or refused by design |
+| MQSACBF, MQSACBK | MQCB, MQCTL (and, for CBF, `SET ... TO ENTRY 'MQSACB3'`, refused by class since #11509: MQSACB3 is a program of its own file and the pointer is a callback-descriptor member for the queue manager, not an LE handler; no burned program calls through such a pointer): asynchronous consumption (section 3) | a model, or refused by design |
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
 | MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
 | MQSARRS | `SRRCMIT` / `SRRBACK`: RRS, not modelled (register W11) | a model |

@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-aixa-aixaflk",
+  "entries": [
+    {
+      "unit": "2100-LOG-STATUS",
+      "line": 75,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "G",
+      "reason": "`IF WS-LOG-STATUS NOT = '00'` in 2100-LOG-STATUS (75) is false only when WS-LOG-STATUS is '00', but 0000-MAIN reaches 2100 only after `PERFORM 2000-FILL-LOG UNTIL WS-LOG-STATUS NOT = '00'` (46), which ends the loop only on a status other than '00'; no other statement sets WS-LOG-STATUS between that loop and 2100, so '00' cannot arrive there. The true arm (a status other than '34' and '00', here 35 from the OPEN EXTEND of an absent LOGESD) is taken by the base run."
+    }
+  ]
+}

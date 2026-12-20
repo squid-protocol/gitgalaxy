@@ -720,6 +720,9 @@ DEFINITION: dict[str, Any] = {
         # (a method DECLARED `halt()` / `abort(...)`, or any unrelated call of that name, is not a process abort); the process-ending forms are named in full.
         "panics_and_aborts": re.compile(
             r"\b(throw|System\.exit)\b|\bRuntime[ \t]*\.[ \t]*getRuntime\(\)[ \t]*\.[ \t]*(?:exit|halt)\b"
+            # #10894 (2026-12-11 ruling): a test framework's unconditional fail stops the running test (JUnit `Assert.fail`, `Assertions.fail`);
+            # `assertX` checks stop only when they fail and stay out
+            r"|\b(?:Assert|Assertions)[ \t]*\.[ \t]*fail\b"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9764: also a timed `wait(ms)` (a bare `wait()` waits without a timeout), `LockSupport.park*`, and a `ScheduledExecutorService.schedule*` deferral, a timed `Thread.join(ms)`.

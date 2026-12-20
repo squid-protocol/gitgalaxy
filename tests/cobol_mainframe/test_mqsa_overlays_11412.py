@@ -309,6 +309,6 @@ def test_mqsarrs_translates_whole_now_that_the_rrs_commit_and_backout_are_modell
 def test_the_rrs_calls_are_batch_only_and_take_one_fullword_return_code():
     from gitgalaxy.standards import mq
 
-    assert mq.BATCH_ONLY == {"SRRCMIT", "SRRBACK"}
-    assert mq.CALLS["SRRCMIT"] == mq.CALLS["SRRBACK"] == ("ReturnCode",)
+    assert mq.RRS_CALLS == {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
+    assert not set(mq.RRS_CALLS) & set(mq.CALLS)
     assert "ReturnCode" in mq.MQLONG

@@ -501,6 +501,20 @@ def exts(lang: str) -> tuple[str, ...]:
     return EXTRA_PARSERS[lang][0] if lang in EXTRA_PARSERS else fo.get_oracle(lang).exts
 
 
+# Languages whose grammar cannot read some real files: tree-sitter c_sharp stops at ERROR nodes (roslyn
+# LanguageParser.cs: ERROR from line 1 and from line 5200, 157 declarations read against 474 real), so a parser count
+# there is an undercount and the engine would read as over-counting (#11122). Such a file is unmeasurable, not scored.
+GRAMMAR_ERROR_UNMEASURABLE = frozenset({"csharp"})
+
+
+def grammar_cannot_read(text: str, lang: str, path: str = "") -> bool:
+    """True when `lang` is in GRAMMAR_ERROR_UNMEASURABLE and its parse of `text` holds an error node."""
+    if lang not in GRAMMAR_ERROR_UNMEASURABLE:
+        return False
+    ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
+    return bool(family_oracle_ts.get_parser(ts_name).parse(text.encode("utf-8", "surrogateescape")).root_node.has_error)
+
+
 def count_declarations(text: str, lang: str, path: str = "", family: str = FAMILY) -> int:
     """How many declarations of `family` a parser reads in `text`. Raises SyntaxError / ValueError where `ast` cannot read
     Python."""
@@ -540,7 +554,9 @@ def score(db: Path, src: Path, lang: str, family: str = FAMILY) -> dict:
             continue
         path = fo.resolve_source(str(rel), src)
         try:
-            want = count_declarations(read_source(path).text, lang, str(rel), family) if path else None
+            text = read_source(path).text if path else None
+            unreadable = text is not None and grammar_cannot_read(text, lang, str(rel))
+            want = None if text is None or unreadable else count_declarations(text, lang, str(rel), family)
         except (SyntaxError, ValueError):
             want = None
         if want is None:

@@ -64,6 +64,21 @@ public final class DetFiles {
             throw new UnsupportedOperationException("a relative REWRITE of a file that is not relative");
         }
 
+        /** A DELETE of a relative file's record at the RELATIVE KEY's value (#11410). */
+        default String deleteSlot(int slot) {
+            throw new UnsupportedOperationException("a relative DELETE of a file that is not relative");
+        }
+
+        /** START of a relative file: position at the first slot that satisfies `op` ("=", ">" or ">=") (#11410). */
+        default String startSlot(String op, int slot) {
+            throw new UnsupportedOperationException("a relative START of a file that is not relative");
+        }
+
+        /** The slot number the last sequential READ of a relative file returned (#11410). */
+        default int lastSlot() {
+            throw new UnsupportedOperationException("lastSlot of a file that is not relative");
+        }
+
         /** The length of the record the last READ returned (a variable-length file only). */
         default int lastLength() {
             throw new UnsupportedOperationException("lastLength of a file of fixed-length records");
@@ -137,6 +152,9 @@ public final class DetFiles {
         private String mode = "";
         private boolean changed;
         private Path heldPath;
+        /** #11410: the next sequential READ returns the first slot at or after this one; the last slot it returned. */
+        private int pos = 1;
+        private int lastSlot;
 
         public Relative(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int reclen) {
             this.files = files;
@@ -165,6 +183,7 @@ public final class DetFiles {
             }
             slots.clear();
             changed = false;
+            pos = 1;
             heldPath = p;
             try {
                 if (input) {
@@ -204,9 +223,63 @@ public final class DetFiles {
             });
         }
 
+        // [rule RT-FILE-RELATIVE]
         @Override
         public String readNext() {
-            throw hole("a sequential READ");
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
+            }
+            CobolFiles.Read<java.util.Map.Entry<Integer, byte[]>> r =
+                    files.readNext(dd, slots.tailMap(pos, true).entrySet().iterator());
+            if (r.record() != null) {
+                System.arraycopy(r.record().getValue(), 0, rec.bytes, offset, reclen);
+                lastSlot = r.record().getKey();
+                pos = lastSlot + 1;
+            }
+            return r.status();
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public int lastSlot() {
+            return lastSlot;
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public String startSlot(String op, int slot) {
+            if (!opened || mode.equals("OUTPUT") || mode.equals("EXTEND")) {
+                String planned = files.planned(dd, CobolFiles.Op.START);
+                return planned != null ? planned : "47";
+            }
+            int k = checked(slot);
+            return files.start(dd, () -> {
+                java.util.Map.Entry<Integer, byte[]> e = op.equals(">") ? slots.higherEntry(k) : slots.ceilingEntry(k);
+                if (e == null || (op.equals("=") && e.getKey() != k)) {
+                    return false;
+                }
+                pos = e.getKey();
+                return true;
+            });
+        }
+
+        // [rule RT-FILE-RELATIVE]
+        @Override
+        public String deleteSlot(int slot) {
+            if (!opened || !mode.equals("I-O")) {
+                String planned = files.planned(dd, CobolFiles.Op.DELETE);
+                return planned != null ? planned : opened ? "49" : "47";
+            }
+            int k = checked(slot);
+            if (!slots.containsKey(k)) {
+                String planned = files.planned(dd, CobolFiles.Op.DELETE);
+                return planned != null ? planned : "23";
+            }
+            return files.delete(dd, () -> {
+                slots.remove(k);
+                changed = true;
+            });
         }
 
         @Override

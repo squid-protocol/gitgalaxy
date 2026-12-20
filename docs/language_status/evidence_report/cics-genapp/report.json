@@ -1848,6 +1848,12 @@
     2,
     2
    ],
+   "est-aixa-aixaflk": [
+    6,
+    6,
+    11,
+    12
+   ],
    "est-aixa-aixafop": [
     4,
     4,
@@ -1905,7 +1911,7 @@
    "est-aixa-aixavar": [
     4,
     4,
-    3,
+    4,
     6
    ],
    "est-aixa-aixavkw": [
@@ -3459,8 +3465,10 @@
     "status": "shown equal, unapproved"
    },
    "carddemo-copaus1c": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-dailyval": {
     "stale": [],
@@ -3559,32 +3567,40 @@
     "status": "shown equal, unapproved"
    },
    "cbsa-inqacc": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "cbsa-updacc": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgapdb01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgapvs01": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgicdb01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgstsq": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgupdb01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgupvs01": {
     "stale": [],
@@ -3594,10 +3610,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+   "sha": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
    "translator": {
     "files": 226,
-    "sha256": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
+    "sha256": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
    }
   },
   "sweeps": {}
@@ -6150,8 +6166,10 @@
        },
        "scenarios": 16,
        "scenarios_equal": 16,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -6359,8 +6377,10 @@
       },
       "scenarios": 16,
       "scenarios_equal": 16,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -7576,8 +7596,10 @@
        },
        "scenarios": 16,
        "scenarios_equal": 16,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -10566,8 +10588,10 @@
        },
        "scenarios": 18,
        "scenarios_equal": 18,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -10731,8 +10755,10 @@
       },
       "scenarios": 18,
       "scenarios_equal": 18,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -15124,8 +15150,10 @@
        },
        "scenarios": 16,
        "scenarios_equal": 16,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -15396,8 +15424,10 @@
        },
        "scenarios": 18,
        "scenarios_equal": 18,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -15801,8 +15831,10 @@
        },
        "scenarios": 22,
        "scenarios_equal": 22,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -21841,8 +21873,10 @@
        },
        "scenarios": 22,
        "scenarios_equal": 22,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -22027,8 +22061,10 @@
       },
       "scenarios": 22,
       "scenarios_equal": 22,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -23365,8 +23401,10 @@
        },
        "scenarios": 22,
        "scenarios_equal": 22,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -24588,8 +24626,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
-   "python tests/tools/evidence_report.py cics-genapp --baseline --sha 52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+   "python tests/tools/cics_census.py survey --baseline --sha d1eaa69110ac6540e630a686f47a12d36b0a29dc",
+   "python tests/tools/evidence_report.py cics-genapp --baseline --sha d1eaa69110ac6540e630a686f47a12d36b0a29dc",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases genapp-lgacdb01,genapp-lgacdb01-generated,genapp-lgacdb02,genapp-lgacdb02-generated,genapp-lgacus01,genapp-lgacus01-generated,genapp-lgacvs01,genapp-lgapdb01,genapp-lgapdb01-generated,genapp-lgapol01,genapp-lgapol01-generated,genapp-lgapvs01,genapp-lgastat1,genapp-lgdpdb01,genapp-lgdpdb01-generated,genapp-lgdpol01,genapp-lgdpol01-generated,genapp-lgdpvs01,genapp-lgicdb01,genapp-lgicdb01-generated,genapp-lgicus01,genapp-lgicus01-generated,genapp-lgicvs01,genapp-lgicvs01-linked,genapp-lgipdb01,genapp-lgipdb01-generated,genapp-lgipol01,genapp-lgipol01-generated,genapp-lgipvs01,genapp-lgipvs01-linked,genapp-lgsetup,genapp-lgstsq,genapp-lgtestc1,genapp-lgtestp1,genapp-lgtestp2,genapp-lgtestp3,genapp-lgtestp4,genapp-lgucdb01,genapp-lgucdb01-generated,genapp-lgucus01,genapp-lgucus01-generated,genapp-lgucvs01,genapp-lgupdb01,genapp-lgupdb01-generated,genapp-lgupol01,genapp-lgupol01-generated,genapp-lgupvs01,genapp-lgwebst5  # Db2 cases (35) need the Db2 container",
    "python tests/tools/evidence.py prove genapp-lgapdb01 genapp-lgapvs01 genapp-lgicdb01 genapp-lgstsq genapp-lgupdb01 genapp-lgupvs01",
@@ -24614,13 +24652,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+   "sha": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
    "translator": {
     "files": 226,
-    "sha256": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
+    "sha256": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
    }
   },
-  "translator_commit": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+  "translator_commit": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -24654,7 +24692,7 @@
   "levels_stale": 0,
   "levels_stale_survey": 0,
   "programs": 31,
-  "records_current": 6,
+  "records_current": 3,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 31,
@@ -24663,6 +24701,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
+  "fingerprint": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
  }
 }

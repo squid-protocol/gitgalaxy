@@ -1788,6 +1788,12 @@
     2,
     2
    ],
+   "est-aixa-aixaflk": [
+    6,
+    6,
+    11,
+    12
+   ],
    "est-aixa-aixafop": [
     4,
     4,
@@ -1845,7 +1851,7 @@
    "est-aixa-aixavar": [
     4,
     4,
-    3,
+    4,
     6
    ],
    "est-aixa-aixavkw": [
@@ -3228,8 +3234,10 @@
     "status": "shown equal, unapproved"
    },
    "carddemo-copaus1c": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-dailyval": {
     "stale": [],
@@ -3328,32 +3336,40 @@
     "status": "shown equal, unapproved"
    },
    "cbsa-inqacc": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "cbsa-updacc": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgapdb01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgapvs01": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgicdb01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgstsq": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgupdb01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgupvs01": {
     "stale": [],
@@ -3363,10 +3379,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+   "sha": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
    "translator": {
     "files": 226,
-    "sha256": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
+    "sha256": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
    }
   },
   "sweeps": {}
@@ -16745,8 +16761,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+   "python tests/tools/cics_census.py survey --baseline --sha d1eaa69110ac6540e630a686f47a12d36b0a29dc",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha d1eaa69110ac6540e630a686f47a12d36b0a29dc",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1bu01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (27) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -16767,13 +16783,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+   "sha": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
    "translator": {
     "files": 226,
-    "sha256": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
+    "sha256": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
    }
   },
-  "translator_commit": "52884d5b1a228f99bdcfcb5d9387e43d5b5e31d0",
+  "translator_commit": "d1eaa69110ac6540e630a686f47a12d36b0a29dc",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -16816,6 +16832,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "ddc599d00da8ec267bbb54aa8e5115c8d71da5a53be0e046988ce55648d3a874"
+  "fingerprint": "385298d3b0e32d70230728ebbec5a1f53fbfc470a6c3f7de2771b424422b2eac"
  }
 }

@@ -483,6 +483,8 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\bthrow\b|(?<![\w.])(?:TODO|error|exitProcess)\b[ \t]*[(\"]|\bSystem\.exit\("
             r"|\bRuntime\.getRuntime\(\)\.halt\("
+            # #10894 (2026-12-11 ruling): a test framework's unconditional fail (JUnit `Assertions.fail`, `Assert.fail`, `kotlin.test.fail`)
+            r"|\b(?:Assert|Assertions)\.fail\b|\bkotlin\.test\.fail\b"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),

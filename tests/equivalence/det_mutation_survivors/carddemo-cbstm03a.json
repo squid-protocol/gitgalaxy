@@ -8089,6 +8089,102 @@
    ]
   },
   {
+   "id": "8f9a467f77",
+   "op": "DEL",
+   "line": 920,
+   "before": "System.arraycopy(IMAGE_s_COMP_VARIABLES, 0, s_COMP_VARIABLES.bytes, 0, IMAGE_s_COMP_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_COMP_VARIABLES, 0, s_COMP_VARIABLES.bytes, 0, IMAGE_s_COMP_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "Deleting the initialState arraycopy of IMAGE_s_COMP_VARIABLES: that image is all zero bytes (8 of 0x00) and `new Storage(n)` allocates a zeroed byte[] of the same length, which nothing touches before initialState runs (the constructor only stores four collaborators); the equivalence runs put each run on its own Spring context (@DirtiesContext), so runBatch/runProgram runs initialState once on a fresh instance and the copy writes the zeros already there.",
+   "tried": [
+    "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "4a0673c582",
+   "op": "DEL",
+   "line": 927,
+   "before": "System.arraycopy(IMAGE_s_WS_TRN_TBL_CNTR, 0, s_WS_TRN_TBL_CNTR.bytes, 0, IMAGE_s_WS_TRN_TBL_CNTR.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_TRN_TBL_CNTR, 0, s_WS_TRN_TBL_CNTR.bytes, 0, IMAGE_s_WS_TRN_TBL_CNTR.length); */",
+   "verdict": "equivalent",
+   "reason": "Deleting the initialState arraycopy of IMAGE_s_WS_TRN_TBL_CNTR: that image is all zero bytes (102 of 0x00) and `new Storage(n)` allocates a zeroed byte[] of the same length, which nothing touches before initialState runs (the constructor only stores four collaborators); the equivalence runs put each run on its own Spring context (@DirtiesContext), so runBatch/runProgram runs initialState once on a fresh instance and the copy writes the zeros already there.",
+   "tried": [
+    "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "c65b880419",
+   "op": "DEL",
+   "line": 928,
+   "before": "System.arraycopy(IMAGE_s_PSAPTR, 0, s_PSAPTR.bytes, 0, IMAGE_s_PSAPTR.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PSAPTR, 0, s_PSAPTR.bytes, 0, IMAGE_s_PSAPTR.length); */",
+   "verdict": "equivalent",
+   "reason": "Deleting the initialState arraycopy of IMAGE_s_PSAPTR: that image is all zero bytes (8 of 0x00) and `new Storage(n)` allocates a zeroed byte[] of the same length, which nothing touches before initialState runs (the constructor only stores four collaborators); the equivalence runs put each run on its own Spring context (@DirtiesContext), so runBatch/runProgram runs initialState once on a fresh instance and the copy writes the zeros already there.",
+   "tried": [
+    "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "8a09a9d8a0",
+   "op": "DEL",
+   "line": 929,
+   "before": "System.arraycopy(IMAGE_s_BUMP_TIOT, 0, s_BUMP_TIOT.bytes, 0, IMAGE_s_BUMP_TIOT.length);",
+   "after": "/* System.arraycopy(IMAGE_s_BUMP_TIOT, 0, s_BUMP_TIOT.bytes, 0, IMAGE_s_BUMP_TIOT.length); */",
+   "verdict": "equivalent",
+   "reason": "Deleting the initialState arraycopy of IMAGE_s_BUMP_TIOT: that image is all zero bytes (8 of 0x00) and `new Storage(n)` allocates a zeroed byte[] of the same length, which nothing touches before initialState runs (the constructor only stores four collaborators); the equivalence runs put each run on its own Spring context (@DirtiesContext), so runBatch/runProgram runs initialState once on a fresh instance and the copy writes the zeros already there.",
+   "tried": [
+    "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "deccb2c2e8",
+   "op": "DEL",
+   "line": 930,
+   "before": "System.arraycopy(IMAGE_s_ALIGN_PSA, 0, s_ALIGN_PSA.bytes, 0, IMAGE_s_ALIGN_PSA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_ALIGN_PSA, 0, s_ALIGN_PSA.bytes, 0, IMAGE_s_ALIGN_PSA.length); */",
+   "verdict": "equivalent",
+   "reason": "Deleting the initialState arraycopy of IMAGE_s_ALIGN_PSA: that image is all zero bytes (8 of 0x00) and `new Storage(n)` allocates a zeroed byte[] of the same length, which nothing touches before initialState runs (the constructor only stores four collaborators); the equivalence runs put each run on its own Spring context (@DirtiesContext), so runBatch/runProgram runs initialState once on a fresh instance and the copy writes the zeros already there.",
+   "tried": [
+    "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "40c845c687",
+   "op": "DEL",
+   "line": 935,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "Deleting the initialState arraycopy of IMAGE_s_GG_RETURN_CODE: that image is all zero bytes (2 of 0x00) and `new Storage(n)` allocates a zeroed byte[] of the same length, which nothing touches before initialState runs (the constructor only stores four collaborators); the equivalence runs put each run on its own Spring context (@DirtiesContext), so runBatch/runProgram runs initialState once on a fresh instance and the copy writes the zeros already there.",
+   "tried": [
+    "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "8f7bab1965",
+   "op": "DEL",
+   "line": 936,
+   "before": "f60_CR_CNT = 0L;",
+   "after": "/* f60_CR_CNT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "Deleting `f60_CR_CNT = 0L` in initialState: the field is a Java long that a fresh instance holds as 0L, nothing sets it before initialState runs (constructor stores four collaborators), and each equivalence run has its own Spring context (@DirtiesContext), so initialState runs once on a fresh instance and the store writes the zero already there.",
+   "tried": [
+    "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "8b0603cf3e",
+   "op": "DEL",
+   "line": 937,
+   "before": "f61_TR_CNT = 0L;",
+   "after": "/* f61_TR_CNT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "Deleting `f61_TR_CNT = 0L` in initialState: the field is a Java long that a fresh instance holds as 0L, nothing sets it before initialState runs (constructor stores four collaborators), and each equivalence run has its own Spring context (@DirtiesContext), so initialState runs once on a fresh instance and the store writes the zero already there.",
+   "tried": [
+    "zero-img-parm-probe"
+   ]
+  },
+  {
    "id": "3198c31344",
    "op": "CON",
    "line": 1072,

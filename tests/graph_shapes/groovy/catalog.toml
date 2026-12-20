@@ -487,7 +487,7 @@ class Util {
 id = "CALL-GV-032"
 kind = "call"
 title = "declarations, imports and annotations in a script draw no call"
-shape = "call:name+decoy"
+decoy = "name"
 status = "supported"
 expect = ["app.groovy:<module> -> app.groovy:helper"]
 [case.files]

@@ -399,7 +399,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
    - carddemo-copaua0c: case input
    - carddemo-copaus0c: case input
    - carddemo-copaus1c: case input
-3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 63 tests across 3 programs.
+3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 65 tests across 3 programs.
    - carddemo-coacct01: case input
    - carddemo-codate01: case input
    - carddemo-copaua0c: case input
@@ -410,15 +410,15 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 
 | case | job | steps | status | inputs (gen/ship/fed) | restart |
 |---|---|---|---|---|---|
-| carddemo-job-acctfile | `ACCTFILE` | 1 | proven | 0/1/0 | - |
-| carddemo-job-cardfile | `CARDFILE` | 1 | proven | 0/1/0 | - |
+| carddemo-job-acctfile | `ACCTFILE` | 1 | proven | 0/0/0 | - |
+| carddemo-job-cardfile | `CARDFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-job-cbpaup0j | `CBPAUP0J` | 1 | proven | 0/0/0 | - |
 | carddemo-job-creastmt-forged | `CREASTMT-FORGED` | 3 | proven | 0/0/2 | - |
 | carddemo-job-creastmt-padded | `CREASTMT` | 3 | proven | 0/0/2 | - |
 | carddemo-job-creastmt | `CREASTMT` | 3 | proven | 0/0/2 | - |
-| carddemo-job-custfile | `CUSTFILE` | 1 | proven | 0/1/0 | - |
+| carddemo-job-custfile | `CUSTFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-job-defgdgd | `DEFGDGD` | 1 | proven | 0/0/0 | - |
-| carddemo-job-discgrp | `DISCGRP` | 1 | proven | 0/1/0 | - |
+| carddemo-job-discgrp | `DISCGRP` | 1 | proven | 0/0/0 | - |
 | carddemo-job-dusrsecj | `DUSRSECJ` | 1 | proven | 0/0/0 | - |
 | carddemo-job-esdsrrds | `ESDSRRDS` | 1 | proven | 0/0/0 | - |
 | carddemo-job-intcalc-combtran-gdg | `INTCALC` | 2 | proven | 0/0/2 | - |
@@ -430,22 +430,22 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-posttran-intcalc | `POSTTRAN-INTCALC` | 2 | proven | 0/2/2 | - |
 | carddemo-job-posttran-tranidx-onekey | `POSTTRAN-TRANIDX-ONEKEY` | 2 | proven | 0/0/1 | - |
 | carddemo-job-posttran-tranidx | `POSTTRAN-TRANIDX` | 2 | assumed | 0/0/1 | - |
-| carddemo-job-prtcatbl | `PRTCATBL` | 3 | assumed | 0/1/2 | - |
+| carddemo-job-prtcatbl | `PRTCATBL` | 3 | assumed | 0/1/1 | - |
 | carddemo-job-readacct | `READACCT` | 1 | proven | 0/0/0 | - |
 | carddemo-job-readcard | `READCARD` | 1 | proven | 0/0/0 | - |
 | carddemo-job-readcust | `READCUST` | 1 | proven | 0/0/0 | - |
 | carddemo-job-readxref | `READXREF` | 1 | proven | 0/0/0 | - |
 | carddemo-job-reprtest | `REPRTEST` | 2 | proven | 0/1/1 | - |
-| carddemo-job-sorttest | `SORTTEST` | 1 | proven | 0/0/1 | - |
-| carddemo-job-tcatbalf | `TCATBALF` | 1 | proven | 0/1/0 | - |
-| carddemo-job-trancatg | `TRANCATG` | 1 | proven | 0/1/0 | - |
+| carddemo-job-sorttest | `SORTTEST` | 1 | proven | 0/0/0 | - |
+| carddemo-job-tcatbalf | `TCATBALF` | 1 | proven | 0/0/0 | - |
+| carddemo-job-trancatg | `TRANCATG` | 1 | proven | 0/0/0 | - |
 | carddemo-job-tranextr | `TRANEXTR` | 1 | assumed | 0/0/0 | - |
-| carddemo-job-tranfile | `TRANFILE` | 1 | proven | 0/1/0 | - |
+| carddemo-job-tranfile | `TRANFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-job-tranrept | `TRANREPT` | 2 | proven | 0/1/1 | - |
-| carddemo-job-trantype | `TRANTYPE` | 1 | proven | 0/1/0 | - |
+| carddemo-job-trantype | `TRANTYPE` | 1 | proven | 0/0/0 | - |
 | carddemo-job-unldgsam | `UNLDGSAM` | 1 | proven | 0/0/0 | - |
 | carddemo-job-unldpadb | `UNLDPADB` | 1 | proven | 0/0/0 | - |
-| carddemo-job-xreffile | `XREFFILE` | 1 | proven | 0/1/0 | - |
+| carddemo-job-xreffile | `XREFFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-nightly | `POSTTRAN` | 9 | assumed | 0/2/11 | - |
 
 Not listed: 0 non-burned programs (non-burned census programs are counted, never named (mainframe evidence policy)).

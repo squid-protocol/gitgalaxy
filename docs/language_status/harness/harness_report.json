@@ -90,7 +90,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 20
+   "tests": 21
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -99,7 +99,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 17
+   "tests": 18
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -189,7 +189,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 32
+   "tests": 34
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -1707,7 +1707,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 20,
+   "tests": 21,
    "non_vsam": [
     "mq"
    ]
@@ -1717,7 +1717,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 17,
+   "tests": 18,
    "non_vsam": [
     "mq"
    ]
@@ -1813,7 +1813,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 32
+   "tests": 34
   },
   "carddemo-tranadd": {
    "generated": [],
@@ -3499,7 +3499,7 @@
     "app/app-vsam-mq/cbl/COACCT01.cbl",
     "app/app-vsam-mq/cbl/CODATE01.cbl"
    ],
-   "tests_held": 63
+   "tests_held": 65
   }
  ],
  "jobs": {
@@ -3519,7 +3519,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },
@@ -3531,7 +3531,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },
@@ -3643,7 +3643,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },
@@ -3667,7 +3667,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },
@@ -3877,7 +3877,7 @@
     "inputs": {
      "generated": 0,
      "shipped": 1,
-     "fed": 2
+     "fed": 1
     },
     "coverage": {
      "steps_measured": 1,
@@ -4014,7 +4014,7 @@
     "inputs": {
      "generated": 0,
      "shipped": 0,
-     "fed": 1
+     "fed": 0
     },
     "coverage": {
      "steps_measured": 1,
@@ -4038,7 +4038,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },
@@ -4050,7 +4050,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },
@@ -4074,7 +4074,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },
@@ -4111,7 +4111,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },
@@ -4147,7 +4147,7 @@
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
+     "shipped": 0,
      "fed": 0
     }
    },

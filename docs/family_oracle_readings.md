@@ -242,14 +242,18 @@ engine rule is never read. Cells are on the pinned language-crucible v1.9.0.
 |---|---|---|
 | Apex | `class`, `interface`, `enum` declarations. Functions: a method or constructor with a body (not an `abstract` or interface method) | class_start 1.0 / 1.0; func_start 0.797 / 1.0 |
 | Crystal | `class`, `struct`, `module`, `enum`, `annotation`. Functions: `def` (not `abstract def`, not `macro`) | class_start 0.915 / 1.0; func_start 0.915 / 0.995 |
-| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.75 / 1.0; func_start 0.793 / 1.0 |
+| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.793 / 1.0 |
 | R | `setClass`, `setRefClass`, `setClassUnion` with a string name and `R6Class` bound by assignment (ordinary calls, read by target). Functions: a `function` bound to a name (not an anonymous argument) | class_start no instances (the crucible has no S4 / R6 class); func_start 0.964 / 1.0 |
 | shell | none (func_start only). Functions: `name() { }`, `function name { }`, `function name() { }` | func_start 0.968 / 0.998 |
 
 What differs:
 
-- **Apex `func_start` 0.797, Fortran `class_start` 0.75 and `func_start` 0.793** are over-counts (the engine reports more
+- **Apex `func_start` 0.797 and Fortran `func_start` 0.793** are over-counts (the engine reports more
   than the parser): not traced to a rule line in this slice, so they stay `over-counts` cells.
+- **Fortran `class_start` 0.75, traced and fixed (0.889, `ok`)**: the rule's `INTERFACE\s+name` alternative counted an interface block
+  (a generic or bare `interface` names no type), and its `\s+` separators crossed a newline, so a bare `interface` captured the next
+  line's word and `module subroutine f` read as a module named `subroutine`. The interface alternative is gone and the separators stay on
+  one line. The 5 declarations left over are in 3 `.F` files (wrf, preprocessor-heavy) where the parser reads fewer: an oracle limit.
 - Oracle limits: Crystal `lib` / `fun` blocks and `union` parse to ERROR nodes and are not read; Fortran `program` and
   interface blocks are not read; Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
 - R `class_start` has no instance in the crucible, so its cell is `no-instances`, not a pass.
@@ -301,14 +305,14 @@ Cells are on the pinned language-crucible v1.9.0 (`.sql`, `.pgsql`, `.ddl`).
 
 | Language | Reading | Cell (precision / recall) |
 |---|---|---|
-| SQL dialects | Types: a `CREATE TABLE` (also `... AS SELECT`), a `CREATE VIEW`, a `CREATE MATERIALIZED VIEW` and a `CREATE TYPE`. An index, a domain, a sequence and an `ALTER` name no new stored structure or type. Functions: a `CREATE FUNCTION`, `CREATE PROCEDURE` or `CREATE TRIGGER` (a stored routine, which always has a body) | PostgreSQL class_start 1.0 / 0.966 (29), func_start 1.0 / 1.0 (8); SQLite class_start 0.949 / 0.995 (186), func_start 0.0 / no oracle declarations; Db2 class_start 0.933 / 1.0 (14), func_start no instances |
+| SQL dialects | Types: a `CREATE TABLE` (also `... AS SELECT`), a `CREATE VIEW`, a `CREATE MATERIALIZED VIEW` and a `CREATE TYPE`. An index, a domain, a sequence and an `ALTER` name no new stored structure or type. Functions: a `CREATE FUNCTION`, `CREATE PROCEDURE` or `CREATE TRIGGER` (a stored routine, which always has a body) | PostgreSQL class_start 1.0 / 0.966 (29), func_start 1.0 / 1.0 (8); SQLite class_start 0.949 / 0.995 (186), func_start no instances (was 0.0 before #11122); Db2 class_start 0.933 / 1.0 (14), func_start no instances |
 
 What differs:
 
-- **SQLite `func_start` 0.0 (240 engine hits, 0 oracle)** is a rule counting another construct, traced to `languages/sqlite.py` `func_start`: it matches
-  `CREATE [UNIQUE] INDEX` and `CREATE VIEW` (and `TRIGGER`), and the crucible SQLite files hold indexes and views but no trigger. A view is a structure
-  (this page counts it as `class_start`), an index is neither. Not fixed in this slice (an engine change moves the SQLite golden); whether an index
-  or a view opens "an executable block of logic under its own name" is the contract's question (`docs/func_start_rule_contract.md`).
+- **SQLite `func_start` 0.0 (240 engine hits, 0 oracle), fixed (#11122)**: the rule matched `CREATE [UNIQUE] INDEX` and `CREATE VIEW` as well as
+  `TRIGGER`, and the crucible SQLite files hold indexes and views but no trigger. A view is a structure (this page counts it as `class_start`) and an
+  index names nothing executable, so the rule now matches `CREATE TRIGGER` only, the stored-routine reading PostgreSQL and Db2 already use. The cell
+  reads `no-instances` (0 / 0).
 - **SQLite `class_start` precision 0.949** comes from files the grammar cannot finish: `dotcmd01.sql` interleaves SQLite shell dot-commands, the parser
   stops after the first `CREATE TABLE`, and the engine's four are not counted by the oracle. An oracle limit, not an engine surplus.
 - **PostgreSQL `class_start` recall 0.966 (1 miss)** is a template file (`dns_request.sql`, `CREATE TABLE %RANDSTR1%(...)`): the grammar reads the

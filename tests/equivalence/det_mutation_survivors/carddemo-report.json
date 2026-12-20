@@ -1,0 +1,147 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-report",
+ "survivors": [
+  {
+   "id": "0a8057ba78",
+   "op": "DEL",
+   "line": 112,
+   "before": "f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue();",
+   "after": "/* f9_OUTPUT_LILLIAN = Cobol.num(Field.binary(s_OUTPUT_LILLIAN, 0, 9, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "f9_OUTPUT_LILLIAN is only an output argument of Ceedays.call and nothing reads it or its bytes after (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a09ad3b94f",
+   "op": "DEL",
+   "line": 246,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "bytes 66..75 of s_WS_MESSAGE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e187687c2e",
+   "op": "CON",
+   "line": 601,
+   "before": "private final Field f267_SDTYYYYC = Field.alphanumeric(s_CORPT0AI, 207, 1, false);",
+   "after": "private final Field f267_SDTYYYYC = Field.alphanumeric(s_CORPT0AI, 207, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute SDTYYYYC: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f69a8b5eb4",
+   "op": "CON",
+   "line": 657,
+   "before": "private final Field f386_DFHPF11 = Field.alphanumeric(s_DFHAID, 22, 1, false);",
+   "after": "private final Field f386_DFHPF11 = Field.alphanumeric(s_DFHAID, 23, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF11 at (23, 1) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "eb58a42dee",
+   "op": "CON",
+   "line": 669,
+   "before": "private final Field f398_DFHPF23 = Field.alphanumeric(s_DFHAID, 34, 1, false);",
+   "after": "private final Field f398_DFHPF23 = Field.alphanumeric(s_DFHAID, 34, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF23 at (34, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "dd18fad4e7",
+   "op": "CON",
+   "line": 680,
+   "before": "private final Field f499_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f499_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f499_EIBRESP is only stored into: bytes 76..79 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fba84f3d8b",
+   "op": "CON",
+   "line": 681,
+   "before": "private final Field f500_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f500_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f500_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "88bfc645df",
+   "op": "LIT",
+   "line": 873,
+   "before": "f7_WS_TRANSACT_EOF = \"N\";",
+   "after": "f7_WS_TRANSACT_EOF = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f7_WS_TRANSACT_EOF's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "b5df8674cc",
+   "op": "AOR",
+   "line": 940,
+   "before": "Cobol.store(f472_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f472_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f472_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b7836fb513",
+   "op": "AOR",
+   "line": 940,
+   "before": "Cobol.store(f472_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f472_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f472_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7af682bebe",
+   "op": "AOR",
+   "line": 941,
+   "before": "Cobol.store(f471_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f471_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f471_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  }
+ ]
+}

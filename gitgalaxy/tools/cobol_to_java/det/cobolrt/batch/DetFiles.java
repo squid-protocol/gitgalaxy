@@ -181,7 +181,9 @@ public final class DetFiles {
         @Override
         public String open(String mode) {
             if (locked) {
-                return "38"; // IBM file status 38: OPEN of a file closed WITH LOCK
+                // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "38";
             }
             if (opened) {
                 String planned = files.planned(dd, CobolFiles.Op.OPEN);
@@ -406,6 +408,8 @@ public final class DetFiles {
         private Path heldPath;
         /** #11410: the file is open in a mode other than I-O (REWRITE is then status 49). */
         private boolean openNotIo;
+        private boolean opened;
+        private boolean closeRan;
 
         public Sequential(CobolFiles files, String dd, Supplier<Path> path, Storage rec, int offset, int reclen) {
             this.files = files;
@@ -419,16 +423,29 @@ public final class DetFiles {
         @Override
         public String open(String mode) {
             if (locked) {
-                return "38"; // IBM file status 38: OPEN of a file closed WITH LOCK
+                // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "38";
             }
             Path p = path.get();
             List<Path> parts = DatasetResolver.parts(dd, mode, p);
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
-            String st = files.open(dd, p, input);
+            String st = files.planned(dd, CobolFiles.Op.OPEN);
+            if (st != null) {
+                // an injected OPEN status answers for the statement and the file is not touched (an OPEN EXTEND leaves
+                // no file behind)
+                if (st.startsWith("0")) {
+                    opened = true;
+                }
+                return st;
+            }
+            // IBM file status 35 (F1, AIXAFLK #11410): OPEN EXTEND of a non-OPTIONAL file that is not there
+            st = (input || mode.equals("EXTEND")) && (p == null || !Files.exists(p)) ? "35" : "00";
             if (!st.startsWith("0")) {
                 return st;
             }
             openNotIo = !mode.equals("I-O");
+            opened = true;
             try {
                 if (input) {
                     List<byte[]> recs = new ArrayList<>();
@@ -467,8 +484,10 @@ public final class DetFiles {
         // [rule RT-FILE-CLOSE-LOCK]
         @Override
         public String closeWithLock() {
+            closeRan = false;
             String st = close();
-            if (st.startsWith("0")) {
+            // an injected CLOSE status answers for the statement and the file is not touched, so it is not locked
+            if (st.startsWith("0") && closeRan) {
                 locked = true;
             }
             return st;
@@ -476,7 +495,13 @@ public final class DetFiles {
 
         @Override
         public String close() {
-            return files.close(dd, () -> {
+            if (!opened) {
+                // IBM file status 42: CLOSE of a file that is not open (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.CLOSE);
+                return planned != null ? planned : "42";
+            }
+            String st = files.close(dd, () -> {
+                closeRan = true;
                 openNotIo = false;
                 if (out != null) {
                     out.close();
@@ -495,6 +520,10 @@ public final class DetFiles {
                     lastRead = -1;
                 }
             });
+            if (st.startsWith("0")) {
+                opened = false;
+            }
+            return st;
         }
 
         @Override
@@ -600,7 +629,9 @@ public final class DetFiles {
         @Override
         public String open(String mode) {
             if (locked) {
-                return "38"; // IBM file status 38: OPEN of a file closed WITH LOCK
+                // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "38";
             }
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
             Path p = path.get();
@@ -608,7 +639,8 @@ public final class DetFiles {
             if (mode.equals("I-O") && parts != null) {
                 throw new UnsupportedOperationException("OPEN I-O of the concatenated variable-length file " + dd);
             }
-            String st = files.open(dd, p, input);
+            // IBM file status 35 (F1, AIXAFLK #11410): OPEN EXTEND of a non-OPTIONAL file that is not there
+            String st = files.open(dd, p, input || mode.equals("EXTEND"));
             if (!st.startsWith("0")) {
                 return st;
             }
@@ -927,7 +959,9 @@ public final class DetFiles {
         @Override
         public String open(String mode) {
             if (locked) {
-                return "38"; // IBM file status 38: OPEN of a file closed WITH LOCK
+                // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "38";
             }
             if (opened) {
                 String planned = files.planned(dd, CobolFiles.Op.OPEN);

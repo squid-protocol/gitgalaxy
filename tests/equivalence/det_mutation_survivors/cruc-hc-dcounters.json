@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -294,6 +294,21 @@
    "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "6e4e6da987",
+   "op": "ROR",
+   "line": 228,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "equivalent",
+   "reason": "the switch on task.aid() has only an empty default arm (HCDCNT tests no EIBAID), and a task started from a terminal always has an aid, so the empty string takes the same arm; attacked with DFHENTER, DFHPF1 and DFHPF3",
+   "tried": [
+    "life-pf3",
+    "big-pf1",
+    "query-invreq-big",
+    "query-invreq-last"
    ]
   },
   {
@@ -601,6 +616,21 @@
    ]
   },
   {
+   "id": "169bf30764",
+   "op": "ROR",
+   "line": 471,
+   "before": "if (counter11[0] == 0 || counter11[0] == 22) {",
+   "after": "if (counter11[0] == 0 || counter11[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "the mutant adds a WS-DV store on a failed QUERY DCOUNTER only. WS-DV is read only by HEX-VAL, which LOG-V runs only when WS-RESP = 0, and every LOG-V follows a GET or QUERY that stores WS-DV first when its RESP is 0, so a value stored on a failure is never seen",
+   "tried": [
+    "life-pf3",
+    "big-pf1",
+    "query-invreq-big",
+    "query-invreq-last"
+   ]
+  },
+  {
    "id": "692a51a674",
    "op": "CON",
    "line": 475,
@@ -615,6 +645,36 @@
     "lower-mode",
     "pf3-life",
     "short-input"
+   ]
+  },
+  {
+   "id": "a4e2693b3b",
+   "op": "CON",
+   "line": 477,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter11[1]), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter11[1]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP2 and WS-RESP are fullwords at 8 or 9 digits alike, and the stored value (a RESP or RESP2 of at most 311) fits both",
+   "tried": [
+    "life-pf3",
+    "big-pf1",
+    "query-invreq-big",
+    "query-invreq-last"
+   ]
+  },
+  {
+   "id": "3e1e6b4e81",
+   "op": "ROR",
+   "line": 507,
+   "before": "if (counter14[0] == 0 || counter14[0] == 22) {",
+   "after": "if (counter14[0] == 0 || counter14[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "the mutant adds a WS-DV store on a failed QUERY DCOUNTER only. WS-DV is read only by HEX-VAL, which LOG-V runs only when WS-RESP = 0, and every LOG-V follows a GET or QUERY that stores WS-DV first when its RESP is 0, so a value stored on a failure is never seen",
+   "tried": [
+    "life-pf3",
+    "big-pf1",
+    "query-invreq-big",
+    "query-invreq-last"
    ]
   },
   {
@@ -654,6 +714,36 @@
    ]
   },
   {
+   "id": "97e112905f",
+   "op": "CON",
+   "line": 543,
+   "before": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf((int) counter16[0]), 8, true, false, CS);",
+   "after": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf((int) counter16[0]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP2 and WS-RESP are fullwords at 8 or 9 digits alike, and the stored value (a RESP or RESP2 of at most 311) fits both",
+   "tried": [
+    "life-pf3",
+    "big-pf1",
+    "query-invreq-big",
+    "query-invreq-last"
+   ]
+  },
+  {
+   "id": "53182fbf7d",
+   "op": "CON",
+   "line": 564,
+   "before": "if (counter18[0] == 0 || counter18[0] == 22) {",
+   "after": "if (counter18[0] == 0 || counter18[1] == 22) {",
+   "verdict": "equivalent",
+   "reason": "the mutant tests RESP2 = 22 instead of RESP = 22. QUERY DCOUNTER answers neither RESP 22 (LENGERR is the fullword QUERY COUNTER's) nor RESP2 22 (its conditions are INVREQ 201, 301-311, 403, 404), so both tests are true exactly when RESP = 0",
+   "tried": [
+    "life-pf3",
+    "big-pf1",
+    "query-invreq-big",
+    "query-invreq-last"
+   ]
+  },
+  {
    "id": "41b7e2a36b",
    "op": "DEL",
    "line": 646,
@@ -680,6 +770,21 @@
     "lower-mode",
     "pf3-life",
     "short-input"
+   ]
+  },
+  {
+   "id": "af355b236d",
+   "op": "CON",
+   "line": 650,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter24[1]), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter24[1]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP2 and WS-RESP are fullwords at 8 or 9 digits alike, and the stored value (a RESP or RESP2 of at most 311) fits both",
+   "tried": [
+    "life-pf3",
+    "big-pf1",
+    "query-invreq-big",
+    "query-invreq-last"
    ]
   },
   {
@@ -729,6 +834,18 @@
    ]
   },
   {
+   "id": "0e3f2fa441",
+   "op": "CON",
+   "line": 776,
+   "before": "f23_WS_I = Cobol.binary(BigDecimal.valueOf(f23_WS_I).add(D1), 4, false, false, CS);",
+   "after": "f23_WS_I = Cobol.binary(BigDecimal.valueOf(f23_WS_I).add(D1), 5, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-I is the loop index of the 1..8 hex-conversion loop (PERFORM until WS-I > 8), so it never exceeds 9; the digit count of its binary store (4 to 5) only matters from 10000",
+   "tried": [
+    "counter-loop-no-commarea"
+   ]
+  },
+  {
    "id": "490a2f8732",
    "op": "ROR",
    "line": 801,
@@ -738,111 +855,6 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
-   ]
-  },
-  {
-   "id": "6e4e6da987",
-   "op": "ROR",
-   "line": 228,
-   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
-   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
-   "verdict": "equivalent",
-   "reason": "the switch on task.aid() has only an empty default arm (HCDCNT tests no EIBAID), and a task started from a terminal always has an aid, so the empty string takes the same arm; attacked with DFHENTER, DFHPF1 and DFHPF3",
-   "tried": [
-    "life-pf3",
-    "big-pf1",
-    "query-invreq-big",
-    "query-invreq-last"
-   ]
-  },
-  {
-   "id": "169bf30764",
-   "op": "ROR",
-   "line": 471,
-   "before": "if (counter11[0] == 0 || counter11[0] == 22) {",
-   "after": "if (counter11[0] == 0 || counter11[0] != 22) {",
-   "verdict": "equivalent",
-   "reason": "the mutant adds a WS-DV store on a failed QUERY DCOUNTER only. WS-DV is read only by HEX-VAL, which LOG-V runs only when WS-RESP = 0, and every LOG-V follows a GET or QUERY that stores WS-DV first when its RESP is 0, so a value stored on a failure is never seen",
-   "tried": [
-    "life-pf3",
-    "big-pf1",
-    "query-invreq-big",
-    "query-invreq-last"
-   ]
-  },
-  {
-   "id": "3e1e6b4e81",
-   "op": "ROR",
-   "line": 507,
-   "before": "if (counter14[0] == 0 || counter14[0] == 22) {",
-   "after": "if (counter14[0] == 0 || counter14[0] != 22) {",
-   "verdict": "equivalent",
-   "reason": "the mutant adds a WS-DV store on a failed QUERY DCOUNTER only. WS-DV is read only by HEX-VAL, which LOG-V runs only when WS-RESP = 0, and every LOG-V follows a GET or QUERY that stores WS-DV first when its RESP is 0, so a value stored on a failure is never seen",
-   "tried": [
-    "life-pf3",
-    "big-pf1",
-    "query-invreq-big",
-    "query-invreq-last"
-   ]
-  },
-  {
-   "id": "a4e2693b3b",
-   "op": "CON",
-   "line": 477,
-   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter11[1]), 8, true, false, CS);",
-   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter11[1]), 9, true, false, CS);",
-   "verdict": "equivalent",
-   "reason": "WS-RESP2 and WS-RESP are fullwords at 8 or 9 digits alike, and the stored value (a RESP or RESP2 of at most 311) fits both",
-   "tried": [
-    "life-pf3",
-    "big-pf1",
-    "query-invreq-big",
-    "query-invreq-last"
-   ]
-  },
-  {
-   "id": "97e112905f",
-   "op": "CON",
-   "line": 543,
-   "before": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf((int) counter16[0]), 8, true, false, CS);",
-   "after": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf((int) counter16[0]), 9, true, false, CS);",
-   "verdict": "equivalent",
-   "reason": "WS-RESP2 and WS-RESP are fullwords at 8 or 9 digits alike, and the stored value (a RESP or RESP2 of at most 311) fits both",
-   "tried": [
-    "life-pf3",
-    "big-pf1",
-    "query-invreq-big",
-    "query-invreq-last"
-   ]
-  },
-  {
-   "id": "af355b236d",
-   "op": "CON",
-   "line": 650,
-   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter24[1]), 8, true, false, CS);",
-   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter24[1]), 9, true, false, CS);",
-   "verdict": "equivalent",
-   "reason": "WS-RESP2 and WS-RESP are fullwords at 8 or 9 digits alike, and the stored value (a RESP or RESP2 of at most 311) fits both",
-   "tried": [
-    "life-pf3",
-    "big-pf1",
-    "query-invreq-big",
-    "query-invreq-last"
-   ]
-  },
-  {
-   "id": "53182fbf7d",
-   "op": "CON",
-   "line": 564,
-   "before": "if (counter18[0] == 0 || counter18[0] == 22) {",
-   "after": "if (counter18[0] == 0 || counter18[1] == 22) {",
-   "verdict": "equivalent",
-   "reason": "the mutant tests RESP2 = 22 instead of RESP = 22. QUERY DCOUNTER answers neither RESP 22 (LENGERR is the fullword QUERY COUNTER's) nor RESP2 22 (its conditions are INVREQ 201, 301-311, 403, 404), so both tests are true exactly when RESP = 0",
-   "tried": [
-    "life-pf3",
-    "big-pf1",
-    "query-invreq-big",
-    "query-invreq-last"
    ]
   }
  ]

@@ -656,9 +656,10 @@
   {
    "id": "DSNT",
    "prefix": "DSNT",
-   "title": "DSNTIAUL unload step (job harness)",
+   "title": "DSNTIAUL unload and DSNTEP2 SQL steps (job harness)",
    "files": [
-    "job/Dsntiaul.java"
+    "job/Dsntiaul.java",
+    "job/Dsntep2.java"
    ],
    "done": true,
    "about": "IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).",
@@ -5211,7 +5212,9 @@
     "uowEnd",
     "end",
     "mqcmit",
-    "mqback"
+    "mqback",
+    "srrcmit",
+    "srrback"
    ],
    "ibm": {
     "doc": "mq-dev",
@@ -5452,6 +5455,43 @@
    "options": [],
    "register": [
     "F7"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-TEP2-SYSIN",
+   "title": "DSNTEP2 SYSIN read as SELECT and SET CURRENT SQLID statements ending in a semicolon, columns 1-72; any other statement, a comment or a * record is refused by name",
+   "methods": [
+    "statements",
+    "trimBlanks"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTEP2 and DSNTEP4 sample programs"
+   },
+   "status": "MATCHED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "Q11"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-TEP2-RUN",
+   "title": "DSNTEP2 step: PARMS none or ALIGN, SYSPRINT SYSOUT or DUMMY; each SELECT run and its rows counted, RC 0 or 8, stop after MAXERRORS 10 (the report and the RC after a failed statement are assumed)",
+   "methods": [
+    "run"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTEP2 and DSNTEP4 sample programs"
+   },
+   "status": "ASSUMED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "Q11"
    ],
    "calibration": "uncalibrated"
   }

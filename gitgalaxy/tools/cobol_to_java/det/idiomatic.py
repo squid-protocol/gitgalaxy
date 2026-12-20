@@ -15,7 +15,8 @@ Four semantics-preserving passes that make generated Java read and classify like
 7. ``plain_byte_copy`` (#10912): a MOVE between alphanumeric, alphabetic or group items of one width is ``putRaw`` of
    the sender's bytes.
 8. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS or LOW-VALUES into such an item is ``putRaw`` of that
-   byte, repeated to its width.
+   byte, repeated to its width. Both also take an inline ``Field.alphanumeric(x.storage(), x.offset() + N, W, false)``
+   view as an operand.
 9. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
    more plain-literal 88s name the states of.
 """
@@ -498,6 +499,8 @@ _PACK_HELPER = re.compile(
     r"^    private Field (pack_\w+)\(\) \{\n(?:        (?!return ).*\n)*        return (\w+);", re.MULTILINE
 )
 _OPERAND_BASE = re.compile(r"pack_\w+\(\)|\w+")
+# An inline view of a group's storage (#10912): a fixed-width, not JUSTIFIED alphanumeric item at a constant offset.
+_INLINE_VIEW = re.compile(r"Field\.alphanumeric\((\w+)\.storage\(\), \1\.offset\(\) \+ \d+, (\d+), false\)")
 _CONSTANT_LENGTH = re.compile(r"Integer\.valueOf\((\d+)\)")
 # The literal: printable ASCII with no quote or backslash, so it needs no Java escape and every single-byte record
 # charset encodes it.
@@ -551,10 +554,13 @@ def _byte_widths(java: str, sized: re.Pattern[str] = _SIZED_DECL, zoned: bool = 
 def _operand_width(operand: str, widths: dict[str, int]) -> int | None:
     """The bytes a comparand holds, or None where the text does not fix it. A subscript (``.at``) keeps the item's
     width; a reference modification (``.ref``) has its constant length, or runs from a constant start to the end."""
-    base = _OPERAND_BASE.match(operand)
-    if base is None or base[0] not in widths:
-        return None
-    width, pos = widths[base[0]], base.end()
+    if view := _INLINE_VIEW.match(operand):
+        width, pos = int(view[2]), view.end()
+    else:
+        base = _OPERAND_BASE.match(operand)
+        if base is None or base[0] not in widths:
+            return None
+        width, pos = widths[base[0]], base.end()
     while pos < len(operand):
         is_ref = operand.startswith(".ref(", pos)
         if not is_ref and not operand.startswith(".at(", pos):

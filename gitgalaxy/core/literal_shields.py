@@ -2508,6 +2508,9 @@ SPECS: dict[str, LitSpec] = {
     "bms": LitSpec(
         quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("*", "col1"), (".*", "col1"))
     ),
+    # CSD (#9640): a DFHCSDUP command value in `'...'` doubles its quote (`''`), and is closed or left unterminated on its own
+    # line (an apostrophe in an unquoted `DESCRIPTION(Bob's file)` ends at its line). Only `*` in column 1 is a comment.
+    "csd": LitSpec(quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("*", "col1"),)),
     # AGC assembly (#9640): yaYUL source has no string literal at all; a `'` is a label character (`COUNT'EM`) and a `"` only
     # appears inside remarks. The one literal-like form is the `#` remark, which runs to the end of the line from any column.
     "agc_assembly": LitSpec(line_comments=(("#", None),)),

@@ -63,7 +63,17 @@ from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
 from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
-from gitgalaxy.tools.cobol_to_java.det import beans, dfsort, dsntiaul, idcams, idcams_model, ims_region, tso
+from gitgalaxy.tools.cobol_to_java.det import (
+    beans,
+    dfsort,
+    dsntep2,
+    dsntiad,
+    dsntiaul,
+    idcams,
+    idcams_model,
+    ims_region,
+    tso,
+)
 from gitgalaxy.tools.cobol_to_java.java_target import JavaTarget, record_charset_java
 
 SUBPACKAGE = "batch"
@@ -121,6 +131,8 @@ _ASSUMED_NOTE = {
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
     "FTP": "FTP not run (ASSUMED, X87): nothing was sent or received",
 }
+_SYSIN = "SYSIN"  # a DD name of the step, not a config key
+_DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
@@ -175,6 +187,7 @@ class Step:
         None  # #8886: an IDCAMS deck the det model runs (cobolrt/job/Idcams.java), not a REPRO copy
     )
     operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
+    dsntep2: str | None = None  # #11321: the SYSIN of a DSNTEP2 step the model runs (cobolrt/job/Dsntep2.java)
     dsntiaul: str | None = None  # #10497: the SYSIN of a DSNTIAUL unload the model runs (cobolrt/job/Dsntiaul.java)
     assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
 
@@ -183,7 +196,9 @@ class Step:
         """#10493: the S1 hole kind of a step that has one of its own, "" for the job's kind."""
         if self.program in FTP:
             return "ftp"
-        if self.program in DB2_SAMPLES and not self.key and self.dsntiaul is None:  # an estate program is run
+        if (
+            self.program in DB2_SAMPLES and not self.key and self.dsntiaul is None and self.dsntep2 is None
+        ):  # an estate program is run
             return "db2-sql"
         if self.program in IMS_UTILITIES and not self.key:
             return "ims-utility"
@@ -649,6 +664,7 @@ class BatchForge:
         modelled = kind == "utility" and all(
             (st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only)
             or st.dsntiaul is not None
+            or st.dsntep2 is not None
             or bool(st.assumed)
             for st in steps
         )
@@ -929,6 +945,40 @@ class BatchForge:
         except dfsort.Refused:
             return None
         return decks[0]
+
+    def _dsntep2_deck(self, unit: tuple, ordinal: int, st: Step, member_text: str | None) -> str | None:
+        """#11321: the SYSIN of a DSNTEP2 step the model runs (`det/dsntep2.py`, register Q11, ASSUMED), else None and
+        the step stays a Db2 SQL utility step: not an estate program, one readable SYSTSIN, one in-stream SYSIN of
+        SELECT / SET CURRENT SQLID statements, and a SYSPRINT that is SYSOUT or DUMMY."""
+        systsin = self._deck(unit, ordinal, st, "SYSTSIN") or ([member_text] if member_text is not None else [])
+        if st.program != "DSNTEP2" or st.key or st.refused or len(systsin) != 1:
+            return None
+        decks = self._deck(unit, ordinal, st, "SYSIN")
+        if (unit, ordinal, st.proc_step) in self.sysin_symbolic or len(decks) != 1:
+            return None
+        if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
+            return None
+        try:
+            dsntep2.check(st.parm, decks[0], {d["dd"]: str(d.get("kind") or "") for d in st.dds if d.get("dd")})
+        except dfsort.Refused:
+            return None
+        return decks[0]
+
+    def _dsntiad_assume(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#11321 (register Q12, ASSUMED): a `RUN PROGRAM(DSNTIAD)` step with no PARMS and one in-stream SYSIN of
+        non-SELECT statements (`det/dsntiad.py`) is not run: no Db2 storage objects here, so it ends RC 0 and logs it."""
+        if st.program != "DSNTIAD" or st.key or st.refused or st.symbol_refused:
+            return
+        decks = self._deck(unit, ordinal, st, "SYSIN")
+        if (unit, ordinal, st.proc_step) in self.sysin_symbolic or len(decks) != 1:
+            return
+        if any(d.get("dd") == _SYSIN and d.get("dsn") for d in st.dds):
+            return
+        try:
+            dsntiad.check(st.parm, decks[0])
+        except dfsort.Refused:
+            return
+        st.assumed = _DSNTIAD_NOTE
 
     def _ims_refusal(self, st: Step) -> str | None:
         """#4890: a DFSRRC00 step's PARM is the IMS region (`det/ims_region.py`), not the program's parameter: the program
@@ -1275,6 +1325,8 @@ class BatchForge:
             if tso and pick.get("via") == "RUN PROGRAM":
                 st.refused = self._tso_refusal(unit, ordinal, st, member_text)
                 st.dsntiaul = self._dsntiaul_deck(unit, ordinal, st, member_text)
+                st.dsntep2 = self._dsntep2_deck(unit, ordinal, st, member_text)
+                self._dsntiad_assume(unit, ordinal, st)
             elif pick.get("via") == "DFSRRC00":
                 st.refused = self._ims_refusal(st)
             return
@@ -1299,8 +1351,17 @@ class BatchForge:
         pkg = f"{self.package}.{SUBPACKAGE}"
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
         dsntiaul_used = any(st.dsntiaul is not None for j in self.applications for st in j.steps)
+        dsntep2_used = any(st.dsntep2 is not None for j in self.applications for st in j.steps)
         out = {
-            name: self._optional_part(self._optional_part(text, "IDCAMS", idcams_used), "DSNTIAUL", dsntiaul_used)
+            name: self._optional_part(
+                self._optional_part(
+                    self._optional_part(self._optional_part(text, "IDCAMS", idcams_used), "DSNTIAUL", dsntiaul_used),
+                    "DSNTEP2",
+                    dsntep2_used,
+                ),
+                "DB2",
+                dsntiaul_used or dsntep2_used,
+            )
             .replace(
                 "//{GDG_DEFINES}\n",
                 "".join(
@@ -1325,7 +1386,7 @@ class BatchForge:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
         for j in self.applications:
             out[j.cls] = self._job_source(j)
-        used = [n for n, on in (("Idcams", idcams_used), ("Dsntiaul", dsntiaul_used)) if on]
+        used = [n for n, on in (("Idcams", idcams_used), ("Dsntiaul", dsntiaul_used), ("Dsntep2", dsntep2_used)) if on]
         return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._model_sources(used)}
 
     def dataset_names(self) -> list[str]:
@@ -1582,7 +1643,7 @@ class BatchForge:
         if p in FTP:
             return (f"TODO: {st.jcl} runs FTP, which transfers files to or from a remote server (not modelled) "
                     "-- not run: an FTP transfer step")  # fmt: skip
-        if p in DB2_SAMPLES and not st.key and st.dsntiaul is None:
+        if p in DB2_SAMPLES and not st.key and st.dsntiaul is None and st.dsntep2 is None:
             return (f"TODO: {st.jcl} runs {p}, a Db2 program that {DB2_SAMPLES[p]} (not modelled) "
                     "-- not run: a Db2 SQL utility step")  # fmt: skip
         if p in SDSF:
@@ -1603,7 +1664,7 @@ class BatchForge:
             why = st.not_ported or "it is not det-ported yet"
             return (f"TODO: {st.jcl} runs {p}, lowered to the COBOL SORT / MERGE program {st.lowered_path} "
                     f"({st.lowered_note}) -- not run: {why}; a utility step to port")  # fmt: skip
-        if st.key or st.dsntiaul is not None or p in ("IEFBR14", *COPY):
+        if st.key or st.dsntiaul is not None or st.dsntep2 is not None or p in ("IEFBR14", *COPY):
             return None
         if p in RUNNERS and st.commands_only:
             return (
@@ -1684,6 +1745,8 @@ class BatchForge:
             return f"steps.ended({head}, 0, {_jstr(st.assumed)})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
+        if st.dsntep2 is not None:  # #11321: PARMS is none or ALIGN; the model refused every other shape
+            return f"steps.dsntep2({head}, {consts}, {_jstr(st.parm or '')}, {_jstr(st.dsntep2, text=True)})"
         if st.dsntiaul is not None:  # #10497: the model refused every other shape; PARMS is 'SQL'
             return f'steps.dsntiaul({head}, {consts}, "SQL", {_jstr(st.dsntiaul, text=True)})'
         if st.program in COPY and not st.refused:
@@ -3137,15 +3200,20 @@ import java.util.ArrayList;
 import java.util.function.ToIntFunction;
 import __BASE__.cobolrt.job.Idcams;
 //{/IDCAMS_IMPORT}
-//{DSNTIAUL_IMPORT}
-import java.nio.charset.Charset;
-import java.nio.charset.CharsetEncoder;
+//{DB2_IMPORT}
 import java.sql.Connection;
 import java.sql.SQLException;
 import javax.sql.DataSource;
-import __BASE__.cobolrt.job.Dsntiaul;
 import org.springframework.beans.factory.annotation.Autowired;
+//{/DB2_IMPORT}
+//{DSNTIAUL_IMPORT}
+import java.nio.charset.Charset;
+import java.nio.charset.CharsetEncoder;
+import __BASE__.cobolrt.job.Dsntiaul;
 //{/DSNTIAUL_IMPORT}
+//{DSNTEP2_IMPORT}
+import __BASE__.cobolrt.job.Dsntep2;
+//{/DSNTEP2_IMPORT}
 import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -3176,10 +3244,10 @@ public class JclSteps {
     private final Map<Long, Map<String, Idcams.Entry>> catalogs = new ConcurrentHashMap<>();
 //{/IDCAMS_IMPORT}
 
-//{DSNTIAUL_IMPORT}
+//{DB2_IMPORT}
     @Autowired
-    private DataSource database;  // #10497: injected only where a DSNTIAUL step is run
-//{/DSNTIAUL_IMPORT}
+    private DataSource database;  // #10497, #11321: injected only where a DSNTIAUL or DSNTEP2 step is run
+//{/DB2_IMPORT}
 
     public JclSteps(DatasetResolver datasets,
             @Value("${gitgalaxy.batch.skip-unimplemented:false}") boolean skipUnimplemented) {
@@ -3603,6 +3671,34 @@ public class JclSteps {
         return out;
     }
 //{/DSNTIAUL_METHOD}
+//{DSNTEP2_METHOD}
+
+    /**
+     * #11321: IKJEFT01 running DSNTEP2: the SELECTs of `sysin` run on the application's database, the step's RC is 0,
+     * or 8 when a statement failed (`Dsntep2`). No SYSPRINT report is written (its layout is ASSUMED, register Q11):
+     * the log says what ran. A statement or PARMS the model does not cover fails the step by name.
+     */
+    public Tasklet dsntep2(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            String parms, String sysin) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            Map<String, String> kinds = new LinkedHashMap<>();
+            for (Dd dd : dds) {
+                kinds.put(dd.name(), dd.kind() == null ? "" : dd.kind());
+            }
+            try (Connection db = database.getConnection()) {
+                Dsntep2.Result res = Dsntep2.run(parms, sysin, db, kinds);
+                for (String line : res.log) {
+                    LOG.info("{} DSNTEP2 (ASSUMED, Q11): {}", jcl, line);
+                }
+                return res.rc;
+            } catch (Dsntep2.Refused e) {
+                throw new UnsupportedOperationException(jcl + " DSNTEP2: " + e.getMessage(), e);
+            } catch (SQLException e) {
+                throw new IllegalStateException(jcl + " DSNTEP2: " + e.getMessage(), e);
+            }
+        });
+    }
+//{/DSNTEP2_METHOD}
 
     /** A step IBM ends before it does its work (a DFSORT ICE043A, #8886): its RC is the one IBM ends it with, the
      *  reason is logged, so COND / IF on it behave as in the chain. */

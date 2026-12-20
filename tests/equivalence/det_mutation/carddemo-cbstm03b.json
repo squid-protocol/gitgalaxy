@@ -5,18 +5,18 @@
  "case": "carddemo-cbstm03b",
  "entry": {
   "program": "CBSTM03B",
-  "commit": "5f678bb18334ccc6f1e8dcaca42386af3d181f5d+uncommitted",
-  "date": "2026-12-19",
+  "commit": "ba73041e59df0fe320bb601f1f718b4d32ad089f+uncommitted",
+  "date": "2026-12-20",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 360,
   "out_of_scope": 37,
   "chosen": 360,
-  "coverage": "proven on 95 calls, covering 14/14 paragraphs and 29/29 branches",
+  "coverage": "proven on 99 calls, covering 14/14 paragraphs and 29/29 branches",
   "counts": {
-   "killed": 254,
+   "killed": 258,
    "timeout": 0,
-   "survived": 85,
+   "survived": 81,
    "stillborn": 21,
    "error": 0,
    "pending": 0
@@ -59,12 +59,13 @@
    "250b65f671",
    "275aac735b",
    "28d1c1b06a",
+   "2a900623a2",
    "2ad11c5e5c",
    "2bee298589",
+   "2c0adebfb2",
    "2c3cbc431f",
    "2d8f85b59d",
    "2fbf9355fa",
-   "2fd76066d6",
    "31611461f0",
    "32f785f5e9",
    "359b0ac54a",
@@ -79,8 +80,12 @@
    "40764b0532",
    "41b0b1ed43",
    "45018207cc",
+   "4705b4cbaf",
    "47a3b58465",
    "47cb540147",
+   "47e107537e",
+   "4962f516dc",
+   "4a96856a42",
    "4aa3113ed6",
    "4b5e0bd347",
    "4b986b30a7",
@@ -93,6 +98,7 @@
    "5194a52a0c",
    "52a9fe802f",
    "53629cfbd1",
+   "53818356ea",
    "55bbbaff76",
    "576c75f4ec",
    "57cc186a8c",
@@ -125,6 +131,7 @@
    "7214471213",
    "7232d96336",
    "7264b2ec7a",
+   "72d571ead4",
    "73a0573c86",
    "74a28b8bc0",
    "756fec1a5c",
@@ -154,7 +161,6 @@
    "8f9c04456c",
    "911f977f3c",
    "913c1cb0f1",
-   "920a34b284",
    "9228c88875",
    "92b0b58abb",
    "938d68812c",
@@ -177,7 +183,6 @@
    "a08ca55ee2",
    "a095ae9978",
    "a138b2cd90",
-   "a1cdbefe09",
    "a2558779fd",
    "a33c867265",
    "a3a0400447",
@@ -187,14 +192,12 @@
    "a83f1a02ed",
    "a96db64d2e",
    "a991f92dce",
-   "aa758155f4",
    "ab316b51ea",
    "ac70215036",
    "ac95c090a3",
    "ac9d3f8817",
    "ad5df19966",
    "adb50758b6",
-   "adc859bb07",
    "aedd47c9e8",
    "aee24d8c79",
    "aee7f3c29f",
@@ -209,6 +212,7 @@
    "b5f1f55f79",
    "b73fe595cf",
    "b7ad556048",
+   "b81cd136ab",
    "b896a71609",
    "b95f381653",
    "b97fc6860b",
@@ -242,10 +246,10 @@
    "e305dc6d88",
    "e46d12fa51",
    "e547f18127",
-   "e69ffae7ce",
    "e6af305a00",
    "e7c499b515",
    "e930857cd5",
+   "eb974d0336",
    "eddcd88400",
    "edf5b9f1ab",
    "eecbce2bbb",
@@ -590,46 +594,6 @@
     "after": "/* fill_Cbstm03bLkM03bArea(d, s, base); */"
    },
    {
-    "id": "e243b9c649",
-    "op": "LIT",
-    "file": "service/Cbstm03bService.java",
-    "line": 193,
-    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec)));",
-    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"XRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec)));"
-   },
-   {
-    "id": "aa7df658ed",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 193,
-    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec)));",
-    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 33, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec)));"
-   },
-   {
-    "id": "55f797c26e",
-    "op": "LIT",
-    "file": "service/Cbstm03bService.java",
-    "line": 194,
-    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
-    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"YREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));"
-   },
-   {
-    "id": "2ae475e855",
-    "op": "CON",
-    "file": "service/Cbstm03bService.java",
-    "line": 194,
-    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
-    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));"
-   },
-   {
-    "id": "47e107537e",
-    "op": "LIT",
-    "file": "service/Cbstm03bService.java",
-    "line": 195,
-    "before": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
-    "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"XUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));"
-   },
-   {
     "id": "058ac17c4f",
     "op": "CON",
     "file": "service/Cbstm03bService.java",
@@ -644,14 +608,6 @@
     "line": 195,
     "before": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
     "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 10, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));"
-   },
-   {
-    "id": "4705b4cbaf",
-    "op": "LIT",
-    "file": "service/Cbstm03bService.java",
-    "line": 196,
-    "before": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
-    "after": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"XCCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));"
    },
    {
     "id": "8c71a9dc03",
@@ -980,21 +936,37 @@
     "line": 527,
     "before": "return 14;",
     "after": "return 15;"
+   },
+   {
+    "id": "92dc949f6b",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 193,
+    "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+    "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 33, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();"
+   },
+   {
+    "id": "b91a82fe43",
+    "op": "CON",
+    "file": "service/Cbstm03bService.java",
+    "line": 194,
+    "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();"
    }
   ],
   "inputs": {
-   "port": "4272ca9f7fbd2a0ea0d07d0151e9f00cb21e5ebb972499965439927cc90a3027",
-   "runtime": "24793e6b00e72f67a046eabdfb89a905196d903277be715deb7e22cfe5fc3b04",
-   "generator": "e91c5f6008164b10791434301c3644641087018d47c839539bdaf77629ca2bfa",
-   "case": "cbccea63588c315c55ef86fd6abd2a7b48be2640a15ac9eaa67afd12362187bc",
+   "port": "edada640886c764ee82f5cbca09eee6876acf9df411916cc8d6256d8a5d2b14a",
+   "runtime": "1baf6c1c130351d6b285c256026221c1fadb3cc85ddc887b56a3770cc425b191",
+   "generator": "22f2901bfc0d0b32f1c4f9f02cd0acf03eabb1cd59466e5099b3320ed8f34fa7",
+   "case": "ed0d3ca6a7a87fdc22bc41d7a0bb7ea3838961740efefc9250396f023db051a8",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "2603ae28cdc89890c43d9a6810aa1f0a80e1d27eaebb537d35de8edc9da56e6d",
+   "harness": "8f4bc820bb5df7d07db5667ba5d018be080803e1d87b770f33151c4614fe97ac",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
    "survivors": "847702f165142292f2656a915e0e4ddb0fd91be96c4e10be68eb72157be5773e"
   },
   "components": {
    "generator": {
-    "generator:core": "d0eb21da9eb986929a19157327c49e071cc04e002296895993d7c368e84c8d6c",
+    "generator:core": "4c60846016a4fbea472c5665ca09f017db7d9b7132312e6dd7fa1354cff98099",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "2c25cea092a11bf76ab7bcccd9e70641d647d84f1ed4a0b6ad5ae18d32596b4d",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -1019,9 +991,9 @@
     "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
    },
    "harness": {
-    "harness:call": "bb49263a129b44d4f4d20b2938d1bc117d6f28da41cc9a9f2f279451e2b6c421",
+    "harness:call": "003114cc4af49fb145fcaf6f753279a961eefcd5322c5b7e8fd1457c8768ff1d",
     "harness:cics": "73e8035307e841476eb087c0c6a9cd49d39f0c1a6d6d9cc247f6722dbef9f394",
-    "harness:core": "eea050cdc4d038c6856cd3b0e2db8481e42764177213045110310052bb51c893"
+    "harness:core": "5afc5729b30e7cf2fa269f4d65c44702f44f955c669120ff2422f455444648ae"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -1029,6 +1001,14 @@
     "oracle:le-conditions": "83a01eb95f0692364089d2c9dbec0020b98f1d05c30e698221836facbde60689"
    }
   },
-  "every": "000039d027 01d8df386d 023d85e6e9 028bc7d9bd 042b804016 0475660e60 047dc29720 0523471db2 058ac17c4f 06c2d1d0ef 073664bc44 0800d6e4b0 088babef71 09024f0a2a 098b4c9941 09f545e3bc 0b39e9aabc 0c81360753 0d51de7c27 0d7e3f9375 0eabf6d4f5 0f4db9ba0d 1023f5497a 10378acb60 1041f4adec 12d2e4b4c1 141470a219 1426f27a31 146133d2ee 15602c5ee6 15a32b52a4 15f29e4fd3 16adfae76c 17ba805621 194231920b 19dd8977eb 1abd7157d0 1bb05aa101 1c59d6ff8d 1c7e2ec9c8 1d022695b7 1d7edb3d15 1e5c275b2c 1eecfa455b 1f3f675fbe 216baadc37 250b65f671 2740030c74 275aac735b 27c5356c35 28d1c1b06a 2ad11c5e5c 2ae475e855 2b82a4240d 2bee298589 2c3cbc431f 2d8f85b59d 2fbf9355fa 2fd76066d6 305d085f7d 31611461f0 32f785f5e9 359b0ac54a 35ccec57fa 364d36064b 36a1359282 37663b1023 37710a57c7 38b16b0b9a 396d37eaeb 397a88ca0b 3afebc0089 3b7ab4a100 3d17dce58f 3d83fbcf88 3d88121a92 3e92d1816c 3f429c7876 3f641d7b19 3ffaee6317 4033562af2 4061366997 40764b0532 408dfafe31 40ff95e38d 41b0b1ed43 45018207cc 463f2ec166 4705b4cbaf 47a3b58465 47cb540147 47e107537e 4a1739cf3d 4aa3113ed6 4b5e0bd347 4b986b30a7 4d35e5d43b 4e9c06d219 4eecdc8969 4f6a97b08a 4f700fddbc 50eb3a3aa5 5194a52a0c 521946e81b 52a9fe802f 53629cfbd1 53ad5e24cf 55bbbaff76 55f797c26e 576c75f4ec 57cc186a8c 586be6ac2a 58d38ac752 593b179b37 5952f2a397 59bfca78ba 59c12def42 5a12ad0caf 5a1e6bc28a 5a28097d2b 5a9daf0dcb 5ad2e156ca 5affc512df 5c01f66eb7 5c5fe7b48c 5d3d5c7fcd 5e9791dc1b 5f1f18869b 5f5c1b42e8 5f6341a16f 5f86cd6bb0 63d4eb69e6 6459491864 654aa9c7dc 655e56606b 65ed01b561 683f1f6e75 68f3a7fa80 6a0fba48b6 6bce95a1af 6d7cee6e47 6decb38296 6f5c74dd95 71289df344 71c78a346d 7214471213 7232d96336 7264b2ec7a 73a0573c86 74a28b8bc0 756fec1a5c 75e91373a1 764556371c 77ffc3a8f8 78528191db 7bee24702a 7c4f79f01a 7c81c2da83 7d230aa003 7dc4c993a9 7e6273e694 800cc28ccf 806bd5cb66 8205f40969 8371894bdd 83f70b7101 8416951e85 853ef3be20 869e61c5b6 873d57fb0d 882dfd19de 88a1889dc4 89f90921d9 8b6ac0c8a5 8c5686bab2 8c71a9dc03 8cad29846c 8cbea0fb81 8cc65a50af 8da5867921 8e719e4151 8e82b8f1d1 8f9c04456c 911f977f3c 913c1cb0f1 920a34b284 9228c88875 92b0b58abb 92b1a91cf3 938d68812c 9450c8ddf8 94d126d5fc 94e06c0be0 95291f426c 9539c9ea42 960e4b16d6 970bae045f 9710878148 975072df79 98aef6500d 98f5995187 9978a7fb6f 9ac0f8861e 9b1711421d 9c4ebaf8e8 9d1a21d0e7 9e27ed89c9 9e982c3237 9f2227302c 9f279b1cb5 9f3fb77461 9f4e4df3fd 9fa0ea6b6e 9fa2b6d48e 9fdfb7039c a08ca55ee2 a095ae9978 a138b2cd90 a1cdbefe09 a2558779fd a33c867265 a3a0400447 a48a6f2b9d a5211cbf72 a5343e4ad1 a5e7016a4a a83f1a02ed a941d7bb45 a96db64d2e a991f92dce aa190421b9 aa758155f4 aa7df658ed aaa40d8637 ab316b51ea ac70215036 ac95c090a3 ac9d3f8817 ace1273bd3 ad5df19966 adb50758b6 adc859bb07 aedd47c9e8 aee24d8c79 aee7f3c29f af81af2594 afb44ee91d b0a0dbd3bf b34e4ae71f b387a48c90 b3b23337cc b43fca8263 b5245ed4a9 b59fdd3bd6 b5eb142590 b5f1f55f79 b73fe595cf b7ad556048 b84ed088f9 b896a71609 b95f381653 b97fc6860b bafd5aae8b bb75bde5b5 bbc6fe9c77 bbc9d34abf bc2aaa9a88 bc68650387 bd28f17635 bddc6805a7 bfeb733cee c06ea5e8f2 c0c4e5a308 c146728d7a c273446ac4 c312f9b8f8 c31d3da3f6 c3cccde87d c470396639 c533ca722b c5513432f7 c5cf5f2fa1 c5f5cc6378 c6a8491c24 c6effae35a c8532c7ab5 c8819b3446 c8fe54a706 ca4bef4660 cd618204b0 cd8c5bdbbb cdee5602b3 cf49002986 cfd2d468e6 d0a1b7fe2d d23c00f602 d25416b466 d26e5b452d d28704d444 d69eba08de d6eee52988 d82bfd65f0 d8e13b3196 d8e82058d8 dab11db4ff db453a2233 db4e9e7e43 dbaddf0793 dcf1f6eb99 dd6948aac4 de65afdde3 e0d9570fb2 e243b9c649 e305dc6d88 e46d12fa51 e547f18127 e69ffae7ce e6af305a00 e6d77120f6 e7c499b515 e930857cd5 ed1075dbe9 eddcd88400 edf5b9f1ab eecbce2bbb efdad51cee f00cf95e4b f04fbb75b7 f14b0b295c f1689301cd f1a03c1c4d f1be21e507 f1d3b7b484 f231faec58 f237bc076d f326000998 f373b02458 f4dfa2245f f5b083efc5 f5b652cc01 f5c9399c95 f5f4da06b6 f643ed08bf f64e4338ba f6ce996af1 f772902c62 f804fc6eec f812889086 f9470791f3 f9c63d1454 f9f07692e8 fa17a6b43b fbb41079f5 fc47e4bb64 fe1d8ad75c fe6a3bd114 fe7dc77d86 ff447b92a9 ff62c7ffbf ff840de289"
+  "every": "000039d027 01d8df386d 023d85e6e9 028bc7d9bd 042b804016 0475660e60 047dc29720 0523471db2 058ac17c4f 06c2d1d0ef 073664bc44 0800d6e4b0 088babef71 09024f0a2a 098b4c9941 09f545e3bc 0b39e9aabc 0c81360753 0d51de7c27 0d7e3f9375 0eabf6d4f5 0f4db9ba0d 1023f5497a 10378acb60 1041f4adec 12d2e4b4c1 141470a219 1426f27a31 146133d2ee 15602c5ee6 15a32b52a4 15f29e4fd3 16adfae76c 17ba805621 194231920b 19dd8977eb 1abd7157d0 1bb05aa101 1c59d6ff8d 1c7e2ec9c8 1d022695b7 1d7edb3d15 1e5c275b2c 1eecfa455b 1f3f675fbe 216baadc37 250b65f671 2740030c74 275aac735b 27c5356c35 28d1c1b06a 2a900623a2 2ad11c5e5c 2b82a4240d 2bee298589 2c0adebfb2 2c3cbc431f 2d8f85b59d 2fbf9355fa 305d085f7d 31611461f0 32f785f5e9 359b0ac54a 35ccec57fa 364d36064b 36a1359282 37663b1023 37710a57c7 38b16b0b9a 396d37eaeb 397a88ca0b 3afebc0089 3b7ab4a100 3d17dce58f 3d83fbcf88 3d88121a92 3e92d1816c 3f429c7876 3f641d7b19 3ffaee6317 4033562af2 4061366997 40764b0532 408dfafe31 40ff95e38d 41b0b1ed43 45018207cc 463f2ec166 4705b4cbaf 47a3b58465 47cb540147 47e107537e 4962f516dc 4a1739cf3d 4a96856a42 4aa3113ed6 4b5e0bd347 4b986b30a7 4d35e5d43b 4e9c06d219 4eecdc8969 4f6a97b08a 4f700fddbc 50eb3a3aa5 5194a52a0c 521946e81b 52a9fe802f 53629cfbd1 53818356ea 53ad5e24cf 55bbbaff76 576c75f4ec 57cc186a8c 586be6ac2a 58d38ac752 593b179b37 5952f2a397 59bfca78ba 59c12def42 5a12ad0caf 5a1e6bc28a 5a28097d2b 5a9daf0dcb 5ad2e156ca 5affc512df 5c01f66eb7 5c5fe7b48c 5d3d5c7fcd 5e9791dc1b 5f1f18869b 5f5c1b42e8 5f6341a16f 5f86cd6bb0 63d4eb69e6 6459491864 654aa9c7dc 655e56606b 65ed01b561 683f1f6e75 68f3a7fa80 6a0fba48b6 6bce95a1af 6d7cee6e47 6decb38296 6f5c74dd95 71289df344 71c78a346d 7214471213 7232d96336 7264b2ec7a 72d571ead4 73a0573c86 74a28b8bc0 756fec1a5c 75e91373a1 764556371c 77ffc3a8f8 78528191db 7bee24702a 7c4f79f01a 7c81c2da83 7d230aa003 7dc4c993a9 7e6273e694 800cc28ccf 806bd5cb66 8205f40969 8371894bdd 83f70b7101 8416951e85 853ef3be20 869e61c5b6 873d57fb0d 882dfd19de 88a1889dc4 89f90921d9 8b6ac0c8a5 8c5686bab2 8c71a9dc03 8cad29846c 8cbea0fb81 8cc65a50af 8da5867921 8e719e4151 8e82b8f1d1 8f9c04456c 911f977f3c 913c1cb0f1 9228c88875 92b0b58abb 92b1a91cf3 92dc949f6b 938d68812c 9450c8ddf8 94d126d5fc 94e06c0be0 95291f426c 9539c9ea42 960e4b16d6 970bae045f 9710878148 975072df79 98aef6500d 98f5995187 9978a7fb6f 9ac0f8861e 9b1711421d 9c4ebaf8e8 9d1a21d0e7 9e27ed89c9 9e982c3237 9f2227302c 9f279b1cb5 9f3fb77461 9f4e4df3fd 9fa0ea6b6e 9fa2b6d48e 9fdfb7039c a08ca55ee2 a095ae9978 a138b2cd90 a2558779fd a33c867265 a3a0400447 a48a6f2b9d a5211cbf72 a5343e4ad1 a5e7016a4a a83f1a02ed a941d7bb45 a96db64d2e a991f92dce aa190421b9 aaa40d8637 ab316b51ea ac70215036 ac95c090a3 ac9d3f8817 ace1273bd3 ad5df19966 adb50758b6 aedd47c9e8 aee24d8c79 aee7f3c29f af81af2594 afb44ee91d b0a0dbd3bf b34e4ae71f b387a48c90 b3b23337cc b43fca8263 b5245ed4a9 b59fdd3bd6 b5eb142590 b5f1f55f79 b73fe595cf b7ad556048 b81cd136ab b84ed088f9 b896a71609 b91a82fe43 b95f381653 b97fc6860b bafd5aae8b bb75bde5b5 bbc6fe9c77 bbc9d34abf bc2aaa9a88 bc68650387 bd28f17635 bddc6805a7 bfeb733cee c06ea5e8f2 c0c4e5a308 c146728d7a c273446ac4 c312f9b8f8 c31d3da3f6 c3cccde87d c470396639 c533ca722b c5513432f7 c5cf5f2fa1 c5f5cc6378 c6a8491c24 c6effae35a c8532c7ab5 c8819b3446 c8fe54a706 ca4bef4660 cd618204b0 cd8c5bdbbb cdee5602b3 cf49002986 cfd2d468e6 d0a1b7fe2d d23c00f602 d25416b466 d26e5b452d d28704d444 d69eba08de d6eee52988 d82bfd65f0 d8e13b3196 d8e82058d8 dab11db4ff db453a2233 db4e9e7e43 dbaddf0793 dcf1f6eb99 dd6948aac4 de65afdde3 e0d9570fb2 e305dc6d88 e46d12fa51 e547f18127 e6af305a00 e6d77120f6 e7c499b515 e930857cd5 eb974d0336 ed1075dbe9 eddcd88400 edf5b9f1ab eecbce2bbb efdad51cee f00cf95e4b f04fbb75b7 f14b0b295c f1689301cd f1a03c1c4d f1be21e507 f1d3b7b484 f231faec58 f237bc076d f326000998 f373b02458 f4dfa2245f f5b083efc5 f5b652cc01 f5c9399c95 f5f4da06b6 f643ed08bf f64e4338ba f6ce996af1 f772902c62 f804fc6eec f812889086 f9470791f3 f9c63d1454 f9f07692e8 fa17a6b43b fbb41079f5 fc47e4bb64 fe1d8ad75c fe6a3bd114 fe7dc77d86 ff447b92a9 ff62c7ffbf ff840de289",
+  "refreshed": {
+   "from": "2026-12-20",
+   "survivors_rerun": 85,
+   "fresh": 0,
+   "stale": [
+    "case"
+   ]
+  }
  }
 }

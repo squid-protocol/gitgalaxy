@@ -206,6 +206,44 @@ def stage_inputs(case: dict[str, Any], corpus: Path, dest: Path) -> None:
                                                           spec["reclen"], enc))  # fmt: skip
 
 
+FAULT_OPS = ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "DELETE", "START")
+
+
+def file_fault_plan(case: dict[str, Any]) -> list[str]:
+    """#11193: the case's `file_faults` [{"dd", "op", "nth", "status"}] as the plan lines both runtimes read
+    (`DD OP NTH STATUS`: ggfault.c on the COBOL side, CobolFiles on the Java side). The run is ONE process, so NTH counts
+    that operation on that DD across every call before it: a fault belongs on a call placed after the ones that
+    already use the file. A DD the case does not declare, an unknown operation or a status that is not two characters
+    is refused, so a typo cannot silently plan nothing."""
+    lines = []
+    for f in case.get("file_faults") or []:
+        dd, op, nth, status = f.get("dd"), f.get("op"), f.get("nth"), f.get("status")
+        if dd not in (case.get("datasets") or {}):
+            raise Unsupported(f"file_faults: {dd!r} is not one of the case's datasets")
+        if op not in FAULT_OPS:
+            raise Unsupported(f"file_faults: {op!r} is not one of {', '.join(FAULT_OPS)}")
+        if not (isinstance(nth, int) and nth >= 1) and nth != "*":
+            raise Unsupported(f"file_faults: nth {nth!r} is not a positive count or '*'")
+        if not (isinstance(status, str) and len(status) == 2):
+            raise Unsupported(f"file_faults: status {status!r} is not a two-character FILE STATUS")
+        lines.append(f"{dd} {op} {nth} {status}")
+    return lines
+
+
+def check_faults_fired(case: dict[str, Any], log: Path, side: str) -> None:
+    """A planned fault the run never reached is a call that tested nothing: refuse it (ggfault.c's own rule)."""
+    want = file_fault_plan(case)
+    if not want:
+        return
+    fired = [x.split() for x in log.read_text(encoding="ascii").splitlines()] if log.is_file() else []
+    for ln in want:
+        dd, op, nth, status = ln.split()
+        if not any(x[:2] == [dd, op] and x[3] == status and (nth == "*" or x[2] == nth) for x in fired):
+            raise RuntimeError(
+                f"file_faults: `{ln}` never fired on the {side} side (a fault no call reaches tests nothing)"
+            )
+
+
 def cobol_datasets(case: dict[str, Any], src: Path, flags: str) -> tuple[list[str], str]:
     """(script lines that build and run the loaders, the run's DD environment) for the case's datasets."""
     import equivalence  # lazy: equivalence dispatches to this module
@@ -302,6 +340,12 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     flags = " ".join(["-std=ibm -fsign=EBCDIC", *option_flags, cov.TRACE_FLAG, "-I /work/src"])
     stage_inputs(case, corpus, work)
     loaders, dd_env = cobol_datasets(case, src, flags)  # #5561: the subprogram's own files
+    plan = file_fault_plan(case)
+    if plan:  # #11193: file-status faults, injected in front of libcob as a batch fault run does
+        (work / "fault.plan").write_text("".join(x + "\n" for x in plan), encoding="ascii")
+        shutil.copy(FAULTS / "ggfault.c", src / "ggfault.c")
+        loaders = [*loaders, "gcc -shared -fPIC -O2 -o /work/ggfault.so src/ggfault.c -ldl"]
+        dd_env += "GGFAULT_PLAN=/work/fault.plan GGFAULT_LOG=/work/FAULTS LD_PRELOAD=/work/ggfault.so "
     script = ["set -e", "cd /work",
               f"cobc -x {flags} -o call src/EQCALLDR.cbl src/PROGRAM.cbl {' '.join('src/' + p.name for p in stubs)}"
               + (f" {common.LE_CONDITION_LIBS}" if le_cond else ""),
@@ -316,6 +360,7 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
         if stopped:  # #4449 (X8): a call that drives a subscript / reference modification past its item has no oracle
             raise RuntimeError(f"the run drives an item past its bounds ({stopped}) -- not runnable faithfully (X8)")
         raise RuntimeError(f"COBOL side failed:\n{proc.stdout}\n{proc.stderr}\n{out}")
+    check_faults_fired(case, work / "FAULTS", "COBOL")
     return (work / "CALLS.out").read_bytes()
 
 
@@ -409,12 +454,22 @@ def sessions_for(case: dict[str, Any], project: Path, one_jvm: bool) -> Any:
 def _run_calls(ej: Any, case: dict[str, Any], project: Path, work: Path, inputs: Path, one_jvm: bool) -> Path:
     """The one run of the calls (#4047: in a session JVM under --one-jvm, when the project can run directly)."""
     sessions = sessions_for(case, project, one_jvm)
+    props = ej.data_charset_arg(case)
+    plan = file_fault_plan(case)
+    if plan:  # #11193: the plan CobolFiles reads (`gitgalaxy.faults.plan`): the lines the COBOL side's ggfault.c reads
+        (work / "fault.plan").write_text("".join(x + "\n" for x in plan), encoding="ascii")
+        (work / "FAULTS").unlink(missing_ok=True)
+        props = (
+            f"{props} -Dgitgalaxy.faults.plan={work / 'fault.plan'} -Dgitgalaxy.faults.log={work / 'FAULTS'}".strip()
+        )
     try:
-        return ej.run_maven(project, work, inputs, props=ej.data_charset_arg(case),
-                            session=sessions.get() if sessions else None)  # fmt: skip
+        out = ej.run_maven(project, work, inputs, props=props,
+                           session=sessions.get() if sessions else None)  # fmt: skip
     finally:
         if sessions:
             sessions.close()
+    check_faults_fired(case, work / "FAULTS", "Java")
+    return out
 
 
 def handle_call_types(svc_text: str) -> list[str]:

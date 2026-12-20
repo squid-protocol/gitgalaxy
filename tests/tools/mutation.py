@@ -1284,6 +1284,10 @@ class _DirectContext:
                     f"{self.base_jvm_flags} -Dequivalence.in={self.inputs} "
                     f"-Dequivalence.out={out} -Dequivalence.datasets={datasets}"
                 )
+                plan = ecall.file_fault_plan(self.case)
+                if plan:  # #11193: a call case's file-status faults, as the baseline run gave them to CobolFiles
+                    (proof / "java" / "fault.plan").write_text("".join(x + "\n" for x in plan), encoding="ascii")
+                    argline += f" -Dgitgalaxy.faults.plan={proof / 'java' / 'fault.plan'}"
                 call_cov = str(cov_dir / "main.json") if cov_dir is not None else None
                 if call_cov is not None:
                     proc = session.run(argline, limit, epoch=m.id, cp=worker.cp, cov=call_cov)

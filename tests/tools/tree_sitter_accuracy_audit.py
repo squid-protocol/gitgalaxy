@@ -737,9 +737,9 @@ NODE_MAPS = {
         "class_node_types": {
             "module_statement",
             "derived_type_statement",
-            "interface_statement",
             "submodule_statement",
         },
+        # #11125: an interface block names no type (class_start contract), so interface_statement is not measured.
     },
     "makefile": {
         "ts_lang": "make",

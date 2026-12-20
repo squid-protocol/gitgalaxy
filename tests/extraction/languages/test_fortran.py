@@ -134,6 +134,15 @@ CLASS_START_INVALID = [
     "type(my_type) :: my_instance",
     "real :: module_val",
     "end module physics_constants",
+    # #11125: an interface block names no type; a bare one must not read the next line's word as a name
+    "interface get_ijk",
+    "interface",
+    "interface\n  module subroutine unused_sub(a)",
+    "abstract interface",
+    # a submodule interface body is not a module
+    "module subroutine unused_sub(a)",
+    "module function f(a) result(r)",
+    "module procedure foo",
 ]
 
 

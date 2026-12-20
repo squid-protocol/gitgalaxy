@@ -8835,6 +8835,28 @@
    ]
   },
   {
+   "id": "08fcaf8f70",
+   "op": "DEL",
+   "line": 938,
+   "before": "f62_CR_JMP = 0L;",
+   "after": "/* f62_CR_JMP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f62_CR_JMP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "5f771564eb",
    "op": "LIT",
    "line": 946,
@@ -17354,6 +17376,28 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "71c061d169",
+   "op": "DEL",
+   "line": 1331,
+   "before": "f62_CR_JMP = 1L;",
+   "after": "/* f62_CR_JMP = 1L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f62_CR_JMP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {

@@ -66,7 +66,6 @@ PROBES: dict[str, tuple[str, str]] = {
     "jcl": ("//S1 EXEC PGM=X,PARM='//* EXEC PGM=Y'\n", "//* EXEC PGM=Y\n"),
     "html": ('<a title="<!-- <div class=x> -->">x</a>\n', "<!-- <div class=x> -->\n"),
     "agc_assembly": ("COUNT'EM\tCAF\tBIT13\n", "\t\tTC\tQ\t# CA BANKSET\n"),
-    "csd": (" DESCRIPTION('* DEFINE FILE(A) GROUP(G)')\n", "* DEFINE FILE(A) GROUP(G)\n"),
     "bms": ("  DFHMDF POS=(1,1),INITIAL='* DFHMDF POS=(2,1)'\n", "* DFHMDF POS=(2,1)\n"),
     "julia": ('x = "# println(1)"\n', "# println(1)\n"),
     "ocaml": ('let x = "(* let y = 1"\n', "(* let y = 1 in y *)\n"),

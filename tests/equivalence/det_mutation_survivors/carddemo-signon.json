@@ -7796,6 +7796,20 @@
    ]
   },
   {
+   "id": "480f39874e",
+   "op": "LIT",
+   "line": 391,
+   "before": "case \"USRSEC\" -> new DetCics.Store<SecUserData>(secUserDataRepository::findAll, e -> e.toRecord(CS), b -> SecUserData.fromRecord(b, CS), e -> task.write(\"USRSEC\", () -> secUserDataRepository.save(e)), e -> task.write(\"USRSEC\", () -> secUserDataRepository.delete(e)), 0, 8, CS).withFindById(rec -> secUserDataRepository.findById(id_SecUserData(rec))).withLengths(CicsTask.recordLengths(\"SecUserData\"));",
+   "after": "case \"USRSEC\" -> new DetCics.Store<SecUserData>(secUserDataRepository::findAll, e -> e.toRecord(CS), b -> SecUserData.fromRecord(b, CS), e -> task.write(\"USRSEC\", () -> secUserDataRepository.save(e)), e -> task.write(\"USRSEC\", () -> secUserDataRepository.delete(e)), 0, 8, CS).withFindById(rec -> secUserDataRepository.findById(id_SecUserData(rec))).withLengths(CicsTask.recordLengths(\"XecUserData\"));",
+   "verdict": "equivalent",
+   "reason": "CicsTask.recordLengths(entity) is RECORD_LENGTHS.get(entity), and the registry holds an entry only for a variable-length file the case declares (#6839); carddemo-signon declares none, so the lookup returns null (fixed-length) for \"SecUserData\" and for the mutated name \"XecUserData\" alike, and withLengths(null) leaves USRSEC a fixed-length store. Port text and case read; attack on record (3 batches, 0 kills). A case declaring USRSEC variable-length would be a different case.",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "ead83335cd",
    "op": "LIT",
    "line": 391,
@@ -9870,6 +9884,20 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "059f0c67f3",
+   "op": "DEL",
+   "line": 594,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "Deleting the restore Cobol.swapNumprocPfd(pfdBefore) leaves NUMPROC(NOPFD) in the thread profile after COSGN00C ends. The program sets NOPFD on entry (line 524) and the thread default is NOPFD (CobolProfile.DEFAULTS), and COSGN00C is the entry program of this case (no caller runs under PFD), so the value before is NOPFD and the restore writes what is already there; each XCTL target swaps its own setting on entry. Port text read; attack on record (3 batches, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {

@@ -756,6 +756,15 @@ def apply_sibling(case: str, sib: str, results: list[dict[str, Any]]) -> int:
     return 0 if killed else 1
 
 
+def pad_unreached(case: str, results: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    """A sibling of another kind never runs the entry points its kind leaves out of scope (a `call` case drops `dd` and
+    `runBatch`): a survivor there was not judged, so it stays a survivor (#11193). Returns the results padded with a
+    `survived` row per such survivor, and how many."""
+    got = {r["id"] for r in results}
+    miss = [s for s in (load().get(case) or {}).get("survived", []) if s["id"] not in got]
+    return results + [{**s, "verdict": "survived"} for s in miss], len(miss)
+
+
 def sibling(case: str, sib: str, work: Path, jobs: int) -> int:
     """Judge the case's recorded survivors on the sibling case's case.json, against the case's own det port."""
     import mutation as mu
@@ -771,7 +780,10 @@ def sibling(case: str, sib: str, work: Path, jobs: int) -> int:
     mu.run(sib, work / sib, jobs, None, 0, set(mu.OPERATORS), None, False, False, port=port, files=FILES,
            select=lambda ms: [m for m in ms if m.id in ids], one_jvm=True)  # fmt: skip
     run = json.loads((work / sib / "mutation.json").read_text(encoding="utf-8"))
-    return apply_sibling(case, sib, run["results"])
+    results, unreached = pad_unreached(case, run["results"])
+    if unreached:
+        print(f"{case}: {unreached} survivors lie in entry points {sib}'s kind never calls: they stay survivors")
+    return apply_sibling(case, sib, results)
 
 
 def renew_siblings(entry: dict[str, Any], verdicts: dict[str, list[dict[str, Any]]]) -> list[str]:

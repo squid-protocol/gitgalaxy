@@ -218,7 +218,6 @@ BLOCKED = {
     "MQSAMHG": {"MQCRTMH": 1, "MQDLTMH": 1, "MQINQMP": 1},
     "MQSAPMH": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1},
     "MQSAPRP": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1, "MQINQMP": 1},
-    "MQSARRS": {"SRRCMIT": 1, "SRRBACK": 1},
 }
 
 
@@ -283,3 +282,33 @@ def test_the_core_mqsa_programs_hold_a_batch_mq_case_with_stated_fault_runs(prog
     for f in case["faults"]:
         assert f.get("why", "").strip(), f["name"]
         assert f.get("mq_faults") or f.get("mq_messages") or f.get("mq_overrides") or f.get("mq"), f["name"]
+
+
+def test_mqsarrs_translates_whole_now_that_the_rrs_commit_and_backout_are_modelled():
+    """#11508 (register W11): SRRCMIT / SRRBACK are batch calls of the MQ model, so MQSARRS has no translation hole."""
+    pytest.importorskip("tree_sitter_language_pack")
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    import shutil
+    import tempfile
+
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    with tempfile.TemporaryDirectory() as td:
+        for c in (estate / "estate/apps/MQSA/copybook").glob("*.cpy"):
+            if not (OVERLAYS / c.name).exists():
+                shutil.copy(c, Path(td) / c.name)
+        res = P.translate(
+            estate / "estate/apps/MQSA/cobol/MQSARRS.cbl", [OVERLAYS, Path(td)], "public class S {\n}\n", "pkg"
+        )
+    assert res.stats["holes"] == []
+    assert "BatchMq.srrcmit(" in res.java and "BatchMq.srrback(" in res.java
+
+
+def test_the_rrs_calls_are_batch_only_and_take_one_fullword_return_code():
+    from gitgalaxy.standards import mq
+
+    assert mq.BATCH_ONLY == {"SRRCMIT", "SRRBACK"}
+    assert mq.CALLS["SRRCMIT"] == mq.CALLS["SRRBACK"] == ("ReturnCode",)
+    assert "ReturnCode" in mq.MQLONG

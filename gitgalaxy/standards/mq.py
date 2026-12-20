@@ -19,6 +19,8 @@ CALLS: dict[str, tuple[str, ...]] = {
     "MQPUT1": ("Hconn", "ObjDesc", "MsgDesc", "PutMsgOpts", "BufferLength", "Buffer", "CompCode", "Reason"),
     "MQCMIT": ("Hconn", "CompCode", "Reason"),
     "MQBACK": ("Hconn", "CompCode", "Reason"),
+    "SRRCMIT": ("ReturnCode",),  # RRS commit / backout (W11, #11508): batch only, one parameter, no Hconn
+    "SRRBACK": ("ReturnCode",),
     "MQINQ": (
         "Hconn",
         "Hobj",
@@ -47,8 +49,12 @@ MQLONG = frozenset(
         "SelectorCount",
         "IntAttrCount",
         "CharAttrLength",
+        "ReturnCode",
     }
 )
+
+# calls that exist only in z/OS batch: under CICS they stay a translation hole (RRS is not the CICS syncpoint manager)
+BATCH_ONLY = frozenset({"SRRCMIT", "SRRBACK"})
 
 # the MQI calls not modelled, each refused by name (a translation hole; the oracle has no symbol for them)
 UNMODELLED: dict[str, str] = {

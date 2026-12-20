@@ -682,6 +682,23 @@ int MQBACK(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
     return 0;
 }
 
+/* SRRCMIT (ReturnCode) / SRRBACK (ReturnCode) -- W11 (#11508). RRS commits / backs out the unit of recovery MQ joins
+ * through CSQBRSTB: the local unit of work ends as MQCMIT / MQBACK ends it. ASSUMED: return code 0, no MQ event. The
+ * twin of QueueManager.srrcmit / srrback. */
+int SRRCMIT(unsigned char *retcode) {
+    load("SRRCMIT");
+    ggmq_uow_end(0);
+    put32(retcode, 0);
+    return 0;
+}
+
+int SRRBACK(unsigned char *retcode) {
+    load("SRRBACK");
+    ggmq_uow_end(1);
+    put32(retcode, 0);
+    return 0;
+}
+
 /* MQINQ (Hconn, Hobj, SelectorCount, Selectors, IntAttrCount, IntAttrs, CharAttrLength, CharAttrs, CompCode, Reason)
  * -- W13. Inquires queue depth and modelled queue / queue-manager attributes. */
 int MQINQ(unsigned char *hconn, unsigned char *hobj, unsigned char *selcount, unsigned char *selectors,

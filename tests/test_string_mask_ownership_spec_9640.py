@@ -36,6 +36,7 @@ OWNER_LINE_PROBES: dict[str, tuple[str, str]] = {
     "jcl": ("//S1 EXEC PGM=X,PARM='Author: joe'\n", "//* Author: joe\n"),
     "html": ('<a title="Author: joe">x</a>\n', "<!-- Author: joe -->\n"),
     "agc_assembly": ("COUNT'EM\tCAF\tBIT13\n", "\t\tCAF\tBIT13\t# Author: joe\n"),
+    "csd": (" DEFINE FILE(A) DESCRIPTION('Author: joe')\n", "* Author: joe\n"),
     "bms": ("  DFHMDF POS=(1,1),INITIAL='Author: joe'\n", "* Author: joe\n"),
     # COBOL has no multi-line literal; its `*>` inline comment carries `@author`.
     "cobol": ('       01 X PIC X(20) VALUE "@author joe".\n', "       01 X PIC X(20). *> @author joe\n"),
@@ -53,7 +54,7 @@ READS_STRINGS = {
 }
 
 # Languages outside STRING_MASKED_LANGS that still read a quoted value (no verified literal shield yet).
-UNMASKED_GAPS = frozenset({"clist", "m4", "csd"})
+UNMASKED_GAPS = frozenset({"clist", "m4"})
 
 
 def _probe(family: str, lang: str) -> tuple[str, str]:

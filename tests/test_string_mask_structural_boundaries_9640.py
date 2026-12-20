@@ -61,6 +61,7 @@ KEYWORD = {
 
 # language -> (a source whose only boundary keyword is inside a literal, a source with the bare keyword); `KW` is the keyword
 PROBE_OVERRIDES: dict[str, tuple[str, str]] = {
+    "csd": (" DESCRIPTION('DELETE GROUP(G)')\n", " DELETE GROUP(G)\n"),
     "abap": ("WRITE 'KW'.\n", "DATA x.\n"),
     "db2_sql": ("VALUES 'KW';\n", "SELECT x\n"),
     "postgresql": ("VALUES 'KW';\n", "SELECT x\n"),
@@ -83,7 +84,7 @@ PROBE_OVERRIDES: dict[str, tuple[str, str]] = {
 }
 
 # Outside STRING_MASKED_LANGS with the rule: no verified literal shield yet.
-UNMASKED_GAPS = frozenset({"clist", "csd", "easytrieve", "m4"})
+UNMASKED_GAPS = frozenset({"clist", "easytrieve", "m4"})
 
 
 def _probe(lang: str) -> tuple[str, str]:

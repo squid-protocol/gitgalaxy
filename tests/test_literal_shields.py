@@ -477,6 +477,14 @@ TRAPS: dict[str, dict[str, str]] = {
         "a continued value: the first piece is a literal, the continuation text stays code (stated limit)": "  DFHMDF INITIAL=⟦'AB *⟧\nCD⟦'⟧",
         "unterminated string stays on its line": "  DFHMDF INITIAL=⟦'ABC⟧\n  DFHMDF POS=(2,1)",
     },
+    "csd": {
+        "a marker inside a quoted value": " DEFINE FILE(A) GROUP(G)\n DESCRIPTION(⟦'TODO fix'⟧)",
+        "a star comment line is a whole line": "⟦* IT'S TODO 'X'⟧\n DEFINE FILE(A) GROUP(G)",
+        "a star after column 1 is not a comment": " DEFINE FILE(A) GROUP(G) * NOT A COMMENT",
+        "doubled quote inside a value": " DESCRIPTION(⟦'IT''S * X'⟧)",
+        "unterminated string stays on its line": " DESCRIPTION(⟦'ABC⟧\n DEFINE FILE(B) GROUP(G)",
+        "an unquoted description with an apostrophe leaves the next line code": " DESCRIPTION(Bob⟦'s file)⟧\n DEFINE FILE(B) GROUP(G)",
+    },
     "agc_assembly": {
         "a remark holds quotes and a marker": '\t\tTCF\tP63SPOT3\t⟦# PROCEED\tSEE IF HE\'S LYING "TODO"⟧\n\t\tTC\tQ',
         "a full-line remark": "⟦# IT'S TODO 'X'⟧\n\t\tCA\tBANKSET",
@@ -695,6 +703,16 @@ def test_bms_is_specced_trapped_and_shipped() -> None:
     in_string, in_comment = "  DFHMDF POS=(1,1),INITIAL='TODO'\n", "* TODO\n"
     assert _family_hits("bms", "planned_debt", in_string) == 0
     assert _family_hits("bms", "planned_debt", in_comment) >= 1
+
+
+def test_csd_is_specced_trapped_and_shipped() -> None:
+    """The csd spec (quoted command values, `*` in column 1 comments) is shipped, with the csd probe in the
+    `tests/test_string_mask_*_9640.py` pins (#9640)."""
+    assert "csd" in ls.SPECS
+    assert "csd" in se.LITERAL_SHIELD_LANGS
+    in_string, in_comment = " DEFINE FILE(A) GROUP(G) DESCRIPTION('TODO')\n", "* TODO\n"
+    assert _family_hits("csd", "planned_debt", in_string) == 0
+    assert _family_hits("csd", "planned_debt", in_comment) >= 1
 
 
 def test_jcl_is_specced_trapped_and_shipped() -> None:
@@ -1109,6 +1127,7 @@ _ENGINE_REST: dict[str, tuple[str, str, str]] = {
     "assembly": ("branch", 'msg: .ascii "jne done"\n', "    cmp eax, 1\n    jne done\n"),
     "jcl": ("planned_debt", "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"),
     "bms": ("planned_debt", "  DFHMDF POS=(1,1),INITIAL='TODO'\n", "* TODO\n"),
+    "csd": ("planned_debt", " DEFINE FILE(A) GROUP(G) DESCRIPTION('TODO')\n", "* TODO\n"),
     "html": ("planned_debt", '<a title="TODO fix">x</a>\n', "<!-- TODO fix -->\n"),
 }  # fmt: skip
 

@@ -59,7 +59,7 @@ LITERAL_SHIELD_LANGS: frozenset[str] = frozenset(
         # batch 2 (2026-11-30), tree-sitter agreement
         "ada", "cobol", "css", "fortran", "hcl", "yaml",
         # batch 2, no usable tree-sitter oracle (owner 2026-11-30, policy (a): traps + a 30-literal hand read)
-        "abap", "acs", "agc_assembly", "assembly", "bms", "crystal", "db2_sql", "dockerfile", "hlasm", "html", "jcl", "livecode", "makefile", "nim", "nix",
+        "abap", "acs", "agc_assembly", "assembly", "bms", "crystal", "csd", "db2_sql", "dockerfile", "hlasm", "html", "jcl", "livecode", "makefile", "nim", "nix",
         "pli", "postgresql", "rexx", "sqlite", "tcl", "yacc", "zscript",
     }
 )  # fmt: skip

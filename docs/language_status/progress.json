@@ -1,5 +1,5 @@
 {
- "commit": "69d511fcf",
+ "commit": "e6197265c",
  "components": {
   "capabilities": {
    "groups": [
@@ -184,7 +184,7 @@
      "done": null,
      "found": "",
      "group": "Data and messaging",
-     "have": "keyed read, write and browse, in 22 equivalence cases",
+     "have": "keyed read, write and browse, in 23 equivalence cases",
      "name": "VSAM KSDS",
      "note": "",
      "of": null,
@@ -823,7 +823,7 @@
      "closed": 20,
      "closed_caught": 3886,
      "closed_survived": 2407,
-     "equivalent": 4603,
+     "equivalent": 4652,
      "l5": 20,
      "measured": 42,
      "mutants": 74313,
@@ -833,7 +833,7 @@
      "sampled": 14332,
      "sampled_pct": 19.3,
      "survived": 6115,
-     "unreachable": 488
+     "unreachable": 489
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
@@ -962,7 +962,7 @@
     "closed": 43,
     "closed_caught": 8285,
     "closed_survived": 7668,
-    "equivalent": 11503,
+    "equivalent": 11552,
     "l5": 43,
     "measured": 92,
     "mutants": 137838,
@@ -972,7 +972,7 @@
     "sampled": 39365,
     "sampled_pct": 28.6,
     "survived": 19989,
-    "unreachable": 1746
+    "unreachable": 1747
    }
   },
   "mutation": {
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T01:33:47Z",
+  "as_of": "2026-12-20T03:19:19Z",
   "core": {
    "closed": 291,
    "open": 20,

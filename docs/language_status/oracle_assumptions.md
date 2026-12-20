@@ -2193,6 +2193,14 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
     REWRITEs); a planned fault (30) takes the false arms of both tests.
   - **Still ASSUMED:** the key-change check of a sequential REWRITE (IBM: the key must equal the last READ's, else
     status 21) is not modelled; no AIXA program changes its primary key.
+- **START of an indexed file by primary or alternate key (#11410, AIXAKSD, 2026-12-19; Enterprise COBOL for z/OS 6.4
+  Language Reference, START statement, file status 23, 47):** `DetFiles.Indexed.start` positions the browse at the first
+  record whose key is `=`, `>` or `>=` (NOT LESS) the key of reference, on the primary key or a declared alternate key.
+  - **MATCHED:** 00 when a record qualifies and 23 when none does, 47 on a file not open for input; the det port and
+    GnuCOBOL agree on case `est-aixa-aixaksd` (alternate-key START, READ NEXT, a planned 23 and a planned end of file).
+  - **ASSUMED:** records with equal alternate keys come back in the order they were written (IBM: the order of
+    insertion within a duplicate key; GnuCOBOL agrees on the case). The `<` and `<=` forms are holes (IBM 6.4 has no
+    such START), and START on a sequential or relative file stays untranslatable.
 
 ### F2. Injected faults — MATCHED
 - Fault runs (`ggfault.c`, CICS `faults.cfg`) give a statement the same status or RESP on both sides, and say which

@@ -243,6 +243,11 @@ def test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_
         key = m.group(1) or m.group(2)
         got[key] = got.get(key, 0) + 1
     assert got == verbs
+    if (
+        prog == "MQSACBF"
+    ):  # #11509: the SET TO ENTRY refusal names its class (a program of its own file; a non-LE consumer)
+        entry = next(h for h in res.stats["holes"] if "SET TO ENTRY" in h)
+        assert "MQSACB3 is not a program of this source" in entry and "non-LE consumer" in entry
     assert not (ROOT / "tests/equivalence" / f"est-mqsa-{prog.lower()}").exists()
 
 

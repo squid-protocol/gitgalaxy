@@ -420,6 +420,28 @@
    ]
   },
   {
+   "id": "b0a0dbd3bf",
+   "op": "CON",
+   "line": 115,
+   "before": "private final Field f31_LK_M03B_KEY = Field.alphanumeric(s_LK_M03B_AREA, 11, 25, false);",
+   "after": "private final Field f31_LK_M03B_KEY = Field.alphanumeric(s_LK_M03B_AREA, 11, 26, false);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 115: declares LK-M03B-KEY one byte longer; the only reference is the reference modification (1:LK-M03B-KEY-LN) with LN 9 or 11 (LENGTH OF XREF-CUST-ID / XREF-ACCT-ID), well inside 25 bytes, so the extra byte is never touched",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "efba3a9aa1",
    "op": "LIT",
    "line": 115,
@@ -792,6 +814,28 @@
    ]
   },
   {
+   "id": "073664bc44",
+   "op": "DEL",
+   "line": 145,
+   "before": "return;",
+   "after": "/* return; */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 145: in_ of the callee area, `return` of the null guard: the DTO comes from CBSTM03A's out_ and is never null",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "09925775d4",
    "op": "LIT",
    "line": 145,
@@ -825,6 +869,28 @@
    "reason": "No entry path: out_Cbstm03bLkM03bArea() is reached from no entry point of the program",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "088babef71",
+   "op": "CON",
+   "line": 147,
+   "before": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base + 0, 8, false), CS);",
+   "after": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base + 0, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 147: in_ writes DD at length 9, a space onto OPER; the next line writes OPER again",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -880,6 +946,28 @@
    ]
   },
   {
+   "id": "a5e7016a4a",
+   "op": "CON",
+   "line": 148,
+   "before": "Cobol.move(d.getLkM03BOper() == null ? \"\" : d.getLkM03BOper(), Field.alphanumeric(s, base + 8, 1, false), CS);",
+   "after": "Cobol.move(d.getLkM03BOper() == null ? \"\" : d.getLkM03BOper(), Field.alphanumeric(s, base + 8, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 148: in_ writes OPER at length 2, a space onto RC byte 0; the next line's RC move writes both bytes again",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "04ea5e6cb6",
    "op": "LIT",
    "line": 149,
@@ -892,6 +980,28 @@
    ]
   },
   {
+   "id": "cdee5602b3",
+   "op": "CON",
+   "line": 149,
+   "before": "Cobol.move(d.getLkM03BRc() == null ? \"\" : d.getLkM03BRc(), Field.alphanumeric(s, base + 9, 2, false), CS);",
+   "after": "Cobol.move(d.getLkM03BRc() == null ? \"\" : d.getLkM03BRc(), Field.alphanumeric(s, base + 9, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 149: in_ writes RC at length 3, a space onto KEY byte 0; the next line's KEY move writes all 25 bytes again",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "9caf554e46",
    "op": "LIT",
    "line": 150,
@@ -901,6 +1011,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "9f2227302c",
+   "op": "CON",
+   "line": 150,
+   "before": "Cobol.move(d.getLkM03BKey() == null ? \"\" : d.getLkM03BKey(), Field.alphanumeric(s, base + 11, 25, false), CS);",
+   "after": "Cobol.move(d.getLkM03BKey() == null ? \"\" : d.getLkM03BKey(), Field.alphanumeric(s, base + 11, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 150: in_ writes KEY at length 26, a space onto KEY-LN byte 0; the next line's KEY-LN move writes it again",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -992,6 +1124,28 @@
    ]
   },
   {
+   "id": "4a1739cf3d",
+   "op": "DEL",
+   "line": 156,
+   "before": "d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base + 0, 8, false), CS));",
+   "after": "/* d.setLkM03BDd(Cobol.text(Field.alphanumeric(s, base + 0, 8, false), CS)); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 156: fill_ skips copying LK-M03B-DD back; CBSTM03B never assigns it, so the DTO keeps the DD CBSTM03A passed",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "a1ac370569",
    "op": "LIT",
    "line": 156,
@@ -1001,6 +1155,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "35ccec57fa",
+   "op": "DEL",
+   "line": 157,
+   "before": "d.setLkM03BOper(Cobol.text(Field.alphanumeric(s, base + 8, 1, false), CS));",
+   "after": "/* d.setLkM03BOper(Cobol.text(Field.alphanumeric(s, base + 8, 1, false), CS)); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 157: fill_ skips copying LK-M03B-OPER back; CBSTM03B never assigns it, so the DTO keeps the OPER CBSTM03A passed",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -1040,6 +1216,28 @@
    ]
   },
   {
+   "id": "c31d3da3f6",
+   "op": "DEL",
+   "line": 159,
+   "before": "d.setLkM03BKey(Cobol.text(Field.alphanumeric(s, base + 11, 25, false), CS));",
+   "after": "/* d.setLkM03BKey(Cobol.text(Field.alphanumeric(s, base + 11, 25, false), CS)); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 159: fill_ skips copying LK-M03B-KEY back; CBSTM03B only reads it (the MOVE LK-M03B-KEY (1:LK-M03B-KEY-LN) at COBOL lines 189 and 214), so the DTO keeps the key passed",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "7cc2f8d996",
    "op": "LIT",
    "line": 160,
@@ -1049,6 +1247,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "92b1a91cf3",
+   "op": "DEL",
+   "line": 160,
+   "before": "d.setLkM03BKeyLn(Cobol.num(Field.zoned(s, base + 36, 4, 0, true, false, false), CS).intValue());",
+   "after": "/* d.setLkM03BKeyLn(Cobol.num(Field.zoned(s, base + 36, 4, 0, true, false, false), CS).intValue()); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 160: fill_ skips copying LK-M03B-KEY-LN back; CBSTM03B only reads it, so the DTO keeps the length passed",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -1532,6 +1752,28 @@
    ]
   },
   {
+   "id": "bc2aaa9a88",
+   "op": "DEL",
+   "line": 201,
+   "before": "System.arraycopy(IMAGE_s_FD_TRNXFILE_REC, 0, s_FD_TRNXFILE_REC.bytes, 0, IMAGE_s_FD_TRNXFILE_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FD_TRNXFILE_REC, 0, s_FD_TRNXFILE_REC.bytes, 0, IMAGE_s_FD_TRNXFILE_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 201: initialState no longer loads the image of the TRNXFILE record area; it is a READ INTO buffer, filled by every completed READ, and nothing reads it otherwise",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "f2ff035fcd",
    "op": "LIT",
    "line": 201,
@@ -1544,6 +1786,28 @@
    ]
   },
   {
+   "id": "c6effae35a",
+   "op": "DEL",
+   "line": 202,
+   "before": "System.arraycopy(IMAGE_s_FD_XREFFILE_REC, 0, s_FD_XREFFILE_REC.bytes, 0, IMAGE_s_FD_XREFFILE_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FD_XREFFILE_REC, 0, s_FD_XREFFILE_REC.bytes, 0, IMAGE_s_FD_XREFFILE_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 202: initialState no longer loads the image of the XREFFILE record area; it is a READ INTO buffer, filled by every completed READ, and nothing reads it otherwise",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "eca16f5f1c",
    "op": "LIT",
    "line": 202,
@@ -1553,6 +1817,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "d26e5b452d",
+   "op": "DEL",
+   "line": 203,
+   "before": "System.arraycopy(IMAGE_s_FD_CUSTFILE_REC, 0, s_FD_CUSTFILE_REC.bytes, 0, IMAGE_s_FD_CUSTFILE_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FD_CUSTFILE_REC, 0, s_FD_CUSTFILE_REC.bytes, 0, IMAGE_s_FD_CUSTFILE_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 203: initialState no longer loads the image of the CUSTFILE record area; FD-CUST-ID is set by the MOVE at COBOL line 189 before each READ, the rest is filled by the READ, and nothing reads it otherwise",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -1577,6 +1863,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "c470396639",
+   "op": "DEL",
+   "line": 204,
+   "before": "System.arraycopy(IMAGE_s_FD_ACCTFILE_REC, 0, s_FD_ACCTFILE_REC.bytes, 0, IMAGE_s_FD_ACCTFILE_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FD_ACCTFILE_REC, 0, s_FD_ACCTFILE_REC.bytes, 0, IMAGE_s_FD_ACCTFILE_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 204: initialState no longer loads the image of the ACCTFILE record area; FD-ACCT-ID is set by the MOVE at COBOL line 214 before each READ, the rest is filled by the READ, and nothing reads it otherwise",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -1625,6 +1933,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "364d36064b",
+   "op": "DEL",
+   "line": 209,
+   "before": "System.arraycopy(IMAGE_s_LK_M03B_AREA, 0, s_LK_M03B_AREA.bytes, 0, IMAGE_s_LK_M03B_AREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_LK_M03B_AREA, 0, s_LK_M03B_AREA.bytes, 0, IMAGE_s_LK_M03B_AREA.length); */",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B port line 209: initialState no longer loads the image of LK-M03B-AREA; handleCall's in_ writes DD, OPER, RC, KEY, KEY-LN and FLDT (8+1+2+25+4+1000 = the whole 1040 bytes) before the program runs, so the image never survives to a read",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -1724,6 +2054,28 @@
    ]
   },
   {
+   "id": "1e5c275b2c",
+   "op": "DEL",
+   "line": 216,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 216, inside runProgram: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runProgram is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "bbe5d6add9",
    "op": "LIT",
    "line": 216,
@@ -1748,6 +2100,28 @@
    ]
   },
   {
+   "id": "9ac0f8861e",
+   "op": "DEL",
+   "line": 217,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 217, inside runProgram: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runProgram is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "c124b64e96",
    "op": "LIT",
    "line": 218,
@@ -1760,6 +2134,28 @@
    ]
   },
   {
+   "id": "63d4eb69e6",
+   "op": "CON",
+   "line": 219,
+   "before": "perform(0, 13);",
+   "after": "perform(1, 13);",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 219, inside runProgram: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runProgram is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "67b99773af",
    "op": "LIT",
    "line": 219,
@@ -1769,6 +2165,50 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "dab11db4ff",
+   "op": "DEL",
+   "line": 219,
+   "before": "perform(0, 13);",
+   "after": "/* perform(0, 13); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 219, inside runProgram: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runProgram is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "f373b02458",
+   "op": "CON",
+   "line": 219,
+   "before": "perform(0, 13);",
+   "after": "perform(0, 14);",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 219, inside runProgram: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runProgram is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -2396,6 +2836,28 @@
    ]
   },
   {
+   "id": "1c84c6e588",
+   "op": "DEL",
+   "line": 272,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 272, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "3870655752",
    "op": "LIT",
    "line": 272,
@@ -2405,6 +2867,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "6d94c22cf4",
+   "op": "ROR",
+   "line": 273,
+   "before": "byte[] parmText = (parm == null ? \"\" : parm).getBytes(CS);",
+   "after": "byte[] parmText = (parm != null ? \"\" : parm).getBytes(CS);",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 273, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -2420,6 +2904,50 @@
    ]
   },
   {
+   "id": "18d3358bb7",
+   "op": "DEL",
+   "line": 274,
+   "before": "s_LK_M03B_AREA.bytes[0] = (byte) (parmText.length >> 8);",
+   "after": "/* s_LK_M03B_AREA.bytes[0] = (byte) (parmText.length >> 8); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 274, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "7c5fdf4255",
+   "op": "CON",
+   "line": 274,
+   "before": "s_LK_M03B_AREA.bytes[0] = (byte) (parmText.length >> 8);",
+   "after": "s_LK_M03B_AREA.bytes[0] = (byte) (parmText.length >> 9);",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 274, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "990aca2761",
    "op": "LIT",
    "line": 274,
@@ -2429,6 +2957,72 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "c1d757b89d",
+   "op": "CON",
+   "line": 274,
+   "before": "s_LK_M03B_AREA.bytes[0] = (byte) (parmText.length >> 8);",
+   "after": "s_LK_M03B_AREA.bytes[1] = (byte) (parmText.length >> 8);",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 274, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "1ca10537a2",
+   "op": "CON",
+   "line": 275,
+   "before": "s_LK_M03B_AREA.bytes[1] = (byte) parmText.length;",
+   "after": "s_LK_M03B_AREA.bytes[2] = (byte) parmText.length;",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 275, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "81e3d4b705",
+   "op": "DEL",
+   "line": 275,
+   "before": "s_LK_M03B_AREA.bytes[1] = (byte) parmText.length;",
+   "after": "/* s_LK_M03B_AREA.bytes[1] = (byte) parmText.length; */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 275, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -2444,6 +3038,72 @@
    ]
   },
   {
+   "id": "225b51370d",
+   "op": "DEL",
+   "line": 276,
+   "before": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2));",
+   "after": "/* System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2)); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 276, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "6ff93c41f2",
+   "op": "CON",
+   "line": 276,
+   "before": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2));",
+   "after": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 3, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 276, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "749dd1a916",
+   "op": "CON",
+   "line": 276,
+   "before": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2));",
+   "after": "System.arraycopy(parmText, 1, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 276, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "840be1a9c9",
    "op": "LIT",
    "line": 276,
@@ -2453,6 +3113,116 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "9eabace67b",
+   "op": "CON",
+   "line": 276,
+   "before": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2));",
+   "after": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 3));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 276, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "ebff207ec8",
+   "op": "AOR",
+   "line": 276,
+   "before": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length - 2));",
+   "after": "System.arraycopy(parmText, 0, s_LK_M03B_AREA.bytes, 2, Math.min(parmText.length, s_LK_M03B_AREA.bytes.length + 2));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 276, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "240ef0bc7f",
+   "op": "CON",
+   "line": 277,
+   "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 351, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 277, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "7c2270bac0",
+   "op": "CON",
+   "line": 277,
+   "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 1, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 277, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "9c0bb8de28",
+   "op": "LIT",
+   "line": 277,
+   "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"XRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 277, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -2468,6 +3238,116 @@
    ]
   },
   {
+   "id": "dc401726ff",
+   "op": "CON",
+   "line": 277,
+   "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 33, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 277, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "f1c9be378d",
+   "op": "CON",
+   "line": 277,
+   "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 1, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 277, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "035b347770",
+   "op": "CON",
+   "line": 278,
+   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 51, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 278, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "27c50f9db5",
+   "op": "LIT",
+   "line": 278,
+   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"YREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 278, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "3646439ee6",
+   "op": "CON",
+   "line": 278,
+   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 1, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 278, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "c7418fdcb1",
    "op": "LIT",
    "line": 278,
@@ -2477,6 +3357,138 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "ebb2b1cc00",
+   "op": "CON",
+   "line": 278,
+   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 1, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 278, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "fec89915ce",
+   "op": "CON",
+   "line": 278,
+   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withSequentialRewrite();",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 278, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "3890ef6f9a",
+   "op": "LIT",
+   "line": 279,
+   "before": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"XUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 279, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "469a5c4ea8",
+   "op": "CON",
+   "line": 279,
+   "before": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 1, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 279, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "5b67aa3b8d",
+   "op": "CON",
+   "line": 279,
+   "before": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 501, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 279, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "7ee2973116",
+   "op": "CON",
+   "line": 279,
+   "before": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 1, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 279, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -2492,6 +3504,116 @@
    ]
   },
   {
+   "id": "dece6db571",
+   "op": "CON",
+   "line": 279,
+   "before": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 10, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 279, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "375a55e104",
+   "op": "CON",
+   "line": 280,
+   "before": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "after": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 301, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 280, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "43cbea753b",
+   "op": "LIT",
+   "line": 280,
+   "before": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "after": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"XCCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 280, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "69d47fd258",
+   "op": "CON",
+   "line": 280,
+   "before": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "after": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 12, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 280, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "d243ff7e09",
+   "op": "CON",
+   "line": 280,
+   "before": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "after": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 1, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 280, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "f2d9a9d3c8",
    "op": "LIT",
    "line": 280,
@@ -2501,6 +3623,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "f411228c35",
+   "op": "CON",
+   "line": 280,
+   "before": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "after": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 1, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 280, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -2516,6 +3660,28 @@
    ]
   },
   {
+   "id": "29a2294108",
+   "op": "CON",
+   "line": 282,
+   "before": "perform(0, 13);",
+   "after": "perform(0, 14);",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 282, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "44b938cca2",
    "op": "LIT",
    "line": 282,
@@ -2525,6 +3691,50 @@
    "reason": "image byte(s) 54000..54000 of s_WS_TRNX_TABLE are filled by the entry paragraph before anything reads s_WS_TRNX_TABLE (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "6218c1d38d",
+   "op": "CON",
+   "line": 282,
+   "before": "perform(0, 13);",
+   "after": "perform(1, 13);",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 282, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "85bc1b8795",
+   "op": "DEL",
+   "line": 282,
+   "before": "perform(0, 13);",
+   "after": "/* perform(0, 13); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 282, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -2588,6 +3798,28 @@
    ]
   },
   {
+   "id": "b5740c0372",
+   "op": "DEL",
+   "line": 288,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 288, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "ee8d10ca3b",
    "op": "LIT",
    "line": 288,
@@ -2609,6 +3841,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "f706363f07",
+   "op": "DEL",
+   "line": 289,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 289, inside runBatch: CBSTM03A reaches CBSTM03B only through handleCall (13 call sites, all `cbstm03bService.getObject().handleCall`); CBSTM03B is a CALLed subprogram with no entry of its own in the COBOL, so runBatch is a Java-only entry point that the translated CBSTM03A never uses",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -2897,6 +4151,28 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "59bfca78ba",
+   "op": "LIT",
+   "line": 313,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "CBSTM03B port line 313: the message of the IllegalStateException in the default case of the paragraph switch; paragraphs 0 to 13 are all mapped, so it is never thrown",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -8033,6 +9309,28 @@
    ]
   },
   {
+   "id": "e1c0a1b6c0",
+   "op": "DEL",
+   "line": 850,
+   "before": "return;",
+   "after": "/* return; */",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 850: deletes `return` of the null guard; the DTO is built by out_ just before every call, so it is never null",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "5411262ff5",
    "op": "AOR",
    "line": 852,
@@ -8061,6 +9359,72 @@
    ]
   },
   {
+   "id": "7d6ee17b75",
+   "op": "CON",
+   "line": 852,
+   "before": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base + 0, 8, false), CS);",
+   "after": "Cobol.move(d.getLkM03BDd() == null ? \"\" : d.getLkM03BDd(), Field.alphanumeric(s, base + 0, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 852: writes DD at length 9, so a space lands on WS-M03B-OPER; every one of the 13 CALLs is preceded by SET M03B-xxx TO TRUE (COBOL lines 348 to 907), and nothing reads OPER between a call and the next SET",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "1a7ec0f95f",
+   "op": "CON",
+   "line": 853,
+   "before": "Cobol.move(d.getLkM03BOper() == null ? \"\" : d.getLkM03BOper(), Field.alphanumeric(s, base + 8, 1, false), CS);",
+   "after": "Cobol.move(d.getLkM03BOper() == null ? \"\" : d.getLkM03BOper(), Field.alphanumeric(s, base + 8, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 853: writes OPER at length 2, a space onto RC byte 0; the next line's RC move rewrites both RC bytes",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "5dce96d6cb",
+   "op": "CON",
+   "line": 853,
+   "before": "Cobol.move(d.getLkM03BOper() == null ? \"\" : d.getLkM03BOper(), Field.alphanumeric(s, base + 8, 1, false), CS);",
+   "after": "Cobol.move(d.getLkM03BOper() == null ? \"\" : d.getLkM03BOper(), Field.alphanumeric(s, base + 9, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 853: writes OPER one byte late, onto the RC byte 0; the RC move on the next line writes both RC bytes again from the same DTO, and the callee never changes OPER, so OPER keeps its value",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "624bc204a2",
    "op": "ROR",
    "line": 853,
@@ -8073,6 +9437,50 @@
    ]
   },
   {
+   "id": "803179f40d",
+   "op": "CON",
+   "line": 854,
+   "before": "Cobol.move(d.getLkM03BRc() == null ? \"\" : d.getLkM03BRc(), Field.alphanumeric(s, base + 9, 2, false), CS);",
+   "after": "Cobol.move(d.getLkM03BRc() == null ? \"\" : d.getLkM03BRc(), Field.alphanumeric(s, base + 9, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 854: writes RC at length 3, a space onto KEY byte 0; the KEY move on the next line rewrites all 25 KEY bytes from the DTO",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "49fa33a1ea",
+   "op": "CON",
+   "line": 855,
+   "before": "Cobol.move(d.getLkM03BKey() == null ? \"\" : d.getLkM03BKey(), Field.alphanumeric(s, base + 11, 25, false), CS);",
+   "after": "Cobol.move(d.getLkM03BKey() == null ? \"\" : d.getLkM03BKey(), Field.alphanumeric(s, base + 11, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 855: writes KEY at length 26, a space onto KEY-LN byte 0, which the next line's KEY-LN move rewrites",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "60734e31a8",
    "op": "ROR",
    "line": 855,
@@ -8082,6 +9490,116 @@
    "reason": "The mutant blanks LK-M03B-KEY after the CALL. CBSTM03B reads KEY only under M03B-READ-K (CUSTFILE and ACCTFILE reads), and CBSTM03A MOVEs the key before each of those calls (CBSTM03A.CBL lines 372-374, 396-398), so a blank KEY is never read. The blank-card XREFFILE record attack left the output identical.",
    "tried": [
     "xref-blank-card"
+   ]
+  },
+  {
+   "id": "ae8e253534",
+   "op": "CON",
+   "line": 855,
+   "before": "Cobol.move(d.getLkM03BKey() == null ? \"\" : d.getLkM03BKey(), Field.alphanumeric(s, base + 11, 25, false), CS);",
+   "after": "Cobol.move(d.getLkM03BKey() == null ? \"\" : d.getLkM03BKey(), Field.alphanumeric(s, base + 12, 25, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 855: writes KEY one byte late, leaving WS-M03B-KEY shifted; WS-M03B-KEY is read only by CBSTM03B's random READ, and COBOL lines 372 and 396 MOVE the full key in before each such call, so the stale KEY is never read; the spill onto KEY-LN byte 0 is rewritten by the next line",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "0df63149b6",
+   "op": "CON",
+   "line": 856,
+   "before": "Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 4, 0, true, false, false), CS);",
+   "after": "Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 5, 0, true, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 856: writes KEY-LN at 5 digits, spilling a digit onto FLDT byte 0; FLDT is rewritten by the next line, and KEY-LN is read only by a random READ after the COMPUTE at COBOL lines 374 or 398",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "6a19a63380",
+   "op": "CON",
+   "line": 856,
+   "before": "Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 4, 0, true, false, false), CS);",
+   "after": "Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 37, 4, 0, true, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 856: writes KEY-LN one byte late, so KEY-LN holds a shifted value and FLDT byte 0 is touched; the FLDT move on the next line rewrites FLDT, and KEY-LN is read only by the callee's random READ after COBOL lines 374 and 398 COMPUTE it again",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "7d8449cd97",
+   "op": "DEL",
+   "line": 856,
+   "before": "Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 4, 0, true, false, false), CS);",
+   "after": "/* Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 4, 0, true, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 856: skips copying KEY-LN back; the callee never assigns LK-M03B-KEY-LN, so the DTO value is the one WS already holds",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "b4f2ca560c",
+   "op": "CON",
+   "line": 856,
+   "before": "Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 4, 0, true, false, false), CS);",
+   "after": "Cobol.move(d.getLkM03BKeyLn() == null ? BigDecimal.ZERO : new BigDecimal(d.getLkM03BKeyLn().toString()), Field.zoned(s, base + 36, 4, 1, true, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_ copy-back of the CBSTM03B call area, port line 856: writes KEY-LN with one decimal, which changes its stored digits; KEY-LN is read only by a random READ after the COMPUTE at COBOL lines 374 or 398 stores it again",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -17501,6 +19019,28 @@
    ]
   },
   {
+   "id": "363feb60a1",
+   "op": "DEL",
+   "line": 1369,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1369 deletes MOVE SPACES TO WS-M03B-FLDT (COBOL line 350), 1000-XREFFILE-GET-NEXT: a status-00 READ INTO overwrites all 1000 bytes of WS-M03B-FLDT (the record is padded with spaces); at end of file ('10') FLDT keeps the previous record and CARD-XREF-RECORD takes it, but END-OF-FILE = 'Y' then ends the PERFORM UNTIL loop before any XREF field is read, and nothing after the loop reads CARD-XREF-RECORD",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "d0a78ec613",
    "op": "DEL",
    "line": 1374,
@@ -17587,6 +19127,28 @@
    ]
   },
   {
+   "id": "d5472afb41",
+   "op": "DEL",
+   "line": 1411,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1411 deletes MOVE SPACES TO WS-M03B-FLDT (COBOL line 376), 2000-CUSTFILE-GET: the EVALUATE lets only RC '00' continue to MOVE WS-M03B-FLDT TO CUSTOMER-RECORD, and a status-00 READ INTO overwrites all of FLDT; any other status ends in 9999-ABEND-PROGRAM before FLDT is read",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "7975582418",
    "op": "DEL",
    "line": 1416,
@@ -17658,6 +19220,28 @@
    "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
    "verdict": "equivalent",
    "reason": "port line 1448 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "4de348ee09",
+   "op": "DEL",
+   "line": 1450,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1450 deletes MOVE SPACES TO WS-M03B-FLDT (COBOL line 400), 3000-ACCTFILE-GET: the EVALUATE lets only RC '00' continue to MOVE WS-M03B-FLDT TO ACCOUNT-RECORD, and a status-00 READ INTO overwrites all of FLDT; any other status ends in 9999-ABEND-PROGRAM before FLDT is read",
    "tried": [
     "big-amount-one",
     "big-amount-two",
@@ -22479,6 +24063,28 @@
    ]
   },
   {
+   "id": "81e969859f",
+   "op": "DEL",
+   "line": 2172,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2172 deletes MOVE SPACES TO WS-M03B-FLDT (COBOL line 745), first TRNXFILE read: RC '00' or '04' continues to MOVE WS-M03B-FLDT TO TRNX-RECORD; a READ that completes (00, and 04 for a record-length mismatch, still a completed read) moves the record into FLDT, padded with spaces, so the old FLDT is replaced; any other RC (a '10' on an empty file included) goes to 9999-ABEND-PROGRAM before FLDT is read",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "4e51b84f32",
    "op": "DEL",
    "line": 2177,
@@ -22766,6 +24372,28 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "368f93f970",
+   "op": "DEL",
+   "line": 2328,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f77_WS_M03B_FLDT, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2328 deletes MOVE SPACES TO WS-M03B-FLDT (COBOL line 834), 8500-READTRNX-READ: FLDT is read only under WHEN '00' (MOVE WS-M03B-FLDT TO TRNX-RECORD), after a status-00 READ INTO that overwrites all 1000 bytes; '10' goes to 8599-EXIT and OTHER abends, neither reads FLDT",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {

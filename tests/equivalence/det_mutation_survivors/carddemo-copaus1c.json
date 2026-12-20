@@ -1,0 +1,135 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-copaus1c",
+ "survivors": [
+  {
+   "id": "34e28d8113",
+   "op": "LIT",
+   "line": 194,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "13a06ec1ab",
+   "op": "CON",
+   "line": 288,
+   "before": "private final Field f142_AUTHRSNA = Field.alphanumeric(s_COPAU1AI, 229, 1, false);",
+   "after": "private final Field f142_AUTHRSNA = Field.alphanumeric(s_COPAU1AI, 229, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute AUTHRSNA: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7f1d1318e8",
+   "op": "CON",
+   "line": 291,
+   "before": "private final Field f148_AUTHCDA = Field.alphanumeric(s_COPAU1AI, 256, 1, false);",
+   "after": "private final Field f148_AUTHCDA = Field.alphanumeric(s_COPAU1AI, 256, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute AUTHCDA: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6ba14d422a",
+   "op": "CON",
+   "line": 384,
+   "before": "private final Field f334_MCCCDC = Field.alphanumeric(s_COPAU1AI, 317, 1, false);",
+   "after": "private final Field f334_MCCCDC = Field.alphanumeric(s_COPAU1AI, 317, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute MCCCDC: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a8900a8514",
+   "op": "CON",
+   "line": 403,
+   "before": "private final Field f372_MERNAMEH = Field.alphanumeric(s_COPAU1AI, 410, 1, false);",
+   "after": "private final Field f372_MERNAMEH = Field.alphanumeric(s_COPAU1AI, 411, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute MERNAMEH: bytes 410 and 411 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "40c336242a",
+   "op": "CON",
+   "line": 472,
+   "before": "private final Field f510_DFHPA1 = Field.alphanumeric(s_DFHAID, 9, 1, false);",
+   "after": "private final Field f510_DFHPA1 = Field.alphanumeric(s_DFHAID, 9, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPA1 at (9, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF5, DFHPF8) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "00274d71b1",
+   "op": "CON",
+   "line": 480,
+   "before": "private final Field f518_DFHPF6 = Field.alphanumeric(s_DFHAID, 17, 1, false);",
+   "after": "private final Field f518_DFHPF6 = Field.alphanumeric(s_DFHAID, 18, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF6 at (18, 1) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF5, DFHPF8) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b1044a15d0",
+   "op": "CON",
+   "line": 504,
+   "before": "private final Field f610_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f610_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8f274c804e",
+   "op": "CON",
+   "line": 566,
+   "before": "java.util.Map.entry(\"SEND-AUTHVIEW-SCREEN\", 6),",
+   "after": "java.util.Map.entry(\"SEND-AUTHVIEW-SCREEN\", 7),",
+   "verdict": "unreachable",
+   "reason": "store() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "0d9f68c355",
+   "op": "DEL",
+   "line": 1489,
+   "before": "Cobol.store(f636_EIBRESP, BigDecimal.valueOf(planned17[0]), false, CS);",
+   "after": "/* Cobol.store(f636_EIBRESP, BigDecimal.valueOf(planned17[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f636_EIBRESP at line 1489 is unconditionally overwritten by f636_EIBRESP at line 1501 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  }
+ ]
+}

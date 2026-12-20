@@ -627,27 +627,27 @@
       ],
       "jobs": 6,
       "ladder": {
-       "l2_plus": 2,
-       "l2_plus_pct": 12.5,
-       "l4_plus": 2,
-       "l4_plus_pct": 12.5,
+       "l2_plus": 15,
+       "l2_plus_pct": 93.8,
+       "l4_plus": 14,
+       "l4_plus_pct": 87.5,
        "l5": 0,
        "levels": {
-        "L0": 9,
-        "L1": 5,
+        "L0": 0,
+        "L1": 1,
         "L2": 0,
-        "L3": 0,
-        "L4": 2,
+        "L3": 1,
+        "L4": 14,
         "L5": 0
        },
        "netted": {
-        "infeasible_netted": 0,
+        "infeasible_netted": 4,
         "practically_unreachable": 0,
         "undefined_by_ibm": 0
        },
        "programs": 16,
        "stale": 0,
-       "translated_whole": 7
+       "translated_whole": 16
       },
       "latest_translate": {
        "date": "2026-12-07",
@@ -699,17 +699,17 @@
       ],
       "jobs": 2,
       "ladder": {
-       "l2_plus": 0,
-       "l2_plus_pct": 0.0,
-       "l4_plus": 0,
-       "l4_plus_pct": 0.0,
+       "l2_plus": 11,
+       "l2_plus_pct": 52.4,
+       "l4_plus": 11,
+       "l4_plus_pct": 52.4,
        "l5": 0,
        "levels": {
         "L0": 9,
-        "L1": 12,
+        "L1": 1,
         "L2": 0,
         "L3": 0,
-        "L4": 0,
+        "L4": 11,
         "L5": 0
        },
        "netted": {
@@ -778,17 +778,17 @@
       ],
       "jobs": 0,
       "ladder": {
-       "l2_plus": 0,
-       "l2_plus_pct": 0.0,
-       "l4_plus": 0,
-       "l4_plus_pct": 0.0,
+       "l2_plus": 2,
+       "l2_plus_pct": 100.0,
+       "l4_plus": 2,
+       "l4_plus_pct": 100.0,
        "l5": 0,
        "levels": {
         "L0": 0,
-        "L1": 2,
+        "L1": 0,
         "L2": 0,
         "L3": 0,
-        "L4": 0,
+        "L4": 2,
         "L5": 0
        },
        "netted": {
@@ -819,20 +819,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 7742,
-     "closed": 20,
-     "closed_caught": 3886,
-     "closed_survived": 2407,
+     "caught": 7795,
+     "closed": 19,
+     "closed_caught": 3685,
+     "closed_survived": 2367,
      "equivalent": 4750,
-     "l5": 20,
+     "l5": 19,
      "measured": 42,
      "mutants": 74310,
      "programs": 44,
-     "raw_pct": 55.9,
+     "raw_pct": 56.4,
      "ready": 0,
      "sampled": 14329,
      "sampled_pct": 19.3,
-     "survived": 6115,
+     "survived": 6017,
      "unreachable": 489
     },
     "cics-async-api-credit-card-application-example": {
@@ -853,7 +853,7 @@
      "unreachable": 69
     },
     "cics-banking-sample-application-cbsa": {
-     "caught": 3413,
+     "caught": 3412,
      "closed": 12,
      "closed_caught": 2658,
      "closed_survived": 3759,
@@ -866,7 +866,7 @@
      "ready": 0,
      "sampled": 8237,
      "sampled_pct": 17.6,
-     "survived": 4583,
+     "survived": 4581,
      "unreachable": 863
     },
     "cics-genapp": {
@@ -940,38 +940,38 @@
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 6327,
-     "closed": 14,
-     "closed_caught": 1367,
-     "closed_survived": 1488,
+     "caught": 6310,
+     "closed": 12,
+     "closed_caught": 1206,
+     "closed_survived": 1370,
      "equivalent": 7365,
-     "l5": 14,
+     "l5": 12,
      "measured": 69,
      "mutants": 33199,
      "programs": 139,
-     "raw_pct": 32.0,
+     "raw_pct": 31.9,
      "ready": 0,
      "sampled": 20145,
      "sampled_pct": 60.7,
-     "survived": 13453,
+     "survived": 13452,
      "unreachable": 365
     }
    },
    "total": {
-    "caught": 18383,
-    "closed": 43,
-    "closed_caught": 8285,
-    "closed_survived": 7668,
+    "caught": 18435,
+    "closed": 42,
+    "closed_caught": 8084,
+    "closed_survived": 7628,
     "equivalent": 11650,
-    "l5": 43,
+    "l5": 42,
     "measured": 92,
     "mutants": 137835,
     "programs": 158,
-    "raw_pct": 47.9,
+    "raw_pct": 48.1,
     "ready": 0,
     "sampled": 39362,
     "sampled_pct": 28.6,
-    "survived": 19989,
+    "survived": 19889,
     "unreachable": 1747
    }
   },
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T10:31:07Z",
+  "as_of": "2026-12-20T10:47:51Z",
   "core": {
    "closed": 291,
    "open": 20,
@@ -1721,14 +1721,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 20,
+    "l5": 19,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 22,
-     "L5": 20
+     "L4": 23,
+     "L5": 19
     },
     "netted": {
      "infeasible_netted": 157,
@@ -2423,14 +2423,14 @@
     "l2_plus_pct": 100.0,
     "l4_plus": 139,
     "l4_plus_pct": 100.0,
-    "l5": 14,
+    "l5": 12,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 125,
-     "L5": 14
+     "L4": 127,
+     "L5": 12
     },
     "netted": {
      "infeasible_netted": 25,
@@ -2447,14 +2447,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 43,
+   "l5": 42,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 110,
-    "L5": 43
+    "L4": 111,
+    "L5": 42
    },
    "netted": {
     "infeasible_netted": 504,

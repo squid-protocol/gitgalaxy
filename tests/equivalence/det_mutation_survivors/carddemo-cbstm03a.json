@@ -8125,6 +8125,72 @@
    ]
   },
   {
+   "id": "3961334fc8",
+   "op": "CON",
+   "line": 863,
+   "before": "d.setLkM03BRc(Cobol.text(Field.alphanumeric(s, base + 9, 2, false), CS));",
+   "after": "d.setLkM03BRc(Cobol.text(Field.alphanumeric(s, base + 10, 2, false), CS));",
+   "verdict": "equivalent",
+   "reason": "fill_ of the CBSTM03B call area, line 863: reads the two RC bytes one byte late (offset base+10), so the callee sees the wrong two bytes in LK-M03B-RC. CBSTM03B never reads LK-M03B-RC and sets it from the file status on every OPEN, READ and CLOSE path before returning, so the pre-call RC never reaches an output or a branch",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "71713a7da6",
+   "op": "DEL",
+   "line": 863,
+   "before": "d.setLkM03BRc(Cobol.text(Field.alphanumeric(s, base + 9, 2, false), CS));",
+   "after": "/* d.setLkM03BRc(Cobol.text(Field.alphanumeric(s, base + 9, 2, false), CS)); */",
+   "verdict": "equivalent",
+   "reason": "fill_ of the CBSTM03B call area, line 863: deletes the copy of WS-M03B-RC into the call DTO, so the callee sees spaces in LK-M03B-RC. CBSTM03B never reads LK-M03B-RC and sets it from the file status on every OPEN, READ and CLOSE path before returning, so the pre-call RC never reaches an output or a branch",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "d2891ea81d",
+   "op": "CON",
+   "line": 863,
+   "before": "d.setLkM03BRc(Cobol.text(Field.alphanumeric(s, base + 9, 2, false), CS));",
+   "after": "d.setLkM03BRc(Cobol.text(Field.alphanumeric(s, base + 9, 3, false), CS));",
+   "verdict": "equivalent",
+   "reason": "fill_ of the CBSTM03B call area, line 863: reads three bytes at the RC offset; the move into the two-byte DTO field truncates to the same two bytes, so the image is identical. CBSTM03B never reads LK-M03B-RC and sets it from the file status on every OPEN, READ and CLOSE path before returning, so the pre-call RC never reaches an output or a branch",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "7504bd649d",
    "op": "DEL",
    "line": 892,
@@ -17413,6 +17479,50 @@
    ]
   },
   {
+   "id": "683bb833c7",
+   "op": "DEL",
+   "line": 1367,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1367 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "d0a78ec613",
+   "op": "DEL",
+   "line": 1374,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc6), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc6), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1374 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "7ceb64b502",
    "op": "CON",
    "line": 1385,
@@ -17433,6 +17543,72 @@
    ]
   },
   {
+   "id": "e45af3c02f",
+   "op": "DEL",
+   "line": 1404,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f76_WS_M03B_KEY_LN, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f76_WS_M03B_KEY_LN, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1404 deletes `MOVE ZERO TO WS-M03B-KEY-LN`, which the next statement `COMPUTE WS-M03B-KEY-LN = LENGTH OF XREF-CUST-ID` overwrites in full before the CALL; no statement between the two reads KEY-LN, so the ZERO is a dead store",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "a5849ad6dc",
+   "op": "DEL",
+   "line": 1409,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1409 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "7975582418",
+   "op": "DEL",
+   "line": 1416,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc9), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc9), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1416 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "6cd742a5e6",
    "op": "CON",
    "line": 1424,
@@ -17450,6 +17626,72 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "188bfd95c3",
+   "op": "DEL",
+   "line": 1443,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f76_WS_M03B_KEY_LN, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f76_WS_M03B_KEY_LN, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1443 deletes `MOVE ZERO TO WS-M03B-KEY-LN`, which the next statement `COMPUTE WS-M03B-KEY-LN = LENGTH OF ACCT-ID` overwrites in full before the CALL; no statement between the two reads KEY-LN, so the ZERO is a dead store",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "424a11aea8",
+   "op": "DEL",
+   "line": 1448,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1448 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "b7346ea362",
+   "op": "DEL",
+   "line": 1455,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc12), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc12), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 1455 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -22173,6 +22415,50 @@
    ]
   },
   {
+   "id": "8e963c8a16",
+   "op": "DEL",
+   "line": 2152,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2152 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "dd441cd015",
+   "op": "DEL",
+   "line": 2157,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc111), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc111), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2157 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "1ed666e9f6",
    "op": "CON",
    "line": 2165,
@@ -22193,6 +22479,28 @@
    ]
   },
   {
+   "id": "4e51b84f32",
+   "op": "DEL",
+   "line": 2177,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc113), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc113), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2177 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "22e4b06845",
    "op": "CON",
    "line": 2185,
@@ -22210,6 +22518,50 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "99eee7b0f8",
+   "op": "DEL",
+   "line": 2212,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2212 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "afc37f9395",
+   "op": "DEL",
+   "line": 2217,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc115), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc115), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2217 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -22261,6 +22613,50 @@
    ]
   },
   {
+   "id": "1d678e27ac",
+   "op": "DEL",
+   "line": 2244,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2244 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "faff8eb945",
+   "op": "DEL",
+   "line": 2249,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc117), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc117), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2249 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "29fc38faaf",
    "op": "CON",
    "line": 2257,
@@ -22309,6 +22705,50 @@
    ]
   },
   {
+   "id": "f30f1a5458",
+   "op": "DEL",
+   "line": 2276,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2276 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "ded531bc5b",
+   "op": "DEL",
+   "line": 2281,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc119), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc119), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2281 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "fe47c8d385",
    "op": "CON",
    "line": 2289,
@@ -22326,6 +22766,28 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "d465d9ab1c",
+   "op": "DEL",
+   "line": 2333,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc125), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc125), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2333 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -22377,6 +22839,50 @@
    ]
   },
   {
+   "id": "08ac5591a0",
+   "op": "DEL",
+   "line": 2373,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2373 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "5ca1fae4a2",
+   "op": "DEL",
+   "line": 2378,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc127), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc127), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2378 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "d8ae705136",
    "op": "CON",
    "line": 2386,
@@ -22394,6 +22900,50 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "2a82d73ae3",
+   "op": "DEL",
+   "line": 2401,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2401 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "7368113bef",
+   "op": "DEL",
+   "line": 2406,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc129), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc129), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2406 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -22417,6 +22967,50 @@
    ]
   },
   {
+   "id": "203423eeff",
+   "op": "DEL",
+   "line": 2429,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2429 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "2add191e79",
+   "op": "DEL",
+   "line": 2434,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc131), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc131), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2434 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "bd92574c10",
    "op": "CON",
    "line": 2442,
@@ -22434,6 +23028,50 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "4f7b0337bb",
+   "op": "DEL",
+   "line": 2457,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f74_WS_M03B_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2457 deletes `MOVE ZERO TO WS-M03B-RC` ahead of `CALL 'CBSTM03B'`. CBSTM03B only ever writes LK-M03B-RC (its 1900-EXIT `MOVE <file>-STATUS TO LK-M03B-RC`, reached by OPEN, READ and CLOSE for each of the four DDs CBSTM03A passes) and never reads it, so the value before the call is overwritten unread; the oracle runs of the trnx, xref, cust and acct scenarios gave the same output with the move gone",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "204732f3ae",
+   "op": "DEL",
+   "line": 2462,
+   "before": "Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc133), false, CS);",
+   "after": "/* Cobol.store(f183_GG_RETURN_CODE, BigDecimal.valueOf(rc133), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "port line 2462 deletes the copy of the callee's return value into the RETURN-CODE register. Neither CBSTM03A nor CBSTM03B names RETURN-CODE and CBSTM03B makes no CALL, so the callee's register stays at its initial 0 and CBSTM03A's register starts at 0; storing 0 over 0 changes nothing, and the oracle run's exit status is 0 in every scenario",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {

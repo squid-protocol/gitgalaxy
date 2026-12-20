@@ -5284,7 +5284,7 @@
    "before": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
    "after": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 20, 4, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TRNNAMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of TRNNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TRNNAMEI is written at map bytes 20..23 instead of 19..22. The byte left unwritten at 19 is the first byte of TRNNAMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of TITLE01L (map offset 23), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE01L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5298,7 +5298,7 @@
    "before": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
    "after": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 5, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TRNNAMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of TRNNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TRNNAMEI is 5 bytes wide instead of 4, so a 5th byte lands at 23. Nothing else reads that position. The extra byte is the high byte of TITLE01L (map offset 23), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE01L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5348,7 +5348,7 @@
    "before": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
    "after": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 41, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TITLE01I view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of TITLE01I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE01I is 41 bytes wide instead of 40, so a 41th byte lands at 70. Nothing else reads that position. The extra byte is the high byte of CURDATEL (map offset 70), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURDATEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5362,7 +5362,7 @@
    "before": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
    "after": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 31, 40, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TITLE01I view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of TITLE01I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE01I is written at map bytes 31..70 instead of 30..69. The byte left unwritten at 30 is the first byte of TITLE01O, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of CURDATEL (map offset 70), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURDATEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5412,7 +5412,7 @@
    "before": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
    "after": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 78, 8, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map CURDATEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of CURDATEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURDATEI is written at map bytes 78..85 instead of 77..84. The byte left unwritten at 77 is the first byte of CURDATEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of PGMNAMEL (map offset 85), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and PGMNAMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5426,7 +5426,7 @@
    "before": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
    "after": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 9, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map CURDATEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of CURDATEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURDATEI is 9 bytes wide instead of 8, so a 9th byte lands at 85. Nothing else reads that position. The extra byte is the high byte of PGMNAMEL (map offset 85), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and PGMNAMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5476,7 +5476,7 @@
    "before": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
    "after": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 9, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map PGMNAMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of PGMNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): PGMNAMEI is 9 bytes wide instead of 8, so a 9th byte lands at 100. Nothing else reads that position. The extra byte is the high byte of TITLE02L (map offset 100), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE02L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5490,7 +5490,7 @@
    "before": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
    "after": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 93, 8, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map PGMNAMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of PGMNAMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): PGMNAMEI is written at map bytes 93..100 instead of 92..99. The byte left unwritten at 92 is the first byte of PGMNAMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of TITLE02L (map offset 100), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and TITLE02L is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5540,7 +5540,7 @@
    "before": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
    "after": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 41, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TITLE02I view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of TITLE02I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE02I is 41 bytes wide instead of 40, so a 41th byte lands at 147. Nothing else reads that position. The extra byte is the high byte of CURTIMEL (map offset 147), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURTIMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5554,7 +5554,7 @@
    "before": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
    "after": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 108, 40, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TITLE02I view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of TITLE02I in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): TITLE02I is written at map bytes 108..147 instead of 107..146. The byte left unwritten at 107 is the first byte of TITLE02O, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of CURTIMEL (map offset 147), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and CURTIMEL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5616,7 +5616,7 @@
    "before": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
    "after": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 155, 9, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map CURTIMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of CURTIMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURTIMEI is written at map bytes 155..163 instead of 154..162. The byte left unwritten at 154 is the first byte of CURTIMEO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of APPLIDL (map offset 163), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and APPLIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5630,7 +5630,7 @@
    "before": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
    "after": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 10, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map CURTIMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of CURTIMEI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): CURTIMEI is 10 bytes wide instead of 9, so a 10th byte lands at 163. Nothing else reads that position. The extra byte is the high byte of APPLIDL (map offset 163), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and APPLIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5692,7 +5692,7 @@
    "before": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
    "after": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 9, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map APPLIDI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of APPLIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): APPLIDI is 9 bytes wide instead of 8, so a 9th byte lands at 178. Nothing else reads that position. The extra byte is the high byte of SYSIDL (map offset 178), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and SYSIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5706,7 +5706,7 @@
    "before": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
    "after": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 171, 8, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map APPLIDI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of APPLIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): APPLIDI is written at map bytes 171..178 instead of 170..177. The byte left unwritten at 170 is the first byte of APPLIDO, which POPULATE-HEADER-INFO rewrites before every SEND MAP. The extra byte is the high byte of SYSIDL (map offset 178), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and SYSIDL is overwritten by the receive's own length store or stays LOW-VALUES. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5768,7 +5768,7 @@
    "before": "private final Field f82_SYSIDI = Field.alphanumeric(s_COSGN0AI, 185, 8, false);",
    "after": "private final Field f82_SYSIDI = Field.alphanumeric(s_COSGN0AI, 185, 9, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map SYSIDI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of SYSIDI in Cosgn0aScreen storage (COSGN0AI, COSGN00C reads only USERIDI and PASSWDI): SYSIDI is 9 bytes wide instead of 8, so a 9th byte lands at 193. Nothing else reads that position. The extra byte is the high byte of USERIDL (map offset 193), which the program never reads and which DetCics.subfields consults only for the value -1 (FFFF): a text byte cannot make it, and USERIDL is then rewritten by the receive of USERID or by MOVE -1 TO USERIDL on every path that sends after a receive. Not an input to USERIDI/PASSWDI (offsets 200 and 215), so the lookup, XCTL and every sent field are unchanged.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -5978,7 +5978,7 @@
    "before": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
    "after": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 5, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TRNNAMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of TRNNAMEO: TRNNAMEO is 5 bytes wide instead of 4: a 5th byte is moved in as a space and read back at 23. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE01L (map offset 23), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6004,7 +6004,7 @@
    "before": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
    "after": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 20, 4, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TRNNAMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of TRNNAMEO: TRNNAMEO is read and written at map bytes 20..23 instead of 19..22. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE01L (map offset 23), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6054,7 +6054,7 @@
    "before": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
    "after": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 41, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TITLE01O view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of TITLE01O: TITLE01O is 41 bytes wide instead of 40: a 41th byte is moved in as a space and read back at 70. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURDATEL (map offset 70), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6080,7 +6080,7 @@
    "before": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
    "after": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 31, 40, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TITLE01O view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of TITLE01O: TITLE01O is read and written at map bytes 31..70 instead of 30..69. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURDATEL (map offset 70), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6142,7 +6142,7 @@
    "before": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
    "after": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 9, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map CURDATEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of CURDATEO: CURDATEO is 9 bytes wide instead of 8: a 9th byte is moved in as a space and read back at 85. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of PGMNAMEL (map offset 85), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6156,7 +6156,7 @@
    "before": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
    "after": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 78, 8, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map CURDATEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of CURDATEO: CURDATEO is read and written at map bytes 78..85 instead of 77..84. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of PGMNAMEL (map offset 85), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6206,7 +6206,7 @@
    "before": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
    "after": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 9, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map PGMNAMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of PGMNAMEO: PGMNAMEO is 9 bytes wide instead of 8: a 9th byte is moved in as a space and read back at 100. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE02L (map offset 100), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6220,7 +6220,7 @@
    "before": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
    "after": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 93, 8, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map PGMNAMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of PGMNAMEO: PGMNAMEO is read and written at map bytes 93..100 instead of 92..99. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of TITLE02L (map offset 100), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6282,7 +6282,7 @@
    "before": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
    "after": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 41, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TITLE02O view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of TITLE02O: TITLE02O is 41 bytes wide instead of 40: a 41th byte is moved in as a space and read back at 147. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURTIMEL (map offset 147), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6296,7 +6296,7 @@
    "before": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
    "after": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 108, 40, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map TITLE02O view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of TITLE02O: TITLE02O is read and written at map bytes 108..147 instead of 107..146. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of CURTIMEL (map offset 147), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6334,7 +6334,7 @@
    "before": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
    "after": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 155, 9, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map CURTIMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of CURTIMEO: CURTIMEO is read and written at map bytes 155..163 instead of 154..162. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of APPLIDL (map offset 163), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6348,7 +6348,7 @@
    "before": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
    "after": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 10, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map CURTIMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, width+1 of CURTIMEO: CURTIMEO is 10 bytes wide instead of 9: a 10th byte is moved in as a space and read back at 163. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of APPLIDL (map offset 163), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
@@ -6386,7 +6386,7 @@
    "before": "private final Field f144_APPLIDO = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
    "after": "private final Field f144_APPLIDO = Field.alphanumeric(s_COSGN0AI, 171, 8, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map APPLIDO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "reason": "Map geometry, offset+1 of APPLIDO: APPLIDO is read and written at map bytes 171..178 instead of 170..177. POPULATE-HEADER-INFO's MOVE and send_map's Cobol.text both go through the same shifted accessor, so the SEND MAP event shows the same text (trailing spaces are stripped by the event comparison, equivalence_cics.py decode_record exact=True). The one stray byte is the high byte of SYSIDL (map offset 178), read only for -1, which a header text byte cannot make.",
    "tried": [
     "admin-full-commarea-xctl",
     "over-long-screen-fields",

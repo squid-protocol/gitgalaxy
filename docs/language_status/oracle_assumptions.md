@@ -222,6 +222,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | Q8 | Db2 | Positioned UPDATE / DELETE: the Java side by row id | MATCHED | yes (GenApp LGUPDB01) |
 | Q9 | Db2 | More host variables than columns: SQLWARN3, the rest untouched | MATCHED (declared difference: SQLWARN3) | yes (GenApp LGUPDB01) |
 | Q10 | Db2 | A statement the driver fails with no Db2 SQLCODE (a blank timestamp host variable) | REFUSED (the task; an enumerated fault task not judged) | yes (GenApp LGTESTP4: its add's enumerated fault task `add--sql-lgapdb01-316` (SELECT LASTCHANGED faulted), not run) |
+| Q12 | Db2 | GnuCOBOL has no DSNTIAD and the generated job has no Db2 storage objects, so det/dsntiad.py decides which RUN PROGRAM(DSNTIAD) decks the batch forge may stub: no PARMS, one in-stream SYSIN of non-SELECT statements; the step ends RC 0 and logs that no SQL ran (#11321) | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_dsntiad_11321.py) |
 | I1 | IMS | CBLTDLI GU GHU GN GHN GNP GHNP ISRT REPL DLET on a stated hierarchy (DBD / PSB sources, a seed), status codes from IBM's table, RETURN-CODE 0 after each call | ASSUMED | yes (CardDemo PAUDBUNL, carddemo-paudbunl, #4893) |
 | I2 | IMS | twins and qualifications compare the field's stored bytes; a C / X key's order is the data page's (ASCII on both sides), not EBCDIC's; a P qualification only where packed and logical comparison agree | DIFFERS | no (CardDemo's keys are packed and binary bytes, the same in both pages) |
 | I3 | IMS | position and parentage kept per PCB as IBM describes them; after a call whose position IBM leaves to IMS's search, the next call that needs it is refused | ASSUMED | yes (PAUDBUNL: GN after GNP's GE) |
@@ -7731,6 +7732,27 @@ that the health estate's own `CUSTOMER` table behaves the same.
   so the COBOL stub stops the task by name ("the CLI failed it in the client") instead of passing -99999 on as an
   SQLCODE: an enumerated fault task (M2) that reaches it is not judged; a declared scenario stops the case.
 
+### Q12. DSNTIAD batch step — the SQL is not run: RC 0 and a log line, an assumption listed for z/OS verification
+- `gitgalaxy/tools/cobol_to_java/det/dsntiad.py` (`check(parms, sysin)`) reads the deck; the forge
+  (`BatchForge._dsntiad_assume`) then lowers the step to `steps.ended(..., 0, <note>)`, the same stub as register X87. No
+  statement is run, no Java twin exists, and no job case executes it: the step is generated, not executed-equivalent.
+  First wired job: GenApp `db2cre.jcl` (GENADB2's create job).
+- **IBM.** Db2 13 for z/OS Application Programming and SQL Guide (SC28-2762-00), "DSNTIAD sample program": DSNTIAD runs
+  dynamically executable SQL other than SELECT, read from SYSIN, each statement ending with a semicolon (the default
+  SQLTERM); only the first 72 columns of a record are read; comments in the input are not supported; the parameters are
+  PKGSET, RC0 and SQLTERM; the return code is 0 for success, 4 for a warning, 8 for an error and 12 for an unopenable data
+  set, a statement over 2 MB or a severe SQLCODE. Db2 13 Messages lists the DSNTIAD messages.
+- **ASSUMED** (listed for z/OS verification, never proven): (1) the DDL, GRANT, INSERT and COMMIT of SYSIN succeed on z/OS
+  (a Db2 that already holds the objects ends RC 8, which this stub never reports); (2) the generated application keeps
+  its schema outside this step (the one DataSource has no storage groups, databases or table spaces to create); (3) the
+  SYSPRINT report is not produced; (4) PLAN, subsystem and LIB are recorded, not compared; a subsystem written as an install placeholder (`<DB2SSID>`, as in
+  GenApp's JCL) is read like one (`det/tso.py`). There is no z/OS DSNTIAD run in
+  this repository to compare with.
+- **Refused:** any PARMS (PKGSET, RC0 and SQLTERM change what runs or the RC), a SELECT, VALUES or WITH statement,
+  `--` and `/*` comments, a literal continued onto the next record, a statement with no closing semicolon, an empty
+  SYSIN, a SYSIN that is a data set or holds symbols, and DSNTEP4. A job that also runs `FREE PLAN` / `FREE PACKAGE`
+  (GenApp `db2del.jcl`) stays a hole through the TSO model's FREE refusal. RC 4, 8 and 12 are not modelled.
+
 ## IMS DL/I (`equivalence_ims.py`, `ggdli.c`, `DetDli`)
 
 ### I1. DL/I database calls through a DB PCB — the stated database model
@@ -9111,4 +9133,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 168 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 169 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

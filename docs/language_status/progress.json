@@ -1,5 +1,5 @@
 {
- "commit": "d9324228e",
+ "commit": "d3990e91d",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 168,
+    "entries": 169,
     "refused": 75
    },
    "rows": [
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T15:45:33Z",
+  "as_of": "2026-12-20T15:47:30Z",
   "core": {
    "closed": 291,
    "open": 23,
@@ -2152,8 +2152,8 @@
      "job_cases": [],
      "jobs": 29,
      "levels": {
-      "S0": 1,
-      "S1": 1,
+      "S0": 0,
+      "S1": 2,
       "S2": 0,
       "S3": null,
       "S4": null
@@ -2172,18 +2172,19 @@
       "flow_matches": 29,
       "holes_by_kind": {
        "build": 21,
-       "db2-sql": 3,
+       "db2-sql": 2,
        "utility": 3
       },
       "jobs": 29,
-      "no_hole": 2,
+      "no_hole": 3,
       "not_measured": 0,
       "tested": 29,
-      "wired_both": 2
+      "wired_both": 3
      },
      "s2_without_s1": [],
      "wired_jobs": [
       "EYUWREP",
+      "GENADB2",
       "GENAVSAM"
      ]
     },

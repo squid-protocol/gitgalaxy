@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `d9324228e` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `d3990e91d` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -58,7 +58,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 1 | 6 | 45/55 no hole, 55/55 flow | 31 | not measured | not measured |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
 | `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 1 | 1 | 1/46 no hole, 41/46 flow | 0 | not measured | not measured |
-| `cics-genapp` | 29 | 27 | 0 | 2 | 1 | 1 | 2/29 no hole, 29/29 flow | 0 | not measured | not measured |
+| `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 2 | 3/29 no hole, 29/29 flow | 0 | not measured | not measured |
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | not measured | not measured |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 2 | 0 | 0/8 no hole, 8/8 flow | 0 | not measured | not measured |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | not measured | not measured |
@@ -138,7 +138,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 217 rules measured. Register of named limits: 168 entries, 75 refuse by name.
+z/OS: 0 of 217 rules measured. Register of named limits: 169 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-20T15:45:33Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-20T15:47:30Z.
 
 - `scope:core`: 23 open, 291 closed.
 - Milestone 28: 5 open, 51 closed.

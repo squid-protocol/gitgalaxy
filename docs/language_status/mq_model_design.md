@@ -172,3 +172,14 @@ port moves (a size test alone moved 45 CBSA / CardDemo ports, so the list is opt
 estate's names over IBM's MQTMC2 version 2 layout. That a z/OS trigger monitor passes the structure in this form is the IBM-documented shape
 and is ASSUMED, not calibrated. Left on this path: MQSACB2 / MQSACB3 are entered by MQCB with several USING records, which a single raw image
 does not give them.
+
+**MQSACB2 / MQSACB3: several raw LINKAGE records, a task entered connected (#11412).** A callback consumer is entered by the queue manager with
+five USING records (Hconn, MQMD, MQGMO, an 80-byte buffer, the callback context MQSCBC). A `parm` written `hex:<a>|<b>|...` is now one image per
+record in USING order (`equivalence.raw_linkage_images`; the COBOL driver passes each as it is, the det port copies image k to USING record k for the
+programs in `_RAW_LINKAGE_PROGRAMS`, now MQSATMC, MQSACB2, MQSACB3). The consumer runs on the connection its registrar made, so an MQ case may state
+`"connected": true` (batch mode only; a `CONNECTED` line of mq.cfg, read by `ggmq.c` and `QueueManager.java` alike): the task starts connected with
+Hconn 1, the model's stated handle (an assumption, never IBM's), and a second MQCONN answers 2002 as on any live connection. Without it the MQCMIT
+of the consumer would answer 2018. The MQMD, MQGMO and MQCBC images are data the model never reads; the estate's MQSCBC stand-in is repeated in
+the overlay directory so a case whose only `copy_dirs` is that directory finds it. That z/OS enters a callback with these records is the
+IBM-documented MQCB consumer shape and is ASSUMED, not calibrated. Both cases prove at L4 (2/2 paragraphs, 4/4 branches). Left on this path:
+MQSACBK / MQSACBF (the registrars: MQCB, MQCTL), MQSACNX (MQCNO overlay), MQSARRS (RRS), MQSAPRP / MQSAPMH / MQSAMHG (message handles) and MQSASET.

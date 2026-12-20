@@ -2254,19 +2254,18 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 f"        System.arraycopy(parmText, 0, {st}.bytes, 2, Math.min(parmText.length, {st}.bytes.length - 2));",
             ]
             if program.stem.lower() in _RAW_LINKAGE_PROGRAMS:  # #11412: the record is passed whole
-                copies = [
-                    line
-                    for k, name in enumerate(using)
-                    for r in [next((r for r in linkage if r.name == name), None)]
-                    if r is not None
-                    for line in (
+                copies: list[str] = []
+                for k, name in enumerate(using):
+                    raw_rec = next((x for x in linkage if x.name == name), None)
+                    if raw_rec is None:
+                        continue
+                    bs = f"{_storage_name(roots[id(raw_rec)])}.bytes"
+                    copies += [
                         f"            if (rawRecs.length > {k}) {{",
                         f"                byte[] raw{k} = java.util.HexFormat.of().parseHex(rawRecs[{k}]);",
-                        f"                System.arraycopy(raw{k}, 0, {_storage_name(roots[id(r)])}.bytes, 0,"
-                        f" Math.min(raw{k}.length, {_storage_name(roots[id(r)])}.bytes.length));",
+                        f"                System.arraycopy(raw{k}, 0, {bs}, 0, Math.min(raw{k}.length, {bs}.length));",
                         "            }",
-                    )
-                ]
+                    ]
                 parm_code = [
                     '        if (parm != null && parm.startsWith("hex:")) {  // raw LINKAGE images (MQTMC2), no length',
                     '            String[] rawRecs = parm.substring(4).split("[|]");',

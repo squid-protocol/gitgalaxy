@@ -5164,6 +5164,34 @@
    ]
   },
   {
+   "id": "26fb51ea7d",
+   "op": "CON",
+   "line": 210,
+   "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
+   "after": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 81, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: WS-MESSAGE window moved one byte right (or one byte longer) inside s_WS_VARIABLES. Byte 92 and the bytes after it belong to no Field of the port (WS-USRSEC-FILE is a Java String, WS-USER-ID starts at 109), and every access to WS-MESSAGE (MOVE SPACES, the MOVEs of the message literals, Cobol.text for ERRMSGO) goes through this same Field window, so the text read back is what was written. Port text read; attack on record (over-long screen fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "79ccdfe959",
+   "op": "CON",
+   "line": 210,
+   "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
+   "after": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 13, 80, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: WS-MESSAGE window moved one byte right (or one byte longer) inside s_WS_VARIABLES. Byte 92 and the bytes after it belong to no Field of the port (WS-USRSEC-FILE is a Java String, WS-USER-ID starts at 109), and every access to WS-MESSAGE (MOVE SPACES, the MOVEs of the message literals, Cobol.text for ERRMSGO) goes through this same Field window, so the text read back is what was written. Port text read; attack on record (over-long screen fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "34df243173",
    "op": "CON",
    "line": 211,
@@ -5185,6 +5213,20 @@
    "reason": "Field declaration unobservable: field_observability: map attribute TITLE02A: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e93e217eb0",
+   "op": "CON",
+   "line": 214,
+   "before": "private final Field f13_CDEMO_FROM_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 4, false);",
+   "after": "private final Field f13_CDEMO_FROM_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: CDEMO-FROM-TRANID len 5 writes one extra pad byte at commarea byte 4 (line 925), the first byte of CDEMO-FROM-PROGRAM, which line 927 then overwrites in the same paragraph; no read of byte 4 sits between the two MOVEs, and the field is written only there. Port text read; attack on record (xctl/commarea inputs, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5236,6 +5278,34 @@
    ]
   },
   {
+   "id": "29f1e4a30f",
+   "op": "CON",
+   "line": 222,
+   "before": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 20, 4, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TRNNAMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "ff901911d2",
+   "op": "CON",
+   "line": 222,
+   "before": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f40_TRNNAMEI = Field.alphanumeric(s_COSGN0AI, 19, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TRNNAMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "207146f7f6",
    "op": "CON",
    "line": 223,
@@ -5269,6 +5339,34 @@
    "reason": "field_observability: map attribute TITLE01A: bytes 25 and 26 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "52daec9193",
+   "op": "CON",
+   "line": 225,
+   "before": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 41, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TITLE01I view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "da72fcddd8",
+   "op": "CON",
+   "line": 225,
+   "before": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f46_TITLE01I = Field.alphanumeric(s_COSGN0AI, 31, 40, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TITLE01I view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5308,6 +5406,34 @@
    ]
   },
   {
+   "id": "597297f58f",
+   "op": "CON",
+   "line": 228,
+   "before": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 78, 8, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map CURDATEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "8984906aec",
+   "op": "CON",
+   "line": 228,
+   "before": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f52_CURDATEI = Field.alphanumeric(s_COSGN0AI, 77, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map CURDATEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "5c7cf04d10",
    "op": "CON",
    "line": 229,
@@ -5344,6 +5470,34 @@
    ]
   },
   {
+   "id": "d7e5790030",
+   "op": "CON",
+   "line": 231,
+   "before": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map PGMNAMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "e409b7ad86",
+   "op": "CON",
+   "line": 231,
+   "before": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f58_PGMNAMEI = Field.alphanumeric(s_COSGN0AI, 93, 8, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map PGMNAMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "395d264f85",
    "op": "CON",
    "line": 232,
@@ -5377,6 +5531,34 @@
    "reason": "field_observability: map attribute TITLE02A: bytes 102 and 103 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ab5c8884aa",
+   "op": "CON",
+   "line": 234,
+   "before": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 41, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TITLE02I view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "c844331cf9",
+   "op": "CON",
+   "line": 234,
+   "before": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f64_TITLE02I = Field.alphanumeric(s_COSGN0AI, 108, 40, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TITLE02I view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5428,6 +5610,34 @@
    ]
   },
   {
+   "id": "30b5bb762f",
+   "op": "CON",
+   "line": 237,
+   "before": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 155, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map CURTIMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "3f3cc7204c",
+   "op": "CON",
+   "line": 237,
+   "before": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f70_CURTIMEI = Field.alphanumeric(s_COSGN0AI, 154, 10, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map CURTIMEI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "64d55a91ac",
    "op": "CON",
    "line": 238,
@@ -5473,6 +5683,34 @@
    "reason": "Field declaration unobservable: field_observability: map attribute TITLE01H: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9da9722139",
+   "op": "CON",
+   "line": 240,
+   "before": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map APPLIDI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "bc8eca4c74",
+   "op": "CON",
+   "line": 240,
+   "before": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f76_APPLIDI = Field.alphanumeric(s_COSGN0AI, 171, 8, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map APPLIDI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5524,6 +5762,34 @@
    ]
   },
   {
+   "id": "73b565a9f8",
+   "op": "CON",
+   "line": 243,
+   "before": "private final Field f82_SYSIDI = Field.alphanumeric(s_COSGN0AI, 185, 8, false);",
+   "after": "private final Field f82_SYSIDI = Field.alphanumeric(s_COSGN0AI, 185, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map SYSIDI view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "605a19a023",
+   "op": "CON",
+   "line": 244,
+   "before": "private final Field f83_USERIDL = Field.binary(s_COSGN0AI, 193, 4, 0, true, false);",
+   "after": "private final Field f83_USERIDL = Field.binary(s_COSGN0AI, 193, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: scale 0 to 1 on the L halfword (USERIDL/PASSWDL). typed() stores the stripped length and MOVE -1 stores -1, both through this same Field, and the only read is the == -1 cursor test in DetCics.subfields, which compares the decoded value: -1 stays -1 and a length never equals -1 at either scale. Attack on record (0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "a4acd8df34",
    "op": "CON",
    "line": 244,
@@ -5557,6 +5823,20 @@
    "reason": "field_observability: map attribute USERIDA: bytes 195 and 196 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "aec2578479",
+   "op": "CON",
+   "line": 247,
+   "before": "private final Field f89_PASSWDL = Field.binary(s_COSGN0AI, 208, 4, 0, true, false);",
+   "after": "private final Field f89_PASSWDL = Field.binary(s_COSGN0AI, 208, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: scale 0 to 1 on the L halfword (USERIDL/PASSWDL). typed() stores the stripped length and MOVE -1 stores -1, both through this same Field, and the only read is the == -1 cursor test in DetCics.subfields, which compares the decoded value: -1 stays -1 and a length never equals -1 at either scale. Attack on record (0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5692,6 +5972,20 @@
    ]
   },
   {
+   "id": "0e2d2b04c1",
+   "op": "CON",
+   "line": 256,
+   "before": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TRNNAMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "1e134242b2",
    "op": "CON",
    "line": 256,
@@ -5701,6 +5995,20 @@
    "reason": "Field declaration unobservable: field_observability: map attribute SYSIDC: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "83e83094e7",
+   "op": "CON",
+   "line": 256,
+   "before": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 19, 4, false);",
+   "after": "private final Field f108_TRNNAMEO = Field.alphanumeric(s_COSGN0AI, 20, 4, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TRNNAMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5740,6 +6048,20 @@
    ]
   },
   {
+   "id": "582b51f99f",
+   "op": "CON",
+   "line": 259,
+   "before": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 41, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TITLE01O view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "ae7ac8c702",
    "op": "CON",
    "line": 259,
@@ -5749,6 +6071,20 @@
    "reason": "Field declaration unobservable: field_observability: map attribute USERIDC: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f7c3915d7e",
+   "op": "CON",
+   "line": 259,
+   "before": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 30, 40, false);",
+   "after": "private final Field f114_TITLE01O = Field.alphanumeric(s_COSGN0AI, 31, 40, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TITLE01O view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5800,6 +6136,34 @@
    ]
   },
   {
+   "id": "4d7785f1c7",
+   "op": "CON",
+   "line": 262,
+   "before": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map CURDATEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "cce9810930",
+   "op": "CON",
+   "line": 262,
+   "before": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 77, 8, false);",
+   "after": "private final Field f120_CURDATEO = Field.alphanumeric(s_COSGN0AI, 78, 8, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map CURDATEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "60c228a760",
    "op": "CON",
    "line": 263,
@@ -5833,6 +6197,34 @@
    "reason": "field_observability: map attribute PGMNAMEH: bytes 90 and 91 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "27ad126094",
+   "op": "CON",
+   "line": 265,
+   "before": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map PGMNAMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "300160d97e",
+   "op": "CON",
+   "line": 265,
+   "before": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 92, 8, false);",
+   "after": "private final Field f126_PGMNAMEO = Field.alphanumeric(s_COSGN0AI, 93, 8, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map PGMNAMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -5884,6 +6276,34 @@
    ]
   },
   {
+   "id": "a81ce1f4b6",
+   "op": "CON",
+   "line": 268,
+   "before": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 41, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TITLE02O view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "eecaf07cb0",
+   "op": "CON",
+   "line": 268,
+   "before": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 107, 40, false);",
+   "after": "private final Field f132_TITLE02O = Field.alphanumeric(s_COSGN0AI, 108, 40, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map TITLE02O view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "f41cc950c3",
    "op": "CON",
    "line": 269,
@@ -5908,6 +6328,34 @@
    ]
   },
   {
+   "id": "7c8f2f223d",
+   "op": "CON",
+   "line": 271,
+   "before": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 155, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map CURTIMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "abf898f129",
+   "op": "CON",
+   "line": 271,
+   "before": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 9, false);",
+   "after": "private final Field f138_CURTIMEO = Field.alphanumeric(s_COSGN0AI, 154, 10, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map CURTIMEO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "e20e001007",
    "op": "CON",
    "line": 272,
@@ -5929,6 +6377,20 @@
    "reason": "field_observability: map attribute APPLIDH: bytes 168 and 169 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4d5842963c",
+   "op": "CON",
+   "line": 274,
+   "before": "private final Field f144_APPLIDO = Field.alphanumeric(s_COSGN0AI, 170, 8, false);",
+   "after": "private final Field f144_APPLIDO = Field.alphanumeric(s_COSGN0AI, 171, 8, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map APPLIDO view window shifted/lengthened by one byte in COSGN0AI. The I view is written only by DetCics.typed in RECEIVE MAP and never read by the paragraphs; the O view is written whole-field by MOVE and read back by Cobol.text through the same window for SEND MAP. The one spilled byte lands on the next field's length halfword high byte, which DetCics.subfields reads only to test == -1, and a pad/space or character byte never makes it -1 (only MOVE -1 TO USERIDL/PASSWDL does, and no neighbour of a mutated window is either of them). Attack on record (over-long-screen-fields, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -6421,6 +6883,20 @@
    "reason": "Field declaration unobservable: field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF7 at (18, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b0df92fa49",
+   "op": "CON",
+   "line": 304,
+   "before": "private final Field f220_SEC_USR_TYPE = Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false);",
+   "after": "private final Field f220_SEC_USR_TYPE = Field.alphanumeric(s_SEC_USER_DATA, 56, 2, false);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-TYPE len 2 reads byte 57 of the 80-byte user record as well; the only read is MOVE SEC-USR-TYPE TO CDEMO-USER-TYPE (X(1)), an alphanumeric MOVE that truncates on the right, so only the first byte is moved either way. Attack on record (0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {
@@ -7000,6 +7476,20 @@
    ]
   },
   {
+   "id": "1c491a7b40",
+   "op": "CON",
+   "line": 346,
+   "before": "private final Field f337_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f337_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: EIBCALEN scale 0 to 1. The value is stored from the commarea length (line 580) and the only read is the compareTo(0) == 0 test at line 690; the decoded value is zero exactly when the stored one is, at either scale. Attack on record (commarea and no-commarea entries, 0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "73f82cfa96",
    "op": "CON",
    "line": 349,
@@ -7036,6 +7526,20 @@
    ]
   },
   {
+   "id": "0abdceb76b",
+   "op": "CON",
+   "line": 350,
+   "before": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "RETURN-CODE field window changed (offset 1 / len 5) over a 2-byte storage whose image is all zero bytes (AAA=); the field is never written, and its only reads are the two returns of Cobol.num(...).intValue(), so any window over zero bytes reads 0. Attack on record (0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
+   ]
+  },
+  {
    "id": "2509c6fbe6",
    "op": "CON",
    "line": 350,
@@ -7045,6 +7549,20 @@
    "reason": "f361_GG_RETURN_CODE is only read, from s_GG_RETURN_CODE, which nothing writes after its all-zero image: any window inside it reads 0 (zero-image-read)",
    "tried": [
     "zero-image-read"
+   ]
+  },
+  {
+   "id": "d6be97306a",
+   "op": "CON",
+   "line": 350,
+   "before": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f361_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "RETURN-CODE field window changed (offset 1 / len 5) over a 2-byte storage whose image is all zero bytes (AAA=); the field is never written, and its only reads are the two returns of Cobol.num(...).intValue(), so any window over zero bytes reads 0. Attack on record (0 kills).",
+   "tried": [
+    "admin-full-commarea-xctl",
+    "over-long-screen-fields",
+    "pf3-full-commarea"
    ]
   },
   {

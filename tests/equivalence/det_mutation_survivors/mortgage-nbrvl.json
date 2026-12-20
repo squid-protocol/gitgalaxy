@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -64,6 +64,30 @@
    "after": "\"XCAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
    "verdict": "case-gap",
    "reason": "Initial storage image declaration at line 41: variation in initial buffer byte contents is unexercised by current test input scenarios."
+  },
+  {
+   "id": "fe0bff3a11",
+   "op": "LIT",
+   "line": 43,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "82898685bd",
+   "op": "LIT",
+   "line": 44,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
   },
   {
    "id": "783bac9f93",
@@ -925,6 +949,18 @@
    "after": "private int performDepth = 1;",
    "verdict": "case-gap",
    "reason": "Class-level storage field declaration at line 178: field variation is unexercised by current test input scenarios."
+  },
+  {
+   "id": "9631dce793",
+   "op": "CON",
+   "line": 183,
+   "before": "protected int paragraphCount() { return 3; }",
+   "after": "protected int paragraphCount() { return 4; }",
+   "verdict": "equivalent",
+   "reason": "`next == 3` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 2 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
   },
   {
    "id": "393fad5f9e",

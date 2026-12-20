@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -21,6 +21,18 @@
    "reason": "image byte(s) [0] of s_NCS_CUST_NO_STUFF lie in no item the program names (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "41fbc0920f",
+   "op": "CON",
+   "line": 146,
+   "before": "java.util.Map.entry(\"A999\", 2),",
+   "after": "java.util.Map.entry(\"A999\", 3),",
+   "verdict": "unreachable",
+   "reason": "store() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -105,6 +117,18 @@
    "reason": "a @SuppressWarnings value only silences javac lint warnings: it has no runtime effect (annotation-text)",
    "tried": [
     "annotation-text"
+   ]
+  },
+  {
+   "id": "9a1a5a3035",
+   "op": "DEL",
+   "line": 503,
+   "before": "Cobol.store(f92_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS);",
+   "after": "/* Cobol.store(f92_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f92_EIBRESP2 at line 503 is unconditionally overwritten by f92_EIBRESP2 at line 510 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {

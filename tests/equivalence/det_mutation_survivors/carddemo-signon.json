@@ -8332,6 +8332,21 @@
    ]
   },
   {
+   "id": "bebce3be86",
+   "op": "DEL",
+   "line": 476,
+   "before": "System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_VARIABLES, 0, s_WS_VARIABLES.bytes, 0, IMAGE_s_WS_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "The deleted copy sets WS-VARIABLES' VALUE image at each task start. Its storage-backed fields are all written before any read: WS-MESSAGE by MOVE SPACES at the top of MAIN-PARA (CBL 77), WS-USER-ID and WS-USER-PWD by the MOVEs in PROCESS-ENTER-KEY (CBL 130-136) before READ-USER-SEC-FILE (CBL 139), and WS-RESP-CD / WS-REAS-CD by the RESP clauses (CBL 113-114, 217-218) before EVALUATE WS-RESP-CD (CBL 221). No paragraph reads WS-VARIABLES as a group.",
+   "tried": [
+    "admin-commarea-159",
+    "admin-wrong-pw-short",
+    "user-commarea-1",
+    "user-commarea-160-pf3"
+   ]
+  },
+  {
    "id": "026474f17c",
    "op": "DEL",
    "line": 479,
@@ -8353,6 +8368,21 @@
    "reason": "every read of s_CCDA_COMMON_MESSAGES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "1555398aa7",
+   "op": "DEL",
+   "line": 482,
+   "before": "System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length); */",
+   "verdict": "equivalent",
+   "reason": "The deleted copy sets SEC-USER-DATA's 80-space image at each task start. SEC-USR-PWD and SEC-USR-TYPE are read only under WHEN 0 of EVALUATE WS-RESP-CD (CBL 221-227), i.e. after READ INTO (CBL 213) filled the record; a non-zero RESP never reads them.",
+   "tried": [
+    "admin-commarea-159",
+    "admin-wrong-pw-short",
+    "user-commarea-1",
+    "user-commarea-160-pf3"
    ]
   },
   {

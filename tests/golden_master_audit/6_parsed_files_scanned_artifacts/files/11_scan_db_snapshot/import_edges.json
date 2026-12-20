@@ -2169,6 +2169,32 @@
         "import:haskell/pandoc/Shared.hs"
       ]
     },
+    "groovy/spring_boot_gradle": {
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/buildSrc_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/core_spring-boot-docker-compose_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/core_spring-boot-testcontainers_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ]
+    },
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": [
         "import:haskell/pandoc/Options.hs"

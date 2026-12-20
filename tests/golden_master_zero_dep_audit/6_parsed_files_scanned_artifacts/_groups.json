@@ -4992,8 +4992,7 @@
         "Annotation/Test-Heavy Files": "22.2%",
         "Const/Guard-Heavy Files": "11.1%",
         "Const/Pointer-Heavy Files": "11.1%",
-        "Generic/Annotation-Heavy Files": "11.1%",
-        "Spiky Guard/Const-Heavy Files": "11.1%",
+        "Spiky Guard/Const-Heavy Files": "22.2%",
         "State Mutators-Led Files": "22.2%",
         "Static: Literature & Documentation": "11.1%"
       },
@@ -5204,8 +5203,7 @@
         "Const/Guard-Heavy Files": "4.0%",
         "Generic/Annotation-Heavy Files": "4.0%",
         "Macro-Heavy Files": "44.0%",
-        "Mixed Snippets": "8.0%",
-        "State Mutators-Led Files": "28.0%",
+        "State Mutators-Led Files": "36.0%",
         "Unclassified": "4.0%"
       },
       "File Count": 25,
@@ -5541,12 +5539,11 @@
       "Directory Group Magnitude": 362.92,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "11.8%",
-        "Closure/Test-Heavy Files": "23.5%",
+        "Closure/Test-Heavy Files": "17.6%",
         "Const/Guard-Heavy Files": "5.9%",
         "Const/Pointer-Heavy Files": "11.8%",
         "Generic/Annotation-Heavy Files": "29.4%",
-        "Mixed Snippets": "5.9%",
-        "State Mutators-Led Files": "11.8%"
+        "State Mutators-Led Files": "23.5%"
       },
       "File Count": 17,
       "Files": [
@@ -5641,7 +5638,8 @@
         "Annotation/Test-Heavy Files": "6.7%",
         "Closure/Test-Heavy Files": "3.3%",
         "Guard/Test-Heavy Files": "80.0%",
-        "Mixed Snippets": "10.0%"
+        "Mixed Snippets": "6.7%",
+        "State Mutators-Led Files": "3.3%"
       },
       "File Count": 30,
       "Files": [

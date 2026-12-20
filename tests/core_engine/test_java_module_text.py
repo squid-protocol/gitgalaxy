@@ -34,3 +34,8 @@ def test_a_record_header_is_blanked_and_lines_are_kept():
     out = _blanked(text)
     assert "P(" not in out and "f()" in out
     assert out.count("\n") == text.count("\n") and len(out) == len(text)
+
+
+def test_a_groovy_script_body_call_survives_and_an_interface_method_is_blanked():
+    out = _blanked("interface S {\n  int area()\n}\ndef helper(x) { x }\nhelper(1)\n")
+    assert "area" not in out and "helper(1)" in out

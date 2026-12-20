@@ -3832,13 +3832,21 @@ class Gen:
             return [f"{ind}while (!({cond})) {{", *body, f"{ind}}}"]
         if d["varying"] is not None:
             var, frm, by, until = d["varying"]
-            f = self.field_expr(var)
-            init = (
-                self.move(frm, var)
-                if not isinstance(frm, (E.Bin, E.Neg))
-                else f"Cobol.store({f}, {self.num(frm)}, false, CS);"
-            )
-            step = f"Cobol.store({f}, Cobol.receiverNum({f}, CS).add({self.num(by)}), false, CS);"  # #4692: read before stored
+            if self.lift(var) is not None:  # #10822: a typed variable is read and stored typed, never through its bytes
+                init = (
+                    self.move(frm, var)
+                    if not isinstance(frm, (E.Bin, E.Neg))
+                    else self.store_into(var, self.num(frm), False)
+                )
+                step = self.store_into(var, f"{self.num(var)}.add({self.num(by)})", False)  # read before stored
+            else:
+                f = self.field_expr(var)
+                init = (
+                    self.move(frm, var)
+                    if not isinstance(frm, (E.Bin, E.Neg))
+                    else f"Cobol.store({f}, {self.num(frm)}, false, CS);"
+                )
+                step = f"Cobol.store({f}, Cobol.receiverNum({f}, CS).add({self.num(by)}), false, CS);"  # #4692: read before stored
             self.leak = leak_before
             until_code = self.cond_top(until)
             self.leak = leak_after
@@ -4567,8 +4575,19 @@ class Gen:
         d = s.data
         self.unstring_operands(d)
         delims = []
+        reads: dict[str, None] = {}  # #10822: a typed sender / delimiter is packed as the operand; read-only, no unpack
+        written = {id(self.resolve(t)) for t, _, _ in d["intos"]}
+        for x in (d.get("pointer"), d.get("tallying"), *(y for _, dl, cnt in d["intos"] for y in (dl, cnt))):
+            if isinstance(x, E.Ref):
+                written.add(id(self.resolve(x)))
+
+        def operand_text(e) -> str:
+            if isinstance(e, E.Ref) and id(self.resolve(e)) not in written:
+                return self.receiver(e, reads)
+            return self.str_arg(e)
+
         for operand, every in d["delims"]:
-            a = self.str_arg(operand)
+            a = operand_text(operand)
             delims.append(f"Cobol.Delim.of({a}, {_b(every)})" if isinstance(operand, E.Ref)
                           else f"Cobol.Delim.of({a}, {_b(every)}, CS)")  # fmt: skip
         intos = []
@@ -4582,7 +4601,7 @@ class Gen:
             intos.append(x)
         ptr = self.receiver(d["pointer"], unpacks, counter=True) if d.get("pointer") is not None else "null"
         tal = self.receiver(d["tallying"], unpacks, counter=True) if d.get("tallying") is not None else "null"
-        call = (f"Cobol.unstring({self.field_expr(d['src'])}, {ptr}, {tal}, java.util.List.of({', '.join(delims)}), "
+        call = (f"Cobol.unstring({operand_text(d['src'])}, {ptr}, {tal}, java.util.List.of({', '.join(delims)}), "
                 f"CS, {', '.join(intos)})")  # fmt: skip
         return self.overflow(s, call, ind, unpacks)
 

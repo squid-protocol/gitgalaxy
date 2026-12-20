@@ -16,7 +16,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 - Coverage over the programs with a record: paragraphs 578/580 (99.7%), branch outcomes 1732/1821 (95.1%); net of 88 reviewed infeasible and 0 undefined-by-IBM outcome(s): 1732/1735 (99.8%).
 - Mutation: 52 program(s) measured, killed 2868/4237 (67.7%) raw (adjusted for equivalent / unreachable survivors: 2868/3401 (84.3%)); survivors case_gap 388, harness_gap 144, equivalent 500, unreachable 336, untriaged 0; open survivors 532.
 - Holes (stub / ported_unproven methods): 3. Declared differences: 12.
-- Approved and current: 0. Stale records: 5 (stale mutation scores: 52).
+- Approved and current: 0. Stale records: 0 (stale mutation scores: 52).
 - Lines (PROCEDURE DIVISION code lines, copybooks not expanded; 57 of 63 programs measured): 11945 (15542 code lines in all); in programs at E2+ 10057/11945 (84.2%), E3+ 9852/11945 (82.5%), E4 0/11945 (0.0%); paragraph coverage weighted by lines 11913/11945 (99.7%).
 
 ## aws-mainframe-modernization-carddemo
@@ -25,7 +25,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 - Coverage over the programs with a record: paragraphs 466/467 (99.8%), branch outcomes 1503/1581 (95.1%); net of 79 reviewed infeasible and 0 undefined-by-IBM outcome(s): 1503/1503 (100.0%).
 - Mutation: 23 program(s) measured, killed 2049/2737 (74.9%) raw (adjusted for equivalent / unreachable survivors: 2049/2132 (96.1%)); survivors case_gap 75, harness_gap 7, equivalent 380, unreachable 225, untriaged 0; open survivors 82.
 - Holes (stub / ported_unproven methods): 3. Declared differences: 0.
-- Approved and current: 0. Stale records: 1 (stale mutation scores: 23).
+- Approved and current: 0. Stale records: 0 (stale mutation scores: 23).
 - Lines (PROCEDURE DIVISION code lines, copybooks not expanded; 28 of 34 programs measured): 9642 (12295 code lines in all); in programs at E2+ 8278/9642 (85.9%), E3+ 8278/9642 (85.9%), E4 0/9642 (0.0%); paragraph coverage weighted by lines 9631/9642 (99.9%).
 
 | program | case | lines | level | proof | oracle | coverage (para / branch) | mutation | differences | approval | what stops the next level |
@@ -39,7 +39,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 | CBSTM03A | carddemo-cbstm03a | 566 | E3 | 14 runs / 13 fault | gnucobol-models | 25/25 / 43/46 (net 25/25 / 43/43) | - | 0 | - | no mutation score recorded |
 | COPAUA0C | carddemo-copaua0c | 607 | E3 | 26 runs / 7 fault | gnucobol-models | 41/41 / 66/71 (net 41/41 / 66/66) | - | 0 | - | no mutation score recorded |
 | COPAUS0C | carddemo-copaus0c | 665 | E3 | 39 runs / 12 fault | gnucobol-models | 20/20 / 90/93 (net 20/20 / 90/90) | - | 0 | - | no mutation score recorded |
-| COPAUS1C | carddemo-copaus1c | 343 | E1 (stale) | 35 runs / 14 fault | gnucobol-models | 15/15 / 50/50 | - | 0 | - | a program it LINKs or CALLs has holes or no executed-equivalent record: program:COPAUS2C |
+| COPAUS1C | carddemo-copaus1c | 343 | E1 | 35 runs / 14 fault | gnucobol-models | 15/15 / 50/50 | - | 0 | - | a program it LINKs or CALLs has holes or no executed-equivalent record: program:COPAUS2C |
 | CBTRN01C | carddemo-dailyval | 309 | E3 | 24 runs / 23 fault | gnucobol-models | 18/18 / 65/66 (net 18/18 / 65/65) | 63/96, open 8 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CSUTLDTC | carddemo-dateutil | 51 | E3 | 1 runs / 0 fault | gnucobol-models | 2/2 / 4/10 (net 2/2 / 4/4) | 197/260, open 0 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (69e7af7e3d5c2bf9e7169fb5c14fb0360bdb9d7d) |
 | CBACT04C | carddemo-intcalc | 417 | E3 | 26 runs / 25 fault | gnucobol-models | 22/22 / 85/86 (net 22/22 / 85/85) | 70/86, open 7 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
@@ -71,12 +71,12 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 - Coverage over the programs with a record: paragraphs 31/32 (96.9%), branch outcomes 29/31 (93.5%); net of 2 reviewed infeasible and 0 undefined-by-IBM outcome(s): 29/30 (96.7%).
 - Mutation: 2 program(s) measured, killed 171/285 (60.0%) raw (adjusted for equivalent / unreachable survivors: 171/250 (68.4%)); survivors case_gap 72, harness_gap 7, equivalent 18, unreachable 17, untriaged 0; open survivors 79.
 - Holes (stub / ported_unproven methods): 0. Declared differences: 0.
-- Approved and current: 0. Stale records: 1 (stale mutation scores: 2).
+- Approved and current: 0. Stale records: 0 (stale mutation scores: 2).
 - Lines (PROCEDURE DIVISION code lines, copybooks not expanded; 2 of 2 programs measured): 642 (872 code lines in all); in programs at E2+ 118/642 (18.4%), E3+ 0/642 (0.0%), E4 0/642 (0.0%); paragraph coverage weighted by lines 621/642 (96.7%).
 
 | program | case | lines | level | proof | oracle | coverage (para / branch) | mutation | differences | approval | what stops the next level |
 |---|---|---|---|---|---|---|---|---|---|---|
-| INQACC | cbsa-inqacc | 524 | E1 (stale) | 26 runs / 12 fault | gnucobol-models | 24/25 / 24/25 (net 24/24 / 24/24) | 68/146, open 72 | 0 | - | a program it LINKs or CALLs has holes or no executed-equivalent record: program:ABNDPROC |
+| INQACC | cbsa-inqacc | 524 | E1 | 26 runs / 12 fault | gnucobol-models | 24/25 / 24/25 (net 24/24 / 24/24) | 68/146, open 72 | 0 | - | a program it LINKs or CALLs has holes or no executed-equivalent record: program:ABNDPROC |
 | UPDACC | cbsa-updacc | 118 | E2 | 27 runs / 0 fault | gnucobol-models | 7/7 / 5/6 | 103/139, open 7 | 0 | - | coverage short: 7/7 paragraphs, 5/6 branch outcomes |
 
 ## cics-crucible
@@ -118,14 +118,14 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 - Coverage over the programs with a record: paragraphs 27/27 (100.0%), branch outcomes 104/111 (93.7%); net of 7 reviewed infeasible and 0 undefined-by-IBM outcome(s): 104/104 (100.0%).
 - Mutation: 6 program(s) measured, killed 329/739 (44.5%) raw (adjusted for equivalent / unreachable survivors: 329/665 (49.5%)); survivors case_gap 206, harness_gap 130, equivalent 14, unreachable 60, untriaged 0; open survivors 336.
 - Holes (stub / ported_unproven methods): 0. Declared differences: 12.
-- Approved and current: 0. Stale records: 3 (stale mutation scores: 6).
+- Approved and current: 0. Stale records: 0 (stale mutation scores: 6).
 - Lines (PROCEDURE DIVISION code lines, copybooks not expanded; 6 of 6 programs measured): 881 (1266 code lines in all); in programs at E2+ 881/881 (100.0%), E3+ 881/881 (100.0%), E4 0/881 (0.0%); paragraph coverage weighted by lines 881/881 (100.0%).
 
 | program | case | lines | level | proof | oracle | coverage (para / branch) | mutation | differences | approval | what stops the next level |
 |---|---|---|---|---|---|---|---|---|---|---|
-| LGAPDB01 | genapp-lgapdb01 | 326 | E3 (stale) | 16 runs / 8 fault | gnucobol-models | 7/7 / 29/31 (net 7/7 / 29/29) | 58/137, open 71 | 2 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7a30cd45ca654ad7f7a9fb85f2f8d185e37546b2) |
+| LGAPDB01 | genapp-lgapdb01 | 326 | E3 | 16 runs / 8 fault | gnucobol-models | 7/7 / 29/31 (net 7/7 / 29/29) | 58/137, open 71 | 2 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7a30cd45ca654ad7f7a9fb85f2f8d185e37546b2) |
 | LGAPVS01 | genapp-lgapvs01 | 79 | E3 | 13 runs / 4 fault | gnucobol-models | 3/3 / 10/11 (net 3/3 / 10/10) | 72/125, open 41 | 2 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7a30cd45ca654ad7f7a9fb85f2f8d185e37546b2) |
-| LGICDB01 | genapp-lgicdb01 | 93 | E3 (stale) | 18 runs / 4 fault | gnucobol-models | 4/4 / 11/12 (net 4/4 / 11/11) | 40/140, open 94 | 2 | - | mutation score stale: port, harness, oracle changed since it was judged (609d71d7cb799b8615eafae2f0f06a663a081181) |
+| LGICDB01 | genapp-lgicdb01 | 93 | E3 | 18 runs / 4 fault | gnucobol-models | 4/4 / 11/12 (net 4/4 / 11/11) | 40/140, open 94 | 2 | - | mutation score stale: port, harness, oracle changed since it was judged (609d71d7cb799b8615eafae2f0f06a663a081181) |
 | LGSTSQ | genapp-lgstsq | 53 | E3 | 8 runs / 0 fault | gnucobol-models | 1/1 / 4/6 (net 1/1 / 4/4) | 25/78, open 44 | 2 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7c6a756d18e89e8fa13f32c215e240c6c44383cf) |
-| LGUPDB01 | genapp-lgupdb01 | 237 | E3 (stale) | 22 runs / 12 fault | gnucobol-models | 9/9 / 38/38 | 68/140, open 52 | 2 | - | mutation score stale: port, case, harness, oracle changed since it was judged (cacb629caac85834ee75b1a6ddb2514c3ed930bd) |
+| LGUPDB01 | genapp-lgupdb01 | 237 | E3 | 22 runs / 12 fault | gnucobol-models | 9/9 / 38/38 | 68/140, open 52 | 2 | - | mutation score stale: port, case, harness, oracle changed since it was judged (cacb629caac85834ee75b1a6ddb2514c3ed930bd) |
 | LGUPVS01 | genapp-lgupvs01 | 93 | E3 | 12 runs / 5 fault | gnucobol-models | 3/3 / 12/13 (net 3/3 / 12/12) | 66/119, open 34 | 2 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7a30cd45ca654ad7f7a9fb85f2f8d185e37546b2) |

@@ -8835,6 +8835,72 @@
    ]
   },
   {
+   "id": "5f771564eb",
+   "op": "LIT",
+   "line": 946,
+   "before": "f149_HTML_ADDR_LN = \"                                                                                                    \";",
+   "after": "f149_HTML_ADDR_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the initial image of HTML-ADDR-LN (byte 0 mutated to 'X') is never read: the only references to HTML-ADDR-LN in CBSTM03A are a MOVE SPACES TO it, a STRING INTO it and a WRITE FROM it, in that order at each use (COBOL lines 221-223, 569-716), so the start-up value is replaced before any read",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "3be2284d5e",
+   "op": "LIT",
+   "line": 947,
+   "before": "f150_HTML_BSIC_LN = \"                                                                                                    \";",
+   "after": "f150_HTML_BSIC_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the initial image of HTML-BSIC-LN (byte 0 mutated to 'X') is never read: the only references to HTML-BSIC-LN in CBSTM03A are a MOVE SPACES TO it, a STRING INTO it and a WRITE FROM it, in that order at each use (COBOL lines 221-223, 569-716), so the start-up value is replaced before any read",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "ebc3b78317",
+   "op": "LIT",
+   "line": 948,
+   "before": "f151_HTML_TRAN_LN = \"                                                                                                    \";",
+   "after": "f151_HTML_TRAN_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the initial image of HTML-TRAN-LN (byte 0 mutated to 'X') is never read: the only references to HTML-TRAN-LN in CBSTM03A are a MOVE SPACES TO it, a STRING INTO it and a WRITE FROM it, in that order at each use (COBOL lines 221-223, 569-716), so the start-up value is replaced before any read",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "3198c31344",
    "op": "CON",
    "line": 1072,
@@ -19421,6 +19487,28 @@
    ]
   },
   {
+   "id": "49179b3aa8",
+   "op": "LIT",
+   "line": 1817,
+   "before": "Cobol.string(f2_FD_HTMLFILE_REC, null, CS, Cobol.StringPart.delimited(\"<p style=\\\"font-size:16px\\\">\", \"*\", CS), Cobol.StringPart.delimited(f148_L23_NAME, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(f2_FD_HTMLFILE_REC, null, CS, Cobol.StringPart.delimited(\"<p style=\\\"font-size:16px\\\">\", \"X\", CS), Cobol.StringPart.delimited(f148_L23_NAME, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p style=\"font-size:16px\">', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 26 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1817]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "e808a5f632",
    "op": "CON",
    "line": 1817,
@@ -19432,6 +19520,28 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "eeff8e4a7d",
+   "op": "LIT",
+   "line": 1817,
+   "before": "Cobol.string(f2_FD_HTMLFILE_REC, null, CS, Cobol.StringPart.delimited(\"<p style=\\\"font-size:16px\\\">\", \"*\", CS), Cobol.StringPart.delimited(f148_L23_NAME, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(f2_FD_HTMLFILE_REC, null, CS, Cobol.StringPart.delimited(\"<p style=\\\"font-size:16px\\\">\", \"*\", CS), Cobol.StringPart.delimited(f148_L23_NAME, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1817]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -19460,6 +19570,72 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "92901999d4",
+   "op": "LIT",
+   "line": 1822,
+   "before": "f149_HTML_ADDR_LN = \"                                                                                                    \";",
+   "after": "f149_HTML_ADDR_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-ADDR-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-ADDR-LN between, by a STRING INTO HTML-ADDR-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 1822]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "0b1f3dae7c",
+   "op": "LIT",
+   "line": 1824,
+   "before": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f87_ST_ADD1, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f87_ST_ADD1, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1824]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "7f2aaa36f6",
+   "op": "LIT",
+   "line": 1824,
+   "before": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f87_ST_ADD1, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"X\", CS), Cobol.StringPart.delimited(f87_ST_ADD1, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 3 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1824]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -19505,6 +19681,72 @@
    ]
   },
   {
+   "id": "195dcc2e65",
+   "op": "LIT",
+   "line": 1831,
+   "before": "f149_HTML_ADDR_LN = \"                                                                                                    \";",
+   "after": "f149_HTML_ADDR_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-ADDR-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-ADDR-LN between, by a STRING INTO HTML-ADDR-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 1831]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "e4b9de93f6",
+   "op": "LIT",
+   "line": 1833,
+   "before": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f90_ST_ADD2, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f90_ST_ADD2, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1833]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "efedac0128",
+   "op": "LIT",
+   "line": 1833,
+   "before": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f90_ST_ADD2, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"X\", CS), Cobol.StringPart.delimited(f90_ST_ADD2, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 3 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1833]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "f2e1fc9033",
    "op": "CON",
    "line": 1835,
@@ -19544,6 +19786,72 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "825a054a32",
+   "op": "LIT",
+   "line": 1840,
+   "before": "f149_HTML_ADDR_LN = \"                                                                                                    \";",
+   "after": "f149_HTML_ADDR_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-ADDR-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-ADDR-LN between, by a STRING INTO HTML-ADDR-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 1840]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "b3f3ad5c78",
+   "op": "LIT",
+   "line": 1842,
+   "before": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f93_ST_ADD3, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f93_ST_ADD3, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1842]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "c28c75cf19",
+   "op": "LIT",
+   "line": 1842,
+   "before": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f93_ST_ADD3, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f149_HTML_ADDR_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"X\", CS), Cobol.StringPart.delimited(f93_ST_ADD3, \"  \", CS), Cobol.StringPart.size(\"  \", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 3 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1842]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -19967,6 +20275,72 @@
    ]
   },
   {
+   "id": "af53b0de49",
+   "op": "LIT",
+   "line": 1903,
+   "before": "f150_HTML_BSIC_LN = \"                                                                                                    \";",
+   "after": "f150_HTML_BSIC_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-BSIC-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-BSIC-LN between, by a STRING INTO HTML-BSIC-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 1903]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "a4cd3a8391",
+   "op": "LIT",
+   "line": 1905,
+   "before": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Account ID         : \", \"*\", CS), Cobol.StringPart.delimited(f102_ST_ACCT_ID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Account ID         : \", \"*\", CS), Cobol.StringPart.delimited(f102_ST_ACCT_ID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1905]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "daf1d4b75b",
+   "op": "LIT",
+   "line": 1905,
+   "before": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Account ID         : \", \"*\", CS), Cobol.StringPart.delimited(f102_ST_ACCT_ID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Account ID         : \", \"X\", CS), Cobol.StringPart.delimited(f102_ST_ACCT_ID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>Account ID         : ', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 24 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1905]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "e5dd2d1093",
    "op": "CON",
    "line": 1907,
@@ -20009,6 +20383,94 @@
    ]
   },
   {
+   "id": "f317d45d23",
+   "op": "LIT",
+   "line": 1912,
+   "before": "f150_HTML_BSIC_LN = \"                                                                                                    \";",
+   "after": "f150_HTML_BSIC_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-BSIC-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-BSIC-LN between, by a STRING INTO HTML-BSIC-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 1912]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "2eeec1230d",
+   "op": "LIT",
+   "line": 1914,
+   "before": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Current Balance    : \", \"*\", CS), Cobol.StringPart.delimited(f106_ST_CURR_BAL, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Current Balance    : \", \"X\", CS), Cobol.StringPart.delimited(f106_ST_CURR_BAL, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>Current Balance    : ', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 24 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1914]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "35859d851e",
+   "op": "LIT",
+   "line": 1914,
+   "before": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Current Balance    : \", \"*\", CS), Cobol.StringPart.delimited(f106_ST_CURR_BAL, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Current Balance    : \", \"*\", CS), Cobol.StringPart.delimited(f106_ST_CURR_BAL, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1914]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "8139ce01e1",
+   "op": "LIT",
+   "line": 1914,
+   "before": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Current Balance    : \", \"*\", CS), Cobol.StringPart.delimited(f106_ST_CURR_BAL, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Current Balance    : \", \"*\", CS), Cobol.StringPart.delimited(f106_ST_CURR_BAL, \"X\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the delimited piece is ST-CURR-BAL, PIC 9(9).99- (COBOL line 113, set by MOVE ACCT-CURR-BAL at line 484): a numeric-edited item holds only digits, '.', a trailing '-' or a space (no '*' check-protect symbol and no 'X' in the picture), so DELIMITED BY '*' and by 'X' both find no delimiter and send the whole item [line 1914]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "ec8e67aab8",
    "op": "CON",
    "line": 1916,
@@ -20048,6 +20510,72 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "5390616fb8",
+   "op": "LIT",
+   "line": 1921,
+   "before": "f150_HTML_BSIC_LN = \"                                                                                                    \";",
+   "after": "f150_HTML_BSIC_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-BSIC-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-BSIC-LN between, by a STRING INTO HTML-BSIC-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 1921]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "20f4208b7a",
+   "op": "LIT",
+   "line": 1923,
+   "before": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>FICO Score         : \", \"*\", CS), Cobol.StringPart.delimited(f111_ST_FICO_SCORE, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>FICO Score         : \", \"*\", CS), Cobol.StringPart.delimited(f111_ST_FICO_SCORE, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1923]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "3472979027",
+   "op": "LIT",
+   "line": 1923,
+   "before": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>FICO Score         : \", \"*\", CS), Cobol.StringPart.delimited(f111_ST_FICO_SCORE, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>FICO Score         : \", \"X\", CS), Cobol.StringPart.delimited(f111_ST_FICO_SCORE, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>FICO Score         : ', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 24 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 1923]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {
@@ -20975,6 +21503,72 @@
    ]
   },
   {
+   "id": "1cd6cf99a1",
+   "op": "LIT",
+   "line": 2071,
+   "before": "f151_HTML_TRAN_LN = \"                                                                                                    \";",
+   "after": "f151_HTML_TRAN_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-TRAN-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-TRAN-LN between, by a STRING INTO HTML-TRAN-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 2071]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "c3bd05b2f6",
+   "op": "LIT",
+   "line": 2073,
+   "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f126_ST_TRANID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"X\", CS), Cobol.StringPart.delimited(f126_ST_TRANID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 3 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 2073]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "d7068d2cf3",
+   "op": "LIT",
+   "line": 2073,
+   "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f126_ST_TRANID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f126_ST_TRANID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 2073]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "93e590fa02",
    "op": "CON",
    "line": 2075,
@@ -21101,6 +21695,72 @@
    ]
   },
   {
+   "id": "cd0e75e915",
+   "op": "LIT",
+   "line": 2092,
+   "before": "f151_HTML_TRAN_LN = \"                                                                                                    \";",
+   "after": "f151_HTML_TRAN_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-TRAN-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-TRAN-LN between, by a STRING INTO HTML-TRAN-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 2092]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "172d4d8072",
+   "op": "LIT",
+   "line": 2094,
+   "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f128_ST_TRANDT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f128_ST_TRANDT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 2094]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "8aac801db0",
+   "op": "LIT",
+   "line": 2094,
+   "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f128_ST_TRANDT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"X\", CS), Cobol.StringPart.delimited(f128_ST_TRANDT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 3 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 2094]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
    "id": "520f2dd121",
    "op": "CON",
    "line": 2096,
@@ -21224,6 +21884,94 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "0254dcf03c",
+   "op": "LIT",
+   "line": 2113,
+   "before": "f151_HTML_TRAN_LN = \"                                                                                                    \";",
+   "after": "f151_HTML_TRAN_LN = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO HTML-TRAN-LN image (byte 0 mutated to 'X') is followed, with no read of HTML-TRAN-LN between, by a STRING INTO HTML-TRAN-LN whose first sent piece is a literal starting with '<' (COBOL lines 569-592, 613-633, 686-716): STRING without POINTER starts at byte 1, so byte 0 is overwritten by '<' before the WRITE FROM reads the line [line 2113]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "6ac5dd23cb",
+   "op": "LIT",
+   "line": 2115,
+   "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f130_ST_TRANAMT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f130_ST_TRANAMT, \"X\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the delimited piece is ST-TRANAMT, PIC Z(9).99- (COBOL line 137, set by MOVE TRNX-AMT at line 678): a numeric-edited item holds only digits, '.', a trailing '-' or a space (no '*' check-protect symbol and no 'X' in the picture), so DELIMITED BY '*' and by 'X' both find no delimiter and send the whole item [line 2115]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "76eb4069a9",
+   "op": "LIT",
+   "line": 2115,
+   "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f130_ST_TRANAMT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f130_ST_TRANAMT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '</p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 4 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 2115]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "d0454f1ecf",
+   "op": "LIT",
+   "line": 2115,
+   "before": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"*\", CS), Cobol.StringPart.delimited(f130_ST_TRANAMT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "after": "Cobol.string(pack_f151_HTML_TRAN_LN(), null, CS, Cobol.StringPart.delimited(\"<p>\", \"X\", CS), Cobol.StringPart.delimited(f130_ST_TRANAMT, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
+   "verdict": "equivalent",
+   "reason": "the STRING source piece is the literal '<p>', which holds neither '*' nor 'X': STRING ... DELIMITED BY '*' and by 'X' both find no delimiter in it and send all 3 characters, so the delimiter literal on this piece changes nothing (every STRING in the program runs this piece unconditionally; 11 inputs on the oracle all gave the same HTML output) [line 2115]",
+   "tried": [
+    "big-amount-one",
+    "big-amount-two",
+    "full-width-account",
+    "full-width-customer",
+    "full-width-xref",
+    "neg-amount-three",
+    "trnx-card-past-last-xref",
+    "trnx-for-unmatched-customer",
+    "trnx-star-in-id-and-desc",
+    "xref-card-without-transactions",
+    "xref-customer-not-on-file"
    ]
   },
   {

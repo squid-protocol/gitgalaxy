@@ -10643,6 +10643,57 @@
    ]
   },
   {
+   "id": "24a2a2b1a8",
+   "op": "DEL",
+   "line": 949,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f106_ST_CURR_BAL, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f106_ST_CURR_BAL, CS); */",
+   "verdict": "equivalent",
+   "reason": "the start-of-run ZEROS move to this STATEMENT-LINES item is shadowed: 5000-CREATE-STATEMENT's INITIALIZE (p8) sets it to ZEROS again before anything reads STATEMENT-LINES (the first read is the WRITE of ST-LINE0 after that INITIALIZE)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "cee049d461",
+   "op": "DEL",
+   "line": 950,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f130_ST_TRANAMT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f130_ST_TRANAMT, CS); */",
+   "verdict": "equivalent",
+   "reason": "the start-of-run ZEROS move to this STATEMENT-LINES item is shadowed: 5000-CREATE-STATEMENT's INITIALIZE (p8) sets it to ZEROS again before anything reads STATEMENT-LINES (the first read is the WRITE of ST-LINE0 after that INITIALIZE)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "e29ffe3e41",
+   "op": "DEL",
+   "line": 951,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f135_ST_TOTAL_TRAMT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f135_ST_TOTAL_TRAMT, CS); */",
+   "verdict": "equivalent",
+   "reason": "the start-of-run ZEROS move to this STATEMENT-LINES item is shadowed: 5000-CREATE-STATEMENT's INITIALIZE (p8) sets it to ZEROS again before anything reads STATEMENT-LINES (the first read is the WRITE of ST-LINE0 after that INITIALIZE)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "1c5342527e",
    "op": "CON",
    "line": 960,
@@ -20074,6 +20125,397 @@
    "after": "return 9;",
    "verdict": "equivalent",
    "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "61059fbcbc",
+   "op": "CON",
+   "line": 1570,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 80, 75, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 81, 75, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the one-byte range shift stays inside ST-NAME's own bytes or the VALUE SPACES filler after it: byte 80 is always rewritten by the STRING (its literal separators write at least 3 bytes) and the extra byte 155 is a filler that already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "c29512bc78",
+   "op": "CON",
+   "line": 1570,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 80, 75, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 80, 76, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the one-byte range shift stays inside ST-NAME's own bytes or the VALUE SPACES filler after it: byte 80 is always rewritten by the STRING (its literal separators write at least 3 bytes) and the extra byte 155 is a filler that already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "605de75036",
+   "op": "CON",
+   "line": 1571,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 50, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD1 is fully rewritten by MOVE CUST-ADDR-LINE-1 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "62970dd1e1",
+   "op": "DEL",
+   "line": 1571,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 50, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 50, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-ADD1 is fully rewritten by MOVE CUST-ADDR-LINE-1 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b34ee750b2",
+   "op": "CON",
+   "line": 1571,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 50, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 161, 50, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD1 is fully rewritten by MOVE CUST-ADDR-LINE-1 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "6cda2af901",
+   "op": "CON",
+   "line": 1572,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 50, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD2 is fully rewritten by MOVE CUST-ADDR-LINE-2 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "851a30a890",
+   "op": "DEL",
+   "line": 1572,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 50, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 50, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-ADD2 is fully rewritten by MOVE CUST-ADDR-LINE-2 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "cbd92f4777",
+   "op": "CON",
+   "line": 1572,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 50, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 241, 50, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD2 is fully rewritten by MOVE CUST-ADDR-LINE-2 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "06ecd33e9e",
+   "op": "CON",
+   "line": 1574,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 20, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 21, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ACCT-ID is fully rewritten by MOVE ACCT-ID (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "401c116c61",
+   "op": "CON",
+   "line": 1574,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 20, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 581, 20, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ACCT-ID is fully rewritten by MOVE ACCT-ID (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b761654efe",
+   "op": "DEL",
+   "line": 1574,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 20, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 20, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-ACCT-ID is fully rewritten by MOVE ACCT-ID (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "08bfa704c4",
+   "op": "CON",
+   "line": 1575,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 13, \"999999999.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 661, 13, \"999999999.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-CURR-BAL is fully rewritten by MOVE ACCT-CURR-BAL (13 bytes) before any read; the mutated INITIALIZE writes a constant (ZEROS edited, the same value for every input), and the extra byte 673 is the VALUE SPACES filler which receives the edited zero's sign position (a space) or is left alone: observed unchanged on every input",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "6059276547",
+   "op": "CON",
+   "line": 1575,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 13, \"999999999.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 14, \"999999999.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-CURR-BAL is fully rewritten by MOVE ACCT-CURR-BAL (13 bytes) before any read; the mutated INITIALIZE writes a constant (ZEROS edited, the same value for every input), and the extra byte 673 is the VALUE SPACES filler which receives the edited zero's sign position (a space) or is left alone: observed unchanged on every input",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "6f7be6898d",
+   "op": "LIT",
+   "line": 1575,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 13, \"999999999.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 13, \"X99999999.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-CURR-BAL is fully rewritten by MOVE ACCT-CURR-BAL (13 bytes) before any read; the mutated INITIALIZE writes a constant (ZEROS edited, the same value for every input), and the extra byte 673 is the VALUE SPACES filler which receives the edited zero's sign position (a space) or is left alone: observed unchanged on every input",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "2a027484db",
+   "op": "CON",
+   "line": 1576,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 20, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 21, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-FICO-SCORE is fully rewritten by MOVE CUST-FICO-CREDIT-SCORE (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "47043c19f7",
+   "op": "DEL",
+   "line": 1576,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 20, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 20, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-FICO-SCORE is fully rewritten by MOVE CUST-FICO-CREDIT-SCORE (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "aff2d118cd",
+   "op": "CON",
+   "line": 1576,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 20, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 741, 20, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-FICO-SCORE is fully rewritten by MOVE CUST-FICO-CREDIT-SCORE (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "0549d6bde9",
+   "op": "CON",
+   "line": 1577,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 16, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1121, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-TRANID is fully rewritten by MOVE TRNX-ID (16 to 16) in 6000-WRITE-TRANS before ST-LINE14 is written or read; an extra byte is the VALUE ' ' filler, which already holds a space",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b3af9a3483",
+   "op": "CON",
+   "line": 1577,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 16, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-TRANID is fully rewritten by MOVE TRNX-ID (16 to 16) in 6000-WRITE-TRANS before ST-LINE14 is written or read; an extra byte is the VALUE ' ' filler, which already holds a space",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b45ba87c58",
+   "op": "DEL",
+   "line": 1577,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 16, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 16, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-TRANID is fully rewritten by MOVE TRNX-ID (16 to 16) in 6000-WRITE-TRANS before ST-LINE14 is written or read; an extra byte is the VALUE ' ' filler, which already holds a space",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "fcb046379e",
+   "op": "DEL",
+   "line": 1578,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1137, 49, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1137, 49, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-TRANDT is fully rewritten by MOVE TRNX-DESC (X(100) truncated to 49) in 6000-WRITE-TRANS before it is written or read",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "60f224148c",
+   "op": "LIT",
+   "line": 1579,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1187, 13, \"ZZZZZZZZZ.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1187, 13, \"XZZZZZZZZ.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-TRANAMT is fully rewritten by MOVE TRNX-AMT in 6000-WRITE-TRANS before it is written or read, so its INITIALIZE picture and value do not reach any output",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "8fca77754c",
+   "op": "LIT",
+   "line": 1580,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1267, 13, \"ZZZZZZZZZ.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1267, 13, \"XZZZZZZZZ.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-TOTAL-TRAMT is fully rewritten by MOVE WS-TRN-AMT (line 434, after the transaction loop) before ST-LINE14A is written; its INITIALIZE value and picture reach no output",
    "tried": [
     "acctfile-read-nth2-30",
     "custfile-read-nth2-30",

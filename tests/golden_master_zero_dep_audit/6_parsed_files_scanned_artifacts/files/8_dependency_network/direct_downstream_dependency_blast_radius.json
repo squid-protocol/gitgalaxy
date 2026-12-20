@@ -2093,8 +2093,8 @@
     "groovy/spring_boot_gradle": {
       "groovy/spring_boot_gradle/LICENSE.txt": 0,
       "groovy/spring_boot_gradle/build-plugin_spring-boot-antlib_build.gradle": 0,
-      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": 0,
-      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": 0,
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": 1,
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": 7,
       "groovy/spring_boot_gradle/build.gradle": 0,
       "groovy/spring_boot_gradle/buildSrc_build.gradle": 0,
       "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": 0,

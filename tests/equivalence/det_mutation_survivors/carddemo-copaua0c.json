@@ -1,0 +1,195 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-copaua0c",
+ "survivors": [
+  {
+   "id": "9b9c937f3e",
+   "op": "LIT",
+   "line": 93,
+   "before": "\"IE5NQ0MgICAgICA=\"));",
+   "after": "\"XE5NQ0MgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_WS_SWITCHES lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "57b7cabd52",
+   "op": "CON",
+   "line": 231,
+   "before": "private final Field f194_MQCO_NONE = Field.binary(s_MQM_CONSTANTS, 220, 9, 0, true, false);",
+   "after": "private final Field f194_MQCO_NONE = Field.binary(s_MQM_CONSTANTS, 221, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: relocated: every access to MQCO-NONE goes through its own Field, nothing else touches bytes 220-229 of MQM-CONSTANTS, and the initial image holds the same bytes at both addresses (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "03fe27d563",
+   "op": "CON",
+   "line": 525,
+   "before": "f263_PA_RQ_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 36, 6, false), CS);",
+   "after": "f263_PA_RQ_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 36, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f263_PA_RQ_MESSAGE_TYPE is read only through MOVEs into items of at most 6 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "11842c2e4d",
+   "op": "CON",
+   "line": 558,
+   "before": "f267_PA_RQ_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 68, 4, false), CS);",
+   "after": "f267_PA_RQ_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 68, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f267_PA_RQ_MERCHANT_CATAGORY_CODE is read only through MOVEs into items of at most 4 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9121557826",
+   "op": "DEL",
+   "line": 790,
+   "before": "System.arraycopy(IMAGE_s_WS_SWITCHES, 0, s_WS_SWITCHES.bytes, 0, IMAGE_s_WS_SWITCHES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_SWITCHES, 0, s_WS_SWITCHES.bytes, 0, IMAGE_s_WS_SWITCHES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_SWITCHES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e43b93b3e0",
+   "op": "DEL",
+   "line": 870,
+   "before": "f161_MQRC_TRUNCATED_MSG_ACCEPTED = 2079L;",
+   "after": "/* f161_MQRC_TRUNCATED_MSG_ACCEPTED = 2079L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f161_MQRC_TRUNCATED_MSG_ACCEPTED follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f0d5a02a9d",
+   "op": "DEL",
+   "line": 906,
+   "before": "f198_MQMD_VERSION_1 = 1L;",
+   "after": "/* f198_MQMD_VERSION_1 = 1L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f198_MQMD_VERSION_1 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "140027ee55",
+   "op": "DEL",
+   "line": 919,
+   "before": "f211_MQHO_UNUSABLE_HOBJ = -1L;",
+   "after": "/* f211_MQHO_UNUSABLE_HOBJ = -1L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f211_MQHO_UNUSABLE_HOBJ follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "ec2ca3fbe6",
+   "op": "DEL",
+   "line": 931,
+   "before": "f223_MQCA_Q_NAME = 2016L;",
+   "after": "/* f223_MQCA_Q_NAME = 2016L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f223_MQCA_Q_NAME follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "03ae050344",
+   "op": "AOR",
+   "line": 981,
+   "before": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f382_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "9b5f07b12c",
+   "op": "AOR",
+   "line": 981,
+   "before": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f382_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e6654f586c",
+   "op": "AOR",
+   "line": 981,
+   "before": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f382_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7476efec53",
+   "op": "AOR",
+   "line": 982,
+   "before": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f381_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7fd047df8b",
+   "op": "AOR",
+   "line": 982,
+   "before": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f381_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "beadb68ce8",
+   "op": "AOR",
+   "line": 982,
+   "before": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f381_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  }
+ ]
+}

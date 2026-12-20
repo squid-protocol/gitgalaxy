@@ -1,0 +1,75 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-posttran",
+ "survivors": [
+  {
+   "id": "dada71e3a9",
+   "op": "LIT",
+   "line": 94,
+   "before": "\"ICA=\"));",
+   "after": "\"XCA=\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_TRANFILE_STATUS follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "35876ee8d6",
+   "op": "LIT",
+   "line": 96,
+   "before": "\"ICAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_CARD_XREF_RECORD follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e148d84737",
+   "op": "LIT",
+   "line": 116,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_COBOL_TS follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "24ec022bc5",
+   "op": "CON",
+   "line": 174,
+   "before": "private final Field f26_DALYTRAN_SOURCE = Field.alphanumeric(s_DALYTRAN_RECORD, 22, 10, false);",
+   "after": "private final Field f26_DALYTRAN_SOURCE = Field.alphanumeric(s_DALYTRAN_RECORD, 22, 11, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: DALYTRAN-SOURCE is only ever moved whole into alphanumeric items of at most 10 bytes, so its 10 or 11 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "da13f45e3a",
+   "op": "CON",
+   "line": 248,
+   "before": "private final Field f136_REJECT_TRAN_DATA = Field.alphanumeric(s_REJECT_RECORD, 0, 350, false);",
+   "after": "private final Field f136_REJECT_TRAN_DATA = Field.alphanumeric(s_REJECT_RECORD, 0, 351, false);",
+   "verdict": "equivalent",
+   "reason": "branch_solver: no reachable statement uses REJECT-TRAN-DATA (REJECT-RECORD) (solver-unread)",
+   "tried": [
+    "solver-unread"
+   ]
+  }
+ ]
+}

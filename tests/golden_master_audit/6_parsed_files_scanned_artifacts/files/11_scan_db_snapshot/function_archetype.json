@@ -26778,7 +26778,7 @@
         "frame@439": "Defensive Guards",
         "goaway@1171": "Annotated / Decorated Methods",
         "handle_quic_msg@184": "Many-Argument Workhorses",
-        "headers_frame@477": "Compute Cores",
+        "headers_frame@477": "Branch-Dense Kernels",
         "headers_frame@564": "Defensive Guards",
         "headers_frame_parse_host@497": "Many-Argument Workhorses",
         "headers_to_list@890": "Type Conversions",
@@ -26809,7 +26809,7 @@
         "stream_closed@1247": "Compute Cores",
         "stream_get@1220": "Parameter Forwarders",
         "stream_linger@1299": "Parameter Forwarders",
-        "stream_new@1233": "Many-Argument Workhorses",
+        "stream_new@1233": "Compute Cores",
         "stream_new_local@1223": "Parameter Forwarders",
         "stream_new_remote@1226": "Branch-Dense Kernels",
         "stream_peer_send_shutdown@1065": "Compute Cores",
@@ -26844,7 +26844,7 @@
         "info@190": "Annotated / Decorated Methods",
         "init@140": "Compute Cores",
         "resp_body_length@337": "Compute Cores",
-        "terminate@283": "Many-Argument Workhorses"
+        "terminate@283": "Interface Declarations"
       },
       "erlang/cowboy_http_server/cowboy_quicer.erl": {
         "handle@195": "Defensive Guards",
@@ -27060,7 +27060,7 @@
         "trace_acceptors1@722": "Defensive Guards",
         "trace_acceptors@705": "Annotated / Decorated Methods",
         "trace_acceptors@710": "Defensive Guards",
-        "trace_acceptors_collect@775": "Many-Argument Workhorses",
+        "trace_acceptors_collect@775": "Defensive Guards",
         "trace_acceptors_drain@817": "Defensive Guards",
         "trace_acceptors_finish@806": "Defensive Guards",
         "trace_acceptors_reply@830": "Parameter Forwarders",
@@ -27106,7 +27106,7 @@
         "adapt_alarm_timer@381": "Compute Cores",
         "cancel_alarm_reactivation_timer@400": "Defensive Guards",
         "get_alarms@322": "Defensive Guards",
-        "handshake@271": "Many-Argument Workhorses",
+        "handshake@271": "Defensive Guards",
         "inc_accept@434": "Parameter Forwarders",
         "inc_terminate@438": "Parameter Forwarders",
         "init@120": "Defensive Guards",
@@ -27124,7 +27124,7 @@
         "system_code_change@489": "Annotated / Decorated Methods",
         "system_continue@481": "Annotated / Decorated Methods",
         "system_terminate@485": "Annotated / Decorated Methods",
-        "terminate@413": "Many-Argument Workhorses",
+        "terminate@413": "Compute Cores",
         "trigger_alarm@304": "Callbacks & Closures",
         "trigger_alarms@295": "Compute Cores",
         "wait_children@462": "Branch-Dense Kernels"
@@ -27149,7 +27149,7 @@
         "start_link@32": "Annotated / Decorated Methods"
       },
       "erlang/ranch_socket_pool/ranch_proxy_header.erl": {
-        "addresses@904": "Many-Argument Workhorses",
+        "addresses@904": "Compute Cores",
         "binary_tlv@987": "Compute Cores",
         "cert_presented@782": "Branch-Dense Kernels",
         "client@1031": "Branch-Dense Kernels",
@@ -39352,6 +39352,15 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/applicative.ml": {
+        "Unknown_Block@17": "Interface Declarations",
+        "Unknown_Block@22": "Callbacks & Closures",
+        "Unknown_Block@225": "Interface Declarations",
+        "Unknown_Block@226": "Interface Declarations",
+        "Unknown_Block@227": "Interface Declarations",
+        "Unknown_Block@23": "Callbacks & Closures",
+        "Unknown_Block@60": "Interface Declarations",
+        "Unknown_Block@69": "Callbacks & Closures",
+        "Unknown_Block@70": "Callbacks & Closures",
         "all@20": "Callbacks & Closures",
         "all@220": "Interface Declarations",
         "all@68": "Callbacks & Closures",
@@ -39398,6 +39407,7 @@
         "exists2_exn@695": "Annotated / Decorated Methods",
         "exists@405": "Compute Cores",
         "existsi@414": "Compute Cores",
+        "extremal_element@425": "Annotated / Decorated Methods",
         "fill@672": "Branch-Dense Kernels",
         "fill@686": "Branch-Dense Kernels",
         "filter@714": "Branch-Dense Kernels",
@@ -39417,6 +39427,7 @@
         "findi@795": "Branch-Dense Kernels",
         "findi_exn@492": "Callbacks & Closures",
         "findi_exn@801": "Parameter Forwarders",
+        "findi_internal@455": "Annotated / Decorated Methods",
         "findi_or_null@906": "Annotated / Decorated Methods",
         "five_element_sort@150": "Interface Declarations",
         "fold2_exn@887": "Annotated / Decorated Methods",
@@ -39436,9 +39447,11 @@
         "get_or_null@308": "Branch-Dense Kernels",
         "heapify@100": "Compute Cores",
         "insert_loop@78": "Interface Declarations",
+        "intro_sort@237": "Interface Declarations",
         "invariant@1096": "Parameter Forwarders",
         "is_empty@368": "Parameter Forwarders",
         "is_sorted@356": "Annotated / Decorated Methods",
+        "is_sorted_internal@337": "Branch-Dense Kernels",
         "is_sorted_strictly@361": "Annotated / Decorated Methods",
         "iter2_exn@877": "Annotated / Decorated Methods",
         "iter_until@556": "Annotated / Decorated Methods",
@@ -39502,10 +39515,12 @@
         "zip_exn@969": "Callbacks & Closures"
       },
       "ocaml/janestreet_base/array0.ml": {
+        "append@89": "Callbacks & Closures",
         "blit@100": "Parameter Forwarders",
         "copy@84": "Interface Declarations",
         "create_float_uninitialized@74": "Defensive Guards",
         "fill@151": "Branch-Dense Kernels",
+        "fill@160": "Callbacks & Closures",
         "fold@194": "Annotated / Decorated Methods",
         "fold_right@108": "Compute Cores",
         "init@116": "Compute Cores",
@@ -39517,7 +39532,9 @@
         "mapi@220": "Compute Cores",
         "of_list@147": "Branch-Dense Kernels",
         "stable_sort@234": "Parameter Forwarders",
+        "sub@129": "Callbacks & Closures",
         "swap@167": "Parameter Forwarders",
+        "to_list@137": "Callbacks & Closures",
         "tolist@139": "Branch-Dense Kernels"
       },
       "ocaml/janestreet_base/array_permute.ml": {
@@ -39540,6 +39557,7 @@
         "call_if_not_found@339": "Interface Declarations",
         "choose_exn@500": "Branch-Dense Kernels",
         "exists@482": "Branch-Dense Kernels",
+        "findi_and_call_impl@220": "Many-Argument Workhorses",
         "first@507": "Branch-Dense Kernels",
         "fold@437": "Many-Argument Workhorses",
         "get_empty@41": "Interface Declarations",
@@ -39578,6 +39596,7 @@
         "with_recording@64": "Annotated / Decorated Methods"
       },
       "ocaml/janestreet_base/binary_search.ml": {
+        "binary_search@72": "Callbacks & Closures",
         "binary_search_segmented@105": "Branch-Dense Kernels",
         "find_first_satisfying@42": "Parameter Forwarders",
         "find_last_satisfying@54": "Defensive Guards",
@@ -39593,6 +39612,8 @@
       "ocaml/janestreet_base/blit.ml": {
         "blit@34": "Interface Declarations",
         "blit@92": "Interface Declarations",
+        "blito@104": "Interface Declarations",
+        "blito@46": "Interface Declarations",
         "create_like@150": "Interface Declarations",
         "create_like@180": "Interface Declarations",
         "possibly_unsafe_bytes_to_string@6": "Parameter Forwarders",
@@ -39601,13 +39622,12 @@
         "sub@59": "Interface Declarations",
         "subo@127": "Defensive Guards",
         "subo@193": "Interface Declarations",
-        "subo@66": "Defensive Guards"
-      },
-      "ocaml/janestreet_base/blit_intf.ml": {
-        "type@122": "Generic / Templated Code",
-        "type@83": "Generic / Templated Code"
+        "subo@66": "Defensive Guards",
+        "unsafe_blit@88": "Annotated / Decorated Methods"
       },
       "ocaml/janestreet_base/bool.ml": {
+        "Unknown_Block@65": "Interface Declarations",
+        "Unknown_Block@66": "Interface Declarations",
         "between@39": "Parameter Forwarders",
         "clamp@47": "Compute Cores",
         "clamp_exn@42": "Parameter Forwarders",
@@ -39615,6 +39635,10 @@
         "invariant@38": "Parameter Forwarders",
         "of_string@14": "Branch-Dense Kernels",
         "to_int@58": "Parameter Forwarders"
+      },
+      "ocaml/janestreet_base/bool0.ml": {
+        "bits_of_float@15": "Annotated / Decorated Methods",
+        "float_of_bits@16": "Type Conversions"
       },
       "ocaml/janestreet_base/buffer.ml": {
         "add_bytes@9": "Parameter Forwarders",

@@ -445,7 +445,14 @@ language is a stated absence, #9275, `### llm_api stated absences` in `docs/unpl
   declarations: `AFURLSessionManager.m` reads 38 of 104 methods with 857 error nodes, `TFLMetalDelegate.m` 0 of 4. Both
   languages join C# in `GRAMMAR_ERROR_UNMEASURABLE`: a file the grammar cannot read is unmatched, not scored. Objective-C
   `class_start` moves with it (precision 0.818 -> 1.0 on 9 files). The engine rules are unchanged.
-- **Objective-C residual, not traced:** `AFURLRequestSerialization.m` still shows a surplus of 12 with no grammar errors.
+- **Objective-C residual (`AFURLRequestSerialization.m`, 100 engine vs 88 parser), traced, rule unchanged:** the grammar reads
+  the file cleanly (no error nodes) and every engine-only site is a bodiless method prototype in a private `@interface`
+  block inside the `.m` file: ten start lines (seven one-line `- (T)m;` at 85, 87, 169, 649-651 and 1029, and three
+  multi-line signatures ending in `;` at 166, 638 and 1030); the other two of the 12 are not traced to a line (the scan holds 98 function rows against
+  `struct_func_start` 100). No parser-read method is missed (oracle-only: none).
+  It is the open bodiless-signature reading again, so it waits on that owner ruling with Kotlin, TypeScript, Dart, C#, Java,
+  Elixir and Solidity. The rule counts `- (void)doThing;` on purpose (`test_objectivec_func_start_handles_vertical_method_signatures`);
+  `test_objectivec_func_start_counts_interface_prototypes_11125` pins that reading so a ruling changes it consciously.
 - **Elixir `func_start` (0.955, surplus 46), traced, rule unchanged:** the surplus is bodiless function heads
   (`def utc_today(calendar \\ Calendar.ISO)` and `def leap_year?(date)` before the clauses, mostly in
   `calendar_date.ex`, `calendar_naive_datetime.ex`, `calendar_time.ex`). It is the open bodiless-signature reading, so

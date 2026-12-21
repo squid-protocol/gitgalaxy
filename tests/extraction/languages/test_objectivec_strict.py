@@ -158,6 +158,16 @@ def test_objectivec_func_start_handles_vertical_method_signatures():
     assert pattern.search("static int myCFunction(int a) {")
 
 
+def test_objectivec_func_start_counts_interface_prototypes_11125():
+    """The Objective-C residual of #11125 (AFURLRequestSerialization.m: 12 over the parser) is bodiless method prototypes
+    in a private `@interface` block. The rule counts them today (the open bodiless-signature reading); this pins it, so
+    an owner ruling that bodiless signatures are not a `func_start` changes it on purpose, in every language at once."""
+    pattern = OBJC_RULES["func_start"]
+    assert pattern.search("- (instancetype)initWithField:(id)field value:(id)value;")
+    assert pattern.search("- (NSInteger)read:(uint8_t *)buffer\n         maxLength:(NSUInteger)length;")
+    assert pattern.search("- (BOOL)transitionToNextPhase;")
+
+
 def test_objectivec_class_start_captures_name():
     pattern = OBJC_RULES["class_start"]
     m = pattern.search("@interface MyClass : NSObject")

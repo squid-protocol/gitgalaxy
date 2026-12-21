@@ -7398,19 +7398,6 @@
    ]
   },
   {
-   "id": "8d0e4c64d0",
-   "op": "CON",
-   "line": 996,
-   "before": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr03cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 194).bytes);",
-   "after": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr03cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 195).bytes);",
-   "verdict": "equivalent",
-   "reason": "RETURN-TO-PREV-SCREEN XCTL handling at line 996: CDEMO-TO-PROGRAM is explicitly set prior to p3, and XCTL either succeeds (throwing Goback) or abends with PGMIDERR",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "8274f9b656",
    "op": "DEL",
    "line": 998,

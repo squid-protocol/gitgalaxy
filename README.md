@@ -232,7 +232,10 @@ checked against. There is no overall score. The full record is in
 
 Blue is better and red is under 50%. `p` is precision and `r` is recall. Languages are grouped by how many of the
 seven are measured. The grouping says how much evidence exists for a language and says nothing about how good the
-engine is at it. Every language has a sheet with the method and the reference tool:
+engine is at it. A cell says one of three things: a number, `n/a` (a question this language does not have, so it
+leaves the count -- nothing in CSS or YAML calls anything), or `not measured`, which is the only one that means
+owed work. A `*` after a number means an LLM oracle was the only thing that checked it. Every language has a sheet
+with the method and the reference tool:
 [all language sheets](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_sheets/README.md).
 
 </details>
@@ -246,11 +249,18 @@ Few of these languages have a parser or compiler to compare against, so most of 
 A key is a list of facts about real mainframe source. A separately written reader drafts it, blind LLM reviewers
 re-read it, and the engine is then compared with it fact by fact.
 
-- **The reviewers are LLMs, not people, and no field has a human sign-off.**
+- **The reviewers are LLMs, not people, and no field has a human sign-off.** Every number resting on a key carries
+  a `*`, in this matrix and in the others: no parser, compiler or person confirmed it.
+- The key is not only its own column. Where it answers what a stat asks, it fills that stat: JCL's 658 EXEC steps
+  and the 744 edges they run, its 830 resolved DD bindings, BMS's 45 maps, CSD's 104 transactions,
+  PL/I's 8,014 call sites, COBOL's paragraphs, PERFORM edges and COPY members. Each cell names the key field it was
+  scored against.
 - The bar under each answer-key cell shows how much of the key is cross-verified and how much is still a draft.
 - Where blind reviewers re-read a sample of a key, the line under the bar gives the upper bound on the key's error
   rate, counted against the key as first drafted.
-- "Not measured" means nothing has been checked. It does not mean the engine is wrong.
+- "Not measured" means nothing has been checked. It does not mean the engine is wrong. `n/a` is different: the
+  engine's own language standard says this language has no such construct (BMS and CSD call nothing, CLIST and
+  Easytrieve import nothing), so there is nothing a reference could disagree with.
 - AGC assembly (the Apollo 11 flight software) has no separately written reader. Its key is what blind Claude and
   Gemini readers wrote from the source without seeing the engine or each other, and its functions and call links are
   graded against the same keys

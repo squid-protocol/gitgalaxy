@@ -110,6 +110,13 @@ Disagreements on the pinned crucible (v1.9.0), read against the source:
 | C# | one file the grammar cannot fully parse: nine real declarations the oracle does not see | oracle |
 | Rust | declarations written inside a macro's token tree, which the grammar does not parse | oracle |
 
+Rust `class_start` (329 engine vs 303 parser, precision 0.921), traced (#11125): nine files differ and every surplus declaration sits inside a macro
+invocation's token tree, which tree-sitter reads as opaque tokens. Tokio wraps types in `cfg_*! { pub struct UdpSocket { ... } }`
+(`tokio_udp.rs`, `blocking.rs`, `builder.rs`, `maybe_done.rs`), syn in `ast_struct! { pub struct DeriveInput { ... } }` (`derive.rs` 5 vs 0, `data.rs` 6 vs 1),
+and serde declares its visitors inside `macro_rules!` bodies and `impl_*!` invocations (`serde_core_de_impls.rs` 49 vs 39). Each is a real type
+declaration after expansion, so the rule is right and the oracle is blind. The rule is unchanged (`test_rust_class_start_counts_macro_body_types_11125`
+pins the reading); no golden moves.
+
 ## `func_start` (scored per file)
 
 Also `family_oracle_declarations.py` (#11122), against `file_data.struct_func_start`, with the same per-file scoring as

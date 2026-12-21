@@ -425,10 +425,12 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
             if n0:  # a segment with no job is not drawn, so an estate with every job past S0 has no S0 title (#11320)
                 assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
             what = "operating" if sy["denominator"] == "operating" else "jobs"
-            assert any(f"S2: {sy['levels']['S2']} / {sy['of']} {what}" in t for t in texts)
+            s2, s3 = sy["levels"]["S2"], sy["levels"]["S3"] or 0  # exclusive levels; the caption is cumulative
+            want = f"S2: {s2 + s3} · S3: {s3}" if s3 else f"S2: {s2}"
+            assert any(f"{want} / {sy['of']} {what}" in t for t in texts)
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
-    assert "(S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them
+    assert "(S4 not measured yet)" in texts  # said once, in the S key; never a 0 for it
     # verify 50/50 equal width for the L0-L5 and S0-S4 legend cards
     root = ET.fromstring(svg)
     leg_cards = [

@@ -120,14 +120,21 @@ IMS_UTILITIES = {
     "DFSUDMP0": "takes an image copy of a database",
     "DFSURDB0": "recovers a database",
 }
-# #11320 (register X87, ASSUMED): two steps with no oracle are modelled as "ends RC 0, moves nothing, the log says so" (the
+# #11320 (register X87, ASSUMED): steps with no oracle are modelled as "ends RC 0, moves nothing, the log says so" (the
 # SDSF shape, X79). DFSURGU0 under a DFSRRC00 `ULU` region (the HD unload; its DFSURGU1 output is not written) and the
-# batch FTP client (nothing is sent or received).
+# batch FTP client (nothing is sent or received). TXT2PDF: a REXX exec no estate ships, so only the one command shape read
+# from CardDemo's deck (BROWSE Y IN DD:ddname OUT 'dsn') is taken; its PDF data set is not written.
 _IMS_UNLOAD_PARM = re.compile(
     r"\(?[ \t]{0,8}ULU[ \t]{0,8},[ \t]{0,8}DFSURGU0[ \t]{0,8},[ \t]{0,8}[A-Z0-9$@#]{1,8}[ \t]{0,8}\)?", re.I
 )
 _FTP_RECEIVE = re.compile(r"^[ \t]{0,80}(?:GET|MGET|RECV|MRECV|APPEND)\b", re.I | re.M)
+_TXT2PDF_DECK = re.compile(
+    r"\s{0,200}%TXT2PDF[ \t]{1,40}BROWSE[ \t]{1,40}Y[ \t]{1,40}IN[ \t]{1,40}DD:([A-Z0-9$@#]{1,8})[ \t]{1,40}"
+    r"(?:\+[ \t]{0,72}\n[ \t]{0,72})?OUT[ \t]{1,40}'[A-Z0-9$@#.]{1,44}'\s{0,200}",
+    re.I,
+)
 _ASSUMED_NOTE = {
+    "TXT2PDF": "TXT2PDF not run (ASSUMED, X87): the PDF data set is not written",
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
     "FTP": "FTP not run (ASSUMED, X87): nothing was sent or received",
 }
@@ -993,8 +1000,12 @@ class BatchForge:
         return None
 
     def _assume(self, unit: tuple, ordinal: int, st: Step) -> None:
-        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload or an FTP step whose SYSIN deck was read and receives
-        nothing; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
+        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload, an FTP step whose SYSIN deck was read and
+        receives nothing, or a TSO step whose whole SYSTSIN deck is one `%TXT2PDF`; clears the refusal the DL/I region model
+        gave the unload. Any other shape keeps its refusal."""
+        if st.program in RUNNERS:
+            self._assume_txt2pdf(unit, ordinal, st)
+            return
         if st.key or st.program not in _ASSUMED_NOTE or st.symbol_refused:
             return
         if st.program == "DFSURGU0":
@@ -1007,6 +1018,18 @@ class BatchForge:
             if not decks or any(_FTP_RECEIVE.search(body) for body in decks):
                 return  # no deck read, or a GET that would write a data set the model does not fill
         st.assumed = _ASSUMED_NOTE[st.program]
+
+    def _assume_txt2pdf(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#11320 (register X87, ASSUMED): the step stays a named hole unless its in-stream SYSTSIN is that one command and
+        the DD it reads is on the step (without it the exec could not end RC 0)."""
+        decks = self._deck(unit, ordinal, st, "SYSTSIN")
+        if st.symbol_refused or len(decks) != 1 or not (m := _TXT2PDF_DECK.fullmatch(decks[0])):
+            return
+        if not any(str(d.get("dd") or "").upper() == m.group(1).upper() for d in st.dds):
+            return
+        st.runner, st.via, st.program, st.unresolved = st.program, "TSO EXEC", "TXT2PDF", ""
+        st.parm = None
+        st.assumed = _ASSUMED_NOTE["TXT2PDF"]
 
     def _sysin_member(self, st: Step, dd: str = "SYSIN") -> str | None:
         """#8886: the text of a SYSIN that is a member of a control-statement library the caller supplied
@@ -3456,9 +3479,9 @@ public class JclSteps {
      * fixed-length ones (RECORDSIZE avg = max), cut at that length and kept in key order. A cluster with no such file
      * stays empty; a file that is not a whole number of records is refused by name, never truncated.
      */
-    private void loadSeededClusters(String jcl, Map<String, Idcams.Entry> catalog) {
+    private void loadClusterFiles(String jcl, Map<String, Idcams.Entry> catalog) {
         for (Idcams.Entry e : catalog.values()) {
-            if (!(e instanceof Idcams.Cluster c) || !c.records.isEmpty() || c.avg != c.max || c.avg <= 0) {
+            if (!(e instanceof Idcams.Cluster c) || c.avg != c.max || c.avg <= 0) {
                 continue;
             }
             Path p = datasets.path(new Dd(c.name, c.name, null, null, null));
@@ -3486,6 +3509,41 @@ public class JclSteps {
         }
     }
 
+    /** DEFINE CLUSTER makes a data set and DELETE removes it (DFSMS Access Method Services Commands, "DEFINE
+     * CLUSTER" and "DELETE"), so a later step that is not IDCAMS finds it, or does not. A new or changed cluster's
+     * records are written as its file; a variable-length cluster's records have no file form here and stay in the
+     * catalog (its file is made empty only when it is new and holds none). */
+    private void storeClusterFiles(Map<String, List<byte[]>> before, Map<String, Idcams.Entry> after) {
+        try {
+            for (String name : before.keySet()) {
+                if (!(after.get(name) instanceof Idcams.Cluster)) {
+                    Files.deleteIfExists(datasets.path(new Dd(name, name, null, null, null)));
+                }
+            }
+            for (Idcams.Entry e : after.values()) {
+                if (!(e instanceof Idcams.Cluster c)) {
+                    continue;
+                }
+                List<byte[]> was = before.get(c.name);
+                if (was != null && sameRecords(was, c.records)) {
+                    continue;
+                }
+                if (c.avg != c.max && !c.records.isEmpty()) {
+                    continue;
+                }
+                Path p = datasets.path(new Dd(c.name, c.name, null, null, null));
+                Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
+                java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+                for (byte[] rec : c.records) {
+                    all.writeBytes(rec);
+                }
+                Files.write(p, all.toByteArray());
+            }
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
     private static List<String> fixedCards(String jcl, Path p) throws IOException {
         String all = Files.exists(p) ? Files.readString(p, StandardCharsets.ISO_8859_1) : "";
         if (all.length() % 80 != 0) {
@@ -3510,7 +3568,13 @@ public class JclSteps {
                 } catch (Idcams.Refused e) {
                     throw new UnsupportedOperationException(jcl + " IDCAMS catalog seed: " + e.getMessage(), e);
                 }
-                loadSeededClusters(jcl, catalog);
+            }
+            loadClusterFiles(jcl, catalog);  // another step (a plain copy, a program) may have written one
+            Map<String, List<byte[]>> had = new LinkedHashMap<>();
+            for (Idcams.Entry e : catalog.values()) {
+                if (e instanceof Idcams.Cluster c) {
+                    had.put(c.name, new ArrayList<>(c.records));
+                }
             }
             Map<String, Object> ddMap = new LinkedHashMap<>();
             Map<String, Path> files = new LinkedHashMap<>();
@@ -3545,6 +3609,7 @@ public class JclSteps {
                 }
                 Idcams.Result r = Idcams.run(deck, catalog, ddMap);
                 catalogs.put(jobId, r.catalog);
+                storeClusterFiles(had, r.catalog);
                 for (String ln : r.log) {
                     LOG.info("{}: {}", jcl, ln);
                 }

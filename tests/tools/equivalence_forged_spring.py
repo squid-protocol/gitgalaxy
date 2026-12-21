@@ -656,7 +656,9 @@ def scan_and_run(
             "datasets": compare_datasets(spec, report, run, chain)
             + compare_final(spec, outputs, run)
             + compare_program_outputs(spec, report, outputs, run),
-            "jobs": {j.job: {"kind": _kind(j), "reason": j.reason} for j in forge.jobs},
+            "jobs": {
+                j.job: {"kind": _kind(j), "reason": j.reason, "steps": [st.jcl for st in j.steps]} for j in forge.jobs
+            },
             "raw": run,
             "idcams_lowered": sorted(  # the steps the forge runs through the IDCAMS model, not a copy or `utility`
                 f"{j.job}.{st.jcl}" for j in forge.applications for st in j.steps if st.idcams_deck

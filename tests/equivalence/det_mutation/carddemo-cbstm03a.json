@@ -5,7 +5,7 @@
  "case": "carddemo-cbstm03a",
  "entry": {
   "program": "CBSTM03A",
-  "commit": "68f083256442a0dbef950d0a7a9dddc4351bad90+uncommitted",
+  "commit": "179393739027d88f896672625e76db9b2ba92fe7+uncommitted",
   "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
@@ -14,9 +14,9 @@
   "chosen": 3690,
   "coverage": "proven on 18 runs, covering 25/25 paragraphs and 43/46 branches",
   "counts": {
-   "killed": 1469,
+   "killed": 1472,
    "timeout": 8,
-   "survived": 1972,
+   "survived": 1969,
    "stillborn": 241,
    "error": 0,
    "pending": 0
@@ -531,6 +531,7 @@
    "5bf60520b3",
    "5bfe88a3a0",
    "5c01f66eb7",
+   "5c0d8c63d3",
    "5c29e2f305",
    "5c313f2bed",
    "5c5fe7b48c",
@@ -1343,6 +1344,7 @@
    "e6af305a00",
    "e6bf01224f",
    "e6e53e67be",
+   "e713ed42a5",
    "e724ef66b3",
    "e736c502e4",
    "e74fd173e3",
@@ -1411,6 +1413,7 @@
    "f1d3b7b484",
    "f2116d467e",
    "f231faec58",
+   "f235756a41",
    "f25429f75b",
    "f296c28b60",
    "f2b598eb6b",
@@ -13297,14 +13300,6 @@
     "after": "/* f62_CR_JMP = 1L; */"
    },
    {
-    "id": "e713ed42a5",
-    "op": "ROR",
-    "file": "service/Cbstm03aService.java",
-    "line": 1477,
-    "before": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 0))) {",
-    "after": "while (!((f62_CR_JMP >= f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 0))) {"
-   },
-   {
     "id": "7c6ccd91bf",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
@@ -16449,22 +16444,6 @@
     "after": "return 21;"
    },
    {
-    "id": "f235756a41",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 2357,
-    "before": "Cobol.move(BigDecimal.valueOf(f61_TR_CNT), f160_WS_TRCT.at(BigDecimal.valueOf(f60_CR_CNT).intValue(), 2), CS);",
-    "after": "/* Cobol.move(BigDecimal.valueOf(f61_TR_CNT), f160_WS_TRCT.at(BigDecimal.valueOf(f60_CR_CNT).intValue(), 2), CS); */"
-   },
-   {
-    "id": "5c0d8c63d3",
-    "op": "CON",
-    "file": "service/Cbstm03aService.java",
-    "line": 2357,
-    "before": "Cobol.move(BigDecimal.valueOf(f61_TR_CNT), f160_WS_TRCT.at(BigDecimal.valueOf(f60_CR_CNT).intValue(), 2), CS);",
-    "after": "Cobol.move(BigDecimal.valueOf(f61_TR_CNT), f160_WS_TRCT.at(BigDecimal.valueOf(f60_CR_CNT).intValue(), 3), CS);"
-   },
-   {
     "id": "e61d41234a",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
@@ -17525,7 +17504,7 @@
    "port": "5df4731f555bf2dc94166a88611144bcdd7c9e10f3c7fd9f505b3544c11f2cd3",
    "runtime": "51f39416721b48d814c12c4645e09d4e1f898794571e811a629d1c34d1bc2a9d",
    "generator": "64c0a2ef9526635dc68ae8ccf188dd85028a95252e256a405065b40ab8886729",
-   "case": "21cb92bb8ef8883ff737ed9335d74ef944187546f442f67e9a2f0b88d5c14655",
+   "case": "c190b853857c7660e5bb6b57170a7179d9381c319297557706e685b8e770a61b",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "dfd97c37287decc1be4ff3e9fc227f141210de0363469b5c2ab902c30eafe642",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",

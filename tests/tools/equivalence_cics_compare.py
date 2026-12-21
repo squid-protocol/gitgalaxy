@@ -117,7 +117,8 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
             else:
                 ev = {"event": "RETURN", "transid": res["return"]["transid"] or None,
                       "commarea": res["return"]["commarea"]}  # fmt: skip
-                length = re.search(r"\blen=(\d+)", args)  # #7955: the next task's EIBCALEN, the stub's `len=`
+                # #7955: the next task's EIBCALEN, the stub's `len=`
+                length = re.search(r"\blen=(\d+)", args)
                 if length and res["return"]["commarea"] is not None:
                     ev["length"] = int(length.group(1))
                 out.append(ev)

@@ -240,9 +240,7 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     "perl": frozenset({"subroutine_declaration_statement", "method_declaration_statement"}),
     "apex": frozenset({"method_declaration", "constructor_declaration"}),
     "crystal": frozenset({"method_def"}),  # an `abstract def` is its own node; a macro is not a function
-    "fortran": frozenset(
-        {"function", "subroutine", "program"}
-    ),  # a main program is an executable unit (#11125); an interface body opens no body
+    "fortran": frozenset({"function", "subroutine"}),  # an interface body (inside `interface`) opens no body
     "r": frozenset({"function_definition"}),  # counted only when bound to a name (see _opens_a_function)
     "shell": frozenset({"function_definition"}),
     "matlab": frozenset({"function_definition"}),  # an abstract method is a `function_signature`: no body, not read

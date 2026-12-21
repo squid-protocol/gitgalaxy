@@ -3816,6 +3816,21 @@ def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
     return before, after
 
 
+def callee_run(program: str, var: str, svc_text: str, pkg: str) -> tuple[str, bool]:
+    """The `Programs.run` line for one of the case's other programs, and whether it is profile-probed (#11612): the
+    entry's `jvm_profile_probe` sees only the entry's own restore, so a LINK / RUN TRANSID target is probed around its
+    own `runTask` (a `finally`: it may end by abend or a refusal). Its leak is the test's `calleeLeak` field."""
+    before, after = jvm_profile_probe(svc_text, pkg)
+    call = f"{var}.runTask(t);"
+    if before:
+        call = f"\n{before}                        try {{ {call} }} finally {{\n{after}calleeLeak |= profLeak; }}\n"
+    line = (
+        f'                    if ("{program}".equals(program)) {{ if (facades) {{ region.enter("{program}", t, {var}); }} '
+        f"else {{ {call} }} return; }}\n"
+    )
+    return line, bool(before)
+
+
 def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str, Any]],
                           programs: list[str] | None = None, tdqueues: dict[str, str] | None = None,
                           tdattrs: dict[str, dict[str, str]] | None = None) -> str:  # fmt: skip
@@ -3844,13 +3859,6 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
     svc = ej._service_class(case["program"])
     var = svc[0].lower() + svc[1:]
     prof_before, prof_after = jvm_profile_probe(next(src.rglob(f"{svc}.java")).read_text(encoding="utf-8"), pkg)
-    prof_event = (
-        "            if (profLeak) {  // #11612: the port left its TRUNC / NUMPROC on the thread; COBOL has no such event\n"
-        '                events.add(new LinkedHashMap<>(Map.of("event", "JVM-PROFILE-LEAK")));\n'
-        "            }\n"
-        if prof_after
-        else ""
-    )
     program_id = f'            region.programId = "{case["program_id"]}";\n' if case.get("program_id") else ""
     ca = commarea_class(case, src, next(src.rglob(f"{svc}.java")))
     commarea_java = ("null" if ca is None else 'sc.get("commarea").isNull() ? null\n                    : '
@@ -3886,11 +3894,23 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
             flat = ", ".join(f'"{q}", "{k}", "{v}"' for q in sorted(tdattrs) for k, v in tdattrs[q].items())
             csd_java += f"            task.withTdQueueAttributes({flat});\n"
     extras = [x["program"].upper() for x in case.get("programs", [])]
-    runs = "".join(
-        f'                    if ("{p}".equals(program)) {{ if (facades) {{ region.enter("{p}", t, {_svc_var(p)}); }} '
-        f"else {{ {_svc_var(p)}.runTask(t); }} return; }}\n"
-        for p in extras
-    )  # the case's other programs (a LINK's target), each through its service (#4449: java-facade: its handleLink)
+    callees = [  # the case's other programs (a LINK's target), each through its service (#4449: java-facade: its handleLink)
+        callee_run(p, _svc_var(p), "".join(f.read_text(encoding="utf-8") for f in svc), pkg)
+        for p, svc in ((p, sorted(src.rglob(f"{ej._service_class(p)}.java"))[:1]) for p in extras)
+    ]
+    runs = "".join(line for line, _ in callees)
+    leaks = ["profLeak"] if prof_after else []
+    if any(probed for _, probed in callees):
+        leaks.append("calleeLeak")
+        prof_before += "            calleeLeak = false;\n"
+    prof_event = (
+        f"            if ({' || '.join(leaks)}) {{  // #11612: the port left its TRUNC / NUMPROC on the thread; "
+        "COBOL has no such event\n"
+        '                events.add(new LinkedHashMap<>(Map.of("event", "JVM-PROFILE-LEAK")));\n'
+        "            }\n"
+        if leaks
+        else ""
+    )
     transactions = case_transactions(case) if case.get("transactions") is not None else None
     gone = undefined_programs(case)  # #7589
     if (
@@ -4038,6 +4058,7 @@ class EquivalenceRunTest {{
     final ObjectMapper json = new ObjectMapper().findAndRegisterModules();
     // #4449: java-facade -- each task entered through the program's deployed entry point (FacadeRegion)
     final boolean facades = Boolean.getBoolean("equivalence.facades");
+    boolean calleeLeak;  // #11612: a LINKed program left its TRUNC / NUMPROC behind (callee_run)
 
     @Autowired {pkg}.service.{svc} {var};
 {"".join(f"    @Autowired {pkg}.service.{ej._service_class(p)} {_svc_var(p)};{chr(10)}" for p in extras)}

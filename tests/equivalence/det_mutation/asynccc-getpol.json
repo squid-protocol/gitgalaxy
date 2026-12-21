@@ -5,8 +5,8 @@
  "case": "asynccc-getpol",
  "entry": {
   "program": "GETPOL",
-  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e+uncommitted",
-  "date": "2026-12-11",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 124,
@@ -14,9 +14,9 @@
   "chosen": 124,
   "coverage": "proven on 2 scenarios, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 26,
+   "killed": 28,
    "timeout": 0,
-   "survived": 97,
+   "survived": 95,
    "stillborn": 1,
    "error": 0,
    "pending": 0
@@ -32,7 +32,9 @@
    "71583c81cb",
    "75d76be31f",
    "7e547bd985",
+   "7ebe0d2acd",
    "840c7da7a1",
+   "897ef1c311",
    "8bb0dce7e8",
    "9430858797",
    "97ffc4d20d",
@@ -678,22 +680,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "897ef1c311",
-    "op": "DEL",
-    "file": "service/GetpolService.java",
-    "line": 170,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "7ebe0d2acd",
-    "op": "DEL",
-    "file": "service/GetpolService.java",
-    "line": 171,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "d766a62086",
     "op": "LIT",
     "file": "service/GetpolService.java",
@@ -838,7 +824,7 @@
    "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
    "harness": "33523f25d3f2e554cba2a29a34d2ac8b53ab1566212623ead644cee189e9ef2b",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "801c027b275a8c2355b3cce01d6c0f300b8c57caffd6d29ae023a6193caad70a"
+   "survivors": "98ca397a813eeb4dce1a389ea0bb8cc87ff21e1a9637825c2b3a6ce2df2e04a6"
   },
   "components": {
    "generator": {
@@ -878,9 +864,9 @@
   },
   "every": "05e4b573bd 0b23d10ade 0cb4049e59 0d5b98816c 0d6ab93514 0e344173d2 0ef9be3b3b 1046f71866 110e1452b2 11b6d29999 122a0461a7 143bd21cd5 14d08b5805 181253a1a0 186840b9d3 1aabb5571d 1bedb64235 1cc0b6fdbc 1fb2d60d85 2028a4c129 2a55f5a2c1 2aaa2422d2 2b444a13f5 2c10f25d2f 2c97437c95 35aa772882 363588c47a 365abad6f8 37ea6ed111 3a44c3ecf5 3dbb44dc1b 436a121b48 43f081666f 461c1eaa3d 463ff2beca 493d0eb458 4dd23176c7 508d44a40b 52376786d4 53428bb71f 57e6203373 5a02e9ee8f 5b607cfc4b 5fb133da02 6043f26cf9 60cda2f211 65b19144fe 688a01fb9b 6b601920cd 706ca6dd33 71583c81cb 71c0214085 71e1db17e2 72afb031d3 75d76be31f 7bb2ab6d06 7e547bd985 7ebe0d2acd 808889056c 840c7da7a1 8871e15762 897ef1c311 8bb0dce7e8 8ccc898b38 8edb1bf7e5 8f86e05ecb 9154f3bac0 937ced58b1 9430858797 97ffc4d20d 9a06e43c43 9a45da41e1 9b431eb57e 9efba36927 9f930979be a11bc1b65f a2aca0cf4b a6dc11369a a6ec7a4c3b a7f4879b33 a949ba555a ac7d797103 afd26a8a1d b27b566520 b830061a89 bb2a7d5f75 bb83d96cee bd16599019 bdddff64da c27a805ac5 c3cce72c02 cada35d44b cc2049ba3e ce0f956f9c cf6eb872e0 d00405d128 d1cde5261b d2e8860bce d324ad93be d40c47e48f d4ef5e0ca2 d766a62086 d767e4d123 d844012453 d86351e7f5 dc114d7e48 de5bed08c5 e53c9a4448 e60c7dda6d ebb08202a2 ec1198e9ef eddaf813f9 ee7feb22b0 f2a21015c3 f2c53c0668 f4d7ca3e38 f5fb398497 f604f78370 f60cf75101 f703eca69e f79ff2ef39 fb621a913c fbe468afd6 fc5c6cac71",
   "refreshed": {
-   "from": "2026-12-10",
-   "survivors_rerun": 0,
-   "fresh": 1,
+   "from": "2026-12-11",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

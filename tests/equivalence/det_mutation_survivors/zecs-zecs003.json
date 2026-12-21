@@ -3202,24 +3202,6 @@
    "reason": "caBack is a no-op runnable as ZECS003 uses no caller commarea in these scenarios."
   },
   {
-   "id": "c4f94518ea",
-   "op": "DEL",
-   "line": 662,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "Cleanup of thread-local compiler flags in finally block has no effect on task result."
-  },
-  {
-   "id": "79e8e633a8",
-   "op": "DEL",
-   "line": 663,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Cleanup of thread-local compiler flags in finally block has no effect on task result."
-  },
-  {
    "id": "2c1ac6d43f",
    "op": "DEL",
    "line": 698,

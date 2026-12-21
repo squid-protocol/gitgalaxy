@@ -5,8 +5,8 @@
  "case": "cruc-ca-address-cwa-callee",
  "entry": {
   "program": "CACWSB",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c",
-  "date": "2026-12-19",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 225,
@@ -14,9 +14,9 @@
   "chosen": 115,
   "coverage": "proven on 1 scenario, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 18,
+   "killed": 19,
    "timeout": 0,
-   "survived": 95,
+   "survived": 94,
    "stillborn": 2,
    "error": 0,
    "pending": 0
@@ -39,7 +39,8 @@
    "be981488f0",
    "d28e2f7b36",
    "e068ff9551",
-   "e590231c1a"
+   "e590231c1a",
+   "ec4fc5dadc"
   ],
   "stillborn": [
    "47468d339d",
@@ -429,14 +430,6 @@
     "line": 223,
     "before": "Cobol.store(f21_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
     "after": "/* Cobol.store(f21_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */"
-   },
-   {
-    "id": "ec4fc5dadc",
-    "op": "DEL",
-    "file": "service/CacwsbService.java",
-    "line": 235,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
    {
     "id": "a6ec76f4bd",
@@ -855,9 +848,9 @@
   },
   "every": "025fe98df8 06d6d75d5a 0754606fca 0776291d6d 07daec6746 09df0729d2 0cc785fe6d 0faacfe440 10a1d7c323 10d96d1b9d 1484c328a5 180a960c7e 180c7126d1 180e961dc6 1c8fb9adb4 1f2d4662e6 1f8ea4b115 2131d07d1f 21a4c9d7e0 23556acd12 23e4c022f6 23f91e6b3e 2539ff469d 279e64329c 2846ad541d 28d356d9d9 28dfb97011 2969e9330f 2bcd3c98ae 2ecc21102f 2ef8a868f2 2f04cfd68d 2fcb5e95c3 332235ef89 343368a71e 34364e4eed 34b340ccfd 3553361162 356e312425 3595d187ca 3adbdb2de3 3b57a8467f 3d5eb72de5 4074ec1167 43bcc363e5 43f43d412b 45889f44c9 47468d339d 4a6d2654de 4af140cfab 4afcfa7cf2 4b0b505fce 4c41fbbf16 4d559f3ea0 50f9a27c61 513a4b3e27 52055ef7ca 5236b45905 526ed5a58e 5402b55cdf 54fd2f6c12 5536b56c5e 558b28ea05 57a953e00a 58efef3667 5964e42002 5ab35468ae 5af8439df8 5b3efed192 5caaa75a89 5d46e87c61 5f9d3d2972 60c950522b 63162014ae 645d488263 65b9e3995e 67d01ed761 6857b1e1cc 68e81d0abf 6bc5542a33 6bdab82db4 6c33272d16 6d0db5bb55 6d59ca4e3a 6e4ed94442 6f5dd3a7a1 6f632a6e4e 70102609ec 70b3814256 70d6602347 7158da33ee 7165687716 717b68a4b5 730081aac8 732203ee4d 734b7484f5 77144211b9 7829db9a54 783b9ab838 7a81d4cd5a 7c191fe28f 7d11d75818 7de006199c 7e9f5bec92 7eb0708c6a 7f2c2bd4dc 82218008e1 8297adda6e 82b0d7bcbb 82ba88ac56 84070f165a 85ac4592d7 85b6251e5d 867cee9594 872f55f510 876d7e6319 89f4fd0f13 8a663b7fd0 8a9c99f454 8db2c13ec4 8e77de59f0 8f07261ece 8f79fc4228 8ff80cd955 9121ef3077 91435a8eb6 92446126ce 92830a1024 92fafee8c3 931e992631 9329a5ff73 933b3de515 9818df5cec 9a09a0e45d 9adb4eb480 9ae57466fd 9c78b4151d 9f82d485b9 9fb4ea7171 a1cd1ec008 a1fd5e3464 a394b347ba a3e684b26f a42363fae0 a442bb9ca1 a47597ee84 a493a87af5 a6ec76f4bd a81feccf2d a852e55a34 acd4009c7e acf8501d10 ae4ed51e61 af86ba2f98 aff5e31238 b0cb58d892 b2fb2db21d b4f64652c1 b52449a180 b7257a374d b76bfbcd26 b95181a855 ba54cdd869 ba968cd624 bab2f7b67b bc165008a5 bc7f996d1d bc8a8524a2 bde42b05f1 bde957cb10 be84035e88 be981488f0 bff3fdb52c c138cd7d3d c17c0164ec c186f5f082 c1f97607e9 c2de3c583c c45443f79b c5335d04c9 c5d5d5b058 c66caa289f ca5f943bb3 cdf105588a d1e764834e d28e2f7b36 d2a7f47c86 d2f05e6e81 d39a147ef2 d725809016 d95247c931 dc8c6b4af7 ddecc22d02 dec2b8b580 df7a26906a e013fd1047 e035af99bc e068ff9551 e1544bd324 e1c867f6a7 e42888b3ff e42ce2b59e e4c5d90297 e50847c5e9 e55087558c e590231c1a e5d0a3a8bc eb24610cb7 ec4fc5dadc ed9396a91f f014205280 f0f9b7c3c1 f1266b0538 f24f60f7fa f38431b4be f40e32d2c4 f455249d13 f4f3f776e9 f607496e47 fd339638ac fdee010337 fe2961af5e fe53fdad92 fea9f847f2 feaf006f33",
   "refreshed": {
-   "from": "2026-12-10",
-   "survivors_rerun": 0,
-   "fresh": 1,
+   "from": "2026-12-19",
+   "survivors_rerun": 1,
+   "fresh": 0,
    "stale": []
   }
  }

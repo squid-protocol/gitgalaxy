@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1325,36 +1325,6 @@
     "link-commarea-9-nochan",
     "put1-fault-containererr",
     "put2-fault-length"
-   ]
-  },
-  {
-   "id": "b157016df7",
-   "op": "DEL",
-   "line": 184,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the TRUNC setting returns the run-wide COBOL profile to its prior value after the task; GETADDR's own stores are RESP values 0-100 into S9(8) COMP, where TRUNC(STD) and the default give the same bytes, and every task sets TRUNC(STD) at entry; the profile after the task is read by no GETADDR statement or output",
-   "tried": [
-    "commarea-8-pf3",
-    "get-container-faulted-0001",
-    "no-channel-pf1",
-    "second-put-faulted"
-   ]
-  },
-  {
-   "id": "32148ac145",
-   "op": "DEL",
-   "line": 185,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of NUMPROC returns the run-wide profile to its prior value after the task; GETADDR has no signed-display numeric data (only X items and S9(8) COMP RESP stores), and each task sets NUMPROC(NOPFD) at entry; the profile after the task is read by no GETADDR statement or output",
-   "tried": [
-    "commarea-8-pf3",
-    "get-container-faulted-0001",
-    "no-channel-pf1",
-    "second-put-faulted"
    ]
   },
   {

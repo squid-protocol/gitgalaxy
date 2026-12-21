@@ -5,8 +5,8 @@
  "case": "cruc-gt-asnt",
  "entry": {
   "program": "GTASNT",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "636723c6179e482d9c22039adee90e9587fa29cf+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 259,
@@ -14,9 +14,9 @@
   "chosen": 259,
   "coverage": "proven on 4 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 79,
+   "killed": 81,
    "timeout": 0,
-   "survived": 176,
+   "survived": 174,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -27,6 +27,7 @@
    "0787305109",
    "07e9093953",
    "0a802f7bd0",
+   "0febd0c50c",
    "1310d37c8f",
    "1646ea29ac",
    "16a7632f42",
@@ -99,6 +100,7 @@
    "ece57294bf",
    "ede42f9132",
    "eecb1dc67b",
+   "f4966de32a",
    "fac513362e",
    "fd0a65bea8"
   ],
@@ -830,22 +832,6 @@
     "after": "perform(0, 1);"
    },
    {
-    "id": "f4966de32a",
-    "op": "DEL",
-    "file": "service/GtasntService.java",
-    "line": 245,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "0febd0c50c",
-    "op": "DEL",
-    "file": "service/GtasntService.java",
-    "line": 246,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "410cac23ca",
     "op": "LIT",
     "file": "service/GtasntService.java",
@@ -1566,9 +1552,9 @@
   },
   "every": "007cd397f1 00b08c8045 00c6559172 0118105c90 0135aa1719 027a216fba 02f3bbbca6 0393e81f4b 04dad382ad 04e784725b 055009120b 0787305109 07e9093953 082ccdd5e9 0a802f7bd0 0af7ffc76c 0bbc74478f 0d54a11423 0d843c5875 0febd0c50c 11e822e6f5 1310d37c8f 1322e7e535 141cf8ef75 147503ec16 1646ea29ac 16a7632f42 17fe1df02a 182239426f 184c43aebc 1cd6fa71aa 1f5a8636b2 1f5e842c42 21cafe6230 22911716dd 23c923d7f7 2697d0a66f 2717266d3f 2809950032 28606987f2 29570f0419 2aa7e946fe 2d727deed3 2fc3995f2e 2fd5aaa5e1 3125c2be53 318bd3710d 31c74f0cf3 31fdfb7f72 323645dd51 3296c68bc6 33a1621c6c 36a829862e 388204bf10 3a152f60ee 3e5e2b2639 3fc1b219fe 410cac23ca 41cf6bc5fc 42c12d4ecd 43b06575c9 44997a379f 45486405d2 46578a1592 484f7d4a74 48da694fca 492858b436 4b0ab219c6 4b2af5f1c5 4d3b4f1a4b 4d93314478 4e2a1448c3 4e445c66c9 4fc5fd1d2d 5071735df5 5184538fa5 5198252296 51ccdda1a8 51f51d0422 528605da33 533f5201bc 535de18dfc 5408f9669a 549120baa5 5492695126 5659b4fe4c 57503ae172 57e0124546 57ecbd975b 586c52f034 5895fdb1ad 591d5bfdcf 59dd3f60ba 5b0c23e476 5b117ec6d2 5b3cb2a991 5b91f3f977 5bf706581f 5d12a9d1d1 5dc35b8cf9 5eb155cc25 5f5e26eede 5f8afab168 5fe105d744 62d31f5b25 63c196c5ac 641d100419 650fc961dd 655dc4636a 67fa455394 6a7e1be889 6ae2184e4e 6b69a2f6a6 6ddccd513e 6e0d8287eb 70e75151c5 712bc6e74a 727a2b78e9 74290e2e24 743283d170 7492e54843 76855c8da7 76fd954af8 7922f98699 7adc07cec2 7c7513d6ea 7cac541ecb 7ccc492c15 7e5e5bfe82 7f8fb68bff 801976376a 809e92f085 8192fca64a 81d05b43fe 82c8c2d4cb 83309e4498 845503972c 868c19158e 86b074e15e 8898856aea 88d4f03c71 8a25b380b8 8d14527291 8e4fe80fb7 914bcc5f3c 91d8286548 927e12593e 9418a7727e 94aadf6df2 95f8125d86 960bdc5d14 96f8f2427d 97349e5636 9738347625 973de574a7 998bcbc667 9b5404658f 9c1e5ce3bd 9d17837c38 a0f669f2e6 a127959aed a3be164ed3 a3e7118cfc a4c70304a0 a66bfc27fd a7ab360e93 a7b940e46c a7c8a28719 aab0c2b302 abe5131c4e aca81eaa49 ad8addb9ce addef6d284 af98ab0ea7 b134f9534d b22dc3a115 b397154c38 b4ac3e196d b539916c0e b61920e580 b7680bfaa4 b88f4dcdc6 b8f15bbea6 ba03b63ed0 ba6e62d5b2 bd90c335e5 be0369d063 be56aad15c bf5480e46e bf9c104f14 c11d2e85f5 c13212c405 c251cbae09 c47bce6375 c57af8a12a c6dcc51af7 c716b21cb7 c7f8211fbd c80c9917f5 ca6024d26b ca7ced0843 ca9b6d09fd ccea511a99 cd0fdcf524 cfc6767be6 d2c8efd0cd d7fcc35bc3 d919b10e29 d92ce8b34a d9a46ccbbe da422087e7 da69eee6fb e0bc272aca e0da66bb9a e13580dd37 e1b149f2c2 e1f1eda1d4 e383307794 e3cd8222bb e4328d214b e437c3f5b0 e480eb989e e4c6490fda e56135d73d e65434cd5b e664a5f28d e69055cc72 e6eb41bd98 e7700b169c e7807a95fd e81fb78e24 e8dc88a428 e9d766cca7 ea53c8553e eb25a87a99 ecc428f5d7 ece57294bf ede42f9132 eecb1dc67b ef7ece77b8 f03e91b21f f0f68f3e51 f1ddd160e7 f4966de32a f4cace594f f51cad7373 f61c70380d f814ba8194 fac513362e fc311e7ef4 fd0a65bea8 fdb219cc96 fe0e65e039 fe49eaa3cd fe6ecfbf76 feac522fdc fed4c8bc0a fedb787149 ff8c408724",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 3,
+   "from": "2026-12-19",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

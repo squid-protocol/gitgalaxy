@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1910,19 +1910,6 @@
    ]
   },
   {
-   "id": "b6914a49d6",
-   "op": "DEL",
-   "line": 203,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "drops the finally-restore of the TRUNC setting after runTask: the setting leaks to the next task of the same JVM, but every PCIMMS entry stores TRUNC(STD) again at line 119 before any statement runs, and the case enters no other program (nothing LINKs or XCTLs to PCIMMS in the crucible); six scenarios over terminal, AID, startcode and injected RETURN / WRITEQ TS faults all gave the same events",
-   "tried": [
-    "return-invreq",
-    "return-then-writeq-fails"
-   ]
-  },
-  {
    "id": "19f7380c1a",
    "op": "CON",
    "line": 204,
@@ -1932,19 +1919,6 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
-   ]
-  },
-  {
-   "id": "fa62b307a5",
-   "op": "DEL",
-   "line": 204,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "drops the finally-restore of the NUMPROC setting after runTask: the next PCIMMS entry stores NOPFD again at line 120 before any statement runs and PCIMMS has no numeric sign handling that depends on it; the same six scenarios gave the same events",
-   "tried": [
-    "return-invreq",
-    "return-then-writeq-fails"
    ]
   },
   {

@@ -5,7 +5,7 @@
  "case": "cruc-pc-immediate-a",
  "entry": {
   "program": "PCIMMA",
-  "commit": "d18aa6f9e0db53ff8e0733ce6952edfe9927e280+uncommitted",
+  "commit": "636723c6179e482d9c22039adee90e9587fa29cf+uncommitted",
   "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
@@ -14,9 +14,9 @@
   "chosen": 544,
   "coverage": "proven on 6 scenarios, covering 6/6 paragraphs and 5/5 branches",
   "counts": {
-   "killed": 192,
+   "killed": 196,
    "timeout": 0,
-   "survived": 338,
+   "survived": 334,
    "stillborn": 14,
    "error": 0,
    "pending": 0
@@ -36,6 +36,7 @@
    "1137375ad7",
    "11e2304473",
    "131542f1f6",
+   "1412604331",
    "14af93f94c",
    "180354780a",
    "194246fa08",
@@ -176,6 +177,7 @@
    "bfcd2e026e",
    "c76f9daaea",
    "c809ffb3e8",
+   "c9c21852e2",
    "cadb2b595a",
    "cd0ef32b05",
    "ce028725d2",
@@ -192,6 +194,7 @@
    "db11e8d593",
    "db25f8f7a7",
    "dc123d55a8",
+   "ddf8fc3d48",
    "e113949412",
    "e22f7d407e",
    "e29fd2f5da",
@@ -207,6 +210,7 @@
    "ee2fea2e7a",
    "f233e57b23",
    "f750bad25a",
+   "f9010061f5",
    "f911129031",
    "fb7ee5b723",
    "fba33fe6ec",
@@ -1681,22 +1685,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "f9010061f5",
-    "op": "DEL",
-    "file": "service/PcimmaService.java",
-    "line": 282,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "ddf8fc3d48",
-    "op": "DEL",
-    "file": "service/PcimmaService.java",
-    "line": 283,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "46b1f55a77",
     "op": "LIT",
     "file": "service/PcimmaService.java",
@@ -2769,22 +2757,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "c9c21852e2",
-    "op": "DEL",
-    "file": "service/PcimmlService.java",
-    "line": 197,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "1412604331",
-    "op": "DEL",
-    "file": "service/PcimmlService.java",
-    "line": 198,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "0fc168be22",
     "op": "CON",
     "file": "service/PcimmlService.java",
@@ -3110,12 +3082,10 @@
    }
   },
   "refreshed": {
-   "from": "2026-12-19",
-   "survivors_rerun": 351,
+   "from": "2026-12-21",
+   "survivors_rerun": 4,
    "fresh": 0,
-   "stale": [
-    "case"
-   ]
+   "stale": []
   }
  }
 }

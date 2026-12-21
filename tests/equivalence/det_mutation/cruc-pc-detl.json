@@ -5,8 +5,8 @@
  "case": "cruc-pc-detl",
  "entry": {
   "program": "PCDETL",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 218,
@@ -14,9 +14,9 @@
   "chosen": 218,
   "coverage": "proven on 21 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 108,
+   "killed": 110,
    "timeout": 0,
-   "survived": 105,
+   "survived": 103,
    "stillborn": 5,
    "error": 0,
    "pending": 0
@@ -45,6 +45,7 @@
    "2da43b1cc0",
    "2e4e2a13aa",
    "304f2d7949",
+   "3874a73f86",
    "39b7f8815e",
    "3bbf39b378",
    "3d48f21a0f",
@@ -93,6 +94,7 @@
    "9f94a3b7ce",
    "a3aa749503",
    "a70cc4a5d3",
+   "a72f8b8c3d",
    "a9b014cee0",
    "aa78d30462",
    "ac4e1a330d",
@@ -772,22 +774,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "a72f8b8c3d",
-    "op": "DEL",
-    "file": "service/PcdetlService.java",
-    "line": 198,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "3874a73f86",
-    "op": "DEL",
-    "file": "service/PcdetlService.java",
-    "line": 199,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "5160511fc8",
     "op": "LIT",
     "file": "service/PcdetlService.java",
@@ -988,7 +974,7 @@
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "33523f25d3f2e554cba2a29a34d2ac8b53ab1566212623ead644cee189e9ef2b",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "d4376b245bb749c49874b339babdfd98f58ebd2ab05ef4a239e5d039e8a43b65"
+   "survivors": "7e8ca639d100732984d333fb85e6aa9dbf00606666e446472703ca6599a44476"
   },
   "components": {
    "generator": {
@@ -1042,9 +1028,9 @@
    }
   },
   "refreshed": {
-   "from": "2026-12-12",
-   "survivors_rerun": 0,
-   "fresh": 3,
+   "from": "2026-12-19",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

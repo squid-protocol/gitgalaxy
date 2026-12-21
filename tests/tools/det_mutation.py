@@ -11,6 +11,7 @@ mode and seeded sample -- and each mutant the proof does not kill either killed 
     python tests/tools/det_mutation.py refresh [CASE ...] --work DIR     # an input moved: same port? carry the verdicts
         [--run-moved [--budget-min N]]                                   # ... and `run` the ports that moved (#5862)
         [--receipts]                                                     # ... fingerprint-only moves: a receipt (#8033)
+    python tests/tools/det_mutation.py rejudge CASE ... --match REGEX --work DIR [--drop-refuted]  # a new harness kill
     python tests/tools/det_mutation.py receipts [FILE ...]               # merge shards' receipts files, prune (#8033)
     python tests/tools/det_mutation.py sibling CASE SIBLING --work DIR   # re-judge CASE's survivors on a sibling case
     python tests/tools/det_mutation.py check                             # the ledgers' form and the claims
@@ -1048,6 +1049,78 @@ def rerun_moved(cases: list[str], work: Path, budget_min: float | None = None,
     return left, rc
 
 
+def rejudge(cases: list[str], match: str, work: Path, jobs: int | None = None, drop_refuted: bool = False) -> int:
+    """#11612: re-run only the recorded survivors whose `before` line matches the regex `match`. A new harness kill
+    never re-judges them: `harness` is an INFO input, so `refresh` only renews its fingerprint. Only for an entry with
+    nothing stale and the same det port bytes (else `refresh` / `run` first). The other survivors are carried. A killed
+    stated `equivalent` / `unreachable` mutant was a wrong claim: `drop_refuted` removes it from the survivors file (and
+    renews that fingerprint), else exit 1. Exit 1 also: a case skipped or refused."""
+    import evidence as ev
+    import mutation as mu
+
+    pattern = re.compile(match)
+    ledger = load()
+    n_jobs = jobs if jobs is not None else _default_jobs()
+    picked = {c: [x for x in ledger.get(c, {}).get("survived", []) if pattern.search(x["before"])] for c in cases}
+    rc, todo = 0, []
+    for case in cases:
+        if not picked[case]:
+            print(f"{case}: no recorded survivor matches")
+        elif moved := stale(ledger[case], fingerprints(case)):
+            print(f"{case}: skipped, stale ({', '.join(moved)}): refresh it first")
+            rc = 1
+        else:
+            todo.append(case)
+    if not todo:
+        return rc
+    det = _run_translate(todo, work, n_jobs)
+    for case in todo:
+        entry, port = ledger[case], det / case / "port"
+        if not port.is_dir() or port_sha(port) != entry["inputs"]["port"]:
+            print(f"{case}: skipped, the det port changed: refresh it first")
+            rc = 1
+            continue
+        ids = {x["id"] for x in picked[case]}
+        only = work / case / "survivors"
+        only.mkdir(parents=True, exist_ok=True)
+        results = [{"id": i, "verdict": "survived"} for i in sorted(ids)]
+        (only / "mutation.json").write_text(json.dumps({"results": results}), encoding="utf-8")
+        try:
+            res = mu.run(case, work / case / "rerun", n_jobs, None, entry["seed"], set(mu.OPERATORS), None, False,
+                         entry.get("mode") == "full", only=only, port=port, files=FILES,
+                         select=scope_filter(case_kind(case), port), one_jvm=entry.get("mode") != "full")  # fmt: skip
+        except SystemExit as e:  # the det port is not proven now: nothing to carry
+            print(f"{case}: {e}")
+            rc = 1
+            continue
+        if why := all_killed_reason(res["results"]):
+            print(f"{case}: not renewed: {why}")
+            rc = 1
+            continue
+        others = [{"id": x["id"], "verdict": "survived"} for x in entry["survived"] if x["id"] not in ids]
+        merged = merge_survivors(entry, [*res["results"], *others])
+        if merged is None:
+            print(f"{case}: a picked survivor was not re-run or moved: re-run (det_mutation.py run {case})")
+            rc = 1
+            continue
+        killed = sorted(ids & set(merged["killed"]))
+        print(f"{case}: {len(killed)} of {len(ids)} matching survivor(s) now killed")
+        if not killed:
+            continue
+        merged["refreshed"] = {"from": entry.get("date"), "survivors_rerun": len(ids), "fresh": 0, "stale": []}
+        merged["date"] = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+        merged["commit"] = ev.harness_commit()
+        if wrong := refuted(case, merged):
+            print(f"{case}: a stated claim is wrong, the run killed {', '.join(wrong)}")
+            if drop_refuted:
+                write_survivors(case, [e for e in load_survivors().get(case, []) if e["id"] not in wrong])
+                merged["inputs"]["survivors"] = survivors_sha(case)
+            else:
+                rc = 1
+        write(case, merged)
+    return rc
+
+
 def is_db2(case: str) -> bool:
     """A case with a "db2" section: its baseline proof needs IBM's Db2 container (#9209)."""
     return "db2" in json.loads((CASES / case / "case.json").read_text(encoding="utf-8"))
@@ -1626,6 +1699,12 @@ def main(argv: list[str] | None = None) -> int:
     rf.add_argument("--jobs", type=int, default=_default_jobs())
     rf.add_argument("--case-jobs", type=int, default=1, help="stale cases to refresh concurrently")
     rf.add_argument("--receipts", action="store_true", help="fingerprint-only moves become receipts, not ledger edits")
+    rj = sub.add_parser("rejudge")
+    rj.add_argument("cases", nargs="+")
+    rj.add_argument("--match", required=True, help="regex on the survivor's Java line before the mutation")
+    rj.add_argument("--work", type=Path, required=True)
+    rj.add_argument("--jobs", type=int, default=_default_jobs())
+    rj.add_argument("--drop-refuted", action="store_true", help="remove the stated claims the run proved wrong")
     mr = sub.add_parser("receipts")
     mr.add_argument("files", nargs="*", type=Path, help="receipts files to merge (one per shard)")
     sb = sub.add_parser("sibling")
@@ -1653,6 +1732,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "refresh":
         return refresh(args.cases, args.work, args.run_moved, args.budget_min, args.shard,
                        jobs=args.jobs, case_jobs=args.case_jobs, skip_db2=args.skip_db2, receipts=args.receipts)  # fmt: skip
+    if args.cmd == "rejudge":
+        return rejudge(args.cases, args.match, args.work, args.jobs, args.drop_refuted)
     if args.cmd == "receipts":
         return merge_receipts(args.files)
     if args.cmd == "sibling":

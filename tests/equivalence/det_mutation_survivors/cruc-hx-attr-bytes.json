@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -3627,38 +3627,6 @@
     "x-clear-empty",
     "x-empty",
     "x-lower"
-   ]
-  },
-  {
-   "id": "d6d36dddc8",
-   "op": "DEL",
-   "line": 357,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "swap restore: the next run swaps STD/NOPFD in at entry and one program is in the JVM, so the restored default is never read.",
-   "tried": [
-    "t-dto-clear-q",
-    "t-dto-pf3",
-    "t-entry-1000",
-    "t-link-1000",
-    "t-link-30"
-   ]
-  },
-  {
-   "id": "62157f8af9",
-   "op": "DEL",
-   "line": 358,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "swap restore: the next run swaps STD/NOPFD in at entry and one program is in the JVM, so the restored default is never read.",
-   "tried": [
-    "t-dto-clear-q",
-    "t-dto-pf3",
-    "t-entry-1000",
-    "t-link-1000",
-    "t-link-30"
    ]
   },
   {

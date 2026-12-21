@@ -102,11 +102,10 @@ def file_status_display(java: str) -> tuple[str, int]:
     m = _METHOD.search(java)
     if m is None or len(_METHOD.findall(java)) != 1:
         return java, 0
-    g = m.groupdict()
-    st, s1, s2 = g["st"], g["s1"], g["s2"]
+    st, s1, s2 = m.group("st"), m.group("s1"), m.group("s2")
     if s1 == s2 or not _word(f"pack_{st}", java):
         return java, 0
-    method = g["m"]
+    method = m.group("m")
     call = (
         f"    /** 9910-DISPLAY-IO-STATUS. */\n"
         f"    private void {method}() {{\n"
@@ -116,8 +115,8 @@ def file_status_display(java: str) -> tuple[str, int]:
     )
     out = java[: m.start()] + call + java[m.end() :]
     # the items only the paragraph used: TWO-BYTES-BINARY / -ALPHA / -LEFT / -RIGHT and IO-STATUS-04 / -0403
-    names = {g["tb"], g["ta"], g["tr"], g["s4"], g["s43"]}
-    stor = {_upper_snake(g["tb"]), _upper_snake(g["s4"])}  # their storage, s_<NAME>
+    names = {m.group("tb"), m.group("ta"), m.group("tr"), m.group("s4"), m.group("s43")}
+    stor = {_upper_snake(m.group("tb")), _upper_snake(m.group("s4"))}  # their storage, s_<NAME>
     left = re.search(r"    private String (\w+);  // TWO-BYTES-LEFT PIC X\n", out)
     if left is None:
         return java, 0
@@ -130,13 +129,13 @@ def file_status_display(java: str) -> tuple[str, int]:
         rf"    private static final byte\[\] IMAGE_s_(?:{'|'.join(map(re.escape, stor))}) = Base64\.getDecoder\(\)\.decode\(String\.join\(\"\",\n            \"[A-Za-z0-9+/=]*\"\)\);\n",
         rf"    private final Storage s_(?:{'|'.join(map(re.escape, stor))}) = new Storage\(IMAGE_s_\w+\.length\);\n",
         rf"    private final Field \w+ = Field\.\w+\(s_(?:{'|'.join(map(re.escape, stor))}),[^\n]*;\n",
-        rf"    private String (?:{'|'.join(map(re.escape, [left.group(1), g['tr']]))});  // [^\n]*\n",
+        rf"    private String (?:{'|'.join(map(re.escape, [left.group(1), m.group('tr')]))});  // [^\n]*\n",
         rf"        System\.arraycopy\(IMAGE_s_(?:{'|'.join(map(re.escape, stor))}), 0, s_\w+\.bytes, 0, IMAGE_s_\w+\.length\);\n",
-        rf"        (?:{'|'.join(map(re.escape, [left.group(1), g['tr']]))}) = \"\\000\";\n",
-        rf"    /\*\* [^\n]*\*/\n    private (?:Field|void) (?:pack|unpack)_{re.escape(g['ta'])}\(\) \{{\n(?:        [^\n]*\n)*    \}}\n\n?",
+        rf"        (?:{'|'.join(map(re.escape, [left.group(1), m.group('tr')]))}) = \"\\000\";\n",
+        rf"    /\*\* [^\n]*\*/\n    private (?:Field|void) (?:pack|unpack)_{re.escape(m.group('ta'))}\(\) \{{\n(?:        [^\n]*\n)*    \}}\n\n?",
     ]
     for pat in removals:
         out = re.sub(pat, "", out)
-    if any(_word(n, out) for n in names) or any(_word(f"{p}_{g['ta']}", out) for p in ("pack", "unpack")):
+    if any(_word(n, out) for n in names) or any(_word(f"{p}_{m.group('ta')}", out) for p in ("pack", "unpack")):
         return java, 0  # something else names a helper item: leave the program as translated
     return out, 1

@@ -98,8 +98,11 @@ REASONS = {
     2079: "MQRC_TRUNCATED_MSG_ACCEPTED",
     2080: "MQRC_TRUNCATED_MSG_FAILED",
     2085: "MQRC_UNKNOWN_OBJECT_NAME",
+    2209: "MQRC_NO_MSG_LOCKED",
 }
-WARNINGS = frozenset({2002, 2008, 2022, 2079, 2080})  # MQCC_WARNING; every other non-zero reason here is MQCC_FAILED
+WARNINGS = frozenset(
+    {2002, 2008, 2022, 2079, 2080, 2209}
+)  # MQCC_WARNING; every other non-zero reason here is MQCC_FAILED
 
 # IBM's documented lengths of the structures the stand-in copybooks declare (det/copy/CMQ*.cpy; 31-bit z/OS for
 # pointer-bearing structures CMQCBDV and CMQSDV: W12, W13)

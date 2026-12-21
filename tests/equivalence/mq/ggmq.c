@@ -48,7 +48,7 @@ static int qmgr_ccsid = 37;
 static msg_t *msgs = NULL;
 static int nmsgs = 0, cap = 0;
 static long seqc = 0, msgidc = 0;
-static struct { int q, opts, open, browse; } handles[MAXH];
+static struct { int q, opts, open, browse, lock; } handles[MAXH]; /* lock: the locked message or -1 (W14) */
 static int nh = 0, loaded = 0;
 /* the calls the case plans to fail (mq.cfg `FAULT VERB NTH REASON`): the nth call of that verb answers the reason, unperformed */
 #define MAXF 32
@@ -248,7 +248,7 @@ static void ev(const char *verb, const char *queue, int cc, int rc, const char *
 }
 
 /* IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED for every other */
-static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022) ? 1 : 2; }
+static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022 || r == 2209) ? 1 : 2; }
 
 static void done(unsigned char *cc, unsigned char *rc, int r) {
     put32(cc, comp(r));
@@ -334,6 +334,7 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
         handles[nh].opts = o;
         handles[nh].open = 1;
         handles[nh].browse = -1;
+        handles[nh].lock = -1;
         put32(hobj, ++nh); /* W4: handles are 1, 2, 3 ... in the order opened */
     }
     done(cc, rc, r);
@@ -370,8 +371,18 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
 #define GMO_BROWSE_NEXT 32
 #define GMO_TRUNC 64
 #define GMO_UNDER_CURSOR 256
+#define GMO_LOCK 512
+#define GMO_UNLOCK 1024
+#define GMO_BROWSE_CURSOR 2048
 #define GMO_CONVERT 16384
-#define GMO_MODELLED (GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_TRUNC | GMO_UNDER_CURSOR | 8192 | GMO_CONVERT)
+#define GMO_MODELLED (GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_TRUNC | GMO_UNDER_CURSOR | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR | 8192 | GMO_CONVERT)
+
+/* IBM MQGMO_LOCK: a locked message is invisible to any other handle open for the queue (W14) */
+static int locked_elsewhere(int i, int h) {
+    for (int j = 0; j < nh; j++)
+        if (j != h && handles[j].open && handles[j].lock == i) return 1;
+    return 0;
+}
 
 static const unsigned char zero24[24];
 
@@ -399,34 +410,43 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         ev("MQGET", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, " len=-1", buffer, 0);
         return 0;
     }
-    int mdv = check_md("MQGET", md);
+    /* IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14) */
+    int unlock = memcmp(gmo, "GMO ", 4) == 0 && (be32(gmo + 8) & GMO_UNLOCK);
+    int mdv = unlock ? 0 : check_md("MQGET", md);
     if (memcmp(gmo, "GMO ", 4) != 0) refuse("MQGET", "an MQGMO whose StrucId is not 'GMO ' (MQRC_GMO_ERROR)");
     int gmov = be32(gmo + 4);
     if (gmov != 1 && gmov != 2) refuse("MQGET", "an MQGMO other than version 1 or 2");
     int match_opts = gmov == 2 ? be32(gmo + 72) : 3;
     if (match_opts & ~3) refuse("MQGET", "an MQGMO MatchOptions other than NONE, MATCH-MSG-ID, MATCH-CORREL-ID");
     int o = be32(gmo + 8), h = handle(hobj), q = h >= 0 ? handles[h].q : -1, bl = be32(buflen), r = 0;
-    if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT");
-    int is_browse = !!(o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT));
-    int browse_bits = !!(o & GMO_BROWSE_FIRST) + !!(o & GMO_BROWSE_NEXT) + !!(o & GMO_UNDER_CURSOR);
+    if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT");
+    int is_browse = !!(o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR));
+    int browse_bits = !!(o & GMO_BROWSE_FIRST) + !!(o & GMO_BROWSE_NEXT) + !!(o & GMO_UNDER_CURSOR) + !!(o & GMO_BROWSE_CURSOR);
     msg_t *m = NULL;
     int m_idx = -1;
     if (h < 0) r = 2019;                                                 /* MQRC_HOBJ_ERROR */
+    else if (unlock) {
+        if (o & ~(GMO_UNLOCK | GMO_NOSYNC | 8192)) r = 2046;            /* NO_WAIT, NO_SYNCPOINT only */
+        else if (handles[h].lock < 0) r = 2209;                          /* MQRC_NO_MSG_LOCKED, a warning */
+        else handles[h].lock = -1;
+    }
     else if (is_browse && !(handles[h].opts & OO_BROWSE)) r = 2036;      /* MQRC_NOT_OPEN_FOR_BROWSE */
     else if (!is_browse && !(handles[h].opts & OO_INPUT)) r = 2037;      /* MQRC_NOT_OPEN_FOR_INPUT */
-    else if (((o & GMO_SYNC) && (o & GMO_NOSYNC)) || browse_bits > 1 || ((o & GMO_SYNC) && is_browse))
+    else if (((o & GMO_SYNC) && (o & GMO_NOSYNC)) || browse_bits > 1 || ((o & GMO_SYNC) && is_browse)
+             || ((o & GMO_LOCK) && !is_browse))
         r = 2046;                                                        /* MQRC_OPTIONS_ERROR */
     else if (bl < 0) r = 2005;                                           /* MQRC_BUFFER_LENGTH_ERROR */
-    else if (o & GMO_UNDER_CURSOR) {
+    else if (o & (GMO_UNDER_CURSOR | GMO_BROWSE_CURSOR)) {
         int bi = handles[h].browse;
-        if (bi < 0 || bi >= nmsgs || msgs[bi].q != q || msgs[bi].state != AVAIL) r = 2034; /* MQRC_NO_MSG_UNDER_CURSOR */
+        if (bi < 0 || bi >= nmsgs || msgs[bi].q != q || msgs[bi].state != AVAIL || locked_elsewhere(bi, h))
+            r = 2034; /* MQRC_NO_MSG_UNDER_CURSOR */
         else { m = &msgs[bi]; m_idx = bi; }
     } else {
         int want_mid = (match_opts & 1) && memcmp(md + 48, zero24, 24) != 0;
         int want_cid = (match_opts & 2) && memcmp(md + 72, zero24, 24) != 0;
         int after_idx = (o & GMO_BROWSE_NEXT) ? handles[h].browse : -1;
         for (int i = 0; i < nmsgs; i++) {
-            if (msgs[i].q != q || msgs[i].state != AVAIL) continue;
+            if (msgs[i].q != q || msgs[i].state != AVAIL || locked_elsewhere(i, h)) continue;
             if (want_mid && memcmp(msgs[i].md + 48, md + 48, 24) != 0) continue;
             if (want_cid && memcmp(msgs[i].md + 72, md + 72, 24) != 0) continue;
             if (after_idx >= 0 && !before(&msgs[after_idx], &msgs[i])) continue;
@@ -436,6 +456,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
             if ((o & GMO_WAIT) && be32(gmo + 12) == -1) refuse("MQGET", "MQWI_UNLIMITED on a queue no producer fills (W2)");
             if ((o & GMO_WAIT) && be32(gmo + 12) < -1) refuse("MQGET", "a negative WaitInterval (MQRC_WAIT_INTERVAL_ERROR)");
             r = 2033; /* MQRC_NO_MSG_AVAILABLE: no other producer during the task, so a wait ends empty (W2) */
+            if (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) handles[h].lock = -1;
         }
     }
     int copied = 0;
@@ -459,15 +480,17 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         put32(datalen, m->len);
         pad(gmo + 24, qnames[q], 48); /* ResolvedQName */
         if (gmov == 2) put32(gmo + 96, copied); /* ReturnedLength */
-        if (is_browse) handles[h].browse = m_idx;
         if (m->len > bl && !(o & GMO_TRUNC)) {
             r = 2080; /* MQRC_TRUNCATED_MSG_FAILED: the message stays on the queue */
         } else {
             r = m->len > bl ? 2079 : 0; /* MQRC_TRUNCATED_MSG_ACCEPTED */
-            if (!is_browse) {
+            if (is_browse) { /* IBM: a truncation-failed browse moves no cursor and takes no lock */
+                handles[h].browse = m_idx;
+                handles[h].lock = (o & GMO_LOCK) ? m_idx : -1;
+            } else {
                 /* on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT) */
                 m->state = (o & GMO_NOSYNC) ? GONE : GET_PENDING;
-                if (o & GMO_UNDER_CURSOR) handles[h].browse = -1;
+                if (handles[h].lock == m_idx) handles[h].lock = -1; /* the cursor stays where it is (IBM) */
             }
         }
     }

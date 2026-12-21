@@ -170,6 +170,9 @@ CORE = {
     "MQSATRG": 0,
     "MQSATMC": 0,
     "MQSASET": 1,
+    "MQSABRW": 0,
+    "MQSAUCR": 0,
+    "MQSALCK": 0,
 }
 
 
@@ -270,13 +273,16 @@ def test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuse
     assert not (ROOT / "tests/equivalence/est-mqsa-mqsacnx").exists()
 
 
-# The core calls (#11412, checklist c8d2ce27): MQSAGET, MQSAPUT and MQSAINQ each hold a case that runs on the batch MQ model
+# The core calls (#11412, checklist c8d2ce27) MQSAGET, MQSAPUT, MQSAINQ and the browse family (register W14) each hold a case that runs on the batch MQ model
 # and the overlays alone, with fault runs that state their MQ world and say why. MQSASET is the one core program with no
 # case (test above). A case dropped or a fault run left without a reason fails here.
 CORE_CASES = {
     "MQSAGET": {"two-orders", "open-not-authorized", "get-inhibited", "connect-unknown-qmgr"},
     "MQSAPUT": {"connect-unknown-qmgr", "open-not-authorized", "first-put-inhibited", "second-put-inhibited"},
     "MQSAINQ": {"connect-unknown-qmgr", "open-not-authorized", "inquire-fails", "empty-queue"},
+    "MQSABRW": {"distinct-ids", "shared-ids-take", "open-not-authorized", "connect-unknown-qmgr"},
+    "MQSAUCR": {"empty-queue", "take-inhibited", "open-not-authorized", "connect-unknown-qmgr"},
+    "MQSALCK": {"empty-queue", "reread-inhibited", "unlock-quiescing", "open-not-authorized", "connect-unknown-qmgr"},
 }
 
 

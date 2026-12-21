@@ -1378,3 +1378,12 @@ def test_rejudge_refuses_a_moved_port_or_a_stale_entry(monkeypatch, tmp_path, po
     written, calls = refresh_env(monkeypatch, tmp_path, ported, fresh, ("killed", "killed"))
     assert dm.rejudge([CASE], r"f\(\)", tmp_path) == 1
     assert written == {} and calls == []
+
+
+def test_rejudge_drop_refuted_removes_the_wrong_claim(monkeypatch, tmp_path):
+    written, _ = refresh_env(monkeypatch, tmp_path, True, FP, ("survived", "killed"))
+    kept = {}
+    monkeypatch.setattr(dm, "write_survivors", lambda case, entries, path=None: kept.update({case: entries}))
+    monkeypatch.setattr(dm, "survivors_sha", lambda case: "new")
+    assert dm.rejudge([CASE], r"f\(\)", tmp_path, drop_refuted=True) == 0
+    assert kept[CASE] == [claim(S1)] and written[CASE]["inputs"]["survivors"] == "new"

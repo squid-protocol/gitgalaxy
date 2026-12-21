@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1057,40 +1057,6 @@
    "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
    "tried": [
     "caback-noop"
-   ]
-  },
-  {
-   "id": "897ef1c311",
-   "op": "DEL",
-   "line": 153,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the TRUNC setting returns the run-wide COBOL profile to its prior value after the task; GETPOL's only stores are RESP values 0-100 into S9(8) COMP, where TRUNC(STD) and the default give the same bytes, and every task sets TRUNC(STD) at entry; the profile after the task is read by no GETPOL statement or output",
-   "tried": [
-    "delay-invreq-resp2-22",
-    "delay-invreq-resp2-5",
-    "delay-invreq-resp2-6",
-    "link-commarea-4",
-    "link-commarea-8-pf3",
-    "no-commarea-pf1"
-   ]
-  },
-  {
-   "id": "7ebe0d2acd",
-   "op": "DEL",
-   "line": 154,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of NUMPROC returns the run-wide profile to its prior value after the task; GETPOL has no signed-display numeric data, and each task sets NUMPROC(NOPFD) at entry; the profile after the task is read by no GETPOL statement or output",
-   "tried": [
-    "delay-invreq-resp2-22",
-    "delay-invreq-resp2-5",
-    "delay-invreq-resp2-6",
-    "link-commarea-4",
-    "link-commarea-8-pf3",
-    "no-commarea-pf1"
    ]
   },
   {

@@ -5,7 +5,7 @@
  "case": "cruc-ca-channel-browse-err",
  "entry": {
   "program": "CABRERR",
-  "commit": "d18aa6f9e0db53ff8e0733ce6952edfe9927e280+uncommitted",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
   "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
@@ -14,9 +14,9 @@
   "chosen": 114,
   "coverage": "proven on 2 scenarios, covering 2/2 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 26,
+   "killed": 27,
    "timeout": 0,
-   "survived": 85,
+   "survived": 84,
    "stillborn": 3,
    "error": 0,
    "pending": 0
@@ -44,6 +44,7 @@
    "b04ccdf555",
    "bc1d77366a",
    "be16bf82dc",
+   "cd715cfc20",
    "d1389e1ceb",
    "db8bb487e4",
    "f6994154f0",
@@ -326,14 +327,6 @@
     "line": 205,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen != 0 && task.linkArea() != null) {"
-   },
-   {
-    "id": "cd715cfc20",
-    "op": "DEL",
-    "file": "service/CabrerrService.java",
-    "line": 220,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
    {
     "id": "0c46a0d720",
@@ -784,12 +777,10 @@
   },
   "every": "004285657e 0082dbfc6d 010588a415 021e3ef260 0271130f86 064acd6938 06ffbf6a2a 073793d4d3 073cbd7765 07a2222d5a 080a32ad90 08300cbea2 08504c96ac 09e8f989e4 0c46a0d720 0c4dabff99 0de08d92a3 0ed10130d1 0eda04c138 0f2d4f962a 1108280097 11a23fe0f1 11ec2cb29f 12b2e099a4 12cc222f4f 130913cea6 14b3402d11 16153b73b1 16e647139c 1760d6af50 17d27eb22f 1991edafc0 199312e9b4 1a6b8d5db2 1b9e7afd7c 1bf910866f 1c92738590 1c99aea584 1cd9b5f414 1d8dc40ca0 1e70de6d65 20e59cf1f3 20f97a3203 21c4de3ca1 25a977dcbd 25b18d95dd 261c991838 27df1075cd 284edbdbfa 29fa62720a 2a8f894c98 2aa5f9db57 2e9411ffd8 306aa3b40b 3179fd61a4 3195c2baca 33610147fe 35b93030e6 36c771e0bf 37a740571b 3938b4b980 39939e1c08 3b4f317546 3ca49d4b14 3ccfb357f3 3cd2d8f9a3 3d362a2680 3e0036254b 3e11ad0bfa 3ff7bab4e7 427652e8d5 44127b07ec 47e1298b9b 48e7a9d0d5 492b1cf9df 4a4a425d90 4a7f2d15fb 4aff59a496 4c468bbc8f 4c990614d9 4d3052e052 4d4abf157b 4ee40af11a 4f6dc14de4 5492e5788d 555534b712 55c53eab2b 55f53511c4 5697a6238b 574e834f24 57e398df67 5aef50ea82 5b1d7539ba 5b62a31ffe 5c7a86113f 5d38765637 5e66204d5a 61cca4c92b 62bf40e82a 634322a57e 63f1a3ee1f 69a7754583 69edb4ff0f 6b07d41bd8 6bb99e35a3 6f6282494b 6ffc5042e4 7071ea5db9 70d3a21b48 71bb5f70aa 71c7b45a8f 720d8c7adc 72cce2307f 788771e3e0 78f1e8a87e 78f93edb2c 7b00367c2e 7b55ccb574 7b62259163 80138a5e42 804d0147c4 8144eea83d 81720cfb58 8179e83895 8376bd6121 852ff8f859 85a49fbac2 890dfae5f2 8a34f9650d 8aa999ef56 8b05c4491c 8b86a7632a 8d8545af0b 8da9da519b 8e221781dc 8ee6d7873b 8f17bafdc6 8fe1c69bba 90d5e72937 912c187a9d 924e6f6b60 9290db0a6c 92b146e520 93395fad25 937531e2e3 9381216d1f 938764f61e 939594f7c1 95087f32cb 955320e0c9 961fc5d0ae 963faaa6fb 966dd8a128 9787ec54d6 990a9f8db0 9a32589e7e 9a63e88dbf 9ad45d3a79 9b0992f7fb 9b6565e95e 9ba4400d42 9c6c417cb4 9d3e71b85a 9fa6a3a882 a09876ca13 a0b971dc1b a153d6f94c a17b521f31 a1e03c4fbb a1f532fb48 a3140b5d86 a6516e09a4 a73e432317 a7bbf4102f a8df511d97 a945bfd810 a98df6d334 a9eecc8646 aa88cb65ba aacb05faa2 ab03de7ed7 ab35be9b90 abcfe1a430 ac290e89b3 ac5803fc60 ad3c5d07ff adfa767b76 aed54b5a1c af1cefa447 b04b971076 b04ccdf555 b18cdcaa2c b3fde9aad2 b470e48223 b6a4225e0c b774ec78f2 b884c37b12 bba39394f2 bc1d77366a bc8c7bce3e bd1cf9dc2e be16bf82dc bf0b5547eb bfbe7af0ad c127624b59 c217e98a10 c299982e58 c532e9e390 c6137b31b1 c74f72f8d0 c84c6eb57e c89cd025b1 c8c6e23dc4 c8d604037f c8e37bf031 c9ff076f95 ca3cf67d5a cc900fde39 cce960e74d cce9757701 cd715cfc20 cd9c999dcc cf006d7b82 cfaf3f91ee d09325a96a d1389e1ceb d283181c66 d285f45a92 d6aabb001c d6c265f32a d9f4c9a4e8 da4b51fc3a da7a4203bd daf6a19e26 db5e8b2ecb db8bb487e4 dd4e00c795 dd4f11b0a9 dd631730d1 dfec5fce93 e126de0763 e272bfa3ef e5007742e8 e50dcfe607 e5588f3781 e5c1edcdd7 e6141704c2 e6e3c38f13 e87bf95bea e8b2672558 e98f8ce59e eb0a37b4c9 edb74e4643 ee7c16f57b f0163ebff2 f2c5e3e722 f674084047 f6994154f0 f7971f915a f850145dc9 fb51c24fc4 fd2a3ea0d7 fdd3c67d59 fde487674d fec697de5c",
   "refreshed": {
-   "from": "2026-12-19",
-   "survivors_rerun": 88,
+   "from": "2026-12-21",
+   "survivors_rerun": 1,
    "fresh": 0,
-   "stale": [
-    "case"
-   ]
+   "stale": []
   }
  }
 }

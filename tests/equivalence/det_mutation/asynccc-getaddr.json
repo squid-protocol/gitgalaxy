@@ -5,8 +5,8 @@
  "case": "asynccc-getaddr",
  "entry": {
   "program": "GETADDR",
-  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
-  "date": "2026-12-11",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 182,
@@ -14,9 +14,9 @@
   "chosen": 182,
   "coverage": "proven on 6 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 54,
+   "killed": 56,
    "timeout": 0,
-   "survived": 127,
+   "survived": 125,
    "stillborn": 1,
    "error": 0,
    "pending": 0
@@ -35,6 +35,7 @@
    "2fd219e4d7",
    "30a30034bc",
    "30e467f95f",
+   "32148ac145",
    "3d018476fa",
    "40e3fc5d32",
    "422a296445",
@@ -65,6 +66,7 @@
    "a16fcae8b5",
    "a2589cfb9a",
    "a761a0ca4e",
+   "b157016df7",
    "b26f623c48",
    "b305541f7c",
    "b4aebffeae",
@@ -794,22 +796,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "b157016df7",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 199,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "32148ac145",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 200,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "3888a06f00",
     "op": "LIT",
     "file": "service/GetaddrService.java",
@@ -1106,7 +1092,7 @@
    "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
    "harness": "33523f25d3f2e554cba2a29a34d2ac8b53ab1566212623ead644cee189e9ef2b",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "1239644b444a63888ff4ed5c11ce335aae95efcf4cd225213a5cf94553ddf5f9"
+   "survivors": "4e97ae38f475b48a35241d4062b6f0a63c58a2ed17d4e9cca5e741e27b55d711"
   },
   "components": {
    "generator": {
@@ -1146,9 +1132,9 @@
   },
   "every": "034dbd0154 03f2e73f57 06ace7d744 06ca052805 071c445a2d 072b9cc0a1 07fc8877d6 08a049c22e 0aa71909cf 0c1384daf6 0c8c23f046 0cacef4a2d 0d541eac54 0d66dfeb36 10beb5bc26 1211fd7f67 14b3e45b9d 1604001f0a 160bd7e789 196cfa0832 19a3d0f1db 1c53693680 1cc4d3fecb 1ccee97f17 1dced795b3 1f4e31eb04 210b919aed 219498aa4a 21b874720b 24450db7f5 25b38fc89c 26005250fe 264ee03b27 2926d29b73 2a7f5fd908 2b03b1cd0f 2c83475a1f 2dd59abb94 2e50d1b1e3 2fd219e4d7 30a30034bc 30e467f95f 32148ac145 35496d8f6b 3888a06f00 3936c0ae0c 3b27de4063 3b919ec42d 3c7455d0b3 3d018476fa 3da206b985 3e51ac48c3 3fe089ec25 401efeb623 4076a9395d 40e3fc5d32 422a296445 42aa8a68d5 43665b4bc6 472e7fa1d0 47be9529af 48a8a8d47f 4b62cecc84 4bea7fa2fe 4cad09a1f9 4e5be946ca 4efc91a7b7 4f333495b4 4ff9c93240 506888fde9 5179102502 53d01d1087 5447bca7a6 56f4082506 5794502c5a 5935697169 599ff125e9 5ad331a780 5d53f3acfb 5e49fde11b 5e933b7bf8 60745c2cb2 60ed4ce55b 63d0612da9 64229a2cae 6425506c45 64a39e5a56 64a91d81b0 64f8c54226 6529570247 69cc99150f 69d9430ef5 6a70d6133e 6af9cad108 6c44a3e9ce 6c8a795270 6d0938181a 6fcc30713d 71d2d21f78 72afafd7f8 72baae77c4 72fd2caef8 75130db322 7536adc2c6 768e8d40dd 77df0911f1 79a08a8dfe 79c22e9884 7cc04b44e6 7d442b32a8 80c9b9b3a6 82d19eaa13 842dbc021a 84af954d1c 8aa0f49a0a 8bf4d47fc6 8f5d986def 9449c938a1 9797b55416 97debacb60 97df24e993 9872dfbf0f 98c592934b 99ed8aa2ff 9d7a3bf62d 9dad8fd5dc 9dbc769aaf 9eeb5a278a 9f8a81481e a1067377c4 a16fcae8b5 a2589cfb9a a31755a54a a363dcc2e7 a754d9598f a761a0ca4e a9b8d1f382 aa191ad81e acbe271082 ae67945349 af8109f56f b157016df7 b26f623c48 b305541f7c b4aebffeae b5a01ed562 b7ac08a229 bc76112150 bc873d709b c1414a4a24 c3a1e49191 c4a6346438 c77ae77ee8 c868272525 ca981b63e6 caf5320376 cb13bfe54b cc2f4b89f2 d6696d2a02 d7ac679cd2 d849d4504d da4d77df00 dd4b8bc51b ddf55be7c1 df3226d0b6 e0e5f32c95 e3628cb2e8 e4c2cf1787 e5d69bf3f2 e8afdb3253 eb3a62ee17 ec0e012391 edfa274fab efaa287e5d efece980a7 f271c3f6e2 f5b7bf38d7 f78dfe98f3 f7c09e8056 faa2e7f8f6 fc8f404d35 fdcd7bf4e7",
   "refreshed": {
-   "from": "2026-12-10",
-   "survivors_rerun": 0,
-   "fresh": 1,
+   "from": "2026-12-11",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

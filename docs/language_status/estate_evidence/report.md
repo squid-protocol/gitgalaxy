@@ -36,7 +36,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 | COCRDLIC | carddemo-cardlist | 849 | E3 | 46 runs / 9 fault | gnucobol-models | 36/36 / 147/149 (net 36/36 / 147/147) | 82/94, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (6d3d283347618d109842b3e8a7bd55709b974e45) |
 | COCRDSLC | carddemo-cardview | 442 | E3 | 25 runs / 3 fault | gnucobol-models | 30/30 / 69/75 (net 30/30 / 69/69) | 60/91, open 5 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
 | CBPAUP0C | carddemo-cbpaup0c | 180 | E3 | 14 runs / 13 fault | gnucobol-models | 15/16 / 39/40 (net 15/15 / 39/39) | - | 0 | - | no mutation score recorded |
-| CBSTM03A | carddemo-cbstm03a | 566 | E3 | 14 runs / 13 fault | gnucobol-models | 25/25 / 43/46 (net 25/25 / 43/43) | - | 0 | - | no mutation score recorded |
+| CBSTM03A | carddemo-cbstm03a | 566 | E3 | 18 runs / 17 fault | gnucobol-models | 25/25 / 43/46 (net 25/25 / 43/43) | - | 0 | - | no mutation score recorded |
 | COPAUA0C | carddemo-copaua0c | 607 | E3 | 26 runs / 7 fault | gnucobol-models | 41/41 / 66/71 (net 41/41 / 66/66) | - | 0 | - | no mutation score recorded |
 | COPAUS0C | carddemo-copaus0c | 665 | E3 | 39 runs / 12 fault | gnucobol-models | 20/20 / 90/93 (net 20/20 / 90/90) | - | 0 | - | no mutation score recorded |
 | COPAUS1C | carddemo-copaus1c | 343 | E1 | 35 runs / 14 fault | gnucobol-models | 15/15 / 50/50 | - | 0 | - | a program it LINKs or CALLs has holes or no executed-equivalent record: program:COPAUS2C |

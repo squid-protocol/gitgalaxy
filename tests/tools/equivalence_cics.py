@@ -3788,6 +3788,34 @@ def check_entity_table(src: Path, dsn: str, ent: str) -> None:
                               ["VSAM"])  # fmt: skip
 
 
+_ENTRY_TRUNC = re.compile(r"boolean truncBefore = Cobol\.swapTruncBinary\((true|false)\);")
+_ENTRY_PFD = re.compile(r"boolean pfdBefore = Cobol\.swapNumprocPfd\((true|false)\);")
+
+
+def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
+    """#11612: the Java lines that set the thread's TRUNC / NUMPROC to the OPPOSITE of the ones the program's entry swaps
+    in (read off its `boolean truncBefore = Cobol.swapTruncBinary(X)` / `pfdBefore` lines), and those that, after the
+    task, record whether they were handed back. A port that deletes its restore leaves its own value behind (the next
+    scenario of the one session JVM, or a caller, would run under it): the task then carries a JVM-PROFILE-LEAK event the
+    COBOL side never has. ("", "") for a service without both swaps (nothing to restore), or one whose entry's
+    values are not literals (the opposite is unknown, so no probe: never a blind one).
+    """
+    trunc, pfd = _ENTRY_TRUNC.search(svc_text), _ENTRY_PFD.search(svc_text)
+    if not trunc or not pfd:
+        return "", ""
+    set_trunc, set_pfd = ("false" if trunc[1] == "true" else "true"), ("false" if pfd[1] == "true" else "true")
+    cobol = f"{pkg}.cobolrt.Cobol"
+    before = (
+        f"            boolean profTruncWas = {cobol}.swapTruncBinary({set_trunc});\n"
+        f"            boolean profPfdWas = {cobol}.swapNumprocPfd({set_pfd});\n"
+    )
+    after = (
+        f"            boolean profLeak = {cobol}.swapTruncBinary(profTruncWas) != {set_trunc}\n"
+        f"                    | {cobol}.swapNumprocPfd(profPfdWas) != {set_pfd};\n"
+    )
+    return before, after
+
+
 def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str, Any]],
                           programs: list[str] | None = None, tdqueues: dict[str, str] | None = None,
                           tdattrs: dict[str, dict[str, str]] | None = None) -> str:  # fmt: skip
@@ -3815,6 +3843,14 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
     )
     svc = ej._service_class(case["program"])
     var = svc[0].lower() + svc[1:]
+    prof_before, prof_after = jvm_profile_probe(next(src.rglob(f"{svc}.java")).read_text(encoding="utf-8"), pkg)
+    prof_event = (
+        "            if (profLeak) {  // #11612: the port left its TRUNC / NUMPROC on the thread; COBOL has no such event\n"
+        '                events.add(new LinkedHashMap<>(Map.of("event", "JVM-PROFILE-LEAK")));\n'
+        "            }\n"
+        if prof_after
+        else ""
+    )
     program_id = f'            region.programId = "{case["program_id"]}";\n' if case.get("program_id") else ""
     ca = commarea_class(case, src, next(src.rglob(f"{svc}.java")))
     commarea_java = ("null" if ca is None else 'sc.get("commarea").isNull() ? null\n                    : '
@@ -4394,7 +4430,7 @@ class EquivalenceRunTest {{
                 continue;  // not judged: recorded, never run unfaulted
             }}
             // one unit of work: a SYNCPOINT ROLLBACK, or an abend that ends the task, backs its changes out
-            {db2_begin}fileUnit(status -> {{
+{prof_before}            {db2_begin}fileUnit(status -> {{
                 task.onRollback(() -> {{ status.restart(); {db2_rollback_now}}});
                 try {{
                     if (facades) {{
@@ -4430,7 +4466,7 @@ class EquivalenceRunTest {{
                     {db2_rollback}
                 }}
             }});{db2_end}
-{chr(10).join(dumps)}
+{prof_after}{chr(10).join(dumps)}
 {db2_dump}
             List<Map<String, Object>> events = new ArrayList<>();
             for (Map<String, Object> e : task.events()) {{
@@ -4489,7 +4525,7 @@ class EquivalenceRunTest {{
                 }}
                 events.add(left);
             }}
-            json.writeValue(out.resolve(sc.get("name").asText() + ".json").toFile(), events);
+{prof_event}            json.writeValue(out.resolve(sc.get("name").asText() + ".json").toFile(), events);
             if (facades) {{  // #4449: the entry points the task ran by, and a facade's refusal
                 json.writeValue(out.resolve(sc.get("name").asText() + ".entries.json").toFile(), region.entries);
                 if (region.refused != null) {{

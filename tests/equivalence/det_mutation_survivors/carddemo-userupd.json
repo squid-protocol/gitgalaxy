@@ -7319,19 +7319,6 @@
    ]
   },
   {
-   "id": "938194b082",
-   "op": "CON",
-   "line": 1083,
-   "before": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr02cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 194).bytes);",
-   "after": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr02cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 195).bytes);",
-   "verdict": "equivalent",
-   "reason": "commarea return slice: terminal task return commarea is not passed to a caller; CICS terminal returns discard the commarea",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "fccf50223a",
    "op": "DEL",
    "line": 1085,

@@ -11258,21 +11258,6 @@
    ]
   },
   {
-   "id": "0182c5b9ff",
-   "op": "CON",
-   "line": 937,
-   "before": "String xr13 = task.xctl(\"COADM01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 160).bytes);",
-   "after": "String xr13 = task.xctl(\"COADM01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 161).bytes);",
-   "verdict": "harness-gap",
-   "reason": "XCTL COADM01C without LENGTH passes the 160-byte record in IBM; the mutant passes 161 bytes, so the target's EIBCALEN and area differ, but the XCTL event's area is turned into the DTO's fields by java_area (equivalence_cics.py), which drops bytes past the record: the comparison does not see the extra byte",
-   "tried": [
-    "first-entry-then-key-pf7-no-commarea",
-    "long-commarea-admin",
-    "long-commarea-user",
-    "usrsec-not-installed"
-   ]
-  },
-  {
    "id": "61598b104b",
    "op": "DEL",
    "line": 939,
@@ -11371,21 +11356,6 @@
     "admin-xctl-invreq",
     "user-xctl-fails-b",
     "user-xctl-invreq"
-   ]
-  },
-  {
-   "id": "3d6111616a",
-   "op": "CON",
-   "line": 947,
-   "before": "String xr14 = task.xctl(\"COMEN01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 160).bytes);",
-   "after": "String xr14 = task.xctl(\"COMEN01C\".strip(), out_CarddemoCommarea(f11_CARDDEMO_COMMAREA.storage(), f11_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f11_CARDDEMO_COMMAREA, 161).bytes);",
-   "verdict": "harness-gap",
-   "reason": "XCTL COMEN01C without LENGTH passes the 160-byte record in IBM; the mutant passes 161 bytes, so the target's EIBCALEN and area differ, but the XCTL event's area is turned into the DTO's fields by java_area (equivalence_cics.py), which drops bytes past the record: the comparison does not see the extra byte",
-   "tried": [
-    "first-entry-then-key-pf7-no-commarea",
-    "long-commarea-admin",
-    "long-commarea-user",
-    "usrsec-not-installed"
    ]
   },
   {

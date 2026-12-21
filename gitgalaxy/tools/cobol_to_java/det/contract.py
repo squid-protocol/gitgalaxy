@@ -14,7 +14,8 @@ module derives the part of that contract the translator and the COBOL source alr
   SORT / MERGE and their RELEASE / RETURN (an in-memory table SORT is no effect), how the program ends (STOP RUN,
   GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names RETURN-CODE. An Assembler
   source is read as written (its lowered lines do not number like the source), and none of the COBOL statements is read
-  from it (only its EXEC blocks, FILE-CONTROL and DISPLAY);
+  from it (only its EXEC blocks, FILE-CONTROL and DISPLAY); its file macros OPEN and CLOSE (one effect per DCB), GET and
+  PUT are read from it, each with the DDNAME, EODAD and SYNAD of a DCB written in the same source (schema 11);
 - ``quirks``: byte-exact behaviour the port reproduces on purpose, from a curated file, each with its COBOL line and a
   case that compares it. A quirk whose quoted line no longer matches the source is refused by name;
 - ``rulings``: the owner rulings that apply to the program, from a register;
@@ -41,7 +42,7 @@ from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -509,10 +510,125 @@ def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, An
     return [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
 
 
+_ASM_OPEN_MODES = {"INPUT", "OUTPUT", "UPDATE", "INOUT", "OUTIN", "OUTINX", "RDBACK", "EXTEND"}
+_ASM_CLOSE_OPTIONS = {"REREAD", "LEAVE", "REWIND", "FREE", "DISP", "TYPE=T"}
+_ASM_FILE_MACROS = ("OPEN", "CLOSE", "GET", "PUT")
+
+
+def _asm_statements(source: str) -> list[tuple[int, str, str, str]]:
+    """The statements of an Assembler source as written: (line, label, opcode, operands). The operands end at the first
+    blank outside quotes (the rest is a remark); a non-blank column 72 continues them from column 16 of the next line."""
+    out: list[tuple[int, str, str, str]] = []
+    lines = source.splitlines()
+    i = 0
+    while i < len(lines):
+        raw, first = lines[i], i + 1
+        i += 1
+        if raw.startswith(("*", ".*")) or not raw.strip():
+            continue
+        text = raw[:71]
+        while len(raw) > 71 and raw[71] != " " and i < len(lines):
+            raw = lines[i]
+            i += 1
+            text = text.rstrip() + raw[15:71]  # the operand goes on where the last line's text stopped
+        label = "" if text[:1] == " " else text.split()[0]
+        parts = text[len(label) :].split(None, 1)
+        if not parts:
+            continue
+        rest = parts[1] if len(parts) > 1 else ""
+        quote, end = False, len(rest)
+        for at, ch in enumerate(rest):
+            if ch == "'":
+                quote = not quote
+            elif ch == " " and not quote:
+                end = at
+                break
+        out.append((first, label, parts[0].upper(), rest[:end]))
+    return out
+
+
+def _split_top(operands: str) -> list[str]:
+    """`operands` split at the commas outside parentheses and quotes."""
+    out, depth, quote, cur = [], 0, False, ""
+    for ch in operands:
+        if ch == "'":
+            quote = not quote
+        elif ch == "(" and not quote:
+            depth += 1
+        elif ch == ")" and not quote:
+            depth -= 1
+        elif ch == "," and depth == 0 and not quote:
+            out.append(cur)
+            cur = ""
+            continue
+        cur += ch
+    return [*out, cur]
+
+
+def _asm_dcbs(statements: list[tuple[int, str, str, str]]) -> dict[str, dict[str, str]]:
+    """The DDNAME, EODAD and SYNAD of each DCB, by its label."""
+    dcbs: dict[str, dict[str, str]] = {}
+    for _, label, opcode, operands in statements:
+        if opcode == "DCB" and label:
+            keys = {}
+            for part in _split_top(operands):
+                name, _, value = part.partition("=")
+                if name.upper() in ("DDNAME", "EODAD", "SYNAD") and value:
+                    keys[name.lower()] = value.upper()
+            dcbs[label.upper()] = keys
+    return dcbs
+
+
+def _asm_file_effects(source: str) -> list[dict[str, Any]]:
+    """The OPEN, CLOSE, GET and PUT macros of an Assembler source, in source order. OPEN and CLOSE give one effect per
+    DCB (OPEN with its mode, INPUT when none is written). A macro the reader cannot split (execute form MF=, no
+    operand) is kept whole as `unparsed`."""
+    statements = _asm_statements(source)
+    dcbs = _asm_dcbs(statements)
+    out: list[dict[str, Any]] = []
+    for line, _, opcode, operands in statements:
+        if opcode not in _ASM_FILE_MACROS:
+            continue
+        kind = opcode.lower()
+        items = _split_top(operands)
+        base: dict[str, Any] = {"kind": kind, "line": line, "assembler": True}
+        if not items[0].strip() or "MF=" in operands.upper():
+            out.append({**base, "unparsed": f"{opcode} {operands}".strip()})
+            continue
+        if kind in ("get", "put"):
+            effect = {**base, "file": items[0].strip()}
+            if len(items) > 1 and items[1].strip():
+                effect["record"] = items[1].strip()
+            out.append(effect | dcbs.get(items[0].strip().upper(), {}))
+            continue
+        if operands.startswith("("):
+            items = _split_top(operands[1 : operands.rindex(")")])
+        files: list[list[str | None]] = []
+        for item in items:
+            word = item.strip().strip("()").upper()
+            if not word or word.startswith(("MODE=", "TYPE=")):
+                continue
+            if kind == "open" and word in _ASM_OPEN_MODES and files and files[-1][1] is None:
+                files[-1][1] = word
+            elif kind == "close" and word in _ASM_CLOSE_OPTIONS:
+                continue
+            else:
+                files.append([item.strip(), None])
+        for name, mode in files:
+            effect = {**base, "file": name}
+            if kind == "open":
+                effect["mode"] = mode or "INPUT"
+            out.append(effect | dcbs.get(str(name).upper(), {}))
+    return out
+
+
 def source_effects(source: str, cobol: bool = True) -> list[dict[str, Any]]:
     """Every external effect in one fixed-format COBOL source text, in source order (no COPY is expanded). `cobol`
     False for an Assembler source (no COBOL statement is read)."""
-    return _scan(*_code_text(source), cobol=cobol)
+    found = _scan(*_code_text(source), cobol=cobol)
+    if not cobol:
+        found = sorted(found + _asm_file_effects(source), key=lambda e: e["line"])
+    return found
 
 
 def expanded_effects(lines: list | tuple, program: str) -> list[dict[str, Any]]:
@@ -845,6 +961,8 @@ def _effect_line(e: dict[str, Any]) -> str:
         return f"- {where}: CANCEL {target} (its next CALL starts it in its initial state)"
     if e["kind"] == "clock":
         return f"- {where}: reads the run's clock (`FUNCTION {e['function']}`)"
+    if e.get("assembler"):
+        return f"- {where}: {_asm_file_text(e)}"
     if e["kind"] in ("open", "close"):
         mode = f" {e['mode']}" if e.get("mode") else ""
         return f"- {where}: {e['kind'].upper()}{mode} `{e['file']}`"
@@ -865,6 +983,17 @@ def _effect_line(e: dict[str, Any]) -> str:
         status = f", FILE STATUS {', '.join(f'`{n}`' for n in e['file_status'])}" if e.get("file_status") else ""
         return f"- {where}: file `{e['select']}` assigned to `{e['assign']}`, {e['organization']}{status}"
     return f"- {where}: SYSOUT `DISPLAY {e['operand']}`"
+
+
+def _asm_file_text(e: dict[str, Any]) -> str:
+    verb = e["kind"].upper()
+    if "unparsed" in e:
+        return f"Assembler {verb} (unparsed, keep as is): `{e['unparsed']}`"
+    out = f"Assembler {verb} `{e['file']}`"
+    out += f" {e['mode']}" if e.get("mode") else ""
+    out += f" record `{e['record']}`" if e.get("record") else ""
+    exits = [f"{k.upper()} `{e[k]}`" for k in ("ddname", "eodad", "synad") if k in e]
+    return out + (f" (DCB: {', '.join(exits)})" if exits else "")
 
 
 def _io_text(e: dict[str, Any]) -> str:

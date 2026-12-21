@@ -51,6 +51,55 @@ def test_gap_verdicts_are_triaged_not_accounted():
     assert not problems and "killed now" in warnings[0]
 
 
+def test_gaps_is_exactly_the_complement_of_accounted():
+    """Both lists come from VERDICTS, so a new verdict must join one of them and neither can drift (#11662)."""
+    assert set(dm.GAPS) == set(dm.VERDICTS) - set(dm.ACCOUNTED)
+    assert set(dm.GAPS) == {"harness-gap", "case-gap"}
+
+
+def test_an_orphaned_gap_entry_keeps_the_case_out_of_l5():
+    """#11662 (owner, 2026-12-21): a ledger keeps a gap entry after its mutant leaves the sample, and `account`
+    walks only the entry's `survived`, so nothing read it and the case reached L5 with the gap still open."""
+    accounted = [claim(S1), claim(S2, "unreachable")]
+    assert dm.summary(CASE, entry(), {CASE: accounted})["l5"] is True
+    # the same ledger, plus a gap entry whose mutant this run neither carries nor killed
+    gone = {**claim(S1, "case-gap"), "id": "zzzz000009"}
+    s = dm.summary(CASE, entry(), {CASE: [*accounted, gone]})
+    assert s["orphaned_gaps"] == ["zzzz000009"]
+    assert s["l5"] is False
+    assert s["unaccounted"] == 0  # it is not an unaccounted survivor: the old check could not see it at all
+
+
+def test_a_gap_entry_the_run_killed_is_not_orphaned():
+    """The kill is the evidence the gap closed: stale bookkeeping to delete, not a reason to hold the program."""
+    accounted = [claim(S1), claim(S2, "unreachable")]
+    closed = {**claim(S1, "harness-gap"), "id": "k2"}  # k2 is in the entry's `killed`
+    s = dm.summary(CASE, entry(), {CASE: [*accounted, closed]})
+    assert s["orphaned_gaps"] == [] and s["l5"] is True
+
+
+def test_a_live_gap_survivor_is_unaccounted_not_orphaned():
+    s = dm.summary(CASE, entry(), {CASE: [claim(S1), claim(S2, "harness-gap")]})
+    assert s["orphaned_gaps"] == [] and (s["unaccounted"], s["l5"]) == (1, False)
+
+
+def test_only_gap_verdicts_orphan_an_accounted_one_that_left_the_sample_does_not():
+    accounted = [claim(S1), claim(S2, "unreachable")]
+    stale_equiv = {**claim(S1, "equivalent"), "id": "zzzz000009"}
+    s = dm.summary(CASE, entry(), {CASE: [*accounted, stale_equiv]})
+    assert s["orphaned_gaps"] == [] and s["l5"] is True
+
+
+def test_l5_lost_names_an_orphaned_gap_separately_from_an_unaccounted_survivor():
+    was = [claim(S1), claim(S2, "unreachable")]
+    now = [*was, {**claim(S1, "case-gap"), "id": "zzzz000009"}]
+    lost = dm.l5_lost(CASE, entry(), now, entry(), was)
+    assert len(lost) == 1
+    assert "no run still measures" in lost[0] and "zzzz000009" in lost[0]
+    assert "survivor_attack.py auto-state" not in lost[0]  # that is the other cause's fix
+    assert "l5_gap_report.py" in lost[0]
+
+
 UND = {"item": "COMM-X PIC 9(4)", "input": "spaces-in-comm-x"}
 
 

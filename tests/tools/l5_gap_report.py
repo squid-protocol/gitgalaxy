@@ -17,7 +17,12 @@ bucketing every gap entry by where its mutant now is:
                (det_mutation: "a `case-gap` / `harness-gap` entry is the gap closed: its entry is simply removed")
     stillborn  now in the entry's `stillborn`: javac refused the mutant, so no run can judge it
     gone       in none of them: the mutant is not in the current sample at all. Whether the weakness it named
-               still exists in today's port is unrecorded -- this is the bucket the ladder is blind to.
+               still exists in today's port is unrecorded.
+
+`stillborn` + `gone` are **orphaned** (`det_mutation.orphaned`): since the owner's 2026-12-21 ruling on #11662 they
+keep their program at L4 until the entry is deleted (the gap really closed) or re-triaged against today's port. A
+`killed` entry is not orphaned -- the kill is the evidence the gap closed -- but it is still a line to delete, and
+this report is what lists them.
 
     python tests/tools/l5_gap_report.py                  # every case holding gap entries, worst first
     python tests/tools/l5_gap_report.py --l5-only        # only the cases that are L5 *and* hold gap entries
@@ -29,8 +34,10 @@ Not the same view as tests/tools/harness_gap_rollup.py (#11415 / #11664), which 
 *cause* to make a harness backlog. This one is keyed to the ladder, counts `case-gap` too, and is about whether a
 recorded gap is still being measured at all.
 
-L6 is a *proposal* (#11662), not a rung: this report names the cases a rung like it would catch and says which of
-them are only stale bookkeeping, so the ruling can be made on the numbers. It asserts no level of its own.
+There is no L6. It was proposed in #11662 and **declined** (owner, 2026-12-21): 90% of cases would have had it on
+day one, and it restated what L5 already claims instead of raising the bar. The hole it was aimed at is closed
+inside L5 instead, by the orphaned-entry condition above. This report asserts no level of its own; it reads the
+`l5` / `current` that `det_mutation.measured` computes.
 
 Read-only: it reads the two committed ledger directories and writes nothing.
 """
@@ -47,10 +54,13 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SURVIVORS = REPO_ROOT / "tests" / "equivalence" / "det_mutation_survivors"
 ENTRIES = REPO_ROOT / "tests" / "equivalence" / "det_mutation"
-GAP_VERDICTS = ("harness-gap", "case-gap")
+GAP_VERDICTS = ("harness-gap", "case-gap")  # pinned to det_mutation.GAPS by the tests
 BUCKETS = ("live", "killed", "stillborn", "gone")
-# The buckets whose gap entries are not being measured by any current run: a case can be L5 while holding them.
-UNMEASURED = ("killed", "stillborn", "gone")
+# What `det_mutation.orphaned` counts (owner, 2026-12-21, #11662): no run still measures these, so they keep the
+# program at L4 until deleted or re-triaged. `killed` is excluded -- the kill is evidence the gap really closed.
+ORPHANED_BUCKETS = ("stillborn", "gone")
+# A gap entry whose mutant the run killed: the gap closed, the entry is bookkeeping nobody deleted. Holds nothing.
+CLOSED_BUCKETS = ("killed",)
 
 
 def _ids(entry: dict[str, Any], key: str) -> set[str]:
@@ -127,7 +137,8 @@ def collect(
                 "harness_gap": sum(s.get("verdict") == "harness-gap" for s in gaps),
                 "case_gap": sum(s.get("verdict") == "case-gap" for s in gaps),
                 **counts,
-                "unmeasured": sum(counts[b] for b in UNMEASURED),
+                "orphaned": sum(counts[b] for b in ORPHANED_BUCKETS),  # keeps the program at L4 (#11662)
+                "stale_closed": sum(counts[b] for b in CLOSED_BUCKETS),  # delete the entry; holds nothing
                 "ids": ids,
             }
         )
@@ -136,24 +147,28 @@ def collect(
 
 
 def render_table(rows: list[dict[str, Any]]) -> str:
-    at_l5 = [r for r in rows if r["at_l5"]]
+    orph = [r for r in rows if r["orphaned"]]
+    tidy = [r for r in rows if r["stale_closed"]]
     lines = [
-        f"{sum(r['gaps'] for r in rows)} open `harness-gap` / `case-gap` ledger entries in {len(rows)} cases; "
-        f"{len(at_l5)} of those cases are at L5 anyway, holding {sum(r['gaps'] for r in at_l5)} of the entries.",
+        f"{sum(r['gaps'] for r in rows)} open `harness-gap` / `case-gap` ledger entries in {len(rows)} cases. "
+        f"{sum(r['orphaned'] for r in orph)} in {len(orph)} cases are orphaned (no run measures them: they keep "
+        f"their program at L4, #11662); {sum(r['stale_closed'] for r in tidy)} in {len(tidy)} cases are closed "
+        "gaps nobody deleted (they hold nothing).",
         "",
-        "| case | L5 | gaps | harness / case | live | killed | stillborn | gone |",
-        "|---|:-:|---:|---|---:|---:|---:|---:|",
+        "| case | L5 | gaps | harness / case | live | orphaned | closed, undeleted |",
+        "|---|:-:|---:|---|---:|---:|---:|",
     ]
     lines += [
         f"| `{r['case']}` | {'yes' if r['at_l5'] else 'no'} | {r['gaps']} | "
-        f"{r['harness_gap']} / {r['case_gap']} | {r['live']} | {r['killed']} | {r['stillborn']} | {r['gone']} |"
+        f"{r['harness_gap']} / {r['case_gap']} | {r['live']} | {r['orphaned']} | {r['stale_closed']} |"
         for r in rows
     ]
     lines += [
         "",
-        "`live` entries already hold their case below L5. On a case that is at L5, every gap entry is "
-        "`killed` (closed for real: delete the stale entry), `stillborn` (unjudgeable), or `gone` (the mutant "
-        "left the sample and nothing re-checked the weakness).",
+        "`live` entries are unaccounted survivors and have always held their case below L5. `orphaned` "
+        "(`stillborn` + `gone`) is the #11662 condition: the current sample neither carries the mutant nor killed "
+        "it, so delete the entry or re-triage it against today's port. `closed, undeleted` is bookkeeping: the run "
+        "killed the mutant, so the gap really closed.",
     ]
     return "\n".join(lines)
 

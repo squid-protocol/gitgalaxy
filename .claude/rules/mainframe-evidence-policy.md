@@ -134,3 +134,23 @@ PUT path can LINK HCP1BU01, whose source COPYs a member the health estate does n
   each borrowed member is recorded (source repo, commit, path, licence, case) in `estate_health_apis.md` and the register.
   Borrowed members do not become ladder programs. Ask before cloning a new repo to find a callee. HCPRESTW's chain is not
   borrowed yet: two of GenApp's programs have holes until the forge sees them (`estate_health_apis.md`, "Not here").
+
+### 12. L5 and gap entries nothing still measures (owner, 2026-12-21, #11662)
+A `harness-gap` / `case-gap` entry in `det_mutation_survivors/<case>.json` is **open work by its own text**, never
+accounted (`det_mutation.ACCOUNTED` is `equivalent`, `unreachable`, `undefined-by-ibm`; `det_mutation.GAPS` is the other
+two). A live survivor holding one is unaccounted and keeps its program at L4 -- that part always worked.
+* **The hole (measured 2026-12-21):** a ledger is a superset of its entry's survivors and nothing drops an entry when
+  its mutant leaves the sample, while `account` walks only the entry's `survived`. So a gap entry whose mutant the run
+  no longer carries was read by nothing, and five cases sat at L5 holding 78 such entries -- the port moved, the
+  mutation site changed id, and a named weakness went quiet instead of being closed.
+* **Ruling: no L6 rung.** An L6 of "L5 plus every gap closed" was proposed and **declined**: 147 of 164 cases would
+  have had it free on day one, it restates what L5 already claims rather than raising the bar, and a third of the
+  entries it would flag are closed gaps nobody deleted. A rung needs a distinct, independently-earned condition --
+  the same test the issue itself applied against L7-L10.
+* **Instead, L5 notices.** A gap entry is **orphaned** when the current entry neither carries its mutant as a survivor
+  nor killed it (`det_mutation.orphaned`). Any orphaned entry keeps the program at **L4** until it is deleted (the gap
+  really is closed) or re-triaged against today's port. This is the staleness family of #5862, not a new level.
+* A gap entry whose mutant the entry **killed** is not orphaned: the kill is the evidence the gap closed. It is stale
+  bookkeeping to delete (`det_mutation.refuted`'s note already says so) and does not hold the program down.
+* `tests/tools/l5_gap_report.py` lists both kinds per case (`--l5-only`, `--ids CASE`); `det_mutation.l5_lost` names an
+  orphaned-gap loss separately from an unaccounted-survivor one.

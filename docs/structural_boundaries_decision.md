@@ -59,7 +59,20 @@ Whichever is ruled, the next PR is: the oracle (or the retirement), the cell on 
 (`tests/tools/test_family_declaration_coverage_11125.py` pins it); both contracts are `stated`. This decision is the one
 open item of #11122.
 
-Measured on the pinned crucible (`tests/family_validity_baseline.json`, 2026-12-19):
-- `class_start` C is 0.978 precision (the `struct X` type-use miscount is fixed); C# is 0.909 and Kotlin 0.883.
-- `func_start` over-counts in TypeScript (0.743), C# (0.728) and Kotlin (0.764), tied to the unsettled reading of a
-  bodiless signature. JavaScript (0.877) and Rust (0.896) read `ok`.
+Measured on the pinned crucible (`tests/family_validity_baseline.json`, refreshed from main 2026-12-21, #11125):
+- `class_start`: every top-volume language reads 0.92 to 1.0 precision and 0.99 to 1.0 recall (C 0.978, Rust 0.921, the
+  rest 1.0); the C# and Kotlin gaps recorded earlier are closed. Rust's surplus is declarations in macro token trees
+  (rule unchanged).
+- `func_start`, top-volume languages (precision / recall): Python 1.0 / 1.0, PHP 0.999 / 1.0, JavaScript 0.996 / 1.0,
+  C 0.993 / 0.957, C++ 0.991 / 0.998, C# 0.976 / 0.984, Go 0.97 / 1.0, Java 0.959 / 1.0, Rust 0.896 / 1.0,
+  Kotlin 0.764 / 1.0 (`over-counts`), TypeScript 0.743 / 1.0 (`over-counts`).
+- Other languages with the same surplus shape, all waiting on the bodiless-signature reading (owner ruling, open in
+  `docs/family_oracle_readings.md`): Dart 0.837, Haskell 0.819, Nim 0.82, Objective-C 0.901, Solidity 0.924, Elixir 0.955.
+  Recall is 1.0 in each, so the surplus is signatures with no body, not missed functions.
+
+## Rulings needed from the owner
+1. `structural_boundaries`: A (keep, narrowed), B (compute from leaves, recommended) or C (retire). B needs a `return`
+   leaf and an `import` leaf first, then a golden re-bless and a retrain.
+2. Does a bodiless signature (abstract or interface method, trait method, overload or declaration-file signature,
+   extern prototype) count as a `func_start`? Counting it would raise the oracle in 10 languages; not counting it
+   narrows the engine rules there. Either way the cells move, so neither is a change to make unasked.

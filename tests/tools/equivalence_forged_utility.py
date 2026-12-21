@@ -34,6 +34,16 @@ class NotDerivable(ValueError):
     """The case has a shape this derivation does not cover."""
 
 
+NOT_DERIVABLE = 3  # the exit code that says so
+
+
+def corpus_of(case: dict[str, Any]) -> Path:
+    """The case's corpus root; a case that names its corpus through a step case is not a utility-only job."""
+    if not case.get("corpus"):
+        raise NotDerivable("the case runs a program step")
+    return Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", REPO / ".mainframe_corpora")) / str(case["corpus"])
+
+
 def jcl_facts(text: str) -> tuple[list[str], dict[str, str]]:
     """(EXEC step names in order, {DD: DSN}) of a JCL member. A DD naming two data sets, or a PROC call, is refused."""
     steps: list[str] = []
@@ -106,16 +116,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", type=Path, help="write rows, datasets and jobs here")
     a = ap.parse_args(argv)
     case = json.loads((REPO / "tests/equivalence/jobs" / f"{a.name}.json").read_text(encoding="utf-8"))
-    root = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", REPO / ".mainframe_corpora"))
-    corpus = a.corpus or root / case["corpus"]
+    try:
+        corpus = a.corpus or corpus_of(case)
+        derive(case, corpus)  # before the chain: a case this does not cover costs nothing
+    except (NotDerivable, job_harness.Unsupported) as e:
+        print(f"{a.name}: not derivable: {e}")
+        return NOT_DERIVABLE
     report_path = a.keep / "report.json"
     if not report_path.is_file():
         spring.run_chain(a.name, a.keep)
-    try:
-        res = run(case, json.loads(report_path.read_text(encoding="utf-8")), corpus)
-    except (NotDerivable, job_harness.Unsupported) as e:
-        print(f"{a.name}: not derivable: {e}")
-        return 3
+    res = run(case, json.loads(report_path.read_text(encoding="utf-8")), corpus)
     if res is None:
         print("no Spring Batch jars or JDK: nothing was run", file=sys.stderr)
         return 2

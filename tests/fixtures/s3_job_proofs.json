@@ -1,28 +1,37 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "d937fcd83",
+  "commit": "0832f380e",
   "runs": [
+    "carddemo-job-acctfile (derived)",
     "carddemo-job-creastmt-forged",
+    "carddemo-job-custfile (derived)",
+    "carddemo-job-discgrp (derived)",
     "carddemo-job-posttran-intcalc-forged",
+    "carddemo-job-tcatbalf (derived)",
+    "carddemo-job-trancatg (derived)",
+    "carddemo-job-trantype (derived)",
     "carddemo-nightly",
     "carddemo-nightly.forged"
   ],
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
+        "ACCTFILE",
         "COMBTRAN",
+        "CUSTFILE",
+        "DISCGRP",
         "INTCALC",
         "POSTTRAN",
-        "TRANBKP"
+        "TCATBALF",
+        "TRANBKP",
+        "TRANCATG",
+        "TRANTYPE"
       ],
       "not_proven": {
-        "ACCTFILE": "no forged run of the job",
         "CARDFILE": "no forged run of the job",
         "CBPAUP0J": "no forged run of the job",
         "CREASTMT": "not run equal through the generated job: DELDEF01, STEP020, STEP030, STEP040",
-        "CUSTFILE": "no forged run of the job",
         "DEFGDGD": "no forged run of the job",
-        "DISCGRP": "no forged run of the job",
         "DUSRSECJ": "no forged run of the job",
         "ESDSRRDS": "no forged run of the job",
         "INTRDRJ1": "no forged run of the job",
@@ -35,11 +44,8 @@
         "READXREF": "no forged run of the job",
         "REPRTEST": "no forged run of the job",
         "SORTTEST": "no forged run of the job",
-        "TCATBALF": "no forged run of the job",
-        "TRANCATG": "no forged run of the job",
         "TRANFILE": "no forged run of the job",
         "TRANREPT": "no forged run of the job",
-        "TRANTYPE": "no forged run of the job",
         "UNLDGSAM": "no forged run of the job",
         "UNLDPADB": "no forged run of the job",
         "XREFFILE": "no forged run of the job"

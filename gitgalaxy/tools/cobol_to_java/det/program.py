@@ -36,6 +36,7 @@ from gitgalaxy.tools.cobol_to_java.det.batch_files import (  # noqa: F401 -- re-
     _alternate_keys,
     _keys_outside_record,
     _record_io,
+    _storage_name,
     fd_entries,
     file_control,
     file_handles,
@@ -2514,10 +2515,6 @@ def variant_code(
                         "            return;", "        }", f"        {flush}();", f"        {objects[k]}.decode();",
                         f"        {now} = {objects[k]};", "    }", ""]  # fmt: skip
     return decls, methods, inits, forms
-
-
-def _storage_name(rec: L.Item) -> str:
-    return "s_" + G.jname(rec.storage_alias or rec.name)
 
 
 def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,

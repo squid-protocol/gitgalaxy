@@ -17,6 +17,10 @@ from gitgalaxy.tools.cobol_to_java.det.source import Line
 
 
 # ---- FILE-CONTROL ----------------------------------------------------------------------------------------------
+def _storage_name(rec: Any) -> str:
+    return "s_" + G.jname(rec.storage_alias or rec.name)
+
+
 def file_control(lines: list[Line]) -> list[dict]:
     text = " ".join(ln.text for ln in lines)
     m = re.search(r"\bFILE-CONTROL\s*\.(.*?)(?:\bI-O-CONTROL\b|\bDATA\s+DIVISION\b)", text, re.I | re.S)
@@ -151,8 +155,6 @@ def file_handles(
     """Each FILE-CONTROL file of the program as a `G.FileDef` in `prog.files`, with its DetFiles handle or the reason
     it has none (`fd.why`). Returns (field declarations, constructor inits, repositories the constructor takes);
     appends to `inferred` the bindings read from the estate."""
-    from gitgalaxy.tools.cobol_to_java.det.program import _storage_name  # (the host: late-bound)
-
     file_decls, file_inits, ctor_repos = [], [], []
     fds = fd_entries(lines)
     for fc in file_control(lines):

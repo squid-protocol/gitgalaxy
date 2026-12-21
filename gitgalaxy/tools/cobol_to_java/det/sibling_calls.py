@@ -11,10 +11,11 @@ take a handler-shaped sibling as an LE condition handler (register L8, ASSUMED).
 from __future__ import annotations
 
 import contextlib
+import importlib
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from gitgalaxy.tools.cobol_to_java.det import bll as B
 from gitgalaxy.tools.cobol_to_java.det import dyncall
@@ -23,10 +24,6 @@ from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.source import program_unit
-
-if TYPE_CHECKING:
-    from gitgalaxy.tools.cobol_to_java.det.program import Result
-
 
 _SIBLING_CHAIN: list[str] = []  # the sibling units being translated, outermost first (a CALL cycle is refused)
 
@@ -46,7 +43,7 @@ class _Contract:
     number and a text item alike; #11114: a BY VALUE item's are copied in and never back), its size, whether its body names it (an OMITTED item that is named
     is undefined behaviour on IBM), and whether it returns its RETURNING item (a number) as the entry's result."""
 
-    res: Result
+    res: Any  # a program.Result (not imported: program imports this module)
     sizes: list[int]
     named: list[bool]
     returns: bool
@@ -177,7 +174,11 @@ def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: lis
     #11114: BY VALUE, the items of _by_value_item; a unit that CALLs back into the chain, or one that is itself a CICS program is left refused.
     RETURNING takes a whole-number item of at most 9 digits (the entry's int result is that item, not RETURN-CODE)."""
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
-    from gitgalaxy.tools.cobol_to_java.det.program import COMP5_AUTO, translate  # (the host: late-bound)
+
+    host = importlib.import_module(
+        "gitgalaxy.tools.cobol_to_java.det.program"
+    )  # late-bound: a patched `translate` is reached
+    COMP5_AUTO, translate = host.COMP5_AUTO, host.translate
 
     lines = program_unit(source_lines, sib)
     text = " ".join(ln.text for ln in lines)
@@ -382,7 +383,7 @@ def wire_callees(
     own_name: str,
     siblings: set[str],
     layouts: Any,
-) -> tuple[list, list[str], list[Result], set[str], list]:
+) -> tuple[list, list[str], list[Any], set[str], list]:
     """The services this program CALLs, set on `gen` (callees, their types, sizes and modes; the LE handler entries):
     the stub's providers, an estate service for a CALL the stub does not wire, and each sibling of this source,
     translated here. Returns (providers, inferred notes, the siblings' Results, the siblings wired, the CALLs)."""
@@ -420,7 +421,7 @@ def wire_callees(
                 providers.append((f"ObjectProvider<{cls}Service>", field))
                 inferred.append(f"CALL {prog_name} -> {cls}Service.handleCall: the estate's service for it")
     # #5106: a CALLed program of this same source: its own service, translated here from a stub the forge never made
-    siblings_out: list[Result] = []
+    siblings_out: list[Any] = []
     sib_done: set[str] = set()
     # #11114: SET p TO ENTRY 'NAME' takes a handler-shaped sibling as an LE condition handler (register L8, ASSUMED)
     entries = {s.data["target"] for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"}

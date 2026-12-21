@@ -2869,7 +2869,12 @@ def measure(lang: str, verbose: bool = False) -> dict:
                         if (
                             # #11125: a zig `extern fn name(...) T;` has no body (a prototype), so
                             # func_start no longer counts it; tree-sitter reads it as function_declaration.
-                            (lang in ("perl", "zig") and node.child_by_field_name("body") is None)
+                            (lang == "perl" and node.child_by_field_name("body") is None)
+                            or (
+                                lang == "zig"
+                                and node.child_by_field_name("body") is None
+                                and not any(c.type == "block" for c in node.children)
+                            )
                             or (lang in ("haskell", "erlang") and is_continuation_clause)
                             # #2463: inside a tree-sitter-cpp ERROR span (a `_FORCE_INLINE_`-style
                             # macro before a member desyncs the parse) tree-sitter's names are

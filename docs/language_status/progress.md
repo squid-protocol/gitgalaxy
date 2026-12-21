@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `a4ec5b086` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `6540015af` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -51,17 +51,17 @@ Rated per JCL job (a second axis beside L0-L5). **S1 and up are counted over the
 that runs business work or loads data. Build / setup jobs (compile, link, bind, CSD, allocation) and the jobs
 the classification rule cannot read (unclassified) are shown in their own columns, never in the S bar
 (`tests/tools/job_class.py`, #10208). **The rungs are cumulative** like L0-L5: a job is at S2 only if it is also
-wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1); S3 and S4 are not measured yet (#8888).
+wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1, S3 needs S2); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run through the generated job); S4 is not measured yet (#8888).
 
 | Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 7 | 46/55 no hole, 55/55 flow | 31 | not measured | not measured |
-| `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
-| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 2 | 2/46 no hole, 41/46 flow | 0 | not measured | not measured |
-| `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 2 | 3/29 no hole, 29/29 flow | 0 | not measured | not measured |
-| `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | not measured | not measured |
-| `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 2 | 3/8 no hole, 8/8 flow | 0 | not measured | not measured |
-| `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | not measured | not measured |
+| `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 7 | 46/55 no hole, 55/55 flow | 27 | 4 | not measured |
+| `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | 0 | not measured |
+| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 2 | 2/46 no hole, 41/46 flow | 0 | 0 | not measured |
+| `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 2 | 3/29 no hole, 29/29 flow | 0 | 0 | not measured |
+| `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | not measured |
+| `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 2 | 3/8 no hole, 8/8 flow | 0 | 0 | not measured |
+| `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | not measured |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497); `aws-mainframe-modernization-carddemo` FTPJCLS (`FTP`: no oracle runs its remote server, #10493); `aws-mainframe-modernization-carddemo` TXT2PDF1 (`TXT2PDF`: no oracle runs its remote server, #11320).
 
@@ -170,18 +170,8 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-21T21:18:18Z.
-
-- `scope:core`: 23 open, 294 closed.
-- Milestone 28: 5 open, 51 closed.
-- Last 7 days: 24 opened, 13 closed, net -11 closed.
-- ETA (open / net closure rate): **not converging**.
+not measured: no issues cache and no GITHUB_TOKEN.
 
 ## 5. Gap Atlas
 
-Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
-
-- `scope:frontier`: 12 found in the last 7 days, 248 in total (79 open, 169 closed).
-- Milestone 30 (Gap Atlas): 39 issues.
-- `scope:sweep`: 13 open, 132 closed.
-- `scope:infra`: 42 open, 582 closed.
+not measured: no issues cache and no GITHUB_TOKEN.

@@ -1,5 +1,5 @@
 {
- "commit": "0e70d22b3",
+ "commit": "71e5bcdb5",
  "components": {
   "capabilities": {
    "groups": [
@@ -942,7 +942,7 @@
      "closed": 14,
      "closed_caught": 1352,
      "closed_survived": 1489,
-     "equivalent": 8465,
+     "equivalent": 9723,
      "l5": 14,
      "measured": 69,
      "mutants": 32967,
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-21T18:08:02Z",
+  "as_of": "2026-12-21T18:59:58Z",
   "core": {
    "closed": 293,
    "open": 24,
@@ -1676,11 +1676,11 @@
    },
    {
     "estate": "dbb-mortgage-application",
-    "issue": null,
-    "kind": "open",
+    "issue": "#11679",
+    "kind": "owner_held",
     "level": "L1",
     "program": "epscsmrd",
-    "why": "an equivalence case that runs it"
+    "why": "no oracle: its XML PARSE sibling needs z/OS calibration"
    },
    {
     "estate": "example-health-apis",

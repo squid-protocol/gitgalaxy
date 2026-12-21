@@ -125,9 +125,12 @@ def live_methods(text: str) -> set[str]:
     return live
 
 
-def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
-    """What the port's text alone settles about a mutant, or None. `result` is one of `dm.ATTACK_SETTLED`."""
+def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dict[str, str] | None:
+    """What the port's text alone settles about a mutant, or None. `result` is one of `dm.ATTACK_SETTLED`. `kind` is the
+    case's kind (case.json): a few facts hold only for one kind of entry point (#11612)."""
     spans = methods(text)
+    if kind == "cics" and (rc := return_code_unread(text, spans, mutant)):
+        return rc
     owner = enclosing(spans, int(mutant["line"]))
     if owner and owner not in live_methods(text):
         return {"result": "no-entry-path", "fact": f"{owner}() is reached from no entry point of the program"}
@@ -1458,6 +1461,82 @@ def _calen_chain_closed(lines: list[str]) -> bool:
         return False
     inside = set(range(first, last))
     return all(i in inside or _CA_DECL.match(ln) for i, ln in enumerate(lines) if _word("ca", ln))
+
+
+_RC_DECL = re.compile(
+    r"^(\s*private final Field (f\d+_GG_RETURN_CODE) = Field\.binary\(s_GG_RETURN_CODE, )(\d+), (\d+), (\d+), (true|false), (true|false)\);\s*$"
+)
+_RC_COPY = re.compile(
+    r"^\s*System\.arraycopy\(IMAGE_s_GG_RETURN_CODE, (\d+), s_GG_RETURN_CODE\.bytes, (\d+), (.+)\);\s*$"
+)
+_RC_IMAGE = re.compile(
+    r'IMAGE_s_GG_RETURN_CODE = Base64\.getDecoder\(\)\.decode\(String\.join\("",\s*((?:"[^"]*",?\s*)+)\)\);'
+)
+
+
+def return_code_unread(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """CICS case only: the generated RETURN-CODE shadow `GG_RETURN_CODE` (its `Field.binary` declaration, or the
+    `System.arraycopy` of its image in `initialState`) is read only in `runProgram` / `runBatch`, and no other method
+    calls either, so a CICS task (`runTask`) never sees a change to it. `Field.binary` only stores its arguments (it
+    never checks them against the storage), so any declaration edit is unseen; an `arraycopy` edit must stay inside the
+    image's decoded size, or it would throw in initialState instead."""
+    import base64  # noqa: PLC0415
+
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    decl, copy = _RC_DECL.match(before), _RC_COPY.match(before) if not _RC_DECL.match(before) else None
+    if not decl and not (copy and re.match(r"IMAGE_s_GG_RETURN_CODE\.length$", copy.group(3).strip())):
+        return None
+    img = _RC_IMAGE.search(text)
+    if not img:
+        return None
+    size = len(base64.b64decode("".join(re.findall(r'"([^"]*)"', img.group(1)))))
+    if size < 1:
+        return None
+    if decl:
+        new = _RC_DECL.match(after)
+        if not new or new.group(1) != decl.group(1):
+            return None
+        name = decl.group(2)
+    else:
+        name = None
+        if after.strip().startswith("/*"):
+            pass
+        else:
+            new = _RC_COPY.match(after)
+            if not new:
+                return None
+            src, dst, count = int(new.group(1)), int(new.group(2)), new.group(3).strip()
+            n = size if count == "IMAGE_s_GG_RETURN_CODE.length" else int(count) if count.isdigit() else -1
+            if n < 0 or src + n > size or dst + n > size:
+                return None
+    # every other mention of the storage or the field sits in runProgram / runBatch (declaration, image and copy aside)
+    allowed = {"runProgram", "runBatch"}
+    lines = text.splitlines()
+    for i, ln in enumerate(lines, 1):
+        if not re.search(r"GG_RETURN_CODE", ln):
+            continue
+        if _RC_DECL.match(ln) or "IMAGE_s_GG_RETURN_CODE = " in ln or "Storage s_GG_RETURN_CODE = new Storage(" in ln:
+            continue
+        if _RC_COPY.match(ln) or ln.strip() == "s_GG_RETURN_CODE.unalias();" or re.fullmatch(r'\s*"[^"]*"\)\);', ln):
+            continue
+        if enclosing(spans, i) not in allowed:
+            return None
+    if "\n".join(lines).count("IMAGE_s_GG_RETURN_CODE") < 1:
+        return None
+    for m, ss in spans.items():
+        body = "\n".join("\n".join(lines[a - 1 : b]) for a, b in ss)
+        if m not in allowed and re.search(r"\b(?:runProgram|runBatch)\(", body):
+            return None
+    if re.search(
+        r"\b(?:runProgram|runBatch)\(", "\n".join(l for i, l in enumerate(lines, 1) if enclosing(spans, i) is None)
+    ):
+        return None
+    return {
+        "result": "return-code-unread",
+        "fact": f"GG_RETURN_CODE{f' ({name})' if name else ''} is read only in runProgram / runBatch, which a CICS task never enters",
+    }
 
 
 def eib_calen_unread(
@@ -2865,11 +2944,12 @@ def unread_fact(mutant: dict[str, Any], unread: set[tuple[str, str]]) -> dict[st
 def cmd_facts(case: str, work: Path) -> int:
     port = det_port(case, work)
     entry = dm.load().get(case) or {}
+    kind = json.loads((dm.CASES / case / "case.json").read_text(encoding="utf-8")).get("kind")
     settled: dict[str, dict[str, Any]] = {}
     texts: dict[str, str] = {}
     for s in entry.get("survived", []):
         text = texts.setdefault(s["file"], (port / s["file"]).read_text(encoding="utf-8"))
-        fact = port_fact(text, s)
+        fact = port_fact(text, s, kind)
         if fact:
             settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
     fields = [s for s in entry.get("survived", []) if field_of(s.get("before") or "")]
@@ -2937,7 +3017,7 @@ def cmd_packet(case: str, mid: str, work: Path) -> int:
     print(f"# Attack {mid}: {case} ({spec.get('program')}), {m.op} at {m.file}:{m.line}\n")
     print(f"Before: `{m.before.strip()}`\nAfter:  `{m.after.strip()}`\n")
     print(f"In method: {enclosing(methods(text), m.line) or '(class level)'}")
-    fact = port_fact(text, {"line": m.line, "before": m.before, "after": m.after})
+    fact = port_fact(text, {"line": m.line, "before": m.before, "after": m.after}, spec.get("kind"))
     print(f"The port settles it: {fact or 'no: it needs an attack'}")
     for e in earlier_verdicts(case, m.before):
         print(f"An earlier run's verdict on the same item ({e['id']}, no longer a survivor of the run): "

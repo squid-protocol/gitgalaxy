@@ -2416,12 +2416,15 @@ def test_facts_counts_already_stated_apart_from_new(tmp_path, monkeypatch, capsy
     port = tmp_path / "det" / "c1" / "port"
     port.mkdir(parents=True)
     (port / "A.java").write_text("x\n", encoding="utf-8")
+    (tmp_path / "c1").mkdir()
+    (tmp_path / "c1" / "case.json").write_text('{"kind": "cics"}', encoding="utf-8")
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
     monkeypatch.setattr(sa, "det_port", lambda c, w: port)
     monkeypatch.setattr(
         sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1", "file": "A.java"}, {"id": "m2", "file": "A.java"}]}}
     )
     monkeypatch.setattr(sa.dm, "stated", lambda c: {"m1": {}})
-    monkeypatch.setattr(sa, "port_fact", lambda t, s: {"result": "inert-image", "fact": "f"})
+    monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: {"result": "inert-image", "fact": "f"})
     assert sa.cmd_facts("c1", tmp_path) == 0
     assert "settle 2 of 2 survivors (1 not yet stated, 1 already stated;" in capsys.readouterr().out
 
@@ -2430,9 +2433,12 @@ def test_facts_blames_the_solver_only_when_it_was_asked(tmp_path, monkeypatch, c
     port = tmp_path / "det" / "c1" / "port"
     port.mkdir(parents=True)
     (port / "A.java").write_text("x\n", encoding="utf-8")
+    (tmp_path / "c1").mkdir()
+    (tmp_path / "c1" / "case.json").write_text('{"kind": "cics"}', encoding="utf-8")
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
     monkeypatch.setattr(sa, "det_port", lambda c, w: port)
     monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1", "file": "A.java"}]}})
-    monkeypatch.setattr(sa, "port_fact", lambda t, s: None)
+    monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: None)
     monkeypatch.setattr(sa, "solver_paragraphs", lambda c, w: None)
     monkeypatch.setattr(sa.dm, "stated", lambda c: {})
     sa.cmd_facts("c1", tmp_path)
@@ -2479,3 +2485,88 @@ def test_a_raw_field_gives_a_numeric_display_item_non_digit_data():
     assert rec is None and "both set and raw" in bad
     rec, bad = st.build_record(case, inputs, {**base, "raw": {"NOPE": "1"}})
     assert rec is None and "no field" in bad
+
+
+# ---- GG_RETURN_CODE by case kind (#11612) ----
+_RC_DECL_LINE = "    private final Field f70_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);"
+_RC_COPY_LINE = (
+    "        System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);"
+)
+_RC_TXT = f"""public class P {{
+    private static final byte[] IMAGE_s_GG_RETURN_CODE = Base64.getDecoder().decode(String.join("",
+            "AAE="));
+    private final Storage s_GG_RETURN_CODE = new Storage(IMAGE_s_GG_RETURN_CODE.length);
+{_RC_DECL_LINE}
+    private void initialState() {{
+        s_GG_RETURN_CODE.unalias();
+{_RC_COPY_LINE}
+    }}
+    public int runProgram() {{
+        initialState();
+        return Cobol.num(f70_GG_RETURN_CODE, CS).intValue();
+    }}
+    public void runTask(CicsTask task) {{
+        initialState();
+    }}
+    public int runBatch(List<Dd> dds, String parm) {{
+        initialState();
+        return Cobol.num(f70_GG_RETURN_CODE, CS).intValue();
+    }}
+}}
+"""
+
+
+def _rc(text, before, after, kind="cics"):
+    line = next(i for i, ln in enumerate(text.splitlines(), 1) if ln == before)
+    got = sa.port_fact(text, {"line": line, "before": before, "after": after}, kind)
+    return got["result"] if got else None
+
+
+def test_return_code_shadow_edits_are_settled_for_a_cics_case_11612():
+    for a, b in [
+        ("0, 4", "0, 3"),
+        ("0, 4", "0, 5"),
+        ("0, 4", "1, 4"),
+        ("4, 0, true", "4, 1, true"),
+        ("true, false", "false, true"),
+    ]:
+        assert _rc(_RC_TXT, _RC_DECL_LINE, _RC_DECL_LINE.replace(a, b)) == "return-code-unread", (a, b)
+    assert _rc(_RC_TXT, _RC_COPY_LINE, "        /* " + _RC_COPY_LINE.strip() + " */") == "return-code-unread"
+    assert (
+        _rc(_RC_TXT, _RC_COPY_LINE, _RC_COPY_LINE.replace("IMAGE_s_GG_RETURN_CODE.length);", "2);"))
+        == "return-code-unread"
+    )
+
+
+def test_return_code_shadow_is_withheld_outside_a_cics_case_or_out_of_bounds_11612():
+    edit = _RC_DECL_LINE.replace("0, 4", "0, 3")
+    assert _rc(_RC_TXT, _RC_DECL_LINE, edit, kind="batch") is None
+    assert _rc(_RC_TXT, _RC_DECL_LINE, edit, kind="call") is None
+    assert _rc(_RC_TXT, _RC_DECL_LINE, edit, kind=None) is None
+    assert (
+        _rc(
+            _RC_TXT,
+            _RC_DECL_LINE,
+            "    private final Field f70_GG_RETURN_CODE = Field.binary(other, 0, 4, 0, true, false);",
+        )
+        is None
+    )
+    assert _rc(_RC_TXT, _RC_COPY_LINE, _RC_COPY_LINE.replace("bytes, 0,", "bytes, 1,")) is None  # throws
+    assert (
+        _rc(_RC_TXT, _RC_COPY_LINE, _RC_COPY_LINE.replace("IMAGE_s_GG_RETURN_CODE.length);", "3);")) is None
+    )  # longer than the image
+    assert _rc(_RC_TXT, _RC_COPY_LINE, _RC_COPY_LINE.replace("0, s_GG", "9, s_GG")) is None
+
+
+def test_return_code_shadow_is_withheld_when_a_task_path_reads_or_calls_it_11612():
+    edit = _RC_DECL_LINE.replace("0, 4", "0, 3")
+    read = _RC_TXT.replace(
+        "        initialState();\n    }\n    public int runBatch",
+        "        initialState();\n        Cobol.num(f70_GG_RETURN_CODE, CS);\n    }\n    public int runBatch",
+    )
+    assert read != _RC_TXT and _rc(read, _RC_DECL_LINE, edit) is None  # read in runTask
+    called = _RC_TXT.replace(
+        "    public void runTask(CicsTask task) {\n",
+        "    public void runTask(CicsTask task) {\n        runProgram();\n",
+    )
+    assert called != _RC_TXT and _rc(called, _RC_DECL_LINE, edit) is None

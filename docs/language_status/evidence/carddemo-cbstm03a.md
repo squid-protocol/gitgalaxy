@@ -8,10 +8,10 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-21T04:15:38Z, harness `6f491f00abebdd4b4f7e6cecfa0ca10641b96824+uncommitted` |
-| inputs digest | `b9058faf61defae76b548e0c22fb2325e149a158898d11ffb0fe743fbb5fcaa2` |
+| proof | proven at 2026-12-21T08:30:42Z, harness `424dc5bc58a75c7783bace88003fd36d6519a60a+uncommitted` |
+| inputs digest | `5bbaf8e2d1980d10c13387fac2c1917d87183c81b52a567524c48b6e0c6825fc` |
 | port | 2 files `ed7b13c3a4ae4a37` |
-| case | 5 files `6f0736013e0ffe4a` |
+| case | 5 files `21cb92bb8ef8883f` |
 | corpus | aws-mainframe-modernization-carddemo @ `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` `d0c4803872ec126e` |
 | differences |  `4f53cda18c2baa0c` |
 | options |  `253a366c52b35ad1` |
@@ -19,7 +19,7 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
 | harness | 27 files `dfd97c37287decc1` |
 | oracle | 62 files `6cd5b520a2d2c633` |
-| generator | 191 files `0840efd3edda400d` |
+| generator | 193 files `64c0a2ef9526635d` |
 | rules |  `36f94c5d23d35bff` |
 | oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:eae1ab4fb27b` (matches pin: True) |
 | written by | the det translator (no committed port) |
@@ -55,10 +55,10 @@ uses 5 rules; 1 differs, 4 matched; differs (RT-NUM-BINARY-BYTE-ORDER); 5 uncali
 | rule | hits | status | calibration | title |
 |---|---:|---|---|---|
 | `RT-CBL-COMPARE-FIGURATIVE` | 26 | MATCHED | uncalibrated | An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value) |
-| `RT-NUM-BINARY-BYTE-ORDER` | 2081 | DIFFERS | uncalibrated | A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646) |
+| `RT-NUM-BINARY-BYTE-ORDER` | 2441 | DIFFERS | uncalibrated | A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646) |
 | `RT-NUM-PACKED-SIGN` | 38 | MATCHED | uncalibrated | A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned |
 | `RT-NUM-TRUNC-BINARY` | 3 | MATCHED | uncalibrated | A COMP / COMP-4 / BINARY item under TRUNC(STD) holds at most its PICTURE's digits (high-order ones lost); under TRUNC(BIN), and a COMP-5 item always, whatever its 2 / 4 / 8 bytes hold |
-| `RT-NUM-ZONED-OVERPUNCH` | 658 | MATCHED | uncalibrated | A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / - |
+| `RT-NUM-ZONED-OVERPUNCH` | 758 | MATCHED | uncalibrated | A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / - |
 
 ## Approvals
 

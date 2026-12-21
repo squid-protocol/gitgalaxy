@@ -332,6 +332,18 @@ def _resolution_detail(b: dict, c) -> list[tuple[str, str]]:
                 + f"({_pct(b.get('decorator_precision_pct'))})",
             )
         )
+    if b.get("recall_adjusted_pct") is not None and isinstance(b.get("pyan_denominator"), dict):
+        pd = b["pyan_denominator"]
+        artifacts = int(pd.get("artifact_init_self") or 0) + int(pd.get("artifact_line_mismatch") or 0)
+        adj_n = _n(b, "pyan_edges") - artifacts
+        rows.append(
+            (
+                "Adjusted recall",
+                f"{_pct(b['recall_adjusted_pct'])} over {adj_n:,} edges after excluding {artifacts:,} "
+                + f"deterministic {c.reference} artifacts ({int(pd.get('artifact_init_self') or 0):,} self->__init__, "
+                + f"{int(pd.get('artifact_line_mismatch') or 0):,} line mismatch)",
+            )
+        )
     return rows
 
 

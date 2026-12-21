@@ -948,6 +948,9 @@ def test_pyan_denominator_categorizes_artifacts_and_adjusted_recall(monkeypatch)
     }
     assert out["recall_adjusted_pct"] == 100.0
     assert "pyan3 denominator breakdown" in cgr.render_kinds(out, "python")
+    flat = cgr.gated_metrics(out)
+    assert flat["pyan_denominator"] == out["pyan_denominator"]
+    assert flat["recall_adjusted_pct"] == 100.0
 
 
 # ----------------------------------------------------------------------------- shape families (#3641 step 1)

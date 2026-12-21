@@ -35113,16 +35113,16 @@
       "python": {
         "fn:bare-name-call": 7,
         "fn:caller-not-extracted": 3,
-        "fn:not-extracted": 1570,
-        "fn:receiver-qualified-call": 44,
-        "fn:self-receiver-call": 17,
+        "fn:not-extracted": 1535,
+        "fn:receiver-qualified-call": 25,
+        "fn:self-receiver-call": 13,
         "fp:wrong-overload": 2
       },
       "python (import_graph)": {
         "fn:bare-name-call": 31,
         "fn:caller-not-extracted": 1,
         "fn:chained-call": 1,
-        "fn:not-extracted": 384,
+        "fn:not-extracted": 390,
         "fn:receiver-qualified-call": 5,
         "fn:self-receiver-call": 1,
         "fp:bare-name-call": 1,

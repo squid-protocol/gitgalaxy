@@ -14,6 +14,25 @@ import call_graph_accuracy as cga
 import tree_sitter_accuracy_audit as audit
 
 
+def _zig_has_function_declaration():
+    """The zig grammar of an older language pack (1.21) names no `function_declaration`; CI's 1.28 does."""
+    import tree_sitter_language_pack as pack
+
+    tree = pack.get_parser("zig").parse(b"fn a() void {}\n")
+    stack = [tree.root_node]
+    while stack:
+        node = stack.pop()
+        if node.type == "function_declaration":
+            return True
+        stack.extend(node.children)
+    return False
+
+
+needs_zig_function_declaration = pytest.mark.skipif(
+    not _zig_has_function_declaration(), reason="installed zig grammar has no function_declaration node"
+)
+
+
 def _calls(lang, src):
     return {name: calls for name, _, calls, _node in cga.ts_functions(src.encode(), lang, audit)}
 
@@ -69,6 +88,7 @@ def test_cause_labels_inner_function_calls_and_non_calls():
     assert cga._cause("fp", "nowhere", fns["outer"], "python", audit, False)[0] == "fp:outside-ts-function"
 
 
+@needs_zig_function_declaration
 def test_cause_labels_a_call_lost_to_a_tree_sitter_parse_error():
     """--buckets: a line tree-sitter-zig cannot parse can swallow a call, so the callee is
     missing from the tree; that is a grammar gap (`fp:ts-parse-error`), not a call GitGalaxy invented."""
@@ -208,11 +228,14 @@ def test_scala_qualified_generic_constructor_names_the_type():
     ],
 )
 def test_zig_dart_haskell_perl_callee_names(lang, src, expected):
+    if lang == "zig" and not _zig_has_function_declaration():
+        pytest.skip("installed zig grammar has no function_declaration node")
     """Step 2 of #3641: zig / dart / haskell / perl name the rightmost identifier (a zig builtin
     without its `@`), count a constructor, and keep a callback's calls with the enclosing unit."""
     assert _calls(lang, src)["run"] == expected
 
 
+@needs_zig_function_declaration
 def test_zig_and_dart_bodies_are_siblings_of_the_signature_yet_belong_to_it():
     assert _calls("zig", "fn a() void { x(); }\nfn b() void { y(); }\n") == {"a": {"x"}, "b": {"y"}}
     got = _calls("dart", "class A {\n  void a() { x(); }\n  int get b => y();\n}\nvoid c() { z(); }\n")
@@ -240,6 +263,8 @@ def test_dart_constructor_initializer_list_and_const_callees_belong_to_the_const
     ],
 )
 def test_decoys_in_string_and_comment_are_not_calls(lang, src):
+    if lang == "zig" and not _zig_has_function_declaration():
+        pytest.skip("installed zig grammar has no function_declaration node")
     assert _calls(lang, src)["run"] == {"keep"}
 
 

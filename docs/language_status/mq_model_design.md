@@ -156,7 +156,7 @@ MQSET callers (MQSAPRP, MQSAPMH) are not in the core four.
 
 **Put-family cases (#11412).** MQSABKO (MQPUT under syncpoint, then MQBACK) and MQSADYN (the five MQI verb names held in data items, so
 every call is a dynamic `CALL`) run on the batch model and the MQSA overlays with no model change: each case proves on 4 runs at L4 (MQSABKO 1/1 paragraphs, 6/6
-branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS, not modelled), MQSADLQ needs an MQDLH overlay, MQSACNX an MQCNO
+branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS; modelled since #11598, L4), MQSADLQ needs an MQDLH overlay, MQSACNX an MQCNO
 overlay, and MQSASET waits on the ruling above.
 
 **MQSAINQ (#11412).** It inquires `MQIA_CURRENT_Q_DEPTH` (3) and `MQIA_MAX_Q_DEPTH` (15). The model answered the first and refused the
@@ -173,15 +173,14 @@ estate's names over IBM's MQTMC2 version 2 layout. That a z/OS trigger monitor p
 and is ASSUMED, not calibrated. Left on this path: MQSACB2 / MQSACB3 are entered by MQCB with several USING records, which a single raw image
 does not give them.
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-20).** Eleven of the estate's 21 programs have a case at L4. The
-other ten each stop on a named refusal; `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes.
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-20, refreshed 2026-12-21).** Twelve of the estate's 21 programs have a case at L4 (MQSARRS joined
+when #11598 modelled `SRRCMIT` / `SRRBACK`). The other nine each stop on a named refusal; `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes.
 
 | Program | What stops it | Needs |
 |---|---|---|
 | MQSACBF, MQSACBK | MQCB, MQCTL (and, for CBF, `SET ... TO ENTRY 'MQSACB3'`, refused by class since #11509: MQSACB3 is a program of its own file and the pointer is a callback-descriptor member for the queue manager, not an LE handler; no burned program calls through such a pointer): asynchronous consumption (section 3) | a model, or refused by design |
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
 | MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
-| MQSARRS | `SRRCMIT` / `SRRBACK`: RRS, not modelled (register W11) | a model |
 | MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |
 | MQSASET | selector 6 is not settable (above) | owner ruling o552 |
 

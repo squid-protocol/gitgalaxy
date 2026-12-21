@@ -1858,9 +1858,9 @@
     "corpus": "language-crucible v1.9.0",
     "functions": 30,
     "n_family": 53,
-    "n_oracle": 50,
+    "n_oracle": 53,
     "pinned": true,
-    "precision": 0.943,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"

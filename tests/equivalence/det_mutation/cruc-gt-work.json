@@ -5,8 +5,8 @@
  "case": "cruc-gt-work",
  "entry": {
   "program": "GTWORK",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "636723c6179e482d9c22039adee90e9587fa29cf+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 224,
@@ -14,9 +14,9 @@
   "chosen": 224,
   "coverage": "proven on 4 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 51,
+   "killed": 53,
    "timeout": 6,
-   "survived": 163,
+   "survived": 161,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -68,9 +68,11 @@
    "ace3a13f34",
    "ad41171de2",
    "bff2f01acd",
+   "c18f55225f",
    "c6cd91b4a7",
    "cc3712ddce",
    "ce9aca67c5",
+   "cf972deb85",
    "d833b2a0fc",
    "dd29f9f25a",
    "de837872f3",
@@ -1176,22 +1178,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "cf972deb85",
-    "op": "DEL",
-    "file": "service/GtworkService.java",
-    "line": 228,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "c18f55225f",
-    "op": "DEL",
-    "file": "service/GtworkService.java",
-    "line": 229,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "6583b432a7",
     "op": "LIT",
     "file": "service/GtworkService.java",
@@ -1440,9 +1426,9 @@
   },
   "every": "007b074d05 00e60009d2 014fbd7628 02aa6ba113 02aaadaf5b 0303a5ab4a 043a85fb19 04d9210054 052867208e 05c6c26508 05e8004207 09e06ceb31 0b3d53d3ca 0cb9ecc294 0cd3e872ac 0d50a60788 0f670948ef 0fd6679e84 10f8c2f57f 113b2081e8 116179e18f 13a69eef11 142cbc1cfe 19089676ea 1a162fa95c 1a981ba65e 1aedea86e8 1d2ec80bac 1e42f8b6dd 201746f362 202494ba90 214b6b5fc1 23d4f768d3 2467e58470 26645a1fc6 272e2ffd91 2b0442be89 2bcd73bef0 2fa02180bd 30208b3959 30ecc535f4 32ef6daad7 3335711582 3338366bc2 34a392c7db 3763e02534 379930590f 37e359a675 386d480b51 3964692de1 39e17576bb 3b4ac00538 3d453584c2 3e95f6f827 3fe6190e44 41911e3af7 425df9e7e2 42fc23877a 452c7f2d6d 4642dd6741 465b297a06 469e9b91f2 4b00c3b885 4b9c80e285 4c2dac2426 4d3ea7706a 4e22ff60c9 4ffb004e8c 50191a595d 516a87f803 518be93bb6 52f8bde29c 536effcc52 543c2d0ac6 5778ad8a4f 588d0cefc3 59eeddc69a 5a06fd20bc 5cf696e768 60db1af958 63460c85b3 6406050ecf 642b0785a2 648821a293 6583b432a7 66318bd4eb 66beef3c38 67a78e1aef 68b3d8a801 69c1e4a299 69ca9bca2b 6c67601ae6 6d7bc5859e 6e1d11f529 6f72017433 6fc01da4cf 72089d99f3 73cb74297b 7498f44f62 7636d5e252 76db167a70 773aa39f8c 78848d4a3b 7a04960cb5 7a398700b3 7a834dc61a 7b3bfef3f7 80bfe560a0 80c30c7888 81c422ee27 83dccdb93d 8419f655e5 850b395687 85c0b580a6 86387a6ff4 87dbb6908b 897e210b03 8b16e9a7c4 8c7837c887 8da489644f 8e6cdbc1bf 8f3447b455 9073b733ee 91384092c9 91f2693460 948c1ebc3f 94d81d4ed6 96548591eb 9843e4e85f 986f0be8ef 994f5f43af 9dc47cb091 9df3a99d19 9ec841cb78 9f44e982fe 9fdb9cd258 a020da531d a04e885bfb a10b4c7b94 a1c947c610 a2a3d160a3 a2eb6a4c7b a582cbc15b a5a06bc721 a7ab5176fd a7b82bb120 aa6663d74f aadca00601 ace3a13f34 aced300ed2 ad203a4817 ad41171de2 af99062d68 b6ec896f7d b7a6728774 b7ecc7b791 b8f164ef2b b987c58b3f baf588b9c8 bd6ce7e79f bdbd0cf5da bf64223f7a bff2f01acd c18f55225f c24357f0f7 c30b811373 c6cd91b4a7 c73316a108 c73f0126bf c7a530f8d9 c934feedbd c99faadf09 cac521c8b9 cc3712ddce cddf76e198 ce27f67d04 ce9aca67c5 cf972deb85 d041d71818 d34425e642 d3526dd0ea d3cca83717 d61c5c62af d675182297 d833b2a0fc d90deeb50f d9699a0d06 da7c17bcbe da80264acb da8224643c db5da3f577 dca85b53c7 dd29f9f25a de837872f3 e0b9976515 e16640e408 e2d3f52424 e3ac19dd10 e539af6339 e621f73ae2 e7ecbff007 e81e9b5b14 e9b1b8a935 eaa0319ccd ebbd1354b0 ebd4f45b55 ecfa5ac4d8 edbe46fb40 edc1d0fcb9 edf5967d9f ee81969825 eef6493594 f0e650febc f1ec72b6a8 f27ca7b7e2 f282150d64 f3c90344b7 f489e58053 f4a82fdaf2 f8d7c99d27 f9f875d50e fe21ddee09 ff70287460 fffabfbf26",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 3,
+   "from": "2026-12-19",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

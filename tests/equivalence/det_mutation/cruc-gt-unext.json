@@ -5,8 +5,8 @@
  "case": "cruc-gt-unext",
  "entry": {
   "program": "GTUNEXT",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "636723c6179e482d9c22039adee90e9587fa29cf+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 198,
@@ -14,9 +14,9 @@
   "chosen": 198,
   "coverage": "proven on 1 scenario, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 30,
+   "killed": 32,
    "timeout": 0,
-   "survived": 164,
+   "survived": 162,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -46,10 +46,12 @@
    "a8a52a0365",
    "af6ee37b32",
    "c14008eabe",
+   "c289cb6d8c",
    "c2bec0e146",
    "c857d7ea06",
    "ced71b6171",
    "d52d532c31",
+   "d6726ecf02",
    "f441c8c89f",
    "f505821640"
   ],
@@ -1125,22 +1127,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "d6726ecf02",
-    "op": "DEL",
-    "file": "service/GtunextService.java",
-    "line": 215,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "c289cb6d8c",
-    "op": "DEL",
-    "file": "service/GtunextService.java",
-    "line": 216,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "69e4cecc76",
     "op": "LIT",
     "file": "service/GtunextService.java",
@@ -1421,9 +1407,9 @@
   },
   "every": "01695e92ef 01f48aaf81 02540536a6 028353dc20 02c604400d 02ccfb0fdc 02f13e870b 03b4aa3a43 03e489a864 06469b287c 08802fca9a 08c8755322 09a7f90813 0a8c51219d 0c230d7ef2 0d061fec0b 0d9481c299 108aac848e 108eaaf351 1277c0b5db 1494e383f5 15970aac27 163d3609c5 1766c82fc7 19de8f7289 1e6edabfe9 212982e967 22039fb5db 2386501f1f 26d2de1250 27925b71ed 27ce85e1b3 299ba54549 29bd0572f1 2a74a5b3a1 2b109a40e1 2b56f71f42 2cf4e15276 2ee2bf6add 2f4e3dd702 31b703ac82 31bcc29897 33d701e9a2 34b543b753 34f810a789 3500959c64 3525313a57 3774ff7302 377be5c2a8 378a25b364 3882e9e2be 3a2fa6e397 3aed7348fb 3b65210a64 3dc93e6715 4028abf718 41a19280ed 427688b1a2 4328d83c06 432a3b38ec 47f0e56749 48c5ad1e39 48f158865f 4bfefa051f 4d09a2a153 4e6124f9ce 4f40f141e1 570bf9a774 57561b93b5 5cd112e57f 5d2841d5f4 5db5c2a71f 62ec6cdd55 66a287005e 68cd43f1c3 690010287a 69bcb91d92 69c8ec296c 69cc362434 69e4cecc76 6a4a665274 6aa59601f3 6bc9ce3929 7078933562 716e0fbc08 71a763320a 741e372f32 7486df8a5d 759a3ca161 7615c1a8bb 7646314489 77453ad3c6 779684f17e 798fa46144 7e35894d9e 7f569f32f5 80c543a343 83ff720a69 863bc48f5b 863fb4e07b 87400e291a 87bc025296 87c8ee9114 87fd176d5d 889ef27d93 8a157fced3 8a803bb329 8af9cb68ba 8b9797dfc3 8cbfdde7fa 8fcef3fb76 8fd1fecc9b 92257a4612 92509a9898 92c636e2e1 94045d3d55 9597b86215 98d4f381d7 9932ac81c2 993d02e323 9aad39a13c 9b12382ebe 9b279a1d11 9b9b8e48e1 9d8d10dd86 9ef7c88bf5 a0d0a7982f a184a051ae a64c5f1235 a789072840 a7d87591a8 a8a52a0365 aa9cbbcd6e aac97da7b9 ac6e881a27 acfb9b2572 aeb47785da aed16f790a af6ee37b32 afb62b21ec b0e01f8b0a b141e4ac8c b1e519f646 b36605b7ea b589c0e28f b725cc74c8 b92af008a2 bc87a692af c0ff2ccbb7 c14008eabe c1a6048b18 c289cb6d8c c2bec0e146 c49c96fc41 c4f362a57d c561396f3d c5d9426a43 c7193d188d c7efe48827 c857d7ea06 c868d3b18a ca341a2908 ca3e705e60 ca3f3eafff cb86276e31 ced71b6171 d1b43438b5 d2e34cb73b d4c86c5740 d52d532c31 d5a5bc0d6b d6726ecf02 dadabdd8fb dc585bbaa6 de8ca02cba dff1493351 e29025519a e294fcb485 e58d671bee e65869a91b e7af628b50 e9dd0bba93 eec7d3bc20 ef2ff53700 ef360ae93e ef7f55db6e efa620c1d7 f1d885bc22 f292d1c713 f441c8c89f f4f55ac2ea f505821640 f586102470 f7bac7a218 f958bf5c7d fb782ec42c fc24144de3 fc638dadf5",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 3,
+   "from": "2026-12-19",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

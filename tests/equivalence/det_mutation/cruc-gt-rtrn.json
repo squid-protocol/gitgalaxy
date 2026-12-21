@@ -5,8 +5,8 @@
  "case": "cruc-gt-rtrn",
  "entry": {
   "program": "GTRTRN",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "636723c6179e482d9c22039adee90e9587fa29cf+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 209,
@@ -14,9 +14,9 @@
   "chosen": 209,
   "coverage": "proven on 2 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 45,
+   "killed": 47,
    "timeout": 0,
-   "survived": 160,
+   "survived": 158,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -31,6 +31,7 @@
    "32a33cbb05",
    "359d559373",
    "3fae0f450f",
+   "4cc1932145",
    "4cf94cdbb5",
    "4e4b9c3da3",
    "4e5c5cddf0",
@@ -49,6 +50,7 @@
    "80aee934ff",
    "821cf09bb8",
    "8638d9c050",
+   "8c80106c62",
    "925d931f38",
    "a9545a8bc7",
    "aa8c4a4ae9",
@@ -714,22 +716,6 @@
     "line": 215,
     "before": "perform(0, 0);",
     "after": "perform(0, 1);"
-   },
-   {
-    "id": "4cc1932145",
-    "op": "DEL",
-    "file": "service/GtrtrnService.java",
-    "line": 224,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "8c80106c62",
-    "op": "DEL",
-    "file": "service/GtrtrnService.java",
-    "line": 225,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
    {
     "id": "9b55309fa1",
@@ -1404,9 +1390,9 @@
   },
   "every": "02306cd2a2 0311ae129f 03fff832b8 0714e8a373 079e7f6fd2 086e76dfc7 09b6d9188b 09dc0f24da 0e131c11c8 0fd05706d4 11a0d94043 123fee7258 133bec95ce 1418a594ee 158c12f347 16a58c06fa 16cc2199a4 19476a1fed 1985d3caef 1a6e3a7fc4 1d34c5d614 1d6d70691c 1fdb4e9c87 20c7f66c09 24fc80b504 256da9db7a 261f7f7403 295623e753 2ab8e9bd30 2aeb52f1e5 2bd73bc7e4 2e667b500f 2f1c7d5be8 2f49b702b3 2fe231257b 32a33cbb05 359d559373 383c704237 3ac08a8646 3b7d41a36a 3c61d07398 3e9f16cf46 3ef9351e4f 3fae0f450f 403a52e45e 4172146332 44b17969a3 45aeb0a413 47e28aaf2b 48312ff1b8 48bfb9ca56 49324234dd 4cc1932145 4cf94cdbb5 4dcb26b1a5 4e4b9c3da3 4e5c5cddf0 4f1b5d2573 50d8e6ea9b 5138f3c60d 521be5d46f 52f4545d7e 53e061fd01 55293809f0 567b8b1232 57756acb6f 579d368af3 59f5e1288d 5b9399bf8a 5c468e95ed 5d49b71f58 5f6f43d01b 60af385882 60c845e11d 6155599902 62c72aa921 635efb7246 64f039c0f8 650481530d 698778d0ed 6a0306b892 6ac9ffc499 6b30539997 6e1e9ad606 6eed73a27b 6efc229502 6fc0331ba2 71379b9b11 71c6e93605 72c17f4359 741a8ffb0c 7465ccee5b 74fe86d608 76c803856f 76eb0a7b42 7776531f04 77dbdc4f7f 79196b4d66 793e4f1240 797fbed79f 79b5df9257 7aadbe09e1 7d7b809486 7f15eaba9a 7fd2e10b44 80aee934ff 80b0713a10 815ac2b62d 819ca632cf 821cf09bb8 831a59f0b0 8638d9c050 8c80106c62 8cb38cb0c9 8cb8fe2905 8ffc9e9855 925d931f38 92b0352934 939768b7d5 95a8e33189 969880fb9a 96eb830301 97291e36b0 992ae34988 9aac740df8 9b55309fa1 9d1159efa8 9e96419aee a111bbc5c9 a198c1a3b6 a53de4e374 a6f6130ac6 a762d15cd8 a8e431998e a9545a8bc7 aa8c4a4ae9 ab300ee0c5 ac29ba1dd9 b0eda48077 b34bd93af0 b35d728867 b4573a9d52 b49057287d b54648399b b6c37f1088 b9b661993f ba15181044 bb436a5958 bb9576ac4e bc53a16b1d bc5ed66a2a bf35709849 c06255f4e1 c08a8902b3 c0f255f43c c2c7dba1b8 c44fe68790 c49f97c8d9 c4a99b78da c724d9bba4 c83d60508a c9a02e42a4 ca50438527 cc8dd82fcb cda0c95a3e cdfbf39e1a ce01f38232 d0141656ac d01b2046d9 d1957cf6a6 d1c8487354 d1f7bd425e d207e026fc d2312d9817 d4e436368c d61675b7ea d6674016aa d6708c5d3f d728268c55 d827cc37ff da1a035fd5 da3f7e05a6 daad42f4c4 db60cdfb1a db7c049c09 dd2d90d62c e10b688554 e11de614a6 e2ad1e9a28 e3f7c572d4 e42e55ce76 e60714bb47 ea0015e037 ec35c5aab0 ec3c75b2d8 efcafce09d f03704b254 f1677fc2e0 f1b6bfbc03 f2ed6126c9 f5cfa00ebd f600369987 f64e837921 f69caab29e f903321b15 fad6f63a4e fb9934880f fe3fa6ae79 ffcf0e515c",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 3,
+   "from": "2026-12-19",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

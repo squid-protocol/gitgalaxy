@@ -776,20 +776,6 @@
    ]
   },
   {
-   "id": "cba797ece3",
-   "op": "LIT",
-   "line": 807,
-   "before": "int[] planned5 = task.planned(\"SYNCPOINT\", \"-\");",
-   "after": "int[] planned5 = task.planned(\"XYNCPOINT\", \"-\");",
-   "verdict": "harness-gap",
-   "reason": "the SYNCPOINT command name in the fault lookup is misspelled, so a fault planned on SYNCPOINT is never seen. Only a faulted SYNCPOINT reaches it; the oracle does not abend on an unhandled faulted SYNCPOINT (no RESP) where the port does (event 7 abend vs a second MQGET), so a faulted-SYNCPOINT input is port-differs before any mutant is applied and cannot be an attack",
-   "tried": [
-    "empty-request-then-reply-fail",
-    "get-fails-second",
-    "two-requests-ids"
-   ]
-  },
-  {
    "id": "f8dfe20b3d",
    "op": "ROR",
    "line": 813,

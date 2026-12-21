@@ -15321,14 +15321,14 @@ class StructuralExtractor:
             if filter_name not in cache:
                 safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
                 cache[filter_name] = _fortran_interface_spans(safe)
-            spans: list[tuple[int, int]] = cache[filter_name]
-            if not spans:
+            iface_spans: list[tuple[int, int]] = cache[filter_name]
+            if not iface_spans:
                 return matches
-            span_starts = [lo for lo, _ in spans]
+            span_starts = [lo for lo, _ in iface_spans]
             kept = []
             for m in matches:
                 i = bisect.bisect_right(span_starts, m.start()) - 1
-                if i >= 0 and m.start() < spans[i][1]:
+                if i >= 0 and m.start() < iface_spans[i][1]:
                     continue
                 kept.append(m)
             return kept

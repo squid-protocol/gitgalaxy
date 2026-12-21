@@ -17,6 +17,14 @@ import family_oracle_declarations as fod  # noqa: E402
 import family_oracle_sweep as sweep  # noqa: E402
 import family_validity_chart as fvc  # noqa: E402
 
+
+def _pack_older_than(major, minor):
+    from importlib.metadata import version
+
+    have = tuple(int(x) for x in version("tree-sitter-language-pack").split(".")[:2])
+    return have < (major, minor)
+
+
 # (language, source, declarations). Each zero row is an exclusion the reading states.
 CASES = [
     *[(d, "CREATE TABLE a (x int);\nCREATE VIEW v AS SELECT 1;\n", 2) for d in fod.SQL_DIALECTS],
@@ -144,6 +152,8 @@ CASES = [
 
 @pytest.mark.parametrize(("lang", "source", "want"), CASES, ids=[f"{c[0]}-{i}" for i, c in enumerate(CASES)])
 def test_the_parser_counts_named_type_declarations(lang, source, want):
+    if lang == "haskell" and _pack_older_than(1, 21):
+        pytest.skip("the haskell grammar of tree-sitter-language-pack < 1.21 reads `type S = Int` differently")
     assert fod.count_declarations(source, lang) == want
 
 

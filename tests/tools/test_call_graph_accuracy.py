@@ -33,6 +33,13 @@ needs_zig_function_declaration = pytest.mark.skipif(
 )
 
 
+def _pack_older_than(major, minor):
+    from importlib.metadata import version
+
+    have = tuple(int(x) for x in version("tree-sitter-language-pack").split(".")[:2])
+    return have < (major, minor)
+
+
 def _calls(lang, src):
     return {name: calls for name, _, calls, _node in cga.ts_functions(src.encode(), lang, audit)}
 
@@ -885,6 +892,8 @@ def _scheme(body: str, kind: str, label: str) -> str:
 )
 def test_a_scheme_name_that_is_never_applied_is_labelled_by_its_position(body, label):
     """#3799: `(x ...)` that binds, matches or quotes is no call, so it can't share a verdict with a missed call."""
+    if body == "#'(x a)" and _pack_older_than(1, 21):
+        pytest.skip("the scheme grammar of tree-sitter-language-pack < 1.21 does not read `#'(x a)` as a form")
     assert _scheme(body, "fn", "fn:?") == label
     assert cga.cause_family(label) == label
 

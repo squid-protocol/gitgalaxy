@@ -4563,22 +4563,22 @@
         "Cognitive Load Exposure": "8.78%",
         "Commented Logic Exposure": "0.54%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "85.58%",
+        "Documentation Exposure": "76.66%",
         "Error & Exception Exposure": "24.29%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "32.62%",
-        "Tech Debt Exposure": "30.9%",
+        "Tech Debt Exposure": "26.69%",
         "Testing Exposure": "2.15%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 572.98,
+      "Directory Group Magnitude": 582.88,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "33.3%",
+        "Annotation/Test-Heavy Files": "25.0%",
         "Const/Guard-Heavy Files": "8.3%",
         "Const/Pointer-Heavy Modules": "8.3%",
-        "Mixed Snippets": "41.7%",
+        "Mixed Snippets": "50.0%",
         "Spiky Guard/Const-Heavy Files": "8.3%"
       },
       "File Count": 12,
@@ -4603,7 +4603,7 @@
         "Cognitive Load Exposure": "4.18%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "93.33%",
+        "Documentation Exposure": "91.67%",
         "Error & Exception Exposure": "41.61%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -4613,11 +4613,12 @@
         "Testing Exposure": "2.32%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 391.46,
+      "Directory Group Magnitude": 380.86,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "66.7%",
+        "Annotation/Test-Heavy Files": "58.3%",
         "Guard/Const-Heavy Files": "8.3%",
-        "Mixed Snippets": "25.0%"
+        "Mixed Snippets": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "8.3%"
       },
       "File Count": 12,
       "Files": [

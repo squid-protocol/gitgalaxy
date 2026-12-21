@@ -2272,17 +2272,17 @@
         "cognitive_load": 8.78,
         "concurrency": 0.0,
         "dead_code": 0.54,
-        "documentation": 85.58,
+        "documentation": 76.66,
         "safety_score": 24.29,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 32.62,
-        "tech_debt": 30.9,
+        "tech_debt": 26.69,
         "verification": 2.15
       },
       "file_count": 12,
-      "total_mass": 572.98
+      "total_mass": 582.88
     },
     "fortran/stdlib_fortran": {
       "avg_exposures": {
@@ -2291,7 +2291,7 @@
         "cognitive_load": 4.18,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 93.33,
+        "documentation": 91.67,
         "safety_score": 41.61,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -2301,7 +2301,7 @@
         "verification": 2.32
       },
       "file_count": 12,
-      "total_mass": 391.46
+      "total_mass": 380.86
     },
     "fortran/wrf": {
       "avg_exposures": {

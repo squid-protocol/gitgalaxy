@@ -27282,29 +27282,24 @@
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": {
         "hello_fpm@1": 0.0
       },
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": {
-        "unused_sub@6": 0.0
-      },
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": {
         "demo@1": 0.0
       },
       "fortran/fpm_fortran/src_fpm_environment.f90": {
-        "OS_NAME@76": 0.975,
-        "build_threads@307": -0.935,
-        "c_setenv@459": -0.776,
-        "c_unsetenv@502": -0.935,
-        "delete_env@492": -0.935,
-        "f2cs@523": -0.935,
-        "get_command_arguments_quoted@315": 0.656,
-        "get_env@264": 1.293,
-        "get_os_type@131": 2.248,
-        "has_openmp@300": -0.935,
-        "library_filename@42": 0.497,
-        "match_os_type@95": 0.816,
-        "os_is_unix@251": -0.617,
-        "separator@350": 0.816,
-        "set_env@442": -0.935,
-        "validate_os_name@112": -0.298
+        "OS_NAME@76": 0.841,
+        "build_threads@307": -1.068,
+        "delete_env@492": -1.068,
+        "f2cs@523": -1.068,
+        "get_command_arguments_quoted@315": 0.523,
+        "get_env@264": 1.159,
+        "get_os_type@131": 2.114,
+        "has_openmp@300": -1.068,
+        "library_filename@42": 0.364,
+        "match_os_type@95": 0.682,
+        "os_is_unix@251": -0.75,
+        "separator@350": 0.682,
+        "set_env@442": -0.909,
+        "validate_os_name@112": -0.432
       },
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": {
         "check@94": 0.581,
@@ -27350,26 +27345,22 @@
         "example_make_directory@2": 0.0
       },
       "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": {
-        "c_loadlib_close@114": -0.723,
-        "c_loadlib_data@104": -0.723,
-        "c_loadlib_open@84": -0.723,
-        "c_loadlib_symbol@94": -0.723,
-        "candidate_names@412": 2.736,
-        "from_c_buffer@489": 0.22,
-        "has_separator@479": -0.723,
-        "is_separator@452": -0.094,
-        "last_separator@463": -0.094,
-        "lib_close@315": 0.22,
-        "lib_data@279": -0.723,
-        "lib_filename@355": -0.094,
-        "lib_has_symbol@297": -0.723,
-        "lib_is_loaded@345": -0.723,
-        "lib_open@197": 2.422,
-        "lib_symbol@261": -0.723,
-        "library_filename@159": 0.535,
-        "load_library@139": -0.723,
-        "lookup@374": 0.535,
-        "shared_library_suffix@178": 0.849
+        "candidate_names@412": 2.452,
+        "from_c_buffer@489": 0.038,
+        "has_separator@479": -0.867,
+        "is_separator@452": -0.264,
+        "last_separator@463": -0.264,
+        "lib_close@315": 0.038,
+        "lib_data@279": -0.867,
+        "lib_filename@355": -0.264,
+        "lib_has_symbol@297": -0.867,
+        "lib_is_loaded@345": -0.867,
+        "lib_open@197": 2.15,
+        "lib_symbol@261": -0.867,
+        "library_filename@159": 0.339,
+        "load_library@139": -0.867,
+        "lookup@374": 0.339,
+        "shared_library_suffix@178": 0.641
       }
     },
     "fortran/wrf": {

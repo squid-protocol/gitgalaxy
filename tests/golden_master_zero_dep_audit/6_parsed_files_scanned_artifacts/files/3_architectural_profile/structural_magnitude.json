@@ -1663,9 +1663,9 @@
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": 1.42,
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": 5.66,
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": 1.52,
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 1.96,
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 14.16,
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": 1.16,
-      "fortran/fpm_fortran/src_fpm_environment.f90": 409.48,
+      "fortran/fpm_fortran/src_fpm_environment.f90": 407.18,
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 89.8
     },
     "fortran/stdlib_fortran": {
@@ -1680,7 +1680,7 @@
       "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": 3.54,
       "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": 5.08,
       "fortran/stdlib_fortran/example_system_example_make_directory.f90": 6.56,
-      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 335.0
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 324.4
     },
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 1.0,

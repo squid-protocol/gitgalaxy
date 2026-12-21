@@ -5683,15 +5683,13 @@
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": {
         "Interface Declarations": 1
       },
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": {
-        "Defensive Guards": 1
-      },
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": {},
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": {
         "Interface Declarations": 1
       },
       "fortran/fpm_fortran/src_fpm_environment.f90": {
         "Branch-Dense Kernels": 2,
-        "Defensive Guards": 11,
+        "Defensive Guards": 9,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 1
       },
@@ -5734,7 +5732,7 @@
         "Defensive Guards": 1
       },
       "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": {
-        "Defensive Guards": 19,
+        "Defensive Guards": 15,
         "Type Conversions": 1
       }
     },

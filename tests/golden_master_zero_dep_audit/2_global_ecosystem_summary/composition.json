@@ -121,7 +121,7 @@
     },
     "fortran": {
       "files": 40,
-      "impact": 50418.56,
+      "impact": 50417.86,
       "loc": 23333
     },
     "fsharp": {

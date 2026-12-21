@@ -27282,17 +27282,12 @@
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": {
         "hello_fpm@1": "Interface Declarations"
       },
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": {
-        "unused_sub@6": "Defensive Guards"
-      },
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": {
         "demo@1": "Interface Declarations"
       },
       "fortran/fpm_fortran/src_fpm_environment.f90": {
         "OS_NAME@76": "Branch-Dense Kernels",
         "build_threads@307": "Defensive Guards",
-        "c_setenv@459": "Defensive Guards",
-        "c_unsetenv@502": "Defensive Guards",
         "delete_env@492": "Defensive Guards",
         "f2cs@523": "Defensive Guards",
         "get_command_arguments_quoted@315": "Defensive Guards",
@@ -27350,10 +27345,6 @@
         "example_make_directory@2": "Defensive Guards"
       },
       "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": {
-        "c_loadlib_close@114": "Defensive Guards",
-        "c_loadlib_data@104": "Defensive Guards",
-        "c_loadlib_open@84": "Defensive Guards",
-        "c_loadlib_symbol@94": "Defensive Guards",
         "candidate_names@412": "Defensive Guards",
         "from_c_buffer@489": "Defensive Guards",
         "has_separator@479": "Defensive Guards",

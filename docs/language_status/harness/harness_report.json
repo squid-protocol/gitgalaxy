@@ -549,7 +549,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 8
+   "tests": 9
   },
   {
    "corpus": "cics-genapp",
@@ -558,7 +558,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 13
+   "tests": 14
   },
   {
    "corpus": "cics-genapp",
@@ -594,7 +594,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 8
+   "tests": 9
   },
   {
    "corpus": "cics-genapp",
@@ -684,7 +684,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 10
+   "tests": 11
   },
   {
    "corpus": "cics-genapp",
@@ -711,7 +711,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 12
+   "tests": 13
   },
   {
    "corpus": "cics-genapp",
@@ -2195,7 +2195,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 8
+   "tests": 9
   },
   "genapp-lgapdb01": {
    "generated": [],
@@ -2216,7 +2216,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 13
+   "tests": 14
   },
   "genapp-lgastat1": {
    "generated": [],
@@ -2256,7 +2256,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 8
+   "tests": 9
   },
   "genapp-lgicdb01": {
    "generated": [],
@@ -2421,7 +2421,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 10
+   "tests": 11
   },
   "genapp-lgupdb01": {
    "generated": [],
@@ -2454,7 +2454,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 12
+   "tests": 13
   },
   "genapp-lgwebst5": {
    "generated": [],

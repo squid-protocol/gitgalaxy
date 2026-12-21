@@ -852,6 +852,8 @@ public final class DetFiles {
         // #11410: ACCESS MODE IS SEQUENTIAL: a REWRITE needs a successful READ as the file's last request (else 43)
         private boolean sequentialRewrite;
         private boolean lastReadOk;
+        // #11410: ACCESS SEQUENTIAL, OPEN OUTPUT: the last key written, which the next one must be above (else 21)
+        private byte[] lastWritten;
         private Function<byte[], Optional<E>> byId;  // the repository's findById on the key's id, when it has one
         // #11410: RECORD VARYING min TO max (a variable-length KSDS): each record's length, by primary key
         private int vmin = -1;
@@ -973,6 +975,7 @@ public final class DetFiles {
                 this.mode = mode;
                 opened = true;
                 atEnd = false;
+                lastWritten = null;
             }
             return st;
         }
@@ -1161,7 +1164,21 @@ public final class DetFiles {
             if (vmin >= 0 && (length < vmin || length > vmax)) {
                 return "44"; // IBM Language Reference, file status 44: a record outside the file's bounds
             }
-            return keyed(true, length);
+            // ACCESS SEQUENTIAL is what declares sequentialRewrite, so it marks the access mode here too
+            if (!(opened && sequentialRewrite && mode.equals("OUTPUT"))) {
+                return keyed(true, length);
+            }
+            byte[] key = ebcdic(Arrays.copyOfRange(rec.bytes, offset + keyOffset, offset + keyOffset + keyLength));
+            if (lastWritten != null && Arrays.compareUnsigned(key, lastWritten) <= 0) {
+                String planned = files.planned(dd, CobolFiles.Op.WRITE);
+                // IBM Language Reference, file status 21: a sequentially accessed KSDS takes ascending keys only
+                return planned != null ? planned : "21";
+            }
+            String st = keyed(true, length);
+            if (st.startsWith("0")) {
+                lastWritten = key;
+            }
+            return st;
         }
 
         @Override

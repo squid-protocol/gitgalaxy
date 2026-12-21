@@ -20,19 +20,19 @@ an unfinished log, not a clean estate.
 | 8 | cics-async-api-credit-card-application-example | 4 | 82 | 0 | 4 | 8 | 0.50 | 0 |
 | 9 | example-health-apis | 8 | 90 | 0 | 8 | 19 | 0.42 | 0 |
 
-No single estate: 57 (P123 by sibling sweep after round 5, P005 by sibling sweep after round 8, P065 by sibling sweep after round 8, P066 by review after round 8, P067 by review after round 8, P068 by review after round 8, P069 by sibling sweep after round 8, P070 by sibling sweep after round 8, P071 by sibling sweep after round 8, P072 by sibling sweep after round 8, P073 by sibling sweep after round 8, P074 by sibling sweep after round 8, P075 by sibling sweep after round 8, P076 by sibling sweep after round 8, P079 by sibling sweep after round 8, P081 by sibling sweep after round 8, P082 by sibling sweep after round 8, P083 by review after round 8, P084 by review after round 8, P085 by review after round 8, P086 by review after round 8, P087 by review after round 8, P088 by review after round 8, P089 by review after round 8, P090 by crucible after round 8, P091 by crucible after round 8, P092 by sibling sweep after round 8, P093 by sibling sweep after round 8, P095 by crucible after round 8, P096 by crucible after round 8, P097 by crucible after round 8, P098 by crucible after round 8, P099 by crucible after round 8, P100 by crucible after round 8, P101 by crucible after round 8, P102 by crucible after round 8, P103 by review after round 8, P104 by crucible after round 8, P105 by review after round 8, P106 by review after round 8, P108 by sibling sweep after round 8, P109 by sibling sweep after round 8, P110 by sibling sweep after round 8, P111 by sibling sweep after round 8, P112 by sibling sweep after round 8, P113 by sibling sweep after round 8, P114 by sibling sweep after round 8, P115 by sibling sweep after round 8, P116 by sibling sweep after round 8, P139 by sibling sweep after round 8, P141 by sibling sweep after round 8, P142 by sibling sweep after round 9, P143 by sibling sweep after round 9, P144 by sibling sweep after round 9, P145 by sibling sweep after round 9, P146 by sibling sweep after round 9, P147 by sibling sweep after round 9).
+No single estate: 59 (P123 by sibling sweep after round 5, P005 by sibling sweep after round 8, P065 by sibling sweep after round 8, P066 by review after round 8, P067 by review after round 8, P068 by review after round 8, P069 by sibling sweep after round 8, P070 by sibling sweep after round 8, P071 by sibling sweep after round 8, P072 by sibling sweep after round 8, P073 by sibling sweep after round 8, P074 by sibling sweep after round 8, P075 by sibling sweep after round 8, P076 by sibling sweep after round 8, P079 by sibling sweep after round 8, P081 by sibling sweep after round 8, P082 by sibling sweep after round 8, P083 by review after round 8, P084 by review after round 8, P085 by review after round 8, P086 by review after round 8, P087 by review after round 8, P088 by review after round 8, P089 by review after round 8, P090 by crucible after round 8, P091 by crucible after round 8, P092 by sibling sweep after round 8, P093 by sibling sweep after round 8, P095 by crucible after round 8, P096 by crucible after round 8, P097 by crucible after round 8, P098 by crucible after round 8, P099 by crucible after round 8, P100 by crucible after round 8, P101 by crucible after round 8, P102 by crucible after round 8, P103 by review after round 8, P104 by crucible after round 8, P105 by review after round 8, P106 by review after round 8, P108 by sibling sweep after round 8, P109 by sibling sweep after round 8, P110 by sibling sweep after round 8, P111 by sibling sweep after round 8, P112 by sibling sweep after round 8, P113 by sibling sweep after round 8, P114 by sibling sweep after round 8, P115 by sibling sweep after round 8, P116 by sibling sweep after round 8, P139 by sibling sweep after round 8, P141 by sibling sweep after round 8, P142 by sibling sweep after round 9, P143 by sibling sweep after round 9, P144 by sibling sweep after round 9, P145 by sibling sweep after round 9, P146 by sibling sweep after round 9, P147 by sibling sweep after round 9, P148 by crucible after round 9, P149 by crucible after round 9).
 
 ## By side and class
 
 | side | blockers | | class | blockers | first seen |
 |---|---|---|---|---|---|
-| det | 76 | | cics-command | 27 | P024 |
+| det | 77 | | cics-command | 27 | P024 |
 | transaction-forge | 5 | | cobol-dialect | 27 | P006 |
 | facade | 8 | | commarea-bytes | 27 | P028 |
 | harness | 52 | | data-layout | 9 | P027 |
-| runtime | 6 | | control-flow | 8 | P015 |
+| runtime | 7 | | control-flow | 8 | P015 |
 |  |  | | db2 | 11 | P026 |
-|  |  | | vsam | 13 | P019 |
+|  |  | | vsam | 15 | P019 |
 |  |  | | eib-fact | 1 | P005 |
 |  |  | | oracle-model | 16 | P025 |
 |  |  | | ci-gate | 5 | P001 |
@@ -109,12 +109,14 @@ logged blockers per program. A blocker with no estate is counted on its own row,
 | 9 | none (sibling sweep, P145) | | 1 | | 145 | 0 | 11 | |
 | 9 | none (sibling sweep, P146) | | 1 | | 146 | 0 | 11 | |
 | 9 | none (sibling sweep, P147) | | 1 | | 147 | 0 | 11 | |
+| 9 | none (crucible, P148) | | 1 | | 148 | 0 | 11 | |
+| 9 | none (crucible, P149) | | 1 | | 149 | 0 | 11 | |
 
 ## Expected for the next estate
 
 Logged blockers per program over the last 3 estates: 0.36 pooled (range 0.28 to 0.67); over all 7 estates 0.58. For a next estate of N programs that is about 0.4*N logged blockers (between 0.3*N and 0.7*N): 3.6 per 10 programs, 14 for 40.
 
-New classes: 11 of the 147 logged blockers opened a class, and the last 5 estate(s) opened none, so a next estate is expected to bring repeats of known classes, not a new one. The class vocabulary is coarse (zECS used unseen API areas and still logged only repeats), so read that as a floor on novelty, not a guarantee.
+New classes: 11 of the 149 logged blockers opened a class, and the last 5 estate(s) opened none, so a next estate is expected to bring repeats of known classes, not a new one. The class vocabulary is coarse (zECS used unseen API areas and still logged only repeats), so read that as a floor on novelty, not a guarantee.
 
 Read this as an order of magnitude. The ledger is a partial backfill (the issue's keyword count is ~1.3 blockers per program on the first port falling to ~0.25 on the fifth, zECS excepted for new API areas, which is higher than the logged rate here), so the logged rate is a lower bound. There are 7 data points and no variance model: the range is the spread of the last 3, not a confidence interval.
 
@@ -269,3 +271,5 @@ Read this as an order of magnitude. The ledger is a partial backfill (the issue'
 | P145 | 9 | none | det | control-flow | no | epscsmrd | #11114 | yes | Three sibling CALLs in DBB epscsmrd pass one argument to a program with two USING items (EPSCSMRJ, EPSCSMRK, EPSCSMRL). IBM's Programming Guide, "Coding the LINKAGE SECTION", says to code the same number on both sides, so this is a defect in the source. The port keeps the CALL as a hole (register L8). |
 | P146 | 9 | none | det | cobol-dialect | no | epscsmrd | #11350 | yes | The det port refused DBB epscsmrd's EPSCSMRI `ADD CMP-TMPA TO XML2LS-LANG-BUFFER-ADDRESS XML2LS-CONVERTED-LENGTH`: one receiver is a numeric view of a POINTER and the pointer-arithmetic lane took one operand and one receiver only. A view among several receivers (and several operands) now advances the pointer once and adds to the others (register X47, ASSUMED); ROUNDED on the view, an operand that is also a receiver, GIVING and SIZE ERROR stay refused by name. epscsmrd stays L0. |
 | P147 | 9 | none | det | cobol-dialect | no | epscsmrd | #11114 | yes | The det port refused DBB epscsmrd's three short sibling CALLs (EPSCSMRI to EPSCSMRJ, EPSCSMRO to EPSCSMRL and EPSCSMRK): each passes one item and the callee takes two. A trailing REFERENCE item the CALL leaves out is now OMITTED (null; ADDRESS OF = NULL) when the callee names it only in `ADDRESS OF x [NOT] = NULL` guards (register L8 (25), ASSUMED: IBM leaves the address undefined). More items than the callee takes, a BY VALUE or named missing item and a dynamic CALL stay refused by name. Every epscsmrd program now translates with no hole; it was left L0 (refused by design) then; the 2026-12-15 ruling lifted that and epscsmrd is L1 with assumed models (#11366). |
+| P148 | 9 | none | det | vsam | no | AIXAFSQ | #11410 | yes | estate-crucible AIXAFSQ's ORDSEQ KSDS is bound by no JCL and no IDCAMS DEFINE in the estate, so the generated project has no repository for it and the det port leaves every statement on the file a hole (`OPEN SEQ-FILE: no repository for this file in the generated project`, 10 holes). The program stays L0 and has no equivalence case. |
+| P149 | 9 | none | runtime | vsam | no | AIXAFSQ | #11691 | no | The det runtime never answered file status 21: a WRITE to a sequential-access KSDS under OPEN OUTPUT with a key not above the last one stored the record (00) or answered 22 (estate-crucible AIXAFSQ). `DetFiles.Indexed.write` now answers 21 and stores nothing; OPEN EXTEND is not modelled (register F1). |

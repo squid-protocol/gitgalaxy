@@ -268,9 +268,15 @@ def _setup_lock(name: str):
     return held()
 
 
-def fetch_odbc_cli(dest: Path | None = None, pin: dict[str, str] | None = None) -> Path:
+ODBC_ATTEMPTS = 4
+ODBC_BACKOFF = 30  # seconds; doubles each attempt (#11605: IBM answered 403 to a cold runner for minutes)
+
+
+def fetch_odbc_cli(dest: Path | None = None, pin: dict[str, str] | None = None,
+                   attempts: int = ODBC_ATTEMPTS, backoff: float = ODBC_BACKOFF) -> Path:  # fmt: skip
     """#4980: the driver tarball at `dest`, sha256-checked against the pin. A file already there that matches is kept
-    (the CI cache restores it); otherwise curl fetches it with retries. Any failure raises OdbcDownloadError.
+    (the CI cache restores it); otherwise curl fetches it with retries, and a failed fetch is tried again `attempts`
+    times in all with a doubling `backoff` (#11605). Any failure raises OdbcDownloadError; the pin is never loosened.
     #5094: one process fetches at a time (the others wait, then find the file) -- four sweep jobs sharing one `.part`
     deleted each other's download and failed as "sha256 no file"."""
     dest = dest or ODBC_TARBALL
@@ -281,23 +287,34 @@ def fetch_odbc_cli(dest: Path | None = None, pin: dict[str, str] | None = None) 
             return dest
         dest.unlink(missing_ok=True)
         part = dest.with_name(dest.name + ".part")
+        for attempt in range(1, max(attempts, 1) + 1):
+            try:
+                return _fetch_odbc_once(dest, part, url, want)
+            except OdbcDownloadError:
+                if attempt >= attempts:
+                    raise
+                time.sleep(backoff * 2 ** (attempt - 1))
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
+def _fetch_odbc_once(dest: Path, part: Path, url: str, want: str) -> Path:
+    part.unlink(missing_ok=True)
+    cmd = ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "5", "--retry-all-errors",
+           "--retry-delay", "5", "--connect-timeout", "30", "--max-time", "900", "--output", str(part), url]  # fmt: skip
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=1000)  # noqa: S603
+    except (OSError, subprocess.TimeoutExpired) as exc:
         part.unlink(missing_ok=True)
-        cmd = ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "5", "--retry-all-errors",
-               "--retry-delay", "5", "--connect-timeout", "30", "--max-time", "900", "--output", str(part), url]  # fmt: skip
-        try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=1000)  # noqa: S603
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            part.unlink(missing_ok=True)
-            raise _odbc_fail(f"curl did not run to completion ({exc})", url) from exc
-        if proc.returncode != 0:
-            part.unlink(missing_ok=True)
-            raise _odbc_fail(f"curl exited {proc.returncode} after retries: {proc.stderr.strip()[-300:]}", url)
-        got = _sha256(part) if part.is_file() else "no file"
-        if got != want:
-            part.unlink(missing_ok=True)
-            raise _odbc_fail(f"sha256 {got} is not the pinned {want}", url)
-        part.replace(dest)
-        return dest
+        raise _odbc_fail(f"curl did not run to completion ({exc})", url) from exc
+    if proc.returncode != 0:
+        part.unlink(missing_ok=True)
+        raise _odbc_fail(f"curl exited {proc.returncode} after retries: {proc.stderr.strip()[-300:]}", url)
+    got = _sha256(part) if part.is_file() else "no file"
+    if got != want:
+        part.unlink(missing_ok=True)
+        raise _odbc_fail(f"sha256 {got} is not the pinned {want}", url)
+    part.replace(dest)
+    return dest
 
 
 PULL_ATTEMPTS = 4

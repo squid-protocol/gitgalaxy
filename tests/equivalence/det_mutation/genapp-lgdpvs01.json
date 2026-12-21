@@ -5380,7 +5380,7 @@
    "corpus": "c5e4d52071fad96bed24e9ba06f30417340bfc5e998e7c1cd5f2383be73d6ff6",
    "harness": "170d0c8a45ba87242bb8f7c8b1f8651c4ba3085cfc1807adc696dc7768640b05",
    "oracle": "605f3a9e37d73f33b21d4284a0b5516cbf89c073a5ef904051b780bfc1faa077",
-   "survivors": "7b1f7b65acc5f60d4e33f247651e4782a772df2ae3eb0431a7b8fb659025bcdc"
+   "survivors": "266dc664b78129888bd5c546cee30be19d344d4482c47bf5f337693cd6fa02d9"
   },
   "components": {
    "generator": {

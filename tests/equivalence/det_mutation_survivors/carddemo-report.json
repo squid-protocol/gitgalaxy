@@ -142,6 +142,18 @@
    "tried": [
     "eib-resp-unread"
    ]
+  },
+  {
+   "id": "262f5ebe02",
+   "op": "ROR",
+   "line": 1706,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
   }
  ]
 }

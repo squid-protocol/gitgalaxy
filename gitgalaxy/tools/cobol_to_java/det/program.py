@@ -8,7 +8,6 @@ generator mapped the file to (the javadoc "... as BATCH SELECT <name> ..." over 
 from __future__ import annotations
 
 import base64
-import contextlib
 import contextvars
 import os
 import re
@@ -27,13 +26,21 @@ from gitgalaxy.tools.cobol_to_java.det import comments as CM
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det import contract as CT
 from gitgalaxy.tools.cobol_to_java.det import dli as DLI
-from gitgalaxy.tools.cobol_to_java.det import dyncall
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
+from gitgalaxy.tools.cobol_to_java.det.batch_files import (  # noqa: F401 -- re-exported: tests read the family as program.<name>
+    _alternate_keys,
+    _keys_outside_record,
+    _record_io,
+    _storage_name,
+    fd_entries,
+    file_control,
+    file_handles,
+)
 from gitgalaxy.tools.cobol_to_java.det.cics_web import drop_unread_docsize
 from gitgalaxy.tools.cobol_to_java.det.jumps import (  # noqa: F401 -- re-exported: tests read the family as program.<name>
     _HANDLE_LABELS,
@@ -62,6 +69,24 @@ from gitgalaxy.tools.cobol_to_java.det.jumps import (  # noqa: F401 -- re-export
     skip_gotos,
     skips_nest,
     structurable,
+)
+from gitgalaxy.tools.cobol_to_java.det.sibling_calls import (  # noqa: F401 -- re-exported: tests read the family as program.<name>
+    _LE_HANDLER_SIZES,
+    _PROC_POINTER,
+    _SIBLING_CHAIN,
+    _by_value_item,
+    _Contract,
+    _fits,
+    _le_handler_why,
+    _le_pointers,
+    _le_token_pointers,
+    _names_item,
+    _null_test,
+    _pointer_offsets,
+    _sibling_service,
+    _targets,
+    _using_modes,
+    wire_callees,
 )
 from gitgalaxy.tools.cobol_to_java.det.source import (
     Line,
@@ -142,109 +167,6 @@ def runtime_files(package: str, batch: bool = True, cics: bool = True) -> dict[s
 def project_runtime(package: str, project: Path | None) -> dict[str, str]:
     """The runtime for a generated project (None: every source, as for a project with both packages)."""
     return runtime_files(package, has_batch(project), has_cics(project))
-
-
-# ---- FILE-CONTROL ----------------------------------------------------------------------------------------------
-def file_control(lines: list[Line]) -> list[dict]:
-    text = " ".join(ln.text for ln in lines)
-    m = re.search(r"\bFILE-CONTROL\s*\.(.*?)(?:\bI-O-CONTROL\b|\bDATA\s+DIVISION\b)", text, re.I | re.S)
-    if not m:
-        return []
-    out = []
-    for entry in re.split(r"\bSELECT\b", m.group(1), flags=re.I)[1:]:
-        e = " " + entry.strip().rstrip(".") + " "
-        words = e.split()
-        if len(words) > 1 and words[0].upper() == "OPTIONAL":  # #11410: SELECT OPTIONAL name: the name follows
-            words = words[1:]
-        d: dict[str, Any] = {"select": words[0].upper().rstrip("."), "organization": "SEQUENTIAL", "access": "SEQUENTIAL",
-             "status": None, "record_key": None, "alt_keys": [], "alt_dups": [], "relative_key": None}  # fmt: skip
-        a = re.search(r"\bASSIGN\s+(?:TO\s+)?(\S+)", e, re.I)
-        d["assign"] = a.group(1).upper().strip("'\"").rstrip(".") if a else d["select"]
-        d["assign"] = d["assign"].split("-")[-1] if d["assign"].startswith(("UT-S-", "S-")) else d["assign"]
-        o = re.search(r"\bORGANIZATION\s+(?:IS\s+)?(\S+)", e, re.I)
-        if o:
-            d["organization"] = o.group(1).upper()
-        elif re.search(r"\bINDEXED\b", e, re.I):
-            d["organization"] = "INDEXED"
-        ac = re.search(r"\bACCESS\s+(?:MODE\s+)?(?:IS\s+)?(\S+)", e, re.I)
-        if ac:
-            d["access"] = ac.group(1).upper()
-        k = re.search(r"(?<!ALTERNATE )\bRECORD\s+KEY\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I)
-        if k:
-            d["record_key"] = k.group(1).upper().split()
-        for ak in re.finditer(r"\bALTERNATE\s+RECORD\s+KEY\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I):
-            d["alt_keys"].append([w for w in ak.group(1).upper().rstrip(".").split() if w not in ("OF", "IN")])
-            # #11410: WITH DUPLICATES lets two records share this key (WRITE then answers 02, not 22)
-            after = [w.rstrip(".") for w in e[ak.end() : ak.end() + 80].upper().split()[:2]]
-            d["alt_dups"].append(after[:1] == ["DUPLICATES"] or after == ["WITH", "DUPLICATES"])
-        rk = re.search(r"\bRELATIVE\s+KEY\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I)
-        if rk:  # #11410: ORGANIZATION RELATIVE: the item (not in the record) whose value is the slot number
-            d["relative_key"] = [w for w in rk.group(1).upper().rstrip(".").split() if w not in ("OF", "IN")]
-        st = re.search(r"\bFILE\s+STATUS\s+(?:IS\s+)?(\S+(?:\s+(?:OF|IN)\s+\S+)*)", e, re.I)
-        if st:
-            d["status"] = [w for w in st.group(1).upper().split() if w not in ("OF", "IN")]
-        out.append(d)
-    return out
-
-
-def _alternate_keys(gen: Any, fc: dict) -> str:
-    """#11410: `.withAlternates(off, len, dup, ...)` for the SELECT's ALTERNATE RECORD KEYs, "" when there are none or
-    one does not resolve (the file then checks its primary key only, as before)."""
-    parts: list[str] = []
-    for key, dup in zip(fc["alt_keys"], fc["alt_dups"], strict=True):
-        try:
-            item = gen.resolve(E.Ref(key[0], [q for q in key[1:] if q not in ("OF", "IN")]))
-        except G.Untranslatable:
-            return ""
-        parts.append(f"{item.offset}, {item.size}, {'true' if dup else 'false'}")
-    return f".withAlternates({', '.join(parts)})" if parts else ""
-
-
-def _keys_outside_record(gen: Any, fd: Any, fc: dict, records: list) -> str | None:
-    """The first RECORD KEY / ALTERNATE RECORD KEY name of this SELECT that resolves to an item outside every record
-    of its FD (a WORKING-STORAGE item, another file's record), else None."""
-    own = {id(r) for r in records if r.section == "FILE" and r.fd == fd.fd}
-    keys = ([fc["record_key"]] if fc["record_key"] else []) + fc["alt_keys"]
-    for key in keys:
-        try:
-            item = gen.resolve(E.Ref(key[0], [q for q in key[1:] if q not in ("OF", "IN")]))
-        except G.Untranslatable:
-            continue
-        root = item
-        while root.parent is not None:
-            root = root.parent
-        if id(root) not in own:
-            return key[0]
-    return None
-
-
-def fd_entries(lines: list[Line]) -> dict[str, dict[str, Any]]:
-    """FD name -> its variable-length clauses: `varying` (RECORD IS VARYING [IN SIZE] [FROM m] [TO n]
-    [DEPENDING ON item]) as {min, max, depending}, and `mode_v` (RECORDING MODE IS V)."""
-    text = " ".join(ln.text for ln in lines)
-    m = re.search(r"\bFILE\s+SECTION\s*\.(.*?)(?:\bWORKING-STORAGE\s+SECTION\b|\bLOCAL-STORAGE\s+SECTION\b|"
-                  r"\bLINKAGE\s+SECTION\b|\bPROCEDURE\s+DIVISION\b|\Z)", text, re.I | re.S)  # fmt: skip
-    out: dict[str, dict[str, Any]] = {}
-    if not m:
-        return out
-    for fd in re.finditer(
-        r"\b([FS])D\s+([A-Z0-9-]+)(.*?)(?=(?<=\.)\s+0?1\s+[A-Z0-9-]+|\s[FS]D\s|\Z)", m.group(1), re.I | re.S
-    ):
-        e = fd.group(3)
-        d: dict[str, Any] = {
-            "varying": None,
-            "mode_v": bool(re.search(r"\bRECORDING\s+(?:MODE\s+)?(?:IS\s+)?V\b", e, re.I)),
-            "sd": fd.group(1).upper() == "S",  # a sort-merge file description
-        }
-        v = re.search(r"\bRECORD\s+(?:IS\s+)?VARYING\b(.*?)(?:\.\s*$|$)", e, re.I | re.S)
-        if v:
-            lo = re.search(r"\bFROM\s+(\d+)", v.group(1), re.I)
-            hi = re.search(r"\bTO\s+(\d+)", v.group(1), re.I)
-            dep = re.search(r"\bDEPENDING\s+(?:ON\s+)?([A-Z0-9-]+)", v.group(1), re.I)
-            d["varying"] = {"min": int(lo.group(1)) if lo else None, "max": int(hi.group(1)) if hi else None,
-                            "depending": dep.group(1).upper().rstrip(".") if dep else None}  # fmt: skip
-        out[fd.group(2).upper()] = d
-    return out
 
 
 # an ALPHABET clause's definition: a literal (quotes doubled inside), a word, or one other character
@@ -1315,338 +1237,6 @@ def _pcs_figuratives(records: list[L.Item], gen: G.Gen) -> None:
                         raise L.LayoutError(f"line {it.line}: {it.name} VALUE {e}") from e
 
 
-_SIBLING_CHAIN: list[str] = []  # the sibling units being translated, outermost first (a CALL cycle is refused)
-
-
-def _targets(gen: G.Gen, call: S.Stmt) -> set[str]:
-    """The programs a CALL can reach: its literal, or the names its identifier can hold (det.dyncall)."""
-    if call.data.get("dynamic") is None:
-        return {call.data["program"]} if call.data["program"] else set()
-    with contextlib.suppress(dyncall.Unknown, G.Untranslatable):
-        return {n for n in dyncall.values(gen, call) if n}
-    return set()
-
-
-@dataclass
-class _Contract:
-    """#5106: what a sibling's CALL entry takes: one `CobolRef<byte[]>` per USING item (the item's bytes: a group, a
-    number and a text item alike; #11114: a BY VALUE item's are copied in and never back), its size, whether its body names it (an OMITTED item that is named
-    is undefined behaviour on IBM), and whether it returns its RETURNING item (a number) as the entry's result."""
-
-    res: Result
-    sizes: list[int]
-    named: list[bool]
-    returns: bool
-    shapes: list[str] = field(default_factory=list)  # #11114: each USING item's usage ("GROUP" for a group)
-    modes: list[str] = field(default_factory=list)  # #11114: each USING item's "REFERENCE" or "VALUE"
-    pointers: list[list[int]] = field(default_factory=list)  # #11114: the byte offsets of each item's POINTERs
-
-
-def _null_test(tok: list[str], i: int) -> tuple[int, bool] | None:
-    """#5106: the `ADDRESS OF item [IS] [NOT] EQUAL [TO] / = / <> NULL` at token `i`: (the index after it, whether it is the
-    not-null form), or None where the tokens are not that relation."""
-    if tok[i : i + 2] != ["ADDRESS", "OF"] or i + 2 >= len(tok):
-        return None
-    j = i + 3
-    if tok[j : j + 1] == ["IS"]:
-        j += 1
-    neg = tok[j : j + 1] == ["NOT"]
-    j += neg
-    if tok[j : j + 1] in (["="], ["EQUAL"], ["EQUALS"], ["<>"]):
-        neg ^= tok[j] == "<>"
-        j += 1
-        j += tok[j : j + 1] == ["TO"]
-        if tok[j : j + 1] in (["NULL"], ["NULLS"]):
-            return j + 1, neg
-    return None
-
-
-def _names_item(body: str, name: str) -> bool:
-    """#5106: whether a sibling's body names the item other than as a test of its address: the only references an OMITTED
-    item allows are `ADDRESS OF item = / NOT = NULL` and what sits inside the branch such an IF guards (the THEN of the
-    not-null test, the ELSE of the null test; #11114). A period, an unrelated IF or the end of an enclosing statement
-    is not guarded. IBM leaves any other reference to an OMITTED item undefined."""
-    tok = re.findall(r"[A-Za-z0-9_-]+|[^\sA-Za-z0-9_-]+", re.sub(r"'[^']*'|\"[^\"]*\"", " ", body).upper())
-    # one per open IF: [THEN is guarded, ELSE is guarded, past its ELSE, the statements opened inside it]
-    frames: list[list] = []
-    i = 0
-    while i < len(tok):
-        t = tok[i]
-        if t == "ADDRESS":
-            hit = _null_test(tok, i)
-            if hit is not None and tok[i + 2] == name:
-                i = hit[0]
-                continue
-        elif t == "IF":
-            then = other = False
-            hit = _null_test(tok, i + 1)
-            if hit is not None and tok[i + 3] == name and tok[hit[0] : hit[0] + 1] not in (["AND"], ["OR"]):
-                then, other, i = hit[1], not hit[1], hit[0] - 1
-            frames.append([then, other, False, []])
-        elif t == "ELSE":
-            while frames and frames[-1][2]:  # ELSE binds to the innermost IF that has none yet
-                frames.pop()
-            if frames:
-                frames[-1][2] = True
-        elif t == "END-IF" and frames:
-            frames.pop()
-        elif t == ".":
-            frames.clear()
-        elif t in ("WHEN", "END-PERFORM", "END-EVALUATE", "END-SEARCH"):
-            for f in frames:  # may end an IF that has no END-IF (an out-of-line PERFORM looks like an inline one)
-                f[0] = f[1] = False
-        elif t.startswith("END-"):
-            for f in reversed(frames):
-                if t[4:] in f[3]:
-                    f[3].remove(t[4:])
-                    break
-                f[0] = f[1] = False  # the statement around this IF ends here
-        elif t == name and not any(f[1] if f[2] else f[0] for f in frames):
-            return True
-        elif frames:
-            frames[-1][3].append(t)
-        i += 1
-    return False
-
-
-def _using_modes(header: str) -> list[str] | None:
-    """#11114: each parameter's mode in a PROCEDURE DIVISION USING phrase (BY REFERENCE until BY VALUE says otherwise,
-    either applying to what follows it); None for BY CONTENT, which is no parameter's mode."""
-    modes: list[str] = []
-    mode = "REFERENCE"
-    for word in re.findall(r"[A-Z0-9][\w-]*", header.upper()):
-        if word == "RETURNING":
-            break
-        if word == "CONTENT":
-            return None
-        if word in ("REFERENCE", "VALUE"):
-            mode = word
-        elif word not in ("USING", "BY"):
-            modes.append(mode)
-    return modes
-
-
-def _by_value_item(item: Any) -> bool:
-    """#11114: whether the entry takes this item BY VALUE: an elementary whole-number binary item, a POINTER or one byte
-    of text (IBM LR, CALL: a group is never passed BY VALUE)."""
-    if item.children or item.occurs != 1:
-        return False
-    if item.usage in ("BINARY", "COMP-5"):
-        return item.symbols() <= {"9", "S"}
-    return item.usage == "POINTER" or (item.category == "ALPHANUMERIC" and item.size == 1)
-
-
-def _pointer_offsets(item: Any) -> list[int]:
-    """#11114: where each POINTER of a USING record starts, every occurrence of the tables above it counted."""
-    found: set[int] = set()
-
-    def walk(it: Any, shift: int) -> None:
-        for k in range(it.occurs):
-            at = shift + k * it.size
-            if it.usage == "POINTER" and not it.children:
-                found.add(it.offset + at)
-            for child in it.children:
-                walk(child, at)
-
-    walk(item, 0)
-    return sorted(found)
-
-
-def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: list[Path], package: str,
-                     estate: dict[str, str] | None, project: Path | None, style: str, typed: bool, groups: bool,
-                     options: list[str] | None, strict_copy: bool, own: str,
-                     layouts: Any = None) -> _Contract | str | None:  # fmt: skip
-    """#5106: the service of a sibling program (a PROGRAM-ID of the same source), None where the CALL stays refused
-    by name, or the reason the unit's own translation is refused (the CALL then names it). The forge makes no stub for it (D049), so the stub is made here: `<Name>Service` with the CALL entry
-    `handleCall(CobolRef<byte[]> ...)`, one parameter per USING item. Only items whose bytes are the whole contract
-    are taken: BY REFERENCE (the default), a record of fixed size that REDEFINES no other, with no OCCURS DEPENDING ON,
-    INDEX or float (a fixed OCCURS, a POINTER and a REDEFINES inside it are bytes like the rest);
-    #11114: BY VALUE, the items of _by_value_item; a unit that CALLs back into the chain, or one that is itself a CICS program is left refused.
-    RETURNING takes a whole-number item of at most 9 digits (the entry's int result is that item, not RETURN-CODE)."""
-    from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
-
-    lines = program_unit(source_lines, sib)
-    text = " ".join(ln.text for ln in lines)
-    header = re.search(r"\bPROCEDURE\s+DIVISION\b([^.]*)\.", text, re.I)
-    modes = _using_modes(header.group(1)) if header else None
-    if (header is None or modes is None or sib in _SIBLING_CHAIN
-            or re.search(r"\bEXEC\s+CICS\b", text, re.I)):  # fmt: skip
-        return None
-    try:
-        lowered = B.lower(lines, str(program))
-        records = L.parse(lowered)
-        if layouts is not None:
-            layouts.apply(records, lowered)
-        proc = S.parse(lines)
-    except Exception as e:  # (the unit's own refusal: the CALL names it)
-        return str(e)
-    linkage = {r.name: r for r in records if r.section == "LINKAGE" and r.level == 1}
-    items = [linkage.get(u) for u in proc.using]
-    if len(modes) != len(items):
-        return None
-    for k, i in enumerate(items):
-        if modes[k] == "VALUE":
-            if i is None or i.redefines or not _by_value_item(i):
-                return None
-            continue
-        if (
-            i is None
-            or i.redefines
-            or i.occurs != 1
-            or any(d.depending or d.usage in ("INDEX", "COMP-1", "COMP-2") for d in i.walk())
-        ):
-            return None
-    ret = linkage.get(proc.returning) if proc.returning else None
-    if proc.returning and (ret is None or ret.children or ret.category != "NUMERIC" or ret.occurs != 1
-                           or ret.symbols() - set("9S") or ret.digits > 9):  # fmt: skip
-        return None
-    body = text[header.end() :]
-    named = [_names_item(body, i.name.upper()) for i in items if i]
-    cls = java_class_base(sib) + "Service"
-    stub = (f"public class {cls} {{\n    public int handleCall("
-            + ", ".join(f"CobolRef<byte[]> a{k}" for k in range(len(items))) + ") {\n        return 0;\n    }\n}\n")  # fmt: skip
-    seeded = not _SIBLING_CHAIN
-    if seeded:
-        _SIBLING_CHAIN.append(
-            own
-        )  # (the program being translated is the chain's first: a call back into it is refused)
-    _SIBLING_CHAIN.append(sib)
-    try:
-        res = translate(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, sib,
-                        strict_copy, layouts, None if COMP5_AUTO.get() else L.COMP5_BIG.get())  # fmt: skip
-    except Exception as e:
-        return str(e)
-    finally:
-        del _SIBLING_CHAIN[-2 if seeded else -1 :]
-    shapes = [("GROUP" if i.children else i.usage) for i in items if i]
-    pointers = [_pointer_offsets(i) for i in items if i]
-    return _Contract(res, [i.size for i in items if i], named, ret is not None, shapes, modes, pointers)
-
-
-# #11114: an LE condition handler's four parameters as ceecond.c passes them: the 12-byte condition token, the 4-byte
-# token CEEHDLR copied, the result code (a 4-byte binary: BINARY / COMP / COMP-4, always big-endian, or COMP-5, which the
-# port holds in the oracle's order under the CEE* retry, zos_comp5_refusal) and the 12-byte new condition
-_LE_HANDLER_SIZES = [12, 4, 4, 12]
-_PROC_POINTER = re.compile(
-    r"(?i)(?<![\w-])\d\d?\s+([A-Z0-9][\w-]*)\s+(?:USAGE\s+(?:IS\s+)?)?PROCEDURE-POINTER(?![\w-])"
-)
-
-
-def _le_handler_why(c: _Contract) -> str | None:
-    """#11114: why a sibling cannot be an LE condition handler SET TO ENTRY (register L8), or None."""
-    if "VALUE" in c.modes:
-        return "its USING items are BY VALUE, not as LE passes a handler its items"
-    pointer = c.shapes[1:2] == ["POINTER"]  # the token handed to CEEHDLR may be an address
-    sizes = [12, 8, 4, 12] if pointer else _LE_HANDLER_SIZES
-    if c.returns or c.sizes != sizes:
-        return "its USING items are not an LE handler's (12, 4 or a POINTER, 4 and 12 bytes, no RETURNING)"
-    if c.shapes[2] not in ("BINARY", "COMP-5"):
-        return f"its result code is {c.shapes[2]}, not a 4-byte binary item (BINARY, COMP, COMP-4 or COMP-5)"
-    return None
-
-
-def _le_pointers(gen: G.Gen, lines: list, proc) -> None:
-    """#11114: the PROCEDURE-POINTER items, each refused (gen.le_ptr_why) when the procedure names it anywhere but as
-    the target of SET TO ENTRY or the routine of CEEHDLR / CEEHDLU: its slot holds a handler, never bytes."""
-    text = " ".join(ln.text for ln in lines)
-    head = re.search(r"(?i)\bPROCEDURE\s+DIVISION\b", text)
-    if head is None:
-        return
-    body = re.sub(r"'[^']*'|\"[^\"]*\"", "''", text[head.end() :])
-    stmts = [s for p in proc.paragraphs for s in S.walk(p.body)]
-    for name in {m.group(1).upper() for m in _PROC_POINTER.finditer(text[: head.start()])}:
-        uses = len(re.findall(rf"(?i)(?<![\w-]){re.escape(name)}(?![\w-])", body))
-        known = sum(s.kind == "SETENTRY" and s.data["ptr"] == name for s in stmts)
-        known += sum(
-            s.kind == "CALL"
-            and bool(_targets(gen, s))
-            and _targets(gen, s) <= {"CEEHDLR", "CEEHDLU"}  # #11114: a dynamic CALL that can only hold CEEHDLU too
-            and bool(s.data["args"])
-            and isinstance(s.data["args"][0][1], E.Ref)
-            and s.data["args"][0][1].name == name
-            for s in stmts
-        )
-        if uses != known:
-            gen.le_ptr_why[name] = (
-                f"PROCEDURE-POINTER {name} is used outside SET TO ENTRY and CEEHDLR / CEEHDLU (its bytes are not modelled)"
-            )
-        else:
-            gen.le_proc_ptrs.add(name)
-
-
-def _le_token_pointers(gen: G.Gen, lines: list, proc) -> None:
-    """#11114 (register L8): the items CEEHDLR takes as a token (gen.le_token_ptrs, a POINTER one holds an LE handle).
-    In a CICS unit the value says why not: the item is also named outside SET TO ADDRESS OF and CEEHDLR, where the
-    handle would reach the CICS pointer lane, which cannot read it."""
-    text = " ".join(ln.text for ln in lines)
-    head = re.search(r"(?i)\bPROCEDURE\s+DIVISION\b", text)
-    if head is None:
-        return
-    body = re.sub(r"'[^']*'|\"[^\"]*\"", "''", text[head.end() :])
-    stmts = [s for p in proc.paragraphs for s in S.walk(p.body)]
-    tokens = [
-        s.data["args"][1][1].name
-        for s in stmts
-        if s.kind == "CALL" and s.data.get("program") == "CEEHDLR" and len(s.data.get("args", ())) > 1
-        and isinstance(s.data["args"][1][1], E.Ref)
-    ]  # fmt: skip
-    for name in set(tokens):
-        uses = len(re.findall(rf"(?i)(?<![\w-]){re.escape(name)}(?![\w-])", body))
-        known = tokens.count(name) + sum(s.kind == "SET-POINTER" and s.data["target"] == name for s in stmts)
-        gen.le_token_ptrs[name] = (
-            f"the token {name} is a POINTER also used outside SET TO ADDRESS OF and CEEHDLR (an LE handle is no CICS "
-            "address)"
-            if gen.cics is not None and uses != known
-            else None
-        )
-
-
-def _fits(records: list, call: S.Stmt, c: _Contract, anchors: frozenset[str] = frozenset()) -> bool:
-    """#5106: whether this CALL passes what the sibling's entry takes: as many items, each BY REFERENCE or BY CONTENT (a
-    copy) to a REFERENCE parameter and BY VALUE to a VALUE one (#11114), a BY VALUE item of the parameter's usage and
-    length; a table element at a subscript must be elementary and of the parameter's length. Otherwise a whole data
-    item at least as long as the sibling's (a shorter one would be read past its end; a longer one is exact, the
-    sibling sees its prefix; #11114: a LINKAGE 01 record in `anchors`, re-addressed by SET ADDRESS OF, only names where
-    the data starts, so the sibling's length is passed from there and checked at run time), OMITTED only where the sibling never names the item, and RETURNING a whole-number item
-    exactly when the sibling returns one."""
-    args = call.data["args"]
-    if len(args) > len(c.sizes):
-        return False
-    # #11114 (L8, ASSUMED): a CALL that passes fewer items than the entry takes leaves the trailing ones OMITTED
-    # (IBM: undefined; the entry's address of them is NULL), only for REFERENCE items it never names but to test
-    if any(c.named[k] or c.modes[k] == "VALUE" for k in range(len(args), len(c.sizes))):
-        return False
-    for k, (mode, a) in enumerate(args):
-        if a is None:
-            if c.named[k]:
-                return False
-            continue
-        by_value = c.modes[k] == "VALUE"
-        if (mode == "VALUE") != by_value or not isinstance(a, E.Ref) or a.refmod:
-            return False
-        it = next((x for r in records for x in r.walk() if x.name == a.name), None)
-        if it is None or it.redefines or (not a.subscripts and it.occurs != 1):
-            return False
-        if a.subscripts and (it.children or it.size != c.sizes[k]):
-            return False
-        if by_value:
-            text = c.shapes[k] == "DISPLAY"
-            same = it.category == "ALPHANUMERIC" if text else it.usage == c.shapes[k]
-            if it.children or it.size != c.sizes[k] or not same:
-                return False
-            continue
-        anchor = a.name in anchors and it.section == "LINKAGE" and it.level == 1
-        if it.size < c.sizes[k] and not anchor:
-            return False
-    ret = call.data.get("returning")
-    if (ret is not None) != c.returns:
-        return False
-    if ret is not None:
-        it = next((x for r in records for x in r.walk() if x.name == ret.name), None)
-        return it is not None and not (ret.subscripts or ret.refmod) and it.category == "NUMERIC" and not it.children
-    return True
-
-
 def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, estate: dict[str, str] | None,
                project: Path | None, style: str, typed: bool, excluded: set[str],
                groups: bool = False, options: list[str] | None = None, unit: str | None = None,
@@ -1883,224 +1473,45 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.sql.scan_whenever([s for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC"])  # #4269
     repos = stub_files(stub)
     imports = stub_imports(stub)
-    # programs this one CALLs that have a service: the stub's ObjectProvider<XService> ... .handleCall(
-    providers = []
-    inferred: list[str] = []
-
-    def callee_types(cls: str) -> list[str]:
-        """The CALLed service's handleCall parameter types, from the estate (a contract DTO for a group item)."""
-        svc = next(project.glob(f"src/main/java/**/service/{cls}Service.java"), None) if project is not None else None
-        hc = re.search(r"public int handleCall\(([^)]*)\)", svc.read_text(encoding="utf-8")) if svc else None
-        return [x.strip().rsplit(" ", 1)[0] for x in hc.group(1).split(",") if x.strip()] if hc else []
-
-    for m in re.finditer(r"private final ObjectProvider<(\w+)Service> (\w+);", stub):
-        if re.search(rf"\b{m.group(2)}\.getObject\(\)\.handleCall\(", stub):
-            gen.callees[m.group(1).upper()] = m.group(2)
-            gen.callee_types[m.group(1).upper()] = callee_types(m.group(1))
-            providers.append((f"ObjectProvider<{m.group(1)}Service>", m.group(2)))
-    # a CALLed program the stub does not wire (the CALL sits in a procedure copybook): its service in the estate,
-    # when it has the CALL entry
-    calls = [s for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "CALL"]
-    called = {
-        n for s in calls for n in _targets(gen, s)
-    }  # (#4736: a CALL identifier's names; else refused at the statement)
-    if project is not None:
-        for prog_name in sorted(called - set(gen.callees)):
-            from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
-
-            cls = java_class_base(prog_name)
-            svc = next(project.glob(f"src/main/java/**/service/{cls}Service.java"), None)
-            if svc is not None and "public int handleCall(" in svc.read_text(encoding="utf-8"):
-                field = cls[0].lower() + cls[1:] + "Service"
-                gen.callees[prog_name] = field
-                gen.callee_types[prog_name] = callee_types(cls)
-                providers.append((f"ObjectProvider<{cls}Service>", field))
-                inferred.append(f"CALL {prog_name} -> {cls}Service.handleCall: the estate's service for it")
-    # #5106: a CALLed program of this same source: its own service, translated here from a stub the forge never made
-    siblings_out: list[Result] = []
-    sib_done: set[str] = set()
-    # #11114: SET p TO ENTRY 'NAME' takes a handler-shaped sibling as an LE condition handler (register L8, ASSUMED)
-    entries = {s.data["target"] for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"}
-    _le_pointers(gen, lines, proc)
-    _le_token_pointers(gen, lines, proc)
-    gen.le_labelled = sum((s.data.get("program") or "").startswith("GGCLESRP") for p in proc.paragraphs
-                          for s in S.walk(p.body) if s.kind == "CALL")  # fmt: skip
-    gen.le_registers = any(s.data.get("program") == "CEEHDLR" for p in proc.paragraphs for s in S.walk(p.body)
-                           if s.kind == "CALL")  # fmt: skip
-    for s in (s for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"):
-        gen.le_setentry.setdefault(s.data["ptr"], set()).add(s.data["target"])
-    if siblings:
-        for sib in sorted(((called | entries) & siblings) - set(gen.callees)):
-            done = _sibling_service(sib, source_lines, program, copy_dirs, package, estate, project, style, typed,
-                                    groups, options, strict_copy, own_name, layouts)  # fmt: skip
-            if done is None or isinstance(done, str):
-                if done:
-                    gen.sibling_why[sib] = done
-                if sib in entries:
-                    gen.le_entry_why[sib] = (
-                        f"the sibling program is refused ({done})" if done
-                        else "the sibling program's USING items are not ones the entry takes (OCCURS DEPENDING ON, a float ...)"
-                    )  # fmt: skip
-                continue  # (refused at the CALL, by name)
-            if sib in entries:
-                why = _le_handler_why(done)
-                if why:
-                    gen.le_entry_why[sib] = f"the sibling program {sib}: {why}"
-                    if sib not in called:
-                        continue
-            res = done.res
-            gen.sibling_counts[sib] = len(done.sizes)
-            anchors = frozenset(s.data["record"].upper() for p in proc.paragraphs for s in S.walk(p.body)
-                                if s.kind == "SET-ADDRESS")  # fmt: skip
-            if not all(_fits(records, c, done, anchors) for c in calls if sib in _targets(gen, c)):
-                continue  # a CALL that does not pass the sibling's contract: refused at the CALL, by name
-            # #11114: a record with POINTERs crosses as a copy, checked against DetMvs's handles: a CICS task's pointers
-            # are not those, so its CALL stays refused
-            by_ref = any(p and m == "REFERENCE" for p, m in zip(done.pointers, done.modes, strict=True))
-            if gen.cics is not None and sib not in entries and by_ref and any(sib in _targets(gen, c) for c in calls):
-                continue
-            fld = res.service[0].lower() + res.service[1:]
-            gen.callees[sib] = fld
-            gen.callee_types[sib] = ["CobolRef<byte[]>"] * len(done.sizes)
-            gen.callee_returns[sib] = done.returns
-            gen.callee_sizes[sib] = done.sizes
-            gen.callee_modes[sib] = done.modes
-            gen.callee_pointers[sib] = done.pointers
-            gen.anchor_records = anchors
-            if sib in entries and sib not in gen.le_entry_why:
-                gen.le_entries[sib] = fld
-                if done.shapes[1] == "POINTER":
-                    gen.le_entry_pointer.add(sib)
-                if done.shapes[2] == "BINARY" or "ZOS_COMP5=true" in res.stats.get("profile_fingerprint", ""):
-                    gen.le_entry_big.add(sib)  # its result_code is held big-endian, as LE reads it on z/OS
-            providers.append((f"ObjectProvider<{res.service}>", fld))
-            siblings_out += [res, *res.extra]
-            sib_done.add(sib)
-            res.extra = []
-            inferred.append(f"CALL {sib} -> {res.service}.handleCall: the sibling program of this source")
+    providers, inferred, siblings_out, sib_done, calls = wire_callees(
+        gen=gen,
+        proc=proc,
+        records=records,
+        lines=lines,
+        source_lines=source_lines,
+        stub=stub,
+        program=program,
+        copy_dirs=copy_dirs,
+        package=package,
+        estate=estate,
+        project=project,
+        style=style,
+        typed=typed,
+        groups=groups,
+        options=options,
+        strict_copy=strict_copy,
+        own_name=own_name,
+        siblings=siblings,
+        layouts=layouts,
+    )  # (det/sibling_calls.py)
     if gen.zos_comp5:
         why = zos_comp5_refusal(gen, proc, calls, sib_done)
         if why:
             raise ValueError(f"COMP-5 held big-endian (zos_comp5): {why}")
-    file_decls, file_inits, ctor_repos = [], [], []
-    fds = fd_entries(lines)
-    for fc in file_control(lines):
-        fd = G.FileDef(fc["select"], fc["assign"], fc["organization"], fc["access"], fc["status"],
-                       " ".join(fc["record_key"]) if fc["record_key"] else None)  # fmt: skip
-        fd.fd = fc["select"]
-        fd.relative_key = fc["relative_key"]
-        recs = [r for r in records if r.section == "FILE" and r.fd == fc["select"]]
-        if not recs:
-            # the FD names the file by its SELECT name: match FD entries
-            recs = [r for r in records if r.section == "FILE" and (r.fd or "").upper() == fc["select"]]
-        if recs:
-            fd.record = recs[0]
-            fd.fd = recs[0].fd
-        prog.files[fc["select"]] = fd
-        if fds.get((fd.fd or fd.select).upper(), {}).get("sd"):
-            # a sort file: no dataset, only SORT / MERGE / RELEASE / RETURN, through the active Sort
-            fd.sort = True
-            fd.why = "a sort file (SD): SORT / MERGE / RELEASE / RETURN only"
-            if fd.record is not None:
-                lengths = {r.size for r in records if r.section == "FILE" and r.fd == fd.fd}
-                fd.sort_length, fd.sort_min_length = max(lengths), min(lengths)
-            file_decls.append(f"    private Sort sort_{G.jname(fd.select)};")
-            continue
-        if fd.record is None:
-            fd.why = "no FD record"
-            continue
-        if fc["record_key"]:
-            try:
-                fd.key_item = gen.resolve(
-                    E.Ref(fc["record_key"][0], [q for q in fc["record_key"][1:] if q not in ("OF", "IN")])
-                )
-            except G.Untranslatable:
-                fd.key_item = None
-        # #4804: IBM (Enterprise COBOL Language Reference, RECORD KEY clause) requires a RECORD KEY / ALTERNATE RECORD
-        # KEY item to be defined in a record description entry of that file; refused by name, never translated
-        outside = _keys_outside_record(gen, fd, fc, records)
-        if outside:
-            fd.why = f"{outside} is not defined in a record of file {fd.select} (IBM: a key item is in the file's own record)"
-            fd.key_item = None
-            continue
-        if not batch:
-            fd.why = "the generated project has no batch package (CobolFiles) to run files through"
-            continue
-        storage = _storage_name(roots[id(fd.record)])
-        v = G.jname(fd.select)
-        reclen = sizes[id(roots[id(fd.record)])]
-        clauses = fds.get((fd.fd or fd.select).upper(), {})
-        varying = clauses.get("varying")
-        # #4891: a CALLed program's DDs are those of the step that is running it, not the list it was built with
-        step_dds = "datasets.bound(dds)" if re.search(r"public int handleCall\(", stub) else "dds"
-        ksds_bounds = (
-            None  # #11410: a variable-length KSDS (RECORD VARYING min TO max), kept as entities at the largest size
-        )
-        if varying is not None or clauses.get("mode_v"):
-            # variable-length records: written at the DEPENDING ON item's length, framed as GnuCOBOL frames them
-            if fd.organization not in ("SEQUENTIAL", "INDEXED") or varying is None or varying["depending"] is None:
-                fd.why = ("variable-length records without RECORD VARYING ... DEPENDING ON" if fd.organization in
-                          ("SEQUENTIAL", "INDEXED") else f"variable-length records, ORGANIZATION {fd.organization}")  # fmt: skip
-                continue
-            fd.varying = varying
-            if fd.organization == "INDEXED":
-                ksds_bounds = (varying["min"] or 1, varying["max"] or reclen)
-            else:
-                file_decls.append(f"    private DetFiles.DetFile {v};")
-                fd.handle = (f"new DetFiles.VarSequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, "
-                             f"{G.jstr(fd.dd)})), {storage}, 0, {varying['min'] or 1}, {varying['max'] or reclen})")  # fmt: skip
-                file_inits.append(f"        {v} = {fd.handle};")
-                continue
-        file_decls.append(f"    private DetFiles.DetFile {v};")
-        if fd.organization in ("SEQUENTIAL", "LINE"):
-            fd.handle = (f"new DetFiles.Sequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, {G.jstr(fd.dd)})), "
-                         f"{storage}, 0, {reclen})")  # fmt: skip
-        elif fd.organization == "INDEXED":
-            repo = repos.get(fd.select)
-            if repo is None and estate and fd.dd in estate:
-                repo = estate[fd.dd]  # the DD's dataset's repository elsewhere in the estate
-                inferred.append(f"{fd.select} (DD {fd.dd}) -> {repo}: the dataset other jobs bind {fd.dd} to")
-            if repo is None or fd.key_item is None:
-                fd.why = (
-                    "no repository for this file in the generated project" if repo is None else "no RECORD KEY item"
-                )
-                if _record_io(proc, fd, records):
-                    continue
-                # opened and closed, never read or written: its OPEN / CLOSE statuses are all the program sees
-                fd.handle = f"new DetFiles.Unbound(files, {G.jstr(fd.dd)})"
-                inferred.append(f"{fd.select}: no store bound; the program only opens and closes it")
-                file_inits.append(f"        {v} = {fd.handle};")
-                continue
-            repo_cls = repo[0].upper() + repo[1:]
-            entity = repo_cls[: -len("Repository")]
-            fd.entity, fd.repository = entity, repo
-            alternates = _alternate_keys(gen, fc)
-            ctor_repos.append((repo_cls, repo))
-            fd.handle = (f"new DetFiles.Indexed<{entity}>(files, {G.jstr(fd.dd)}, {storage}, 0, {reclen}, "
-                         f"{fd.key_item.offset}, {fd.key_item.size}, {repo}::findAll, e -> e.toRecord(CS), "
-                         f"b -> {entity}.fromRecord(b, CS), {repo}::save, CS)"
-                + gen.find_by_id(entity, repo) + alternates
-                + (".withSequentialRewrite()" if str(fc["access"]).upper() == "SEQUENTIAL" else "")
-                + (f".withVarying({ksds_bounds[0]}, {ksds_bounds[1]}, {str(fc['access'] == 'SEQUENTIAL').lower()})" if ksds_bounds else ""))  # fmt: skip
-        elif (
-            fd.organization == "RELATIVE"
-            and fd.relative_key is not None
-            and fd.access in ("RANDOM", "DYNAMIC", "SEQUENTIAL")
-        ):
-            # #11410: a slot table over the dataset, read and written by the RELATIVE KEY item's value
-            try:
-                key_digits = gen.resolve(E.Ref(fd.relative_key[0], fd.relative_key[1:])).digits
-            except G.Untranslatable:
-                key_digits = 0
-            fd.handle = (f"new DetFiles.Relative(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, "
-                         f"{G.jstr(fd.dd)})), {storage}, 0, {reclen})"
-                         + (f".withKeyDigits({key_digits})" if key_digits else ""))  # fmt: skip
-        else:
-            fd.why = f"ORGANIZATION {fd.organization}" + (
-                " ACCESS " + fd.access if fd.organization == "RELATIVE" else ""
-            )
-            continue
-        file_inits.append(f"        {v} = {fd.handle};")
+    file_decls, file_inits, ctor_repos = file_handles(
+        gen=gen,
+        prog=prog,
+        proc=proc,
+        records=records,
+        lines=lines,
+        roots=roots,
+        sizes=sizes,
+        stub=stub,
+        repos=repos,
+        estate=estate,
+        batch=batch,
+        inferred=inferred,
+    )  # (det/batch_files.py)
 
     # paragraphs
     para_code = []
@@ -2845,20 +2256,6 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     return Result(java, service, stats, siblings_out, record_layouts, sql_hosts, files, expanded)
 
 
-def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:
-    """Whether any READ / WRITE / REWRITE / START / DELETE touches the file (by its SELECT name or its records)."""
-    names = {r.name for r in records if r.section == "FILE" and r.fd == fd.fd}
-    for p in proc.paragraphs:
-        for s in S.walk(p.body):
-            if s.kind in ("READ", "START", "DELETE") and s.data.get("file") == fd.select:
-                return True
-            if s.kind in ("WRITE", "REWRITE") and s.data["record"].name in names:
-                return True
-            if s.kind == "HOLE" and re.match(rf"(?i)\A\s*DELETE\s+{re.escape(fd.select)}\b", s.text):
-                return True
-    return False
-
-
 def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
     """pack_<group>() / unpack_<group>() for every group whose bytes a statement uses while items in it are typed:
     pack writes the typed fields into the bytes (and returns the group's field), unpack reads them back."""
@@ -3118,10 +2515,6 @@ def variant_code(
                         "            return;", "        }", f"        {flush}();", f"        {objects[k]}.decode();",
                         f"        {now} = {objects[k]};", "    }", ""]  # fmt: skip
     return decls, methods, inits, forms
-
-
-def _storage_name(rec: L.Item) -> str:
-    return "s_" + G.jname(rec.storage_alias or rec.name)
 
 
 def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,

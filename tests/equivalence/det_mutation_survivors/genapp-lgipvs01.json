@@ -504,6 +504,30 @@
    ]
   },
   {
+   "id": "3a20a3f2b6",
+   "op": "DEL",
+   "line": 365,
+   "before": "Cobol.move(task.transid(), f42_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f42_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f42_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "0a898d1cea",
+   "op": "DEL",
+   "line": 367,
+   "before": "Cobol.store(f43_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f43_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f43_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "03e900f8f7",
    "op": "DEL",
    "line": 369,
@@ -681,6 +705,18 @@
    "reason": "the PERFORM stack never holds more than 3 entries, so a capacity of 65 is never filled",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "482583edea",
+   "op": "DEL",
+   "line": 490,
+   "before": "Cobol.store(f68_EIBRESP, BigDecimal.valueOf(DetCics.resp(received3.resp())), false, CS);",
+   "after": "/* Cobol.store(f68_EIBRESP, BigDecimal.valueOf(DetCics.resp(received3.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f68_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -921,6 +957,18 @@
    "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e8459d33f3",
+   "op": "DEL",
+   "line": 554,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

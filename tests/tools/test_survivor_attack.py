@@ -990,6 +990,181 @@ def test_eib_resp_is_not_settled_when_anything_reads_it_or_the_edit_leaves_the_c
     assert not _eib_settled(readlocal, _ER_LOCAL, _ER_LOCAL.replace("? 0 : 36", "? 1 : 36"))
 
 
+# ---- the EIB facade stores: pure accessors into items nothing reads, the moves of the task's own ids (#11612)
+_F11612_EIB = _EIBTXT.replace(
+    "    private long f111_WS_RESP;",
+    "    private final Field f150_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);\n"
+    "    private final Field f151_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);\n"
+    "    private long f111_WS_RESP;",
+).replace(
+    "        Cobol.store(f142_EIBRESP, BigDecimal.valueOf(planned4[0]), false, CS);\n    }",
+    "        Cobol.store(f142_EIBRESP, BigDecimal.valueOf(planned4[0]), false, CS);\n"
+    "        Cobol.move(task.transid(), f150_EIBTRNID, CS);\n"
+    "        Cobol.store(f151_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);\n"
+    "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS);\n"
+    "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS);\n"
+    "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(counter2[1]), false, CS);\n"
+    "    }",
+)
+_F11612_TR = "        Cobol.move(task.transid(), f150_EIBTRNID, CS);"
+_F11612_TN = "        Cobol.store(f151_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);"
+_F11612_TS = "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS);"
+_F11612_RESP = "        Cobol.store(f142_EIBRESP, BigDecimal.valueOf(planned4[0]), false, CS);"
+
+
+def _f11612_gone(line):
+    return "        /* " + line.strip() + " */"
+
+
+def test_eib_facade_store_and_move_deleted_are_settled_while_the_item_is_only_written_11612():
+    for line in (
+        _F11612_TR,
+        _F11612_TN,
+        _F11612_TS,
+        _F11612_TS.replace("DetCics.resp(ts3.resp())", "task.transferResp2()"),
+        _F11612_RESP,
+    ):
+        assert _eib_settled(_F11612_EIB, line, _f11612_gone(line)), line
+    counter = "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(counter2[1]), false, CS);"
+    assert _eib_settled(_F11612_EIB, counter, _f11612_gone(counter))
+    assert _eib_settled(
+        _F11612_EIB, _F11612_TR, _F11612_TR.replace("task.transid()", 'task.termid() == null ? "" : task.termid()')
+    )
+    # the unalias plumbing of SET ADDRESS OF does not make the EIB storage "touched"
+    aliased = _F11612_EIB.replace("    void init() {", "    void init() {\n        s_DFHEIBLK.unalias();")
+    assert _eib_settled(aliased, _F11612_TN, _f11612_gone(_F11612_TN))
+    # the declaration of a written-only item moves onto free bytes
+    decl = "    private final Field f151_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);"
+    assert _eib_settled(_F11612_EIB, decl, decl.replace(" 12, 7,", " 13, 7,"))
+
+
+def test_eib_facade_store_is_not_settled_when_the_item_is_read_or_the_value_is_not_a_pure_accessor_11612():
+    readsrc = _F11612_EIB.replace("void run() {", "void run() { Cobol.move(f150_EIBTRNID, f111_X, CS);")
+    assert not _eib_settled(readsrc, _F11612_TR, _f11612_gone(_F11612_TR))  # a move SOURCE is a read
+    readnum = _F11612_EIB.replace("void run() {", "void run() { use(Cobol.num(f151_EIBTASKN, CS));")
+    assert not _eib_settled(readnum, _F11612_TN, _f11612_gone(_F11612_TN))
+    effect = _F11612_TN.replace("task.taskNumber()", "task.returnedBytes()")  # sets bytesTaken
+    assert not _eib_settled(_F11612_EIB.replace(_F11612_TN, effect), effect, _f11612_gone(effect))
+    call = _F11612_TS.replace("ts3.resp()", "ts3.send()")
+    assert not _eib_settled(_F11612_EIB.replace(_F11612_TS, call), call, _f11612_gone(call))
+    assert not _eib_settled(
+        _F11612_EIB, _F11612_TR, _F11612_TR.replace("task.transid()", "task.xctlTransid()")
+    )  # a changed source
+    assert not _eib_settled(
+        _F11612_EIB, _F11612_TR, _F11612_TR.replace("f150_EIBTRNID", "f151_EIBTASKN")
+    )  # another target
+    other = "        Cobol.move(task.somethingElse(), f150_EIBTRNID, CS);"
+    assert not _eib_settled(_F11612_EIB.replace(_F11612_TR, other), other, _f11612_gone(other))
+    raw = _F11612_EIB.replace("void run() {", "void run() { s_DFHEIBLK.bytes[0] = 1;")
+    assert not _eib_settled(raw, _F11612_TN, _f11612_gone(_F11612_TN))
+    inplace = _F11612_EIB.replace("    void init() {", "    void init() { s_DFHEIBLK.reset();")
+    assert not _eib_settled(inplace, _F11612_TN, _f11612_gone(_F11612_TN))  # any other storage use is still a touch
+
+
+def test_caback_reset_deleted_is_settled_only_while_caback_is_always_the_noop_11612():
+    reset = "        caBack = () -> { };"
+    assert _caback(_CABACK_TXT, reset, _f11612_gone(reset))
+    bound = _CABACK_TXT.replace("        caBack.run();", "        caBack = ca::toCaller;\n        caBack.run();")
+    assert not _caback(bound, reset, _f11612_gone(reset))  # the previous task's binding would survive
+    assert not _caback(_CABACK_TXT, reset, "        caBack = () -> { }; caBack = () -> { };")  # not a deletion
+    assert not _caback(_CABACK_TXT, reset, "        caBack = () -> { run(); };")
+
+
+def _f11612_return_tail(text, before="            task.returnTransid(null, null);", after=None):
+    got = _plumb(text, before, after or "            /* task.returnTransid(null, null); */")
+    return bool(got) and got["result"] == "return-tail-deleted"
+
+
+def test_return_tail_deleted_is_settled_while_the_tail_guard_is_never_true_11612():
+    assert _f11612_return_tail(_TAIL)
+    assert not _f11612_return_tail(
+        _TAIL.replace('        task.returnTransid("X", null);\n', "")
+    )  # a Goback that ends nothing
+    assert not _f11612_return_tail(_TAIL.replace("    int rc()", "    Goback g() { throw abended(); }\n    int rc()"))
+    assert not _f11612_return_tail(_TAIL, after="            task.returnTransid(null, null); x();")  # not a deletion
+    assert not _f11612_return_tail(_TAIL.replace("if (!task.ended()) {", "if (task.ended()) {"))
+
+
+_F11612_PARA = (
+    "class P {\n"
+    "    private Runnable caBack = () -> { };\n"
+    "    public int runProgram() {\n"
+    "        try {\n"
+    "            perform(0, 1);\n"
+    "        } catch (Goback g) {\n"
+    "        }\n"
+    "        return 0;\n"
+    "    }\n"
+    "    public void runTask(CicsTask task) {\n"
+    "        try {\n"
+    "            try {\n"
+    "                perform(0, 1);\n"
+    "            } catch (Goback g) {\n"
+    "            }\n"
+    "            if (!task.ended()) {\n"
+    "                caBack.run();\n"
+    "                task.returnTransid(null, null);  // a GOBACK is a RETURN\n"
+    "            }\n"
+    "        } finally {\n"
+    "            Cobol.swapTruncBinary(true);\n"
+    "        }\n"
+    "    }\n"
+    "    public int runBatch(List<Dd> dds, String parm) {\n"
+    "        try {\n"
+    "            perform(0, 1);\n"
+    "        } catch (Goback g) {\n"
+    "        } finally {\n"
+    "            Cobol.swapNumprocPfd(true);\n"
+    "        }\n"
+    "        return 0;\n"
+    "    }\n"
+    "    public void go() {\n"
+    "        p0();\n"
+    "    }\n"
+    "    private int p0() {\n"
+    "        caBack.run();\n"
+    "        task.returnTransid(null, null);\n"
+    "        if (true) throw new Goback();\n"
+    "        return 1;\n"
+    "    }\n"
+    "}\n"
+)
+_F11612_PARA_RET = "        task.returnTransid(null, null);"
+
+
+def _f11612_para(text, after="        /* task.returnTransid(null, null); */"):
+    return _f11612_return_tail(text, _F11612_PARA_RET, after)
+
+
+def test_return_tail_deleted_in_the_paragraph_is_settled_while_the_tail_repeats_it_11612():
+    assert _f11612_para(_F11612_PARA)
+    bound = _F11612_PARA.replace(
+        "    private Runnable caBack = () -> { };",
+        "    private Runnable caBack = () -> { };\n    void b() {\n        caBack = ca::toCaller;\n    }",
+    )
+    assert _f11612_para(bound)  # the hand-back writes the same bytes again
+    assert not _f11612_para(_F11612_PARA, after="        task.returnTransid(null, null); x();")  # not a deletion
+    other = _F11612_PARA.replace(
+        "    private Runnable caBack = () -> { };",
+        "    private Runnable caBack = () -> { };\n    void b() { caBack = this::copy; }",
+    )
+    assert not _f11612_para(other)  # a hand-back that is not idempotent
+    second = _F11612_PARA.replace("    public int runBatch(", "    public void again(CicsTask task) {\n        try { perform(0, 1); } catch (Goback g) { }\n    }\n    public int runBatch(")  # fmt: skip
+    assert not _f11612_para(second)  # a second catch outside the stand-alone entries
+    nocatch = _F11612_PARA.replace("            } catch (Goback g) {\n            }\n            if (!task", "            } finally {\n            }\n            if (!task")  # fmt: skip
+    assert not _f11612_para(nocatch)
+    nofinal = _F11612_PARA.replace("                task.returnTransid(null, null);  // a GOBACK is a RETURN\n", "                task.returnTransid(\"X\", null);\n")  # fmt: skip
+    assert not _f11612_para(nofinal)  # the tail differs from the paragraph
+    abend = _F11612_PARA.replace("        return 1;\n    }\n}", "        throw abended();\n    }\n}")
+    assert not _f11612_para(abend)
+    swapin = _F11612_PARA.replace(
+        "    private int p0() {", "    private int p0() {\n        try { x(); } finally { y(); }"
+    )
+    assert not _f11612_para(swapin)  # a finally block between the throw and the catch
+    notpara = _F11612_PARA.replace("        if (true) throw new Goback();", "        x();")
+    assert not _f11612_para(notpara)
+
+
 _DOM_TXT = """\
 class P {
     private static final byte[] IMAGE_s_STAT = Base64.getDecoder().decode(String.join("",

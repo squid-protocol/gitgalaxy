@@ -204,6 +204,30 @@
    ]
   },
   {
+   "id": "b8d40f12b9",
+   "op": "DEL",
+   "line": 205,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so the per-task reset to it does nothing: the deleted line is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "1ac0075f3d",
+   "op": "DEL",
+   "line": 209,
+   "before": "Cobol.move(task.transid(), f19_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f19_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f19_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "8cd68e53de",
    "op": "DEL",
    "line": 223,

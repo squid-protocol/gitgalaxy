@@ -169,6 +169,7 @@ RULED_UNDEFINED = {
 # only feeds a store into EIBCALEN, which nothing reads (#7955)
 # caback-noop: `caBack.run()` deleted where caBack is only ever the no-op `() -> { }` (a program with no COMMAREA) (#9630)
 # caback-after-end: the runTask tail's `caBack.run()` (under `if (!task.ended())`) deleted where every Goback follows a RETURN / NORMAL XCTL (#9630)
+# return-tail-deleted: the `task.returnTransid(null, null)` of a GOBACK deleted from the runTask tail (guard never true) or from the paragraph (the tail repeats it) (#11612)
 # caback-commarea-unwritten: `caBack.run()` deleted where the program never writes its LINKAGE area (read only as a Cobol.move source), so the hand-back returns the caller's own bytes (#9630)
 # zero-image-read: a Field.binary declaration of an item only read from a storage whose image is all zero (#7955)
 ATTACK_SETTLED = (
@@ -193,6 +194,7 @@ ATTACK_SETTLED = (
     "eib-calen-unread",
     "caback-noop",
     "caback-after-end",
+    "return-tail-deleted",
     "caback-commarea-unwritten",
     "refusal-text",
     "exception-ctor",

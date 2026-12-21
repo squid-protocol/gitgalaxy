@@ -540,6 +540,30 @@
    ]
   },
   {
+   "id": "1d539b8f6c",
+   "op": "DEL",
+   "line": 412,
+   "before": "Cobol.move(task.transid(), f92_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f92_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f92_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "8151da86ef",
+   "op": "DEL",
+   "line": 414,
+   "before": "Cobol.store(f93_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f93_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f93_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "7d8976f958",
    "op": "CON",
    "line": 416,
@@ -3765,6 +3789,18 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "1f0befb32a",
+   "op": "DEL",
+   "line": 938,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

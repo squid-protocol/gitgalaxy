@@ -166,6 +166,30 @@
    "tried": [
     "flow-plumbing"
    ]
+  },
+  {
+   "id": "8ab2bac08b",
+   "op": "DEL",
+   "line": 2528,
+   "before": "Cobol.store(f1104_EIBRESP, BigDecimal.valueOf(read19.resp()), false, CS);",
+   "after": "/* Cobol.store(f1104_EIBRESP, BigDecimal.valueOf(read19.resp()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1104_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "599c41e71f",
+   "op": "DEL",
+   "line": 2579,
+   "before": "Cobol.store(f1105_EIBRESP2, BigDecimal.valueOf(read21.resp2()), false, CS);",
+   "after": "/* Cobol.store(f1105_EIBRESP2, BigDecimal.valueOf(read21.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1105_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
   }
  ]
 }

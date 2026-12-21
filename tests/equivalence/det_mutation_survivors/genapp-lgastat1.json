@@ -960,6 +960,30 @@
    ]
   },
   {
+   "id": "9032b2cb92",
+   "op": "DEL",
+   "line": 467,
+   "before": "Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont2.resp())), false, CS);",
+   "after": "/* Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont2.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f152_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a9a8ddc98b",
+   "op": "DEL",
+   "line": 468,
+   "before": "Cobol.store(f153_EIBRESP2, BigDecimal.valueOf(cont2.resp2()), false, CS);",
+   "after": "/* Cobol.store(f153_EIBRESP2, BigDecimal.valueOf(cont2.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f153_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "62e822fa76",
    "op": "DEL",
    "line": 480,
@@ -972,6 +996,18 @@
    ]
   },
   {
+   "id": "fdb510f99b",
+   "op": "DEL",
+   "line": 481,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
+   ]
+  },
+  {
    "id": "cb6e9b3e94",
    "op": "CON",
    "line": 486,
@@ -981,6 +1017,18 @@
    "reason": "the PERFORM stack never holds more than 3 entries, so a capacity of 65 is never filled",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "b361316dbd",
+   "op": "DEL",
+   "line": 493,
+   "before": "Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS);",
+   "after": "/* Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f152_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -1053,6 +1101,18 @@
    "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 3",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "97678cad59",
+   "op": "DEL",
+   "line": 509,
+   "before": "Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts4.resp())), false, CS);",
+   "after": "/* Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts4.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f152_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -1269,6 +1329,18 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "87d967b044",
+   "op": "DEL",
+   "line": 539,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

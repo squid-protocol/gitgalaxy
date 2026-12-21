@@ -28,7 +28,7 @@
     "tests/equivalence/carddemo-cbstm03a/**"
    ],
    "files": 5,
-   "sha256": "21cb92bb8ef8883ff737ed9335d74ef944187546f442f67e9a2f0b88d5c14655"
+   "sha256": "c190b853857c7660e5bb6b57170a7179d9381c319297557706e685b8e770a61b"
   },
   "harness": {
    "paths": [
@@ -212,30 +212,30 @@
     "RT-NUM-ZONED-OVERPUNCH": "26a371dc9f63363ee2d264d454ea50821ee61a2cc240ada6834982ad3a5b9314"
    }
   },
-  "digest": "5bbaf8e2d1980d10c13387fac2c1917d87183c81b52a567524c48b6e0c6825fc"
+  "digest": "bd5b23aa9741eb073de8c0f18f2683547602ebef83367149693a6feea6446997"
  },
  "proof": {
-  "at": "2026-12-21T08:30:42Z",
+  "at": "2026-12-21T09:53:22Z",
   "verdict": "proven",
   "runs": 18,
   "fault_runs": 17,
   "environments": null,
   "outputs": {
    "STMTFILE": {
-    "equal": 1083,
-    "records": 1083
+    "equal": 1112,
+    "records": 1112
    },
    "HTMLFILE": {
-    "equal": 3793,
-    "records": 3793
+    "equal": 3967,
+    "records": 3967
    }
   },
   "return_code_equal": true,
   "sysout_compared": true,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "424dc5bc58a75c7783bace88003fd36d6519a60a+uncommitted",
-  "inputs_digest": "5bbaf8e2d1980d10c13387fac2c1917d87183c81b52a567524c48b6e0c6825fc"
+  "harness_commit": "179393739027d88f896672625e76db9b2ba92fe7+uncommitted",
+  "inputs_digest": "bd5b23aa9741eb073de8c0f18f2683547602ebef83367149693a6feea6446997"
  },
  "coverage": {
   "paragraphs": {
@@ -271,7 +271,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "5bbaf8e2d1980d10c13387fac2c1917d87183c81b52a567524c48b6e0c6825fc"
+  "inputs_digest": "bd5b23aa9741eb073de8c0f18f2683547602ebef83367149693a6feea6446997"
  },
  "reach": {
   "entry_points": [
@@ -604,10 +604,10 @@
   "total_rules": 5,
   "counts": {
    "RT-CBL-COMPARE-FIGURATIVE": 26,
-   "RT-NUM-BINARY-BYTE-ORDER": 2441,
-   "RT-NUM-PACKED-SIGN": 38,
+   "RT-NUM-BINARY-BYTE-ORDER": 2610,
+   "RT-NUM-PACKED-SIGN": 58,
    "RT-NUM-TRUNC-BINARY": 3,
-   "RT-NUM-ZONED-OVERPUNCH": 758
+   "RT-NUM-ZONED-OVERPUNCH": 789
   },
   "by_status": {
    "MATCHED": 4,
@@ -631,7 +631,7 @@
    },
    {
     "id": "RT-NUM-BINARY-BYTE-ORDER",
-    "hits": 2441,
+    "hits": 2610,
     "family": "NUM",
     "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)",
     "status": "DIFFERS",
@@ -639,7 +639,7 @@
    },
    {
     "id": "RT-NUM-PACKED-SIGN",
-    "hits": 38,
+    "hits": 58,
     "family": "NUM",
     "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned",
     "status": "MATCHED",
@@ -655,7 +655,7 @@
    },
    {
     "id": "RT-NUM-ZONED-OVERPUNCH",
-    "hits": 758,
+    "hits": 789,
     "family": "NUM",
     "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -",
     "status": "MATCHED",

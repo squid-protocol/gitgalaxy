@@ -241,6 +241,54 @@
     }
    ],
    "why": "#6072: 30, a permanent error (IBM Enterprise COBOL for z/OS Language Reference, File status key values): CBSTM03B's CLOSE of ACCTFILE fails and answers RC 30, so 9400-ACCTFILE-CLOSE DISPLAYs 'ERROR CLOSING ACCTFILE' and PERFORMs 9999-ABEND-PROGRAM (CALL 'CEE3ABD'): both sides end on the same abend"
+  },
+  {
+   "name": "trnxfile-close-status-04",
+   "plan": [
+    {
+     "dd": "TRNXFILE",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "CLOSE of TRNXFILE answers status 04, which the program accepts as success."
+  },
+  {
+   "name": "xreffile-close-status-04",
+   "plan": [
+    {
+     "dd": "XREFFILE",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "CLOSE of XREFFILE answers status 04, which the program accepts as success."
+  },
+  {
+   "name": "custfile-close-status-04",
+   "plan": [
+    {
+     "dd": "CUSTFILE",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "CLOSE of CUSTFILE answers status 04, which the program accepts as success."
+  },
+  {
+   "name": "acctfile-close-status-04",
+   "plan": [
+    {
+     "dd": "ACCTFILE",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "CLOSE of ACCTFILE answers status 04, which the program accepts as success."
   }
  ],
  "notes": "CardDemo CBSTM03A (job CREASTMT, STEP040), the statement writer: it walks PSA -> TCB -> TIOT to DISPLAY its job, step and DD names (register A2; `mvs_step` states the step, the DDs in CREASTMT.JCL order, on both sides), then drives CBSTM03B (CALLed, compiled and translated as a subprogram) through TRNXFILE, XREFFILE, CUSTFILE and ACCTFILE and writes the plain-text (STMTFILE) and HTML (HTMLFILE) statements, both compared with SYSOUT. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here); the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

@@ -1,0 +1,298 @@
+{
+ "min_survivors": 20,
+ "min_cases": 5,
+ "clusters": {
+  "CON | calen = DetCics.eibCalen(task, 10); | calen = DetCics.eibCalen(task, 11);": {
+   "survivors": 30,
+   "cases": 9
+  },
+  "CON | calen = DetCics.eibCalen(task, 8); | calen = DetCics.eibCalen(task, 9);": {
+   "survivors": 37,
+   "cases": 9
+  },
+  "CON | fN_WS_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(tsN.resp())), 8, true, false, CS); | fN_WS_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(tsN.resp())), 9, true, false, CS);": {
+   "survivors": 24,
+   "cases": 11
+  },
+  "CON | if (plannedN[0] != 0) { | if (plannedN[1] != 0) {": {
+   "survivors": 38,
+   "cases": 24
+  },
+  "CON | if (to >= 0) return GOTO | to; | if (to >= 1) return GOTO | to;": {
+   "survivors": 75,
+   "cases": 20
+  },
+  "CON | int to = condition(DetCics.condition(plannedN[0])); | int to = condition(DetCics.condition(plannedN[1]));": {
+   "survivors": 37,
+   "cases": 24
+  },
+  "CON | perform(0, 0); | perform(0, 1);": {
+   "survivors": 28,
+   "cases": 23
+  },
+  "CON | private final Field fN_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false); | private final Field fN_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);": {
+   "survivors": 23,
+   "cases": 18
+  },
+  "CON | private final Field fN_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false); | private final Field fN_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);": {
+   "survivors": 25,
+   "cases": 20
+  },
+  "CON | private final Field fN_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false); | private final Field fN_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);": {
+   "survivors": 21,
+   "cases": 16
+  },
+  "CON | private final Field fN_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false); | private final Field fN_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);": {
+   "survivors": 60,
+   "cases": 43
+  },
+  "CON | private final Field fN_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false); | private final Field fN_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);": {
+   "survivors": 60,
+   "cases": 42
+  },
+  "COR | if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) { | if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {": {
+   "survivors": 28,
+   "cases": 21
+  },
+  "COR | lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; | lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;": {
+   "survivors": 42,
+   "cases": 29
+  },
+  "DEL | Cobol.move(task.transid(), fN_EIBTRNID, CS); | /* Cobol.move(task.transid(), fN_EIBTRNID, CS); */": {
+   "survivors": 65,
+   "cases": 48
+  },
+  "DEL | Cobol.store(fN_EIBRESP, BigDecimal.valueOf(DetCics.resp(tsN.resp())), false, CS); | /* Cobol.store(fN_EIBRESP, BigDecimal.valueOf(DetCics.resp(tsN.resp())), false, CS); */": {
+   "survivors": 54,
+   "cases": 36
+  },
+  "DEL | Cobol.store(fN_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS); | /* Cobol.store(fN_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS); */": {
+   "survivors": 20,
+   "cases": 10
+  },
+  "DEL | Cobol.store(fN_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); | /* Cobol.store(fN_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */": {
+   "survivors": 65,
+   "cases": 47
+  },
+  "DEL | Cobol.swapNumprocPfd(pfdBefore); | /* Cobol.swapNumprocPfd(pfdBefore); */": {
+   "survivors": 71,
+   "cases": 53
+  },
+  "DEL | Cobol.swapTruncBinary(truncBefore); | /* Cobol.swapTruncBinary(truncBefore); */": {
+   "survivors": 73,
+   "cases": 54
+  },
+  "DEL | System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); | /* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */": {
+   "survivors": 24,
+   "cases": 17
+  },
+  "DEL | System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); | /* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */": {
+   "survivors": 32,
+   "cases": 24
+  },
+  "DEL | caBack = () -> { }; | /* caBack = () -> { }; */": {
+   "survivors": 65,
+   "cases": 48
+  },
+  "DEL | calen = DetCics.eibCalen(task, 10); | /* calen = DetCics.eibCalen(task, 10); */": {
+   "survivors": 25,
+   "cases": 9
+  },
+  "DEL | calen = DetCics.eibCalen(task, 8); | /* calen = DetCics.eibCalen(task, 8); */": {
+   "survivors": 41,
+   "cases": 9
+  },
+  "DEL | handlers.clear(); | /* handlers.clear(); */": {
+   "survivors": 42,
+   "cases": 29
+  },
+  "DEL | lastAnswerBytes = task.returnedBytes(); | /* lastAnswerBytes = task.returnedBytes(); */": {
+   "survivors": 44,
+   "cases": 35
+  },
+  "DEL | return; | /* return; */": {
+   "survivors": 33,
+   "cases": 20
+  },
+  "DEL | task.returnTransid(null, null); | /* task.returnTransid(null, null); */": {
+   "survivors": 75,
+   "cases": 52
+  },
+  "LIT | \"AAA=\")); | \"XAA=\"));": {
+   "survivors": 84,
+   "cases": 65
+  },
+  "LIT | \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\", | \"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",": {
+   "survivors": 1087,
+   "cases": 15
+  },
+  "LIT | \"ICAgIA==\")); | \"XCAgIA==\"));": {
+   "survivors": 22,
+   "cases": 16
+  },
+  "LIT | \"ICAgICAgICA=\")); | \"XCAgICAgICA=\"));": {
+   "survivors": 29,
+   "cases": 24
+  },
+  "LIT | \"ICAgICAgICAgICAgICAgICAgICA=\")); | \"XCAgICAgICAgICAgICAgICAgICA=\"));": {
+   "survivors": 22,
+   "cases": 18
+  },
+  "LIT | \"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\", | \"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",": {
+   "survivors": 699,
+   "cases": 20
+  },
+  "LIT | default: throw new IllegalStateException(\"paragraph \" + i); | default: throw new IllegalStateException(\"Xaragraph \" + i);": {
+   "survivors": 47,
+   "cases": 39
+  },
+  "LIT | int[] plannedN = task.planned(\"SEND-TEXT\", \"-\"); | int[] plannedN = task.planned(\"SEND-TEXT\", \"X\");": {
+   "survivors": 32,
+   "cases": 24
+  },
+  "LIT | int[] plannedN = task.planned(\"SEND-TEXT\", \"-\"); | int[] plannedN = task.planned(\"XEND-TEXT\", \"-\");": {
+   "survivors": 36,
+   "cases": 28
+  },
+  "NEG | if (ca instanceof CaaddrWsArea) { | if (!(ca instanceof CaaddrWsArea)) {": {
+   "survivors": 49,
+   "cases": 39
+  },
+  "NEG | if (d == null) { | if (!(d == null)) {": {
+   "survivors": 27,
+   "cases": 16
+  },
+  "NEG | if (to >= 0) return GOTO | to; | if (!(to >= 0)) return GOTO | to;": {
+   "survivors": 181,
+   "cases": 62
+  },
+  "NEG | if (true) throw new Goback(); | if (!(true)) throw new Goback();": {
+   "survivors": 76,
+   "cases": 48
+  },
+  "NEG | } else if (ca instanceof CabllDfhcommarea) { | } else if (!(ca instanceof CabllDfhcommarea)) {": {
+   "survivors": 44,
+   "cases": 35
+  },
+  "NEG | } else if (ca instanceof CaboffWsOut) { | } else if (!(ca instanceof CaboffWsOut)) {": {
+   "survivors": 46,
+   "cases": 37
+  },
+  "NEG | } else if (ca instanceof CaboffWsPre) { | } else if (!(ca instanceof CaboffWsPre)) {": {
+   "survivors": 48,
+   "cases": 39
+  },
+  "NEG | } else if (ca instanceof CaboffWsSrc) { | } else if (!(ca instanceof CaboffWsSrc)) {": {
+   "survivors": 43,
+   "cases": 34
+  },
+  "NEG | } else if (ca instanceof CabrerrWsData) { | } else if (!(ca instanceof CabrerrWsData)) {": {
+   "survivors": 49,
+   "cases": 40
+  },
+  "NEG | } else if (ca instanceof CaccsidWsAsc) { | } else if (!(ca instanceof CaccsidWsAsc)) {": {
+   "survivors": 45,
+   "cases": 36
+  },
+  "NEG | } else if (ca instanceof CachanWsBin) { | } else if (!(ca instanceof CachanWsBin)) {": {
+   "survivors": 46,
+   "cases": 37
+  },
+  "NEG | } else if (ca instanceof CachanWsMore) { | } else if (!(ca instanceof CachanWsMore)) {": {
+   "survivors": 46,
+   "cases": 37
+  },
+  "NEG | } else if (ca instanceof CachanWsReq) { | } else if (!(ca instanceof CachanWsReq)) {": {
+   "survivors": 45,
+   "cases": 36
+  },
+  "NEG | } else if (ca instanceof CachsubWsReply) { | } else if (!(ca instanceof CachsubWsReply)) {": {
+   "survivors": 44,
+   "cases": 35
+  },
+  "NEG | } else if (ca instanceof CachsubWsShort) { | } else if (!(ca instanceof CachsubWsShort)) {": {
+   "survivors": 45,
+   "cases": 36
+  },
+  "NEG | } else if (ca instanceof CachxbWsOwn) { | } else if (!(ca instanceof CachxbWsOwn)) {": {
+   "survivors": 53,
+   "cases": 43
+  },
+  "NEG | } else if (ca instanceof CagcstWsPtr) { | } else if (!(ca instanceof CagcstWsPtr)) {": {
+   "survivors": 46,
+   "cases": 37
+  },
+  "NEG | } else if (ca instanceof CagcstWsSrc2) { | } else if (!(ca instanceof CagcstWsSrc2)) {": {
+   "survivors": 48,
+   "cases": 39
+  },
+  "NEG | } else if (ca instanceof GtasgnWsCa) { | } else if (!(ca instanceof GtasgnWsCa)) {": {
+   "survivors": 47,
+   "cases": 38
+  },
+  "NEG | } else if (ca instanceof HcrparWsV1) { | } else if (!(ca instanceof HcrparWsV1)) {": {
+   "survivors": 42,
+   "cases": 36
+  },
+  "NEG | } else if (ca instanceof HcrparWsV2) { | } else if (!(ca instanceof HcrparWsV2)) {": {
+   "survivors": 40,
+   "cases": 33
+  },
+  "NEG | } else if (ca instanceof PcconfWsState) { | } else if (!(ca instanceof PcconfWsState)) {": {
+   "survivors": 46,
+   "cases": 37
+  },
+  "NEG | } else if (ca instanceof PcrcaWsCarry) { | } else if (!(ca instanceof PcrcaWsCarry)) {": {
+   "survivors": 43,
+   "cases": 33
+  },
+  "NEG | } else if (ca instanceof PcrcaWsModify) { | } else if (!(ca instanceof PcrcaWsModify)) {": {
+   "survivors": 46,
+   "cases": 37
+  },
+  "NEG | } else if (ca instanceof PcrcbWsExtra) { | } else if (!(ca instanceof PcrcbWsExtra)) {": {
+   "survivors": 50,
+   "cases": 41
+  },
+  "NEG | } else if (ca instanceof PcrcbWsNew1) { | } else if (!(ca instanceof PcrcbWsNew1)) {": {
+   "survivors": 46,
+   "cases": 37
+  },
+  "NEG | } else if (ca instanceof PcrcbWsNew2) { | } else if (!(ca instanceof PcrcbWsNew2)) {": {
+   "survivors": 43,
+   "cases": 34
+  },
+  "NEG | } else if (ca instanceof PcrclWsLinked) { | } else if (!(ca instanceof PcrclWsLinked)) {": {
+   "survivors": 44,
+   "cases": 35
+  },
+  "ROR | Cobol.move(task.termid() == null ? \"\" : task.termid(), fN_EIBTRMID, CS); | Cobol.move(task.termid() != null ? \"\" : task.termid(), fN_EIBTRMID, CS);": {
+   "survivors": 23,
+   "cases": 16
+  },
+  "ROR | if (calen == 0 && task.linkArea() != null) { | if (calen != 0 && task.linkArea() != null) {": {
+   "survivors": 52,
+   "cases": 42
+  },
+  "ROR | if (d == null) { | if (d != null) {": {
+   "survivors": 32,
+   "cases": 21
+  },
+  "ROR | if (to >= 0) return GOTO | to; | if (to < 0) return GOTO | to;": {
+   "survivors": 190,
+   "cases": 64
+  },
+  "ROR | if (to >= 0) return GOTO | to; | if (to > 0) return GOTO | to;": {
+   "survivors": 96,
+   "cases": 30
+  },
+  "ROR | lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; | lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;": {
+   "survivors": 20,
+   "cases": 15
+  },
+  "ROR | switch (task.aid() == null ? \"\" : task.aid()) { | switch (task.aid() != null ? \"\" : task.aid()) {": {
+   "survivors": 74,
+   "cases": 57
+  }
+ }
+}

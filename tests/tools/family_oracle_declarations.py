@@ -536,14 +536,19 @@ def exts(lang: str) -> tuple[str, ...]:
 # Languages whose grammar cannot read some real files: tree-sitter c_sharp stops at ERROR nodes (roslyn
 # LanguageParser.cs: ERROR from line 1 and from line 5200, 157 declarations read against 474 real), so a parser count
 # there is an undercount and the engine would read as over-counting (#11122). Such a file is unmeasurable, not scored.
-GRAMMAR_ERROR_UNMEASURABLE = frozenset({"csharp"})
+# Objective-C (`#import` / macro-wrapped methods: AFURLSessionManager.m reads 38 of 104 methods, 857 error nodes) and
+# JavaScript (Flow-typed files) are the same shape (#11122).
+GRAMMAR_ERROR_UNMEASURABLE = frozenset({"csharp", "objective-c", "javascript"})
 
 
 def grammar_cannot_read(text: str, lang: str, path: str = "") -> bool:
     """True when `lang` is in GRAMMAR_ERROR_UNMEASURABLE and its parse of `text` holds an error node."""
     if lang not in GRAMMAR_ERROR_UNMEASURABLE:
         return False
-    ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
+    if lang in EXTRA_PARSERS:
+        ts_name = EXTRA_PARSERS[lang][1]
+    else:
+        ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
     return bool(family_oracle_ts.get_parser(ts_name).parse(text.encode("utf-8", "surrogateescape")).root_node.has_error)
 
 

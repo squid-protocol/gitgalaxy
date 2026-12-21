@@ -263,3 +263,34 @@ def test_csharp_file_the_grammar_cannot_read_is_unmeasurable(tmp_path):
     out = fod.score(db, src, "csharp", fod.FUNC_FAMILY)
     assert (out["matched"], out["unmatched"]) == (1, 1)
     assert out["families"][0]["precision"] == 1.0
+
+
+@pytest.mark.parametrize(
+    ("lang", "name", "broken", "clean"),
+    [
+        (
+            "objective-c",
+            "a.m",
+            "@implementation A\n- (void)f {\n}\n- (void)g:( {\n}\n@end\n",
+            "@implementation A\n- (void)f {\n}\n@end\n",
+        ),
+        ("javascript", "a.js", "function f() {}\nfunction g( {}\n", "function f() {}\n"),
+    ],
+)
+def test_objective_c_and_javascript_files_the_grammar_cannot_read_are_unmeasurable(tmp_path, lang, name, broken, clean):
+    """Objective-C and JavaScript join C#: a file the grammar stops at is unmatched, not scored (#11122)."""
+    assert fod.grammar_cannot_read(broken, lang, name)
+    assert not fod.grammar_cannot_read(clean, lang, name)
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / ("ok" + name[1:])).write_text(clean)
+    (src / ("bad" + name[1:])).write_text(broken)
+    db = tmp_path / "scan.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE file_data (file_path TEXT, language TEXT, struct_func_start INT)")
+    con.executemany("INSERT INTO file_data VALUES (?, ?, ?)", [("ok" + name[1:], lang, 1), ("bad" + name[1:], lang, 9)])
+    con.commit()
+    con.close()
+    out = fod.score(db, src, lang, fod.FUNC_FAMILY)
+    assert (out["matched"], out["unmatched"]) == (1, 1)
+    assert out["families"][0]["precision"] == 1.0

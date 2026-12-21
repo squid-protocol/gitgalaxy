@@ -98,8 +98,7 @@ _SOLIDITY_ADVERSARIAL_CASES = [
     # --- func_start ---
     ("func_start", "    function \n transfer \n(address to) public {", "transfer(to);"),
     ("func_start", "\tmodifier\nonlyOwner\n() {", "functionType = 5;"),
-    ("func_start", "event\nTransfer\n(", "eventually = true;"),
-    ("func_start", "error\nUnauthorized\n(", "    // function foo() {"),
+    ("func_start", "    receive\n(\n)\nexternal payable {", "receiveFn();"),
     ("func_start", "    fallback\n(\n)\nexternal", "fallbackFn();"),
     # --- class_start ---
     ("class_start", "contract Token\nis\nERC20 {", "// contract Token {"),
@@ -127,6 +126,26 @@ def test_solidity_signature_adversarial(signature, positive, negative):
         assert not pattern.search(negative), (
             f"solidity {signature!r} incorrectly matched negative adversarial case: {negative!r}"
         )
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "error Unauthorized(address caller);",
+        "    error InsufficientBalance(uint256 available, uint256 needed);",
+        "event Transfer(address indexed from, address indexed to, uint256 value);",
+        "    event\nApproval\n(address owner);",
+    ],
+)
+def test_solidity_func_start_ignores_error_and_event_declarations_11122(line):
+    """An error or event declaration opens no executable block (func_start contract), so it is no function start."""
+    assert not SOLIDITY_RULES["func_start"].search(line)
+
+
+def test_solidity_func_start_still_counts_the_block_openers_11122():
+    pattern = SOLIDITY_RULES["func_start"]
+    for line in ("function f() external;", "modifier m() {", "constructor(uint x) {", "fallback() external {"):
+        assert pattern.search(line), line
 
 
 def test_solidity_args_redos_immunity():

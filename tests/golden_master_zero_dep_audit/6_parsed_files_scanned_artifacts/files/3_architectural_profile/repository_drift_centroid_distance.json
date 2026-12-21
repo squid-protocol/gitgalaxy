@@ -4502,38 +4502,38 @@
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 6.137,
-      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 6.694,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 6.416,
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 6.688,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 6.413,
       "solidity/openzeppelin/Governor.sol": 6.436,
       "solidity/openzeppelin/Proxy.sol": 7.319,
-      "solidity/openzeppelin/ReentrancyGuard.sol": 7.568,
+      "solidity/openzeppelin/ReentrancyGuard.sol": 7.563,
       "solidity/openzeppelin/StorageSlot.sol": 6.59
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 5.447,
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": 4.448,
-      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 4.861,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 4.848,
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": 6.838,
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": 5.713,
-      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 6.537,
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 6.53,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": 6.746,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": 5.097,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": 6.215,
-      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 6.323
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 6.314
     },
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": 0.0,
       "solidity/solady_utils/src_Milady.sol": 4.416,
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 7.53,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 7.528,
       "solidity/solady_utils/src_auth_OwnableRoles.sol": 8.398,
       "solidity/solady_utils/src_utils_Base58.sol": 7.779,
-      "solidity/solady_utils/src_utils_ECDSA.sol": 7.154,
-      "solidity/solady_utils/src_utils_Initializable.sol": 6.805,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 7.155,
+      "solidity/solady_utils/src_utils_Initializable.sol": 6.802,
       "solidity/solady_utils/src_utils_LibRLP.sol": 6.254,
       "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 6.41,
       "solidity/solady_utils/src_utils_SafeCastLib.sol": 7.653,
       "solidity/solady_utils/src_utils_clz_LibRLP.sol": 6.267,
-      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 8.903
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 8.9
     },
     "sql": {
       "sql/SOURCES.md": 0.0

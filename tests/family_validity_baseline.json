@@ -1283,7 +1283,7 @@
    },
    "class_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 30,
+    "functions": 25,
     "n_family": 29,
     "n_oracle": 29,
     "pinned": true,
@@ -1334,11 +1334,11 @@
    },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 30,
-    "n_family": 846,
-    "n_oracle": 742,
+    "functions": 25,
+    "n_family": 485,
+    "n_oracle": 483,
     "pinned": true,
-    "precision": 0.877,
+    "precision": 0.996,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -1880,22 +1880,22 @@
   "objective-c": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 35,
-    "n_family": 11,
+    "functions": 15,
+    "n_family": 9,
     "n_oracle": 10,
     "pinned": true,
-    "precision": 0.818,
+    "precision": 1.0,
     "recall": 0.9,
     "status": "ok",
     "unit": "declarations"
    },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 35,
-    "n_family": 657,
-    "n_oracle": 528,
+    "functions": 15,
+    "n_family": 312,
+    "n_oracle": 281,
     "pinned": true,
-    "precision": 0.804,
+    "precision": 0.901,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -3141,10 +3141,10 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 28,
-    "n_family": 402,
+    "n_family": 368,
     "n_oracle": 340,
     "pinned": true,
-    "precision": 0.846,
+    "precision": 0.924,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"

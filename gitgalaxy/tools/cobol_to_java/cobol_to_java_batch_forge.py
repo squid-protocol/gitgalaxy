@@ -3479,9 +3479,9 @@ public class JclSteps {
      * fixed-length ones (RECORDSIZE avg = max), cut at that length and kept in key order. A cluster with no such file
      * stays empty; a file that is not a whole number of records is refused by name, never truncated.
      */
-    private void loadSeededClusters(String jcl, Map<String, Idcams.Entry> catalog) {
+    private void loadClusterFiles(String jcl, Map<String, Idcams.Entry> catalog) {
         for (Idcams.Entry e : catalog.values()) {
-            if (!(e instanceof Idcams.Cluster c) || !c.records.isEmpty() || c.avg != c.max || c.avg <= 0) {
+            if (!(e instanceof Idcams.Cluster c) || c.avg != c.max || c.avg <= 0) {
                 continue;
             }
             Path p = datasets.path(new Dd(c.name, c.name, null, null, null));
@@ -3509,6 +3509,41 @@ public class JclSteps {
         }
     }
 
+    /** DEFINE CLUSTER makes a data set and DELETE removes it (DFSMS Access Method Services Commands, "DEFINE
+     * CLUSTER" and "DELETE"), so a later step that is not IDCAMS finds it, or does not. A new or changed cluster's
+     * records are written as its file; a variable-length cluster's records have no file form here and stay in the
+     * catalog (its file is made empty only when it is new and holds none). */
+    private void storeClusterFiles(Map<String, List<byte[]>> before, Map<String, Idcams.Entry> after) {
+        try {
+            for (String name : before.keySet()) {
+                if (!(after.get(name) instanceof Idcams.Cluster)) {
+                    Files.deleteIfExists(datasets.path(new Dd(name, name, null, null, null)));
+                }
+            }
+            for (Idcams.Entry e : after.values()) {
+                if (!(e instanceof Idcams.Cluster c)) {
+                    continue;
+                }
+                List<byte[]> was = before.get(c.name);
+                if (was != null && sameRecords(was, c.records)) {
+                    continue;
+                }
+                if (c.avg != c.max && !c.records.isEmpty()) {
+                    continue;
+                }
+                Path p = datasets.path(new Dd(c.name, c.name, null, null, null));
+                Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
+                java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+                for (byte[] rec : c.records) {
+                    all.writeBytes(rec);
+                }
+                Files.write(p, all.toByteArray());
+            }
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
     private static List<String> fixedCards(String jcl, Path p) throws IOException {
         String all = Files.exists(p) ? Files.readString(p, StandardCharsets.ISO_8859_1) : "";
         if (all.length() % 80 != 0) {
@@ -3533,7 +3568,13 @@ public class JclSteps {
                 } catch (Idcams.Refused e) {
                     throw new UnsupportedOperationException(jcl + " IDCAMS catalog seed: " + e.getMessage(), e);
                 }
-                loadSeededClusters(jcl, catalog);
+            }
+            loadClusterFiles(jcl, catalog);  // another step (a plain copy, a program) may have written one
+            Map<String, List<byte[]>> had = new LinkedHashMap<>();
+            for (Idcams.Entry e : catalog.values()) {
+                if (e instanceof Idcams.Cluster c) {
+                    had.put(c.name, new ArrayList<>(c.records));
+                }
             }
             Map<String, Object> ddMap = new LinkedHashMap<>();
             Map<String, Path> files = new LinkedHashMap<>();
@@ -3568,6 +3609,7 @@ public class JclSteps {
                 }
                 Idcams.Result r = Idcams.run(deck, catalog, ddMap);
                 catalogs.put(jobId, r.catalog);
+                storeClusterFiles(had, r.catalog);
                 for (String ln : r.log) {
                     LOG.info("{}: {}", jcl, ln);
                 }

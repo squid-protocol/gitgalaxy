@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 DET = Path(__file__).resolve().parents[2] / "gitgalaxy" / "tools" / "cobol_to_java" / "det"
-STRICT = {"ref", "field", "read_field"}
+STRICT = {"ref", "field", "read_field", "into_field"}  # into_field: #10822, `field` for an INTO receiver
 
 # (file, function, "area" | "value") -> call sites
 AUDITED = {

@@ -110,7 +110,7 @@ class QueueCommands:
             ptr = self.pointer(setp)
             into, maxlen = None, "Integer.MAX_VALUE"  # IBM gives SET no most: LENGTH is only set
         else:
-            into = self.field(_arg(opts["INTO"]))
+            into = self.into_field(_arg(opts["INTO"]))
             maxlen = self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else f"{into}.length()"
         nos = ", true" if "NOSUSPEND" in opts else ""
         out = [f"{ind}CicsTask.TdResult {r} = task.readqTd({self.name(_arg(opts['QUEUE']))}, {maxlen}{nos});"]
@@ -167,7 +167,7 @@ class QueueCommands:
                 ptr = self.pointer(setp)
                 into, maxlen = None, "Integer.MAX_VALUE"  # IBM gives SET no most: LENGTH is only set
             else:
-                into = self.field(_arg(opts.get("INTO")))
+                into = self.into_field(_arg(opts.get("INTO")))
                 maxlen = self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else f"{into}.length()"
             if "NEXT" in opts or not opts.get("ITEM"):
                 out.append(f"{ind}CicsTask.TsResult {r} = task.readqTsNext({queue}, {maxlen});")

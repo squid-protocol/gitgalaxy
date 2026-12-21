@@ -861,7 +861,8 @@ class RepositoryForge:
         where = f"{raw['defined_in']}:{raw['line']}" if raw.get("defined_in") else "no IDCAMS DEFINE in the repository"
         java.append(f" * VSAM {raw.get('organization') or 'file'} {raw.get('dataset') or raw.get('name')} ({where}),")
         defined_by = raw.get("defined_by") or {}
-        if not raw.get("dataset") and all(u.get("kind") == "batch" for u in raw["users"]):
+        users = raw.get("users") or []
+        if not raw.get("dataset") and users and all(u.get("kind") == "batch" for u in users):
             java.append(" * No JCL gives this DD name a data set: taken from the SELECT and FD of the programs.")
         if defined_by.get("match") == "symbolic":
             java.append(

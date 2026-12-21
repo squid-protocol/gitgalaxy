@@ -436,11 +436,11 @@
 <text class="n" x="324" y="495">n=635 imports</text>
 <text class="n" x="324" y="507">repos 1 · files 222</text>
 </g>
-<g><title>fortran callee names: precision 85.8% of 436, recall 96.9% of 396</title>
+<g><title>fortran callee names: precision 85.3% of 436, recall 96.9% of 396 (raw 64.2% / 70.7%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="494.5">Precision</text>
 <rect class="track" x="472" y="487" width="110" height="8" rx="2"/>
-<rect x="472" y="487" width="94.4" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="495">85.8%</text>
+<rect x="472" y="487" width="93.8" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="495">85.3%*</text>
 <text class="pr" x="426" y="506.5">Recall</text>
 <rect class="track" x="472" y="499" width="110" height="8" rx="2"/>
 <rect x="472" y="499" width="106.6" height="8" rx="2" fill="#eda100"/>

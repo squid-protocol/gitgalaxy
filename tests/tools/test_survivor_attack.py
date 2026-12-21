@@ -2207,3 +2207,19 @@ def test_facts_counts_already_stated_apart_from_new(tmp_path, monkeypatch, capsy
     monkeypatch.setattr(sa, "port_fact", lambda t, s: {"result": "inert-image", "fact": "f"})
     assert sa.cmd_facts("c1", tmp_path) == 0
     assert "settle 2 of 2 survivors (1 not yet stated, 1 already stated;" in capsys.readouterr().out
+
+
+def test_facts_blames_the_solver_only_when_it_was_asked(tmp_path, monkeypatch, capsys):
+    port = tmp_path / "det" / "c1" / "port"
+    port.mkdir(parents=True)
+    (port / "A.java").write_text("x\n", encoding="utf-8")
+    monkeypatch.setattr(sa, "det_port", lambda c, w: port)
+    monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1", "file": "A.java"}]}})
+    monkeypatch.setattr(sa, "port_fact", lambda t, s: None)
+    monkeypatch.setattr(sa, "solver_paragraphs", lambda c, w: None)
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {})
+    sa.cmd_facts("c1", tmp_path)
+    assert "no branch_solver" not in capsys.readouterr().out  # nothing stated, so the solver was never asked
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {"m1": {}})
+    sa.cmd_facts("c1", tmp_path)
+    assert "no branch_solver" in capsys.readouterr().out

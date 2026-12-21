@@ -2782,7 +2782,7 @@ def cmd_facts(case: str, work: Path) -> int:
     new = sum(1 for mid in settled if mid not in stated)
     print(f"{case}: the port and the COBOL settle {len(settled)} of {total} survivors ({new} not yet stated, "
           f"{len(settled) - new} already stated; {questioned} stated reasons the "
-          f"solver questions); the other {total - len(settled)} need `try`" + ("" if verdicts is not None else
+          f"solver questions); the other {total - len(settled)} need `try`" + ("" if verdicts is not None or not pending else
           " (no branch_solver: install the `solver` extra for the COBOL facts)"))  # fmt: skip
     return 0
 

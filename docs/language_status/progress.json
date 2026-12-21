@@ -1,5 +1,5 @@
 {
- "commit": "3995b2c22",
+ "commit": "e13009c29",
  "components": {
   "capabilities": {
    "groups": [
@@ -699,17 +699,17 @@
       ],
       "jobs": 2,
       "ladder": {
-       "l2_plus": 11,
-       "l2_plus_pct": 52.4,
-       "l4_plus": 11,
-       "l4_plus_pct": 52.4,
+       "l2_plus": 12,
+       "l2_plus_pct": 57.1,
+       "l4_plus": 12,
+       "l4_plus_pct": 57.1,
        "l5": 0,
        "levels": {
-        "L0": 9,
+        "L0": 8,
         "L1": 1,
         "L2": 0,
         "L3": 0,
-        "L4": 11,
+        "L4": 12,
         "L5": 0
        },
        "netted": {
@@ -719,7 +719,7 @@
        },
        "programs": 21,
        "stale": 0,
-       "translated_whole": 12
+       "translated_whole": 13
       },
       "latest_translate": {
        "date": "2026-12-07",
@@ -819,11 +819,11 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 7799,
+     "caught": 7803,
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 5046,
+     "equivalent": 5084,
      "l5": 21,
      "measured": 42,
      "mutants": 74225,
@@ -832,15 +832,15 @@
      "ready": 0,
      "sampled": 14287,
      "sampled_pct": 19.2,
-     "survived": 6013,
-     "unreachable": 537
+     "survived": 6009,
+     "unreachable": 542
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
      "closed": 7,
      "closed_caught": 598,
      "closed_survived": 471,
-     "equivalent": 787,
+     "equivalent": 1195,
      "l5": 7,
      "measured": 10,
      "mutants": 4605,
@@ -857,7 +857,7 @@
      "closed": 12,
      "closed_caught": 2658,
      "closed_survived": 3759,
-     "equivalent": 3332,
+     "equivalent": 3337,
      "l5": 12,
      "measured": 23,
      "mutants": 46739,
@@ -867,7 +867,7 @@
      "sampled": 8234,
      "sampled_pct": 17.6,
      "survived": 4581,
-     "unreachable": 863
+     "unreachable": 870
     },
     "cics-genapp": {
      "caught": 2500,
@@ -891,7 +891,7 @@
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 6,
+     "equivalent": 12,
      "l5": 0,
      "measured": 2,
      "mutants": 574,
@@ -944,7 +944,7 @@
      "closed": 14,
      "closed_caught": 1352,
      "closed_survived": 1489,
-     "equivalent": 7367,
+     "equivalent": 7655,
      "l5": 14,
      "measured": 69,
      "mutants": 33171,
@@ -954,15 +954,15 @@
      "sampled": 20127,
      "sampled_pct": 60.7,
      "survived": 13452,
-     "unreachable": 365
+     "unreachable": 367
     }
    },
    "total": {
-    "caught": 18439,
+    "caught": 18443,
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 11946,
+    "equivalent": 12403,
     "l5": 44,
     "measured": 92,
     "mutants": 137760,
@@ -971,8 +971,8 @@
     "ready": 0,
     "sampled": 39317,
     "sampled_pct": 28.5,
-    "survived": 19885,
-    "unreachable": 1795
+    "survived": 19881,
+    "unreachable": 1807
    }
   },
   "mutation": {
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-20T19:48:03Z",
+  "as_of": "2026-12-21T04:22:01Z",
   "core": {
    "closed": 291,
    "open": 23,

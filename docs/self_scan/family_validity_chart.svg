@@ -186,8 +186,8 @@
 <rect x="1590" y="200" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="1610.0" y="213">94</text>
 <text class="side" x="1593" y="208">P</text>
-<rect x="1632" y="200" width="40" height="18" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.6"/>
-<text class="num" x="1652.0" y="213">27</text>
+<rect x="1632" y="200" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="1652.0" y="213">82</text>
 <text class="side" x="1635" y="208">P</text>
 <rect x="1674" y="200" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="1694.0" y="213">99</text>

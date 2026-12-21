@@ -1,5 +1,5 @@
 {
- "commit": "df09efb7b",
+ "commit": "612ff93b0",
  "components": {
   "capabilities": {
    "groups": [
@@ -512,7 +512,7 @@
     "scenarios": 315
    },
    "estate_crucible": {
-    "horrors": 144,
+    "horrors": 176,
     "level_cap": {
      "level": "L4",
      "why": "the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)"
@@ -598,9 +598,9 @@
      {
       "about": "VSAM AIX, ESDS, RRDS",
       "app": "AIXA",
-      "built": 20,
+      "built": 21,
       "built_pct": 100.0,
-      "constructs": 20,
+      "constructs": 21,
       "first_run": {
        "date": "2026-11-20",
        "engine": "d4598ae21",
@@ -621,7 +621,7 @@
         "whole": 3
        }
       },
-      "horrors": 22,
+      "horrors": 23,
       "issues": [
        4894
       ],
@@ -663,16 +663,16 @@
       },
       "name": "Alternate Index Archipelago",
       "next": [],
-      "pass": 22,
-      "programs": 16,
+      "pass": 23,
+      "programs": 17,
       "region": 2
      },
      {
       "about": "IBM MQ, deeper",
       "app": "MQSA",
-      "built": 23,
-      "built_pct": 95.8,
-      "constructs": 24,
+      "built": 28,
+      "built_pct": 100.0,
+      "constructs": 28,
       "first_run": {
        "date": "2026-11-21",
        "engine": "d00f3016d",
@@ -693,7 +693,7 @@
         "whole": 0
        }
       },
-      "horrors": 25,
+      "horrors": 52,
       "issues": [
        4892
       ],
@@ -734,19 +734,17 @@
        "whole": 0
       },
       "name": "Warlords of the Message Seas",
-      "next": [
-       "MQSTAT (no IBM page read confirms it on z/OS)"
-      ],
-      "pass": 25,
-      "programs": 38,
+      "next": [],
+      "pass": 52,
+      "programs": 57,
       "region": 3
      },
      {
       "about": "IMS DL/I and TM",
       "app": "HKEP",
-      "built": 6,
-      "built_pct": 66.7,
-      "constructs": 9,
+      "built": 8,
+      "built_pct": 72.7,
+      "constructs": 11,
       "first_run": {
        "date": "2026-11-21",
        "engine": "d00f3016d",
@@ -772,7 +770,7 @@
         "whole": 2
        }
       },
-      "horrors": 7,
+      "horrors": 11,
       "issues": [
        4893
       ],
@@ -807,19 +805,19 @@
        "a DFSRRC00 batch step",
        "IMS TM and MFS"
       ],
-      "pass": 7,
-      "programs": 2,
+      "pass": 11,
+      "programs": 4,
       "region": 4
      }
     ],
-    "pass": 142,
-    "ref": "v0.11.0"
+    "pass": 174,
+    "ref": "v0.12.0"
    }
   },
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 7803,
+     "caught": 7778,
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
@@ -832,7 +830,7 @@
      "ready": 0,
      "sampled": 14245,
      "sampled_pct": 19.2,
-     "survived": 6009,
+     "survived": 5992,
      "unreachable": 542
     },
     "cics-async-api-credit-card-application-example": {
@@ -958,7 +956,7 @@
     }
    },
    "total": {
-    "caught": 18443,
+    "caught": 18418,
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
@@ -971,7 +969,7 @@
     "ready": 0,
     "sampled": 39275,
     "sampled_pct": 28.5,
-    "survived": 19881,
+    "survived": 19864,
     "unreachable": 1807
    }
   },
@@ -1288,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-21T11:27:54Z",
+  "as_of": "2026-12-21T11:47:20Z",
   "core": {
    "closed": 291,
    "open": 23,

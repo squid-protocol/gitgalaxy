@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `df09efb7b` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `612ff93b0` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -86,14 +86,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 56.5% (7803 of 13812) | 19.2% (14245 of 74183) | 5106 | 542 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 56.5% (7778 of 13770) | 19.2% (14245 of 74183) | 5106 | 542 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 71.7% (3282 of 4575) | 100.0% (4605 of 4605) | 1195 | 69 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.7% (3412 of 7993) | 17.6% (8234 of 46739) | 3340 | 870 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 27.2% (2500 of 9204) | 100.0% (9365 of 9365) | 1998 | 1 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 53.5% (303 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 4 | 0 | 52.6% (1143 of 2174) | 100.0% (2252 of 2252) | 887 | 325 |
-| **Total** | 158 | 92 | 44 | 0 | 48.1% (18443 of 38324) | 28.5% (39275 of 137718) | 12538 | 1807 |
+| **Total** | 158 | 92 | 44 | 0 | 48.1% (18418 of 38282) | 28.5% (39275 of 137718) | 12538 | 1807 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 31.9% (6310 of 19762) | 60.7% (20127 of 33171) | 8467 | 367 |
 
 ## Capability ledger
@@ -149,7 +149,7 @@ z/OS: 0 of 219 rules measured. Register of named limits: 170 entries, 75 refuse 
 | COBOL runtime rules | 106 MATCHED, 29 DIFFERS, 70 ASSUMED, 14 REFUSED; 0 measured on z/OS | 219 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 132 programs, 315 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
-| Estate crucible | 142 of 144 horrors pass | pinned at `v0.11.0` | tests/estate_crucible/baseline.json |
+| Estate crucible | 174 of 176 horrors pass | pinned at `v0.12.0` | tests/estate_crucible/baseline.json |
 
 CICS commands not modelled on both runtimes: `(unlisted) ASKTIME NOHANDLE`, `(unlisted) GET`, `(unlisted) INQUIRE`, `(unlisted) INQUIRE URIMAP`, `(unlisted) SET`, `(unlisted) SYNCPOINT NOHANDLE`, `(unparsed)`, `SOAPFAULT CREATE`.
 
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-21T11:27:54Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-21T11:47:20Z.
 
 - `scope:core`: 23 open, 291 closed.
 - Milestone 28: 5 open, 51 closed.

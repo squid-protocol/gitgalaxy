@@ -8635,6 +8635,10 @@ that the health estate's own `CUSTOMER` table behaves the same.
   BMP needs), a difference from the shipped HKEPPSB.
   HKEPWALK (#11411) is the second member: both its PCBs are 12 bytes, it walks the database with unqualified GN, and one more
   GN after GB restarts at the first root (its case's fault makes that restart answer GB). Same PSB statement as HKEPFIND's.
+  HKEPADD and HKEPUPD (#11411) are the third and fourth members: both state the same PSB as HKEPFIND's but with `PROCOPT=A`
+  in place of the shipped `G`, since HKEPADD inserts (ISRT of a KEEP, then of a WALL under a qualified KEEP) and HKEPUPD
+  holds, replaces and deletes (GHU, REPL, GHU, DLET). ASSUMED difference: a read-only PROCOPT would answer AM to those calls
+  (IBM IMS Application Programming, status codes). Their faults make the child ISRT / each GHU answer GE.
 
 ## IBM MQ (ggmq.c)
 

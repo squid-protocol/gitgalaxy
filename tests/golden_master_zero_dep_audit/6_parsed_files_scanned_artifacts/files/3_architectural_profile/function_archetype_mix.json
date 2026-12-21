@@ -15811,8 +15811,8 @@
         "Defensive Guards": 53,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 24,
-        "State Mutators": 584,
+        "Parameter Forwarders": 22,
+        "State Mutators": 17,
         "Type Conversions": 3
       }
     },
@@ -15863,7 +15863,6 @@
         "Branch-Dense Kernels": 1,
         "Compute Cores": 2,
         "Parameter Forwarders": 33,
-        "State Mutators": 50,
         "Type Conversions": 95
       }
     },
@@ -15881,7 +15880,7 @@
         "Defensive Guards": 14,
         "Many-Argument Workhorses": 20,
         "Parameter Forwarders": 5,
-        "State Mutators": 11
+        "State Mutators": 10
       },
       "zig/tigerbeetle/build_multiversion.zig": {
         "Defensive Guards": 10,
@@ -15994,7 +15993,7 @@
         "Defensive Guards": 40,
         "Many-Argument Workhorses": 12,
         "Parameter Forwarders": 2,
-        "State Mutators": 10,
+        "State Mutators": 7,
         "Type Conversions": 2
       }
     },

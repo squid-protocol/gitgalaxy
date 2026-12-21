@@ -57,8 +57,8 @@
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": -7183.62
     },
     "ada": {
-      "ada/PROVENANCE.md": -8002.46,
-      "ada/SOURCES.md": -7878.42
+      "ada/PROVENANCE.md": -7996.14,
+      "ada/SOURCES.md": -7872.1
     },
     "ada/alire": {
       "ada/alire/LICENSE.txt": 3449.87,
@@ -1383,11 +1383,11 @@
       "css/element/fonts-baseline.css": 9876.45
     },
     "css/gutenberg_css_modules": {
-      "css/gutenberg_css_modules/LICENSE.md": 376.86,
-      "css/gutenberg_css_modules/block-theme-style.css": 927.9,
-      "css/gutenberg_css_modules/button.module.css": 833.73,
-      "css/gutenberg_css_modules/card.module.css": 369.17,
-      "css/gutenberg_css_modules/tabs.module.css": 274.59
+      "css/gutenberg_css_modules/LICENSE.md": 376.75,
+      "css/gutenberg_css_modules/block-theme-style.css": 927.79,
+      "css/gutenberg_css_modules/button.module.css": 833.62,
+      "css/gutenberg_css_modules/card.module.css": 369.06,
+      "css/gutenberg_css_modules/tabs.module.css": 274.48
     },
     "css/mediawiki_resources": {
       "css/mediawiki_resources/COPYING": -5119.18,
@@ -1713,7 +1713,7 @@
       "fortran/wrf_physics/phys_module_sf_sfcdiags.F": 966.05
     },
     "fsharp": {
-      "fsharp/SOURCES.md": 9897.9
+      "fsharp/SOURCES.md": 9893.93
     },
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": 10261.2,
@@ -1740,7 +1740,7 @@
       "fsharp/giraffe_web/Xml.fs": 8857.41
     },
     "go": {
-      "go/SOURCES.md": -7858.0
+      "go/SOURCES.md": -7849.5
     },
     "go/core": {
       "go/core/PATENTS": 1116.49,
@@ -2363,8 +2363,8 @@
       "java/jenkins_cli/SetBuildDescriptionCommand.java": 1002.78
     },
     "java/selenium_grid_session_queue": {
-      "java/selenium_grid_session_queue/NOTICE": -7112.43,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -7338.33
+      "java/selenium_grid_session_queue/NOTICE": -7103.95,
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -7329.85
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 11706.01,
@@ -3020,12 +3020,12 @@
       "makefile/freebsd/Makefile": 11959.8
     },
     "makefile/micropython_make": {
-      "makefile/micropython_make/docs_Makefile": -7753.19,
-      "makefile/micropython_make/extmod_extmod.mk": -7384.66,
-      "makefile/micropython_make/py_dynruntime.mk": -7088.07,
-      "makefile/micropython_make/py_mkenv.mk": -7397.71,
-      "makefile/micropython_make/py_mkrules.mk": -7700.7,
-      "makefile/micropython_make/py_py.mk": -7102.39
+      "makefile/micropython_make/docs_Makefile": 8599.61,
+      "makefile/micropython_make/extmod_extmod.mk": 8968.14,
+      "makefile/micropython_make/py_dynruntime.mk": 9264.72,
+      "makefile/micropython_make/py_mkenv.mk": 8955.08,
+      "makefile/micropython_make/py_mkrules.mk": 8652.1,
+      "makefile/micropython_make/py_py.mk": 9250.41
     },
     "markdown": {
       "markdown/SOURCES.md": -11695.97
@@ -3147,7 +3147,7 @@
       "nix/ghostty/shell.nix": -10996.6
     },
     "objective-c": {
-      "objective-c/SOURCES.md": 347.21
+      "objective-c/SOURCES.md": 347.16
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": -421.28,
@@ -3975,8 +3975,8 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9117.8
     },
     "rexx/genapp_rexx": {
-      "rexx/genapp_rexx/base_exec_cust1.rexx": 9636.4,
-      "rexx/genapp_rexx/base_exec_mac1.rexx": 9694.77
+      "rexx/genapp_rexx/base_exec_cust1.rexx": 9632.27,
+      "rexx/genapp_rexx/base_exec_mac1.rexx": 9690.64
     },
     "rexx/hercules_390_hyperion": {
       "rexx/hercules_390_hyperion/COPYRIGHT": 11387.06,
@@ -4536,7 +4536,7 @@
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": -10023.7
     },
     "sql": {
-      "sql/SOURCES.md": 9509.8
+      "sql/SOURCES.md": 9507.4
     },
     "sql/baseline": {
       "sql/baseline/schema.php": -5436.32
@@ -4566,8 +4566,8 @@
       "sqlite/SOURCES.md": -8595.73
     },
     "sqlite/dancer2_sqlite": {
-      "sqlite/dancer2_sqlite/entries.sql": 9551.49,
-      "sqlite/dancer2_sqlite/users.sql": 9292.92
+      "sqlite/dancer2_sqlite/entries.sql": 9548.97,
+      "sqlite/dancer2_sqlite/users.sql": 9290.4
     },
     "sqlite/flask_tutorial_sqlite": {
       "sqlite/flask_tutorial_sqlite/LICENSE.txt": 3354.18,
@@ -5035,7 +5035,7 @@
       "yaml/serenity_composite_actions/setup_action.yml": 1850.75
     },
     "yaml/sqlmap_openapi": {
-      "yaml/sqlmap_openapi/sqlmapapi.yaml": 666.4
+      "yaml/sqlmap_openapi/sqlmapapi.yaml": 666.24
     },
     "yaml/vscode_workflows": {
       "yaml/vscode_workflows/LICENSE.txt": 7115.44,
@@ -5057,27 +5057,27 @@
       "zig/SOURCES.md": 11791.24
     },
     "zig/bun": {
-      "zig/bun/LICENSE.md": 8679.55,
-      "zig/bun/MimallocArena.zig": 9346.99,
-      "zig/bun/Parser.zig": 9245.08,
-      "zig/bun/comptime_string_map.zig": 8536.9,
-      "zig/bun/napi.zig": 8760.61
+      "zig/bun/LICENSE.md": -7670.7,
+      "zig/bun/MimallocArena.zig": -7008.54,
+      "zig/bun/Parser.zig": -7109.81,
+      "zig/bun/comptime_string_map.zig": -7808.86,
+      "zig/bun/napi.zig": -7590.59
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 930.13,
-      "zig/mach/StringTable.zig": 1359.84,
-      "zig/mach/collision.zig": 491.78,
-      "zig/mach/graph.zig": 1389.79,
-      "zig/mach/main.zig": 266.82,
-      "zig/mach/module.zig": 1204.32,
-      "zig/mach/testing.zig": 817.69,
-      "zig/mach/win32.zig": 1117.05
+      "zig/mach/Core.zig": 930.22,
+      "zig/mach/StringTable.zig": 1358.84,
+      "zig/mach/collision.zig": 492.65,
+      "zig/mach/graph.zig": 1388.96,
+      "zig/mach/main.zig": 267.58,
+      "zig/mach/module.zig": 1203.6,
+      "zig/mach/testing.zig": 818.12,
+      "zig/mach/win32.zig": 1116.98
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": 7814.26,
-      "zig/tigerbeetle/build.zig": 7784.18,
+      "zig/tigerbeetle/build.zig": 7067.94,
       "zig/tigerbeetle/build_multiversion.zig": 7515.13,
-      "zig/tigerbeetle/cluster.zig": 7211.02,
+      "zig/tigerbeetle/cluster.zig": 7927.25,
       "zig/tigerbeetle/config.zig": 6772.78,
       "zig/tigerbeetle/constants.zig": 7040.07,
       "zig/tigerbeetle/copyhound.zig": 8153.57,

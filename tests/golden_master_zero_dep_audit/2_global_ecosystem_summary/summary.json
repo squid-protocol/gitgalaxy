@@ -17,10 +17,10 @@
       "Encapsulated Accessors Files": 49,
       "Generic / Templated Code Files": 71,
       "Interface Declarations Files": 580,
-      "Large Core Modules": 635,
+      "Large Core Modules": 636,
       "Many-Argument Workhorses Files": 227,
       "Parameter Forwarders Files": 129,
-      "State Mutators Files": 216,
+      "State Mutators Files": 215,
       "Test Methods Files": 112,
       "Type Conversions Files": 51
     },

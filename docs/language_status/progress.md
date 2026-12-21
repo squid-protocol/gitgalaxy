@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `77553f6a5` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `0e70d22b3` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -86,15 +86,15 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 56.5% (7778 of 13770) | 19.2% (14245 of 74183) | 5107 | 545 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 56.5% (7778 of 13770) | 19.2% (14245 of 74183) | 5113 | 545 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 71.7% (3282 of 4575) | 100.0% (4605 of 4605) | 1195 | 69 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.7% (3412 of 7993) | 17.7% (8203 of 46386) | 3340 | 870 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 27.2% (2500 of 9204) | 100.0% (9365 of 9365) | 1998 | 1 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 53.5% (303 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
-| `zecs` | 7 | 4 | 4 | 0 | 52.6% (1143 of 2174) | 100.0% (2252 of 2252) | 887 | 325 |
-| **Total** | 158 | 92 | 44 | 0 | 48.1% (18418 of 38282) | 28.6% (39244 of 137365) | 12539 | 1810 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 31.9% (6310 of 19762) | 60.4% (19923 of 32967) | 8467 | 367 |
+| `zecs` | 7 | 4 | 4 | 0 | 52.6% (1143 of 2174) | 100.0% (2252 of 2252) | 885 | 325 |
+| **Total** | 158 | 92 | 44 | 0 | 48.1% (18418 of 38282) | 28.6% (39244 of 137365) | 12543 | 1810 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 31.9% (6310 of 19762) | 60.4% (19923 of 32967) | 8465 | 367 |
 
 ## Capability ledger
 
@@ -170,18 +170,18 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-21T15:52:34Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-21T18:08:02Z.
 
-- `scope:core`: 26 open, 291 closed.
+- `scope:core`: 24 open, 293 closed.
 - Milestone 28: 5 open, 51 closed.
-- Last 7 days: 24 opened, 10 closed, net -14 closed.
+- Last 7 days: 24 opened, 12 closed, net -12 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas
 
 Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
 
-- `scope:frontier`: 11 found in the last 7 days, 247 in total (78 open, 169 closed).
+- `scope:frontier`: 12 found in the last 7 days, 248 in total (79 open, 169 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
 - `scope:sweep`: 13 open, 130 closed.
 - `scope:infra`: 42 open, 582 closed.

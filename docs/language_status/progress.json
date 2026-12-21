@@ -1,5 +1,5 @@
 {
- "commit": "77553f6a5",
+ "commit": "0e70d22b3",
  "components": {
   "capabilities": {
    "groups": [
@@ -821,7 +821,7 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 5107,
+     "equivalent": 5113,
      "l5": 21,
      "measured": 42,
      "mutants": 74183,
@@ -923,7 +923,7 @@
      "closed": 4,
      "closed_caught": 1143,
      "closed_survived": 1031,
-     "equivalent": 887,
+     "equivalent": 885,
      "l5": 4,
      "measured": 4,
      "mutants": 2252,
@@ -942,7 +942,7 @@
      "closed": 14,
      "closed_caught": 1352,
      "closed_survived": 1489,
-     "equivalent": 8467,
+     "equivalent": 8465,
      "l5": 14,
      "measured": 69,
      "mutants": 32967,
@@ -960,7 +960,7 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 12539,
+    "equivalent": 12543,
     "l5": 44,
     "measured": 92,
     "mutants": 137365,
@@ -1286,15 +1286,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-21T15:52:34Z",
+  "as_of": "2026-12-21T18:08:02Z",
   "core": {
-   "closed": 291,
-   "open": 26,
+   "closed": 293,
+   "open": 24,
    "total": 317
   },
   "core_last_window": {
-   "closed": 10,
-   "net_closed": -14,
+   "closed": 12,
+   "net_closed": -12,
    "opened": 24
   },
   "core_milestone": {
@@ -1313,9 +1313,9 @@
   "eta": "not converging",
   "frontier": {
    "closed": 169,
-   "found_last_window": 11,
-   "open": 78,
-   "total": 247
+   "found_last_window": 12,
+   "open": 79,
+   "total": 248
   },
   "frontier_milestone": {
    "closed": 16,
@@ -1548,9 +1548,9 @@
     "total": 35
    },
    {
-    "closed": 20,
+    "closed": 22,
     "number": 35,
-    "open": 2,
+    "open": 0,
     "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
     "total": 22
    },
@@ -1599,9 +1599,9 @@
    {
     "closed": 151,
     "number": 44,
-    "open": 16,
+    "open": 18,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 167
+    "total": 169
    },
    {
     "closed": 79,

@@ -17,12 +17,14 @@ Context: legacy/mainframe
 | stat | value | sample | method | against | source |
 |---|---|---|---|---|---|
 | Detection | 100% recall / 100% precision | 10 files | corpus-label | labelled language-crucible files | `tests/detection_accuracy_baseline.json` |
-| Functions | 95.4% precision / 99.9% recall | 3,797 routines | llm-read | blind LLM readers' keys (Claude subagents, Gemini 4 Neon (high)) on Apollo 11 (chrislgarry/Apollo-11 @ 247dd7d: Comanche055 + Luminary099, 175 files) | `tests/llm_read_baseline_agc_assembly.json` |
-| Call links | 100% recall | 11,672 call sites | llm-read | blind LLM readers' keys (Claude subagents, Gemini 4 Neon (high)) on Apollo 11 (chrislgarry/Apollo-11 @ 247dd7d: Comanche055 + Luminary099, 175 files) | `tests/llm_read_baseline_agc_assembly.json` |
+| Functions | 95.4% precision / 99.9% recall* | 3,797 routines | llm-read | blind LLM readers' keys (Claude subagents, Gemini 4 Neon (high)) on Apollo 11 (chrislgarry/Apollo-11 @ 247dd7d: Comanche055 + Luminary099, 175 files) | `tests/llm_read_baseline_agc_assembly.json` |
+| Call links | 100% recall* | 11,672 call sites | llm-read | blind LLM readers' keys (Claude subagents, Gemini 4 Neon (high)) on Apollo 11 (chrislgarry/Apollo-11 @ 247dd7d: Comanche055 + Luminary099, 175 files) | `tests/llm_read_baseline_agc_assembly.json` |
 | Imports | not measured | | | | |
 | Keywords | decoy test only (27) |  | decoy-test |  | `tests/family_validity_baseline.json` |
 | Rosetta | 56 of 56 passed, 0 failed | 56 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
-| Answer key | 99.9% recall; 0% of 23,643 facts cross-verified, weakest tier llm_verified | 23,643 facts | llm-read | blind LLM readers' keys (Claude subagents, Gemini 4 Neon (high)) on Apollo 11 (chrislgarry/Apollo-11 @ 247dd7d: Comanche055 + Luminary099, 175 files), 3 fields; weakest tier llm_verified | `tests/llm_read_baseline_agc_assembly.json` |
+| Answer key | 99.9% recall; 0% of 23,643 facts cross-verified, weakest tier llm_verified* | 23,643 facts | llm-read | blind LLM readers' keys (Claude subagents, Gemini 4 Neon (high)) on Apollo 11 (chrislgarry/Apollo-11 @ 247dd7d: Comanche055 + Luminary099, 175 files), 3 fields; weakest tier llm_verified | `tests/llm_read_baseline_agc_assembly.json` |
+
+* no parser, compiler or person checked this number: the reference is an answer key drafted by a separately written reader and re-read by blind LLM reviewers (method answer-key), or a blind LLM reader's own key (llm-read).
 
 ## Answer key fields
 

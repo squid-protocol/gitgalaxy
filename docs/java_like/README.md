@@ -275,10 +275,11 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   same `equals` where the width is fixed (a subscript, a reference modification of constant length, a `--groups`
   helper); a numeric comparison, a longer literal and a collating sequence keep the runtime.
   A MOVE between alphanumeric, alphabetic or group operands (declared or inline `Field` views) of equal fixed width, or
-  from a wider sender into a left-aligned receiver, is `b.putRaw(a.raw())`; a MOVE of a printable ASCII literal or
-  SPACES, ZEROS or LOW-VALUES into such a receiver fills it with `putRaw` too (#10912). A shorter sender, a wider sender
-  into a JUSTIFIED RIGHT receiver, a numeric or edited item on either side, non-ASCII / escaped literals, HIGH-VALUES
-  and QUOTES keep the runtime.
+  from a wider sender into a left-aligned receiver, is `b.putRaw(a.raw())`; from a shorter sender into one,
+  `b.putRaw(spacePadded(a.raw(), W))`; a MOVE of a printable ASCII literal or SPACES, ZEROS, LOW-VALUES, QUOTES or
+  HIGH-VALUES into such a receiver fills it with `putRaw` too (#10912). Unequal widths into a JUSTIFIED RIGHT receiver,
+  a numeric or edited item on either side, non-ASCII / escaped literals and HIGH-VALUES under a PROGRAM COLLATING
+  SEQUENCE keep the runtime.
   A MOVE of a typed `String` item (or a null-safe String getter) into a plain alphanumeric item or view is
   `b.putRaw(Cobol.fixedBytes(text, W, CS))`: the one runtime helper this pass adds, which encodes, cuts and
   space-pads as `Cobol.move(String, ...)` does (#10912).

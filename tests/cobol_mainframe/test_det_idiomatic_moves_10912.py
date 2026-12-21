@@ -172,9 +172,8 @@ def test_a_copy_through_an_inline_view_is_put_raw(call: str, plain: str) -> None
 @pytest.mark.parametrize(
     "call",
     [
-        f"Cobol.move({V2}, f_A, CS);",
+        f"Cobol.move({V2}, {V4J}, CS);",
         f"Cobol.move(f_T, {V4J}, CS);",
-        f"Cobol.moveFigurative(Figurative.HIGH_VALUES, {V4}, CS);",
         "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(s, 0, len, false), CS);",
         "Cobol.moveFigurative(Figurative.SPACES, Field.zoned(f_G.storage(), f_G.offset() + 4, 4, 0, false, false, false), CS);",
         f"Cobol.move(f_A, {V4}, CS, order);",
@@ -184,6 +183,52 @@ def test_other_views_keep_the_runtime(call: str) -> None:
     java = _java(call)
     assert I.plain_byte_copy(java) == (java, 0)
     assert I.plain_literal_move(java) == (java, 0)
+    assert I.plain_figurative_fill(java) == (java, 0)
+
+
+@pytest.mark.parametrize(
+    "call, plain",
+    [
+        ("Cobol.move(f_S, f_A, CS);", "f_A.putRaw(spacePadded(f_S.raw(), 4));"),
+        (f"Cobol.move({V2}, f_A, CS);", f"f_A.putRaw(spacePadded({V2}.raw(), 4));"),
+        ("Cobol.move(f_G, f_T, CS);", "f_T.putRaw(spacePadded(f_G.raw(), 12));"),
+        ("Cobol.move(f_A.at(1, 4).ref(3, null), f_B, CS);", "f_B.putRaw(spacePadded(f_A.at(1, 4).ref(3, null).raw(), 4));"),
+        ("Cobol.move(pack_g(), f_T, CS);", "f_T.putRaw(spacePadded(pack_g().raw(), 12));"),
+    ],
+)  # fmt: skip
+def test_a_shorter_sender_is_put_raw_space_padded(call: str, plain: str) -> None:
+    java = f"class S {{\n{_java(call)}}}\n"
+    want = f"class S {{\n{_java(plain)}{I._SPACE_PADDED_HELPER}}}\n"
+    assert I.plain_byte_copy(java) == (want, 1)
+
+
+def test_each_helper_is_added_once() -> None:
+    calls = ["Cobol.move(f_S, f_A, CS);"] * 2 + ["Cobol.moveFigurative(Figurative.HIGH_VALUES, f_A, CS);"] * 2
+    java, copies = I.plain_byte_copy(f"class S {{\n{_java(*calls)}}}\n")
+    java, fills = I.plain_figurative_fill(java, high_values=True)
+    assert (copies, fills) == (2, 2)
+    assert java.count("static byte[] spacePadded(") == java.count("static byte[] highValues(") == 1
+    assert java.endswith("    }\n}\n")
+
+
+@pytest.mark.parametrize(
+    "call, plain",
+    [
+        ("Cobol.moveFigurative(Figurative.HIGH_VALUES, f_A, CS);", "f_A.putRaw(highValues(4));"),
+        (f"Cobol.moveFigurative(Figurative.HIGH_VALUES, {V4}, CS);", f"{V4}.putRaw(highValues(4));"),
+        ("Cobol.moveFigurative(Figurative.HIGH_VALUES, f_O, CS);", "f_O.putRaw(highValues(1));"),
+        ("Cobol.moveFigurative(Figurative.QUOTES, f_A, CS);", r'f_A.putRaw("\"".repeat(4).getBytes(CS));'),
+        ("Cobol.moveFigurative(Figurative.QUOTES, f_O, CS);", r'f_O.putRaw("\"".getBytes(CS));'),
+    ],
+)  # fmt: skip
+def test_a_high_values_or_quotes_fill_is_put_raw(call: str, plain: str) -> None:
+    java, count = I.plain_figurative_fill(_java(call), high_values=True)
+    assert count == 1
+    assert java.removesuffix(I._HIGH_VALUES_HELPER) == _java(plain)
+
+
+def test_high_values_keeps_the_runtime_under_a_collating_sequence() -> None:
+    java = _java("Cobol.moveFigurative(Figurative.HIGH_VALUES, f_A, CS);")
     assert I.plain_figurative_fill(java) == (java, 0)
 
 
@@ -229,7 +274,6 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
 @pytest.mark.parametrize(
     "call",
     [
-        "Cobol.move(f_S, f_A, CS);",
         "Cobol.move(f_T, f_J, CS);",
         "Cobol.move(f_T, Field.alphanumeric(s, 0, 4, true), CS);",
         'Cobol.move("A\\nB", f_A, CS);',
@@ -250,8 +294,6 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
         "Cobol.move(pack_g(), f_T.at(Cobol.toInt(f_Z), 4), CS);",
         "Cobol.move(pack_g(), Field.alphanumeric(s, 0, 4, false), CS);",
         "// Cobol.move(f_A, f_B, CS);",
-        "Cobol.moveFigurative(Figurative.HIGH_VALUES, f_A, CS);",
-        "Cobol.moveFigurative(Figurative.QUOTES, f_A, CS);",
         "Cobol.moveFigurative(Figurative.SPACES, f_Z, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_X, CS);",
         "Cobol.moveFigurative(Figurative.SPACES, pack_g(), CS);",
@@ -316,6 +358,7 @@ public class Diff {
         }
     }
 
+__HELPERS__
     static Field x(Storage s, int off, int len) { return Field.alphanumeric(s, off, len, false); }
 
     static Field v(Storage s, int off, int len) {
@@ -368,6 +411,22 @@ public class Diff {
                 same("low", start, cs,
                         (s, CS) -> Cobol.moveFigurative(Figurative.LOW_VALUES, x(s, 8, 4), CS),
                         (s, CS) -> x(s, 8, 4).putRaw(new byte[4]));
+                same("shorter into left-aligned", start, cs,
+                        (s, CS) -> Cobol.move(x(s, 0, 4), x(s, 8, 12), CS),
+                        (s, CS) -> x(s, 8, 12).putRaw(spacePadded(x(s, 0, 4).raw(), 12, CS)));
+                same("shorter group", start, cs,
+                        (s, CS) -> Cobol.move(Field.group(s, 0, 2), Field.group(s, 8, 6), CS),
+                        (s, CS) -> Field.group(s, 8, 6).putRaw(spacePadded(Field.group(s, 0, 2).raw(), 6, CS)));
+                for (int at : new int[] {0, 1, 3}) {
+                    same("shorter overlap", start, cs, (s, CS) -> Cobol.move(x(s, 2, 4), x(s, at, 8), CS),
+                            (s, CS) -> x(s, at, 8).putRaw(spacePadded(x(s, 2, 4).raw(), 8, CS)));
+                }
+                same("high", start, cs,
+                        (s, CS) -> Cobol.moveFigurative(Figurative.HIGH_VALUES, x(s, 8, 4), CS),
+                        (s, CS) -> x(s, 8, 4).putRaw(highValues(4)));
+                same("quotes", start, cs,
+                        (s, CS) -> Cobol.moveFigurative(Figurative.QUOTES, x(s, 8, 4), CS),
+                        (s, CS) -> x(s, 8, 4).putRaw("\\\"".repeat(4).getBytes(CS)));
                 same("wider into left-aligned", start, cs,
                         (s, CS) -> Cobol.move(x(s, 0, 8), x(s, 12, 4), CS),
                         (s, CS) -> x(s, 12, 4).putRaw(x(s, 0, 8).raw()));
@@ -418,7 +477,9 @@ def test_the_runtime_writes_the_same_bytes(tmp_path) -> None:
     for source in [*P.RUNTIME.glob("*.java"), *(P.RUNTIME / "standalone").glob("*.java")]:
         text = source.read_text(encoding="utf-8").replace("__PACKAGE__", "com.example")
         (runtime / source.name).write_text(text, encoding="utf-8")
-    (tmp_path / "Diff.java").write_text(HARNESS, encoding="utf-8")
+    padded = I._SPACE_PADDED_HELPER.replace("int width)", "int width, Charset CS)")  # a service's CS is a field
+    harness = HARNESS.replace("__HELPERS__", padded + I._HIGH_VALUES_HELPER)
+    (tmp_path / "Diff.java").write_text(harness, encoding="utf-8")
     out = tmp_path / "out"
     subprocess.run(
         [javac, "-encoding", "UTF-8", "-d", str(out), "-sourcepath", str(tmp_path), str(tmp_path / "Diff.java")],

@@ -2779,7 +2779,9 @@ def cmd_facts(case: str, work: Path) -> int:
             settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
     add_attempts(work, settled)
     total = len(entry.get("survived", []))
-    print(f"{case}: the port and the COBOL settle {len(settled)} of {total} survivors ({questioned} stated reasons the "
+    new = sum(1 for mid in settled if mid not in stated)
+    print(f"{case}: the port and the COBOL settle {len(settled)} of {total} survivors ({new} not yet stated, "
+          f"{len(settled) - new} already stated; {questioned} stated reasons the "
           f"solver questions); the other {total - len(settled)} need `try`" + ("" if verdicts is not None else
           " (no branch_solver: install the `solver` extra for the COBOL facts)"))  # fmt: skip
     return 0
@@ -2859,7 +2861,7 @@ def _norm_snippet(text: str) -> str:
     return re.sub(r"\b(cont|planned|web|file|ts|td|rec)(\d+)\b", r"\1N", s)
 
 
-def cmd_clusters(cases: list[str], limit: int) -> int:
+def cmd_clusters(cases: list[str], limit: int, as_json: bool = False) -> int:
     """Group open survivors by normalized (op, before, after) across cases to find high-leverage patterns."""
     import collections  # noqa: PLC0415
 
@@ -2881,6 +2883,20 @@ def cmd_clusters(cases: list[str], limit: int) -> int:
             )
             groups[key].append((case, s["id"]))
     ranked_groups = sorted(groups.items(), key=lambda kv: (-len(kv[1]), -len({c for c, _ in kv[1]}), kv[0]))
+    if as_json:  # one record per cluster: a baseline-gated audit diffs this (#11612)
+        rows = [
+            {
+                "op": op,
+                "before": bef,
+                "after": aft,
+                "survivors": len(items),
+                "cases": sorted({c for c, _ in items}),
+                "sample": [f"{c}:{i}" for c, i in items[:4]],
+            }
+            for (op, bef, aft), items in ranked_groups[:limit]
+        ]
+        print(json.dumps({"total_open": sum(len(v) for v in groups.values()), "clusters": rows}, indent=1))
+        return 0
     for (op, bef, aft), items in ranked_groups[:limit]:
         case_count = len({c for c, _ in items})
         sample_cases = ", ".join(f"{c}:{i}" for c, i in items[:4])
@@ -3129,6 +3145,7 @@ def main(argv: list[str] | None = None) -> int:
     cl = sub.add_parser("clusters")
     cl.add_argument("cases", nargs="*")
     cl.add_argument("--limit", type=int, default=30)
+    cl.add_argument("--json", action="store_true", help="one JSON document instead of text rows")
     fc = sub.add_parser("fault-candidates")
     fc.add_argument("cases", nargs="*")
     fc.add_argument("--limit", type=int, default=30)
@@ -3142,7 +3159,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "lint":
         return cmd_lint(args.cases)
     if args.cmd == "clusters":
-        return cmd_clusters(args.cases, args.limit)
+        return cmd_clusters(args.cases, args.limit, args.json)
     if args.cmd == "fault-candidates":
         return cmd_fault_candidates(args.cases, args.limit)
     if args.cmd == "auto-state":

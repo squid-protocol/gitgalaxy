@@ -12,15 +12,16 @@ Four semantics-preserving passes that make generated Java read and classify like
    the item's text ``equals`` the literal padded to the item's width.
 6. ``plain_figurative_equality`` (#10912): the same for SPACES, ZEROS and LOW-VALUES, the character repeated to the
    item's width.
-7. ``plain_byte_copy`` (#10912): a MOVE between alphanumeric, alphabetic or group items of one width is ``putRaw`` of
-   the sender's bytes.
-8. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS or LOW-VALUES into such an item is ``putRaw`` of that
-   byte, repeated to its width. Both also take an inline ``Field.alphanumeric(x.storage(), x.offset() + N, W, false)``
-   view as an operand.
-9. ``plain_text_move`` (#10912): a MOVE of a typed ``String`` into a plain alphanumeric item or inline view is
-   ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
-9. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
-   more plain-literal 88s name the states of.
+7. ``plain_byte_copy`` (#10912): a MOVE between alphanumeric, alphabetic or group items (declared or inline) of equal
+   width, or from a wider sender into a left-aligned receiver, is ``putRaw`` of the sender's bytes.
+8. ``plain_literal_move`` (#10912): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or group item
+   is ``putRaw`` of the padded/truncated literal's bytes.
+9. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS or LOW-VALUES into such an item is ``putRaw`` of that
+   byte, repeated to its width.
+10. ``plain_text_move`` (#10912): a MOVE of a typed ``String`` into a plain alphanumeric item or inline view is
+    ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
+11. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
+    more plain-literal 88s name the states of.
 """
 
 from __future__ import annotations
@@ -491,7 +492,12 @@ _SIZED_DECL = re.compile(
 # The items a MOVE treats as plain bytes: never a number, nor an edited item.
 _BYTE_DECL = re.compile(
     r"^    private final Field (\w+) = Field\.(?:group|alphanumeric|alphabetic)"
-    r"\([\w.]+(?:\(\))?, \d+, (\d+)(?:, .*)?\);"
+    r"\([\w.]+(?:\(\))?, \d+, (\d+)(?:, (true|false))?\)(?:\.decimalComma\(\))?;"
+)
+_INLINE_BYTE_VIEWS = (
+    ("Field.group(", 3, False),
+    ("Field.alphanumeric(", 4, True),
+    ("Field.alphabetic(", 4, True),
 )
 _ZONED_DECL = re.compile(
     r"^    private final Field (\w+) = Field\.zoned\([\w.]+(?:\(\))?, \d+, (\d+), \d+, "
@@ -673,38 +679,163 @@ def _receiver_width(receiver: str, sender: str, widths: dict[str, int]) -> int |
     return width if width is not None and width > 0 else None
 
 
+def _byte_info(java: str) -> dict[str, tuple[int, bool]]:
+    """``(byte width, justified_right)`` for each declared alphanumeric, alphabetic or group item, and each ``pack_x()``
+    helper that returns one."""
+    info: dict[str, tuple[int, bool]] = {}
+    for line in java.splitlines():
+        if m := _BYTE_DECL.match(line):
+            info[m[1]] = (int(m[2]), m[3] == "true")
+    for m in _PACK_HELPER.finditer(java):
+        if m[2] in info:
+            info[f"{m[1]}()"] = info[m[2]]
+    return info
+
+
+def _inline_byte_view(operand: str) -> tuple[int, bool, int] | None:
+    """Parse an inline ``Field.group/alphanumeric/alphabetic(...)`` view (with optional ``.decimalComma()``) at the
+    start of ``operand``, returning ``(width, justified_right, end_pos)`` or None."""
+    for prefix, arity, has_just in _INLINE_BYTE_VIEWS:
+        if not operand.startswith(prefix):
+            continue
+        start = len(prefix)
+        end = _past_closing_paren(operand, start)
+        args = None if end is None else _split_top_level_args(operand[start : end - 1])
+        if end is None or args is None or len(args) != arity or not args[2].isdigit():
+            return None
+        if has_just:
+            if args[3] not in ("true", "false"):
+                return None
+            just = args[3] == "true"
+        else:
+            just = False
+        if operand.startswith(".decimalComma()", end):
+            end += len(".decimalComma()")
+        return int(args[2]), just, end
+    return None
+
+
+def _byte_operand(operand: str, info: dict[str, tuple[int, bool]]) -> tuple[int, bool] | None:
+    """``(width, justified_right)`` for a byte operand (declared item, ``pack_x()`` helper, or inline ``Field`` view),
+    with optional ``.at(...)`` and ``.ref(...)`` suffixes. ``.ref(...)`` always produces a non-justified alphanumeric
+    view."""
+    if inline := _inline_byte_view(operand):
+        width, just, pos = inline
+    else:
+        base = _OPERAND_BASE.match(operand)
+        if base is None or base[0] not in info:
+            return None
+        width, just = info[base[0]]
+        pos = base.end()
+    while pos < len(operand):
+        is_ref = operand.startswith(".ref(", pos)
+        if not is_ref and not operand.startswith(".at(", pos):
+            return None
+        start = operand.index("(", pos) + 1
+        end = _past_closing_paren(operand, start)
+        args = None if end is None else _split_top_level_args(operand[start : end - 1])
+        if end is None or args is None or len(args) != 2:
+            return None
+        if is_ref:
+            just = False
+            if length := _CONSTANT_LENGTH.fullmatch(args[1]):
+                width = int(length[1])
+            elif args[1] == "null" and args[0].isdigit():
+                width -= int(args[0]) - 1
+            else:
+                return None
+        pos = end
+    return width, just
+
+
+def _receiver_byte(receiver: str, sender: str, info: dict[str, tuple[int, bool]]) -> tuple[int, bool] | None:
+    """The receiver's fixed width and JUSTIFIED flag, where ``receiver.putRaw(...)`` may stand for the MOVE.
+    ``putRaw`` evaluates the receiver first and the runtime call the sender first, so a ``pack_x()`` helper (it writes
+    bytes) is kept as a receiver, and as a sender unless the receiver is a bare name."""
+    if "pack_" in receiver or ("pack_" in sender and not receiver.isidentifier()):
+        return None
+    spec = _byte_operand(receiver, info)
+    return spec if spec is not None and spec[0] > 0 else None
+
+
 def plain_byte_copy(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.move(a, b, CS);`` to ``b.putRaw(a.raw());`` where both are alphanumeric, alphabetic or group
-    operands of one fixed width (named, subscripted, or reference-modified with a constant length).
+    operands of fixed width (declared or inline, subscripted, or reference-modified with a constant length), and either
+    the widths match or the sender is wider into a left-aligned receiver.
 
-    The runtime moves such a pair as bytes, padding or cutting to the receiver, so at equal widths it is the copy
-    (JUSTIFIED does not show). ``raw()`` copies first, so overlapping operands behave as before. A subscript outside
-    the storage, which IBM leaves undefined, may throw without the runtime's part copy. Exact from the code alone, so
-    it needs no rule telemetry. Anything else (a literal, a numeric or edited item, unequal or unknown widths) is
+    The runtime moves such a pair as bytes, cutting or padding to the receiver. At equal widths (any JUSTIFIED) or a
+    wider sender into a non-JUSTIFIED receiver, ``putRaw`` copies the exact leading ``b.len`` bytes. ``raw()`` copies
+    first, so overlapping operands behave as before. A subscript outside the storage, which IBM leaves undefined, may
+    throw without the runtime's part copy. Exact from the code alone, so it needs no rule telemetry. Anything else (a
+    literal, a numeric or edited item, a shorter sender, a wider sender into a JUSTIFIED receiver, unknown widths) is
     kept."""
-    widths = _byte_widths(java, _BYTE_DECL, zoned=False)
+    info = _byte_info(java)
 
     def plain(args: list[str]) -> str | None:
         sender, receiver = args[0], args[1]
-        width = _receiver_width(receiver, sender, widths)
-        if width is None or _operand_width(sender, widths) != width:
+        r_spec = _receiver_byte(receiver, sender, info)
+        s_spec = _byte_operand(sender, info)
+        if r_spec is None or s_spec is None:
+            return None
+        r_width, r_just = r_spec
+        s_width, _ = s_spec
+        if s_width != r_width and not (s_width > r_width and not r_just):
             return None
         return f"{receiver}.putRaw({sender}.raw())"
 
     return _rewrite_statements(java, "Cobol.move(", plain)
 
 
+def _padded_literal_expr(lit: str, width: int, just_right: bool) -> str:
+    """A Java String expression of exact length ``width`` for moving printable ASCII ``lit`` into a byte receiver."""
+    if len(lit) >= width:
+        return f'"{lit[-width:] if just_right else lit[:width]}"'
+    pad = width - len(lit)
+    if not lit:
+        return '" "' if width == 1 else f'" ".repeat({width})'
+    if pad <= 16:
+        return f'"{lit.rjust(width) if just_right else lit.ljust(width)}"'
+    if just_right:
+        return f'(" ".repeat({pad}) + "{lit}")'
+    return f'("{lit}" + " ".repeat({pad}))'
+
+
+def plain_literal_move(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.move("lit", b, CS);`` to ``b.putRaw(...getBytes(CS));`` where ``"lit"`` is printable ASCII and
+    ``b`` is an alphanumeric, alphabetic or group operand of fixed width (declared or inline, with optional ``.at`` /
+    ``.ref``).
+
+    The runtime writes the literal padded with spaces or truncated to ``b``'s width (right-aligned for JUSTIFIED RIGHT).
+    Every printable ASCII character encodes identically under every single-byte record charset and UTF-8. Exact from
+    the code alone, so it needs no rule telemetry. Numeric or edited receivers, non-ASCII / escaped literals and
+    unknown widths are kept."""
+    info = _byte_info(java)
+
+    def plain(args: list[str]) -> str | None:
+        literal = _PLAIN_LITERAL.fullmatch(args[0])
+        spec = _receiver_byte(args[1], "", info)
+        if literal is None or spec is None:
+            return None
+        width, just_right = spec
+        expr = _padded_literal_expr(literal[1], width, just_right)
+        return f"{args[1]}.putRaw({expr}.getBytes(CS))"
+
+    return _rewrite_statements(java, "Cobol.move(", plain)
+
+
 def plain_figurative_fill(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS and LOW_VALUES) to ``b.putRaw(...)`` of
-    that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of fixed width: the
-    runtime fills such a receiver with the byte. HIGH-VALUES, QUOTES and every other receiver are kept."""
-    widths = _byte_widths(java, _BYTE_DECL, zoned=False)
+    that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of fixed width
+    (declared or inline): the runtime fills such a receiver with the byte. HIGH-VALUES, QUOTES and every other receiver
+    are kept."""
+    info = _byte_info(java)
 
     def plain(args: list[str]) -> str | None:
         char = _FIGURATIVE_CHARS.get(args[0].removeprefix("Figurative."))
-        width = _receiver_width(args[1], "", widths)
-        if char is None or width is None:
+        spec = _receiver_byte(args[1], "", info)
+        if char is None or spec is None:
             return None
+        width, _ = spec
         if char == "\\0":
             return f"{args[1]}.putRaw(new byte[{width}])"
         value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'

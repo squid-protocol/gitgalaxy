@@ -1096,7 +1096,9 @@ def test_words_that_are_no_file_verb(body: str) -> None:
 
 
 def test_an_assembler_source_has_no_cobol_file_verb() -> None:
-    assert K.source_effects("         OPEN  (INDD,INPUT)\n         CLOSE (INDD)\n", cobol=False) == []
+    src = "         OPEN  (INDD,INPUT)\n         CLOSE (INDD)\n"
+    assert {e["kind"] for e in K.source_effects(src, cobol=False)} == {"open", "close"}
+    assert all(e["assembler"] for e in K.source_effects(src, cobol=False))  # the macro, not the COBOL verb
 
 
 def test_batch_verbs_in_a_copybook_keep_the_member_and_line(tmp_path: Path) -> None:
@@ -1312,3 +1314,93 @@ def test_class_sweep_every_carddemo_program_end_is_listed_once() -> None:
             assert ends, path.name  # a batch program ends by an explicit verb or by falling off its end
         checked += 1
     assert checked >= 15
+
+
+def _cont(text: str) -> str:
+    return text.ljust(71) + "X\n"  # a non-blank column 72 continues the statement on the next line
+
+
+ASM_SAMPLE = (
+    """\
+ASAM1    CSECT
+         OPEN  (FILEOUT,OUTPUT,FILEIN)  OPEN DDNAMES
+         GET   FILEIN,INREC           READ INPUT RECORD
+         PUT   FILEOUT,OUTREC
+* GET IN A COMMENT,NOTHING
+         CLOSE (FILEOUT,,FILEIN)
+         CLOSE FILEIN,MF=(E,LIST)
+"""
+    + _cont("FILEOUT  DCB   DSORG=PS,RECFM=FB,MACRF=(PM),DDNAME=OUTDD,")
+    + """               SYNAD=BADOUT
+FILEIN   DCB   DSORG=PS,MACRF=(GM),DDNAME=INDD,EODAD=READIEOF
+"""
+)
+
+
+def _asm(src: str) -> list[dict]:
+    return [{k: v for k, v in e.items() if k not in ("line", "assembler")} for e in K.source_effects(src, cobol=False)]
+
+
+def test_assembler_file_macros_are_listed_per_dcb_with_the_dcb_exits() -> None:
+    assert _asm(ASM_SAMPLE) == [
+        {"kind": "open", "file": "FILEOUT", "mode": "OUTPUT", "ddname": "OUTDD", "synad": "BADOUT"},
+        {"kind": "open", "file": "FILEIN", "mode": "INPUT", "ddname": "INDD", "eodad": "READIEOF"},
+        {"kind": "get", "file": "FILEIN", "record": "INREC", "ddname": "INDD", "eodad": "READIEOF"},
+        {"kind": "put", "file": "FILEOUT", "record": "OUTREC", "ddname": "OUTDD", "synad": "BADOUT"},
+        {"kind": "close", "file": "FILEOUT", "ddname": "OUTDD", "synad": "BADOUT"},
+        {"kind": "close", "file": "FILEIN", "ddname": "INDD", "eodad": "READIEOF"},
+        {"kind": "close", "unparsed": "CLOSE FILEIN,MF=(E,LIST)"},
+    ]
+    assert [e["line"] for e in K.source_effects(ASM_SAMPLE, cobol=False)][:4] == [2, 2, 3, 4]
+
+
+def test_assembler_macros_that_are_no_file_macro() -> None:
+    src = (
+        "OPENX    DS    0H\n"
+        "         MVC   GETAREA,=C'PUT X'\n"
+        "GET      EQU   *\n"
+        "         WTO   'OPEN (A,INPUT)'\n"
+        "         GETMAIN R,LV=100\n"
+        "* PUT A,B\n"
+    )
+    assert _asm(src) == []
+
+
+def test_assembler_macro_continuation_and_locate_mode() -> None:
+    src = _cont("         OPEN  (IN1,(INPUT),OUT1,(OUTPUT),") + " " * 15 + "IN2)\n"
+    src += "         GET   IN1\n         PUT   (R2),(R3)\n"
+    got = _asm(src)
+    assert [(e["kind"], e.get("file"), e.get("mode"), e.get("record")) for e in got] == [
+        ("open", "IN1", "INPUT", None),
+        ("open", "OUT1", "OUTPUT", None),
+        ("open", "IN2", "INPUT", None),
+        ("get", "IN1", None, None),
+        ("put", "(R2)", None, "(R3)"),
+    ]
+
+
+def test_assembler_file_macros_render_and_are_deterministic() -> None:
+    c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
+    assert c["schema_version"] == 11
+    md = K.render_markdown(c)
+    assert "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, SYNAD `BADOUT`)" in md
+    assert "- line 3: Assembler GET `FILEIN` record `INREC` (DCB: DDNAME `INDD`, EODAD `READIEOF`)" in md
+    assert "Assembler CLOSE (unparsed, keep as is): `CLOSE FILEIN,MF=(E,LIST)`" in md
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM"))
+    assert [e["kind"] for e in K.build_contract("Demo", JAVA, ASM_SAMPLE, "x.cbl")["effects"]] != []
+
+
+def test_pinned_zopeneditor_asam1_is_listed_exactly() -> None:
+    root = _corpus("zopeneditor-sample")
+    got = [
+        (e["kind"], e["line"], e.get("file"))
+        for e in K.source_effects(read_source(root / "ASM/ASAM1.asm").text, cobol=False)
+    ]
+    assert got == [
+        ("open", 98, "FILEOUT"),
+        ("open", 101, "FILEIN"),
+        ("close", 117, "FILEOUT"),
+        ("close", 118, "FILEIN"),
+        ("get", 127, "FILEIN"),
+        ("put", 139, "FILEOUT"),
+    ]

@@ -1442,6 +1442,22 @@ _CALEN_IF = re.compile(r"^(\s*)if \(calen == (\d) && task\.linkArea\(\) != null\
 _CALEN_LINK = re.compile(r"^\s*calen = DetCics\.eibCalen\(task, task\.linkArea\(\)\.length\);\s*$")
 _CALEN_STORE = re.compile(r"^\s*Cobol\.store\((f\d+_EIBCALEN), BigDecimal\.valueOf\(calen\), (?:true|false), CS\);\s*$")
 _CALEN_USES = (_CALEN_CHAIN, _CALEN_INIT, _CALEN_IF, _CALEN_LINK, _CALEN_STORE)
+_CALEN_HEAD = re.compile(r"^(\s*)(\} else )?if \(ca instanceof (\w+)\) \{\s*$")
+_CA_DECL = re.compile(r"^\s*Object ca = task\.hasCommarea\(\) \? task\.commarea\(Object\.class\) : null;\s*$")
+_CALEN_IF_ROR = re.compile(r"^(\s*)if \(calen (!=|<=|>=|<|>) (\d) && task\.linkArea\(\) != null\) \{\s*$")
+
+
+def _calen_chain_closed(lines: list[str]) -> bool:
+    """From the first `ca instanceof` header to the `calen == 0` test, every line is a header, a `calen = eibCalen(..)`
+    arm or a closing brace, and no other line names `ca` (but its one declaration): the chain only sets `calen`."""
+    first = next((i for i, ln in enumerate(lines) if _CALEN_HEAD.match(ln)), None)
+    last = next((i for i, ln in enumerate(lines) if _CALEN_IF.match(ln)), None)
+    if first is None or last is None or last < first:
+        return False
+    if not all(_CALEN_HEAD.match(ln) or _CALEN_CHAIN.match(ln) or ln.strip() == "}" for ln in lines[first:last]):
+        return False
+    inside = set(range(first, last))
+    return all(i in inside or _CA_DECL.match(ln) for i, ln in enumerate(lines) if _word("ca", ln))
 
 
 def eib_calen_unread(
@@ -1453,9 +1469,14 @@ def eib_calen_unread(
     assignment or another start value is never seen. `DetCics.eibCalen` only reads the task's EIBCALEN, and the fallback
     is guarded by `linkArea() != null`, so no edit in the class can throw or change a branch outside `calen`."""
     before, after = mutant.get("before") or "", mutant.get("after") or ""
+    head = _CALEN_HEAD.match(before)
+    negated = bool(head) and after == before.replace(f"if (ca instanceof {head.group(3)})", f"if (!(ca instanceof {head.group(3)}))")  # fmt: skip
+    ror = _CALEN_IF.match(before) and (m := _CALEN_IF_ROR.match(after)) and m.group(3) == _CALEN_IF.match(before).group(2)  # type: ignore[union-attr]  # fmt: skip
     kinds = [m for m in (_CALEN_CHAIN.match(before), _CALEN_INIT.match(before), _CALEN_IF.match(before)) if m]
+    if head and not negated:
+        return None
     link = _CALEN_LINK.match(before) and after.strip().startswith("/*")  # the guarded link-area fallback, deleted
-    if not kinds and not link:
+    if not kinds and not link and not negated:
         return None
     state = _eib_unread(text)
     if state is None:
@@ -1466,6 +1487,12 @@ def eib_calen_unread(
     for ln in text.splitlines():
         if _word("calen", ln) and not any(p.match(ln) for p in _CALEN_USES):
             return None
+    if negated:
+        if not _calen_chain_closed(text.splitlines()):
+            return None
+        return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen"}  # fmt: skip
+    if ror:
+        return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: the link-area fallback (guarded by linkArea() != null) runs on another test, and it only sets calen, never seen"}  # fmt: skip
     if link:
         return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen"}  # fmt: skip
     first = kinds[0]
@@ -2224,8 +2251,9 @@ BATCH_FORMAT = (
     'A batch case is one job step, and each input changes it. Every input has a "name" (kebab-case), a "why" (one '
     'sentence) and optional "targets" (mutant ids), plus exactly one of:\n'
     '- a new record: "dataset": DD, "based_on": the number of an existing record of that dataset to copy, "set": '
-    "{FIELD: value} (DISPLAY fields only; a keyed dataset needs a key no record has). Every new record goes into the "
-    "same run.\n"
+    '{FIELD: value} (DISPLAY fields only; a keyed dataset needs a key no record has), and optionally "raw": '
+    "{FIELD: text} for the field's bytes as the file holds them (non-digit data in a numeric DISPLAY item: undefined "
+    "by IBM). Every new record goes into the same run.\n"
     '- generated data: "generate": {DD: {"fields": {FIELD: {"values": [...]}}, "records": N}} for a dataset whose '
     'input is `@generate`: the named fields\' generator specs are replaced, "records" is optional.\n'
     '- "sysin": the SYSIN text, or "parm": the PARM text, replacing the case\'s (one of each per try).\n'

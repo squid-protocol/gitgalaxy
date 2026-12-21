@@ -1498,6 +1498,45 @@ def test_eib_calen_is_not_settled_when_anything_reads_it_or_the_edit_leaves_the_
     assert not _calen(_CALEN_TXT, _CL, _CL.replace("calen =", "calen +="))
 
 
+_CH1 = "        if (ca instanceof AWs) {"
+_CH2 = "        } else if (ca instanceof BWs) {"
+_CA_DECL = "        Object ca = task.hasCommarea() ? task.commarea(Object.class) : null;"
+
+
+def _neg(line):
+    return line.replace("if (ca instanceof", "if (!(ca instanceof").replace(") {", ")) {")
+
+
+def test_a_negated_instanceof_arm_of_the_calen_chain_is_settled_while_eibcalen_is_unread_11612():
+    for text in (_CALEN_TXT, _CALEN_TXT.replace("        int calen = 0;\n", _CA_DECL + "\n        int calen = 0;\n")):
+        for head in (_CH1, _CH2):  # the first `if` arm and an `else if` arm
+            assert _calen(text, head, _neg(head))
+        assert not _calen(text, _CH2, _CH2.replace("BWs", "CWs"))  # not a negation
+        assert not _calen(text, _CH1, _CH1.replace("ca instanceof", "ca == null || ca instanceof"))
+
+
+def test_the_calen_chain_negation_is_withheld_when_ca_or_calen_escape_the_chain_11612():
+    read = _CALEN_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert not _calen(read, _CH2, _neg(_CH2))  # EIBCALEN is read
+    uses_ca = _CALEN_TXT.replace("        int calen = 0;\n", "        use(ca);\n        int calen = 0;\n")
+    assert not _calen(uses_ca, _CH2, _neg(_CH2))  # ca is read outside the chain
+    extra = _CALEN_TXT.replace(
+        "calen = DetCics.eibCalen(task, 4);\n", "calen = DetCics.eibCalen(task, 4);\n            sideEffect();\n"
+    )
+    assert not _calen(extra, _CH2, _neg(_CH2))  # an arm does more than set calen
+    open_chain = _CALEN_TXT.replace("        if (calen == 0 && task.linkArea() != null) {", "        if (calen > 0) {")
+    assert not _calen(open_chain, _CH1, _neg(_CH1))  # the chain is not followed by the link-area test
+
+
+def test_the_link_area_test_flipped_is_settled_while_eibcalen_is_unread_11612():
+    for op in ("!=", "<", ">", "<=", ">="):
+        assert _calen(_CALEN_TXT, _CT, _CT.replace("==", op))
+    assert not _calen(_CALEN_TXT, _CT, _CT.replace("== 0", "!= 1"))  # a constant moved as well
+    assert not _calen(_CALEN_TXT, _CT, _CT.replace("!= null", "== null"))  # the null guard flipped
+    read = _CALEN_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert not _calen(read, _CT, _CT.replace("==", "!="))
+
+
 _LINK = "            calen = DetCics.eibCalen(task, task.linkArea().length);"
 
 
@@ -2420,3 +2459,23 @@ def test_the_goto_guard_needs_no_label_but_not_the_perform_flow(monkeypatch):
         sa.flow_plumbing(put, sa.methods(put), _flow_mutant("if (to >= 0) return", "if (to >= 1) return GOTO | to;"))
         is None
     )
+
+
+def test_a_raw_field_gives_a_numeric_display_item_non_digit_data():
+    import strengthen as st
+
+    fields = [
+        {"name": "ACCT-ID", "pic": "9(3)", "usage": "DISPLAY", "offset": 0, "bytes": 3},
+        {"name": "NAME", "pic": "X(4)", "usage": "DISPLAY", "offset": 3, "bytes": 4},
+    ]
+    inputs = {"F": {"fields": fields, "records": [b"123ABCD"], "spec": {}}}
+    case = {"datasets": {"F": {}}}
+    base = {"dataset": "F", "based_on": 1}
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"NAME": "ZZ"}, "raw": {"ACCT-ID": "9X"}})
+    assert bad is None and rec == b"9X ZZ  "
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"ACCT-ID": "9X"}})
+    assert rec is None and "not a number" in bad
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"ACCT-ID": 5}, "raw": {"ACCT-ID": "9X"}})
+    assert rec is None and "both set and raw" in bad
+    rec, bad = st.build_record(case, inputs, {**base, "raw": {"NOPE": "1"}})
+    assert rec is None and "no field" in bad

@@ -332,6 +332,7 @@ construct_correspondence.md	tests/tools/test_progress_report.py
 core/README.md	gitgalaxy
 correspondence.md	tests/tools/construct_map.py
 coverage.md	tests/tools/cobol_coverage.py,tests/tools/graph_shape_coverage.py,tests/tools/test_graph_shape_coverage.py
+csd.md	tests/tools/test_language_sheets.py
 d.md	tests/cobol_mainframe,tests/core_engine
 definition_of_done.md	tests/cobol_mainframe,tests/tools/progress_report.py,tests/tools/readiness_report.py,tests/tools/support_matrix.py
 det_port_design.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
@@ -560,7 +561,7 @@ docs/short_circuit_rule_contract.md	gitgalaxy
 docs/signal_contracts.md	tests/signal_contract_audit.py,tests/test_signal_contract_sheet.py
 docs/signals.md	tests/core_engine
 docs/state_mutation_rule_contract.md	gitgalaxy
-docs/structural_boundaries_decision.md	tests/tools/test_structural_boundaries_brief_11122.py
+docs/structural_boundaries_decision.md	tests/tools/test_structural_boundaries_brief_11122.py,tests/tools/test_structural_families_validity_11122.py
 docs/test_rule_contract.md	gitgalaxy
 docs/unplanted_family_contracts.md	gitgalaxy,tests/test_signal_contract_sheet.py,tests/tools/test_family_oracle_readings.py
 docs/unreferenced_by_name_contract.md	gitgalaxy,tests/core_engine
@@ -643,6 +644,7 @@ how_to_add_a_language.md	tests/core_engine,tests/signal_contract_audit.py,tests/
 indented4.md	tests/core_engine
 intro.md	tests/core_engine
 issue.md	tests/tools/test_context_pack.py
+jcl.md	tests/tools/test_language_sheets.py
 jcl_oracle_mvs38j.md	tests/tools/capability_ledger.py
 journey.json	tests/tools/estate_journey.py,tests/tools/progress_report.py
 language_status/register/probe_a.md	tests/tools/test_pr_runner_cost.py
@@ -709,7 +711,7 @@ space.md	tests/extraction
 src/harness_report.md	tests/tools/test_harness_report.py
 stray.md	tests/tools/test_evidence_report.py
 strengthen.md	tests/tools/strengthen.py
-structural_boundaries_decision.md	tests/tools/test_structural_boundaries_brief_11122.py
+structural_boundaries_decision.md	tests/tools/test_structural_boundaries_brief_11122.py,tests/tools/test_structural_families_validity_11122.py
 subsystem_distribution.md	tests/tools/doom_speedrun,tests/tools/test_doom_subsystem_distribution.py
 sum.md	tests/tools/test_assess_summary_md.py
 summary.md	tests/tools/test_assess_summary_md.py,tests/tools/test_audit_runners_refuse_empty.py,tests/tools/test_ci_critical_path_split.py,tests/tools/test_ci_job_summary.py,tests/tools/test_codeql_new_alerts.py,tests/tools/test_gate_controls_release.py,tests/tools/test_redos_recheck.py,tests/tools/test_release_evidence_gate.py,tests/tools/test_time_ratchet.py

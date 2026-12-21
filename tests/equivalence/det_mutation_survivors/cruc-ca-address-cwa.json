@@ -648,6 +648,18 @@
    ]
   },
   {
+   "id": "03d0d67c17",
+   "op": "ROR",
+   "line": 244,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the link-area fallback (guarded by linkArea() != null) runs on another test, and it only sets calen, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "1f19534ff5",
    "op": "DEL",
    "line": 245,

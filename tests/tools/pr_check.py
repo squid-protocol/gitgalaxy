@@ -327,6 +327,42 @@ def classify(runs: list[dict[str, Any]], statuses: list[dict[str, Any]]) -> dict
     return out
 
 
+FAILING = {"failure", "timed_out", "action_required", "startup_failure"}
+
+
+def superseded_failures(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The failed check runs classify() hides behind a later same-name success, which GitHub's merge gate still counts.
+
+    classify() reads one verdict per check name -- the newest run that says something -- so when a workflow ran twice
+    on one head the name reads green as soon as either copy passes. Branch protection does not read it that way: the
+    red run stays on the commit and its required check stays unsatisfied, so auto-merge never fires. Nothing is failing
+    by the shepherd's own reckoning, so there is no digest, no needs-fix label and no rerun, and the pull request sits
+    green-looking and unmerged with nobody looking at it (#11619 and #11606 sat that way for a day, 2026-12-20).
+
+    Two copies of a workflow land on one head when the shepherd drops a new head to draft (GitHub cancels the head's
+    runs), reruns the cancelled runs, and `ready_for_review` then starts a fresh copy of the whole set. Both copies
+    race on the same runner pool, which is also what made one of them flake.
+
+    A cancelled run is left out: classify() has ignored those behind a same-name success since #4790 and no stuck
+    pull request has been traced to one. The shepherd's stuck pass does not rely on this list being complete -- when
+    it finds nothing to rerun it says so and asks for a human -- so a miss here costs a label, not another silent day.
+    """
+    by: dict[str, list[dict[str, Any]]] = {}
+    for r in sorted(runs, key=lambda r: r.get("id", 0)):
+        by.setdefault(r["name"], []).append(r)
+    out: list[dict[str, Any]] = []
+    for _name, rs in sorted(by.items()):
+        succeeded = any(r.get("conclusion") == "success" for r in rs)
+        if not succeeded:
+            continue
+        live = [r for r in rs if not r.get("conclusion") == "cancelled"]  # as classify() reads them
+        deciding = [r for r in live if r.get("conclusion") not in NEUTRAL] or live
+        if deciding[-1].get("conclusion") != "success":
+            continue  # classify() already reports this name as failed: the stuck pass must not double up
+        out += [r for r in rs if r.get("conclusion") in FAILING]
+    return out
+
+
 def failed_names(runs: list[dict[str, Any]]) -> set[str]:
     """The check names classify() calls failed. classify's verdict reads `NAME (conclusion)`, and a name can hold
     parentheses itself (a matrix leg: `full-suite-matrix (macos-14)`), so cut at the LAST ` (` (#4790: cutting at the

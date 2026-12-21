@@ -361,10 +361,34 @@ jobs:
       # #4980: IBM's ODBC driver (the Db2 image's one download) cached on its pin; on a miss the harness fetches it with
       # curl --retry and checks the sha256, and a failure there says it is infrastructure.
       - name: Cache the Db2 ODBC CLI driver (#4980)
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: db2_odbc_cli_driver
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: gitgalaxy/tests/equivalence/linuxx64_odbc_cli.tar.gz
           key: db2-odbc-cli-${{ hashFiles('gitgalaxy/tests/equivalence/odbc_cli.pin') }}
+
+      # #11605: equivalence-e2e.yml saves the driver under the same key with a root-checkout path, and a cache entry is
+      # matched on key AND path, so that entry never answered the restore above: every part missed, downloaded from IBM,
+      # and IBM's 403 on a cold fetch failed the records part (a failed job saves nothing). Take e2e's copy on a miss
+      # (as det-sweep.yml does); the harness still checks the sha256.
+      - name: Fall back to equivalence-e2e's cached copy of the driver (#11605)
+        id: db2_odbc_cli_driver_e2e
+        if: steps.db2_odbc_cli_driver.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tests/equivalence/linuxx64_odbc_cli.tar.gz
+          key: db2-odbc-cli-${{ hashFiles('gitgalaxy/tests/equivalence/odbc_cli.pin') }}
+      - name: Put the fallback copy where the harness reads it (#11605)
+        if: steps.db2_odbc_cli_driver.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          if [ -f tests/equivalence/linuxx64_odbc_cli.tar.gz ]; then
+            mv tests/equivalence/linuxx64_odbc_cli.tar.gz gitgalaxy/tests/equivalence/linuxx64_odbc_cli.tar.gz
+            echo "using equivalence-e2e's cached driver"
+          else
+            echo "no cached driver under either path: the harness downloads it"
+          fi
 
       - name: Build the oracle image and check it against its pin (#4309)
         run: |
@@ -438,6 +462,15 @@ jobs:
           python tests/tools/evidence.py refresh --stale --receipts --only-db2 --crucible ../cics-crucible --work "$RUNNER_TEMP/db2-evidence" $KEYS \
             | tee "$RUNNER_TEMP/db2-refresh.txt"
           echo "records_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+
+      # #11605: main only; a miss saves what the harness fetched even when a later step failed (a failed job saves nothing)
+      - name: Save the Db2 ODBC CLI driver to the cache (#11605)
+        if: always() && github.event_name != 'pull_request' && steps.db2_odbc_cli_driver.outputs.cache-hit != 'true' && hashFiles('gitgalaxy/tests/equivalence/linuxx64_odbc_cli.tar.gz') != ''
+        continue-on-error: true  # best effort: a lost save race must not fail the job
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: gitgalaxy/tests/equivalence/linuxx64_odbc_cli.tar.gz
+          key: db2-odbc-cli-${{ hashFiles('gitgalaxy/tests/equivalence/odbc_cli.pin') }}
 
       - name: Stage what the db2 job takes
         if: always()

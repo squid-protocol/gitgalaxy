@@ -12,24 +12,6 @@
  "case": "mortgage-nbrvl",
  "survivors": [
   {
-   "id": "8816ee135b",
-   "op": "CON",
-   "line": 29,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 1 << 21;",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 29: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "a75358c2b0",
-   "op": "CON",
-   "line": 29,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 2 << 20;",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 29: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "c257927692",
    "op": "LIT",
    "line": 36,
@@ -807,24 +789,6 @@
    "reason": "Test harness entry point dispatch in runProgram() at line 120: auxiliary return value or error framing is not asserted by the harness."
   },
   {
-   "id": "3e82696bdb",
-   "op": "CON",
-   "line": 121,
-   "before": "performDepth = 0;",
-   "after": "performDepth = 1;",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 121: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "6ec3e29fc9",
-   "op": "DEL",
-   "line": 121,
-   "before": "performDepth = 0;",
-   "after": "/* performDepth = 0; */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 121: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
    "id": "0fe6be744c",
    "op": "CON",
    "line": 123,
@@ -924,33 +888,6 @@
    "reason": "Test harness entry point dispatch in handleCall() at line 162: auxiliary return value or error framing is not asserted by the harness."
   },
   {
-   "id": "d77da4254e",
-   "op": "DEL",
-   "line": 172,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 172: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "9647aec31c",
-   "op": "CON",
-   "line": 177,
-   "before": "private int[] performThru = new int[64];",
-   "after": "private int[] performThru = new int[65];",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 177: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "c490125211",
-   "op": "CON",
-   "line": 178,
-   "before": "private int performDepth = 0;",
-   "after": "private int performDepth = 1;",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 178: field variation is unexercised by current test input scenarios."
-  },
-  {
    "id": "9631dce793",
    "op": "CON",
    "line": 183,
@@ -961,186 +898,6 @@
    "tried": [
     "flow-plumbing"
    ]
-  },
-  {
-   "id": "393fad5f9e",
-   "op": "DEL",
-   "line": 186,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 186: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "87812bea5e",
-   "op": "CON",
-   "line": 197,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 197: condition or expression 'performThru = java.util.Arrays' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "9da51631ef",
-   "op": "DEL",
-   "line": 197,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 197: condition or expression 'performThru = java.util.Arrays' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "fd9f268054",
-   "op": "AOR",
-   "line": 197,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 197: condition or expression 'performThru = java.util.Arrays' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "090c4b14bd",
-   "op": "ROR",
-   "line": 210,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d > 0; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 210: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "3e58066a18",
-   "op": "CON",
-   "line": 210,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 2; d >= 0; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 210: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "74c449b282",
-   "op": "AOR",
-   "line": 210,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine + 1; d >= 0; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 210: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "c828d37f9e",
-   "op": "CON",
-   "line": 210,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d >= 1; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 210: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "e352784115",
-   "op": "AOR",
-   "line": 210,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d >= 0; d++) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 210: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "ff1a83a908",
-   "op": "ROR",
-   "line": 210,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d < 0; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 210: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "42974b4046",
-   "op": "NEG",
-   "line": 211,
-   "before": "if (performThru[d] == i) {",
-   "after": "if (!(performThru[d] == i)) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 211: condition or expression 'if (performThru[d] == i) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "bcea989e03",
-   "op": "ROR",
-   "line": 211,
-   "before": "if (performThru[d] == i) {",
-   "after": "if (performThru[d] != i) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 211: condition or expression 'if (performThru[d] == i) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "1cb11754ed",
-   "op": "CON",
-   "line": 216,
-   "before": "if (next >= 3) {",
-   "after": "if (next >= 4) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 216: condition or expression 'if (next >= 3) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "3173240a5e",
-   "op": "ROR",
-   "line": 216,
-   "before": "if (next >= 3) {",
-   "after": "if (next < 3) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 216: condition or expression 'if (next >= 3) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "89f03eacbe",
-   "op": "ROR",
-   "line": 216,
-   "before": "if (next >= 3) {",
-   "after": "if (next > 3) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 216: condition or expression 'if (next >= 3) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "d93510aefe",
-   "op": "NEG",
-   "line": 216,
-   "before": "if (next >= 3) {",
-   "after": "if (!(next >= 3)) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 216: condition or expression 'if (next >= 3) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "e8f86e3aa5",
-   "op": "DEL",
-   "line": 219,
-   "before": "i = next;",
-   "after": "/* i = next; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 219: condition or expression 'i = next;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "642cd65594",
-   "op": "NEG",
-   "line": 222,
-   "before": "if (e.depth != mine) {",
-   "after": "if (!(e.depth != mine)) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 222: condition or expression 'if (e.depth != mine) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "71c35bc43f",
-   "op": "ROR",
-   "line": 222,
-   "before": "if (e.depth != mine) {",
-   "after": "if (e.depth == mine) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 222: condition or expression 'if (e.depth != mine) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "dd83da410b",
-   "op": "DEL",
-   "line": 226,
-   "before": "performDepth = mine;",
-   "after": "/* performDepth = mine; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 226: condition or expression 'performDepth = mine;' is unexercised by current test input scenarios."
   },
   {
    "id": "3e215b6f76",

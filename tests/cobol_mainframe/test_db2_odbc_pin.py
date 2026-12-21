@@ -34,6 +34,14 @@ def _curl_writes(monkeypatch, body: bytes | None, rc: int = 0, stderr: str = "")
     return calls
 
 
+@pytest.fixture(autouse=True)
+def _sleeps(monkeypatch):
+    """#11605: the fetch backs off between attempts; record the waits instead of sleeping."""
+    waits: list[float] = []
+    monkeypatch.setattr(db2.time, "sleep", waits.append)
+    return waits
+
+
 # --- the pin and the Dockerfile -------------------------------------------------------------------------------------
 
 
@@ -139,6 +147,44 @@ def test_every_download_failure_names_itself_as_infrastructure(tmp_path, monkeyp
     assert why in message
     assert not dest.exists()
     assert not list(tmp_path.glob("*.part"))
+
+
+def test_a_403_that_clears_is_retried_with_a_doubling_backoff(tmp_path, monkeypatch, _sleeps):
+    """#11605: IBM answered 403 to a cold runner; a later attempt gets the file, still sha256-checked."""
+    dest = tmp_path / "cli.tgz"
+    outcomes = [(None, 22), (b"<html>denied</html>", 0), (PAYLOAD, 0)]
+    calls = []
+
+    def run(cmd, **kwargs):
+        body, rc = outcomes[len(calls)]
+        calls.append(cmd)
+        if body is not None:
+            Path(cmd[cmd.index("--output") + 1]).write_bytes(body)
+        return subprocess.CompletedProcess(cmd, rc, "", "curl: (22) 403")
+
+    monkeypatch.setattr(db2.subprocess, "run", run)
+    assert db2.fetch_odbc_cli(dest, _pin(), backoff=10) == dest
+    assert len(calls) == 3
+    assert _sleeps == [10, 20]
+    assert dest.read_bytes() == PAYLOAD
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_every_attempt_is_made_before_giving_up(tmp_path, monkeypatch, _sleeps):
+    calls = _curl_writes(monkeypatch, None, rc=22, stderr="403")
+    with pytest.raises(db2.OdbcDownloadError, match="INFRASTRUCTURE"):
+        db2.fetch_odbc_cli(tmp_path / "cli.tgz", _pin(), attempts=3, backoff=5)
+    assert len(calls) == 3
+    assert _sleeps == [5, 10]
+
+
+def test_evidence_refresh_falls_back_to_e2e_copy_and_saves_the_driver():
+    """#11605: e2e's entry has another path, so the refresh missed it every run and downloaded from IBM."""
+    text = (REPO / ".github" / "workflows" / "evidence-refresh.yml").read_text(encoding="utf-8")
+    assert "actions/cache/restore@" in text.split("Cache the Db2 ODBC CLI driver (#4980)")[1][:300]
+    assert re.search(r"path: tests/equivalence/linuxx64_odbc_cli\.tar\.gz", text)
+    save = text.split("Save the Db2 ODBC CLI driver to the cache (#11605)")[1][:700]
+    assert "always()" in save and "actions/cache/save@" in save and "continue-on-error: true" in save
 
 
 def test_curl_missing_or_hanging_is_infrastructure_too(tmp_path, monkeypatch):

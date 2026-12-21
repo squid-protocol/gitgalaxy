@@ -77,7 +77,7 @@
    "name": "branch coverage"
   },
   {
-   "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (stated equivalent / unreachable, owner-reviewed; a fresh det_mutation/ entry, #4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; generator, harness and oracle drift is recorded, not staling, #5862)",
+   "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); a fresh det_mutation/ entry, #4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; generator, harness and oracle drift is recorded, not staling, #5862)",
    "level": "L5",
    "name": "mutants accounted for"
   }
@@ -1866,11 +1866,23 @@
     2,
     2
    ],
+   "est-hkep-hkepadd": [
+    3,
+    3,
+    2,
+    2
+   ],
    "est-hkep-hkepfind": [
     1,
     1,
     2,
     2
+   ],
+   "est-hkep-hkepupd": [
+    3,
+    3,
+    4,
+    4
    ],
    "est-hkep-hkepwalk": [
     3,
@@ -3146,10 +3158,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "sha": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
    "translator": {
     "files": 231,
-    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
+    "sha256": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
    }
   },
   "sweeps": {}
@@ -3426,6 +3438,7 @@
     "killed": 127,
     "l5": true,
     "mutants": 170,
+    "orphaned_gaps": [],
     "score": 0.7515,
     "stale_inputs": [],
     "survived": 42,
@@ -3854,6 +3867,7 @@
     "killed": 150,
     "l5": true,
     "mutants": 185,
+    "orphaned_gaps": [],
     "score": 0.8152,
     "stale_inputs": [],
     "survived": 34,
@@ -4299,6 +4313,7 @@
     "killed": 54,
     "l5": true,
     "mutants": 182,
+    "orphaned_gaps": [],
     "score": 0.2983,
     "stale_inputs": [],
     "survived": 127,
@@ -4732,6 +4747,7 @@
     "killed": 114,
     "l5": true,
     "mutants": 148,
+    "orphaned_gaps": [],
     "score": 0.7755,
     "stale_inputs": [],
     "survived": 33,
@@ -5164,6 +5180,7 @@
     "killed": 26,
     "l5": true,
     "mutants": 124,
+    "orphaned_gaps": [],
     "score": 0.2114,
     "stale_inputs": [],
     "survived": 97,
@@ -5572,6 +5589,7 @@
     "killed": 95,
     "l5": true,
     "mutants": 124,
+    "orphaned_gaps": [],
     "score": 0.7724,
     "stale_inputs": [],
     "survived": 28,
@@ -5969,6 +5987,7 @@
     "killed": 32,
     "l5": true,
     "mutants": 143,
+    "orphaned_gaps": [],
     "score": 0.2254,
     "stale_inputs": [],
     "survived": 110,
@@ -6373,6 +6392,7 @@
     "killed": 1246,
     "l5": false,
     "mutants": 1633,
+    "orphaned_gaps": [],
     "score": 0.7677,
     "stale_inputs": [],
     "survived": 377,
@@ -6999,6 +7019,7 @@
     "killed": 324,
     "l5": false,
     "mutants": 422,
+    "orphaned_gaps": [],
     "score": 0.7733,
     "stale_inputs": [],
     "survived": 95,
@@ -7450,6 +7471,7 @@
     "killed": 1114,
     "l5": false,
     "mutants": 1474,
+    "orphaned_gaps": [],
     "score": 0.7609,
     "stale_inputs": [],
     "survived": 350,
@@ -7977,8 +7999,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
-   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "python tests/tools/cics_census.py survey --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases asynccc-asyncpnt,asynccc-crdtchk,asynccc-csstats2,asynccc-csstatus,asynccc-getaddr,asynccc-getname,asynccc-getpol,asynccc-getspnd,asynccc-seqpnt,asynccc-updcsdb",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -7989,7 +8011,7 @@
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
    "cics": "v0.19.0",
-   "estate": "v0.11.0",
+   "estate": "v0.12.0",
    "language": "v1.9.0"
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
@@ -7999,13 +8021,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "sha": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
    "translator": {
     "files": 231,
-    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
+    "sha256": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
    }
   },
-  "translator_commit": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+  "translator_commit": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -8048,6 +8070,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
+  "fingerprint": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
  }
 }

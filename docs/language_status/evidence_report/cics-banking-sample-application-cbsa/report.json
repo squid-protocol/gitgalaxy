@@ -137,7 +137,7 @@
    "name": "branch coverage"
   },
   {
-   "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (stated equivalent / unreachable, owner-reviewed; a fresh det_mutation/ entry, #4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; generator, harness and oracle drift is recorded, not staling, #5862)",
+   "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); a fresh det_mutation/ entry, #4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; generator, harness and oracle drift is recorded, not staling, #5862)",
    "level": "L5",
    "name": "mutants accounted for"
   }
@@ -1926,11 +1926,23 @@
     2,
     2
    ],
+   "est-hkep-hkepadd": [
+    3,
+    3,
+    2,
+    2
+   ],
    "est-hkep-hkepfind": [
     1,
     1,
     2,
     2
+   ],
+   "est-hkep-hkepupd": [
+    3,
+    3,
+    4,
+    4
    ],
    "est-hkep-hkepwalk": [
     3,
@@ -4250,10 +4262,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "sha": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
    "translator": {
     "files": 231,
-    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
+    "sha256": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
    }
   },
   "sweeps": {}
@@ -4898,7 +4910,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:263bd2fb11893bddb90d47345a34e9a9b042af2ac45d80e1554f9d64efac76cc",
+       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -5074,6 +5086,7 @@
     "killed": 174,
     "l5": true,
     "mutants": 348,
+    "orphaned_gaps": [],
     "score": 0.5194,
     "stale_inputs": [],
     "survived": 161,
@@ -5508,6 +5521,7 @@
     "killed": 207,
     "l5": true,
     "mutants": 490,
+    "orphaned_gaps": [],
     "score": 0.4442,
     "stale_inputs": [],
     "survived": 259,
@@ -5994,6 +6008,7 @@
     "killed": 303,
     "l5": true,
     "mutants": 914,
+    "orphaned_gaps": [],
     "score": 0.3408,
     "stale_inputs": [],
     "survived": 586,
@@ -6606,6 +6621,7 @@
     "killed": 303,
     "l5": true,
     "mutants": 914,
+    "orphaned_gaps": [],
     "score": 0.3408,
     "stale_inputs": [],
     "survived": 586,
@@ -7218,6 +7234,7 @@
     "killed": 303,
     "l5": true,
     "mutants": 914,
+    "orphaned_gaps": [],
     "score": 0.3408,
     "stale_inputs": [],
     "survived": 586,
@@ -7830,6 +7847,7 @@
     "killed": 303,
     "l5": true,
     "mutants": 914,
+    "orphaned_gaps": [],
     "score": 0.3408,
     "stale_inputs": [],
     "survived": 586,
@@ -8442,6 +8460,7 @@
     "killed": 52,
     "l5": true,
     "mutants": 914,
+    "orphaned_gaps": [],
     "score": 0.4094,
     "stale_inputs": [],
     "survived": 75,
@@ -9021,6 +9040,7 @@
     "killed": 247,
     "l5": true,
     "mutants": 564,
+    "orphaned_gaps": [],
     "score": 0.4574,
     "stale_inputs": [],
     "survived": 293,
@@ -9460,6 +9480,7 @@
     "killed": 30,
     "l5": true,
     "mutants": 112,
+    "orphaned_gaps": [],
     "score": 0.283,
     "stale_inputs": [],
     "survived": 76,
@@ -9851,6 +9872,7 @@
     "killed": 37,
     "l5": true,
     "mutants": 119,
+    "orphaned_gaps": [],
     "score": 0.3274,
     "stale_inputs": [],
     "survived": 76,
@@ -10278,7 +10300,7 @@
        "fault_runs": 0,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:263bd2fb11893bddb90d47345a34e9a9b042af2ac45d80e1554f9d64efac76cc",
+       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
        "oracle_matches_pin": true,
        "records_compared": 54,
        "records_equal": 54,
@@ -10390,7 +10412,7 @@
       "fault_runs": 0,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:263bd2fb11893bddb90d47345a34e9a9b042af2ac45d80e1554f9d64efac76cc",
+      "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
       "oracle_matches_pin": true,
       "records_compared": 54,
       "records_equal": 54,
@@ -10419,6 +10441,7 @@
     "killed": 365,
     "l5": true,
     "mutants": 607,
+    "orphaned_gaps": [],
     "score": 0.6186,
     "stale_inputs": [],
     "survived": 225,
@@ -10878,6 +10901,7 @@
     "killed": 334,
     "l5": true,
     "mutants": 603,
+    "orphaned_gaps": [],
     "score": 0.5719,
     "stale_inputs": [],
     "survived": 250,
@@ -11323,6 +11347,7 @@
     "killed": 128,
     "l5": false,
     "mutants": 1968,
+    "orphaned_gaps": [],
     "score": 0.8591,
     "stale_inputs": [],
     "survived": 21,
@@ -18391,6 +18416,7 @@
     "killed": 76,
     "l5": false,
     "mutants": 3019,
+    "orphaned_gaps": [],
     "score": 0.5507,
     "stale_inputs": [],
     "survived": 62,
@@ -19144,6 +19170,7 @@
     "killed": 40,
     "l5": false,
     "mutants": 6525,
+    "orphaned_gaps": [],
     "score": 0.2703,
     "stale_inputs": [],
     "survived": 108,
@@ -19869,25 +19896,25 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 11,
-    "chosen": 150,
+    "accounted": 8,
+    "chosen": 119,
     "current": true,
-    "det_port": "raw 46% (67/147 caught; 150 of 5705 mutants, seed 0); 69 of 80 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 47% (55/117 caught; 119 of 5352 mutants, seed 0); 54 of 62 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
      "generator",
-     "harness",
-     "oracle"
+     "harness"
     ],
-    "killed": 67,
+    "killed": 55,
     "l5": false,
-    "mutants": 5705,
-    "score": 0.4558,
+    "mutants": 5352,
+    "orphaned_gaps": [],
+    "score": 0.4701,
     "stale_inputs": [],
-    "survived": 80,
-    "unaccounted": 69
+    "survived": 62,
+    "unaccounted": 54
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 46% (67/147 caught; 150 of 5705 mutants, seed 0); 69 of 80 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 47% (55/117 caught; 119 of 5352 mutants, seed 0); 54 of 62 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 5,
@@ -20591,6 +20618,7 @@
     "killed": 82,
     "l5": false,
     "mutants": 1776,
+    "orphaned_gaps": [],
     "score": 0.5578,
     "stale_inputs": [],
     "survived": 65,
@@ -21222,6 +21250,7 @@
     "killed": 68,
     "l5": false,
     "mutants": 1359,
+    "orphaned_gaps": [],
     "score": 0.469,
     "stale_inputs": [],
     "survived": 77,
@@ -21686,6 +21715,7 @@
     "killed": 47,
     "l5": false,
     "mutants": 7480,
+    "orphaned_gaps": [],
     "score": 0.3287,
     "stale_inputs": [],
     "survived": 96,
@@ -22330,7 +22360,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:263bd2fb11893bddb90d47345a34e9a9b042af2ac45d80e1554f9d64efac76cc",
+       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -22465,7 +22495,7 @@
       "fault_runs": 12,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:263bd2fb11893bddb90d47345a34e9a9b042af2ac45d80e1554f9d64efac76cc",
+      "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
       "oracle_matches_pin": true,
       "records_compared": 73,
       "records_equal": 73,
@@ -22568,6 +22598,7 @@
     "killed": 68,
     "l5": false,
     "mutants": 2300,
+    "orphaned_gaps": [],
     "score": 0.4595,
     "stale_inputs": [],
     "survived": 80,
@@ -23343,6 +23374,7 @@
     "killed": 44,
     "l5": false,
     "mutants": 3817,
+    "orphaned_gaps": [],
     "score": 0.2973,
     "stale_inputs": [],
     "survived": 104,
@@ -24077,20 +24109,21 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 6,
+    "accounted": 7,
     "chosen": 117,
     "current": true,
-    "det_port": "raw 52% (60/116 caught; 117 of 1805 mutants, seed 0); 50 of 56 survivors unaccounted",
+    "det_port": "raw 52% (60/116 caught; 117 of 1805 mutants, seed 0); 49 of 56 survivors unaccounted",
     "killed": 60,
     "l5": false,
     "mutants": 1805,
+    "orphaned_gaps": [],
     "score": 0.5172,
     "stale_inputs": [],
     "survived": 56,
-    "unaccounted": 50
+    "unaccounted": 49
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 52% (60/116 caught; 117 of 1805 mutants, seed 0); 50 of 56 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 52% (60/116 caught; 117 of 1805 mutants, seed 0); 49 of 56 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -24779,6 +24812,7 @@
     "killed": 74,
     "l5": false,
     "mutants": 3572,
+    "orphaned_gaps": [],
     "score": 0.5034,
     "stale_inputs": [],
     "survived": 73,
@@ -25231,8 +25265,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
-   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "python tests/tools/cics_census.py survey --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cbsa-abndproc,cbsa-acctctrl,cbsa-acctctrl-count,cbsa-acctctrl-generated,cbsa-bankdata,cbsa-bnk1cac,cbsa-bnk1cac-generated,cbsa-bnk1cca,cbsa-bnk1cca-generated,cbsa-bnk1ccs,cbsa-bnk1ccs-generated,cbsa-bnk1cra,cbsa-bnk1cra-generated,cbsa-bnk1dac,cbsa-bnk1dac-generated,cbsa-bnk1dcs,cbsa-bnk1dcs-generated,cbsa-bnk1tfn,cbsa-bnk1tfn-generated,cbsa-bnk1uac,cbsa-bnk1uac-generated,cbsa-bnkmenu,cbsa-crdtagy1,cbsa-crdtagy2,cbsa-crdtagy3,cbsa-crdtagy4,cbsa-crdtagy5,cbsa-creacc,cbsa-creacc-generated,cbsa-crecust,cbsa-crecust-generated,cbsa-custctrl,cbsa-custctrl-caller,cbsa-dbcrfun,cbsa-dbcrfun-generated,cbsa-delacc,cbsa-delacc-generated,cbsa-delcus,cbsa-delcus-generated,cbsa-getcompy,cbsa-getscode,cbsa-inqacc,cbsa-inqacc-generated,cbsa-inqacccu,cbsa-inqacccu-generated,cbsa-inqcust,cbsa-updacc,cbsa-updacc-beyond,cbsa-updacc-faults,cbsa-updacc-generated,cbsa-updcust,cbsa-xfrfun,cbsa-xfrfun-generated  # Db2 cases (42) need the Db2 container",
    "python tests/tools/evidence.py prove cbsa-inqacc cbsa-updacc cbsa-updacc-generated",
@@ -25244,26 +25278,26 @@
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
    "cics": "v0.19.0",
-   "estate": "v0.11.0",
+   "estate": "v0.12.0",
    "language": "v1.9.0"
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
-   "sha256:263bd2fb11893bddb90d47345a34e9a9b042af2ac45d80e1554f9d64efac76cc",
-   "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc"
+   "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
+   "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "sha": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
    "translator": {
     "files": 231,
-    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
+    "sha256": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
    }
   },
-  "translator_commit": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+  "translator_commit": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -25306,6 +25340,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
+  "fingerprint": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
  }
 }

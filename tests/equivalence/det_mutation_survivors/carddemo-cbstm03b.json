@@ -1238,31 +1238,6 @@
    ]
   },
   {
-   "id": "e243b9c649",
-   "op": "LIT",
-   "line": 193,
-   "before": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"TRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec)));",
-   "after": "TRNX_FILE = new DetFiles.Indexed<FdTrnxfileRec>(files, \"XRNXFILE\", s_FD_TRNXFILE_REC, 0, 350, 0, 32, fdTrnxfileRecRepository::findAll, e -> e.toRecord(CS), b -> FdTrnxfileRec.fromRecord(b, CS), fdTrnxfileRecRepository::save, CS).withFindById(rec -> fdTrnxfileRecRepository.findById(id_FdTrnxfileRec(rec)));",
-   "verdict": "harness-gap",
-   "reason": "The DD literal \"TRNXFILE\" at Cbstm03bService.java:193-196 is read only as the fault-plan key (DetFiles.Indexed passes it to CobolFiles.planned/open/close/read, which match it against a plan's dd); a CALL case carries calls and no fault plan, so no input a CALL case can express separates it. Fourteen new CALLs (open, keyed reads with alpha, blank and over-long keys, sequential reads, close) on every DD ran equal to GnuCOBOL with the mutant (attempt 2026-12-18); open, not equivalent: a fault on this DD would kill it, and that is harness work.",
-   "tried": [
-    "acct-close-a",
-    "acct-key-alpha",
-    "acct-key-len12",
-    "acct-open-a",
-    "cust-close-a",
-    "cust-key-alpha",
-    "cust-key-blank",
-    "cust-key-len10",
-    "cust-open-a",
-    "trnx-open-a",
-    "trnx-read-a1",
-    "trnx-read-a2",
-    "xref-open-a",
-    "xref-read-a1"
-   ]
-  },
-  {
    "id": "2ae475e855",
    "op": "CON",
    "line": 194,
@@ -1270,31 +1245,6 @@
    "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 17, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
    "verdict": "equivalent",
    "reason": "XREFFILE key length 16 to 17: the key length is read only by records() (DetFiles.java sort comparator) and by find() (the byId guard off==keyOffset&&len==keyLength). Sorting on one more byte after a key the oracle already makes unique (GnuCOBOL refuses a duplicate primary key at load, key length as declared) cannot reorder distinct records; a longer length only drops the findById shortcut, and the linear scan returns the one record whose bytes equal the key. Attack: 14 new CALLs (non-numeric, blank, 10-, 11- and 12-byte keys, open/read/close on every DD) ran equal to GnuCOBOL with the mutant.",
-   "tried": [
-    "acct-close-a",
-    "acct-key-alpha",
-    "acct-key-len12",
-    "acct-open-a",
-    "cust-close-a",
-    "cust-key-alpha",
-    "cust-key-blank",
-    "cust-key-len10",
-    "cust-open-a",
-    "trnx-open-a",
-    "trnx-read-a1",
-    "trnx-read-a2",
-    "xref-open-a",
-    "xref-read-a1"
-   ]
-  },
-  {
-   "id": "55f797c26e",
-   "op": "LIT",
-   "line": 194,
-   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
-   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"YREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));",
-   "verdict": "harness-gap",
-   "reason": "The DD literal \"XREFFILE\" at Cbstm03bService.java:193-196 is read only as the fault-plan key (DetFiles.Indexed passes it to CobolFiles.planned/open/close/read, which match it against a plan's dd); a CALL case carries calls and no fault plan, so no input a CALL case can express separates it. Fourteen new CALLs (open, keyed reads with alpha, blank and over-long keys, sequential reads, close) on every DD ran equal to GnuCOBOL with the mutant (attempt 2026-12-18); open, not equivalent: a fault on this DD would kill it, and that is harness work.",
    "tried": [
     "acct-close-a",
     "acct-key-alpha",
@@ -1338,31 +1288,6 @@
    ]
   },
   {
-   "id": "47e107537e",
-   "op": "LIT",
-   "line": 195,
-   "before": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
-   "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"XUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 9, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
-   "verdict": "harness-gap",
-   "reason": "The DD literal \"CUSTFILE\" at Cbstm03bService.java:193-196 is read only as the fault-plan key (DetFiles.Indexed passes it to CobolFiles.planned/open/close/read, which match it against a plan's dd); a CALL case carries calls and no fault plan, so no input a CALL case can express separates it. Fourteen new CALLs (open, keyed reads with alpha, blank and over-long keys, sequential reads, close) on every DD ran equal to GnuCOBOL with the mutant (attempt 2026-12-18); open, not equivalent: a fault on this DD would kill it, and that is harness work.",
-   "tried": [
-    "acct-close-a",
-    "acct-key-alpha",
-    "acct-key-len12",
-    "acct-open-a",
-    "cust-close-a",
-    "cust-key-alpha",
-    "cust-key-blank",
-    "cust-key-len10",
-    "cust-open-a",
-    "trnx-open-a",
-    "trnx-read-a1",
-    "trnx-read-a2",
-    "xref-open-a",
-    "xref-read-a1"
-   ]
-  },
-  {
    "id": "cfd2d468e6",
    "op": "CON",
    "line": 195,
@@ -1370,31 +1295,6 @@
    "after": "CUST_FILE = new DetFiles.Indexed<CustomerRecord>(files, \"CUSTFILE\", s_FD_CUSTFILE_REC, 0, 500, 0, 10, customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), customerRecordRepository::save, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));",
    "verdict": "equivalent",
    "reason": "CUSTFILE key length 9 to 10: the key length is read only by records() (DetFiles.java sort comparator) and by find() (the byId guard off==keyOffset&&len==keyLength). Sorting on one more byte after a key the oracle already makes unique (GnuCOBOL refuses a duplicate primary key at load, key length as declared) cannot reorder distinct records; a longer length only drops the findById shortcut, and the linear scan returns the one record whose bytes equal the key. Attack: 14 new CALLs (non-numeric, blank, 10-, 11- and 12-byte keys, open/read/close on every DD) ran equal to GnuCOBOL with the mutant.",
-   "tried": [
-    "acct-close-a",
-    "acct-key-alpha",
-    "acct-key-len12",
-    "acct-open-a",
-    "cust-close-a",
-    "cust-key-alpha",
-    "cust-key-blank",
-    "cust-key-len10",
-    "cust-open-a",
-    "trnx-open-a",
-    "trnx-read-a1",
-    "trnx-read-a2",
-    "xref-open-a",
-    "xref-read-a1"
-   ]
-  },
-  {
-   "id": "4705b4cbaf",
-   "op": "LIT",
-   "line": 196,
-   "before": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"ACCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
-   "after": "ACCT_FILE = new DetFiles.Indexed<AccountRecord>(files, \"XCCTFILE\", s_FD_ACCTFILE_REC, 0, 300, 0, 11, accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), accountRecordRepository::save, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));",
-   "verdict": "harness-gap",
-   "reason": "The DD literal \"ACCTFILE\" at Cbstm03bService.java:193-196 is read only as the fault-plan key (DetFiles.Indexed passes it to CobolFiles.planned/open/close/read, which match it against a plan's dd); a CALL case carries calls and no fault plan, so no input a CALL case can express separates it. Fourteen new CALLs (open, keyed reads with alpha, blank and over-long keys, sequential reads, close) on every DD ran equal to GnuCOBOL with the mutant (attempt 2026-12-18); open, not equivalent: a fault on this DD would kill it, and that is harness work.",
    "tried": [
     "acct-close-a",
     "acct-key-alpha",

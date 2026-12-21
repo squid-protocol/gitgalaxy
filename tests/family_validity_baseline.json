@@ -1881,12 +1881,12 @@
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 35,
-    "n_family": 88,
-    "n_oracle": 24,
+    "n_family": 11,
+    "n_oracle": 10,
     "pinned": true,
-    "precision": 0.273,
-    "recall": 1.0,
-    "status": "over-counts",
+    "precision": 0.818,
+    "recall": 0.9,
+    "status": "ok",
     "unit": "declarations"
    },
    "func_start": {

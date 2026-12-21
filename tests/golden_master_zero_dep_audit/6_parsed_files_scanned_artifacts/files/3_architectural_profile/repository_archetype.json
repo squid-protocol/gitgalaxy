@@ -3180,7 +3180,7 @@
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "Const/Pointer-Heavy Modules",
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "Mixed Snippets",
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "Pointer/Const-Heavy Files",
-      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Unreferenced-Heavy Files",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Spiky Guard/Const-Heavy Files",
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "Mixed Snippets",
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "Const/Pointer-Heavy Files",
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "Unreferenced-Heavy Files",

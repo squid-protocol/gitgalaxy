@@ -2163,3 +2163,47 @@ def test_runtime_identical_put_binary_layout_and_subscript_one_stride():
         is None
     )
     assert sa.subscript_one_stride("", {}, {"line": 1, "before": un, "after": un.replace("f1_A", "f2_B")}) is None
+
+
+def _clusters_ledger(monkeypatch):
+    surv = [
+        {
+            "id": f"m{i}",
+            "op": "ROR",
+            "before": "if (to >= 0) return GOTO | to;",
+            "after": "if (to > 0) return GOTO | to;",
+        }
+        for i in range(3)
+    ]
+    monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": surv[:2]}, "c2": {"survived": surv[2:]}})
+    monkeypatch.setattr(sa.dm, "load_survivors", lambda: {"c1": [{"id": "m1"}]})
+
+
+def test_clusters_json_counts_only_open_survivors(monkeypatch, capsys):
+    _clusters_ledger(monkeypatch)
+    assert sa.cmd_clusters([], 10, as_json=True) == 0
+    got = json.loads(capsys.readouterr().out)
+    assert got["total_open"] == 2
+    (row,) = got["clusters"]
+    assert row["survivors"] == 2 and row["cases"] == ["c1", "c2"] and row["op"] == "ROR"
+
+
+def test_clusters_text_output_is_unchanged_without_json(monkeypatch, capsys):
+    _clusters_ledger(monkeypatch)
+    assert sa.cmd_clusters([], 10) == 0
+    out = capsys.readouterr().out
+    assert out.lstrip().startswith("2 (  2 cases) ROR") and not out.lstrip().startswith("{")
+
+
+def test_facts_counts_already_stated_apart_from_new(tmp_path, monkeypatch, capsys):
+    port = tmp_path / "det" / "c1" / "port"
+    port.mkdir(parents=True)
+    (port / "A.java").write_text("x\n", encoding="utf-8")
+    monkeypatch.setattr(sa, "det_port", lambda c, w: port)
+    monkeypatch.setattr(
+        sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1", "file": "A.java"}, {"id": "m2", "file": "A.java"}]}}
+    )
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {"m1": {}})
+    monkeypatch.setattr(sa, "port_fact", lambda t, s: {"result": "inert-image", "fact": "f"})
+    assert sa.cmd_facts("c1", tmp_path) == 0
+    assert "settle 2 of 2 survivors (1 not yet stated, 1 already stated;" in capsys.readouterr().out

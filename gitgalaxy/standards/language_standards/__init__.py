@@ -54,7 +54,7 @@ for the same metrics tracked over time across pushes to main.
 | Makefile | 42.9% | 100.0% | N/A | N/A |
 | Matlab | 100.0% | 100.0% | 100.0% | 100.0% |
 | Nim | 91.1% | 92.9% | 100.0% | 100.0% |
-| Objective-C | 96.3% | 96.7% | 100.0% | 86.8% |
+| Objective-C | 96.3% | 96.7% | 100.0% | 100.0% |
 | Perl | 100.0% | 100.0% | 100.0% | 100.0% |
 | Php | 100.0% | 100.0% | 100.0% | 100.0% |
 | Powershell | 100.0% | 100.0% | 100.0% | 100.0% |

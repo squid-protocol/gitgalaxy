@@ -5146,6 +5146,10 @@ def _resolve_class_start_match(match: re.Match, groups_count: int) -> tuple[int 
 # #8161 (R1): a Rust `impl` block's header at a line start (`impl X {`, `impl<T> Tr for X<T> where .. {`,
 # `unsafe impl Send for X {}`). The block is no type declaration (no class row), but it OWNS the methods inside.
 _RUST_IMPL_HEADER = re.compile(r"(?m)^[ \t]*(?:unsafe[ \t]+)?(?:default[ \t]+)?impl\b")
+# #11125: an Objective-C `@implementation Name` (or a category's `@implementation Name (Cat)`) body is no class row
+# (class_start counts the `@interface` declaration only), but its methods are still owned by Name, up to its `@end`
+_OBJC_IMPL_HEADER = re.compile(r"(?m)^[ \t]*@[ \t]*implementation[ \t\r\n]+([" + ID_START + "][" + ID_CONTINUE + "]*)")
+_OBJC_END = re.compile(r"(?m)^[ \t]*@end\b")
 _RUST_PATH_LEAF = re.compile(r"(?:[A-Za-z_]\w*[ \t]*::[ \t]*)*([A-Za-z_]\w*)")
 _RUST_TYPE_PREFIX = re.compile(r"^(?:[ \t\n]*(?:&|\*|'[A-Za-z_]\w*|\bmut\b|\bconst\b|\bdyn\b|!))*[ \t\n]*")
 
@@ -7669,6 +7673,11 @@ class StructuralExtractor:
                     if 0 < end_idx <= len(code_stream) and code_stream[end_idx - 1] == "\n":
                         end_line -= 1
                     impl_spans.append((_line_at(m.end()), end_line, impl_head[0]))
+            elif self.primary_lang_id == "objective-c":
+                for m in _OBJC_IMPL_HEADER.finditer(class_safe_stream):
+                    end_m = _OBJC_END.search(class_safe_stream, m.end())
+                    end_idx = end_m.end() if end_m else len(class_safe_stream)
+                    impl_spans.append((_line_at(m.start(1)), _line_at(end_idx), m.group(1)))
 
             # ---> LINK FUNCTIONS TO CLASSES & CALCULATE CLASS PHYSICS <---
             # Assign each function to its innermost (most specific) enclosing

@@ -564,6 +564,18 @@
    ]
   },
   {
+   "id": "ff6c4f4820",
+   "op": "NEG",
+   "line": 168,
+   "before": "if (ca instanceof CaaddrWsArea) {",
+   "after": "if (!(ca instanceof CaaddrWsArea)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "22ee725d5f",
    "op": "CON",
    "line": 169,
@@ -583,6 +595,18 @@
    "after": "/* calen = DetCics.eibCalen(task, 20); */",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "614962b6f7",
+   "op": "NEG",
+   "line": 170,
+   "before": "} else if (ca instanceof CabllDfhcommarea) {",
+   "after": "} else if (!(ca instanceof CabllDfhcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -612,6 +636,18 @@
    ]
   },
   {
+   "id": "b3cc6f6cb1",
+   "op": "NEG",
+   "line": 172,
+   "before": "} else if (ca instanceof CaboffWsOut) {",
+   "after": "} else if (!(ca instanceof CaboffWsOut)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "f25965280b",
    "op": "DEL",
    "line": 173,
@@ -631,6 +667,18 @@
    "after": "calen = DetCics.eibCalen(task, 17);",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "028f7f89ca",
+   "op": "NEG",
+   "line": 174,
+   "before": "} else if (ca instanceof CaboffWsPre) {",
+   "after": "} else if (!(ca instanceof CaboffWsPre)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -660,6 +708,18 @@
    ]
   },
   {
+   "id": "bc5669ded8",
+   "op": "NEG",
+   "line": 176,
+   "before": "} else if (ca instanceof CaboffWsSrc) {",
+   "after": "} else if (!(ca instanceof CaboffWsSrc)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "09fe0c1508",
    "op": "DEL",
    "line": 177,
@@ -679,6 +739,18 @@
    "after": "calen = DetCics.eibCalen(task, 11);",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "628d99d5a5",
+   "op": "NEG",
+   "line": 178,
+   "before": "} else if (ca instanceof CabrerrWsData) {",
+   "after": "} else if (!(ca instanceof CabrerrWsData)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -708,6 +780,18 @@
    ]
   },
   {
+   "id": "4e1de9a6b2",
+   "op": "NEG",
+   "line": 180,
+   "before": "} else if (ca instanceof CaccsidWsAsc) {",
+   "after": "} else if (!(ca instanceof CaccsidWsAsc)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "ae33079d8c",
    "op": "CON",
    "line": 181,
@@ -727,6 +811,18 @@
    "after": "/* calen = DetCics.eibCalen(task, 6); */",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b94e48a5ff",
+   "op": "NEG",
+   "line": 182,
+   "before": "} else if (ca instanceof CachanWsBin) {",
+   "after": "} else if (!(ca instanceof CachanWsBin)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -756,6 +852,18 @@
    ]
   },
   {
+   "id": "2004ec91c5",
+   "op": "NEG",
+   "line": 184,
+   "before": "} else if (ca instanceof CachanWsMore) {",
+   "after": "} else if (!(ca instanceof CachanWsMore)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "3e6560e384",
    "op": "DEL",
    "line": 185,
@@ -775,6 +883,18 @@
    "after": "calen = DetCics.eibCalen(task, 4);",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "65d56363c1",
+   "op": "NEG",
+   "line": 186,
+   "before": "} else if (ca instanceof CachanWsReq) {",
+   "after": "} else if (!(ca instanceof CachanWsReq)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -804,6 +924,18 @@
    ]
   },
   {
+   "id": "668465cd93",
+   "op": "NEG",
+   "line": 188,
+   "before": "} else if (ca instanceof CachsubWsReply) {",
+   "after": "} else if (!(ca instanceof CachsubWsReply)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "99c4404f18",
    "op": "DEL",
    "line": 189,
@@ -823,6 +955,18 @@
    "after": "calen = DetCics.eibCalen(task, 12);",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "565bc8d0eb",
+   "op": "NEG",
+   "line": 190,
+   "before": "} else if (ca instanceof CachsubWsShort) {",
+   "after": "} else if (!(ca instanceof CachsubWsShort)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -852,6 +996,18 @@
    ]
   },
   {
+   "id": "d5d86800a3",
+   "op": "NEG",
+   "line": 192,
+   "before": "} else if (ca instanceof CachxbWsOwn) {",
+   "after": "} else if (!(ca instanceof CachxbWsOwn)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "3c1b2b95ad",
    "op": "CON",
    "line": 193,
@@ -871,6 +1027,18 @@
    "after": "/* calen = DetCics.eibCalen(task, 10); */",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "8ec77c195a",
+   "op": "NEG",
+   "line": 194,
+   "before": "} else if (ca instanceof CagcstWsPtr) {",
+   "after": "} else if (!(ca instanceof CagcstWsPtr)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -900,6 +1068,18 @@
    ]
   },
   {
+   "id": "ffee79fecb",
+   "op": "NEG",
+   "line": 196,
+   "before": "} else if (ca instanceof CagcstWsSrc2) {",
+   "after": "} else if (!(ca instanceof CagcstWsSrc2)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "46c7157982",
    "op": "CON",
    "line": 197,
@@ -919,6 +1099,18 @@
    "after": "/* calen = DetCics.eibCalen(task, 8); */",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "e439b8c77e",
+   "op": "NEG",
+   "line": 198,
+   "before": "} else if (ca instanceof GtasgnWsCa) {",
+   "after": "} else if (!(ca instanceof GtasgnWsCa)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -948,6 +1140,18 @@
    ]
   },
   {
+   "id": "1b11992e47",
+   "op": "NEG",
+   "line": 200,
+   "before": "} else if (ca instanceof HcrparWsV1) {",
+   "after": "} else if (!(ca instanceof HcrparWsV1)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "572d2466ab",
    "op": "CON",
    "line": 201,
@@ -967,6 +1171,18 @@
    "after": "/* calen = DetCics.eibCalen(task, 10); */",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "dbb58433ab",
+   "op": "NEG",
+   "line": 202,
+   "before": "} else if (ca instanceof HcrparWsV2) {",
+   "after": "} else if (!(ca instanceof HcrparWsV2)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -996,6 +1212,18 @@
    ]
   },
   {
+   "id": "67b52d5d60",
+   "op": "NEG",
+   "line": 204,
+   "before": "} else if (ca instanceof PcconfWsState) {",
+   "after": "} else if (!(ca instanceof PcconfWsState)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "070cfae76d",
    "op": "DEL",
    "line": 205,
@@ -1015,6 +1243,18 @@
    "after": "calen = DetCics.eibCalen(task, 31);",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7922a23af7",
+   "op": "NEG",
+   "line": 206,
+   "before": "} else if (ca instanceof PcrcaWsCarry) {",
+   "after": "} else if (!(ca instanceof PcrcaWsCarry)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -1044,6 +1284,18 @@
    ]
   },
   {
+   "id": "00715b8b8c",
+   "op": "NEG",
+   "line": 208,
+   "before": "} else if (ca instanceof PcrcaWsModify) {",
+   "after": "} else if (!(ca instanceof PcrcaWsModify)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "848ed7eb74",
    "op": "DEL",
    "line": 209,
@@ -1063,6 +1315,18 @@
    "after": "calen = DetCics.eibCalen(task, 9);",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7d7ca6ff84",
+   "op": "NEG",
+   "line": 210,
+   "before": "} else if (ca instanceof PcrcbWsExtra) {",
+   "after": "} else if (!(ca instanceof PcrcbWsExtra)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -1092,6 +1356,18 @@
    ]
   },
   {
+   "id": "197db75356",
+   "op": "NEG",
+   "line": 212,
+   "before": "} else if (ca instanceof PcrcbWsNew1) {",
+   "after": "} else if (!(ca instanceof PcrcbWsNew1)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "f90d161ebd",
    "op": "CON",
    "line": 213,
@@ -1116,6 +1392,18 @@
    ]
   },
   {
+   "id": "9981267b1f",
+   "op": "NEG",
+   "line": 214,
+   "before": "} else if (ca instanceof PcrcbWsNew2) {",
+   "after": "} else if (!(ca instanceof PcrcbWsNew2)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "3228ca1bbd",
    "op": "CON",
    "line": 215,
@@ -1135,6 +1423,18 @@
    "after": "/* calen = DetCics.eibCalen(task, 8); */",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0b9f12f327",
+   "op": "NEG",
+   "line": 216,
+   "before": "} else if (ca instanceof PcrclWsLinked) {",
+   "after": "} else if (!(ca instanceof PcrclWsLinked)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -1171,6 +1471,18 @@
    "after": "if (calen == 1 && task.linkArea() != null) {",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f91f31470a",
+   "op": "ROR",
+   "line": 219,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the link-area fallback (guarded by linkArea() != null) runs on another test, and it only sets calen, never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]

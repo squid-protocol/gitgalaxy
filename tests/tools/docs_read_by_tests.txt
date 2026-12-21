@@ -334,7 +334,7 @@ correspondence.md	tests/tools/construct_map.py
 coverage.md	tests/tools/cobol_coverage.py,tests/tools/graph_shape_coverage.py,tests/tools/test_graph_shape_coverage.py
 csd.md	tests/tools/test_language_sheets.py
 d.md	tests/cobol_mainframe,tests/core_engine
-definition_of_done.md	tests/cobol_mainframe,tests/tools/progress_report.py,tests/tools/readiness_report.py,tests/tools/support_matrix.py
+definition_of_done.md	tests/cobol_mainframe,tests/tools/evidence_report.py,tests/tools/ladder_exclusions.py,tests/tools/progress_report.py,tests/tools/readiness_report.py,tests/tools/support_matrix.py
 det_port_design.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
 det_survey.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
 distribution.md	tests/tools/doom_speedrun,tests/tools/test_doom_distribution.py

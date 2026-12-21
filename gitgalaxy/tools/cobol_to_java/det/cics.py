@@ -544,6 +544,11 @@ class Cics(
         # there (`rcode_cmd`: the command being translated is one)
         self.eibrcode_read = False
         self.rcode_cmd = False
+        # #10822: the typed INTO items of the command being translated (packed into their bytes as its operand), whose
+        # unpack runs before the outcome (RESP / HANDLE jump); `_unpacked`: an outcome already carries them
+        self._unpacks: dict[str, None] = {}
+        self._unpacked = False
+        self._receiving = False
         # #4528: the region's code page (region_page), set by program._translate; `region_used`: the port declares
         # REGION (a TS command moves bytes between the program's storage and the region)
         self.region = region_page(None)
@@ -608,7 +613,21 @@ class Cics(
         return f"{self.g.num(e)}.longValue()"
 
     def field(self, text: str) -> str:
-        return self.g.field_expr(self.ref(text))
+        ref = self.ref(text)
+        if self._receiving:
+            return self.g.receiver(ref, self._unpacks)
+        return self.g.field_expr(ref)
+
+    def into_field(self, text: str) -> str:
+        """#10822: the data area an EXEC CICS command writes through INTO. A typed `X` item (or a plain alias of one) stays
+        typed: its bytes are packed in as the command's operand and read back by outcome() -- before a RESP store or a
+        HANDLE jump -- or at the command's end. Any other operand is `field`'s."""
+        self._receiving = True
+        try:
+            area = self.field  # (the same operand path as `field`: audited with it, #8058)
+            return area(text)
+        finally:
+            self._receiving = False
 
     def read_field(self, text: str) -> str:
         """An operand the command only reads (FROM): a typed group's bytes need no unpack after it."""
@@ -632,8 +651,10 @@ class Cics(
     def outcome(self, opts: dict, resp: str, resp2: str, ind: str) -> list[str]:
         """After a command: EIBRESP, (EIBRCODE,) then RESP / RESP2 when given; else a condition other than NORMAL goes to its
         HANDLE CONDITION label, or (NOHANDLE aside) takes CICS's default action, an abend."""
-        out = [f"{ind}Cobol.store({self.g.eib('EIBRESP')}, BigDecimal.valueOf({resp}), false, CS);",
-               f"{ind}Cobol.store({self.g.eib('EIBRESP2')}, BigDecimal.valueOf({resp2}), false, CS);"]  # fmt: skip
+        out = [f"{ind}{u}" for u in self._unpacks]  # #10822: the typed INTO items, before any store or jump
+        self._unpacked = self._unpacked or bool(self._unpacks)
+        out += [f"{ind}Cobol.store({self.g.eib('EIBRESP')}, BigDecimal.valueOf({resp}), false, CS);",
+                f"{ind}Cobol.store({self.g.eib('EIBRESP2')}, BigDecimal.valueOf({resp2}), false, CS);"]  # fmt: skip
         if self.rcode_cmd:  # #5126 (X64): as the stub's GGCRCOD, before a condition's jump; unstated, the field is left
             out.append(f"{ind}if ({resp} != 0 && task.rcode() != null) {self.g.eib('EIBRCODE')}.putRaw(task.rcode());")
         if "RESP" in opts:
@@ -910,7 +931,12 @@ class Cics(
             self.rcode_cmd = bool(
                 words[:1] and " ".join(words) in EIBDS_VERBS and (opts.get("FILE") or opts.get("DATASET"))
             )
+        outer = (self._unpacks, self._unpacked)
+        self._unpacks, self._unpacked = {}, False
         lines = self._command(text, ind)
+        if self._unpacks and not self._unpacked:  # (a command with no outcome: its INTO items read back at its end)
+            lines = [*lines, *(f"{ind}{u}" for u in self._unpacks)]
+        self._unpacks, self._unpacked = outer
         self.rcode_cmd = False
         if self.eibds_read or self.handle_abend:
             words, opts = parse_exec(text)

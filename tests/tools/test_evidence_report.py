@@ -245,6 +245,36 @@ def test_an_estate_cap_holds_the_level_and_names_no_next_level():
     assert er.capped("zecs", "P.cbl", "L4", ["y"]) == ("L4", ["y"])  # every other estate: unchanged
 
 
+def test_a_program_at_its_own_cap_reports_the_ruling_not_the_next_rung():
+    """#11679: EPSCSMRD translates whole but no case can run it (its XML PARSE sibling has no oracle), so it sits at
+    L1 by an owner ruling. At the cap the report names the ruling; below it the ladder reads as usual."""
+    dbb, prog = "dbb-mortgage-application", "zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
+    assert er.LEVEL_CAPS[(dbb, "epscsmrd.cbl")][0] == "L1"
+    lvl, nxt = er.capped(dbb, prog, "L1", ["an equivalence case that runs it"])
+    assert lvl == "L1" and len(nxt) == 1 and "#11679" in nxt[0] and "#6492" in nxt[0]
+    assert "an equivalence case that runs it" not in nxt[0]
+    assert er.capped(dbb, prog, "L0", ["z"]) == ("L0", ["z"])  # below the cap: the ladder as usual
+    assert er.capped(dbb, "zBuilder/x/epsmpmt.cbl", "L4", ["y"]) == ("L4", ["y"])  # no cap: unchanged
+
+
+def test_a_capped_program_above_its_cap_is_still_held_there():
+    """The HCMRESTW case (#11192): it earns L4 on coverage and the callee-holes ruling holds it at L3."""
+    hc, prog = "example-health-apis", "HCMRESTW.cbl"
+    assert er.capped(hc, prog, "L4", ["mutants"])[0] == "L3"
+    assert "#9631" in er.capped(hc, prog, "L4", ["mutants"])[1][0]
+
+
+def test_every_held_below_l4_program_names_an_issue_and_a_short_reason():
+    """#11679: the status slide reads these, so each needs a kind the slide knows, an issue and a one-line short."""
+    import ladder_exclusions as lx
+
+    for (estate, name), e in lx.HELD_BELOW_L4.items():
+        assert e["kind"] in lx.KINDS, (estate, name)
+        assert e["issue"].startswith("#") and e["short"] and e["reason"], (estate, name)
+    held = lx.held("dbb-mortgage-application", "zBuilder/MortgageApplication/cobol/epscsmrd.cbl")
+    assert held is not None and held["kind"] == "owner_held" and held["issue"] == "#11679"
+
+
 def _ec_measured(programs: dict[str, dict]) -> dict:
     rows = [{"program": p, "row": r, "source_read": False, "commands": [], "facts": {}, "cards": []}
             for p, r in programs.items()]  # fmt: skip

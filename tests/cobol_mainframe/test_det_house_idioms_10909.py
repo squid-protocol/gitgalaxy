@@ -188,7 +188,11 @@ def test_the_helper_matches_the_cobol_for_every_status(tmp_path: Path, charset: 
     src.write_text(MAIN.replace("@CS@", charset).replace("@HELPER@", H.HELPER), encoding="utf-8")
     cls = tmp_path / "cls"
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(cls), str(src)], check=True, capture_output=True)
-    run = subprocess.run(["java", "-cp", str(cls), "Main"], check=True, capture_output=True)
+    run = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(cls), "Main"],
+        check=True,
+        capture_output=True,
+    )
     lines = run.stdout.decode().splitlines()
     assert len(lines) == 65536
     for line in lines:

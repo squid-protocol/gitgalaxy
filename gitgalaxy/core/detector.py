@@ -16772,9 +16772,12 @@ class StructuralExtractor:
 
         # ---> THE FIX: LOGIC TOPOLOGY MATH <---
         # Calculate the Control Flow Ratio and the Fractal Fibonacci Angle (Theta)
-        total_cf_signals = branch_hits + linear_hits
-        control_flow_ratio = (branch_hits / total_cf_signals) if total_cf_signals > 0 else 0.0
-        angle = 22.5 + (1.0 - control_flow_ratio) * 67.5
+        # #11125: decision points per coding line, the file level's definition (#2770): non-blank lines of the
+        # comment-stripped block, never a share of the structural_boundaries tally. It can exceed 1 (a one-line
+        # function with several decisions), so only the angle is clamped, to stay in 22.5..90.
+        code_lines = sum(1 for line in block.splitlines() if line.strip())
+        control_flow_ratio = branch_hits / max(code_lines, 1)
+        angle = 22.5 + (1.0 - min(control_flow_ratio, 1.0)) * 67.5
 
         # ---> NEW: THE DOCUMENTATION TETHER <---
         # Re-attach the human intent using the exact starting line coordinate!

@@ -777,3 +777,71 @@ def test_fortran_module_declaration_capture():
     m = dep.search("use, non_intrinsic :: my_mod, only: foo")
     assert m is not None and m.group(1) == "my_mod"
     assert_redos_immune(decl, "module " + " " * 50000, timeout_sec=3.0)
+
+
+def _fortran_units(text):
+    from gitgalaxy.core.detector import StructuralExtractor
+
+    return StructuralExtractor("fortran", LANGUAGE_DEFINITIONS).splice(text, "")["equations"]["func_start"]
+
+
+_INTERFACE_BODIES = """module m
+  interface
+    integer(c_int) function c_setenv(a, b) &
+        bind(C, name='setenv')
+      import
+    end function c_setenv
+    module subroutine sub1(x)
+    end subroutine
+  end interface
+  abstract interface
+    subroutine cb(x)
+    end subroutine
+  end interface
+  interface generic_name
+    module procedure p1, p2
+  end interface generic_name
+contains
+  subroutine real_one(x)
+  end subroutine
+  function real_two(x) result(r)
+  end function
+end module
+"""
+
+
+def test_fortran_func_start_scope_filter_is_declared_11125():
+    assert FORTRAN_RULES["_scope_filters"] == {"func_start": "outside_literals+fortran_interface_body"}
+
+
+def test_fortran_func_start_skips_interface_bodies_11125():
+    """A procedure inside `interface ... end interface` (plain, abstract, `module subroutine`) is a signature
+    only; the two real procedures after the block still count."""
+    assert FORTRAN_RULES["func_start"].search("    subroutine cb(x)"), "sanity: the bare rule matches a body"
+    assert _fortran_units(_INTERFACE_BODIES) == 2
+
+
+def test_fortran_func_start_counts_procedures_around_an_interface_block_11125():
+    before_and_after = "subroutine a()\nend subroutine\ninterface\n  subroutine ext(x)\n  end subroutine\nend interface\nsubroutine b()\nend subroutine\n"
+    assert _fortran_units(before_and_after) == 2
+    # case-insensitive and no-space `endinterface`
+    assert (
+        _fortran_units(
+            "INTERFACE\n  SUBROUTINE ext(x)\n  END SUBROUTINE\nENDINTERFACE\nSUBROUTINE b()\nEND SUBROUTINE\n"
+        )
+        == 1
+    )
+    # a nested interface inside a body does not close the outer block early
+    nested = "interface\n  subroutine o(f)\n    interface\n      subroutine i()\n      end subroutine\n    end interface\n  end subroutine\nend interface\nsubroutine real()\nend subroutine\n"
+    assert _fortran_units(nested) == 1
+    # a comment mentioning `end interface` does not close the block
+    assert _fortran_units("interface\n  ! end interface\n  subroutine ext()\n  end subroutine\nend interface\n") == 0
+
+
+def test_fortran_interface_span_scan_is_linear_11125():
+    from _timing import assert_cpu_below
+
+    from gitgalaxy.core.detector import _fortran_interface_spans
+
+    for payload in ("interface\n" * 20000, "end interface\n" * 20000, "interface " * 20000):
+        assert_cpu_below(lambda p=payload: _fortran_interface_spans(p), 1.0, what="fortran interface span scan")

@@ -5308,6 +5308,35 @@ _TS_JS_CONTROL_BEFORE = re.compile(r"(?<![.\w$])(?:if|while|for|switch)\s*$")
 _TS_JS_ARROW_VALUE = re.compile(r"\s*+[:=](?!\s*(?:async\s+)?function(?![\w$]))")
 
 
+_FORTRAN_INTERFACE_OPEN_RE = re.compile(r"^[ \t]*(?:ABSTRACT[ \t]+)?INTERFACE\b(?![ \t]*=)", re.I | re.M)
+_FORTRAN_INTERFACE_CLOSE_RE = re.compile(r"^[ \t]*END[ \t]*INTERFACE\b", re.I | re.M)
+
+
+def _fortran_interface_spans(safe: str) -> list[tuple[int, int]]:
+    """#11125: (start, end) offsets of every top-level `interface ... end interface` block of a Fortran stream.
+
+    Linear: one pass over the opener/closer line matches in file order, with a depth counter (an interface body
+    may hold its own interface block). An unclosed block runs to the end of the segment."""
+    events = [(m.start(), 1) for m in _FORTRAN_INTERFACE_OPEN_RE.finditer(safe)]
+    events += [(m.start(), -1) for m in _FORTRAN_INTERFACE_CLOSE_RE.finditer(safe)]
+    events.sort()
+    spans: list[tuple[int, int]] = []
+    depth = 0
+    open_at = 0
+    for at, step in events:
+        if step == 1:
+            if depth == 0:
+                open_at = at
+            depth += 1
+        elif depth:
+            depth -= 1
+            if depth == 0:
+                spans.append((open_at, at))
+    if depth:
+        spans.append((open_at, len(safe)))
+    return spans
+
+
 class _TsJsObjectOwners:
     """The object each member of one file belongs to. Built once per file, in linear passes."""
 
@@ -15285,6 +15314,24 @@ class StructuralExtractor:
             if seg_lang in ("python", "embedded_python"):
                 return self._code_matches_resuming(matches, safe, code)
             return [m for m in matches if self._starts_in_code(m, safe, code)]
+        if filter_name == "fortran_interface_body":
+            # #11125: a procedure written inside `interface ... end interface` is a bodiless interface body (a C
+            # binding, an abstract signature): it declares a shape and defines no unit. Drop a match that starts
+            # inside such a block; a procedure after `end interface` is kept.
+            if filter_name not in cache:
+                safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+                cache[filter_name] = _fortran_interface_spans(safe)
+            spans: list[tuple[int, int]] = cache[filter_name]
+            if not spans:
+                return matches
+            span_starts = [lo for lo, _ in spans]
+            kept = []
+            for m in matches:
+                i = bisect.bisect_right(span_starts, m.start()) - 1
+                if i >= 0 and m.start() < spans[i][1]:
+                    continue
+                kept.append(m)
+            return kept
         if filter_name == "outside_literals_anchor":
             # #9857: `outside_literals` for a rule whose match opens with a lazy line prefix (javascript `doc`): the
             # test is on the named group `anchor` (where the construct itself starts), not on the prefix.

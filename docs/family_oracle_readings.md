@@ -236,7 +236,7 @@ engine rule is never read. Cells are on the pinned language-crucible v1.9.0.
 |---|---|---|
 | Apex | `class`, `interface`, `enum` declarations. Functions: a method or constructor with a body (not an `abstract` or interface method) | class_start 1.0 / 1.0; func_start 0.797 / 1.0 |
 | Crystal | `class`, `struct`, `module`, `enum`, `annotation`. Functions: `def` (not `abstract def`, not `macro`) | class_start 0.915 / 1.0; func_start 0.915 / 0.995 |
-| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function`, `subroutine` and `program` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.874 / 1.0 (was 0.793, #11125) |
+| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function`, `subroutine` and `program` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.900 / 1.0 (was 0.793, #11125) |
 | R | `setClass`, `setRefClass`, `setClassUnion` with a string name and `R6Class` bound by assignment (ordinary calls, read by target). Functions: a `function` bound to a name (not an anonymous argument) | class_start no instances (the crucible has no S4 / R6 class); func_start 0.964 / 1.0 |
 | shell | none (func_start only). Functions: `name() { }`, `function name { }`, `function name() { }` | func_start 0.968 / 0.998 |
 
@@ -248,15 +248,17 @@ What differs:
   `extern ["c"] fn name(...) T;` prototype (626 in the crucible, bun and mach) counted as a function. A prototype has no body
   (the body is in another object), so `extern` is no longer a modifier; `export fn`, `pub fn`, `inline fn` and `callconv` stay.
 - **Fortran `func_start` 0.793 -> 0.874 (#11125), an oracle limit plus a rule limit**: the oracle did not read the main
-  `program` unit, which the contract counts (22 hits); it now does. 7 hits are interface bodies (`interface` ... `end
-  interface`, 6 `function` + 1 `module subroutine`): the line-anchored rule cannot see the enclosing interface, so they stay
-  over-counts. The rest are in preprocessor-heavy `.F` files the parser reads less of.
+  `program` unit, which the contract counts (22 hits); it now does. 7 hits were interface bodies (`interface` ... `end
+  interface`, 6 `function` + 1 `module subroutine`): the line-anchored rule cannot see the enclosing interface, so a
+  `fortran_interface_body` scope filter (counted and listed alike) now drops a match inside such a block: 0.874 -> 0.900
+  (246 -> 239 hits). The rest (24) are real subroutines in preprocessor-heavy `.F` files (wrf) the parser reads less of: an
+  oracle limit, left as an over-count.
 - **Fortran `class_start` 0.75, traced and fixed (0.889, `ok`)**: the rule's `INTERFACE\s+name` alternative counted an interface block
   (a generic or bare `interface` names no type), and its `\s+` separators crossed a newline, so a bare `interface` captured the next
   line's word and `module subroutine f` read as a module named `subroutine`. The interface alternative is gone and the separators stay on
   one line. The 5 declarations left over are in 3 `.F` files (wrf, preprocessor-heavy) where the parser reads fewer: an oracle limit.
 - Oracle limits: Crystal `lib` / `fun` blocks and `union` parse to ERROR nodes and are not read; Fortran `program` and
-  interface blocks are not read; Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
+  interface blocks are not read (the engine now skips interface bodies too); Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
 - R `class_start` has no instance in the crucible, so its cell is `no-instances`, not a pass.
 
 ## `class_start` and `func_start`: MATLAB, Nim and Tcl (#11122)

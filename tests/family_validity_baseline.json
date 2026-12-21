@@ -791,10 +791,10 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 40,
-    "n_family": 246,
+    "n_family": 239,
     "n_oracle": 215,
     "pinned": true,
-    "precision": 0.874,
+    "precision": 0.9,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"

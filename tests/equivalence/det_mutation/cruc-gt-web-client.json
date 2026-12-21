@@ -1759,7 +1759,7 @@
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "33523f25d3f2e554cba2a29a34d2ac8b53ab1566212623ead644cee189e9ef2b",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "d273316f50230f7cb0968bea36a891ea379abd819c71790e12978f2f718cff52"
+   "survivors": "06a49f9e89cdc3ccf826845832009be0b2c332eb28deb0be12237620935dd163"
   },
   "components": {
    "generator": {

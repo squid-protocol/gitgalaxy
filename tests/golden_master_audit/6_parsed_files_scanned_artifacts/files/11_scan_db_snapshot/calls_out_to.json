@@ -147513,6 +147513,25 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/applicative.ml": {
+        "Unknown_Block@17": [
+          "map"
+        ],
+        "Unknown_Block@22": [],
+        "Unknown_Block@225": [],
+        "Unknown_Block@226": [],
+        "Unknown_Block@227": [
+          "map"
+        ],
+        "Unknown_Block@23": [],
+        "Unknown_Block@60": [
+          "map"
+        ],
+        "Unknown_Block@69": [
+          "map2"
+        ],
+        "Unknown_Block@70": [
+          "map2"
+        ],
         "all@20": [
           "fold_right",
           "map2"
@@ -147677,6 +147696,10 @@
           "unsafe_get",
           "decr"
         ],
+        "extremal_element@425": [
+          "length",
+          "unsafe_get"
+        ],
         "fill@672": [
           "unsafe_set"
         ],
@@ -147752,6 +147775,9 @@
           "raise"
         ],
         "findi_exn@801": [],
+        "findi_internal@455": [
+          "length"
+        ],
         "findi_or_null@906": [
           "t"
         ],
@@ -147834,6 +147860,10 @@
           "get",
           "set"
         ],
+        "intro_sort@237": [
+          "sort",
+          "dual_pivot_partition"
+        ],
         "invariant@1096": [
           "iter"
         ],
@@ -147842,6 +147872,11 @@
         ],
         "is_sorted@356": [
           "compare"
+        ],
+        "is_sorted_internal@337": [
+          "length",
+          "unsafe_get",
+          "loop"
         ],
         "is_sorted_strictly@361": [
           "compare"
@@ -148076,6 +148111,12 @@
         ]
       },
       "ocaml/janestreet_base/array0.ml": {
+        "append@89": [
+          "length",
+          "copy",
+          "unsafe_sub",
+          "append_prim"
+        ],
         "blit@100": [
           "check_pos_len_exn",
           "length",
@@ -148090,6 +148131,10 @@
         ],
         "fill@151": [
           "unsafe_set"
+        ],
+        "fill@160": [
+          "invalid_arg",
+          "unsafe_fill"
         ],
         "fold@194": [
           "length"
@@ -148143,8 +148188,17 @@
         "stable_sort@234": [
           "stable_sort"
         ],
+        "sub@129": [
+          "invalid_arg",
+          "unsafe_sub"
+        ],
         "swap@167": [
           "unsafe_set"
+        ],
+        "to_list@137": [
+          "a",
+          "tolist",
+          "length"
         ],
         "tolist@139": [
           "unsafe_get"
@@ -148207,6 +148261,13 @@
         "choose_exn@500": [],
         "exists@482": [
           "f"
+        ],
+        "findi_and_call_impl@220": [
+          "call_if_not_found",
+          "call_if_found",
+          "compare",
+          "k",
+          "arg2"
         ],
         "first@507": [],
         "fold@437": [
@@ -148305,6 +148366,14 @@
         ]
       },
       "ocaml/janestreet_base/binary_search.ml": {
+        "binary_search@72": [
+          "t",
+          "how",
+          "find_last_satisfying",
+          "compare",
+          "get",
+          "find_first_satisfying"
+        ],
         "binary_search_segmented@105": [
           "find_first_satisfying"
         ],
@@ -148352,6 +148421,14 @@
           "length",
           "unsafe_blit"
         ],
+        "blito@104": [
+          "length",
+          "blit"
+        ],
+        "blito@46": [
+          "length",
+          "blit"
+        ],
         "create_like@150": [
           "create"
         ],
@@ -148386,13 +148463,20 @@
         "subo@66": [
           "sub",
           "length"
+        ],
+        "unsafe_blit@88": [
+          "unsafe_blit"
         ]
       },
-      "ocaml/janestreet_base/blit_intf.ml": {
-        "type@122": [],
-        "type@83": []
-      },
       "ocaml/janestreet_base/bool.ml": {
+        "Unknown_Block@65": [
+          "unsafe_of_int",
+          "to_int"
+        ],
+        "Unknown_Block@66": [
+          "unsafe_of_int",
+          "to_int"
+        ],
         "between@39": [],
         "clamp@47": [
           "create_s",
@@ -148410,6 +148494,16 @@
         ],
         "to_int@58": [
           "bool_to_int"
+        ]
+      },
+      "ocaml/janestreet_base/bool0.ml": {
+        "bits_of_float@15": [
+          "unbox",
+          "box_float"
+        ],
+        "float_of_bits@16": [
+          "unbox_float",
+          "box"
         ]
       },
       "ocaml/janestreet_base/buffer.ml": {

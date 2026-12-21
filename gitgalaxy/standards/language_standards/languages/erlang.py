@@ -19,6 +19,9 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 _ATOM = r"(?:[a-z][" + ID_CONTINUE + r"@]*|'[^'\n]+')"
 # A parameter list: one level of nested parentheses (`f({A, B}, g(X))`), no newline.
 _PARAMS = r"(?:[^()\n]|\([^()\n]*\))*"
+# The same across lines, for a clause head whose parameters wrap (#11125): bounded, so a column-0 `name(` that never
+# closes cannot scan to the end of the file.
+_PARAMS_WRAPPED = r"(?:[^()]|\([^()]{0,300}\)){0,800}"
 
 # Words that can sit before `(` and are not calls: reserved words and operators (`fun(X) -> ..`, `case (X) of`).
 _ERLANG_NOT_CALLS = frozenset(
@@ -140,9 +143,9 @@ DEFINITION: dict[str, Any] = {
             + r"[ \t]*\(",
             re.M,
         ),
-        # func_start: a clause head at column 0 (`name(Args) ->`, `name(Args) when Guard ->`). Attributes start with
+        # func_start: a clause head at column 0 (`name(Args) ->`, `name(Args) when Guard ->`, parameters may wrap lines). Attributes start with
         # `-`, so they never match. Clauses of one function each match.
-        "func_start": re.compile(r"^(" + _ATOM + r")[ \t]*\(" + _PARAMS + r"\)[ \t]*(?:when\b|->|$)", re.M),
+        "func_start": re.compile(r"^(" + _ATOM + r")[ \t]*\(" + _PARAMS_WRAPPED + r"\)[ \t]*(?:when\b|->|$)", re.M),
         # class_start: `-module(x).`, `-behaviour(x).` and `-record(x,`. Group 1 is the name.
         "class_start": re.compile(r"^-(?:module|behaviou?r|record)[ \t]*\([ \t]*(" + _ATOM + r")", re.M),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---

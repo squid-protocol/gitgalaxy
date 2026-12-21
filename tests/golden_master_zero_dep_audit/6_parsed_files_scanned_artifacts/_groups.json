@@ -9199,8 +9199,8 @@
     },
     "ocaml/janestreet_base": {
       "Average Risk Exposures": {
-        "API Exposure": "3.48%",
-        "Cognitive Load Exposure": "5.96%",
+        "API Exposure": "3.72%",
+        "Cognitive Load Exposure": "6.02%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "31.45%",
@@ -9209,20 +9209,20 @@
         "Instability Exposure": "48.39%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "25.74%",
-        "Tech Debt Exposure": "26.58%",
-        "Testing Exposure": "12.29%",
+        "Tech Debt Exposure": "27.68%",
+        "Testing Exposure": "14.79%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1807.58,
+      "Directory Group Magnitude": 1883.78,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "12.9%",
         "Closure-Heavy Files": "3.2%",
         "Closure/Test-Heavy Files": "3.2%",
-        "Generic/Annotation-Heavy Files": "3.2%",
+        "Const/Guard-Heavy Files": "3.2%",
         "Macro-Heavy Files": "3.2%",
         "Mixed Snippets": "54.8%",
-        "Spiky Guard/Const-Heavy Files": "12.9%",
-        "State Mutators-Led Files": "3.2%",
+        "Spiky Guard/Const-Heavy Files": "9.7%",
+        "State Mutators-Led Files": "6.5%",
         "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,

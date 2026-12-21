@@ -498753,6 +498753,132 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 220,
           "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 17,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 17,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 22,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 22,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 23,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 60,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 60,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 69,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 69,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 70,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 70,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 225,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 225,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 226,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 226,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 227,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 227,
+          "Structural Impact": 1.1
         }
       ],
       "ocaml/janestreet_base/applicative.mli": [],
@@ -498911,6 +499037,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 573,
           "Structural Impact": 11.1
+        },
+        {
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "37.5%",
+          "End Line": 353,
+          "Function Name": "is_sorted_internal",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 17,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 337,
+          "Structural Impact": 10.8
         },
         {
           "Control Flow Branches": 3,
@@ -499319,6 +499459,20 @@
           "Structural Impact": 5.0
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "27.3%",
+          "End Line": 254,
+          "Function Name": "intro_sort",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 237,
+          "Structural Impact": 4.9
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "15.4%",
           "End Line": 988,
@@ -499487,6 +499641,20 @@
           "Structural Impact": 4.0
         },
         {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "22.2%",
+          "End Line": 442,
+          "Function Name": "extremal_element",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 425,
+          "Structural Impact": 3.9
+        },
+        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "25.0%",
           "End Line": 394,
@@ -499653,6 +499821,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 965,
           "Structural Impact": 3.6
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "22.2%",
+          "End Line": 464,
+          "Function Name": "findi_internal",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 455,
+          "Structural Impact": 3.5
         },
         {
           "Control Flow Branches": 1,
@@ -500610,6 +500792,20 @@
           "Structural Impact": 3.6
         },
         {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 96,
+          "Function Name": "append",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 89,
+          "Structural Impact": 3.4
+        },
+        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "25.0%",
           "End Line": 86,
@@ -500636,6 +500832,48 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 100,
           "Structural Impact": 2.6
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "20.0%",
+          "End Line": 142,
+          "Function Name": "to_list",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 137,
+          "Structural Impact": 2.3
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 133,
+          "Function Name": "sub",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 129,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 164,
+          "Function Name": "fill",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 160,
+          "Structural Impact": 2.2
         },
         {
           "Control Flow Branches": 0,
@@ -500783,6 +501021,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 373,
           "Structural Impact": 10.4
+        },
+        {
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "53.8%",
+          "End Line": 254,
+          "Function Name": "findi_and_call_impl",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 35,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 220,
+          "Structural Impact": 9.8
         },
         {
           "Control Flow Branches": 4,
@@ -501436,6 +501688,20 @@
           "Structural Impact": 16.7
         },
         {
+          "Control Flow Branches": 13,
+          "Control Flow Ratio": "65.0%",
+          "End Line": 102,
+          "Function Name": "binary_search",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 31,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 72,
+          "Structural Impact": 15.6
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "40.0%",
           "End Line": 39,
@@ -501693,39 +501959,52 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 6,
           "Structural Impact": 1.5
-        }
-      ],
-      "ocaml/janestreet_base/blit.mli": [],
-      "ocaml/janestreet_base/blit_intf.ml": [
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 83,
-          "Function Name": "type",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 83,
-          "Structural Impact": 1.8
         },
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 122,
-          "Function Name": "type",
+          "End Line": 54,
+          "Function Name": "blito",
           "Has Header Comment": 0,
-          "Input Parameters": 2,
+          "Input Parameters": 0,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 1,
+          "Lines of Code (LOC)": 9,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 122,
-          "Structural Impact": 1.8
+          "Start Line": 46,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 112,
+          "Function Name": "blito",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 104,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 89,
+          "Function Name": "unsafe_blit",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 88,
+          "Structural Impact": 1.1
         }
       ],
+      "ocaml/janestreet_base/blit.mli": [],
+      "ocaml/janestreet_base/blit_intf.ml": [],
       "ocaml/janestreet_base/bool.ml": [
         {
           "Control Flow Branches": 2,
@@ -501824,10 +502103,67 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 58,
           "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 65,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 65,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 66,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 66,
+          "Structural Impact": 1.1
         }
       ],
       "ocaml/janestreet_base/bool.mli": [],
-      "ocaml/janestreet_base/bool0.ml": [],
+      "ocaml/janestreet_base/bool0.ml": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 15,
+          "Function Name": "bits_of_float",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 15,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "float_of_bits",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 16,
+          "Structural Impact": 1.1
+        }
+      ],
       "ocaml/janestreet_base/bool0.mli": [],
       "ocaml/janestreet_base/buffer.ml": [
         {

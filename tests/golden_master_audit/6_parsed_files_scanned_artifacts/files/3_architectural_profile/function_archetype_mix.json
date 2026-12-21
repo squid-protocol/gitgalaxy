@@ -5541,11 +5541,11 @@
       },
       "erlang/cowboy_http_server/cowboy_http3.erl": {
         "Annotated / Decorated Methods": 1,
-        "Branch-Dense Kernels": 4,
+        "Branch-Dense Kernels": 5,
         "Compute Cores": 12,
         "Defensive Guards": 17,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 9,
         "Type Conversions": 1
       },
@@ -5557,7 +5557,8 @@
       "erlang/cowboy_http_server/cowboy_metrics_h.erl": {
         "Annotated / Decorated Methods": 2,
         "Compute Cores": 3,
-        "Many-Argument Workhorses": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 2
       },
       "erlang/cowboy_http_server/cowboy_middleware.erl": {},
@@ -5591,8 +5592,8 @@
         "Branch-Dense Kernels": 7,
         "Callbacks & Closures": 5,
         "Compute Cores": 12,
-        "Defensive Guards": 27,
-        "Many-Argument Workhorses": 2,
+        "Defensive Guards": 28,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 7
       },
       "erlang/ranch_socket_pool/ranch_acceptor.erl": {
@@ -5612,9 +5613,9 @@
         "Annotated / Decorated Methods": 4,
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
-        "Compute Cores": 6,
-        "Defensive Guards": 5,
-        "Many-Argument Workhorses": 3,
+        "Compute Cores": 7,
+        "Defensive Guards": 6,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 6
       },
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": {
@@ -5637,9 +5638,9 @@
       "erlang/ranch_socket_pool/ranch_proxy_header.erl": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 12,
-        "Compute Cores": 10,
+        "Compute Cores": 11,
         "Defensive Guards": 22,
-        "Many-Argument Workhorses": 4,
+        "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 6,
         "State Mutators": 1,
         "Test Methods": 7,
@@ -10279,18 +10280,18 @@
       "ocaml/janestreet_base/LICENSE.md": {},
       "ocaml/janestreet_base/applicative.ml": {
         "Annotated / Decorated Methods": 4,
-        "Callbacks & Closures": 6,
-        "Interface Declarations": 16
+        "Callbacks & Closures": 10,
+        "Interface Declarations": 21
       },
       "ocaml/janestreet_base/applicative.mli": {},
       "ocaml/janestreet_base/applicative_intf.ml": {},
       "ocaml/janestreet_base/array.ml": {
-        "Annotated / Decorated Methods": 30,
-        "Branch-Dense Kernels": 21,
+        "Annotated / Decorated Methods": 32,
+        "Branch-Dense Kernels": 22,
         "Callbacks & Closures": 13,
         "Compute Cores": 18,
         "Defensive Guards": 6,
-        "Interface Declarations": 13,
+        "Interface Declarations": 14,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 18
       },
@@ -10298,6 +10299,7 @@
       "ocaml/janestreet_base/array0.ml": {
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 3,
+        "Callbacks & Closures": 4,
         "Compute Cores": 6,
         "Defensive Guards": 1,
         "Interface Declarations": 1,
@@ -10315,7 +10317,7 @@
         "Callbacks & Closures": 2,
         "Compute Cores": 1,
         "Interface Declarations": 17,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 1
       },
       "ocaml/janestreet_base/avltree.mli": {},
@@ -10331,6 +10333,7 @@
       "ocaml/janestreet_base/base.ml": {},
       "ocaml/janestreet_base/binary_search.ml": {
         "Branch-Dense Kernels": 2,
+        "Callbacks & Closures": 1,
         "Compute Cores": 2,
         "Defensive Guards": 1,
         "Interface Declarations": 1,
@@ -10343,21 +10346,24 @@
       "ocaml/janestreet_base/binary_searchable.mli": {},
       "ocaml/janestreet_base/binary_searchable_intf.ml": {},
       "ocaml/janestreet_base/blit.ml": {
+        "Annotated / Decorated Methods": 1,
         "Defensive Guards": 2,
-        "Interface Declarations": 8,
+        "Interface Declarations": 10,
         "Parameter Forwarders": 1
       },
       "ocaml/janestreet_base/blit.mli": {},
-      "ocaml/janestreet_base/blit_intf.ml": {
-        "Generic / Templated Code": 2
-      },
+      "ocaml/janestreet_base/blit_intf.ml": {},
       "ocaml/janestreet_base/bool.ml": {
         "Branch-Dense Kernels": 2,
         "Compute Cores": 1,
+        "Interface Declarations": 2,
         "Parameter Forwarders": 4
       },
       "ocaml/janestreet_base/bool.mli": {},
-      "ocaml/janestreet_base/bool0.ml": {},
+      "ocaml/janestreet_base/bool0.ml": {
+        "Annotated / Decorated Methods": 1,
+        "Type Conversions": 1
+      },
       "ocaml/janestreet_base/bool0.mli": {},
       "ocaml/janestreet_base/buffer.ml": {
         "Interface Declarations": 7,

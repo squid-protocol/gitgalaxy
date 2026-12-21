@@ -93,6 +93,25 @@ def test_indented_bindings_with_parameters_are_units():
     assert _starts(src) == ["helper", "loop", "other", "outer", "inner"]
 
 
+def test_attribute_operator_and_wrapped_bindings_are_units():
+    """#11125: `let[@inline] f`, `let ( >>| ) t f =`, a name with its parameters on the next line, and a
+    locally abstract `: type a.` annotation are functions; `and type t := u` of a signature constraint is not."""
+    src = (
+        "let[@inline] a x = x\n"
+        "let[@inline always] rec b ~f t =\n  b ~f t\n"
+        "let ( >>| ) t f = map t ~f\n"
+        "let ( && ) a b = a\n"
+        "  let ( *> ) () y = y\n"
+        "let blit\n  ~src\n  ?(src_pos = 0)\n  dst =\n  ()\n"
+        "let rec sorter\n  : type a. a t -> int\n  =\n  fun t -> 1\n"
+        "let append : type a. a array -> a array =\n  fun a -> a\n"
+        "include S with type t := u\n       and type v := w\n"
+        "let value\n  = 3\n"
+        "let ( + ) = 3\n"
+    )
+    assert _starts(src) == ["a", "b", "( >>| )", "( && )", "( *> )", "blit", "sorter", "append"]
+
+
 def test_values_are_not_units():
     src = (
         "let x = 1\n"

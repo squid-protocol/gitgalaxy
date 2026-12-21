@@ -210,9 +210,9 @@ signatures, which open no body).
 | Haskell | `data`, `newtype`, `class`, `type` synonym; **not** `instance`. Functions: an equation with a body (one per function: a run of equations of one name counts once); a type signature is not a function | class_start 1.0 / 0.988; func_start 0.934 / 0.618 (`misses`) |
 | Elixir | `defmodule`, `defprotocol`, `defimpl` (ordinary calls, read by target). Functions: `def`, `defp`, `defmacro`, `defmacrop`, `defguard`, `defguardp`, `defdelegate` with a `do` block or `do:`; a bodiless head is not counted | class_start 0.836 / 1.0; func_start 0.916 / 1.0 |
 | Zig | a `const` / `var` bound to a `struct`, `enum`, `union` or `opaque`. Functions: a named `fn` with a block (not an `extern` prototype or a `fn` type) | class_start 0.973 / 0.994; func_start 0.998 / 1.0 (was 0.822, #11125) |
-| OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`; 0.992 / 0.908 after #11125) |
+| OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`; 0.992 / 0.908 after #11125 slice 1, 1.0 / 1.0 on the per-file diff after slice 2) |
 | F# | `type` (record, union, class, abbreviation, delegate), `module`, `namespace`, `exception`; not a `type X with` extension. Functions: a `let` with arguments and a member | class_start 0.965 / 1.0; func_start 0.97 / 0.97 |
-| Erlang | `-module`, `-behaviour`, `-record`. Functions: each clause of a named function (the rule fires on every clause head) | class_start 1.0 / 1.0; func_start 1.0 / 0.935 |
+| Erlang | `-module`, `-behaviour`, `-record`. Functions: each clause of a named function (the rule fires on every clause head) | class_start 1.0 / 1.0; func_start 1.0 / 0.935 (`misses`; a wrapped clause head is now counted, #11125) |
 | Perl | `package`, `class`. Functions: a named `sub` or `method` with a body (not a forward `sub f;` or an anonymous sub) | class_start 0.95 / 1.0; func_start 0.919 / 1.0 |
 
 What differs (precision / recall as in the baseline cells):
@@ -229,8 +229,17 @@ What differs (precision / recall as in the baseline cells):
   two rules, as Ruby and Crystal already did (#10123). Crucible: Elixir `class_start` 55 -> 46 against 46 (precision
   1.0), `func_start` 1058 -> 1015 against 969 (0.955); Kotlin `class_start` 128 -> 113 against 113 (1.0). Kotlin
   `func_start` did not move (its surplus is bodiless signatures, open above).
-- Not traced: the rest of Elixir `func_start`'s surplus (46), Erlang
-  `func_start` recall 0.935, Perl and F# surpluses of one or two percent.
+- **OCaml `func_start` remaining misses and Erlang `func_start` recall 0.935 (fixed, #11125)**: a per-file diff of the
+  engine's function names against the oracle (9 OCaml files, 12 Erlang files) found one mechanism per miss. OCaml: an
+  attribute after the keyword (`let[@inline] f x`), a parenthesised operator name (`let ( >>| ) t f =`), a name with
+  its parameters on the next line, and a locally abstract annotation (`let f : type a. ... = fun`). The one surplus was
+  an `and type ... := ...` signature constraint, now excluded with `and module`. Erlang: a clause head whose parameters
+  span lines (`cowboy_http3.erl` 78 -> 109), which the single-line parameter fragment could not match; it is now a bounded
+  multi-line fragment that still needs the closing paren and an `->` / `when`. Erlang `args` keeps the single-line fragment
+  (a different signal, open). After both changes the engine count equals the oracle count in every crucible file for both
+  languages. An old Erlang strict-test line that asserted a wrapped head is not a unit was wrong against the oracle and is
+  now the opposite assertion.
+- Not traced: the rest of Elixir `func_start`'s surplus (46), Perl and F# surpluses of one or two percent.
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one
   declaration.
 

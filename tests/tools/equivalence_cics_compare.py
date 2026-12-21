@@ -117,14 +117,14 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
             else:
                 ev = {"event": "RETURN", "transid": res["return"]["transid"] or None,
                       "commarea": res["return"]["commarea"]}  # fmt: skip
-                # #7955: the next task's EIBCALEN, the stub's `len=`
-                length = re.search(r"\blen=(\d+)", args)
+                length = re.search(r"\blen=(\d+)", args)  # #7955: the next task's EIBCALEN, the stub's `len=`
                 if length and res["return"]["commarea"] is not None:
                     ev["length"] = int(length.group(1))
                 out.append(ev)
         elif verb == "XCTL":
             ev = {"event": "XCTL", "program": res["xctl"]["program"], "commarea": res["xctl"]["commarea"]}
-            length = re.search(r"\blen=(\d+)", args)  # #11193: the target's EIBCALEN, the stub's `len=` (0: no COMMAREA)
+            # #11193: the target's EIBCALEN, the stub's `len=` (0: no COMMAREA)
+            length = re.search(r"\blen=(\d+)", args)
             if length:
                 ev["length"] = int(length.group(1))
             out.append(ev)

@@ -183,9 +183,9 @@
 <text class="side" x="1509" y="208">P</text>
 <rect x="1548" y="200" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="1568.0" y="213">100</text>
-<rect x="1590" y="200" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1610.0" y="213">94</text>
-<text class="side" x="1593" y="208">P</text>
+<rect x="1590" y="200" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1610.0" y="213">100</text>
+<text class="sided" x="1593" y="208">P</text>
 <rect x="1632" y="200" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="1652.0" y="213">90</text>
 <text class="side" x="1635" y="208">R</text>

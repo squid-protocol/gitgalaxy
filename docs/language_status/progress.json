@@ -1,5 +1,5 @@
 {
- "commit": "43cd2dbaf",
+ "commit": "1f8b16c56",
  "components": {
   "capabilities": {
    "groups": [
@@ -823,7 +823,7 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 5092,
+     "equivalent": 5100,
      "l5": 21,
      "measured": 42,
      "mutants": 74183,
@@ -857,7 +857,7 @@
      "closed": 12,
      "closed_caught": 2658,
      "closed_survived": 3759,
-     "equivalent": 3337,
+     "equivalent": 3339,
      "l5": 12,
      "measured": 23,
      "mutants": 46739,
@@ -874,7 +874,7 @@
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 1888,
+     "equivalent": 1918,
      "l5": 0,
      "measured": 11,
      "mutants": 9365,
@@ -944,7 +944,7 @@
      "closed": 14,
      "closed_caught": 1352,
      "closed_survived": 1489,
-     "equivalent": 7655,
+     "equivalent": 7759,
      "l5": 14,
      "measured": 69,
      "mutants": 33171,
@@ -962,7 +962,7 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 12411,
+    "equivalent": 12451,
     "l5": 44,
     "measured": 92,
     "mutants": 137718,
@@ -1288,7 +1288,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-21T08:18:23Z",
+  "as_of": "2026-12-21T10:40:54Z",
   "core": {
    "closed": 291,
    "open": 23,

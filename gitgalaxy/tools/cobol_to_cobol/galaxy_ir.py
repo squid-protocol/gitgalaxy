@@ -4290,7 +4290,11 @@ class GalaxyIR:
             `key_offset` / `key_length`, `alternate_keys`, and the FD record
             (`records`, as above).
         A CICS file with no CSD DSNAME in the repository is its own store,
-        `dataset` None and `name` the CICS file. `defined_by` says how the store's
+        `dataset` None and `name` the CICS file.
+        An INDEXED SELECT whose DD name no JCL in the repository binds (#11410, P148)
+        is its own store, listed last: `dataset` None, `name` the DD name,
+        `organization` INDEXED and the key the program's RECORD KEY (`_unbound_ksds`).
+        `defined_by` says how the store's
         DEFINE was found: `{"match": "exact"}`, None (no DEFINE), or -- #3656 -- a
         CANDIDATE join `{"match": "symbolic", "pattern", "evidence"}`: an IDCAMS name
         written with installation symbols (`@BANK_PREFIX@.CUSTOMER`, `<USRHLQ>.X`,
@@ -4449,6 +4453,7 @@ class GalaxyIR:
                     )
 
         # batch: every keyed SELECT, through the datasets the JCL binds its DD to
+        unbound: list[tuple[dict, dict]] = []
         modes: dict[tuple[str, str], set] = {}
         for e in self.dataset_lineage():
             modes.setdefault((e["program"], (e["dd_name"] or "").upper()), set()).update(e["modes"] or [])
@@ -4458,24 +4463,25 @@ class GalaxyIR:
             rec = None
             if fd is not None:
                 rec = {"record": fd.name, "file": f.file_path, "layout": self.record_layout(f, fd)}
+            user = {
+                "kind": "batch",
+                "program": v["program"],
+                "name": v["select"],
+                "via": None,
+                "dd": v["dd"],
+                "access_mode": v["access_mode"],
+                "modes": sorted(modes.get((v["program"], (v["dd"] or "").upper()), set())),
+                "record_key": v["record_key"],
+                "key_offset": v["key_offset"],
+                "key_length": v["key_length"],
+                "alternate_keys": v["alternate_keys"],
+                "records": [rec] if rec else [],
+            }
             for ds in v["datasets"] or []:
                 base, via = base_of(ds)
-                store(base, base)["users"].append(
-                    {
-                        "kind": "batch",
-                        "program": v["program"],
-                        "name": v["select"],
-                        "via": via,
-                        "dd": v["dd"],
-                        "access_mode": v["access_mode"],
-                        "modes": sorted(modes.get((v["program"], (v["dd"] or "").upper()), set())),
-                        "record_key": v["record_key"],
-                        "key_offset": v["key_offset"],
-                        "key_length": v["key_length"],
-                        "alternate_keys": v["alternate_keys"],
-                        "records": [rec] if rec else [],
-                    }
-                )
+                store(base, base)["users"].append({**user, "via": via})
+            if not v["datasets"]:
+                unbound.append((v, user))
 
         for s in stores.values():
             if s.get("defined"):
@@ -4557,7 +4563,59 @@ class GalaxyIR:
                 cand["cics_files"].extend(c for c in sym["cics_files"] if c not in cand["cics_files"])
                 to_drop.add(sym_key)
 
-        return [stores[k] for k in sorted(stores) if k not in to_drop]
+        # Last, so that a consumer naming the stores in order keeps the names of the others.
+        return [stores[k] for k in sorted(stores) if k not in to_drop] + self._unbound_ksds(unbound)
+
+    def _unbound_ksds(self, unbound: list) -> list:
+        """The stores of the INDEXED SELECTs that no JCL gives a data set (#11410, P148).
+
+        IBM: SELECT, RECORD KEY and FD describe the file completely; the data set is the one the DD
+        name is given at run time. So the program's own entry is enough for a store when the ASSIGN
+        is a DD name (not a data item: a dynamic assignment) and the key is a field of the FD's
+        record. A DD name that any JCL in the repository gives, even to an unknown data set or DUMMY,
+        is left alone. Programs share a store when DD name, key and record length agree (one DD of a
+        step is one data set); other shapes are stores of their own."""
+        given = {
+            d.dd_name.upper().split(".")[-1]
+            for f in self.files.values()
+            for d in [*(x for x in f.datasets if x.is_binding), *f.job_flow]
+            if d.dd_name
+        }
+        found: dict[tuple, dict] = {}
+        for v, user in unbound:
+            # assignment-name is [label-][S-|AS-]ddname
+            dd = (v["dd"] or "").upper().split("-")[-1]
+            records = user["records"]
+            if (
+                v["organization"] != "INDEXED"
+                or not records
+                or v["key_offset"] is None
+                or not re.fullmatch(r"[A-Z@#$][A-Z0-9@#$]{0,7}", dd)
+                or dd in ("DYNAMIC", "EXTERNAL")
+                or self._find_item(self.files[v["program"]], v["dd"], None)
+                or dd in given
+            ):
+                continue
+            shape = (dd, v["key_offset"], v["key_length"], records[0]["layout"].get("bytes"))
+            found.setdefault(
+                shape,
+                {
+                    "dataset": None,
+                    "name": dd,
+                    "defined": False,
+                    "organization": "INDEXED",
+                    "key_offset": None,
+                    "key_length": None,
+                    "record_max": None,
+                    "defined_in": None,
+                    "line": None,
+                    "alternate_indexes": [],
+                    "cics_files": [],
+                    "users": [],
+                    "defined_by": None,
+                },
+            )["users"].append(user)
+        return [found[k] for k in sorted(found, key=str)]
 
     @staticmethod
     def _length_value(ef: EngineFile, attributes: str | None) -> int | None:

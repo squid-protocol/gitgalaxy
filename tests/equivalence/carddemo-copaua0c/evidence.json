@@ -94,7 +94,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 193,
-   "sha256": "0ceb2300898db81e46ba4b4126ad3bc7954aa72f870195e1f8bdf852d43e8238",
+   "sha256": "b7dc64bd739e700cf17767deb0a68b11dce2e01c01e75ea366cfb8d5571ec7ec",
    "components": {
     "generator:cobolrt/Cobol.java": "103bf40c80cadef8a696598af84d39ba7de76f68d78e4531aeed3af9f756e643",
     "generator:cobolrt/CobolDataException.java": "182ffa3fa36fe906b28566801e9a7fd7631fb5e8dd282402cd4ea2825c459b91",
@@ -115,20 +115,20 @@
     "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
     "generator:cobolrt/cics/DetMq.java": "2f52f54ab55e3f5468ae73ff988faefb53c9bdc33350edd9ebaf510a5c37a3e7",
     "generator:cobolrt/dli/DetDli.java": "bdd9e563547a896adadced978b6afef962405bdcd151c98b64ccd012b9864724",
-    "generator:cobolrt/mq/QueueManager.java": "e28ea6170094bdbd59f9f639521aa990a1d9df14e4ce213bcd306b443d736b1a",
+    "generator:cobolrt/mq/QueueManager.java": "315a667742916141aceec72de65f360d5cde75aa61c55ef532b0d050b98d2e2f",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
     "generator:core": "804e269b3847acab35a9c2895f5bdae7d141ba5c383107781457ce87482cc2bf",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "2c25cea092a11bf76ab7bcccd9e70641d647d84f1ed4a0b6ad5ae18d32596b4d",
+    "generator:det/cics": "b6d43ac8227ef7937681f55632d9edff6c2f31c075297e8139ef24c4903efae8",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
     "generator:det/cics_conditions": "c2abb45bfc9eba1f265db47a5b34f41a21ea27de20d322aa7c011325632bcc9f",
     "generator:det/cics_containers": "5b77c5c49588c57c834c64958976ad77180f7a66d297ced327a010314d655e96",
     "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
-    "generator:det/cics_filecontrol": "95b163599650902bcf7c6b1bf71449424572929cb8845819ddf00e80324f1361",
+    "generator:det/cics_filecontrol": "a30f3f03b4682fe6f2b12fc3b746364163095fbd94ef553a95c36835f07d100b",
     "generator:det/cics_program": "149c6194ff068a6758dc994eeb216768dd4264e5d060da56cebd5d7da5398a5f",
-    "generator:det/cics_queues": "0ad690c3e8132ee2c8ab6c28177e5069625a4d8821a374d3f9d69ba3a930e914",
+    "generator:det/cics_queues": "f05937b779743ec9e8390c73026a00581592a7f489e2180ade4a5cb83e7ae1cc",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
     "generator:det/cics_system": "2f9aed35e311ed43ffa83b5fb9ecd535c8b85cb4fb62c3a64604b683c3b8abeb",
     "generator:det/cics_taskcontrol": "d25af58fbbb9a367274e13b481e36c1a4f1012c7fc11618e278345a51af432b9",
@@ -234,10 +234,10 @@
     "RT-NUM-ZONED-OVERPUNCH": "26a371dc9f63363ee2d264d454ea50821ee61a2cc240ada6834982ad3a5b9314"
    }
   },
-  "digest": "16c7d9a67f9deb5ea5416e06d3b20c439cc608b556bf24f3ba8ba6d2c0411b1b"
+  "digest": "237084d897af5cc10d5d338ea25c11b3b77f1310e03f21443935e2a83e1ad4e5"
  },
  "proof": {
-  "at": "2026-12-21T21:58:37Z",
+  "at": "2026-12-21T22:20:47Z",
   "verdict": "proven",
   "runs": 26,
   "fault_runs": 7,
@@ -608,8 +608,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "84dd2150bf8f69bd658359acb4ab99602c283256+uncommitted",
-  "inputs_digest": "16c7d9a67f9deb5ea5416e06d3b20c439cc608b556bf24f3ba8ba6d2c0411b1b"
+  "harness_commit": "3d5cf1ab55bddd401849b0edf42b94a44858af52+uncommitted",
+  "inputs_digest": "237084d897af5cc10d5d338ea25c11b3b77f1310e03f21443935e2a83e1ad4e5"
  },
  "coverage": {
   "paragraphs": {
@@ -657,7 +657,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "16c7d9a67f9deb5ea5416e06d3b20c439cc608b556bf24f3ba8ba6d2c0411b1b"
+  "inputs_digest": "237084d897af5cc10d5d338ea25c11b3b77f1310e03f21443935e2a83e1ad4e5"
  },
  "reach": {
   "entry_points": [

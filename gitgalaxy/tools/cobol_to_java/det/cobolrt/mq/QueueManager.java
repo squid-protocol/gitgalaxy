@@ -558,6 +558,13 @@ public final class QueueManager {
                 + ((o & GMO_UNDER_CURSOR) != 0 ? 1 : 0) + ((o & GMO_BROWSE_CURSOR) != 0 ? 1 : 0);
         Msg m = null;
         int mIdx = -1;
+        // IBM MQGMO_LOCK: a locked message is invisible to any other handle open for the queue (W14)
+        java.util.BitSet elsewhere = new java.util.BitSet();
+        for (int j = 0; j < handles.size(); j++) {
+            if (j != h && handles.get(j).open()[0] && handles.get(j).lock()[0] >= 0) {
+                elsewhere.set(handles.get(j).lock()[0]);
+            }
+        }
         if (h < 0) {
             r = 2019;  // MQRC_HOBJ_ERROR
         } else if (unlock) {
@@ -580,7 +587,7 @@ public final class QueueManager {
         } else if ((o & (GMO_UNDER_CURSOR | GMO_BROWSE_CURSOR)) != 0) {
             int bi = handles.get(h).browse()[0];
             if (bi < 0 || bi >= msgs.size() || msgs.get(bi).q != q || msgs.get(bi).state != AVAIL
-                    || lockedElsewhere(bi, h)) {
+                    || elsewhere.get(bi)) {
                 r = 2034;  // MQRC_NO_MSG_UNDER_CURSOR
             } else {
                 m = msgs.get(bi);
@@ -592,7 +599,7 @@ public final class QueueManager {
             int afterIdx = (o & GMO_BROWSE_NEXT) != 0 ? handles.get(h).browse()[0] : -1;
             for (int i = 0; i < msgs.size(); i++) {
                 Msg x = msgs.get(i);
-                if (x.q != q || x.state != AVAIL || lockedElsewhere(i, h)) {
+                if (x.q != q || x.state != AVAIL || elsewhere.get(i)) {
                     continue;
                 }
                 if (wantMid && !Arrays.equals(x.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)) {
@@ -665,16 +672,6 @@ public final class QueueManager {
         done(cc, rc, r);
         sink.event("MQGET", "queue", qname(q), "cc", comp(r), "rc", r, "len", m != null ? m.data.length : -1,
                 "data", HEX.formatHex(buffer.b(), buffer.at(), buffer.at() + copied));
-    }
-
-    /** IBM MQGMO_LOCK: a locked message is invisible to any other handle open for the queue (W14) */
-    private boolean lockedElsewhere(int i, int h) {
-        for (int j = 0; j < handles.size(); j++) {
-            if (j != h && handles.get(j).open()[0] && handles.get(j).lock()[0] == i) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** the put both MQPUT and MQPUT1 make: the reason code, the message stored */

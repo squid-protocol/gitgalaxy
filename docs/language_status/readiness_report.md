@@ -270,7 +270,7 @@ era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 
 | rank | what stops the proof | alone | one gap away | touched |
 |---|---|---|---|---|
-| 1 | no case | 1 | 0 | 1 |
+| 1 | held at LN (owner, N-N-N, #N): it translates whole with no hole, but the oracle cannot compile the source for  | 1 | 0 | 1 |
 
 ### Missing inputs
 

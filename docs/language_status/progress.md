@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `4d1e5727f` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `b54da27af` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -34,16 +34,16 @@ Test estates, written to break the translator and so never in the denominator ab
 
 | Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| `cics-crucible` | 139 | 0 | 0 | 0 | 0 | 125 | 14 |
+| `cics-crucible` | 139 | 0 | 0 | 0 | 0 | 126 | 13 |
 
 Open World level apps of estate-crucible: development estates for the L1-L4 ladder only (capped at L4: no det mutation, no L5; owner 2026-12-18, #11407). Written before translator support, so most programs still have holes; never in the denominator above.
 
 | Open World level | App | Programs | L0 | L1 | L2 | L3 | L4 | L5 | Whole |
 |---|---|---|---|---|---|---|---|---|---|
 | Batch Badlands | `BDLD` | 3 | 0 | 0 | 0 | 0 | 3 | n/a | 3 |
-| Alternate Index Archipelago | `AIXA` | 16 | 0 | 0 | 0 | 0 | 16 | n/a | 16 |
-| Warlords of the Message Seas | `MQSA` | 21 | 8 | 1 | 0 | 0 | 12 | n/a | 13 |
-| The Hierarchy Keep | `HKEP` | 2 | 0 | 0 | 0 | 0 | 2 | n/a | 2 |
+| Alternate Index Archipelago | `AIXA` | 17 | 1 | 0 | 0 | 0 | 16 | n/a | 16 |
+| Warlords of the Message Seas | `MQSA` | 38 | 10 | 16 | 0 | 0 | 12 | n/a | 28 |
+| The Hierarchy Keep | `HKEP` | 4 | 0 | 0 | 0 | 0 | 4 | n/a | 4 |
 
 ## System ladder (S0-S4)
 
@@ -86,15 +86,15 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 56.5% (7778 of 13770) | 19.2% (14245 of 74183) | 5126 | 542 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 56.9% (7829 of 13770) | 19.2% (14245 of 74183) | 5123 | 542 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 71.7% (3282 of 4575) | 100.0% (4605 of 4605) | 1189 | 69 |
-| `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.7% (3412 of 7993) | 17.7% (8203 of 46386) | 3316 | 870 |
-| `cics-genapp` | 31 | 11 | 0 | 0 | 27.2% (2500 of 9204) | 100.0% (9365 of 9365) | 2030 | 1 |
-| `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 53.5% (303 of 566) | 100.0% (574 of 574) | 12 | 0 |
+| `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.7% (3400 of 7963) | 17.7% (8203 of 46386) | 3316 | 870 |
+| `cics-genapp` | 31 | 11 | 0 | 0 | 27.7% (2553 of 9220) | 100.0% (9365 of 9365) | 2030 | 1 |
+| `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
-| `zecs` | 7 | 4 | 4 | 0 | 52.6% (1143 of 2174) | 100.0% (2252 of 2252) | 880 | 324 |
-| **Total** | 158 | 92 | 44 | 0 | 48.1% (18418 of 38282) | 28.6% (39244 of 137365) | 12553 | 1806 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 31.9% (6310 of 19762) | 60.4% (19923 of 32967) | 9796 | 367 |
+| `zecs` | 7 | 4 | 4 | 0 | 52.7% (1145 of 2174) | 100.0% (2252 of 2252) | 880 | 324 |
+| **Total** | 158 | 92 | 44 | 0 | 48.4% (18516 of 38268) | 28.6% (39244 of 137365) | 12550 | 1806 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 13 | 0 | 32.3% (6328 of 19576) | 60.4% (19923 of 32967) | 9796 | 367 |
 
 ## Capability ledger
 
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-21T22:29:52Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-21T23:49:18Z.
 
 - `scope:core`: 23 open, 294 closed.
 - Milestone 28: 5 open, 51 closed.

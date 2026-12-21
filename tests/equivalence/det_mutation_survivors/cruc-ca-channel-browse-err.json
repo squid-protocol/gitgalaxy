@@ -228,6 +228,18 @@
    ]
   },
   {
+   "id": "c9ff076f95",
+   "op": "DEL",
+   "line": 143,
+   "before": "Cobol.move(task.transid(), f11_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f11_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "8d8545af0b",
    "op": "CON",
    "line": 147,
@@ -657,6 +669,18 @@
    "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 3 (survivor_attack.py facts: flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "63f1a3ee1f",
+   "op": "DEL",
+   "line": 290,
+   "before": "Cobol.store(f37_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan3.resp())), false, CS);",
+   "after": "/* Cobol.store(f37_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan3.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f37_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

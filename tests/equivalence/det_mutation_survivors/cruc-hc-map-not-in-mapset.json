@@ -84,6 +84,30 @@
    ]
   },
   {
+   "id": "df9dad8fb6",
+   "op": "DEL",
+   "line": 171,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so the per-task reset to it does nothing: the deleted line is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "c947bbbd9e",
+   "op": "DEL",
+   "line": 175,
+   "before": "Cobol.move(task.transid(), f23_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f23_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f23_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "4d1dfc45c6",
    "op": "DEL",
    "line": 184,
@@ -576,6 +600,18 @@
    ]
   },
   {
+   "id": "e856f90aeb",
+   "op": "DEL",
+   "line": 317,
+   "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(received1.resp())), false, CS);",
+   "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(received1.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "e2086d5d80",
    "op": "DEL",
    "line": 364,
@@ -597,6 +633,18 @@
    "reason": "line 377 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "d3960ce9d2",
+   "op": "DEL",
+   "line": 388,
+   "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts11.resp())), false, CS);",
+   "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts11.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

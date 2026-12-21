@@ -148,6 +148,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   program: cite the runtime fact, or name the output the proof does not compare (#9093, #9485).
 - `facts` gets the solver without touching the venv: `pip install --target <scratch>/z3pkg z3-solver` and append it to
   `PYTHONPATH` (#9350).
+- `survivor_attack.py try` takes one `parm` input per invocation, `based_on` as an int and a fresh `--work` dir each time;
+  never print an entry of `det_mutation/*.json` (#11258, #11579).
 
 ## Batch cases
 

@@ -27,9 +27,8 @@ from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.jumps import perform_ranges
 
 _BAD = re.compile(r'\b(?:return|break|continue)\b|^\s*\w+:\s*\{|"""')
-_DECL = re.compile(
-    r"^\s*(?:final\s+)?(?:int|long|boolean|double|String|BigDecimal|var|byte\[\]|[A-Z]\w*(?:<[^>]*>)?)\s+[a-z_]\w*\s*(?:=|;)"
-)
+_TYPES = ("int", "long", "boolean", "double", "String", "BigDecimal", "var", r"byte\[\]")
+_DECL = re.compile(r"^\s*(?:final\s+)?(?:" + "|".join(_TYPES) + r"|[A-Z]\w*(?:<[^>]*>)?)\s+[a-z_]\w*\s*(?:=|;)")
 _ENDS = "if (true) throw new Goback();"
 
 

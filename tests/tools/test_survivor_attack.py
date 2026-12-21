@@ -2459,3 +2459,23 @@ def test_the_goto_guard_needs_no_label_but_not_the_perform_flow(monkeypatch):
         sa.flow_plumbing(put, sa.methods(put), _flow_mutant("if (to >= 0) return", "if (to >= 1) return GOTO | to;"))
         is None
     )
+
+
+def test_a_raw_field_gives_a_numeric_display_item_non_digit_data():
+    import strengthen as st
+
+    fields = [
+        {"name": "ACCT-ID", "pic": "9(3)", "usage": "DISPLAY", "offset": 0, "bytes": 3},
+        {"name": "NAME", "pic": "X(4)", "usage": "DISPLAY", "offset": 3, "bytes": 4},
+    ]
+    inputs = {"F": {"fields": fields, "records": [b"123ABCD"], "spec": {}}}
+    case = {"datasets": {"F": {}}}
+    base = {"dataset": "F", "based_on": 1}
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"NAME": "ZZ"}, "raw": {"ACCT-ID": "9X"}})
+    assert bad is None and rec == b"9X ZZ  "
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"ACCT-ID": "9X"}})
+    assert rec is None and "not a number" in bad
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"ACCT-ID": 5}, "raw": {"ACCT-ID": "9X"}})
+    assert rec is None and "both set and raw" in bad
+    rec, bad = st.build_record(case, inputs, {**base, "raw": {"NOPE": "1"}})
+    assert rec is None and "no field" in bad

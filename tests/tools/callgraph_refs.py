@@ -154,7 +154,9 @@ def pyan_contract(repo: Path) -> dict[str, Any]:
     """pyan3 over every compilable .py file of `repo`, as the contract."""
     from pyan.analyzer import CallGraphVisitor
 
-    files = [f for f in glob.glob(str(repo / "**" / "*.py"), recursive=True) if _compiles(f)]
+    # Sorted: pyan3's edges depend on the order it reads the files in, and glob's order is the
+    # filesystem's, so unsorted each machine measures a different reference graph (#11682).
+    files = sorted(f for f in glob.glob(str(repo / "**" / "*.py"), recursive=True) if _compiles(f))
     v = CallGraphVisitor(files, root=str(repo))
 
     def key(node):

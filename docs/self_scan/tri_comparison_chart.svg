@@ -498,16 +498,16 @@
 <text class="lang-label" x="20" y="1023.5">fortran</text>
 <rect class="bar-track" x="154" y="1003" width="88" height="34" rx="2"/>
 <rect x="154" y="1003" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="198.0" y="1011">246*</text>
-<rect x="154" y="1015" width="80.8" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="198.0" y="1011">239*</text>
+<rect x="154" y="1015" width="83.2" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="198.0" y="1023">226*</text>
-<rect x="154" y="1027" width="85.1" height="10" rx="2" fill="#1baf7a"/>
+<rect x="154" y="1027" width="87.6" height="10" rx="2" fill="#1baf7a"/>
 <text class="bar-value-label" x="198.0" y="1035">238*</text>
 <rect class="bar-track" x="286" y="1003" width="88" height="34" rx="2"/>
 <rect x="286" y="1003" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="330.0" y="1011">246/246*</text>
-<rect x="286" y="1015" width="88.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="330.0" y="1023">226/226*</text>
+<text class="bar-value-label" x="330.0" y="1011">239/239*</text>
+<rect x="286" y="1015" width="85.3" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="330.0" y="1023">219/226*</text>
 <rect x="286" y="1027" width="88.0" height="10" rx="2" fill="#1baf7a"/>
 <text class="bar-value-label" x="330.0" y="1035">238/238*</text>
 <rect class="bar-track" x="418" y="1003" width="88" height="34" rx="2"/>

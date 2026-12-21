@@ -1036,6 +1036,39 @@ int GGCWWRT(gg_cics *c, char *token, char *name, int namecap, char *value, int v
     }
     return 0;
 }
+
+/* ---- #11114 (register X84, ASSUMED, #6492): EXEC CICS SOAPFAULT CREATE ----
+ * The SOAP fault a web-service converter raises (IBM DBB MortgageApplication's EPSCSMRD). The fault code is in
+ * GG-NAME1 (CLIENT / SERVER / SENDER / RECEIVER), FAULTSTRLEN in GG-LEN and DETAILLENGTH in GG-NUM (-1: the option
+ * is not given); GG-FLAGS names DETAIL when the command carries one. Recorded as a SOAPFAULT-CREATE event holding
+ * the fault code, the fault string and the optional detail, exactly as CicsTask.soapfaultCreate records it: a
+ * length below -1 is LENGERR (22, 1) and records nothing, a length past its area is refused, and an omitted length
+ * takes the whole area with its trailing blanks cut. The fault itself is not built: IBM's SOAP body is not modelled. */
+int GGCSOAP(gg_cics *c, char *fstr, int fstrcap, char *det, int detcap) {
+    char flags[41], code[9], hx[2][WEB_TXT * 2 + 2], ev[WEB_TXT * 4 + 200];
+    int fl = c->len, dl = c->num, hasd;
+    trim(c->flags, 40, flags);
+    trim(c->name1, 8, code);
+    hasd = strstr(flags, "DETAIL") != NULL;
+    c->resp = NORMAL;
+    c->resp2 = 0;
+    if (fl < -1 || (hasd && dl < -1)) { /* as CicsTask: the fault is not recorded */
+        c->resp = LENGERR;
+        c->resp2 = 1;
+        return 0;
+    }
+    if (fl > fstrcap) refuse("SOAPFAULT CREATE FAULTSTRLEN beyond its area");
+    if (hasd && dl > detcap) refuse("SOAPFAULT CREATE DETAILLENGTH beyond its area");
+    if (fl >= WEB_TXT || (hasd && dl >= WEB_TXT)) refuse("SOAPFAULT CREATE length beyond what the model holds");
+    if (fl < 0) web_area_hex(fstr, fstrcap, hx[0]);
+    else web_hex(fstr, fl, hx[0]);
+    if (!hasd) strcpy(hx[1], "-");
+    else if (dl < 0) web_area_hex(det, detcap, hx[1]);
+    else web_hex(det, dl, hx[1]);
+    snprintf(ev, sizeof ev, "SOAPFAULT-CREATE code=%s fs=%s det=%s resp=0 resp2=0", code, hx[0], hx[1]);
+    event(ev, NULL, 0);
+    return 0;
+}
 #elif defined(GGCICS_WEB_PART2) /* the second part: WEB RECEIVE SET */
 /* WEB RECEIVE SET(ptr) LENGTH(area) [MAXLENGTH(n)] [MEDIATYPE(area)] (X38, X47): the body as a new block the pointer addresses; GG-NUM
  * MAXLENGTH (2147483647 when not given); GG-FLAGS names MEDIA given; out: GG-LEN the bytes returned. LENGERR 16 leaves the pointer

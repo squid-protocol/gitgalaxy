@@ -653,12 +653,45 @@ def _cobol_web_header(kv: dict[str, str], enc: str) -> dict[str, Any]:
             "resp": int(kv["resp"]), "resp2": int(kv["resp2"])}  # fmt: skip
 
 
+def _cobol_soapfault(kv: dict[str, str], enc: str) -> dict[str, Any]:
+    """#11114 (X84): a SOAPFAULT-CREATE line of the stub's events (hex fields in the data's page) as
+    CicsTask.soapfaultCreate records it; `-` is a command that carried no DETAIL."""
+    return {"code": kv["code"], "faultstring": bytes.fromhex(kv["fs"]).decode(enc),
+            "detail": None if kv["det"] == "-" else bytes.fromhex(kv["det"]).decode(enc),
+            "resp": int(kv["resp"]), "resp2": int(kv["resp2"])}  # fmt: skip
+
+
 def _cobol_web_receive(kv: dict[str, str], data: bytes, enc: str) -> dict[str, Any]:
     """#4767 (X38): a WEB-RECEIVE line of the stub's events (the media type in hex, the bytes returned as the data) as CicsTask
     records it; LENGERR 16 returned nothing (no body)."""
     none = kv["resp2"] == "16"
     return {"mediatype": None if kv["media"] == "-" else bytes.fromhex(kv["media"]).decode(enc),
             "body": None if none else data.decode(enc), "resp": int(kv["resp"]), "resp2": int(kv["resp2"])}  # fmt: skip
+
+
+def _soapfault_create(opts: dict[str, str | None], labels: list[str] | None) -> list[str]:
+    """#11114 (register X84, ASSUMED, #6492): SOAPFAULT CREATE -> GGCSOAP (the fault code in GG-NAME1, FAULTSTRLEN in
+    GG-LEN and DETAILLENGTH in GG-NUM, -1 where the option is not given, DETAIL named in GG-FLAGS). The option rules
+    are the det translator's (det/cics_web.soapfault_create), so both legs refuse the same commands."""
+    key = "SOAPFAULT CREATE"
+    ec._check_spec(key, opts, ("SOAPFAULT", "CREATE"), lambda bad: [f"{key} {o}" for o in bad])
+    codes = [c for c in ("CLIENT", "SERVER", "SENDER", "RECEIVER") if c in opts]
+    if len(codes) != 1:
+        raise ec.Unsupported(ec._rule(key, "one_of", "CLIENT"), [key])
+    if not opts.get("FAULTSTRING"):
+        raise ec.Unsupported(ec._rule(key, "required", "FAULTSTRING"), [key])
+    if ("DETAIL" in opts) != ("DETAILLENGTH" in opts):
+        raise ec.Unsupported(ec._rule(key, "requires", "DETAIL"), [key])
+    detail = opts.get("DETAIL") or opts["FAULTSTRING"]  # no DETAIL: the area is passed and GG-FLAGS leaves it out
+    lines = [
+        f"MOVE '{codes[0]}' TO GG-NAME1",
+        f"MOVE {opts['FAULTSTRLEN']} TO GG-LEN" if opts.get("FAULTSTRLEN") else "MOVE -1 TO GG-LEN",
+        f"MOVE {opts['DETAILLENGTH']} TO GG-NUM" if opts.get("DETAILLENGTH") else "MOVE -1 TO GG-NUM",
+        "MOVE 'DETAIL' TO GG-FLAGS" if opts.get("DETAIL") else "MOVE SPACES TO GG-FLAGS",
+    ]
+    args = [f"BY REFERENCE {opts['FAULTSTRING']}", f"BY VALUE LENGTH OF {opts['FAULTSTRING']}",
+            f"BY REFERENCE {detail}", f"BY VALUE LENGTH OF {detail}"]  # fmt: skip
+    return lines + ec._call("GGCSOAP", args) + ec._resp(opts, True, labels)
 
 
 def command(
@@ -669,6 +702,8 @@ def command(
     handle_aid: bool,
 ) -> list[str] | None:
     """The web commands, or None for a command of another family."""
+    if verb == "SOAPFAULT CREATE" or (verb == "SOAPFAULT" and "CREATE" in opts):  # #11114 (X84): the SOAP fault
+        return _soapfault_create(opts, labels)
     if (verb == "WEB PARSE" or (verb == "WEB" and "PARSE" in opts)) and "URL" in opts:  # #4767 (X36): WEB PARSE URL
         return _web_parse(opts, labels)
     if verb == "WEB SEND" or (verb == "WEB" and "SEND" in opts):  # #4767 (X37): the server's response

@@ -864,12 +864,111 @@ def with_program_id(case: dict, source: Path) -> dict:
     return {**case, "program_id": name} if name and name != case["program"].upper() else case
 
 
-def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bool]:
+_END_PROGRAM = re.compile(r"^\s*END\s+PROGRAM\s+(['\"]?)([A-Z0-9#@$-]+)\1\s*\.?\s*$", re.I)
+
+
+def program_spans(raw: list[str]) -> list[tuple[str, str | None, int, int]]:
+    """#11114: every program of a source as (PROGRAM-ID, the program containing it, first line, last line + 1),
+    counted in `raw`'s own lines. A program runs from its IDENTIFICATION DIVISION to the END PROGRAM naming it."""
+    from gitgalaxy.tools.cobol_to_java.det import source as det_source
+
+    units = det_source.program_units(det_source.logical_lines(raw, "PROGRAM.cbl"))
+    ends: dict[str, list[int]] = {}
+    for i, ln in enumerate(raw):
+        m = _END_PROGRAM.match(ln[6:72] if len(ln) > 6 and ln[6] not in "*/" else "")
+        if m:
+            ends.setdefault(m.group(2).upper(), []).append(i)
+    out = []
+    for u in units:
+        first = min(line.line for line in u.lines) - 1  # det.source line numbers are 1-based
+        last = max(line.line for line in u.lines) - 1
+        out.append((u.name, u.parent, first, next((i for i in ends.get(u.name, []) if i >= last), last) + 1))
+    return out
+
+
+def flatten_programs(source: str, program: str | None) -> tuple[str, tuple[int, int]] | None:
+    """#11114: a multi-program source as the oracle compiles it, with the span of the program that carries the CICS
+    commands; None for a source holding one program. IBM DBB's epscsmrd.cbl is one source of 13 batch-compiled
+    programs, of which only its root issues EXEC CICS: the CICS lowering reads that program alone (det reads it the
+    same way, det.source.program_unit) and the others are compiled beside it, so a CALL resolves.
+
+    A program nested in another is moved out to the end as a program of its own, because GnuCOBOL 3.1.2 refuses
+    LOCAL-STORAGE in a nested program and DBB's XCHRFLTR / XWSPFLTR declare one. The move is behaviour-preserving
+    exactly where det reads a nested program on its own: its container declares no GLOBAL item, so the container's
+    data is out of its view either way, and only the container names it. A container that does declare one is
+    refused rather than moved.
+    """
+    raw = source.splitlines(keepends=True)
+    try:
+        spans = program_spans([ln.rstrip("\n") for ln in raw])
+    except Exception as e:  # UnitRefused: END PROGRAM markers that do not nest
+        raise Unsupported(f"multi-program source: {e}", ["several programs"]) from None
+    if len(spans) <= 1:
+        return None
+    want = (program or spans[0][0]).upper()
+    if not any(name == want for name, _, _, _ in spans):
+        raise Unsupported(
+            f"no program {want} in the source (it holds {', '.join(n for n, _, _, _ in spans)})", ["several programs"]
+        )
+    by_name = {name: (parent, a, b) for name, parent, a, b in spans}
+    for name, parent, _unused_a, _unused_b in spans:
+        if parent is None:
+            continue
+        up = parent
+        while up is not None:
+            pa, pb = by_name[up][1], by_name[up][2]
+            hit = next((ln for ln in raw[pa:pb] if re.search(r"(?i)\bGLOBAL\b", ln[:72])), None)
+            if hit is not None:
+                raise Unsupported(
+                    f"{name} is nested in {up}, which declares GLOBAL items: a nested program's view of its "
+                    "container's GLOBAL data is not modelled",
+                    ["several programs"],
+                )
+            up = by_name[up][0]
+    kids: dict[str, list[tuple[int, int]]] = {}
+    for _, parent, a, b in spans:
+        if parent is not None:
+            kids.setdefault(parent, []).append((a, b))
+    out: list[str] = []
+    span_of = None
+    for name, parent, a, b in spans:  # the outermost programs first, in source order
+        if parent is not None:
+            continue
+        if a == spans[0][2]:  # the text before the first program (its PROCESS / CBL cards) rides with it
+            a = 0
+        text: list[str] = []
+        cut = sorted(kids.get(name, []))
+        at = a
+        for ca, cb in cut:
+            text += raw[at:ca]
+            at = cb
+        text += raw[at:b]
+        if name == want:
+            span_of = (len(out), len(out) + len(text))
+        out += text
+    for _, parent, a, b in spans:  # then every program that was nested in one of them
+        if parent is not None:
+            out += raw[a:b]
+    if span_of is None:  # every program is nested in another: no outermost program carries the commands
+        raise Unsupported(f"{want} is nested in another program of the source", ["several programs"])
+    return "".join(out), span_of
+
+
+def translate(source: str, copy_dirs: list[Path] | None = None, program: str | None = None) -> tuple[str, bool]:
     """A fixed-format CICS program -> (the program the stub runtime runs, whether it takes a
     COMMAREA through LINKAGE). Raises Unsupported naming each command it cannot model. #5119 (X56): an OS/VS COBOL
     program's BLL cells and SERVICE RELOAD are lowered first, as the det translator lowers them (det/bll.py; its
-    COPY members found in `copy_dirs`), so GnuCOBOL runs the program the port was translated from."""
+    COPY members found in `copy_dirs`), so GnuCOBOL runs the program the port was translated from.
+    #11114: `program` names which program of a multi-program source carries the CICS commands; the other programs of
+    the source are left exactly as they are, for GnuCOBOL to compile beside it."""
     from gitgalaxy.tools.cobol_to_java.det import bll, cics, cics_web, hlasm
+
+    flat = flatten_programs(source, program)
+    if flat is not None:
+        whole, (begin, end) = flat
+        raw = whole.splitlines(keepends=True)
+        text, has_commarea = translate("".join(raw[begin:end]), copy_dirs)
+        return "".join(raw[:begin]) + text + ("" if text.endswith("\n") else "\n") + "".join(raw[end:]), has_commarea
 
     if re.search(
         r"(?mi)^\S+\s+DFHEIENT\b", source
@@ -2205,7 +2304,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         source = equivalence_cics_pointer.lower(source)
     except equivalence_cics_pointer.Unsupported as e:
         raise Unsupported(str(e), ["POINTER numeric view"]) from e
-    text, has_commarea = translate(source, [src])
+    text, has_commarea = translate(source, [src], case["program"])
     (src / "PROGRAM.cbl").write_text(text, encoding=staged)
     (src / "EQCICSDR.cbl").write_text(cics_driver(case["program"], has_commarea), encoding="ascii")
     (work / "files.cfg").write_text("".join(
@@ -2328,7 +2427,9 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     common.comp5_layout_guard(src)  # #4751: a 1- or 2-digit COMP-5 is one byte in GnuCOBOL, a halfword on z/OS (C16)
     common.stage_zero_length_conf(case, src)  # X8: a case that lets a zero-length reference modification through
     compile_task = (
-        f"cobc -x -std=ibm -fsign=EBCDIC -fstatic-call {cov.TRACE_FLAG} {''.join(f + ' ' for f in option_flags)}"
+        # #11114: RESUME is a GnuCOBOL reserved word it supports no statement for, and IBM Enterprise COBOL takes it as
+        # a programmer-defined word (DBB's EPSCSMRA / EPSCSMRE name an 88 level RESUME); taken out, it compiles as IBM.
+        f"cobc -x -std=ibm -fsign=EBCDIC -fstatic-call -fnot-reserved=RESUME {cov.TRACE_FLAG} {''.join(f + ' ' for f in option_flags)}"
         f"-I /work/src -o task src/EQCICSDR.cbl src/PROGRAM.cbl {''.join(s + ' ' for s in subs)}src/ggcics.c"
     )
     if le_cond:
@@ -2960,6 +3061,8 @@ def outputs(out: Path, case: dict[str, Any], corpus: Path, ca_fields: list[dict[
             res.setdefault("webclose", []).append({"resp": int(kv["resp"]), "resp2": int(kv["resp2"])})
         elif verb == "WEB-SEND":  # #4767 (X37): the response the program sent, as CicsTask records it
             res.setdefault("websend", []).append(cics_web._cobol_web_send(kv, data, enc))
+        elif verb == "SOAPFAULT-CREATE":  # #11114 (X84): the SOAP fault raised, as CicsTask.soapfaultCreate records it
+            res.setdefault("soapfault", []).append(cics_web._cobol_soapfault(kv, enc))
         elif verb == "WEB-HEADER":  # #4767 (X38): a response header the program wrote
             res.setdefault("webheader", []).append(cics_web._cobol_web_header(kv, enc))
         elif verb == "WEB-RECEIVE":  # #4767 (X38): the request body the program read, as CicsTask records it

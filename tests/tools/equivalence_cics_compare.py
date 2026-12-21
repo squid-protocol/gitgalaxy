@@ -34,6 +34,7 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
     websends = iter(res.get("websend", []))  # #4767 (X37): WEB SEND
     webheaders = iter(res.get("webheader", []))  # #4767 (X38): WEB WRITE HTTPHEADER
     webreceives = iter(res.get("webreceive", []))  # #4767 (X38): WEB RECEIVE
+    soapfaults = iter(res.get("soapfault", []))  # #11114 (X84): SOAPFAULT CREATE
     children = iter(res.get("children", []))  # #4950: RUN TRANSID children
     fileevents = iter(res.get("fileevents", []))  # #7434: READ / REWRITE / UNLOCK
     links = iter(res.get("links", []))  # #7954: each LINK's COMMAREA bytes, in the order the stub logged them
@@ -82,6 +83,8 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
             out.append({"event": "WEB-HEADER", **next(webheaders)})
         elif verb == "WEB-RECEIVE":  # #4767 (X38): CicsTask.webReceive records the body read
             out.append({"event": "WEB-RECEIVE", **next(webreceives)})
+        elif verb == "SOAPFAULT-CREATE":  # #11114 (X84): CicsTask.soapfaultCreate records the fault raised
+            out.append({"event": "SOAPFAULT-CREATE", **next(soapfaults)})
         elif verb == "WRITEQ-TS":  # #4607: CicsTask.writeqTs records it (queue, data, resp, item)
             out.append({"event": "WRITEQ-TS", **next(queued)})
         elif verb in ("READQ-TS", "READQ-TD", "RECEIVE"):  # #4270: CicsTask records them (queue, item, resp, data)

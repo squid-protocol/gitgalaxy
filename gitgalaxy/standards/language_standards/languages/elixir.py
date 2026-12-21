@@ -104,7 +104,7 @@ def _call_names(text: str, skip: str = "") -> list[str]:
 _LITERAL = re.compile(r'#[^\n]*|(~[A-Z])?(?:"""[\s\S]*?"""|(?<!\\)"(?:[^"\\\n]|\\.){0,2000}")')
 _DOC_ATTR = re.compile(r"@\w+\Z")  # matched against the stripped text before a literal
 _INDENT = re.compile(r"[ \t]*")
-_DEFDELEGATE = re.compile(r"defdelegate[ \t]+[a-z_][" + ID_CONTINUE + r"]*[?!]?(?:\([^)\n]*\))?")
+_DEFDELEGATE = re.compile(r"defdelegate[ \t]+[a-z_][" + ID_CONTINUE + r"]*[?!]?(?:\([^)\n]{0,2000}\))?")
 _DELEGATE_TO = re.compile(r"\bto:[ \t]*(__MODULE__|[A-Z][\w.]*)")
 _DELEGATE_AS = re.compile(r":?\bas:[ \t]*:(" + _NAME + r")")
 
@@ -251,7 +251,9 @@ DEFINITION: dict[str, Any] = {
         "short_circuit": re.compile(r"(?<!&)&&(?!&)|\|\||\band\b|\bor\b"),
         # args: group 1 is the parenthesised parameter list of a `def` / `defp` / `defmacro` / `defmacrop`.
         "args": re.compile(
-            r"\b(?:def|defp|defmacro|defmacrop|defguard|defguardp|defdelegate)[ \t]+" + _FN + r"[ \t]*\(([^)\n]*)\)"
+            r"\b(?:def|defp|defmacro|defmacrop|defguard|defguardp|defdelegate)[ \t]+"
+            + _FN
+            + r"[ \t]*\(([^)\n]{0,2000})\)"
         ),
         "structural_boundaries": re.compile(
             r"\b(?:defmodule|defprotocol|defimpl|def|defp|defmacro|defmacrop|defguard|defguardp|defstruct|defdelegate"

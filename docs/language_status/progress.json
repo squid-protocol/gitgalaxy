@@ -1,5 +1,5 @@
 {
- "commit": "8ae27e1fa",
+ "commit": "cda7406b7",
  "components": {
   "capabilities": {
    "groups": [
@@ -821,7 +821,7 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 5106,
+     "equivalent": 5107,
      "l5": 21,
      "measured": 42,
      "mutants": 74183,
@@ -831,7 +831,7 @@
      "sampled": 14245,
      "sampled_pct": 19.2,
      "survived": 5992,
-     "unreachable": 542
+     "unreachable": 545
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
@@ -858,12 +858,12 @@
      "equivalent": 3340,
      "l5": 12,
      "measured": 23,
-     "mutants": 46739,
+     "mutants": 46386,
      "programs": 31,
      "raw_pct": 42.7,
      "ready": 0,
-     "sampled": 8234,
-     "sampled_pct": 17.6,
+     "sampled": 8203,
+     "sampled_pct": 17.7,
      "survived": 4581,
      "unreachable": 870
     },
@@ -945,12 +945,12 @@
      "equivalent": 8467,
      "l5": 14,
      "measured": 69,
-     "mutants": 33171,
+     "mutants": 32967,
      "programs": 139,
      "raw_pct": 31.9,
      "ready": 0,
-     "sampled": 20127,
-     "sampled_pct": 60.7,
+     "sampled": 19923,
+     "sampled_pct": 60.4,
      "survived": 13452,
      "unreachable": 367
     }
@@ -960,17 +960,17 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 12538,
+    "equivalent": 12539,
     "l5": 44,
     "measured": 92,
-    "mutants": 137718,
+    "mutants": 137365,
     "programs": 158,
     "raw_pct": 48.1,
     "ready": 0,
-    "sampled": 39275,
-    "sampled_pct": 28.5,
+    "sampled": 39244,
+    "sampled_pct": 28.6,
     "survived": 19864,
-    "unreachable": 1807
+    "unreachable": 1810
    }
   },
   "mutation": {
@@ -1286,16 +1286,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-21T12:58:10Z",
+  "as_of": "2026-12-21T15:20:10Z",
   "core": {
    "closed": 291,
-   "open": 23,
-   "total": 314
+   "open": 25,
+   "total": 316
   },
   "core_last_window": {
    "closed": 10,
-   "net_closed": -11,
-   "opened": 21
+   "net_closed": -13,
+   "opened": 23
   },
   "core_milestone": {
    "closed": 51,
@@ -1396,9 +1396,9 @@
    {
     "closed": 87,
     "number": 12,
-    "open": 0,
+    "open": 2,
     "title": "Yes, but can it go faster...?",
-    "total": 87
+    "total": 89
    },
    {
     "closed": 13,
@@ -1550,9 +1550,9 @@
    {
     "closed": 20,
     "number": 35,
-    "open": 0,
+    "open": 1,
     "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
-    "total": 20
+    "total": 21
    },
    {
     "closed": 99,
@@ -1571,9 +1571,9 @@
    {
     "closed": 19,
     "number": 38,
-    "open": 11,
+    "open": 12,
     "title": "Charisma +10 \ud83d\udcac \u2014 Public Face & Product Presentation",
-    "total": 30
+    "total": 31
    },
    {
     "closed": 2,
@@ -1627,9 +1627,9 @@
    {
     "closed": 1,
     "number": 48,
-    "open": 4,
+    "open": 5,
     "title": "Cross-Language BLAST Architectural Hardening",
-    "total": 5
+    "total": 6
    },
    {
     "closed": 0,
@@ -1641,8 +1641,8 @@
   ],
   "sweep": {
    "closed": 130,
-   "open": 12,
-   "total": 142
+   "open": 13,
+   "total": 143
   },
   "title_counts": {
    "cics": {

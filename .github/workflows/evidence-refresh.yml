@@ -2084,3 +2084,42 @@ jobs:
             --message "fresh-estate trial pages as of main $SHA" \
             docs/language_status/trials docs/language_status/fresh_estate_trials.md
           echo "published the trial pages from main ${SHA::12}: https://github.com/${GITHUB_REPOSITORY}/tree/generated/docs/language_status/trials" >> "$GITHUB_STEP_SUMMARY"
+
+  # #11612: the next recurring open-survivor shape is found by a gate, not by accident. Reads only the committed det-mutation
+  # ledgers (no corpora, no Docker, ~1 s), so it needs none of the proof jobs and none of their outputs. A cluster of >= 20
+  # survivors across >= 5 cases that tests/cluster_audit_baseline.json does not know files (or adds to) ONE open issue; the
+  # job itself never fails the run over it (the proof lanes' status stays about proofs).
+  cluster-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write  # the one issue below; nothing else
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Audit the open survivor clusters against the baseline (#11612)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python tests/cluster_audit.py --ci > "$RUNNER_TEMP/cluster-audit.txt" 2>&1
+          rc=$?
+          { echo "## Survivor cluster audit (#11612)"; echo '```'; cat "$RUNNER_TEMP/cluster-audit.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 1 ] || exit "$rc"  # 0 = clean; anything but 1 is the tool itself failing, which is worth a red job
+          title="New recurring open-survivor cluster (cluster_audit)"
+          body="$(printf '%s\n\n%s\n\n%s\n' \
+            "tests/cluster_audit.py found open det-mutation survivors that recur beyond its baseline. Settle each shape once (the survivor-attack skill; same-mechanism siblings together), or, if it already has an owner, accept it with \`python tests/cluster_audit.py --write-baseline\` and say why in the PR." \
+            "$(cat "$RUNNER_TEMP/cluster-audit.txt")" \
+            "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")"
+          n=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 3 20 -- gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$n" ]; then tests/tools/ci_retry.sh 3 20 -- gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else tests/tools/ci_retry.sh 3 20 -- gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi

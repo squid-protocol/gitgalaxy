@@ -95,6 +95,13 @@ def test_arguments_are_counted():
     assert fns["handle_call"] == 3
 
 
+def test_args_capture_covers_defdelegate_and_stays_bounded_11661():
+    m = RULES["args"].search("defdelegate help(a, b), to: Helper\n")
+    assert m and m.group(1) == "a, b"
+    assert RULES["args"].search("def f(" + "a," * 900 + "z)\n")
+    assert not RULES["args"].search("def f(" + "a" * 2500 + ")\n")
+
+
 def test_dependencies_capture_the_module():
     caps = [m.group(1) for m in RULES["_dependency_capture"].finditer(SRC)]
     # #10700: a multi-alias is captured whole (`Doom.{Map, Thing}`) and expanded to `Doom.Map`, `Doom.Thing` later
@@ -116,6 +123,8 @@ def test_every_rule_survives_pathological_input():
     payloads = [
         "def " + "a" * 20000 + "\n",
         "def f(" + "a, " * 4000 + "\n",
+        "def f(" * 4000 + "\n",  # #11661: many openers, no closer
+        "defdelegate f(" * 3000 + "\n",
         "def f(" + "(" * 5000 + "\n",
         "defmodule " + "A." * 4000 + "\n",
         "alias " + "A." * 5000 + "\n",

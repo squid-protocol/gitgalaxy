@@ -1,7 +1,7 @@
 # ruff: noqa: S101
 """#11125: a function's control_flow_ratio is decision points per coding line, as the file's is since #2770.
 
-The structural_boundaries family is being retired (docs/structural_boundaries_decision.md), so the per-function
+The structural_boundaries family is being retired (owner ruling, #11125), so the per-function
 ratio must not move with that tally. The rules here are minimal mocks: the arithmetic is under test, not a
 language's vocabulary.
 """

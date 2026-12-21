@@ -3230,6 +3230,13 @@ _GATED_METRICS = (
 _GROUND_TRUTH_METRICS = ("corpus_path", "files_scanned", "real_functions", "real_classes")
 _INFORMATIONAL_METRICS = ("args_comparable",)
 _GROUND_TRUTH_FOR = {"found_functions": "real_functions", "found_classes": "real_classes"}
+# #11125: a drop in a gated count that the engine intends and the oracle cannot share. Keyed by language, then metric:
+# (baseline value it applies to, lowest accepted current value). It holds only while the committed baseline is still
+# that value, so after `--regenerate` writes the new number the entry is inert and a further drop fails as usual.
+# Fortran: tree-sitter counts the procedure declarations inside `interface ... end interface` (7 in the crucible, 6 of
+# them with arguments); the engine's func_start skips them (`fortran_interface_body` scope filter, they are
+# declarations of a procedure defined elsewhere), so found_functions 246 -> 239 and args_exact_match 244 -> 238.
+_INTENDED_DROPS = {"fortran": {"found_functions": (246, 239), "args_exact_match": (244, 238)}}
 _ALL_BASELINE_KEYS = (*[k for k, _ in _GATED_METRICS], *_GROUND_TRUTH_METRICS, *_INFORMATIONAL_METRICS)
 
 
@@ -3258,6 +3265,9 @@ def _regressions(current: dict, baseline: dict, lang: str | None = None) -> list
         real_key = _GROUND_TRUTH_FOR.get(key)
         if worse and real_key and baseline.get(real_key) and current.get(real_key) != baseline[real_key]:
             worse = cur / max(current[real_key], 1) < base / baseline[real_key]
+        allowed = _INTENDED_DROPS.get(lang or "", {}).get(key)
+        if worse and allowed and base == allowed[0] and cur >= allowed[1]:
+            worse = False
         if worse:
             regressions.append(f"{key}: {base} -> {cur} ({direction.replace('_', ' ')}, this got worse)")
     return regressions

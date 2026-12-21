@@ -665,6 +665,14 @@ LEVEL_CAPS: dict[tuple[str, str], tuple[str, str]] = {
         "held below L4 (evidence policy section 4, callee holes, #4803; #9631): it LINKs HCM1BA01 and HCM1BU01, which "
         "the estate does not hold, reached or not",
     ),
+    ("dbb-mortgage-application", "epscsmrd.cbl"): (
+        "L1",
+        "held at L1 (owner, 2026-12-21, #11679): it translates whole with no hole, but the oracle cannot compile the "
+        "source for any scenario -- it statically CALLs its sibling EPSCSMRI, whose IBM XML PARSE GnuCOBOL 3.1.2 does "
+        "not implement -- so no equivalence case can run it. An oracle model of XML PARSE would be assumption-only "
+        "and carries no L2+ claim without a per-program ruling (definition_of_done.md section 4; registers X82-X86): "
+        "the rung waits on the z/OS calibration of #6492",
+    ),
 }
 
 
@@ -683,13 +691,16 @@ MUTATION_NOT_IN_SCOPE = "not in scope: this estate's ladder ends at L4, det muta
 
 
 def capped(estate: str, program: str, level: str, needs: list[str]) -> tuple[str, list[str]]:
-    """`level_of`'s answer, held at the program's owner-ruled cap (LEVEL_CAPS) when it is above it; for an estate cap
-    (ESTATE_LEVEL_CAPS) the answer at the cap names no next level either, only the cap's reason."""
+    """`level_of`'s answer, held at the program's owner-ruled cap (LEVEL_CAPS) when it has reached it; for an estate
+    cap (ESTATE_LEVEL_CAPS) the answer at the cap names no next level either, only the cap's reason.
+
+    A program sitting exactly at its cap reports the cap's reason, not the next rung it would otherwise be asked for:
+    the ruling is why it stops, and naming the rung would read as unfinished work (#11679, DBB EPSCSMRD at L1)."""
     ecap = ESTATE_LEVEL_CAPS.get(estate)
     if ecap is not None and LEVELS.index(level) >= LEVELS.index(ecap[0]):
         return ecap[0], [f"none in scope: {ecap[1]}"]
     cap = LEVEL_CAPS.get((estate, Path(program).name.lower()))
-    if cap is None or LEVELS.index(level) <= LEVELS.index(cap[0]):
+    if cap is None or LEVELS.index(level) < LEVELS.index(cap[0]):
         return level, needs
     return cap[0], [cap[1]]
 
@@ -711,8 +722,16 @@ def mutation_of(case: dict[str, Any] | None, program: str, cache: dict[str, Any]
             **(
                 {
                     k: s[k]
-                    for k in ("killed", "survived", "accounted", "unaccounted", "chosen", "mutants", "stale_inputs",
-                              "orphaned_gaps")
+                    for k in (
+                        "killed",
+                        "survived",
+                        "accounted",
+                        "unaccounted",
+                        "chosen",
+                        "mutants",
+                        "stale_inputs",
+                        "orphaned_gaps",
+                    )
                 }
                 if s
                 else {}

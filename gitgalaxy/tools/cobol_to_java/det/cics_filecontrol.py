@@ -233,7 +233,7 @@ class FileControlCommands:
         if verb == "READ":  # #11410 (X87): CicsTask.readRba / readRrn; LENGERR copies what INTO takes
             r = self.g.tmpname("read")
             fn = "readRrn" if "RRN" in opts else "readRba"
-            into = self.field(opts["INTO"])
+            into = self.into_field(opts["INTO"])
             return [f"{ind}CicsTask.FileRead<byte[]> {r} = task.{fn}({file}, {rba}, {self.size(opts['INTO'])});",
                     f"{ind}if ({r}.record() != null) {{",
                     f"{ind}    DetCics.put({into}, {r}.record());",
@@ -244,7 +244,7 @@ class FileControlCommands:
             return [f"{ind}int {r} = task.startbrRba({file}, {rba});", *self.outcome(opts, r, "task.resp2()", ind)]
         r = self.g.tmpname("read")
         fn = "readnextRba" if verb == "READNEXT" else "readprevRba"
-        into = self.field(opts["INTO"])
+        into = self.into_field(opts["INTO"])
         return [f"{ind}CicsTask.BrowsedRba {r} = task.{fn}({file}, {rba}, {self.size(opts['INTO'])});",
                 f"{ind}if ({r}.record() != null) {{",
                 f"{ind}    DetCics.put({rid}, CicsTask.rbaBytes({r}.rba()));",
@@ -416,7 +416,7 @@ class FileControlCommands:
         length = self._read_length(verb, opts)
         st = self.store(opts)
         file = self.file_name(_arg(opts.get("DATASET") or opts.get("FILE")))
-        into = self.field(opts["INTO"])
+        into = self.into_field(opts["INTO"])
         rid = self.field(opts["RIDFLD"])
         if verb == "READ" and length is not None:
             return self.read_length(opts, length, file, st, into, rid, ind)

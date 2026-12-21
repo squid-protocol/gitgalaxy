@@ -38,6 +38,14 @@ def _measured(l5: bool = False, current: bool = True):
     return lambda case: {"l5": l5, "current": current}
 
 
+def test_gap_verdicts_match_det_mutations_own_list():
+    """One source of truth: the report keeps its own tuple to stay stdlib-only, so pin it to the schema (#11662)."""
+    import det_mutation as dm
+
+    assert set(lgr.GAP_VERDICTS) == set(dm.GAPS)
+    assert set(lgr.ORPHANED_BUCKETS) | set(lgr.CLOSED_BUCKETS) | {"live"} == set(lgr.BUCKETS)
+
+
 def test_bucket_of_reads_the_three_result_lists():
     entry = {"survived": [{"id": "a"}], "killed": [{"id": "b"}], "stillborn": [{"id": "c"}]}
     assert lgr.bucket_of("a", entry) == "live"
@@ -68,7 +76,8 @@ def test_buckets_split_live_killed_and_gone(tmp_path):
     _entry(e, "a", survived=["1"], killed=["2"], stillborn=["3"])  # "4" is in no list: gone
     (row,) = lgr.collect(s, e, measured=_measured())
     assert (row["live"], row["killed"], row["stillborn"], row["gone"]) == (1, 1, 1, 1)
-    assert row["unmeasured"] == 3  # killed + stillborn + gone: nothing a current run re-checks
+    assert row["orphaned"] == 2  # stillborn + gone: what keeps the program at L4 (#11662)
+    assert row["stale_closed"] == 1  # killed: the gap closed, the line just needs deleting
 
 
 def test_at_l5_needs_both_l5_and_current(tmp_path):
@@ -141,3 +150,5 @@ def test_committed_ledgers_parse(capsys):
         assert row["gaps"] == row["harness_gap"] + row["case_gap"]
         assert row["gaps"] == sum(row[b] for b in lgr.BUCKETS)
         assert not (row["at_l5"] and row["live"]), f"{row['case']}: a live gap entry cannot sit at L5"
+        # #11662 (owner, 2026-12-21): nor can an orphaned one, since the ruling landed
+        assert not (row["at_l5"] and row["orphaned"]), f"{row['case']}: an orphaned gap entry cannot sit at L5"

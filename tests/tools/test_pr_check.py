@@ -299,3 +299,30 @@ def test_main_digest_passes_graphql_with_the_real_api_only(monkeypatch, capsys):
     pc.main(["7", "--digest"])
     pc.main(["7", "--digest"], api=fake_api(runs=[run("a", "failure", 1)]))
     assert seen == [{"graphql": gq}, {"graphql": None}]
+
+
+# --- superseded failures: what GitHub still counts and classify() hides (#11619/#11606) ------------------------------
+
+
+def test_a_failed_run_behind_a_later_same_name_success_is_reported_as_superseded():
+    # the shape both stuck PRs had: a workflow ran twice on one head, the older copy failed, the newer passed
+    runs = [run("full-suite", "failure", 1), run("full-suite", "success", 2), run("det", "success", 3)]
+    assert pc.classify(runs, [])["failed"] == []  # classify reads one verdict per name: green
+    hidden = pc.superseded_failures(runs)
+    assert [(r["name"], r["id"]) for r in hidden] == [("full-suite", 1)]  # branch protection still counts it
+
+
+def test_a_failure_with_no_later_same_name_success_is_left_to_classify():
+    runs = [run("det", "success", 1), run("det", "failure", 2)]
+    assert pc.failed_names(runs) == {"det"}  # classify already reports it; the stuck pass must not double up
+    assert pc.superseded_failures(runs) == []
+
+
+def test_a_cancelled_run_behind_a_success_is_not_called_a_superseded_failure():
+    # #4790's rule stands: a cancelled duplicate is ignored, here too
+    assert pc.superseded_failures([run("det", "cancelled", 1), run("det", "success", 2)]) == []
+
+
+def test_a_timed_out_or_startup_failure_run_counts_as_superseded():
+    runs = [run("a", "timed_out", 1), run("a", "success", 2), run("b", "startup_failure", 3), run("b", "success", 4)]
+    assert sorted(r["name"] for r in pc.superseded_failures(runs)) == ["a", "b"]

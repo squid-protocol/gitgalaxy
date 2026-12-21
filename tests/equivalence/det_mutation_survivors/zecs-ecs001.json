@@ -1603,24 +1603,6 @@
    ]
   },
   {
-   "id": "028bb2f627",
-   "op": "DEL",
-   "line": 335,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
-  },
-  {
-   "id": "9ea9b789c3",
-   "op": "DEL",
-   "line": 336,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
-  },
-  {
    "id": "d04effadb0",
    "op": "CON",
    "line": 338,
@@ -2394,33 +2376,6 @@
    "reason": "Paragraph exit return value mutation: thru condition terminates perform loop or control transfers to next sequential paragraph identically."
   },
   {
-   "id": "56e327f742",
-   "op": "DEL",
-   "line": 714,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web10[0]), false, CS);",
-   "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web10[0]), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A5000 drops EIBRESP after WEB CLOSE, so a failed close would look NORMAL and show success. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "ba8224437b",
-   "op": "CON",
-   "line": 714,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web10[0]), false, CS);",
-   "after": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web10[1]), false, CS);",
-   "verdict": "harness-gap",
-   "reason": "A5000 stores RESP2 into EIBRESP after WEB CLOSE: a failure with RESP2 0 would look NORMAL. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "6b33c1e53c",
-   "op": "DEL",
-   "line": 715,
-   "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(web10[1]), false, CS);",
-   "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(web10[1]), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A5000 drops EIBRESP2 after WEB CLOSE, so the error line would show the converse's RESP2. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
    "id": "a6fdadf783",
    "op": "CON",
    "line": 719,
@@ -2428,78 +2383,6 @@
    "after": "if (true) return GOTO | 13;",
    "verdict": "equivalent",
    "reason": "Paragraph exit contains only an EXIT statement; jumping directly to the next paragraph executes identical statements."
-  },
-  {
-   "id": "e0f10d0e89",
-   "op": "DEL",
-   "line": 722,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A5000's error path keeps TERM-DATA instead of blanking it. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "6e7fc3f08e",
-   "op": "DEL",
-   "line": 724,
-   "before": "Cobol.move(f64_EIBRESP, f26_CICS_MSG_RESP, CS);",
-   "after": "/* Cobol.move(f64_EIBRESP, f26_CICS_MSG_RESP, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A5000's error line would keep an old CICS-MSG-RESP. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "5d33555e5b",
-   "op": "DEL",
-   "line": 726,
-   "before": "Cobol.move(f65_EIBRESP2, f28_CICS_MSG_RESP2, CS);",
-   "after": "/* Cobol.move(f65_EIBRESP2, f28_CICS_MSG_RESP2, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A5000's error line would keep an old CICS-MSG-RESP2. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "5cfe37c090",
-   "op": "LIT",
-   "line": 728,
-   "before": "Cobol.move(\"A5000: WEB_CLOSE ERROR:\", f24_CICS_MSG_TEXT, CS);",
-   "after": "Cobol.move(\"X5000: WEB_CLOSE ERROR:\", f24_CICS_MSG_TEXT, CS);",
-   "verdict": "harness-gap",
-   "reason": "the literal 'A5000: WEB_CLOSE ERROR:' changes on the operator's screen. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "4aded4ef61",
-   "op": "DEL",
-   "line": 730,
-   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-   "after": "/* Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS); */",
-   "verdict": "harness-gap",
-   "reason": "A5000 never moves CICS-MSG to TERM-LINES(1), so the screen is blank. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "80ed6bdf64",
-   "op": "CON",
-   "line": 730,
-   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-   "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(2, 80), CS);",
-   "verdict": "harness-gap",
-   "reason": "A5000 writes its error line to TERM-LINES(2). A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "125c84b290",
-   "op": "CON",
-   "line": 732,
-   "before": "perform(15, 16);",
-   "after": "perform(16, 16);",
-   "verdict": "harness-gap",
-   "reason": "A5000's PERFORM starts at Z1000-EXIT, so no SEND or RETURN runs. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "1ffc4b7eaf",
-   "op": "DEL",
-   "line": 732,
-   "before": "perform(15, 16);",
-   "after": "/* perform(15, 16); */",
-   "verdict": "harness-gap",
-   "reason": "A5000 no longer PERFORMs Z1000 and goes on to display the converse's response as a success. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
   },
   {
    "id": "546c85f338",

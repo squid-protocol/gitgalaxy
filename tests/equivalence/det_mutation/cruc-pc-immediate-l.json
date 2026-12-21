@@ -5,8 +5,8 @@
  "case": "cruc-pc-immediate-l",
  "entry": {
   "program": "PCIMML",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "ca792190390b28faa42cc18f78c5b899849556c4+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 164,
@@ -14,9 +14,9 @@
   "chosen": 164,
   "coverage": "proven on 19 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 72,
+   "killed": 74,
    "timeout": 0,
-   "survived": 87,
+   "survived": 85,
    "stillborn": 5,
    "error": 0,
    "pending": 0
@@ -31,6 +31,7 @@
    "0a470ab87b",
    "1070fded8e",
    "1137375ad7",
+   "1412604331",
    "1a79c912e5",
    "1b035b6cae",
    "1c0e3563d4",
@@ -85,6 +86,7 @@
    "bb6b5f5e9f",
    "bd223f5b23",
    "bfcd2e026e",
+   "c9c21852e2",
    "cd0ef32b05",
    "ce028725d2",
    "d0f499ea07",
@@ -632,22 +634,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "c9c21852e2",
-    "op": "DEL",
-    "file": "service/PcimmlService.java",
-    "line": 197,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "1412604331",
-    "op": "DEL",
-    "file": "service/PcimmlService.java",
-    "line": 198,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "0fc168be22",
     "op": "CON",
     "file": "service/PcimmlService.java",
@@ -803,12 +789,12 @@
   "inputs": {
    "port": "063e20ccca740464bf23672fc5500f9c728917dd1d0f5fe2edf0823fa4540aa2",
    "runtime": "51f39416721b48d814c12c4645e09d4e1f898794571e811a629d1c34d1bc2a9d",
-   "generator": "64c0a2ef9526635dc68ae8ccf188dd85028a95252e256a405065b40ab8886729",
+   "generator": "a57ba232d3493fc13b5773fb6db9de5b7a073e983079b9648b15232b81d2dd00",
    "case": "7b5031f7b969637a31f32f406d5f18485058bddfb7fb4a3cd13519944780a201",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "33523f25d3f2e554cba2a29a34d2ac8b53ab1566212623ead644cee189e9ef2b",
+   "harness": "ac0dd5aa979b30c71be381759af7fbefc999d334c2d6840e3bec8880598e3dcb",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "1b4befcd1e2995075ba4185a60d9854e13f17d0e5b606d576cb145492473e74a"
+   "survivors": "28a77f0adbf5808c1c15685d19762979d7c0876e98048fd1baa36c516758992e"
   },
   "components": {
    "generator": {
@@ -848,10 +834,12 @@
   },
   "every": "0175318836 0184becd8f 022a0c60cd 02921010a3 0297802139 03cbeb8466 0422940f12 0470fcba7b 0519c5d303 072de13487 09c7492aaf 0a470ab87b 0bcea7480f 0d384b7021 0fc168be22 1070fded8e 1137375ad7 1412604331 14e75206a1 1a3cad458c 1a79c912e5 1aa1710a5b 1af526f89c 1b035b6cae 1b4f702baf 1b8efc64e7 1c0e3563d4 1c78514062 1c7b4f9c40 1ecdde8559 2022a0ae26 20e3596201 2397ea5b09 24207b9d80 24432e7c50 251bc68075 2a9c721d9d 2bd17a7602 2c9e23da9b 2cb62565ec 2d35fb47c1 311a097183 33c1b3939b 35aab615c1 36c6d17b59 3c830f1e77 3ca904ee0b 3ec39b2961 425c28a39b 435892fa38 440f58a512 443b646b51 44cdb6c1d2 44e74f87d4 451db5f032 48b295c1e2 4934ebcdfc 494d7ec675 4bcef40590 4bd1437952 4d10a8e54f 529b31406d 54864509e3 551c2d62cb 55215c0929 5668345cfe 5c71d03a70 5d06059c6d 5e09a94d3a 5fcdec9f85 61920f7f99 646a362c6f 66ea2e06d6 674c2c6b34 6b122e41d5 6bb8bde951 6cf27819fb 6d7522a1d1 70e0c615ec 718fb98c57 74eabaa675 7808800a55 7d22b9d4f9 7fdecf480f 8036a04f68 8306f8477d 83656f9a72 86dfc2609e 8830195830 89d279c01d 8b1b949ea7 8ba17132d9 90170abb0f 90ece66a04 91f6293a57 9aaf0d186b 9d87e54902 9ecb819718 a1e54f046c a3cdb094f2 a596687858 a5d6429fdf a7461275f2 a88b46b7c8 a9bdd6a263 aa4762f6ae aa64c9ab89 aa7dd07461 ae2290b08c ae6879ddc4 aeb5a2bd2d afae92f3ef b041de5680 b0596a820d b14107a7fd b181b1deeb b21510090c b28318db92 b3cae6522f b3eeceeca9 b4eb9420c2 b5495312fc b6e8d3eb90 bab95b5c6d bb6b5f5e9f bbd91f7982 bc3e3e636f bd223f5b23 bfcd2e026e c1da03916a c5c625b7b1 c8d4164474 c9c21852e2 cd0ef32b05 cdf971a1c9 ce028725d2 ce2e8d47a4 cf4e259926 d0f499ea07 d13a94f5af d460437257 d6b7e6bd49 d6c4e17c43 d7e33bf1f4 db25f8f7a7 dc94dc22a7 dd83047b8a de0420ebe3 df675d2dfa e05624cce8 e88f684eb2 e8fed1bb5e e921581507 ecdcf95fda ed1c638c63 ef2e3c4be1 f104995348 f39119376b f523ad7ad2 f8931e1c6f fba8e07c08 fc904a4caa fd955c5fda ffe7dce062",
   "refreshed": {
-   "from": "2026-12-16",
-   "survivors_rerun": 0,
-   "fresh": 3,
-   "stale": []
+   "from": "2026-12-21",
+   "survivors_rerun": 85,
+   "fresh": 0,
+   "stale": [
+    "survivors"
+   ]
   }
  }
 }

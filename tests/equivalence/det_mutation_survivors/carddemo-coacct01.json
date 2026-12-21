@@ -899,20 +899,6 @@
    ]
   },
   {
-   "id": "cc9e3c711e",
-   "op": "CON",
-   "line": 876,
-   "before": "int to = condition(DetCics.condition(planned5[0]));",
-   "after": "int to = condition(DetCics.condition(planned5[1]));",
-   "verdict": "harness-gap",
-   "reason": "the changed value (RESP2 for RESP in condition(DetCics.condition(planned5[0]))) is used only when the SYNCPOINT is faulted; a faulted SYNCPOINT with no RESP makes the COBOL stub continue while the port abends, so the unmutated port already differs and no input can judge the mutant (the oracle discrepancy recorded in #11364)",
-   "tried": [
-    "found-then-get-fails",
-    "found-then-notfound-with-ids",
-    "short-request-reply-put-fails"
-   ]
-  },
-  {
    "id": "ecd623aa79",
    "op": "ROR",
    "line": 877,

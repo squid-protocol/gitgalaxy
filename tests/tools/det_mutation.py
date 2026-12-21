@@ -139,6 +139,9 @@ VERDICTS = {
     "case-gap": "an input the case lacks would kill it (open: strengthen the case)",
 }
 ACCOUNTED = ("equivalent", "unreachable", UNDEFINED)
+# The verdicts that are triaged but NOT accounted: open work by their own text. Derived from VERDICTS so a new
+# verdict joins one list or the other and neither can drift from the schema.
+GAPS = tuple(v for v in VERDICTS if v not in ACCOUNTED)
 # The mutants an owner ruling names `undefined-by-ibm` although no kill can be recorded: on the only input that shows
 # them the unmutated port already differs from the COBOL run, so the attack answers `port-differs`. By (case, id): each
 # needs its own ruling (mainframe-evidence-policy.md section 7).
@@ -531,6 +534,28 @@ def refuted(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
     return sorted(i for i, e in stated(case, survivors).items() if i in killed and e.get("verdict") in ACCOUNTED)
 
 
+def orphaned(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str, Any]]] | None = None
+             ) -> list[str]:  # fmt: skip
+    """The `harness-gap` / `case-gap` entries of `case` that no run still measures: their mutant is neither a live
+    survivor of the entry nor one it killed (owner ruling 2026-12-21, #11662).
+
+    A ledger is a superset of the entry's survivors and nothing drops an entry when its mutant leaves the sample, so
+    `account` -- which walks the entry's `survived` -- never reads these. That let a case reach L5 holding a named,
+    open gap whose weakness nothing had re-checked: the port moved, the mutation site changed id, and the gap went
+    quiet instead of being closed. Each one is resolved by deleting the entry (the gap really is closed) or by
+    re-triaging it against today's port; until then the case is not L5.
+
+    A gap entry whose mutant the entry *killed* is not orphaned: the kill is the evidence that the gap closed. Its
+    entry is stale bookkeeping to delete (see `refuted`'s note), and `tests/tools/l5_gap_report.py` lists those."""
+    live = {s["id"] for s in entry.get("survived", [])}
+    killed = set(entry.get("killed", []))
+    return sorted(
+        i
+        for i, e in stated(case, survivors).items()
+        if e.get("verdict") in GAPS and i not in live and i not in killed
+    )
+
+
 def account(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str, Any]]] | None = None
             ) -> tuple[list[str], list[str]]:  # fmt: skip
     """(accounted, unaccounted) survivor ids of the entry: a survivor is accounted for by a stated `equivalent` /
@@ -555,14 +580,15 @@ def summary(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
     st = stated(case, survivors)
     und = [f"{i} ({st[i]['undefined']['item']}: {st[i]['undefined']['input']})" for i in ok
            if st[i]["verdict"] == UNDEFINED and isinstance(st[i].get("undefined"), dict)]  # fmt: skip
+    orph = orphaned(case, entry, survivors)
     return {"case": case, "program": entry.get("program"), "score": round(caught / judged, 4) if judged else None,
             "killed": caught, "survived": survived, "stillborn": c.get("stillborn", 0), "error": c.get("error", 0),
             "pending": c.get("pending", 0), "accounted": len(ok), "unaccounted": len(open_),
             "chosen": entry.get("chosen"), "mutants": entry.get("mutants"), "seed": entry.get("seed"),
-            "refuted": refuted(case, entry, survivors),
+            "refuted": refuted(case, entry, survivors), "orphaned_gaps": orph,
             **({"undefined_by_ibm": und} if und else {}),
             "l5": bool(judged) and not open_ and not c.get("pending") and not c.get("error")
-                  and not refuted(case, entry, survivors)}  # fmt: skip
+                  and not refuted(case, entry, survivors) and not orph}  # fmt: skip
 
 
 def measured(case: str, program: str | None = None) -> dict[str, Any] | None:
@@ -588,8 +614,8 @@ def status(case: str, program: str | None = None) -> dict[str, Any] | None:
     """The evidence report's L5 hook (#4603): the case's det-port mutation result while its ledger entry is fresh
     (the case, corpus and survivors list unchanged and the port not found moved; #5862), else None (missing, stale, or for another program). Keys: score (caught / judged, 0-1), killed (killed +
     timeout), survived, stillborn, accounted / unaccounted (survivors with / without a reviewed verdict), chosen /
-    mutants / seed (the sample), refuted (stated mutants the run killed), and l5: every survivor accounted for, no
-    error, no refuted claim."""
+    mutants / seed (the sample), refuted (stated mutants the run killed), orphaned_gaps (gap entries no run still
+    measures, #11662), and l5: every survivor accounted for, no error, no refuted claim, no orphaned gap."""
     s = measured(case, program)
     return s if s and s["current"] else None
 
@@ -602,7 +628,9 @@ def describe(s: dict[str, Any] | None) -> str:
     score = f"{100 * s['score']:.0f}%" if s["score"] is not None else "n/a"
     acc = (f"every survivor accounted for ({s['accounted']})" if s["l5"]
            else f"{s['unaccounted']} of {s['survived']} survivors unaccounted"
-           + (f", {len(s['refuted'])} stated claims refuted" if s["refuted"] else ""))  # fmt: skip
+           + (f", {len(s['refuted'])} stated claims refuted" if s["refuted"] else "")
+           + (f", {len(s['orphaned_gaps'])} gap entries no run still measures (#11662: delete or re-triage them)"
+              if s.get("orphaned_gaps") else ""))  # fmt: skip
     if s.get("undefined_by_ibm"):
         acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15; not killed, "
                 f"not equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
@@ -1312,9 +1340,18 @@ def l5_lost(case: str, entry: dict[str, Any] | None, survivors: list[dict[str, A
     if not summary(case, old_entry, {case: old_survivors})["l5"] or summary(case, entry, {case: survivors})["l5"]:
         return []
     _, open_ = account(case, entry, {case: survivors})
-    return [f"{case}: was L5 and this change leaves {len(open_)} survivor(s) unaccounted, e.g. {', '.join(open_[:3])}: "
-            f"python tests/tools/survivor_attack.py auto-state {case} --work DIR, then `try` / `state` the rest "
-            "(a re-keyed survivor's old verdict is shown by `survivor_attack.py packet`)"]  # fmt: skip
+    out = []
+    if open_:
+        out.append(f"{case}: was L5 and this change leaves {len(open_)} survivor(s) unaccounted, e.g. "
+                   f"{', '.join(open_[:3])}: python tests/tools/survivor_attack.py auto-state {case} --work DIR, "
+                   "then `try` / `state` the rest (a re-keyed survivor's old verdict is shown by "
+                   "`survivor_attack.py packet`)")  # fmt: skip
+    orph = orphaned(case, entry, {case: survivors})
+    if orph:
+        out.append(f"{case}: was L5 and this change leaves {len(orph)} `harness-gap` / `case-gap` entr(y/ies) no run "
+                   f"still measures, e.g. {', '.join(orph[:3])} (#11662): delete each one whose gap really is closed, "
+                   f"or re-triage it against today's port (tests/tools/l5_gap_report.py --ids {case})")  # fmt: skip
+    return out
 
 
 def changed_ledgers(ref: str) -> set[str]:

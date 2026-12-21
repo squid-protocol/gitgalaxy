@@ -332,6 +332,7 @@ construct_correspondence.md	tests/tools/test_progress_report.py
 core/README.md	gitgalaxy
 correspondence.md	tests/tools/construct_map.py
 coverage.md	tests/tools/cobol_coverage.py,tests/tools/graph_shape_coverage.py,tests/tools/test_graph_shape_coverage.py
+csd.md	tests/tools/test_language_sheets.py
 d.md	tests/cobol_mainframe,tests/core_engine
 definition_of_done.md	tests/cobol_mainframe,tests/tools/progress_report.py,tests/tools/readiness_report.py,tests/tools/support_matrix.py
 det_port_design.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
@@ -643,6 +644,7 @@ how_to_add_a_language.md	tests/core_engine,tests/signal_contract_audit.py,tests/
 indented4.md	tests/core_engine
 intro.md	tests/core_engine
 issue.md	tests/tools/test_context_pack.py
+jcl.md	tests/tools/test_language_sheets.py
 jcl_oracle_mvs38j.md	tests/tools/capability_ledger.py
 journey.json	tests/tools/estate_journey.py,tests/tools/progress_report.py
 language_status/register/probe_a.md	tests/tools/test_pr_runner_cost.py

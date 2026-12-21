@@ -66,7 +66,10 @@ The oracle is the same as for L2+ (GnuCOBOL plus the stubs and models, Db2 for L
 recorded by `tests/tools/s2_job_proofs.py` (`tests/fixtures/s2_job_proofs.json`, intersecting the jobs job cases prove with
 each estate's JCL census). S2 is per job (#10496): a case proves a job when every step of that job, and every step
 before it, ran equal (a step IBM itself bypasses counts as IBM's outcome); a later job's refusal in the same case does
-not take it away, and a job with an unequal step in any case is not proven. A written job case alone counts nothing, and a level with no measure yet (S3, S4) reads
+not take it away, and a job with an unequal step in any case is not proven. S3 is recorded by
+`tests/tools/s3_job_proofs.py` (`tests/fixtures/s3_job_proofs.json`): an S2 job whose every step ran equal inside its
+generated Spring Batch job. A step the harness stubbed, or one that ran on an assumption, earns nothing; the harness
+reading the JCL to wire a job case is not S3. A written job case alone counts nothing, and a level with no measure yet (S4) reads
 "not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
 
 **Decided (owner 2026-12-07, #10208):** the S levels are **cumulative** like L0-L5: a job is at S2 only if it is also

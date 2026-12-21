@@ -71,6 +71,19 @@ An `action_required` from an app that never validates a pull request (`pr_check.
 is neutral: Azure posts "Skipped due to merge conflicts" on a conflicting PR and never replaces it, so after the conflict
 was fixed it held #7673's `ci-gate` red with every other check green. A conflict is read from `mergeable_state` instead.
 
+- **GitHub's refusal outranks the shepherd's own reading (#11619, #11606).** The shepherd reads one verdict per check
+  name (the newest run that says something), so a head that ran a workflow twice reads green as soon as either copy
+  passes. Branch protection does not: the earlier red run stays on the commit and its required check stays unsatisfied,
+  so auto-merge never fires. Both PRs above sat that way for a day -- `shepherd:merge` on, auto-merge on, no status
+  label, nothing failing by the shepherd's reckoning and nothing merging. A pass now treats that disagreement as a
+  fact about the head: when a labelled, non-draft PR has auto-merge on, every check the shepherd reads is finished and
+  green, every required check has reported, and GitHub has still called it `blocked` for 30 minutes
+  (`STUCK_GRACE`), the shepherd reruns the runs its own reading hid (`pr_check.superseded_failures`) and, when there is
+  nothing left to rerun, posts the digest and sets `shepherd:needs-fix` instead of leaving the PR looking healthy. The
+  two copies arise from the drop-to-draft cycle: dropping a new head to draft cancels the head's runs, the shepherd
+  reruns them, and `ready_for_review` then starts a fresh copy of the whole set, which also doubles the load that made
+  one copy flake (#11670).
+
 Every check that can hold a PR is listed in `tests/tools/gate_controls.py` with the test that proves it can fail (#7155).
 `python tests/tools/gate_controls.py` prints the ones with no proof yet; that count may only go down. The list covers every workflow, not only PR ones: main, nightly and release checks carry a `trigger`, a gate that is one job of a workflow names it (`job`), and a workflow that holds nothing is in `NOT_GATES` with the reason.
 

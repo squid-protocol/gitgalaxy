@@ -1356,3 +1356,25 @@ def test_a_port_not_proven_on_the_sibling_fails_the_case_only(monkeypatch, tmp_p
     monkeypatch.setattr(mu, "run", unproven)
     assert dm.refresh([CASE], tmp_path) == 1
     assert "not proven" in capsys.readouterr().out and CASE not in written
+
+
+def test_rejudge_runs_only_the_matching_survivors(monkeypatch, tmp_path):
+    written, calls = refresh_env(monkeypatch, tmp_path, True, FP, ("survived", "killed"))
+    assert dm.rejudge([CASE], r"^f\(\);", tmp_path) == 1  # S2's stated `equivalent` claim is refuted
+    only = json.loads((calls[0][1] / "mutation.json").read_text(encoding="utf-8"))
+    assert [r["id"] for r in only["results"]] == [S2["id"]]
+    e = written[CASE]
+    assert e["survived"] == [S1] and S2["id"] in e["killed"] and e["refreshed"]["survivors_rerun"] == 1
+
+
+def test_rejudge_writes_nothing_without_a_kill_or_a_match(monkeypatch, tmp_path):
+    written, calls = refresh_env(monkeypatch, tmp_path, True, FP, ("survived", "survived"))
+    assert dm.rejudge([CASE], r"f\(\)", tmp_path) == 0 and written == {} and len(calls) == 1
+    assert dm.rejudge([CASE], "nothing", tmp_path) == 0 and len(calls) == 1
+
+
+@pytest.mark.parametrize("ported, fresh", [(False, FP), (True, {**FP, "case": "a2"})])
+def test_rejudge_refuses_a_moved_port_or_a_stale_entry(monkeypatch, tmp_path, ported, fresh):
+    written, calls = refresh_env(monkeypatch, tmp_path, ported, fresh, ("killed", "killed"))
+    assert dm.rejudge([CASE], r"f\(\)", tmp_path) == 1
+    assert written == {} and calls == []

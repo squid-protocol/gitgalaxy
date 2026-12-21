@@ -88,6 +88,8 @@ case re-judges its survivors. Match the ledger's sample: `--sample 0` (every mut
 is every in-scope mutant), no flag for one cut at the default 150. The wrong choice rewrites the ledger at another sample
 (#11141, #11162, #11182). A stated verdict the new input kills makes `check` fail: remove that entry, the claim was wrong.
 
+- A new kill in the harness (not the case) never re-judges old survivors: `refresh` only renews the `harness` fingerprint.
+  Run `det_mutation.py rejudge CASE ... --match REGEX --work DIR`, matching the lines the new check sees (#11612).
 - Hand-pruning a `det_mutation_survivors` file stales the ledger: run `det_mutation.py refresh CASE --work <run dir>` after (#8043).
 - An empty `commarea_hex` is refused by the harness (EIBCALEN 0 = no COMMAREA), and one refused input makes `survivor_attack.py try` report every mutant refused: read `baseline.log` in the attacks dir; delete `attempts.json` between `try` runs if batches should not merge (#8389).
 - `survivor_attack.py facts` re-settles only what main already states: check the ledger before counting it as yield (#8047).

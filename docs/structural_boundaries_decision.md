@@ -54,6 +54,9 @@ every part gets an oracle by inheritance. Do #8009's rename together with B, sin
 Whichever is ruled, the next PR is: the oracle (or the retirement), the cell on the chart, and the contract moved from
 `declared` to `stated` (or removed).
 
+`tests/tools/test_structural_families_validity_11122.py` records this family as awaiting this ruling (no cell, brief
+present), so the gap is a decision; it fails once the family is scored, prompting the entry's removal.
+
 ## Sibling gaps carried from #11122
 `class_start` and `func_start` now have a cell for every top-volume language
 (`tests/tools/test_family_declaration_coverage_11125.py` pins it); both contracts are `stated`. This decision is the one

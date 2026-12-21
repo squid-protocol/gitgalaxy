@@ -3895,8 +3895,8 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
             csd_java += f"            task.withTdQueueAttributes({flat});\n"
     extras = [x["program"].upper() for x in case.get("programs", [])]
     callees = [  # the case's other programs (a LINK's target), each through its service (#4449: java-facade: its handleLink)
-        callee_run(p, _svc_var(p), next(src.rglob(f"{ej._service_class(p)}.java")).read_text(encoding="utf-8"), pkg)
-        for p in extras
+        callee_run(p, _svc_var(p), "".join(f.read_text(encoding="utf-8") for f in svc), pkg)
+        for p, svc in ((p, sorted(src.rglob(f"{ej._service_class(p)}.java"))[:1]) for p in extras)
     ]
     runs = "".join(line for line, _ in callees)
     leaks = ["profLeak"] if prof_after else []

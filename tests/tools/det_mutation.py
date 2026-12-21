@@ -11,7 +11,7 @@ mode and seeded sample -- and each mutant the proof does not kill either killed 
     python tests/tools/det_mutation.py refresh [CASE ...] --work DIR     # an input moved: same port? carry the verdicts
         [--run-moved [--budget-min N]]                                   # ... and `run` the ports that moved (#5862)
         [--receipts]                                                     # ... fingerprint-only moves: a receipt (#8033)
-    python tests/tools/det_mutation.py rejudge CASE ... --match REGEX --work DIR   # a new harness kill: re-run matches
+    python tests/tools/det_mutation.py rejudge CASE ... --match REGEX --work DIR [--drop-refuted]  # a new harness kill
     python tests/tools/det_mutation.py receipts [FILE ...]               # merge shards' receipts files, prune (#8033)
     python tests/tools/det_mutation.py sibling CASE SIBLING --work DIR   # re-judge CASE's survivors on a sibling case
     python tests/tools/det_mutation.py check                             # the ledgers' form and the claims

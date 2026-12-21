@@ -1,5 +1,5 @@
 {
- "commit": "86a43916d",
+ "commit": "4d1e5727f",
  "components": {
   "capabilities": {
    "groups": [
@@ -821,7 +821,7 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 5129,
+     "equivalent": 5126,
      "l5": 21,
      "measured": 42,
      "mutants": 74183,
@@ -831,14 +831,14 @@
      "sampled": 14245,
      "sampled_pct": 19.2,
      "survived": 5992,
-     "unreachable": 545
+     "unreachable": 542
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3282,
      "closed": 7,
      "closed_caught": 598,
      "closed_survived": 471,
-     "equivalent": 1195,
+     "equivalent": 1189,
      "l5": 7,
      "measured": 10,
      "mutants": 4605,
@@ -855,7 +855,7 @@
      "closed": 12,
      "closed_caught": 2658,
      "closed_survived": 3759,
-     "equivalent": 3340,
+     "equivalent": 3316,
      "l5": 12,
      "measured": 23,
      "mutants": 46386,
@@ -923,7 +923,7 @@
      "closed": 4,
      "closed_caught": 1143,
      "closed_survived": 1031,
-     "equivalent": 885,
+     "equivalent": 880,
      "l5": 4,
      "measured": 4,
      "mutants": 2252,
@@ -933,7 +933,7 @@
      "sampled": 2252,
      "sampled_pct": 100.0,
      "survived": 1031,
-     "unreachable": 325
+     "unreachable": 324
     }
    },
    "test_estates": {
@@ -942,7 +942,7 @@
      "closed": 14,
      "closed_caught": 1352,
      "closed_survived": 1489,
-     "equivalent": 9811,
+     "equivalent": 9796,
      "l5": 14,
      "measured": 69,
      "mutants": 32967,
@@ -960,7 +960,7 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 12591,
+    "equivalent": 12553,
     "l5": 44,
     "measured": 92,
     "mutants": 137365,
@@ -970,7 +970,7 @@
     "sampled": 39244,
     "sampled_pct": 28.6,
     "survived": 19864,
-    "unreachable": 1810
+    "unreachable": 1806
    }
   },
   "mutation": {
@@ -1286,8 +1286,375 @@
   "planned": 17
  },
  "issues": {
-  "measured": false,
-  "note": "not measured: no issues cache and no GITHUB_TOKEN"
+  "as_of": "2026-12-21T22:29:52Z",
+  "core": {
+   "closed": 294,
+   "open": 23,
+   "total": 317
+  },
+  "core_last_window": {
+   "closed": 13,
+   "net_closed": -11,
+   "opened": 24
+  },
+  "core_milestone": {
+   "closed": 51,
+   "number": 28,
+   "open": 5,
+   "total": 56
+  },
+  "epics": {
+   "4890": "open",
+   "4891": "open",
+   "4892": "open",
+   "4893": "open",
+   "4894": "open"
+  },
+  "eta": "not converging",
+  "frontier": {
+   "closed": 169,
+   "found_last_window": 12,
+   "open": 79,
+   "total": 248
+  },
+  "frontier_milestone": {
+   "closed": 16,
+   "number": 30,
+   "open": 23,
+   "total": 39
+  },
+  "infra": {
+   "closed": 582,
+   "open": 42,
+   "total": 624
+  },
+  "measured": true,
+  "milestones": [
+   {
+    "closed": 13,
+    "number": 1,
+    "open": 0,
+    "title": "v2.3.1 \u00b7 Respawn \ud83e\ude79 \u2014 Data Integrity & Security Hotfix",
+    "total": 13
+   },
+   {
+    "closed": 26,
+    "number": 2,
+    "open": 0,
+    "title": "v2.4.0 \u00b7 Multiplayer Mode \ud83c\udfae \u2014 Native on the Big Four VCS Platforms",
+    "total": 26
+   },
+   {
+    "closed": 68,
+    "number": 4,
+    "open": 0,
+    "title": "v2.5.0 \u00b7 Precision Strike \u2694\ufe0f \u2014 AppSec & Keyword Co-occurrence",
+    "total": 68
+   },
+   {
+    "closed": 12,
+    "number": 5,
+    "open": 10,
+    "title": "The Aerospace Expansion",
+    "total": 22
+   },
+   {
+    "closed": 41,
+    "number": 6,
+    "open": 0,
+    "title": "Side Quests \ud83d\uddfa\ufe0f",
+    "total": 41
+   },
+   {
+    "closed": 170,
+    "number": 7,
+    "open": 0,
+    "title": "v2.4.6 \u00b7 Training Montage \ud83c\udfcb\ufe0f \u2014 The Extraction Gauntlets",
+    "total": 170
+   },
+   {
+    "closed": 260,
+    "number": 8,
+    "open": 0,
+    "title": "v2.4.9 \u00b7 Hitbox Accuracy \ud83c\udfaf \u2014 Measured Against Tree-sitter & ctags",
+    "total": 260
+   },
+   {
+    "closed": 3,
+    "number": 10,
+    "open": 0,
+    "title": "Enter the Mainframe \ud83d\udda5\ufe0f \u2014 COBOL, JCL, CICS & Family",
+    "total": 3
+   },
+   {
+    "closed": 206,
+    "number": 11,
+    "open": 0,
+    "title": "Language Select \ud83d\udde3\ufe0f \u2014 The Keyword Rosetta",
+    "total": 206
+   },
+   {
+    "closed": 87,
+    "number": 12,
+    "open": 4,
+    "title": "Yes, but can it go faster...?",
+    "total": 91
+   },
+   {
+    "closed": 13,
+    "number": 13,
+    "open": 0,
+    "title": "Scorekeeper \ud83d\udccb \u2014 CICS vs Hand-Scored Ground Truth",
+    "total": 13
+   },
+   {
+    "closed": 120,
+    "number": 14,
+    "open": 19,
+    "title": "Compiler call-graph comparison",
+    "total": 139
+   },
+   {
+    "closed": 62,
+    "number": 15,
+    "open": 0,
+    "title": "World Tour \ud83c\udf0d \u2014 GitGalaxy Tours the Globe",
+    "total": 62
+   },
+   {
+    "closed": 0,
+    "number": 17,
+    "open": 3,
+    "title": "Achievement Unlocked: Source Code Optional \ud83c\udfc6",
+    "total": 3
+   },
+   {
+    "closed": 36,
+    "number": 18,
+    "open": 0,
+    "title": "Run Verified \u2705 \u2014 Pics or It Didn't Port",
+    "total": 36
+   },
+   {
+    "closed": 18,
+    "number": 19,
+    "open": 0,
+    "title": "New Challenger Approaches \ud83e\udd4a \u2014 Fresh Estates",
+    "total": 18
+   },
+   {
+    "closed": 7,
+    "number": 20,
+    "open": 0,
+    "title": "Nightmare Mode \ud83d\udc80 \u2014 The Crucibles",
+    "total": 7
+   },
+   {
+    "closed": 3,
+    "number": 21,
+    "open": 0,
+    "title": "Worms Armageddon \ud83e\udeb1 \u2014 The GlassWorm Hunter",
+    "total": 3
+   },
+   {
+    "closed": 65,
+    "number": 22,
+    "open": 4,
+    "title": "Does It Actually Crit? \ud83c\udfb2 \u2014 Metrics That Earn Their Place",
+    "total": 69
+   },
+   {
+    "closed": 22,
+    "number": 23,
+    "open": 0,
+    "title": "Tech Tree \ud83c\udf33 \u2014 Named System Facts",
+    "total": 22
+   },
+   {
+    "closed": 3,
+    "number": 24,
+    "open": 0,
+    "title": "Class Change \ud83d\udd04 \u2014 COBOL Becomes Java",
+    "total": 3
+   },
+   {
+    "closed": 8,
+    "number": 25,
+    "open": 0,
+    "title": "No-Items Run \ud83c\udf92 \u2014 Zero Dependencies",
+    "total": 8
+   },
+   {
+    "closed": 30,
+    "number": 26,
+    "open": 0,
+    "title": "Quality of Life Update \ud83d\udee0\ufe0f \u2014 Config, CI & Dev Tooling",
+    "total": 30
+   },
+   {
+    "closed": 25,
+    "number": 27,
+    "open": 1,
+    "title": "Save Integrity \ud83d\udcbe \u2014 Same Code, Same Answer",
+    "total": 26
+   },
+   {
+    "closed": 149,
+    "number": 28,
+    "open": 5,
+    "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
+    "total": 154
+   },
+   {
+    "closed": 1,
+    "number": 29,
+    "open": 0,
+    "title": "Open World \ud83d\uddfa\ufe0f \u2014 leaving the starter zone",
+    "total": 1
+   },
+   {
+    "closed": 16,
+    "number": 30,
+    "open": 23,
+    "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
+    "total": 39
+   },
+   {
+    "closed": 51,
+    "number": 31,
+    "open": 1,
+    "title": "DOOM Port Speedrun",
+    "total": 52
+   },
+   {
+    "closed": 21,
+    "number": 32,
+    "open": 0,
+    "title": "Trust But Verify \ud83d\udee1\ufe0f \u2014 Security Claims vs Evidence",
+    "total": 21
+   },
+   {
+    "closed": 9,
+    "number": 33,
+    "open": 9,
+    "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
+    "total": 18
+   },
+   {
+    "closed": 35,
+    "number": 34,
+    "open": 0,
+    "title": "Blind Playthrough 1 \ud83d\ude48 \u2014 example-health-apis",
+    "total": 35
+   },
+   {
+    "closed": 22,
+    "number": 35,
+    "open": 0,
+    "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
+    "total": 22
+   },
+   {
+    "closed": 99,
+    "number": 36,
+    "open": 3,
+    "title": "Pit Crew \ud83d\udd27 \u2014 CI, Shepherd & the Churn Factory",
+    "total": 102
+   },
+   {
+    "closed": 24,
+    "number": 37,
+    "open": 1,
+    "title": "Friendly Fire \ud83c\udfaf \u2014 Signal Misfires",
+    "total": 25
+   },
+   {
+    "closed": 19,
+    "number": 38,
+    "open": 12,
+    "title": "Charisma +10 \ud83d\udcac \u2014 Public Face & Product Presentation",
+    "total": 31
+   },
+   {
+    "closed": 2,
+    "number": 39,
+    "open": 3,
+    "title": "CICS Security - Full CICS Cross-Program SAST",
+    "total": 5
+   },
+   {
+    "closed": 284,
+    "number": 40,
+    "open": 15,
+    "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
+    "total": 299
+   },
+   {
+    "closed": 17,
+    "number": 42,
+    "open": 0,
+    "title": "Night Shift \ud83c\udf19 \u2014 CardDemo's nightly in the translation proofs",
+    "total": 17
+   },
+   {
+    "closed": 152,
+    "number": 44,
+    "open": 17,
+    "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
+    "total": 169
+   },
+   {
+    "closed": 79,
+    "number": 45,
+    "open": 1,
+    "title": "Translator \ud83d\udd04 \u2014 COBOL \u2192 Java Code",
+    "total": 80
+   },
+   {
+    "closed": 182,
+    "number": 46,
+    "open": 13,
+    "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
+    "total": 195
+   },
+   {
+    "closed": 16,
+    "number": 47,
+    "open": 11,
+    "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
+    "total": 27
+   },
+   {
+    "closed": 1,
+    "number": 48,
+    "open": 5,
+    "title": "Cross-Language BLAST Architectural Hardening",
+    "total": 6
+   },
+   {
+    "closed": 0,
+    "number": 49,
+    "open": 9,
+    "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
+    "total": 9
+   }
+  ],
+  "sweep": {
+   "closed": 133,
+   "open": 12,
+   "total": 145
+  },
+  "title_counts": {
+   "cics": {
+    "closed": 152,
+    "total": 162
+   },
+   "cobol": {
+    "closed": 164,
+    "total": 171
+   }
+  },
+  "window_days": 7
  },
  "ladder": {
   "below_l4": [

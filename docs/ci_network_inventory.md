@@ -22,10 +22,10 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | grammar | 10 | 0 | 0 | 0 | 0 |
 | artifact-upload | 0 | 15 | 0 | 27 | 0 |
 | artifact-download | 0 | 11 | 0 | 9 | 0 |
-| cache | 0 | 60 | 0 | 93 | 0 |
+| cache | 0 | 62 | 0 | 93 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 85 | 0 |
 | tool-entry | 0 | 0 | 59 | 0 | 0 |
-| **total** | 140 | 86 | 59 | 214 | 20 |
+| **total** | 140 | 88 | 59 | 214 | 20 |
 
 ## Bare steps (the shrink-only backlog)
 

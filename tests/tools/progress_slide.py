@@ -505,7 +505,9 @@ def render(prog: dict[str, Any]) -> str:
             "levels": lv_sum,
             "measured": measured_lv,
             "classes": cls_sum if has_op else None,
-            "unprovable": {f"{i}:{k}": v for i, sr in enumerate(sys_rows) for k, v in (sr.get("unprovable") or {}).items()},
+            "unprovable": {
+                f"{i}:{k}": v for i, sr in enumerate(sys_rows) for k, v in (sr.get("unprovable") or {}).items()
+            },
             "assumed": {f"{i}:{k}": v for i, sr in enumerate(sys_rows) for k, v in (sr.get("assumed") or {}).items()},
         }
 
@@ -545,13 +547,16 @@ def render(prog: dict[str, Any]) -> str:
             min_w=22,
         )
         s1_n = sy["levels"].get("S1")
-        s2_n = sy["levels"].get("S2") or 0
+        s3_n = sy["levels"].get("S3")
+        s2_n = (sy["levels"].get("S2") or 0) + (s3_n or 0)  # cumulative: an S3 job is an S2 job too
         of = sy.get("of", sy["jobs"])
         what = "operating" if sy.get("denominator") == "operating" else "jobs"
         parts = []
         if s1_n is not None:
             parts.append(f"S1: {s1_n + s2_n}")
         parts.append(f"S2: {s2_n} / {of} {what}")
+        if s3_n:
+            parts[-1] = f"S2: {s2_n} · S3: {s3_n} / {of} {what}"
         cl = sy.get("classes") or {}
         if sy.get("denominator") == "operating" and cl:
             b_n, u_n = cl.get("build") or 0, cl.get("unclassified") or 0
@@ -848,8 +853,18 @@ def render(prog: dict[str, Any]) -> str:
                     rx=4,
                     title=f"{lv['name']}: {jobs_n} job{'s' * (jobs_n != 1)} at S0 (jobs inventoried; S1–S4 not measured yet)",
                 )
-                s.text(r_x + 12, y + 23, f"S0 · {jobs_n} job{'s' * (jobs_n != 1)}", cls="on-light", size=12.5, weight=700)
-                s.text(r_x + r_w - 12, y + 23, "S1–S4 not measured yet", cls="on-light", size=11.5, weight=600, anchor="end")
+                s.text(
+                    r_x + 12, y + 23, f"S0 · {jobs_n} job{'s' * (jobs_n != 1)}", cls="on-light", size=12.5, weight=700
+                )
+                s.text(
+                    r_x + r_w - 12,
+                    y + 23,
+                    "S1–S4 not measured yet",
+                    cls="on-light",
+                    size=11.5,
+                    weight=600,
+                    anchor="end",
+                )
             else:
                 s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{lv['name']}: no JCL job at the pin")
                 s.text(r_x + 12, y + 23, "No JCL jobs", cls="t3", size=12.5)

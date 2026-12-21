@@ -2762,20 +2762,6 @@
    ]
   },
   {
-   "id": "eda13a8fed",
-   "op": "DEL",
-   "line": 276,
-   "before": "Cobol.swapZosComp5(comp5Before);",
-   "after": "/* Cobol.swapZosComp5(comp5Before); */",
-   "verdict": "equivalent",
-   "reason": "SeqpntService runTask is the top-level entry of the asynccc-seqpnt case: dropping the restore leaves Codec.zosComp5 true after the task ends; the next scenario's entry sets it true itself before running, and no code outside an entry reads a COMP-5 item through Codec (the comparator reverses raw oracle bytes), so no output, event or COMMAREA can differ",
-   "tried": [
-    "send-text-invreq-0002",
-    "terminal-long-account",
-    "web-service-empty-container"
-   ]
-  },
-  {
    "id": "7c639bbe78",
    "op": "DEL",
    "line": 278,

@@ -1410,20 +1410,6 @@
    ]
   },
   {
-   "id": "eef761ada3",
-   "op": "DEL",
-   "line": 326,
-   "before": "Cobol.swapZosComp5(comp5Before);",
-   "after": "/* Cobol.swapZosComp5(comp5Before); */",
-   "verdict": "unreachable",
-   "reason": "The `finally` restore of COMP-5 byte order: same as 3073026cba, every `runTask` entry sets it again and nothing else reads it after the task.",
-   "tried": [
-    "entry-only-one",
-    "link-bytes-eight-tail",
-    "link-bytes-twelve"
-   ]
-  },
-  {
    "id": "eeb3f0cc9c",
    "op": "ROR",
    "line": 331,

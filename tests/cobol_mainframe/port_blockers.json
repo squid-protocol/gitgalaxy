@@ -2256,8 +2256,8 @@
       "programs": [
         "AIXAFSQ"
       ],
-      "issue": 11410,
-      "fixed_by": null,
+      "issue": null,
+      "fixed_by": "#11691",
       "refused_by_name": false,
       "new_class": false,
       "summary": "The det runtime never answered file status 21: a WRITE to a sequential-access KSDS under OPEN OUTPUT with a key not above the last one stored the record (00) or answered 22 (estate-crucible AIXAFSQ). `DetFiles.Indexed.write` now answers 21 and stores nothing; OPEN EXTEND is not modelled (register F1)."

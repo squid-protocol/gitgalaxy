@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1894,24 +1894,6 @@
    "after": "/* caBack.run(); */",
    "verdict": "equivalent",
    "reason": "ABNDPROC never writes DFHCOMMAREA: the write-back stores the bytes it loaded, which the caller already holds (see the fill_ and raw copy-back verdicts)"
-  },
-  {
-   "id": "e93be08ed1",
-   "op": "DEL",
-   "line": 370,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "Cobol runtime swap restoration: TRUNC and NUMPROC flags are default"
-  },
-  {
-   "id": "462c9d7655",
-   "op": "DEL",
-   "line": 371,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Cobol runtime swap restoration: TRUNC and NUMPROC flags are default"
   },
   {
    "id": "73e9db0c81",

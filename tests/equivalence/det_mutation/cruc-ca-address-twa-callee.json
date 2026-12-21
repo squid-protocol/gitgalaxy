@@ -5,8 +5,8 @@
  "case": "cruc-ca-address-twa-callee",
  "entry": {
   "program": "CATWSB",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 227,
@@ -14,15 +14,16 @@
   "chosen": 117,
   "coverage": "proven on 2 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 19,
+   "killed": 20,
    "timeout": 0,
-   "survived": 96,
+   "survived": 95,
    "stillborn": 2,
    "error": 0,
    "pending": 0
   },
   "killed": [
    "085e5b79b3",
+   "11ec627a15",
    "1dd3e6a535",
    "225b35a8fa",
    "2376ee6a96",
@@ -430,14 +431,6 @@
     "line": 223,
     "before": "Cobol.store(f22_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
     "after": "/* Cobol.store(f22_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */"
-   },
-   {
-    "id": "11ec627a15",
-    "op": "DEL",
-    "file": "service/CatwsbService.java",
-    "line": 235,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
    {
     "id": "9688f35cd7",
@@ -864,9 +857,9 @@
   },
   "every": "008a2571aa 02c681e24b 0334ddfa95 0466eeead4 04c5646b35 05191380b1 069c1d647b 06acea9416 07a80cd213 08399ee0e3 085e5b79b3 0952e48515 0cd81caa16 0d9c2fbc1f 0ec85fdaac 0f1f788e7b 114d16d979 11ec627a15 135ef2257d 1383702bbb 1393c8bb4e 146f68aa81 14f1843eee 153f0f67a1 179fb6bb85 18eb6aeb43 19f9d8ad72 1aaa7ad914 1ca32fc0aa 1ca8aa8558 1d87b54095 1dd3e6a535 1f0f133eff 1f12bd1920 2178939920 222508041c 225b35a8fa 2376ee6a96 24498660d9 245e35bc85 25f32f6498 2ad7c3317d 2b5953a6a9 2bbc97f8f3 2c811689c5 2d15961c18 2e35f0fa60 2eb23096a7 2f35ecdbc5 30bdd76b03 30be950720 342538b550 34762833f2 34abcb8f71 35f3678426 37c35461fe 3838fd9726 3bdf13f023 3c52be7b81 3c62216e8d 3e1692bcfb 3e45484396 3f69e44eb0 4245563f5d 4330ee5f81 43e31a86be 44d075eb73 4515be3180 4705fb1390 486e08b136 4887b1625f 49241e3ba9 49cda1ae50 4a9326dc74 4ba700e46e 4c0d30636c 4f64b65806 4f92973549 4fa130dc6c 4fc314dfa8 50274b221c 5251d45ccf 529d815622 5380af7536 541993cc42 544cf6a5de 547a643b74 54efd8a76d 565eb8c0e5 59f6dd1c7e 5ad7beb21b 5d409a1703 5eb9cce24b 6011d41cf3 60d1d12d43 618ac5ecf0 620adb6e0f 620ff34599 625b5af6a7 6455229ce8 66e669188e 67bb91d340 683c904a53 689e213680 6d14b91a12 6eec7742af 6f4285d005 70e7117176 7308611e55 750baf8e67 78949a2072 7984d76221 7a1867ba80 7b13fd9f59 7b7a0a51cf 7bf5426ccb 7c3bdaef77 7d8d94e309 7f2925192a 7f980cb0cf 818a67d12e 81bb7e1891 81fc95c58f 876f2dcd4d 8ce0f4fda1 8e75b4a770 90af198fd3 9171a90365 9282f6cf62 92e8d7ff93 936c90eeb9 9406f9a6c2 9665490ee2 9688f35cd7 990cf5ffc8 9a0682180c 9a280a4bbf 9c4236beb9 9d35ac11d7 9d3e9adebf 9d92d56ea2 9eff39ddbc a1fe6441a1 a541643294 a67f43945a a8349c2896 a869b5be5c a8fa7f04bb a9d6b9f1da ab38b5f2eb adb9360518 ae5cd4ae82 ae60f266c7 b0f4e21cff b13cf3e644 b142b54ead b56d918542 b62b4cf1f1 b95c8c5a1d b9ffc31bbc bbb81132fb bbd35c0253 bbf3e4d4e9 bc7e28e5b4 bd1a2f21ee bd53e6ebe8 be03ffcc0f bef52a1fcb c08d3fc51c c1b00c2e65 c3337c2997 c35738f291 c3a64f9486 c3d1863203 c419391be3 c576d7d959 c811a897ab c9386ae0e2 c940484a54 cc79ebd23d cea919723d d301ca5043 d3ac3f5847 d75c6b3164 d8e8adbc63 d8fd5b82f9 d903054f29 da0305e0d7 da1c11f051 dba0e57888 dce686a988 ddac8eb5a8 dfc769f86e e029b8fd78 e043542fb4 e155eac471 e33e079a0d e4c018c626 e4f86a81c3 e52ca03880 e676d132cb e7b44173a7 e82820e000 e861bb5f07 e894e93cdf e8b1fb5af6 e8f51d3dbe e9249baaf5 e92c0d7181 e9addf2e44 e9edf23ff0 e9fa3bfdf4 eb3698f822 ec8c51ba0d ed607056cf edd0065b1a ee93022ff7 eed6e98aff f0077a0cf1 f2793b7de0 f475677c76 f767bd3014 f8526953e8 f9c9be9cb8 fbbab5d471 fc05aa33b3 fe1504b62d",
   "refreshed": {
-   "from": "2026-12-10",
-   "survivors_rerun": 0,
-   "fresh": 1,
+   "from": "2026-12-19",
+   "survivors_rerun": 1,
+   "fresh": 0,
    "stale": []
   }
  }

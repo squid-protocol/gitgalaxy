@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1424,20 +1424,6 @@
    ]
   },
   {
-   "id": "3073026cba",
-   "op": "DEL",
-   "line": 327,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "unreachable",
-   "reason": "The `finally` restore of TRUNC(BINARY) is seen only by code that runs on the thread after the task. Every `runTask` entry swaps TRUNC, COMP-5 and NUMPROC explicitly, and the case runs one program per scenario, so no later reader sees the leaked mode.",
-   "tried": [
-    "entry-only-one",
-    "link-bytes-eight-tail",
-    "link-bytes-twelve"
-   ]
-  },
-  {
    "id": "eeb3f0cc9c",
    "op": "ROR",
    "line": 331,
@@ -1536,15 +1522,6 @@
     "link-bytes-eight-tail",
     "link-bytes-twelve"
    ]
-  },
-  {
-   "id": "bb743c09b4",
-   "op": "DEL",
-   "line": 361,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Mutant on line 361; does not alter observable program behavior."
   },
   {
    "id": "eece816a77",

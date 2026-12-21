@@ -5,8 +5,8 @@
  "case": "cruc-gt-chld",
  "entry": {
   "program": "GTCHLD",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "636723c6179e482d9c22039adee90e9587fa29cf+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 180,
@@ -14,9 +14,9 @@
   "chosen": 180,
   "coverage": "proven on 1 scenario, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 26,
+   "killed": 28,
    "timeout": 0,
-   "survived": 150,
+   "survived": 148,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -28,12 +28,14 @@
    "256443da46",
    "260d9036c2",
    "27ab5eb30f",
+   "2df1ec8c74",
    "2e01f0cf7e",
    "5f1019d36c",
    "6568a6a954",
    "7446f6b10f",
    "7dbd5c3e72",
    "81c6b97d45",
+   "954c6318fb",
    "968279de5c",
    "97b9618383",
    "9c126a4daf",
@@ -1105,22 +1107,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "2df1ec8c74",
-    "op": "DEL",
-    "file": "service/GtchldService.java",
-    "line": 212,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "954c6318fb",
-    "op": "DEL",
-    "file": "service/GtchldService.java",
-    "line": 213,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "7a0f97fe6e",
     "op": "LIT",
     "file": "service/GtchldService.java",
@@ -1305,9 +1291,9 @@
   },
   "every": "002b5163ea 035042bf71 0653161eb2 096862647b 0e73bcabd3 111dc122b8 11e3585a3e 126a86c8f7 14a96fafce 17e2fd8bdd 1c10d504ce 1ccbaf2f6f 1d0d227742 2103a5760e 22dd985e69 253e01d8f0 256443da46 260d9036c2 27ab5eb30f 29ffe4ff3b 2a34c26c2f 2df1ec8c74 2e01f0cf7e 2e17a5dca7 315ab0b54c 31b7feedaf 3447bee466 346e01bff0 3a3e8965b4 3ab61f0f03 3cd664deee 3ead1d2728 3f616cd575 3fe1fc119c 402174ea3e 405c78e3b2 40c2fa6596 44431a2821 44fec86a24 4c8486862b 4dd1e8888a 4fc677efba 50e157fc06 51ce3eafb8 532d785e02 5372c00e1a 54b9ee40b7 5551373c42 55870567df 559fdb45e7 5cbee1d2c5 5da13a9a05 5de06b0f5b 5f1019d36c 5fdd813942 615231f9d9 619925d594 630924cc75 642c367b6b 6480de51f8 6568a6a954 6757e56e75 69b46cf939 6a34148e76 6d1b30cb2d 6d2062f41d 7446f6b10f 74eca94db7 776c58d24b 79b7043db2 7a0f97fe6e 7ae1673824 7aefcf39ed 7b49079a80 7d1393c0e5 7dbd5c3e72 7dd2941075 81c6b97d45 81e897ec20 8440ec0170 852695582d 85c16ed66b 87de7856d6 8b2079de2a 8d6dbea6f4 8e9bdc1709 90e639bec7 91840c4bd2 93360b22a7 94999996b1 954aa0e727 954c6318fb 96473304d1 968279de5c 97b9618383 9ace9a8862 9b10d0ac76 9bf342c089 9c126a4daf 9d4b8b0e48 9da3710017 9fc0fa0e05 9fd2e7d3e6 a082d0f000 a0c60c5b23 a116929c28 a2b8d6a83b a36853eb3c a5b6e9f72e a5e736bad3 a6a77414b1 a70b430e26 a7e4576448 ab2c54e9d1 ac46d91e91 ad104352c3 ae3b597d0e aec3641976 b21f3d6a58 b30a73d5ee b35727f7e2 b77d357310 b8c982836c bdfd1eb603 beb5e00314 bf26f9479d c0369fce94 c147eb846b c22e2c93d4 c66341fab6 c72a34c52b c7c84853f2 c80fef5464 c81e9461e9 cbea205d4f ccde817b7c cedb8b05f8 cfc2ee45b9 d32b29a15c d4713b6098 d54a4d3dea d7a431d9e9 d854d2cdc9 d88029a8ec db66b3bbb5 dd3a49986a dd6e6f2af8 dff2b6977d e0f6e32347 e57b846867 e80ae000f6 e94652d953 e96fe41e08 ea5d1322fb eb23d1c59c eda521be70 ee0964db8b ee23b1f346 ee490bf977 ee93f18843 efd2ae7fe6 f004d06bab f0e6557a2a f121923809 f1590fa5dd f1669eb78f f4e2a79b28 f64346fb38 f687bac0da f6e623fd4c f6ff11fa18 f736679add f740e8677c f7a5f35391 fb9c21dbd1 fc2056b5c5 fdb5bb4680 fdedee1126 ff4af2c24f ffb07cd695",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 3,
+   "from": "2026-12-19",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

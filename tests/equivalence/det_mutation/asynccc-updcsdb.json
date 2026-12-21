@@ -5,8 +5,8 @@
  "case": "asynccc-updcsdb",
  "entry": {
   "program": "UPDCSDB",
-  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e+uncommitted",
-  "date": "2026-12-11",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 143,
@@ -14,9 +14,9 @@
   "chosen": 143,
   "coverage": "proven on 2 scenarios, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 32,
+   "killed": 34,
    "timeout": 0,
-   "survived": 110,
+   "survived": 108,
    "stillborn": 1,
    "error": 0,
    "pending": 0
@@ -39,6 +39,7 @@
    "a1df64e291",
    "a55688a7be",
    "a8be429a31",
+   "ba0132a0cb",
    "ba9f82d11d",
    "bac1d7233e",
    "baf2a40ccc",
@@ -49,6 +50,7 @@
    "cf7b98fb17",
    "d9cb42163d",
    "dd9f1abeed",
+   "edfb124ea0",
    "f02a02b350",
    "f2ee32fd55",
    "f40a1e09af",
@@ -788,22 +790,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "edfb124ea0",
-    "op": "DEL",
-    "file": "service/UpdcsdbService.java",
-    "line": 193,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "ba0132a0cb",
-    "op": "DEL",
-    "file": "service/UpdcsdbService.java",
-    "line": 194,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "887a323124",
     "op": "LIT",
     "file": "service/UpdcsdbService.java",
@@ -948,7 +934,7 @@
    "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
    "harness": "33523f25d3f2e554cba2a29a34d2ac8b53ab1566212623ead644cee189e9ef2b",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "b99b65fcac4805746e358ed624bb56204d31e8d113212fb62008fc32de5ee61d"
+   "survivors": "3e45ac4f43c401b926198659b9a297abaee2cb8fc0cdb705960a9150e8ae018c"
   },
   "components": {
    "generator": {
@@ -988,9 +974,9 @@
   },
   "every": "009f6892b9 0370ed5197 03cc8072c1 040c1a8d92 04e17788fa 05487238e1 0772b2b238 08170ba08f 085b363196 0aed7076b2 0b0f2b0f11 0d854a9a7c 0e06ba592e 1414f4df86 197238d2e5 1e34cad6ca 1ee3cf1def 24146c7b77 25af4e4be7 2853ea98ff 292a75e7a4 2b76398efa 2c404afed3 2dd43a7638 2e39cb60e5 308a148fdd 3296b30c0b 3363bbcb46 3757642528 376c031438 38c29405ab 395ed0bad4 3b31b681c9 3cf14d9d26 3f29f10f75 4025c5c136 40bcec486e 42e3c1f155 4508e44d47 475f12b61a 47e3cd381c 49316f0ea6 4956c3dfa7 499caf8cfd 4da427bdda 4df0e80c80 4e8f9a81b0 4f762e7fe6 5458a7f6a4 5cd242a84e 5cff651429 5dcee5abb8 61dd6282fd 621716c066 640055e528 6ab0640983 6b5197f6a3 6b57a399c2 6daae04845 6dbdf67791 6f48ec6aca 727e929c73 74ca2f2444 7575b1a9a0 77a1da6ca6 786689e88b 790d2cd1b8 7adab60f06 7babce6644 7e5095fc57 7fd2739e23 82d8da54c7 87c163b251 887a323124 8b29d76432 9583613a84 9947406a9b 9b53c50278 9fc7611033 a1df64e291 a414b5d118 a55688a7be a870de5e11 a8b0c5901e a8be429a31 aab5f00ebd b02c456fd4 b034422619 b2e780de69 b366e6832a b548ff64ac b71451cfa4 ba0132a0cb ba9f82d11d bac1d7233e bacf7eb523 baf2a40ccc bc7f9f83fa be86463e63 beac24576d bfc1394b35 bfd8570111 bff529c25f c1ec775d1e c2b6d46dfa c2fe450398 c3167e8aa5 c37e3d5bc3 c6d749ddfc c75fb18bcd c886f8a804 c8c0bd83c7 c98e3bb05c cde16c12be cf7b98fb17 d2c1f4fbca d3673ecd53 d45daa1c9a d50d8166eb d5540cb505 d792e40285 d7ab176786 d96e8b3dd7 d9cb42163d dd9f1abeed e0e8d3ec7f e5b84ea3e4 e6412bb37d e867cfc902 eaf388f0b3 ebdd8b4de1 edfb124ea0 f02a02b350 f10f843367 f2982f3526 f2ee32fd55 f40a1e09af f63b7db037 fc9434d2c9 fce87806b5 fd65093069 ff07b8f89b ffd5294f5c",
   "refreshed": {
-   "from": "2026-12-10",
-   "survivors_rerun": 0,
-   "fresh": 1,
+   "from": "2026-12-11",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

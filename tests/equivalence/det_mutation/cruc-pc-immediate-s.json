@@ -5,8 +5,8 @@
  "case": "cruc-pc-immediate-s",
  "entry": {
   "program": "PCIMMS",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 205,
@@ -14,9 +14,9 @@
   "chosen": 205,
   "coverage": "proven on 2 scenarios, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 43,
+   "killed": 45,
    "timeout": 0,
-   "survived": 158,
+   "survived": 156,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -45,6 +45,7 @@
    "a2e7a10f2b",
    "ac136c50fd",
    "b2e7ecd708",
+   "b6914a49d6",
    "b7502c68ed",
    "bce594e17e",
    "c315020b6c",
@@ -63,6 +64,7 @@
    "eb3104518f",
    "ed95c16961",
    "f466859724",
+   "fa62b307a5",
    "fbce1ee883",
    "fdf11165bb"
   ],
@@ -1138,22 +1140,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "b6914a49d6",
-    "op": "DEL",
-    "file": "service/PcimmsService.java",
-    "line": 218,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "fa62b307a5",
-    "op": "DEL",
-    "file": "service/PcimmsService.java",
-    "line": 219,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "f7253d3791",
     "op": "LIT",
     "file": "service/PcimmsService.java",
@@ -1346,7 +1332,7 @@
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "33523f25d3f2e554cba2a29a34d2ac8b53ab1566212623ead644cee189e9ef2b",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "34876f66be0fb5cfe4e08e15b90652ae73bcc022d7ba220a47cc3020c6901b56"
+   "survivors": "d1593578037f7ab1ce0dc3372e4c8118c0d5b125c28be52a9e2710e1fa3e8595"
   },
   "components": {
    "generator": {
@@ -1386,9 +1372,9 @@
   },
   "every": "012b44fdb9 0249ac3e60 06c89da2a5 09b453365e 09d689d9b7 0d75fde32d 0eb320487f 109d045fd2 1136270a98 1142d9e459 12cfc872ce 1380dcde82 14ef9012b3 165cb679c1 17c6d910ec 19f7380c1a 1a0935d205 1ca4a9dcf8 1e60870e87 1e789bf18c 1e8b0023b6 1f825730a1 22fab4f72d 23e4e30272 2ca95452b2 2ef8155a20 2ffa090eb1 317f32744d 31a3f82e7a 33355bceb0 333eb7398f 35cca5fdeb 36e7c34b45 36ec144f3b 3787249a55 3800356b47 385988ecc9 38e648b3e0 399895ad2c 3d307987b1 3e4f994e6a 3f203b898a 4144f9413e 426d381edd 42ae8b0ac3 431086ee00 432b7daebf 443c1e47d7 471f17d0c2 47ce3b1c54 4a920a1061 4adc11a626 4c75870560 4d054aaa25 4e738cd81a 576ca0c1fb 5828051845 59401122df 5b48bbc32a 5c85852fcb 5dc97956f4 602a5a1493 625087e664 62f6df0c5c 63eaa0b143 6400ad8182 64db4a5e01 650e4283d7 6645178e89 67556c77c8 685d9ee28a 69ff62bda4 6bda16db2c 6cd4775455 6ce78a7dee 6d10acc184 6dc4ab4be8 6e5a365d3a 7749249a36 791d39f823 79ee963d78 7c06747690 7ca0d469fd 7dc01039c3 7e75a3bba2 7f64f9c7b8 80856cdbd6 8125589a26 81d2c78e19 81fd4898fa 8585484617 8640ef4242 8cb7a65f75 8cf547fe4c 8db06da75d 8fac6f08a0 921f29700b 9282ba74b1 93361f3c96 94295e9b10 94c9ee1d14 956cb57071 987bf15a2a 992d41ad1a 9aa9595e77 9aec3b929b 9e2efea0af a04ae805a4 a193777110 a2e7a10f2b a39dc9e3a9 a47e2b8456 a4c4fa54c1 a4d22d14b2 a7a171760e a83212a34b a8bf57b50b ac136c50fd adc8d36c6d af4ab659ae af876f2aa6 affac9a202 b22a15e489 b24ae80325 b2e7ecd708 b423896b20 b4bf497fd4 b6149f2e18 b6914a49d6 b6af5c1ee9 b6bbe3f2b2 b7502c68ed b983f2d4e9 b9b0095aac b9d7859365 bce594e17e bd2fc6f2d3 bd5044d670 bd8afbda82 c09d271379 c315020b6c c6ed60c2a4 c7f0f0f263 c818e27bea c8bdcf52af c8dbacaa68 c8e59bad7d c98a85892e cb3f0c5e34 cc47454c18 cc70c7f75f cd8a9dd276 cd8bb17504 cdd9ab1b28 cec0ccc409 cfa3b37f30 d1736bb2ef d4be085924 d5c480e7df d63109791b d71d00fcaf d7f26a4798 d84aa25679 da260a330e dcc659ba5c dcc9882741 e020e3b4f5 e06c2e5558 e2171f574e e3620dad9d e56e56a527 e61debabc6 e650edd496 e6d40a4652 e79536050e e7c8746b09 e7fff4ab46 e99fc2986e eab8b74be3 eb3104518f ec634e372e ed95c16961 ed989ba2c9 edb7872eb0 ee05dfeaa0 eefe37629d ef03ef7a75 ef1e51bfbd ef1f6ca288 f23a76f3b9 f466859724 f53779848d f61ee2ce50 f7253d3791 f7a2ea52f6 f87bb0244b f9bbe6a4ae fa62b307a5 fba4755a13 fbc20432a3 fbce1ee883 fc78397be0 fdf11165bb fe287a3c96 ff38d3f2c8",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 3,
+   "from": "2026-12-19",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

@@ -5,8 +5,8 @@
  "case": "cruc-gt-http-inbound",
  "entry": {
   "program": "GTHECHO",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "636723c6179e482d9c22039adee90e9587fa29cf+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 226,
@@ -14,9 +14,9 @@
   "chosen": 226,
   "coverage": "proven on 2 scenarios, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 52,
+   "killed": 54,
    "timeout": 0,
-   "survived": 170,
+   "survived": 168,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -33,6 +33,7 @@
    "23689474b6",
    "25863f188e",
    "2f24bd3a87",
+   "30d70910b8",
    "3526e052a0",
    "362d03ab2a",
    "36e64ecf84",
@@ -55,6 +56,7 @@
    "7ddfaf0580",
    "8aa470ded7",
    "9045b356b2",
+   "9619f33bae",
    "9c490fefc8",
    "9fb5411cd2",
    "a0f3949a57",
@@ -737,22 +739,6 @@
     "line": 224,
     "before": "perform(0, 0);",
     "after": "perform(0, 1);"
-   },
-   {
-    "id": "30d70910b8",
-    "op": "DEL",
-    "file": "service/GthechoService.java",
-    "line": 233,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "9619f33bae",
-    "op": "DEL",
-    "file": "service/GthechoService.java",
-    "line": 234,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
    {
     "id": "357207c842",
@@ -1491,9 +1477,9 @@
   },
   "every": "00715b8b8c 028f7f89ca 02d2ff0b57 031801bbde 0386039c1d 04332ce90f 04832e38b0 0532291575 06409a2836 065a93e42c 070cfae76d 09fe0c1508 0a2fa33628 0b9f12f327 0dfc4fd66c 1089be3f11 111cb74d84 1130e811a7 13100b04a7 140435ea2d 15c672f430 168f4056a9 16f894758d 197db75356 1ab7720ce9 1b0c2556e0 1b11992e47 1d288b4234 1f0200a44d 1fba9b9a77 2004ec91c5 203534f456 21098a2b77 21e0b628ac 22ee725d5f 2307d41f93 23689474b6 25863f188e 28a23074ca 2ae0d24ba5 2ae88858ec 2d74c00763 2e0179a906 2ebe10b8d8 2f24bd3a87 2f34aec3f5 30d70910b8 30da639a54 3228ca1bbd 3526e052a0 357207c842 362d03ab2a 36e64ecf84 38e3f43f9e 3a865e86bd 3c08061143 3c09398925 3c1b2b95ad 3c746cdd2c 3d7386ce24 3e12953ead 3e6560e384 3f2b9d2365 4054d27895 4141c99b33 41653fcb15 41fef1b294 42eabfca84 46bc169531 46c7157982 4771f79c11 481744c5c9 4ab076d581 4dd070ff46 4e1de9a6b2 4e596806d4 50a3d4c9d7 544cd8dd11 56382344c5 565bc8d0eb 572d2466ab 57aaa44c2e 59b100fad4 5a9beaf35e 5b4a0d99c6 5bb1d61573 5d0252ac4d 5d8561c981 5e89492398 614962b6f7 62167b00d1 628d99d5a5 646045d811 64d1d90ec9 65559c5c7e 655994329c 658594d76d 65d56363c1 668465cd93 674ee84b94 67b076bc56 67b52d5d60 68a233ead5 692b7736a8 6c20ae98df 6d3b3092da 6f8e84eba4 7311c91b93 77726b1190 7922a23af7 797cd24adf 7b88ad7af5 7b936e2d61 7c182ad5c7 7d474be0f7 7d6929cb76 7d7ca6ff84 7ddfaf0580 7e00a62fa1 7f7ca48ef7 807d633b36 8308337817 848ed7eb74 84f690d7b7 8517f43f99 86d8ca4d76 8a08c78dde 8a9d449a6b 8aa470ded7 8e332e1c5b 8ec77c195a 8f4945dd2a 9045b356b2 9272591483 932257dd12 9619f33bae 961b1aa88b 97301e84f5 9761285bf2 983b4b9f3f 9981267b1f 99c4404f18 9b1274666c 9c490fefc8 9cbd1f8252 9fb5411cd2 a027dfcd63 a0f3949a57 a210e8588f a2532ed4c4 a27472db3a a2a39831d4 a539d501c1 a56fce23cb a67108a64c a7c8bb2a4c a8fce3c9c0 a94dfcafd0 aba3f3c267 adfb026de0 ae33079d8c af9f633cd3 b04ca31e51 b116ca5473 b2db625a5a b3a36e6c77 b3cc6f6cb1 b47902a3f4 b47e569e9b b4a797e75b b5d412e19a b5d8e87b6c b5e838abce b7ebba8743 b94e48a5ff baa2c562b1 bc54152225 bc5669ded8 c0d9343446 c33bbf7745 c3abf8d916 c6bef60e83 c8bb781544 c8eb61c16b cbbb45700b cd700a547b d2f115e4a5 d489be1422 d4deeabb60 d53460d429 d5d86800a3 d72a80f2fa d85819386e d89ef7293e d970d4dac7 d9dada5ecb dbb58433ab dd43757585 decbd9509d e125ea4515 e1c2c1d925 e26ac2b037 e439b8c77e e44f52980b e5cce5199f e81164703b e84f630d29 e9c31c10ac e9c45d82de e9fb4a6cfa eb81075751 f25965280b f259e131b0 f3ba82b909 f7c203176b f89fb9c1cc f8d660f41b f90d161ebd f91f31470a fd699615eb fe381bf9d9 fe65159318 fe6c1deeb9 ff6c4f4820 ff9bf5eec9 ffee79fecb",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 3,
+   "from": "2026-12-19",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

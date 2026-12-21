@@ -5,7 +5,7 @@
  "case": "cruc-pc-return-channel",
  "entry": {
   "program": "PCRCA",
-  "commit": "d18aa6f9e0db53ff8e0733ce6952edfe9927e280+uncommitted",
+  "commit": "636723c6179e482d9c22039adee90e9587fa29cf+uncommitted",
   "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
@@ -14,9 +14,9 @@
   "chosen": 658,
   "coverage": "proven on 5 scenarios, covering 5/5 paragraphs and 4/4 branches",
   "counts": {
-   "killed": 152,
+   "killed": 156,
    "timeout": 0,
-   "survived": 493,
+   "survived": 489,
    "stillborn": 13,
    "error": 0,
    "pending": 0
@@ -127,12 +127,14 @@
    "9e65170ac5",
    "9f5df22b90",
    "9f96f5bfb4",
+   "a16827d085",
    "a1af3d7f1d",
    "a419d41acb",
    "a67194f0b4",
    "a77a6c7b74",
    "aa73b44cb1",
    "abf78c957f",
+   "ac88b84265",
    "ad323622e8",
    "adb099ee82",
    "b156380445",
@@ -150,6 +152,7 @@
    "c4938bcf18",
    "c936e5c5dc",
    "ca3675fb13",
+   "cd096a9cf9",
    "ced1c53077",
    "cfa6cb1c1e",
    "d047c99f62",
@@ -170,6 +173,7 @@
    "f37d221905",
    "f6d172a60f",
    "f6d710e419",
+   "fa6e5aa034",
    "fb8d53add5",
    "fe6bb40128",
    "fec1bd6831",
@@ -1494,22 +1498,6 @@
     "line": 243,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
-   },
-   {
-    "id": "ac88b84265",
-    "op": "DEL",
-    "file": "service/PcrcaService.java",
-    "line": 247,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "fa6e5aa034",
-    "op": "DEL",
-    "file": "service/PcrcaService.java",
-    "line": 248,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
    {
     "id": "847cc1bfe0",
@@ -3608,22 +3596,6 @@
     "after": "/* caBack.run(); */"
    },
    {
-    "id": "a16827d085",
-    "op": "DEL",
-    "file": "service/PcrclService.java",
-    "line": 227,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "cd096a9cf9",
-    "op": "DEL",
-    "file": "service/PcrclService.java",
-    "line": 228,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "a1a297bc09",
     "op": "LIT",
     "file": "service/PcrclService.java",
@@ -4290,12 +4262,10 @@
    }
   },
   "refreshed": {
-   "from": "2026-12-19",
-   "survivors_rerun": 495,
+   "from": "2026-12-21",
+   "survivors_rerun": 4,
    "fresh": 0,
-   "stale": [
-    "case"
-   ]
+   "stale": []
   }
  }
 }

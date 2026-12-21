@@ -75,7 +75,7 @@ def _terminates(body: list[str]) -> bool:
 
 
 def apply(bodies: list[list[str]], names: list[str], methods: list[str], pruned: set[int], cands: set[int],
-          comments: list[str]) -> tuple[list[list[str]], dict[int, int]]:  # fmt: skip
+          comments: list[list[str]]) -> tuple[list[list[str]], dict[int, int]]:  # fmt: skip
     """(bodies with the inlined paragraphs' calls replaced, {inlined index: caller index}); an inlined paragraph's own
     body is emptied by the caller (it has no method). `comments`: each paragraph's programmer notes, as `// ` lines."""
     n = len(bodies)

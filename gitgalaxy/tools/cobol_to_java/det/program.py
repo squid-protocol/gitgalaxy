@@ -2083,7 +2083,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
                 *entry,
-                *INLINE.drop_calls(gen.sequence(0, n_para - 1, "        "), [gen.method(i) for i in range(n_para)], set(inlined_into)),
+                *INLINE.drop_calls(
+                    gen.sequence(0, n_para - 1, "        "), [gen.method(i) for i in range(n_para)], set(inlined_into)
+                ),
                 "    }",
                 "",
             ]

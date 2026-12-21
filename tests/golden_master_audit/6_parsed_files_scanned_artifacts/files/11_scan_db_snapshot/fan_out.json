@@ -27282,18 +27282,13 @@
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": {
         "hello_fpm@1": 0
       },
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": {
-        "unused_sub@6": 0
-      },
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": {
         "demo@1": 0
       },
       "fortran/fpm_fortran/src_fpm_environment.f90": {
         "OS_NAME@76": 0,
         "build_threads@307": 0,
-        "c_setenv@459": 1,
-        "c_unsetenv@502": 1,
-        "delete_env@492": 0,
+        "delete_env@492": 1,
         "f2cs@523": 0,
         "get_command_arguments_quoted@315": 1,
         "get_env@264": 0,
@@ -27303,7 +27298,7 @@
         "match_os_type@95": 0,
         "os_is_unix@251": 1,
         "separator@350": 0,
-        "set_env@442": 0,
+        "set_env@442": 1,
         "validate_os_name@112": 0
       },
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": {
@@ -27350,25 +27345,21 @@
         "example_make_directory@2": 0
       },
       "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": {
-        "c_loadlib_close@114": 0,
-        "c_loadlib_data@104": 0,
-        "c_loadlib_open@84": 0,
-        "c_loadlib_symbol@94": 0,
         "candidate_names@412": 1,
         "from_c_buffer@489": 0,
         "has_separator@479": 1,
         "is_separator@452": 0,
         "last_separator@463": 1,
-        "lib_close@315": 2,
+        "lib_close@315": 1,
         "lib_data@279": 1,
         "lib_filename@355": 0,
         "lib_has_symbol@297": 1,
         "lib_is_loaded@345": 0,
-        "lib_open@197": 4,
+        "lib_open@197": 3,
         "lib_symbol@261": 1,
         "library_filename@159": 1,
         "load_library@139": 0,
-        "lookup@374": 3,
+        "lookup@374": 1,
         "shared_library_suffix@178": 0
       }
     },

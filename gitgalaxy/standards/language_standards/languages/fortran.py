@@ -259,6 +259,8 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(?!\bEND\b)TYPE(?:[ \t]*::\s*|,[^:]*::\s*|\s+)([A-Za-z_]\w*)(?=[ \t]*(?:!|\n|$))",
             re.I | re.M,
         ),
+        # #11125: a procedure inside `interface ... end interface` is a bodiless interface body, not a unit.
+        "_scope_filters": {"func_start": "outside_literals+fortran_interface_body"},
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
         # Fortification markers establishing strict boundaries: explicit typing (`IMPLICIT NONE`),

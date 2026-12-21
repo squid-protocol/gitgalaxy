@@ -1663,7 +1663,7 @@
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": "Data / Markup / Trivial",
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "Defensive Guards Files",
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": "Data / Markup / Trivial",
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Defensive Guards Files",
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Declarative / Non-Code",
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": "Data / Markup / Trivial",
       "fortran/fpm_fortran/src_fpm_environment.f90": "Defensive Guards Files",
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": "Defensive Guards Files"

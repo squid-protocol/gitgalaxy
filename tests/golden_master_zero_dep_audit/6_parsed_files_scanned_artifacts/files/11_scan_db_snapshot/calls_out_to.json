@@ -95732,22 +95732,16 @@
           "say_hello"
         ]
       },
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": {
-        "unused_sub@6": []
-      },
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": {
         "demo@1": []
       },
       "fortran/fpm_fortran/src_fpm_environment.f90": {
         "OS_NAME@76": [],
         "build_threads@307": [],
-        "c_setenv@459": [
-          "f2cs"
+        "delete_env@492": [
+          "f2cs",
+          "c_unsetenv"
         ],
-        "c_unsetenv@502": [
-          "f2cs"
-        ],
-        "delete_env@492": [],
         "f2cs@523": [],
         "get_command_arguments_quoted@315": [
           "separator",
@@ -95768,7 +95762,10 @@
         "separator@350": [
           "character"
         ],
-        "set_env@442": [],
+        "set_env@442": [
+          "f2cs",
+          "c_setenv"
+        ],
         "validate_os_name@112": [
           "lower"
         ]
@@ -95862,10 +95859,6 @@
         ]
       },
       "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": {
-        "c_loadlib_close@114": [],
-        "c_loadlib_data@104": [],
-        "c_loadlib_open@84": [],
-        "c_loadlib_symbol@94": [],
         "candidate_names@412": [
           "last_separator",
           "string_type",

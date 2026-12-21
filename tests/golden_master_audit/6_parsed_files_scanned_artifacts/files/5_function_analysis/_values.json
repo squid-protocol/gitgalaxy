@@ -354241,22 +354241,7 @@
           "Structural Impact": 1.4
         }
       ],
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": [
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 12,
-          "Function Name": "unused_sub",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 6,
-          "Structural Impact": 1.8
-        }
-      ],
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": [],
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": [
         {
           "Control Flow Branches": 0,
@@ -354387,6 +354372,20 @@
           "Structural Impact": 9.5
         },
         {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "6.7%",
+          "End Line": 488,
+          "Function Name": "set_env",
+          "Has Header Comment": 1,
+          "Input Parameters": 3,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 47,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 442,
+          "Structural Impact": 6.3
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "33.3%",
           "End Line": 260,
@@ -354401,31 +354400,17 @@
           "Structural Impact": 4.7
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "12.5%",
-          "End Line": 488,
-          "Function Name": "c_setenv",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 30,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 459,
-          "Structural Impact": 4.3
-        },
-        {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 458,
-          "Function Name": "set_env",
+          "End Line": 520,
+          "Function Name": "delete_env",
           "Has Header Comment": 1,
-          "Input Parameters": 3,
+          "Input Parameters": 1,
           "Is Documented": 1,
           "Is Public": 0,
-          "Lines of Code (LOC)": 17,
+          "Lines of Code (LOC)": 29,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 442,
+          "Start Line": 492,
           "Structural Impact": 2.9
         },
         {
@@ -354441,34 +354426,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 523,
           "Structural Impact": 2.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 520,
-          "Function Name": "c_unsetenv",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 19,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 502,
-          "Structural Impact": 2.4
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 501,
-          "Function Name": "delete_env",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 10,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 492,
-          "Structural Impact": 1.9
         },
         {
           "Control Flow Branches": 0,
@@ -354945,62 +354902,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 279,
           "Structural Impact": 2.8
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 92,
-          "Function Name": "c_loadlib_open",
-          "Has Header Comment": 0,
-          "Input Parameters": 4,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 9,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 84,
-          "Structural Impact": 2.7
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 102,
-          "Function Name": "c_loadlib_symbol",
-          "Has Header Comment": 0,
-          "Input Parameters": 4,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 9,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 94,
-          "Structural Impact": 2.7
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 112,
-          "Function Name": "c_loadlib_data",
-          "Has Header Comment": 0,
-          "Input Parameters": 4,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 9,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 104,
-          "Structural Impact": 2.7
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 122,
-          "Function Name": "c_loadlib_close",
-          "Has Header Comment": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 9,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 114,
-          "Structural Impact": 2.5
         },
         {
           "Control Flow Branches": 0,

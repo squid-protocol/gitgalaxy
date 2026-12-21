@@ -432,3 +432,21 @@ language is a stated absence, #9275, `### llm_api stated absences` in `docs/unpl
   as the return type, so `return getRecords(field, value);` read as a method `getRecords` (and `return (List<X>) v;` as a
   method named `return`). Those words are now excluded from the gate, the type and the name. Not a bodiless-signature
   case: the Apex surplus was all statements, so the open reading above does not apply to Apex.
+
+## `func_start`: Solidity, Objective-C, JavaScript and Elixir (#11125)
+
+- **Solidity (precision 0.846 -> 0.924): a real engine defect, fixed.** The rule counted `error X(...)` (30 lines) and
+  `event X(...)` (5) as function starts. Neither opens an executable block (the contract's sentence); `args` still reads
+  their parameter lists. The rest of the surplus (28 of 368 vs 340) is about 15 bodiless abstract / interface
+  `function ...;` lines (the open bodiless-signature reading, untouched) and 4 Yul `function`s inside inline assembly
+  in `LibRLP.sol`, which the oracle does not read as a declaration (an oracle limit).
+- **Objective-C (precision 0.804 -> 0.901 on 312 vs 281) and JavaScript (0.877 -> 0.996): an oracle limit, recorded as
+  unmeasurable.** tree-sitter's Objective-C and JavaScript (Flow-typed files) grammars emit error nodes and drop
+  declarations: `AFURLSessionManager.m` reads 38 of 104 methods with 857 error nodes, `TFLMetalDelegate.m` 0 of 4. Both
+  languages join C# in `GRAMMAR_ERROR_UNMEASURABLE`: a file the grammar cannot read is unmatched, not scored. Objective-C
+  `class_start` moves with it (precision 0.818 -> 1.0 on 9 files). The engine rules are unchanged.
+- **Objective-C residual, not traced:** `AFURLRequestSerialization.m` still shows a surplus of 12 with no grammar errors.
+- **Elixir `func_start` (0.955, surplus 46), traced, rule unchanged:** the surplus is bodiless function heads
+  (`def utc_today(calendar \\ Calendar.ISO)` and `def leap_year?(date)` before the clauses, mostly in
+  `calendar_date.ex`, `calendar_naive_datetime.ex`, `calendar_time.ex`). It is the open bodiless-signature reading, so
+  it waits on that owner ruling with Kotlin, TypeScript, Dart, C#, Java.

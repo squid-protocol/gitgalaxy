@@ -161,10 +161,12 @@ DEFINITION: dict[str, Any] = {
         "structural_boundaries": re.compile(
             r"\b(pragma|import|contract|interface|library|struct|enum|type|mapping|address|uint\d*|int\d*|bytes\d*|bool|string|return|break|continue|try|catch)\b"
         ),
-        # 4. func_start: Executable Logic Anchors. Anchors executable logic (Functions, Modifiers, Custom Errors, Events).
+        # 4. func_start: Executable Logic Anchors. Anchors executable logic (Functions, Modifiers, Constructors, fallback / receive).
+        # #11122: an `error X(...)` or `event X(...)` declaration opens no executable block (func_start contract: "opens an
+        # executable block of logic under its own name"), so neither counts; `args` still reads their parameter lists.
         # LOOKAHEAD MANDATE APPLIED: Stops exactly at the identifier name before the parenthesis.
         "func_start": re.compile(
-            r"^[ \t]*(?:function|modifier|error|event)\s+([a-zA-Z_]\w*)(?=\s*\()|^[ \t]*(constructor|fallback|receive)(?=\s*\()",
+            r"^[ \t]*(?:function|modifier)\s+([a-zA-Z_]\w*)(?=\s*\()|^[ \t]*(constructor|fallback|receive)(?=\s*\()",
             re.M,
         ),
         # 5. class_start: Object / Entity Declarations. Defines structural entities (Contracts, Interfaces, Libraries, and struct / enum type declarations, class_start contract C1, #11125).

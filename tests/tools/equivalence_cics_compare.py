@@ -122,7 +122,11 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
                     ev["length"] = int(length.group(1))
                 out.append(ev)
         elif verb == "XCTL":
-            out.append({"event": "XCTL", "program": res["xctl"]["program"], "commarea": res["xctl"]["commarea"]})
+            ev = {"event": "XCTL", "program": res["xctl"]["program"], "commarea": res["xctl"]["commarea"]}
+            length = re.search(r"\blen=(\d+)", args)  # #11193: the target's EIBCALEN, the stub's `len=` (0: no COMMAREA)
+            if length:
+                ev["length"] = int(length.group(1))
+            out.append(ev)
         elif verb == "LINK":  # a LINK the case runs (its "programs"): compared by its target (what the target did is
             # compared through its own events, the files, tables and the COMMAREA it leaves)
             ev = {"event": "LINK", "program": re.search(r"\btarget=(\S*)", args).group(1)}
@@ -291,11 +295,11 @@ def compare_events(
             if key in c and not _same(c[key], j.get(key)):
                 bad.append({"field": key, "cobol": c[key], "java": j.get(key)})
         if (
-            c["event"] == "RETURN"
+            c["event"] in ("RETURN", "XCTL")
             and c.get("length") is not None
             and j.get("length") is not None
             and int(c["length"]) != int(j["length"])
-        ):  # #7955: LENGTH of a RETURN COMMAREA (the next EIBCALEN)
+        ):  # #7955, #11193: LENGTH of a RETURN / XCTL COMMAREA (the next EIBCALEN)
             bad.append({"field": "length", "cobol": c["length"], "java": j["length"]})
         if (
             c["event"] == "WRITEQ-TS"

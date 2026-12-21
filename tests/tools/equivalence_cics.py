@@ -5008,6 +5008,15 @@ def java_area(area: str, ca_fields: list[dict[str, Any]], enc: str) -> dict[str,
     return decode_record(base64.b64decode(area), ca_fields, enc, exact=True, unnamed=True)
 
 
+def java_xctl_length(e: dict[str, Any]) -> None:
+    """#11193: an XCTL that codes no LENGTH passes the whole area, so its bytes on the event give the length the target
+    sees as EIBCALEN (the event's own "length" is then null). A coded LENGTH stays as issued."""
+    import base64
+
+    if e.get("event") == "XCTL" and e.get("length") is None and e.get("area") is not None:
+        e["length"] = len(base64.b64decode(e["area"]))
+
+
 def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
                  ca_fields: list[dict[str, Any]] | None = None) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
     """{scenario: the events the Java run wrote to out/<scenario>.json}, each COMMAREA by COBOL field names."""
@@ -5024,6 +5033,7 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
     def child(e: dict[str, Any]) -> None:  # #4950: a RUN TRANSID child's events, as a task's (no COMMAREA)
         for x in e.get("events") or []:
             queue_bytes(x)  # #11188: a child's temporary storage commands
+            java_xctl_length(x)
             if x.get("event") == "CHILD":
                 child(x)
             elif "commarea" in x:
@@ -5044,6 +5054,7 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
             if e.get("event") in cics_filecontrol.FILE_EVENT_VERBS:  # #7434: the data's bytes as hex
                 e.update(cics_filecontrol.java_file_event_as_compared(e))
             queue_bytes(e)
+            java_xctl_length(e)  # before "area" is read and dropped below
             if e.get("event") == "START":  # #4270: the FROM data's bytes as text
                 e.update(cics_taskcontrol.java_start_as_compared(e))
             if e.get("event") == "RETRIEVE":  # #5089: the data's bytes as text

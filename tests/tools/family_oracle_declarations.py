@@ -410,8 +410,8 @@ def _declares(node, lang: str) -> bool:
         return node.child_by_field_name("name") is not None
     if (
         lang == "objective-c" and node.type == "class_interface"
-    ):  # `@interface A (Cat)` extends a type declared elsewhere
-        return node.child_by_field_name("category") is None
+    ):  # `@interface A (Cat)` and the class extension `@interface A ()` extend a type declared elsewhere (#11125)
+        return not any(child.type == "(" for child in node.children)
     if lang == "swift" and node.type == "class_declaration":  # `extension Foo {}` names an existing type: no new type
         name = node.child_by_field_name("name")
         return name is not None and name.type == "type_identifier"

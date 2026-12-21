@@ -67,3 +67,4 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
   #10863).
 * `git commit` / `fetch` can take minutes and print `task gc failed` (a stale `HEAD.lock` under the primary's
   `.git/worktrees` breaks auto-gc); the command still succeeds. Never remove another session's lock (#10457).
+* `git diff` shows the golden JSON parts as binary: use `git diff --text` to attribute a bless (#11275).

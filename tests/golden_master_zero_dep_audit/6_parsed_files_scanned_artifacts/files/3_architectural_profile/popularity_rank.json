@@ -3150,10 +3150,10 @@
       "objective-c/SOURCES.md": 0
     },
     "objective-c/afnetworking": {
-      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 1,
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 0,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 0,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 1,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 8,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 4,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 1,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 6,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 3,
@@ -3188,11 +3188,11 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 0
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 7,
+      "objective-c/worldwideweb/Anchor.m": 4,
       "objective-c/worldwideweb/HText.c": 0,
       "objective-c/worldwideweb/HyperManager.m": 1,
       "objective-c/worldwideweb/HyperText.h": 4,
-      "objective-c/worldwideweb/HyperText.m": 4,
+      "objective-c/worldwideweb/HyperText.m": 3,
       "objective-c/worldwideweb/TcpAccess.m": 0
     },
     "ocaml": {

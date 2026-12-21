@@ -615,7 +615,9 @@ NODE_MAPS = {
     "objective-c": {
         "ts_lang": "objc",
         "func_node_types": {"function_definition", "method_definition", "method_declaration"},
-        "class_node_types": {"class_declaration", "class_implementation", "class_interface"},
+        # #11125: class_start counts an `@interface` / `@protocol` declaration and a tagged struct / union / enum
+        # body; an `@implementation`, a forward `@class` and a category / extension are no declaration of a type
+        "class_node_types": {"class_interface", "struct_specifier", "union_specifier", "enum_specifier"},
     },
     "typescript": {
         "ts_lang": "typescript",
@@ -1249,6 +1251,13 @@ def _julia_type_name(node: Any) -> str | None:
             return cur.text.decode("utf8")
         stack.extend(reversed(cur.named_children))
     return None
+
+
+def _objc_is_no_type_declaration(node: Any) -> bool:
+    """#11125: an ObjC bodyless struct/union/enum, or an `@interface A (Cat)` / `A ()` category, declares no type."""
+    if node.type == "class_interface":
+        return any(c.type in ("(", "category") for c in node.children)
+    return node.child_by_field_name("body") is None
 
 
 def _get_node_name(node: Any) -> str | None:
@@ -2964,6 +2973,8 @@ def measure(lang: str, verbose: bool = False) -> dict:
                         # with a body is a real class-analog here, as it already is for C
                         if lang in ("c", "cpp") and node.child_by_field_name("body") is None:
                             pass
+                        elif lang == "objective-c" and _objc_is_no_type_declaration(node):
+                            pass
                         else:
                             name = _get_node_name(node)
                             if name:
@@ -3211,6 +3222,7 @@ _GATED_METRICS = (
 )
 _GROUND_TRUTH_METRICS = ("corpus_path", "files_scanned", "real_functions", "real_classes")
 _INFORMATIONAL_METRICS = ("args_comparable",)
+_GROUND_TRUTH_FOR = {"found_functions": "real_functions", "found_classes": "real_classes"}
 _ALL_BASELINE_KEYS = (*[k for k, _ in _GATED_METRICS], *_GROUND_TRUTH_METRICS, *_INFORMATIONAL_METRICS)
 
 
@@ -3234,6 +3246,11 @@ def _regressions(current: dict, baseline: dict, lang: str | None = None) -> list
             continue
         cur, base = current[key], baseline[key]
         worse = cur < base if direction == "higher_is_better" else cur > base
+        # #11125: when the ground truth behind a found count moved (a NODE_MAPS change that follows a signal
+        # contract), absolute counts no longer compare: judge recall (found / real) instead. extra_* stays absolute.
+        real_key = _GROUND_TRUTH_FOR.get(key)
+        if worse and real_key and baseline.get(real_key) and current.get(real_key) != baseline[real_key]:
+            worse = cur / max(current[real_key], 1) < base / baseline[real_key]
         if worse:
             regressions.append(f"{key}: {base} -> {cur} ({direction.replace('_', ' ')}, this got worse)")
     return regressions

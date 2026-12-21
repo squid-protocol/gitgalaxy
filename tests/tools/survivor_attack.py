@@ -2251,8 +2251,9 @@ BATCH_FORMAT = (
     'A batch case is one job step, and each input changes it. Every input has a "name" (kebab-case), a "why" (one '
     'sentence) and optional "targets" (mutant ids), plus exactly one of:\n'
     '- a new record: "dataset": DD, "based_on": the number of an existing record of that dataset to copy, "set": '
-    "{FIELD: value} (DISPLAY fields only; a keyed dataset needs a key no record has). Every new record goes into the "
-    "same run.\n"
+    '{FIELD: value} (DISPLAY fields only; a keyed dataset needs a key no record has), and optionally "raw": '
+    "{FIELD: text} for the field's bytes as the file holds them (non-digit data in a numeric DISPLAY item: undefined "
+    "by IBM). Every new record goes into the same run.\n"
     '- generated data: "generate": {DD: {"fields": {FIELD: {"values": [...]}}, "records": N}} for a dataset whose '
     'input is `@generate`: the named fields\' generator specs are replaced, "records" is optional.\n'
     '- "sysin": the SYSIN text, or "parm": the PARM text, replacing the case\'s (one of each per try).\n'

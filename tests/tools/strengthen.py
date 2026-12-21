@@ -711,6 +711,19 @@ def build_record(case: dict[str, Any], inputs: dict[str, Any], p: dict[str, Any]
             rec[f["offset"] : f["offset"] + f["bytes"]] = ec.encode_field(value, f["pic"], f["usage"], f["bytes"], enc)
         except (ValueError, ArithmeticError) as e:
             return None, f"{name} = {value!r}: {e}"
+    for name, text in (p.get("raw") or {}).items():
+        # Raw text for a DISPLAY field, as the file holds it: how a numeric item is given non-digit data (undefined by IBM).
+        f = by_name.get(str(name).upper())
+        if f is None:
+            return None, f"{dd} has no field {name}"
+        if (f.get("usage") or "").upper() not in _TEXT_USAGES:
+            return None, f"{name} is {f['usage']}: only DISPLAY fields keep a text input file text"
+        if str(name).upper() in {str(k).upper() for k in (p.get("set") or {})}:
+            return None, f"{name} is in both set and raw"
+        try:
+            rec[f["offset"] : f["offset"] + f["bytes"]] = str(text).encode(enc).ljust(f["bytes"])[: f["bytes"]]
+        except UnicodeEncodeError as e:
+            return None, f"{name} = {text!r}: {e}"
     keys = inputs[dd]["spec"].get("keys") or []
     for k in keys:
         key = bytes(rec[k["offset"] : k["offset"] + k["length"]])

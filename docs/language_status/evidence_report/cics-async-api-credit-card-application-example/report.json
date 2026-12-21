@@ -3146,10 +3146,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "translator": {
-    "files": 229,
-    "sha256": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+    "files": 231,
+    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
    }
   },
   "sweeps": {}
@@ -6366,20 +6366,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 69,
+    "accounted": 242,
     "chosen": 1633,
     "current": true,
-    "det_port": "raw 77% (1246/1623 caught; 1633 of 1633 mutants, seed 0); 308 of 377 survivors unaccounted",
+    "det_port": "raw 77% (1246/1623 caught; 1633 of 1633 mutants, seed 0); 135 of 377 survivors unaccounted",
     "killed": 1246,
     "l5": false,
     "mutants": 1633,
     "score": 0.7677,
     "stale_inputs": [],
     "survived": 377,
-    "unaccounted": 308
+    "unaccounted": 135
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 77% (1246/1623 caught; 1633 of 1633 mutants, seed 0); 308 of 377 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 77% (1246/1623 caught; 1633 of 1633 mutants, seed 0); 135 of 377 survivors unaccounted)"
    ],
    "options": {
     "assumed": 4,
@@ -6992,20 +6992,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 14,
+    "accounted": 77,
     "chosen": 422,
     "current": true,
-    "det_port": "raw 77% (324/419 caught; 422 of 422 mutants, seed 0); 81 of 95 survivors unaccounted",
+    "det_port": "raw 77% (324/419 caught; 422 of 422 mutants, seed 0); 18 of 95 survivors unaccounted",
     "killed": 324,
     "l5": false,
     "mutants": 422,
     "score": 0.7733,
     "stale_inputs": [],
     "survived": 95,
-    "unaccounted": 81
+    "unaccounted": 18
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 77% (324/419 caught; 422 of 422 mutants, seed 0); 81 of 95 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 77% (324/419 caught; 422 of 422 mutants, seed 0); 18 of 95 survivors unaccounted)"
    ],
    "options": {
     "assumed": 4,
@@ -7443,20 +7443,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 49,
+    "accounted": 221,
     "chosen": 1474,
     "current": true,
-    "det_port": "raw 76% (1114/1464 caught; 1474 of 1474 mutants, seed 0); 301 of 350 survivors unaccounted",
+    "det_port": "raw 76% (1114/1464 caught; 1474 of 1474 mutants, seed 0); 129 of 350 survivors unaccounted",
     "killed": 1114,
     "l5": false,
     "mutants": 1474,
     "score": 0.7609,
     "stale_inputs": [],
     "survived": 350,
-    "unaccounted": 301
+    "unaccounted": 129
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 76% (1114/1464 caught; 1474 of 1474 mutants, seed 0); 301 of 350 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 76% (1114/1464 caught; 1474 of 1474 mutants, seed 0); 129 of 350 survivors unaccounted)"
    ],
    "options": {
     "assumed": 4,
@@ -7977,8 +7977,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
-   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha 2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "python tests/tools/cics_census.py survey --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases asynccc-asyncpnt,asynccc-crdtchk,asynccc-csstats2,asynccc-csstatus,asynccc-getaddr,asynccc-getname,asynccc-getpol,asynccc-getspnd,asynccc-seqpnt,asynccc-updcsdb",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -7999,13 +7999,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "translator": {
-    "files": 229,
-    "sha256": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+    "files": 231,
+    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
    }
   },
-  "translator_commit": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+  "translator_commit": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -8048,6 +8048,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+  "fingerprint": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
  }
 }

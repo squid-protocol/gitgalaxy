@@ -2992,10 +2992,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "translator": {
-    "files": 229,
-    "sha256": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+    "files": 231,
+    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
    }
   },
   "sweeps": {}
@@ -4535,20 +4535,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 1,
+    "accounted": 4,
     "chosen": 271,
     "current": true,
-    "det_port": "raw 46% (123/266 caught; 271 of 271 mutants, seed 0); 142 of 143 survivors unaccounted",
+    "det_port": "raw 46% (123/266 caught; 271 of 271 mutants, seed 0); 139 of 143 survivors unaccounted",
     "killed": 123,
     "l5": false,
     "mutants": 271,
     "score": 0.4624,
     "stale_inputs": [],
     "survived": 143,
-    "unaccounted": 142
+    "unaccounted": 139
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 46% (123/266 caught; 271 of 271 mutants, seed 0); 142 of 143 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 46% (123/266 caught; 271 of 271 mutants, seed 0); 139 of 143 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -4781,20 +4781,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 2,
+    "accounted": 5,
     "chosen": 303,
     "current": true,
-    "det_port": "raw 60% (180/300 caught; 303 of 303 mutants, seed 0); 118 of 120 survivors unaccounted",
+    "det_port": "raw 60% (180/300 caught; 303 of 303 mutants, seed 0); 115 of 120 survivors unaccounted",
     "killed": 180,
     "l5": false,
     "mutants": 303,
     "score": 0.6,
     "stale_inputs": [],
     "survived": 120,
-    "unaccounted": 118
+    "unaccounted": 115
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 60% (180/300 caught; 303 of 303 mutants, seed 0); 118 of 120 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 60% (180/300 caught; 303 of 303 mutants, seed 0); 115 of 120 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -5426,8 +5426,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "python tests/tools/cics_census.py survey --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -5448,13 +5448,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "translator": {
-    "files": 229,
-    "sha256": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+    "files": 231,
+    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
    }
   },
-  "translator_commit": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+  "translator_commit": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5497,6 +5497,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+  "fingerprint": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
  }
 }

@@ -3406,10 +3406,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "translator": {
-    "files": 229,
-    "sha256": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+    "files": 231,
+    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
    }
   },
   "sweeps": {}
@@ -13287,8 +13287,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
-   "python tests/tools/evidence_report.py estate-crucible --baseline --sha 2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "python tests/tools/cics_census.py survey --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
+   "python tests/tools/evidence_report.py estate-crucible --baseline --sha 1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases est-aixa-aixacic,est-aixa-aixaesd,est-aixa-aixaesu,est-aixa-aixaflk,est-aixa-aixafop,est-aixa-aixaks2,est-aixa-aixaks3,est-aixa-aixaksd,est-aixa-aixamod,est-aixa-aixarrd,est-aixa-aixarrs,est-aixa-aixauxf,est-aixa-aixauxr,est-aixa-aixavar,est-aixa-aixavkw,est-aixa-aixavrw,est-bdld-bdldckp,est-bdld-bdlddb2,est-bdld-bdldrpt,est-hkep-hkepfind,est-hkep-hkepwalk,est-mqsa-mqsabko,est-mqsa-mqsacb2,est-mqsa-mqsacb3,est-mqsa-mqsadlq,est-mqsa-mqsadyn,est-mqsa-mqsaget,est-mqsa-mqsainq,est-mqsa-mqsaput,est-mqsa-mqsarep,est-mqsa-mqsarrs,est-mqsa-mqsatmc,est-mqsa-mqsatrg  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -13309,13 +13309,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+   "sha": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
    "translator": {
-    "files": 229,
-    "sha256": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+    "files": 231,
+    "sha256": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
    }
   },
-  "translator_commit": "2f2a92d72c29d2ac9c1fbe952cfc8f2e42b92b11",
+  "translator_commit": "1f8b16c56f2f179e953dbf9d372d3e5b87f66eac",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -13358,6 +13358,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "90ed44286334bf61535e53ef4a6484db3a5f4fc03fe87abf0577a6366299873f"
+  "fingerprint": "b5b30c13d375016c0693a9360169af60bfe3d404361ed6569bb0e7f5b7e3fecb"
  }
 }

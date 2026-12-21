@@ -202,7 +202,7 @@ signatures, which open no body).
 |---|---|---|
 | Haskell | `data`, `newtype`, `class`, `type` synonym; **not** `instance`. Functions: an equation with a body (one per function: a run of equations of one name counts once); a type signature is not a function | class_start 1.0 / 0.988; func_start 0.934 / 0.618 (`misses`) |
 | Elixir | `defmodule`, `defprotocol`, `defimpl` (ordinary calls, read by target). Functions: `def`, `defp`, `defmacro`, `defmacrop`, `defguard`, `defguardp`, `defdelegate` with a `do` block or `do:`; a bodiless head is not counted | class_start 0.836 / 1.0; func_start 0.916 / 1.0 |
-| Zig | a `const` / `var` bound to a `struct`, `enum`, `union` or `opaque`. Functions: a named `fn` with a block (not an `extern` prototype or a `fn` type) | class_start 0.973 / 0.994; func_start 0.822 / 1.0 |
+| Zig | a `const` / `var` bound to a `struct`, `enum`, `union` or `opaque`. Functions: a named `fn` with a block (not an `extern` prototype or a `fn` type) | class_start 0.973 / 0.994; func_start 0.998 / 1.0 (was 0.822, #11125) |
 | OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`; 0.992 / 0.908 after #11125) |
 | F# | `type` (record, union, class, abbreviation, delegate), `module`, `namespace`, `exception`; not a `type X with` extension. Functions: a `let` with arguments and a member | class_start 0.965 / 1.0; func_start 0.97 / 0.97 |
 | Erlang | `-module`, `-behaviour`, `-record`. Functions: each clause of a named function (the rule fires on every clause head) | class_start 1.0 / 1.0; func_start 1.0 / 0.935 |
@@ -222,7 +222,7 @@ What differs (precision / recall as in the baseline cells):
   two rules, as Ruby and Crystal already did (#10123). Crucible: Elixir `class_start` 55 -> 46 against 46 (precision
   1.0), `func_start` 1058 -> 1015 against 969 (0.955); Kotlin `class_start` 128 -> 113 against 113 (1.0). Kotlin
   `func_start` did not move (its surplus is bodiless signatures, open above).
-- Not traced: Zig `func_start` precision (0.82), the rest of Elixir `func_start`'s surplus (46), Erlang
+- Not traced: the rest of Elixir `func_start`'s surplus (46), Erlang
   `func_start` recall 0.935, Perl and F# surpluses of one or two percent.
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one
   declaration.
@@ -236,7 +236,7 @@ engine rule is never read. Cells are on the pinned language-crucible v1.9.0.
 |---|---|---|
 | Apex | `class`, `interface`, `enum` declarations. Functions: a method or constructor with a body (not an `abstract` or interface method) | class_start 1.0 / 1.0; func_start 0.797 / 1.0 |
 | Crystal | `class`, `struct`, `module`, `enum`, `annotation`. Functions: `def` (not `abstract def`, not `macro`) | class_start 0.915 / 1.0; func_start 0.915 / 0.995 |
-| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.793 / 1.0 |
+| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function`, `subroutine` and `program` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.874 / 1.0 (was 0.793, #11125) |
 | R | `setClass`, `setRefClass`, `setClassUnion` with a string name and `R6Class` bound by assignment (ordinary calls, read by target). Functions: a `function` bound to a name (not an anonymous argument) | class_start no instances (the crucible has no S4 / R6 class); func_start 0.964 / 1.0 |
 | shell | none (func_start only). Functions: `name() { }`, `function name { }`, `function name() { }` | func_start 0.968 / 0.998 |
 
@@ -244,6 +244,13 @@ What differs:
 
 - **Apex `func_start` 0.797 and Fortran `func_start` 0.793** are over-counts (the engine reports more
   than the parser): not traced to a rule line in this slice, so they stay `over-counts` cells.
+- **Zig `func_start` 0.822, traced and fixed (0.998, #11125)**: the rule accepted `extern` as a modifier, so every
+  `extern ["c"] fn name(...) T;` prototype (626 in the crucible, bun and mach) counted as a function. A prototype has no body
+  (the body is in another object), so `extern` is no longer a modifier; `export fn`, `pub fn`, `inline fn` and `callconv` stay.
+- **Fortran `func_start` 0.793 -> 0.874 (#11125), an oracle limit plus a rule limit**: the oracle did not read the main
+  `program` unit, which the contract counts (22 hits); it now does. 7 hits are interface bodies (`interface` ... `end
+  interface`, 6 `function` + 1 `module subroutine`): the line-anchored rule cannot see the enclosing interface, so they stay
+  over-counts. The rest are in preprocessor-heavy `.F` files the parser reads less of.
 - **Fortran `class_start` 0.75, traced and fixed (0.889, `ok`)**: the rule's `INTERFACE\s+name` alternative counted an interface block
   (a generic or bare `interface` names no type), and its `\s+` separators crossed a newline, so a bare `interface` captured the next
   line's word and `module subroutine f` read as a module named `subroutine`. The interface alternative is gone and the separators stay on

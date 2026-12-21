@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": 6,
       "zig/bun/Parser.zig": 5,
       "zig/bun/comptime_string_map.zig": 8,
-      "zig/bun/napi.zig": 479
+      "zig/bun/napi.zig": 9
     },
     "zig/mach": {
       "zig/mach/Core.zig": 12,
@@ -5071,7 +5071,7 @@
       "zig/mach/main.zig": 0,
       "zig/mach/module.zig": 21,
       "zig/mach/testing.zig": 0,
-      "zig/mach/win32.zig": 72
+      "zig/mach/win32.zig": 24
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": 0,

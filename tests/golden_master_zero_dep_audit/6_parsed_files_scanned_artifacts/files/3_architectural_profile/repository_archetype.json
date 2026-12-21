@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": "Closure-Heavy Files",
       "zig/bun/Parser.zig": "Pointer/Const-Heavy Modules",
       "zig/bun/comptime_string_map.zig": "Spiky Guard/Const-Heavy Files",
-      "zig/bun/napi.zig": "State Mutators-Led Files"
+      "zig/bun/napi.zig": "Spiky Guard/Const-Heavy Files"
     },
     "zig/mach": {
       "zig/mach/Core.zig": "Spiky Guard/Const-Heavy Files",
@@ -5071,7 +5071,7 @@
       "zig/mach/main.zig": "Macro-Heavy Files",
       "zig/mach/module.zig": "Const/Pointer-Heavy Modules",
       "zig/mach/testing.zig": "Spiky Guard/Const-Heavy Files",
-      "zig/mach/win32.zig": "State Mutators-Led Files"
+      "zig/mach/win32.zig": "Closure-Heavy Files"
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": "Const/Pointer-Heavy Modules",

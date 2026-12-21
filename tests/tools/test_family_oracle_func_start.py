@@ -161,6 +161,7 @@ CASES = [
         2,
     ),
     ("fortran", "module m\n interface\n  subroutine ext(x)\n  end subroutine\n end interface\nend module m", 0),
+    ("fortran", "program main\n implicit none\n print *, 1\nend program main", 1),  # #11125: a main program
     ("r", "f <- function(x) x\ng = function(y) { y }", 2),
     ("r", "lapply(1:3, function(i) i)\n# h <- function() 1", 0),
     ("shell", "f() { :; }\nfunction g { :; }\nfunction h() { :; }", 3),

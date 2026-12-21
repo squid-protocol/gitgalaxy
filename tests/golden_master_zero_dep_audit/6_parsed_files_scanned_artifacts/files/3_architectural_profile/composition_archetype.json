@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": "Large Core Modules",
       "zig/bun/Parser.zig": "Large Core Modules",
       "zig/bun/comptime_string_map.zig": "Large Core Modules",
-      "zig/bun/napi.zig": "State Mutators Files"
+      "zig/bun/napi.zig": "Large Core Modules"
     },
     "zig/mach": {
       "zig/mach/Core.zig": "Large Core Modules",

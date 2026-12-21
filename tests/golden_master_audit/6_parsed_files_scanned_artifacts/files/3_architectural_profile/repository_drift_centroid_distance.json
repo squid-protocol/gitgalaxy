@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": 6.623,
       "zig/bun/Parser.zig": 8.549,
       "zig/bun/comptime_string_map.zig": 7.233,
-      "zig/bun/napi.zig": 7.411
+      "zig/bun/napi.zig": 5.588
     },
     "zig/mach": {
       "zig/mach/Core.zig": 5.796,
@@ -5071,11 +5071,11 @@
       "zig/mach/main.zig": 4.848,
       "zig/mach/module.zig": 8.226,
       "zig/mach/testing.zig": 8.641,
-      "zig/mach/win32.zig": 8.282
+      "zig/mach/win32.zig": 8.132
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": 6.754,
-      "zig/tigerbeetle/build.zig": 5.698,
+      "zig/tigerbeetle/build.zig": 5.686,
       "zig/tigerbeetle/build_multiversion.zig": 5.739,
       "zig/tigerbeetle/cluster.zig": 8.105,
       "zig/tigerbeetle/config.zig": 5.991,
@@ -5093,7 +5093,7 @@
       "zig/zig/Sema.zig": 10.008,
       "zig/zig/Type.zig": 6.616,
       "zig/zig/Zcu.zig": 7.43,
-      "zig/zig/main.zig": 7.248
+      "zig/zig/main.zig": 7.357
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 4.48

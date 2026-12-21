@@ -274750,170 +274750,6 @@
         ]
       },
       "zig/bun/napi.zig": {
-        "@\"??0EscapableHandleScope@v8@@QEAA@PEAVIsolate@1@@Z\"@1967": [],
-        "@\"??0EscapableHandleScopeBase@v8@@QEAA@PEAVIsolate@1@@Z\"@1953": [],
-        "@\"??0HandleScope@v8@@QEAA@PEAVIsolate@1@@Z\"@1944": [],
-        "@\"??1EscapableHandleScope@v8@@QEAA@XZ\"@1966": [],
-        "@\"??1HandleScope@v8@@QEAA@XZ\"@1945": [],
-        "@\"?AddEnvironmentCleanupHook@node@@YAXPEAVIsolate@v8@@P6AXPEAX@Z1@Z\"@1926": [],
-        "@\"?CheckCast@Array@v8@@CAXPEAVValue@2@@Z\"@1960": [],
-        "@\"?ContainsOnlyOneByte@String@v8@@QEBA_NXZ\"@1988": [],
-        "@\"?CreateHandle@HandleScope@v8@@KAPEA_KPEAVIsolate@internal@2@_K@Z\"@1943": [],
-        "@\"?DisposeGlobal@api_internal@v8@@YAXPEA_K@Z\"@1990": [],
-        "@\"?EscapeSlot@EscapableHandleScopeBase@v8@@IEAAPEA_KPEA_K@Z\"@1952": [],
-        "@\"?FromJustIsNothing@api_internal@v8@@YAXXZ\"@1998": [],
-        "@\"?FullIsFalse@Value@v8@@AEBA_NXZ\"@1965": [],
-        "@\"?FullIsTrue@Value@v8@@AEBA_NXZ\"@1964": [],
-        "@\"?Get@Object@v8@@QEAA?AV?$MaybeLocal@VValue@v8@@@2@V?$Local@VContext@v8@@@2@I@Z\"@1941": [],
-        "@\"?Get@Object@v8@@QEAA?AV?$MaybeLocal@VValue@v8@@@2@V?$Local@VContext@v8@@@2@V?$Local@VValue@v8@@@2@@Z\"@1942": [],
-        "@\"?GetCurrent@Isolate@v8@@SAPEAV12@XZ\"@1924": [],
-        "@\"?GetCurrentContext@Isolate@v8@@QEAA?AV?$Local@VContext@v8@@@2@XZ\"@1925": [],
-        "@\"?GetFunction@FunctionTemplate@v8@@QEAA?AV?$MaybeLocal@VFunction@v8@@@2@V?$Local@VContext@v8@@@2@@Z\"@1946": [],
-        "@\"?GetFunctionTemplateData@api_internal@v8@@YA?AV?$Local@VValue@v8@@@2@PEAVIsolate@2@V?$Local@VData@v8@@@2@@Z\"@1991": [],
-        "@\"?GetInternalField@Object@v8@@QEAA?AV?$Local@VData@v8@@@2@H@Z\"@1980": [],
-        "@\"?GetIsolate@Context@v8@@QEAAPEAVIsolate@2@XZ\"@1981": [],
-        "@\"?GetName@Function@v8@@QEBA?AV?$Local@VValue@v8@@@2@XZ\"@1992": [],
-        "@\"?GlobalizeReference@api_internal@v8@@YAPEA_KPEAVIsolate@internal@2@_K@Z\"@1989": [],
-        "@\"?InternalFieldCount@ObjectTemplate@v8@@QEBAHXZ\"@1950": [],
-        "@\"?IsArray@Value@v8@@QEBA_NXZ\"@1995": [],
-        "@\"?IsBigInt@Value@v8@@QEBA_NXZ\"@1997": [],
-        "@\"?IsBoolean@Value@v8@@QEBA_NXZ\"@1962": [],
-        "@\"?IsExternal@String@v8@@QEBA_NXZ\"@1983": [],
-        "@\"?IsExternalOneByte@String@v8@@QEBA_NXZ\"@1984": [],
-        "@\"?IsExternalTwoByte@String@v8@@QEBA_NXZ\"@1985": [],
-        "@\"?IsFalse@Value@v8@@QEBA_NXZ\"@1976": [],
-        "@\"?IsFunction@Value@v8@@QEBA_NXZ\"@1993": [],
-        "@\"?IsInt32@Value@v8@@QEBA_NXZ\"@1996": [],
-        "@\"?IsMap@Value@v8@@QEBA_NXZ\"@1994": [],
-        "@\"?IsNull@Value@v8@@QEBA_NXZ\"@1973": [],
-        "@\"?IsNullOrUndefined@Value@v8@@QEBA_NXZ\"@1974": [],
-        "@\"?IsNumber@Value@v8@@QEBA_NXZ\"@1969": [],
-        "@\"?IsObject@Value@v8@@QEBA_NXZ\"@1968": [],
-        "@\"?IsOneByte@String@v8@@QEBA_NXZ\"@1986": [],
-        "@\"?IsString@Value@v8@@QEBA_NXZ\"@1977": [],
-        "@\"?IsTrue@Value@v8@@QEBA_NXZ\"@1975": [],
-        "@\"?IsUint32@Value@v8@@QEBA_NXZ\"@1970": [],
-        "@\"?IsUndefined@Value@v8@@QEBA_NXZ\"@1972": [],
-        "@\"?IsolateFromNeverReadOnlySpaceObject@internal@v8@@YAPEAVIsolate@12@_K@Z\"@1954": [],
-        "@\"?Iterate@Array@v8@@QEAA?AV?$Maybe@X@2@V?$Local@VContext@v8@@@2@P6A?AW4CallbackResult@12@IV?$Local@VValue@v8@@@2@PEAX@Z2@Z\"@1959": [],
-        "@\"?Length@Array@v8@@QEBAIXZ\"@1956": [],
-        "@\"?Length@String@v8@@QEBAHXZ\"@1933": [],
-        "@\"?New@Array@v8@@SA?AV?$Local@VArray@v8@@@2@PEAVIsolate@2@H@Z\"@1957": [],
-        "@\"?New@Array@v8@@SA?AV?$Local@VArray@v8@@@2@PEAVIsolate@2@PEAV?$Local@VValue@v8@@@2@_K@Z\"@1955": [],
-        "@\"?New@Array@v8@@SA?AV?$MaybeLocal@VArray@v8@@@2@V?$Local@VContext@v8@@@2@_KV?$function@$$A6A?AV?$MaybeLocal@VValue@v8@@@v8@@XZ@std@@@Z\"@1958": [],
-        "@\"?New@Boolean@v8@@SA?AV?$Local@VBoolean@v8@@@2@PEAVIsolate@2@_N@Z\"@1979": [],
-        "@\"?New@External@v8@@SA?AV?$Local@VExternal@v8@@@2@PEAVIsolate@2@PEAX@Z\"@1934": [],
-        "@\"?New@FunctionTemplate@v8@@SA?AV?$Local@VFunctionTemplate@v8@@@2@PEAVIsolate@2@P6AXAEBV?$FunctionCallbackInfo@VValue@v8@@@2@@ZV?$Local@VValue@v8@@@2@V?$Local@VSignature@v8@@@2@HW4ConstructorBehavior@2@W4SideEffectType@2@PEBVCFunction@2@GGG@Z\"@1947": [],
-        "@\"?New@Number@v8@@SA?AV?$Local@VNumber@v8@@@2@PEAVIsolate@2@N@Z\"@1928": [],
-        "@\"?New@Object@v8@@SA?AV?$Local@VObject@v8@@@2@PEAVIsolate@2@@Z\"@1936": [],
-        "@\"?New@ObjectTemplate@v8@@SA?AV?$Local@VObjectTemplate@v8@@@2@PEAVIsolate@2@V?$Local@VFunctionTemplate@v8@@@2@@Z\"@1951": [],
-        "@\"?NewFromOneByte@String@v8@@SA?AV?$MaybeLocal@VString@v8@@@2@PEAVIsolate@2@PEBEW4NewStringType@2@H@Z\"@1982": [],
-        "@\"?NewFromUtf8@String@v8@@SA?AV?$MaybeLocal@VString@v8@@@2@PEAVIsolate@2@PEBDW4NewStringType@2@H@Z\"@1930": [],
-        "@\"?NewInstance@ObjectTemplate@v8@@QEAA?AV?$MaybeLocal@VObject@v8@@@2@V?$Local@VContext@v8@@@2@@Z\"@1948": [],
-        "@\"?RemoveEnvironmentCleanupHook@node@@YAXPEAVIsolate@v8@@P6AXPEAX@Z1@Z\"@1927": [],
-        "@\"?Set@Object@v8@@QEAA?AV?$Maybe@_N@2@V?$Local@VContext@v8@@@2@IV?$Local@VValue@v8@@@2@@Z\"@1938": [],
-        "@\"?Set@Object@v8@@QEAA?AV?$Maybe@_N@2@V?$Local@VContext@v8@@@2@V?$Local@VValue@v8@@@2@1@Z\"@1937": [],
-        "@\"?SetInternalField@Object@v8@@QEAAXHV?$Local@VData@v8@@@2@@Z\"@1939": [],
-        "@\"?SetInternalFieldCount@ObjectTemplate@v8@@QEAAXH@Z\"@1949": [],
-        "@\"?SetName@Function@v8@@QEAAXV?$Local@VString@v8@@@2@@Z\"@1961": [],
-        "@\"?SlowGetInternalField@Object@v8@@AEAA?AV?$Local@VData@v8@@@2@H@Z\"@1940": [],
-        "@\"?StrictEquals@Value@v8@@QEBA_NV?$Local@VValue@v8@@@2@@Z\"@1978": [],
-        "@\"?ToLocalEmpty@api_internal@v8@@YAXXZ\"@1932": [],
-        "@\"?TryGetCurrent@Isolate@v8@@SAPEAV12@XZ\"@1923": [],
-        "@\"?Uint32Value@Value@v8@@QEBA?AV?$Maybe@I@2@V?$Local@VContext@v8@@@2@@Z\"@1971": [],
-        "@\"?Utf8Length@String@v8@@QEBAHPEAVIsolate@2@@Z\"@1987": [],
-        "@\"?Value@Boolean@v8@@QEBA_NXZ\"@1963": [],
-        "@\"?Value@External@v8@@QEBAPEAXXZ\"@1935": [],
-        "@\"?Value@Number@v8@@QEBANXZ\"@1929": [],
-        "@\"?WriteUtf8@String@v8@@QEBAHPEAVIsolate@2@PEADHPEAHH@Z\"@1931": [],
-        "NapiEnv__deref@61": [],
-        "NapiEnv__getAndClearPendingException@59": [],
-        "NapiEnv__globalObject@58": [],
-        "NapiEnv__ref@62": [],
-        "NapiHandleScope__append@92": [],
-        "NapiHandleScope__close@91": [],
-        "NapiHandleScope__escape@93": [],
-        "NapiHandleScope__open@90": [],
-        "_ZN2v811HandleScope12CreateHandleEPNS_8internal7IsolateEm@1856": [],
-        "_ZN2v811HandleScopeC1EPNS_7IsolateE@1857": [],
-        "_ZN2v811HandleScopeD1Ev@1858": [],
-        "_ZN2v811HandleScopeD2Ev@1859": [],
-        "_ZN2v812api_internal12ToLocalEmptyEv@1845": [],
-        "_ZN2v812api_internal13DisposeGlobalEPm@1905": [],
-        "_ZN2v812api_internal17FromJustIsNothingEv@1913": [],
-        "_ZN2v812api_internal18GlobalizeReferenceEPNS_8internal7IsolateEm@1904": [],
-        "_ZN2v812api_internal23GetFunctionTemplateDataEPNS_7IsolateENS_5LocalINS_4DataEEE@1906": [],
-        "_ZN2v814ObjectTemplate11NewInstanceENS_5LocalINS_7ContextEEE@1862": [],
-        "_ZN2v814ObjectTemplate21SetInternalFieldCountEi@1863": [],
-        "_ZN2v814ObjectTemplate3NewEPNS_7IsolateENS_5LocalINS_16FunctionTemplateEEE@1865": [],
-        "_ZN2v816FunctionTemplate11GetFunctionENS_5LocalINS_7ContextEEE@1860": [],
-        "_ZN2v816FunctionTemplate3NewEPNS_7IsolateEPFvRKNS_20FunctionCallbackInfoINS_5ValueEEEENS_5LocalIS4_EENSA_INS_9SignatureEEEiNS_19ConstructorBehaviorENS_14SideEffectTypeEPKNS_9CFunctionEttt@1861": [],
-        "_ZN2v820EscapableHandleScopeC1EPNS_7IsolateE@1879": [],
-        "_ZN2v820EscapableHandleScopeC2EPNS_7IsolateE@1880": [],
-        "_ZN2v820EscapableHandleScopeD1Ev@1881": [],
-        "_ZN2v820EscapableHandleScopeD2Ev@1882": [],
-        "_ZN2v824EscapableHandleScopeBase10EscapeSlotEPm@1866": [],
-        "_ZN2v824EscapableHandleScopeBaseC2EPNS_7IsolateE@1867": [],
-        "_ZN2v85Array3NewENS_5LocalINS_7ContextEEEmNSt3__18functionIFNS_10MaybeLocalINS_5ValueEEEvEEE@2004": [],
-        "_ZN2v85Array3NewENS_5LocalINS_7ContextEEEmSt8functionIFNS_10MaybeLocalINS_5ValueEEEvEE@2007": [],
-        "_ZN2v85Array3NewEPNS_7IsolateEPNS_5LocalINS_5ValueEEEm@1869": [],
-        "_ZN2v85Array3NewEPNS_7IsolateEi@1871": [],
-        "_ZN2v85Array7IterateENS_5LocalINS_7ContextEEEPFNS0_14CallbackResultEjNS1_INS_5ValueEEEPvES7_@1872": [],
-        "_ZN2v85Array9CheckCastEPNS_5ValueE@1873": [],
-        "_ZN2v86Number3NewEPNS_7IsolateEd@1841": [],
-        "_ZN2v86Object16GetInternalFieldEi@1895": [],
-        "_ZN2v86Object16SetInternalFieldEiNS_5LocalINS_4DataEEE@1852": [],
-        "_ZN2v86Object20SlowGetInternalFieldEi@1853": [],
-        "_ZN2v86Object3GetENS_5LocalINS_7ContextEEENS1_INS_5ValueEEE@1854": [],
-        "_ZN2v86Object3GetENS_5LocalINS_7ContextEEEj@1855": [],
-        "_ZN2v86Object3NewEPNS_7IsolateE@1849": [],
-        "_ZN2v86Object3SetENS_5LocalINS_7ContextEEENS1_INS_5ValueEEES5_@1850": [],
-        "_ZN2v86Object3SetENS_5LocalINS_7ContextEEEjNS1_INS_5ValueEEE@1851": [],
-        "_ZN2v86String11NewFromUtf8EPNS_7IsolateEPKcNS_13NewStringTypeEi@1843": [],
-        "_ZN2v86String14NewFromOneByteEPNS_7IsolateEPKhNS_13NewStringTypeEi@1897": [],
-        "_ZN2v87Boolean3NewEPNS_7IsolateEb@1894": [],
-        "_ZN2v87Context10GetIsolateEv@1896": [],
-        "_ZN2v87Isolate10GetCurrentEv@1836": [],
-        "_ZN2v87Isolate13TryGetCurrentEv@1837": [],
-        "_ZN2v87Isolate17GetCurrentContextEv@1838": [],
-        "_ZN2v88External3NewEPNS_7IsolateEPv@1847": [],
-        "_ZN2v88Function7SetNameENS_5LocalINS_6StringEEE@1874": [],
-        "_ZN2v88internal35IsolateFromNeverReadOnlySpaceObjectEm@1868": [],
-        "_ZN4node25AddEnvironmentCleanupHookEPN2v87IsolateEPFvPvES3_@1839": [],
-        "_ZN4node28RemoveEnvironmentCleanupHookEPN2v87IsolateEPFvPvES3_@1840": [],
-        "_ZNK2v814ObjectTemplate18InternalFieldCountEv@1864": [],
-        "_ZNK2v85Array6LengthEv@1870": [],
-        "_ZNK2v85Value10FullIsTrueEv@1877": [],
-        "_ZNK2v85Value10IsFunctionEv@1908": [],
-        "_ZNK2v85Value11FullIsFalseEv@1878": [],
-        "_ZNK2v85Value11IsUndefinedEv@1887": [],
-        "_ZNK2v85Value11Uint32ValueENS_5LocalINS_7ContextEEE@1886": [],
-        "_ZNK2v85Value12StrictEqualsENS_5LocalIS0_EE@1893": [],
-        "_ZNK2v85Value17IsNullOrUndefinedEv@1889": [],
-        "_ZNK2v85Value5IsMapEv@1909": [],
-        "_ZNK2v85Value6IsNullEv@1888": [],
-        "_ZNK2v85Value6IsTrueEv@1890": [],
-        "_ZNK2v85Value7IsArrayEv@1910": [],
-        "_ZNK2v85Value7IsFalseEv@1891": [],
-        "_ZNK2v85Value7IsInt32Ev@1911": [],
-        "_ZNK2v85Value8IsBigIntEv@1912": [],
-        "_ZNK2v85Value8IsNumberEv@1884": [],
-        "_ZNK2v85Value8IsObjectEv@1883": [],
-        "_ZNK2v85Value8IsStringEv@1892": [],
-        "_ZNK2v85Value8IsUint32Ev@1885": [],
-        "_ZNK2v85Value9IsBooleanEv@1875": [],
-        "_ZNK2v86Number5ValueEv@1842": [],
-        "_ZNK2v86String10IsExternalEv@1899": [],
-        "_ZNK2v86String10Utf8LengthEPNS_7IsolateE@1898": [],
-        "_ZNK2v86String17IsExternalOneByteEv@1900": [],
-        "_ZNK2v86String17IsExternalTwoByteEv@1901": [],
-        "_ZNK2v86String19ContainsOnlyOneByteEv@1903": [],
-        "_ZNK2v86String6LengthEv@1846": [],
-        "_ZNK2v86String9IsOneByteEv@1902": [],
-        "_ZNK2v86String9WriteUtf8EPNS_7IsolateEPciPii@1844": [],
-        "_ZNK2v87Boolean5ValueEv@1876": [],
-        "_ZNK2v88External5ValueEv@1848": [],
-        "_ZNK2v88Function7GetNameEv@1907": [],
         "acquire@1700": [
           "lock",
           "unlock",
@@ -275074,10 +274910,6 @@
           "log",
           "acquire"
         ],
-        "napi_add_async_cleanup_hook@1338": [],
-        "napi_add_env_cleanup_hook@1339": [],
-        "napi_add_finalizer@1014": [],
-        "napi_adjust_external_memory@987": [],
         "napi_async_destroy@665": [
           "log",
           "envIsNull",
@@ -275088,7 +274920,6 @@
           "envIsNull",
           "ok"
         ],
-        "napi_call_function@601": [],
         "napi_call_threadsafe_function@1796": [
           "log",
           "enqueue"
@@ -275103,7 +274934,6 @@
           "ok",
           "genericFailure"
         ],
-        "napi_check_object_type_tag@766": [],
         "napi_close_callback_scope@773": [
           "log",
           "intFromEnum"
@@ -275122,9 +274952,6 @@
           "close",
           "ok"
         ],
-        "napi_coerce_to_bool@523": [],
-        "napi_coerce_to_number@524": [],
-        "napi_coerce_to_object@525": [],
         "napi_create_array@315": [
           "log",
           "envIsNull",
@@ -275150,7 +274977,6 @@
           "set",
           "ok"
         ],
-        "napi_create_arraybuffer@806": [],
         "napi_create_async_work@1244": [
           "log",
           "envIsNull",
@@ -275158,10 +274984,6 @@
           "new",
           "ok"
         ],
-        "napi_create_bigint_int64@1015": [],
-        "napi_create_bigint_uint64@1016": [],
-        "napi_create_bigint_words@1017": [],
-        "napi_create_buffer@1194": [],
         "napi_create_buffer_copy@1196": [
           "log",
           "envIsNull",
@@ -275175,7 +274997,6 @@
           "set",
           "ok"
         ],
-        "napi_create_dataview@871": [],
         "napi_create_date@988": [
           "log",
           "envIsNull",
@@ -275189,11 +275010,6 @@
           "ref",
           "ok"
         ],
-        "napi_create_double@348": [],
-        "napi_create_error@501": [],
-        "napi_create_external@620": [],
-        "napi_create_external_arraybuffer@808": [],
-        "napi_create_external_buffer@1195": [],
         "napi_create_int32@349": [
           "log",
           "envIsNull",
@@ -275212,7 +275028,6 @@
           "jsNumber",
           "ok"
         ],
-        "napi_create_object@619": [],
         "napi_create_promise@928": [
           "log",
           "envIsNull",
@@ -275226,8 +275041,6 @@
           "asValue",
           "ok"
         ],
-        "napi_create_range_error@503": [],
-        "napi_create_reference@622": [],
         "napi_create_string_latin1@385": [
           "envIsNull",
           "invalidArg",
@@ -275275,7 +275088,6 @@
           "set",
           "ok"
         ],
-        "napi_create_symbol@500": [],
         "napi_create_threadsafe_function@1737": [
           "log",
           "envIsNull",
@@ -275298,8 +275110,6 @@
           "didSchedule",
           "ok"
         ],
-        "napi_create_type_error@502": [],
-        "napi_create_typedarray@1340": [],
         "napi_create_uint32@361": [
           "log",
           "envIsNull",
@@ -275309,8 +275119,6 @@
           "jsNumber",
           "ok"
         ],
-        "napi_define_class@606": [],
-        "napi_define_properties@558": [],
         "napi_delete_async_work@1267": [
           "log",
           "envIsNull",
@@ -275320,9 +275128,6 @@
           "destroy",
           "ok"
         ],
-        "napi_delete_element@557": [],
-        "napi_delete_reference@623": [],
-        "napi_detach_arraybuffer@1025": [],
         "napi_escape_handle@749": [
           "log",
           "envIsNull",
@@ -275339,9 +275144,6 @@
           "napiSpan",
           "panic"
         ],
-        "napi_fatal_exception@1337": [],
-        "napi_get_all_property_names@1022": [],
-        "napi_get_and_clear_last_exception@792": [],
         "napi_get_array_length@572": [
           "log",
           "envIsNull",
@@ -275383,7 +275185,6 @@
           "setLastError",
           "ok"
         ],
-        "napi_get_cb_info@604": [],
         "napi_get_dataview_info@884": [
           "log",
           "envIsNull",
@@ -275399,12 +275200,6 @@
           "asObjectRef",
           "ok"
         ],
-        "napi_get_date_value@1013": [],
-        "napi_get_element@556": [],
-        "napi_get_global@302": [],
-        "napi_get_instance_data@1024": [],
-        "napi_get_last_error_info@277": [],
-        "napi_get_new_target@605": [],
         "napi_get_node_version@1306": [
           "log",
           "envIsNull",
@@ -275435,7 +275230,6 @@
           "asObjectRef",
           "ok"
         ],
-        "napi_get_reference_value@626": [],
         "napi_get_threadsafe_function_context@1791": [
           "log",
           "intFromEnum"
@@ -275479,40 +275273,22 @@
           "eventLoop",
           "ok"
         ],
-        "napi_get_value_bigint_int64@1018": [],
-        "napi_get_value_bigint_uint64@1019": [],
-        "napi_get_value_bigint_words@1021": [],
-        "napi_get_value_bool@509": [],
-        "napi_get_value_double@505": [],
-        "napi_get_value_external@621": [],
-        "napi_get_value_int32@506": [],
-        "napi_get_value_int64@508": [],
-        "napi_get_value_string_latin1@511": [],
-        "napi_get_value_string_utf16@522": [],
-        "napi_get_value_string_utf8@521": [],
-        "napi_get_value_uint32@507": [],
         "napi_get_version@916": [
           "log",
           "envIsNull",
           "invalidArg",
           "ok"
         ],
-        "napi_has_element@555": [],
-        "napi_instanceof@603": [],
-        "napi_internal_check_gc@1345": [],
-        "napi_internal_cleanup_env_cpp@1344": [],
         "napi_internal_enqueue_finalizer@1395": [
           "cloneFromRaw",
           "enqueue"
         ],
-        "napi_internal_get_version@60": [],
         "napi_internal_register_cleanup_zig@1347": [
           "toJS",
           "bunVM",
           "rareData",
           "pushCleanupHook"
         ],
-        "napi_internal_remove_finalizer@1362": [],
         "napi_internal_suppress_crash_on_abort_if_desired@1356": [
           "get",
           "suppressReporting"
@@ -275537,7 +275313,6 @@
           "jsTypeLoose",
           "ok"
         ],
-        "napi_is_buffer@1218": [],
         "napi_is_dataview@872": [
           "log",
           "envIsNull",
@@ -275556,7 +275331,6 @@
           "jsTypeLoose",
           "ok"
         ],
-        "napi_is_detached_arraybuffer@1026": [],
         "napi_is_error@781": [
           "log",
           "envIsNull",
@@ -275565,7 +275339,6 @@
           "isAnyError",
           "ok"
         ],
-        "napi_is_exception_pending@791": [],
         "napi_is_promise@968": [
           "log",
           "envIsNull",
@@ -275575,7 +275348,6 @@
           "asAnyPromise",
           "ok"
         ],
-        "napi_is_typedarray@829": [],
         "napi_make_callback@674": [
           "log",
           "envIsNull",
@@ -275593,7 +275365,6 @@
           "isAnyError",
           "ok"
         ],
-        "napi_new_instance@602": [],
         "napi_open_callback_scope@769": [
           "log",
           "intFromEnum"
@@ -275631,8 +275402,6 @@
           "ref",
           "ok"
         ],
-        "napi_reference_ref@624": [],
-        "napi_reference_unref@625": [],
         "napi_reject_deferred@956": [
           "log",
           "envIsNull",
@@ -275648,9 +275417,6 @@
           "log",
           "release"
         ],
-        "napi_remove_async_cleanup_hook@1341": [],
-        "napi_remove_env_cleanup_hook@1342": [],
-        "napi_remove_wrap@618": [],
         "napi_resolve_deferred@944": [
           "log",
           "envIsNull",
@@ -275662,10 +275428,6 @@
           "setLastError",
           "ok"
         ],
-        "napi_run_script@986": [],
-        "napi_set_element@554": [],
-        "napi_set_instance_data@1023": [],
-        "napi_set_last_error@11": [],
         "napi_strict_equals@589": [
           "log",
           "envIsNull",
@@ -275676,12 +275438,6 @@
           "setLastError",
           "ok"
         ],
-        "napi_throw@777": [],
-        "napi_throw_error@778": [],
-        "napi_throw_range_error@780": [],
-        "napi_throw_type_error@779": [],
-        "napi_type_tag_object@765": [],
-        "napi_typeof@504": [],
         "napi_unref_threadsafe_function@1808": [
           "log",
           "envIsNull",
@@ -275690,8 +275446,6 @@
           "unref",
           "ok"
         ],
-        "napi_unwrap@617": [],
-        "napi_wrap@616": [],
         "new@1049": [
           "new",
           "toJS",
@@ -275699,11 +275453,6 @@
           "bunVM",
           "eventLoop"
         ],
-        "node_api_create_external_string_latin1@1241": [],
-        "node_api_create_external_string_utf16@1242": [],
-        "node_api_create_syntax_error@1238": [],
-        "node_api_symbol_for@1239": [],
-        "node_api_throw_syntax_error@1240": [],
         "notImplementedYet@712": [
           "onceUnsafe"
         ],
@@ -275822,324 +275571,6 @@
         "unref@1696": [
           "unrefConcurrentlyFromEventLoop"
         ],
-        "uv_accept@2158": [],
-        "uv_async_init@2159": [],
-        "uv_async_send@2160": [],
-        "uv_available_parallelism@2161": [],
-        "uv_backend_fd@2162": [],
-        "uv_backend_timeout@2163": [],
-        "uv_barrier_destroy@2164": [],
-        "uv_barrier_init@2165": [],
-        "uv_barrier_wait@2166": [],
-        "uv_buf_init@2167": [],
-        "uv_cancel@2168": [],
-        "uv_chdir@2169": [],
-        "uv_check_init@2170": [],
-        "uv_check_start@2171": [],
-        "uv_check_stop@2172": [],
-        "uv_clock_gettime@2173": [],
-        "uv_close@2174": [],
-        "uv_cond_broadcast@2175": [],
-        "uv_cond_destroy@2176": [],
-        "uv_cond_init@2177": [],
-        "uv_cond_signal@2178": [],
-        "uv_cond_timedwait@2179": [],
-        "uv_cond_wait@2180": [],
-        "uv_cpu_info@2181": [],
-        "uv_cpumask_size@2182": [],
-        "uv_cwd@2183": [],
-        "uv_default_loop@2184": [],
-        "uv_disable_stdio_inheritance@2185": [],
-        "uv_dlclose@2186": [],
-        "uv_dlerror@2187": [],
-        "uv_dlopen@2188": [],
-        "uv_dlsym@2189": [],
-        "uv_err_name@2190": [],
-        "uv_err_name_r@2191": [],
-        "uv_exepath@2192": [],
-        "uv_fileno@2193": [],
-        "uv_free_cpu_info@2194": [],
-        "uv_free_interface_addresses@2195": [],
-        "uv_freeaddrinfo@2196": [],
-        "uv_fs_access@2197": [],
-        "uv_fs_chmod@2198": [],
-        "uv_fs_chown@2199": [],
-        "uv_fs_close@2200": [],
-        "uv_fs_closedir@2201": [],
-        "uv_fs_copyfile@2202": [],
-        "uv_fs_event_getpath@2203": [],
-        "uv_fs_event_init@2204": [],
-        "uv_fs_event_start@2205": [],
-        "uv_fs_event_stop@2206": [],
-        "uv_fs_fchmod@2207": [],
-        "uv_fs_fchown@2208": [],
-        "uv_fs_fdatasync@2209": [],
-        "uv_fs_fstat@2210": [],
-        "uv_fs_fsync@2211": [],
-        "uv_fs_ftruncate@2212": [],
-        "uv_fs_futime@2213": [],
-        "uv_fs_get_path@2214": [],
-        "uv_fs_get_ptr@2215": [],
-        "uv_fs_get_result@2216": [],
-        "uv_fs_get_statbuf@2217": [],
-        "uv_fs_get_system_error@2218": [],
-        "uv_fs_get_type@2219": [],
-        "uv_fs_lchown@2220": [],
-        "uv_fs_link@2221": [],
-        "uv_fs_lstat@2222": [],
-        "uv_fs_lutime@2223": [],
-        "uv_fs_mkdir@2224": [],
-        "uv_fs_mkdtemp@2225": [],
-        "uv_fs_mkstemp@2226": [],
-        "uv_fs_open@2227": [],
-        "uv_fs_opendir@2228": [],
-        "uv_fs_poll_getpath@2229": [],
-        "uv_fs_poll_init@2230": [],
-        "uv_fs_poll_start@2231": [],
-        "uv_fs_poll_stop@2232": [],
-        "uv_fs_read@2233": [],
-        "uv_fs_readdir@2234": [],
-        "uv_fs_readlink@2235": [],
-        "uv_fs_realpath@2236": [],
-        "uv_fs_rename@2237": [],
-        "uv_fs_req_cleanup@2238": [],
-        "uv_fs_rmdir@2239": [],
-        "uv_fs_scandir@2240": [],
-        "uv_fs_scandir_next@2241": [],
-        "uv_fs_sendfile@2242": [],
-        "uv_fs_stat@2243": [],
-        "uv_fs_statfs@2244": [],
-        "uv_fs_symlink@2245": [],
-        "uv_fs_unlink@2246": [],
-        "uv_fs_utime@2247": [],
-        "uv_fs_write@2248": [],
-        "uv_get_available_memory@2249": [],
-        "uv_get_constrained_memory@2250": [],
-        "uv_get_free_memory@2251": [],
-        "uv_get_osfhandle@2252": [],
-        "uv_get_process_title@2253": [],
-        "uv_get_total_memory@2254": [],
-        "uv_getaddrinfo@2255": [],
-        "uv_getnameinfo@2256": [],
-        "uv_getrusage@2257": [],
-        "uv_getrusage_thread@2258": [],
-        "uv_gettimeofday@2259": [],
-        "uv_guess_handle@2260": [],
-        "uv_handle_get_data@2261": [],
-        "uv_handle_get_loop@2262": [],
-        "uv_handle_get_type@2263": [],
-        "uv_handle_set_data@2264": [],
-        "uv_handle_size@2265": [],
-        "uv_handle_type_name@2266": [],
-        "uv_has_ref@2267": [],
-        "uv_hrtime@2268": [],
-        "uv_idle_init@2269": [],
-        "uv_idle_start@2270": [],
-        "uv_idle_stop@2271": [],
-        "uv_if_indextoiid@2272": [],
-        "uv_if_indextoname@2273": [],
-        "uv_inet_ntop@2274": [],
-        "uv_inet_pton@2275": [],
-        "uv_interface_addresses@2276": [],
-        "uv_ip4_addr@2278": [],
-        "uv_ip4_name@2279": [],
-        "uv_ip6_addr@2280": [],
-        "uv_ip6_name@2281": [],
-        "uv_ip_name@2277": [],
-        "uv_is_active@2282": [],
-        "uv_is_closing@2283": [],
-        "uv_is_readable@2284": [],
-        "uv_is_writable@2285": [],
-        "uv_key_create@2286": [],
-        "uv_key_delete@2287": [],
-        "uv_key_get@2288": [],
-        "uv_key_set@2289": [],
-        "uv_kill@2290": [],
-        "uv_library_shutdown@2291": [],
-        "uv_listen@2292": [],
-        "uv_loadavg@2293": [],
-        "uv_loop_alive@2294": [],
-        "uv_loop_close@2295": [],
-        "uv_loop_configure@2296": [],
-        "uv_loop_delete@2297": [],
-        "uv_loop_fork@2298": [],
-        "uv_loop_get_data@2299": [],
-        "uv_loop_init@2300": [],
-        "uv_loop_new@2301": [],
-        "uv_loop_set_data@2302": [],
-        "uv_loop_size@2303": [],
-        "uv_metrics_idle_time@2304": [],
-        "uv_metrics_info@2305": [],
-        "uv_mutex_destroy@2306": [],
-        "uv_mutex_init@2307": [],
-        "uv_mutex_init_recursive@2308": [],
-        "uv_mutex_lock@2309": [],
-        "uv_mutex_trylock@2310": [],
-        "uv_mutex_unlock@2311": [],
-        "uv_now@2312": [],
-        "uv_once@2313": [],
-        "uv_open_osfhandle@2314": [],
-        "uv_os_environ@2315": [],
-        "uv_os_free_environ@2316": [],
-        "uv_os_free_group@2317": [],
-        "uv_os_free_passwd@2318": [],
-        "uv_os_get_group@2319": [],
-        "uv_os_get_passwd2@2321": [],
-        "uv_os_get_passwd@2320": [],
-        "uv_os_getenv@2322": [],
-        "uv_os_gethostname@2323": [],
-        "uv_os_getpid@1914": [],
-        "uv_os_getpid@2324": [],
-        "uv_os_getppid@1915": [],
-        "uv_os_getppid@2325": [],
-        "uv_os_getpriority@2326": [],
-        "uv_os_homedir@2327": [],
-        "uv_os_setenv@2328": [],
-        "uv_os_setpriority@2329": [],
-        "uv_os_tmpdir@2330": [],
-        "uv_os_uname@2331": [],
-        "uv_os_unsetenv@2332": [],
-        "uv_pipe@2333": [],
-        "uv_pipe_bind2@2335": [],
-        "uv_pipe_bind@2334": [],
-        "uv_pipe_chmod@2336": [],
-        "uv_pipe_connect2@2338": [],
-        "uv_pipe_connect@2337": [],
-        "uv_pipe_getpeername@2339": [],
-        "uv_pipe_getsockname@2340": [],
-        "uv_pipe_init@2341": [],
-        "uv_pipe_open@2342": [],
-        "uv_pipe_pending_count@2343": [],
-        "uv_pipe_pending_instances@2344": [],
-        "uv_pipe_pending_type@2345": [],
-        "uv_poll_init@2346": [],
-        "uv_poll_init_socket@2347": [],
-        "uv_poll_start@2348": [],
-        "uv_poll_stop@2349": [],
-        "uv_prepare_init@2350": [],
-        "uv_prepare_start@2351": [],
-        "uv_prepare_stop@2352": [],
-        "uv_print_active_handles@2353": [],
-        "uv_print_all_handles@2354": [],
-        "uv_process_get_pid@2355": [],
-        "uv_process_kill@2356": [],
-        "uv_queue_work@2357": [],
-        "uv_random@2358": [],
-        "uv_read_start@2359": [],
-        "uv_read_stop@2360": [],
-        "uv_recv_buffer_size@2361": [],
-        "uv_ref@2362": [],
-        "uv_replace_allocator@2363": [],
-        "uv_req_get_data@2364": [],
-        "uv_req_get_type@2365": [],
-        "uv_req_set_data@2366": [],
-        "uv_req_size@2367": [],
-        "uv_req_type_name@2368": [],
-        "uv_resident_set_memory@2369": [],
-        "uv_run@2370": [],
-        "uv_rwlock_destroy@2371": [],
-        "uv_rwlock_init@2372": [],
-        "uv_rwlock_rdlock@2373": [],
-        "uv_rwlock_rdunlock@2374": [],
-        "uv_rwlock_tryrdlock@2375": [],
-        "uv_rwlock_trywrlock@2376": [],
-        "uv_rwlock_wrlock@2377": [],
-        "uv_rwlock_wrunlock@2378": [],
-        "uv_sem_destroy@2379": [],
-        "uv_sem_init@2380": [],
-        "uv_sem_post@2381": [],
-        "uv_sem_trywait@2382": [],
-        "uv_sem_wait@2383": [],
-        "uv_send_buffer_size@2384": [],
-        "uv_set_process_title@2385": [],
-        "uv_setup_args@2386": [],
-        "uv_shutdown@2387": [],
-        "uv_signal_init@2388": [],
-        "uv_signal_start@2389": [],
-        "uv_signal_start_oneshot@2390": [],
-        "uv_signal_stop@2391": [],
-        "uv_sleep@2392": [],
-        "uv_socketpair@2393": [],
-        "uv_spawn@2394": [],
-        "uv_stop@2395": [],
-        "uv_stream_get_write_queue_size@2396": [],
-        "uv_stream_set_blocking@2397": [],
-        "uv_strerror@2398": [],
-        "uv_strerror_r@2399": [],
-        "uv_tcp_bind@2400": [],
-        "uv_tcp_close_reset@2401": [],
-        "uv_tcp_connect@2402": [],
-        "uv_tcp_getpeername@2403": [],
-        "uv_tcp_getsockname@2404": [],
-        "uv_tcp_init@2405": [],
-        "uv_tcp_init_ex@2406": [],
-        "uv_tcp_keepalive@2407": [],
-        "uv_tcp_nodelay@2408": [],
-        "uv_tcp_open@2409": [],
-        "uv_tcp_simultaneous_accepts@2410": [],
-        "uv_thread_create@2411": [],
-        "uv_thread_create_ex@2412": [],
-        "uv_thread_detach@2413": [],
-        "uv_thread_equal@2414": [],
-        "uv_thread_getaffinity@2415": [],
-        "uv_thread_getcpu@2416": [],
-        "uv_thread_getname@2417": [],
-        "uv_thread_getpriority@2418": [],
-        "uv_thread_join@2419": [],
-        "uv_thread_self@2420": [],
-        "uv_thread_setaffinity@2421": [],
-        "uv_thread_setname@2422": [],
-        "uv_thread_setpriority@2423": [],
-        "uv_timer_again@2424": [],
-        "uv_timer_get_due_in@2425": [],
-        "uv_timer_get_repeat@2426": [],
-        "uv_timer_init@2427": [],
-        "uv_timer_set_repeat@2428": [],
-        "uv_timer_start@2429": [],
-        "uv_timer_stop@2430": [],
-        "uv_translate_sys_error@2431": [],
-        "uv_try_write2@2433": [],
-        "uv_try_write@2432": [],
-        "uv_tty_get_vterm_state@2434": [],
-        "uv_tty_get_winsize@2435": [],
-        "uv_tty_init@2436": [],
-        "uv_tty_reset_mode@2437": [],
-        "uv_tty_set_mode@2438": [],
-        "uv_tty_set_vterm_state@2439": [],
-        "uv_udp_bind@2440": [],
-        "uv_udp_connect@2441": [],
-        "uv_udp_get_send_queue_count@2442": [],
-        "uv_udp_get_send_queue_size@2443": [],
-        "uv_udp_getpeername@2444": [],
-        "uv_udp_getsockname@2445": [],
-        "uv_udp_init@2446": [],
-        "uv_udp_init_ex@2447": [],
-        "uv_udp_open@2448": [],
-        "uv_udp_recv_start@2449": [],
-        "uv_udp_recv_stop@2450": [],
-        "uv_udp_send@2451": [],
-        "uv_udp_set_broadcast@2452": [],
-        "uv_udp_set_membership@2453": [],
-        "uv_udp_set_multicast_interface@2454": [],
-        "uv_udp_set_multicast_loop@2455": [],
-        "uv_udp_set_multicast_ttl@2456": [],
-        "uv_udp_set_source_membership@2457": [],
-        "uv_udp_set_ttl@2458": [],
-        "uv_udp_try_send2@2460": [],
-        "uv_udp_try_send@2459": [],
-        "uv_udp_using_recvmmsg@2461": [],
-        "uv_unref@2462": [],
-        "uv_update_time@2463": [],
-        "uv_uptime@2464": [],
-        "uv_utf16_length_as_wtf8@2465": [],
-        "uv_utf16_to_wtf8@2466": [],
-        "uv_version@2467": [],
-        "uv_version_string@2468": [],
-        "uv_walk@2469": [],
-        "uv_write2@2471": [],
-        "uv_write@2470": [],
-        "uv_wtf8_length_as_utf16@2472": [],
-        "uv_wtf8_to_utf16@2473": [],
         "warn@715": [
           "get",
           "atLeast",
@@ -276993,18 +276424,9 @@
         "AddRef@799": [
           "IUnknown_AddRef"
         ],
-        "AdjustWindowRectExForDpi@109": [
-          "import"
-        ],
-        "BringWindowToTop@274": [
-          "import"
-        ],
         "BuildActionMap@787": [
           "BuildActionMap"
         ],
-        "CoCreateInstance@2593": [],
-        "CoInitializeEx@2589": [],
-        "CoTaskMemFree@3742": [],
         "Commit@3895": [
           "Commit",
           "as",
@@ -277013,17 +276435,6 @@
         "CreateEffect@754": [
           "CreateEffect"
         ],
-        "CreateEventA@2600": [],
-        "CreateWindowExW@1396": [
-          "import"
-        ],
-        "DefWindowProcW@1609": [
-          "import"
-        ],
-        "DirectInput8Create@55": [
-          "import"
-        ],
-        "DispatchMessageW@121": [],
         "EnumAudioEndpoints@4061": [
           "EnumAudioEndpoints",
           "as",
@@ -277031,9 +276442,6 @@
         ],
         "EnumCreatedEffectObjects@769": [
           "EnumCreatedEffectObjects"
-        ],
-        "EnumDisplayMonitors@2417": [
-          "import"
         ],
         "EnumEffects@757": [
           "EnumEffects"
@@ -277046,12 +276454,6 @@
         ],
         "Escape@772": [
           "Escape"
-        ],
-        "ExitProcess@2617": [
-          "import"
-        ],
-        "GetAsyncKeyState@2341": [
-          "import"
         ],
         "GetAt@3886": [
           "GetAt",
@@ -277081,12 +276483,6 @@
         "GetCapabilities@709": [
           "GetCapabilities"
         ],
-        "GetCapture@2350": [
-          "import"
-        ],
-        "GetClientRect@99": [
-          "import"
-        ],
         "GetCount@3883": [
           "GetCount",
           "as",
@@ -277106,9 +276502,6 @@
           "GetCurrentSharedModeEnginePeriod",
           "as",
           "ptrCast"
-        ],
-        "GetCursorPos@245": [
-          "import"
         ],
         "GetDataFlow@4093": [
           "GetDataFlow",
@@ -277139,14 +276532,8 @@
         "GetDeviceState@727": [
           "GetDeviceState"
         ],
-        "GetDpiForWindow@4175": [
-          "import"
-        ],
         "GetEffectInfo@760": [
           "GetEffectInfo"
-        ],
-        "GetFocus@2330": [
-          "import"
         ],
         "GetForceFeedbackState@763": [
           "GetForceFeedbackState"
@@ -277159,38 +276546,15 @@
         "GetImageInfo@793": [
           "GetImageInfo"
         ],
-        "GetKBCodePage@2333": [
-          "import"
-        ],
-        "GetKeyState@2336": [
-          "import"
-        ],
-        "GetKeyboardState@2346": [
-          "import"
-        ],
-        "GetLastError@35": [],
         "GetMasterVolume@3840": [
           "GetMasterVolume",
           "as",
           "ptrCast"
         ],
-        "GetMessageTime@118": [
-          "import"
-        ],
         "GetMixFormat@3609": [
           "GetMixFormat",
           "as",
           "ptrCast"
-        ],
-        "GetModuleHandleA@2610": [],
-        "GetModuleHandleW@39": [
-          "import"
-        ],
-        "GetMonitorInfoA@2405": [
-          "import"
-        ],
-        "GetMonitorInfoW@2411": [
-          "import"
         ],
         "GetMute@3846": [
           "GetMute",
@@ -277205,7 +276569,6 @@
         "GetObjectInfo@742": [
           "GetObjectInfo"
         ],
-        "GetProcAddress@2613": [],
         "GetProperty@715": [
           "GetProperty"
         ],
@@ -277233,12 +276596,6 @@
           "GetValue",
           "as",
           "ptrCast"
-        ],
-        "GetWindowLongPtrW@231": [
-          "import"
-        ],
-        "GetWindowRect@104": [
-          "import"
         ],
         "IDirectInput8W_ConfigureDevices@666": [
           "as",
@@ -277373,12 +276730,6 @@
           "as",
           "ptrCast"
         ],
-        "LoadCursorW@1237": [
-          "import"
-        ],
-        "LoadIconW@1218": [
-          "import"
-        ],
         "MethodMixin@1080": [
           "MethodMixin"
         ],
@@ -277422,15 +276773,6 @@
         "MethodMixin@634": [
           "MethodMixin"
         ],
-        "MonitorFromPoint@2387": [
-          "import"
-        ],
-        "MonitorFromRect@2393": [
-          "import"
-        ],
-        "MonitorFromWindow@2399": [
-          "import"
-        ],
         "OnDefaultDeviceChanged@3989": [
           "OnDefaultDeviceChanged",
           "as",
@@ -277461,17 +276803,11 @@
           "as",
           "ptrCast"
         ],
-        "PeekMessageW@123": [
-          "import"
-        ],
         "Poll@775": [
           "Poll"
         ],
         "QueryInterface@796": [
           "QueryInterface"
-        ],
-        "RegisterClassW@1322": [
-          "import"
         ],
         "RegisterEndpointNotificationCallback@4070": [
           "RegisterEndpointNotificationCallback",
@@ -277491,9 +276827,6 @@
           "as",
           "ptrCast"
         ],
-        "ReleaseCapture@2358": [
-          "import"
-        ],
         "Reset@3621": [
           "Reset",
           "as",
@@ -277511,9 +276844,6 @@
         "SetActionMap@790": [
           "SetActionMap"
         ],
-        "SetCapture@2353": [
-          "import"
-        ],
         "SetClientProperties@3690": [
           "SetClientProperties",
           "as",
@@ -277521,12 +276851,6 @@
         ],
         "SetCooperativeLevel@739": [
           "SetCooperativeLevel"
-        ],
-        "SetCursor@240": [
-          "import"
-        ],
-        "SetCursorPos@249": [
-          "import"
         ],
         "SetDataFormat@733": [
           "SetDataFormat"
@@ -277538,9 +276862,6 @@
         ],
         "SetEventNotification@736": [
           "SetEventNotification"
-        ],
-        "SetForegroundWindow@278": [
-          "import"
         ],
         "SetMasterVolume@3837": [
           "SetMasterVolume",
@@ -277560,24 +276881,6 @@
           "as",
           "ptrCast"
         ],
-        "SetWindowLongPtrW@259": [
-          "import"
-        ],
-        "SetWindowLongW@268": [
-          "import"
-        ],
-        "SetWindowPos@283": [
-          "import"
-        ],
-        "SetWindowTextW@346": [
-          "import"
-        ],
-        "ShowCursor@1411": [
-          "import"
-        ],
-        "ShowWindow@1416": [
-          "import"
-        ],
         "Start@3615": [
           "Start",
           "as",
@@ -277588,7 +276891,6 @@
           "as",
           "ptrCast"
         ],
-        "TranslateMessage@120": [],
         "Unacquire@724": [
           "Unacquire"
         ],
@@ -277597,7 +276899,6 @@
           "as",
           "ptrCast"
         ],
-        "WaitForSingleObject@2606": [],
         "WriteEffectToFile@784": [
           "WriteEffectToFile"
         ],
@@ -277898,7 +277199,6 @@
         ]
       },
       "zig/tigerbeetle/build.zig": {
-        "SetDllDirectoryA@1925": [],
         "build@63": [
           "step",
           "standardOptimizeOption",
@@ -297379,9 +296679,6 @@
         ]
       },
       "zig/zig/main.zig": {
-        "ZigClangIsLLVMUsingSeparateLibcxx@5660": [],
-        "ZigClang_main@5662": [],
-        "ZigLlvmAr_main@5663": [],
         "accessFrameworkPath@6762": [
           "Managed",
           "clearRetainingCapacity",

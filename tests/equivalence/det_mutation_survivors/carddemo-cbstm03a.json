@@ -4994,6 +4994,35 @@
    ]
   },
   {
+   "id": "68f3a7fa80",
+   "op": "LIT",
+   "line": 351,
+   "before": "String st1 = TRNX_FILE.open(\"INPUT\");",
+   "after": "String st1 = TRNX_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B opens TRNXFILE with mode text XNPUT instead of INPUT. DetFiles.Indexed.open stores the mode, and the stored mode is read only by START (refuses OUTPUT/EXTEND), WRITE (refuses INPUT) and REWRITE (needs I-O); CBSTM03B issues only OPEN, READ and CLOSE on TRNXFILE (no WRITE, REWRITE or START statement in the program), so XNPUT and INPUT behave alike.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
+   ]
+  },
+  {
    "id": "6b05bbf576",
    "op": "LIT",
    "line": 351,
@@ -5647,6 +5676,35 @@
    ]
   },
   {
+   "id": "ff447b92a9",
+   "op": "LIT",
+   "line": 396,
+   "before": "String st4 = XREF_FILE.open(\"INPUT\");",
+   "after": "String st4 = XREF_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B opens XREFFILE with mode text XNPUT instead of INPUT. DetFiles.Indexed.open stores the mode, and the stored mode is read only by START (refuses OUTPUT/EXTEND), WRITE (refuses INPUT) and REWRITE (needs I-O); CBSTM03B issues only OPEN, READ and CLOSE on XREFFILE (no WRITE, REWRITE or START statement in the program), so XNPUT and INPUT behave alike.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
+   ]
+  },
+  {
    "id": "604a82bcd4",
    "op": "LIT",
    "line": 397,
@@ -6273,6 +6331,35 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "f1689301cd",
+   "op": "LIT",
+   "line": 441,
+   "before": "String st7 = CUST_FILE.open(\"INPUT\");",
+   "after": "String st7 = CUST_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B opens CUSTFILE with mode text XNPUT instead of INPUT. DetFiles.Indexed.open stores the mode, and the stored mode is read only by START (refuses OUTPUT/EXTEND), WRITE (refuses INPUT) and REWRITE (needs I-O); CBSTM03B issues only OPEN, READ and CLOSE on CUSTFILE (no WRITE, REWRITE or START statement in the program), so XNPUT and INPUT behave alike.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -6950,6 +7037,35 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "40ff95e38d",
+   "op": "LIT",
+   "line": 488,
+   "before": "String st10 = ACCT_FILE.open(\"INPUT\");",
+   "after": "String st10 = ACCT_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B opens ACCTFILE with mode text XNPUT instead of INPUT. DetFiles.Indexed.open stores the mode, and the stored mode is read only by START (refuses OUTPUT/EXTEND), WRITE (refuses INPUT) and REWRITE (needs I-O); CBSTM03B issues only OPEN, READ and CLOSE on ACCTFILE (no WRITE, REWRITE or START statement in the program), so XNPUT and INPUT behave alike.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -11068,6 +11184,35 @@
    ]
   },
   {
+   "id": "117350368f",
+   "op": "LIT",
+   "line": 1071,
+   "before": "String st1 = STMT_FILE.open(\"OUTPUT\");",
+   "after": "String st1 = STMT_FILE.open(\"XUTPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03A opens STMTFILE with mode text XUTPUT instead of OUTPUT. DetFiles.Sequential.open compares the mode only against INPUT, I-O and EXTEND (input flag, the status 35 check, openNotIo, the EXTEND append) and passes it to DatasetResolver.parts, which returns null for a DD that is not a SYSOUT spool and has no concatenation; STMTFILE is neither, and both OUTPUT and XUTPUT fail every one of those comparisons, so the open is identical.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
+   ]
+  },
+  {
    "id": "3198c31344",
    "op": "CON",
    "line": 1072,
@@ -11077,6 +11222,35 @@
    "reason": "bytes 0..40288 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "63b7704976",
+   "op": "LIT",
+   "line": 1072,
+   "before": "String st2 = HTML_FILE.open(\"OUTPUT\");",
+   "after": "String st2 = HTML_FILE.open(\"XUTPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03A opens HTMLFILE with mode text XUTPUT instead of OUTPUT. DetFiles.Sequential.open compares the mode only against INPUT, I-O and EXTEND (input flag, the status 35 check, openNotIo, the EXTEND append) and passes it to DatasetResolver.parts, which returns null for a DD that is not a SYSOUT spool and has no concatenation; HTMLFILE is neither, and both OUTPUT and XUTPUT fail every one of those comparisons, so the open is identical.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -19942,6 +20116,64 @@
     "trnx-sibling-record-b",
     "trnxfile-read-nth3-30",
     "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "7c6ccd91bf",
+   "op": "CON",
+   "line": 1477,
+   "before": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 0))) {",
+   "after": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 1))) {",
+   "verdict": "equivalent",
+   "reason": "Cobol.compare returns only -1, 0 or 1 (signum or a byte-order sign), so the mutated `> 1` is never true and the UNTIL of 4000-TRNXFILE-GET (lines 417-419) stops only on CR-JMP > CR-CNT. The extra passes land on table cards above XREF-CARD-NUM; the table is filled in TRNXFILE key order (card then transaction id, lines 822-829) so no later entry can equal XREF-CARD-NUM, the IF at line 420 stays false, and CR-JMP is set again by MOVE 1 (line 324) and the PERFORM VARYING before any other read.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
+   ]
+  },
+  {
+   "id": "74ec8dfce5",
+   "op": "CON",
+   "line": 1500,
+   "before": "f68_WS_TRN_AMT = Cobol.zoned(f65_WS_TOTAL_AMT, 11, 2, true, false, CS);",
+   "after": "f68_WS_TRN_AMT = Cobol.zoned(f65_WS_TOTAL_AMT, 12, 2, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The zoned conversion of WS-TOTAL-AMT into WS-TRN-AMT (CBSTM03A line 433) widens the digit count from 11 to 12. WS-TOTAL-AMT only ever holds MOVE ZERO (line 325) or the result of the packed 11,2 store at the ADD in 4000-TRNXFILE-GET, so its magnitude is already below 10^9 and a 12-digit conversion truncates nothing the 11-digit one keeps; every attempt with totals up to 999999999.99 gave identical STMTFILE and HTMLFILE records.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {

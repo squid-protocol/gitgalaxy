@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-LADDER_CASES = ("est-hkep-hkepfind", "est-hkep-hkepwalk")
+LADDER_CASES = ("est-hkep-hkepfind", "est-hkep-hkepwalk", "est-hkep-hkepadd", "est-hkep-hkepupd")
 
 
 def test_the_hierarchy_keep_cases_hold_l3_and_l4_in_the_det_sweep_ledger():

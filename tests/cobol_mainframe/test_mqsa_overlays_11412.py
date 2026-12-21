@@ -94,9 +94,13 @@ def _pmo() -> bytes:
     return b"".join([_c("PMO ", 4), _l(1), _l(0), _l(-1), _l(0), _l(0), _l(0), _l(0), _c("", 48), _c("", 48)])
 
 
-# MQSGMO's MQS-GMO-MATCH has no version-1 field: it follows the 72-byte structure and is inert
+# MQSMD's version-2 fields (GroupId, MsgSeqNumber, Offset, MsgFlags, OriginalLength) follow its 324 bytes, inert
+_MD_V2_TAIL = b"\0" * 24 + _l(1) + _l(0) + _l(0) + _l(-1)
+
+
+# MQSGMO's MQS-GMO-MATCH and GroupStatus, SegmentStatus, Segmentation (+ reserved byte) have no version-1 field: it follows the 72-byte structure and is inert
 @pytest.mark.parametrize("name, want, tail", [
-    ("MQSMD", _md(), b""), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0)), ("MQSPMO", _pmo(), b""),
+    ("MQSMD", _md(), _MD_V2_TAIL), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0) + b"    "), ("MQSPMO", _pmo(), b""),
     ("MQSDLH", _dlh(), b""), ("MQSTM", _tm(), b""), ("MQSTMC2", _tmc(), b""),
 ])  # fmt: skip
 def test_each_overlay_is_ibms_version_1_structure_with_its_initial_values(name, want, tail):
@@ -116,9 +120,11 @@ def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
 # the offset of every field the estate's own member declares, in IBM's structure (IBM MQ "Developing applications
 # reference", the field tables of MQMD / MQOD / MQGMO / MQPMO)
 IBM_OFFSET = {
-    "MQS-MSGTYPE": 12, "MQS-FORMAT": 32, "MQS-PERSIST": 44, "MQS-MSGID": 48, "MQS-CORRELID": 72, "MQS-REPLYQ": 100,
+    "MQS-MD-VERSION": 4, "MQS-MSGTYPE": 12, "MQS-FORMAT": 32, "MQS-PERSIST": 44, "MQS-MSGID": 48, "MQS-CORRELID": 72, "MQS-REPLYQ": 100,
+    "MQS-GROUPID": 324, "MQS-SEQNO": 348, "MQS-OFFSET": 352, "MQS-MSGFLAGS": 356,
     "MQS-OBJTYPE": 8, "MQS-OBJNAME": 12, "MQS-OBJQMGR": 60,
     "MQS-GMO-OPTIONS": 8, "MQS-GMO-WAITINT": 12, "MQS-GMO-MATCH": 72,
+    "MQS-GMO-VERSION": 4, "MQS-GMO-GROUPSTATUS": 76, "MQS-GMO-SEGSTATUS": 77, "MQS-GMO-SEGMENTATION": 78,
     "MQS-PMO-OPTIONS": 8, "MQS-PMO-CONTEXT": 16,
     "MQS-DLH-STRUCID": 0, "MQS-DLH-VERSION": 4, "MQS-DLH-REASON": 8, "MQS-DLH-DESTQ": 12, "MQS-DLH-DESTQMGR": 60,
     "MQS-DLH-ENCODING": 108, "MQS-DLH-CCSID": 112, "MQS-DLH-FORMAT": 116, "MQS-DLH-APPLTYPE": 124,

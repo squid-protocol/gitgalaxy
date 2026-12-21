@@ -144,6 +144,16 @@ def _container_browse_command(verb: str, opts: dict[str, str | None], labels: li
     if verb == "MOVE":
         lines = [f"MOVE {opts['CONTAINER']} TO GG-QNAME", f"MOVE {opts['AS']} TO GG-AS", *chans, setflags]
         return lines + ec._call("GGCMOVC", []) + ec._resp(opts, True, labels)
+    tok = opts.get("BROWSETOKEN")
+    if tok and tok.split()[0].upper() in ec.POINTER_ITEMS:
+        # #11114: IBM defines BROWSETOKEN as a fullword binary data area and the stub hands the token back as a
+        # number (GG-NUM); DBB's EPSCSMRD declares its own as USAGE POINTER, which a z/OS fullword holds but
+        # GnuCOBOL will not take a number into. Refused by name rather than lowered to a MOVE cobc rejects.
+        raise ec.Unsupported(
+            f"{key} BROWSETOKEN({tok}) declared USAGE POINTER: the oracle holds a browse token as the fullword "
+            "binary item IBM defines, not as a pointer",
+            [f"{key} BROWSETOKEN"],
+        )
     if verb == "STARTBROWSE":
         token = opts["BROWSETOKEN"]
         return ([*chans, setflags] + ec._call("GGCSBRC", []) + ["IF GG-RESP = 0", f"    MOVE GG-NUM TO {token}", "END-IF"]

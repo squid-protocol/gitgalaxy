@@ -942,3 +942,35 @@ def test_a_link_passes_its_commarea_items_static_size_to_the_stub() -> None:
     text, _ = ec.translate(_OVERREAD_PROGRAM)
     assert "MOVE 52 TO GG-NUM" in text
     assert "MOVE 7 TO GG-NUM" in text
+
+
+def test_a_browse_token_declared_usage_pointer_is_refused_by_name():
+    """#11114: IBM defines BROWSETOKEN as a fullword binary data area and the stub hands the token back as a number
+    (GG-NUM). DBB's EPSCSMRD declares its own `2 CONTAINER-BROWSE-TOKEN POINTER` -- a z/OS fullword holds it, but
+    GnuCOBOL takes no number into a pointer. The oracle refuses it by name instead of lowering a MOVE cobc rejects."""
+    ec.POINTER_ITEMS.clear()
+    ec.POINTER_ITEMS.add("CONTAINER-BROWSE-TOKEN")
+    try:
+        for command in (
+            "STARTBROWSE CONTAINER BROWSETOKEN(CONTAINER-BROWSE-TOKEN)",
+            "GETNEXT CONTAINER(WS-NAME) BROWSETOKEN(CONTAINER-BROWSE-TOKEN)",
+            "ENDBROWSE CONTAINER BROWSETOKEN(CONTAINER-BROWSE-TOKEN)",
+        ):
+            with pytest.raises(ec.Unsupported) as got:
+                ec.translate_command(command)
+            assert "declared USAGE POINTER" in str(got.value)
+        # a token the program declares as the fullword IBM defines still lowers
+        ec.POINTER_ITEMS.clear()
+        assert "CALL 'GGCSBRC' USING GG-CICS" in ec.translate_command("STARTBROWSE CONTAINER BROWSETOKEN(WS-TOK)")
+    finally:
+        ec.POINTER_ITEMS.clear()
+
+
+def test_pointer_items_reads_a_one_digit_level_number():
+    """#11114: IBM allows a level number 1-49 unpadded and DBB's generated programs write `2 NAME POINTER`."""
+    import equivalence_cics_pointer as ptr
+
+    assert ptr.pointer_items(" 2 CONTAINER-BROWSE-TOKEN POINTER.\n 01 WS-P USAGE IS POINTER.\n") == {
+        "CONTAINER-BROWSE-TOKEN",
+        "WS-P",
+    }

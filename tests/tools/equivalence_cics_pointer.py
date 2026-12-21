@@ -25,6 +25,16 @@ import re
 
 from equivalence_mvs import FLAGS, ID, _code, _wrap
 
+# #11114: as _PTR, but a level number may be written with one digit (IBM allows 1-49 unpadded, and DBB's generated
+# programs write `2 CONTAINER-BROWSE-TOKEN POINTER`). _PTR itself stays two-digit: it drives the lowering below.
+_PTR_ANY_LEVEL = re.compile(rf"\b\d{{1,2}}\s+({ID})\s+(?:USAGE\s+(?:IS\s+)?)?POINTER\b", FLAGS)
+
+
+def pointer_items(text: str) -> set[str]:
+    """#11114: every item of `text` declared USAGE POINTER, upper case. A command whose operand IBM defines as a
+    fullword binary item uses it to refuse a program that declares that operand as a pointer instead."""
+    return {m.group(1).upper() for m in _PTR_ANY_LEVEL.finditer(text)}
+
 
 class Unsupported(Exception):
     """A numeric view of a POINTER used in a way the oracle does not model."""

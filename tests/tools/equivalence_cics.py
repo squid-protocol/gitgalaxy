@@ -816,6 +816,7 @@ def translate_dli(body: str) -> list[str]:
 # X80: a LINK's COMMAREA item -> its static size in bytes (an OCCURS DEPENDING ON table at its maximum), for the
 # items of the program being translated; an item that cannot be laid out (a COPY REPLACING, a non-01 item) is absent
 ITEM_BYTES: dict[str, int] = {}
+POINTER_ITEMS: set[str] = set()  # #11114: the items the program declares USAGE POINTER
 
 
 def _link_item_bytes(source: str, bodies: list[str], copy_dirs: list[Path]) -> dict[str, int]:
@@ -886,9 +887,10 @@ def program_spans(raw: list[str]) -> list[tuple[str, str | None, int, int]]:
     return out
 
 
-def flatten_programs(source: str, program: str | None) -> tuple[str, tuple[int, int]] | None:
-    """#11114: a multi-program source as the oracle compiles it, with the span of the program that carries the CICS
-    commands; None for a source holding one program. IBM DBB's epscsmrd.cbl is one source of 13 batch-compiled
+def flatten_programs(source: str, program: str | None) -> tuple[list[tuple[str | None, str]], str] | None:
+    """#11114: a multi-program source as the oracle compiles it -- its pieces in compile order, each the text of one
+    program (a `None` name is the text before the first one, its PROCESS / CBL cards), and the name of the program
+    that carries the CICS commands; None for a source holding one program. IBM DBB's epscsmrd.cbl is one source of 13 batch-compiled
     programs, of which only its root issues EXEC CICS: the CICS lowering reads that program alone (det reads it the
     same way, det.source.program_unit) and the others are compiled beside it, so a CALL resolves.
 
@@ -929,29 +931,25 @@ def flatten_programs(source: str, program: str | None) -> tuple[str, tuple[int, 
     for _, parent, a, b in spans:
         if parent is not None:
             kids.setdefault(parent, []).append((a, b))
-    out: list[str] = []
-    span_of = None
+    out: list[tuple[str | None, str]] = []
     for name, parent, a, b in spans:  # the outermost programs first, in source order
         if parent is not None:
             continue
-        if a == spans[0][2]:  # the text before the first program (its PROCESS / CBL cards) rides with it
-            a = 0
+        if a == spans[0][2] and a:  # the text before the first program (its PROCESS / CBL cards) is its own piece
+            out.append((None, "".join(raw[:a])))
         text: list[str] = []
-        cut = sorted(kids.get(name, []))
         at = a
-        for ca, cb in cut:
+        for ca, cb in sorted(kids.get(name, [])):
             text += raw[at:ca]
             at = cb
         text += raw[at:b]
-        if name == want:
-            span_of = (len(out), len(out) + len(text))
-        out += text
-    for _, parent, a, b in spans:  # then every program that was nested in one of them
+        out.append((name, "".join(text)))
+    for name, parent, a, b in spans:  # then every program that was nested in one of them
         if parent is not None:
-            out += raw[a:b]
-    if span_of is None:  # every program is nested in another: no outermost program carries the commands
-        raise Unsupported(f"{want} is nested in another program of the source", ["several programs"])
-    return "".join(out), span_of
+            out.append((name, "".join(raw[a:b])))
+    if not any(name == want for name, _ in out):  # it is nested and was moved, or the source is malformed
+        raise Unsupported(f"no outermost program {want} in the source", ["several programs"])
+    return out, want
 
 
 def translate(source: str, copy_dirs: list[Path] | None = None, program: str | None = None) -> tuple[str, bool]:
@@ -959,16 +957,27 @@ def translate(source: str, copy_dirs: list[Path] | None = None, program: str | N
     COMMAREA through LINKAGE). Raises Unsupported naming each command it cannot model. #5119 (X56): an OS/VS COBOL
     program's BLL cells and SERVICE RELOAD are lowered first, as the det translator lowers them (det/bll.py; its
     COPY members found in `copy_dirs`), so GnuCOBOL runs the program the port was translated from.
-    #11114: `program` names which program of a multi-program source carries the CICS commands; the other programs of
-    the source are left exactly as they are, for GnuCOBOL to compile beside it."""
+    #11114: `program` names which program of a multi-program source carries the CICS commands; each other program of
+    the source is lowered the same way bar the CICS commands it does not have, and compiled beside it."""
     from gitgalaxy.tools.cobol_to_java.det import bll, cics, cics_web, hlasm
 
     flat = flatten_programs(source, program)
     if flat is not None:
-        whole, (begin, end) = flat
-        raw = whole.splitlines(keepends=True)
-        text, has_commarea = translate("".join(raw[begin:end]), copy_dirs)
-        return "".join(raw[:begin]) + text + ("" if text.endswith("\n") else "\n") + "".join(raw[end:]), has_commarea
+        pieces, want = flat
+        out, has_commarea = [], False
+        for name, text in pieces:
+            if name is None:  # the compiler-option cards before the first program
+                out.append(text)
+                continue
+            if name == want:  # the one program the case names: the whole CICS lowering
+                text, has_commarea = translate(text, copy_dirs)
+            else:  # a sibling has no EXEC CICS, but it is lowered as det lowers it (BLL cells, LE SERVICE LABEL)
+                try:
+                    text = bll.lower_text(text, copy_dirs or [])
+                except bll.Refused as e:
+                    raise Unsupported(f"{name}: {e}", ["BLL cells"]) from None
+            out.append(text if text.endswith("\n") else text + "\n")
+        return "".join(out), has_commarea
 
     if re.search(
         r"(?mi)^\S+\s+DFHEIENT\b", source
@@ -991,6 +1000,8 @@ def translate(source: str, copy_dirs: list[Path] | None = None, program: str | N
     cics_bodies = [b[3] for b in blocks if not b[3].startswith(_DLI_TAG)]
     ITEM_BYTES.clear()
     ITEM_BYTES.update(_link_item_bytes(source, cics_bodies, copy_dirs or []))  # X80
+    POINTER_ITEMS.clear()
+    POINTER_ITEMS.update(equivalence_cics_pointer.pointer_items(source))  # #11114
     labels = cics_conditions.handler_labels(cics_bodies)  # #4003: what GG-GOTO indexes, program-wide
     handle_aid = any(re.match(r"\s*HANDLE\s+AID\b", b_, re.I) for b_ in cics_bodies)  # #4007
     eibds = reads_eibds(lines)  # #5126 (X64)

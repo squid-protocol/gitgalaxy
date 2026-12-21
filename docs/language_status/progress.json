@@ -1,5 +1,5 @@
 {
- "commit": "b50663350",
+ "commit": "d937fcd83",
  "components": {
   "capabilities": {
    "groups": [
@@ -821,7 +821,7 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 5126,
+     "equivalent": 5129,
      "l5": 21,
      "measured": 42,
      "mutants": 74183,
@@ -872,7 +872,7 @@
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 1998,
+     "equivalent": 2030,
      "l5": 0,
      "measured": 11,
      "mutants": 9365,
@@ -942,7 +942,7 @@
      "closed": 14,
      "closed_caught": 1352,
      "closed_survived": 1489,
-     "equivalent": 9723,
+     "equivalent": 9811,
      "l5": 14,
      "measured": 69,
      "mutants": 32967,
@@ -960,7 +960,7 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 12556,
+    "equivalent": 12591,
     "l5": 44,
     "measured": 92,
     "mutants": 137365,
@@ -1286,15 +1286,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-21T20:19:55Z",
+  "as_of": "2026-12-21T21:04:23Z",
   "core": {
-   "closed": 293,
-   "open": 24,
+   "closed": 294,
+   "open": 23,
    "total": 317
   },
   "core_last_window": {
-   "closed": 12,
-   "net_closed": -12,
+   "closed": 13,
+   "net_closed": -11,
    "opened": 24
   },
   "core_milestone": {
@@ -1534,9 +1534,9 @@
     "total": 21
    },
    {
-    "closed": 8,
+    "closed": 9,
     "number": 33,
-    "open": 10,
+    "open": 9,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
     "total": 18
    },
@@ -1618,11 +1618,11 @@
     "total": 195
    },
    {
-    "closed": 14,
+    "closed": 16,
     "number": 47,
     "open": 11,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
-    "total": 25
+    "total": 27
    },
    {
     "closed": 1,
@@ -1640,9 +1640,9 @@
    }
   ],
   "sweep": {
-   "closed": 130,
+   "closed": 132,
    "open": 13,
-   "total": 143
+   "total": 145
   },
   "title_counts": {
    "cics": {
@@ -1835,8 +1835,8 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 1,
-      "S1": 6,
+      "S0": 0,
+      "S1": 7,
       "S2": 31,
       "S3": null,
       "S4": null
@@ -1855,14 +1855,14 @@
       "flow_matches": 55,
       "holes_by_kind": {
        "build": 6,
-       "runner": 2,
+       "runner": 1,
        "utility": 2
       },
       "jobs": 55,
-      "no_hole": 45,
+      "no_hole": 46,
       "not_measured": 0,
       "tested": 55,
-      "wired_both": 45
+      "wired_both": 46
      },
      "s2_without_s1": [],
      "unprovable": {
@@ -1934,6 +1934,7 @@
       "TRANIDX",
       "TRANREPT",
       "TRANTYPE",
+      "TXT2PDF1",
       "UNLDGSAM",
       "UNLDPADB",
       "WAITSTEP",

@@ -176,23 +176,17 @@ types only; the engine's rules are not read. Objective-C `.h` files are skipped 
 
 | language | reading | cell on the pinned crucible (v1.9.0) |
 |---|---|---|
-| Objective-C | `@interface` (not a category `@interface A (Cat)` nor a class extension `@interface A ()`), `@protocol`, and `struct` / `enum` with a body; **not** `@implementation` or a forward `@class` / `@protocol P;`. Functions: C functions and `-` / `+` methods with a body | class_start: recall 1.0, precision 0.273 (`over-counts`) before #11125, 0.818 / recall 0.9 (`ok`) after; func_start 1.0 / 0.804 |
+| Objective-C | `@interface` (not a category `@interface A (Cat)`), `@protocol`, and `struct` / `enum` with a body; **not** `@implementation` or a forward `@class` / `@protocol P;`. Functions: C functions and `-` / `+` methods with a body | class_start: recall 1.0, precision 0.273 (`over-counts`); func_start 1.0 / 0.804 |
 | Solidity | `contract`, `interface`, `library`, `struct`, `enum`. Functions: function, constructor and modifier **with a body** (interface and `virtual` signatures are not counted) | class_start 1.0 / 1.0 (was 0.683 recall, fixed #11125); func_start 1.0 / 0.846 |
 | PowerShell | `class`, `enum`. Functions: `function` / `filter` and class methods | class_start 1.0 / 1.0; func_start 1.0 / 0.994 |
 | Julia | `struct`, `mutable struct`, `abstract type`, `primitive type`; a `module` is a namespace, not a type. Functions: `function f` and the short form `f(x) = ...` | class_start 1.0 / 0.967; func_start 0.973 / 0.991 |
 
 What differs:
 
-- **Objective-C `class_start` (0.273, fixed #11125)**: `languages/objectivec.py` `class_start` matched `@interface`,
-  `@implementation` and `@protocol`, so every `@implementation` (57 lines in the crucible's `.m` / `.mm` files) and every
-  category or class-extension `@interface` counted (surplus 64). Each fills in or reopens a type declared elsewhere (the
-  ABAP IMPLEMENTATION precedent, contract C5), so the rule now counts `@interface Name` and `@protocol Name` only, plus a
-  tagged `struct` / `union` / `enum` at its body (C1; none occurs in the crucible's `.m` files). The oracle also stopped
-  counting the class extension `@interface A ()` (tree-sitter gives it no `category` field). Cell: precision 0.273 -> 0.818,
-  recall 0.9 (one tag-less `typedef enum {...}` the rule does not count). Open: Swift `extension` and Ruby `class << self`
-  (the same reading), left unchanged because the Swift name extractor relies on `extension`; a `.m` file that only holds
-  `@implementation` (its `@interface` in a `.h`) now has no `class_start`; its methods are still owned by that class
-  (the detector reads `@implementation Name ... @end` as an owner span, like a Rust `impl`, so typed-receiver sends resolve).
+- **Objective-C `class_start` (0.273), traced to the rule**: `languages/objectivec.py` `class_start` matches
+  `@interface`, `@implementation` and `@protocol`, so every `@implementation` (57 lines in the crucible's `.m` / `.mm`
+  files) and every category or class-extension `@interface` counts. The measured surplus is 64. An `@implementation` fills
+  in a type already declared; the same owner reading as Swift's `extension` above. Rule unchanged.
 - **Solidity `class_start` (recall 0.683, fixed)**: the regex listed `contract|interface|library` only, so a `struct` and an
   `enum` declared at file or contract level were never counted, though the contract (C1) names both as named types. The rule
   now lists `struct` and `enum`: 41 of 41 oracle declarations matched (n_family 28 -> 41), no other cell moved.

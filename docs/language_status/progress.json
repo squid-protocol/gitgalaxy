@@ -1,5 +1,5 @@
 {
- "commit": "71e5bcdb5",
+ "commit": "b50663350",
  "components": {
   "capabilities": {
    "groups": [
@@ -74,7 +74,7 @@
      "done": null,
      "found": "",
      "group": "COBOL language",
-     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v10",
+     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v11",
      "name": "Idiomatic Java & Spring",
      "note": "",
      "of": null,
@@ -821,7 +821,7 @@
      "closed": 21,
      "closed_caught": 3875,
      "closed_survived": 2428,
-     "equivalent": 5113,
+     "equivalent": 5126,
      "l5": 21,
      "measured": 42,
      "mutants": 74183,
@@ -960,7 +960,7 @@
     "closed": 44,
     "closed_caught": 8274,
     "closed_survived": 7689,
-    "equivalent": 12543,
+    "equivalent": 12556,
     "l5": 44,
     "measured": 92,
     "mutants": 137365,
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-21T18:59:58Z",
+  "as_of": "2026-12-21T20:19:55Z",
   "core": {
    "closed": 293,
    "open": 24,

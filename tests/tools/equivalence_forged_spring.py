@@ -243,6 +243,11 @@ def seed_datasets(
                 if g.stat().st_size % d["lrecl"]:
                     raise ValueError(f"{g}: not whole records of {d['lrecl']} bytes")
                 shutil.copyfile(g, root / dsn / g.name)
+        elif d.get("bytes"):  # #11323: a shipped fixed-block file (EBCDIC), byte for byte
+            data = Path(d["bytes"]).read_bytes()
+            if len(data) % d["lrecl"]:
+                raise ValueError(f"{d['bytes']}: not whole records of {d['lrecl']} bytes")
+            (root / dsn).write_bytes(data)
         elif d.get("seed"):
             lines = (REPO / d["seed"]).read_bytes().split(b"\n")
             recs = [ln for ln in lines if ln]
@@ -566,6 +571,8 @@ def seeded_names(datasets: dict[str, dict] | None, chain: Path | None = None) ->
         gens = chain_generations(chain, dsn) if d.get("gdg") else []
         if gens:
             names |= {f"{dsn}({g.name})" for g in gens}
+        elif d.get("bytes"):
+            names.add(dsn)
         elif d.get("seed"):
             names.add(f"{dsn}(G0001V00)" if d.get("gdg") else dsn)
     return names

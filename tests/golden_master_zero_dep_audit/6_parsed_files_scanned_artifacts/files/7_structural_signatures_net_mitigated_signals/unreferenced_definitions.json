@@ -1663,9 +1663,9 @@
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": 1,
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": 1,
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": 1,
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 1,
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 0,
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": 1,
-      "fortran/fpm_fortran/src_fpm_environment.f90": 2,
+      "fortran/fpm_fortran/src_fpm_environment.f90": 0,
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 0
     },
     "fortran/stdlib_fortran": {
@@ -3200,7 +3200,7 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/LICENSE.md": 0,
-      "ocaml/janestreet_base/applicative.ml": 0,
+      "ocaml/janestreet_base/applicative.ml": 6,
       "ocaml/janestreet_base/applicative.mli": 0,
       "ocaml/janestreet_base/applicative_intf.ml": 0,
       "ocaml/janestreet_base/array.ml": 0,
@@ -3215,7 +3215,7 @@
       "ocaml/janestreet_base/backtrace.ml": 4,
       "ocaml/janestreet_base/backtrace.mli": 0,
       "ocaml/janestreet_base/base.ml": 0,
-      "ocaml/janestreet_base/binary_search.ml": 1,
+      "ocaml/janestreet_base/binary_search.ml": 2,
       "ocaml/janestreet_base/binary_search.mli": 0,
       "ocaml/janestreet_base/binary_searchable.ml": 2,
       "ocaml/janestreet_base/binary_searchable.mli": 0,
@@ -3223,7 +3223,7 @@
       "ocaml/janestreet_base/blit.ml": 0,
       "ocaml/janestreet_base/blit.mli": 0,
       "ocaml/janestreet_base/blit_intf.ml": 0,
-      "ocaml/janestreet_base/bool.ml": 5,
+      "ocaml/janestreet_base/bool.ml": 7,
       "ocaml/janestreet_base/bool.mli": 0,
       "ocaml/janestreet_base/bool0.ml": 0,
       "ocaml/janestreet_base/bool0.mli": 0,
@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": 6,
       "zig/bun/Parser.zig": 5,
       "zig/bun/comptime_string_map.zig": 8,
-      "zig/bun/napi.zig": 479
+      "zig/bun/napi.zig": 9
     },
     "zig/mach": {
       "zig/mach/Core.zig": 12,
@@ -5071,7 +5071,7 @@
       "zig/mach/main.zig": 0,
       "zig/mach/module.zig": 21,
       "zig/mach/testing.zig": 0,
-      "zig/mach/win32.zig": 72
+      "zig/mach/win32.zig": 24
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": 0,

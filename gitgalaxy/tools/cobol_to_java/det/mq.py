@@ -1,5 +1,5 @@
 """#4892 / #5259: a CALL of a modelled MQI routine (MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT,
-MQBACK: gitgalaxy/standards/mq.py) on the det runtime's queue manager — cobolrt.cics.DetMq for CICS programs (W10) and
+MQBACK, and the batch-only RRS SRRCMIT / SRRBACK: gitgalaxy/standards/mq.py) on the det runtime's queue manager — cobolrt.cics.DetMq for CICS programs (W10) and
 cobolrt.mq.BatchMq for batch programs (W11), both backed by cobolrt.mq.QueueManager (the twin of
 tests/equivalence/mq/ggmq.c). Every parameter is passed BY REFERENCE as an item of the program's storage, each MQLONG a
 fullword BINARY item. Anything else -- an unmodelled MQI call, a literal or BY CONTENT argument, a COMP-5 MQLONG -- is
@@ -8,7 +8,7 @@ a translation hole that names why."""
 from __future__ import annotations
 
 import gitgalaxy.tools.cobol_to_java.det.expr as E
-from gitgalaxy.standards.mq import CALLS, MQLONG, UNMODELLED
+from gitgalaxy.standards.mq import CALLS, MQLONG, RRS_CALLS, UNMODELLED
 from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
 
 RUNTIME = "__PACKAGE__.cobolrt.cics.DetMq"  # CICS port MQI calls (cobolrt/cics/DetMq.java)
@@ -17,14 +17,18 @@ BATCH_RUNTIME = "__PACKAGE__.cobolrt.mq.BatchMq"  # batch port MQI calls (cobolr
 
 def handles(prog: str) -> bool:
     """The program name is an MQI call: modelled (CALLS) or refused by name (UNMODELLED)."""
-    return prog in CALLS or prog in UNMODELLED
+    return prog in CALLS or prog in RRS_CALLS or prog in UNMODELLED
 
 
 def call(gen, prog: str, args: list, ind: str) -> list[str]:
     """The Java of `CALL prog USING args` (gen: the det Gen; raises its Untranslatable)."""
     if prog in UNMODELLED:
         raise Untranslatable(f"CALL {prog}: {UNMODELLED[prog]} is not modelled (register W6)")
-    params = CALLS[prog]
+    if prog in RRS_CALLS and gen.cics is not None:
+        raise Untranslatable(
+            f"CALL {prog}: RRS commit / backout is z/OS batch only (CICS syncpoints through EXEC CICS, W11)"
+        )
+    params = CALLS[prog] if prog in CALLS else RRS_CALLS[prog]
     if len(args) != len(params) or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
         raise Untranslatable(f"CALL {prog}: {len(params)} items BY REFERENCE expected")
     for p, (_, a) in zip(params, args, strict=True):

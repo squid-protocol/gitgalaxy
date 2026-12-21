@@ -204,6 +204,18 @@
    ]
   },
   {
+   "id": "d45f4c5721",
+   "op": "DEL",
+   "line": 164,
+   "before": "Cobol.move(task.transid(), f18_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f18_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f18_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "2991b1b782",
    "op": "AOR",
    "line": 168,
@@ -576,6 +588,18 @@
    ]
   },
   {
+   "id": "acfa52c799",
+   "op": "DEL",
+   "line": 297,
+   "before": "Cobol.store(f45_EIBRESP2, BigDecimal.valueOf(cont1.resp2()), false, CS);",
+   "after": "/* Cobol.store(f45_EIBRESP2, BigDecimal.valueOf(cont1.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f45_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "901585112d",
    "op": "ROR",
    "line": 309,
@@ -705,6 +729,30 @@
    "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels (survivor_attack.py facts: flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "3f402ef6c7",
+   "op": "DEL",
+   "line": 344,
+   "before": "Cobol.store(f44_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS);",
+   "after": "/* Cobol.store(f44_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f44_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "27fdd3bfee",
+   "op": "DEL",
+   "line": 354,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

@@ -46,6 +46,8 @@ CASES = [
         4,
     ),
     ("nim", "type\n  Alias = int\n  Seq = seq[int]\nproc f() = discard\n", 0),
+    # a distinct type is a new nominal type, not an alias (class_start contract: a named type) (#11125)
+    ("nim", "type\n  Id* = distinct int\n  FutureVar*[T] = distinct Future[T]\n  Plain = int\n", 2),
     ("c", "struct A { int x; };", 1),
     ("c", "union U { int a; }; enum E { X };", 2),
     ("c", "typedef struct { int a; } Name; typedef enum { Y } Kind;", 2),
@@ -94,6 +96,7 @@ CASES = [
         "@interface A (Cat)\n@end\n@class B;\n@protocol Q;\n@implementation C\n@end\nstruct F;\nenum G x;",
         0,
     ),
+    ("objective-c", "@interface A ()\n@end\n@interface B : NSObject\n@end", 1),
     ("solidity", "contract C {}\ninterface I {}\nlibrary L {}\nstruct S { uint a; }\nenum E { A }", 5),
     ("solidity", "contract D { function f() public {} }\nusing L for uint;\nerror Bad();", 1),
     ("powershell", "class A { [int] $x }\nenum E { X }", 2),

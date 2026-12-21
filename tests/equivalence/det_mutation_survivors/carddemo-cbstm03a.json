@@ -60,6 +60,40 @@
    ]
   },
   {
+   "id": "9c4ebaf8e8",
+   "op": "LIT",
+   "line": 66,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "8da5867921",
+   "op": "LIT",
+   "line": 67,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "43a0ac08be",
    "op": "LIT",
    "line": 68,
@@ -74,6 +108,23 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "873d57fb0d",
+   "op": "LIT",
+   "line": 69,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -94,6 +145,23 @@
    ]
   },
   {
+   "id": "8371894bdd",
+   "op": "LIT",
+   "line": 71,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "21d94e05de",
    "op": "LIT",
    "line": 72,
@@ -111,6 +179,23 @@
    ]
   },
   {
+   "id": "b84ed088f9",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "51816bd196",
    "op": "LIT",
    "line": 73,
@@ -125,6 +210,23 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "b59fdd3bd6",
+   "op": "LIT",
+   "line": 74,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of an FD record area of CBSTM03B (TRNXFILE, XREFFILE, CUSTFILE or ACCTFILE). The only reads of an FD record are the MOVE FD-rec TO LK-M03B-FLDT inside READ ... INTO, which runs only after a read that returned status 0, and a successful read fills the whole record area first. The initial byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -213,6 +315,23 @@
    ]
   },
   {
+   "id": "95291f426c",
+   "op": "LIT",
+   "line": 84,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of the initial image of LK-M03B-AREA (offsets 0, 300, 600 or 900). The only entry the case uses is handleCall, which copies the caller's whole 1040-byte area over it (or fills it from the DTO) before PERFORM, so the initial byte is never read. The standalone runBatch entry of CBSTM03B is not run by this case.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "c3765b9181",
    "op": "LIT",
    "line": 84,
@@ -227,6 +346,40 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "36a1359282",
+   "op": "LIT",
+   "line": 85,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of the initial image of LK-M03B-AREA (offsets 0, 300, 600 or 900). The only entry the case uses is handleCall, which copies the caller's whole 1040-byte area over it (or fills it from the DTO) before PERFORM, so the initial byte is never read. The standalone runBatch entry of CBSTM03B is not run by this case.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "98f5995187",
+   "op": "LIT",
+   "line": 86,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of the initial image of LK-M03B-AREA (offsets 0, 300, 600 or 900). The only entry the case uses is handleCall, which copies the caller's whole 1040-byte area over it (or fills it from the DTO) before PERFORM, so the initial byte is never read. The standalone runBatch entry of CBSTM03B is not run by this case.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -247,6 +400,23 @@
    ]
   },
   {
+   "id": "c06ea5e8f2",
+   "op": "LIT",
+   "line": 87,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes one byte of the initial image of LK-M03B-AREA (offsets 0, 300, 600 or 900). The only entry the case uses is handleCall, which copies the caller's whole 1040-byte area over it (or fills it from the DTO) before PERFORM, so the initial byte is never read. The standalone runBatch entry of CBSTM03B is not run by this case.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "2acc4d64a9",
    "op": "LIT",
    "line": 88,
@@ -261,6 +431,91 @@
     "full-width-trnx-1",
     "full-width-trnx-2",
     "full-width-trnx-3"
+   ]
+  },
+  {
+   "id": "69dc43aa7b",
+   "op": "LIT",
+   "line": 89,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated base64 chunk puts a backslash in one byte of WS-M03B-FLDT (offsets 260, 560 or 860 of the 1000-byte item). CBSTM03A runs MOVE SPACES TO WS-M03B-FLDT before each of its three CALLs 'CBSTM03B' (the XREF, CUSTFILE and ACCTFILE calls) and reads WS-M03B-FLDT only after a CALL, so the initial-storage byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "60dbc49b1f",
+   "op": "LIT",
+   "line": 90,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated base64 chunk puts a backslash in one byte of WS-M03B-FLDT (offsets 260, 560 or 860 of the 1000-byte item). CBSTM03A runs MOVE SPACES TO WS-M03B-FLDT before each of its three CALLs 'CBSTM03B' (the XREF, CUSTFILE and ACCTFILE calls) and reads WS-M03B-FLDT only after a CALL, so the initial-storage byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "4c2a21a369",
+   "op": "LIT",
+   "line": 91,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated base64 chunk puts a backslash in one byte of WS-M03B-FLDT (offsets 260, 560 or 860 of the 1000-byte item). CBSTM03A runs MOVE SPACES TO WS-M03B-FLDT before each of its three CALLs 'CBSTM03B' (the XREF, CUSTFILE and ACCTFILE calls) and reads WS-M03B-FLDT only after a CALL, so the initial-storage byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "4cd23d761d",
+   "op": "LIT",
+   "line": 99,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxoMz5TdGF0ZW1lbnQgZm9yIEFjY291bnQgTnVtYmVyOiAgICAgICAgICAgICAgICAgICAgIDwvaDM+PHAgc3R5bGU9ImZvbnQtc2l6ZToxNnB4Ij4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxoMz5TdGF0ZW1lbnQgZm9yIEFjY291bnQgTnVtYmVyOiAgICAgICAgICAgICAgICAgICAgIDwvaDM+PHAgc3R5bGU9ImZvbnQtc2l6ZToxNnB4Ij4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes byte 0 of HTML-LINES, the first byte of HTML-FIXED-LN. initialState assigns f141_HTML_FIXED_LN (100 blanks) after the image copy, and every WRITE of the line follows a SET HTML-Lnn TO TRUE, so the byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "1e4c974774",
+   "op": "LIT",
+   "line": 100,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "The mutated chunk changes byte 300 of HTML-LINES, inside HTML-ADDR-LN (bytes 235-334). initialState assigns f149_HTML_ADDR_LN (100 blanks) after the image copy, and the program does MOVE SPACES TO HTML-ADDR-LN before each STRING into it, so the byte is rewritten before any read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -2548,6 +2803,23 @@
    ]
   },
   {
+   "id": "d82bfd65f0",
+   "op": "CON",
+   "line": 247,
+   "before": "perform(0, 13);",
+   "after": "perform(0, 14);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B perform(0,13)->(0,14): paragraph 0 ends `return 1` and paragraph 1 throws Goback, so i==13 is never reached at the top level",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "4ba56365a3",
    "op": "LIT",
    "line": 248,
@@ -3926,6 +4198,23 @@
    ]
   },
   {
+   "id": "37710a57c7",
+   "op": "CON",
+   "line": 294,
+   "before": "protected int paragraphCount() { return 14; }",
+   "after": "protected int paragraphCount() { return 15; }",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B paragraphCount 14->15: paragraph 13 is only ever a thru",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "9756d828c3",
    "op": "LIT",
    "line": 295,
@@ -4380,6 +4669,23 @@
    ]
   },
   {
+   "id": "1023f5497a",
+   "op": "CON",
+   "line": 331,
+   "before": "perform(11, 13);",
+   "after": "perform(11, 14);",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B perform(11,13)->(11,14): leaves the outer perform by PerformExit instead of returning to paragraph 0, whose remaining code is `return 1` into the Goback paragraph: same end state",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "c041d68653",
    "op": "LIT",
    "line": 331,
@@ -4685,6 +4991,35 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "68f3a7fa80",
+   "op": "LIT",
+   "line": 351,
+   "before": "String st1 = TRNX_FILE.open(\"INPUT\");",
+   "after": "String st1 = TRNX_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B opens TRNXFILE with mode text XNPUT instead of INPUT. DetFiles.Indexed.open stores the mode, and the stored mode is read only by START (refuses OUTPUT/EXTEND), WRITE (refuses INPUT) and REWRITE (needs I-O); CBSTM03B issues only OPEN, READ and CLOSE on TRNXFILE (no WRITE, REWRITE or START statement in the program), so XNPUT and INPUT behave alike.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -5216,6 +5551,23 @@
    ]
   },
   {
+   "id": "75e91373a1",
+   "op": "CON",
+   "line": 388,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B: the paragraph is the thru of its own nested perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "dc49511c1e",
    "op": "LIT",
    "line": 388,
@@ -5321,6 +5673,35 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "ff447b92a9",
+   "op": "LIT",
+   "line": 396,
+   "before": "String st4 = XREF_FILE.open(\"INPUT\");",
+   "after": "String st4 = XREF_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B opens XREFFILE with mode text XNPUT instead of INPUT. DetFiles.Indexed.open stores the mode, and the stored mode is read only by START (refuses OUTPUT/EXTEND), WRITE (refuses INPUT) and REWRITE (needs I-O); CBSTM03B issues only OPEN, READ and CLOSE on XREFFILE (no WRITE, REWRITE or START statement in the program), so XNPUT and INPUT behave alike.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -5840,6 +6221,23 @@
    ]
   },
   {
+   "id": "000039d027",
+   "op": "CON",
+   "line": 433,
+   "before": "return 8;",
+   "after": "return 9;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B: the paragraph is the thru of its own nested perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "427c9b42ba",
    "op": "LIT",
    "line": 433,
@@ -5933,6 +6331,35 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "f1689301cd",
+   "op": "LIT",
+   "line": 441,
+   "before": "String st7 = CUST_FILE.open(\"INPUT\");",
+   "after": "String st7 = CUST_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B opens CUSTFILE with mode text XNPUT instead of INPUT. DetFiles.Indexed.open stores the mode, and the stored mode is read only by START (refuses OUTPUT/EXTEND), WRITE (refuses INPUT) and REWRITE (needs I-O); CBSTM03B issues only OPEN, READ and CLOSE on CUSTFILE (no WRITE, REWRITE or START statement in the program), so XNPUT and INPUT behave alike.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -6500,6 +6927,23 @@
    ]
   },
   {
+   "id": "c5513432f7",
+   "op": "CON",
+   "line": 480,
+   "before": "return 11;",
+   "after": "return 12;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B: the paragraph is the thru of its own nested perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "01af48964b",
    "op": "LIT",
    "line": 481,
@@ -6593,6 +7037,35 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "40ff95e38d",
+   "op": "LIT",
+   "line": 488,
+   "before": "String st10 = ACCT_FILE.open(\"INPUT\");",
+   "after": "String st10 = ACCT_FILE.open(\"XNPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B opens ACCTFILE with mode text XNPUT instead of INPUT. DetFiles.Indexed.open stores the mode, and the stored mode is read only by START (refuses OUTPUT/EXTEND), WRITE (refuses INPUT) and REWRITE (needs I-O); CBSTM03B issues only OPEN, READ and CLOSE on ACCTFILE (no WRITE, REWRITE or START statement in the program), so XNPUT and INPUT behave alike.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -7064,6 +7537,23 @@
    ]
   },
   {
+   "id": "09024f0a2a",
+   "op": "CON",
+   "line": 521,
+   "before": "return 13;",
+   "after": "return 14;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B p12 return 13->14: next>=paragraphCount throws Goback, which skips only the no-op paragraph 13 and paragraph 0's `return 1` into the Goback paragraph: same end state",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "cbd70f3c7e",
    "op": "LIT",
    "line": 521,
@@ -7133,6 +7623,23 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "aa190421b9",
+   "op": "CON",
+   "line": 527,
+   "before": "return 14;",
+   "after": "return 15;",
+   "verdict": "equivalent",
+   "reason": "CBSTM03B: the paragraph is the thru of its own nested perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -8985,6 +9492,40 @@
    ]
   },
   {
+   "id": "44dfe1a9f5",
+   "op": "LIT",
+   "line": 687,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "IMAGE_s_TIOT_BLOCK / IMAGE_s_TIOT_ENTRY is the initial storage of a BASED record. p0 runs SET ADDRESS OF TIOT-BLOCK / TIOT-ENTRY (DetMvs.setAddress) before the first read, which aliases the record onto the MVS control-block model, so the image byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "98b14d3d11",
+   "op": "LIT",
+   "line": 689,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "IMAGE_s_TIOT_BLOCK / IMAGE_s_TIOT_ENTRY is the initial storage of a BASED record. p0 runs SET ADDRESS OF TIOT-BLOCK / TIOT-ENTRY (DetMvs.setAddress) before the first read, which aliases the record onto the MVS control-block model, so the image byte is never read.",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "439f933e13",
    "op": "CON",
    "line": 719,
@@ -10507,6 +11048,171 @@
    ]
   },
   {
+   "id": "24a2a2b1a8",
+   "op": "DEL",
+   "line": 949,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f106_ST_CURR_BAL, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f106_ST_CURR_BAL, CS); */",
+   "verdict": "equivalent",
+   "reason": "the start-of-run ZEROS move to this STATEMENT-LINES item is shadowed: 5000-CREATE-STATEMENT's INITIALIZE (p8) sets it to ZEROS again before anything reads STATEMENT-LINES (the first read is the WRITE of ST-LINE0 after that INITIALIZE)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "cee049d461",
+   "op": "DEL",
+   "line": 950,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f130_ST_TRANAMT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f130_ST_TRANAMT, CS); */",
+   "verdict": "equivalent",
+   "reason": "the start-of-run ZEROS move to this STATEMENT-LINES item is shadowed: 5000-CREATE-STATEMENT's INITIALIZE (p8) sets it to ZEROS again before anything reads STATEMENT-LINES (the first read is the WRITE of ST-LINE0 after that INITIALIZE)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "e29ffe3e41",
+   "op": "DEL",
+   "line": 951,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f135_ST_TOTAL_TRAMT, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f135_ST_TOTAL_TRAMT, CS); */",
+   "verdict": "equivalent",
+   "reason": "the start-of-run ZEROS move to this STATEMENT-LINES item is shadowed: 5000-CREATE-STATEMENT's INITIALIZE (p8) sets it to ZEROS again before anything reads STATEMENT-LINES (the first read is the WRITE of ST-LINE0 after that INITIALIZE)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "1c5342527e",
+   "op": "CON",
+   "line": 960,
+   "before": "perform(0, 25);",
+   "after": "perform(0, 26);",
+   "verdict": "unreachable",
+   "reason": "inside runProgram: the batch step CREASTMT/STEP040 enters through runBatch, never runProgram (same precedent as the CBSTM03B runProgram entries)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "74ba79a510",
+   "op": "DEL",
+   "line": 960,
+   "before": "perform(0, 25);",
+   "after": "/* perform(0, 25); */",
+   "verdict": "unreachable",
+   "reason": "inside runProgram: the batch step CREASTMT/STEP040 enters through runBatch, never runProgram (same precedent as the CBSTM03B runProgram entries)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "9f23c9c7bd",
+   "op": "CON",
+   "line": 960,
+   "before": "perform(0, 25);",
+   "after": "perform(1, 25);",
+   "verdict": "unreachable",
+   "reason": "inside runProgram: the batch step CREASTMT/STEP040 enters through runBatch, never runProgram (same precedent as the CBSTM03B runProgram entries)",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "fab988383c",
+   "op": "CON",
+   "line": 981,
+   "before": "perform(0, 25);",
+   "after": "perform(0, 26);",
+   "verdict": "equivalent",
+   "reason": "runBatch perform(0,25)->(0,26): paragraph 25 abends and never returns, and no paragraph returns to i==26, so the wider thru is never reached",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b0762662bf",
+   "op": "CON",
+   "line": 993,
+   "before": "protected int paragraphCount() { return 26; }",
+   "after": "protected int paragraphCount() { return 27; }",
+   "verdict": "equivalent",
+   "reason": "paragraphCount 26->27: next==26 is possible only if paragraph 25 returned, and it abends",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "117350368f",
+   "op": "LIT",
+   "line": 1071,
+   "before": "String st1 = STMT_FILE.open(\"OUTPUT\");",
+   "after": "String st1 = STMT_FILE.open(\"XUTPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03A opens STMTFILE with mode text XUTPUT instead of OUTPUT. DetFiles.Sequential.open compares the mode only against INPUT, I-O and EXTEND (input flag, the status 35 check, openNotIo, the EXTEND append) and passes it to DatasetResolver.parts, which returns null for a DD that is not a SYSOUT spool and has no concatenation; STMTFILE is neither, and both OUTPUT and XUTPUT fail every one of those comparisons, so the open is identical.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
+   ]
+  },
+  {
    "id": "3198c31344",
    "op": "CON",
    "line": 1072,
@@ -10516,6 +11222,35 @@
    "reason": "bytes 0..40288 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "63b7704976",
+   "op": "LIT",
+   "line": 1072,
+   "before": "String st2 = HTML_FILE.open(\"OUTPUT\");",
+   "after": "String st2 = HTML_FILE.open(\"XUTPUT\");",
+   "verdict": "equivalent",
+   "reason": "CBSTM03A opens HTMLFILE with mode text XUTPUT instead of OUTPUT. DetFiles.Sequential.open compares the mode only against INPUT, I-O and EXTEND (input flag, the status 35 check, openNotIo, the EXTEND append) and passes it to DatasetResolver.parts, which returns null for a DD that is not a SYSOUT spool and has no concatenation; HTMLFILE is neither, and both OUTPUT and XUTPUT fail every one of those comparisons, so the open is identical.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -18883,6 +19618,23 @@
    ]
   },
   {
+   "id": "24d1afd994",
+   "op": "CON",
+   "line": 1288,
+   "before": "if (true) return GOTO | 14;",
+   "after": "if (true) return GOTO | 15;",
+   "verdict": "equivalent",
+   "reason": "paragraph 14 is only `return GOTO | alt14` and alt14 is set to 15 just before it, so the GOTO target is the same",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "228ccffa4a",
    "op": "NEG",
    "line": 1305,
@@ -18960,6 +19712,23 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "85a3dc046f",
+   "op": "CON",
+   "line": 1325,
+   "before": "perform(5, 5);",
+   "after": "perform(5, 6);",
+   "verdict": "harness-gap",
+   "reason": "perform(5,5)->(5,6) runs paragraph 6 (3000-ACCTFILE-GET, an idempotent keyed READ) twice; a fault run compares only the abend, so an extra keyed read cannot be told apart",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -19083,6 +19852,23 @@
    ]
   },
   {
+   "id": "4a13cbd36a",
+   "op": "CON",
+   "line": 1392,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "e45af3c02f",
    "op": "DEL",
    "line": 1404,
@@ -19191,6 +19977,23 @@
    ]
   },
   {
+   "id": "dcc7480ea8",
+   "op": "CON",
+   "line": 1431,
+   "before": "return 6;",
+   "after": "return 7;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "188bfd95c3",
    "op": "DEL",
    "line": 1443,
@@ -19296,6 +20099,81 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "4be75a5167",
+   "op": "CON",
+   "line": 1470,
+   "before": "return 7;",
+   "after": "return 8;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "7c6ccd91bf",
+   "op": "CON",
+   "line": 1477,
+   "before": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 0))) {",
+   "after": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 1))) {",
+   "verdict": "equivalent",
+   "reason": "Cobol.compare returns only -1, 0 or 1 (signum or a byte-order sign), so the mutated `> 1` is never true and the UNTIL of 4000-TRNXFILE-GET (lines 417-419) stops only on CR-JMP > CR-CNT. The extra passes land on table cards above XREF-CARD-NUM; the table is filled in TRNXFILE key order (card then transaction id, lines 822-829) so no later entry can equal XREF-CARD-NUM, the IF at line 420 stays false, and CR-JMP is set again by MOVE 1 (line 324) and the PERFORM VARYING before any other read.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
+   ]
+  },
+  {
+   "id": "74ec8dfce5",
+   "op": "CON",
+   "line": 1500,
+   "before": "f68_WS_TRN_AMT = Cobol.zoned(f65_WS_TOTAL_AMT, 11, 2, true, false, CS);",
+   "after": "f68_WS_TRN_AMT = Cobol.zoned(f65_WS_TOTAL_AMT, 12, 2, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The zoned conversion of WS-TOTAL-AMT into WS-TRN-AMT (CBSTM03A line 433) widens the digit count from 11 to 12. WS-TOTAL-AMT only ever holds MOVE ZERO (line 325) or the result of the packed 11,2 store at the ADD in 4000-TRNXFILE-GET, so its magnitude is already below 10^9 and a 12-digit conversion truncates nothing the 11-digit one keeps; every attempt with totals up to 999999999.99 gave identical STMTFILE and HTMLFILE records.",
+   "tried": [
+    "acct-62",
+    "acct-63",
+    "acct-big-balance",
+    "acctfile-close-status-04",
+    "cust-62-plain",
+    "cust-full-width",
+    "cust-x-in-fields",
+    "custfile-close-status-04",
+    "trnx-big-a1",
+    "trnx-big-a2",
+    "trnx-mid-b1",
+    "trnx-mid-b2",
+    "trnx-x-1",
+    "trnxfile-close-status-04",
+    "xref-cust-60",
+    "xref-cust-62",
+    "xref-cust-63",
+    "xreffile-close-status-04"
    ]
   },
   {
@@ -19758,6 +20636,414 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "7c0e01dbfa",
+   "op": "CON",
+   "line": 1564,
+   "before": "return 8;",
+   "after": "return 9;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "61059fbcbc",
+   "op": "CON",
+   "line": 1570,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 80, 75, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 81, 75, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the one-byte range shift stays inside ST-NAME's own bytes or the VALUE SPACES filler after it: byte 80 is always rewritten by the STRING (its literal separators write at least 3 bytes) and the extra byte 155 is a filler that already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "c29512bc78",
+   "op": "CON",
+   "line": 1570,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 80, 75, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 80, 76, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the one-byte range shift stays inside ST-NAME's own bytes or the VALUE SPACES filler after it: byte 80 is always rewritten by the STRING (its literal separators write at least 3 bytes) and the extra byte 155 is a filler that already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "605de75036",
+   "op": "CON",
+   "line": 1571,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 50, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD1 is fully rewritten by MOVE CUST-ADDR-LINE-1 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "62970dd1e1",
+   "op": "DEL",
+   "line": 1571,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 50, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 50, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-ADD1 is fully rewritten by MOVE CUST-ADDR-LINE-1 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b34ee750b2",
+   "op": "CON",
+   "line": 1571,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 160, 50, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 161, 50, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD1 is fully rewritten by MOVE CUST-ADDR-LINE-1 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "6cda2af901",
+   "op": "CON",
+   "line": 1572,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 50, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD2 is fully rewritten by MOVE CUST-ADDR-LINE-2 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "851a30a890",
+   "op": "DEL",
+   "line": 1572,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 50, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 50, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-ADD2 is fully rewritten by MOVE CUST-ADDR-LINE-2 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "cbd92f4777",
+   "op": "CON",
+   "line": 1572,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 240, 50, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 241, 50, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ADD2 is fully rewritten by MOVE CUST-ADDR-LINE-2 (X(50) to X(50)) before any read; a range shifted one byte only touches that item or the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "06ecd33e9e",
+   "op": "CON",
+   "line": 1574,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 20, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 21, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ACCT-ID is fully rewritten by MOVE ACCT-ID (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "401c116c61",
+   "op": "CON",
+   "line": 1574,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 20, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 581, 20, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-ACCT-ID is fully rewritten by MOVE ACCT-ID (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b761654efe",
+   "op": "DEL",
+   "line": 1574,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 20, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 580, 20, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-ACCT-ID is fully rewritten by MOVE ACCT-ID (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "08bfa704c4",
+   "op": "CON",
+   "line": 1575,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 13, \"999999999.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 661, 13, \"999999999.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-CURR-BAL is fully rewritten by MOVE ACCT-CURR-BAL (13 bytes) before any read; the mutated INITIALIZE writes a constant (ZEROS edited, the same value for every input), and the extra byte 673 is the VALUE SPACES filler which receives the edited zero's sign position (a space) or is left alone: observed unchanged on every input",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "6059276547",
+   "op": "CON",
+   "line": 1575,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 13, \"999999999.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 14, \"999999999.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-CURR-BAL is fully rewritten by MOVE ACCT-CURR-BAL (13 bytes) before any read; the mutated INITIALIZE writes a constant (ZEROS edited, the same value for every input), and the extra byte 673 is the VALUE SPACES filler which receives the edited zero's sign position (a space) or is left alone: observed unchanged on every input",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "6f7be6898d",
+   "op": "LIT",
+   "line": 1575,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 13, \"999999999.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 660, 13, \"X99999999.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-CURR-BAL is fully rewritten by MOVE ACCT-CURR-BAL (13 bytes) before any read; the mutated INITIALIZE writes a constant (ZEROS edited, the same value for every input), and the extra byte 673 is the VALUE SPACES filler which receives the edited zero's sign position (a space) or is left alone: observed unchanged on every input",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "2a027484db",
+   "op": "CON",
+   "line": 1576,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 20, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 21, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-FICO-SCORE is fully rewritten by MOVE CUST-FICO-CREDIT-SCORE (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "47043c19f7",
+   "op": "DEL",
+   "line": 1576,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 20, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 20, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-FICO-SCORE is fully rewritten by MOVE CUST-FICO-CREDIT-SCORE (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "aff2d118cd",
+   "op": "CON",
+   "line": 1576,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 740, 20, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 741, 20, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-FICO-SCORE is fully rewritten by MOVE CUST-FICO-CREDIT-SCORE (alphanumeric target, space-padded to 20) before any read; an extra byte is in the VALUE SPACES filler after it, which already holds spaces",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "0549d6bde9",
+   "op": "CON",
+   "line": 1577,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 16, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1121, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-TRANID is fully rewritten by MOVE TRNX-ID (16 to 16) in 6000-WRITE-TRANS before ST-LINE14 is written or read; an extra byte is the VALUE ' ' filler, which already holds a space",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b3af9a3483",
+   "op": "CON",
+   "line": 1577,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 16, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-TRANID is fully rewritten by MOVE TRNX-ID (16 to 16) in 6000-WRITE-TRANS before ST-LINE14 is written or read; an extra byte is the VALUE ' ' filler, which already holds a space",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "b45ba87c58",
+   "op": "DEL",
+   "line": 1577,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 16, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1120, 16, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-TRANID is fully rewritten by MOVE TRNX-ID (16 to 16) in 6000-WRITE-TRANS before ST-LINE14 is written or read; an extra byte is the VALUE ' ' filler, which already holds a space",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "fcb046379e",
+   "op": "DEL",
+   "line": 1578,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1137, 49, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1137, 49, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ST-TRANDT is fully rewritten by MOVE TRNX-DESC (X(100) truncated to 49) in 6000-WRITE-TRANS before it is written or read",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "60f224148c",
+   "op": "LIT",
+   "line": 1579,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1187, 13, \"ZZZZZZZZZ.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1187, 13, \"XZZZZZZZZ.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-TRANAMT is fully rewritten by MOVE TRNX-AMT in 6000-WRITE-TRANS before it is written or read, so its INITIALIZE picture and value do not reach any output",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "8fca77754c",
+   "op": "LIT",
+   "line": 1580,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1267, 13, \"ZZZZZZZZZ.99-\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f78_STATEMENT_LINES.storage(), f78_STATEMENT_LINES.offset() + 1267, 13, \"XZZZZZZZZ.99-\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "ST-TOTAL-TRAMT is fully rewritten by MOVE WS-TRN-AMT (line 434, after the transaction loop) before ST-LINE14A is written; its INITIALIZE value and picture reach no output",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -20430,6 +21716,23 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "36e3372504",
+   "op": "CON",
+   "line": 1664,
+   "before": "return 9;",
+   "after": "return 10;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -21354,6 +22657,23 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "5d092104f6",
+   "op": "CON",
+   "line": 1807,
+   "before": "return 11;",
+   "after": "return 12;",
+   "verdict": "equivalent",
+   "reason": "this EXIT paragraph is the thru of its own perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -23247,6 +24567,23 @@
    ]
   },
   {
+   "id": "6bdd32c520",
+   "op": "CON",
+   "line": 2043,
+   "before": "return 13;",
+   "after": "return 14;",
+   "verdict": "equivalent",
+   "reason": "this EXIT paragraph is the thru of its own perform, where i==thru returns and the next value is ignored",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "0bfb127e8c",
    "op": "CON",
    "line": 2054,
@@ -23971,6 +25308,23 @@
    ]
   },
   {
+   "id": "c7f0c3cbfc",
+   "op": "CON",
+   "line": 2134,
+   "before": "return 14;",
+   "after": "return 15;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "5576c130fd",
    "op": "ROR",
    "line": 2138,
@@ -23996,6 +25350,23 @@
     "trnx-max-desc",
     "trnx-neg-amt",
     "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "2bbde67cfd",
+   "op": "CON",
+   "line": 2142,
+   "before": "return 15;",
+   "after": "return 16;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -24127,6 +25498,23 @@
    ]
   },
   {
+   "id": "60b4196d5a",
+   "op": "CON",
+   "line": 2202,
+   "before": "return 16;",
+   "after": "return 17;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "99eee7b0f8",
    "op": "DEL",
    "line": 2212,
@@ -24216,6 +25604,23 @@
     "trnx-max-desc",
     "trnx-neg-amt",
     "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "eba291a0a5",
+   "op": "CON",
+   "line": 2234,
+   "before": "return 17;",
+   "after": "return 18;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -24311,6 +25716,23 @@
    ]
   },
   {
+   "id": "899b55fab2",
+   "op": "CON",
+   "line": 2266,
+   "before": "return 18;",
+   "after": "return 19;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "f30f1a5458",
    "op": "DEL",
    "line": 2276,
@@ -24372,6 +25794,23 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "9b9aac6aaf",
+   "op": "CON",
+   "line": 2296,
+   "before": "return 19;",
+   "after": "return 20;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -24467,6 +25906,40 @@
    ]
   },
   {
+   "id": "669f6236d8",
+   "op": "CON",
+   "line": 2351,
+   "before": "return 20;",
+   "after": "return 21;",
+   "verdict": "equivalent",
+   "reason": "the return is reached only after perform(25,25), paragraph 25 abends and never returns",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "e61d41234a",
+   "op": "CON",
+   "line": 2363,
+   "before": "return 21;",
+   "after": "return 22;",
+   "verdict": "equivalent",
+   "reason": "a return that is dead code: it follows an unconditional GOTO return or throw in the same paragraph",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "08ac5591a0",
    "op": "DEL",
    "line": 2373,
@@ -24528,6 +26001,23 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "8d5d617ed2",
+   "op": "CON",
+   "line": 2391,
+   "before": "return 22;",
+   "after": "return 23;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   },
   {
@@ -24595,6 +26085,23 @@
    ]
   },
   {
+   "id": "50a8dac116",
+   "op": "CON",
+   "line": 2419,
+   "before": "return 23;",
+   "after": "return 24;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "203423eeff",
    "op": "DEL",
    "line": 2429,
@@ -24659,6 +26166,23 @@
    ]
   },
   {
+   "id": "be1f9d2c66",
+   "op": "CON",
+   "line": 2447,
+   "before": "return 24;",
+   "after": "return 25;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
    "id": "4f7b0337bb",
    "op": "DEL",
    "line": 2457,
@@ -24720,6 +26244,40 @@
     "xreffile-read-23",
     "xreffile-read-2nd",
     "xreffile-read2"
+   ]
+  },
+  {
+   "id": "4606d2551d",
+   "op": "CON",
+   "line": 2475,
+   "before": "return 25;",
+   "after": "return 26;",
+   "verdict": "equivalent",
+   "reason": "the returned next of this paragraph is ignored: it only runs as perform(k,k) where i==thru returns, and no paragraph falls through into it",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "129d42f5d9",
+   "op": "CON",
+   "line": 2484,
+   "before": "return 26;",
+   "after": "return 27;",
+   "verdict": "equivalent",
+   "reason": "the return is reached only after perform(25,25), paragraph 25 abends and never returns",
+   "tried": [
+    "acctfile-read-nth2-30",
+    "custfile-read-nth2-30",
+    "trnx-sibling-record",
+    "trnx-sibling-record-b",
+    "trnxfile-read-nth3-30",
+    "xreffile-read-nth3-30"
    ]
   }
  ]

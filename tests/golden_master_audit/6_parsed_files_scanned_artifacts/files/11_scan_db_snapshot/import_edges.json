@@ -332,8 +332,7 @@
       ],
       "c/doom/w_wad.c": [
         "fcall:c/doom/i_system.c",
-        "fcall:c/doom/z_zone.c",
-        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m"
+        "fcall:c/doom/z_zone.c"
       ],
       "c/doom/z_zone.c": [
         "fcall:c/doom/i_system.c",
@@ -365,10 +364,6 @@
       "c/sqlite/lemon.c": [
         "fcall:assembly/xv6_x86_kernel/initcode.S",
         "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
-      ],
-      "c/sqlite/parse.y": [
-        "fcall:objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
-        "fcall:objective-c/worldwideweb/Anchor.m"
       ]
     },
     "cobol/Z-SMS-Gateway": {
@@ -1217,9 +1212,7 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/fileio.c": [
         "fcall:assembly/xv6_x86_kernel/initcode.S",
-        "fcall:cobol/gnucobol_internals/numeric.c",
-        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
-        "fcall:objective-c/worldwideweb/Anchor.m"
+        "fcall:cobol/gnucobol_internals/numeric.c"
       ],
       "cobol/gnucobol_internals/parser.y": [
         "fcall:cobol/gnucobol_internals/codegen.c"
@@ -1324,11 +1317,6 @@
       ],
       "cpp/godot/variant.h": [
         "fcall:cpp/godot/variant.cpp"
-      ]
-    },
-    "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": [
-        "fcall:objective-c/worldwideweb/HyperText.m"
       ]
     },
     "cpp/powertoys": {
@@ -2167,6 +2155,32 @@
       ],
       "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": [
         "import:haskell/pandoc/Shared.hs"
+      ]
+    },
+    "groovy/spring_boot_gradle": {
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/buildSrc_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/core_spring-boot-docker-compose_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/core_spring-boot-testcontainers_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
       ]
     },
     "haskell/aeson_core": {
@@ -5749,13 +5763,10 @@
     },
     "yacc/freebsd_yacc_lex": {
       "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": [
-        "fcall:assembly/xv6_x86_kernel/initcode.S",
-        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m"
+        "fcall:assembly/xv6_x86_kernel/initcode.S"
       ],
       "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": [
-        "fcall:assembly/xv6_x86_kernel/initcode.S",
-        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
-        "fcall:objective-c/worldwideweb/Anchor.m"
+        "fcall:assembly/xv6_x86_kernel/initcode.S"
       ],
       "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": [
         "fcall:assembly/xv6_x86_kernel/initcode.S"

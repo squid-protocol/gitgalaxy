@@ -276,7 +276,12 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   helper); a numeric comparison, a longer literal and a collating sequence keep the runtime.
   A MOVE between alphanumeric, alphabetic or group operands of one fixed width is `b.putRaw(a.raw())`, and a MOVE of
   SPACES, ZEROS or LOW-VALUES into one fills it with `putRaw` too. Unequal widths, a literal sender, a numeric or
-  edited item on either side, HIGH-VALUES and QUOTES keep the runtime.
+  edited item on either side, HIGH-VALUES and QUOTES keep the runtime. An inline view of a group's storage
+  (`Field.alphanumeric(x.storage(), x.offset() + N, W, false)`) counts as an alphanumeric operand of width W on both
+  sides (#10912); a view that is JUSTIFIED or has a computed offset keeps the runtime.
+  A MOVE of a typed `String` item (or a null-safe String getter) into a plain alphanumeric item or view is
+  `b.putRaw(Cobol.fixedBytes(text, W, CS))`: the one runtime helper this pass adds, which encodes, cuts and
+  space-pads as `Cobol.move(String, ...)` does (#10912).
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.

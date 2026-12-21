@@ -468,6 +468,66 @@
    ]
   },
   {
+   "id": "ae6692a786",
+   "op": "DEL",
+   "line": 476,
+   "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(cont18.resp2()), false, CS);",
+   "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(cont18.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f51_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d278317766",
+   "op": "DEL",
+   "line": 495,
+   "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan20.resp())), false, CS);",
+   "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan20.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f50_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "9dbb70f460",
+   "op": "DEL",
+   "line": 520,
+   "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan22.resp())), false, CS);",
+   "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan22.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f50_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "15242c32a3",
+   "op": "DEL",
+   "line": 547,
+   "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(cont25.resp2()), false, CS);",
+   "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(cont25.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f51_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "58c77d4806",
+   "op": "DEL",
+   "line": 623,
+   "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont29.resp())), false, CS);",
+   "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont29.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f50_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "3b81c2bd2c",
    "op": "CON",
    "line": 710,

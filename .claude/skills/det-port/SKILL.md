@@ -369,3 +369,15 @@ A translator fix is never a hand edit of a port.
   (#10553).
 - A red `det` where many cases say `no result (its shard did not report)` is a failed shard: read that shard's
   annotations first (they can say INFRASTRUCTURE while the shepherd digest says "real") (#10577).
+- A refusal hole reads `CALL ` plus its message and `refusal_map.json` matches it: a sibling refusal message starts with
+  the program name (#11253). A batch unit takes `SET p TO ADDRESS OF x` only if it registers a `CEEHDLR` handler; a
+  GnuCOBOL oracle run drops those lines (#11253).
+- A COBOL item named `T` becomes a Java field `t` that shadows package `t` (javac: cannot find symbol `t.cobolrt`) in a det
+  Java test (#11283).
+- `det_survey`'s translated count does not show a port builds: after un-refusing a program, compile the main service with
+  its `r.extra` sources and `CobolRef` (#11294).
+- Lifting a refusal: run every test that names the statement; an old "this is a hole" assertion can sit in an unrelated
+  file (#11313). To see why an item stays bytes, wrap `gen.Gen.violate` in a script running
+  `det_port.py run --translate-only` with `GITGALAXY_EQUIV_CACHE=off` (#11317).
+- A new fault case also runs against the hand port (`equivalence.py run CASE`, not only det); `--record` can write
+  `not-proven`, so read the verdict: `pr_gates` skips the E2E tests (`EQUIVALENCE_E2E=1`) that catch it (#11258).

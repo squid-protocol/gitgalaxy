@@ -1,12 +1,12 @@
 {
-  "args_comparable": 3538,
-  "args_exact_match": 3538,
+  "args_comparable": 2915,
+  "args_exact_match": 2915,
   "corpus_path": "language-crucible/data/zig",
   "extra_classes": 0,
   "extra_functions": 0,
   "files_scanned": 36,
   "found_classes": 734,
-  "found_functions": 3538,
+  "found_functions": 2915,
   "real_classes": 737,
-  "real_functions": 3538
+  "real_functions": 2915
 }

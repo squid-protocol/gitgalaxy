@@ -240,7 +240,9 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
     "perl": frozenset({"subroutine_declaration_statement", "method_declaration_statement"}),
     "apex": frozenset({"method_declaration", "constructor_declaration"}),
     "crystal": frozenset({"method_def"}),  # an `abstract def` is its own node; a macro is not a function
-    "fortran": frozenset({"function", "subroutine"}),  # an interface body (inside `interface`) opens no body
+    "fortran": frozenset(
+        {"function", "subroutine", "program"}
+    ),  # a main program is an executable unit (#11125); an interface body opens no body
     "r": frozenset({"function_definition"}),  # counted only when bound to a name (see _opens_a_function)
     "shell": frozenset({"function_definition"}),
     "matlab": frozenset({"function_definition"}),  # an abstract method is a `function_signature`: no body, not read
@@ -265,6 +267,11 @@ FUNC_NODE_TYPES: dict[str, frozenset[str]] = {
 def languages(family: str) -> tuple[str, ...]:
     """The languages `family` has a parser reading for."""
     return (LANGUAGES if family == FAMILY else FUNC_LANGUAGES) + mainframe.LANGUAGES
+
+
+def _nim_is_distinct(node) -> bool:
+    """`Id = distinct int`: a distinct type is a new nominal type (class_start contract: a named type), not an alias."""
+    return any(c.type == "primaryPrefix" and c.text.strip() == b"distinct" for c in node.named_children)
 
 
 def _dart_signature_has_body(node) -> bool:
@@ -393,7 +400,7 @@ def _declares(node, lang: str) -> bool:
     if lang == "r":
         return _r_class_call(node)
     if lang == "nim":
-        return any(c.type in _NIM_TYPE_BODIES for c in node.named_children)
+        return any(c.type in _NIM_TYPE_BODIES for c in node.named_children) or _nim_is_distinct(node)
     if lang == "elixir":
         return _call_target(node) in _ELIXIR_CLASS
     if lang == "zig":
@@ -410,8 +417,8 @@ def _declares(node, lang: str) -> bool:
         return node.child_by_field_name("name") is not None
     if (
         lang == "objective-c" and node.type == "class_interface"
-    ):  # `@interface A (Cat)` extends a type declared elsewhere
-        return node.child_by_field_name("category") is None
+    ):  # `@interface A (Cat)` and the class extension `@interface A ()` extend a type declared elsewhere (#11125)
+        return not any(child.type == "(" for child in node.children)
     if lang == "swift" and node.type == "class_declaration":  # `extension Foo {}` names an existing type: no new type
         name = node.child_by_field_name("name")
         return name is not None and name.type == "type_identifier"
@@ -534,14 +541,20 @@ def exts(lang: str) -> tuple[str, ...]:
 # Languages whose grammar cannot read some real files: tree-sitter c_sharp stops at ERROR nodes (roslyn
 # LanguageParser.cs: ERROR from line 1 and from line 5200, 157 declarations read against 474 real), so a parser count
 # there is an undercount and the engine would read as over-counting (#11122). Such a file is unmeasurable, not scored.
-GRAMMAR_ERROR_UNMEASURABLE = frozenset({"csharp"})
+# Objective-C (`#import` / macro-wrapped methods: AFURLSessionManager.m reads 38 of 104 methods, 857 error nodes) and
+# JavaScript (Flow-typed files) are the same shape (#11122). Tcl is NOT listed: 30 of its 32 crucible files hold an
+# error node (the grammar reads `[expr {...}]` and quoting poorly), so listing it would leave a 5-declaration cell (#11125).
+GRAMMAR_ERROR_UNMEASURABLE = frozenset({"csharp", "objective-c", "javascript"})
 
 
 def grammar_cannot_read(text: str, lang: str, path: str = "") -> bool:
     """True when `lang` is in GRAMMAR_ERROR_UNMEASURABLE and its parse of `text` holds an error node."""
     if lang not in GRAMMAR_ERROR_UNMEASURABLE:
         return False
-    ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
+    if lang in EXTRA_PARSERS:
+        ts_name = EXTRA_PARSERS[lang][1]
+    else:
+        ts_name = "tsx" if path.lower().endswith(".tsx") else fo.get_oracle(lang).spec.ts_name
     return bool(family_oracle_ts.get_parser(ts_name).parse(text.encode("utf-8", "surrogateescape")).root_node.has_error)
 
 

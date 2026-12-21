@@ -368,6 +368,23 @@ public final class QueueManager {
         sink.event("MQBACK", "queue", "", "cc", comp(r), "rc", r);
     }
 
+    /** SRRCMIT (ReturnCode) -- W11 (#11508). RRS commits the unit of recovery, which MQ joins through CSQBRSTB: the
+     *  local unit of work commits as MQCMIT's does. ASSUMED: return code 0 and no MQ event; with no unit of work open
+     *  it is a no-op. */
+    // [rule RT-MQ-UNIT-OF-WORK]
+    public void srrcmit(Ref returnCode) {
+        uowEnd(false);
+        put32(returnCode, 0, 0);
+    }
+
+    /** SRRBACK (ReturnCode) -- W11 (#11508). RRS backs out the unit of recovery: the local unit of work backs out as
+     *  MQBACK's does (puts dropped, gets reinstated with BackoutCount + 1). ASSUMED: return code 0. */
+    // [rule RT-MQ-UNIT-OF-WORK]
+    public void srrback(Ref returnCode) {
+        uowEnd(true);
+        put32(returnCode, 0, 0);
+    }
+
     /** IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED otherwise */
     private static int comp(int r) {
         return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022) ? 1 : 2;

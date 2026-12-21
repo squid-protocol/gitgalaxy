@@ -169,6 +169,7 @@ RULED_UNDEFINED = {
 # only feeds a store into EIBCALEN, which nothing reads (#7955)
 # caback-noop: `caBack.run()` deleted where caBack is only ever the no-op `() -> { }` (a program with no COMMAREA) (#9630)
 # caback-after-end: the runTask tail's `caBack.run()` (under `if (!task.ended())`) deleted where every Goback follows a RETURN / NORMAL XCTL (#9630)
+# return-tail-deleted: the `task.returnTransid(null, null)` of a GOBACK deleted from the runTask tail (guard never true) or from the paragraph (the tail repeats it) (#11612)
 # caback-commarea-unwritten: `caBack.run()` deleted where the program never writes its LINKAGE area (read only as a Cobol.move source), so the hand-back returns the caller's own bytes (#9630)
 # zero-image-read: a Field.binary declaration of an item only read from a storage whose image is all zero (#7955)
 ATTACK_SETTLED = (
@@ -193,6 +194,7 @@ ATTACK_SETTLED = (
     "eib-calen-unread",
     "caback-noop",
     "caback-after-end",
+    "return-tail-deleted",
     "caback-commarea-unwritten",
     "refusal-text",
     "exception-ctor",
@@ -335,11 +337,44 @@ def member_spans(text: str, names: tuple[str, ...]) -> list[tuple[int, int]]:
     return spans
 
 
+CALLEE_ENTRY_POINTS = ("runTask", "runProgram", "runBatch", "handleTransaction", "handleLink", "handleCall")
+_OBJECT_PROVIDER_FIELD = re.compile(r"\bprivate\s+final\s+ObjectProvider<(\w+)>\s+(\w+);")
+_GETOBJECT_CALL = re.compile(r"\b(\w+)\.getObject\(\)\.(\w+)\s*\(")
+_PUBLIC_CLASS = re.compile(r"(?m)^public class (\w+)")
+
+
+def callee_invoked_entry_points(texts: dict[str, str]) -> dict[str, set[str]]:
+    """{callee class: entry points of CALLEE_ENTRY_POINTS another port file invokes on it via
+    `<field>.getObject().<method>(...)`, `field`'s declared type being an `ObjectProvider<that class>` (#11610: a
+    CALLed subprogram gets every Java-only entry point sampled today even when its one caller never uses it --
+    CBSTM03A reaches CBSTM03B only through `handleCall`, so CBSTM03B's `runProgram` / `runBatch` are dead for that
+    case). Only a FOREIGN file's call counts: a class calling itself (self-recursive CALL) never narrows its own
+    entry points -- the harness's real entry for the case's own top-level program never shows up as a `.getObject()`
+    call inside the port at all, so that stays governed by the case's own SCOPE alone."""
+    own_class = {rel: m.group(1) for rel, text in texts.items() if (m := _PUBLIC_CLASS.search(text))}
+    invoked: dict[str, set[str]] = {}
+    for rel, text in texts.items():
+        fields = {field: cls for cls, field in _OBJECT_PROVIDER_FIELD.findall(text)}  # declared in this file
+        for m in _GETOBJECT_CALL.finditer(text):
+            cls = fields.get(m.group(1))
+            if cls and m.group(2) in CALLEE_ENTRY_POINTS and cls != own_class.get(rel):
+                invoked.setdefault(cls, set()).add(m.group(2))
+    return invoked
+
+
 def scope_filter(kind: str, port: Path) -> Callable[[list[Any]], list[Any]]:
-    """mutation.run's `select`: drops the mutants inside the entry points `kind` never calls."""
+    """mutation.run's `select`: drops the mutants inside the entry points `kind` never calls, and (#11610) inside a
+    called subprogram's entry points no other port file ever invokes."""
+    texts = {f.relative_to(port).as_posix(): f.read_text(encoding="utf-8") for f in port.glob(FILES)}
     names = SCOPE.get(kind, ())
-    spans = {f.relative_to(port).as_posix(): member_spans(f.read_text(encoding="utf-8"), names)
-             for f in port.glob(FILES)}  # fmt: skip
+    spans = {rel: member_spans(text, names) for rel, text in texts.items()}
+    invoked = callee_invoked_entry_points(texts)
+    for rel, text in texts.items():
+        cls_m = _PUBLIC_CLASS.search(text)
+        used = invoked.get(cls_m.group(1)) if cls_m else None
+        if used:  # a callee this port calls through only some of its entry points: the rest are dead for this case
+            unused = tuple(n for n in CALLEE_ENTRY_POINTS if n not in used)
+            spans[rel] = spans[rel] + member_spans(text, unused)
 
     def select(mutants: list[Any]) -> list[Any]:
         return [m for m in mutants if not any(a <= m.line <= b for a, b in spans.get(m.file, []))]

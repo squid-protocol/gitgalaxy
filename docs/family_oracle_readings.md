@@ -110,6 +110,13 @@ Disagreements on the pinned crucible (v1.9.0), read against the source:
 | C# | one file the grammar cannot fully parse: nine real declarations the oracle does not see | oracle |
 | Rust | declarations written inside a macro's token tree, which the grammar does not parse | oracle |
 
+Rust `class_start` (329 engine vs 303 parser, precision 0.921), traced (#11125): nine files differ and every surplus declaration sits inside a macro
+invocation's token tree, which tree-sitter reads as opaque tokens. Tokio wraps types in `cfg_*! { pub struct UdpSocket { ... } }`
+(`tokio_udp.rs`, `blocking.rs`, `builder.rs`, `maybe_done.rs`), syn in `ast_struct! { pub struct DeriveInput { ... } }` (`derive.rs` 5 vs 0, `data.rs` 6 vs 1),
+and serde declares its visitors inside `macro_rules!` bodies and `impl_*!` invocations (`serde_core_de_impls.rs` 49 vs 39). Each is a real type
+declaration after expansion, so the rule is right and the oracle is blind. The rule is unchanged (`test_rust_class_start_counts_macro_body_types_11125`
+pins the reading); no golden moves.
+
 ## `func_start` (scored per file)
 
 Also `family_oracle_declarations.py` (#11122), against `file_data.struct_func_start`, with the same per-file scoring as
@@ -202,10 +209,10 @@ signatures, which open no body).
 |---|---|---|
 | Haskell | `data`, `newtype`, `class`, `type` synonym; **not** `instance`. Functions: an equation with a body (one per function: a run of equations of one name counts once); a type signature is not a function | class_start 1.0 / 0.988; func_start 0.934 / 0.618 (`misses`) |
 | Elixir | `defmodule`, `defprotocol`, `defimpl` (ordinary calls, read by target). Functions: `def`, `defp`, `defmacro`, `defmacrop`, `defguard`, `defguardp`, `defdelegate` with a `do` block or `do:`; a bodiless head is not counted | class_start 0.836 / 1.0; func_start 0.916 / 1.0 |
-| Zig | a `const` / `var` bound to a `struct`, `enum`, `union` or `opaque`. Functions: a named `fn` with a block (not an `extern` prototype or a `fn` type) | class_start 0.973 / 0.994; func_start 0.822 / 1.0 |
-| OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`; 0.992 / 0.908 after #11125) |
+| Zig | a `const` / `var` bound to a `struct`, `enum`, `union` or `opaque`. Functions: a named `fn` with a block (not an `extern` prototype or a `fn` type) | class_start 0.973 / 0.994; func_start 0.998 / 1.0 (was 0.822, #11125) |
+| OCaml | `module`, `module type`, `type` (each binding of an `and` chain), `class`, `exception`. Functions: a `let` binding with parameters or bound to `fun` / `function`, at any depth | class_start 1.0 / 0.993; func_start 1.0 / 0.512 (`misses`; 0.992 / 0.908 after #11125 slice 1, 1.0 / 1.0 on the per-file diff after slice 2) |
 | F# | `type` (record, union, class, abbreviation, delegate), `module`, `namespace`, `exception`; not a `type X with` extension. Functions: a `let` with arguments and a member | class_start 0.965 / 1.0; func_start 0.97 / 0.97 |
-| Erlang | `-module`, `-behaviour`, `-record`. Functions: each clause of a named function (the rule fires on every clause head) | class_start 1.0 / 1.0; func_start 1.0 / 0.935 |
+| Erlang | `-module`, `-behaviour`, `-record`. Functions: each clause of a named function (the rule fires on every clause head) | class_start 1.0 / 1.0; func_start 1.0 / 0.935 (`misses`; a wrapped clause head is now counted, #11125) |
 | Perl | `package`, `class`. Functions: a named `sub` or `method` with a body (not a forward `sub f;` or an anonymous sub) | class_start 0.95 / 1.0; func_start 0.919 / 1.0 |
 
 What differs (precision / recall as in the baseline cells):
@@ -222,8 +229,17 @@ What differs (precision / recall as in the baseline cells):
   two rules, as Ruby and Crystal already did (#10123). Crucible: Elixir `class_start` 55 -> 46 against 46 (precision
   1.0), `func_start` 1058 -> 1015 against 969 (0.955); Kotlin `class_start` 128 -> 113 against 113 (1.0). Kotlin
   `func_start` did not move (its surplus is bodiless signatures, open above).
-- Not traced: Zig `func_start` precision (0.82), the rest of Elixir `func_start`'s surplus (46), Erlang
-  `func_start` recall 0.935, Perl and F# surpluses of one or two percent.
+- **OCaml `func_start` remaining misses and Erlang `func_start` recall 0.935 (fixed, #11125)**: a per-file diff of the
+  engine's function names against the oracle (9 OCaml files, 12 Erlang files) found one mechanism per miss. OCaml: an
+  attribute after the keyword (`let[@inline] f x`), a parenthesised operator name (`let ( >>| ) t f =`), a name with
+  its parameters on the next line, and a locally abstract annotation (`let f : type a. ... = fun`). The one surplus was
+  an `and type ... := ...` signature constraint, now excluded with `and module`. Erlang: a clause head whose parameters
+  span lines (`cowboy_http3.erl` 78 -> 109), which the single-line parameter fragment could not match; it is now a bounded
+  multi-line fragment that still needs the closing paren and an `->` / `when`. Erlang `args` keeps the single-line fragment
+  (a different signal, open). After both changes the engine count equals the oracle count in every crucible file for both
+  languages. An old Erlang strict-test line that asserted a wrapped head is not a unit was wrong against the oracle and is
+  now the opposite assertion.
+- Not traced: the rest of Elixir `func_start`'s surplus (46), Perl and F# surpluses of one or two percent.
 - Erlang and OCaml `class_start` and Perl `class_start` have 18-52 entries each: a rate from so few files moves with one
   declaration.
 
@@ -236,7 +252,7 @@ engine rule is never read. Cells are on the pinned language-crucible v1.9.0.
 |---|---|---|
 | Apex | `class`, `interface`, `enum` declarations. Functions: a method or constructor with a body (not an `abstract` or interface method) | class_start 1.0 / 1.0; func_start 0.797 / 1.0 |
 | Crystal | `class`, `struct`, `module`, `enum`, `annotation`. Functions: `def` (not `abstract def`, not `macro`) | class_start 0.915 / 1.0; func_start 0.915 / 0.995 |
-| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function` and `subroutine` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.793 / 1.0 |
+| Fortran | derived `type` definition, `module`, `submodule`. Functions: `function`, `subroutine` and `program` with a body (not an interface body) | class_start 0.889 / 1.0 (was 0.75, #11125); func_start 0.900 / 1.0 (was 0.793, #11125) |
 | R | `setClass`, `setRefClass`, `setClassUnion` with a string name and `R6Class` bound by assignment (ordinary calls, read by target). Functions: a `function` bound to a name (not an anonymous argument) | class_start no instances (the crucible has no S4 / R6 class); func_start 0.964 / 1.0 |
 | shell | none (func_start only). Functions: `name() { }`, `function name { }`, `function name() { }` | func_start 0.968 / 0.998 |
 
@@ -244,12 +260,21 @@ What differs:
 
 - **Apex `func_start` 0.797 and Fortran `func_start` 0.793** are over-counts (the engine reports more
   than the parser): not traced to a rule line in this slice, so they stay `over-counts` cells.
+- **Zig `func_start` 0.822, traced and fixed (0.998, #11125)**: the rule accepted `extern` as a modifier, so every
+  `extern ["c"] fn name(...) T;` prototype (626 in the crucible, bun and mach) counted as a function. A prototype has no body
+  (the body is in another object), so `extern` is no longer a modifier; `export fn`, `pub fn`, `inline fn` and `callconv` stay.
+- **Fortran `func_start` 0.793 -> 0.874 (#11125), an oracle limit plus a rule limit**: the oracle did not read the main
+  `program` unit, which the contract counts (22 hits); it now does. 7 hits were interface bodies (`interface` ... `end
+  interface`, 6 `function` + 1 `module subroutine`): the line-anchored rule cannot see the enclosing interface, so a
+  `fortran_interface_body` scope filter (counted and listed alike) now drops a match inside such a block: 0.874 -> 0.900
+  (246 -> 239 hits). The rest (24) are real subroutines in preprocessor-heavy `.F` files (wrf) the parser reads less of: an
+  oracle limit, left as an over-count.
 - **Fortran `class_start` 0.75, traced and fixed (0.889, `ok`)**: the rule's `INTERFACE\s+name` alternative counted an interface block
   (a generic or bare `interface` names no type), and its `\s+` separators crossed a newline, so a bare `interface` captured the next
   line's word and `module subroutine f` read as a module named `subroutine`. The interface alternative is gone and the separators stay on
   one line. The 5 declarations left over are in 3 `.F` files (wrf, preprocessor-heavy) where the parser reads fewer: an oracle limit.
 - Oracle limits: Crystal `lib` / `fun` blocks and `union` parse to ERROR nodes and are not read; Fortran `program` and
-  interface blocks are not read; Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
+  interface blocks are not read (the engine now skips interface bodies too); Groovy's grammar in the language pack parses as a shell-like grammar and is unusable.
 - R `class_start` has no instance in the crucible, so its cell is `no-instances`, not a pass.
 
 ## `class_start` and `func_start`: MATLAB, Nim and Tcl (#11122)
@@ -259,7 +284,7 @@ Same oracle, three more languages from `EXTRA_PARSERS`; the engine rule is never
 | Language | Reading | Cell (precision / recall) |
 |---|---|---|
 | MATLAB | `classdef`. Functions: a `function` block, local functions and class methods included (an abstract method signature in `methods (Abstract)` has no body and is not counted) | class_start 1.0 / 1.0 (one instance in the crucible); func_start 1.0 / 1.0 |
-| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.82 / 1.0 (was 0.753, fixed #11125) |
+| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 1.0 / 1.0 (was 0.943, oracle fixed #11125); func_start 0.82 / 1.0 (was 0.753, fixed #11125) |
 | Tcl | none (func_start only; Tcl has no type declaration). Functions: `proc` | func_start 0.937 / 1.0 |
 
 What differs:
@@ -269,8 +294,12 @@ What differs:
   (`magic`, `importc`, `importcpp`, `importjs`, `importobjc`, `importwasm`, `dynlib`) closes the declaration, on the head line or run onto the next lines.
   Crucible: n_family 908 -> 834, oracle 684, precision 0.753 -> 0.82, recall 1.0. Left (not read as bodiless by the rule): a forward declaration
   with no pragma (`proc f(x: int): int`), which a multi-line head makes ambiguous for a line rule.
-  Nim `class_start` 0.943 is also an over-count, not traced in this slice.
-- **Tcl `func_start` 0.937** over-counts, not traced in this slice.
+  Nim `class_start` was 0.943 and is now 1.0: all 3 surplus declarations were `distinct` types (`Color* = distinct int`, `FutureVar*[T] = distinct Future[T]`,
+  `AtomicFlag* = distinct int8`). The rule counts a `distinct` type on purpose (a new nominal type, not an alias); the oracle was too narrow and now counts a
+  `distinct` prefix. No engine change.
+- **Tcl `func_start` 0.937** traced, no change: all 25 surplus procs sit in files where the tree-sitter grammar errors (`portimage.tcl` 15 engine vs 4 parser, 33 error
+  nodes; `testrunner.tcl` 40 vs 30). 30 of the 32 crucible Tcl files hold an error node, so Tcl cannot join `GRAMMAR_ERROR_UNMEASURABLE` (the cell would shrink to 5
+  declarations); the surplus is an oracle limit.
 - **Groovy has no oracle**: the language pack's grammar parses a class or method as a generic `command` node, so no node
   type names a declaration (stated absence, like Lua's `class_start`). Scheme / Racket `define` binds a value as often as a function.
 
@@ -299,14 +328,14 @@ Cells are on the pinned language-crucible v1.9.0 (`.sql`, `.pgsql`, `.ddl`).
 
 | Language | Reading | Cell (precision / recall) |
 |---|---|---|
-| SQL dialects | Types: a `CREATE TABLE` (also `... AS SELECT`), a `CREATE VIEW`, a `CREATE MATERIALIZED VIEW` and a `CREATE TYPE`. An index, a domain, a sequence and an `ALTER` name no new stored structure or type. Functions: a `CREATE FUNCTION`, `CREATE PROCEDURE` or `CREATE TRIGGER` (a stored routine, which always has a body) | PostgreSQL class_start 1.0 / 0.966 (29), func_start 1.0 / 1.0 (8); SQLite class_start 0.949 / 0.995 (186), func_start 0.0 / no oracle declarations; Db2 class_start 0.933 / 1.0 (14), func_start no instances |
+| SQL dialects | Types: a `CREATE TABLE` (also `... AS SELECT`), a `CREATE VIEW`, a `CREATE MATERIALIZED VIEW` and a `CREATE TYPE`. An index, a domain, a sequence and an `ALTER` name no new stored structure or type. Functions: a `CREATE FUNCTION`, `CREATE PROCEDURE` or `CREATE TRIGGER` (a stored routine, which always has a body) | PostgreSQL class_start 1.0 / 0.966 (29), func_start 1.0 / 1.0 (8); SQLite class_start 0.949 / 0.995 (186), func_start no instances (was 0.0 before #11122); Db2 class_start 0.933 / 1.0 (14), func_start no instances |
 
 What differs:
 
-- **SQLite `func_start` 0.0 (240 engine hits, 0 oracle)** is a rule counting another construct, traced to `languages/sqlite.py` `func_start`: it matches
-  `CREATE [UNIQUE] INDEX` and `CREATE VIEW` (and `TRIGGER`), and the crucible SQLite files hold indexes and views but no trigger. A view is a structure
-  (this page counts it as `class_start`), an index is neither. Not fixed in this slice (an engine change moves the SQLite golden); whether an index
-  or a view opens "an executable block of logic under its own name" is the contract's question (`docs/func_start_rule_contract.md`).
+- **SQLite `func_start` 0.0 (240 engine hits, 0 oracle), fixed (#11122)**: the rule matched `CREATE [UNIQUE] INDEX` and `CREATE VIEW` as well as
+  `TRIGGER`, and the crucible SQLite files hold indexes and views but no trigger. A view is a structure (this page counts it as `class_start`) and an
+  index names nothing executable, so the rule now matches `CREATE TRIGGER` only, the stored-routine reading PostgreSQL and Db2 already use. The cell
+  reads `no-instances` (0 / 0).
 - **SQLite `class_start` precision 0.949** comes from files the grammar cannot finish: `dotcmd01.sql` interleaves SQLite shell dot-commands, the parser
   stops after the first `CREATE TABLE`, and the engine's four are not counted by the oracle. An oracle limit, not an engine surplus.
 - **PostgreSQL `class_start` recall 0.966 (1 miss)** is a template file (`dns_request.sql`, `CREATE TABLE %RANDSTR1%(...)`): the grammar reads the
@@ -421,7 +450,34 @@ language is a stated absence, #9275, `### llm_api stated absences` in `docs/unpl
   (`main = do`), matching the reading OCaml's oracle already has (`let v = 1` is a value). The engine rule is unchanged: it
   counts a top-level type signature and an indented equation with parameters, so it also counts the signature of a
   top-level value; the 99 surplus hits are not traced further (precision 0.82, above the 0.8 bar).
+  Part of the surplus is traced (#11125): `Options.hs` counts 51 engine vs 25 parser because the engine starts a function at every clause of a multi-clause
+  instance method (`toJSON` x7) while the oracle counts a run of equations of one name once. The contract is silent on clauses, so this is a question, not a bug.
 - **Apex (precision 0.80 -> 0.93): a real engine defect, fixed.** The method branch accepted `return`, `throw` and `else`
   as the return type, so `return getRecords(field, value);` read as a method `getRecords` (and `return (List<X>) v;` as a
   method named `return`). Those words are now excluded from the gate, the type and the name. Not a bodiless-signature
   case: the Apex surplus was all statements, so the open reading above does not apply to Apex.
+
+## `func_start`: Solidity, Objective-C, JavaScript and Elixir (#11125)
+
+- **Solidity (precision 0.846 -> 0.924): a real engine defect, fixed.** The rule counted `error X(...)` (30 lines) and
+  `event X(...)` (5) as function starts. Neither opens an executable block (the contract's sentence); `args` still reads
+  their parameter lists. The rest of the surplus (28 of 368 vs 340) is about 15 bodiless abstract / interface
+  `function ...;` lines (the open bodiless-signature reading, untouched) and 4 Yul `function`s inside inline assembly
+  in `LibRLP.sol`, which the oracle does not read as a declaration (an oracle limit).
+- **Objective-C (precision 0.804 -> 0.901 on 312 vs 281) and JavaScript (0.877 -> 0.996): an oracle limit, recorded as
+  unmeasurable.** tree-sitter's Objective-C and JavaScript (Flow-typed files) grammars emit error nodes and drop
+  declarations: `AFURLSessionManager.m` reads 38 of 104 methods with 857 error nodes, `TFLMetalDelegate.m` 0 of 4. Both
+  languages join C# in `GRAMMAR_ERROR_UNMEASURABLE`: a file the grammar cannot read is unmatched, not scored. Objective-C
+  `class_start` moves with it (precision 0.818 -> 1.0 on 9 files). The engine rules are unchanged.
+- **Objective-C residual (`AFURLRequestSerialization.m`, 100 engine vs 88 parser), traced, rule unchanged:** the grammar reads
+  the file cleanly (no error nodes) and every engine-only site is a bodiless method prototype in a private `@interface`
+  block inside the `.m` file: ten start lines (seven one-line `- (T)m;` at 85, 87, 169, 649-651 and 1029, and three
+  multi-line signatures ending in `;` at 166, 638 and 1030); the other two of the 12 are not traced to a line (the scan holds 98 function rows against
+  `struct_func_start` 100). No parser-read method is missed (oracle-only: none).
+  It is the open bodiless-signature reading again, so it waits on that owner ruling with Kotlin, TypeScript, Dart, C#, Java,
+  Elixir and Solidity. The rule counts `- (void)doThing;` on purpose (`test_objectivec_func_start_handles_vertical_method_signatures`);
+  `test_objectivec_func_start_counts_interface_prototypes_11125` pins that reading so a ruling changes it consciously.
+- **Elixir `func_start` (0.955, surplus 46), traced, rule unchanged:** the surplus is bodiless function heads
+  (`def utc_today(calendar \\ Calendar.ISO)` and `def leap_year?(date)` before the clauses, mostly in
+  `calendar_date.ex`, `calendar_naive_datetime.ex`, `calendar_time.ex`). It is the open bodiless-signature reading, so
+  it waits on that owner ruling with Kotlin, TypeScript, Dart, C#, Java.

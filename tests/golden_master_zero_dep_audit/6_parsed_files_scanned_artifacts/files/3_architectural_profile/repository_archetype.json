@@ -1663,7 +1663,7 @@
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": "Annotation/Test-Heavy Files",
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "Annotation/Test-Heavy Files",
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": "Mixed Snippets",
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Annotation/Test-Heavy Files",
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Mixed Snippets",
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": "Mixed Snippets",
       "fortran/fpm_fortran/src_fpm_environment.f90": "Const/Pointer-Heavy Modules",
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": "Const/Guard-Heavy Files"
@@ -1680,7 +1680,7 @@
       "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": "Annotation/Test-Heavy Files",
       "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": "Mixed Snippets",
       "fortran/stdlib_fortran/example_system_example_make_directory.f90": "Annotation/Test-Heavy Files",
-      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "Annotation/Test-Heavy Files"
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "Spiky Guard/Const-Heavy Files"
     },
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": "Static: Literature & Documentation",
@@ -1777,7 +1777,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": "Annotation/Test-Heavy Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": "Annotation/Test-Heavy Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": "Spiky Guard/Const-Heavy Files",
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "Generic/Annotation-Heavy Files",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "Spiky Guard/Const-Heavy Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": "State Mutators-Led Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": "Const/Guard-Heavy Files"
     },
@@ -1856,7 +1856,7 @@
       "groovy/gradle_dsl_snippets/base_basePlugin_groovy_build.gradle": "Macro-Heavy Files",
       "groovy/gradle_dsl_snippets/buildCache_cacheable-bundle_groovy_build.gradle": "Closure/Test-Heavy Files",
       "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": "State Mutators-Led Files",
-      "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": "Mixed Snippets",
+      "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": "State Mutators-Led Files",
       "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": "Closure/Test-Heavy Files",
       "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": "State Mutators-Led Files",
       "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": "Const/Guard-Heavy Files",
@@ -1872,7 +1872,7 @@
       "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": "Generic/Annotation-Heavy Files",
       "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": "State Mutators-Led Files",
       "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": "Macro-Heavy Files",
-      "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": "Mixed Snippets",
+      "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": "State Mutators-Led Files",
       "groovy/gradle_dsl_snippets/scala_compilerPlugin_groovy_build.gradle": "Macro-Heavy Files",
       "groovy/gradle_dsl_snippets/tasks_accessFromTaskContainer_groovy_build.gradle": "Macro-Heavy Files",
       "groovy/gradle_dsl_snippets/testing_filtering_groovy_build.gradle": "Macro-Heavy Files"
@@ -2018,9 +2018,9 @@
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": "Generic/Annotation-Heavy Files",
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": "Closure/Test-Heavy Files",
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": "Generic/Annotation-Heavy Files",
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": "Mixed Snippets",
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": "State Mutators-Led Files",
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": "Closure/Test-Heavy Files",
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": "Closure/Test-Heavy Files",
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": "State Mutators-Led Files",
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": "Annotation/Test-Heavy Files",
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": "Closure/Test-Heavy Files",
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": "Annotation/Test-Heavy Files",
@@ -2078,7 +2078,7 @@
       "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": "Guard/Test-Heavy Files",
       "groovy/spock_specs/org_spockframework_docs_extension_MockMakerConfigurationDocSpec.groovy": "Guard/Test-Heavy Files",
       "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": "Annotation/Test-Heavy Files",
-      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": "Mixed Snippets",
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": "State Mutators-Led Files",
       "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": "Mixed Snippets",
       "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": "Guard/Test-Heavy Files",
       "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": "Guard/Test-Heavy Files",
@@ -3180,7 +3180,7 @@
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "Const/Pointer-Heavy Modules",
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "Mixed Snippets",
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "Pointer/Const-Heavy Files",
-      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Unreferenced-Heavy Files",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Spiky Guard/Const-Heavy Files",
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "Mixed Snippets",
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "Const/Pointer-Heavy Files",
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "Unreferenced-Heavy Files",
@@ -3215,17 +3215,17 @@
       "ocaml/janestreet_base/backtrace.ml": "Annotation/Test-Heavy Files",
       "ocaml/janestreet_base/backtrace.mli": "Mixed Snippets",
       "ocaml/janestreet_base/base.ml": "Mixed Snippets",
-      "ocaml/janestreet_base/binary_search.ml": "Spiky Guard/Const-Heavy Files",
+      "ocaml/janestreet_base/binary_search.ml": "Const/Guard-Heavy Files",
       "ocaml/janestreet_base/binary_search.mli": "Macro-Heavy Files",
       "ocaml/janestreet_base/binary_searchable.ml": "State Mutators-Led Files",
       "ocaml/janestreet_base/binary_searchable.mli": "Mixed Snippets",
       "ocaml/janestreet_base/binary_searchable_intf.ml": "Mixed Snippets",
       "ocaml/janestreet_base/blit.ml": "Annotation/Test-Heavy Files",
       "ocaml/janestreet_base/blit.mli": "Mixed Snippets",
-      "ocaml/janestreet_base/blit_intf.ml": "Generic/Annotation-Heavy Files",
+      "ocaml/janestreet_base/blit_intf.ml": "Mixed Snippets",
       "ocaml/janestreet_base/bool.ml": "Closure-Heavy Files",
       "ocaml/janestreet_base/bool.mli": "Mixed Snippets",
-      "ocaml/janestreet_base/bool0.ml": "Mixed Snippets",
+      "ocaml/janestreet_base/bool0.ml": "State Mutators-Led Files",
       "ocaml/janestreet_base/bool0.mli": "Annotation/Test-Heavy Files",
       "ocaml/janestreet_base/buffer.ml": "Mixed Snippets",
       "ocaml/janestreet_base/buffer.mli": "Mixed Snippets",
@@ -4576,10 +4576,10 @@
     },
     "sqlite/mediawiki_sqlite_alterpatches": {
       "sqlite/mediawiki_sqlite_alterpatches/COPYING": "Static: Literature & Documentation",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": "Mixed Snippets",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": "Mixed Snippets",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": "Macro-Heavy Files",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": "Macro-Heavy Files",
       "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": "Mixed Snippets",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": "Mixed Snippets",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": "Macro-Heavy Files",
       "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": "Mixed Snippets",
       "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": "Mixed Snippets",
       "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": "Mixed Snippets",
@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": "Closure-Heavy Files",
       "zig/bun/Parser.zig": "Pointer/Const-Heavy Modules",
       "zig/bun/comptime_string_map.zig": "Spiky Guard/Const-Heavy Files",
-      "zig/bun/napi.zig": "State Mutators-Led Files"
+      "zig/bun/napi.zig": "Spiky Guard/Const-Heavy Files"
     },
     "zig/mach": {
       "zig/mach/Core.zig": "Spiky Guard/Const-Heavy Files",
@@ -5071,7 +5071,7 @@
       "zig/mach/main.zig": "Macro-Heavy Files",
       "zig/mach/module.zig": "Const/Pointer-Heavy Modules",
       "zig/mach/testing.zig": "Spiky Guard/Const-Heavy Files",
-      "zig/mach/win32.zig": "State Mutators-Led Files"
+      "zig/mach/win32.zig": "Closure-Heavy Files"
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": "Const/Pointer-Heavy Modules",

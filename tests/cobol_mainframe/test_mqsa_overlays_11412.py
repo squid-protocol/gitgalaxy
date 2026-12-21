@@ -94,9 +94,13 @@ def _pmo() -> bytes:
     return b"".join([_c("PMO ", 4), _l(1), _l(0), _l(-1), _l(0), _l(0), _l(0), _l(0), _c("", 48), _c("", 48)])
 
 
-# MQSGMO's MQS-GMO-MATCH has no version-1 field: it follows the 72-byte structure and is inert
+# MQSMD's version-2 fields (GroupId, MsgSeqNumber, Offset, MsgFlags, OriginalLength) follow its 324 bytes, inert
+_MD_V2_TAIL = b"\0" * 24 + _l(1) + _l(0) + _l(0) + _l(-1)
+
+
+# MQSGMO's MQS-GMO-MATCH and GroupStatus, SegmentStatus, Segmentation (+ reserved byte) have no version-1 field: it follows the 72-byte structure and is inert
 @pytest.mark.parametrize("name, want, tail", [
-    ("MQSMD", _md(), b""), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0)), ("MQSPMO", _pmo(), b""),
+    ("MQSMD", _md(), _MD_V2_TAIL), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0) + b"    "), ("MQSPMO", _pmo(), b""),
     ("MQSDLH", _dlh(), b""), ("MQSTM", _tm(), b""), ("MQSTMC2", _tmc(), b""),
 ])  # fmt: skip
 def test_each_overlay_is_ibms_version_1_structure_with_its_initial_values(name, want, tail):
@@ -116,9 +120,11 @@ def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
 # the offset of every field the estate's own member declares, in IBM's structure (IBM MQ "Developing applications
 # reference", the field tables of MQMD / MQOD / MQGMO / MQPMO)
 IBM_OFFSET = {
-    "MQS-MSGTYPE": 12, "MQS-FORMAT": 32, "MQS-PERSIST": 44, "MQS-MSGID": 48, "MQS-CORRELID": 72, "MQS-REPLYQ": 100,
+    "MQS-MD-VERSION": 4, "MQS-MSGTYPE": 12, "MQS-FORMAT": 32, "MQS-PERSIST": 44, "MQS-MSGID": 48, "MQS-CORRELID": 72, "MQS-REPLYQ": 100,
+    "MQS-GROUPID": 324, "MQS-SEQNO": 348, "MQS-OFFSET": 352, "MQS-MSGFLAGS": 356,
     "MQS-OBJTYPE": 8, "MQS-OBJNAME": 12, "MQS-OBJQMGR": 60,
     "MQS-GMO-OPTIONS": 8, "MQS-GMO-WAITINT": 12, "MQS-GMO-MATCH": 72,
+    "MQS-GMO-VERSION": 4, "MQS-GMO-GROUPSTATUS": 76, "MQS-GMO-SEGSTATUS": 77, "MQS-GMO-SEGMENTATION": 78,
     "MQS-PMO-OPTIONS": 8, "MQS-PMO-CONTEXT": 16,
     "MQS-DLH-STRUCID": 0, "MQS-DLH-VERSION": 4, "MQS-DLH-REASON": 8, "MQS-DLH-DESTQ": 12, "MQS-DLH-DESTQMGR": 60,
     "MQS-DLH-ENCODING": 108, "MQS-DLH-CCSID": 112, "MQS-DLH-FORMAT": 116, "MQS-DLH-APPLTYPE": 124,
@@ -218,7 +224,6 @@ BLOCKED = {
     "MQSAMHG": {"MQCRTMH": 1, "MQDLTMH": 1, "MQINQMP": 1},
     "MQSAPMH": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1},
     "MQSAPRP": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1, "MQINQMP": 1},
-    "MQSARRS": {"SRRCMIT": 1, "SRRBACK": 1},
 }
 
 
@@ -288,3 +293,33 @@ def test_the_core_mqsa_programs_hold_a_batch_mq_case_with_stated_fault_runs(prog
     for f in case["faults"]:
         assert f.get("why", "").strip(), f["name"]
         assert f.get("mq_faults") or f.get("mq_messages") or f.get("mq_overrides") or f.get("mq"), f["name"]
+
+
+def test_mqsarrs_translates_whole_now_that_the_rrs_commit_and_backout_are_modelled():
+    """#11508 (register W11): SRRCMIT / SRRBACK are batch calls of the MQ model, so MQSARRS has no translation hole."""
+    pytest.importorskip("tree_sitter_language_pack")
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    import shutil
+    import tempfile
+
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    with tempfile.TemporaryDirectory() as td:
+        for c in (estate / "estate/apps/MQSA/copybook").glob("*.cpy"):
+            if not (OVERLAYS / c.name).exists():
+                shutil.copy(c, Path(td) / c.name)
+        res = P.translate(
+            estate / "estate/apps/MQSA/cobol/MQSARRS.cbl", [OVERLAYS, Path(td)], "public class S {\n}\n", "pkg"
+        )
+    assert res.stats["holes"] == []
+    assert "BatchMq.srrcmit(" in res.java and "BatchMq.srrback(" in res.java
+
+
+def test_the_rrs_calls_are_batch_only_and_take_one_fullword_return_code():
+    from gitgalaxy.standards import mq
+
+    assert mq.RRS_CALLS == {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
+    assert not set(mq.RRS_CALLS) & set(mq.CALLS)
+    assert "ReturnCode" in mq.MQLONG

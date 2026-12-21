@@ -47,6 +47,15 @@
       "commarea": null,
       "why": "a mode no WHEN names: RETURN",
       "terminal": "PC51 X"
+    },
+    {
+      "name": "no-terminal",
+      "aid": "DFHENTER",
+      "commarea": null,
+      "termid": "",
+      "no_aid": true,
+      "why": "LINKed from a task with no terminal and no AID: mode I, RETURN IMMEDIATE with no terminal",
+      "terminal": "PC51 I"
     }
   ],
   "termid": "T001",

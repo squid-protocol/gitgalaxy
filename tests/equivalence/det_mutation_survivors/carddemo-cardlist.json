@@ -1,0 +1,207 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cardlist",
+ "survivors": [
+  {
+   "id": "8b750d8c31",
+   "op": "CON",
+   "line": 319,
+   "before": "private final Field f196_DFHENTER = Field.alphanumeric(s_DFHAID, 1, 1, false);",
+   "after": "private final Field f196_DFHENTER = Field.alphanumeric(s_DFHAID, 2, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHENTER at (2, 1) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "25a23b0283",
+   "op": "CON",
+   "line": 584,
+   "before": "private final Field f696_CRDNUM5C = Field.alphanumeric(s_CCRDLIAI, 502, 1, false);",
+   "after": "private final Field f696_CRDNUM5C = Field.alphanumeric(s_CCRDLIAI, 502, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: CRDNUM5C is only ever moved whole into alphanumeric items of at most 1 bytes, so its 1 or 2 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3329881aef",
+   "op": "CON",
+   "line": 599,
+   "before": "private final Field f726_CRDNUM6C = Field.alphanumeric(s_CCRDLIAI, 567, 1, false);",
+   "after": "private final Field f726_CRDNUM6C = Field.alphanumeric(s_CCRDLIAI, 567, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: CRDNUM6C is only ever moved whole into alphanumeric items of at most 1 bytes, so its 1 or 2 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e8fa45cfbe",
+   "op": "DEL",
+   "line": 898,
+   "before": "System.arraycopy(IMAGE_s_CCDA_COMMON_MESSAGES, 0, s_CCDA_COMMON_MESSAGES.bytes, 0, IMAGE_s_CCDA_COMMON_MESSAGES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_CCDA_COMMON_MESSAGES, 0, s_CCDA_COMMON_MESSAGES.bytes, 0, IMAGE_s_CCDA_COMMON_MESSAGES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_CCDA_COMMON_MESSAGES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "9a838266e3",
+   "op": "DEL",
+   "line": 971,
+   "before": "Cobol.store(f840_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "/* Cobol.store(f840_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f840_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "cfb03519e3",
+   "op": "DEL",
+   "line": 972,
+   "before": "Cobol.store(f839_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "/* Cobol.store(f839_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f839_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "cae8e6d8eb",
+   "op": "AOR",
+   "line": 1179,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f70_CC_WORK_AREA.storage(), f70_CC_WORK_AREA.offset() + 0, 5, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f70_CC_WORK_AREA.storage(), f70_CC_WORK_AREA.offset() - 0, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 0..4 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "aaea47dee8",
+   "op": "DEL",
+   "line": 1183,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f70_CC_WORK_AREA.storage(), f70_CC_WORK_AREA.offset() + 27, 75, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f70_CC_WORK_AREA.storage(), f70_CC_WORK_AREA.offset() + 27, 75, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "bytes 27..101 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "03ede4cf27",
+   "op": "ROR",
+   "line": 1519,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ab1cf9b10e",
+   "op": "DEL",
+   "line": 1610,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "dfe3ddedc9",
+   "op": "ROR",
+   "line": 2667,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "cfcdc8b6e7",
+   "op": "LIT",
+   "line": 2854,
+   "before": "Cobol.move(\"ENTER\", f71_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XNTER\", f71_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f71_CCARD_AID at line 2854 is unconditionally overwritten by f71_CCARD_AID at line 2857 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "71ad0369ab",
+   "op": "ROR",
+   "line": 2957,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "be097d1a9a",
+   "op": "ROR",
+   "line": 2957,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "69bee1d42a",
+   "op": "ROR",
+   "line": 2985,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "695954bbfa",
+   "op": "CON",
+   "line": 2991,
+   "before": "return 40;",
+   "after": "return 41;",
+   "verdict": "equivalent",
+   "reason": "line 2991 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  }
+ ]
+}

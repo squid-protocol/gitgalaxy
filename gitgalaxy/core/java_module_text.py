@@ -20,7 +20,7 @@ import re
 
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
-JAVA_MODULE_LANGS = ("java", "apex")
+JAVA_MODULE_LANGS = ("java", "apex", "groovy")
 
 _NON_NEWLINE = re.compile(r"[^\n]")
 _WORD = r"[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}"

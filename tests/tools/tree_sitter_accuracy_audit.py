@@ -615,7 +615,9 @@ NODE_MAPS = {
     "objective-c": {
         "ts_lang": "objc",
         "func_node_types": {"function_definition", "method_definition", "method_declaration"},
-        "class_node_types": {"class_declaration", "class_implementation", "class_interface"},
+        # #11125: class_start counts an `@interface` / `@protocol` declaration and a tagged struct / union / enum
+        # body; an `@implementation`, a forward `@class` and a category / extension are no declaration of a type
+        "class_node_types": {"class_interface", "struct_specifier", "union_specifier", "enum_specifier"},
     },
     "typescript": {
         "ts_lang": "typescript",
@@ -1249,6 +1251,13 @@ def _julia_type_name(node: Any) -> str | None:
             return cur.text.decode("utf8")
         stack.extend(reversed(cur.named_children))
     return None
+
+
+def _objc_is_no_type_declaration(node: Any) -> bool:
+    """#11125: an ObjC bodyless struct/union/enum, or an `@interface A (Cat)` / `A ()` category, declares no type."""
+    if node.type == "class_interface":
+        return any(c.type in ("(", "category") for c in node.children)
+    return node.child_by_field_name("body") is None
 
 
 def _get_node_name(node: Any) -> str | None:
@@ -2858,7 +2867,14 @@ def measure(lang: str, verbose: bool = False) -> dict:
                             c.type in ("ERROR", "class_specifier") for c in node.children
                         )
                         if (
+                            # #11125: a zig `extern fn name(...) T;` has no body (a prototype), so
+                            # func_start no longer counts it; tree-sitter reads it as function_declaration.
                             (lang == "perl" and node.child_by_field_name("body") is None)
+                            or (
+                                lang == "zig"
+                                and node.child_by_field_name("body") is None
+                                and not any(c.type == "block" for c in node.children)
+                            )
                             or (lang in ("haskell", "erlang") and is_continuation_clause)
                             # #2463: inside a tree-sitter-cpp ERROR span (a `_FORCE_INLINE_`-style
                             # macro before a member desyncs the parse) tree-sitter's names are
@@ -2963,6 +2979,8 @@ def measure(lang: str, verbose: bool = False) -> dict:
                         # #11122: cpp's class_start now names a plain `enum Name {` too, so an unscoped enum
                         # with a body is a real class-analog here, as it already is for C
                         if lang in ("c", "cpp") and node.child_by_field_name("body") is None:
+                            pass
+                        elif lang == "objective-c" and _objc_is_no_type_declaration(node):
                             pass
                         else:
                             name = _get_node_name(node)
@@ -3211,6 +3229,14 @@ _GATED_METRICS = (
 )
 _GROUND_TRUTH_METRICS = ("corpus_path", "files_scanned", "real_functions", "real_classes")
 _INFORMATIONAL_METRICS = ("args_comparable",)
+_GROUND_TRUTH_FOR = {"found_functions": "real_functions", "found_classes": "real_classes"}
+# #11125: a drop in a gated count that the engine intends and the oracle cannot share. Keyed by language, then metric:
+# (baseline value it applies to, lowest accepted current value). It holds only while the committed baseline is still
+# that value, so after `--regenerate` writes the new number the entry is inert and a further drop fails as usual.
+# Fortran: tree-sitter counts the procedure declarations inside `interface ... end interface` (7 in the crucible, 6 of
+# them with arguments); the engine's func_start skips them (`fortran_interface_body` scope filter, they are
+# declarations of a procedure defined elsewhere), so found_functions 246 -> 239 and args_exact_match 244 -> 238.
+_INTENDED_DROPS = {"fortran": {"found_functions": (246, 239), "args_exact_match": (244, 238)}}
 _ALL_BASELINE_KEYS = (*[k for k, _ in _GATED_METRICS], *_GROUND_TRUTH_METRICS, *_INFORMATIONAL_METRICS)
 
 
@@ -3234,6 +3260,14 @@ def _regressions(current: dict, baseline: dict, lang: str | None = None) -> list
             continue
         cur, base = current[key], baseline[key]
         worse = cur < base if direction == "higher_is_better" else cur > base
+        # #11125: when the ground truth behind a found count moved (a NODE_MAPS change that follows a signal
+        # contract), absolute counts no longer compare: judge recall (found / real) instead. extra_* stays absolute.
+        real_key = _GROUND_TRUTH_FOR.get(key)
+        if worse and real_key and baseline.get(real_key) and current.get(real_key) != baseline[real_key]:
+            worse = cur / max(current[real_key], 1) < base / baseline[real_key]
+        allowed = _INTENDED_DROPS.get(lang or "", {}).get(key)
+        if worse and allowed and base == allowed[0] and cur >= allowed[1]:
+            worse = False
         if worse:
             regressions.append(f"{key}: {base} -> {cur} ({direction.replace('_', ' ')}, this got worse)")
     return regressions

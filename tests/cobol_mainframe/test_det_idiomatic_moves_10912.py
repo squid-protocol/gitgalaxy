@@ -29,6 +29,18 @@ DECLS = """\
 """
 
 
+V4 = "Field.alphanumeric(f_G.storage(), f_G.offset() + 4, 4, false)"
+V2 = "Field.alphanumeric(f_G.storage(), f_G.offset() + 0, 2, false)"
+V4J = "Field.alphanumeric(f_G.storage(), f_G.offset() + 4, 4, true)"
+
+
+STRINGS = "    private String v_name;  // V-NAME PIC X(08)\n    private BigDecimal v_num;\n"
+
+
+def _text(*lines: str) -> str:
+    return STRINGS + _java(*lines)
+
+
 def _java(*lines: str) -> str:
     return DECLS + "".join(f"        {line}\n" for line in lines)
 
@@ -63,6 +75,90 @@ def test_a_copy_of_equal_width_is_put_raw(call: str, plain: str) -> None:
 )
 def test_a_fill_is_put_raw(call: str, plain: str) -> None:
     assert I.plain_figurative_fill(_java(call)) == (_java(plain), 1)
+
+
+@pytest.mark.parametrize(
+    "call, plain",
+    [
+        (f"Cobol.moveFigurative(Figurative.SPACES, {V4}, CS);", f'{V4}.putRaw(" ".repeat(4).getBytes(CS));'),
+        (f"Cobol.moveFigurative(Figurative.ZEROS, {V2}, CS);", f'{V2}.putRaw("0".repeat(2).getBytes(CS));'),
+        (f"Cobol.moveFigurative(Figurative.LOW_VALUES, {V4}, CS);", f"{V4}.putRaw(new byte[4]);"),
+    ],
+)
+def test_a_fill_of_an_inline_view_is_put_raw(call: str, plain: str) -> None:
+    assert I.plain_figurative_fill(_java(call)) == (_java(plain), 1)
+
+
+@pytest.mark.parametrize(
+    "call, plain",
+    [
+        (f"Cobol.move(f_A, {V4}, CS);", f"{V4}.putRaw(f_A.raw());"),
+        (f"Cobol.move({V4}, f_B, CS);", f"f_B.putRaw({V4}.raw());"),
+        (f"Cobol.move({V4}, {V4}, CS);", f"{V4}.putRaw({V4}.raw());"),
+        (f"Cobol.move({V2}, f_T.ref(1, Integer.valueOf(2)), CS);", f"f_T.ref(1, Integer.valueOf(2)).putRaw({V2}.raw());"),
+    ],
+)  # fmt: skip
+def test_a_copy_through_an_inline_view_is_put_raw(call: str, plain: str) -> None:
+    assert I.plain_byte_copy(_java(call)) == (_java(plain), 1)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        f"Cobol.move(f_A, {V2}, CS);",
+        f"Cobol.move({V2}, f_A, CS);",
+        f"Cobol.move(f_A, {V4J}, CS);",
+        f"Cobol.moveFigurative(Figurative.SPACES, {V4J}, CS);",
+        f"Cobol.moveFigurative(Figurative.HIGH_VALUES, {V4}, CS);",
+        "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f_G.storage(), f_G.offset() + n, 4, false), CS);",
+        "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(s, base + 4, 4, false), CS);",
+        "Cobol.moveFigurative(Figurative.SPACES, Field.zoned(f_G.storage(), f_G.offset() + 4, 4, 0, false, false, false), CS);",
+        f"Cobol.move(f_A, {V4}, CS, order);",
+    ],
+)  # fmt: skip
+def test_other_views_keep_the_runtime(call: str) -> None:
+    java = _java(call)
+    assert I.plain_byte_copy(java) == (java, 0)
+    assert I.plain_figurative_fill(java) == (java, 0)
+
+
+@pytest.mark.parametrize(
+    "call, plain",
+    [
+        ("Cobol.move(v_name, f_A, CS);", "f_A.putRaw(Cobol.fixedBytes(v_name, 4, CS));"),
+        ("Cobol.move(v_name, f_T, CS);", "f_T.putRaw(Cobol.fixedBytes(v_name, 12, CS));"),
+        (f"Cobol.move(v_name, {V4}, CS);", f"{V4}.putRaw(Cobol.fixedBytes(v_name, 4, CS));"),
+        ('Cobol.move(d.getX() == null ? "" : d.getX(), f_B, CS);',
+         'f_B.putRaw(Cobol.fixedBytes(d.getX() == null ? "" : d.getX(), 4, CS));'),
+    ],
+)  # fmt: skip
+def test_a_string_move_is_put_raw_of_fixed_bytes(call: str, plain: str) -> None:
+    assert I.plain_text_move(_text(call)) == (_text(plain), 1)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "Cobol.move(v_name, f_J, CS);",  # JUSTIFIED
+        "Cobol.move(v_name, f_L, CS);",  # alphabetic: not in the plain alphanumeric set
+        "Cobol.move(v_name, f_G, CS);",
+        "Cobol.move(v_name, f_Z, CS);",
+        "Cobol.move(v_name, f_E, CS);",
+        "Cobol.move(v_name, f_T.at(2, 4), CS);",
+        "Cobol.move(v_name, f_T.ref(1, Integer.valueOf(2)), CS);",
+        "Cobol.move(v_name, pack_g(), CS);",
+        f"Cobol.move(v_name, {V4J}, CS);",
+        "Cobol.move(v_num, f_A, CS);",
+        "Cobol.move(task.transid(), f_A, CS);",
+        'Cobol.move("lit", f_A, CS);',
+        "Cobol.move(f_B, f_A, CS);",
+        "Cobol.move(v_name, f_A, CS, order);",
+        "// Cobol.move(v_name, f_A, CS);",
+    ],
+)
+def test_other_string_moves_keep_the_runtime(call: str) -> None:
+    java = _text(call)
+    assert I.plain_text_move(java) == (java, 0)
 
 
 @pytest.mark.parametrize(
@@ -119,6 +215,7 @@ def test_translate_rewrites_only_under_idiomatic(tmp_path, idiomatic: bool) -> N
     if idiomatic:
         assert res.stats["idiomatic"]["byte_copies"] == 1
         assert res.stats["idiomatic"]["figurative_fills"] == 1
+        assert res.stats["idiomatic"]["text_moves"] == 0
 
 
 HARNESS = """\
@@ -144,6 +241,11 @@ public class Diff {
 
     static Field x(Storage s, int off, int len) { return Field.alphanumeric(s, off, len, false); }
 
+    static Field v(Storage s, int off, int len) {
+        Field g = Field.group(s, 8, 32);
+        return Field.alphanumeric(g.storage(), g.offset() + off, len, false);
+    }
+
     public static void main(String[] args) {
         for (String name : new String[] {"ISO-8859-1", "IBM037", "IBM1047", "UTF-8"}) {
             Charset cs = Cobol.recordCharset(Charset.forName(name));
@@ -167,6 +269,20 @@ public class Diff {
                 same("views", start, cs,
                         (s, CS) -> Cobol.move(x(s, 0, 4).at(2, 4), x(s, 16, 12).ref(3, Integer.valueOf(4)), CS),
                         (s, CS) -> x(s, 16, 12).ref(3, Integer.valueOf(4)).putRaw(x(s, 0, 4).at(2, 4).raw()));
+                same("view fill", start, cs,
+                        (s, CS) -> Cobol.moveFigurative(Figurative.SPACES, v(s, 16, 4), CS),
+                        (s, CS) -> v(s, 16, 4).putRaw(" ".repeat(4).getBytes(CS)));
+                same("view zeros", start, cs,
+                        (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, v(s, 17, 2), CS),
+                        (s, CS) -> v(s, 17, 2).putRaw("0".repeat(2).getBytes(CS)));
+                same("view copy", start, cs, (s, CS) -> Cobol.move(v(s, 0, 4), v(s, 20, 4), CS),
+                        (s, CS) -> v(s, 20, 4).putRaw(v(s, 0, 4).raw()));
+                for (String text : new String[] {"", "A", "ABCD", "ABCDEFGH", "ab\u00e9\u20ac", "\u00ff\u0100z"}) {
+                    same("text " + text, start, cs, (s, CS) -> Cobol.move(text, v(s, 16, 4), CS),
+                            (s, CS) -> v(s, 16, 4).putRaw(Cobol.fixedBytes(text, 4, CS)));
+                    same("text wide " + text, start, cs, (s, CS) -> Cobol.move(text, x(s, 8, 12), CS),
+                            (s, CS) -> x(s, 8, 12).putRaw(Cobol.fixedBytes(text, 12, CS)));
+                }
                 same("spaces", start, cs, (s, CS) -> Cobol.moveFigurative(Figurative.SPACES, x(s, 8, 4), CS),
                         (s, CS) -> x(s, 8, 4).putRaw(" ".repeat(4).getBytes(CS)));
                 same("zeros", start, cs,

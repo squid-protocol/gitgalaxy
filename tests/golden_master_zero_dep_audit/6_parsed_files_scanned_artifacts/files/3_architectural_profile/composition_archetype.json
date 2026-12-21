@@ -1663,7 +1663,7 @@
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": "Data / Markup / Trivial",
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "Defensive Guards Files",
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": "Data / Markup / Trivial",
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Defensive Guards Files",
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Declarative / Non-Code",
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": "Data / Markup / Trivial",
       "fortran/fpm_fortran/src_fpm_environment.f90": "Defensive Guards Files",
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": "Defensive Guards Files"
@@ -3222,10 +3222,10 @@
       "ocaml/janestreet_base/binary_searchable_intf.ml": "Declarative / Non-Code",
       "ocaml/janestreet_base/blit.ml": "Interface Declarations Files",
       "ocaml/janestreet_base/blit.mli": "Data / Markup / Trivial",
-      "ocaml/janestreet_base/blit_intf.ml": "Generic / Templated Code Files",
-      "ocaml/janestreet_base/bool.ml": "Parameter Forwarders Files",
+      "ocaml/janestreet_base/blit_intf.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/bool.ml": "Large Core Modules",
       "ocaml/janestreet_base/bool.mli": "Declarative / Non-Code",
-      "ocaml/janestreet_base/bool0.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/bool0.ml": "Annotated / Decorated Methods Files",
       "ocaml/janestreet_base/bool0.mli": "Data / Markup / Trivial",
       "ocaml/janestreet_base/buffer.ml": "Parameter Forwarders Files",
       "ocaml/janestreet_base/buffer.mli": "Data / Markup / Trivial",
@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": "Large Core Modules",
       "zig/bun/Parser.zig": "Large Core Modules",
       "zig/bun/comptime_string_map.zig": "Large Core Modules",
-      "zig/bun/napi.zig": "State Mutators Files"
+      "zig/bun/napi.zig": "Large Core Modules"
     },
     "zig/mach": {
       "zig/mach/Core.zig": "Large Core Modules",

@@ -12,6 +12,18 @@
  "case": "cruc-hc-inquire-deleteq",
  "survivors": [
   {
+   "id": "e97eb928cd",
+   "op": "CON",
+   "line": 138,
+   "before": "private final Field f54_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f54_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f54_EIBTASKN is only stored into: bytes 13..16 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "db9d775e8f",
    "op": "LIT",
    "line": 147,
@@ -405,6 +417,18 @@
    "reason": "f79_EIBRESP at line 466 is unconditionally overwritten by f79_EIBRESP at line 474 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "5f7ec3ffb9",
+   "op": "DEL",
+   "line": 504,
+   "before": "Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts7.resp())), false, CS);",
+   "after": "/* Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts7.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f79_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

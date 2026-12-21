@@ -147,6 +147,13 @@ Run targeted tests, not the whole `tests/cobol_mainframe` (it times out); CI run
 - A generated `s_DFHCOMMAREA` is the shared 1985-byte storage, not the record size: a raw-entry scenario must exceed 1985 bytes to exercise `beyond`. A new scenario can kill a stated `equivalent` row: remove the entry, then `proof_sweep.py --det-only` and `det_coverage_ledger.py update` (#8069).
 - `ladder_refresh` with two cases in one call fails the read-set Java side: run cases one at a time (#7616).
 - A stub only takes shapes it models: GGCECBW accepts only GETMAIN blocks as an ECB list (GETMAIN plus a LINKAGE pointer table), and the harness refuses `GETMAIN SET(table-element)` (GETMAIN into a plain pointer, then `SET ECB-ENT(i) TO ptr`, #7419).
+- A channel program started by a terminal transaction needs `"linked": true` in its case, else the java-facade leg refuses
+  it; `ladder_refresh.py` prints only NOT PROVEN, the reason is in `<work>/det/<case>/proof.log` (#11261).
+- `ladder_gaps.py --sweep DIR CASE` takes one case per call (a comma list is rejected); `proof_sweep.py --cases` takes ONE
+  comma-separated argument (space-separated exits 2) (#11269, #11285). `proof_sweep --record-ledger` alone writes nothing:
+  `det_coverage_ledger.py update <sweep DIR>` records a new `det_sweep_coverage` entry (#11494).
+- A C stub change needs a `_WIN32` branch for POSIX-only calls: PR CI is Linux only (#11270).
+- An `http_request` with no query string states `"query": ""`; `null` is refused as malformed (#11315).
 
 ## cics-crucible as a ladder corpus (owner OK 2026-10-31, #6072)
 cics-crucible counts as a burned estate for the ladder. A case names it with `"corpus": "cics-crucible"` and a

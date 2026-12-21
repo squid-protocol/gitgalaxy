@@ -15,7 +15,10 @@ Four semantics-preserving passes that make generated Java read and classify like
 7. ``plain_byte_copy`` (#10912): a MOVE between alphanumeric, alphabetic or group items of one width is ``putRaw`` of
    the sender's bytes.
 8. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS or LOW-VALUES into such an item is ``putRaw`` of that
-   byte, repeated to its width.
+   byte, repeated to its width. Both also take an inline ``Field.alphanumeric(x.storage(), x.offset() + N, W, false)``
+   view as an operand.
+9. ``plain_text_move`` (#10912): a MOVE of a typed ``String`` into a plain alphanumeric item or inline view is
+   ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
 9. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
    more plain-literal 88s name the states of.
 """
@@ -498,6 +501,8 @@ _PACK_HELPER = re.compile(
     r"^    private Field (pack_\w+)\(\) \{\n(?:        (?!return ).*\n)*        return (\w+);", re.MULTILINE
 )
 _OPERAND_BASE = re.compile(r"pack_\w+\(\)|\w+")
+# An inline view of a group's storage (#10912): a fixed-width, not JUSTIFIED alphanumeric item at a constant offset.
+_INLINE_VIEW = re.compile(r"Field\.alphanumeric\((\w+)\.storage\(\), \1\.offset\(\) \+ \d+, (\d+), false\)")
 _CONSTANT_LENGTH = re.compile(r"Integer\.valueOf\((\d+)\)")
 # The literal: printable ASCII with no quote or backslash, so it needs no Java escape and every single-byte record
 # charset encodes it.
@@ -551,10 +556,13 @@ def _byte_widths(java: str, sized: re.Pattern[str] = _SIZED_DECL, zoned: bool = 
 def _operand_width(operand: str, widths: dict[str, int]) -> int | None:
     """The bytes a comparand holds, or None where the text does not fix it. A subscript (``.at``) keeps the item's
     width; a reference modification (``.ref``) has its constant length, or runs from a constant start to the end."""
-    base = _OPERAND_BASE.match(operand)
-    if base is None or base[0] not in widths:
-        return None
-    width, pos = widths[base[0]], base.end()
+    if view := _INLINE_VIEW.match(operand):
+        width, pos = int(view[2]), view.end()
+    else:
+        base = _OPERAND_BASE.match(operand)
+        if base is None or base[0] not in widths:
+            return None
+        width, pos = widths[base[0]], base.end()
     while pos < len(operand):
         is_ref = operand.startswith(".ref(", pos)
         if not is_ref and not operand.startswith(".at(", pos):
@@ -703,6 +711,47 @@ def plain_figurative_fill(java: str) -> tuple[str, int]:
         return f"{args[1]}.putRaw({value}.getBytes(CS))"
 
     return _rewrite_statements(java, "Cobol.moveFigurative(", plain)
+
+
+# A plain item the MOVE of a String writes as text: alphanumeric, not JUSTIFIED.
+_PLAIN_ALNUM_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.alphanumeric\([\w.]+(?:\(\))?, \d+, (\d+), false\);"
+)
+_STRING_DECL = re.compile(r"^\s+private String (\w+)\b")
+# A getter that is a String whatever the record holds: `d.getX() == null ? "" : d.getX()`.
+_NULL_SAFE_JOIN = ' == null ? "" : '
+
+
+def _null_safe_string(sender: str) -> bool:
+    """True for ``g() == null ? "" : g()``; split on the fixed text, not a backreference regex (ReDoS recheck)."""
+    head, sep, tail = sender.partition(_NULL_SAFE_JOIN)
+    if not sep or head != tail or not head.endswith("()") or len(head) < 3:
+        return False
+    return head[:-2].replace(".", "").replace("_", "").isalnum() and head[0] != "."
+
+
+def plain_text_move(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.move(text, b, CS);`` to ``b.putRaw(Cobol.fixedBytes(text, W, CS));`` where ``text`` is a typed
+    ``String`` item or a null-safe String getter and ``b`` is a plain alphanumeric item or inline view of fixed width W.
+
+    The runtime encodes the characters in the record charset, cuts at the item's width and pads with spaces; that is
+    ``fixedBytes``. A JUSTIFIED, edited, numeric or group receiver, and a sender whose type the text does not fix (a
+    method call, a ``BigDecimal``), are kept."""
+    widths = _byte_widths(java, _PLAIN_ALNUM_DECL, zoned=False)
+    strings = {m[1] for m in map(_STRING_DECL.match, java.splitlines()) if m}
+
+    def plain(args: list[str]) -> str | None:
+        sender, receiver = args[0], args[1]
+        if sender not in strings and not _null_safe_string(sender):
+            return None
+        if not (receiver.isidentifier() or _INLINE_VIEW.fullmatch(receiver)):
+            return None  # a subscript or reference modification keeps the runtime
+        width = _receiver_width(receiver, sender, widths)
+        if width is None:
+            return None
+        return f"{receiver}.putRaw(Cobol.fixedBytes({sender}, {width}, CS))"
+
+    return _rewrite_statements(java, "Cobol.move(", plain)
 
 
 # Two items by name: `CS)` right after the second, so no PROGRAM COLLATING SEQUENCE argument.

@@ -100,7 +100,8 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 4. func_start (Executable Logic Anchors)
-        # Executable logic wrappers. EXCLUDES tables to avoid False Positives.
+        # Executable logic wrappers: a trigger only, as PostgreSQL and Db2 count only stored routines (#11122).
+        # A view is a structure (class_start's reading) and an index names nothing executable.
         "func_start": re.compile(
             # =====================================================================
             # [ THE VERTICAL MODIFIER SHIELD (SQLITE) ]
@@ -135,7 +136,7 @@ DEFINITION: dict[str, Any] = {
             #    languages -- adding new numbered groups here would have
             #    silently shifted that convention.
             # =====================================================================
-            r"^[ \t]*CREATE[ \t\n]+(?:(?:TEMP|TEMPORARY)[ \t\n]+)?(?:UNIQUE[ \t\n]+)?(?:TRIGGER|VIEW|INDEX)[ \t\n]+"
+            r"^[ \t]*CREATE[ \t\n]+(?:(?:TEMP|TEMPORARY)[ \t\n]+)?(?:UNIQUE[ \t\n]+)?(?:TRIGGER)[ \t\n]+"
             r"(?:IF[ \t\n]+NOT[ \t\n]+EXISTS[ \t\n]+)?(?:[a-zA-Z_]\w*\.)?"
             r"((?:\"[^\"]+\"|`[^`]+`|\[[^\]]+\]|[a-zA-Z_]\w*))(?=[ \t\(\n;]|$)",
             re.I | re.M,

@@ -140,6 +140,14 @@ public final class BatchMq {
         qm("MQBACK").mqback(r(hconn), r(cc), r(rc));
     }
 
+    public static void srrcmit(Field returnCode) {
+        qm("SRRCMIT").srrcmit(r(returnCode));
+    }
+
+    public static void srrback(Field returnCode) {
+        qm("SRRBACK").srrback(r(returnCode));
+    }
+
     public static void mqinq(Field hconn, Field hobj, Field selCount, Field selectors, Field intCount, Field intAttrs,
             Field charLen, Field charAttrs, Field cc, Field rc) {
         qm("MQINQ").mqinq(r(hconn), r(hobj), r(selCount), r(selectors), r(intCount), r(intAttrs), r(charLen),

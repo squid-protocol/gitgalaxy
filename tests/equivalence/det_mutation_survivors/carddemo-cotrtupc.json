@@ -1,0 +1,123 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cotrtupc",
+ "survivors": [
+  {
+   "id": "c7ad4aca88",
+   "op": "CON",
+   "line": 293,
+   "before": "private final Field f107_CCARD_ERROR_MSG = Field.alphanumeric(s_CC_WORK_AREAS, 27, 75, false);",
+   "after": "private final Field f107_CCARD_ERROR_MSG = Field.alphanumeric(s_CC_WORK_AREAS, 28, 75, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads CCARD-ERROR-MSG or bytes 27-102 of CC-WORK-AREAS (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "fad07bafe3",
+   "op": "CON",
+   "line": 321,
+   "before": "private final Field f212_DFHPF11 = Field.alphanumeric(s_DFHAID, 22, 1, false);",
+   "after": "private final Field f212_DFHPF11 = Field.alphanumeric(s_DFHAID, 22, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF11 at (22, 2) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6713e7b5e3",
+   "op": "CON",
+   "line": 407,
+   "before": "private final Field f375_INFOMSGH = Field.alphanumeric(s_CTRTUPAI, 233, 1, false);",
+   "after": "private final Field f375_INFOMSGH = Field.alphanumeric(s_CTRTUPAI, 233, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: INFOMSGH is only ever moved whole into alphanumeric items of at most 1 bytes, so its 1 or 2 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a84e4bb442",
+   "op": "DEL",
+   "line": 733,
+   "before": "System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_SEC_USER_DATA's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "28f4fcec51",
+   "op": "DEL",
+   "line": 1063,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f102_CC_WORK_AREA.storage(), f102_CC_WORK_AREA.offset() + 188, 16, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f102_CC_WORK_AREA.storage(), f102_CC_WORK_AREA.offset() + 188, 16, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "bytes 188..203 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "0b1e58d787",
+   "op": "DEL",
+   "line": 1220,
+   "before": "Cobol.store(f566_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr2)), false, CS);",
+   "after": "/* Cobol.store(f566_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr2)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f566_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7db9a6958a",
+   "op": "LIT",
+   "line": 2633,
+   "before": "Cobol.move(\"PFK01\", f103_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK01\", f103_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f103_CCARD_AID at line 2633 is unconditionally overwritten by f103_CCARD_AID at line 2636 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "37d9839315",
+   "op": "LIT",
+   "line": 2654,
+   "before": "Cobol.move(\"PFK08\", f103_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK08\", f103_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f103_CCARD_AID at line 2654 is unconditionally overwritten by f103_CCARD_AID at line 2657 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "fd00e43585",
+   "op": "DEL",
+   "line": 2728,
+   "before": "Cobol.store(f566_EIBRESP, BigDecimal.valueOf(planned28[0]), false, CS);",
+   "after": "/* Cobol.store(f566_EIBRESP, BigDecimal.valueOf(planned28[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f566_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  }
+ ]
+}

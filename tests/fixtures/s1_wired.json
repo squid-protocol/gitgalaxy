@@ -191,10 +191,10 @@
         "jobs": 46,
         "not_measured": 0,
         "tested": 46,
-        "no_hole": 1,
+        "no_hole": 2,
         "holes_by_kind": {
           "build": 9,
-          "db2-sql": 30,
+          "db2-sql": 29,
           "utility": 6
         },
         "flow_matches": 41,
@@ -204,7 +204,7 @@
           "refused": 4,
           "unacted": 1
         },
-        "wired_both": 1
+        "wired_both": 2
       },
       "census_jobs": [
         "ASMNCOPT",
@@ -255,9 +255,11 @@
         "ZOSCSEC"
       ],
       "wired_jobs": [
-        "BANKDATA"
+        "BANKDATA",
+        "BTCHSQL"
       ],
       "wired_keys": [
+        "etc/install/base/db2jcl/BTCHSQL.jcl#0",
         "etc/install/base/installjcl/BANKDATA.jcl#0"
       ]
     },
@@ -266,10 +268,10 @@
         "jobs": 29,
         "not_measured": 0,
         "tested": 29,
-        "no_hole": 2,
+        "no_hole": 3,
         "holes_by_kind": {
           "build": 21,
-          "db2-sql": 3,
+          "db2-sql": 2,
           "utility": 3
         },
         "flow_matches": 29,
@@ -277,7 +279,7 @@
           "modelled_tests": 5,
           "modelled_no_tests": 24
         },
-        "wired_both": 2
+        "wired_both": 3
       },
       "census_jobs": [
         "<CMASAPPL>",
@@ -300,10 +302,12 @@
       ],
       "wired_jobs": [
         "EYUWREP",
+        "GENADB2",
         "GENAVSAM"
       ],
       "wired_keys": [
         "base/cntl/adef121.jcl#0",
+        "base/cntl/db2cre.jcl#0",
         "base/cntl/defwrep.jcl#0"
       ]
     },
@@ -337,17 +341,17 @@
         "jobs": 8,
         "not_measured": 0,
         "tested": 8,
-        "no_hole": 0,
+        "no_hole": 3,
         "holes_by_kind": {
           "build": 4,
-          "db2-sql": 4
+          "db2-sql": 1
         },
         "flow_matches": 8,
         "flow": {
           "modelled_tests": 2,
           "modelled_no_tests": 6
         },
-        "wired_both": 0
+        "wired_both": 3
       },
       "census_jobs": [
         "HCAZBIND",
@@ -356,8 +360,14 @@
         "HCZMDB2",
         "HCZMMAP"
       ],
-      "wired_jobs": [],
-      "wired_keys": []
+      "wired_jobs": [
+        "HCZMDB2"
+      ],
+      "wired_keys": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl#0",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2DEL.jcl#0",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl#0"
+      ]
     },
     "zecs": {
       "counts": {

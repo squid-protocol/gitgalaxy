@@ -5146,6 +5146,10 @@ def _resolve_class_start_match(match: re.Match, groups_count: int) -> tuple[int 
 # #8161 (R1): a Rust `impl` block's header at a line start (`impl X {`, `impl<T> Tr for X<T> where .. {`,
 # `unsafe impl Send for X {}`). The block is no type declaration (no class row), but it OWNS the methods inside.
 _RUST_IMPL_HEADER = re.compile(r"(?m)^[ \t]*(?:unsafe[ \t]+)?(?:default[ \t]+)?impl\b")
+# #11125: an Objective-C `@implementation Name` (or a category's `@implementation Name (Cat)`) body is no class row
+# (class_start counts the `@interface` declaration only), but its methods are still owned by Name, up to its `@end`
+_OBJC_IMPL_HEADER = re.compile(r"(?m)^[ \t]*@[ \t]*implementation[ \t\r\n]+([" + ID_START + "][" + ID_CONTINUE + "]*)")
+_OBJC_END = re.compile(r"(?m)^[ \t]*@end\b")
 _RUST_PATH_LEAF = re.compile(r"(?:[A-Za-z_]\w*[ \t]*::[ \t]*)*([A-Za-z_]\w*)")
 _RUST_TYPE_PREFIX = re.compile(r"^(?:[ \t\n]*(?:&|\*|'[A-Za-z_]\w*|\bmut\b|\bconst\b|\bdyn\b|!))*[ \t\n]*")
 
@@ -5302,6 +5306,35 @@ _TS_JS_ASSIGNED_TO = re.compile(r"(?<![.\w$])([A-Za-z_$][\w$]*)\s*\.\s*$")
 _TS_JS_PARAMS_FOLLOW = re.compile(r"\s{0,100}(?::[^{};=()]{0,200})?(?:=>|\{)")
 _TS_JS_CONTROL_BEFORE = re.compile(r"(?<![.\w$])(?:if|while|for|switch)\s*$")
 _TS_JS_ARROW_VALUE = re.compile(r"\s*+[:=](?!\s*(?:async\s+)?function(?![\w$]))")
+
+
+_FORTRAN_INTERFACE_OPEN_RE = re.compile(r"^[ \t]*(?:ABSTRACT[ \t]+)?INTERFACE\b(?![ \t]*=)", re.I | re.M)
+_FORTRAN_INTERFACE_CLOSE_RE = re.compile(r"^[ \t]*END[ \t]*INTERFACE\b", re.I | re.M)
+
+
+def _fortran_interface_spans(safe: str) -> list[tuple[int, int]]:
+    """#11125: (start, end) offsets of every top-level `interface ... end interface` block of a Fortran stream.
+
+    Linear: one pass over the opener/closer line matches in file order, with a depth counter (an interface body
+    may hold its own interface block). An unclosed block runs to the end of the segment."""
+    events = [(m.start(), 1) for m in _FORTRAN_INTERFACE_OPEN_RE.finditer(safe)]
+    events += [(m.start(), -1) for m in _FORTRAN_INTERFACE_CLOSE_RE.finditer(safe)]
+    events.sort()
+    spans: list[tuple[int, int]] = []
+    depth = 0
+    open_at = 0
+    for at, step in events:
+        if step == 1:
+            if depth == 0:
+                open_at = at
+            depth += 1
+        elif depth:
+            depth -= 1
+            if depth == 0:
+                spans.append((open_at, at))
+    if depth:
+        spans.append((open_at, len(safe)))
+    return spans
 
 
 class _TsJsObjectOwners:
@@ -7669,6 +7702,11 @@ class StructuralExtractor:
                     if 0 < end_idx <= len(code_stream) and code_stream[end_idx - 1] == "\n":
                         end_line -= 1
                     impl_spans.append((_line_at(m.end()), end_line, impl_head[0]))
+            elif self.primary_lang_id == "objective-c":
+                for m in _OBJC_IMPL_HEADER.finditer(class_safe_stream):
+                    end_m = _OBJC_END.search(class_safe_stream, m.end())
+                    end_idx = end_m.end() if end_m else len(class_safe_stream)
+                    impl_spans.append((_line_at(m.start(1)), _line_at(end_idx), m.group(1)))
 
             # ---> LINK FUNCTIONS TO CLASSES & CALCULATE CLASS PHYSICS <---
             # Assign each function to its innermost (most specific) enclosing
@@ -15276,6 +15314,24 @@ class StructuralExtractor:
             if seg_lang in ("python", "embedded_python"):
                 return self._code_matches_resuming(matches, safe, code)
             return [m for m in matches if self._starts_in_code(m, safe, code)]
+        if filter_name == "fortran_interface_body":
+            # #11125: a procedure written inside `interface ... end interface` is a bodiless interface body (a C
+            # binding, an abstract signature): it declares a shape and defines no unit. Drop a match that starts
+            # inside such a block; a procedure after `end interface` is kept.
+            if filter_name not in cache:
+                safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+                cache[filter_name] = _fortran_interface_spans(safe)
+            iface_spans: list[tuple[int, int]] = cache[filter_name]
+            if not iface_spans:
+                return matches
+            span_starts = [lo for lo, _ in iface_spans]
+            kept = []
+            for m in matches:
+                i = bisect.bisect_right(span_starts, m.start()) - 1
+                if i >= 0 and m.start() < iface_spans[i][1]:
+                    continue
+                kept.append(m)
+            return kept
         if filter_name == "outside_literals_anchor":
             # #9857: `outside_literals` for a rule whose match opens with a lazy line prefix (javascript `doc`): the
             # test is on the named group `anchor` (where the construct itself starts), not on the prefix.

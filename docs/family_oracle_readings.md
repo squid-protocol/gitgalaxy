@@ -266,7 +266,7 @@ Same oracle, three more languages from `EXTRA_PARSERS`; the engine rule is never
 | Language | Reading | Cell (precision / recall) |
 |---|---|---|
 | MATLAB | `classdef`. Functions: a `function` block, local functions and class methods included (an abstract method signature in `methods (Abstract)` has no body and is not counted) | class_start 1.0 / 1.0 (one instance in the crucible); func_start 1.0 / 1.0 |
-| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 0.943 / 1.0; func_start 0.82 / 1.0 (was 0.753, fixed #11125) |
+| Nim | a `type` entry whose body is an `object`, `enum`, `tuple` or `concept` (`ref object` included); an alias `A = int` is not a type. Functions: `proc`, `func`, `method`, `iterator`, `template`, `macro`, `converter` with a `= body` (a forward declaration or an `{.importc.}` / `{.magic.}` prototype is not counted) | class_start 1.0 / 1.0 (was 0.943, oracle fixed #11125); func_start 0.82 / 1.0 (was 0.753, fixed #11125) |
 | Tcl | none (func_start only; Tcl has no type declaration). Functions: `proc` | func_start 0.937 / 1.0 |
 
 What differs:
@@ -276,8 +276,12 @@ What differs:
   (`magic`, `importc`, `importcpp`, `importjs`, `importobjc`, `importwasm`, `dynlib`) closes the declaration, on the head line or run onto the next lines.
   Crucible: n_family 908 -> 834, oracle 684, precision 0.753 -> 0.82, recall 1.0. Left (not read as bodiless by the rule): a forward declaration
   with no pragma (`proc f(x: int): int`), which a multi-line head makes ambiguous for a line rule.
-  Nim `class_start` 0.943 is also an over-count, not traced in this slice.
-- **Tcl `func_start` 0.937** over-counts, not traced in this slice.
+  Nim `class_start` was 0.943 and is now 1.0: all 3 surplus declarations were `distinct` types (`Color* = distinct int`, `FutureVar*[T] = distinct Future[T]`,
+  `AtomicFlag* = distinct int8`). The rule counts a `distinct` type on purpose (a new nominal type, not an alias); the oracle was too narrow and now counts a
+  `distinct` prefix. No engine change.
+- **Tcl `func_start` 0.937** traced, no change: all 25 surplus procs sit in files where the tree-sitter grammar errors (`portimage.tcl` 15 engine vs 4 parser, 33 error
+  nodes; `testrunner.tcl` 40 vs 30). 30 of the 32 crucible Tcl files hold an error node, so Tcl cannot join `GRAMMAR_ERROR_UNMEASURABLE` (the cell would shrink to 5
+  declarations); the surplus is an oracle limit.
 - **Groovy has no oracle**: the language pack's grammar parses a class or method as a generic `command` node, so no node
   type names a declaration (stated absence, like Lua's `class_start`). Scheme / Racket `define` binds a value as often as a function.
 
@@ -428,6 +432,8 @@ language is a stated absence, #9275, `### llm_api stated absences` in `docs/unpl
   (`main = do`), matching the reading OCaml's oracle already has (`let v = 1` is a value). The engine rule is unchanged: it
   counts a top-level type signature and an indented equation with parameters, so it also counts the signature of a
   top-level value; the 99 surplus hits are not traced further (precision 0.82, above the 0.8 bar).
+  Part of the surplus is traced (#11125): `Options.hs` counts 51 engine vs 25 parser because the engine starts a function at every clause of a multi-clause
+  instance method (`toJSON` x7) while the oracle counts a run of equations of one name once. The contract is silent on clauses, so this is a question, not a bug.
 - **Apex (precision 0.80 -> 0.93): a real engine defect, fixed.** The method branch accepted `return`, `throw` and `else`
   as the return type, so `return getRecords(field, value);` read as a method `getRecords` (and `return (List<X>) v;` as a
   method named `return`). Those words are now excluded from the gate, the type and the name. Not a bodiless-signature

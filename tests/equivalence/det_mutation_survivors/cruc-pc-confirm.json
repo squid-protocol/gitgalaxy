@@ -3447,6 +3447,18 @@
    ]
   },
   {
+   "id": "37333520b2",
+   "op": "DEL",
+   "line": 270,
+   "before": "Cobol.move(task.transid(), f120_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f120_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f120_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "430ebdbd96",
    "op": "AOR",
    "line": 271,
@@ -3514,6 +3526,18 @@
    "after": "Cobol.store(f118_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
    "verdict": "equivalent",
    "reason": "f118_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2b463acc13",
+   "op": "DEL",
+   "line": 272,
+   "before": "Cobol.store(f121_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f121_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f121_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
    ]
@@ -3627,6 +3651,18 @@
    ]
   },
   {
+   "id": "782d2b92ab",
+   "op": "DEL",
+   "line": 323,
+   "before": "Cobol.move(task.transid(), f129_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f129_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f129_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "23d22f1e12",
    "op": "AOR",
    "line": 325,
@@ -3682,6 +3718,18 @@
    "after": "Cobol.store(f128_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
    "reason": "f128_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fd03b5f38d",
+   "op": "DEL",
+   "line": 325,
+   "before": "Cobol.store(f130_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f130_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f130_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
    ]
@@ -3948,6 +3996,42 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "2fbae39a52",
+   "op": "DEL",
+   "line": 471,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
+   ]
+  },
+  {
+   "id": "cbc8fb3681",
+   "op": "DEL",
+   "line": 493,
+   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr3)), false, CS);",
+   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr3)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f155_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "25b483b00d",
+   "op": "DEL",
+   "line": 494,
+   "before": "Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS);",
+   "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f156_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -4287,6 +4371,18 @@
    ]
   },
   {
+   "id": "eb0909b415",
+   "op": "DEL",
+   "line": 591,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
+   ]
+  },
+  {
    "id": "45fe54a356",
    "op": "CON",
    "line": 593,
@@ -4563,6 +4659,18 @@
    ]
   },
   {
+   "id": "fddca7dbbc",
+   "op": "DEL",
+   "line": 649,
+   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts20.resp())), false, CS);",
+   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts20.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f155_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "5180ea696c",
    "op": "LIT",
    "line": 651,
@@ -4764,6 +4872,18 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "86b2c19432",
+   "op": "DEL",
+   "line": 669,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

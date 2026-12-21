@@ -384,6 +384,18 @@
    ]
   },
   {
+   "id": "162045c8fd",
+   "op": "DEL",
+   "line": 162,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so the per-task reset to it does nothing: the deleted line is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
    "id": "9e297eab33",
    "op": "DEL",
    "line": 164,
@@ -393,6 +405,30 @@
    "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
    "tried": [
     "never-populated"
+   ]
+  },
+  {
+   "id": "456f86c620",
+   "op": "DEL",
+   "line": 166,
+   "before": "Cobol.move(task.transid(), f23_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f23_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f23_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "83ecb63ac5",
+   "op": "DEL",
+   "line": 168,
+   "before": "Cobol.store(f24_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f24_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f24_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -1224,6 +1260,18 @@
    ]
   },
   {
+   "id": "5d6d430de9",
+   "op": "DEL",
+   "line": 330,
+   "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts2.resp())), false, CS);",
+   "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts2.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "554c54217e",
    "op": "CON",
    "line": 331,
@@ -1281,6 +1329,18 @@
    "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
    "tried": [
     "caback-noop"
+   ]
+  },
+  {
+   "id": "1b1ca816ce",
+   "op": "DEL",
+   "line": 338,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

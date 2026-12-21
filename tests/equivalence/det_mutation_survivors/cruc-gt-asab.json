@@ -516,6 +516,42 @@
    ]
   },
   {
+   "id": "3e548810b9",
+   "op": "DEL",
+   "line": 143,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so the per-task reset to it does nothing: the deleted line is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "3dfe18a176",
+   "op": "DEL",
+   "line": 147,
+   "before": "Cobol.move(task.transid(), f7_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f7_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f7_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "968d2cd544",
+   "op": "DEL",
+   "line": 149,
+   "before": "Cobol.store(f8_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f8_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f8_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "865bece668",
    "op": "CON",
    "line": 157,
@@ -1920,6 +1956,18 @@
    ]
   },
   {
+   "id": "80e611a1a2",
+   "op": "DEL",
+   "line": 286,
+   "before": "Cobol.store(f33_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts1.resp())), false, CS);",
+   "after": "/* Cobol.store(f33_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts1.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f33_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "8cc5a000b9",
    "op": "DEL",
    "line": 289,
@@ -1929,6 +1977,54 @@
    "reason": "PerformExit is never thrown (perform()'s tail is dead), so how it is built is never seen (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "48c09c95db",
+   "op": "CON",
+   "line": 298,
+   "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
+   "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 6)), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f34_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "be762ee720",
+   "op": "CON",
+   "line": 298,
+   "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
+   "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 1 : 5)), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f34_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e802d82c64",
+   "op": "CON",
+   "line": 298,
+   "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
+   "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 1 ? 0 : 5)), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f34_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fe917769cc",
+   "op": "DEL",
+   "line": 298,
+   "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
+   "after": "/* Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f34_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -1965,6 +2061,18 @@
    "reason": "AOR at line 300 (`performThru = java.util.Arrays.copyOf(performThru, mine * 2)`): the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2. Settled by survivor_attack.py facts (flow-plumbing); no input of the program can show a difference.",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "246977dacc",
+   "op": "DEL",
+   "line": 305,
+   "before": "Cobol.store(f33_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS);",
+   "after": "/* Cobol.store(f33_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f33_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -2013,6 +2121,18 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7ef047b26c",
+   "op": "DEL",
+   "line": 313,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

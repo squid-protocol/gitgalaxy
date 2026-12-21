@@ -269,6 +269,11 @@ def languages(family: str) -> tuple[str, ...]:
     return (LANGUAGES if family == FAMILY else FUNC_LANGUAGES) + mainframe.LANGUAGES
 
 
+def _nim_is_distinct(node) -> bool:
+    """`Id = distinct int`: a distinct type is a new nominal type (class_start contract: a named type), not an alias."""
+    return any(c.type == "primaryPrefix" and c.text.strip() == b"distinct" for c in node.named_children)
+
+
 def _dart_signature_has_body(node) -> bool:
     anchor = node.parent if node.parent is not None and node.parent.type == "method_signature" else node
     nxt = anchor.next_named_sibling
@@ -395,7 +400,7 @@ def _declares(node, lang: str) -> bool:
     if lang == "r":
         return _r_class_call(node)
     if lang == "nim":
-        return any(c.type in _NIM_TYPE_BODIES for c in node.named_children)
+        return any(c.type in _NIM_TYPE_BODIES for c in node.named_children) or _nim_is_distinct(node)
     if lang == "elixir":
         return _call_target(node) in _ELIXIR_CLASS
     if lang == "zig":
@@ -537,7 +542,8 @@ def exts(lang: str) -> tuple[str, ...]:
 # LanguageParser.cs: ERROR from line 1 and from line 5200, 157 declarations read against 474 real), so a parser count
 # there is an undercount and the engine would read as over-counting (#11122). Such a file is unmeasurable, not scored.
 # Objective-C (`#import` / macro-wrapped methods: AFURLSessionManager.m reads 38 of 104 methods, 857 error nodes) and
-# JavaScript (Flow-typed files) are the same shape (#11122).
+# JavaScript (Flow-typed files) are the same shape (#11122). Tcl is NOT listed: 30 of its 32 crucible files hold an
+# error node (the grammar reads `[expr {...}]` and quoting poorly), so listing it would leave a 5-declaration cell (#11125).
 GRAMMAR_ERROR_UNMEASURABLE = frozenset({"csharp", "objective-c", "javascript"})
 
 

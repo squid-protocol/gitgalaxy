@@ -157,6 +157,7 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         commarea_size_unread,
         caback_noop,
         caback_after_end,
+        return_tail_deleted,
         caback_commarea_unwritten,
         cached_store_dead,
         cached_wide_truncated,
@@ -448,6 +449,8 @@ def zero_image_read(
             continue
         if _word(name, ln) and _word(name, re.sub(rf"Cobol\.num\({name}, CS\)", "", ln)):
             return None  # written, passed on or read some other way
+        if ln.strip() == f"{storage}.unalias();":  # the SET ADDRESS OF plumbing: it only drops the aliases
+            continue
         if _word(storage, ln) and not arraycopy.search(ln) and f"new Storage(IMAGE_{storage}.length)" not in ln:
             return None
     img = _image(text, storage)
@@ -897,6 +900,8 @@ def _storage_users(text: str, storage: str) -> list[str] | None:
             if decl.group(3) == storage:
                 names.append(decl.group(1))
             continue
+        if ln.strip() == f"{storage}.unalias();":  # the SET ADDRESS OF plumbing: it only drops the aliases
+            continue
         if _word(storage, ln) and not arraycopy.search(ln) and f"new Storage(IMAGE_{storage}.length)" not in ln:
             return None
     return names
@@ -1316,13 +1321,26 @@ def goto_flag_bit(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
 
 
 _EIB = "s_DFHEIBLK"
-_EIB_STORE = re.compile(r"^(\s*)Cobol\.store\((f\d+_\w+), BigDecimal\.valueOf\((-?\w+(?:\[[01]\])?|ca\.calen\(\))\), (?:true|false), CS\);\s*$")  # fmt: skip
+# A pure accessor: a literal or local, a `[0]`/`[1]` pick of a planned/counter response pair, a facade result's
+# `.resp()` / `.resp2()` getter, the task's own number / transfer responses, a terminal-assign ternary. None of them
+# writes anything or can throw, so storing one into an item nothing reads leaves no trace.
+_PURE_RHS = r"(?:-?\w+(?:\[[01]\])?|ca\.calen\(\)|task\.(?:taskNumber|transferResp2?|resp2?)\(\)|\w+\.resp2?\(\)|DetCics\.resp\(\w+(?:\.resp2?\(\))?\)|\(assign\d+ == \d+ \? \d+ : \d+\))"  # fmt: skip
+_EIB_STORE = re.compile(rf"^(\s*)Cobol\.store\((f\d+_\w+), BigDecimal\.valueOf\(({_PURE_RHS})\), (?:true|false), CS\);\s*$")  # fmt: skip
+_EIB_MOVE = re.compile(r'^(\s*)Cobol\.move\((task\.transid\(\)|task\.termid\(\) == null \? "" : task\.termid\(\)), (f\d+_EIB\w+), CS\);\s*$')  # fmt: skip
 _EIB_TIME_DATE_STORE = re.compile(r"^(\s*)Cobol\.store\((f\d+_EIB(?:TIME|DATE)), BigDecimal\.valueOf\(([^;]+)\), (?:true|false), CS\);\s*$")  # fmt: skip
 _RESP_LOCAL = re.compile(r"^(\s*int )(resp\d+)( = )(.+);\s*$")
 _RESP_KEEP = re.compile(r"^\s*(f\d+_\w+) = Cobol\.binary\(BigDecimal\.valueOf\((resp\d+)\), \d+, (?:true|false), (?:true|false), CS\);\s*$")  # fmt: skip
 _RESP_TOKENS = re.compile(r"planned\d+\[[01]\]|received\d+\.isPresent\(\)")
 _RESP_REST = re.compile(r"^[\s\d?:!=<>+()-]*$")
 _LONG_USE = r"^\s*(?:private long {n};.*|{n} = 0L;|{n} = Cobol\.binary\(BigDecimal\.valueOf\({v}\), \d+, (?:true|false), (?:true|false), CS\);)\s*$"
+
+
+def _only_written(name: str, line: str) -> bool:
+    """`line` writes the item `name` (a store, or a move whose DESTINATION it is) and does not read it."""
+    if re.match(rf"^\s*Cobol\.store\({re.escape(name)}, ", line):
+        return True
+    mv = _COBOL_MOVE.match(line)
+    return bool(mv and mv.group(2) == name and not _word(name, mv.group(1)))
 
 
 def _eib_unread(text: str) -> tuple[set[str], list[tuple[int, int]], int] | None:
@@ -1338,7 +1356,7 @@ def _eib_unread(text: str) -> tuple[set[str], list[tuple[int, int]], int] | None
     for n in names:
         uses = [ln for ln in lines if _word(n, ln) and not _FIELD_LINE.match(ln)]
         decl = next(_FIELD_LINE.match(ln) for ln in lines if _FIELD_LINE.match(ln) and _FIELD_LINE.match(ln).group(1) == n)  # type: ignore[union-attr]  # fmt: skip
-        if uses and all(re.match(rf"^\s*Cobol\.store\({re.escape(n)}, ", ln) for ln in uses):
+        if uses and all(_only_written(n, ln) for ln in uses):
             unread.add(n)
             continue
         size = _field_bytes(decl.group(2), int(decl.group(5)))
@@ -1368,8 +1386,9 @@ def eib_resp_unread(
     before, after = mutant.get("before") or "", mutant.get("after") or ""
     state = None
     store, decl = _EIB_STORE.match(before) or _EIB_TIME_DATE_STORE.match(before), _FIELD_LINE.match(before)
+    move = _EIB_MOVE.match(before)
     local, keep = _RESP_LOCAL.match(before), _RESP_KEEP.match(before)
-    if not (store or decl or local or keep):
+    if not (store or decl or local or keep or move):
         return None
     state = _eib_unread(text)
     if state is None:
@@ -1380,6 +1399,10 @@ def eib_resp_unread(
         again = _EIB_STORE.match(after) or _EIB_TIME_DATE_STORE.match(after)
         if after.strip().startswith("/*") or (again and again.group(2) == store.group(2)):
             fact = f"{store.group(2)} is only stored into and no read EIB item shares its bytes: the stored value is never seen"  # fmt: skip
+    elif move and move.group(3) in unread:
+        again = _EIB_MOVE.match(after)
+        if after.strip().startswith("/*") or (again and again.group(3) == move.group(3)):
+            fact = f"{move.group(3)} is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen"  # fmt: skip
     elif decl and decl.group(1) in unread:
         new = _FIELD_LINE.match(after)
         if new and new.group(1) == decl.group(1) and new.group(2) == decl.group(2) and new.group(3) == decl.group(3) and re.sub(r"\d+", "N", before) == re.sub(r"\d+", "N", after):  # fmt: skip
@@ -1494,7 +1517,8 @@ def caback_noop(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict
     """`caBack.run();` deleted in a port whose `caBack` (the copy-the-COMMAREA-back hook of a program with a COMMAREA)
     is declared `() -> { }` and only ever assigned that same no-op (a program with no LINKAGE COMMAREA): the call does
     nothing, so deleting it shows nothing. Any other assignment of `caBack`, in any form, and the fact is withheld."""
-    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+    before = mutant.get("before") or ""
+    if not (_CABACK_RUN.match(before) or _CABACK_NOOP.match(before)) or not (mutant.get("after") or "").strip().startswith("/*"):  # fmt: skip
         return None
     lines = text.splitlines()
     if sum(1 for ln in lines if _CABACK_DECL.match(ln)) != 1:
@@ -1502,12 +1526,37 @@ def caback_noop(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict
     for ln in lines:
         if _CABACK_ASSIGN.search(ln) and not _CABACK_DECL.match(ln) and not _CABACK_NOOP.match(ln):
             return None
-    return {"result": "caback-noop", "fact": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen"}  # fmt: skip
+    what = "the per-task reset to it" if _CABACK_NOOP.match(before) else "caBack.run()"
+    return {"result": "caback-noop", "fact": f"caBack is declared and only ever assigned `() -> {{ }}`, so {what} does nothing: the deleted line is never seen"}  # fmt: skip
 
 
 _GOBACK_THROW = re.compile(r"\bthrow new Goback\(\)")
 _RETURN_THROW = re.compile(r"^\s*if \(true\) throw new Goback\(\);\s*$")
 _XCTL_THROW = re.compile(r'^\s*if \("NORMAL"\.equals\((xr\d+)\)\) throw new Goback\(\);\s*$')
+
+
+def _tail_guard_false(text: str, spans: dict[str, list[tuple[int, int]]]) -> bool:
+    """The runTask tail's `if (!task.ended())` is never true: every Goback follows an ending RETURN / NORMAL XCTL (or is
+    the never-entered PERFORM tail) and the port has no `abended()` throw."""
+    lines = text.splitlines()
+    if any("throw abended()" in ln for ln in lines) or _no_label_flow(text, spans) is None:
+        return False
+    perform = spans.get("perform")
+    if not perform or len(perform) != 1:
+        return False
+    for k, ln in enumerate(lines, 1):
+        if not _GOBACK_THROW.search(ln):
+            continue
+        if perform[0][0] <= k <= perform[0][1]:
+            continue  # the PERFORM loop's own tail
+        prev = next((lines[j].strip() for j in range(k - 2, -1, -1) if lines[j].strip()), "")
+        if _RETURN_THROW.match(ln) and re.match(r"task\.returnTransid\(.*\);$", prev):
+            continue
+        m = _XCTL_THROW.match(ln)
+        if m and re.match(rf"String {m.group(1)} = task\.xctl\(.*\);$", prev):
+            continue
+        return False
+    return True
 
 
 def caback_after_end(
@@ -1529,24 +1578,63 @@ def caback_after_end(
         or not lines[at].strip().startswith("task.returnTransid(null, null);")
     ):
         return None
-    if any("throw abended()" in ln for ln in lines) or _no_label_flow(text, spans) is None:
-        return None
-    perform = spans.get("perform")
-    if not perform or len(perform) != 1:
-        return None
-    for k, ln in enumerate(lines, 1):
-        if not _GOBACK_THROW.search(ln):
-            continue
-        if perform[0][0] <= k <= perform[0][1]:
-            continue  # the PERFORM loop's own tail
-        prev = next((lines[j].strip() for j in range(k - 2, -1, -1) if lines[j].strip()), "")
-        if _RETURN_THROW.match(ln) and re.match(r"task\.returnTransid\(.*\);$", prev):
-            continue
-        m = _XCTL_THROW.match(ln)
-        if m and re.match(rf"String {m.group(1)} = task\.xctl\(.*\);$", prev):
-            continue
+    if not _tail_guard_false(text, spans):
         return None
     return {"result": "caback-after-end", "fact": "the tail's caBack.run() runs only when the task has not ended, and every Goback follows a RETURN or a successful XCTL (each ends the task) or the never-entered PERFORM tail: the guard is always false, the deleted call is never seen"}  # fmt: skip
+
+
+_RETURN_NULL = re.compile(r"^\s*task\.returnTransid\(null, null\);")
+
+
+def return_tail_deleted(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`task.returnTransid(null, null);` (a GOBACK is a RETURN) deleted. In the runTask tail it sits under
+    `if (!task.ended())`, which `_tail_guard_false` shows is never true. In the paragraph a GOBACK compiles to
+    (`caBack.run(); task.returnTransid(null, null); if (true) throw new Goback();`) the Goback is caught by the one
+    `catch (Goback` of runTask (the other catches are the stand-alone entries `runProgram` / `runBatch`, which a CICS
+    port is never driven through: its `task` is null there and any RETURN throws; nothing runs between the throw and
+    the catch: the only `finally` blocks are the formatting swaps of those entries), and the
+    tail then runs the same pair (the task is not ended), so the RETURN event is emitted once either way; the second
+    `caBack.run()` changes nothing: caBack is the no-op or `ca::toCaller`, which writes the same area to the caller
+    again and nothing runs in between."""
+    before = mutant.get("before") or ""
+    if not _RETURN_NULL.match(before) or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    at = int(mutant["line"])
+    if not 3 <= at <= len(lines):
+        return None
+    if lines[at - 3].strip() == "if (!task.ended()) {" and _CABACK_RUN.match(lines[at - 2]):
+        if _tail_guard_false(text, spans):
+            return {"result": "return-tail-deleted", "fact": "the tail's RETURN runs only when the task has not ended, and every Goback follows a RETURN or a successful XCTL (each ends the task) or the never-entered PERFORM tail: the guard is always false, the deleted call is never seen"}  # fmt: skip
+        return None
+    if not (_CABACK_RUN.match(lines[at - 2]) and _RETURN_THROW.match(lines[at])):
+        return None
+    owners = {"catch": [], "finally": []}
+    current = ""
+    for ln in lines:
+        head = re.match(r"^    (?:public|private|protected)?\s*[\w<>\[\], ]+ (\w+)\([^;]*\{\s*$", ln)
+        if head:
+            current = head.group(1)
+        for word in owners:
+            if re.search(rf"\b{word}\b" + (r" \(Goback\b" if word == "catch" else ""), ln):
+                owners[word].append(current)
+    if owners["catch"].count("runTask") != 1 or any(o not in ("runTask", "runProgram", "runBatch") for o in owners["catch"] + owners["finally"]):  # fmt: skip
+        return None
+    tail = [k for k, ln in enumerate(lines) if ln.strip() == "if (!task.ended()) {"]
+    if len(tail) != 1 or not _CABACK_RUN.match(lines[tail[0] + 1]) or not _RETURN_NULL.match(lines[tail[0] + 2]) or lines[tail[0] + 3].strip() != "}":  # fmt: skip
+        return None
+    if any("throw abended()" in ln for ln in lines):
+        return None
+    if sum(1 for ln in lines if _CABACK_DECL.match(ln)) != 1:
+        return None
+    for ln in lines:  # caBack is the no-op or CommareaBinding.toCaller (`back.run()`: the same bytes written again)
+        if _CABACK_ASSIGN.search(ln) and not (
+            _CABACK_DECL.match(ln) or _CABACK_NOOP.match(ln) or _CABACK_BIND.match(ln)
+        ):
+            return None
+    return {"result": "return-tail-deleted", "fact": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes"}  # fmt: skip
 
 
 _DFHCA_FIELD = re.compile(r"^\s*private final Field (\w+) = Field\.\w+\(s_DFHCOMMAREA\b")

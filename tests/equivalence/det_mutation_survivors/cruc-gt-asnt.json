@@ -300,6 +300,18 @@
    ]
   },
   {
+   "id": "ccea511a99",
+   "op": "CON",
+   "line": 83,
+   "before": "private final Field f26_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f26_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "b1f2fc5c9a",
    "op": "LIT",
    "line": 98,
@@ -477,6 +489,30 @@
    "reason": "DEL at line 162 (`f7_WS_RESP2 = 0L;`): every read of f7_WS_RESP2 follows a top-level store of it in its own method; the initial value is never read. Settled by survivor_attack.py facts (store-dominates-read); no input of the program can show a difference.",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1f5e842c42",
+   "op": "DEL",
+   "line": 165,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so the per-task reset to it does nothing: the deleted line is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "3fc1b219fe",
+   "op": "DEL",
+   "line": 171,
+   "before": "Cobol.store(f27_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f27_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f27_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -2076,6 +2112,18 @@
    ]
   },
   {
+   "id": "95f8125d86",
+   "op": "DEL",
+   "line": 344,
+   "before": "Cobol.store(f52_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts2.resp())), false, CS);",
+   "after": "/* Cobol.store(f52_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts2.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f52_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "e88dd22e8e",
    "op": "DEL",
    "line": 344,
@@ -2133,6 +2181,18 @@
    "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
    "tried": [
     "caback-noop"
+   ]
+  },
+  {
+   "id": "21cafe6230",
+   "op": "DEL",
+   "line": 352,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

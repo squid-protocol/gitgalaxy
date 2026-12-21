@@ -529,7 +529,7 @@ def _no_labels(text: str) -> bool:
         )
         if _word("handlers", rest):
             return False
-        if re.search(r"\bint to = ", ln) and "condition(" not in ln:
+        if re.search(r"\bint to = ", ln) and not re.search(r"\bint to = condition\(", ln):
             return False
         if (
             _word("to", _LITERAL.sub('""', ln))  # a `to` inside a string literal is text, not a read
@@ -652,6 +652,8 @@ def flow_plumbing(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
             kind = "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read"
     if not kind:
         return None
+    if _GUARD.match(before):  # the guard's facts need only that no label exists, not the PERFORM flow facts below
+        return {"result": "flow-plumbing", "fact": kind} if _no_labels(text) else None
     # recursion (an error path PERFORMing its caller) bounds the stack, not the tail: only the stack bound needs acyclic
     flow = _no_label_flow(text, spans, acyclic=False)
     if not flow:

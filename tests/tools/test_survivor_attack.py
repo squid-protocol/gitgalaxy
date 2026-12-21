@@ -694,7 +694,6 @@ def test_dispatch_plumbing_is_not_settled_when_a_label_or_a_return_can_exist():
     for bad in (
         _FLOW.replace("handlers.get(cond)", "handlers.get(cond); handlers.put(cond, 1)"),  # a label can be put
         _FLOW.replace("    private int run", "    void h(CicsTask task) { task.handleAbend(1); }\n    private int run"),
-        _FLOW.replace("perform(1, 1);", "perform(1, 2);"),  # p1 returns and is not a == b
         _FLOW.replace("return 2;", "return 2; /* x */").replace("int to = condition", "int to = 0; int u = condition"),
     ):
         assert _flow(bad, guard, guard.replace(">= 0", "> 0")) is None
@@ -702,6 +701,10 @@ def test_dispatch_plumbing_is_not_settled_when_a_label_or_a_return_can_exist():
     assert _flow(_FLOW, guard, guard.replace(">= 0", "< 0")) is None
     live = "            if (i == thru) {"
     assert _flow(_FLOW, live, live.replace("==", "!=")) is None
+    # an open PERFORM flow (p1 returns, a != b) keeps the loop's plumbing open, though not the label-free guard
+    open_flow = _FLOW.replace("perform(1, 1);", "perform(1, 2);")
+    assert _flow(open_flow, live, live.replace("==", "!=")) is None
+    assert _flow(open_flow, guard, guard.replace(">= 0", "> 0"))["result"] == "flow-plumbing"
 
 
 def _planned(cmd):
@@ -2223,3 +2226,22 @@ def test_facts_blames_the_solver_only_when_it_was_asked(tmp_path, monkeypatch, c
     monkeypatch.setattr(sa.dm, "stated", lambda c: {"m1": {}})
     sa.cmd_facts("c1", tmp_path)
     assert "no branch_solver" in capsys.readouterr().out
+
+
+def test_the_goto_guard_needs_no_label_but_not_the_perform_flow(monkeypatch):
+    # a program whose PERFORM flow is open (a PERFORM target returns) still has `to >= 0` never hold with no label:
+    # a mutant that only narrows or drops the guard is inert, and one that needs the flow facts stays open
+    monkeypatch.setattr(sa, "_no_label_flow", lambda *a, **k: None)
+    spans = sa.methods(FLOW_PORT)
+    for after in ("if (to >= 1) return GOTO | to;", "if (to > 0) return GOTO | to;", "/* dead */"):
+        fact = sa.flow_plumbing(FLOW_PORT, spans, _flow_mutant("if (to >= 0) return", after))
+        assert fact and fact["result"] == "flow-plumbing", after
+    assert (
+        sa.flow_plumbing(FLOW_PORT, spans, _flow_mutant("if (performThru[d] == i) {", "if (performThru[d] != i) {"))
+        is None
+    )
+    put = FLOW_PORT.replace("int to = ", 'handlers.put("A", 1); int to = ')
+    assert (
+        sa.flow_plumbing(put, sa.methods(put), _flow_mutant("if (to >= 0) return", "if (to >= 1) return GOTO | to;"))
+        is None
+    )

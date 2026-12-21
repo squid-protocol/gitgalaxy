@@ -526,6 +526,18 @@
    "tried": [
     "flow-plumbing"
    ]
+  },
+  {
+   "id": "4a2c149552",
+   "op": "ROR",
+   "line": 444,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
   }
  ]
 }

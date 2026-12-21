@@ -8503,6 +8503,20 @@
    ]
   },
   {
+   "id": "f771524cbd",
+   "op": "DEL",
+   "line": 527,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared as a no-op lambda and reset at the start of runTask, but the port reassigns caBack = ca::toCaller before any reader runs and nothing between the reset and that assignment reads it, so deleting the reset changes no observable event. Tried the terminal route and the LINKed sibling route (link-bytes inputs); both survived.",
+   "tried": [
+    "link-short-commarea-atk",
+    "link-user-signs-on-atk",
+    "link-wrong-password-atk"
+   ]
+  },
+  {
    "id": "07f56f3597",
    "op": "DEL",
    "line": 528,
@@ -9063,15 +9077,6 @@
     "aid-pf8",
     "aid-pf9"
    ]
-  },
-  {
-   "id": "f771524cbd",
-   "op": "DEL",
-   "line": 548,
-   "before": "caBack = () -> { };",
-   "after": "/* caBack = () -> { }; */",
-   "verdict": "harness-gap",
-   "reason": "the write-back lambda to caller COMMAREA is only exercised when entered via LINK by another program with COMMAREA; the harness compares no caller COMMAREA bytes"
   },
   {
    "id": "fcf781b415",
@@ -11305,8 +11310,14 @@
    "line": 941,
    "before": "if (DetCics.resp(xr13) != 0) {",
    "after": "if (DetCics.resp(xr13) != 1) {",
-   "verdict": "harness-gap",
-   "reason": "`resp != 1` differs only for RESP 1 (ERROR) on the XCTL to COADM01C; the harness fault list takes no ERROR condition for XCTL (it refuses resp ERROR), so no input reaches it"
+   "verdict": "equivalent",
+   "reason": "the XCTL has no RESP, and the port abends when the returned resp is not 0; `resp != 1` differs only for a returned resp of 0 or 1. A successful XCTL ends the task and never returns (resp 0 is not reachable), and IBM's XCTL conditions are INVREQ, LENGERR, NOTAUTH and PGMIDERR (register X40, IBM EXEC CICS XCTL): ERROR (RESP 1) is not one of them, so no input returns 1. INVREQ and LENGERR attacks on the oracle abend alike in the original and the mutant",
+   "tried": [
+    "admin-xctl-invreq-atk",
+    "admin-xctl-lengerr-atk",
+    "user-xctl-invreq-atk",
+    "user-xctl-lengerr-atk"
+   ]
   },
   {
    "id": "1570b9d94f",
@@ -11415,8 +11426,14 @@
    "line": 951,
    "before": "if (DetCics.resp(xr14) != 0) {",
    "after": "if (DetCics.resp(xr14) != 1) {",
-   "verdict": "harness-gap",
-   "reason": "`resp != 1` differs only for RESP 1 (ERROR) on the XCTL to COMEN01C; the harness fault list takes no ERROR condition for XCTL (it refuses resp ERROR), so no input reaches it"
+   "verdict": "equivalent",
+   "reason": "the XCTL has no RESP, and the port abends when the returned resp is not 0; `resp != 1` differs only for a returned resp of 0 or 1. A successful XCTL ends the task and never returns (resp 0 is not reachable), and IBM's XCTL conditions are INVREQ, LENGERR, NOTAUTH and PGMIDERR (register X40, IBM EXEC CICS XCTL): ERROR (RESP 1) is not one of them, so no input returns 1. INVREQ and LENGERR attacks on the oracle abend alike in the original and the mutant",
+   "tried": [
+    "admin-xctl-invreq-atk",
+    "admin-xctl-lengerr-atk",
+    "user-xctl-invreq-atk",
+    "user-xctl-lengerr-atk"
+   ]
   },
   {
    "id": "107e61d73a",

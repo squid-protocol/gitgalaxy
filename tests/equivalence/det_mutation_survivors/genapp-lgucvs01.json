@@ -516,6 +516,18 @@
    ]
   },
   {
+   "id": "38e23f8698",
+   "op": "CON",
+   "line": 204,
+   "before": "private final Field f57_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f57_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f57_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
+   ]
+  },
+  {
    "id": "8a8d0277f6",
    "op": "CON",
    "line": 204,
@@ -525,6 +537,18 @@
    "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTASKN or bytes 12-18 of DFHEIBLK",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9e5082429f",
+   "op": "CON",
+   "line": 204,
+   "before": "private final Field f57_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f57_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f57_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
    ]
   },
   {
@@ -684,6 +708,18 @@
    ]
   },
   {
+   "id": "6112a3c28c",
+   "op": "CON",
+   "line": 223,
+   "before": "private final Field f146_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f146_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f146_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
+   ]
+  },
+  {
    "id": "713563830e",
    "op": "CON",
    "line": 223,
@@ -693,6 +729,18 @@
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "778566c969",
+   "op": "CON",
+   "line": 223,
+   "before": "private final Field f146_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f146_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f146_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
    ]
   },
   {

@@ -333,6 +333,11 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **Implicit program end** (schema 10): an `end` effect marked `implicit` at the last statement of the PROCEDURE DIVISION
   when control can fall off it (the last statement is not GOBACK, STOP RUN, EXIT PROGRAM or an EXEC CICS RETURN, XCTL or ABEND).
 
+- **Assembler file macros** (schema 11): OPEN and CLOSE (one effect per DCB, OPEN with its mode), GET and PUT (with the record
+  operand) of an Assembler source, each with the DDNAME, EODAD and SYNAD of a DCB written in the same source. A macro the
+  reader cannot split (execute form `MF=`) is listed whole as `unparsed`. A DCB, macro or COPY member that is not in the source
+  file is not expanded.
+
 Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
 programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

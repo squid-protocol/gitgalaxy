@@ -146,11 +146,14 @@ def test_combtrans_reinput_step_reads_the_generation_the_sort_wrote_in_the_same_
     for mode in ("strict", "skip"):
         assert row["modes"][mode]["status"] == "equal"
         assert row["modes"][mode]["issues"] == []
-        ds = res["raw"]["datasets"][mode]
+        # the job's own directory: TRANBKP deletes and redefines the same KSDS, so its (empty) file is in the union too
+        ds = res["raw"]["datasets_by_job"][mode]["COMBTRAN"]
         want = ds["AWS.M2.CARDDEMO.TRANSACT.COMBINED(G0001V00)"]
         assert want["size"] == 50 * 350
         assert ds["AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"] == want
         assert "AWS.M2.CARDDEMO.TRANSACT.COMBINED(G0002V00)" not in ds
+
+        assert res["raw"]["datasets_by_job"][mode]["TRANBKP"]["AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"]["size"] == 0
 
 
 def test_creastmts_idcams_deck_runs_under_spring_through_the_model(res):

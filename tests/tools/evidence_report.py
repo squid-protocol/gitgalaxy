@@ -32,8 +32,13 @@ caveats of docs/language_status/oracle_assumptions.md. Each program gets the hig
                                case's fresh tests/equivalence/det_mutation/<case>.json entry (det_mutation.py, #4628;
                                fresh = the case, corpus and survivors list unchanged and the det port's bytes not
                                found moved; generator / harness / oracle drift is recorded, not staling, #5862),
-                               each survivor stated equivalent / unreachable in det_mutation_survivors/<case>.json
-                               (owner-reviewed), none refuted; the raw score is a column whatever the level
+                               each live survivor stated, in det_mutation_survivors/<case>.json and owner-reviewed,
+                               one of the three ACCOUNTED verdicts: equivalent, unreachable or undefined-by-ibm.
+                               The ledger's other two verdicts, harness-gap and case-gap, say in their own text
+                               that the work is open: a live survivor holding one is unaccounted and keeps the
+                               program at L4. A gap entry whose mutant has left the sample is read by nothing, so
+                               it does not (#11662, tests/tools/l5_gap_report.py lists them). None refuted; the
+                               raw score is a column whatever the level
 
 #11407 (owner, 2026-12-18): an estate in ESTATE_LEVEL_CAPS has a shorter ladder. The estate-crucible Open World level
 apps (cics_census.ESTATE_CRUCIBLE_APPS, surveyed by `cics_census.py survey --baseline --estate-crucible DIR`) end at L4:
@@ -1163,9 +1168,10 @@ def level_table(bars: dict[str, float]) -> list[dict[str, str]]:
             "level": "L5",
             "name": "mutants accounted for",
             "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for "
-            "(stated equivalent / unreachable, owner-reviewed; a fresh det_mutation/ entry, #4628: the case, corpus and "
-            "survivors list unchanged and the det port's bytes not found moved; generator, harness and oracle drift is "
-            "recorded, not staling, #5862)",
+            "(each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap "
+            "or case-gap is open work, not accounted, and keeps the program at L4; a fresh det_mutation/ entry, "
+            "#4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; "
+            "generator, harness and oracle drift is recorded, not staling, #5862)",
         },
     ]
 

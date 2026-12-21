@@ -29,6 +29,7 @@ from gitgalaxy.tools.cobol_to_java.det import dli as DLI
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
+from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
@@ -1514,13 +1515,31 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     )  # (det/batch_files.py)
 
     # paragraphs
-    para_code = []
+    bodies: list[list[str]] = []
+    notes_of: list[str] = []
     for i, p in enumerate(proc.paragraphs):
         gen.cur = i
         body = [x.replace("__PACKAGE__", package) for x in gen.paragraph(p, "        ")]
         notes = "".join(f"    // {c}".rstrip() + "\n" for c in gen.comments.for_paragraph(p.line, p.name))  # #10815
         if i in gen.again:  # det/loops.py: a GO TO back to its start is `continue again`
             body = ["        again: while (true) {", *("    " + x for x in body), "            break;", "        }"]
+        bodies.append(body)
+        notes_of.append(notes)
+    inlined_into: dict[int, int] = {}
+    if structured and proto("inline", structured=True):  # #10911: a paragraph PERFORMed once sits at its call site
+        jumpy = (gen.handle_exits, gen.leaves, gen.skips, gen.leave_ranges, gen.again, gen.arms, gen.alter_targets,
+                 gen.head is not None, gen.exit_gotos)  # fmt: skip
+        names = [p.name for p in proc.paragraphs]
+        methods = [gen.method(i) for i in range(len(names))]
+        notes_lines = [["    " + ln for ln in n.splitlines()] for n in notes_of]  # the notes are taken once
+        bodies, inlined_into = INLINE.apply(
+            bodies, names, methods, gen.pruned_paras, INLINE.single_use(proc, not any(jumpy)), notes_lines
+        )
+    para_code = []
+    for i, p in enumerate(proc.paragraphs):
+        body, notes = bodies[i], notes_of[i]
+        if i in inlined_into:
+            continue
         if structured:
             para_code.append(
                 f"{notes}    /** {p.name}. */\n    private void {gen.method(i)}() {{\n" + "\n".join(body) + "\n    }\n"
@@ -2064,7 +2083,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
                 *entry,
-                *gen.sequence(0, n_para - 1, "        "),
+                *INLINE.drop_calls(gen.sequence(0, n_para - 1, "        "), [gen.method(i) for i in range(n_para)], set(inlined_into)),
                 "    }",
                 "",
             ]
@@ -2145,7 +2164,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     stats["callees"] = sorted(gen.callees)  # #4803: the estate programs this one CALLs through a service's handleCall
     stats["warnings"] = list(engine.warnings) if engine is not None else []  # #4486: SYSLIB collisions taken
     stats["paragraph_methods"] = {
-        p.name: (gen.method(i) if structured else f"p{i}") for i, p in enumerate(proc.paragraphs)
+        p.name: (gen.method(inlined_into.get(i, i)) if structured else f"p{i}") for i, p in enumerate(proc.paragraphs)
     }
     if laid is not None:
         stats["engine_layouts"] = laid

@@ -3790,6 +3790,7 @@ def check_entity_table(src: Path, dsn: str, ent: str) -> None:
 
 _ENTRY_TRUNC = re.compile(r"boolean truncBefore = Cobol\.swapTruncBinary\((true|false)\);")
 _ENTRY_PFD = re.compile(r"boolean pfdBefore = Cobol\.swapNumprocPfd\((true|false)\);")
+_ENTRY_COMP5 = "boolean comp5Before = Cobol.swapZosComp5(true);"  # #7646: swapped on only, so the opposite is off
 
 
 def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
@@ -3797,7 +3798,7 @@ def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
     in (read off its `boolean truncBefore = Cobol.swapTruncBinary(X)` / `pfdBefore` lines), and those that, after the
     task, record whether they were handed back. A port that deletes its restore leaves its own value behind (the next
     scenario of the one session JVM, or a caller, would run under it): the task then carries a JVM-PROFILE-LEAK event the
-    COBOL side never has. ("", "") for a service without both swaps (nothing to restore), or one whose entry's
+    COBOL side never has. A program that also swaps the z/OS COMP-5 order on is probed for that restore too. ("", "") for a service without both swaps (nothing to restore), or one whose entry's
     values are not literals (the opposite is unknown, so no probe: never a blind one).
     """
     trunc, pfd = _ENTRY_TRUNC.search(svc_text), _ENTRY_PFD.search(svc_text)
@@ -3809,10 +3810,15 @@ def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
         f"            boolean profTruncWas = {cobol}.swapTruncBinary({set_trunc});\n"
         f"            boolean profPfdWas = {cobol}.swapNumprocPfd({set_pfd});\n"
     )
-    after = (
-        f"            boolean profLeak = {cobol}.swapTruncBinary(profTruncWas) != {set_trunc}\n"
-        f"                    | {cobol}.swapNumprocPfd(profPfdWas) != {set_pfd};\n"
-    )
+    leaks = [
+        f"{cobol}.swapTruncBinary(profTruncWas) != {set_trunc}",
+        f"{cobol}.swapNumprocPfd(profPfdWas) != {set_pfd}",
+    ]
+    if _ENTRY_COMP5 in svc_text:
+        before += f"            boolean profComp5Was = {cobol}.swapZosComp5(false);\n"
+        leaks.append(f"{cobol}.swapZosComp5(profComp5Was) != false")
+    joined = "\n                    | ".join(leaks)
+    after = f"            boolean profLeak = {joined};\n"
     return before, after
 
 

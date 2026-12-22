@@ -863,6 +863,7 @@ def test_the_leaf_pass_still_sees_the_write_back() -> None:
     java = _report().replace("    void report() {\n", "    private void report() {\n        log.append(stamp);\n")
     java = java.replace("public class Demo {\n", "public class Demo {\n    private String stamp;\n")
     java += "    private void run() {\n        report();\n    }\n"
+    java = java.replace("private void pack_", "private Field pack_")  # as translated: not a leaf's callee
     out, n = H.incident_reports(java)
     assert n == 3
     _, changes = idiomatic.parameterize_leaf_methods(out)

@@ -54,6 +54,16 @@ def tree_fingerprints_computed_once():
             seen[case] = real(case)
         return dict(seen[case])  # (stale() only reads it)
 
+    import det_mutation as dm
+
+    real_det, det_seen = dm.fingerprints, {}
+
+    def det_once(case):
+        """#11750: the mutation ledger takes its own fingerprints of the same unchanged tree."""
+        if case not in det_seen:
+            det_seen[case] = real_det(case)
+        return dict(det_seen[case])
+
     import proof_blockers as pb
 
     real_ledger, ledgers = pb._ledger, {}
@@ -68,6 +78,7 @@ def tree_fingerprints_computed_once():
 
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(dcl, "fingerprints", once)
+        mp.setattr(dm, "fingerprints", det_once)
         mp.setattr(pb, "_ledger", ledger)
         yield
 

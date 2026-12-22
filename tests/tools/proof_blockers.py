@@ -437,7 +437,7 @@ def evidence_uncovered(case: str, cases_dir: Path = CASES) -> tuple[list[Any] | 
         return None, incomplete and str(cov.get("source") or "").startswith("det sweep")
     # A record names no uncovered paragraphs, so it cannot show a stated paragraph claim reached: leave those entries
     # open, as the ledger-count path does (CI's det-sweep `check` holds them on a real sweep).
-    stated = io.load(cases_dir / io.LEDGER.name).get(case, [])
+    stated = io.load(cases_dir / io.LEDGER.name, case).get(case, [])
     return [*uncovered, *(io.PARAGRAPH_MARK + e["unit"] for e in stated if io.is_paragraph(e))], True
 
 
@@ -447,7 +447,7 @@ def stated_infeasible(run: Run, cov: tuple[int, int, int, int] | None, uncovered
     total, listed in run.infeasible; one the proof reached refutes the claim and is a gap."""
     import infeasible_outcomes as io
 
-    ledger = io.load(cases_dir / io.LEDGER.name)
+    ledger = io.load(cases_dir / io.LEDGER.name, run.case)
     cov, taken, reached = io.adjust(run.case, cov, uncovered, ledger)
     run.infeasible = taken
     if reached:

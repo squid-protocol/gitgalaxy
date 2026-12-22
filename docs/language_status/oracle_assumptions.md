@@ -8820,6 +8820,11 @@ that the health estate's own `CUSTOMER` table behaves the same.
   BY REFERENCE, each scalar MQLONG a fullword BINARY item (`gitgalaxy/standards/mq.py`, `det/mq.py`). Under CICS no
   MQCONN is needed and Hconn is MQHC_DEF_HCONN (0); any other Hconn is MQRC_HCONN_ERROR in the models (W10). Under
   batch, MQCONN / MQCONNX is required and returns handles 1, 2, ... (W11, W12).
+- **MQSET: in the two models, not yet translated (#11412).** `ggmq.c` and `QueueManager.mqset` answer one shape: one
+  selector, 6 (MQIA_DEF_PRIORITY). The call fails (MQCC_FAILED, MQRC_SELECTOR_ERROR 2067) and sets no attribute. A
+  handle not opened with MQOO_SET is 2040, a bad handle 2019. Any other selector or count stops the run by name.
+  **Inferred (owner ruling 2026-12-21):** IBM MQ 9.4 "MQSET", Table 1 omits selector 6 and says an invalid selector
+  fails the call; applying 2067 to selector 6 is our inference. It is not "undefined by IBM".
 - **Refused by name.** A CALL of MQBEGIN, MQSET, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the
   message-handle calls is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set (including MQCNO options beyond 0), Report

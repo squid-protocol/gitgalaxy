@@ -1,5 +1,5 @@
 {
- "commit": "c73a8c092",
+ "commit": "927c25233",
  "components": {
   "capabilities": {
    "groups": [
@@ -228,7 +228,7 @@
      "done": 11,
      "found": "",
      "group": "Data and messaging",
-     "have": "CICS and batch calls (19 stand-in copybooks); 0 of 8 rules match IBM",
+     "have": "CICS and batch calls (19 stand-in copybooks); 0 of 9 rules match IBM",
      "name": "IBM MQ",
      "note": "",
      "of": 25,
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 219
+    "of": 220
    }
   },
   "cics": {
@@ -472,7 +472,7 @@
      "MATCHED": 13
     },
     "MQ": {
-     "ASSUMED": 6,
+     "ASSUMED": 7,
      "DIFFERS": 1,
      "REFUSED": 1
     },
@@ -497,9 +497,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 219,
+   "rules": 220,
    "status": {
-    "ASSUMED": 70,
+    "ASSUMED": 71,
     "DIFFERS": 29,
     "MATCHED": 106,
     "REFUSED": 14
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-22T04:24:15Z",
+  "as_of": "2026-12-22T04:26:43Z",
   "core": {
    "closed": 294,
    "open": 23,

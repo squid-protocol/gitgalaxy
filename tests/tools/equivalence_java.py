@@ -2113,7 +2113,9 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     mvswait = area / "out" / "mvswait.out"  # #11193: the wait value a CALL 'MVSWAIT' passed (Mvswait.java)
     mvswait.unlink(missing_ok=True)
     props = f"{props} -Dgitgalaxy.mvswait.out={mvswait}"
-    if case.get("mvs_step") is not None and "-Dgitgalaxy.mvs.step=" not in props:  # #5856 (A2): the job step whose control blocks DetMvs lays
+    if (
+        case.get("mvs_step") is not None and "-Dgitgalaxy.mvs.step=" not in props
+    ):  # #5856 (A2): the job step whose control blocks DetMvs lays
         props = f"{props} -Dgitgalaxy.mvs.step={case['mvs_step']}"
     if case.get("sysin") is not None and "-Dequivalence.sysin=" not in props:  # #5106: what the COBOL side read
         props = f"{props} -Dequivalence.sysin={inputs / 'SYSIN.in'}"

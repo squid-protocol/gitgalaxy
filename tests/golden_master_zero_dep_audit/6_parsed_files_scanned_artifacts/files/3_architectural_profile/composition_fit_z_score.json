@@ -2690,7 +2690,7 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": -0.438,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 0.622,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": -0.456,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": -0.292,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": -0.263,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": 1.715,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": 1.69,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 1.517,
@@ -2701,7 +2701,7 @@
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": -0.675,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0.151,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 1.896,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": -1.032,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": -0.998,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": -0.712
     },
     "kotlin/spring_boot_kotlin": {
@@ -2716,7 +2716,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 0.109,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 0.18,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 2.077,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": -0.144,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": -0.072,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 0.0,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 0.588,
       "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": -0.494
@@ -2926,7 +2926,7 @@
       "lua/pandoc/pandoc-list.lua": 0.861,
       "lua/pandoc/pandoc-log.lua": 0.142,
       "lua/pandoc/pandoc-mediabag.lua": 0.501,
-      "lua/pandoc/sample.lua": 1.286,
+      "lua/pandoc/sample.lua": 1.266,
       "lua/pandoc/writer-template.lua": 0.0
     },
     "lua/redis": {
@@ -3106,7 +3106,7 @@
       "nim/nim_stdlib/collections_chains.nim": 6.454,
       "nim/nim_stdlib/collections_critbits.nim": 1.122,
       "nim/nim_stdlib/collections_deques.nim": 0.316,
-      "nim/nim_stdlib/collections_hashcommon.nim": 0.089,
+      "nim/nim_stdlib/collections_hashcommon.nim": 0.064,
       "nim/nim_stdlib/collections_heapqueue.nim": 0.829,
       "nim/nim_stdlib/collections_intsets.nim": 0.0,
       "nim/nim_stdlib/collections_lists.nim": -0.265,
@@ -3220,7 +3220,7 @@
       "ocaml/janestreet_base/binary_searchable.ml": -0.33,
       "ocaml/janestreet_base/binary_searchable.mli": 0.0,
       "ocaml/janestreet_base/binary_searchable_intf.ml": -0.342,
-      "ocaml/janestreet_base/blit.ml": -0.57,
+      "ocaml/janestreet_base/blit.ml": -0.606,
       "ocaml/janestreet_base/blit.mli": 0.0,
       "ocaml/janestreet_base/blit_intf.ml": 0.267,
       "ocaml/janestreet_base/bool.ml": -0.107,
@@ -3312,7 +3312,7 @@
       "php/symfony/EventDispatcher.php": -1.017,
       "php/symfony/HttpKernel.php": 0.018,
       "php/symfony/Parser.php": -0.916,
-      "php/symfony/Request.php": -1.044,
+      "php/symfony/Request.php": -0.92,
       "php/symfony/Router.php": -2.139
     },
     "php/symfony_emoji_data": {
@@ -4671,7 +4671,7 @@
       "swift/alamofire/Package.swift": -0.306,
       "swift/alamofire/ParameterEncoder.swift": 1.344,
       "swift/alamofire/Request.swift": -0.192,
-      "swift/alamofire/Response.swift": -0.229,
+      "swift/alamofire/Response.swift": -0.261,
       "swift/alamofire/Session.swift": 1.013
     },
     "swift/ghostty_macos": {
@@ -5088,7 +5088,7 @@
       "zig/tigerbeetle/state_machine.zig": -0.488
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 0.811,
+      "zig/zig/Compilation.zig": 0.831,
       "zig/zig/InternPool.zig": -1.16,
       "zig/zig/Sema.zig": 0.164,
       "zig/zig/Type.zig": 0.145,

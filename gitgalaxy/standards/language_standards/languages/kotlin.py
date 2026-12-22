@@ -62,6 +62,9 @@ DEFINITION: dict[str, Any] = {
     # (network_risk_sensor.py).
     "imports_may_name_member": True,
     "imports_may_name_declaration": True,
+    # #10715: the `package` header says where a declaration lives; the directory need not mirror it
+    # (`Util/Helper.kt` declaring `package util`). Group 1 is the package.
+    "package_header_capture": re.compile(r"^[ \t]*package[ \t]+([\w.]{1,300})", re.M),
     # #8161 (PR 5): record each callee's argument counts and argument types at its call sites, and each unit's
     # declared parameter types and the counts it accepts (defaults, `params` / `vararg`), so the call resolver
     # chooses among same-named overloads (call_resolver.OVERLOAD_LANGS, core/overload_types.py)

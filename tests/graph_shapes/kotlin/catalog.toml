@@ -18,10 +18,8 @@ id = "IMP-KT-002"
 kind = "import"
 title = "import of a top-level function"
 shape = "import:import"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["App/Main.kt -> Util/Helper.kt"]
-observed = []
 [case.files]
 "App/Main.kt" = "package app\nimport util.topRun\nclass Main { fun go() { topRun() } }\n"
 "Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
@@ -91,6 +89,28 @@ expect = []
 [case.files]
 "App/Main.kt" = "package app\nclass Main { val importCount = 1\n val import_it = 2 }\n"
 "Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-009"
+kind = "import"
+title = "import of a top-level property, directory unlike the package"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Values.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.limit\nclass Main { fun go() = limit }\n"
+"Util/Values.kt" = "package util\n\nval limit = 3\n"
+
+[[case]]
+id = "IMP-KT-010"
+kind = "import"
+title = "a method of the package's class is not a top-level function (decoy: name)"
+shape = "import:import"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.kt" = "package app\nimport util.run\nclass Main\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun run(): Int { return 1 }\n}\n"
 
 [[case]]
 id = "CALL-KT-001"

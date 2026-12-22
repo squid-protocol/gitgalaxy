@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `865c7d57e` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `c73a8c092` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -86,15 +86,15 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 56.9% (7829 of 13770) | 19.2% (14245 of 74183) | 5149 | 551 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 56.9% (7829 of 13770) | 19.2% (14245 of 74183) | 5147 | 551 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 71.7% (3282 of 4575) | 100.0% (4605 of 4605) | 1187 | 69 |
-| `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.7% (3400 of 7963) | 17.7% (8203 of 46386) | 3316 | 870 |
+| `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.7% (3400 of 7963) | 17.5% (8081 of 46118) | 3279 | 814 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 27.7% (2553 of 9220) | 100.0% (9365 of 9365) | 2030 | 1 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 4 | 0 | 52.7% (1145 of 2174) | 100.0% (2252 of 2252) | 880 | 323 |
-| **Total** | 158 | 92 | 44 | 0 | 48.4% (18516 of 38268) | 28.6% (39244 of 137365) | 12574 | 1814 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 13 | 0 | 32.3% (6328 of 19576) | 60.4% (19923 of 32967) | 9796 | 367 |
+| **Total** | 158 | 92 | 44 | 0 | 48.4% (18516 of 38268) | 28.5% (39122 of 137097) | 12535 | 1758 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 13 | 0 | 32.3% (6328 of 19576) | 60.4% (19930 of 32992) | 9797 | 367 |
 
 ## Capability ledger
 
@@ -133,7 +133,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Batch | JCL step flow | Works | 184 of 184 IBM-written scenarios | run or bypass per step (COND), CardDemo's 8 COND jobs: 34 of 34 answers (answers written from IBM's manuals before the evaluator ran; plus 56 ASSUMED scenarios (a stated assumption, not IBM text), 56 reproduced) |
 | Batch | JCL on MVS 3.8J (tier 2) | Partial | 102 of 104 scenarios agreeing on the box | dataflow/scenarios.json: 6 of 6 agree (file has 7); fixture/scenarios.json: 8 of 8 agree (file has 14); gdg/scenarios.json: 18 of 20 agree (file has 67); proc/scenarios.json: 15 of 15 agree (file has 46); restart/scenarios.json: 21 of 21 agree (file has 25); carddemo/scenarios.json: 34 of 34 agree (file has 34); 170 scenarios in 12 answer files not run on the box (not checked on 3.8J: IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL, CICS) |
 | Batch | JCL in the real codebases | Partial | 8 of 20 COND jobs answer-checked | 151 jobs read in 222 JCL members; 20 depend on COND / IF (sizes recorded from the pinned corpora (estate_size.py)) |
-| Batch | JCL job execution | Partial | no denominator | 38 multi-step job cases (3 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
+| Batch | JCL job execution | Partial | no denominator | 39 multi-step job cases (3 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
 | Other languages | HLASM assembler | Partial | no denominator | 21 opcodes, the zECS subset |
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T03:08:14Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T04:24:15Z.
 
 - `scope:core`: 23 open, 294 closed.
 - Milestone 28: 5 open, 51 closed.

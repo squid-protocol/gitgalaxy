@@ -7,17 +7,17 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 144 | 2,076,461 | supported 46.2%, partly supported 15.2%, known gap 0.4%, untested 38.2% |
-| imports | 38 | 115,322 | supported 36.3%, partly supported 53.8%, known gap 0.8%, untested 9.0% |
+| imports | 38 | 115,322 | supported 37.2%, partly supported 53.8%, untested 9.0% |
 
 ![dart](dart.svg)
 
 ## Next in the priority order
 
-- imports: #10718: IMP-DART-013 (`import:part`) (7.9% of its imports, score 0.110)
 - imports: #10715: IMP-DART-009 (`import:import+package`) (5.9% of its imports, score 0.082)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+as+package`, `import:import+as+sdk`, `import:import+combinator+package` and 2 more) (27.7% of its imports, score 0.035)
 - calls: #10707: CALL-DART-006 (`call:super+in-function`) (1.3% of its calls, score 0.017)
 - calls: #10713: CALL-DART-003 (`call:selector+in-function`) (1.3% of its calls, score 0.017)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+as+package`, `import:import+as+sdk`, `import:import+combinator+package` and 2 more) (27.7% of its imports, score 0.016)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-function`, `call:selector+in-function+multiline`, `call:chained+generic+in-function` and 2 more) (9.2% of its calls, score 0.010)
 
 ## Known gaps by uses
 
@@ -26,7 +26,6 @@
 | `call:selector+in-function` | 315,753 | 6 | Partly supported | CALL-DART-003, CALL-DART-007 |
 | `import:import+package` | 62,068 | 6 | Partly supported | IMP-DART-008, IMP-DART-009 |
 | `call:super+in-function` | 8,366 | 3 | Known gap | CALL-DART-006 |
-| `import:part` | 965 | 4 | Known gap | IMP-DART-013 |
 
 ## Most-written untested shapes (most repositories first)
 

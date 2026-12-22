@@ -343,12 +343,11 @@
 <rect x="944.9" y="226.5" width="9.2" height="55.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+generic+in-function+multiline: 166 uses in 1 repos (constructor-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 64 rarer shapes, 0.1% of uses (64 untested).</text>
-<text class="head" x="20" y="332">Imports: 38 shapes, 115,322 uses. Supported 36.3%, partly 53.8%, known gap 0.8%, untested 9.0%</text>
-<rect x="64.0" y="340.0" width="321.9" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 41,881 of 115,322 uses (36.3%), 9 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">36.3%</text>
-<rect x="387.9" y="340.0" width="478.1" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 62,068 of 115,322 uses (53.8%), 1 shapes</title></rect>
-<text class="seg" x="391.9" y="352.0">53.8%</text>
-<rect x="868.0" y="340.0" width="5.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 965 of 115,322 uses (0.8%), 1 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 38 shapes, 115,322 uses. Supported 37.2%, partly 53.8%, known gap 0.0%, untested 9.0%</text>
+<rect x="64.0" y="340.0" width="329.4" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 42,846 of 115,322 uses (37.2%), 10 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">37.2%</text>
+<rect x="395.4" y="340.0" width="478.1" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 62,068 of 115,322 uses (53.8%), 1 shapes</title></rect>
+<text class="seg" x="399.4" y="352.0">53.8%</text>
 <rect x="875.5" y="340.0" width="78.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 10,408 of 115,322 uses (9.0%), 27 shapes</title></rect>
 <text class="small" x="879.5" y="352.0">9.0%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
@@ -364,7 +363,7 @@
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">100,000</text>
 <rect x="64.0" y="371.7" width="21.5" height="86.3" rx="2" fill="#2f6aa8"><title>import:import+package: 62,068 uses in 6 repos (scoped-name); Partly supported; IMP-DART-008, IMP-DART-009</title></rect>
-<rect x="87.5" y="379.3" width="21.5" height="78.7" rx="2" fill="#4f9be8"><title>import:import: 23,611 uses in 4 repos (relative-path); Supported; IMP-DART-001, IMP-DART-002, IMP-DART-003</title></rect>
+<rect x="87.5" y="379.3" width="21.5" height="78.7" rx="2" fill="#4f9be8"><title>import:import: 23,611 uses in 4 repos (relative-path); Supported; IMP-DART-001, IMP-DART-002, IMP-DART-003, IMP-DART-020</title></rect>
 <rect x="110.9" y="386.1" width="21.5" height="71.9" rx="2" fill="#4f9be8"><title>import:import+sdk: 9,897 uses in 5 repos (bare-name); Supported; IMP-DART-015</title></rect>
 <rect x="134.4" y="392.6" width="21.5" height="65.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+package: 4,306 uses in 4 repos (scoped-name); Untested</title></rect>
 <rect x="157.9" y="393.3" width="21.5" height="64.7" rx="2" fill="#4f9be8"><title>import:import+as: 3,950 uses in 3 repos (dotted-module); Supported; IMP-DART-004</title></rect>
@@ -373,7 +372,7 @@
 <rect x="228.3" y="400.3" width="21.5" height="57.7" rx="2" fill="#4f9be8"><title>import:import+combinator: 1,611 uses in 2 repos (relative-path); Supported; IMP-DART-005, IMP-DART-006</title></rect>
 <rect x="251.8" y="401.7" width="21.5" height="56.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+combinator+sdk: 1,346 uses in 3 repos (bare-name); Untested</title></rect>
 <rect x="275.3" y="402.6" width="21.5" height="55.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+sdk: 1,190 uses in 3 repos (bare-name); Untested</title></rect>
-<rect x="298.7" y="404.3" width="21.5" height="53.7" rx="2" fill="#e5534b"><title>import:part: 965 uses in 4 repos (dotted-module); Known gap; IMP-DART-013</title></rect>
+<rect x="298.7" y="404.3" width="21.5" height="53.7" rx="2" fill="#4f9be8"><title>import:part: 965 uses in 4 repos (dotted-module); Supported; IMP-DART-013, IMP-DART-019, IMP-DART-021</title></rect>
 <rect x="322.2" y="411.2" width="21.5" height="46.8" rx="2" fill="#4f9be8"><title>import:import+as+deferred: 397 uses in 2 repos (dotted-module); Supported; IMP-DART-007</title></rect>
 <rect x="345.7" y="413.4" width="21.5" height="44.6" rx="2" fill="#4f9be8"><title>import:export+combinator: 300 uses in 2 repos (dotted-module); Supported; IMP-DART-012</title></rect>
 <rect x="369.2" y="414.1" width="21.5" height="43.9" rx="2" fill="#4f9be8"><title>import:part-of: 275 uses in 3 repos (dotted-module); Supported; IMP-DART-014</title></rect>

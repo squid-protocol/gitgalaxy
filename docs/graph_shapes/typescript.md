@@ -16,7 +16,7 @@
 - calls: #10711: CALL-TS-133, CALL-TS-134 (`call:attribute+in-callback`, `call:attribute`) (1.6% of its calls, score 0.089)
 - calls: #10709: CALL-TS-135, CALL-TS-136 (`call:name+in-callback`, `call:name+name-argument`) (1.5% of its calls, score 0.084)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+name-argument`, `call:chained+multiline`, `call:name+multiline+name-argument` and 2 more) (6.4% of its calls, score 0.028)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.002)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.001)
 
 ## Known gaps by uses
 

@@ -2118,24 +2118,30 @@ public class CobolFiles {
         return close(dd, () -> { });
     }
 
+    /** A successful status other than 00 (first digit 0, #11193): the READ runs and answers it (IBM transfers the
+     *  record), unless there is no record. */
+    private static boolean warning(String status) {
+        return status.startsWith("0") && !status.equals("00");
+    }
+
     /** A keyed READ: "00" and the record, or "23" when there is none. */
     public <T> Read<T> read(String dd, Supplier<Optional<T>> read) {
         String p = planned(dd, Op.READ);
-        if (p != null) {
+        if (p != null && !warning(p)) {
             return new Read<>(p, null);
         }
         T r = read.get().orElse(null);
-        return new Read<>(r != null ? "00" : "23", r);
+        return new Read<>(r == null ? "23" : p != null ? p : "00", r);
     }
 
     /** A sequential READ (READ NEXT): "00" and the next record, or "10" at the end. A planned status does not
-     *  advance the cursor. */
+     *  advance the cursor (a successful one other than 00 does). */
     public <T> Read<T> readNext(String dd, Iterator<T> cursor) {
         String p = planned(dd, Op.READ);
-        if (p != null) {
+        if (p != null && !warning(p)) {
             return new Read<>(p, null);
         }
-        return cursor.hasNext() ? new Read<>("00", cursor.next()) : new Read<>("10", null);
+        return cursor.hasNext() ? new Read<>(p != null ? p : "00", cursor.next()) : new Read<>("10", null);
     }
 
     public String write(String dd, Io write) {

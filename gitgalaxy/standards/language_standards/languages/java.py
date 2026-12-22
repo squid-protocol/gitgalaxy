@@ -350,8 +350,9 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Preconditions\.check\w+|Validate\.\w+|Assert\.(?:notNull|isTrue|isNull|hasText|hasLength|notEmpty|state|noNullElements))[ \t]*\("
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
+        # #10796: a null comparison (`== null`, `!= null`, `null ==`) is the guard, not the bypass
         "safety_bypasses": re.compile(
-            r"\b(null)\b|return\s+null|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
+            r"(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and raw memory/execution risks. EXCLUDES prints (Phase 5).

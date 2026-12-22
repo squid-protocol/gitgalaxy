@@ -424,3 +424,19 @@ def test_a_transcript_that_cannot_be_read_does_not_stop_prove(tmp_path, monkeypa
     monkeypatch.setattr(jc.session_usage, "locate", lambda needles: (tmp_path / "gone.jsonl", ""))
     jc.append_log(tmp_path, {"case": "a", "transcript": "gone.jsonl", "usage_until": jc.session_usage.now()})
     assert jc.measure(tmp_path, "a")["usage_missing"].startswith("FileNotFoundError")
+
+
+def test_the_brief_states_the_record_shapes_and_the_worked_example_has_them():
+    """#10908: a written record is a row value, a carried field is explicit state, a fixed table is a List with EMPTY."""
+    brief = " ".join(jc.BRIEF.read_text(encoding="utf-8").split())
+    for rule in ("A written record is a row value", "A carried field is explicit state", "A fixed `OCCURS n` table"):
+        assert rule in brief
+    port = jc.TARGETS / "carddemo-readacct" / "port"
+    rules = (port / "account" / "AccountExtract.java").read_text(encoding="utf-8")
+    service = (port / "service" / "Cbact01cService.java").read_text(encoding="utf-8")
+    for row, write in (("snapshot", "writeSnapshot"), ("balances", "writeBalances")):
+        assert f"io.{write}(records.{row}(rows.{row}()))" in service
+    for row in ("statusRow", "balanceRow"):
+        assert f"records.{row}(rows.{row}())" in service
+    assert "private BigDecimal snapshotDebit;" in rules
+    assert "List<BalanceSlot> slots" in rules and "static final BalanceSlot EMPTY" in rules

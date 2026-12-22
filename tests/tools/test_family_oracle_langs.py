@@ -790,3 +790,124 @@ def test_generics_rule_leaves_operators_and_casts(lang, src):
 )
 def test_generics_rule_is_redos_immune(lang, payload):
     assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"]["generics"], payload, timeout_sec=3.0)
+
+
+# #11123: the `safety` oracle counts guarded regions, assertions, fallback forms and installed handlers (never a plain null or
+# type test, a raise, a string or a comment).
+_SAFETY_COUNTS = [
+    ("cpp", "void f() noexcept { try { assert(x); o.value_or(2); } catch (const E& e) {} }", "f", 5),
+    ("cpp", 'void f(F* p) { if (p == nullptr) { return; } /* try */ log("assert(x)"); }', "f", 0),
+    (
+        "csharp",
+        "class C { void F(S c) { var a = x ?? y; c?.D(); var e = c as G; Debug.Assert(a); tok.ThrowIfCancellationRequested(); } }",
+        "F",
+        5,
+    ),
+    (
+        "csharp",
+        "class C { void F(object x) { if (x == null) throw new ArgumentNullException(); Assert.Equal(1, x); } }",
+        "F",
+        0,
+    ),
+    (
+        "java",
+        "class C { void f(Object s) { try { assert s != null; Objects.requireNonNull(s); o.orElse(1); } catch (E e) {} } }",
+        "f",
+        5,
+    ),
+    ("java", "class C { void f(Object x) { try (R r = open()) {} finally {} if (x == null) throw new E(); } }", "f", 0),
+    ("typescript", "function f(x: unknown) { a?.b; c ?? d; assert(x); Array.isArray(x); p.catch(h); }", "f", 5),
+    (
+        "typescript",
+        "function f(x: unknown) { if (x === null || typeof x === 'string') { Object.freeze(x); assert.ok(x); } }",
+        "f",
+        0,
+    ),
+    ("kotlin", "fun f(a: Any?) { try { a?.toString() ?: require(true) } catch (e: E) {} finally {} }", "f", 6),
+    ("kotlin", 'fun f(a: Any?) { if (a == null) error("x"); assert(a != null) }', "f", 0),
+    (
+        "rust",
+        "fn f() { if let Some(a) = b {} let Some(x) = y else { return }; z.unwrap_or(0); assert!(a.map_or(0, g) > 0); }",
+        "f",
+        4,
+    ),
+    ("rust", "fn f() -> R { assert_eq!(a, b); let v = g()?; match q { Some(x) => x, _ => 2 } }", "f", 0),
+    ("go", "func f() { if err != nil {}; errors.Is(err, E); recover(); v, ok := x.(T) }", "f", 4),
+    ("go", "func f() { if p == nil {}; a, b := g(); errors.New(`x`) }", "f", 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "name", "want"), _SAFETY_COUNTS)
+def test_oracle_counts_safety_sites(lang, src, name, want):
+    assert _count(lang, src, name, "safety") == want
+
+
+_SAFETY_RULE_HITS = [
+    ("csharp", "Debug.Assert(x > 0);"),
+    ("csharp", "Contract.Requires(x != null);"),
+    ("csharp", "token.ThrowIfCancellationRequested();"),
+    ("kotlin", "val n = a?.length"),
+    ("kotlin", "try {"),
+    ("kotlin", "} catch (e: IOException) {"),
+    ("kotlin", "} finally {"),
+    ("rust", "let Some(x) = y else { return };"),
+    ("rust", "let Point { x, .. } = p.get()\n    else {\n        return;\n    };"),
+    ("rust", "std::panic::catch_unwind(f)"),
+    ("rust", "panic::set_hook(h);"),
+]
+_SAFETY_RULE_MISSES = [
+    ("csharp", "Assert.Equal(1, x);"),
+    ("kotlin", "val entry = retry(catchAll)"),
+    ("kotlin", "a.try_ = b"),
+    ("kotlin", "override fun onFailure(call: Call<T>, t: Throwable) {"),
+    ("rust", "let v = if a { b } else { c };"),
+    ("rust", "let v = a; if b { c } else { d }"),
+    ("rust", "// let else"),
+    ("rust", "assert!(a);"),
+]
+
+
+@pytest.mark.parametrize(("lang", "src"), _SAFETY_RULE_HITS)
+def test_safety_rule_reads_the_guard(lang, src):
+    assert LANGUAGE_DEFINITIONS[lang]["rules"]["safety"].search(src)
+
+
+@pytest.mark.parametrize(("lang", "src"), _SAFETY_RULE_MISSES)
+def test_safety_rule_leaves_non_guards(lang, src):
+    assert not LANGUAGE_DEFINITIONS[lang]["rules"]["safety"].search(src)
+
+
+# #10796: a null comparison is the guard, not the bypass; an assigned, passed or returned null still counts.
+@pytest.mark.parametrize(
+    ("src", "want"),
+    [
+        ("if (x == null) {}", 0),
+        ("if (x != null) {}", 0),
+        ("if (null == x) {}", 0),
+        ("if (x==null || null!=y) {}", 0),
+        ("return x == null;", 0),
+        ("x = null;", 1),
+        ("return null;", 1),
+        ("f(a, null);", 1),
+    ],
+)
+def test_java_bypasses_skip_null_comparisons(src, want):
+    assert len(LANGUAGE_DEFINITIONS["java"]["rules"]["safety_bypasses"].findall(src)) == want
+
+
+@pytest.mark.parametrize(
+    ("lang", "key", "payload"),
+    [
+        ("rust", "safety", "let " * 20000),
+        ("rust", "safety", "let a=" * 20000),
+        ("rust", "safety", "let a = " + "b " * 60000),
+        ("kotlin", "safety", "try" + " \n" * 40000),
+        ("kotlin", "safety", "catch " * 20000),
+        ("csharp", "safety", "ThrowIf" * 20000),
+        ("java", "safety_bypasses", "== null" * 20000),
+        ("java", "safety_bypasses", "null " * 20000),
+    ],
+)
+def test_safety_rules_are_redos_immune(lang, key, payload):
+    assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"][key], payload, timeout_sec=3.0)

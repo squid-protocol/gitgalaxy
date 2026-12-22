@@ -4471,10 +4471,10 @@
         "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 4,
         "Compute Cores": 3,
-        "Defensive Guards": 67,
-        "Encapsulated Accessors": 60,
-        "Generic / Templated Code": 45,
-        "Many-Argument Workhorses": 19,
+        "Defensive Guards": 77,
+        "Encapsulated Accessors": 56,
+        "Generic / Templated Code": 44,
+        "Many-Argument Workhorses": 14,
         "Parameter Forwarders": 4,
         "State Mutators": 9,
         "Type Conversions": 14
@@ -4484,8 +4484,8 @@
         "Branch-Dense Kernels": 4,
         "Callbacks & Closures": 1,
         "Compute Cores": 3,
-        "Defensive Guards": 8,
-        "Encapsulated Accessors": 16,
+        "Defensive Guards": 10,
+        "Encapsulated Accessors": 14,
         "Generic / Templated Code": 10,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 3,
@@ -4498,36 +4498,36 @@
         "Type Conversions": 1
       },
       "csharp/roslyn/LanguageParser.cs": {
-        "Branch-Dense Kernels": 31,
-        "Callbacks & Closures": 33,
-        "Compute Cores": 12,
-        "Defensive Guards": 64,
-        "Encapsulated Accessors": 129,
-        "Generic / Templated Code": 35,
-        "Many-Argument Workhorses": 145,
+        "Branch-Dense Kernels": 29,
+        "Callbacks & Closures": 35,
+        "Compute Cores": 11,
+        "Defensive Guards": 94,
+        "Encapsulated Accessors": 121,
+        "Generic / Templated Code": 28,
+        "Many-Argument Workhorses": 132,
         "Parameter Forwarders": 4,
         "State Mutators": 8,
-        "Type Conversions": 13
+        "Type Conversions": 12
       },
       "csharp/roslyn/License.txt": {},
       "csharp/roslyn/MethodCompiler.cs": {
         "Callbacks & Closures": 1,
-        "Compute Cores": 5,
-        "Defensive Guards": 8,
+        "Compute Cores": 3,
+        "Defensive Guards": 17,
         "Encapsulated Accessors": 9,
-        "Generic / Templated Code": 2,
-        "Many-Argument Workhorses": 16,
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 11,
         "Parameter Forwarders": 6,
         "State Mutators": 6,
-        "Type Conversions": 2
+        "Type Conversions": 1
       },
       "csharp/roslyn/Workspace.cs": {
         "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 24,
-        "Defensive Guards": 4,
-        "Encapsulated Accessors": 88,
+        "Defensive Guards": 27,
+        "Encapsulated Accessors": 66,
         "Generic / Templated Code": 10,
-        "Many-Argument Workhorses": 13,
+        "Many-Argument Workhorses": 12,
         "State Mutators": 6
       }
     },
@@ -4566,12 +4566,11 @@
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": {
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 5,
+        "Defensive Guards": 8,
         "Encapsulated Accessors": 19,
-        "Generic / Templated Code": 14,
-        "Many-Argument Workhorses": 5,
-        "State Mutators": 3,
-        "Type Conversions": 1
+        "Generic / Templated Code": 13,
+        "Many-Argument Workhorses": 4,
+        "State Mutators": 3
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": {
         "Branch-Dense Kernels": 1,
@@ -4582,21 +4581,20 @@
         "Type Conversions": 1
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": {
-        "Defensive Guards": 3,
-        "Generic / Templated Code": 7,
-        "Many-Argument Workhorses": 1
+        "Defensive Guards": 5,
+        "Generic / Templated Code": 6
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": {
-        "Generic / Templated Code": 3,
-        "Many-Argument Workhorses": 1,
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 2,
         "State Mutators": 1
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": {
         "Compute Cores": 3,
-        "Defensive Guards": 6,
+        "Defensive Guards": 7,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 12,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 1,
         "State Mutators": 3,
         "Type Conversions": 6
       }
@@ -6204,7 +6202,8 @@
       "groovy/gradle/DefaultPluginManager.java": {
         "Annotated / Decorated Methods": 10,
         "Defensive Guards": 1,
-        "Generic / Templated Code": 20,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 19,
         "Parameter Forwarders": 1
       },
       "groovy/gradle/DefaultProject.java": {
@@ -7533,7 +7532,8 @@
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": {},
       "java/jenkins_cli/SetBuildDescriptionCommand.java": {
-        "Annotated / Decorated Methods": 2
+        "Annotated / Decorated Methods": 1,
+        "Encapsulated Accessors": 1
       }
     },
     "java/selenium_grid_session_queue": {
@@ -7548,9 +7548,9 @@
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": {
         "Annotated / Decorated Methods": 9,
-        "Defensive Guards": 5,
-        "Encapsulated Accessors": 9,
-        "Generic / Templated Code": 22,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 11,
+        "Generic / Templated Code": 21,
         "State Mutators": 1,
         "Type Conversions": 1
       },
@@ -7569,8 +7569,8 @@
       },
       "java/springboot/LICENSE.txt": {},
       "java/springboot/OnClassCondition.java": {
-        "Annotated / Decorated Methods": 8,
-        "Defensive Guards": 3,
+        "Annotated / Decorated Methods": 9,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 2,
         "Type Conversions": 1
       },
@@ -7585,8 +7585,8 @@
         "Annotated / Decorated Methods": 21,
         "Callbacks & Closures": 7,
         "Compute Cores": 3,
-        "Defensive Guards": 25,
-        "Encapsulated Accessors": 19,
+        "Defensive Guards": 24,
+        "Encapsulated Accessors": 20,
         "Generic / Templated Code": 33,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 17,
@@ -8674,8 +8674,9 @@
         "Test Methods": 6
       },
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": {
+        "Defensive Guards": 1,
         "Parameter Forwarders": 2,
-        "Type Conversions": 2
+        "Type Conversions": 1
       },
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": {
         "Test Methods": 3
@@ -8685,9 +8686,10 @@
       },
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": {
         "Annotated / Decorated Methods": 5,
+        "Callbacks & Closures": 2,
         "Generic / Templated Code": 7,
         "Parameter Forwarders": 3,
-        "Test Methods": 17
+        "Test Methods": 15
       },
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": {
         "Callbacks & Closures": 1,
@@ -8711,7 +8713,8 @@
         "Test Methods": 1
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": {
-        "Generic / Templated Code": 3,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 2,
         "Parameter Forwarders": 1
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": {
@@ -13434,15 +13437,16 @@
       "rust/serde/serde_internals_attr.rs": {
         "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 6,
-        "Compute Cores": 8,
-        "Defensive Guards": 5,
-        "Generic / Templated Code": 31,
-        "Many-Argument Workhorses": 7,
+        "Compute Cores": 3,
+        "Defensive Guards": 12,
+        "Generic / Templated Code": 30,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 1,
         "State Mutators": 32
       },
       "rust/serde/test_annotations.rs": {
-        "Generic / Templated Code": 17,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 16,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 2,
         "State Mutators": 19,

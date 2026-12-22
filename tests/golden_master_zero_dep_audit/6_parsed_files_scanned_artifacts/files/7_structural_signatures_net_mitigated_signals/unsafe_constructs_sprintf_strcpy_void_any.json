@@ -1820,8 +1820,8 @@
       "groovy/godot_android_gradle/java_settings.gradle": 0
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 15,
-      "groovy/gradle/DefaultProject.java": 34,
+      "groovy/gradle/DefaultPluginManager.java": 6,
+      "groovy/gradle/DefaultProject.java": 21,
       "groovy/gradle/DefaultTask.java": 1
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2008,9 +2008,9 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 0
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 6,
-      "groovy/spock/SpecParser.java": 10,
-      "groovy/spock/SpecRewriter.java": 41,
+      "groovy/spock/DeepBlockRewriter.java": 4,
+      "groovy/spock/SpecParser.java": 4,
+      "groovy/spock/SpecRewriter.java": 28,
       "groovy/spock/SpockTransform.java": 2
     },
     "groovy/spock_core_groovy": {
@@ -2356,25 +2356,25 @@
       "java/SOURCES.md": 0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 33
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 32
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0,
-      "java/jenkins_cli/SetBuildDescriptionCommand.java": 1
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": 0
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 1
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 24,
-      "java/springboot/Binder.java": 53,
+      "java/springboot/AutoConfigurationImportSelector.java": 11,
+      "java/springboot/Binder.java": 35,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 15,
-      "java/springboot/ServletWebServerApplicationContext.java": 8,
-      "java/springboot/SpringApplication.java": 73,
-      "java/springboot/WebMvcAutoConfiguration.java": 29
+      "java/springboot/OnClassCondition.java": 5,
+      "java/springboot/ServletWebServerApplicationContext.java": 1,
+      "java/springboot/SpringApplication.java": 36,
+      "java/springboot/WebMvcAutoConfiguration.java": 9
     },
     "javascript": {
       "javascript/SOURCES.md": 0

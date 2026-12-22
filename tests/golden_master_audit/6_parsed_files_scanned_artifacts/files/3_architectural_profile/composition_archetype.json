@@ -2367,7 +2367,7 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "Annotated / Decorated Methods Files"
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": "Generic / Templated Code Files",
+      "java/springboot/AutoConfigurationImportSelector.java": "Large Core Modules",
       "java/springboot/Binder.java": "Generic / Templated Code Files",
       "java/springboot/JarLauncher.java": "Parameter Forwarders Files",
       "java/springboot/LICENSE.txt": "Data / Markup / Trivial",
@@ -2697,7 +2697,7 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": "Large Core Modules",
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": "Data / Markup / Trivial",
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": "Large Core Modules",
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Type Conversions Files",
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Large Core Modules",
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": "Test Methods Files",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": "Test Methods Files",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": "Test Methods Files",

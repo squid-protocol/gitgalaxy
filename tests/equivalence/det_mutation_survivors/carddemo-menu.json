@@ -204,6 +204,18 @@
    ]
   },
   {
+   "id": "5755b7522f",
+   "op": "ROR",
+   "line": 917,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "a19ac69a91",
    "op": "ROR",
    "line": 917,
@@ -225,6 +237,18 @@
    "reason": "the STRING INTO f4_WS_MESSAGE right after line 930 rewrites character(s) [0] of the literal (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "94922f7853",
+   "op": "NEG",
+   "line": 954,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   }
  ]

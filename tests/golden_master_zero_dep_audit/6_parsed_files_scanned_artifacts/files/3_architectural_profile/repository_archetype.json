@@ -1361,7 +1361,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": "Const/Pointer-Heavy Modules",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": "Spiky Guard/Const-Heavy Files",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": "Generic/Annotation-Heavy Files",
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": "Spiky Guard/Const-Heavy Files",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": "Annotation/Test-Heavy Files",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": "Spiky Guard/Const-Heavy Files",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": "Spiky Guard/Const-Heavy Files"
     },
@@ -2697,7 +2697,7 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": "Guard/Test-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": "Generic/Annotation-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": "Guard/Test-Heavy Files",
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Mixed Snippets",
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Annotation/Test-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": "Guard/Test-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": "Guard/Test-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": "Guard/Test-Heavy Files",

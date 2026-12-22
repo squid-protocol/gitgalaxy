@@ -36,6 +36,14 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
   exact command the det port emits (a LINK stays a LINK: the cases compare LINK events).
 - **Keep the contract.** Same public entry as the det port's service (`runTask`, `handleLink`, `runBatch`, ...).
   Source defects stay, made explicit and documented; a deviation needs an owner ruling, never a quiet fix.
+- **A written record is a row value.** MOVEs into one FD (output) record followed by its WRITE become: build one row
+  record, write it. The rules class returns the row; the codec at the boundary turns it into bytes.
+- **A carried field is explicit state.** A field that some path to the WRITE does not set keeps what it last held. Hold
+  it in a named field of the rules class, document it (blank before the first, if the run shows that), and never give
+  it a default.
+- **A fixed `OCCURS n` table is a `List` of exactly n slot records,** with an `EMPTY` constant for a slot as INITIALIZE
+  leaves it (numbers zero, text spaces; INITIALIZE skips FILLER). Use `EMPTY` only where the program INITIALIZEs on
+  that path; a slot it neither sets nor initializes is carried, as above.
 - **Never edit the case, the harness or the det runtime to make a proof pass.** A failure means your Java differs
   from the COBOL: read the differing scenario first; a first failure is usually a byte-exact quirk the det port got
   for free (binary truncation into a small field, a carried FD value).

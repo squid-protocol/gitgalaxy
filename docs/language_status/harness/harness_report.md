@@ -406,7 +406,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 
 ## JCL job streams
 
-- Job cases: 39 (proven 34, assumed 4, failed 0, not measured 1)
+- Job cases: 40 (proven 35, assumed 4, failed 0, not measured 1)
 
 | case | job | steps | status | inputs (gen/ship/fed) | restart |
 |---|---|---|---|---|---|
@@ -449,5 +449,6 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-xreffile | `XREFFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-nightly | `POSTTRAN` | 9 | assumed | 0/2/11 | - |
 | cbsa-job-bankdata | `BANKDATA` | 3 | proven | 0/0/1 | - |
+| genapp-job-genavsam | `GENAVSAM` | 1 | proven | 0/2/0 | - |
 
 Not listed: 0 non-burned programs (non-burned census programs are counted, never named (mainframe evidence policy)).

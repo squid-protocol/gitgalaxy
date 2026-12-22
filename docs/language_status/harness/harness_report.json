@@ -3503,9 +3503,9 @@
   }
  ],
  "jobs": {
-  "cases": 39,
+  "cases": 40,
   "status_counts": {
-   "proven": 34,
+   "proven": 35,
    "assumed": 4,
    "failed": 0,
    "not_measured": 1
@@ -4211,6 +4211,18 @@
      "generated": 0,
      "shipped": 0,
      "fed": 1
+    }
+   },
+   {
+    "case": "genapp-job-genavsam",
+    "corpus": "cics-genapp",
+    "job": "GENAVSAM",
+    "steps": 1,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 2,
+     "fed": 0
     }
    }
   ]

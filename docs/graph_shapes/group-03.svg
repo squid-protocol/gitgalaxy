@@ -517,11 +517,10 @@
 <rect x="944.9" y="259.4" width="9.2" height="22.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+nullsafe: 8 uses in 1 repos (receiver-qualified-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 6 rarer shapes, 0.0% of uses (6 untested).</text>
-<text class="head" x="20" y="332">Imports: 18 shapes, 216,220 uses. Supported 97.6%, partly 0.0%, known gap 1.1%, untested 1.3%</text>
-<rect x="64.0" y="340.0" width="868.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 211,042 of 216,220 uses (97.6%), 9 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">97.6%</text>
-<rect x="934.6" y="340.0" width="7.8" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 2,381 of 216,220 uses (1.1%), 1 shapes</title></rect>
-<rect x="944.5" y="340.0" width="9.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,797 of 216,220 uses (1.3%), 8 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 18 shapes, 216,220 uses. Supported 100%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
+<rect x="64.0" y="340.0" width="889.7" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 216,143 of 216,220 uses (100%), 15 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">100%</text>
+<rect x="955.7" y="340.0" width="0.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 77 of 216,220 uses (0.0%), 3 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="443.0" y2="443.0"/>
@@ -539,14 +538,14 @@
 <rect x="64.0" y="378.6" width="42.6" height="79.4" rx="2" fill="#4f9be8"><title>import:use: 195,805 uses in 14 repos (scoped-name); Supported; IMP-PHP-001</title></rect>
 <rect x="108.6" y="397.7" width="42.6" height="60.3" rx="2" fill="#4f9be8"><title>import:use+alias: 10,412 uses in 13 repos (scoped-name); Supported; IMP-PHP-002</title></rect>
 <rect x="153.2" y="404.1" width="42.6" height="53.9" rx="2" fill="#4f9be8"><title>import:trait: 3,944 uses in 12 repos (bare-name); Supported; IMP-PHP-011</title></rect>
-<rect x="197.8" y="407.3" width="42.6" height="50.7" rx="2" fill="#e5534b"><title>import:require-once+concat: 2,381 uses in 12 repos (path-with-dirs); Known gap; IMP-PHP-006</title></rect>
-<rect x="242.4" y="408.4" width="42.6" height="49.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+concat: 2,024 uses in 14 repos (path-with-dirs); Untested</title></rect>
+<rect x="197.8" y="407.3" width="42.6" height="50.7" rx="2" fill="#4f9be8"><title>import:require-once+concat: 2,381 uses in 12 repos (path-with-dirs); Supported; IMP-PHP-006, IMP-PHP-023</title></rect>
+<rect x="242.4" y="408.4" width="42.6" height="49.6" rx="2" fill="#4f9be8"><title>import:require+concat: 2,024 uses in 14 repos (path-with-dirs); Supported; IMP-PHP-019</title></rect>
 <rect x="287.0" y="417.8" width="42.6" height="40.2" rx="2" fill="#4f9be8"><title>import:use+function: 478 uses in 7 repos (scoped-name); Supported; IMP-PHP-004, IMP-PHP-017</title></rect>
 <rect x="331.6" y="419.9" width="42.6" height="38.1" rx="2" fill="#4f9be8"><title>import:require-once+dynamic: 345 uses in 11 repos (bare-name); Supported; IMP-PHP-010</title></rect>
-<rect x="376.2" y="420.9" width="42.6" height="37.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include+concat: 298 uses in 10 repos (path-with-dirs); Untested</title></rect>
-<rect x="420.8" y="424.1" width="42.6" height="33.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+dynamic: 183 uses in 12 repos (bare-name); Untested</title></rect>
-<rect x="465.4" y="424.4" width="42.6" height="33.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include+dynamic: 174 uses in 11 repos (bare-name); Untested</title></rect>
-<rect x="510.0" y="433.8" width="42.6" height="24.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include-once+concat: 41 uses in 8 repos (path-with-dirs); Untested</title></rect>
+<rect x="376.2" y="420.9" width="42.6" height="37.1" rx="2" fill="#4f9be8"><title>import:include+concat: 298 uses in 10 repos (path-with-dirs); Supported; IMP-PHP-020</title></rect>
+<rect x="420.8" y="424.1" width="42.6" height="33.9" rx="2" fill="#4f9be8"><title>import:require+dynamic: 183 uses in 12 repos (bare-name); Supported; IMP-PHP-022</title></rect>
+<rect x="465.4" y="424.4" width="42.6" height="33.6" rx="2" fill="#4f9be8"><title>import:include+dynamic: 174 uses in 11 repos (bare-name); Supported; IMP-PHP-024</title></rect>
+<rect x="510.0" y="433.8" width="42.6" height="24.2" rx="2" fill="#4f9be8"><title>import:include-once+concat: 41 uses in 8 repos (path-with-dirs); Supported; IMP-PHP-021</title></rect>
 <rect x="554.6" y="435.4" width="42.6" height="22.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include-once+dynamic: 32 uses in 4 repos (bare-name); Untested</title></rect>
 <rect x="599.2" y="436.8" width="42.6" height="21.2" rx="2" fill="#4f9be8"><title>import:include-once: 26 uses in 3 repos (dotted-module); Supported; IMP-PHP-009</title></rect>
 <rect x="643.8" y="436.8" width="42.6" height="21.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+alias+function: 26 uses in 1 repos (scoped-name); Untested</title></rect>

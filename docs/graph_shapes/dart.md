@@ -15,7 +15,7 @@
 
 - imports: #10718: IMP-DART-013 (`import:part`) (7.9% of its imports, score 0.110)
 - imports: #10715: IMP-DART-009 (`import:import+package`) (5.9% of its imports, score 0.082)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+as+package`, `import:import+as+sdk`, `import:import+combinator+package` and 2 more) (27.7% of its imports, score 0.036)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+as+package`, `import:import+as+sdk`, `import:import+combinator+package` and 2 more) (27.7% of its imports, score 0.035)
 - calls: #10707: CALL-DART-006 (`call:super+in-function`) (1.3% of its calls, score 0.017)
 - calls: #10713: CALL-DART-003 (`call:selector+in-function`) (1.3% of its calls, score 0.017)
 

@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - imports: #10718: IMP-RS-013 (`import:extern-crate`) (4.3% of its imports, score 0.107)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+list`, `import:use+wildcard`, `import:use+super+wildcard` and 2 more) (28.5% of its imports, score 0.049)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+list`, `import:use+wildcard`, `import:use+super+wildcard` and 2 more) (28.5% of its imports, score 0.048)
 - calls: #10708: CALL-RS-015 (`call:name+in-const`) (1.7% of its calls, score 0.044)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) (15.6% of its calls, score 0.020)
 

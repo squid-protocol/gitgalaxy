@@ -637,9 +637,10 @@ class Cics(
             self._receiving = False
 
     def read_field(self, text: str) -> str:
-        """An operand the command only reads (FROM): a typed group's bytes need no unpack after it."""
+        """An operand the command only reads (FROM, a READ's RIDFLD): nothing to unpack after it. #10822: a typed `X`
+        item (or a plain alias of one) stays typed, its bytes packed as the operand; any other is `field`'s."""
         with self.g.reading():
-            return self.field(text)
+            return self.g.receiver(self.ref(text), {})
 
     def linkage_record(self, text: str) -> bool:
         """Whether the operand is a LINKAGE 01 record (a SET ADDRESS OF can window it onto a larger block)."""

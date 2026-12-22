@@ -266,3 +266,94 @@ def test_one_item_written_twice_is_packed_once(tmp_path: Path) -> None:
         assert len(re.findall(rf"(?<!\w)pack_{item}\(\)", body)) == 1, item
         assert re.search(rf"\bField (held\d+) = pack_{item}\(\);[\s\S]*?\b\1\b[\s\S]*?unpack_{item}\(\);", body), item
     assert "packed_wsAlt()" not in body
+
+
+# Operands other than INTO: a browse's RIDFLD (written back), the RIDFLD / FROM a command only reads, a LINK's
+# COMMAREA, a container browse's name.
+KEYS = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-REC                 PIC X(10) VALUE SPACES.
+       01 WS-NEXT                PIC X(4) VALUE "K001".
+       01 WS-PREV                PIC X(4) VALUE "K009".
+       01 WS-KEY                 PIC X(4) VALUE "K001".
+       01 WS-DEL                 PIC X(4) VALUE "K002".
+       01 WS-BR                  PIC X(4) VALUE "K003".
+       01 WS-WR                  PIC X(4) VALUE "K004".
+       01 WS-PART                PIC X(8) VALUE SPACES.
+       01 WS-OUT                 PIC X(10) VALUE "HELLO".
+       01 WS-AREA                PIC X(10) VALUE SPACES.
+       01 WS-NAME                PIC X(16) VALUE SPACES.
+       01 WS-NUMKEY              PIC 9(4) VALUE 1.
+       01 WS-KEYS.
+          05 WS-SLOT             PIC X(4) OCCURS 2.
+       01 WS-IX                  PIC 9 VALUE 1.
+       01 WS-TOKEN               PIC S9(8) COMP VALUE 0.
+       01 WS-RESP                PIC S9(8) COMP VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS STARTBR FILE("FILE1") RIDFLD(WS-BR)
+               RESP(WS-RESP) END-EXEC
+           EXEC CICS READNEXT FILE("FILE1") INTO(WS-REC)
+               RIDFLD(WS-NEXT) RESP(WS-RESP) END-EXEC
+           EXEC CICS READPREV FILE("FILE1") INTO(WS-REC)
+               RIDFLD(WS-PREV) RESP(WS-RESP) END-EXEC
+           EXEC CICS READ FILE("FILE1") INTO(WS-REC)
+               RIDFLD(WS-KEY) RESP(WS-RESP) END-EXEC
+           EXEC CICS READ FILE("FILE1") INTO(WS-REC)
+               RIDFLD(WS-PART(1:4)) RESP(WS-RESP) END-EXEC
+           EXEC CICS READ FILE("FILE1") INTO(WS-REC)
+               RIDFLD(WS-SLOT(WS-IX)) RESP(WS-RESP) END-EXEC
+           EXEC CICS READ FILE("FILE1") INTO(WS-REC)
+               RIDFLD(WS-NUMKEY) RESP(WS-RESP) END-EXEC
+           EXEC CICS WRITE FILE("FILE1") FROM(WS-OUT)
+               RIDFLD(WS-WR) RESP(WS-RESP) END-EXEC
+           EXEC CICS DELETE FILE("FILE1") RIDFLD(WS-DEL)
+               RESP(WS-RESP) END-EXEC
+           EXEC CICS LINK PROGRAM("SUB1") COMMAREA(WS-AREA)
+               LENGTH(10) RESP(WS-RESP) END-EXEC
+           EXEC CICS STARTBROWSE CONTAINER CHANNEL("CH")
+               BROWSETOKEN(WS-TOKEN) END-EXEC
+           EXEC CICS GETNEXT CONTAINER(WS-NAME) BROWSETOKEN(WS-TOKEN)
+               RESP(WS-RESP) END-EXEC
+           DISPLAY WS-REC WS-NEXT WS-PREV WS-KEY WS-DEL WS-BR WS-WR
+           DISPLAY WS-PART WS-OUT WS-AREA WS-NAME WS-NUMKEY WS-KEYS
+           EXEC CICS RETURN END-EXEC.
+"""
+WRITTEN = ("wsNext", "wsPrev", "wsArea", "wsName")
+READ_ONLY = ("wsKey", "wsDel", "wsBr", "wsWr", "wsPart", "wsOut")
+
+
+def test_record_keys_commareas_and_container_names_stay_typed(tmp_path: Path) -> None:
+    res = _translate(tmp_path, KEYS)
+    reasons = set(res.stats["lift_reasons"])
+    assert {"WS-NEXT", "WS-PREV", "WS-KEY", "WS-DEL", "WS-BR", "WS-WR", "WS-PART", "WS-OUT"} <= reasons
+    assert {"WS-AREA", "WS-NAME", "WS-REC"} <= reasons
+    for item in WRITTEN + READ_ONLY:
+        assert f"pack_{item}()" in res.java, item
+
+
+def test_only_an_operand_the_command_writes_is_read_back(tmp_path: Path) -> None:
+    java = _translate(tmp_path, KEYS).java
+    for item in WRITTEN:
+        assert f"unpack_{item}();" in java, item
+        assert _packed_first(java, item), item
+    for item in ("wsNext", "wsPrev", "wsName"):
+        assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", java), item
+    for item in READ_ONLY:
+        assert f"unpack_{item}();" not in java, item
+
+
+def test_a_commarea_is_packed_once_and_read_back_before_an_abend_exit(tmp_path: Path) -> None:
+    java = _translate(tmp_path, KEYS).java
+    body = java.split("class CicsAdapter", 1)[1].split("private final CicsPorts", 1)[0]
+    assert len(re.findall(r"(?<!\w)pack_wsArea\(\)", body)) == 1
+    # read back inside the command, so before the caller's test of the abend exit
+    assert re.search(r"unpack_wsArea\(\);\n\s+return lr\d+;", body)
+
+
+def test_a_numeric_or_subscripted_key_stays_bytes(tmp_path: Path) -> None:
+    java = _translate(tmp_path, KEYS).java
+    assert "pack_wsNumkey()" not in java
+    assert "pack_wsSlot()" not in java

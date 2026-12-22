@@ -550,13 +550,13 @@
       "c/doom/r_bsp.c": "Many-Argument Workhorses Files",
       "c/doom/r_defs.h": "Declarative / Non-Code",
       "c/doom/w_wad.c": "Large Core Modules",
-      "c/doom/z_zone.c": "Large Core Modules"
+      "c/doom/z_zone.c": "Type Conversions Files"
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": "State Mutators Files"
     },
     "c/micropython": {
-      "c/micropython/compile.c": "Encapsulated Accessors Files",
+      "c/micropython/compile.c": "Large Core Modules",
       "c/micropython/compile.h": "Declarative / Non-Code",
       "c/micropython/emitnative.c": "Encapsulated Accessors Files",
       "c/micropython/gc.c": "Large Core Modules",
@@ -1219,7 +1219,7 @@
       "cpp/godot/LICENSE.txt": "Data / Markup / Trivial",
       "cpp/godot/editor_node.cpp": "Large Core Modules",
       "cpp/godot/editor_node.h": "Interface Declarations Files",
-      "cpp/godot/gdscript_vm.cpp": "Many-Argument Workhorses Files",
+      "cpp/godot/gdscript_vm.cpp": "Large Core Modules",
       "cpp/godot/main.cpp": "Large Core Modules",
       "cpp/godot/main.h": "Declarative / Non-Code",
       "cpp/godot/node.cpp": "Large Core Modules",

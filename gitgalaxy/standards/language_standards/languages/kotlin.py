@@ -86,6 +86,8 @@ DEFINITION: dict[str, Any] = {
             "class_start": "outside_literals",
             "func_start": "outside_literals",
             "args": "outside_literals",  # #9784: a signature inside a raw string declares nothing
+            # #11123 / #9425: a cast in a string is prose; the `as` of an `import .. as ..` line is an alias
+            "explicit_casts": "outside_literals+kotlin_import_alias",
             # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
             "test": "outside_literals+kotlin_test_declared",
         },
@@ -472,13 +474,13 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(r"\b(println|print)\b\s*\("),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            # #9425: `import a.b.Bar as Baz` is an import alias, not a cast: the `as` alternative
-            # starts at a line start that is not an import (re has no variable-width lookbehind).
-            r"(?m:^(?![ \t]*import\b)[^\n]*?\bas\??\s+["
+            # #11123: the match starts at `as`, so a cast written inside a string is dropped by the literal filter (a line-start
+            # match began in code). #9425: the `as` of `import a.b.Bar as Baz` is an alias; `_scope_filters` drops it.
+            r"\bas\??\s+["
             + CAPITAL
             + r"]["
             + ID_CONTINUE
-            + r"]*)|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
+            + r"]*|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9330: `return` is an error return at most, not an abort (#8868); a bare `error(` /

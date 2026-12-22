@@ -6794,6 +6794,8 @@ def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match
     return [m for m in matches if id(m) not in drop]
 
 
+_KOTLIN_IMPORT_LINE = re.compile(r"(?m)^[ \t]*import\b")
+
 # #11121: a Kotlin declaration `fun [<T>] [Receiver.]name(`; Kotlin has no `;`, so only the `fun` keyword proves a declaration
 _KOTLIN_FUN_DECL = re.compile(r"\bfun\s+(?:<[^>\n]{0,100}>\s*)?(?:[\w.<>?, ]{0,100}\.)?([A-Za-z_]\w{0,100})\s*\(")
 
@@ -15240,6 +15242,9 @@ class StructuralExtractor:
             return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
         if filter_name == "java_test_declared":
             return _java_test_matches(code, matches)
+        if filter_name == "kotlin_import_alias":
+            # #9425 / #11123: `import a.b.Bar as Baz` renames an import; it converts nothing
+            return [m for m in matches if not _KOTLIN_IMPORT_LINE.match(code, code.rfind("\n", 0, m.start()) + 1)]
         if filter_name == "kotlin_test_declared":
             return _kotlin_test_matches(code, matches)
         if filter_name == "shell_test_framework":

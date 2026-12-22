@@ -6794,7 +6794,7 @@ def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match
     return [m for m in matches if id(m) not in drop]
 
 
-_KOTLIN_IMPORT_LINE = re.compile(r"[ \t]*import\b")
+_KOTLIN_IMPORT_LINE = re.compile(r"(?m)^[ \t]*import\b")
 
 # #11121: a Kotlin declaration `fun [<T>] [Receiver.]name(`; Kotlin has no `;`, so only the `fun` keyword proves a declaration
 _KOTLIN_FUN_DECL = re.compile(r"\bfun\s+(?:<[^>\n]{0,100}>\s*)?(?:[\w.<>?, ]{0,100}\.)?([A-Za-z_]\w{0,100})\s*\(")

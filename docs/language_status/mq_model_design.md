@@ -177,7 +177,12 @@ does not give them.
 opens with `MQOO_CO_OP` and marks for the cooperating set. Both twins model the five MQGMO mark options and `MQOO_CO_OP`; each case
 runs equivalent at L4 (MQSAMRK 4/4 paragraphs, 10/10 branches, 6 runs; MQSACOP 3/3, 8/8, 5 runs).
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 19 have a case. The other 19
+**Group members and segments (#11412, register W16).** MQSAP1G puts two group members with MQPUT1 and MQSASEG puts an order as two
+segments, then one message that allows segmentation; each sets `MsgFlags` in a version-2 MQMD, without logical order. Their cases
+(7 and 6 runs) are equivalent with every live paragraph run (3/3) and every net branch taken (10/10). The warnings 2049, 2241 and
+2242 are planned for MQPUT1 only.
+
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 21 have a case. The other 17
 are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
 is then the model's, at run time, read from the program's option literals and not measured by a run.
 `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the first four rows.
@@ -193,7 +198,6 @@ MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not
 | MQSASTA | MQSTAT: asynchronous put status | a model |
 | MQSAAVL, MQSAGCM, MQSAGLO, MQSAGST, MQSAFLR | translate whole; their MQGMO options ask for message groups or segments (`LOGICAL_ORDER`, `COMPLETE_MSG`, `ALL_MSGS_AVAILABLE`, `ALL_SEGMENTS_AVAILABLE`), none of them modelled | a group and segment model |
 | MQSAGRP, MQSASGB | translate whole; MQPMO `LOGICAL_ORDER`, not modelled | the same model |
-| MQSAP1G, MQSASEG | translate whole; they put group members and segments by `MsgFlags`, modelled by both twins (W16) | their cases |
 | MQSAMDL | translates whole; it opens a model queue (a case cannot state one) and closes it with close options other than `MQCO_NONE` | a dynamic-queue model |
 
 `test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these

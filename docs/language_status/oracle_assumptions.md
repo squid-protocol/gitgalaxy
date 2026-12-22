@@ -2127,6 +2127,14 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
 - **Assumed** (the part IBM does not tabulate): that GnuCOBOL's Berkeley DB file raises each code in the same *situation*
   as VSAM does, and the ORDER of the checks when two apply (e.g. a duplicate key on a record that also sits out of
   sequence, 21 vs 22). A case that reaches such a pair is out of scope until z/OS calibrates it (#4702 part 2).
+- **A successful status other than 00, injected (#11193, CBSTM03A).** IBM: status key 1 of 0 is successful completion
+  (Enterprise COBOL for z/OS Language Reference, "Common processing facilities", file status key), so the operation happened:
+  the file is open after such an OPEN and the record is read after such a READ. `faults/ggfault.c` and both Java plans
+  (`CobolFiles`, `DetFiles.Sequential`) therefore perform an OPEN or READ planned with a 0x status other than 00 and report
+  that status; an operation that fails by itself keeps its own status. An injected OPEN 00 still skips the OPEN (AIXAFLK).
+  - **ASSUMED:** 04 on OPEN (case `carddemo-cbstm03a`, four `*-open-status-04` runs). IBM documents 04 for READ (record length),
+    not for OPEN; the runs only hold the program's `'00' OR '04'` test to both runtimes. The `trnxfile-first-read-status-04`
+    run is planned too: no oracle produces that 04 itself.
 - **Not modelled.** VSAM's OPEN-time checks: 39 (attributes conflict), 04 (record length) and 97 (verified open).
   IBM defines 39 (the fixed file attributes against the program's) and 04 (a READ whose length is outside the FD's
   minimum or maximum; 00 under VLR(COMPAT)) in Table 34; 97 is VSAM's own, not in that table.

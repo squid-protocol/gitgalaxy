@@ -1713,10 +1713,11 @@
       "Directory Group Magnitude": 6539.54,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "8.3%",
+        "Const/Guard-Heavy Files": "8.3%",
         "Const/Pointer-Heavy Files": "41.7%",
         "Mixed Snippets": "8.3%",
         "Pointer/Const-Heavy Modules": "25.0%",
-        "Unreferenced-Heavy Files": "16.7%"
+        "Unreferenced-Heavy Files": "8.3%"
       },
       "File Count": 12,
       "Files": [

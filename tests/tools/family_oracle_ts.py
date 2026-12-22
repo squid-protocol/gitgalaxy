@@ -450,6 +450,152 @@ def _generic_site(node) -> str | None:
     return node.type
 
 
+# #11123: the `safety` contract (docs/safety_rule_contract.md): a site that handles or forestalls a runtime failure at the
+# value level. Read from the contract and its recorded rulings, not from the language rules. A plain test (`x == null`,
+# `typeof`) is no site; Go's error check is. Java leaves out `finally` and try-with-resources (cleanup's, #9783), and raising
+# is not handling (C2). Rust `assert!` and Kotlin `assert(` are the `test` signal's (C3, one owner). The C++ guard types and the C# `required` / `nameof` stay: #2870 closed leaving them in place.
+_SAFETY_FAMILY = (
+    "def_safety",
+    "safety",
+    (
+        "a guarded region's opener or handler, a runtime assertion or validation call, a fallback or handled-absence form, or an "
+        "installed failure handler (not a plain null or type comparison, not a raise)"
+    ),
+    "safety",
+)
+_SAFETY_LANGS = ("cpp", "go", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
+_GUARD_REGIONS = {
+    "cpp": ("try_statement", "catch_clause"),
+    "csharp": ("try_statement", "catch_clause", "finally_clause"),
+    "java": ("try_statement", "catch_clause"),
+    "kotlin": ("try_expression", "catch_block", "finally_block"),
+    "typescript": ("try_statement", "catch_clause", "finally_clause"),
+}
+_CPP_GUARD_TYPES = re.compile(
+    r"^(?:::)?std::(?:unique_ptr|shared_ptr|weak_ptr|optional|expected|span|variant|lock_guard|atomic)\b"
+)
+_CPP_SAFETY_CALL = re.compile(r"(?:^|\.|->)(?:assert|static_assert|value_or)$")
+_JAVA_SAFETY_CALL = re.compile(
+    r"^(?:(?:java\.util\.)?Objects\.(?:requireNonNull\w*|check(?:Index|FromToIndex|FromIndexSize))|requireNonNull(?:Else(?:Get)?)?"
+    r"|(?:[\w.]+\.)?(?:Preconditions\.check\w+|Validate\.\w+)"
+    r"|(?:[\w.]+\.)?Assert\.(?:notNull|isTrue|isNull|hasText|hasLength|notEmpty|state|noNullElements))$"
+)
+_JAVA_SAFETY_METHODS = frozenset(
+    {"orElse", "orElseGet", "getOrDefault", "setDefaultUncaughtExceptionHandler", "setUncaughtExceptionHandler"}
+)
+_JAVA_VALIDATION = frozenset({"Valid", "Validated", "NotNull", "NonNull", "NotBlank"})
+_CSHARP_SAFETY_CALL = re.compile(
+    r"^(?:nameof|(?:[\w.]+\.)?(?:ThrowIf\w*|(?:Debug|Trace|Contract)\.(?:Assert|Requires|Ensures)(?:<[\w.]+>)?))$"
+)
+_CSHARP_VALIDATION = frozenset({"Required", "NotNull", "Authorize"})
+_TS_SAFETY_CALL = re.compile(
+    r"^(?:assert|console\.assert|z\.(?:string|object|parse)|v\.(?:string|parse)|Array\.isArray|Object\.hasOwn|Number\.is\w+)$"
+    r"|(?:\.|\?\.)catch$"
+)
+_KOTLIN_SAFETY_CALL = frozenset(
+    {"require", "requireNotNull", "check", "checkNotNull", "runCatching", "onSuccess", "onFailure"}
+)
+_RUST_FALLBACKS = ("unwrap_or", "unwrap_or_else", "unwrap_or_default", "ok_or", "ok_or_else", "map_or", "map_or_else")
+_RUST_FALLBACK_IN_MACRO = re.compile(r"\.\s*(" + "|".join(_RUST_FALLBACKS) + r")\b")
+_GO_ERROR_NAME = re.compile(r"(?:^|\.)\w*(?:err|Err|error|Error)\d*$")
+
+
+def _safety_sites(lang: str, node) -> list[str]:
+    """The tokens of the `safety` sites `node` itself is (a Rust macro's opaque arguments can hold several)."""
+    t = node.type
+    if t in _GUARD_REGIONS.get(lang, ()):
+        return [t]
+    if lang == "cpp":
+        if t in ("static_assert_declaration", "noexcept", "virtual_specifier"):
+            return [t]
+        if t == "qualified_identifier" and node.parent.type != t and _CPP_GUARD_TYPES.match(_text(node)):
+            return ["guard-type"]
+        if t == "call_expression" and _CPP_SAFETY_CALL.search(_callee(node).split("<")[0]):
+            return [_callee(node).split("<")[0]]
+    elif lang == "java":
+        if t in ("assert_statement", "instanceof_expression"):
+            return [t]
+        if t == "method_invocation":
+            full = _callee(node)
+            method = _text(node.child_by_field_name("name"))
+            if _JAVA_SAFETY_CALL.match(full) or (method in _JAVA_SAFETY_METHODS and "." in full):
+                return [method]
+        if t in ("marker_annotation", "annotation"):
+            name = _text(node.child_by_field_name("name")).rsplit(".", 1)[-1]
+            return [f"@{name}"] if name in _JAVA_VALIDATION else []
+    elif lang == "csharp":
+        if t in ("conditional_access_expression", "is_expression", "is_pattern_expression", "as_expression"):
+            return [t]
+        if t in ("checked_expression", "checked_statement"):
+            return [t] if node.children[0].type == "checked" else []
+        if t in ("binary_expression", "assignment_expression"):
+            op = next((c.type for c in node.children if c.type in ("??", "??=")), None)
+            if op:
+                return [op]
+            left = node.child_by_field_name("left")
+            if any(c.type == "+=" or _text(c) == "+=" for c in node.children) and re.search(
+                r"(?:UnhandledException|UnobservedTaskException)$", _text(left)
+            ):
+                return ["failure-handler"]
+        if t == "invocation_expression" and _CSHARP_SAFETY_CALL.match(_callee(node)):
+            return [_callee(node)]
+        if t == "attribute":
+            name = _text(node.child_by_field_name("name")).rsplit(".", 1)[-1]
+            return [f"[{name}]"] if name in _CSHARP_VALIDATION else []
+        if t == "modifier" and _text(node) == "required":
+            return ["required"]
+    elif lang == "typescript":
+        if t in ("optional_chain", "type_predicate", "asserts"):
+            # `asserts x is T` is one predicate
+            return [] if t == "type_predicate" and node.parent.type == "asserts" else [t]
+        if t in ("binary_expression", "augmented_assignment_expression"):
+            op = _text(node.child_by_field_name("operator"))
+            return [op] if op in ("??", "??=") else []
+        if t == "call_expression" and _TS_SAFETY_CALL.search(_callee(node).split("<")[0]):
+            return [_callee(node).split("<")[0]]
+    elif lang == "kotlin":
+        if t == "elvis_expression":
+            return ["?:"]
+        if t == "navigation_suffix" and _text(node).startswith("?."):
+            return ["?."]
+        if t == "as_expression" and any(_text(c) == "as?" for c in node.children):
+            return ["as?"]
+        if t in ("check_expression", "type_test") and any(_text(c) in ("is", "!is") for c in node.children):
+            return ["is"]
+        if t == "call_expression" and node.children:
+            name = "".join(_text(node.children[0]).split()).rsplit(".", 1)[-1]
+            return [name] if name in _KOTLIN_SAFETY_CALL else []
+    elif lang == "rust":
+        if t == "let_condition":
+            return ["if-let"]
+        if t == "let_declaration" and node.child_by_field_name("alternative") is not None:
+            return ["let-else"]
+        if t == "match_arm":
+            pattern = node.child_by_field_name("pattern")
+            return ["None=>"] if pattern is not None and _text(pattern).split(" if ")[0].strip() == "None" else []
+        if t == "call_expression":
+            name = _callee(node).split("::<")[0].replace("::", ".").rsplit(".", 1)[-1]
+            return [name] if name in _RUST_FALLBACKS or name in ("catch_unwind", "set_hook") else []
+        if t == "macro_invocation":
+            body = next((c for c in node.children if c.type == "token_tree"), None)
+            return _RUST_FALLBACK_IN_MACRO.findall(_text(body)) if body is not None else []
+    elif lang == "go":
+        if t == "binary_expression" and _text(node.child_by_field_name("operator")) in ("==", "!="):
+            sides = [node.child_by_field_name("left"), node.child_by_field_name("right")]
+            if any(x.type == "nil" for x in sides) and any(_GO_ERROR_NAME.search(_text(x)) for x in sides):
+                return ["err-check"]
+        if t == "call_expression" and _callee(node) in ("errors.Is", "errors.As", "errors.Join", "recover"):
+            return [_callee(node)]
+        if t in ("short_var_declaration", "assignment_statement"):
+            left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+            if left is None or right is None or left.named_child_count != 2 or right.named_child_count != 1:
+                return []
+            value = right.named_children[0]
+            receive = value.type == "unary_expression" and _text(value.child_by_field_name("operator")) == "<-"
+            return ["comma-ok"] if receive or value.type in ("type_assertion_expression", "index_expression") else []
+    return []
+
+
 def _cast_site(lang: str, node) -> str | None:
     """The token of the explicit conversion `node` is, else None."""
     t = node.type
@@ -1595,6 +1741,7 @@ class TreeSitterOracle:
         rows += (_RUST_TEST_FAMILY,) if spec.ts_name == "rust" else ()
         rows += (_CAST_FAMILY,) if spec.ts_name in _CAST_LANGS else ()
         rows += (_GENERIC_FAMILY,) if spec.ts_name in _GENERIC_LANGS else ()
+        rows += (_SAFETY_FAMILY,) if spec.ts_name in _SAFETY_LANGS else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
         self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
@@ -1698,6 +1845,9 @@ class TreeSitterOracle:
                 cast = _cast_site(spec.ts_name, node)
                 if cast:
                     add("cast", cast)
+            if spec.ts_name in _SAFETY_LANGS:
+                for token in _safety_sites(spec.ts_name, node):
+                    add("safety", token)
             if spec.ts_name in _GENERIC_LANGS:
                 listed = _generic_site(node)
                 if listed:

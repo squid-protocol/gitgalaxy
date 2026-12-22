@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "8bacadcfb",
+  "commit": "84b8ad6a9",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -128,7 +128,40 @@
       ],
       "passing_cases": [
         "cbsa-job-bankdata"
-      ]
+      ],
+      "unprovable_jobs": {
+        "BTCHSQL": {
+          "program": "DSNTEP2",
+          "kind": "no_oracle",
+          "issue": "#11322"
+        }
+      }
+    },
+    "cics-genapp": {
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "passing_cases": [
+        "genapp-job-genavsam"
+      ],
+      "unprovable_jobs": {
+        "GENADB2": {
+          "program": "DSNTIAD",
+          "kind": "no_oracle",
+          "issue": "#11322"
+        }
+      }
+    },
+    "example-health-apis": {
+      "proven_jobs": [],
+      "passing_cases": [],
+      "unprovable_jobs": {
+        "HCZMDB2": {
+          "program": "DSNTIAD",
+          "kind": "no_oracle",
+          "issue": "#11322"
+        }
+      }
     }
   },
   "cases": [
@@ -823,6 +856,23 @@
       "passed": true,
       "proven_jobs": [
         "BANKDATA"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "genapp-job-genavsam",
+      "corpus": "cics-genapp",
+      "declared_jobs": [
+        "GENAVSAM"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "GENAVSAM"
       ],
       "failed_jobs": [],
       "not_reached": [],

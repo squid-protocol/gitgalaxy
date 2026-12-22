@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-22T09:12:45Z, harness `e0e206b6753f1415e36221ad8d4f545460e542ae` |
-| inputs digest | `e7f4c1bafd82c7b79b6f8a5397cd9884ce06490b1f78d61d5c0a1f0136461346` |
+| proof | proven at 2026-12-22T17:36:43Z, harness `9a79fcbd1661cc004eb774aadc6ef515c01e616c` |
+| inputs digest | `8098532748b1fcb06690645b124ee13277f84022ce15f7e59b98c50b09aa2019` |
 | port | 1 files `24b6d4456a62d826` |
 | case | 2 files `008f3455b236c9ab` |
 | corpus | cics-banking-sample-application-cbsa @ `417334533178ab6e753cc64b0e0e5cf0b4952704` `7a4c86e6d6688f15` |
@@ -18,10 +18,10 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | runtime options | `150386a124b56e8e` (cics 5, db2 8, le 3): cics.program_definition.CONCURRENCY=THREADSAFE, cics.program_definition.EXECKEY=USER, cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS('SP,EDF') via the program's CBL card, db2.bind.ACTION=REPLACE, db2.bind.ISOLATION=UR, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (CICS + SQL on the compile PARM / CBL cards), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `3fb9a52d3da63e71` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=OPT |
 | harness | 27 files `9b3dd801185b5c0b` |
-| oracle | 62 files `6cd5b520a2d2c633` |
-| generator | 195 files `d02e4e235224034f` |
-| rules |  `5dac6386af244570` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:30b216614cbc` (matches pin: True) |
+| oracle | 62 files `1669431b3ce3bf5a` |
+| generator | 195 files `ac36e33c090e553c` |
+| rules |  `ecaff98a8def3d1a` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:9e2f698e8dcf` (matches pin: True) |
 | written by | model `claude-sonnet-5-5`, attempt 1 |
 
 ## Proof outputs

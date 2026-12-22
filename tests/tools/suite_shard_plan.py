@@ -230,6 +230,24 @@ def smoke_plan(durations: dict[str, float], waiting: int | None = None) -> dict:
     return {"matrix": {"group": list(range(1, n + 1))}, "splits": n, "timeout": t}
 
 
+def select_durations(durations: dict[str, float], paths: list[str]) -> dict[str, float]:
+    """The durations of the tests a `select` run's `paths` (test files or directories) name (#11754). A selected path the
+    durations do not list (a new test file, a stale durations file) weighs what the average listed file does: weighing
+    nothing would plan one part for any number of them."""
+    out: dict[str, float] = {}
+    seen: set[str] = set()
+    for test, seconds in durations.items():
+        file = test.split("::")[0]
+        hit = [p for p in paths if file == p or file.startswith(p.rstrip("/") + "/")]
+        if hit:
+            out[test] = seconds
+            seen.update(hit)
+    files = {t.split("::")[0] for t in durations}
+    per_file = sum(durations.values()) / len(files) if files else 0.0
+    out.update({p: per_file for p in paths if p not in seen})
+    return out
+
+
 def e2e_plan(durations: dict[str, float], waiting: int | None = None, walls: list[float] | None = None) -> dict:
     """{"matrix": {"group": [1..N]}, "splits": N, "timeout": minutes} for the Equivalence E2E shards."""
     cap = sp.pool_cap(E2E_MAX_SHARDS, waiting)
@@ -275,6 +293,9 @@ def main(argv: list[str] | None = None) -> int:
     what.add_argument("--smoke", action="store_true", help="the Smoke full-suite parts")
     what.add_argument("--gate", action="store_true", help="the Full Suite Gate legs")
     what.add_argument("--e2e", action="store_true", help="the Equivalence E2E shards")
+    ap.add_argument(
+        "--select", help="--smoke: size the parts for these space-separated test paths only (a `select` run)"
+    )
     ap.add_argument("--durations", type=Path, help="the durations file (default: .test_durations)")
     ap.add_argument("--waiting", type=int, help="queued PR jobs (halves the part cap past ci_shard_plan.BUSY_ABOVE)")
     ap.add_argument(
@@ -294,6 +315,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             p = e2e_plan(d, args.waiting, walls)
         else:
+            if args.select is not None:
+                d = select_durations(d, args.select.split())
             p = smoke_plan(d, args.waiting)
     except sp.PlanError as e:
         print(f"::error::{e}", file=sys.stderr)

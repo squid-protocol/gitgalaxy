@@ -289,6 +289,66 @@
     }
    ],
    "why": "CLOSE of ACCTFILE answers status 04, which the program accepts as success."
+  },
+  {
+   "name": "trnxfile-open-status-04",
+   "plan": [
+    {
+     "dd": "TRNXFILE",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: OPEN of TRNXFILE answers status 04, which the program accepts as success. ASSUMED (register F1): IBM documents 04 for a READ, not an OPEN; its first digit 0 means successful, so the file is opened."
+  },
+  {
+   "name": "xreffile-open-status-04",
+   "plan": [
+    {
+     "dd": "XREFFILE",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: OPEN of XREFFILE answers status 04, which the program accepts as success. ASSUMED (register F1): IBM documents 04 for a READ, not an OPEN; its first digit 0 means successful, so the file is opened."
+  },
+  {
+   "name": "custfile-open-status-04",
+   "plan": [
+    {
+     "dd": "CUSTFILE",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: OPEN of CUSTFILE answers status 04, which the program accepts as success. ASSUMED (register F1): IBM documents 04 for a READ, not an OPEN; its first digit 0 means successful, so the file is opened."
+  },
+  {
+   "name": "acctfile-open-status-04",
+   "plan": [
+    {
+     "dd": "ACCTFILE",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: OPEN of ACCTFILE answers status 04, which the program accepts as success. ASSUMED (register F1): IBM documents 04 for a READ, not an OPEN; its first digit 0 means successful, so the file is opened."
+  },
+  {
+   "name": "trnxfile-first-read-status-04",
+   "plan": [
+    {
+     "dd": "TRNXFILE",
+     "op": "READ",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: the first READ of TRNXFILE answers status 04, which 8100-TRNXFILE-OPEN accepts as success."
   }
  ],
  "notes": "CardDemo CBSTM03A (job CREASTMT, STEP040), the statement writer: it walks PSA -> TCB -> TIOT to DISPLAY its job, step and DD names (register A2; `mvs_step` states the step, the DDs in CREASTMT.JCL order, on both sides), then drives CBSTM03B (CALLed, compiled and translated as a subprogram) through TRNXFILE, XREFFILE, CUSTFILE and ACCTFILE and writes the plain-text (STMTFILE) and HTML (HTMLFILE) statements, both compared with SYSOUT. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here); the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

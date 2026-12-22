@@ -2246,6 +2246,7 @@ class _File:
         "rust",
         "shadowed",
         "singleton",
+        "java_imports",
         "super_stems",
         "this_object",
     )
@@ -2284,9 +2285,51 @@ class _File:
         self.imported = imported
         self.imported_stems = {_stem(p) for p in imported}
         self.imported_dirs = {posixpath.basename(_dirname(p)) for p in imported}
+        self.java_imports: tuple[str, ...] = ()
 
 
 _Cache = dict[tuple[str, str, int], _Definition | None]
+
+# #10711: JDK classes whose statics hand back what the caller put in (generics), so the result can be a repo object
+_JAVA_PASS_THROUGH_HOSTS = frozenset(
+    "AccessController Arrays Class Collections CompletableFuture Executors List Map MethodHandles Objects Optional "
+    "ServiceLoader Set Stream ThreadLocal".split()
+)
+
+
+def _java_jdk_chain(chain: str, java_imports: tuple[str, ...]) -> bool:
+    """#10711: a receiver chain `java.util.TimeZone.getDefault()` (or `TimeZone.getDefault()` under
+    `import java.util.TimeZone;`) rooted at a JDK class that cannot hand back a repo object."""
+    segments = chain.split("(", 1)[0].split(".")
+    if segments[0] in ("java", "javax"):
+        host = next((x for x in segments if x[:1].isupper()), "")
+    else:
+        host = segments[0]
+        if not any(i.startswith(("java.", "javax.")) and i.rsplit(".", 1)[-1] == host for i in java_imports):
+            return False
+    return bool(host) and host not in _JAVA_PASS_THROUGH_HOSTS
+
+
+def _java_static_member(bucket: _Bucket, caller: _File) -> _Definition | None:
+    """#10713: the method a bare Java call reaches through `import static a.b.C.member;` (which shadows) or, failing
+    that, `import static a.b.C.*;`: the member of class `C` in the file `a/b/C.java`. The capture drops `static`,
+    but no other import makes a bare call reach a method. A same-named member in the caller's own file (an
+    enclosing class's) shadows the import."""
+    if any(d.path == caller.path for d in bucket.defs):
+        return None
+    name = _leaf(bucket.defs[0].name)[0]
+    for member in (name, "*"):
+        hits = []
+        for imported in caller.java_imports:
+            cls, _, leaf = imported.rpartition(".")
+            if leaf != member or not cls:
+                continue
+            owner = _key(cls.rsplit(".", 1)[-1], "java")
+            suffix = "/" + cls.replace(".", "/") + ".java"
+            hits.extend(d for d in bucket.defs if d.owner_key == owner and ("/" + d.path).endswith(suffix))
+        if hits:
+            return min(hits, key=lambda d: (d.path, d.line)) if len({d.path for d in hits}) == 1 else None
+    return None
 
 
 def _java_jdk_static_host(qualifier: str, typed: dict[str, list[str]] | None) -> bool:
@@ -2672,6 +2715,7 @@ def _resolve_one(
     typed: dict[str, list[str]] | None = None,
     typed_scope: dict[str, set[str]] | None = None,
     qualified_lineage: Callable[[str], list[str]] | None = None,
+    external_base: bool = False,
 ) -> tuple[str, _Definition | None]:
     """One (caller, callee, qualifier) lookup. `qualifier` None = not captured. `typed_scope` (#8161, Go) names the
     only files a typed receiver's class may be defined in (`x *pkg.T`: the package `pkg` binds)."""
@@ -2775,6 +2819,10 @@ def _resolve_one(
         hit = None if qualifier == "" and caller.lang == "php" else walk(lineage)
         if hit is not None:
             return hit
+        if caller.java_imports and qualifier == "" and bucket.defs:
+            imported = _java_static_member(bucket, caller)
+            if imported is not None:
+                return "import", imported
         # A bare call cannot reach another class's method: only a free
         # function, a class (a constructor), or the caller's own lineage,
         # handled above. #8161: a Go method has no owner but is `member`-shaped,
@@ -2823,6 +2871,9 @@ def _resolve_one(
         hit = walk(lineage)
         if hit is not None:
             return hit
+        if caller.lang == "java" and external_base:
+            # #10711: Java's `this.m()` is an own or inherited member; with a library base that is the library's
+            return "none", None
         return _ladder(bucket.methods, caller, True, cache)
     if qualifier in _SUPER_RECEIVERS:
         for owner_key in lineage[1:]:
@@ -2857,6 +2908,17 @@ def _resolve_one(
                     d = None
             if d is not None:
                 return "typed", d
+        if caller.lang == "java":
+            # #10711: no body anywhere on the declared type, only a declaration (an interface's method): javac binds
+            # the call to it, never to another class's same-named method
+            for owner_key in typed[qualifier]:
+                declared = [
+                    s
+                    for s in bucket.signatures
+                    if s.owner_key == owner_key and (scope is None or s.path in scope)
+                ]
+                if declared:
+                    return "typed", _nearest_of(declared, caller.parts) or min(declared, key=lambda s: s.path)
     head = qualifier.split(".", 1)[0]
     last = qualifier.rsplit(".", 1)[-1]
     d = owned(_key(last, caller.lang))
@@ -3688,6 +3750,8 @@ def resolve_calls(
         if lang == "rust":
             caller.rust = rust_tree
         caller.class_files = class_files
+        if lang == "java":
+            caller.java_imports = tuple(str(i) for i in f.get("raw_imports") or ())
         lang_counts = by_lang.setdefault(lang, Counter())
         file_parents: dict[str, set[str]] = {}
         super_stems: dict[str, set[str]] = {}
@@ -4037,6 +4101,10 @@ def resolve_calls(
                                     best = (st, d, "<expr>")
                         if best[1] is not None:
                             return best[0], best[1], best[2]
+                        if _lang == "java" and all(
+                            _java_jdk_chain(ch, _caller.java_imports) for ch in _expr_chains[_callee]
+                        ):
+                            return "none", None, q  # #10711: the JDK's result, not a repo method of the same name
                     if (
                         _lang == "kotlin"
                         and _kind == "call"
@@ -4068,7 +4136,14 @@ def resolve_calls(
                         ops = index.get((_group, _key("operator " + _callee, _lang)))
                         st, d = _resolve_one(ops, _caller, _lineage, None, cache)
                         return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
-                    st, d = _resolve_one(_bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage)
+                    external_base = (
+                        _lang == "java"
+                        and q == "this"
+                        and any(not _is_class(index, _group, k, _lang) for k in _lineage[1:])
+                    )
+                    st, d = _resolve_one(
+                        _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
+                    )
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])

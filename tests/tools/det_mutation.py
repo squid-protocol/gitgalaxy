@@ -283,7 +283,7 @@ def fingerprints(case: str) -> dict[str, Any]:
 
 def survivors_sha(case: str) -> str:
     """sha256 of the case's stated survivors (the reviewed list), canonical JSON: a hand edit moves it."""
-    body = json.dumps(load_survivors().get(case, []), sort_keys=True, ensure_ascii=False)
+    body = json.dumps(load_survivors(case=case).get(case, []), sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
@@ -474,11 +474,19 @@ def scope_filter(kind: str, port: Path, case: str | None = None) -> Callable[[li
 
 
 # ---- the ledgers -----------------------------------------------------------------------------------------------------
-def committed(path: Path | None = None) -> dict[str, dict[str, Any]]:
-    """{case: ledger entry} as the files path/<CASE>.json have them (no receipts)."""
-    path = path or LEDGER
+def _case_files(path: Path, case: str | None) -> list[Path]:
+    """The per-case files a reader opens: `case`'s alone, or every case's. A question about one case must not read
+    them all (#11750: that was most of a live evidence report build, and timed out a CI leg)."""
+    if case is None:
+        return sorted(path.glob("*.json")) if path.is_dir() else []
+    f = path / f"{case}.json"
+    return [f] if f.is_file() else []
+
+
+def committed(path: Path | None = None, case: str | None = None) -> dict[str, dict[str, Any]]:
+    """{case: ledger entry} as the files path/<CASE>.json have them (no receipts); with `case`, that case's alone."""
     out = {}
-    for f in sorted(path.glob("*.json")) if path.is_dir() else []:
+    for f in _case_files(path or LEDGER, case):
         try:
             out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["entry"]
         except (OSError, ValueError, KeyError, TypeError):  # an unreadable result reads as not measured
@@ -486,9 +494,9 @@ def committed(path: Path | None = None) -> dict[str, dict[str, Any]]:
     return out
 
 
-def load(path: Path | None = None) -> dict[str, dict[str, Any]]:
+def load(path: Path | None = None, case: str | None = None) -> dict[str, dict[str, Any]]:
     """`committed`, and for the repo's own ledger each matching receipt's fingerprints in place of the entry's."""
-    ledger = committed(path)
+    ledger = committed(path, case)
     if path is None or path == LEDGER:
         return apply_receipts(ledger, load_receipts())
     return ledger
@@ -556,17 +564,17 @@ def merge_receipts(files: list[Path]) -> int:
     return 0
 
 
-def _entries(path: Path) -> dict[str, list[dict[str, Any]]]:
+def _entries(path: Path, case: str | None = None) -> dict[str, list[dict[str, Any]]]:
     out = {}
-    for f in sorted(path.glob("*.json")) if path.is_dir() else []:
+    for f in _case_files(path, case):
         out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["survivors"]
     return out
 
 
-def load_auto() -> dict[str, list[dict[str, Any]]]:
+def load_auto(case: str | None = None) -> dict[str, list[dict[str, Any]]]:
     """{case: machine-settled survivors}; an unreadable set is none (the case then reads lower, never an error)."""
     try:
-        return _entries(AUTO)
+        return _entries(AUTO, case)
     except (OSError, ValueError, KeyError, TypeError):
         print("det mutation: warning: the machine-settled verdicts cannot be read", file=sys.stderr)
         return {}
@@ -645,11 +653,11 @@ def carry(case: str, old: dict[str, Any] | None, new: dict[str, Any]) -> int:
     """Write `carried`'s verdicts beside the runs (AUTO, published with them; never into the notes). How many."""
     if not old:
         return 0
-    notes = {e["id"] for e in _entries(SURVIVORS).get(case, [])}
-    moved = carried(old, new, stated(case, load_survivors(SURVIVORS)), notes)
+    notes = {e["id"] for e in _entries(SURVIVORS, case).get(case, [])}
+    moved = carried(old, new, stated(case, load_survivors(case=case)), notes)
     if moved:
         live = {s["id"] for s in new.get("survived", [])}
-        auto = {e["id"]: e for e in load_auto().get(case, []) if e["id"] in live}
+        auto = {e["id"]: e for e in load_auto(case).get(case, []) if e["id"] in live}
         auto.update({e["id"]: e for e in moved})
         write_survivors(case, sorted(auto.values(), key=lambda e: (e["line"], e["id"])), AUTO)
         print(f"{case}: {len(moved)} verdict(s) carried to a re-keyed mutant on the same line")
@@ -664,14 +672,15 @@ def _stands(e: dict[str, Any], notes: dict[str, dict[str, Any]]) -> bool:
     return bool(note) and all(note.get(k) == e.get(k) for k in ("verdict", "before", "after"))
 
 
-def load_survivors(path: Path = SURVIVORS) -> dict[str, list[dict[str, Any]]]:
-    """{case: stated survivors}, from path/<CASE>.json; for the repo's own notes, the machine-settled verdicts too (a
-    note about the same mutant wins)."""
-    out = _entries(path)
+def load_survivors(path: Path | None = None, case: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    """{case: stated survivors}, from path/<CASE>.json (with `case`, that case's alone);
+    for the repo's own notes, the machine-settled verdicts too (a note about the same mutant wins)."""
+    path = path or SURVIVORS
+    out = _entries(path, case)
     if path == SURVIVORS:
-        for case, entries in load_auto().items():
-            noted = {e.get("id"): e for e in out.get(case, [])}
-            out[case] = [*out.get(case, []), *(e for e in entries if e.get("id") not in noted and _stands(e, noted))]
+        for name, entries in load_auto(case).items():
+            noted = {e.get("id"): e for e in out.get(name, [])}
+            out[name] = [*out.get(name, []), *(e for e in entries if e.get("id") not in noted and _stands(e, noted))]
     return out
 
 
@@ -690,7 +699,7 @@ def write_survivors(case: str, entries: list[dict[str, Any]], path: Path = SURVI
     `load_survivors` merged in is not written back into the notes."""
     f = path / f"{case}.json"
     if path == SURVIVORS:
-        machine = load_auto().get(case, [])
+        machine = load_auto(case).get(case, [])
         entries = [e for e in entries if e not in machine]
     if not entries:
         f.unlink(missing_ok=True)
@@ -703,7 +712,7 @@ def write_survivors(case: str, entries: list[dict[str, Any]], path: Path = SURVI
 
 def stated(case: str, survivors: dict[str, list[dict[str, Any]]] | None = None) -> dict[str, dict[str, Any]]:
     """The case's stated survivors, by mutant id."""
-    return {e["id"]: e for e in (load_survivors() if survivors is None else survivors).get(case, [])}
+    return {e["id"]: e for e in (load_survivors(case=case) if survivors is None else survivors).get(case, [])}
 
 
 def entry_from_run(case: str, run: dict[str, Any], port: Path, out_of_scope: int) -> dict[str, Any]:
@@ -799,7 +808,7 @@ def measured(case: str, program: str | None = None) -> dict[str, Any] | None:
     `summary`'s keys plus `current` (every fingerprint matches the tree) and `stale_inputs` (the ones that moved;
     ["unknown"] when the fingerprints cannot be computed); `drifted` (only when non-empty) lists the generator /
     harness / oracle inputs that differ from the tree, which do not stale it (#5862)."""
-    entry = load().get(case)
+    entry = load(case=case).get(case)
     if not entry or not (CASES / case / "case.json").is_file():
         return None
     if program and entry.get("program") and str(entry["program"]).upper() != program.upper():
@@ -1005,7 +1014,7 @@ def apply_sibling(case: str, sib: str, results: list[dict[str, Any]]) -> int:
     """Record a sibling run's verdicts (mutation.py results for the case's survivors, judged on `sib`'s case.json
     against the case's det port): the kills leave `survived`, the entry notes them under `siblings`, and their stated
     verdicts are dropped. 1 when the run killed nothing, or a survivor was not judged."""
-    entry = load()[case]
+    entry = load(case=case)[case]
     merged = merge_survivors(entry, results)
     if merged is None:
         print(f"{case}: the sibling run did not judge every survivor with the same line: re-run the case")
@@ -1016,7 +1025,7 @@ def apply_sibling(case: str, sib: str, results: list[dict[str, Any]]) -> int:
     siblings[sib] = {"case": fingerprints(sib)["case"]["sha256"], "ran": len(before), "killed": killed,
                      "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat()}  # fmt: skip
     write(case, merged)
-    mine = [e for e in load_survivors().get(case, []) if e["id"] not in killed]
+    mine = [e for e in load_survivors(case=case).get(case, []) if e["id"] not in killed]
     write_survivors(case, mine)
     merged["inputs"]["survivors"] = survivors_sha(case)
     write(case, merged)
@@ -1030,7 +1039,7 @@ def pad_unreached(case: str, results: list[dict[str, Any]]) -> tuple[list[dict[s
     `runBatch`): a survivor there was not judged, so it stays a survivor (#11193). Returns the results padded with a
     `survived` row per such survivor, and how many."""
     got = {r["id"] for r in results}
-    miss = [s for s in (load().get(case) or {}).get("survived", []) if s["id"] not in got]
+    miss = [s for s in (load(case=case).get(case) or {}).get("survived", []) if s["id"] not in got]
     return results + [{**s, "verdict": "survived"} for s in miss], len(miss)
 
 
@@ -1038,7 +1047,7 @@ def sibling(case: str, sib: str, work: Path, jobs: int) -> int:
     """Judge the case's recorded survivors on the sibling case's case.json, against the case's own det port."""
     import mutation as mu
 
-    ids = {s["id"] for s in (load().get(case) or {}).get("survived", [])}
+    ids = {s["id"] for s in (load(case=case).get(case) or {}).get("survived", [])}
     if not ids:
         raise SystemExit(f"{case}: no survivors in the ledger")
     if not (CASES / sib / "case.json").is_file():
@@ -1317,7 +1326,7 @@ def rejudge(cases: list[str], match: str, work: Path, jobs: int | None = None, d
         if wrong := refuted(case, merged):
             print(f"{case}: warning: a stated claim is wrong, the run killed {', '.join(wrong)}")
             if drop_refuted:
-                write_survivors(case, [e for e in load_survivors().get(case, []) if e["id"] not in wrong])
+                write_survivors(case, [e for e in load_survivors(case=case).get(case, []) if e["id"] not in wrong])
                 merged["inputs"]["survivors"] = survivors_sha(case)
         write(case, merged)
     return rc
@@ -1644,10 +1653,15 @@ def fetch(root: Path = REPO, remote: str = "origin") -> list[str]:
     dirs = [p.relative_to(REPO).as_posix() for p in (LEDGER, AUTO)]
     sources = [(tip, f) for d in dirs for f in listed(tip, d)] if tip else []
     if not any(f.startswith(dirs[0] + "/") for _, f in sources):
-        gone = subprocess.run(["git", "log", "-1", "--format=%H", "--diff-filter=D", "HEAD", "--", dirs[0]],  # noqa: S603, S607
-                              cwd=root, capture_output=True, text=True, check=False).stdout.strip()  # fmt: skip
-        if gone:
-            sources += [(f"{gone}^", f) for f in listed(f"{gone}^", dirs[0])]
+        # the newest commit that took runs away, and whichever of its parents still had them: `-m` sees a merge that
+        # deleted what the other side had restated (a squash on main has one parent, the main it landed on)
+        gone = subprocess.run(["git", "log", "-1", "-m", "--format=%H %P", "--diff-filter=D", "HEAD", "--", dirs[0]],  # noqa: S603, S607
+                              cwd=root, capture_output=True, text=True, check=False).stdout.split("\n")[0].split()  # fmt: skip
+        commit, parents = (gone[0], gone[1:]) if gone else ("", [])
+        for n in range(len(parents), 0, -1):  # the last parent first: what was merged in is the newer
+            if had := listed(f"{commit}^{n}", dirs[0]):
+                sources += [(f"{commit}^{n}", f) for f in had]
+                break
     if tip:
         rel = RECEIPTS.relative_to(REPO).as_posix()
         sources += [(tip, rel)] if listed(tip, rel) else []
@@ -1766,7 +1780,7 @@ def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list
     a reason that says something about the program and an attack it held against (`attempts`, written by
     tests/tools/survivor_attack.py), recorded in the entry's `tried`; `case-gap` / `harness-gap` need neither.
     `machine`: the verdicts were settled by a tool (the nightly lane) and go to AUTO, not into the notes."""
-    run = load().get(case) or {}
+    run = load(case=case).get(case) or {}
     survived = {s["id"]: s for s in run.get("survived", [])}
     unknown = sorted(set(triage) - set(survived))
     if unknown:
@@ -1801,12 +1815,12 @@ def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list
     if problems:
         raise SystemExit("\n".join(problems))
     if machine:
-        auto = {e["id"]: e for e in load_auto().get(case, []) if e["id"] in survived}
+        auto = {e["id"]: e for e in load_auto(case).get(case, []) if e["id"] in survived}
         auto.update({i: mine[i] for i in triage})
         write_survivors(case, sorted(auto.values(), key=lambda e: (e["line"], e["id"])), AUTO)
     else:
         write_survivors(case, entries)
-    entry = load()[case]
+    entry = load(case=case)[case]
     if not machine and "survivors" in (entry.get("inputs") or {}):  # the person just reviewed these against the run
         entry["inputs"]["survivors"] = survivors_sha(case)
         write(case, entry)
@@ -1884,7 +1898,7 @@ def rescope(cases: list[str], work: Path, jobs: int) -> int:
     for case in cases:
         port = translated / case / "port"
         mutants = mu.all_mutants(port, set(mu.OPERATORS), FILES)
-        entry = load()[case]
+        entry = load(case=case)[case]
         out = rescope_entry(entry, mutants, {m.id for m in scope_filter(case_kind(case), port, case)(mutants)})
         if isinstance(out, str):
             print(f"{case}: not rescoped: {out}")
@@ -1896,7 +1910,7 @@ def rescope(cases: list[str], work: Path, jobs: int) -> int:
             continue
         left = set(entry["every"].split()) - set(out["every"].split())
         write(case, out)
-        write_survivors(case, [e for e in load_survivors().get(case, []) if e["id"] not in left])
+        write_survivors(case, [e for e in load_survivors(case=case).get(case, []) if e["id"] not in left])
         out["inputs"]["survivors"] = survivors_sha(case)
         write(case, out)
         print(f"{case}: {gone} mutants out of scope, {len(entry['survived']) - len(out['survived'])} of them survivors")

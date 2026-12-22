@@ -159,8 +159,8 @@ def test_a_ruled_mutant_wants_its_port_differs_attack_and_no_other_is_excused():
 
 def test_state_excuses_the_kill_for_the_ruled_case_and_id_only(monkeypatch):
     def run(case, mutant):
-        monkeypatch.setattr(dm, "load", lambda: {case: {"survived": [{**S1, "id": mutant}]}})
-        monkeypatch.setattr(dm, "load_survivors", lambda: {})
+        monkeypatch.setattr(dm, "load", lambda **_: {case: {"survived": [{**S1, "id": mutant}]}})
+        monkeypatch.setattr(dm, "load_survivors", lambda **_: {})
         written = []
         monkeypatch.setattr(dm, "write_survivors", lambda c, entries: written.extend(entries))
         monkeypatch.setattr(
@@ -255,8 +255,8 @@ def test_check_form_and_claims():
 
 
 def test_status_is_none_when_stale(monkeypatch):
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: entry()})
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: [claim(S1), claim(S2)]})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: entry()})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {CASE: [claim(S1), claim(S2)]})
     monkeypatch.setattr(dm, "fingerprints", lambda case: dict(FP))
     s = dm.status(CASE, "ABNDPROC")
     assert s is not None and s["l5"] and s["killed"] == 3 and s["accounted"] == 2
@@ -268,18 +268,20 @@ def test_status_is_none_when_stale(monkeypatch):
             assert dm.status(CASE) is None, n
     monkeypatch.setattr(dm, "fingerprints", lambda case: {**FP, "survivors": "moved"})
     assert dm.status(CASE) is not None  # (the entry predates the survivors fingerprint)
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: entry(inputs={"port": "p", **FP, "survivors": "s"})})
+    monkeypatch.setattr(
+        dm, "load", lambda path=dm.LEDGER, **_: {CASE: entry(inputs={"port": "p", **FP, "survivors": "s"})}
+    )
     monkeypatch.setattr(dm, "fingerprints", lambda case: {**FP, "survivors": "s2"})
     assert dm.status(CASE)["l5"]  # a note written since the run is applied at once: writing one can raise a case
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: entry(port_moved=True)})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: entry(port_moved=True)})
     monkeypatch.setattr(dm, "fingerprints", lambda case: dict(FP))
     assert dm.measured(CASE)["stale_inputs"] == ["port"]  # `refresh` found the det port's bytes moved
 
 
 def test_generator_harness_oracle_drift_alone_does_not_stale(monkeypatch):
     """#5862 (owner 2026-10-23): the whole-tree generator / harness / oracle hashes are information, not staleness."""
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: entry()})
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: [claim(S1), claim(S2)]})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: entry()})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {CASE: [claim(S1), claim(S2)]})
     for n in (i for i in dm.INFO if i in FP):
         monkeypatch.setattr(dm, "fingerprints", lambda case, n=n: {**FP, n: "moved"})
         s = dm.status(CASE)
@@ -374,8 +376,8 @@ def refresh_env(monkeypatch, tmp_path, ported, fresh, verdicts):
     (port / "A.java").write_text("class A {}", encoding="utf-8")
     e = entry(inputs={"port": dm.port_sha(port) if ported else "other", "runtime": dm.runtime_sha(port), **FP})
     written, calls = {}, []
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: e})
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: [claim(S1), claim(S2)]})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: e})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {CASE: [claim(S1), claim(S2)]})
     monkeypatch.setattr(dm, "fingerprints", lambda case: {k: {"sha256": v} for k, v in fresh.items()})
     monkeypatch.setattr(dm, "translate", lambda cases, work: tmp_path / "det")
     monkeypatch.setattr(dm, "scope_filter", lambda kind, p, case=None: lambda ms: ms)
@@ -468,7 +470,7 @@ def moved_ledger(monkeypatch, cases, fail=()):
         ledger[cs[0]] = {k: v for k, v in ledger[cs[0]].items() if k != "port_moved"}
         return 0
 
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: ledger)
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: ledger)
     monkeypatch.setattr(dm, "run", fake_run)
     return ledger, calls
 
@@ -559,7 +561,7 @@ def test_refresh_without_run_moved_never_runs(monkeypatch, tmp_path):
 def test_stale_check_reports_a_stale_run_and_never_fails_on_it(monkeypatch, capsys):
     """L5 floats (owner 2026-12-22): a stale run reads below L5 until re-measured; no PR is asked to re-run it."""
     now = {k: {"sha256": v} for k, v in FP.items()}
-    monkeypatch.setattr(dm, "load", lambda: {CASE: entry()})
+    monkeypatch.setattr(dm, "load", lambda **_: {CASE: entry()})
     monkeypatch.setattr(dm, "fingerprints", lambda c: {**now, "case": {"sha256": "changed"}})
     assert dm.stale_check() == 0
     assert f"1 stale run(s), read below L5 until re-measured: {CASE}" in capsys.readouterr().out
@@ -609,7 +611,7 @@ def test_stale_check_fails_a_branch_only_for_its_own_bad_note(monkeypatch, tmp_p
     monkeypatch.setattr(dm, "CASES", eq)
     monkeypatch.setattr(dm, "SURVIVORS", notes)
     monkeypatch.setattr(dm, "AUTO", eq / "det_mutation_auto")
-    monkeypatch.setattr(dm, "load", lambda: {})
+    monkeypatch.setattr(dm, "load", lambda **_: {})
     (eq / "a" / "case.json").write_text('{"strengthened": 1}', encoding="utf-8")
     assert dm.stale_check("main") == 0
     dm.write_survivors("a", [claim(S1)], notes)
@@ -669,6 +671,34 @@ def test_fetch_takes_the_published_runs_and_seeds_from_history_before_the_first_
     gb.publish([rel], "a run", root=work)
     (work / rel).unlink()
     assert dm.fetch(work) == [rel] and (work / rel).read_text(encoding="utf-8") == "measured later\n"
+
+
+def test_fetch_seeds_what_was_merged_in_not_what_the_branch_deleted(tmp_path):
+    """#11765 restated ledgers on main after the deletion was committed: the seed is main's restated copy."""
+    origin, work = tmp_path / "origin.git", tmp_path / "work"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
+    subprocess.run(["git", "clone", "-q", str(origin), str(work)], check=True, capture_output=True)
+    rel = f"tests/equivalence/det_mutation/{CASE}.json"
+    (work / rel).parent.mkdir(parents=True)
+    (work / rel).write_text("old\n", encoding="utf-8")
+    _git(work, "add", ".")
+    _git(work, "commit", "-qm", "tracked")
+    _git(work, "checkout", "-q", "-b", "floats")
+    _git(work, "rm", "-q", rel)
+    _git(work, "commit", "-qm", "L5 floats")
+    _git(work, "checkout", "-q", "-")
+    (work / rel).write_text("restated\n", encoding="utf-8")
+    _git(work, "commit", "-qam", "restate")
+    _git(work, "push", "-q", "origin", "HEAD:main")
+    restated = subprocess.run(["git", "rev-parse", "HEAD"], cwd=work, capture_output=True, text=True).stdout.strip()
+    _git(work, "checkout", "-q", "floats")
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", restated], cwd=work, capture_output=True
+    )  # fmt: skip  (modify/delete: resolved by keeping the deletion)
+    _git(work, "rm", "-q", "--cached", "--ignore-unmatch", rel)
+    (work / rel).unlink(missing_ok=True)
+    _git(work, "commit", "-qm", "merge")
+    assert dm.fetch(work) == [rel] and (work / rel).read_text(encoding="utf-8") == "restated\n"
 
 
 def test_updacc_typed_dto_entry_scenarios_and_no_open_case_gap():
@@ -866,8 +896,8 @@ def sibling_env(monkeypatch, verdicts, sib_sha="s1"):
     written, stated = {}, {}
     survivors = [claim(S1, "case-gap"), claim(S2, "case-gap")]
     fresh = entry(inputs={"port": "p", **FP})
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: written.get(CASE) or fresh})
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: stated.get(CASE, survivors)})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: written.get(CASE) or fresh})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {CASE: stated.get(CASE, survivors)})
     monkeypatch.setattr(dm, "fingerprints", lambda case: {"case": {"sha256": sib_sha}})
     monkeypatch.setattr(dm, "write", lambda case, ent, path=None: written.update({case: ent}))
     monkeypatch.setattr(dm, "write_survivors", lambda case, ents, path=None: stated.update({case: ents}))
@@ -1114,7 +1144,7 @@ def receipt_env(monkeypatch, tmp_path, ported=True, drift=None, verdicts=("survi
     live.update({"every": " ".join(sorted(every)), "mutants": len(every), **over})
     committed = json.loads(json.dumps(live))
     monkeypatch.setattr(dm, "mutant_ids", lambda case, port: set(every))
-    monkeypatch.setattr(dm, "committed", lambda path=None: {CASE: json.loads(json.dumps(committed))})
+    monkeypatch.setattr(dm, "committed", lambda path=None, case=None: {CASE: json.loads(json.dumps(committed))})
     monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
     return written, calls, committed
 
@@ -1160,7 +1190,7 @@ def test_a_receipt_applied_keeps_refresh_from_translating_again(monkeypatch, tmp
     _, _, committed = receipt_env(monkeypatch, tmp_path)
     assert dm.refresh([CASE], tmp_path, receipts=True) == 0
     applied = dm.apply_receipts({CASE: committed}, dm.load_receipts())
-    monkeypatch.setattr(dm, "load", lambda path=None: applied)
+    monkeypatch.setattr(dm, "load", lambda path=None, **_: applied)
     monkeypatch.setattr(dm, "_run_translate", lambda *a, **k: pytest.fail("translated again"))
     capsys.readouterr()
     assert dm.refresh([CASE], tmp_path, receipts=True) == 0
@@ -1193,7 +1223,9 @@ def test_a_receipt_for_another_claim_or_blocking_input_is_ignored(monkeypatch, t
 
 def test_merging_shard_receipts_keeps_the_newest_and_prunes(monkeypatch, tmp_path):
     e = entry()
-    monkeypatch.setattr(dm, "committed", lambda path=None: {CASE: e, "same": e, "moved": entry(date="2027-01-01")})
+    monkeypatch.setattr(
+        dm, "committed", lambda path=None, case=None: {CASE: e, "same": e, "moved": entry(date="2027-01-01")}
+    )
     monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
     dm.write_receipts({CASE: receipt(e, "2026-12-01", generator="old"), "moved": receipt(e, "x", generator="g2")})
     shard = tmp_path / "shard-1.json"
@@ -1377,3 +1409,46 @@ def test_stamp_sites_names_the_method_and_counts_identical_changes_in_it(tmp_pat
     every = mu.all_mutants(tmp_path, {"CON"}, "service/*.java")
     entry = dm.stamp_sites({"survived": [{"id": m.id} for m in every]}, every, tmp_path)
     assert [(s["method"], s["twins"]) for s in entry["survived"]] == [("p10", 2), ("p10", 2), ("p20", 1)]
+
+
+def test_a_question_about_one_case_reads_only_its_files(tmp_path):
+    """#11750: every per-case lookup read and decoded every case's ledger. A sibling's file that cannot be decoded
+    shows one that still does."""
+    led, sur = tmp_path / "det_mutation", tmp_path / "det_mutation_survivors"
+    dm.write(CASE, entry(), led)
+    dm.write_survivors(CASE, [claim(S1)], sur)
+    every, every_sur = dm.load(led), dm.load_survivors(sur)
+    for d in (led, sur):
+        (d / "other-case.json").write_text("not JSON", encoding="utf-8")
+    with pytest.raises(json.JSONDecodeError):
+        dm.load_survivors(sur)  # a note on main that cannot be read is an error; a run is only not measured
+    for read in (dm.load, dm.committed):
+        assert list(read(led)) == [CASE]
+    assert dm.load(led, CASE) == every and dm.committed(led, CASE) == every
+    assert dm.load_survivors(sur, CASE) == every_sur
+    assert dm.load(led, "no-such-case") == {} == dm.load_survivors(sur, "no-such-case")
+    assert dm.load(tmp_path / "nothing", CASE) == {}
+
+
+def test_the_per_case_readers_ask_for_their_case_only(monkeypatch, tmp_path):
+    """`stated`, `survivors_sha` and `measured` over the repo's own ledger and notes agree with the all-cases read, and
+    never make it."""
+    floating_env(monkeypatch, tmp_path)
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    dm.write(CASE, entry(), dm.LEDGER)
+    dm.write_survivors(CASE, [claim(S1)], dm.SURVIVORS)
+    every, every_sur = dm.load(), dm.load_survivors()
+    case = CASE
+    files = dm._case_files
+
+    def one_case(path, asked):
+        assert asked is not None, f"{path.name}: read every case's file"
+        return files(path, asked)
+
+    monkeypatch.setattr(dm, "_case_files", one_case)
+    assert dm.load(case=case) == {case: every[case]}
+    assert dm.stated(case) == {e["id"]: e for e in every_sur[case]}
+    body = json.dumps(every_sur[case], sort_keys=True, ensure_ascii=False).encode("utf-8")
+    assert dm.survivors_sha(case) == hashlib.sha256(body).hexdigest()
+    assert dm.measured(case) is not None
+    assert dm.measured("no-such-case") is None and dm.stated("no-such-case") == {}

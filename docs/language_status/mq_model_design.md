@@ -58,7 +58,7 @@ Today's stand-ins are the version-1 layouts of MQOD, MQMD, MQGMO, MQPMO and the 
 structures the Warlords plants use, the build slices add, each from the IBM field tables and each as a register row:
 - **MQCNO** (version 1) for MQCONNX; **MQBO** is NOT built (MQBEGIN refused, section 3).
 - **MQMD versions 1 and 2** (GroupId, MsgSeqNumber, Offset, MsgFlags, OriginalLength): only when the level plants them;
-  version-2 fields are inert in the model (a put copies them, a get returns them) and the grouping options stay refused.
+  a put reads them only through MsgFlags (W16); MQGET of a grouped or segmented message and the grouping options stay refused.
 - **MQSD / MQSO, MQCBD, MQSTS, MQPD / MQIMPO / MQSMPO message properties**: layouts are written as stand-in copybooks so
   the programs *scan and translate*, but the verbs that consume them stay refused (section 3). A structure alone never
   earns an "executed-equivalent" claim.
@@ -93,7 +93,7 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 | Message-handle calls (MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Message properties; ungrounded in the oracle. |
 | MQRC_BACKED_OUT / MQRC_OUTCOME_PENDING / mixed outcome from MQCMIT | Need a failing second resource manager; none modelled. |
 | Remote, alias, model, dynamic and cluster queues; ObjectQMgrName; client connections; shared handles; MQCNO handle-share and reconnect options; connection to a queue sharing group | W3 / W6 refusals extended to MQCONNX. |
-| Message grouping and segmentation, MQGMO_CONVERT beyond the no-op (W7), report options, expiry, MAXDEPTH / MAXMSGL | Unchanged from W3 / W7. |
+| Message grouping and segmentation beyond puts by MsgFlags (W16), MQGMO_CONVERT beyond the no-op (W7), report options, expiry, MAXDEPTH / MAXMSGL | Unchanged from W3 / W7. |
 | Abend with an open batch unit of work (until usage 2c is read) | Refused, section 2.2. |
 
 Burned-estate rule (`mainframe-evidence-policy.md`, rule 2): the burned CICS programs name no MQCONN, MQCONNX, MQDISC or
@@ -192,7 +192,7 @@ is then the model's, at run time, read from the program's option literals and no
 | MQSASTA | MQSTAT: asynchronous put status | a model |
 | MQSAAVL, MQSAGCM, MQSAGLO, MQSAGST, MQSAFLR | translate whole; their MQGMO options ask for message groups or segments (`LOGICAL_ORDER`, `COMPLETE_MSG`, `ALL_MSGS_AVAILABLE`, `ALL_SEGMENTS_AVAILABLE`), none of them modelled | a group and segment model |
 | MQSAGRP, MQSASGB | translate whole; MQPMO `LOGICAL_ORDER`, not modelled | the same model |
-| MQSAP1G, MQSASEG | translate whole and state no option the model refuses; they set `MsgFlags` in a version-1 MQMD, which the model does not read | that settled against IBM's text first, then a case |
+| MQSAP1G, MQSASEG | translate whole; they put group members and segments by `MsgFlags`, modelled by both twins (W16) | their cases |
 | MQSAMDL | translates whole; it opens a model queue (a case cannot state one) and closes it with close options other than `MQCO_NONE` | a dynamic-queue model |
 
 `test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these

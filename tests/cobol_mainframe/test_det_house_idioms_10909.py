@@ -1,7 +1,7 @@
-"""#10909 slice 1, proto `idioms`: CardDemo's 9910-DISPLAY-IO-STATUS paragraph becomes one formatting method.
+"""#10909, proto `idioms`: CardDemo's DISPLAY-IO-STATUS paragraph, its flag-encoded status check and its read loop.
 
-The text pass matches the finished paragraph exactly; these tests pin what it takes, what it removes, and the
-method's behaviour against the COBOL's (the harness proves the programs end to end)."""
+The text passes match the finished Java exactly; these tests pin what they take, what they remove, and the behaviour
+of the new form against the old one (the harness proves the programs end to end)."""
 
 from __future__ import annotations
 
@@ -198,3 +198,290 @@ def test_the_helper_matches_the_cobol_for_every_status(tmp_path: Path, charset: 
     for line in lines:
         second, text, got = line.split(" ")
         assert _chars(got) == _expected(_chars(text), int(second)), line
+
+
+# --- the status check and the read loop --------------------------------------------------------------------------
+
+OPEN = """    /** 0000-OPEN. */
+    private void p0000Open() {
+        // MOVE 8 TO APPL-RESULT
+        applResult = 8L;
+        // OPEN INPUT IN-FILE
+        port("open");
+        // IF IN-STATUS = '00'
+        if (Cobol.compare(st, "00", CS) == 0) {
+            // MOVE 0 TO APPL-RESULT
+            applResult = 0L;
+        } else {
+            // MOVE 12 TO APPL-RESULT
+            applResult = 12L;
+        }
+        // IF APPL-AOK
+        if (isApplAok()) {
+            // CONTINUE
+        } else {
+            // DISPLAY 'ERROR OPENING'
+            log("ERROR OPENING " + st);
+        }
+    }
+"""
+
+READ = """    /** 1000-GET-NEXT. */
+    private void p1000GetNext() {
+        // READ IN-FILE
+        port("read");
+        // IF IN-STATUS = '00'
+        if (Cobol.compare(st, "00", CS) == 0) {
+            // MOVE 0 TO APPL-RESULT
+            applResult = 0L;
+        } else {
+            // ELSE IF IN-STATUS = '10'
+            if (Cobol.compare(st, "10", CS) == 0) {
+                // MOVE 16 TO APPL-RESULT
+                applResult = 16L;
+            } else {
+                // MOVE 12 TO APPL-RESULT
+                applResult = 12L;
+            }
+        }
+        // IF APPL-AOK
+        if (isApplAok()) {
+            // CONTINUE
+        } else {
+            // ELSE IF APPL-EOF
+            if (isApplEof()) {
+                // MOVE 'Y' TO END-OF-FILE
+                endOfFile = "Y";
+            } else {
+                // DISPLAY 'ERROR READING'
+                log("ERROR READING " + st);
+            }
+        }
+    }
+"""
+
+EVALUATE = """    /** 0550-DATE-READ. */
+    private void p0550DateRead() {
+        port("date");
+        // EVALUATE IN-STATUS
+        if ((Cobol.compare(st, "00", CS) == 0)) {
+            // MOVE 0 TO APPL-RESULT
+            applResult = 0L;
+        } else if ((Cobol.compare(st, "10", CS) == 0)) {
+            // MOVE 16 TO APPL-RESULT
+            applResult = 16L;
+        } else if (true) {
+            // MOVE 12 TO APPL-RESULT
+            applResult = 12L;
+        }
+        // IF APPL-AOK
+        if (isApplAok()) {
+            // DISPLAY 'Reporting'
+            log("Reporting");
+        } else {
+            if (isApplEof()) {
+                endOfFile = "Y";
+            } else {
+                log("ERROR DATE " + st);
+            }
+        }
+    }
+"""
+
+CLOSE = """    /** 9000-CLOSE. */
+    private void p9000Close() {
+        // ADD 8 TO ZERO GIVING APPL-RESULT
+        BigDecimal v3 = D8.add(BigDecimal.ZERO);
+        applResult = Cobol.binary(v3, 9, true, false, CS);
+        port("close");
+        // IF IN-STATUS = '00'
+        if (Cobol.compare(st, "00", CS) == 0) {
+            // SUBTRACT APPL-RESULT FROM APPL-RESULT
+            BigDecimal t5 = BigDecimal.valueOf(applResult);
+            applResult = Cobol.binary(BigDecimal.valueOf(applResult).subtract(t5), 9, true, false, CS);
+        } else {
+            // ADD 12 TO ZERO GIVING APPL-RESULT
+            BigDecimal v7 = D12.add(BigDecimal.ZERO);
+            applResult = Cobol.binary(v7, 9, true, false, CS);
+        }
+        // IF APPL-AOK
+        if (isApplAok()) {
+            // CONTINUE
+        } else {
+            log("ERROR CLOSING " + st);
+        }
+    }
+"""
+
+LOOP = """    private void main() {
+        p0000Open();
+        // PERFORM UNTIL END-OF-FILE = 'Y'
+        while (!(endOfFile.equals("Y"))) {
+            // IF END-OF-FILE = 'N'
+            if (endOfFile.equals("N")) {
+                // PERFORM 1000-GET-NEXT
+                p1000GetNext();
+                // IF END-OF-FILE = 'N'
+                if (endOfFile.equals("N")) {
+                    log("RECORD");
+                }
+            }
+        }
+        p9000Close();
+    }
+"""
+
+PROGRAM = """public class Demo {
+    private static final Object CS = null;
+    private static final BigDecimal D8 = new BigDecimal("8");
+    private static final BigDecimal D12 = new BigDecimal("12");
+    private String st = "00";
+    private String endOfFile = "N";
+    private long applResult;  // APPL-RESULT PIC S9(9) BINARY
+    private final Deque<String> statuses = new ArrayDeque<>();
+    private final StringBuilder trace = new StringBuilder();
+
+    private void initialState() {
+        endOfFile = "N";
+        applResult = 0L;
+    }
+
+    private void log(String s) {
+        trace.append(s).append(';');
+    }
+
+    private void port(String verb) {
+        st = statuses.isEmpty() ? "10" : statuses.pop();
+        log(verb);
+    }
+
+@PARAS@
+    /** 88 APPL-AOK of APPL-RESULT. */
+    private boolean isApplAok() { return applResult == 0L; }
+
+    /** 88 APPL-EOF of APPL-RESULT. */
+    private boolean isApplEof() { return applResult == 16L; }
+
+}
+"""
+
+
+def _program(*paragraphs: str) -> str:
+    return PROGRAM.replace("@PARAS@", "\n".join(paragraphs or (LOOP, OPEN, READ, EVALUATE, CLOSE)))
+
+
+def test_status_checks_test_the_status_and_drop_the_flag() -> None:
+    out, n = H.status_checks(_program())
+    assert n == 4
+    for gone in ("applResult", "isApplAok", "isApplEof", "APPL-RESULT PIC", "v3", "t5", "v7"):
+        assert gone not in out, gone
+    assert "if (Cobol.compare(st, \"00\", CS) != 0) {\n            // DISPLAY 'ERROR OPENING'" in out
+    assert "if (Cobol.compare(st, \"10\", CS) == 0) {\n            // MOVE 'Y' TO END-OF-FILE" in out
+    assert '} else if (Cobol.compare(st, "00", CS) != 0) {' in out  # a read with nothing to do on success
+    assert "if ((Cobol.compare(st, \"00\", CS) == 0)) {\n            // DISPLAY 'Reporting'" in out
+    assert '} else if ((Cobol.compare(st, "10", CS) == 0)) {' in out
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ("applResult = 12L;", "applResult = 4L;"),
+        ("applResult = 16L;", "applResult = 8L;"),
+        ('Cobol.compare(st, "10", CS)', 'Cobol.compare(endOfFile, "10", CS)'),
+        ('Cobol.compare(st, "10", CS)', 'Cobol.compare(st, "00", CS)'),
+        ("        // IF APPL-AOK\n", "        log(st);\n"),  # a statement between the two IFs
+        ('log("ERROR CLOSING " + st);', 'log("APPL " + applResult);'),  # another reader of the flag
+    ],
+)
+def test_anything_else_keeps_the_whole_program(old: str, new: str) -> None:
+    java = _program()
+    assert old in java
+    java = java.replace(old, new, 1)
+    assert H.status_checks(java) == (java, 0)
+
+
+def test_a_success_branch_performing_a_flag_writer_keeps_the_program() -> None:
+    java = _program(OPEN, READ.replace("applResult = 0L;\n", "applResult = 0L;\n            p0000Open();\n", 1))
+    assert H.status_checks(java) == (java, 0)
+
+
+def test_the_guard_of_a_literal_flag_loop_goes() -> None:
+    out, n = H.read_loops(_program())
+    assert n == 1
+    loop = """        while (!(endOfFile.equals("Y"))) {
+            // IF END-OF-FILE = 'N'
+            // PERFORM 1000-GET-NEXT
+            p1000GetNext();"""
+    assert loop in out
+    assert out.count('if (endOfFile.equals("N")) {') == 1  # the one after the read stays
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ('endOfFile = "Y";', "endOfFile = st;"),
+        ("                    log(\"RECORD\");\n                }\n            }\n",
+         "                    log(\"RECORD\");\n                }\n            } else {\n                log(st);\n            }\n"),
+    ],
+)  # fmt: skip
+def test_a_loop_guard_that_may_fail_stays(old: str, new: str) -> None:
+    java = _program()
+    assert old in java
+    java = java.replace(old, new, 1)
+    assert H.read_loops(java) == (java, 0)
+
+
+RUNNER = """import java.math.BigDecimal;
+import java.util.*;
+public class Main {
+    static class Cobol {
+        static int compare(String a, String b, Object cs) { return a.compareTo(b); }
+        static long binary(BigDecimal v, int d, boolean s, boolean t, Object cs) { return v.longValue(); }
+    }
+@CLASSES@
+    public static void main(String[] a) {
+        String[] codes = {"00", "10", "23", "35", "9A"};
+        for (String open : codes)
+            for (String read : codes)
+                for (String date : codes)
+                    for (String close : codes) {
+                        List<String> in = List.of(open, read, "00", date, close);
+                        A before = new A();
+                        B after = new B();
+                        before.statuses.addAll(in);
+                        after.statuses.addAll(in);
+                        before.main();
+                        before.p0550DateRead();
+                        after.main();
+                        after.p0550DateRead();
+                        if (!before.trace.toString().equals(after.trace.toString()))
+                            throw new AssertionError(in + " " + before.trace + " / " + after.trace);
+                    }
+        System.out.println("same");
+    }
+}
+"""
+
+
+def test_apply_takes_both_forms() -> None:
+    out, n = H.apply(_program())
+    assert n == 5
+    assert "applResult" not in out
+
+
+@pytest.mark.skipif(shutil.which("javac") is None or shutil.which("java") is None, reason="no JDK")
+def test_the_new_form_does_what_the_old_one_did(tmp_path: Path) -> None:
+    old = _program()
+    classes = [
+        j.replace("public class Demo", f"static class {name}") for name, j in (("A", old), ("B", H.apply(old)[0]))
+    ]
+    src = tmp_path / "Main.java"
+    src.write_text(RUNNER.replace("@CLASSES@", "\n".join(classes)), encoding="utf-8")
+    cls = tmp_path / "cls"
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(cls), str(src)], check=True, capture_output=True)
+    run = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(cls), "Main"],
+        check=True,
+        capture_output=True,
+    )
+    assert run.stdout.decode().strip() == "same"

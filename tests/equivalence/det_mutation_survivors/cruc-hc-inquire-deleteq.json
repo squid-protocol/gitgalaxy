@@ -552,6 +552,30 @@
    ]
   },
   {
+   "id": "1582ee2ff7",
+   "op": "ROR",
+   "line": 565,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d2c83430f8",
+   "op": "NEG",
+   "line": 565,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "06d5f51d1b",
    "op": "DEL",
    "line": 569,
@@ -576,6 +600,54 @@
    ]
   },
   {
+   "id": "c984481577",
+   "op": "NEG",
+   "line": 578,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ef734a1e8c",
+   "op": "ROR",
+   "line": 578,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "57513a5f53",
+   "op": "ROR",
+   "line": 586,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "0dd2eb0da4",
+   "op": "DEL",
+   "line": 598,
+   "before": "Cobol.store(f79_EIBRESP, BigDecimal.valueOf(ts11), false, CS);",
+   "after": "/* Cobol.store(f79_EIBRESP, BigDecimal.valueOf(ts11), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f79_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "d7bb9b3540",
    "op": "DEL",
    "line": 601,
@@ -597,6 +669,18 @@
    "reason": "f80_EIBRESP2 at line 602 is unconditionally overwritten by f80_EIBRESP2 at line 603 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "04d1fd1293",
+   "op": "DEL",
+   "line": 610,
+   "before": "Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts12.resp())), false, CS);",
+   "after": "/* Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts12.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f79_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -636,6 +720,18 @@
    ]
   },
   {
+   "id": "0da3e57adb",
+   "op": "DEL",
+   "line": 628,
+   "before": "Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts15.resp())), false, CS);",
+   "after": "/* Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts15.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f79_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "3d87176fb9",
    "op": "ROR",
    "line": 639,
@@ -643,6 +739,66 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "equivalent",
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "044cba53a4",
+   "op": "NEG",
+   "line": 668,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4c876f2881",
+   "op": "ROR",
+   "line": 668,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "29549ad8f7",
+   "op": "DEL",
+   "line": 686,
+   "before": "Cobol.store(f80_EIBRESP2, BigDecimal.valueOf(planned23[1]), false, CS);",
+   "after": "/* Cobol.store(f80_EIBRESP2, BigDecimal.valueOf(planned23[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f80_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "735fa88341",
+   "op": "ROR",
+   "line": 727,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7e5e250b16",
+   "op": "NEG",
+   "line": 727,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
    "tried": [
     "flow-plumbing"
    ]

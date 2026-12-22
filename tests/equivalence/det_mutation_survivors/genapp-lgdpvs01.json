@@ -1164,6 +1164,18 @@
    ]
   },
   {
+   "id": "2f01533fa0",
+   "op": "DEL",
+   "line": 366,
+   "before": "f12_WS_ABSTIME = 0L;",
+   "after": "/* f12_WS_ABSTIME = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f12_WS_ABSTIME follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "5a3c680b1b",
    "op": "DEL",
    "line": 376,
@@ -1896,6 +1908,30 @@
    ]
   },
   {
+   "id": "485010a2f8",
+   "op": "NEG",
+   "line": 564,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a212572f60",
+   "op": "ROR",
+   "line": 564,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "0e4e92f3fe",
    "op": "DEL",
    "line": 569,
@@ -2040,6 +2076,30 @@
    ]
   },
   {
+   "id": "5fc0e56bfc",
+   "op": "NEG",
+   "line": 587,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8ec78df6e6",
+   "op": "ROR",
+   "line": 587,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "25a7290cdb",
    "op": "CON",
    "line": 588,
@@ -2061,6 +2121,30 @@
    "reason": "line 602 follows an unconditional `if (true) throw new Goback();`: it is never reached",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "3ca63d3cf8",
+   "op": "NEG",
+   "line": 607,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8d9a02ae30",
+   "op": "ROR",
+   "line": 607,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   }
  ]

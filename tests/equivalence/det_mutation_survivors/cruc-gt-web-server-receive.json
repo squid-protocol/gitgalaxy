@@ -1644,6 +1644,18 @@
    ]
   },
   {
+   "id": "9ede7ae42b",
+   "op": "DEL",
+   "line": 420,
+   "before": "Cobol.store(f69_EIBRESP, BigDecimal.valueOf(web4.resp()), false, CS);",
+   "after": "/* Cobol.store(f69_EIBRESP, BigDecimal.valueOf(web4.resp()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f69_EIBRESP at line 420 is unconditionally overwritten by f69_EIBRESP at line 435 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "4982f0ba6d",
    "op": "DEL",
    "line": 421,
@@ -1653,6 +1665,18 @@
    "reason": "f69_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e06f419c90",
+   "op": "DEL",
+   "line": 421,
+   "before": "Cobol.store(f70_EIBRESP2, BigDecimal.valueOf(web4.resp2()), false, CS);",
+   "after": "/* Cobol.store(f70_EIBRESP2, BigDecimal.valueOf(web4.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f70_EIBRESP2 at line 421 is unconditionally overwritten by f70_EIBRESP2 at line 436 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -1725,6 +1749,66 @@
    "reason": "line 431 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "1b06c00d7d",
+   "op": "CON",
+   "line": 435,
+   "before": "Cobol.store(f69_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS);",
+   "after": "Cobol.store(f69_EIBRESP, BigDecimal.valueOf(web5[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f69_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "27aa55fb6c",
+   "op": "DEL",
+   "line": 435,
+   "before": "Cobol.store(f69_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS);",
+   "after": "/* Cobol.store(f69_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f69_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "9ca8e45d6a",
+   "op": "DEL",
+   "line": 436,
+   "before": "Cobol.store(f70_EIBRESP2, BigDecimal.valueOf(web5[1]), false, CS);",
+   "after": "/* Cobol.store(f70_EIBRESP2, BigDecimal.valueOf(web5[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f70_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "22f6e57f6e",
+   "op": "NEG",
+   "line": 439,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ef68c37a2a",
+   "op": "ROR",
+   "line": 439,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   }
  ]

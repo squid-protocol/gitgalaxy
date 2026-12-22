@@ -5,27 +5,28 @@
  "case": "cbsa-xfrfun",
  "entry": {
   "program": "XFRFUN",
-  "commit": "cbbc8fa600e1dad0144cc3731d0b3c1e559a6dc9",
+  "commit": "852ceefb70e9ab43051f09914db2ca0e639067fe+uncommitted",
   "date": "2026-12-22",
   "mode": "fast+one-jvm",
   "seed": 0,
-  "mutants": 3426,
+  "mutants": 3436,
   "out_of_scope": 45,
   "chosen": 150,
   "coverage": "proven on 48 scenarios, covering 27/28 paragraphs and 78/81 branches",
   "counts": {
-   "killed": 81,
+   "killed": 80,
    "timeout": 0,
-   "survived": 68,
+   "survived": 69,
    "stillborn": 1,
    "error": 0,
    "pending": 0
   },
   "killed": [
+   "036dd566ce",
    "04f182d6d9",
+   "08473ccd7a",
    "0c17e4280e",
    "0c3a512ace",
-   "0e0327ba94",
    "0fe1165c5e",
    "11dc1411d0",
    "1890628072",
@@ -53,7 +54,6 @@
    "4f9e06f3c8",
    "4fd57bde84",
    "537f20b56f",
-   "5449e91e24",
    "557a9bea2e",
    "5e3895e3a7",
    "608756eb43",
@@ -89,7 +89,6 @@
    "be81a9954f",
    "bf272eb2aa",
    "c31a69a492",
-   "c5c4cef84f",
    "cf42869991",
    "d16aa3564e",
    "dec5e91e56",
@@ -224,7 +223,7 @@
     "id": "510b792e2d",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 114,
+    "line": 112,
     "before": "\"AAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
     "after": "\"XAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\","
    },
@@ -232,7 +231,7 @@
     "id": "cf8d95827c",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 159,
+    "line": 157,
     "before": "\"ICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAg\",",
     "after": "\"XCAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAg\","
    },
@@ -240,7 +239,7 @@
     "id": "7d50338faf",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 160,
+    "line": 158,
     "before": "\"ICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
     "after": "\"XCAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAA\","
    },
@@ -248,7 +247,7 @@
     "id": "51eb15e4f6",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 167,
+    "line": 165,
     "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAg\",",
     "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAg\","
    },
@@ -256,7 +255,7 @@
     "id": "043bd16898",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 240,
+    "line": 238,
     "before": "\"AAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
     "after": "\"XAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAg\","
    },
@@ -264,7 +263,7 @@
     "id": "6b43977cb4",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 378,
+    "line": 372,
     "before": "private final Field f280_ABND_FREEFORM = Field.alphanumeric(s_ABNDINFO_REC, 81, 600, false);",
     "after": "private final Field f280_ABND_FREEFORM = Field.alphanumeric(s_ABNDINFO_REC, 81, 601, false);"
    },
@@ -272,7 +271,7 @@
     "id": "52c2832a8b",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 479,
+    "line": 498,
     "before": "java.util.Map.entry(\"CFSDD010\", 22),",
     "after": "java.util.Map.entry(\"XFSDD010\", 22),"
    },
@@ -280,7 +279,7 @@
     "id": "e6de8dded3",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 488,
+    "line": 507,
     "before": "java.util.Map.entry(\"WTP010\", 13),",
     "after": "java.util.Map.entry(\"XTP010\", 13),"
    },
@@ -288,7 +287,7 @@
     "id": "7db7910376",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 514,
+    "line": 533,
     "before": "if (d == null) {",
     "after": "if (d != null) {"
    },
@@ -296,7 +295,7 @@
     "id": "a980472e8f",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 518,
+    "line": 537,
     "before": "Cobol.move(d.getAbndTasknoKey() == null ? BigDecimal.ZERO : new BigDecimal(d.getAbndTasknoKey().toString()), Field.zoned(s, base + 8, 4, 0, false, false, false), CS);",
     "after": "Cobol.move(d.getAbndTasknoKey() == null ? BigDecimal.ZERO : new BigDecimal(d.getAbndTasknoKey().toString()), Field.zoned(s, base + 8, 4, 1, false, false, false), CS);"
    },
@@ -304,7 +303,7 @@
     "id": "6d13aa05f7",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 537,
+    "line": 556,
     "before": "d.setAbndTime(Cobol.text(Field.alphanumeric(s, base + 34, 8, false), CS));",
     "after": "d.setAbndTime(Cobol.text(Field.alphanumeric(s, base + 34, 9, false), CS));"
    },
@@ -312,7 +311,7 @@
     "id": "ee4c1adbbe",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 540,
+    "line": 559,
     "before": "d.setAbndRespcode(Cobol.num(Field.zoned(s, base + 54, 8, 0, true, true, true), CS).intValue());",
     "after": "d.setAbndRespcode(Cobol.num(Field.zoned(s, base + 54, 9, 0, true, true, true), CS).intValue());"
    },
@@ -320,7 +319,7 @@
     "id": "7fa583e540",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 557,
+    "line": 576,
     "before": "Cobol.move(d.getSubpgmFscode() == null ? BigDecimal.ZERO : new BigDecimal(d.getSubpgmFscode().toString()), Field.zoned(s, base + 8, 6, 0, false, false, false), CS);",
     "after": "Cobol.move(d.getSubpgmFscode() != null ? BigDecimal.ZERO : new BigDecimal(d.getSubpgmFscode().toString()), Field.zoned(s, base + 8, 6, 0, false, false, false), CS);"
    },
@@ -328,7 +327,7 @@
     "id": "10e948eced",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 560,
+    "line": 579,
     "before": "Cobol.move(d.getSubpgmAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getSubpgmAmt().toString()), Field.zoned(s, base + 28, 12, 2, true, false, false), CS);",
     "after": "Cobol.move(d.getSubpgmAmt() != null ? BigDecimal.ZERO : new BigDecimal(d.getSubpgmAmt().toString()), Field.zoned(s, base + 28, 12, 2, true, false, false), CS);"
    },
@@ -336,7 +335,7 @@
     "id": "3d0ae0748d",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 561,
+    "line": 580,
     "before": "Cobol.move(d.getSubpgmFavbal() == null ? BigDecimal.ZERO : new BigDecimal(d.getSubpgmFavbal().toString()), Field.zoned(s, base + 40, 12, 2, true, false, false), CS);",
     "after": "Cobol.move(d.getSubpgmFavbal() != null ? BigDecimal.ZERO : new BigDecimal(d.getSubpgmFavbal().toString()), Field.zoned(s, base + 40, 12, 2, true, false, false), CS);"
    },
@@ -344,7 +343,7 @@
     "id": "6ff6290a98",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 564,
+    "line": 583,
     "before": "Cobol.move(d.getSubpgmTactbal() == null ? BigDecimal.ZERO : new BigDecimal(d.getSubpgmTactbal().toString()), Field.zoned(s, base + 76, 12, 2, true, false, false), CS);",
     "after": "/* Cobol.move(d.getSubpgmTactbal() == null ? BigDecimal.ZERO : new BigDecimal(d.getSubpgmTactbal().toString()), Field.zoned(s, base + 76, 12, 2, true, false, false), CS); */"
    },
@@ -352,7 +351,7 @@
     "id": "00280ed665",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 572,
+    "line": 591,
     "before": "d.setSubpgmTaccno(Cobol.num(Field.zoned(s, base + 14, 8, 0, false, false, false), CS).intValue());",
     "after": "d.setSubpgmTaccno(Cobol.num(Field.zoned(s, base + 15, 8, 0, false, false, false), CS).intValue());"
    },
@@ -360,7 +359,7 @@
     "id": "26cbeadb8b",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 573,
+    "line": 592,
     "before": "d.setSubpgmTscode(Cobol.num(Field.zoned(s, base + 22, 6, 0, false, false, false), CS).intValue());",
     "after": "d.setSubpgmTscode(Cobol.num(Field.zoned(s, base + 22, 7, 0, false, false, false), CS).intValue());"
    },
@@ -368,7 +367,7 @@
     "id": "6f666d6e12",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 608,
+    "line": 627,
     "before": "System.arraycopy(IMAGE_s_SQLCA, 0, s_SQLCA.bytes, 0, IMAGE_s_SQLCA.length);",
     "after": "/* System.arraycopy(IMAGE_s_SQLCA, 0, s_SQLCA.bytes, 0, IMAGE_s_SQLCA.length); */"
    },
@@ -376,7 +375,7 @@
     "id": "ec68951178",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 680,
+    "line": 700,
     "before": "f242_VAR_TXT = \"                                                                              \";",
     "after": "f242_VAR_TXT = \"X                                                                             \";"
    },
@@ -384,7 +383,7 @@
     "id": "6447b7437f",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 688,
+    "line": 708,
     "before": "f253_WS_CUSTOMER_RANGE_MIDDLE = \" \";",
     "after": "f253_WS_CUSTOMER_RANGE_MIDDLE = \"X\";"
    },
@@ -392,7 +391,7 @@
     "id": "5c8c2f9db9",
     "op": "COR",
     "file": "service/XfrfunService.java",
-    "line": 766,
+    "line": 787,
     "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
     "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;"
    },
@@ -400,7 +399,7 @@
     "id": "e69e22a65c",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 864,
+    "line": 885,
     "before": "f54_DB2_DEADLOCK_RETRY = Cobol.zoned(D0, 3, 0, false, false, CS);",
     "after": "f54_DB2_DEADLOCK_RETRY = Cobol.zoned(D0, 4, 0, false, false, CS);"
    },
@@ -408,7 +407,7 @@
     "id": "37a7c2486d",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 917,
+    "line": 938,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 12, 8, false), CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 12, 8, false), CS); */"
    },
@@ -416,7 +415,7 @@
     "id": "5e90213d9c",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 965,
+    "line": 986,
     "before": "Cobol.store(f322_EIBRESP, BigDecimal.valueOf(DetCics.resp(lr1)), false, CS);",
     "after": "/* Cobol.store(f322_EIBRESP, BigDecimal.valueOf(DetCics.resp(lr1)), false, CS); */"
    },
@@ -424,7 +423,7 @@
     "id": "34a03a1e4e",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 1038,
+    "line": 1059,
     "before": "Cobol.move(f297_EIBTASKN, f270_ABND_TASKNO_KEY, CS);",
     "after": "/* Cobol.move(f297_EIBTASKN, f270_ABND_TASKNO_KEY, CS); */"
    },
@@ -432,7 +431,7 @@
     "id": "2b5f6d3c28",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 1068,
+    "line": 1089,
     "before": "Cobol.store(f322_EIBRESP, BigDecimal.valueOf(DetCics.resp(lr7)), false, CS);",
     "after": "/* Cobol.store(f322_EIBRESP, BigDecimal.valueOf(DetCics.resp(lr7)), false, CS); */"
    },
@@ -440,7 +439,7 @@
     "id": "965b913e9a",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 1090,
+    "line": 1111,
     "before": "if (exit12 == null) throw abended();",
     "after": "if (exit12 != null) throw abended();"
    },
@@ -448,7 +447,7 @@
     "id": "61a767a39c",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 1132,
+    "line": 1153,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 72, 8, 0, true, true, true), CS);",
     "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 73, 8, 0, true, true, true), CS);"
    },
@@ -456,7 +455,7 @@
     "id": "8e9f9cc7ff",
     "op": "NEG",
     "file": "service/XfrfunService.java",
-    "line": 1166,
+    "line": 1187,
     "before": "if (!task.linkAreaBack()) { in_AbndprocDfhcommarea(ca16, cw17, 0); }",
     "after": "if (!(!task.linkAreaBack())) { in_AbndprocDfhcommarea(ca16, cw17, 0); }"
    },
@@ -464,7 +463,7 @@
     "id": "3966699216",
     "op": "NEG",
     "file": "service/XfrfunService.java",
-    "line": 1183,
+    "line": 1204,
     "before": "if (true) return GOTO | paragraph(exit19);",
     "after": "if (!(true)) return GOTO | paragraph(exit19);"
    },
@@ -472,7 +471,7 @@
     "id": "ff1819ad8b",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 1190,
+    "line": 1211,
     "before": "Cobol.move(f284_COMM_TACCNO, f119_DESIRED_ACC_NO, CS);",
     "after": "/* Cobol.move(f284_COMM_TACCNO, f119_DESIRED_ACC_NO, CS); */"
    },
@@ -480,7 +479,7 @@
     "id": "e52c502060",
     "op": "AOR",
     "file": "service/XfrfunService.java",
-    "line": 1216,
+    "line": 1237,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 0, 15, 0, true), CS);",
     "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() - 0, 15, 0, true), CS);"
    },
@@ -488,7 +487,7 @@
     "id": "51a8f60761",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 1340,
+    "line": 1361,
     "before": "Cobol.commareaBack(cw28, f267_ABNDINFO_REC);",
     "after": "/* Cobol.commareaBack(cw28, f267_ABNDINFO_REC); */"
    },
@@ -496,7 +495,7 @@
     "id": "66c5bdbd66",
     "op": "NEG",
     "file": "service/XfrfunService.java",
-    "line": 1349,
+    "line": 1370,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -504,7 +503,7 @@
     "id": "ac2ba207d1",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 1349,
+    "line": 1370,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -512,7 +511,7 @@
     "id": "79e450d47c",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 1377,
+    "line": 1398,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 46, 8, false), CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 46, 8, false), CS); */"
    },
@@ -520,7 +519,7 @@
     "id": "cae7fc4d38",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 1430,
+    "line": 1451,
     "before": "if (exit35 == null) throw abended();",
     "after": "if (exit35 != null) throw abended();"
    },
@@ -528,7 +527,7 @@
     "id": "ea16be7e4f",
     "op": "NEG",
     "file": "service/XfrfunService.java",
-    "line": 1431,
+    "line": 1452,
     "before": "if (true) return GOTO | paragraph(exit35);",
     "after": "if (!(true)) return GOTO | paragraph(exit35);"
    },
@@ -536,7 +535,7 @@
     "id": "d7420cf8e3",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 1456,
+    "line": 1477,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 63, 8, 0, true, true, true), CS);",
     "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 63, 8, 1, true, true, true), CS);"
    },
@@ -544,7 +543,7 @@
     "id": "3aa11b9872",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 1656,
+    "line": 1677,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f2_HOST_ACCOUNT_ROW.storage(), f2_HOST_ACCOUNT_ROW.offset() + 4, 10, false), CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f2_HOST_ACCOUNT_ROW.storage(), f2_HOST_ACCOUNT_ROW.offset() + 4, 10, false), CS); */"
    },
@@ -552,7 +551,7 @@
     "id": "7204d1337f",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 1670,
+    "line": 1691,
     "before": "Cobol.move(f285_COMM_TSCODE, f118_DESIRED_SORT_CODE, CS);",
     "after": "/* Cobol.move(f285_COMM_TSCODE, f118_DESIRED_SORT_CODE, CS); */"
    },
@@ -560,7 +559,7 @@
     "id": "ab58ff6398",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 1724,
+    "line": 1745,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 24, 10, false), CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 24, 10, false), CS); */"
    },
@@ -568,7 +567,7 @@
     "id": "ed7c0274ce",
     "op": "AOR",
     "file": "service/XfrfunService.java",
-    "line": 1819,
+    "line": 1840,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 0, 15, 0, true), CS);",
     "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() - 0, 15, 0, true), CS);"
    },
@@ -576,7 +575,7 @@
     "id": "c94ed40e2a",
     "op": "LIT",
     "file": "service/XfrfunService.java",
-    "line": 1883,
+    "line": 1904,
     "before": "int[] planned66 = task.planned(\"DELAY\", \"-\");",
     "after": "int[] planned66 = task.planned(\"XELAY\", \"-\");"
    },
@@ -584,7 +583,7 @@
     "id": "10d4775101",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 1962,
+    "line": 1983,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -592,7 +591,7 @@
     "id": "ccb82dd4a1",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 2159,
+    "line": 2180,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, f279_ABND_SQLCODE, CS);",
     "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f279_ABND_SQLCODE, CS); */"
    },
@@ -600,7 +599,7 @@
     "id": "9e30a46df2",
     "op": "NEG",
     "file": "service/XfrfunService.java",
-    "line": 2169,
+    "line": 2190,
     "before": "if (\"NORMAL\".equals(lr85)) {",
     "after": "if (!(\"NORMAL\".equals(lr85))) {"
    },
@@ -608,7 +607,7 @@
     "id": "fbb9870620",
     "op": "DEL",
     "file": "service/XfrfunService.java",
-    "line": 2317,
+    "line": 2340,
     "before": "Cobol.move(f322_EIBRESP, f277_ABND_RESPCODE, CS);",
     "after": "/* Cobol.move(f322_EIBRESP, f277_ABND_RESPCODE, CS); */"
    },
@@ -616,23 +615,15 @@
     "id": "bd3427c4d3",
     "op": "NEG",
     "file": "service/XfrfunService.java",
-    "line": 2347,
+    "line": 2370,
     "before": "if (\"NORMAL\".equals(lr92)) {",
     "after": "if (!(\"NORMAL\".equals(lr92))) {"
-   },
-   {
-    "id": "2d2b9588ec",
-    "op": "COR",
-    "file": "service/XfrfunService.java",
-    "line": 2467,
-    "before": "} else if ((Cobol.compare(f255_MY_ABEND_CODE, \"AFCR\", CS) == 0) || (Cobol.compare(f255_MY_ABEND_CODE, \"AFCS\", CS) == 0) || (Cobol.compare(f255_MY_ABEND_CODE, \"AFCT\", CS) == 0)) {",
-    "after": "} else if ((Cobol.compare(f255_MY_ABEND_CODE, \"AFCR\", CS) == 0) || (Cobol.compare(f255_MY_ABEND_CODE, \"AFCS\", CS) == 0) && (Cobol.compare(f255_MY_ABEND_CODE, \"AFCT\", CS) == 0)) {"
    },
    {
     "id": "c1a515cbf0",
     "op": "CON",
     "file": "service/XfrfunService.java",
-    "line": 2496,
+    "line": 2521,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 72, 8, 0, true, true, true), CS);",
     "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f267_ABNDINFO_REC.storage(), f267_ABNDINFO_REC.offset() + 73, 8, 0, true, true, true), CS);"
    },
@@ -640,7 +631,7 @@
     "id": "43b791e841",
     "op": "NEG",
     "file": "service/XfrfunService.java",
-    "line": 2529,
+    "line": 2554,
     "before": "if (\"NORMAL\".equals(lr98)) {",
     "after": "if (!(\"NORMAL\".equals(lr98))) {"
    },
@@ -648,20 +639,36 @@
     "id": "d12fc15aec",
     "op": "ROR",
     "file": "service/XfrfunService.java",
-    "line": 2540,
+    "line": 2565,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
+   },
+   {
+    "id": "008fd335ec",
+    "op": "CON",
+    "file": "service/XfrfunService.java",
+    "line": 457,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f127_WS_ORIG_DATE, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f127_WS_ORIG_DATE, CS);"
+   },
+   {
+    "id": "019a62f72b",
+    "op": "DEL",
+    "file": "service/XfrfunService.java",
+    "line": 468,
+    "before": "Cobol.putText(Field.alphanumeric(s_MY_ABEND_CODE, 0, 4, false), f255_MY_ABEND_CODE, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_MY_ABEND_CODE, 0, 4, false), f255_MY_ABEND_CODE, CS); */"
    }
   ],
   "inputs": {
-   "port": "c1f799f6d2b8806858da6d04274a6469d281d6240d556d1922d629afbb9c34d7",
-   "runtime": "27a23ee661cb9a7d54dcf044a38dc16ea437248ac68513e4f2c93441daad91ee",
-   "generator": "4780580b91cf6366ac88308f060f78123639132b64170d4dce86cb9da04aed9a",
+   "port": "b91c604518d39d6653a56d6bcd6bccc1a55d69392e8c051c40f6ead9b7bc3506",
+   "runtime": "0ef4f1e9dd5d2fbc8b2478920645871eb75bf0728f2c0c3ef0ad2e95aca9c9d1",
+   "generator": "9b97bcb1e30db66b8a1cf6f3f9840b0edbfdee076d843cc8e657f0a987f50dec",
    "case": "5f73a609a87e20511f7790ebd8975f7fc464b40a05c33427435a38cca7b6cb33",
    "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
    "harness": "9b3dd801185b5c0b03bfee7bfdb6fbde9ce7ae5143d39e355e82c4e4e0f70a39",
-   "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "d4ddf617ddca065eba41a61f053cd1a8e547f6d1e3854e737487590b3c42574e"
+   "oracle": "1669431b3ce3bf5a7800e12e21f2c620020da095db733236d04ebef33a3b0c06",
+   "survivors": "68641559bbeace6669c8ce02bc0171b7258469834b51e4ba364f01fd2edb738b"
   },
   "components": {
    "generator": {
@@ -696,15 +703,15 @@
     "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
     "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
     "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-    "generator:cobolrt/batch/DetFiles.java": "014d154d92f07af9333c753bff055213791b9875b866e03a4eec3bf7909e8d9a",
+    "generator:cobolrt/batch/DetFiles.java": "89ab39eb7bb7ce0558e27070ab206d31e1d63e0212f4ff712c7c4f0488c8e7ab",
     "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
     "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
     "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
-    "generator:cobolrt/cics/DetMq.java": "2f52f54ab55e3f5468ae73ff988faefb53c9bdc33350edd9ebaf510a5c37a3e7",
+    "generator:cobolrt/cics/DetMq.java": "b1376c1ad63db09aa5e27814709f06f63837e037b4b34e82f64265491ccd7360",
     "generator:cobolrt/dli/DetDli.java": "bdd9e563547a896adadced978b6afef962405bdcd151c98b64ccd012b9864724",
     "generator:cobolrt/job/Dsntep2.java": "a7192c3579bb606a426faadadf22bfa7b3e494bb40c2ed9ce967bb37943b316b",
     "generator:cobolrt/job/Dsntiaul.java": "6e30002d2d38a0016153303467d26dda5a09093c98b553b42b9860c619fa9f17",
-    "generator:cobolrt/job/Idcams.java": "1615fd22679202c8ce6918c53f4f436398e69b6f112395e3eea2e06c1830bdd4",
+    "generator:cobolrt/job/Idcams.java": "6dfe1800872491c3c44ba31b9f4050b195efbd533f91cdb13956d71aace08c10",
     "generator:cobolrt/le/Ceecond.java": "21a275a88008d20eb974f4d55f78df0cf51745725830717ab733a130e07c88bd",
     "generator:cobolrt/le/Ceedate.java": "70613bf5c75dbdf02cc883a0ba74b4a83fd60292085c9ceae3fbc5b5c272d503",
     "generator:cobolrt/le/Ceedatm.java": "1585bc803db4c422637cad851a8bf3285d3a761d2b118badef6b006852f6e248",
@@ -724,30 +731,30 @@
     "generator:cobolrt/le/LeTime.java": "0f07e6aec9a364c52b425c5a86adcc9946f9182edc37caa92010bb3986d5f5a8",
     "generator:cobolrt/le/Mvswait.java": "06f17d20460d891b6371901a3c6eb0830ca81d713eba05b8b87db00b24632532",
     "generator:cobolrt/le/Zuidstck.java": "e16376df0eeed8b8815210b35854eb6369e5f690a9cb056f8b4841140e0b24a1",
-    "generator:cobolrt/mq/BatchMq.java": "25fe1280eb3304da8184a267d473a0278f7e133de8a4430ade05284041799c67",
-    "generator:cobolrt/mq/QueueManager.java": "651e4337b3a000bb19122b104a3a937380df40eb46f254364a911e0e98dbf7bf",
+    "generator:cobolrt/mq/BatchMq.java": "3583c6e0a6a605b77d0de61d76984c2d2bed3f0200488d86848c376e4f6951fd",
+    "generator:cobolrt/mq/QueueManager.java": "0ea7e93eb196daf7d02aecb1ba2e8248c8ac16a43a821514eaabc4ca6e5e3c83",
     "generator:cobolrt/sql/DetSql.java": "0f1ad0d33d9ce5301ba16bfa1e0b3562d71dce1518af8932c3ea93d77bc89bf9",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "8db5de038604d28476a8c254fbf4cd92a0dab516900f81ae7f0675bf1338a881",
+    "generator:core": "ed77e5a809ea6fc89259dfca3fec2100fbb8a5d88ac0399d4516533abf6f304b",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/batch_files": "303350146cf3dca37b0a5dd1828e3f836a1ac7c19854de4a91a7f81f90d8a605",
     "generator:det/beans": "c4a155523a2939309f59fac3357e5ff62180c9425fdc5b466fdf9d59e3080dd5",
     "generator:det/bll": "0f9d3094de557a77bca6dc25c681353b2238a756d071a8d72c9e86aca3bea4f5",
-    "generator:det/cics": "b6d43ac8227ef7937681f55632d9edff6c2f31c075297e8139ef24c4903efae8",
+    "generator:det/cics": "f3bab0fd9da0797bfa85d14f0124b5ebd0f5e056b6fa1100b25b5d204c27bc58",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
-    "generator:det/cics_conditions": "c2abb45bfc9eba1f265db47a5b34f41a21ea27de20d322aa7c011325632bcc9f",
-    "generator:det/cics_containers": "5b77c5c49588c57c834c64958976ad77180f7a66d297ced327a010314d655e96",
+    "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
+    "generator:det/cics_containers": "234f60f90304be29c3ad1d5d26b101365326f59270b2ee8b67607eba86860192",
     "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
     "generator:det/cics_filecontrol": "a30f3f03b4682fe6f2b12fc3b746364163095fbd94ef553a95c36835f07d100b",
     "generator:det/cics_program": "149c6194ff068a6758dc994eeb216768dd4264e5d060da56cebd5d7da5398a5f",
-    "generator:det/cics_queues": "f05937b779743ec9e8390c73026a00581592a7f489e2180ade4a5cb83e7ae1cc",
+    "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
-    "generator:det/cics_system": "2f9aed35e311ed43ffa83b5fb9ecd535c8b85cb4fb62c3a64604b683c3b8abeb",
-    "generator:det/cics_taskcontrol": "d25af58fbbb9a367274e13b481e36c1a4f1012c7fc11618e278345a51af432b9",
-    "generator:det/cics_terminal": "6b3bab93e910dd1f2c4544fad58471e6d45784d863cd5f46f2e245cc76c49977",
-    "generator:det/cics_web": "d99f731a399051290955dc150fb6b24f7b806f34522a7a4431a08f86f90300b2",
+    "generator:det/cics_system": "714555ab83d039930fab05858c310c9abcd00bd37203da48663b16abeb1d70bd",
+    "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
+    "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
+    "generator:det/cics_web": "09d93d5c5febfa8ef72b574360053a3f6f8855c6e549b3aefd2e6776fbbb5906",
     "generator:det/comments": "9f2dfdf76c45fb44a672cf63b6b22d079ce387cd050a444003812c3e290d9acf",
     "generator:det/companions": "d8812e467a73de367c1061e9a1b4180e3e12c65b1d2a3363913567f386397f53",
     "generator:det/contract": "a2c017bbdfb825eca0ba1ba95f68446a2b8192e501210cb71f4386a490f5e869",
@@ -764,9 +771,10 @@
     "generator:det/gen": "b7019fab0a8364b6f8c3302483e1bfe4abf8df287e378f618be657b802c4c40b",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
+    "generator:det/house_idioms": "e3db1d8134be1ee2332e734f8f1a34c544c315984251f2b0abdcb7e25ca92d64",
     "generator:det/idcams": "51a9bbef4ed24288fc9abd58bae6c8795ac02d2b21700e750334a286acf2f577",
-    "generator:det/idcams_model": "dfc184659b61f8e843640642b7be304f3e885cd2ed53f3b341cc291a138dd97b",
-    "generator:det/idiomatic": "6107e06c33b08b42cb6b3194acbf978be75a6ccf268d16f5ebe3cb1a99b5108b",
+    "generator:det/idcams_model": "162f4bc66331edd206ab486dfb139c5c6df707f892a87afa569b17653f78d67d",
+    "generator:det/idiomatic": "fc0d240e5025b1bfef1302ca92b42eefb02104027b75f2c12d41b5fa1db42c13",
     "generator:det/ims_region": "97df6215f6c59589df76fb5df0e1cd1b853017ac9a6ac6c9952e599036afc040",
     "generator:det/inline": "831d22ace6d2ba3d97ef192c710d7c0b8d7e9d0d4fd5288af8b0ba5c66f4d0fb",
     "generator:det/jumps": "3ef05bd7026f48aafbe56a5e00bcf8d3b903b8c61b5d9dbba036c640d74728b5",
@@ -777,14 +785,14 @@
     "generator:det/mq": "df51bcd63be2131d36de16be01d950c132c3c1242e3f35975b36c191dd2395a7",
     "generator:det/osvs": "4ca3599a4d9a49bd17def291a921278d6f4f45858f65acaf75ae817c17644dd5",
     "generator:det/ports": "4107ed0fcd2fa7ea4ec1df36fb54e525c67c2049693759600118cf1ae9327362",
-    "generator:det/program": "575c32cfdf153affc9b9eec0401db77f5264aecafa91ca1599c55b8dad079979",
+    "generator:det/program": "7f2edfbb7fbd902829fcedacbf93fd3e3bf391fb818e4f881992416fa484265b",
     "generator:det/refine": "1a90e7054a89970990cd78d4d71da2352f94388eb07003026f14c0333512ca48",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
     "generator:det/sibling_calls": "853b52d7cc114da85a3edc7c058bde46aafae0bd3897beb86039c8f376e5a53a",
     "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d",
     "generator:det/sql": "632b0027b9e7e51361e0416bcf58165ab56982214f8771a4655e776a37df87d1",
     "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5",
-    "generator:det/tso": "bc14d8ae65cb20e6733cb6efae68fa966c392ec7f91d4076d6fc946bbb4ea8ef"
+    "generator:det/tso": "376ea402697b8506930a1c4da55154e808f9220b28450bcbba4a3328cde123ca"
    },
    "harness": {
     "harness:cics": "ef76ef5f78f9f9035fdbfb6bdee759ad3d05d60b38dea7b383d9e1c03256106b",
@@ -799,6 +807,12 @@
     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   },
-  "every": "0007b41968 0020511b85 00237c1650 00280ed665 0053ccaa6d 005ff94760 00a3dd97de 00b02f5457 00c7db6f48 00f033ba3d 01098e283d 011ce9cd59 01374b0c08 018b0149ad 0199789558 01a252939c 01a61ed8cf 01ad0ee3ee 01cfbd5be0 01dcb94aac 01f51208e0 02148f93de 0214b266bd 023f3dd98d 02475cdb2b 0255b09b85 02599b1ba0 02752dac28 028e8a12e2 029704a73a 02a74602e1 02c3f2e0cf 02e1ee2328 02f580b4c6 0303ec5341 0317d82d1f 0320572a7f 039a60cc40 03a75b42cf 03ddf0d769 043bd16898 0443994f78 045a44d5e5 045d1cf4b4 04637cac6e 046dce69ab 048a6c159b 04ad146c82 04bedb0dca 04d242efdd 04eafed7a9 04f182d6d9 04fae1c94d 04fc129708 0524192548 0525c22257 052b979df1 053efa785a 056b8ef47c 05871af90c 058ae5a329 058c44ef1f 05d9d7f7ce 05daff5a30 05db6f9d64 060a80ca9f 061cf19dba 062cc52e10 062f711b8a 0637c00762 063f86977c 065907f90d 065fbcabcd 067d216d4f 0693c6b1b8 06ae6b8fc7 06b4149787 06c54520b5 071f7a8388 073ccd5095 0743261915 075eb3578e 0790e09f1e 07a4169517 07b1cdda10 07ccf124a7 07cdd71282 07d4768ccd 07f9921662 081156dda0 0822dd8347 0829b9fefc 082fde5dde 084a736b45 085d1fb64d 086132f09e 0879d320cf 087d92efad 087ff8cb42 08c4d3309a 08deed5af1 090d3e7052 0927bff585 09398d5dcd 0946283db2 0956e56933 097367a0df 097fc97a5c 098cbd1e58 09935cbf4e 09a7928fd2 09ad389590 09be0c6308 09c6b122f4 09ed4831a2 09f4460797 0a41b21d7f 0a457e7f56 0aa39fa5c0 0ab4ce66e1 0b0e196154 0b1f5f9ddf 0b202678e0 0b409ff266 0b54ec62aa 0b782d053b 0b80d1290a 0ba9bced62 0bae8f7f15 0bbef6e1c0 0be03a45d0 0bf99ead66 0c0c487efe 0c13cca9fa 0c17e4280e 0c188e0a80 0c1c65d4c1 0c1eecf4c5 0c257bfc2d 0c2fa1dcfc 0c35562fd3 0c3a512ace 0c4330186f 0c497ad8a5 0c4b8136b9 0c52c0b944 0c578dd441 0c68634975 0c6f6a7551 0c7a3d935f 0c7b5c7ba4 0c7cdca200 0c8047c39c 0c97ea6736 0ccc30265c 0ccc84d019 0cd5c0cc4e 0ce2818156 0cef3ae26a 0d30e14fb5 0d35157030 0d3c2289da 0d758a1562 0d78c48b63 0d84f68c40 0dc3363e3f 0ddc21f2b6 0df55a606f 0df67ae2e6 0e0327ba94 0e1760c984 0e31c92a9a 0e39af1c46 0e40334c82 0e5244aef7 0e76a9a320 0e7b0c9d43 0e8abd78c0 0ea9f652a4 0ed932210d 0ee46f70e9 0eeddb941a 0efcdc1547 0f20c04709 0f25654325 0f318a9b74 0f5079d056 0f7ef7b84f 0f8ea13e4d 0fb6a3033a 0fcb4e35a7 0fe1165c5e 0feeb3fa8d 0ff111d570 1021ba888f 104cdbd6ef 1057ec6b16 107d5dde84 1082e6b8ee 10840a5b60 10aed4d514 10d3399691 10d4775101 10e948eced 10f4c270e0 1119d818ec 116c13f062 117f03d8be 118a788414 119fdc41ab 11dc1411d0 11e3e8498d 1215ce84d5 122fef7aa5 12421fb94e 124942d0c8 125b90542f 1263a6bd57 1268eb6e2f 126a65b4bb 126ee5d49a 12735d91f0 12b3cc6e6a 12d7127b4c 130139cda3 130bf69c51 1312a3312e 1320c06af0 1328886548 134c86c14c 1352cce623 135fed1bfb 1373dab852 137a0f195c 139653d285 13c6a571e7 13ccefa2b2 13d0837913 13dd8dde98 13fa49b754 1401ef2410 140e9a6355 1423c60e2e 1489e8972c 148b3da8fa 149f21e198 14c48e9f2b 14e4d82891 14f007bdcd 14f22eed16 14fe0acb80 154223120b 15496db8dc 15589d9bb8 15a75fff20 15d4404359 15f80902c1 164c85b629 16c85942b9 16cc43cf5b 16ce67824c 16cff242dc 16d2207ff4 16d28f0e9e 16fe28d971 170d4b8f54 173adf69a0 1760701401 17620e2c6c 17e5d20631 17ee16e894 180157b845 1806b309a7 181dadc0f3 1832098ee6 1849fd1ddd 18571446a8 1858f37cf2 1890628072 18aba27978 18b4584424 18c32ed503 18c88066d9 18d4588f56 18df471b68 1955acdb27 1959f3b8e3 1982f3b5e5 19852f7685 19bd3e3c78 19c0df3ee2 19d55df0af 19ed41850d 19f916ae53 1a0188d7e1 1a1254905a 1a1517139a 1a277dac89 1a30b8e4b2 1a69072ed1 1a92a28aba 1a9318c09b 1a961215a9 1a9a4986cf 1aa1ce289b 1aa65793d8 1aa676a10f 1aae58fcb6 1ab77eba1d 1ac3dbe2fe 1ac44970f0 1ac4d9afb5 1adb94be88 1b057ac2ee 1b29d6fe3b 1b2c020a8d 1b308bc5fc 1b4cce0208 1b4de3009e 1b4ef98683 1b5003f582 1b54c47b55 1b5ca585bc 1b6371a8fc 1b78abe8e1 1bbe9056ce 1bf53de6ec 1c0edc0372 1c334ba990 1c3c82d81e 1c42203f58 1c5dc2fcea 1c87226483 1c9405b8ba 1c9e14feb9 1ca0fab001 1cb68e4362 1cf121f242 1cf3b75c94 1cf71b2ebc 1cfce81bd7 1cfdaea28a 1d044976b6 1d1353df3b 1d3484cff3 1d6326f0a1 1d6d6b71f0 1d7caea3cb 1d91078f41 1daed064c7 1dc0d0f6ef 1dc2e6d969 1dca042256 1de67df8c4 1e06ab9d0c 1e273a925e 1e2ea98923 1e2fe440ae 1e5af77a85 1e657fdcaa 1e8468c70b 1e893cd9a0 1e9129f7ff 1ea3fdbe78 1ec5e8018a 1ec85c4103 1edee2e44e 1f1286d260 1f13a11d71 1f18f199ae 1f19fc6e6c 1f27759382 1f3f27f624 1f6117fa75 1f65941555 1f6b7973fb 1f6e4fd232 1f78c701de 1fc896babe 1fd02d54b2 1fee23b90c 1ff2ef4d0c 1ffb861c38 1ffdf82a47 2002ce6ce1 2003dd9b9e 2008ee6a4a 2016543e6b 202ea4c1cc 20377bab5f 20428e1de2 2068964e49 20890ce353 20aa85f8fd 20b585a84b 20f4a1e022 2111e0289d 211550c2b8 211a6bc9e7 211ebc4e38 211f3cd067 21386907f8 218350181b 21a02fa533 21a454136d 21bdfd2376 21dad718aa 2208ed1c6e 2224950b5b 2245f3192a 22483b353f 225771e879 22735f515b 228b4d87fb 22aa1b4e39 22ba2d2882 23380def42 236cad560b 23722c4d81 239ce5a4f8 23a1ae76fa 23b702294c 23c8f208cc 23e5a20068 23edbf1274 23fefd3b25 24028c435b 24080dff15 242fe89995 243bcd5060 243da2c375 24533f3484 246103f1d2 247ff987b4 24954d0994 24c5409d89 24d728f01b 2512fb1dac 253467a551 25362f47e2 255480de4c 25569dabe9 25608efa04 258207fced 25a34ff76c 25abb5eb90 25ca06fd60 25ec6d9691 25f14a68c6 25f652c2f1 26013f5245 260d0f61eb 261b0a79ac 261b38bc3e 262cc87f0d 262e65ef57 26312018e0 266194fa09 26633c82a3 26664bdc9b 26916ba321 26a46b2961 26c0c469b0 26c2469e2e 26c623122d 26cbeadb8b 26d05344b6 26ffaee3fc 27047087fc 270aa77f5b 271b785182 2723ef3940 2725e466e1 273b4221a5 274780e9e2 274901ba08 276a223c5e 276c8b4f79 276e44262c 27a6196fd7 27da3a5eea 27e0091acf 280cc9c4f3 281b554d98 2835f07eff 283d9c6c7b 2881db9c5f 2898a797b2 28994e9efd 28e258adeb 293518142f 2947dc2cf3 2958f75ee2 295a28f200 2967c41068 2968de0a32 296f8a7c55 299a5113ac 29adc9381d 29ba630190 29cf2847eb 29d24644dc 29d5a3f715 29de6ec475 2a09a6f8ae 2a2784e589 2a390ccf04 2a4b9e6ecb 2a4eac52ef 2a69f01f34 2a702116f6 2a827d1d3b 2a8b0dad75 2ab0abd98f 2ab55a0486 2ac2881e74 2ac927896d 2ad280b254 2ad9334609 2ad9591562 2adb0d5076 2adc24ed28 2ae9a3989d 2b2c0cf2f2 2b3284b89b 2b3b53b3ae 2b593f2ef1 2b5f6d3c28 2b6d88f263 2b7986cbe2 2b7f4ca3f8 2b82d66111 2b8524d160 2b9100a10c 2bab5d5388 2bd6f9f209 2bdc06faa1 2befad5a2c 2bfc397eef 2c0af85ea8 2c11bb6ec9 2c18330017 2c1f8b0f1b 2c22650ee9 2c2ba717d3 2c76bf9bd2 2c7a784376 2c991c25e3 2ca758b22f 2caca12f26 2cb6bf4dce 2cce20325c 2cd72fbd6c 2cec8cbd2e 2cff875b82 2d0e3cc17f 2d22cfbc81 2d2b9588ec 2d5b7cb2da 2d6c9e4179 2d8403235a 2d8a33f186 2d9ce1e882 2da803c9bb 2db78e10fe 2dbcb2f726 2ddbe5e21d 2dde293355 2df28ccaa4 2df9510f54 2dfb69e63d 2dfb8a62c1 2e1dfec632 2e2bf1e6e4 2e439a1be6 2e6b69b49b 2e824ace7b 2eb32165b2 2ebe91ca77 2ebef0364d 2ec696b952 2edb0d5003 2edcf3535e 2ee23951c2 2f02342d85 2f12ed7a5d 2f2af30813 2f3305f555 2f458bbbc2 2f5999ca95 2f66c08708 2fe5584bfd 3010d1d6a6 3026f15393 303e0d1984 305168ef21 3078a8d04b 30804ebaab 30813310b2 30837ee83b 30afb93ebb 30cbfcac9e 30d95598c8 30d9b79a75 30e3e2e51d 30f317e6ea 3105b31ea0 311fbabf28 3140ca7040 314abf9fa9 315209bd3a 315f05e39f 316bfe71d9 3180b84746 31822d53c2 31a9fd4bc6 31ac315bb1 31ada14985 31b5c54748 31bf901d1c 31c17177e2 31cc2e355e 32173f03b7 32196c0771 321c5cee67 32374968ac 32460daceb 324befa960 325fe31b43 326f1d84a8 32793fc137 32810100f9 329a17bfd4 32bec9b45a 32cd35db94 32cf4448bc 32e2bb9742 32ea475a4c 330873112c 33134d125f 333c38cdce 336c7e06ce 339948668b 33b0443bfc 33d22d6639 33e0c007fd 33e6ec64e0 33ebb8e9c4 33ecb9e2db 33f6ecfad0 34269010a7 343c8866df 3446c0882d 348d09b83a 349270e22f 3499274c03 349af97998 34a03a1e4e 34b6556966 34e87c6aab 34f4c08620 350a1f58ef 3512d5f3c5 352cbe1869 3531260526 35523fd390 35646e12e3 3568e125ee 356934877f 35740411d5 35759d5ccd 3595bf7722 35b1fdab70 35d199c864 35de28bc14 35e525332a 35fd23071e 3600fe9ef8 3638d7a38f 3653a02540 36543d4231 365bcdb087 365c4aef75 3669747225 36705c050a 3690e49060 3699213303 36a11f75c2 36a2818199 36acfba7c3 36af7cdfd5 36c0b243ac 36c6bcd962 36decf7046 36e2054fcc 36e2215cd1 36f872c8bc 372f93476d 3732192b13 374e00e85a 3766f74d06 37839e0df4 37895d7cc5 3789753733 3798dd3d2c 37a480735c 37a7c2486d 37d63eb027 37ec6f78a7 37fce38ff9 380aa9e47c 3811885a99 3852a92071 3859886ca0 3871892f7a 3883905d18 3888bc2162 38972ca577 38c06a9c21 38c714fc04 38dc4eb633 38e3fa259c 38e42b567a 38f69f2439 38fa477141 39090eb3ca 3911c3fbeb 391c1d934b 39492f8630 394a64d936 39531a9782 3954ea5fda 39591e5bc4 3966699216 397393d2a2 3974824f4a 39b7052144 39d5e0be40 39d9ad5549 39dc25d233 39e6e37cad 3a05cae316 3a1541b5e0 3a316a27d3 3a63ea9bbe 3a7211e606 3a950037e3 3a9cbc65b3 3aa11b9872 3af42fd1aa 3af90cf4f3 3afc2bfbda 3b09a96bb8 3b193933f1 3b253b24dd 3b298a6ab4 3b2f5e1356 3b6a92e549 3b6baa3d01 3b800955cb 3b825901d9 3b8ffbab97 3bcd6ffe07 3bd19aee08 3c09c3799e 3c0b367cb7 3c19817e2d 3c290f5d4d 3c2e9f85ed 3c466fa202 3c7913efea 3c91cee32f 3c96bf67d2 3cbe3887a7 3cc2b64176 3ccda5f867 3cd5a56d62 3cd7a70c27 3ce73d27aa 3ceb866193 3d08492c5f 3d0ae0748d 3d3a3dddb4 3d525e65df 3d67a98099 3d6d2b79c0 3d76a787d1 3d859ef0da 3d8ceb801f 3daa13cf39 3dab825517 3dac11b362 3dc8efbb4b 3ddea482e8 3de1220f83 3dfa8c03b7 3e37d63d92 3e49c18478 3e4f40bd49 3e54a2dda2 3e6781da7e 3e71011e40 3e713e95af 3e728b57b7 3e756100bc 3e8d074938 3ea2901f10 3ea521309a 3ed8c298fa 3ee631ccd6 3eec10515e 3eee03a6c2 3f070fbc3e 3f0b2a537f 3f2295e681 3f48d54a1b 3f8327f79a 3fc36a063a 3fc5d11028 3fcd11ddfd 3ff43cf0a4 3ff5ffd731 400738c26e 4008bfc9cd 40096fa956 401925a5c1 401a7c4ce3 401f220c43 4020a9b7c8 40265d2eae 4034bb2a01 4057042379 40949c83d6 40dba40162 40dcd4613b 40e1dff6b9 40e268ee19 41008ea201 4115ccf9ee 411c6b540e 41394b784c 4180d523f3 41b816438b 41c9a3d446 41fd963c6a 4200d738e1 4225795dcb 422a78862d 4231eeeae0 4233c78be5 4238a3de30 42424381b0 425f7ab8ed 42661206ee 427959c522 427d0fd607 428337bde6 4298634569 42a9f2e79e 42ac967ebb 42ca577ad1 42d2ac135a 42e9935a18 42f6aebc06 430cbdf1f4 431c0b704f 432a5d0cf8 432be5e9e3 4333306000 4340ac2fcd 4353392c01 4366160329 437264b838 437e453439 43966ae278 43b16adea0 43b16bf8ca 43b791e841 43c9f48823 43de2b95f2 43e074d262 43e61e9799 43eaa8c6e7 43f7ac5c69 43fbaeeff0 4409dcd12c 443210fc5e 4434bfe7e1 44458d26e5 4460bb275e 4490eabfbe 44afd7dfb6 44c2527829 44c658f1a7 44c6642129 44cfeae46c 44e9a4cfd6 44f57c7479 44f816bfca 450ca7cff3 45135002a6 4516acb434 453bacd5bc 458fcf8cc6 459d1f2d89 45a3885cca 45ac650a18 45c5d141f9 45f49ae32b 45fa82cf7d 4603106e08 46175585ff 462c9d7655 46309248ae 463f8c244a 4646006f8d 4648a8b18b 4674ee895c 46992f3988 469f964dbc 46a8d8e1b3 46b2c1a8e8 46d83a7e31 46dcf10fb8 4703fe47dc 47081da077 470f1ccd72 4727b02f66 4729451835 472dcc348c 475ff681fb 4765120fd6 47a257d431 47c6fc95d2 47d5ccf5b0 47eab0ebec 47eadc2732 47f4abb176 481415955f 481c558457 484c29fdfe 4853bc93d9 485aa32d93 4893ffd9d0 4899efc59d 48a45df464 48ab82b8e4 48ac7551d9 48b0977ed8 48c6b2ed85 48dba0635a 48e16c25d1 49029e7065 4909da5cd6 49236ad123 492b2664f4 495095f207 4963acc1db 496589b6ec 497114a8f8 497cb9d778 497fd970dd 49838fcdab 498c803cdf 49a18d6dd3 49a591f2e1 49b1bb9c02 49be97ca50 49d53d58dd 49dd0bdd8f 49f631a6ee 49ff649432 4a1222d675 4a1e74f7d8 4a4dfee93f 4a559742fe 4a653eefb4 4a66b1b176 4a831762e6 4a96921c99 4a9aa548fa 4a9ea1610f 4ac95a2fc4 4aca41e37b 4adcd2c308 4ae3c5833b 4aea14066b 4af2f41a0d 4af8264fe6 4b15fe4f16 4b251ec94c 4b47cc17e3 4b545c1284 4b57d974e7 4b6e3d9b3f 4b749c98c5 4b9b093001 4b9cccabff 4ba55e881e 4ba7e41a1b 4bab138252 4bc15dddf2 4be48784e9 4c0a9fade8 4c2ccd162c 4c356f4f07 4c42814980 4c45857931 4c463d692e 4c651f6d2a 4c99a248c6 4c9a6f50ac 4ca86cf652 4caa6c423e 4cd66a67b0 4cdb6d6217 4ce2d4307d 4cebfcc1e7 4d1dbb8f15 4d288e32b9 4d33e636f3 4d67312ba0 4d89a3556a 4d94a1840d 4da21108fc 4da852df32 4dc4f339a4 4dfebff1fc 4e174c1853 4e1ec0bd29 4e3f28afe0 4e43ba38ec 4e44d38f33 4e51361a78 4e7374845b 4e80a53715 4eac436ec5 4eb30d4d05 4eb4ddf5a7 4ebad852f4 4ee18ae026 4ee78b4f55 4f0812bb5b 4f0c362813 4f1b1d2b37 4f4c9616d2 4f515519f6 4f602dfcb2 4f605e7b85 4f774b6045 4f923b1e6b 4f9e06f3c8 4fa458e43e 4fd57bde84 4ff93bc17b 501f7861ce 50750dc3d2 507ae2a47b 5082f52d7e 5092b7e411 50af85fc25 50c25f6153 50c9df9a35 50d68309a2 50e87a1bd3 50ee68b374 50f8ed698d 50fe2dee90 510b792e2d 511c5525ab 511dc3d4ed 5120eda07c 515d0a39c3 515da16113 516195abda 51681c7c36 517913b920 518623fe23 5193bd39e6 51a50d5efa 51a8f60761 51adce63f4 51b77c4dea 51bb7311ea 51e89eb78a 51eb15e4f6 5206ff2033 52126b44e0 522af60b6c 525ddb56e4 52632366c6 5267f28f63 52726a4c3a 529a618675 52c2832a8b 52d04208be 52f19d3e62 52f64bd907 53012f4777 530d2a7d25 533adcad29 534ea4512a 535519632b 536ba4946a 53787ba0bd 537ad0a7f9 537f20b56f 53804cf6c5 5381c87023 538779855d 5391fbbf50 53944196c9 539ce0222f 53b98e3f75 53c37d0329 53c4429ae0 53dc7dae88 53eb535b2c 53ec005d93 53f3f10635 5405065e2e 5410d49237 541107fdee 541924b56a 5428e5f5da 5449e91e24 5467ff4b95 546d40891b 5472dc9e5b 5473fdd9f0 5484f66cc2 549b85ea44 549fffdfc5 54a5e03441 54b2a7c996 54cc4fded8 54d7c68436 54eb826c20 550963f787 5552ddb408 555beba78b 557a92edf0 557a9bea2e 5583c944c8 55a033452d 55a872c823 55af1b28b6 55c74fd30b 560a6ed5cd 561066f8d0 5627f15ad9 56307baaf0 56490e1fd3 56660c53ae 567ccc3e6d 568721c589 568910a8fb 56b06a5fa5 56c1791ba0 56e80648bb 570e3bbe8e 5740ec269c 5742f528ef 5750427690 5753cd1935 576b24b994 5772987ff5 5780bc4347 5796613bdb 57c24a8019 57e9a94868 57ef4a22e6 57f5d41748 5807518f59 580cc41726 5824600199 586bc56dbb 587106b367 5881c41fdb 5883abb296 58866f0136 58a424b509 58be6fcf17 58c60fc001 58d1a4290a 58fe844f62 59090ef79a 5909e331c9 5917a32a63 592ff9e450 59473b9eca 5965525e4a 5990b6a847 599dcfaac4 59a6be99b6 59af91d9f1 59d698b443 5a08bbf163 5a1a4df403 5a1b801d84 5a24357016 5a2cfffeeb 5a3998994e 5a43030dea 5a47e30cc6 5a4b9b94a8 5a58bc750c 5a6cb751a1 5a70ca3625 5a76e3b3c7 5a78efc157 5ab3800ca6 5acf8411f5 5ae352b79f 5ae4587b83 5ae4b5a973 5af454220f 5af4596ff0 5b0f9f654b 5b11e85f12 5b34705b60 5b375f8c32 5b3fa5c72d 5b4bfde6cf 5b602e4d4a 5b60e4ec49 5b79fa2a8f 5b7dd969e0 5b8105ca35 5b950fbfc6 5ba27dd0c2 5bbb412847 5bc6bbab6e 5bfdfb9912 5c08bdf877 5c08d4da77 5c0b7290d3 5c123d7a63 5c13a76ae8 5c13fd8b5d 5c1c7be8d4 5c4b1f1b59 5c5827196b 5c5a55d33e 5c8c2f9db9 5cb4753e68 5cb5589c38 5cd06fd540 5cd30a9088 5ce7b3afe6 5cf791d833 5d08ffba93 5d0d7bfd4a 5d20340304 5d207b45a4 5d28a6121c 5d2b02a966 5d2c0ff547 5d2c7302a1 5d50428158 5d5ad6e637 5d5b72410e 5d63273d61 5d637eb27d 5d72eae8eb 5da026b4c0 5dcb1a7cb9 5dd9bcbd17 5de4fb5223 5e11c4d405 5e2142e235 5e35b3692a 5e3895e3a7 5e42c3f380 5e44b9149e 5e5c8f63ec 5e6690dc33 5e823c861b 5e90213d9c 5e9df19c89 5eae055556 5eb96251eb 5ec7066078 5eefe9aca7 5f0c63476e 5f2d255aaa 5f67faaff6 5f6ca50a2c 5f7fb61e34 5f83165f29 5f93931f91 5f9c1d47e8 5faa0dc051 5fbf533e6d 5fcd48ba60 5fdddde005 5ff2e247a1 601ef88645 603265ab1e 603effbbdf 604a374877 604a98ebec 60555abc06 605ad5c8d1 606e414613 608756eb43 60a7a072cd 60b44d2e52 60c5b3a439 60dd419a5a 60e1bb81c3 616096478c 617d9c0855 617e6ad26d 6194eba9fc 619ff40da1 61a767a39c 61a8836011 61def9bee1 61ffa220da 622084243e 6226cb2aaf 6246bdd948 624bd3110b 627956f398 6296fdb1a3 62ad01ad08 62b2852430 62d4428e5d 62e15802f2 62e7615a8e 62fdff64ee 632161fdec 63277396ca 6352a8f10c 639aa25d12 63a4b193e6 63fc075ebe 64007bca37 642910dae0 6447b7437f 644c5be556 64554f7940 6464ac529f 6474d977d8 64906fd6b5 6496aa3776 64b89a342c 64c5a95638 64e8f82cc9 64f2c715c9 650b80aae4 6510df2562 65148c92db 6538e3b6e2 6539dbdaaa 653bd88309 655b4cd6eb 655e277ec4 65797c88b0 657b350f44 657bb419d2 658196dba0 65837316cc 658cacaf95 659ee0cf9f 65a01fb055 65abe73127 65bdc0360d 65ef5f8ae4 65f24218bf 660dc800d9 6613c3ce50 661b5a4737 661ba858a8 661c95c463 663dc23913 664cd4339d 664e26dedd 664f3ec05b 6650766bf4 6658ba15da 66681fc453 66aaa195fe 66ace3afee 66c0984a51 66c380f8f6 66c5bdbd66 66da1faf89 66ddf14fba 66dfb1e3e3 67060e629d 670f1d38c6 6712ca1dbd 6724713a41 6736a3bd98 674860d4cd 6768e681ce 67711cc01c 67acd19aef 67b7988eef 67d638da51 6806222ad7 681892e4f4 68221e9aeb 68320f8366 683260d3ad 6837b71e0a 6838f2ad7f 683fe9ce76 6842953ad2 6851af26c2 686cf34e19 687b72af19 68976fc62e 689b92e425 68a9fd75de 68d206e9a8 68dfe8d240 68e7a2e55b 690260396b 690384b49d 6911c45824 692b02a30c 69324dfff3 69329b68ed 694be03a08 69509697ef 695934d9c0 698aa3ea12 69ade58fda 69d8089016 69fa707244 6a0e5649dd 6a1e219a85 6a225f2271 6a2bab1f39 6a2f1712bd 6a5872396a 6a74405376 6a867e3340 6a9584a687 6a9aa57cfb 6afd4937c4 6b08d31cf0 6b0e47f4a9 6b1747c9c6 6b43977cb4 6b43d1920c 6b5cd1d32b 6b6f41a6ee 6b70eacba9 6b7722fefd 6b82a2dc15 6b89dd6b53 6b89e8748c 6b8b9b590d 6ba95e7eda 6bc1fb98e3 6be7b3b111 6c2b3f1172 6c301646f3 6c569a6beb 6c593139d8 6c626cfb0a 6cb3bd113f 6cc64ed0ae 6cd5a21229 6cdca45a04 6ce7db5d8c 6cf3928fe3 6cf3eaccff 6cfb6fdd16 6d13aa05f7 6d1e6afb91 6d4d2e810d 6d5d838cf8 6d62c4f87f 6d9fd969e5 6dd32b1d02 6de43c61ec 6df64cc726 6e0294dcfb 6e212c503c 6e2b7d1b30 6e2ef5433d 6e805af99e 6e837260cc 6ea748c901 6ea98a0b74 6eb58b606c 6ede02101a 6edf9904a4 6ee33c2719 6ef4bc29aa 6f0f7a569b 6f2222562e 6f3023b936 6f4342385c 6f53ad0258 6f59cb3774 6f666d6e12 6f79628d26 6faaa76588 6fb77cf437 6fba53021c 6fc1fa726f 6fcb7abf83 6fdc9a7c86 6ff6290a98 6ffad7e6af 70047477f3 7013fde3c8 701d852e9b 7040cd0f96 70785e4b41 709e4a3632 70a7338c87 70ac6875a3 70ca35ea53 70d8b408ec 70f94d8858 71096900ed 71254ef895 7126ab564c 7152d75506 71825ebe41 718367f28f 71a3a6b468 71bb0d487a 71c4c2c771 71d3a81b07 71e16d53b2 7204d1337f 7207af88cc 722ffc7bf2 723bd3fb9b 72576cf139 7262689d8b 7269866e68 726d5ed034 728002f0fd 729b86cd3c 72a1d33063 72c32d91ec 72e5ed62d3 72e67d47d4 72ec4601ee 72ef3b754f 730435aa0e 73152740aa 7328e15cf2 733088bc01 7331381710 734f22b3c6 7359a0229a 737ea4c6e9 738eb75052 7391da6868 73aa23d0ea 73c244c6f2 73ca092ea9 73e414ee57 741f1c6b96 7454bfa7a4 7457a34c42 74a6d55e79 74a9364aec 74aee11834 74b166aa24 74b8a821cd 74c3aea4eb 74d70f0e8b 74e9f3c5cb 74f799a336 750ebf19e8 751e7a2f65 752038d886 753a0b02c7 7546b5fe71 759ecc6675 7600bae10d 760271767a 7603e4dd62 76074d718f 7619e8c5c6 762983fbc6 763d7e70ef 766638ac15 7691eb535a 76b3ebd42e 76baa4533a 76c347ab6b 76c52c5800 76d2916dc7 76ed164dd4 76ed219989 76f2598bdd 7706469ddb 770c3d499a 770d9efcd5 773709d725 7743869393 7747ce3fdc 77627618b8 776b40dcdc 776e4659f2 778251aa0d 77b80288b2 77be233b21 77fb72c3aa 77fe8780a0 782ae7a305 7832cd6db9 783d8d2f55 78a5ee42f0 78ced98a62 78d7bc486e 78e3bd44fa 78ed2a4af7 79014452be 79043ecc6f 790c1b9dc9 79505881e1 7963d5af53 7969ba6b38 7980abb849 799f23922b 79a05c0e27 79d7b1be7c 79db3ba5d8 79dd798855 79e10e0ff3 79e450d47c 79e75da989 79f3964fac 7a011cc0fd 7a2e89858c 7a3b62067a 7a41fbcf2e 7a492c45f0 7a4cfa94a7 7a5435e0db 7a5780b382 7a69fc346e 7a780db9fa 7a7de16a9a 7a97fe2bdc 7a9bb591f8 7a9bf6e192 7acb037b84 7ae61ca9e2 7ae8303c6e 7aee9082a5 7af228a356 7afc79f0d5 7b0a5c1103 7b2a46b922 7b3dd19700 7b3ef5a65b 7b4ad574a9 7b71ea2626 7b8476b72b 7b9680eaca 7bcff4774d 7bdb8d88c7 7be63e65f9 7beab81a10 7c008ae90e 7c14f777ba 7c151449c5 7c21fb81a5 7c335360c9 7c51a2c98c 7c9868499c 7cb8c6570b 7cb9bcf2b2 7cc2381694 7cd6b04746 7cf826540e 7d19ad5e22 7d290c6498 7d2972923c 7d3eec559f 7d50338faf 7d5f1e13b9 7d6fbd769a 7d866274e9 7d9330c0e8 7db7910376 7db8798b50 7dc11cd518 7ddcab3125 7dde1c1a81 7de9b07871 7defaeedcb 7e1c6a88fc 7e2f87ca0c 7e3fbcfd12 7e4e1ed2ac 7e5dc1a81a 7e65277edf 7e6c22522a 7e719bf024 7e823b1246 7ea8f1aea8 7ec40e5756 7ed161fd05 7f01ad131f 7f0784c370 7f0ff3e535 7f163b45d7 7f48378a8a 7f584b9130 7f8231b856 7f824b3135 7f8e0d5ef0 7f914f0b50 7fa3715387 7fa583e540 7fad298e98 7fb399662f 7ff7719172 801fa225f1 80273482f7 802db961bf 80302f87af 8053922482 807f1b4cf5 80898264d1 808f820fc5 80b3c7c9cc 80cca85987 80dad962c0 80e075d4f3 818fceca9f 819eb7b757 81ba0c3442 81d093907e 81d48c186c 81e07071f2 81ea1a3c3e 81ebf236ca 81ecf271d8 81f3c20056 81fc8be3f6 8214ecea80 822200cb43 822d4bcdeb 8244141d9a 827cd3f2dc 8286e76421 828749df66 828cf3e482 8299a6af06 82a12999ac 82c66c3f1f 82f20cdf26 830155d529 830231d40c 8304210fbe 832dca6522 83436641c8 83585d7341 8367875a64 838777447c 83a0d1e840 83a1409674 83a9f28d2d 83b236096f 83cc496bd2 83d0d0d11b 83d1e09151 83d2541e78 83fd6d9766 840b236d9a 840d4e0e67 84103034a2 843d79cb2b 844e9c43be 844ead380f 847877c102 848f633ace 84d2f9aaf4 84f188e00a 8505d77f09 85794eff80 857ca21d48 858997071d 858b6337a3 8592c5bf26 859385c9d5 85c7ad2efa 860e1796f7 8613c18e40 8627a231d2 862d79a5c4 864942baa2 8649d38959 866c12ff58 866d7b0e98 867784837a 869cbaa1a3 869d4f073f 86a40090dd 86abdf8b74 86b19145b9 86d6ff6a73 86d9620be0 86f376f690 86fab2d733 8712c9d1d1 873e4fce39 8770d27f5b 879b465091 87a5b73860 87be8caa77 87bf6fedea 87d16dca6a 8813c8f444 882086562b 8834719c7f 885455befe 8894793270 88ab865923 88bbb68d37 891e4664f0 8921481d6b 892e472308 8952bab2b3 895b93f4fd 895e90053c 8963718d1f 89663ab3c6 896e641e97 89726903db 897a14bc6e 89836470dc 899917c8d7 89c2d1269c 89e1bd4020 89f27d8fdc 89ffc5d8f0 8a3584631f 8a3d03c5e0 8a3fa3049f 8a4edb2bd1 8a88b34ab9 8a8e364254 8a91a42dfa 8a941bf8e0 8ab9bb52f8 8abe0b5fc4 8acdeeec06 8aeaa7314e 8af51923c8 8af526d264 8af8e53ac9 8b351ad850 8b74e59ae4 8b8c899871 8ba68a0ed1 8bacf7f4a5 8bea6532c6 8bfe06426a 8c0a44ab13 8c116aa7ad 8c17009ed3 8c298529c4 8c2e06f298 8c37270185 8c3e2168cb 8c5d0d7ad5 8c73674626 8c7422a9c7 8c9cf3e748 8cbdda2367 8cf5823a20 8cf685f1e9 8d1ad2f0a2 8d1bc600b8 8d3429ac89 8d3bac7809 8d3bd2f33d 8d45e2b4b1 8d49518e7b 8d658ea531 8d6f09516b 8d74b0062f 8d86f00e4d 8dceaeab52 8de7d8cc32 8dec26dd9a 8e146d9a31 8e2f69bfb8 8e6e9892db 8e82071219 8e96c042c6 8e994c456f 8e9c36fd76 8e9c58ca79 8e9f9cc7ff 8ed24937f9 8eee822e42 8ef92b1680 8f1ef263e3 8f225457be 8f2dc3d5b6 8f4b73afae 8f50971fee 8f5f7e36f0 8f64aaf72f 8f6d726d64 8f7a18cfd1 8f8d0898fb 8f8f44279a 8fc0db2480 8fce6c0f7a 8fdcc5af7e 8ff50a1852 8ffa64ccb1 904add5b9b 9065f62850 90a03bf3a7 90addaa4f8 90b0692900 90b5d072c9 90dd7d4717 912985aa09 9149f2bca6 9167fd35ea 91783828c5 9196d4e073 91b5dcc813 91bc6fa032 91bf6e8f8a 91df9c323d 92050067af 92081d1a65 921fa03269 921fe6eabc 9225aa6ba6 923cd1d9c8 924c27cf93 924f1d3882 92662fdefa 9271906692 928cb51c33 9291ca42e0 92a549c433 92ac6162de 92aec420aa 92b31fffe3 92bd973797 92c0230e8a 92de609913 92edf34aac 92fa41f024 930dc21784 931a8781e9 93211a7188 93279354bf 9348cb7063 934fb37a62 935a1a6c16 93b9ef574f 93d62ee388 93fa9cb626 93fcdc117d 940582c33d 94071d6cf4 94303c8b18 9432f38352 9435db4227 9443049038 947203edc8 9476f0ac6c 94820172a3 94a8600f79 94aafa3075 94b36d53e3 94bba75057 94c113e5c5 94d4a54383 94d740216e 94df466383 94f2cfc7fd 95191d4c65 952baf7e3a 954225c374 955ed53b4b 9563e21869 95997994a0 95c9a89f53 95ddab96f9 95e67f1392 95ebdc5a98 95ecd92446 96384b2f03 96567bf759 965b913e9a 965fd62fe6 966fb2f13d 9675344169 967efbbf88 96c6492b9c 96ce267c9a 96ea17f022 9708db89d2 970a519634 970e4b6aea 97269f5111 972c094d38 973c5705d0 974d789ae5 975582a2c1 978bedd2e4 9794d2ed12 979992f737 97a0cdb05f 97a8f60cfd 97ba2731a6 97c52cae6c 98140d5c51 981e52c282 98272015b8 982f8b00a9 9831e1eb18 986ccecdfe 987947813e 9888ea8b93 988b76552a 98b8d46752 98c0b5e187 98ef4c1da7 98fc1d0533 98fd599183 9900235dc1 99002b657e 991324c976 991ad95f3c 993f63888b 9952ef466a 9978842468 997bcd88b9 9990dae63f 99978c2937 99cfad13bc 99d815eb74 99e38d83b8 9a11d43f58 9a4aa1ed85 9a5ef510cb 9a713ee183 9a72038055 9a8033fdbd 9a97a3ff33 9a97f648f0 9a9cd51d25 9aad202697 9ab417240b 9ab9cf739a 9ac558b0d0 9ac96ac4e4 9b0b6e3d31 9b13d10f38 9b17906b1e 9b6359966d 9b747e903c 9b7b0ac8f9 9b8cafdfbd 9b9be08fa2 9b9bfdde5a 9bb70d5eb9 9bb81de7e3 9bc7d35347 9bdca3e7a6 9bfe1628f9 9c0c97ad47 9c16057928 9c21399e99 9c261b1ecf 9c27bbb70e 9c28a91d70 9c3339677f 9c42c7ea5e 9c66f5590f 9c806d2bc8 9c9a24b039 9ca776556a 9cadcb7648 9cbb231302 9cc763e8cd 9d054d3466 9d0d41d97c 9d0f313d36 9d213d65d5 9da356c764 9db03a8abb 9defaf5b04 9e06c44e18 9e0a2001d1 9e30a46df2 9e5e2b881c 9e6532d5e8 9e90395bfe 9e9cfbccd1 9ea6a91eaa 9ebaf6bc32 9ed9c4e5fe 9ef3ebfb9a 9efdbf7293 9f0c55cb10 9f150eb933 9f151b597d 9f1d33b116 9f27a2f99d 9f4ac5d126 9f4fb41547 9f6546291f 9f756f32a7 9f85f3e57b 9f911e8fbd 9f9be9b89e 9fad3d40d8 9ff2278083 9ff7169c51 a000a3721b a035ecc627 a03ebdda2f a048acb826 a07f30c57f a08257002e a094a1690c a0a94c74d9 a0b5912c19 a0cd77aec9 a1024ebf0d a110993f44 a13a1a8e5c a163be5790 a1655266cd a167ac9643 a176203da5 a18ce720d9 a1967af258 a1c9a46dca a1dd9d0c43 a1e45f0e76 a1ef4b80ff a1f8ce47e7 a1f95728d7 a203e99ad4 a207adfd48 a21479ebca a228dbdd3b a246796b5f a262f2fb71 a2639dfe7d a2c749f937 a2f49ca852 a3077662b4 a30c84062a a3122b2b51 a32751d0d8 a32e5060ee a33a96bbd5 a34f17837d a36aeff436 a37894e120 a37d7f0b25 a387925f0a a38a7286ff a397a21a3d a3c03a0939 a40a1d4481 a426079864 a427991ef6 a43772a4ee a44165cc1d a44a7dd9b3 a45e68133d a460e83d0a a46d618485 a48f70845e a4c55b5ba5 a4f985dbdd a4fcc5c841 a511c058f3 a5182df6ec a528b7699b a52ee67cbf a534535dff a545d1cdd8 a546d28b5d a54b4e234e a57a180e5e a593ed113b a5973c9415 a598abac16 a5998c2d58 a5c06ccf92 a5c97244ac a5cbef2a42 a615fae5ec a617e7e329 a621f42c7a a63e59e5c3 a63e90b6b3 a651c059a0 a6a809bbc4 a6bd3792fc a6d525c775 a6e953e327 a71e390ce7 a72bcab605 a76d48ca00 a7785c85f3 a78d2e5eca a7ddfb90fb a80ade247c a81c4d1ed4 a824fd0b76 a8320086b8 a832aa456c a832f4b67d a854ad1ac9 a857e3591d a8676f10c9 a876a4bc54 a878f04e67 a886a38bc7 a887ff4e86 a8897bd233 a88bb4f58a a890dd311a a892aca7d3 a89df2affc a8a6816aed a8bdb75eac a8cb0de806 a8d3c9c6d1 a8ebe14507 a8fc19391b a901d4f03f a93c9dd857 a9486b5d2d a962f6b716 a96346adc9 a980472e8f a9a0806fd5 a9a5523977 a9aebf378a a9c6d147e5 a9e15bb545 aa0074e4a9 aa305c3dfb aa355a82cf aa562b6fc0 aa5c4c9b59 aa779f25be aa8587de87 aa95d0ced4 aaac2a3e07 aab3f2624e aacb47679c aad827956e aaeb2b3f4a aaec7bba60 aaf2cc29bf aaf4bb6b69 aaffbeb9e5 ab1720a140 ab58c61a8e ab58ff6398 ab5946646a ab5ba5b772 ab6035567b ab60a9b7cd aba5bd16f0 abb43dbab0 abe042a6e6 abead37219 abeeb58cfb abfd6def22 ac101dad43 ac2ba207d1 ac30915e1a ac3e7fbb77 ac4210b202 ac5d1d95c3 ac6897d26c ac6e223611 ac720feeae ac7c3b3bfe ac8e732b02 acaf320b1f acbb1e358b ace2bad7ce ace2f7f9d0 ad08a055eb ad1e642b3a ad301e63dd ad36e78353 ad4424cc1a ad4af18d82 ad577e32e8 ad58ebdead ad8a7a57ea ada66e5d9f adb3bf3629 add5831e2c add81a921d addeb91768 addfa8f736 adebcd9561 adef40970c adefc80ebf adfb12ac01 ae0d10df6d ae11d7d26d ae36854f8a ae37fa49f1 ae4e1409e9 ae5cb6a115 ae7692e57c ae868724f6 ae8aed0df1 ae984467c8 ae9b6459f0 aeb8d8f3ff aecdaff5ca aef070d0ba aef724c74a af0b705c92 af2156fbbc af3ce99529 af3d381b7b af47866da6 af6b265536 af6bdee742 af6d967849 af9cc5d1d8 afb6f1a343 afcaecf866 afd200047c afe1d5eec1 aff9a7e362 b00fac8174 b0167cf2c1 b027a2cc05 b02e3a6d6f b037ef6a2f b04668ee88 b050b48875 b0531dd577 b063d712f7 b064ef59e6 b06f392a2a b091bb81cc b09247fe5d b0948e45a4 b0ac3d4a44 b0b51b7dfa b0ce48e767 b0d4fa2c4e b0e6d32a0f b0f4cabcca b11d34c2c9 b12a93872f b140c7e5ed b1469a6161 b176579e88 b17742fc54 b19abf0160 b1a6cfb06c b1b78c4fa2 b229d82d12 b234526212 b246ab1b2f b260f4ae34 b271a21ce2 b2a7dd495d b2b0712f89 b2c54d959e b2d1257590 b2f7032b0d b316cb20cc b340ac5e04 b363af444a b36692f8b5 b36ef895f7 b374024e2f b3a4aaf8c0 b3ccfc9627 b3cd92a202 b3cf83152f b3dc05fab3 b3de63e5b9 b3e7ff0158 b3f36d95aa b3f5f509e7 b40f97d480 b410909274 b41333062e b419cb368b b41c3ae008 b430855949 b43a25ee7e b44439a0f6 b44cf263d6 b45c4a059a b462ce5f7c b465430163 b481b58488 b4831a5b1a b4853c3673 b48551bca2 b48cf0a057 b4978aac19 b4a565a6ee b5272a90ea b52caebecd b5313bb16d b53dab052f b543ac1b93 b5584117c7 b5659240cd b58b8069e6 b59e04bfc0 b5c44442d0 b5f01821fd b5f161f766 b606d87c6a b60a8abbaf b60c0f3b1f b63ea008d1 b641133f59 b655cd9333 b6585c44ad b65ceb1bd8 b6864979e4 b688e98880 b68f01a11a b6c855c7e0 b6ca6025a5 b6d130a27c b6d35a88b0 b6de8711bf b6edefda64 b6f36f40e4 b6f62ca731 b703fe4416 b70806c1bd b7086eed54 b72125cbf4 b723189b8a b7aa4407a3 b7b2f5f30f b7ebe09c8d b8069c7763 b80877bacd b80afde9d2 b827f39eab b82bfc7122 b845e9d6f0 b86758aa43 b876b29efb b88252cede b88804a70e b88cfcd18c b88d5dc2f3 b8c09a441b b8e58fb687 b8e59b7ee9 b8ee5f7a8c b9154e1b1e b927b8949c b9293c731b b9420bc481 b97b5cd088 b987b5bf07 b99724e12a b9d6bc02f1 b9e87c7564 ba0413e86c ba1c95902c ba2f561e48 ba38881899 ba49d8aa5a ba7ab549b1 ba7e76e791 ba830f31fe ba93ea337c ba9499822a ba980ba07b bab5398e99 bafb4d010f bb01a82636 bb087c0f75 bb0a71b723 bb18031b70 bb22e20b69 bb34f87545 bb4524625a bb4f1e4780 bb9a33dac0 bbab66fec7 bbb8c16bb4 bbdd3d810d bbe2e7a82c bbee777101 bc2f583758 bc5e6a59c5 bc65422429 bc92efeeda bc98881da7 bccae74c7a bcd7488822 bcda55285f bcdfb9be45 bceca42b4b bceea8b10e bd07f83816 bd0bf20bc5 bd3427c4d3 bd3aacd69b bd4186010f bd744c47c5 bd9ac2448f bdafc564af bdbf8f66fb bdde457bc7 bde8d4515f bdf0eca59f bdf13876ab be0d72dba3 be0dc98551 be115cb428 be2734c003 be81a9954f be82cbf7dc be8698acb1 be971977ad bead573eb2 bec064f3dd bec8d76c24 bed5342d9f bf0d312067 bf1d4b383a bf23f95d47 bf272eb2aa bf2a8813dd bf8c8f3cb0 bf8d700fc0 bf919ffeac bf9a7e4153 bfb9ce17fa bff4a39d48 bff63d735a c005347fb0 c0080dd93d c04157c02f c04e209aa0 c0723f06b6 c0750ad27e c0937e721b c09a2bc39e c0a2ef2308 c0abb0002b c0b2d76748 c0b732f59c c0bb065d40 c0d3e23f5d c0d5f10611 c0dc1b4593 c0f0513451 c10755bf43 c10e195924 c11fb027eb c129af2de3 c12d52d12c c12d756d80 c12eca01ee c12f516103 c13a008f97 c13f8934cf c1521659c5 c1752e1581 c19b78174a c1a515cbf0 c1ace7caba c1bd482afc c1cd43b1c3 c1f16cc37a c20b26cfec c211f84071 c22ae25ba0 c237a3f903 c263218a83 c26ccf1e31 c272096fdc c28ae0a137 c2a22a0af5 c2ad318f10 c2b3198d8e c2c0b458ff c2ddd081d4 c302762930 c30ba2a559 c31a69a492 c33aeb0221 c3410410c4 c3412fc5df c3442affbe c34e3849f3 c3643e9b69 c380b48d7a c3c65f7a89 c3c74839c9 c3f7df28e4 c3fb7eb4e3 c4073bce6d c44a31b527 c4532ae976 c4624c3d7e c4874b0a8c c4885332c2 c4aafaea32 c4abee38f3 c4b01fa945 c4de351749 c4fb48b6e4 c50cde5a62 c5319bcbda c5355ef976 c543a3ef5d c5466433e6 c566d2f1e1 c5a37a18fb c5b7ad73a7 c5c4cef84f c5f582c3ff c5f940d428 c620a60d70 c62c7887dd c64f358d53 c64f8789d7 c67028839d c6737f8174 c6949e94c6 c6a42563e6 c6b4c1f7ad c6b69e1037 c6d3f6bf8e c6d622f757 c6ff67bcce c73eeacb15 c7600911dd c77d73e249 c79b1322dd c7c4edcff1 c80147d60d c81934f00d c823f27033 c847c66171 c85f466acd c885a122ca c8c15bd16a c8d178b184 c8d4886928 c8e38e7878 c8e96bed70 c8f3d4729a c904dff7a0 c910c126cf c91d8f77f3 c9330ebd77 c93cf602a1 c94ed40e2a c95782f392 c96e800763 c979ba98e8 c97ae4ea42 c98d7baad7 c9a2e53a95 c9af8b5d73 c9b89693e3 c9c706f33d c9c99cb33a c9d19ee977 c9da55722d c9e77ad474 ca0ef51ab3 ca1841dd21 ca4f26b46a ca72669aa8 ca7c800839 cab5985863 cad12355cc cae4807421 cae7fc4d38 cb18442c6e cb25f0ccc6 cb3d554184 cb4b88644f cb580b4626 cb608c765e cb6ef5e9f4 cb7c8fd8b1 cbb1c3c246 cbc1a26212 cbe9dda70b cbf0df86f8 cbf19ad518 cc511a7b6f cc5df88efa cc8b812c7a cc95ded4ff cc9646905b cca2586752 cca8a94dc0 ccb82dd4a1 ccbfd9db40 ccc210df19 ccc5a4e5f6 cccea2a108 cd0db29228 cd16a2019a cd2a368151 cd35ca5cfb cd393d9d14 cd47a60c63 cd535ed5d3 cd64bfff8a cd70c4a4a2 cd75cb4943 cd98c76775 cda6dc1949 cda70a78f5 cdaeaba8c2 cdd92787c4 cde9719e6f cdeca6c6d1 cdf92d1f8c ce05d6adcc ce13e90596 ce1a03887e ce2a96cfb4 ce2d88e68b ce31e9dff0 ce3f790f15 ce60a0c3a5 ce7c1b545d ce7fd86570 cebb7bb396 ced7db819a cee2a58b69 cf006d11fa cf194eceb9 cf42869991 cf4ab63e59 cf5bdf96f3 cf637270b4 cf7148901c cf7a32e305 cf7d611f4f cf8d95827c cfae59bd1a cfca4d25b1 cfd480158a cfdab6acf4 cfe8d8e628 d0529df9a3 d059eb9abb d06e9c4af0 d08cfee206 d0915a2094 d0d178d7a1 d0fb8ff082 d1207e49ab d12fc15aec d1518dbfc7 d16aa3564e d16bc9ee9b d16f959025 d17cc826d2 d19c87aec9 d1aa7001db d1c5cc5f65 d1d34d6734 d1f5d5d0bd d1fa9c6601 d1fe80583d d22fe386eb d29218e145 d295c6ea34 d2a19b2ec1 d2e0764c52 d2f114171d d32af2fe00 d33201353b d3341b4422 d33ee9e4c3 d3ab33fe93 d3ad438a3c d3c8425cd4 d3eb0cc24c d3f7757098 d4094ffa14 d427a4fd5a d42aac711b d43a7e2cab d44dfae0c2 d48a88f7a6 d4a630dfc4 d4a7bd5749 d4af052ed4 d4bafb5699 d4d624fe4f d4fbb4a238 d50ba209bb d50ec6a568 d51b36da3d d522090b6d d5384c504a d53b634b8f d55159780a d55f9be201 d5c7f18b3b d5dd155630 d5e784a39e d5ee3a6225 d5f0a872dd d5f1f26e85 d60837f362 d613829e43 d616f29212 d6325f35c6 d666179df3 d6734b75a5 d67e172932 d6944bda5f d69bf781b5 d6a0371fb2 d6af0fb65c d6b835ab92 d6c9c2a144 d6d43e10f6 d6d674e025 d6d6a9d715 d6e9a23265 d6eb88cc2c d716d95e41 d71addc90d d71f9733b8 d7420cf8e3 d7459317a8 d74d342a3c d752d45453 d754d54534 d797474a81 d7b18155fc d7b42809ae d7bde08698 d7e40ebc59 d80bcee973 d8294b243a d83564046b d843f052bb d8794ef25f d8830370b2 d8831178e1 d88d3b9120 d8b1753f37 d8beeefe4d d8bf3846d4 d8da134193 d90cd6e191 d924f7889a d9465eaa73 d94979c377 d978afea02 d99628d674 d99bbe5706 d99c7ce22e d9b065f75f d9bb6767cf d9c6858360 d9d27f59cb da02b20dd6 da2a480c31 da3d527cca da5403e9ab da595adca1 da7a1d5432 da83efc447 da907fd700 daa1a7e2d9 daa5e609b5 dabf6650b6 dac08d7263 dac1454133 dac83827e8 dac9a8c935 dad77a3e32 daddb49add db0e63f0a7 db386974a5 db3aab15c6 db54945712 db78f13de9 db8b9c4788 db8db6f63c db96cb7c04 dba26906a5 dbb82e8dd0 dbced29cde dc1383267b dc43599833 dc46781201 dc67e7ade8 dc729a5bfc dc7704c519 dc9ef7dc34 dcd5a5c0b4 dcd783d808 dcf1c8b03e dd03953435 dd2128c796 dd2ce10137 dd3d99ecb0 dd4ed41fa2 dd81eabdd2 dd98c78dcc dd9e6e282c ddb2528aa9 ddbbce1cd6 dde6c0d23e ddff04bc1f de175cb6f7 de2c45cd6a de798acf72 de9a5db51a de9cba835c dea28ba180 deab911c9b dec5e91e56 dee4b3c4fc df18960464 df1dc4ee90 df2001dc46 df341da7ce df541e3b99 df7788d4c1 df8013327f dfc76bb6b5 dfda532ad6 dfff2c6f63 e0151b2ae6 e015a6b7ab e01d4ab2a0 e02d60445f e03745097f e03869f02c e03d34d491 e05055f383 e058bab147 e068a0945e e07596cc5b e0c64db19e e0d5b4e855 e0daf1d4ca e0e13f4ee7 e0e8308f54 e0e96e1ba1 e0f1ae831a e10b227673 e12c4c67c0 e13e031aae e17f2cb764 e1809ce7f3 e181949b3c e1974c919e e197d17ef3 e1ca4cd6e6 e1cf27c714 e1e3170ba7 e20d7dedae e20e6c81ea e22eb44fad e23881b5da e25bd2f9c6 e25e7fcbb7 e260e6d664 e28079281d e2852c5241 e2b4335a9d e2c231e7a0 e2c59a573e e2ce81285b e2dac55ece e31b4998c2 e332251bfd e3401f7dc3 e347c4cf16 e34f956c97 e350d2b5a8 e36cae2fac e372d51c40 e37485230f e37f1dfb3e e391ed6d38 e3939cae32 e3df7e4a14 e3e624c665 e3f700473c e41e4922d2 e41f16740c e43ac74b4b e44e1b1d1b e454d2892e e45aa2e0c5 e4871997c9 e49a1b895b e4ccc55cda e4d26fcbc8 e4de9dc742 e50d17fb37 e5129b3854 e52b1254c4 e52c502060 e532fc74df e53c31d5ab e543320c91 e56b8e8e57 e5720757c3 e582cd5e93 e5b4cc34f9 e5b62db8e9 e5b9f6e9d7 e5ba9cbf79 e5bda53b45 e5cc001d66 e5d274ef40 e5db822385 e5fd1946bb e5fe299498 e61cd34459 e623131547 e63e514fd3 e63e67a9c6 e67f24e5ee e68be8ec0f e68c693c05 e69e22a65c e6cc7dc7f2 e6d3735e5e e6d4ae0aee e6d9e9c9cf e6de8dded3 e6efae83bb e6f1d09f71 e713c0e99d e731531f7e e7494fdf02 e754c933c6 e75f5f6923 e760300499 e77540c365 e78d05a735 e793f1655c e7a3a13ce0 e7ac63b092 e7b6516bda e7bb8b5b54 e7d794d4ca e7d94a10b2 e7eb1af2f5 e7f2f388e2 e8017329a9 e80d8490a1 e812ac1759 e81539e0a8 e819d9eea0 e822bd5d84 e836c7aafa e83b351574 e84462794c e863779c99 e86ba12e00 e86f0e9212 e8724255a9 e8848e2cd0 e89322999f e8a107fb4f e8a6c2c55c e8d4a8a30f e8dabd1757 e9029e0ab4 e923b6d7d5 e92964e302 e92b36c7a1 e93be08ed1 e94fec1dda e964018dbd e973d75048 e97bc6a763 e9997fcc67 e9a70b6f03 e9c4bde86e e9ca8249b0 e9d0753748 e9dd1a8d16 ea16be7e4f ea1e7902c9 ea263efb52 ea3ecb92f2 ea45815641 ea47ad3ca0 ea49d03912 ea4ed12f8c ea6e1d418a ea74c8b1ca ea8bf60b44 ea9eec512e eaade3fe07 eaafbe3e1a eac0c1f042 ead371dfe9 ead4d2e723 eb052a0cfd eb0733454d eb086a0247 eb08859128 eb1339782d eb146a21a1 eb338a0844 eb3fc95d67 eb63acf5e3 eb6f4e181e eb7daf2e4f eb813e77d1 eb8e78dc36 eb98ea7fe9 eb9d077819 ebaac5866d ebac0ef5d7 ebbf13fa17 ebcc255c0e ebe3bedab9 ebf3162b6c ebf5533f69 ec0e41f5dd ec13861f2a ec147facb0 ec28e70e8c ec29b5c4a4 ec4d83cbc4 ec68951178 ec874c7744 eca30e446a eca59cb3d7 ecb8aa1c95 ecb8be9b96 ecc80b770b ecd74a5d11 ecdf08b595 ece55855f7 ecfda6d9ca ed22cb4ae3 ed25e9ff64 ed4b8e1e49 ed6bcda08b ed756fd4ca ed79527f66 ed7c0274ce ed971420e5 ed9f390fe5 edce8e20b6 edefba979c ee1b56aea4 ee1d058027 ee35d42387 ee3dcd34ac ee4c1adbbe ee6de385dd eee0a8a989 eef8ce648c ef0b005efc ef2ecf8b7c ef2f96fc96 ef39a9d5e4 ef5731eaff ef5a968e82 ef5c0b807b ef72380b12 ef74f9a38f ef825f2716 ef887d1c5d ef8e389f61 efa288a55e efa8cba3c9 efc2132996 efd4133174 f0131c9ed7 f018304b3f f022c0e17c f03b88ec8f f04886b4e2 f04b36f2fa f069e8324c f08db1913d f0952c4684 f09ade043a f09e76f60a f09faf4ec1 f0c4da81ed f0c911a676 f0cf5c2391 f0d4a16193 f10780b1a6 f10ca65502 f1158b5a64 f11d71d61f f12472a0db f12d4e4bc0 f134b5a88c f15b526cfd f174414ffe f17dd42e44 f18319478f f196693f11 f19dabd1c5 f1aff8490e f1b36311e9 f1b70794a1 f1dd3aec52 f1e35d58c4 f20ad8d3ac f223e44007 f24c8bb9ec f256b7707f f268002704 f291d8614c f29a8ec283 f2a1fef992 f2a72623e3 f2aa4d7fb1 f2afb5f773 f2b7db485b f2bd9f37d6 f2d1aa5560 f2d619247c f2dbe918c7 f3008cdf40 f305107f30 f30e009576 f33f482cbf f385b5eb63 f3ba6a369d f3bb352e64 f3ce1d8b86 f3d087db5a f3d3ff2954 f3d928bf30 f3dc225d5e f411ee68cb f43d5f61d0 f46977a521 f478770b3a f47fca6482 f48368c9d1 f48c1f4c98 f48c533bfa f49638630e f49fefd3d1 f4a4ec8eae f4f6e07a97 f51a7f565c f51ddfda74 f521d20ac4 f534e945db f536e29165 f5623180e1 f56ce926a3 f572137e6c f595ce6d2d f5b42576e6 f5d41946e7 f5dde3bfef f5ded6b0aa f5df0705ab f5e48aefff f5fa80af99 f62a1ea888 f634b11c4d f63c4530d8 f66746b096 f66e80e526 f671436d89 f67e59b3f8 f698cf96e5 f6a484ccb6 f6a57e6a15 f6ba6d43b1 f6c39f8bbf f6e99d92bf f6eb8ce52f f6ebfaa067 f6ed32ba24 f6f05061e6 f70582c30c f70a932bc8 f71c5fdd60 f723541439 f72bd9b2b5 f73698be31 f73ba44ce2 f73f8b6fa3 f7418c3dff f77ebe8f72 f79cf6d32f f7b3511dd2 f7c36f607e f7ccac6c99 f7dac4be86 f7f140e30f f80f2acb86 f835eb37de f848c79ed1 f87eea4809 f898ba23a3 f8a4a0de55 f8bfe07d17 f8c814b980 f8d5ab9b0e f8e08d898e f92ae830fd f934cf3b31 f954c7e744 f95dc06417 f9732304c0 f983118f84 f991fb1e66 f9ac95e6e2 f9c3fd26db fa05110b6e fa0bdc583b fa0ffaa206 fa1f85321a fa3e6275a0 fa562c3116 fa69f0e180 fa7863c6bb fa83424fae fa99862620 faaef420d7 fab8913c15 fb07a60df8 fb0bd03d5e fb30ad8abe fb36975a8c fb423014be fb4c742101 fb5aec84a1 fb6a04ab08 fb8f3c15dc fbb5b2e626 fbb9870620 fbbca55c1e fbc43c406f fbecd783f1 fc0099a9b7 fc0760d7f0 fc1547f9df fc1a488d1f fc21db1619 fc2bef1ed9 fc49835764 fc58400551 fc5b1bfc29 fc5d22077b fc7e5df505 fc807ef1e2 fca08fd8b2 fcca0f0a89 fcd237fba1 fd04310dd1 fd154ed9ec fd162b929b fd1bd727c8 fd476026e3 fd97bf31ae fd987f69d2 fda5da70a2 fdb35c0ffb fdb770fd42 fdb78e1ec8 fdb8e28d2b fdb992e6e2 fde5a57fde fdeae1e570 fdf89f6d88 fe01b8765c fe1e26b585 fe26bff6f7 fe3f5e9185 fe41ffe3eb fe6d9180f2 fea0207938 feb3813ee9 feef4b1957 ff06f5c5d8 ff0d1cf5e4 ff1819ad8b ff2d5a2342 ff77e8cc83 ff971bd343 ff9b1228b4 ffc0506e3e ffc150295a ffce803da4 ffd9bdae84 ffe1161da5 ffee06a8e4"
+  "every": "0007b41968 0020511b85 00237c1650 00280ed665 0053ccaa6d 005ff94760 008fd335ec 00a3dd97de 00b02f5457 00c7db6f48 00f033ba3d 01098e283d 011ce9cd59 01374b0c08 018b0149ad 0199789558 019a62f72b 01a252939c 01a61ed8cf 01ad0ee3ee 01cfbd5be0 01dcb94aac 01f51208e0 02148f93de 0214b266bd 023f3dd98d 02475cdb2b 0255b09b85 02599b1ba0 02752dac28 028e8a12e2 029704a73a 02a74602e1 02c3f2e0cf 02e1ee2328 02f580b4c6 0303ec5341 0317d82d1f 0320572a7f 036dd566ce 039a60cc40 03a75b42cf 03ddf0d769 043bd16898 0443994f78 045a44d5e5 045d1cf4b4 04637cac6e 046dce69ab 048a6c159b 04ad146c82 04bedb0dca 04d242efdd 04eafed7a9 04f182d6d9 04fae1c94d 04fc129708 0524192548 0525c22257 052b979df1 053efa785a 056b8ef47c 05871af90c 058ae5a329 058c44ef1f 05d9d7f7ce 05daff5a30 05db6f9d64 060a80ca9f 061cf19dba 062cc52e10 062f711b8a 0637c00762 063f86977c 065907f90d 065fbcabcd 067d216d4f 0693c6b1b8 06ae6b8fc7 06b4149787 06c54520b5 071f7a8388 073ccd5095 0743261915 075eb3578e 0790e09f1e 07a4169517 07b1cdda10 07ccf124a7 07cdd71282 07d4768ccd 07f9921662 081156dda0 0822dd8347 0829b9fefc 082fde5dde 08473ccd7a 084a736b45 085d1fb64d 086132f09e 0879d320cf 087d92efad 087ff8cb42 08c4d3309a 08deed5af1 090d3e7052 0927bff585 09398d5dcd 0946283db2 0956e56933 097367a0df 097fc97a5c 098cbd1e58 09935cbf4e 09a7928fd2 09ad389590 09be0c6308 09c6b122f4 09ed4831a2 09f4460797 0a41b21d7f 0a457e7f56 0aa39fa5c0 0ab4ce66e1 0b0e196154 0b1f5f9ddf 0b202678e0 0b409ff266 0b54ec62aa 0b782d053b 0b80d1290a 0ba9bced62 0bae8f7f15 0bbef6e1c0 0be03a45d0 0bf99ead66 0c0c487efe 0c13cca9fa 0c17e4280e 0c188e0a80 0c1c65d4c1 0c1eecf4c5 0c257bfc2d 0c2fa1dcfc 0c35562fd3 0c3a512ace 0c4330186f 0c497ad8a5 0c4b8136b9 0c52c0b944 0c578dd441 0c68634975 0c6f6a7551 0c7a3d935f 0c7b5c7ba4 0c7cdca200 0c8047c39c 0c97ea6736 0ccc30265c 0ccc84d019 0cd5c0cc4e 0ce2818156 0cef3ae26a 0d30e14fb5 0d35157030 0d3c2289da 0d758a1562 0d78c48b63 0d84f68c40 0dc3363e3f 0ddc21f2b6 0df55a606f 0df67ae2e6 0e1760c984 0e31c92a9a 0e39af1c46 0e40334c82 0e5244aef7 0e76a9a320 0e7b0c9d43 0e8abd78c0 0ea9f652a4 0ed932210d 0ee46f70e9 0eeddb941a 0efcdc1547 0f20c04709 0f25654325 0f318a9b74 0f5079d056 0f7ef7b84f 0f8ea13e4d 0fb6a3033a 0fcb4e35a7 0fe1165c5e 0feeb3fa8d 0ff111d570 1021ba888f 104cdbd6ef 1057ec6b16 107d5dde84 1082e6b8ee 10840a5b60 10aed4d514 10d3399691 10d4775101 10e948eced 10f4c270e0 1119d818ec 116c13f062 117f03d8be 118a788414 119fdc41ab 11dc1411d0 11e3e8498d 1215ce84d5 122fef7aa5 12421fb94e 124942d0c8 125b90542f 1263a6bd57 1268eb6e2f 126a65b4bb 126ee5d49a 12735d91f0 12b3cc6e6a 12d7127b4c 130139cda3 130bf69c51 1312a3312e 1320c06af0 1328886548 134c86c14c 1352cce623 135fed1bfb 1373dab852 137a0f195c 139653d285 13c6a571e7 13c879c746 13ccefa2b2 13d0837913 13d88edb7f 13dd8dde98 13fa49b754 1401ef2410 140e9a6355 1423c60e2e 1489e8972c 149f21e198 14c48e9f2b 14e4d82891 14f007bdcd 14f22eed16 14fe0acb80 154223120b 15496db8dc 15589d9bb8 15a75fff20 15d4404359 15f80902c1 164c85b629 16c85942b9 16cc43cf5b 16ce67824c 16cff242dc 16d2207ff4 16d28f0e9e 16fe28d971 170d4b8f54 173adf69a0 1760701401 17620e2c6c 17e5d20631 17ee16e894 180157b845 1806b309a7 181dadc0f3 1832098ee6 1849fd1ddd 18571446a8 1858f37cf2 1890628072 18aba27978 18b4584424 18c32ed503 18c88066d9 18d4588f56 18df471b68 192e0200f9 1955acdb27 1959f3b8e3 1982f3b5e5 19852f7685 19bd3e3c78 19c0df3ee2 19d55df0af 19ed41850d 19f916ae53 1a0188d7e1 1a1254905a 1a1517139a 1a277dac89 1a30b8e4b2 1a69072ed1 1a92a28aba 1a9318c09b 1a961215a9 1a9a4986cf 1aa1ce289b 1aa65793d8 1aa676a10f 1aae58fcb6 1ab77eba1d 1ac3dbe2fe 1ac44970f0 1ac4d9afb5 1adb94be88 1b057ac2ee 1b29d6fe3b 1b2c020a8d 1b308bc5fc 1b360e062b 1b4cce0208 1b4de3009e 1b4ef98683 1b5003f582 1b54c47b55 1b5ca585bc 1b6371a8fc 1b78abe8e1 1bbe9056ce 1bf53de6ec 1c0edc0372 1c334ba990 1c3c82d81e 1c42203f58 1c5dc2fcea 1c87226483 1c9405b8ba 1c9e14feb9 1ca0fab001 1cb68e4362 1cf121f242 1cf3b75c94 1cf71b2ebc 1cfce81bd7 1cfdaea28a 1d044976b6 1d1353df3b 1d3484cff3 1d6326f0a1 1d6d6b71f0 1d7caea3cb 1d91078f41 1daed064c7 1dc0d0f6ef 1dc2e6d969 1dca042256 1de67df8c4 1dead674f7 1e06ab9d0c 1e2ea98923 1e2fe440ae 1e5af77a85 1e657fdcaa 1e8468c70b 1e893cd9a0 1e9129f7ff 1ea3fdbe78 1ec5e8018a 1ec85c4103 1edee2e44e 1f1286d260 1f13a11d71 1f18f199ae 1f19fc6e6c 1f27759382 1f3f27f624 1f6117fa75 1f65941555 1f6b7973fb 1f6e4fd232 1f78c701de 1fc896babe 1fd02d54b2 1fee23b90c 1ff2ef4d0c 1ffdf82a47 2002ce6ce1 2003dd9b9e 2008ee6a4a 2016543e6b 202ea4c1cc 20377bab5f 20428e1de2 2068964e49 20890ce353 20aa85f8fd 20b585a84b 20f4a1e022 2111e0289d 211550c2b8 211a6bc9e7 211ebc4e38 211f3cd067 21386907f8 218350181b 21a02fa533 21a454136d 21ba81aa71 21bdfd2376 21dad718aa 2208ed1c6e 2224950b5b 2245f3192a 22483b353f 225771e879 22735f515b 228b4d87fb 22aa1b4e39 22ba2d2882 23380def42 236cad560b 23722c4d81 239ce5a4f8 23a1ae76fa 23b702294c 23c8f208cc 23e4327507 23e5a20068 23edbf1274 23fefd3b25 24028c435b 24080dff15 242fe89995 243bcd5060 243da2c375 24533f3484 246103f1d2 247ff987b4 24954d0994 24c5409d89 24d728f01b 2512fb1dac 253467a551 25362f47e2 255480de4c 25569dabe9 25608efa04 258207fced 25a34ff76c 25abb5eb90 25ca06fd60 25ec6d9691 25f14a68c6 25f652c2f1 26013f5245 260d0f61eb 261b0a79ac 261b38bc3e 262cc87f0d 262e65ef57 26312018e0 26633c82a3 26664bdc9b 26916ba321 26a46b2961 26c0c469b0 26c2469e2e 26c623122d 26cbeadb8b 26d05344b6 26ffaee3fc 27047087fc 270aa77f5b 271b785182 2723ef3940 2725e466e1 273b4221a5 274780e9e2 274901ba08 276a223c5e 276c8b4f79 276e44262c 27a6196fd7 27da3a5eea 27e0091acf 280cc9c4f3 281b554d98 2835f07eff 283d9c6c7b 2881db9c5f 2898a797b2 28994e9efd 28e258adeb 293518142f 2947dc2cf3 2958f75ee2 295a28f200 2967c41068 2968de0a32 296f8a7c55 299a5113ac 29adc9381d 29ba630190 29cf2847eb 29d24644dc 29d5a3f715 29de6ec475 2a09a6f8ae 2a2784e589 2a390ccf04 2a4b9e6ecb 2a4eac52ef 2a69f01f34 2a702116f6 2a827d1d3b 2a8b0dad75 2ab0abd98f 2ab55a0486 2ac2881e74 2ac927896d 2ad280b254 2ad9334609 2ad9591562 2adb0d5076 2adc24ed28 2ae9a3989d 2b2c0cf2f2 2b3284b89b 2b3b53b3ae 2b593f2ef1 2b5f6d3c28 2b6d88f263 2b7986cbe2 2b7f4ca3f8 2b82d66111 2b8524d160 2b9100a10c 2bab5d5388 2bd6f9f209 2bdc06faa1 2befad5a2c 2bfc397eef 2c0af85ea8 2c11bb6ec9 2c18330017 2c1f8b0f1b 2c22650ee9 2c2ba717d3 2c76bf9bd2 2c7a784376 2c991c25e3 2ca758b22f 2caca12f26 2cb6bf4dce 2cce20325c 2cd72fbd6c 2cec8cbd2e 2cff875b82 2d22cfbc81 2d5b7cb2da 2d6c9e4179 2d8403235a 2d8a33f186 2d9ce1e882 2da803c9bb 2db78e10fe 2dbcb2f726 2ddbe5e21d 2dde293355 2df28ccaa4 2df9510f54 2dfb69e63d 2dfb8a62c1 2e1dfec632 2e2bf1e6e4 2e439a1be6 2e6b69b49b 2e824ace7b 2eb32165b2 2ebe91ca77 2ebef0364d 2ec696b952 2edb0d5003 2edcf3535e 2ee23951c2 2f02342d85 2f12ed7a5d 2f2af30813 2f3305f555 2f458bbbc2 2f5999ca95 2f66c08708 2fe5584bfd 3010d1d6a6 3026f15393 303e0d1984 305168ef21 3078a8d04b 30804ebaab 30813310b2 30837ee83b 30afb93ebb 30cbfcac9e 30d95598c8 30d9b79a75 30e3e2e51d 30f317e6ea 3105b31ea0 311fbabf28 3140ca7040 314abf9fa9 315209bd3a 315f05e39f 316bfe71d9 3180b84746 31822d53c2 31a9fd4bc6 31ac315bb1 31ada14985 31b5c54748 31bf901d1c 31c17177e2 31cc2e355e 32173f03b7 32196c0771 321c5cee67 32374968ac 32460daceb 324befa960 325fe31b43 326f1d84a8 32793fc137 32810100f9 329a17bfd4 32bec9b45a 32cd35db94 32cf4448bc 32e2bb9742 32ea475a4c 330873112c 33134d125f 333c38cdce 336c7e06ce 339948668b 33b0443bfc 33e0c007fd 33ebb8e9c4 33ecb9e2db 33f6ecfad0 34269010a7 343c8866df 3446c0882d 348d09b83a 349270e22f 3499274c03 349af97998 34a03a1e4e 34b6556966 34e87c6aab 34f4c08620 350a1f58ef 3512d5f3c5 352cbe1869 3531260526 35523fd390 35646e12e3 3568e125ee 356934877f 35740411d5 35759d5ccd 3595bf7722 35b1fdab70 35d199c864 35de28bc14 35e525332a 35fd23071e 3600fe9ef8 3638d7a38f 3653a02540 36543d4231 365bcdb087 365c4aef75 3669747225 36705c050a 3690e49060 3692824cc0 3699213303 36a11f75c2 36a2818199 36acfba7c3 36af7cdfd5 36c0b243ac 36c6bcd962 36decf7046 36e2054fcc 36e2215cd1 36f872c8bc 372d2e293f 372f93476d 3732192b13 374e00e85a 3766f74d06 37839e0df4 37895d7cc5 3789753733 3798dd3d2c 37a480735c 37a7c2486d 37d63eb027 37ec6f78a7 37fce38ff9 380aa9e47c 3811885a99 3852a92071 3859886ca0 3871892f7a 3883905d18 3888bc2162 38972ca577 38c06a9c21 38c714fc04 38dc4eb633 38e3fa259c 38e42b567a 38f69f2439 38fa477141 39090eb3ca 3911c3fbeb 391c1d934b 393bde8097 39492f8630 394a64d936 39531a9782 3954ea5fda 39591e5bc4 3966699216 397393d2a2 3974824f4a 39b7052144 39d5e0be40 39d9ad5549 39dc25d233 39e6e37cad 3a05cae316 3a1541b5e0 3a316a27d3 3a63ea9bbe 3a7211e606 3a950037e3 3a9cbc65b3 3aa11b9872 3af42fd1aa 3af90cf4f3 3afc2bfbda 3b09a96bb8 3b193933f1 3b253b24dd 3b298a6ab4 3b2f5e1356 3b6a92e549 3b6baa3d01 3b800955cb 3b825901d9 3b8ffbab97 3bcd6ffe07 3bd19aee08 3c09c3799e 3c0b367cb7 3c19817e2d 3c290f5d4d 3c2e9f85ed 3c466fa202 3c7913efea 3c91cee32f 3c96bf67d2 3cbe3887a7 3cc2b64176 3ccda5f867 3cd5a56d62 3cd7a70c27 3ce73d27aa 3ceb866193 3d08492c5f 3d0ae0748d 3d3a3dddb4 3d525e65df 3d67a98099 3d6d2b79c0 3d76a787d1 3d859ef0da 3d8ceb801f 3daa13cf39 3dab825517 3dac11b362 3dc8efbb4b 3ddea482e8 3de1220f83 3dfa8c03b7 3e37d63d92 3e49c18478 3e4f40bd49 3e54a2dda2 3e6781da7e 3e71011e40 3e713e95af 3e728b57b7 3e756100bc 3e8d074938 3ea2901f10 3ea521309a 3ed8c298fa 3ee631ccd6 3eec10515e 3eee03a6c2 3f070fbc3e 3f0b2a537f 3f2295e681 3f48d54a1b 3f8327f79a 3fc36a063a 3fc5d11028 3fcd11ddfd 3ff43cf0a4 3ff5ffd731 400738c26e 4008bfc9cd 40096fa956 401925a5c1 401a7c4ce3 401f220c43 4020a9b7c8 40265d2eae 4034bb2a01 4057042379 40949c83d6 40dba40162 40dcd4613b 40e1dff6b9 40e268ee19 41008ea201 4115ccf9ee 411c6b540e 41394b784c 4180d523f3 41b816438b 41c9a3d446 41d8db7a8f 41fd963c6a 4200d738e1 4225795dcb 422a78862d 4233c78be5 4238a3de30 42424381b0 425f7ab8ed 42661206ee 427959c522 427d0fd607 428337bde6 4298634569 42a9f2e79e 42ac967ebb 42ca577ad1 42d2ac135a 42e9935a18 42f6aebc06 430cbdf1f4 431c0b704f 432a5d0cf8 432be5e9e3 4333306000 4340ac2fcd 4353392c01 4366160329 437264b838 437e453439 43966ae278 43b16adea0 43b16bf8ca 43b791e841 43c9f48823 43de2b95f2 43e074d262 43e61e9799 43eaa8c6e7 43f7ac5c69 43fbaeeff0 4409dcd12c 443210fc5e 4434bfe7e1 44458d26e5 4460bb275e 4490eabfbe 44afd7dfb6 44c2527829 44c658f1a7 44c6642129 44cfeae46c 44e9a4cfd6 44f57c7479 44f816bfca 450ca7cff3 45135002a6 4516acb434 453bacd5bc 459d1f2d89 45a3885cca 45ac650a18 45c5d141f9 45f49ae32b 45fa82cf7d 4603106e08 46175585ff 462c9d7655 46309248ae 463f8c244a 4646006f8d 4648a8b18b 4674ee895c 46992f3988 469f964dbc 46a8d8e1b3 46b2c1a8e8 46d83a7e31 46dcf10fb8 4703fe47dc 47081da077 470f1ccd72 4727b02f66 4729451835 472dcc348c 47315c44e8 475ff681fb 4765120fd6 47a257d431 47c6fc95d2 47d5ccf5b0 47eab0ebec 47eadc2732 47f4abb176 481415955f 481c558457 484c29fdfe 4853bc93d9 485aa32d93 4893ffd9d0 4899efc59d 48a45df464 48ab82b8e4 48ac7551d9 48b0977ed8 48c6b2ed85 48dba0635a 48e16c25d1 49029e7065 4909da5cd6 49236ad123 492b2664f4 495095f207 4963acc1db 496589b6ec 497114a8f8 497cb9d778 497fd970dd 49838fcdab 498c803cdf 49a18d6dd3 49a591f2e1 49b1bb9c02 49be97ca50 49d53d58dd 49dd0bdd8f 49f631a6ee 49ff649432 4a1222d675 4a1e74f7d8 4a4dfee93f 4a559742fe 4a653eefb4 4a66b1b176 4a831762e6 4a96921c99 4a9aa548fa 4a9ea1610f 4ac95a2fc4 4aca41e37b 4adcd2c308 4ae3c5833b 4aea14066b 4af2f41a0d 4af8264fe6 4b15fe4f16 4b251ec94c 4b47cc17e3 4b545c1284 4b57d974e7 4b6e3d9b3f 4b749c98c5 4b9b093001 4b9cccabff 4ba55e881e 4ba7e41a1b 4bab138252 4bc15dddf2 4be1cc4766 4be48784e9 4c0a9fade8 4c2ccd162c 4c356f4f07 4c42814980 4c45857931 4c463d692e 4c651f6d2a 4c99a248c6 4c9a6f50ac 4ca86cf652 4caa6c423e 4cd66a67b0 4cdb6d6217 4ce2d4307d 4cebfcc1e7 4d1dbb8f15 4d288e32b9 4d33e636f3 4d67312ba0 4d7e0dd216 4d89a3556a 4d94a1840d 4da21108fc 4da852df32 4dc4f339a4 4dfebff1fc 4e174c1853 4e1ec0bd29 4e3f28afe0 4e43ba38ec 4e44d38f33 4e51361a78 4e7374845b 4e80a53715 4eac436ec5 4eb30d4d05 4eb4ddf5a7 4ebad852f4 4ee18ae026 4ee78b4f55 4f0812bb5b 4f0c362813 4f1b1d2b37 4f4c9616d2 4f515519f6 4f602dfcb2 4f605e7b85 4f774b6045 4f923b1e6b 4f9e06f3c8 4fa458e43e 4fd57bde84 4ff93bc17b 501f7861ce 50750dc3d2 507ae2a47b 5082f52d7e 5092b7e411 50af85fc25 50c25f6153 50c9df9a35 50d68309a2 50e87a1bd3 50ee68b374 50f8ed698d 50fe2dee90 510b792e2d 511c5525ab 511dc3d4ed 5120eda07c 515d0a39c3 515da16113 516195abda 51681c7c36 518623fe23 5193bd39e6 51a50d5efa 51a8f60761 51adce63f4 51b77c4dea 51bb7311ea 51e89eb78a 51eb15e4f6 5206ff2033 52126b44e0 522af60b6c 525ddb56e4 52632366c6 5267f28f63 52726a4c3a 529a618675 52c2832a8b 52d04208be 52f19d3e62 52f64bd907 53012f4777 530d2a7d25 533adcad29 534ea4512a 535519632b 536ba4946a 53787ba0bd 537ad0a7f9 537f20b56f 53804cf6c5 5381c87023 538779855d 5391fbbf50 53944196c9 539ce0222f 53b98e3f75 53c37d0329 53c4429ae0 53dc7dae88 53eb535b2c 53ec005d93 53f3f10635 5405065e2e 5410d49237 541107fdee 541924b56a 5428e5f5da 5467ff4b95 546d40891b 5472dc9e5b 5473fdd9f0 5484f66cc2 549b85ea44 549fffdfc5 54a5e03441 54b2a7c996 54cc4fded8 54d7c68436 54eb826c20 550963f787 5552ddb408 555beba78b 557a92edf0 557a9bea2e 5583c944c8 55a033452d 55a872c823 55af1b28b6 55c74fd30b 560a6ed5cd 561066f8d0 5627f15ad9 56307baaf0 56490e1fd3 56660c53ae 567ccc3e6d 568721c589 568910a8fb 56b06a5fa5 56c1791ba0 56e80648bb 570e3bbe8e 5740ec269c 5742f528ef 5750427690 5753cd1935 576b24b994 5772987ff5 5780bc4347 5796613bdb 57c24a8019 57e9a94868 57ef4a22e6 57f5d41748 580cc41726 5824600199 586bc56dbb 587106b367 5881c41fdb 5883abb296 58866f0136 58a424b509 58be6fcf17 58c60fc001 58d1a4290a 58fe844f62 59090ef79a 5909e331c9 5917a32a63 592ff9e450 59473b9eca 5965525e4a 5990b6a847 599dcfaac4 59a6be99b6 59af91d9f1 59d698b443 5a08bbf163 5a1a4df403 5a1b801d84 5a24357016 5a2cfffeeb 5a3998994e 5a43030dea 5a47e30cc6 5a4b9b94a8 5a58bc750c 5a6cb751a1 5a70ca3625 5a76e3b3c7 5a78efc157 5ab3800ca6 5acf8411f5 5ae352b79f 5ae4587b83 5ae4b5a973 5af454220f 5af4596ff0 5b0f9f654b 5b11e85f12 5b34705b60 5b375f8c32 5b3fa5c72d 5b4bfde6cf 5b602e4d4a 5b60e4ec49 5b79fa2a8f 5b7dd969e0 5b8105ca35 5b950fbfc6 5ba27dd0c2 5bbb412847 5bc6bbab6e 5c08bdf877 5c08d4da77 5c0b7290d3 5c123d7a63 5c13a76ae8 5c13fd8b5d 5c1c7be8d4 5c4b1f1b59 5c5827196b 5c5a55d33e 5c8c2f9db9 5cb4753e68 5cb5589c38 5cd06fd540 5cd30a9088 5ce7b3afe6 5cf791d833 5d08ffba93 5d0d7bfd4a 5d20340304 5d207b45a4 5d28a6121c 5d2b02a966 5d2c0ff547 5d2c7302a1 5d50428158 5d5ad6e637 5d5b72410e 5d63273d61 5d637eb27d 5d72eae8eb 5da026b4c0 5dcb1a7cb9 5dd5e83f1b 5dd9bcbd17 5de4fb5223 5e11c4d405 5e2142e235 5e35b3692a 5e3895e3a7 5e42c3f380 5e44b9149e 5e5c8f63ec 5e6690dc33 5e823c861b 5e90213d9c 5e9df19c89 5eae055556 5eb96251eb 5ec7066078 5eefe9aca7 5f0c63476e 5f2d255aaa 5f67faaff6 5f6ca50a2c 5f7fb61e34 5f83165f29 5f93931f91 5f9c1d47e8 5faa0dc051 5fbf533e6d 5fcd48ba60 5fdddde005 5ff2e247a1 601ef88645 603265ab1e 603effbbdf 604a374877 604a98ebec 60555abc06 605ad5c8d1 606e414613 608756eb43 60a7a072cd 60b44d2e52 60b47769f6 60c5b3a439 60dd419a5a 60e1bb81c3 616096478c 617d9c0855 617e6ad26d 6194eba9fc 619ff40da1 61a767a39c 61a8836011 61def9bee1 61ffa220da 622084243e 6226cb2aaf 6246bdd948 624bd3110b 627956f398 6296fdb1a3 62ad01ad08 62b2852430 62d4428e5d 62e15802f2 62e7615a8e 62fdff64ee 632161fdec 63277396ca 6352a8f10c 639aa25d12 63a4b193e6 63fc075ebe 64007bca37 642910dae0 6447b7437f 644c5be556 64554f7940 6464ac529f 64906fd6b5 6496aa3776 64b89a342c 64c5a95638 64e8f82cc9 64f2c715c9 650b80aae4 6510df2562 65148c92db 6538e3b6e2 6539dbdaaa 653bd88309 655b4cd6eb 655e277ec4 65797c88b0 657b350f44 657bb419d2 658196dba0 65837316cc 658cacaf95 659ee0cf9f 65a01fb055 65abe73127 65bdc0360d 65ef5f8ae4 65f24218bf 660dc800d9 6613c3ce50 661b5a4737 661ba858a8 661c95c463 663dc23913 664cd4339d 664e26dedd 664f3ec05b 6650766bf4 6658ba15da 66681fc453 66aaa195fe 66ace3afee 66c0984a51 66c380f8f6 66c5bdbd66 66da1faf89 66ddf14fba 66dfb1e3e3 67060e629d 670f1d38c6 6712ca1dbd 6724713a41 6736a3bd98 674860d4cd 6768e681ce 67acd19aef 67b7988eef 67d638da51 6806222ad7 681892e4f4 68221e9aeb 68320f8366 683260d3ad 6837b71e0a 6838f2ad7f 683fe9ce76 6842953ad2 6851af26c2 686cf34e19 687b72af19 68976fc62e 689b92e425 68a9fd75de 68d206e9a8 68dfe8d240 68e7a2e55b 690260396b 690384b49d 6911c45824 692b02a30c 69324dfff3 69329b68ed 694be03a08 69509697ef 695934d9c0 698aa3ea12 69ade58fda 69d8089016 69fa707244 6a0e5649dd 6a1e219a85 6a225f2271 6a2bab1f39 6a2f1712bd 6a5872396a 6a74405376 6a867e3340 6a9584a687 6a9aa57cfb 6afd4937c4 6b08d31cf0 6b0e47f4a9 6b1747c9c6 6b43977cb4 6b43d1920c 6b5cd1d32b 6b6f41a6ee 6b70eacba9 6b7722fefd 6b82a2dc15 6b89dd6b53 6b89e8748c 6b8b9b590d 6ba95e7eda 6bc1fb98e3 6be7b3b111 6c2b3f1172 6c301646f3 6c569a6beb 6c593139d8 6c626cfb0a 6cb3bd113f 6cc64ed0ae 6cd5a21229 6cdca45a04 6ce7db5d8c 6cf3928fe3 6cf3eaccff 6cfb6fdd16 6d13aa05f7 6d5d838cf8 6d62c4f87f 6d9fd969e5 6dd32b1d02 6de43c61ec 6df64cc726 6e0294dcfb 6e212c503c 6e2b7d1b30 6e2ef5433d 6e805af99e 6e837260cc 6ea748c901 6ea98a0b74 6eb58b606c 6ede02101a 6edf9904a4 6ee33c2719 6ef4bc29aa 6f0f7a569b 6f2222562e 6f3023b936 6f4342385c 6f53ad0258 6f59cb3774 6f666d6e12 6f79628d26 6faaa76588 6fb77cf437 6fba53021c 6fc1fa726f 6fcb7abf83 6fdc9a7c86 6ff6290a98 6ffad7e6af 70047477f3 7013fde3c8 701d852e9b 7040cd0f96 70785e4b41 709e4a3632 70a7338c87 70ac6875a3 70ca35ea53 70d8b408ec 70f94d8858 71096900ed 71254ef895 7126ab564c 7152d75506 71825ebe41 718367f28f 71a3a6b468 71bb0d487a 71c4c2c771 71d3a81b07 71e16d53b2 7204d1337f 7207af88cc 722ffc7bf2 723bd3fb9b 72576cf139 7262689d8b 7269866e68 726d5ed034 728002f0fd 729b86cd3c 72a1d33063 72c32d91ec 72e5ed62d3 72e67d47d4 72ec4601ee 72ef3b754f 730435aa0e 73152740aa 7328e15cf2 733088bc01 7331381710 734f22b3c6 7359a0229a 737ea4c6e9 738eb75052 7391da6868 73aa23d0ea 73c244c6f2 73ca092ea9 73e414ee57 741f1c6b96 7454bfa7a4 7457a34c42 74a1658de0 74a6d55e79 74a9364aec 74aee11834 74b166aa24 74b8a821cd 74d70f0e8b 74e9f3c5cb 74f799a336 751e7a2f65 752038d886 753a0b02c7 7546b5fe71 759ecc6675 760271767a 7603e4dd62 76074d718f 762983fbc6 766638ac15 7691eb535a 76b3ebd42e 76baa4533a 76c347ab6b 76c52c5800 76d2916dc7 76ed164dd4 76ed219989 76f2598bdd 7706469ddb 770c3d499a 770d9efcd5 773709d725 7743869393 7747ce3fdc 77627618b8 776b40dcdc 776e4659f2 778251aa0d 77b80288b2 77be233b21 77fb72c3aa 77fe8780a0 782ae7a305 7832cd6db9 783d8d2f55 78b19a25aa 78ced98a62 78d7bc486e 78e3bd44fa 78ed2a4af7 79014452be 79043ecc6f 790c1b9dc9 79505881e1 7963d5af53 7969ba6b38 7980abb849 79a05c0e27 79d7b1be7c 79db3ba5d8 79dd798855 79e10e0ff3 79e450d47c 79e75da989 79f3964fac 7a011cc0fd 7a2e89858c 7a3b62067a 7a41fbcf2e 7a492c45f0 7a4cfa94a7 7a5435e0db 7a5780b382 7a69fc346e 7a780db9fa 7a7de16a9a 7a97fe2bdc 7a9bb591f8 7a9bf6e192 7acb037b84 7ae61ca9e2 7ae8303c6e 7aee9082a5 7af228a356 7afc79f0d5 7b0a5c1103 7b2a46b922 7b3dd19700 7b3ef5a65b 7b4ad574a9 7b71ea2626 7b8476b72b 7b9680eaca 7bcff4774d 7bdb8d88c7 7be63e65f9 7beab81a10 7c008ae90e 7c14f777ba 7c151449c5 7c21fb81a5 7c335360c9 7c51a2c98c 7c9868499c 7cb8c6570b 7cb9bcf2b2 7cc2381694 7cd6b04746 7cf826540e 7d19ad5e22 7d290c6498 7d2972923c 7d3eec559f 7d50338faf 7d5f1e13b9 7d6fbd769a 7d866274e9 7d9330c0e8 7db7910376 7db8798b50 7dc11cd518 7ddcab3125 7dde1c1a81 7de9b07871 7defaeedcb 7e1c6a88fc 7e2f87ca0c 7e3fbcfd12 7e4e1ed2ac 7e5dc1a81a 7e65277edf 7e6c22522a 7e719bf024 7e823b1246 7ea8f1aea8 7ec40e5756 7ed161fd05 7f01ad131f 7f0784c370 7f0ff3e535 7f163b45d7 7f48378a8a 7f584b9130 7f8231b856 7f824b3135 7f8e0d5ef0 7f914f0b50 7fa3715387 7fa583e540 7fad298e98 7fb399662f 7ff7719172 801fa225f1 80273482f7 802db961bf 80302f87af 8053922482 807f1b4cf5 80898264d1 808f820fc5 80b3c7c9cc 80cca85987 80dad962c0 80e075d4f3 818fceca9f 819eb7b757 81ba0c3442 81d093907e 81d48c186c 81e07071f2 81ea1a3c3e 81ebf236ca 81ecf271d8 81f3c20056 81fc8be3f6 8214ecea80 822200cb43 822d4bcdeb 8244141d9a 827cd3f2dc 8286e76421 828749df66 828cf3e482 8299a6af06 82a12999ac 82c66c3f1f 82f20cdf26 830155d529 830231d40c 8304210fbe 832dca6522 83436641c8 83585d7341 8367875a64 838777447c 83a0d1e840 83a1409674 83a9f28d2d 83b236096f 83cc496bd2 83d0d0d11b 83d1e09151 83d2541e78 83fd6d9766 840b236d9a 840d4e0e67 84103034a2 843d79cb2b 844e9c43be 844ead380f 847877c102 848f633ace 84d2f9aaf4 84f188e00a 8505d77f09 85794eff80 857ca21d48 858997071d 858b6337a3 8592c5bf26 859385c9d5 85c7ad2efa 860e1796f7 8613c18e40 8627a231d2 862d79a5c4 864942baa2 8649d38959 866c12ff58 866d7b0e98 867784837a 869cbaa1a3 869d4f073f 86a40090dd 86abdf8b74 86b19145b9 86d6ff6a73 86d9620be0 86f376f690 86fab2d733 8712c9d1d1 873e4fce39 8770d27f5b 879b465091 87a5b73860 87be8caa77 87bf6fedea 87d16dca6a 8813c8f444 882086562b 8834719c7f 885455befe 8894793270 88ab865923 88bbb68d37 891e4664f0 8921481d6b 892e472308 8952bab2b3 895e90053c 8963718d1f 89663ab3c6 896e641e97 89726903db 897a14bc6e 89836470dc 899917c8d7 89c2d1269c 89e1bd4020 89f27d8fdc 89ffc5d8f0 8a1c7f24dd 8a3584631f 8a3d03c5e0 8a3fa3049f 8a4edb2bd1 8a88b34ab9 8a8e364254 8a91a42dfa 8a941bf8e0 8ab9bb52f8 8abe0b5fc4 8acdeeec06 8aeaa7314e 8aef437730 8af51923c8 8af526d264 8af8e53ac9 8b351ad850 8b74e59ae4 8b8c899871 8ba68a0ed1 8bacf7f4a5 8bea6532c6 8bfe06426a 8c0a44ab13 8c116aa7ad 8c17009ed3 8c298529c4 8c2e06f298 8c37270185 8c3e2168cb 8c45d181a9 8c5d0d7ad5 8c73674626 8c7422a9c7 8c9cf3e748 8cbdda2367 8cf5823a20 8cf685f1e9 8d1ad2f0a2 8d1bc600b8 8d3429ac89 8d3bac7809 8d3bd2f33d 8d49518e7b 8d658ea531 8d6f09516b 8d74b0062f 8d86f00e4d 8dceaeab52 8de7d8cc32 8dec26dd9a 8e146d9a31 8e2f69bfb8 8e6e9892db 8e7e02763e 8e82071219 8e96c042c6 8e994c456f 8e9c36fd76 8e9c58ca79 8e9f9cc7ff 8ed24937f9 8eee822e42 8ef92b1680 8f1ef263e3 8f225457be 8f2dc3d5b6 8f4b73afae 8f50971fee 8f5f7e36f0 8f6d726d64 8f7a18cfd1 8f8d0898fb 8f8f44279a 8fc0db2480 8fce6c0f7a 8fdcc5af7e 8ff50a1852 8ffa64ccb1 904add5b9b 9065f62850 90a03bf3a7 90addaa4f8 90b0692900 90b5d072c9 90dd7d4717 912985aa09 9149f2bca6 9167fd35ea 91783828c5 9196d4e073 91b5dcc813 91bc6fa032 91bf6e8f8a 91df9c323d 92050067af 92081d1a65 921fa03269 921fe6eabc 9225aa6ba6 923cd1d9c8 924c27cf93 924f1d3882 92662fdefa 9271906692 928cb51c33 9291ca42e0 92a549c433 92ac6162de 92aec420aa 92afa04010 92b31fffe3 92bd973797 92c0230e8a 92de609913 92edf34aac 92fa41f024 930dc21784 931a8781e9 93211a7188 93279354bf 9348cb7063 934fb37a62 935a1a6c16 93b9ef574f 93d62ee388 93fa9cb626 940582c33d 94071d6cf4 940d9453d6 94303c8b18 9432f38352 9435db4227 9443049038 947203edc8 9476f0ac6c 94820172a3 94a8600f79 94aafa3075 94b36d53e3 94bba75057 94c113e5c5 94d4a54383 94d740216e 94df466383 94f2cfc7fd 95191d4c65 952baf7e3a 954225c374 955ed53b4b 9563e21869 95997994a0 95c9a89f53 95ddab96f9 95e67f1392 95ebdc5a98 95ecd92446 96384b2f03 96567bf759 965b913e9a 965fd62fe6 966fb2f13d 9675344169 967efbbf88 96c6492b9c 96ce267c9a 96ea17f022 9708db89d2 970a519634 970e4b6aea 97269f5111 972c094d38 973c5705d0 974d789ae5 975582a2c1 978bedd2e4 9794d2ed12 979992f737 97a0cdb05f 97a8f60cfd 97ba2731a6 97c52cae6c 98140d5c51 981e52c282 98272015b8 982f8b00a9 9831e1eb18 986ccecdfe 987947813e 9888ea8b93 988b76552a 98b8d46752 98c0b5e187 98c8102980 98ef4c1da7 98fc1d0533 98fd599183 9900235dc1 99002b657e 991324c976 991ad95f3c 993f63888b 9952ef466a 9978842468 997bcd88b9 9990dae63f 99978c2937 99cfad13bc 99d815eb74 99e38d83b8 9a11d43f58 9a4aa1ed85 9a5ef510cb 9a713ee183 9a72038055 9a8033fdbd 9a97a3ff33 9a97f648f0 9a9cd51d25 9aad202697 9ab417240b 9ab9cf739a 9ac558b0d0 9ac96ac4e4 9b0b6e3d31 9b13d10f38 9b17906b1e 9b3fe98ae4 9b6359966d 9b747e903c 9b7b0ac8f9 9b8cafdfbd 9b9be08fa2 9b9bfdde5a 9bb70d5eb9 9bb81de7e3 9bc7d35347 9bdca3e7a6 9bfe1628f9 9c0c97ad47 9c16057928 9c21399e99 9c261b1ecf 9c27bbb70e 9c28a91d70 9c3339677f 9c42c7ea5e 9c66f5590f 9c806d2bc8 9c9a24b039 9ca776556a 9cadcb7648 9cbb231302 9cc763e8cd 9d054d3466 9d0d41d97c 9d0f313d36 9d213d65d5 9da356c764 9db03a8abb 9defaf5b04 9e06c44e18 9e0a2001d1 9e30a46df2 9e5e2b881c 9e6532d5e8 9e90395bfe 9e9cfbccd1 9ea6a91eaa 9ebaf6bc32 9ed9c4e5fe 9ef3ebfb9a 9efdbf7293 9f0c55cb10 9f150eb933 9f151b597d 9f1d33b116 9f27a2f99d 9f4ac5d126 9f4fb41547 9f6546291f 9f756f32a7 9f85f3e57b 9f9be9b89e 9fad3d40d8 9ff2278083 9ff7169c51 a000a3721b a035ecc627 a03ebdda2f a048acb826 a07f30c57f a08257002e a094a1690c a0a94c74d9 a0b5912c19 a0cd77aec9 a1024ebf0d a110993f44 a13a1a8e5c a163be5790 a1655266cd a167ac9643 a176203da5 a18ce720d9 a1967af258 a1c9a46dca a1dd9d0c43 a1e45f0e76 a1ef4b80ff a1f8ce47e7 a1f95728d7 a203e99ad4 a207adfd48 a21479ebca a228dbdd3b a246796b5f a262f2fb71 a2639dfe7d a2c749f937 a2f49ca852 a3077662b4 a30c84062a a3122b2b51 a32751d0d8 a32e5060ee a33a96bbd5 a34f17837d a36aeff436 a37894e120 a37d7f0b25 a387925f0a a38a7286ff a397a21a3d a3c03a0939 a40a1d4481 a426079864 a427991ef6 a43772a4ee a44165cc1d a44a7dd9b3 a45e68133d a460e83d0a a46d618485 a48f70845e a4c55b5ba5 a4f985dbdd a4fcc5c841 a511c058f3 a528b7699b a52ee67cbf a534535dff a54182cdd5 a545d1cdd8 a546d28b5d a54b4e234e a57a180e5e a593ed113b a5973c9415 a598abac16 a5998c2d58 a5c06ccf92 a5c97244ac a5cbef2a42 a615fae5ec a617e7e329 a621f42c7a a63e59e5c3 a63e90b6b3 a651c059a0 a6a809bbc4 a6bd3792fc a6d525c775 a6e953e327 a71e390ce7 a72bcab605 a76d48ca00 a7785c85f3 a78d2e5eca a7ddfb90fb a80ade247c a81c4d1ed4 a824fd0b76 a8320086b8 a832aa456c a832f4b67d a854ad1ac9 a857e3591d a8676f10c9 a876a4bc54 a878f04e67 a886a38bc7 a887ff4e86 a8897bd233 a88bb4f58a a890dd311a a892aca7d3 a89df2affc a8a6816aed a8bdb75eac a8cb0de806 a8d3c9c6d1 a8ebe14507 a8fc19391b a901d4f03f a93c9dd857 a9486b5d2d a962f6b716 a96346adc9 a980472e8f a9a0806fd5 a9a5523977 a9ae63750e a9aebf378a a9c6d147e5 aa0074e4a9 aa305c3dfb aa355a82cf aa562b6fc0 aa5c4c9b59 aa779f25be aa8587de87 aa95d0ced4 aaac2a3e07 aab3f2624e aacb47679c aad827956e aaeb2b3f4a aaec7bba60 aaf2cc29bf aaf4bb6b69 aaffbeb9e5 ab1720a140 ab58c61a8e ab58ff6398 ab5946646a ab5ba5b772 ab6035567b ab60a9b7cd aba5bd16f0 abb43dbab0 abe042a6e6 abead37219 abeeb58cfb abfd6def22 ac101dad43 ac2ba207d1 ac30915e1a ac3e7fbb77 ac4210b202 ac5d1d95c3 ac6897d26c ac6e223611 ac720feeae ac7c3b3bfe ac8e732b02 acaf320b1f acbb1e358b ace2bad7ce ad08a055eb ad1e642b3a ad301e63dd ad36e78353 ad4424cc1a ad4af18d82 ad577e32e8 ad58ebdead ad8a7a57ea ada66e5d9f adb3bf3629 add5831e2c add81a921d addeb91768 addfa8f736 adebcd9561 adef40970c adefc80ebf adfb12ac01 ae0d10df6d ae11d7d26d ae310800b8 ae36854f8a ae37fa49f1 ae4e1409e9 ae5cb6a115 ae7692e57c ae868724f6 ae8aed0df1 ae984467c8 ae9b6459f0 aeb8d8f3ff aecdaff5ca aef070d0ba aef724c74a af0b705c92 af2156fbbc af3ce99529 af3d381b7b af47866da6 af6b265536 af6bdee742 af6d967849 af9cc5d1d8 afb6f1a343 afcaecf866 afd200047c afe1d5eec1 aff9a7e362 b00fac8174 b0167cf2c1 b027a2cc05 b02e3a6d6f b037ef6a2f b04668ee88 b050b48875 b0531dd577 b063d712f7 b064ef59e6 b06f392a2a b091bb81cc b09247fe5d b0948e45a4 b0ac3d4a44 b0b51b7dfa b0ce48e767 b0d4fa2c4e b0e6d32a0f b0f4cabcca b0fe05d5aa b11d34c2c9 b12a93872f b140c7e5ed b1469a6161 b176579e88 b17742fc54 b19abf0160 b1a6cfb06c b1b78c4fa2 b229d82d12 b234526212 b246ab1b2f b260f4ae34 b271a21ce2 b2a7dd495d b2a9d82340 b2b0712f89 b2c54d959e b2d1257590 b2d46661cd b2f7032b0d b316cb20cc b340ac5e04 b363af444a b36692f8b5 b36ef895f7 b374024e2f b3a4aaf8c0 b3ccfc9627 b3cd92a202 b3cf83152f b3dc05fab3 b3de63e5b9 b3e7ff0158 b3f36d95aa b3f5f509e7 b40f97d480 b410909274 b41333062e b419cb368b b41c3ae008 b430855949 b43a25ee7e b44439a0f6 b44cf263d6 b45c4a059a b462ce5f7c b465430163 b481b58488 b4831a5b1a b4853c3673 b48551bca2 b48cf0a057 b4978aac19 b4a565a6ee b5272a90ea b52caebecd b5313bb16d b53dab052f b543ac1b93 b5584117c7 b5659240cd b58b8069e6 b59e04bfc0 b5c44442d0 b5f01821fd b5f161f766 b606d87c6a b60a8abbaf b60c0f3b1f b63ea008d1 b641133f59 b655cd9333 b6585c44ad b65ceb1bd8 b671bfc1a7 b6864979e4 b688e98880 b68f01a11a b6c855c7e0 b6ca6025a5 b6d130a27c b6d35a88b0 b6de8711bf b6edefda64 b6f36f40e4 b6f62ca731 b703fe4416 b70806c1bd b7086eed54 b72125cbf4 b723189b8a b7aa4407a3 b7b2f5f30f b7ebe09c8d b8069c7763 b80877bacd b80afde9d2 b827f39eab b82bfc7122 b845e9d6f0 b86758aa43 b876b29efb b88252cede b88804a70e b88cfcd18c b88d5dc2f3 b8c09a441b b8e58fb687 b8e59b7ee9 b8ee5f7a8c b9154e1b1e b927b8949c b9293c731b b9420bc481 b97b5cd088 b987b5bf07 b99724e12a b9d6bc02f1 b9e87c7564 ba0413e86c ba1c95902c ba2f561e48 ba38881899 ba49d8aa5a ba7ab549b1 ba7e76e791 ba830f31fe ba93ea337c ba9499822a ba980ba07b bab5398e99 bafb4d010f bb00242bd6 bb01a82636 bb087c0f75 bb0a71b723 bb18031b70 bb22e20b69 bb34f87545 bb4524625a bb4f1e4780 bb9a33dac0 bbab66fec7 bbb8c16bb4 bbdd3d810d bbe2e7a82c bbee777101 bc2f583758 bc5e6a59c5 bc65422429 bc92efeeda bc98881da7 bccae74c7a bcd7488822 bcda55285f bcdfb9be45 bceca42b4b bceea8b10e bd07f83816 bd0bf20bc5 bd3427c4d3 bd3aacd69b bd4186010f bd744c47c5 bd9ac2448f bdafc564af bdbf8f66fb bdde457bc7 bde8d4515f bdf0eca59f bdf13876ab be0d72dba3 be0dc98551 be115cb428 be2734c003 be81a9954f be82cbf7dc be8698acb1 be971977ad bead573eb2 bec064f3dd bec8d76c24 bed5342d9f bf0d312067 bf1d4b383a bf23f95d47 bf272eb2aa bf2a8813dd bf8c8f3cb0 bf8d700fc0 bf919ffeac bf9a7e4153 bfb9ce17fa bff4a39d48 bff63d735a c005347fb0 c0080dd93d c04157c02f c04e209aa0 c0723f06b6 c0750ad27e c0937e721b c09a2bc39e c0a2ef2308 c0abb0002b c0b2d76748 c0b732f59c c0bb065d40 c0d3e23f5d c0d5f10611 c0dc1b4593 c0f0513451 c10755bf43 c10e195924 c11fb027eb c129af2de3 c12d52d12c c12d756d80 c12eca01ee c12f516103 c13a008f97 c13f8934cf c1521659c5 c1752e1581 c19b78174a c1a515cbf0 c1ace7caba c1bd482afc c1cd43b1c3 c1f16cc37a c20b26cfec c211f84071 c22ae25ba0 c237a3f903 c263218a83 c26ccf1e31 c272096fdc c28ae0a137 c2a22a0af5 c2ad318f10 c2b3198d8e c2c0b458ff c2ddd081d4 c302762930 c30ba2a559 c31a69a492 c33aeb0221 c3410410c4 c3412fc5df c3442affbe c34e3849f3 c3643e9b69 c380b48d7a c3c74839c9 c3f7df28e4 c3fb7eb4e3 c4073bce6d c44a31b527 c4532ae976 c4624c3d7e c4874b0a8c c4885332c2 c4aafaea32 c4abee38f3 c4b01fa945 c4de351749 c4fb48b6e4 c50cde5a62 c5319bcbda c5355ef976 c543a3ef5d c5466433e6 c566d2f1e1 c5a37a18fb c5b7ad73a7 c5f582c3ff c5f940d428 c620a60d70 c62c7887dd c64f358d53 c64f8789d7 c67028839d c6737f8174 c6949e94c6 c6a42563e6 c6b4c1f7ad c6b69e1037 c6d3f6bf8e c6d622f757 c6ff67bcce c73eeacb15 c7600911dd c77d73e249 c79b1322dd c7c4edcff1 c7e7974485 c80147d60d c81934f00d c823f27033 c847c66171 c85f466acd c885a122ca c8b247a6fc c8c15bd16a c8d178b184 c8d4886928 c8e38e7878 c8e96bed70 c8f3d4729a c904dff7a0 c910c126cf c91d8f77f3 c9330ebd77 c93cf602a1 c94ed40e2a c95782f392 c961b465e4 c96e800763 c979ba98e8 c97ae4ea42 c98d7baad7 c9a2e53a95 c9af8b5d73 c9b89693e3 c9c706f33d c9c99cb33a c9d19ee977 c9da55722d c9e77ad474 ca0ef51ab3 ca1841dd21 ca4f26b46a ca72669aa8 ca7c800839 cab5985863 cad12355cc cae4807421 cae7fc4d38 cb18442c6e cb25f0ccc6 cb3d554184 cb4b88644f cb580b4626 cb608c765e cb6ef5e9f4 cb7c8fd8b1 cbb1c3c246 cbc1a26212 cbe9dda70b cbf0df86f8 cbf19ad518 cc511a7b6f cc5df88efa cc8b812c7a cc95ded4ff cca2586752 cca8a94dc0 ccb82dd4a1 ccbfd9db40 ccc210df19 ccc5a4e5f6 cccea2a108 cd0db29228 cd16a2019a cd2a368151 cd35ca5cfb cd393d9d14 cd47a60c63 cd535ed5d3 cd64bfff8a cd70c4a4a2 cd75cb4943 cd98c76775 cda6dc1949 cda70a78f5 cdaeaba8c2 cdd92787c4 cde9719e6f cdeca6c6d1 cdf92d1f8c ce05d6adcc ce13e90596 ce1a03887e ce2a96cfb4 ce2d88e68b ce31e9dff0 ce3f790f15 ce60a0c3a5 ce7c1b545d ce7fd86570 cebb7bb396 ced7db819a cee2a58b69 cf006d11fa cf194eceb9 cf42869991 cf4ab63e59 cf5bdf96f3 cf637270b4 cf6fd62838 cf7148901c cf7a32e305 cf7d611f4f cf8d95827c cfae59bd1a cfca4d25b1 cfd480158a cfdab6acf4 cfe8d8e628 d0529df9a3 d059eb9abb d06e9c4af0 d08cfee206 d0915a2094 d0d178d7a1 d0fb8ff082 d1207e49ab d12fc15aec d1518dbfc7 d16aa3564e d16bc9ee9b d16f959025 d17cc826d2 d19c87aec9 d1aa7001db d1c5cc5f65 d1d34d6734 d1f5d5d0bd d1fa9c6601 d1fe80583d d22fe386eb d29218e145 d295c6ea34 d2a19b2ec1 d2e0764c52 d2f114171d d32af2fe00 d33201353b d3341b4422 d33ee9e4c3 d3ab33fe93 d3ad438a3c d3c8425cd4 d3eb0cc24c d3f7757098 d4094ffa14 d427a4fd5a d42aac711b d43a7e2cab d44dfae0c2 d48a88f7a6 d4a630dfc4 d4a7bd5749 d4af052ed4 d4bafb5699 d4d624fe4f d4fbb4a238 d50ba209bb d50ec6a568 d51b36da3d d522090b6d d5384c504a d53b634b8f d55159780a d55f9be201 d5c7f18b3b d5dd155630 d5e784a39e d5ee3a6225 d5f0a872dd d5f1f26e85 d60837f362 d613829e43 d616f29212 d6325f35c6 d666179df3 d6734b75a5 d67e172932 d6944bda5f d69bf781b5 d6a0371fb2 d6af0fb65c d6b835ab92 d6c9c2a144 d6d43e10f6 d6d674e025 d6d6a9d715 d6e9a23265 d6eb88cc2c d716d95e41 d71addc90d d71f9733b8 d7420cf8e3 d7459317a8 d74d342a3c d752d45453 d754d54534 d7755e4d04 d797474a81 d7b18155fc d7b42809ae d7bde08698 d7d6e91077 d7e40ebc59 d80bcee973 d8294b243a d83564046b d843f052bb d8794ef25f d8830370b2 d8831178e1 d88d3b9120 d8b1753f37 d8beeefe4d d8bf3846d4 d8da134193 d8da24a56b d90cd6e191 d924f7889a d9465eaa73 d94979c377 d978afea02 d99628d674 d99bbe5706 d99c7ce22e d9b065f75f d9bb6767cf d9c6858360 d9d27f59cb da02b20dd6 da2a480c31 da3d527cca da5403e9ab da595adca1 da7a1d5432 da83efc447 da907fd700 daa1a7e2d9 daa5e609b5 dabf6650b6 dac08d7263 dac1454133 dac83827e8 dac9a8c935 dad77a3e32 daddb49add db0e63f0a7 db386974a5 db3aab15c6 db54945712 db78f13de9 db8b9c4788 db8db6f63c db96cb7c04 dba26906a5 dbb82e8dd0 dbced29cde dc1383267b dc43599833 dc46781201 dc67e7ade8 dc729a5bfc dc7704c519 dc9ef7dc34 dcd5a5c0b4 dcd783d808 dcf1c8b03e dd03953435 dd2128c796 dd2ce10137 dd3d99ecb0 dd4ed41fa2 dd81eabdd2 dd98c78dcc dd9e6e282c ddb2528aa9 ddbbce1cd6 dde6c0d23e ddff04bc1f de175cb6f7 de2c45cd6a de798acf72 de9a5db51a de9cba835c dea28ba180 deab911c9b dec5e91e56 dee4b3c4fc df18960464 df1dc4ee90 df2001dc46 df341da7ce df541e3b99 df7788d4c1 df8013327f dfc76bb6b5 dfda532ad6 dfff2c6f63 e0151b2ae6 e015a6b7ab e01d4ab2a0 e02d60445f e03745097f e03869f02c e03d34d491 e05055f383 e058bab147 e068a0945e e07596cc5b e0c64db19e e0d5b4e855 e0daf1d4ca e0e13f4ee7 e0e8308f54 e0e96e1ba1 e0f1ae831a e10b227673 e12c4c67c0 e17f2cb764 e1809ce7f3 e181949b3c e1974c919e e197d17ef3 e1ca4cd6e6 e1cf27c714 e1e3170ba7 e20d7dedae e20e6c81ea e22eb44fad e23881b5da e25bd2f9c6 e25e7fcbb7 e260e6d664 e28079281d e2852c5241 e2b4335a9d e2c231e7a0 e2c59a573e e2ce81285b e2dac55ece e31b4998c2 e332251bfd e3401f7dc3 e347c4cf16 e34f956c97 e350d2b5a8 e36cae2fac e372d51c40 e37485230f e37f1dfb3e e391ed6d38 e3939cae32 e3df7e4a14 e3e624c665 e3f700473c e41e4922d2 e41f16740c e43ac74b4b e44e1b1d1b e454d2892e e45aa2e0c5 e4871997c9 e49a1b895b e4ccc55cda e4d26fcbc8 e4de9dc742 e50d17fb37 e5129b3854 e52b1254c4 e52c502060 e532fc74df e53c31d5ab e543320c91 e56b8e8e57 e5720757c3 e582cd5e93 e5b4cc34f9 e5b62db8e9 e5b9f6e9d7 e5ba9cbf79 e5bda53b45 e5cc001d66 e5d274ef40 e5db822385 e5fd1946bb e5fe299498 e61cd34459 e623131547 e63e514fd3 e63e67a9c6 e67f24e5ee e68be8ec0f e68c693c05 e69e22a65c e6cc7dc7f2 e6d3735e5e e6d4ae0aee e6d9e9c9cf e6de8dded3 e6efae83bb e6f1d09f71 e713c0e99d e731531f7e e7494fdf02 e754c933c6 e75f5f6923 e760300499 e77540c365 e78d05a735 e793f1655c e7a3a13ce0 e7ac63b092 e7b6516bda e7bb8b5b54 e7d794d4ca e7d94a10b2 e7eb1af2f5 e7f2f388e2 e8017329a9 e80d8490a1 e812ac1759 e81539e0a8 e819d9eea0 e822bd5d84 e836c7aafa e83b351574 e84462794c e863779c99 e86ba12e00 e86f0e9212 e8724255a9 e8848e2cd0 e89322999f e8a107fb4f e8a6c2c55c e8d4a8a30f e8dabd1757 e9029e0ab4 e923b6d7d5 e92964e302 e92b36c7a1 e93be08ed1 e94fec1dda e964018dbd e973d75048 e97bc6a763 e9997fcc67 e9a70b6f03 e9c4bde86e e9ca8249b0 e9d0753748 e9dd1a8d16 ea16be7e4f ea1e7902c9 ea263efb52 ea3ecb92f2 ea45815641 ea47ad3ca0 ea49d03912 ea4ed12f8c ea6e1d418a ea74c8b1ca ea8bf60b44 ea9eec512e eaade3fe07 eaafbe3e1a eac0c1f042 ead371dfe9 ead4d2e723 eb052a0cfd eb0733454d eb086a0247 eb08859128 eb1339782d eb146a21a1 eb338a0844 eb3fc95d67 eb63acf5e3 eb6f4e181e eb7daf2e4f eb813e77d1 eb8e78dc36 eb98ea7fe9 eb9d077819 ebaac5866d ebac0ef5d7 ebbf13fa17 ebcc255c0e ebe3bedab9 ebf3162b6c ebf5533f69 ec0e41f5dd ec13861f2a ec147facb0 ec28e70e8c ec29b5c4a4 ec4d83cbc4 ec68951178 ec874c7744 eca30e446a eca59cb3d7 ecb8aa1c95 ecb8be9b96 ecc80b770b ecd74a5d11 ecdf08b595 ece55855f7 ecfda6d9ca ed22cb4ae3 ed25e9ff64 ed4b8e1e49 ed6bcda08b ed756fd4ca ed79527f66 ed7c0274ce ed971420e5 ed9f390fe5 edce8e20b6 edefba979c ee1b56aea4 ee1d058027 ee35d42387 ee3dcd34ac ee4c1adbbe ee6de385dd eee0a8a989 eef8ce648c ef0b005efc ef2ecf8b7c ef2f96fc96 ef39a9d5e4 ef5731eaff ef5a968e82 ef5c0b807b ef72380b12 ef74f9a38f ef825f2716 ef887d1c5d ef8e389f61 efa288a55e efa8cba3c9 efc2132996 efd4133174 f0131c9ed7 f018304b3f f022c0e17c f03b88ec8f f04886b4e2 f04b36f2fa f069e8324c f08db1913d f0952c4684 f09ade043a f09e76f60a f09faf4ec1 f0c4da81ed f0c911a676 f0cf5c2391 f0d4a16193 f10780b1a6 f10ca65502 f1158b5a64 f11d71d61f f12472a0db f12d4e4bc0 f134b5a88c f15b526cfd f174414ffe f17dd42e44 f18319478f f196693f11 f19dabd1c5 f1aff8490e f1b36311e9 f1b70794a1 f1dd3aec52 f1e35d58c4 f20ad8d3ac f223e44007 f24c8bb9ec f256b7707f f268002704 f291d8614c f29a8ec283 f2a1fef992 f2a72623e3 f2aa4d7fb1 f2afb5f773 f2b7db485b f2bd9f37d6 f2d1aa5560 f2d619247c f2dbe918c7 f3008cdf40 f305107f30 f30e009576 f3355b208b f33f482cbf f385b5eb63 f3ba6a369d f3bb352e64 f3ce1d8b86 f3d087db5a f3d3ff2954 f3d928bf30 f3dc225d5e f411ee68cb f43d5f61d0 f46977a521 f478770b3a f47fca6482 f48368c9d1 f48c1f4c98 f48c533bfa f49638630e f49fefd3d1 f4a4ec8eae f4f6e07a97 f51a7f565c f51ddfda74 f521d20ac4 f534e945db f536e29165 f5623180e1 f56ce926a3 f572137e6c f595ce6d2d f5b42576e6 f5d41946e7 f5dde3bfef f5ded6b0aa f5df0705ab f5e48aefff f5fa80af99 f62a1ea888 f634b11c4d f63c4530d8 f66746b096 f66e80e526 f671436d89 f67e59b3f8 f698cf96e5 f6a484ccb6 f6a57e6a15 f6ba6d43b1 f6c39f8bbf f6e99d92bf f6eb8ce52f f6ebfaa067 f6ed32ba24 f6f05061e6 f70582c30c f70a932bc8 f71c5fdd60 f723541439 f72bd9b2b5 f73698be31 f73ba44ce2 f73f8b6fa3 f7418c3dff f77ebe8f72 f79cf6d32f f7b3511dd2 f7c36f607e f7ccac6c99 f7dac4be86 f7f140e30f f80f2acb86 f835eb37de f848c79ed1 f87eea4809 f898ba23a3 f8a4a0de55 f8bfe07d17 f8c814b980 f8d5ab9b0e f8e08d898e f92ae830fd f934cf3b31 f954c7e744 f95dc06417 f9732304c0 f983118f84 f991fb1e66 f9ac95e6e2 f9c3fd26db fa05110b6e fa0bdc583b fa0ffaa206 fa1f85321a fa3e6275a0 fa562c3116 fa69f0e180 fa7863c6bb fa83424fae fa99862620 faaef420d7 fab8913c15 fb07a60df8 fb0bd03d5e fb30ad8abe fb36975a8c fb423014be fb4c742101 fb5aec84a1 fb6a04ab08 fb8f3c15dc fbb5b2e626 fbb9870620 fbbca55c1e fbc43c406f fbecd783f1 fc0099a9b7 fc0760d7f0 fc1547f9df fc1a488d1f fc21db1619 fc2bef1ed9 fc49835764 fc513d12f6 fc58400551 fc5b1bfc29 fc5d22077b fc7e5df505 fc807ef1e2 fca08fd8b2 fcca0f0a89 fcd237fba1 fd04310dd1 fd154ed9ec fd162b929b fd1bd727c8 fd476026e3 fd97bf31ae fd987f69d2 fda5da70a2 fdb35c0ffb fdb770fd42 fdb78e1ec8 fdb8e28d2b fdb992e6e2 fde5a57fde fdeae1e570 fdf89f6d88 fe01b8765c fe1e26b585 fe26bff6f7 fe3f5e9185 fe41ffe3eb fe6d9180f2 fea0207938 feb3813ee9 fec156e190 feef4b1957 ff06f5c5d8 ff0d1cf5e4 ff1819ad8b ff2d5a2342 ff77e8cc83 ff971bd343 ff9b1228b4 ffc0506e3e ffc150295a ffce803da4 ffd9bdae84 ffe1161da5 ffee06a8e4",
+  "refreshed": {
+   "from": "2026-12-22",
+   "survivors_rerun": 0,
+   "fresh": 4,
+   "stale": []
+  }
  }
 }

@@ -36,6 +36,18 @@
    ]
   },
   {
+   "id": "08affa181b",
+   "op": "CON",
+   "line": 322,
+   "before": "f10_HV_ACCOUNT_ACC_TYPE = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 28, 8, false), CS);",
+   "after": "f10_HV_ACCOUNT_ACC_TYPE = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 28, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f10_HV_ACCOUNT_ACC_TYPE is read only through MOVEs into items of at most 8 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "61bc2552ad",
    "op": "DEL",
    "line": 448,
@@ -79,6 +91,18 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "equivalent",
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d7e2134cd4",
+   "op": "NEG",
+   "line": 1239,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
    "tried": [
     "flow-plumbing"
    ]

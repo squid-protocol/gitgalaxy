@@ -527,11 +527,27 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-22",
+      "engine_commit": "943c4047",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.9915,
+      "agreement": 0.9897,
       "eroding": {
         "Encapsulated Accessors Files": {
           "files": 49,
@@ -546,7 +562,7 @@
         "Test Methods Files": {
           "files": 119,
           "mostly_to": "Interface Declarations Files",
-          "retained": 0.9244
+          "retained": 0.916
         }
       },
       "files_compared": 3889,
@@ -560,12 +576,12 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9895,
+      "agreement": 0.9892,
       "eroding": {
         "Guard/Test-Heavy Files": {
           "files": 153,
           "mostly_to": "State Mutators-Led Files",
-          "retained": 0.9608
+          "retained": 0.9542
         },
         "Pointer/Const-Heavy Files": {
           "files": 27,
@@ -575,29 +591,45 @@
         "Unreferenced-Heavy Files": {
           "files": 24,
           "mostly_to": "Spiky Guard/Const-Heavy Files",
-          "retained": 0.875
+          "retained": 0.8333
         }
       },
       "files_compared": 3889
     },
     "function": {
-      "agreement": 0.9908,
+      "agreement": 0.9836,
       "eroding": {
+        "Annotated / Decorated Methods": {
+          "functions": 2110,
+          "retained": 0.9777
+        },
         "C Struct Operations": {
           "functions": 205,
           "retained": 0.4634
         },
+        "Compute Cores": {
+          "functions": 6086,
+          "retained": 0.966
+        },
         "Encapsulated Accessors": {
           "functions": 2675,
-          "retained": 0.9615
+          "retained": 0.9581
+        },
+        "Many-Argument Workhorses": {
+          "functions": 6652,
+          "retained": 0.9796
         },
         "State Mutators": {
           "functions": 9319,
-          "retained": 0.9307
+          "retained": 0.9216
         },
         "Test Methods": {
           "functions": 1012,
-          "retained": 0.9674
+          "retained": 0.9644
+        },
+        "Type Conversions": {
+          "functions": 2288,
+          "retained": 0.9738
         }
       },
       "functions_compared": 62213
@@ -606,7 +638,7 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "961ee304",
+    "engine_commit": "943c4047",
     "measured_at": "2026-12-22"
   },
   "retrain_issue": null,

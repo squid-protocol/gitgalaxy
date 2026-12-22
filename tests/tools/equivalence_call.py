@@ -364,9 +364,17 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     return (work / "CALLS.out").read_bytes()
 
 
-def java_test(case: dict[str, Any]) -> str:
-    """The generated JUnit run: each call through the service's handleCall, its record written as the COBOL's."""
+def java_test(case: dict[str, Any], svc_text: str = "") -> str:
+    """The generated JUnit run: each call through the service's handleCall, its record written as the COBOL's.
+    #11612: given the service text, each call runs under the OPPOSITE of the profile the program swaps in; a port
+    that does not give it back writes LEAK! where the record's RETURN-CODE goes."""
+    import equivalence_cics as ec
     import equivalence_java as ej
+
+    before, after = ec.jvm_profile_probe(svc_text, ej.PKG)
+    code = 'String.format(Locale.ROOT, "%s%04d", rc < 0 ? "-" : "+", Math.abs(rc) % 10000)'
+    if before:
+        code = f'(profLeak ? "LEAK!" : {code})'
 
     svc = ej._service_class(case["program"])
     var = svc[0].lower() + svc[1:]
@@ -408,8 +416,8 @@ class EquivalenceRunTest {{
 {ds["loads"]}        try (OutputStream o = Files.newOutputStream(out.resolve("CALLS.out"))) {{
             for (JsonNode c : new ObjectMapper().readTree(in.resolve("calls.json").toFile())) {{
 {sets}
-                int rc = {var}.handleCall({refs});
-                o.write(({rec} + String.format(Locale.ROOT, "%s%04d", rc < 0 ? "-" : "+", Math.abs(rc) % 10000))
+{before}                int rc = {var}.handleCall({refs});
+{after}                o.write(({rec} + {code})
                         .getBytes(TEXT));
             }}
         }}
@@ -433,6 +441,8 @@ def run_java(case: dict[str, Any], corpus: Path, work: Path, port: bool, port_di
     svc = next((project / "src/main/java").rglob(f"{ej._service_class(case['program'])}.java"), None)
     if svc is None or "handleCall(CobolRef<String>" not in svc.read_text(encoding="utf-8"):
         raise Unsupported(f"{case['program']}'s service has no handleCall(CobolRef<String>, ...) to drive")
+    test = next(project.rglob("EquivalenceRunTest.java"))
+    test.write_text(java_test(case, svc.read_text(encoding="utf-8")), encoding="utf-8")
     inputs = work / "in"
     inputs.mkdir(parents=True, exist_ok=True)
     (inputs / "calls.json").write_text(json.dumps([c["args"] for c in case["calls"]]), encoding="utf-8")
@@ -516,16 +526,13 @@ def run_java_dto(case: dict[str, Any], corpus: Path, work: Path, port: bool, por
         if bool(u.get("record")) == (t == "CobolRef<String>"):
             raise Unsupported(f"{u['name']}: the case and handleCall's {t} disagree on a text vs a group item")
     test = next(project.rglob("EquivalenceRunTest.java"))
-    test.write_text(java_test_dto(case, types), encoding="utf-8")
     inputs = work / "in"
     inputs.mkdir(parents=True, exist_ok=True)
     (inputs / "calls.json").write_text(json.dumps(dto_args(case, corpus, java_root, types)), encoding="utf-8")
     svc_text = svc.read_text(encoding="utf-8") if svc else ""
-    probe = probes_jvm_profile(svc_text)
-    if probe:
-        test.write_text(java_test_dto(case, types, probe_jvm=True), encoding="utf-8")
+    test.write_text(java_test_dto(case, types, svc_text=svc_text), encoding="utf-8")
     if takes_areas(svc_text):
-        test.write_text(java_test_dto(case, types, areas=True, probe_jvm=probe), encoding="utf-8")
+        test.write_text(java_test_dto(case, types, areas=True, svc_text=svc_text), encoding="utf-8")
         # #4778: each call's items as the very bytes the COBOL side's CALL passed (EQCALLDR's MOVEs)
         (inputs / "areas.json").write_text(json.dumps([None if call.get("via") == "dto" else
                                                        [arg_bytes(case, corpus, u, a).hex().upper()
@@ -543,18 +550,14 @@ def takes_areas(svc_text: str) -> bool:
     return re.search(r"public void withCallAreas\(byte\[\]\.\.\. \w+\)", svc_text) is not None
 
 
-def probes_jvm_profile(svc_text: str) -> bool:
-    """#11193: whether the port swaps the JVM-wide TRUNC / NUMPROC profile around its run (a det port's handleCall)."""
-    return "Cobol.swapTruncBinary(" in svc_text and "Cobol.swapNumprocPfd(" in svc_text
-
-
-def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False, probe_jvm: bool = False) -> str:
+def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False, svc_text: str = "") -> str:
     """The generated JUnit run for group items: each call's items built (a DTO from its JSON), handleCall, and the
     items as the call left them written as JSON with the RETURN-CODE. #4778 `areas`: the port takes the items' bytes
     too (withCallAreas): each call's (in/areas.json) passed before handleCall, and what it left in them written
     beside the items (base64). #11193: a call whose `via` is "dto" is made without them (its areas.json entry is
-    null), so the port's DTO path (in_ / fill_) runs and is compared by the DTO's fields. `probe_jvm`: the caller's
-    TRUNC / NUMPROC are set to the opposite of the program's before each call and must be back after it."""
+    null), so the port's DTO path (in_ / fill_) runs and is compared by the DTO's fields. #11193 / #11612: given the
+    service text, each call runs under the OPPOSITE of the profile the program swaps in and must give it back."""
+    import equivalence_cics as ec
     import equivalence_java as ej
 
     svc = ej._service_class(case["program"])
@@ -591,18 +594,7 @@ def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False, p
         if areas
         else ""
     )
-    jvm_before = (
-        "            boolean truncWas = Cobol.swapTruncBinary(false);\n"
-        "            boolean pfdWas = Cobol.swapNumprocPfd(true);\n"
-        if probe_jvm
-        else ""
-    )
-    jvm_after = (
-        "            boolean truncNow = Cobol.swapTruncBinary(truncWas);\n"
-        "            boolean pfdNow = Cobol.swapNumprocPfd(pfdWas);\n"
-        if probe_jvm
-        else ""
-    )
+    jvm_before, jvm_after = ec.jvm_profile_probe(svc_text, ej.PKG)
     body = (
         "\n".join(sets)
         + f"\n{give}{jvm_before}            int rc = {var}.handleCall({', '.join(refs)});\n{jvm_after}"
@@ -614,10 +606,8 @@ def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False, p
     )
     read_areas = '        JsonNode ab = mapper.readTree(in.resolve("areas.json").toFile());\n' if areas else ""
     put_areas = '            rec.put("areas", left);\n' if areas else ""
-    put_jvm = '            rec.put("jvm_restored", !truncNow && pfdNow);\n' if probe_jvm else ""
+    put_jvm = '            rec.put("jvm_restored", !profLeak);\n' if jvm_before else ""
     cobolref = f"import {ej.PKG}.call.CobolRef;\n" if "CobolRef<String>" in types else ""
-    if probe_jvm:
-        cobolref += f"import {ej.PKG}.cobolrt.Cobol;\n"
     ds = java_datasets(case, text=False)
     return (
         f"""package {ej.PKG};

@@ -5,8 +5,8 @@
  "case": "carddemo-sort-combtran",
  "entry": {
   "program": "DFSORTST",
-  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e+uncommitted",
-  "date": "2026-12-11",
+  "commit": "f90f4da0f34a34e275802cd1c26e9ea7652335b2+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 150,
@@ -14,9 +14,9 @@
   "chosen": 150,
   "coverage": "proven on 3 runs, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 64,
+   "killed": 66,
    "timeout": 2,
-   "survived": 74,
+   "survived": 72,
    "stillborn": 10,
    "error": 0,
    "pending": 0
@@ -25,6 +25,7 @@
    "0338a9a201",
    "048e3bd365",
    "05ffe0eca2",
+   "08aaa03187",
    "0cabbc26f2",
    "106809946e",
    "1906f5341f",
@@ -42,6 +43,7 @@
    "521d0e25b5",
    "52e923a2d6",
    "533e7d554f",
+   "584b78c2de",
    "597d5dc8c9",
    "5a5531ee4a",
    "5d30145e45",
@@ -471,22 +473,6 @@
     "after": "perform(0, 1);"
    },
    {
-    "id": "08aaa03187",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 228,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "584b78c2de",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 229,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "a812494cd9",
     "op": "LIT",
     "file": "service/DfsortstService.java",
@@ -703,7 +689,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
    "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
-   "survivors": "af957d20cdb9bb6930606eee517e7ce31719d263152a0d027ca2a0b024659d5b"
+   "survivors": "823e0de2b31f75e9200b7e4145ed2262f03fc2e1fe486377e105c16e12e0178d"
   },
   "components": {
    "generator": {
@@ -743,12 +729,10 @@
   },
   "every": "0338a9a201 048e3bd365 05ffe0eca2 08aaa03187 0b21618dfa 0c5b9c3912 0cabbc26f2 0ef33c99a0 0f311dc2c9 106809946e 13c6898fc5 176d1217ba 1906f5341f 193ca94627 1faf5b2da6 2112e9ee68 21400a8257 24cf703bd4 287c8a2002 2a7f17b9de 2a8524c266 2aff6e687a 2c9795cf52 2d5ec92450 2d82c25b83 3078f8613b 31e9cce0a6 33ed042de8 36c36167fb 38ff0215d8 3bd2ab6e0c 3bf49c0e15 3dea7619f3 41d78289a6 45f337c7d1 4a5431d9c0 4ec7097c6e 518cbf3b38 521d0e25b5 52e923a2d6 53299bfe0a 533e7d554f 5395bd522e 546ccc2681 549086348b 584b78c2de 597d5dc8c9 5a5531ee4a 5aee89a162 5b870c828e 5d30145e45 5eaac76e4e 601cf3ee0e 611a6a64c5 62e86ac560 63f86427ab 6430543ac2 65fad321a8 69bb087ee2 6a8558aea2 6cf6303947 6e5522fb37 7037c7d5df 7075d070df 7144b20334 75e03e2a97 78a7658ae4 7af3c78eac 7becdac4d4 7cc02937e9 7da4d1086c 805f15467b 82fd79d5d1 84d722e771 84f8275392 84fa99ecbe 8583b0cee4 85bf2a1667 877c3173ca 87d962b16c 87ed862a65 8a198e709f 8a294398c6 8c088310e5 8cbe366ee4 8e9b21423c 914b65c4a9 92ef9013cc 95bdbd41bd 9e26c7a7ce a39d7700b2 a73c67716b a812494cd9 a925308eb4 aa4ec71543 aba0c22e8d ac9ef798db ad7594d7a3 ada22f00b5 adf7ef6748 afadaa70ae b0e23caf79 b1c31e5dd0 b1f50f4b80 b36f5f978b b4e92c75e7 b6f8877a84 b70d67addc b711d71ca2 b7eec0e7d3 b94616996f bb3bd09b37 bd2e4ac1e8 bdb8f23b19 bf83287ded c1cff91642 c2cc897a75 c3a55cde9b c4b3243fe0 c4e84adbf2 c50858bc8f c50be100d5 c69f6370ad c76b484361 c7c9748039 c9490c5557 ca0fc60ae5 cbfc1ff2ab cd0fb6283a cebcc3fab1 d10232291e d1232af5b9 d40e1d06e8 d93bd87e40 da51f87f5b dc7a987b9e dc81352e35 dcdd33fc87 dee3a1ad0b e08320984e e0b57df9e4 e1584b17ca e65dbb81ea e7d37ea2ab ebfaadb4b1 ee4a86b58d f89e024406 fa6ae3abbe fba18ca9c2 feb2c1c210",
   "refreshed": {
-   "from": "2026-12-10",
-   "survivors_rerun": 72,
-   "fresh": 3,
-   "stale": [
-    "survivors"
-   ]
+   "from": "2026-12-11",
+   "survivors_rerun": 2,
+   "fresh": 0,
+   "stale": []
   }
  }
 }

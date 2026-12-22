@@ -562,6 +562,10 @@ DEFINITION: dict[str, Any] = {
         # 20. generics (Generics / Type Parameters)
         "generics": re.compile(
             r"<\s*[A-Z\'][^>]*>|\bwhere\b|\'[a-z]+\b|\bimpl\s+[" + CAPITAL + r"][" + ID_CONTINUE + r"]+"
+            # #11123: a list opening on a primitive, `_`, a reference, tuple, slice or lower-case path (`Option<usize>`,
+            # `::<_>`, `io::Result<()>`), glued to its name or `::`
+            r"|(?<=[\w:])<(?=[^<>;\n]{0,80}>)"
+            r"(?:(?:u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64|bool|char|str|_)\b|dyn\b|[&(\[]|[a-z_]\w*+::)"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("),

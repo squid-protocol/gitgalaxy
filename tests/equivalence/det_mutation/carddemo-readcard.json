@@ -5,8 +5,8 @@
  "case": "carddemo-readcard",
  "entry": {
   "program": "CBACT02C",
-  "commit": "d1eaa69110ac6540e630a686f47a12d36b0a29dc+uncommitted",
-  "date": "2026-12-20",
+  "commit": "f90f4da0f34a34e275802cd1c26e9ea7652335b2+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 209,
@@ -14,9 +14,9 @@
   "chosen": 127,
   "coverage": "proven on 7 runs, covering 5/5 paragraphs and 21/22 branches",
   "counts": {
-   "killed": 78,
+   "killed": 79,
    "timeout": 6,
-   "survived": 35,
+   "survived": 34,
    "stillborn": 8,
    "error": 0,
    "pending": 0
@@ -90,6 +90,7 @@
    "c7661cb0de",
    "c812a40efb",
    "cf7758f111",
+   "d429d92388",
    "d8683384c1",
    "dc83f99cbb",
    "dd18d5c7e3",
@@ -263,14 +264,6 @@
     "after": "perform(0, 6);"
    },
    {
-    "id": "d429d92388",
-    "op": "DEL",
-    "file": "service/Cbact02cService.java",
-    "line": 164,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "6cbfbba995",
     "op": "LIT",
     "file": "service/Cbact02cService.java",
@@ -407,7 +400,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "fe776073fdd94244a4a0450b770da144ff4583af0aacd0642b268fe8637d9399",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "0f52cad5045659eaddeceba9f14b4e10acb433416dc0a0ee20cce2055a0c9f9d"
+   "survivors": "268f24226bd37d5cfa4c2c72457b3bf77ad060fa1d71770714b469d5580259c2"
   },
   "components": {
    "generator": {
@@ -444,12 +437,10 @@
   },
   "every": "0005f3acba 0139935999 032c042e05 04396f1358 066376a07b 0849d66292 09210e9c96 0b60dc2b12 0bdf564932 102a1888ac 11c4902e18 122338f511 1243ced10d 13daefa37e 146294db78 1530c944e5 162114a82a 1949ff6845 197020df4b 19e0654f71 1a13932e2b 1e07059ae0 1ff6c59fd6 2125f5fe0b 2158c43b62 24d3f046d8 2595231df9 25c4a51b5c 2666addf92 286c8d1a15 288c17ceb9 2a1074c01b 2c11fcf981 2dfbf00cfc 2e0852bb78 2f7412c6dd 30f7a86c6c 317b841db1 31c576928a 324b8f9079 339d02e751 349b9f3e62 34d350e147 35cd8f4efe 37b4b7ac5e 37d72c9c33 3a256c2181 3ae2fbb4f8 3b852146c1 3bfed463e4 3df5e92545 3e1cf4895f 41dabf5eb7 42bc0c8fb5 432b5a1635 44cec1ff4c 468f1fae6f 497ee12499 4981cb02ec 49dfba1651 49f49183c7 4a2e6c6b2f 4c9768d835 4d6d5de84a 4e0a0fece8 4f46d4e01b 5029e083e0 5540a61624 578357b61f 5a1a479dcd 5a4f33a6a2 5a8512c950 5b6720e264 5c5ef17734 5cc859ab35 5d8fb3aac7 5df5934ce5 5e3321aa44 5ec6bb3c0e 60fbb86731 6258cbca48 654646de4e 662205bc7d 678a040535 67d3e68878 6864a15dd8 6a0ff79184 6a48194c4a 6b6afae723 6c64f6bda9 6cbfbba995 6cd8532e7a 6d3c8123c6 6d5fcc7772 6f1059f64a 701f598052 7082210298 715f4920fa 71a72b6a86 73989f8a71 75e5b7368b 7947bb9c66 7c1e722f1a 7c30c4dcfc 7cc88c3332 7f81aff6ae 815c3dcd21 81dd0fa929 82c66830f6 84630cfe63 849b3d457a 858f087667 87af283d74 89d04b3a02 8de2640bd8 91e1a6c01e 9389aaba56 956d10e079 96295ee53b 96a3d7a3cb 979b4683b4 98116301d3 98451aecdf 98f17b99f4 99e8621a30 a1b5b37b85 a1ce737495 a41d76625c a424272ead a570e49fff a5be424cc9 a859b83dee a8e8d05a3d a995242e2b ac67641c42 ade3a59123 af6ed767b9 b0459ca36c b1057ccc8f b37a2c585d b3ca202e57 b40ea25bac b43ea2de79 b6b65ded4d b6d0d72046 b7045daf1d b7132dd738 b7555ffd6e b92a694a65 baa2236d1e bb53327374 bd48872edf beb02a0dd6 c024fb77c8 c2029c1aac c3e2729bf1 c49e372c53 c4e1d1ce30 c63798c481 c6386d3a38 c6440bc001 c7661cb0de c812a40efb cc2d26f8e6 cd7e95cc74 ce07bade4e ce29b7069f ce7c4a95ea cf7758f111 d099657a50 d0d72f35f0 d429d92388 d4c506c30c d66dc3809e d6b880d298 d8683384c1 d95ca853c0 dc83f99cbb dd18d5c7e3 dfef3df707 e1d78b2e76 e39f229bae e42c4a7c6f e5556aafd4 e606dfc94f e66d25e0f2 e705909e7b e70e6f8bea e9a24795d5 e9c90c7b92 ea64e47459 ec0fbeff86 ed4846219a ed53f0748f ee8b49166e ef82087c65 f0232a055c f2122ac8bd f2bb6c2cb5 f38d4dc7c2 f3df34f29b f425a7ef78 f47c186abe f654f3a815 f6a1de4ffc f744ef4fac f76eb7042a fcfee2d9d7 ff43a6ba13",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 34,
-   "fresh": 3,
-   "stale": [
-    "survivors"
-   ]
+   "from": "2026-12-20",
+   "survivors_rerun": 1,
+   "fresh": 0,
+   "stale": []
   }
  }
 }

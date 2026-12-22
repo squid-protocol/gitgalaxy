@@ -212,30 +212,6 @@
    ]
   },
   {
-   "id": "2a57c7ded1",
-   "op": "DEL",
-   "line": 117,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "runBatch restores the TRUNC mode in its finally; every runBatch sets TRUNC(STD) again on entry, and the one-JVM run starts each scenario through runBatch, so the unrestored flag is never seen by a later run",
-   "tried": [
-    "wait-max"
-   ]
-  },
-  {
-   "id": "71ad6d91f9",
-   "op": "DEL",
-   "line": 118,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "runBatch restores the NUMPROC mode in its finally; every runBatch sets NOPFD again on entry, and the one-JVM run starts each scenario through runBatch, so the unrestored flag is never seen by a later run",
-   "tried": [
-    "wait-max"
-   ]
-  },
-  {
    "id": "9d4d124fb3",
    "op": "CON",
    "line": 123,

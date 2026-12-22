@@ -2238,6 +2238,7 @@ class _File:
         "imported_dirs",
         "imported_stems",
         "includes",
+        "java_imports",
         "lang",
         "parts",
         "path",
@@ -2246,7 +2247,6 @@ class _File:
         "rust",
         "shadowed",
         "singleton",
-        "java_imports",
         "super_stems",
         "this_object",
     )
@@ -2292,8 +2292,23 @@ _Cache = dict[tuple[str, str, int], _Definition | None]
 
 # #10711: JDK classes whose statics hand back what the caller put in (generics), so the result can be a repo object
 _JAVA_PASS_THROUGH_HOSTS = frozenset(
-    "AccessController Arrays Class Collections CompletableFuture Executors List Map MethodHandles Objects Optional "
-    "ServiceLoader Set Stream ThreadLocal".split()
+    {
+        "AccessController",
+        "Arrays",
+        "Class",
+        "Collections",
+        "CompletableFuture",
+        "Executors",
+        "List",
+        "Map",
+        "MethodHandles",
+        "Objects",
+        "Optional",
+        "ServiceLoader",
+        "Set",
+        "Stream",
+        "ThreadLocal",
+    }
 )
 
 
@@ -2319,7 +2334,7 @@ def _java_static_member(bucket: _Bucket, caller: _File) -> _Definition | None:
         return None
     name = _leaf(bucket.defs[0].name)[0]
     for member in (name, "*"):
-        hits = []
+        hits: list[_Definition] = []
         for imported in caller.java_imports:
             cls, _, leaf = imported.rpartition(".")
             if leaf != member or not cls:
@@ -2913,9 +2928,7 @@ def _resolve_one(
             # the call to it, never to another class's same-named method
             for owner_key in typed[qualifier]:
                 declared = [
-                    s
-                    for s in bucket.signatures
-                    if s.owner_key == owner_key and (scope is None or s.path in scope)
+                    s for s in bucket.signatures if s.owner_key == owner_key and (scope is None or s.path in scope)
                 ]
                 if declared:
                     return "typed", _nearest_of(declared, caller.parts) or min(declared, key=lambda s: s.path)

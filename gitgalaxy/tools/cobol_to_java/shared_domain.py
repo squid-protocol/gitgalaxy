@@ -87,7 +87,8 @@ def _table(it: L.Item) -> bool:
 class _Reader:
     """One program's records, added to `found`: (copybook, declaring line, level) -> program -> instances; the groups
     it declares itself go to `own_groups`, keyed the same way by the program. `units`: (program, group name) -> the
-    keys a group of that name stands for (None: it is no member's record)."""
+    keys a group of that name stands for (None: it is no member's record). `keyed`: the keys of the groups some
+    program of the estate names as a record key; a member's is a record of its own even when nested."""
 
     def __init__(
         self,
@@ -99,11 +100,13 @@ class _Reader:
         own_groups: dict,
         uses: dict[int, dict] | str = "",
         units: dict[tuple[str, str], set[str | None]] | None = None,
+        keyed: set[str] | None = None,
     ) -> None:
         self.uses = uses  # shared_literals.literal_uses of the program, or why it could not be read
         self.root, self.program, self.own = root, program, str(program_file)
         self.excluded, self.found, self.own_groups = excluded, found, own_groups
         self.units = {} if units is None else units
+        self.keyed = set() if keyed is None else keyed
         self.loose: dict[str, dict[tuple[int, int], L.Item]] = {}
         self.tops: dict[str, dict[tuple[int, int], L.Item]] = {}  # a member's groups directly under the program's
 
@@ -120,6 +123,23 @@ class _Reader:
     def key(self, it: L.Item) -> str:
         return f"{self.rel(it.src_file)}#{it.src_line}#{it.level}"
 
+    def key_of(self, it: L.Item) -> str | None:
+        """The plan key of a group used as a record key: a member's, or one the program's own text declares whole."""
+        if it.name == "FILLER":
+            return None
+        if it.src_file == self.own:
+            return (
+                None if any(x.src_file != self.own for x in it.walk()) else f"{self.program}#{it.src_line}#{it.level}"
+            )
+        return self.key(it) if self.member(it) else None
+
+    def key_units(self, groups: dict[str, L.Item]) -> None:
+        """A key group is read as a unit: its name stands for its record (a wrapper's copybook record stays)."""
+        for name, it in groups.items():
+            key = self.key_of(it)
+            if key and self.units.get((self.program, name), {None}) == {None}:
+                self.units[(self.program, name)] = {key}
+
     def read(self, records: list[L.Item]) -> None:
         for record in records:
             for it in record.walk():
@@ -130,7 +150,7 @@ class _Reader:
                 root = it.parent is None or it.parent.src_file != it.src_file
                 if it.children and it.parent is not None and it.parent.src_file == self.own:
                     self.tops.setdefault(it.src_file, {}).setdefault((it.src_line, it.level), it)
-                if it.children and (root or it.redefines):
+                if it.children and (root or it.redefines or self.key(it) in self.keyed):
                     self.add(
                         self.key(it), it.src_file, it.name, self.fields(it, it.children), self.extent(it), it.redefines
                     )
@@ -217,9 +237,11 @@ class _Reader:
                     ref = self.key(c) if c.children else f"{self.rel(c.src_file)}#0#0"
                     if not any(f.get("record") == ref for f in out):
                         out.append({"cobol": c.name, "record": ref, "offset": c.offset - group.offset})
-            elif c.children and c.redefines and c.src_file != self.own:  # a variant: a record of its own
-                out.append({"cobol": c.name, "record": self.key(c), "offset": c.offset - group.offset,
-                            "redefines": c.redefines})  # fmt: skip
+            elif c.children and c.src_file != self.own and (c.redefines or self.key(c) in self.keyed):
+                ref = {"cobol": c.name, "record": self.key(c), "offset": c.offset - group.offset}
+                if c.redefines:  # a variant: a record of its own
+                    ref["redefines"] = c.redefines
+                out.append(ref)
             else:
                 out.append(self.field(c, group.offset))
         return out
@@ -403,12 +425,16 @@ def _merge_sets(pending: list[tuple], likeness: list[_Likeness], keys: dict, glo
     return sorted(sets, key=min)
 
 
-def _planned(sets: list[list[int]], pending: list) -> list[list[int]]:
+def _planned(sets: list[list[int]], pending: list, keyed: set[str]) -> list[list[int]]:
     """`sets` without program-private storage: a class only programs declare holds their level 01 groups, two
-    programs' at least."""
+    programs' at least, or a record key."""
     out: list[list[int]] = []
     for members in sets:
-        if all(pending[i][4].get("program") for i in members):
+        # a variant's id is its key and "/n"
+        used = [i for i in members if keyed & {pending[i][0], pending[i][0].rpartition("/")[0]}]
+        if all(pending[i][4].get("program") for i in members) and used:
+            members = [i for i in members if i in used or not pending[i][4]["within"]]
+        elif all(pending[i][4].get("program") for i in members):
             members = [i for i in members if not pending[i][4]["within"]]
             if len({pending[i][4]["copybook"] for i in members}) < 2:
                 continue
@@ -560,7 +586,11 @@ def _unit_classes(
 
 
 def _plan_records(
-    found: dict, own_groups: dict, previous: dict | None, units: dict[tuple[str, str], set[str | None]]
+    found: dict,
+    own_groups: dict,
+    previous: dict | None,
+    units: dict[tuple[str, str], set[str | None]],
+    keyed: set[str],
 ) -> tuple[list[dict], list[dict], dict, dict[tuple[str, str], str]]:
     gloss = _Glossary(previous)
     records: list[dict] = []
@@ -582,12 +612,13 @@ def _plan_records(
             rid = key if n == 1 else f"{key}/{n}"
             ids.setdefault(key, rid)
             pending.append((rid, n, len(variants) > 1, aliases, v))
-    keys = {
-        rid: [f"{v['copybook']}/{v.get('within', '')}{name}" for name in (v["cobol"], *aliases)]
-        for rid, _, _, aliases, v in pending
-    }
+    keys = {}
+    for rid, _, _, aliases, v in pending:
+        # a nested program group's path is also its parent's field: its class is filed apart
+        apart = "#key" if v.get("within") and keyed & {rid, rid.rpartition("/")[0]} else ""
+        keys[rid] = [f"{v['copybook']}/{v.get('within', '')}{name}{apart}" for name in (v["cobol"], *aliases)]
     likeness = [_Likeness(v, by_key) for *_, v in pending]  # before any merge changes the fields
-    sets = _planned(_merge_sets(pending, likeness, keys, gloss), pending)
+    sets = _planned(_merge_sets(pending, likeness, keys, gloss), pending, keyed)
     for members in sets:
         # a copybook's declaration stands for the class, the one most programs copy
         lead = max(members, key=lambda i: (not pending[i][4].get("program"), len(pending[i][4]["programs"]), -i))
@@ -692,6 +723,8 @@ def seed(
     scans: dict[str, dict] = {}
     unscanned: list[dict] = []
     units: dict[tuple[str, str], set[str | None]] = {}
+    keyed: set[str] = set()
+    parsed: list[tuple[_Reader, list[L.Item], dict]] = []
     with tempfile.TemporaryDirectory(prefix="shared-domain-") as tmp:
         bms = Path(tmp).resolve()
         screens = set(S.bms_copybooks(_files(root, (".bms",)), bms))
@@ -714,12 +747,19 @@ def seed(
                 uses: dict[int, dict] | str = SL.literal_uses(lines, records)
             except Exception as e:  # its fields are not candidates; the plan says why
                 uses = f"{name} not read ({type(e).__name__})"
-            _Reader(root, name, path, screens, found, own_groups, uses, units).read(records)
+            reader = _Reader(root, name, path, screens, found, own_groups, uses, units, keyed)
+            groups: dict[str, L.Item] = {}
             try:
                 scans[name] = A.scan(lines, records)
+                groups = scans[name]["key_groups"]
+                keyed.update(k for k in map(reader.key_of, groups.values()) if k)
             except Exception as e:  # its records stay in the plan; its resources are listed as not read
                 unscanned.append({"program": name, "reason": f"{type(e).__name__}: {e}".replace(str(bms), "<bms>")})
-    planned, near, glossary, classes = _plan_records(found, own_groups, previous, units)
+            parsed.append((reader, records, groups))
+        for reader, records, groups in parsed:  # every program's keys are known before any record is read
+            reader.read(records)
+            reader.key_units(groups)
+    planned, near, glossary, classes = _plan_records(found, own_groups, previous, units, keyed)
     adapters, glossary = _plan_adapters(scans, planned, glossary, classes)
     packages: dict[str, list[str]] = {}
     for r in (*planned, *adapters):
@@ -784,6 +824,11 @@ def _field_lines(fields: list[dict], depth: int) -> list[str]:
     return out
 
 
+def _areas(found: list[dict]) -> str:
+    named = [f"`{x['cobol']}`" + (f" (`{x['record']}`)" if x.get("record") else "") for x in found[:_SHOWN]]
+    return ", ".join(named)
+
+
 def _adapter_lines(plan: dict, wanted: set[str], written: dict[str, list[str]]) -> list[str]:
     """The adapters the case's programs use, and what could not be given one."""
     out: list[str] = []
@@ -798,8 +843,8 @@ def _adapter_lines(plan: dict, wanted: set[str], written: dict[str, list[str]]) 
             out.append(f"**Already written:** `{path}`. Reuse or extend it; its name and package win.")
         out.append("")
         for op in a["operations"]:
-            areas = [f"`{x['cobol']}`" + (f" (`{x['record']}`)" if x.get("record") else "") for x in op["areas"]]
-            more = f" with {', '.join(areas[:_SHOWN])}" if areas else ""
+            more = f" with {_areas(op['areas'])}" if op["areas"] else ""
+            more += f", keyed by {_areas(op['keys'])}" if op.get("keys") else ""
             here = "" if wanted & set(op["programs"]) else " (other programs only)"
             out.append(f"- `{op['java']}`: `{op['verb']}`{more}{here}")
     if out:

@@ -693,7 +693,7 @@ def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
     ("case", "at_least"),
     [
         ("carddemo-readacct", 34),
-        ("carddemo-readxref", 46),
+        ("carddemo-readxref", 45),  # #11612: one claim refuted by the profile probe
         ("carddemo-readcard", 46),
         ("carddemo-readcust", 47),
         ("carddemo-dailyval", 38),

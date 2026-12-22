@@ -5,7 +5,7 @@
  "case": "carddemo-cobswait",
  "entry": {
   "program": "COBSWAIT",
-  "commit": "ca792190390b28faa42cc18f78c5b899849556c4+uncommitted",
+  "commit": "f90f4da0f34a34e275802cd1c26e9ea7652335b2+uncommitted",
   "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
@@ -14,9 +14,9 @@
   "chosen": 45,
   "coverage": "proven on 2 runs, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 19,
+   "killed": 21,
    "timeout": 0,
-   "survived": 22,
+   "survived": 20,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -27,9 +27,11 @@
    "09cc06ac3e",
    "0d98d0b4f7",
    "2708f2b02e",
+   "2a57c7ded1",
    "2d3dfcc0b2",
    "38dfed0e07",
    "560883584f",
+   "71ad6d91f9",
    "98cd089a4e",
    "a338a4e0fc",
    "ace2dc572a",
@@ -178,22 +180,6 @@
     "after": "perform(0, 1);"
    },
    {
-    "id": "2a57c7ded1",
-    "op": "DEL",
-    "file": "service/CobswaitService.java",
-    "line": 117,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "71ad6d91f9",
-    "op": "DEL",
-    "file": "service/CobswaitService.java",
-    "line": 118,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
     "id": "9d4d124fb3",
     "op": "CON",
     "file": "service/CobswaitService.java",
@@ -234,7 +220,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "ac0dd5aa979b30c71be381759af7fbefc999d334c2d6840e3bec8880598e3dcb",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "54221ccc69cfb3b4b2702b342813a0beb173d02bcb7f6c686532d75c15c12f19"
+   "survivors": "d645ca8bdfc213710684875a1da664ae1e5032eb74e66bfba115563db854cdde"
   },
   "components": {
    "generator": {
@@ -255,12 +241,10 @@
   },
   "every": "04115c9006 048987447f 0626e19446 06feebfc05 09cc06ac3e 0d98d0b4f7 2708f2b02e 2a57c7ded1 2aa499d34f 2d3dfcc0b2 30cde526fb 34453a6349 38dfed0e07 3d096ead81 509b38b836 546721dea8 560883584f 5eb496db56 6865643e57 71ad6d91f9 7c58e7271b 83082faa1f 8f1ab664a0 98cd089a4e 9d4d124fb3 a338a4e0fc a7b94dfbc6 ace2dc572a afa94ef3cf b2a7caa8ae c70cd043f4 cfda46a38a d1add71580 d55976d123 dd3bd310e4 dfbb030334 e0304c1779 e54a783ccd eaa0482cf7 eb2fab2c21 f0aee45ccc f1af8da18b f6f05ce06d fa005480d7 fc0b08496e",
   "refreshed": {
-   "from": "2026-12-19",
-   "survivors_rerun": 22,
+   "from": "2026-12-21",
+   "survivors_rerun": 2,
    "fresh": 0,
-   "stale": [
-    "survivors"
-   ]
+   "stale": []
   }
  }
 }

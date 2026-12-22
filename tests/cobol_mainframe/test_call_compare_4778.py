@@ -145,11 +145,11 @@ def test_a_dto_call_is_made_without_the_areas_and_compared_by_its_dto_fields(cor
 def test_the_caller_profile_must_come_back_after_a_call(corpus, tmp_path, monkeypatch):
     """#11193: a port that swaps the JVM-wide TRUNC / NUMPROC profile is probed: the caller's setting (the opposite
     of the program's) is set before each call and must be back after it, or the call is a difference."""
-    svc = "Cobol.swapTruncBinary(true); Cobol.swapNumprocPfd(false);"
-    assert call.probes_jvm_profile(svc) and not call.probes_jvm_profile("handleCall(ParmRec a)")
+    svc = "boolean truncBefore = Cobol.swapTruncBinary(true);\nboolean pfdBefore = Cobol.swapNumprocPfd(false);\n"
     case = {"name": "t", "program": "EPSNBRVL", "clock": "2026/10/03 10:30:15.00", "using": [{"name": "A", "size": 2}]}
-    src = call.java_test_dto(case, ["ParmRec"], areas=True, probe_jvm=True)
+    src = call.java_test_dto(case, ["ParmRec"], areas=True, svc_text=svc)
     assert "Cobol.swapTruncBinary(false)" in src and 'rec.put("jvm_restored"' in src
+    assert "jvm_restored" not in call.java_test_dto(case, ["ParmRec"], areas=True)
     monkeypatch.setattr(call, "dto_properties", lambda root, cls: PROPS)
     case = dict(_case(), calls=[{"name": "c1", "args": ["x"]}])
     dto = {"parmId": "ID", "parmN": 3, "parmKey": "AA", "parmAmt": 1}

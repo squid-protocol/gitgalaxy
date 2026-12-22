@@ -5,8 +5,8 @@
  "case": "carddemo-dateutil",
  "entry": {
   "program": "CSUTLDTC",
-  "commit": "bc924c1c000c79551fe6deb363861c12b5a459b9+uncommitted",
-  "date": "2026-12-18",
+  "commit": "f90f4da0f34a34e275802cd1c26e9ea7652335b2+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 244,
@@ -14,9 +14,9 @@
   "chosen": 129,
   "coverage": "proven on 36 calls, covering 2/2 paragraphs and 4/10 branches",
   "counts": {
-   "killed": 60,
+   "killed": 61,
    "timeout": 1,
-   "survived": 64,
+   "survived": 63,
    "stillborn": 4,
    "error": 0,
    "pending": 0
@@ -74,6 +74,7 @@
    "d9f2daf522",
    "dc265a71db",
    "de0f012427",
+   "deb7d5e5f9",
    "ef65ce63da",
    "f6e413b03e",
    "f7a9654b35",
@@ -314,14 +315,6 @@
     "line": 187,
     "before": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 0, Math.min(areas[2].length, f39_LS_RESULT.length()));",
     "after": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[3], 0, Math.min(areas[2].length, f39_LS_RESULT.length()));"
-   },
-   {
-    "id": "deb7d5e5f9",
-    "op": "DEL",
-    "file": "service/CsutldtcService.java",
-    "line": 195,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
    {
     "id": "3d6c209a83",
@@ -612,7 +605,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "8dc3ab69da4dca0973ecce3ba822e270ef9d58ba4f6ba0dc6c883e95bdde5342",
    "oracle": "4312f2e5f47b336a1e563e09595946631f8f1d4ff423feabeb8dfc6613159019",
-   "survivors": "a719b97f864109dd02e7b1e4fa1e57a0ddd89203e0b72183b22bb0fd34bb4757"
+   "survivors": "23b4e008068264bb9b77ba5eb5a40d7a1dacae53b4ef2af8e971dfb71b979911"
   },
   "components": {
    "generator": {
@@ -653,9 +646,9 @@
   },
   "every": "005908f2df 01edaf92a7 022ea07df9 026a1f06e0 060014740b 06062379f6 06bb45c420 06c737bb16 06de067082 07521d66c6 07a33ed1c5 0948b3aaa5 0a8057ba78 0b97f9b9f6 0c140d9ad4 0c40e2df56 0c905205fa 0e5ab03d3e 101ae3602a 11d6d1576b 1392cf7120 13b32a872d 13cac0b227 1765eef30c 18e649d661 18fe037475 19687d9fdf 19792b4ada 1a6f6f591d 1ba4b1aa91 1bf3764398 1c36e90d7b 1d0082ffea 1dd853a10c 2090e92947 22dedbe00a 237df0723f 23b1c0e336 23d11d6fe5 273429a2ad 278d1901ea 281f36ab4a 2943c70da1 2bf9539c42 2e095a633b 2ec1839ec8 2ee14687c6 3045bba977 30d956b195 31febf2c9a 326aa980f4 3442622655 3496938a59 379cc3bdec 388ca92fef 3994b6d0ed 39d228493e 3a1330f482 3ad44992dd 3b4f4e5899 3c8a526197 3d6c209a83 3e0f86939e 40551fbb99 42fa84882e 43f0a7eb19 44211f50f5 4718c14227 4827e7a66d 493e4c401e 4aa4ed9453 4d8a65de2f 4e568dc0cf 5041e88101 51a42cad63 51d493a8f4 538ab615ea 53bd7ecc4d 53df693e70 53f4fca57d 54caeafb0e 5680d3628e 59bc28221e 59f3d916c1 5a767f5c0a 5b320bdeec 5b9b07ecb1 5c0cee4631 5c2e489fa2 5d18608f03 5d3fd6ea63 5d8957bc4f 5fefc7d4c1 6042ca6398 60642a69f3 617fb9040d 61fecee20c 6299521d7a 6454122ed3 64bd9248bf 6662bb4f34 68f98741d0 68fff6a4d7 69b5798d42 6a2e177a87 6aaeef2ff6 6c46e55425 6c84ca373f 6d5688ccd1 6d686141b8 6dff532d45 6f0f91109b 6f8c88c461 6fa73b06e6 70fea651da 710e33304c 72ee307fbe 733156b311 7590fe6cf8 77a9a7109d 78715666d4 78eb8c1b28 79fe4e5263 7a57dcd122 7b1ef59545 81b0b048bc 845eef6a5b 864ee61ca9 86e2bb58e6 87b5643cf5 87e7b59949 882f6a03de 8945823eab 8946797e8b 89fe5acfd0 8b6d013357 8d5d908d14 8ef3aae5a5 8f001eda2c 902e8b064e 9047fbcf83 90c05de5a5 917159dd6c 93940b083d 9438b454e1 94a8031e9e 95f16ef8a7 96233666d2 99375a2850 99b85aa5d9 9a86a0394e 9bc31c436c 9c1febfce8 a054c4fc03 a09ad3b94f a09fbeeb55 a10ce6c939 a11ef12eae a152be4c23 a21bda3369 a4ce1d323b a518032e80 a5a3d24367 a620651e21 acb0ab5eb3 ad58b6eab4 afa79a180c afc6c9d1af b060560eb7 b0c316e207 b346bb4f05 b3c6f2ef1a b3f1b36b9b b836d11a32 b8f9db9047 ba1e745f9a bd60944015 bd96b34813 bec3dc36d1 bf5bb24c8f bf694026c0 c28f68f890 c2ca50f7df c9721fe80a ca00f9b65d cb205bc7ec cd9064ef52 ce0b3e4775 ce29ffadde ce69d501d9 cf7b2f650b d0a0fbe0bc d1532a9208 d1a2b80966 d46f9d23f6 d4e4af86f6 d5098b03f8 d51ad95c1b d6577c043c d717b05516 d75cf975c6 d8221b58ef d82f3794d5 d89dbdac56 d923f3aa82 d9f2daf522 da0b8c10d2 da0dd5f36d db408537f6 dc265a71db dc5c9e35a6 dddcaae960 de0f012427 deb7d5e5f9 e042e075f5 e0afc88b0f e19fe6f93f e31aea1d77 e58f400f13 e5fcbf0064 e617bb8df6 e650b6a0b3 e9299dbeaa ecc2913ecf ee9982552f ef65ce63da f6e413b03e f7a9654b35 f846c036e1 f9518240f5 fa06dc409a fa28fa0e2a fa555cd725 fb120a87a8 fbea2f003b fbf2af0b15 fc313dafad fc6dbf2a76 fd611c1a12 fd9814be71 fe77db1006 feb50062df ff0b2a0fe2 ff331fd30a",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 9,
+   "from": "2026-12-18",
+   "survivors_rerun": 1,
+   "fresh": 0,
    "stale": []
   }
  }

@@ -12,18 +12,6 @@
  "case": "cbsa-xfrfun",
  "survivors": [
   {
-   "id": "cb64158af2",
-   "op": "LIT",
-   "line": 116,
-   "before": "\"MDAwMDAwMDAwMDAwMDAw\"));",
-   "after": "\"XDAwMDAwMDAwMDAwMDAw\"));",
-   "verdict": "equivalent",
-   "reason": "image byte(s) [0] of s_WS_SQLCODE1 lie in no item the program names (inert-image)",
-   "tried": [
-    "inert-image"
-   ]
-  },
-  {
    "id": "e41f16740c",
    "op": "LIT",
    "line": 121,
@@ -45,18 +33,6 @@
    "reason": "condition() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
-   ]
-  },
-  {
-   "id": "44bfff6bdd",
-   "op": "DEL",
-   "line": 230,
-   "before": "System.arraycopy(IMAGE_s_WS_EIBTASKN12, 0, s_WS_EIBTASKN12.bytes, 0, IMAGE_s_WS_EIBTASKN12.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_EIBTASKN12, 0, s_WS_EIBTASKN12.bytes, 0, IMAGE_s_WS_EIBTASKN12.length); */",
-   "verdict": "equivalent",
-   "reason": "every read of s_WS_EIBTASKN12's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
-   "tried": [
-    "inert-image"
    ]
   },
   {
@@ -93,18 +69,6 @@
    "reason": "out_XfrfunDfhcommarea() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
-   ]
-  },
-  {
-   "id": "ce34b6ca5b",
-   "op": "LIT",
-   "line": 714,
-   "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "after": "throw new DetCics.PastFrom(\"XOMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "verdict": "equivalent",
-   "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same (refusal-text)",
-   "tried": [
-    "refusal-text"
    ]
   }
  ]

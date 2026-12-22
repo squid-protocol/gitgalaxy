@@ -7,8 +7,9 @@ keywords (`return`, `def`, `void`, `export`), not "linear code". This page is th
 in `gitgalaxy/standards/analysis_lens.py`; `signal_display_name()` accepts a rule key or a column.
 
 Stored column names and JSON keys are unchanged; the audit report's `FRIENDLY_MAP` labels for these signals use the display names (#8009 slice 2b), as do the brief's Structural Signatures lines, audit section 7 and the per-function "<display name> Hits" key (which was "Reflection Hits") (display layer only, as with
-[`vectors.md`](vectors.md)). Renaming columns waits for an archetype retrain, because archetype features are
-densities of these columns.
+[`vectors.md`](vectors.md)). The stored columns will not be renamed: the rename (#8009 slice 3) was ruled moot on
+2026-12-21 ([`structural_boundaries_decision.md`](structural_boundaries_decision.md)), so the display name is the
+reader-facing name for good.
 
 **How to read the table**
 - *function* / *file*: share of rows with a nonzero count in the v2.12.0 population DB (8,173,786 functions and

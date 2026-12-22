@@ -82,14 +82,16 @@ from pathlib import Path
 from typing import Any
 
 
-def _default_jobs() -> int:
-    return min(os.cpu_count() or 4, 8)
-
-
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO))
+import job_cores  # noqa: E402
+
+
+def _default_jobs() -> int:
+    return job_cores.default_jobs(8)
+
 
 CASES = REPO / "tests" / "equivalence"
 LEDGER_DIRS = {"det_mutation", "det_mutation_survivors"}  # under CASES but not cases
@@ -1808,7 +1810,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--work", type=Path, required=True)
     r.add_argument("--sample", type=int, default=150, help="mutants per port (default 150; 0: all)")
     r.add_argument("--seed", type=int, default=0)
-    r.add_argument("--jobs", type=int, default=_default_jobs())
+    r.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     r.add_argument("--case-jobs", type=int, default=1, help="cases to run concurrently")
     r.add_argument("--full", action="store_true", help="prove each mutant from scratch (mutation.py --full)")
     rec = sub.add_parser("record")
@@ -1826,14 +1828,14 @@ def main(argv: list[str] | None = None) -> int:
         "--shard", type=_shard_arg, metavar="I/N", help="only shard I of N of the stale cases (balanced by survivors)"
     )
     rf.add_argument("--skip-db2", action="store_true", help="leave the Db2 cases' ledgers for a run with Db2 (#9209)")
-    rf.add_argument("--jobs", type=int, default=_default_jobs())
+    rf.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     rf.add_argument("--case-jobs", type=int, default=1, help="stale cases to refresh concurrently")
     rf.add_argument("--receipts", action="store_true", help="fingerprint-only moves become receipts, not ledger edits")
     rj = sub.add_parser("rejudge")
     rj.add_argument("cases", nargs="+")
     rj.add_argument("--match", required=True, help="regex on the survivor's Java line before the mutation")
     rj.add_argument("--work", type=Path, required=True)
-    rj.add_argument("--jobs", type=int, default=_default_jobs())
+    rj.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     rj.add_argument("--drop-refuted", action="store_true", help="remove the stated claims the run proved wrong")
     mr = sub.add_parser("receipts")
     mr.add_argument("files", nargs="*", type=Path, help="receipts files to merge (one per shard)")
@@ -1841,11 +1843,11 @@ def main(argv: list[str] | None = None) -> int:
     sb.add_argument("case")
     sb.add_argument("sibling")
     sb.add_argument("--work", type=Path, required=True)
-    sb.add_argument("--jobs", type=int, default=_default_jobs())
+    sb.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     rs = sub.add_parser("rescope")
     rs.add_argument("cases", nargs="+")
     rs.add_argument("--work", type=Path, required=True)
-    rs.add_argument("--jobs", type=int, default=_default_jobs())
+    rs.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     sub.add_parser("check")
     sc = sub.add_parser("stale-check")
     sc.add_argument("--vs", metavar="REF", help="only the cases this branch changes against REF (merge base)")

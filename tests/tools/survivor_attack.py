@@ -50,6 +50,7 @@ sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO))
 
 import det_mutation as dm  # noqa: E402
+import job_cores  # noqa: E402
 
 CONTEXT = 15  # lines of Java each side of the mutant
 ENTRY_POINTS = ("runTask", "runProgram", "runBatch", "handleTransaction", "handleLink", "handleCall", "main")
@@ -2557,9 +2558,7 @@ def find_mutants(case: str, port: Path, ids: list[str]) -> dict[str, Any]:
 
 
 def _default_jobs() -> int:
-    import os
-
-    return min(os.cpu_count() or 4, 4)
+    return job_cores.default_jobs(4)
 
 
 def attack(
@@ -3386,7 +3385,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--inputs", type=Path, required=True, help="a JSON array of inputs in the case's format")
     t.add_argument("--work", type=Path, required=True)
     t.add_argument("--timeout", type=float, default=600, help="seconds per mutant")
-    t.add_argument("--jobs", type=int, default=_default_jobs(), help="parallel mutants to prove")
+    t.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs(), help="parallel mutants to prove")
     t.add_argument("--as", dest="base", metavar="SIBLING", help="enter it the way this sibling case does (e.g. LINK)")
     t.add_argument("--apply", action="store_true", help="append winning inputs into the case's case.json")
     sc = sub.add_parser("screen")

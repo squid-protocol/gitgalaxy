@@ -406,7 +406,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 
 ## JCL job streams
 
-- Job cases: 37 (proven 33, assumed 4, failed 0, not measured 0)
+- Job cases: 39 (proven 34, assumed 4, failed 0, not measured 1)
 
 | case | job | steps | status | inputs (gen/ship/fed) | restart |
 |---|---|---|---|---|---|
@@ -436,6 +436,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-readcust | `READCUST` | 1 | proven | 0/0/0 | - |
 | carddemo-job-readxref | `READXREF` | 1 | proven | 0/0/0 | - |
 | carddemo-job-reprtest | `REPRTEST` | 2 | proven | 0/1/1 | - |
+| carddemo-job-s4-billpay | `S4-BILLPAY` | 8 | not_measured | 0/3/11 | - |
 | carddemo-job-sorttest | `SORTTEST` | 1 | proven | 0/0/0 | - |
 | carddemo-job-tcatbalf | `TCATBALF` | 1 | proven | 0/0/0 | - |
 | carddemo-job-trancatg | `TRANCATG` | 1 | proven | 0/0/0 | - |
@@ -447,5 +448,6 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-unldpadb | `UNLDPADB` | 1 | proven | 0/0/0 | - |
 | carddemo-job-xreffile | `XREFFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-nightly | `POSTTRAN` | 9 | assumed | 0/2/11 | - |
+| cbsa-job-bankdata | `BANKDATA` | 3 | proven | 0/0/1 | - |
 
 Not listed: 0 non-burned programs (non-burned census programs are counted, never named (mainframe evidence policy)).

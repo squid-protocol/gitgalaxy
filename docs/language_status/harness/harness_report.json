@@ -3503,12 +3503,12 @@
   }
  ],
  "jobs": {
-  "cases": 37,
+  "cases": 39,
   "status_counts": {
-   "proven": 33,
+   "proven": 34,
    "assumed": 4,
    "failed": 0,
-   "not_measured": 0
+   "not_measured": 1
   },
   "jobs": [
    {
@@ -4006,6 +4006,31 @@
     }
    },
    {
+    "case": "carddemo-job-s4-billpay",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "S4-BILLPAY",
+    "steps": 8,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 3,
+     "fed": 11
+    },
+    "coverage": {
+     "steps_measured": 5,
+     "paragraphs": {
+      "covered": 74,
+      "live": 74,
+      "pct": 100.0
+     },
+     "branches": {
+      "covered": 249,
+      "total": 254,
+      "pct": 98.0
+     }
+    }
+   },
+   {
     "case": "carddemo-job-sorttest",
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "SORTTEST",
@@ -4174,6 +4199,18 @@
       "total": 228,
       "pct": 97.8
      }
+    }
+   },
+   {
+    "case": "cbsa-job-bankdata",
+    "corpus": "cics-banking-sample-application-cbsa",
+    "job": "BANKDATA",
+    "steps": 3,
+    "status": "proven",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 1
     }
    }
   ]

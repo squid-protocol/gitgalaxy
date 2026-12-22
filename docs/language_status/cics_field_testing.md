@@ -57,7 +57,7 @@ counted in it (their fact counts are not recorded here).
 | refmod spans | 5 | 0 | 0 | 373 | 1 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | DD names | 4 | 0 | 1 | 89 | 2 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | JCL runner programs | 4 | 0 | 0 | 86 | 0 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
-| file control | 4 | 0 | 1 | 89 | 1 | 3 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
+| file control | 4 | 0 | 1 | 89 | 1 | 4 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | PL/I call sites | 2 | 0 | 0 | 8,014 | 3 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | PL/I data moves | 2 | 0 | 0 | 9,224 | 1 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | PL/I layouts | 2 | 0 | 0 | 6,729 | 1 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
@@ -152,6 +152,7 @@ counted in it (their fact counts are not recorded here).
 | D057 | 9 | engine | fact | data moves | #8120 | A MOVE whose source operand is followed by a comma (MOVE DB2-MEDICATION-ID, TO CA-MEDICATION-ID OF CA-MEDICATIONS (ws-counter), HCIMDB01 L243) is missed by the engine's data-moves reader, while the same program's comma-free MOVEs with the same subscripted OF target are read. One draft-tier miss; the fix is not in this PR. |
 | D058 | review, after 9 | engine | fact | JCL job flow | #10727 | A job step that runs a procedure (EXEC name or EXEC PROC=name) was read into the job flow but drew no exec edge to the member holding that procedure, so a cataloged procedure had no caller in the dependency graph. The call-graph resolver now draws one edge per such step, not for a procedure the same job defines in-stream; the member is chosen by nearest path, not by JCLLIB order. |
 | D059 | 4 | engine | attribute | record fields | #10924 | A one-field DFHCOMMAREA (PIC X(n)) let a WIDER caller record define the program's COMMAREA: GenApp's LGSTSQ declares COMMA-DATA X(90) at byte 0, but its contract DTO took the callers' 99-byte CA-ERROR-MSG, CA-DATA at byte 9. A one-field area now yields only to a caller record that fits in its n bytes; a wider one is a conflict, as D025's concrete areas are. |
+| D060 | review, after 9 | forge | fact | file control | #11410 | A KSDS that no JCL DD and no IDCAMS DEFINE binds (the program's own SELECT / RECORD KEY / FD are all the source says of it) got no VSAM store, so the forge made no entity or repository and the det port left every statement on the file a hole (port blocker P148, AIXAFSQ). Such an INDEXED SELECT is now its own store, keyed by DD name and record shape, when its DD is an external name that no job gives anything. |
 
 Key errors (the census's findings against the answer key itself) are counted from each key's
 rulings, not logged by hand. The engine agreeing with a key is only as good as the key: a key

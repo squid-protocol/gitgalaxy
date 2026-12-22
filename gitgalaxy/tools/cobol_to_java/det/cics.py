@@ -8,6 +8,7 @@ between them and the program's own bytes -- nothing is taken from a test case.""
 from __future__ import annotations
 
 import re
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
@@ -620,12 +621,18 @@ class Cics(
 
     def into_field(self, text: str) -> str:
         """#10822: the data area an EXEC CICS command writes through INTO. A typed `X` item (or a plain alias of one) stays
-        typed: its bytes are packed in as the command's operand and read back by outcome() -- before a RESP store or a
-        HANDLE jump -- or at the command's end. Any other operand is `field`'s."""
-        self._receiving = True
-        try:
+        typed: its bytes are packed before the command (command()), written through this operand and read back by
+        outcome() -- before a RESP store or a HANDLE jump -- or at the command's end. Any other operand is `field`'s."""
+        with self.receiving(True):
             area = self.field  # (the same operand path as `field`: audited with it, #8058)
             return area(text)
+
+    @contextmanager
+    def receiving(self, on: bool):
+        """`field`, inside this with `on`, is `into_field` (for a helper that writes INTO and other areas)."""
+        self._receiving = on
+        try:
+            yield
         finally:
             self._receiving = False
 
@@ -936,6 +943,8 @@ class Cics(
         lines = self._command(text, ind)
         if self._unpacks and not self._unpacked:  # (a command with no outcome: its INTO items read back at its end)
             lines = [*lines, *(f"{ind}{u}" for u in self._unpacks)]
+        # #10822: each is read back whatever the command did, so its bytes are packed first, outside any `if` of its write
+        lines = [*(f"{ind}{u.removeprefix('un')}" for u in self._unpacks), *lines]
         self._unpacks, self._unpacked = outer
         self.rcode_cmd = False
         if self.eibds_read or self.handle_abend:

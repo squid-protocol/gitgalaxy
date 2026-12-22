@@ -1,0 +1,93 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAMRK",
+ "program_source": "estate/apps/MQSA/cobol/MQSAMRK.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "MRK250",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": [
+     {
+      "data": "ORDER 0001",
+      "msgid": "MSG1                    ",
+      "correlid": "ORDERS                  "
+     },
+     {
+      "data": "ORDER 0002",
+      "msgid": "MSG1                    ",
+      "correlid": "ORDERS                  "
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAMRK marks the first order for its handle (MQGMO_MARK_BROWSE_HANDLE), browses on to the next unmarked one and unmarks under the cursor (register W15), as MQSARUN step MRK250 runs it. The program does not reset MQMD between gets, so the two messages share MsgId and CorrelId: the second browse's match (W13) then reaches ORDER 0002. COPY MQSMD / MQSOD / MQSGMO come from the MQSA overlays (register W9). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "one-message",
+   "mq_messages": {
+    "ORDERS.IN": [
+     {
+      "data": "ORDER 0001",
+      "msgid": "MSG1                    ",
+      "correlid": "ORDERS                  "
+     }
+    ]
+   },
+   "why": "nothing unmarked is left after the mark: the second browse answers 2033 and displays nothing"
+  },
+  {
+   "name": "empty-queue",
+   "mq_messages": {
+    "ORDERS.IN": []
+   },
+   "why": "nothing to mark: the first browse answers 2033 and the program ends RETURN-CODE 4"
+  },
+  {
+   "name": "unmark-quiescing",
+   "mq_faults": [
+    {
+     "call": "MQGET",
+     "nth": 3,
+     "reason": 2161
+    }
+   ],
+   "why": "the MQGET that unmarks fails: UNMARK FAILED (the MQCLOSE and MQDISC that follow replace the RETURN-CODE 4)"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: the program ends with RETURN-CODE 12 before any browse"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers MQRC_Q_MGR_NAME_ERROR 2058 (W11), the program ends RETURN-CODE 12 at once"
+  }
+ ]
+}

@@ -39,7 +39,9 @@ public final class QueueManager {
     private static final int OO_SET = 64;
     private static final int OO_SAVE_ALL = 128;
     private static final int OO_PASS = 256 | 512;
-    private static final int OO_MODELLED = OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SET | OO_SAVE_ALL | OO_PASS | 8192;
+    private static final int OO_CO_OP = 131072;
+    private static final int OO_MODELLED = OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SET | OO_SAVE_ALL | OO_PASS
+            | OO_CO_OP | 8192;
     private static final int GMO_WAIT = 1;
     private static final int GMO_SYNC = 2;
     private static final int GMO_NOSYNC = 4;
@@ -51,7 +53,14 @@ public final class QueueManager {
     private static final int GMO_UNLOCK = 1024;
     private static final int GMO_BROWSE_CURSOR = 2048;
     private static final int GMO_CONVERT = 16384;
-    private static final int GMO_MODELLED = GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT
+    private static final int GMO_MARK_HANDLE = 1048576;
+    private static final int GMO_MARK_CO_OP = 2097152;
+    private static final int GMO_UNMARK_CO_OP = 4194304;
+    private static final int GMO_UNMARK_HANDLE = 8388608;
+    private static final int GMO_UNMARKED = 16777216;
+    private static final int GMO_MARKS = GMO_MARK_HANDLE | GMO_MARK_CO_OP | GMO_UNMARK_CO_OP | GMO_UNMARK_HANDLE
+            | GMO_UNMARKED;
+    private static final int GMO_MODELLED = GMO_MARKS | GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT
             | GMO_TRUNC | GMO_UNDER_CURSOR | 8192 | GMO_CONVERT
             | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR;
     private static final int PMO_SYNC = 2;
@@ -70,6 +79,8 @@ public final class QueueManager {
         long seq;
         byte[] md;
         byte[] data;
+        long marks;    // bit h: browse-marked for handle h (W15)
+        boolean coop;  // browse-marked for the cooperating set (W15)
     }
 
     private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock) {
@@ -444,16 +455,18 @@ public final class QueueManager {
         }
         if ((o & ~OO_MODELLED) != 0) {
             throw refused("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SET, SAVE-ALL-CONTEXT, "
-                    + "PASS-*-CONTEXT, FAIL-IF-QUIESCING");
+                    + "PASS-*-CONTEXT, CO-OP, FAIL-IF-QUIESCING");
         }
         String[] name = new String[1];
         int q = resolveOd("MQOPEN", od, name);
         int inputs = ((o & 1) != 0 ? 1 : 0) + ((o & 2) != 0 ? 1 : 0) + ((o & 4) != 0 ? 1 : 0);
         int r = 0;
         // IBM MQOPEN Options: one MQOO_INPUT_* at most; an input, output, browse, inquire or set option;
-        // SAVE_ALL_CONTEXT needs an input option, PASS_*_CONTEXT needs MQOO_OUTPUT (MQRC_OPTIONS_ERROR 2046)
+        // SAVE_ALL_CONTEXT needs an input option, PASS_*_CONTEXT needs MQOO_OUTPUT, CO_OP needs MQOO_BROWSE
+        // (MQRC_OPTIONS_ERROR 2046)
         if (inputs > 1 || (inputs == 0 && (o & (OO_OUTPUT | OO_BROWSE | OO_INQUIRE | OO_SET)) == 0)
-                || ((o & OO_SAVE_ALL) != 0 && inputs == 0) || ((o & OO_PASS) != 0 && (o & OO_OUTPUT) == 0)) {
+                || ((o & OO_SAVE_ALL) != 0 && inputs == 0) || ((o & OO_PASS) != 0 && (o & OO_OUTPUT) == 0)
+                || ((o & OO_CO_OP) != 0 && (o & OO_BROWSE) == 0)) {
             r = 2046;
         } else if (q < 0) {
             r = 2085;  // MQRC_UNKNOWN_OBJECT_NAME
@@ -478,6 +491,18 @@ public final class QueueManager {
         sink.event("MQOPEN", "queue", name[0], "cc", comp(r), "rc", r, "options", o, "hobj", r != 0 ? 0 : handles.size());
     }
 
+    /** IBM MQGMO marks (W15): a handle's marks end when it is closed, the cooperating set's when its last handle is */
+    private void unmarkClosed(int h) {
+        int q = handles.get(h).q();
+        boolean member = handles.stream().anyMatch(x -> x.open()[0] && x.q() == q && (x.opts() & OO_CO_OP) != 0);
+        for (Msg x : msgs) {
+            x.marks &= ~(1L << h);
+            if (x.q == q && !member) {
+                x.coop = false;
+            }
+        }
+    }
+
     /** MQCLOSE (Hconn, Hobj, Options, CompCode, Reason) */
     // [rule RT-MQ-CLOSE]
     public void mqclose(Ref hconn, Ref hobj, Ref options, Ref cc, Ref rc) {
@@ -496,6 +521,7 @@ public final class QueueManager {
         int r = h < 0 ? 2019 : 0;  // MQRC_HOBJ_ERROR
         if (h >= 0) {
             handles.get(h).open()[0] = false;
+            unmarkClosed(h);
             put32(hobj, 0, -1);  // MQHO_UNUSABLE_HOBJ
         }
         done(cc, rc, r);
@@ -552,7 +578,8 @@ public final class QueueManager {
         if ((o & ~GMO_MODELLED) != 0) {
             throw refused("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, "
                     + "ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, "
-                    + "CONVERT");
+                    + "CONVERT, MARK-BROWSE-HANDLE, MARK-BROWSE-CO-OP, UNMARK-BROWSE-CO-OP, UNMARK-BROWSE-HANDLE, "
+                    + "UNMARKED-BROWSE-MSG");
         }
         boolean isBrowse = (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR)) != 0;
         int browseBits = ((o & GMO_BROWSE_FIRST) != 0 ? 1 : 0) + ((o & GMO_BROWSE_NEXT) != 0 ? 1 : 0)
@@ -581,8 +608,18 @@ public final class QueueManager {
         } else if (!isBrowse && (handles.get(h).opts() & OO_INPUT) == 0) {
             r = 2037;  // MQRC_NOT_OPEN_FOR_INPUT
         } else if (((o & GMO_SYNC) != 0 && (o & GMO_NOSYNC) != 0) || browseBits > 1
-                || ((o & GMO_SYNC) != 0 && isBrowse) || ((o & GMO_LOCK) != 0 && !isBrowse)) {
+                || ((o & GMO_SYNC) != 0 && isBrowse) || ((o & GMO_LOCK) != 0 && !isBrowse)
+                // IBM MQGMO mark options: browse only, never with LOCK, and the listed mark/unmark pairs
+                || ((o & (GMO_MARKS & ~GMO_UNMARKED)) != 0 && !isBrowse) || ((o & GMO_MARKS) != 0 && (o & GMO_LOCK) != 0)
+                || ((o & GMO_UNMARK_CO_OP) != 0 && (o & (GMO_MARK_CO_OP | GMO_UNMARKED | GMO_UNMARK_HANDLE)) != 0)
+                || ((o & GMO_UNMARK_HANDLE) != 0 && (o & (GMO_MARK_CO_OP | GMO_UNMARKED)) != 0)) {
             r = 2046;  // MQRC_OPTIONS_ERROR
+        } else if ((o & (GMO_MARK_CO_OP | GMO_UNMARK_CO_OP)) != 0 && (handles.get(h).opts() & OO_CO_OP) == 0) {
+            throw refused("MQGET", "a cooperating-set mark on a handle not opened with MQOO_CO_OP");
+        } else if ((o & GMO_UNMARKED) != 0 && (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) == 0) {
+            throw refused("MQGET", "MQGMO_UNMARKED_BROWSE_MSG without BROWSE-FIRST or BROWSE-NEXT");
+        } else if ((o & GMO_MARK_HANDLE) != 0 && (o & GMO_UNMARK_HANDLE) != 0) {
+            throw refused("MQGET", "MQGMO_MARK_BROWSE_HANDLE with UNMARK-BROWSE-HANDLE");
         } else if (bl < 0) {
             r = 2005;  // MQRC_BUFFER_LENGTH_ERROR
         } else if ((o & (GMO_UNDER_CURSOR | GMO_BROWSE_CURSOR)) != 0) {
@@ -601,6 +638,10 @@ public final class QueueManager {
             for (int i = 0; i < msgs.size(); i++) {
                 Msg x = msgs.get(i);
                 if (x.q != q || x.state != AVAIL || elsewhere.get(i)) {
+                    continue;
+                }
+                if ((o & GMO_UNMARKED) != 0
+                        && ((x.marks >> h & 1) != 0 || ((handles.get(h).opts() & OO_CO_OP) != 0 && x.coop))) {
                     continue;
                 }
                 if (wantMid && !Arrays.equals(x.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)) {
@@ -659,11 +700,29 @@ public final class QueueManager {
             } else {
                 r = m.data.length > bl ? 2079 : 0;  // MQRC_TRUNCATED_MSG_ACCEPTED
                 if (isBrowse) {  // IBM: a truncation-failed browse moves no cursor and takes no lock
+                    if ((o & GMO_MARK_CO_OP) != 0 && m.coop && (o & GMO_UNMARKED) == 0) {
+                        throw refused("MQGET", "MQGMO_MARK_BROWSE_CO_OP of a message already marked "
+                                + "(MQRC_MSG_MARKED_BROWSE_CO_OP)");
+                    }
                     handles.get(h).browse()[0] = mIdx;
                     handles.get(h).lock()[0] = (o & GMO_LOCK) != 0 ? mIdx : -1;
+                    if ((o & GMO_MARK_HANDLE) != 0) {
+                        m.marks |= 1L << h;
+                    }
+                    if ((o & GMO_UNMARK_HANDLE) != 0) {
+                        m.marks &= ~(1L << h);
+                    }
+                    if ((o & GMO_MARK_CO_OP) != 0) {
+                        m.coop = true;
+                    }
+                    if ((o & GMO_UNMARK_CO_OP) != 0) {
+                        m.coop = false;
+                    }
                 } else {
                     // on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT)
                     m.state = (o & GMO_NOSYNC) != 0 ? GONE : GET_PENDING;
+                    m.marks = 0;  // a non-browse get ends the marks, even if backed out (IBM)
+                    m.coop = false;
                     if (handles.get(h).lock()[0] == mIdx) {
                         handles.get(h).lock()[0] = -1;  // the cursor stays where it is (IBM)
                     }

@@ -39,6 +39,8 @@ typedef struct {
     long seq;
     unsigned char md[MDLEN];
     unsigned char *data;
+    unsigned long long marks; /* bit h: browse-marked for handle h (W15) */
+    int coop;                 /* browse-marked for the cooperating set (W15) */
 } msg_t;
 
 static char qnames[MAXQ][49];
@@ -128,6 +130,8 @@ static msg_t *add_msg(int q, const unsigned char *md, const unsigned char *data,
     m->state = state;
     m->len = len;
     m->seq = ++seqc;
+    m->marks = 0;
+    m->coop = 0;
     memcpy(m->md, md, MDLEN);
     m->data = malloc(len > 0 ? (size_t)len : 1);
     if (len > 0) memcpy(m->data, data, (size_t)len);
@@ -299,7 +303,8 @@ static int resolve_od(const char *call, const unsigned char *od, char *name) {
 #define OO_SET 64
 #define OO_SAVE_ALL 128
 #define OO_PASS (256 | 512)
-#define OO_MODELLED (OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SET | OO_SAVE_ALL | OO_PASS | 8192)
+#define OO_CO_OP 131072
+#define OO_MODELLED (OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SET | OO_SAVE_ALL | OO_PASS | OO_CO_OP | 8192)
 
 /* MQOPEN (Hconn, ObjDesc, Options, Hobj, CompCode, Reason) */
 int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsigned char *hobj, unsigned char *cc,
@@ -314,14 +319,15 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
         ev("MQOPEN", name, comp(fr), fr, extra, NULL, 0);
         return 0;
     }
-    if (o & ~OO_MODELLED) refuse("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SET, SAVE-ALL-CONTEXT, PASS-*-CONTEXT, FAIL-IF-QUIESCING");
+    if (o & ~OO_MODELLED) refuse("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SET, SAVE-ALL-CONTEXT, PASS-*-CONTEXT, CO-OP, FAIL-IF-QUIESCING");
     int q = resolve_od("MQOPEN", od, name);
     int inputs = !!(o & 1) + !!(o & 2) + !!(o & 4);
     int r = 0;
     /* IBM MQOPEN Options: one MQOO_INPUT_* at most; at least an input, output, browse, inquire or set option;
-     * SAVE_ALL_CONTEXT needs an input option, PASS_*_CONTEXT needs MQOO_OUTPUT (MQRC_OPTIONS_ERROR 2046) */
+     * SAVE_ALL_CONTEXT needs an input option, PASS_*_CONTEXT needs MQOO_OUTPUT, CO_OP needs MQOO_BROWSE
+     * (MQRC_OPTIONS_ERROR 2046) */
     if (inputs > 1 || (!inputs && !(o & (OO_OUTPUT | OO_BROWSE | OO_INQUIRE | OO_SET))) || ((o & OO_SAVE_ALL) && !inputs)
-        || ((o & OO_PASS) && !(o & OO_OUTPUT)))
+        || ((o & OO_PASS) && !(o & OO_OUTPUT)) || ((o & OO_CO_OP) && !(o & OO_BROWSE)))
         r = 2046;
     else if (q < 0)
         r = 2085; /* MQRC_UNKNOWN_OBJECT_NAME */
@@ -344,6 +350,17 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
     return 0;
 }
 
+/* IBM MQGMO marks (W15): a handle's marks end when it is closed, the cooperating set's when its last handle is */
+static void unmark_closed(int h) {
+    int q = handles[h].q, members = 0;
+    for (int j = 0; j < nh; j++)
+        if (handles[j].open && handles[j].q == q && (handles[j].opts & OO_CO_OP)) members++;
+    for (int i = 0; i < nmsgs; i++) {
+        msgs[i].marks &= ~(1ULL << h);
+        if (msgs[i].q == q && !members) msgs[i].coop = 0;
+    }
+}
+
 /* MQCLOSE (Hconn, Hobj, Options, CompCode, Reason) */
 int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, unsigned char *cc, unsigned char *rc) {
     load("MQCLOSE");
@@ -358,6 +375,7 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r = h < 0 ? 2019 : 0; /* MQRC_HOBJ_ERROR */
     if (h >= 0) {
         handles[h].open = 0;
+        unmark_closed(h);
         put32(hobj, -1); /* MQHO_UNUSABLE_HOBJ */
     }
     done(cc, rc, r);
@@ -376,7 +394,13 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
 #define GMO_UNLOCK 1024
 #define GMO_BROWSE_CURSOR 2048
 #define GMO_CONVERT 16384
-#define GMO_MODELLED (GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_TRUNC | GMO_UNDER_CURSOR | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR | 8192 | GMO_CONVERT)
+#define GMO_MARK_HANDLE 1048576
+#define GMO_MARK_CO_OP 2097152
+#define GMO_UNMARK_CO_OP 4194304
+#define GMO_UNMARK_HANDLE 8388608
+#define GMO_UNMARKED 16777216
+#define GMO_MARKS (GMO_MARK_HANDLE | GMO_MARK_CO_OP | GMO_UNMARK_CO_OP | GMO_UNMARK_HANDLE | GMO_UNMARKED)
+#define GMO_MODELLED (GMO_MARKS | GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_TRUNC | GMO_UNDER_CURSOR | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR | 8192 | GMO_CONVERT)
 
 /* IBM MQGMO_LOCK: a locked message is invisible to any other handle open for the queue (W14) */
 static int locked_elsewhere(int i, int h) {
@@ -420,7 +444,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     int match_opts = gmov == 2 ? be32(gmo + 72) : 3;
     if (match_opts & ~3) refuse("MQGET", "an MQGMO MatchOptions other than NONE, MATCH-MSG-ID, MATCH-CORREL-ID");
     int o = be32(gmo + 8), h = handle(hobj), q = h >= 0 ? handles[h].q : -1, bl = be32(buflen), r = 0;
-    if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT");
+    if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT, MARK-BROWSE-HANDLE, MARK-BROWSE-CO-OP, UNMARK-BROWSE-CO-OP, UNMARK-BROWSE-HANDLE, UNMARKED-BROWSE-MSG");
     int is_browse = !!(o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR));
     int browse_bits = !!(o & GMO_BROWSE_FIRST) + !!(o & GMO_BROWSE_NEXT) + !!(o & GMO_UNDER_CURSOR) + !!(o & GMO_BROWSE_CURSOR);
     msg_t *m = NULL;
@@ -434,8 +458,18 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     else if (is_browse && !(handles[h].opts & OO_BROWSE)) r = 2036;      /* MQRC_NOT_OPEN_FOR_BROWSE */
     else if (!is_browse && !(handles[h].opts & OO_INPUT)) r = 2037;      /* MQRC_NOT_OPEN_FOR_INPUT */
     else if (((o & GMO_SYNC) && (o & GMO_NOSYNC)) || browse_bits > 1 || ((o & GMO_SYNC) && is_browse)
-             || ((o & GMO_LOCK) && !is_browse))
+             || ((o & GMO_LOCK) && !is_browse)
+             /* IBM MQGMO mark options: browse only, never with LOCK, and the listed mark/unmark pairs */
+             || ((o & (GMO_MARKS & ~GMO_UNMARKED)) && !is_browse) || ((o & GMO_MARKS) && (o & GMO_LOCK))
+             || ((o & GMO_UNMARK_CO_OP) && (o & (GMO_MARK_CO_OP | GMO_UNMARKED | GMO_UNMARK_HANDLE)))
+             || ((o & GMO_UNMARK_HANDLE) && (o & (GMO_MARK_CO_OP | GMO_UNMARKED))))
         r = 2046;                                                        /* MQRC_OPTIONS_ERROR */
+    else if ((o & (GMO_MARK_CO_OP | GMO_UNMARK_CO_OP)) && !(handles[h].opts & OO_CO_OP))
+        refuse("MQGET", "a cooperating-set mark on a handle not opened with MQOO_CO_OP");
+    else if ((o & GMO_UNMARKED) && !(o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)))
+        refuse("MQGET", "MQGMO_UNMARKED_BROWSE_MSG without BROWSE-FIRST or BROWSE-NEXT");
+    else if ((o & GMO_MARK_HANDLE) && (o & GMO_UNMARK_HANDLE))
+        refuse("MQGET", "MQGMO_MARK_BROWSE_HANDLE with UNMARK-BROWSE-HANDLE");
     else if (bl < 0) r = 2005;                                           /* MQRC_BUFFER_LENGTH_ERROR */
     else if (o & (GMO_UNDER_CURSOR | GMO_BROWSE_CURSOR)) {
         int bi = handles[h].browse;
@@ -448,6 +482,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         int after_idx = (o & GMO_BROWSE_NEXT) ? handles[h].browse : -1;
         for (int i = 0; i < nmsgs; i++) {
             if (msgs[i].q != q || msgs[i].state != AVAIL || locked_elsewhere(i, h)) continue;
+            if ((o & GMO_UNMARKED) && ((msgs[i].marks >> h & 1) || ((handles[h].opts & OO_CO_OP) && msgs[i].coop))) continue;
             if (want_mid && memcmp(msgs[i].md + 48, md + 48, 24) != 0) continue;
             if (want_cid && memcmp(msgs[i].md + 72, md + 72, 24) != 0) continue;
             if (after_idx >= 0 && !before(&msgs[after_idx], &msgs[i])) continue;
@@ -486,11 +521,19 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         } else {
             r = m->len > bl ? 2079 : 0; /* MQRC_TRUNCATED_MSG_ACCEPTED */
             if (is_browse) { /* IBM: a truncation-failed browse moves no cursor and takes no lock */
+                if ((o & GMO_MARK_CO_OP) && m->coop && !(o & GMO_UNMARKED))
+                    refuse("MQGET", "MQGMO_MARK_BROWSE_CO_OP of a message already marked (MQRC_MSG_MARKED_BROWSE_CO_OP)");
                 handles[h].browse = m_idx;
                 handles[h].lock = (o & GMO_LOCK) ? m_idx : -1;
+                if (o & GMO_MARK_HANDLE) m->marks |= 1ULL << h;
+                if (o & GMO_UNMARK_HANDLE) m->marks &= ~(1ULL << h);
+                if (o & GMO_MARK_CO_OP) m->coop = 1;
+                if (o & GMO_UNMARK_CO_OP) m->coop = 0;
             } else {
                 /* on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT) */
                 m->state = (o & GMO_NOSYNC) ? GONE : GET_PENDING;
+                m->marks = 0; /* a non-browse get ends the marks, even if backed out (IBM) */
+                m->coop = 0;
                 if (handles[h].lock == m_idx) handles[h].lock = -1; /* the cursor stays where it is (IBM) */
             }
         }
@@ -674,6 +717,10 @@ int MQDISC(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
     int r = hconn_reason(hconn, 0);
     if (batch_mode && r == 0) {
         for (int i = 0; i < nh; i++) handles[i].open = 0;
+        for (int i = 0; i < nmsgs; i++) {
+            msgs[i].marks = 0;
+            msgs[i].coop = 0;
+        }
         ggmq_uow_end(0);
         connected = 0;
         active_hconn = -1;

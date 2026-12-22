@@ -106,6 +106,10 @@ OO_SET = 64
 G_WAIT, G_SYNC, G_NOSYNC, G_TRUNC, G_CONVERT = 1, 2, 4, 64, 16384
 G_BROWSE_FIRST, G_BROWSE_NEXT, G_UNDER_CURSOR = 16, 32, 256
 G_LOCK, G_UNLOCK, G_BROWSE_CURSOR = 512, 1024, 2048
+CO_OP = 131072
+G_MARK, G_MARK_CO, G_UNMARK_CO, G_UNMARK, G_UNMARKED = 1048576, 2097152, 4194304, 8388608, 16777216
+CO_OP = 131072
+G_MARK, G_MARK_CO, G_UNMARK_CO, G_UNMARK, G_UNMARKED = 1048576, 2097152, 4194304, 8388608, 16777216
 P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID, P_NEW_CORREL_ID = 2, 4, 32, 16384, 64, 128
 
 
@@ -354,6 +358,144 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
         ],
     ),
     (
+        "browse-mark-handle",  # W15: a handle's own marks; UNMARKED skips them; a non-browse get ends them
+        state(q("A", "m1", "m2")),
+        [
+            (OPEN("A", BROWSE | INPUT_SHARED), "0/0"),
+            (OPEN("A", BROWSE | INPUT_SHARED), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK, buflen=1), "1/2080"),  # a failed browse marks nothing
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED | G_MARK), "0/0"),  # m1
+            (GET(1, G_BROWSE_NEXT | G_UNMARKED | G_MARK), "0/0"),  # m2
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "0/0"),  # handle 1's marks are not handle 2's
+            (GET(1, G_BROWSE_FIRST), "0/0"),  # a plain browse still sees a marked message
+            (GET(1, G_BROWSE_CURSOR | G_UNMARK), "0/0"),
+            (GET(1, G_BROWSE_CURSOR | G_UNMARK), "0/0"),  # unmarking an unmarked message succeeds
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED), "0/0"),
+            (GET(2, G_BROWSE_FIRST | G_MARK), "0/0"),  # m1
+            (GET(2, G_BROWSE_NEXT | G_MARK), "0/0"),  # m2
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (GET(2, G_SYNC), "0/0"),  # m1 got, then backed out: its marks are gone
+            (("UOW", "1"), None),
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "0/0"),
+            (CLOSE(1), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "browse-mark-co-op",  # W15: the cooperating set's marks, kept until its last handle closes
+        state(q("A", "m1", "m2")),
+        [
+            (OPEN("A", CO_OP | INPUT_SHARED), "2/2046"),  # CO_OP without BROWSE
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (OPEN("A", BROWSE), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK_CO), "0/0"),  # m1
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED | G_MARK_CO | G_MARK), "0/0"),  # m2
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (GET(3, G_BROWSE_FIRST | G_UNMARKED), "0/0"),  # not one of the set
+            (GET(2, G_BROWSE_FIRST), "0/0"),
+            (GET(2, G_BROWSE_CURSOR | G_UNMARK_CO), "0/0"),  # m1
+            (GET(2, G_BROWSE_CURSOR | G_UNMARK_CO), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED | G_MARK_CO), "0/0"),  # m1
+            (CLOSE(1), "0/0"),  # handle 2 is still of the set: the marks stay
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (CLOSE(2), "0/0"),  # the last: the co-operative marks go
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (GET(4, G_BROWSE_FIRST | G_UNMARKED), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "browse-mark-options-invalid",  # W15: IBM's MQRC_OPTIONS_ERROR combinations
+        state(q("A", "m1")),
+        [
+            (OPEN("A", BROWSE | CO_OP | INPUT_SHARED), "0/0"),
+            (GET(1, G_MARK | G_NOSYNC), "2/2046"),
+            (GET(1, G_MARK_CO | G_NOSYNC), "2/2046"),
+            (GET(1, G_UNMARK | G_NOSYNC), "2/2046"),
+            (GET(1, G_UNMARK_CO | G_NOSYNC), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_MARK | G_LOCK), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED | G_LOCK), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK_CO | G_MARK_CO), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK_CO | G_UNMARKED), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK_CO | G_UNMARK), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK | G_MARK_CO), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK | G_UNMARKED), "2/2046"),
+            (GET(1, G_UNLOCK | G_MARK), "2/2046"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "browse-mark-handle",  # W15: a handle's own marks; UNMARKED skips them; a non-browse get ends them
+        state(q("A", "m1", "m2")),
+        [
+            (OPEN("A", BROWSE | INPUT_SHARED), "0/0"),
+            (OPEN("A", BROWSE | INPUT_SHARED), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK, buflen=1), "1/2080"),  # a failed browse marks nothing
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED | G_MARK), "0/0"),  # m1
+            (GET(1, G_BROWSE_NEXT | G_UNMARKED | G_MARK), "0/0"),  # m2
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "0/0"),  # handle 1's marks are not handle 2's
+            (GET(1, G_BROWSE_FIRST), "0/0"),  # a plain browse still sees a marked message
+            (GET(1, G_BROWSE_CURSOR | G_UNMARK), "0/0"),
+            (GET(1, G_BROWSE_CURSOR | G_UNMARK), "0/0"),  # unmarking an unmarked message succeeds
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED), "0/0"),
+            (GET(2, G_BROWSE_FIRST | G_MARK), "0/0"),  # m1
+            (GET(2, G_BROWSE_NEXT | G_MARK), "0/0"),  # m2
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (GET(2, G_SYNC), "0/0"),  # m1 got, then backed out: its marks are gone
+            (("UOW", "1"), None),
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "0/0"),
+            (CLOSE(1), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "browse-mark-co-op",  # W15: the cooperating set's marks, kept until its last handle closes
+        state(q("A", "m1", "m2")),
+        [
+            (OPEN("A", CO_OP | INPUT_SHARED), "2/2046"),  # CO_OP without BROWSE
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (OPEN("A", BROWSE), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK_CO), "0/0"),  # m1
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED | G_MARK_CO | G_MARK), "0/0"),  # m2
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (GET(3, G_BROWSE_FIRST | G_UNMARKED), "0/0"),  # not one of the set
+            (GET(2, G_BROWSE_FIRST), "0/0"),
+            (GET(2, G_BROWSE_CURSOR | G_UNMARK_CO), "0/0"),  # m1
+            (GET(2, G_BROWSE_CURSOR | G_UNMARK_CO), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED | G_MARK_CO), "0/0"),  # m1
+            (CLOSE(1), "0/0"),  # handle 2 is still of the set: the marks stay
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (CLOSE(2), "0/0"),  # the last: the co-operative marks go
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (GET(4, G_BROWSE_FIRST | G_UNMARKED), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "browse-mark-options-invalid",  # W15: IBM's MQRC_OPTIONS_ERROR combinations
+        state(q("A", "m1")),
+        [
+            (OPEN("A", BROWSE | CO_OP | INPUT_SHARED), "0/0"),
+            (GET(1, G_MARK | G_NOSYNC), "2/2046"),
+            (GET(1, G_MARK_CO | G_NOSYNC), "2/2046"),
+            (GET(1, G_UNMARK | G_NOSYNC), "2/2046"),
+            (GET(1, G_UNMARK_CO | G_NOSYNC), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_MARK | G_LOCK), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED | G_LOCK), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK_CO | G_MARK_CO), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK_CO | G_UNMARKED), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK_CO | G_UNMARK), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK | G_MARK_CO), "2/2046"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARK | G_UNMARKED), "2/2046"),
+            (GET(1, G_UNLOCK | G_MARK), "2/2046"),
+            (("END",), None),
+        ],
+    ),
+    (
         "get-truncation",
         state(q("A", "abcdefghij")),
         [
@@ -385,6 +527,34 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (GET(1, G_NOSYNC, m=md(msgid=b"ID1"), gversion=2, match=1), "0/0"),  # v2 MATCH_MSG_ID
             (GET(1, G_NOSYNC, m=md(msgid=b"IGNORED"), gversion=2, match=0), "0/0"),  # v2 MQMO_NONE gets third
             (("END",), None),
+        ],
+    ),
+    ("mark-co-op-without-co-op-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED)]),
+    ("unmark-co-op-without-co-op-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_UNMARK_CO), REFUSED)]),
+    ("unmarked-destructive-refused", state(q("A", "x")), [(OPEN("A", BROWSE | INPUT_SHARED), "0/0"), (GET(1, G_UNMARKED | G_NOSYNC), REFUSED)]),
+    ("unmarked-under-cursor-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_CURSOR | G_UNMARKED), REFUSED)]),
+    ("mark-and-unmark-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK | G_UNMARK), REFUSED)]),
+    (
+        "mark-co-op-twice-refused",  # MQRC_MSG_MARKED_BROWSE_CO_OP: its number is not confirmed, so no answer
+        state(q("A", "x")),
+        [
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK_CO), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED),
+        ],
+    ),
+    ("mark-co-op-without-co-op-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED)]),
+    ("unmark-co-op-without-co-op-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_UNMARK_CO), REFUSED)]),
+    ("unmarked-destructive-refused", state(q("A", "x")), [(OPEN("A", BROWSE | INPUT_SHARED), "0/0"), (GET(1, G_UNMARKED | G_NOSYNC), REFUSED)]),
+    ("unmarked-under-cursor-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_CURSOR | G_UNMARKED), REFUSED)]),
+    ("mark-and-unmark-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK | G_UNMARK), REFUSED)]),
+    (
+        "mark-co-op-twice-refused",  # MQRC_MSG_MARKED_BROWSE_CO_OP: its number is not confirmed, so no answer
+        state(q("A", "x")),
+        [
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK_CO), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED),
         ],
     ),
     ("get-gmo-v3-refused", state(q("A", "x")), [(OPEN("A", INPUT_SHARED), "0/0"), (GET(1, gversion=3), REFUSED)]),

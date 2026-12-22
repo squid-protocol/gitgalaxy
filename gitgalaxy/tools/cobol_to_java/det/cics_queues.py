@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any
 
+from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     CicsError,
     _arg,
@@ -186,7 +187,12 @@ class QueueCommands:
                 )
             # #4737: LENGTH(LENGTH OF x) / a literal is the most the program takes; CICS's length goes to a temporary
             if opts.get("LENGTH") and re.fullmatch(r"(?is)\d+|LENGTH\s+OF\s+.+", opts["LENGTH"].strip()) is None:
-                set_back = g.store_into(self.ref(_arg(opts["LENGTH"])), f"BigDecimal.valueOf({r}.length())", False)
+                text, took = _arg(opts["LENGTH"]), f"BigDecimal.valueOf({r}.length())"
+                length, lift = self.operand(text), getattr(g, "lift", None)
+                if lift is not None and isinstance(length, E.Ref) and lift(length):  # #10822: typed: assigned
+                    set_back = g.store_into(length, took, False)
+                else:
+                    set_back = f"Cobol.store({self.field(text)}, {took}, false, CS);"
                 out.append(f"{ind}if ({r}.length() >= 0) {set_back}")
             if opts.get("ITEM") and "NEXT" in opts:
                 out.append(ind + g.store_into(self.ref(_arg(opts["ITEM"])), f"BigDecimal.valueOf({r}.item())", False))

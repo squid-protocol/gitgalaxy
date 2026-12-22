@@ -7,6 +7,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from gitgalaxy.standards.cics.commands.task import DATE_FORMS, NUMBER_FORMS
+from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     CicsError,
     _arg,
@@ -39,7 +40,12 @@ class SystemCommands:
             # #10822: a typed number is assigned as it is; any other area is stored into its bytes
             return [ind + g.store_into(self.ref(_arg(opts["ABSTIME"])), "BigDecimal.valueOf(task.asktime())", False)]
         if verb == "FORMATTIME":
-            t = f"{g.num(self.ref(_arg(opts['ABSTIME'])))}.longValue()"
+            text = _arg(opts["ABSTIME"])
+            abstime, lift = self.operand(text), getattr(g, "lift", None)
+            # #10822: a typed ABSTIME is read as the number it is, not through its bytes
+            typed = lift is not None and isinstance(abstime, E.Ref) and lift(abstime)
+            read = g.num(abstime) if typed else f"Cobol.num({self.field(text)}, CS)"
+            t = f"{read}.longValue()"
             body = []
             for form in DATE_FORMS:
                 if form in opts:

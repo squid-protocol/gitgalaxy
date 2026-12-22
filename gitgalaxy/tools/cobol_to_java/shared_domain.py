@@ -16,6 +16,8 @@ Records of different copybooks become one class (`merged` lists the other declar
 the same bytes and types (nested records included), at least two named items, the same names once each record's
 own prefix and the hyphens are gone (a day / month / year triple also matches DD to DAY and so on), and the same 88
 values. Two different reviewed class names keep them apart. What is close but fails is listed in `near_matches`.
+When several classes compute one name, each one only programs declare is prefixed with the program declaring it
+(`Lgicvs01CaArea`); copybook classes and any that still clash are numbered.
 A merged date triple is `Date` plus its order (`DateDmy`) whatever an earlier seeded name said.
 
 A group a program declares itself (no COPY inside, not FILLER) is in the plan only when it is, by the same rule, the
@@ -366,12 +368,17 @@ def _field_name(cobol: str, prefix: str) -> str:
     return name + "Value" if name in _JAVA_WORDS else name
 
 
+# words that say what kind of thing a group is, not which one
+_GENERIC_WORDS = frozenset({"AREA", "DATA", "KEY", "MSG", "REC", "RECORD"})
+
+
 def _class_name(cobol: str, prefix: str) -> str:
     words = cobol.split("-")
     if len(words) > 1 and words[-1] in ("RECORD", "REC", "RECD"):
         words = words[:-1]
     rest = _strip("-".join(words), prefix).split("-")
-    if len(prefix) > 3 and len(rest) == 1:  # ACCOUNT-DATA stays AccountData, not Data
+    # ACCOUNT-DATA stays AccountData, not Data; CA-AREA stays CaArea, not Area
+    if len(rest) == 1 and (len(prefix) > 3 or rest[0] in _GENERIC_WORDS):
         rest = words
     return java_class_base("_".join(rest), prefix="Record")
 
@@ -630,6 +637,23 @@ def _unit_classes(
     return out
 
 
+def _computed_name(members: list[int], pending: list, likeness: list[_Likeness]) -> tuple[int, str, bool, str]:
+    """(lead, prefix, is a date, name) of one class, from its records alone."""
+    # a copybook's declaration stands for the class, the one most programs copy
+    lead = max(members, key=lambda i: (not pending[i][4].get("program"), len(pending[i][4]["programs"]), -i))
+    rid, v = pending[lead][0], pending[lead][4]
+    date = likeness[lead].date if len(members) > 1 else []
+    # a REDEFINES prefix, or the date's qualifier, is dropped from the names
+    own = v["fields"]
+    if rid.endswith("#0#0"):  # the groups a whole member also references do not rename its own items
+        own = [f for f in own if "record" not in f] or own
+    prefix = _prefix(own)
+    if date:
+        return lead, prefix, True, "Date" + "".join(part[0] for part in date).title()
+    java = _class_name(v["cobol"].removeprefix("WS-") if v.get("program") else v["cobol"], prefix)
+    return lead, prefix, False, java + "Record" if java in _JDK_NAMES else java
+
+
 def _plan_records(
     found: dict,
     own_groups: dict,
@@ -677,14 +701,13 @@ def _plan_records(
         keys[rid] = [f"{v['copybook']}/{v.get('within', '')}{name}{apart}" for name in (v["cobol"], *aliases)]
     likeness = [_Likeness(v, by_key) for *_, v in pending]  # before any merge changes the fields
     sets = _planned(_merge_sets(pending, likeness, keys, gloss, areas), pending, keyed | areas)
-    for members in sets:
-        # a copybook's declaration stands for the class, the one most programs copy
-        lead = max(members, key=lambda i: (not pending[i][4].get("program"), len(pending[i][4]["programs"]), -i))
+    computed_names = [_computed_name(members, pending, likeness) for members in sets]
+    taken_by = Counter(name for *_, name in computed_names)
+    for members, (lead, prefix, is_date, name) in zip(sets, computed_names, strict=True):
         rid, n, conflict, aliases, v = pending[lead]
         rest = [pending[i] for i in members if i != lead]
         every = [k for i in members for k in keys[pending[i][0]]]  # copybook order: the first earlier name wins
-        date = likeness[lead].date if rest else []
-        computed = "Date" + "".join(part[0] for part in date).title() if date else None
+        date = likeness[lead].date if is_date else []
         mirrors, fixed = [], {}
         for other_rid, _, _, _, other in rest:
             ids[other_rid] = rid
@@ -694,20 +717,14 @@ def _plan_records(
                 part = _DATE_PARTS.get(f["cobol"].rpartition("-")[2])  # a FILLER separator is no part
                 if part:
                     fixed[f["cobol"]] = part.lower()
-        # a REDEFINES prefix, or the date's qualifier, is dropped from the names
-        own = v["fields"]
-        if rid.endswith("#0#0"):  # the groups a whole member also references do not rename its own items
-            own = [f for f in own if "record" not in f] or own
-        prefix = _prefix(own)
         for _, fields in mirrors:
             _merge(v["fields"], fields)
-        base = gloss.kept(every, computed)
+        base = gloss.kept(every, name if is_date else None)
         if base is None:
-            named = v["cobol"].removeprefix("WS-") if v.get("program") else v["cobol"]
-            java = computed or _class_name(named, prefix)
-            if java in _JDK_NAMES:
-                java += "Record"
-            java = _unique(java, gloss.classes)
+            # programs' own records of one name: a number says nothing, the declaring program says which
+            if v.get("program") and not is_date and taken_by[name] > 1:
+                name = java_class_base(Path(v["copybook"]).stem.lower()) + name
+            java = _unique(name, gloss.classes)
         else:  # the reviewed name is the first variant's; a conflicting layout is told apart by its number
             java = base if n == 1 else _unique(f"{base}{n}", gloss.classes)
         if n == 1:

@@ -41912,7 +41912,7 @@
         "getMimeType@1300": 0,
         "getMimeTypes@1314": 0,
         "getPassword@1001": 1,
-        "getPathInfo@894": 2,
+        "getPathInfo@894": 4,
         "getPayload@1585": 0,
         "getPort@967": 1,
         "getPreferredFormat@1655": 0,
@@ -41971,7 +41971,7 @@
         "setSessionFactory@824": 0,
         "setTrustedHosts@684": 0,
         "setTrustedProxies@637": 0,
-        "toArray@1615": 0
+        "toArray@1615": 1
       },
       "php/symfony/Router.php": {
         "__construct@55": 0,

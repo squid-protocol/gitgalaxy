@@ -746,7 +746,7 @@
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET.cbl": 0,
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET2.cbl": 0,
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET_IDMS.cbl": 0,
-      "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": 1,
+      "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": 0,
       "cobol/che-che4z_lsp_project_fixtures/TEST1.CBL": 0,
       "cobol/che-che4z_lsp_project_fixtures/TEST10.CBL": 0,
       "cobol/che-che4z_lsp_project_fixtures/TEST14.CBL": 0,
@@ -1822,7 +1822,7 @@
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 0,
       "groovy/gradle/DefaultProject.java": 0,
-      "groovy/gradle/DefaultTask.java": 9
+      "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 0,
@@ -2144,11 +2144,11 @@
       "haskell/pandoc/COPYING.md": 0,
       "haskell/pandoc/COPYRIGHT": 0,
       "haskell/pandoc/Class.hs": 4,
-      "haskell/pandoc/Filter.hs": 2,
+      "haskell/pandoc/Filter.hs": 1,
       "haskell/pandoc/Options.hs": 11,
       "haskell/pandoc/Pandoc.hs": 2,
       "haskell/pandoc/Parsing.hs": 0,
-      "haskell/pandoc/Shared.hs": 13
+      "haskell/pandoc/Shared.hs": 9
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 0,
@@ -2677,7 +2677,7 @@
       "kotlin/SOURCES.md": 0
     },
     "kotlin/okhttp": {
-      "kotlin/okhttp/Call.kt": 6,
+      "kotlin/okhttp/Call.kt": 4,
       "kotlin/okhttp/Dispatcher.kt": 1,
       "kotlin/okhttp/LICENSE.txt": 0,
       "kotlin/okhttp/OkHttp.android.kt": 0,
@@ -3257,7 +3257,7 @@
       "perl/mojo/IOLoop.pm": 0,
       "perl/mojo/Makefile.PL": 0,
       "perl/mojo/Promise.pm": 6,
-      "perl/mojo/Template.pm": 1,
+      "perl/mojo/Template.pm": 0,
       "perl/mojo/WebSocket.pm": 0
     },
     "perl/spamassassin": {
@@ -3301,7 +3301,7 @@
       "php/magento2/AbstractModel.php": 0,
       "php/magento2/Application.php": 0,
       "php/magento2/Http.php": 0,
-      "php/magento2/Interceptor.php": 2,
+      "php/magento2/Interceptor.php": 1,
       "php/magento2/LICENSE.txt": 0,
       "php/magento2/Mysql.php": 0,
       "php/magento2/ObjectManager.php": 4
@@ -3500,7 +3500,7 @@
       "powershell/roslyn/PowerShell__install.ps1": 0,
       "powershell/roslyn/PowerShell__uninstall.ps1": 0,
       "powershell/roslyn/SetupNugetSources.ps1": 0,
-      "powershell/roslyn/Test.ps1": 18,
+      "powershell/roslyn/Test.ps1": 17,
       "powershell/roslyn/UploadPerfProject.ps1": 0,
       "powershell/roslyn/build-utils-win.ps1": 1,
       "powershell/roslyn/build-utils.ps1": 1,
@@ -4671,7 +4671,7 @@
       "swift/alamofire/Package.swift": 0,
       "swift/alamofire/ParameterEncoder.swift": 0,
       "swift/alamofire/Request.swift": 0,
-      "swift/alamofire/Response.swift": 6,
+      "swift/alamofire/Response.swift": 5,
       "swift/alamofire/Session.swift": 0
     },
     "swift/ghostty_macos": {

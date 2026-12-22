@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `a9c2d63a9` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `d0f1ea3b4` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -122,7 +122,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO |
 | Data and messaging | VSAM RRDS | Refused | no denominator | relative record access under CICS (CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)) |
-| Data and messaging | IBM MQ | Partial | 12 of 25 calls modelled | CICS and batch calls (19 stand-in copybooks); 0 of 10 rules match IBM |
+| Data and messaging | IBM MQ | Partial | 14 of 25 calls modelled | CICS and batch calls (19 stand-in copybooks); 0 of 10 rules match IBM |
 | Data and messaging | IMS DL/I & TM | Partial | 3 of 17 rules match IBM | batch CBLTDLI / CEETDLI, CICS EXEC DLI, IMS TM slice 1 (I/O & TP PCBs) |
 | Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats (6 sort equivalence cases) |
 | Batch | IDCAMS | Works | 6 of 6 rules match IBM | REPRO, DELETE, DEFINE, SET, IF, BLDINDEX (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T15:04:37Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T15:47:49Z.
 
 - `scope:core`: 20 open, 297 closed.
 - Milestone 28: 5 open, 51 closed.

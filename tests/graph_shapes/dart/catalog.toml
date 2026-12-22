@@ -145,10 +145,8 @@ id = "IMP-DART-013"
 kind = "import"
 title = "part directive"
 shape = "import:part"
-status = "gap"
-issue = 10718
+status = "supported"
 expect = ["lib/app.dart -> lib/helper.dart"]
-observed = ["lib/app.dart -> lib/helper.dart", "lib/helper.dart -> lib/app.dart"]
 [case.files]
 "lib/app.dart" = "library app;\n\npart 'helper.dart';\n"
 "lib/helper.dart" = "part of app;\n\nint run() {\n  return 1;\n}\n"
@@ -207,6 +205,41 @@ expect = []
 [case.files]
 "lib/app.dart" = "int importCount = 1;\nint part_it = 2;\nint exportAll = 3;\n"
 "lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-019"
+kind = "import"
+title = "part of a library name that is another file's name"
+shape = "import:part"
+status = "supported"
+expect = ["lib/app.dart -> lib/model.dart"]
+[case.files]
+"lib/app.dart" = "library helper;\n\npart 'model.dart';\n"
+"lib/model.dart" = "part of helper;\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-020"
+kind = "import"
+title = "relative import of a file that is not in the repository"
+shape = "import:import"
+status = "supported"
+expect = []
+[case.files]
+"app/lib/app.dart" = "import 'src/helper.dart';\nimport '../gone.dart';\n"
+"other/lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+"other/lib/gone.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-021"
+kind = "import"
+title = "part of a generated file that was never built"
+shape = "import:part"
+status = "supported"
+expect = []
+[case.files]
+"app/lib/model.dart" = "part 'model.g.dart';\n"
+"other/lib/model.g.dart" = "int run() {\n  return 1;\n}\n"
 
 [[case]]
 id = "CALL-DART-001"

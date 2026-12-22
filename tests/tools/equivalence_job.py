@@ -326,10 +326,25 @@ def _cics_task(name: str, case: dict[str, Any], scenario: Any) -> dict[str, Any]
     return scenario
 
 
-def _cond_ok(operands: str) -> bool:
-    """No COND, or `COND=(0,NE)`: bypass when an earlier code is not 0, which never happens where the case runs on."""
-    conds = [v for k, v in job_flow._split(operands) if k == "COND"]
-    return not conds or [c.replace(" ", "").upper() for c in conds] == ["(0,NE)"]
+def _cond_ok(operands: str, earlier: list[str] | None = None) -> bool:
+    """No COND, `COND=(0,NE)`, or `COND=(n,LT[,step])` naming an earlier step: none bypasses a step where every earlier
+    code is 0, which is the only way the case runs on (a step's other code ends the chain)."""
+    conds = [v.replace(" ", "").upper() for k, v in job_flow._split(operands) if k == "COND"]
+    if not conds or conds == ["(0,NE)"]:
+        return True
+    m = re.fullmatch(r"\(\d{1,4},LT(?:,([A-Z0-9@#$]{1,8}))?\)", conds[0])
+    return len(conds) == 1 and m is not None and (m[1] is None or m[1] in (earlier or []))
+
+
+def deck_text(spec: dict[str, Any], src: Path) -> str:
+    """The corpus JCL of an IDCAMS step, its install tokens (`"tokens": {"<USRHLQ>": value}`, the values the estate's
+    own install procedure gives them) replaced. A token the JCL does not hold is refused."""
+    text = src.read_text(encoding="latin-1")
+    for token, value in (spec.get("tokens") or {}).items():
+        if token not in text:
+            raise Unsupported(f"{spec['deck']} has no token {token}")
+        text = text.replace(token, value)
+    return text
 
 
 def jcl_idcams_steps(
@@ -346,6 +361,7 @@ def jcl_idcams_steps(
     bodies = job_flow._instream_bodies(code, None)
     steps: list[tuple[list[str], dict[str, str | None]]] = []
     sdsf: list[tuple[str, list[str]]] = []  # (step name, its in-stream ISFIN decks)
+    executed: list[str] = []  # the steps before this one, which a COND may name
     in_sdsf = in_gener = False
     last_dd = ""
     for no, name, op, operands in job_flow._statements(code):
@@ -355,13 +371,15 @@ def jcl_idcams_steps(
             program = operands.split(",")[0].strip().upper()
             in_sdsf = program == "PGM=SDSF"
             in_gener = False
+            cond_ok = _cond_ok(operands, executed)
+            executed.append(name)
             if in_sdsf and operands.strip().upper() == program:
                 sdsf.append((name, []))
-            elif program == "PGM=IDCAMS" and _cond_ok(operands):
+            elif program == "PGM=IDCAMS" and cond_ok:
                 steps.append(([], {}))
                 if step_ids is not None:
                     step_ids.append(name)
-            elif program == "PGM=IEBGENER" and geners is not None and steps and _cond_ok(operands):
+            elif program == "PGM=IEBGENER" and geners is not None and steps and cond_ok:
                 extra = [k or v for k, v in job_flow._split(operands)[1:] if k not in ("REGION", "TIME", "COND")]
                 if extra:
                     raise Unsupported(f"JCL step {name}: EXEC {extra[0]} on a IEBGENER step is not modelled")
@@ -369,7 +387,7 @@ def jcl_idcams_steps(
                 geners.append((name, len(steps), {}))
             else:
                 raise Unsupported(
-                    f"JCL step {name}: only an unconditional EXEC PGM=IDCAMS (or COND=(0,NE)), or PGM=SDSF with no other operand, "
+                    f"JCL step {name}: only an unconditional EXEC PGM=IDCAMS (or COND=(0,NE) / (n,LT,step)), or PGM=SDSF with no other operand, "
                     f"is modelled ({operands})"
                 )
             last_dd = ""
@@ -641,6 +659,9 @@ def _check_wiring(step: dict[str, Any], jcl: list[tuple[str, dict[str, str | Non
         if "cluster" in d and wired[dd] != d["cluster"]:
             raise Unsupported(f"DD {dd}: the JCL names {wired[dd]}, the case the cluster {d['cluster']}")
     for dd, rel in step.get("inputs", {}).items():
+        if dd in step["idcams"].get("text", []):  # uploaded to the data set whose last qualifiers are the file's name
+            if wired[dd].upper().endswith("." + Path(rel).name.upper()):
+                continue
         if wired[dd] != Path(rel).name:
             raise Unsupported(f"DD {dd}: the JCL names {wired[dd]}, the case feeds it {Path(rel).name}")
 
@@ -706,7 +727,7 @@ def read_dd_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
         if not src.is_file():
             raise Unsupported(f"step {step['case']}: no corpus JCL {spec['deck']}")
         try:
-            left, _, _, rest = jcl_utility_steps(src.read_text(encoding="latin-1"))
+            left, _, _, rest = jcl_utility_steps(deck_text(spec, src))
             step_ids: list[str] = []
             jcl = _as_declared(jcl_idcams_steps(rest, None, step_ids), step_ids, spec["dds"])
         except Unsupported as e:
@@ -1084,6 +1105,14 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
     deck = spec.get("deck")
     if not isinstance(deck, str) or not (deck.startswith(CORPUS_PREFIX) or (JOBS / deck).is_file()):
         raise Unsupported(f"step {name}: idcams deck {spec.get('deck')!r}: no such file beside the job case")
+    tokens, text = spec.get("tokens", {}), spec.get("text", [])
+    if tokens and not (
+        deck.startswith(CORPUS_PREFIX)
+        and all(re.fullmatch(r"<[A-Z0-9]+>", k) and _DSNAME.match(str(v)) for k, v in tokens.items())
+    ):
+        raise Unsupported(f"step {name}: idcams tokens are {{<NAME>: data set name}} of a {CORPUS_PREFIX} deck")
+    if stray := sorted(set(text) - set(step.get("inputs", {}))):
+        raise Unsupported(f"step {name}: idcams text DD {', '.join(stray)} has no input")
     if "assume" in spec:  # #10496: an ASSUMED outcome, only where the codes it moves are all in this one run
         wanted = spec["assume"]
         known = isinstance(wanted, list) and all(isinstance(c, str) and c in idc.ASSUMABLE for c in wanted)
@@ -1190,11 +1219,17 @@ def _check_made_up(job: dict[str, Any], step: dict[str, Any]) -> None:
 
 def _made_up_records(dd: str, name: str, reclen: int) -> bytes:
     """The made-up file as fixed-block cp037 records: one line each, exactly `reclen` long, never padded or cut."""
-    lines = (JOBS / name).read_text(encoding="latin-1").split("\n")
+    return _line_records(dd, JOBS / name, reclen, "made-up input")
+
+
+def _line_records(dd: str, src: Path, reclen: int, what: str = "text input") -> bytes:
+    """A text file as a text-mode upload leaves it in a fixed-block data set: one cp037 record per line, each exactly
+    `reclen` long, never padded or cut."""
+    lines = src.read_text(encoding="latin-1").split("\n")  # universal newlines: a CRLF checkout reads the same
     if lines[-1] == "":
         lines.pop()
     if not lines or any(len(x) != reclen or not (x.isascii() and x.isprintable()) for x in lines):
-        raise Unsupported(f"made-up input {dd}: every line of {name} must be {reclen} printable ASCII characters")
+        raise Unsupported(f"{what} {dd}: every line of {src.name} must be {reclen} printable ASCII characters")
     return "".join(lines).encode("cp037")
 
 
@@ -1794,7 +1829,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
             src = corpus / spec["deck"][len(CORPUS_PREFIX) :]
             if not src.is_file():
                 raise Unsupported(f"no corpus JCL {spec['deck']}")
-            text = src.read_text(encoding="latin-1")
+            text = deck_text(spec, src)
             if "submits" in step:  # the submitting step comes off the deck; every other INTRDR DD is still refused
                 ((member_dsn, source),) = step["submits"].items()
                 text, submit_step, reader = intrdr.split_submit(text, member_dsn)
@@ -1878,7 +1913,8 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 src = corpus / rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else JOBS / rel
                 if not src.is_file():
                     raise Unsupported(f"input {dd}: no corpus file {step['inputs'][dd]}")
-                data, feed = src.read_bytes(), None
+                data = _line_records(dd, src, d["reclen"]) if dd in spec.get("text", []) else src.read_bytes()
+                feed = None
                 fed[dd] = f"{src.name} ({len(data) // d['reclen']} records)"
             else:
                 feed = step.get("feeds", {}).get(dd)

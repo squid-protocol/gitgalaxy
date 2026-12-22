@@ -2208,6 +2208,15 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
     REWRITEs); a planned fault (30) takes the false arms of both tests.
   - **Still ASSUMED:** the key-change check of a sequential REWRITE (IBM: the key must equal the last READ's, else
     status 21) is not modelled; no AIXA program changes its primary key.
+- **WRITE to an indexed file in sequential access, out of key order (#11410, AIXAFSQ, 2026-12-21; Enterprise COBOL for
+  z/OS 6.4 Language Reference, WRITE statement, file status 21).** IBM: with ACCESS MODE IS SEQUENTIAL the records are
+  written in ascending key order, else the WRITE answers 21 and the record is not stored. `DetFiles.Indexed.write` does
+  so under OPEN OUTPUT for a key not above the last one written (EBCDIC order); a dynamic or random file is unchanged.
+  - **MATCHED:** 21 for a lower and for an equal key, by a probe of the oracle image (GnuCOBOL); the unit test
+    `test_det_ksds_sequence_11410.py` states it. No equivalence case reaches it: AIXAFSQ's own file is bound by no JCL,
+    so the translator gives it no repository (port blocker, #11410).
+  - **Not modelled:** OPEN EXTEND. IBM wants keys above the highest on file; GnuCOBOL checks only against the keys
+    written since that OPEN, and accepts a lower one first. No AIXA program extends a KSDS.
 - **START of an indexed file by primary or alternate key (#11410, AIXAKSD, 2026-12-19; Enterprise COBOL for z/OS 6.4
   Language Reference, START statement, file status 23, 47):** `DetFiles.Indexed.start` positions the browse at the first
   record whose key is `=`, `>` or `>=` (NOT LESS) the key of reference, on the primary key or a declared alternate key.

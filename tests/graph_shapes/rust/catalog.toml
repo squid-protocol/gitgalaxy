@@ -141,10 +141,8 @@ id = "IMP-RS-013"
 kind = "import"
 title = "extern crate declaration"
 shape = "import:extern-crate"
-status = "gap"
-issue = 10718
+status = "supported"
 expect = []
-observed = ["src/main.rs -> src/util.rs"]
 [case.files]
 "src/main.rs" = "extern crate util;\n\nfn main() {}\n"
 "src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
@@ -181,6 +179,41 @@ expect = []
 [case.files]
 "src/main.rs" = "fn main() { let use_util = 1; let _ = use_util; }\n"
 "src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-017"
+kind = "import"
+title = "pub extern crate beside a same-named file"
+shape = "import:extern-crate+pub"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "pub extern crate util;\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-018"
+kind = "import"
+title = "extern crate with an alias beside a same-named file"
+shape = "import:extern-crate"
+status = "supported"
+expect = []
+[case.files]
+"src/main.rs" = "extern crate util as tools;\n\nfn main() {}\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-019"
+kind = "import"
+title = "extern crate of a scanned package"
+shape = "import:extern-crate"
+status = "supported"
+expect = ["app/src/main.rs -> util/src/lib.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n"
+"app/src/main.rs" = "extern crate util;\n\nfn main() {}\n"
+"util/Cargo.toml" = "[package]\nname = \"util\"\nedition = \"2021\"\n"
+"util/src/lib.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
 
 [[case]]
 id = "CALL-RS-001"

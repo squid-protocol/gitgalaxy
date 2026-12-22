@@ -885,3 +885,154 @@ def test_the_report_method_does_what_the_links_did(tmp_path: Path) -> None:
         capture_output=True,
     )
     assert run.stdout.decode().strip() == "same"
+
+
+# --- the known routine -------------------------------------------------------------------------------------------
+
+LE = "com.gitgalaxy.modernized.cobolrt.le"
+
+
+def _dates(rec: str = "dateRec", t: str = "inType", i: str = "inDate", o: str = "outType", d: str = "outDate") -> str:
+    """A CODATECN-shaped record and its call, as the typed translator writes them."""
+    items = [(t, 0, 1), (i, 1, 20), (o, 21, 1), (d, 22, 20), ("errorMsg", 42, 38)]
+    puts = "".join(
+        f"        Cobol.putText(Field.alphanumeric(s_DATE_REC, {at}, {n}, false), {name}, CS);\n"
+        for name, at, n in items
+    )
+    gets = "".join(
+        f"        {name} = Cobol.text(Field.alphanumeric(s_DATE_REC, {at}, {n}, false), CS);\n" for name, at, n in items
+    )
+    return f"""public class Demo {{
+    private final Storage s_DATE_REC = new Storage(IMAGE_s_DATE_REC.length);
+    private final Field {rec} = Field.group(s_DATE_REC, 0, 80);
+    private final Field dateRecX = Field.group(s_DATE_REC, 0, 80);
+
+    /** DATE-REC's bytes, its typed fields written into them first. */
+    private Field pack_{rec}() {{
+{puts}        return {rec};
+    }}
+
+    /** DATE-REC's typed fields, read back from its bytes (after a statement wrote them). */
+    private void unpack_{rec}() {{
+{gets}    }}
+
+    private void initialState() {{
+        System.arraycopy(IMAGE_s_DATE_REC, 0, s_DATE_REC.bytes, 0, IMAGE_s_DATE_REC.length);
+    }}
+
+    private void convert() {{
+        // MOVE '2' TO CODATECN-TYPE
+        {t} = "2";
+        // MOVE '2' TO CODATECN-OUTTYPE
+        {o} = "2";
+        // CALL 'COBDATFT' USING CODATECN-REC
+        pack_{rec}();
+        {LE}.Cobdatft.call({rec});
+        unpack_{rec}();
+        // EXIT
+    }}
+}}
+"""
+
+
+@pytest.mark.parametrize("names", [{}, {"rec": "cnvt", "t": "a", "i": "b", "o": "c", "d": "e"}])
+def test_the_date_call_becomes_one_helper(names: dict[str, str]) -> None:
+    out, n = H.apply(_dates(**names))
+    rec, i, d = names.get("rec", "dateRec"), names.get("i", "inDate"), names.get("d", "outDate")
+    assert n == 1
+    assert f"        {d} = compactDate({i}, {d});\n" in out
+    assert H.DATE_HELPER in out
+    assert "Cobdatft.call" not in out and f"pack_{rec}" not in out and f"unpack_{rec}" not in out
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ('inType = "2";', 'inType = "1";'),
+        ('outType = "2";', "outType = wanted;"),
+        ('        outType = "2";\n', '        outType = "2";\n        inType = other;\n'),
+        ('        inType = "2";\n', ""),
+        ("s_DATE_REC, 22, 20, false), outDate", "s_DATE_REC, 23, 20, false), outDate"),
+        ("        // EXIT\n", "        Sysout.display(dateRec);\n"),
+        ("        // EXIT\n", "        Sysout.display(dateRecX);\n"),
+        ("        // EXIT\n", "        pack_dateRec();\n"),
+        ("        // EXIT\n", "        Sysout.display(new String(s_DATE_REC.bytes, CS));\n"),
+        ("        // EXIT\n", "        compactDate();\n"),
+        ("        unpack_dateRec();\n        // EXIT", "        // EXIT"),
+    ],
+)
+def test_another_date_call_stays(old: str, new: str) -> None:
+    java = _dates().replace(old, new, 1)
+    assert java != _dates()
+    assert H.known_routines(java) == (java, 0)
+
+
+def test_an_untyped_date_call_stays() -> None:
+    java = f"    private final Field rec = Field.group(s_REC, 0, 80);\n        {LE}.Cobdatft.call(rec);\n"
+    assert H.known_routines(java) == (java, 0)
+
+
+@pytest.mark.skipif(shutil.which("javac") is None or shutil.which("java") is None, reason="no JDK")
+def test_the_date_helper_does_what_the_routine_did(tmp_path: Path) -> None:
+    """Against the runtime's own Cobdatft, over every single-byte character. ISO-8859-1 only: the routine compares
+    the type bytes with ASCII literals, so it refuses every call on an EBCDIC record."""
+    runtime = Path(H.__file__).parent / "cobolrt" / "le" / "Cobdatft.java"
+    routine = runtime.read_text(encoding="utf-8")
+    routine = routine[routine.index("public final class") :].replace("public final class", "final class")
+    main = (
+        """import java.nio.charset.Charset;
+import java.util.Arrays;
+import java.util.Random;
+
+class Storage {
+    final byte[] bytes = new byte[80];
+}
+
+class Field {
+    final Storage s = new Storage();
+    Storage storage() { return s; }
+    int offset() { return 0; }
+}
+
+"""
+        + routine
+        + """
+public class Main {
+"""
+        + H.DATE_HELPER
+        + """
+
+    public static void main(String[] a) {
+        Charset cs = Charset.forName("ISO-8859-1");
+        Random random = new Random(1);
+        for (int n = 0; n < 5000; n++) {
+            byte[] bytes = new byte[40];
+            random.nextBytes(bytes);
+            String in = new String(bytes, 0, 20, cs);
+            String out = new String(bytes, 20, 20, cs);
+            Field rec = new Field();
+            byte[] b = rec.storage().bytes;
+            b[0] = "2".getBytes(cs)[0];
+            b[21] = b[0];
+            System.arraycopy(bytes, 0, b, 1, 20);
+            System.arraycopy(bytes, 20, b, 22, 20);
+            Cobdatft.call(rec);
+            byte[] want = Arrays.copyOfRange(b, 22, 42);
+            if (!Arrays.equals(want, compactDate(in, out).getBytes(cs)))
+                throw new AssertionError(n);
+        }
+        System.out.println("same");
+    }
+}
+"""
+    )
+    src = tmp_path / "Main.java"
+    src.write_text(main, encoding="utf-8")
+    cls = tmp_path / "cls"
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(cls), str(src)], check=True, capture_output=True)
+    run = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(cls), "Main"],
+        check=True,
+        capture_output=True,
+    )
+    assert run.stdout.decode().strip() == "same"

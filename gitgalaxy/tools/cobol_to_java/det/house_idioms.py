@@ -33,6 +33,11 @@ commarea in either arm of an IF), and each LINK expands to the same CICS lines. 
 `linkErrorQueue(link, writeBack)`. The paragraph's own head and every literal and item name are free. Left as
 translated unless one paragraph, and only one, has exactly that shape: a HANDLE, another line in a block or another
 program named keeps the whole program.
+
+The known routine: CardDemo's assembler date routine COBDATFT is hand ported once in the runtime, on the record's
+bytes. A call whose two type items were just set to the literal '2' (YYYY-MM-DD to YYYYMMDD) becomes
+`compactDate(input, output)` on the typed Strings, and the record's `pack_` / `unpack_` go. Matched by the record's
+layout, not by a name. Another type or layout, or any other use of the record's bytes, keeps the site as translated.
 Off unless GITGALAXY_DET_PROTO=idioms."""
 
 from __future__ import annotations
@@ -646,10 +651,99 @@ def incident_reports(java: str) -> tuple[str, int]:
     return "\n".join(out), len(links)
 
 
+# --- the known routine -------------------------------------------------------------------------------------------
+
+_DATE_HELPER = "compactDate"
+_COBDATFT = re.compile(r"( +)com\.[\w.]+\.cobolrt\.le\.Cobdatft\.call\((\w+)\);")
+_PUT = re.compile(r" {8}Cobol\.putText\(Field\.alphanumeric\((s_\w+), (\d+), (\d+), false\), (\w+), CS\);")
+# input type, input date, output type, output date: (offset, length) in the record the routine is passed
+_LAYOUT = [("0", "1"), ("1", "20"), ("21", "1"), ("22", "20")]
+
+DATE_HELPER = """    /** COBDATFT from type 2 to type 2: the YYYY-MM-DD input as YYYYMMDD; the rest of the output field stays. */
+    private static String compactDate(String isoDate, String outDate) {
+        return isoDate.substring(0, 4) + isoDate.substring(5, 7) + isoDate.substring(8, 10) + outDate.substring(8);
+    }"""
+
+
+def _date_record(java: str, record: str) -> tuple[str, list[str]] | None:
+    """(storage, the four items) when the record is typed Strings in COBDATFT's layout and nothing reads its bytes."""
+    storage = _storage(record, java)
+    pack = re.search(
+        rf"(?m)^    private Field pack_{record}\(\) \{{\n(?P<body>(?:        [^\n]*\n)*?)        return {record};\n    \}}\n",
+        java,
+    )
+    if storage is None or pack is None:
+        return None
+    puts = [_PUT.fullmatch(line) for line in pack.group("body").splitlines()]
+    if len(puts) < 4 or any(x is None or x[1] != storage for x in puts):
+        return None
+    if [(x[2], x[3]) for x in puts[:4]] != _LAYOUT or any(int(x[2]) < 42 for x in puts[4:]):
+        return None
+    # every other line naming the storage is its own declaration, a view nothing uses, or a typed field's copy
+    for line in java.split("\n"):
+        if not _word(storage, line) or _PUT.fullmatch(line):
+            continue
+        view = re.match(r"    private final Field (\w+) = ", line)
+        own = f"private final Storage {storage} = " in line or line.startswith(
+            f"        System.arraycopy(IMAGE_{storage}, "
+        )
+        read = re.fullmatch(rf" {{8}}\w+ = Cobol\.text\(Field\.alphanumeric\({storage}, \d+, \d+, false\), CS\);", line)
+        unused = view and view[1] != record and len(re.findall(rf"(?<!\w){view[1]}(?!\w)", java)) == 1
+        if not (own or read or unused or (view and view[1] == record)):
+            return None
+    return storage, [x[4] for x in puts[:4]]
+
+
+def known_routines(java: str) -> tuple[str, int]:
+    """(java, n) with n COBDATFT date calls as `compactDate` on the typed items, else (java, 0)."""
+    if ".cobolrt.le.Cobdatft.call(" not in java or _word(_DATE_HELPER, java):
+        return java, 0
+    lines = java.split("\n")
+    sites: dict[str, list[int]] = {}
+    for i, line in enumerate(lines):
+        if (m := _COBDATFT.fullmatch(line)) is not None:
+            sites.setdefault(m[2], []).append(i)
+    done: dict[int, str] = {}  # the call's line: what replaces pack_, the call and unpack_
+    gone: list[str] = []
+    for record, at in sites.items():
+        found = _date_record(java, record)
+        if found is None:
+            continue
+        _, (in_type, in_date, out_type, out_date) = found
+        # the record's own uses: its declaration, pack_'s return and these calls; pack_ / unpack_ only around them
+        counts = {record: 2 + len(at), f"pack_{record}": 1 + len(at), f"unpack_{record}": 1 + len(at)}
+        if any(len(re.findall(rf"(?<!\w){name}(?!\w)", java)) != n for name, n in counts.items()):
+            continue
+        for i in at:
+            pad = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
+            if lines[i - 1] != f"{pad}pack_{record}();" or lines[i + 1] != f"{pad}unpack_{record}();":
+                break
+            before = [x for x in lines[max(0, i - 12) : i - 1] if _is_code(x)][-2:]
+            if sorted(before) != sorted(f'{pad}{name} = "2";' for name in (in_type, out_type)):
+                break  # another type is refused by the runtime: the call stays
+        else:
+            done.update({i: f"{out_date} = {_DATE_HELPER}({in_date}, {out_date});" for i in at})
+            gone.append(record)
+    if not done:
+        return java, 0
+    helper_after = next(k for k in range(max(done), len(lines)) if lines[k] == "    }")
+    lines[helper_after + 1 : helper_after + 1] = ["", *DATE_HELPER.split("\n")]
+    for i in sorted(done, reverse=True):
+        lines[i - 1 : i + 2] = [lines[i][: len(lines[i]) - len(lines[i].lstrip())] + done[i]]
+    out = "\n".join(lines)
+    for record in gone:
+        out = re.sub(
+            rf"    /\*\* [^\n]*\*/\n    private (?:Field|void) (?:pack|unpack)_{record}\(\) \{{\n(?:        [^\n]*\n)*?    \}}\n\n?",
+            "",
+            out,
+        )
+    return out, len(done)
+
+
 def apply(java: str) -> tuple[str, int]:
     """(java, number of rewrites) with every house idiom in its one Java form."""
     total = 0
-    for idiom in (file_status_display, status_checks, read_loops, file_error_tails, incident_reports):
+    for idiom in (file_status_display, status_checks, read_loops, file_error_tails, incident_reports, known_routines):
         java, n = idiom(java)
         total += n
     return java, total

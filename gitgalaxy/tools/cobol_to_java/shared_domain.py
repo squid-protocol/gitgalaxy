@@ -140,6 +140,31 @@ class _Reader:
             if key and self.units.get((self.program, name), {None}) == {None}:
                 self.units[(self.program, name)] = {key}
 
+    def area_units(self, groups: dict[str, L.Item]) -> set[str]:
+        """The keys of the program's own groups that an I/O verb takes as one area and that stand for no member's
+        record: each is a record. One declared whole is already noted; a wrapper of several members is noted here,
+        referencing their records. Refused: items of its own beside a COPY, an OCCURS member, no named item."""
+        out: set[str] = set()
+        for name, it in groups.items():
+            place = (self.program, name)
+            if it.src_file != self.own or it.name == "FILLER" or self.units.get(place, {None}) != {None}:
+                continue
+            if all(x is it or x.name == "FILLER" for x in it.walk()):  # a line of literals
+                continue
+            key = self.key_of(it)
+            if key is None:
+                if not all(c.src_file != self.own and self.member(c) and not _table(c) for c in it.children):
+                    continue
+                key = f"{self.program}#{it.src_line}#{it.level}"
+                fields = self.fields(it, it.children)
+                for f in fields:  # a member with no group of its own is named for the member
+                    if f.get("record", "").endswith("#0#0"):
+                        f["cobol"] = Path(f["record"].rsplit("#", 2)[0]).stem.upper()
+                self.own_group(key, it, fields)
+            self.units[place] = {key}
+            out.add(key)
+        return out
+
     def read(self, records: list[L.Item]) -> None:
         for record in records:
             for it in record.walk():
@@ -206,12 +231,14 @@ class _Reader:
             return
         if any(x.src_file != self.own for x in it.walk()):
             return
+        self.own_group(f"{self.program}#{it.src_line}#{it.level}", it, self.fields(it, it.children))
+
+    def own_group(self, key: str, it: L.Item, fields: list[dict]) -> None:
         within, up = "", it.parent
         while up is not None:
             within, up = f"{up.name}/{within}", up.parent
-        entry = {"copybook": self.program, "cobol": it.name, "fields": self.fields(it, it.children),
+        entry = {"copybook": self.program, "cobol": it.name, "fields": fields,
                  "size": self.extent(it), "redefines": it.redefines, "program": True, "within": within}  # fmt: skip
-        key = f"{self.program}#{it.src_line}#{it.level}"
         self.own_groups.setdefault(key, {}).setdefault(self.program, []).append(entry)
 
     def extent(self, group: L.Item) -> int:
@@ -356,6 +383,11 @@ def _package(copybook: str) -> str:
     return "domain." + (seg + "_" if seg in _JAVA_WORDS else seg)
 
 
+# java.lang names a record of this class would hide
+_JDK_NAMES = frozenset({"Character", "Error", "Exception", "Integer", "Module", "Object", "Process", "Record",
+                        "String", "System", "Thread"})  # fmt: skip
+
+
 def _unique(name: str, taken: set[str]) -> str:
     out, n = name, 2
     while out in taken:
@@ -406,13 +438,24 @@ class _Likeness:
         self.values = json.dumps(_value_sets(fields))
 
 
-def _merge_sets(pending: list[tuple], likeness: list[_Likeness], keys: dict, gloss: _Glossary) -> list[list[int]]:
-    """The indexes of `pending` that are one class each, in the order their first member appears."""
+def _merge_sets(
+    pending: list[tuple], likeness: list[_Likeness], keys: dict, gloss: _Glossary, areas: set[str]
+) -> list[list[int]]:
+    """The indexes of `pending` that are one class each, in the order their first member appears. One named item is
+    too little to tell records apart, except for the programs' I/O `areas` of one name (and at most one copybook's)."""
     buckets: dict[tuple, list[int]] = {}
-    for i, (_, _, conflict, _, _) in enumerate(pending):
+    thin: dict[tuple, list[int]] = {}
+    for i, (rid, _, conflict, _, v) in enumerate(pending):
         x = likeness[i]
         if not conflict and len(x.tails) > 1:
             buckets.setdefault((x.layout, tuple(x.tails), x.values), []).append(i)
+        elif not conflict and x.tails and (rid in areas or not v.get("program")):
+            thin.setdefault((x.layout, tuple(x.tails), x.values, v["cobol"]), []).append(i)
+    for key, members in thin.items():
+        if sum(not pending[i][4].get("program") for i in members) > 1:  # two copybooks' records stay two
+            members = [i for i in members if pending[i][4].get("program")]
+        if any(pending[i][0] in areas for i in members):
+            buckets[key] = members
     sets: list[list[int]] = []
     for members in buckets.values():
         reviewed = {i: gloss.reviewed(keys[pending[i][0]]) for i in members}
@@ -427,7 +470,7 @@ def _merge_sets(pending: list[tuple], likeness: list[_Likeness], keys: dict, glo
 
 def _planned(sets: list[list[int]], pending: list, keyed: set[str]) -> list[list[int]]:
     """`sets` without program-private storage: a class only programs declare holds their level 01 groups, two
-    programs' at least, or a record key."""
+    programs' at least, or a record key or I/O area (`keyed`)."""
     out: list[list[int]] = []
     for members in sets:
         # a variant's id is its key and "/n"
@@ -507,7 +550,9 @@ def _name_fields(
     others = [[_field_keys(p, fs[i]) for p, fs in mirrors] for i in range(len(fields))]
     keys = [own + [k for ks in other for k in ks] for own, other in zip(mine, others, strict=True)]
     wanted = [fixed.get(f["cobol"]) for f in fields]
-    taken = {java for java in (gloss.kept(k, w) for k, w in zip(keys, wanted, strict=True)) if java}
+    # a group's class can be filed under the same path as the field holding it: its name is no field's
+    named = [[k for k in ks if gloss.previous.get(k, {}).get("kind") != "class"] for ks in keys]
+    taken = {java for java in (gloss.kept(k, w) for k, w in zip(named, wanted, strict=True)) if java}
     for i, (f, ks) in enumerate(zip(fields, keys, strict=True)):
         aliases = sorted(f.pop("aliases", set()) - {f["cobol"]})
         if aliases:
@@ -518,7 +563,7 @@ def _name_fields(
         filed = [mine[i][0], *(other[0] for other in others[i])]
         java = ""
         if f["cobol"] != "FILLER":
-            java = gloss.kept(ks, wanted[i]) or _unique(wanted[i] or _field_name(f["cobol"], prefix), taken)
+            java = gloss.kept(named[i], wanted[i]) or _unique(wanted[i] or _field_name(f["cobol"], prefix), taken)
             f["java"] = java
             for k in filed:
                 gloss.put(k, java, "field")
@@ -591,6 +636,7 @@ def _plan_records(
     previous: dict | None,
     units: dict[tuple[str, str], set[str | None]],
     keyed: set[str],
+    areas: set[str],
 ) -> tuple[list[dict], list[dict], dict, dict[tuple[str, str], str]]:
     gloss = _Glossary(previous)
     records: list[dict] = []
@@ -613,12 +659,24 @@ def _plan_records(
             ids.setdefault(key, rid)
             pending.append((rid, n, len(variants) > 1, aliases, v))
     keys = {}
+    # the paths of the programs' groups that are I/O areas or keys: what they nest is their field too
+    units_of = tuple(
+        f"{v['copybook']}/{v['within']}{v['cobol']}/"
+        for rid, *_, v in pending
+        if v.get("program") and (keyed | areas) & {rid, rid.rpartition("/")[0]}
+    )
     for rid, _, _, aliases, v in pending:
         # a nested program group's path is also its parent's field: its class is filed apart
-        apart = "#key" if v.get("within") and keyed & {rid, rid.rpartition("/")[0]} else ""
+        own_ids = {rid, rid.rpartition("/")[0]}
+        apart = ""
+        if v.get("within"):
+            if keyed & own_ids:
+                apart = "#key"
+            elif areas & own_ids or f"{v['copybook']}/{v['within']}".startswith(units_of):
+                apart = "#io"
         keys[rid] = [f"{v['copybook']}/{v.get('within', '')}{name}{apart}" for name in (v["cobol"], *aliases)]
     likeness = [_Likeness(v, by_key) for *_, v in pending]  # before any merge changes the fields
-    sets = _planned(_merge_sets(pending, likeness, keys, gloss), pending, keyed)
+    sets = _planned(_merge_sets(pending, likeness, keys, gloss, areas), pending, keyed | areas)
     for members in sets:
         # a copybook's declaration stands for the class, the one most programs copy
         lead = max(members, key=lambda i: (not pending[i][4].get("program"), len(pending[i][4]["programs"]), -i))
@@ -646,7 +704,10 @@ def _plan_records(
         base = gloss.kept(every, computed)
         if base is None:
             named = v["cobol"].removeprefix("WS-") if v.get("program") else v["cobol"]
-            java = _unique(computed or _class_name(named, prefix), gloss.classes)
+            java = computed or _class_name(named, prefix)
+            if java in _JDK_NAMES:
+                java += "Record"
+            java = _unique(java, gloss.classes)
         else:  # the reviewed name is the first variant's; a conflicting layout is told apart by its number
             java = base if n == 1 else _unique(f"{base}{n}", gloss.classes)
         if n == 1:
@@ -724,7 +785,8 @@ def seed(
     unscanned: list[dict] = []
     units: dict[tuple[str, str], set[str | None]] = {}
     keyed: set[str] = set()
-    parsed: list[tuple[_Reader, list[L.Item], dict]] = []
+    areas: set[str] = set()
+    parsed: list[tuple[_Reader, list[L.Item], dict, dict]] = []
     with tempfile.TemporaryDirectory(prefix="shared-domain-") as tmp:
         bms = Path(tmp).resolve()
         screens = set(S.bms_copybooks(_files(root, (".bms",)), bms))
@@ -749,17 +811,19 @@ def seed(
                 uses = f"{name} not read ({type(e).__name__})"
             reader = _Reader(root, name, path, screens, found, own_groups, uses, units, keyed)
             groups: dict[str, L.Item] = {}
+            io_groups: dict[str, L.Item] = {}
             try:
                 scans[name] = A.scan(lines, records)
-                groups = scans[name]["key_groups"]
+                groups, io_groups = scans[name]["key_groups"], scans[name]["area_groups"]
                 keyed.update(k for k in map(reader.key_of, groups.values()) if k)
             except Exception as e:  # its records stay in the plan; its resources are listed as not read
                 unscanned.append({"program": name, "reason": f"{type(e).__name__}: {e}".replace(str(bms), "<bms>")})
-            parsed.append((reader, records, groups))
-        for reader, records, groups in parsed:  # every program's keys are known before any record is read
+            parsed.append((reader, records, groups, io_groups))
+        for reader, records, groups, io_groups in parsed:  # every program's keys are known before any record is read
             reader.read(records)
             reader.key_units(groups)
-    planned, near, glossary, classes = _plan_records(found, own_groups, previous, units, keyed)
+            areas |= reader.area_units(io_groups)
+    planned, near, glossary, classes = _plan_records(found, own_groups, previous, units, keyed, areas)
     adapters, glossary = _plan_adapters(scans, planned, glossary, classes)
     packages: dict[str, list[str]] = {}
     for r in (*planned, *adapters):

@@ -973,4 +973,40 @@ public final class QueueManager {
         done(cc, rc, r);
         sink.event("MQSET", "queue", qname(q), "cc", comp(r), "rc", r);
     }
+
+    /** MQCB (Hconn, Operation, CallbackDesc, Hobj, MsgDesc, GetMsgOpts, CompCode, Reason) -- W6 (#11607). Only the call
+     *  that must fail: an Operation that names none of MQOP_REGISTER / DEREGISTER / SUSPEND / RESUME, or any other bit, is
+     *  MQRC_OPERATION_ERROR. A valid Operation stops the run by name: no callback is registered or delivered. */
+    // [rule RT-MQ-CALLBACK]
+    public void mqcb(Ref hconn, Ref operation, Ref callbackDesc, Ref hobj, Ref md, Ref gmo, Ref cc, Ref rc) {
+        int r = hconnReason(hconn, planned("MQCB"));
+        int h = handle(hobj);
+        int q = h >= 0 ? handles.get(h).q() : -1;
+        if (r == 0) {
+            int op = be32(operation, 0);
+            if (op != 0 && (op & ~(256 | 512 | 65536 | 131072)) == 0) {
+                throw refused("MQCB", "registering, deregistering, suspending or resuming a callback");
+            }
+            r = 2488;  // MQRC_OPERATION_ERROR
+        }
+        done(cc, rc, r);
+        sink.event("MQCB", "queue", qname(q), "cc", comp(r), "rc", r);
+    }
+
+    /** MQCTL (Hconn, Operation, ControlOpts, CompCode, Reason) -- W6 (#11607). Only the call that must fail: an Operation
+     *  that is not exactly one of MQOP_START / START_WAIT / STOP / SUSPEND / RESUME is MQRC_OPERATION_ERROR. One of them
+     *  stops the run by name: no callback is delivered. */
+    // [rule RT-MQ-CALLBACK]
+    public void mqctl(Ref hconn, Ref operation, Ref controlOpts, Ref cc, Ref rc) {
+        int r = hconnReason(hconn, planned("MQCTL"));
+        if (r == 0) {
+            int op = be32(operation, 0);
+            if (op == 1 || op == 2 || op == 4 || op == 65536 || op == 131072) {
+                throw refused("MQCTL", "starting, stopping, suspending or resuming callback delivery");
+            }
+            r = 2488;  // MQRC_OPERATION_ERROR
+        }
+        done(cc, rc, r);
+        sink.event("MQCTL", "queue", "", "cc", comp(r), "rc", r);
+    }
 }

@@ -216,7 +216,8 @@ def _cursor_tables(lines: list) -> dict[str, str]:
 def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
     """What one program (its expanded `lines` and `records`) does to external resources: `uses` as
     (kind, resource, verb, areas), `unnamed` as (command, data name or argument), `keys` as (kind, resource or None,
-    verb, key name) from RIDFLD and RECORD KEY, and `key_groups`: key name -> its item, where the key is a group."""
+    verb, key name) from RIDFLD and RECORD KEY, `key_groups`: key name -> its item, where the key is a group, and
+    `area_groups`: the same for the areas."""
     statements = [s for p in T.parse(lines).paragraphs for s in T.walk(p.body)]
     program = _Program(records, statements)
     files = {f["select"]: f for f in file_control(lines)}
@@ -333,7 +334,10 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
             if table:
                 uses.append(("table", table, verb, tuple(h.upper() for h in _HOST.findall(s.text))))
     groups = {name: it for *_, name in keys if (it := program.group(name)) is not None}
-    return {"uses": uses, "unnamed": unnamed, "keys": keys, "key_groups": groups}
+    # a map's areas are its symbolic map, shipped with it
+    named = {area for kind, _, _, areas in uses if kind != "bms-map" for area in areas}
+    whole = {name: it for name in sorted(named) if (it := program.group(name)) is not None}
+    return {"uses": uses, "unnamed": unnamed, "keys": keys, "key_groups": groups, "area_groups": whole}
 
 
 def _named(found: set[tuple[str, str]]) -> list[dict]:
@@ -348,7 +352,7 @@ def plan_adapters(
 ) -> list[dict]:
     """The adapters of the programs' `scans`. An area that is a record of the plan carries its class.
     `name_class(id, resource, suffix)` gives the adapter's Java name. `units`: (program, group name) -> the class of a
-    program's group that wraps one record, or of a key group."""
+    program's group that wraps one record, or of a key or area group."""
     classes: dict[tuple[str, str], str] = {}
     for r in records:
         for program in r["programs"]:

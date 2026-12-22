@@ -69,6 +69,24 @@ MQLONG = frozenset(
 # CALLS above; under CICS they stay a translation hole (RRS is not the CICS syncpoint manager)
 RRS_CALLS: dict[str, tuple[str, ...]] = {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
 
+# MQCB / MQCTL (#11607, register W6): the two models answer only the calls that must fail, an Operation that is not one
+# of the verb's own (MQRC_OPERATION_ERROR 2488); a valid Operation stops the run by name. They stay UNMODELLED (the
+# translator does not emit them yet). The values are the MQOP_* constants of IBM's cmqc (ibm-messaging/mq-golang).
+MODEL_ONLY: dict[str, tuple[str, ...]] = {
+    "MQCB": ("Hconn", "Operation", "CallbackDesc", "Hobj", "MsgDesc", "GetMsgOpts", "CompCode", "Reason"),
+    "MQCTL": ("Hconn", "Operation", "ControlOpts", "CompCode", "Reason"),
+}
+# The models' own reason codes: REASONS (what CMQV declares) takes them when the translator takes the verbs
+MODEL_ONLY_REASONS = {2488: "MQRC_OPERATION_ERROR"}
+MQCB_OPERATIONS = {"MQOP_REGISTER": 256, "MQOP_DEREGISTER": 512, "MQOP_SUSPEND": 65536, "MQOP_RESUME": 131072}
+MQCTL_OPERATIONS = {
+    "MQOP_START": 1,
+    "MQOP_START_WAIT": 2,
+    "MQOP_STOP": 4,
+    "MQOP_SUSPEND": 65536,
+    "MQOP_RESUME": 131072,
+}
+
 # the MQI calls not modelled, each refused by name (a translation hole; the oracle has no symbol for them).
 UNMODELLED: dict[str, str] = {
     "MQBEGIN": "a unit of work of MQ's own (W5: no IBM z/OS statement)",

@@ -24,6 +24,12 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
+_CPP_TYPE_ARG = (
+    r"[ \t\n]*+(?:(?:const|unsigned|signed|typename|struct|class)[ \t]++){0,2}+[\w:]{1,80}+"
+    r"(?:[ \t]*+[*&]{1,2}+)?(?:\[\])?(?:\([^<>()\n]{0,80}+\))?"
+)
+
 # #5462: a class-template qualifier segment (`Foo<A, B>::`) in an out-of-line member
 # definition; the template argument list nests two levels and is bounded by the `::`.
 _TPL_QUAL = r"(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?"
@@ -702,7 +708,14 @@ DEFINITION: dict[str, Any] = {
         # attribute that precedes a declaration or statement is not followed by `;`.
         "decorators": re.compile(r"\[\[\s*[" + ID_START + r":][^\]]*\]\](?![ \t]*;)"),
         # 20. generics (Generics / Type Parameters)
-        "generics": re.compile(r"\btemplate\s*<[^>]*>|\b(?:concept|requires)\b"),
+        # #11123: the contract names an instantiation too (`std::vector<int>`, `make_unique<Foo>(`): a name glued to a flat
+        # list of type-like arguments (the innermost list of a nested one). Not a named cast's `<T>` (explicit_casts'),
+        # an `#include<..>` or a spaced comparison `a < b`.
+        "generics": re.compile(
+            r"\btemplate\s*<[^>]*>|\b(?:concept|requires)\b"
+            r"|\b(?!(?:static_cast|dynamic_cast|reinterpret_cast|const_cast|bit_cast|include)\b)[A-Za-z_]\w*+<"
+            rf"{_CPP_TYPE_ARG}(?:,{_CPP_TYPE_ARG}){{0,8}}[ \t]*>"
+        ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Range pipelines acting as functional mappers.
         "comprehensions": re.compile(

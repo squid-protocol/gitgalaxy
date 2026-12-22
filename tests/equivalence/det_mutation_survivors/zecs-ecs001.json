@@ -1060,6 +1060,19 @@
    ]
   },
   {
+   "id": "74e90fcd14",
+   "op": "DEL",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_BODY_DATA, 0, 3000, false), f6_BODY_DATA, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_BODY_DATA, 0, 3000, false), f6_BODY_DATA, CS); */",
+   "verdict": "equivalent",
+   "reason": "BODY-DATA storage and its field hold the same bytes (the image equals the initial value, and the field is re-read from storage after every write to it), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "c0b29d6a3c",
    "op": "DEL",
    "line": 231,
@@ -1086,6 +1099,71 @@
    ]
   },
   {
+   "id": "ff575a8569",
+   "op": "CON",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_BODY_DATA, 0, 3000, false), f6_BODY_DATA, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_BODY_DATA, 0, 3001, false), f6_BODY_DATA, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 3000-byte BODY-DATA; pack_ returns the 3000-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "270e588416",
+   "op": "CON",
+   "line": 242,
+   "before": "Cobol.putText(Field.alphanumeric(s_SESSION_TOKEN, 0, 8, false), f2_SESSION_TOKEN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SESSION_TOKEN, 0, 9, false), f2_SESSION_TOKEN, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 8-byte SESSION-TOKEN; pack_ returns the 8-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "2c4816da35",
+   "op": "DEL",
+   "line": 242,
+   "before": "Cobol.putText(Field.alphanumeric(s_SESSION_TOKEN, 0, 8, false), f2_SESSION_TOKEN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SESSION_TOKEN, 0, 8, false), f2_SESSION_TOKEN, CS); */",
+   "verdict": "equivalent",
+   "reason": "SESSION-TOKEN storage and its field hold the same bytes (the image equals the initial value, and the field is re-read from storage after every write to it), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "c227d71ce9",
+   "op": "CON",
+   "line": 253,
+   "before": "Cobol.putText(Field.alphanumeric(s_MEDIA_TYPE, 0, 56, false), f17_MEDIA_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_MEDIA_TYPE, 0, 57, false), f17_MEDIA_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 56-byte MEDIA-TYPE; pack_ returns the 56-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "c92a303c9d",
+   "op": "DEL",
+   "line": 253,
+   "before": "Cobol.putText(Field.alphanumeric(s_MEDIA_TYPE, 0, 56, false), f17_MEDIA_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_MEDIA_TYPE, 0, 56, false), f17_MEDIA_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "MEDIA-TYPE storage and its field hold the same bytes (the image equals the initial value, and the field is re-read from storage after every write to it), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "390fb58a6b",
    "op": "DEL",
    "line": 258,
@@ -1093,6 +1171,19 @@
    "after": "/* System.arraycopy(IMAGE_s_SESSION_TOKEN, 0, s_SESSION_TOKEN.bytes, 0, IMAGE_s_SESSION_TOKEN.length); */",
    "verdict": "equivalent",
    "reason": "Initial working-storage base64 image constants for unused structures or overwritten initial states."
+  },
+  {
+   "id": "8e303bc643",
+   "op": "DEL",
+   "line": 259,
+   "before": "f17_MEDIA_TYPE = Cobol.text(Field.alphanumeric(s_MEDIA_TYPE, 0, 56, false), CS);",
+   "after": "/* f17_MEDIA_TYPE = Cobol.text(Field.alphanumeric(s_MEDIA_TYPE, 0, 56, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "MEDIA-TYPE is read only by the pack before the one WEB CONVERSE with FROM; what that converse returns into it is never read again in the task.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "c5d9db516c",
@@ -1655,6 +1746,32 @@
    ]
   },
   {
+   "id": "4ab22bee37",
+   "op": "LIT",
+   "line": 344,
+   "before": "f2_SESSION_TOKEN = \"        \";",
+   "after": "f2_SESSION_TOKEN = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "A converse uses SESSION-TOKEN only after a WEB OPEN that returned NORMAL, which overwrites all 8 bytes; a failed open ends the task through Z1000.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "86ed62b554",
+   "op": "LIT",
+   "line": 347,
+   "before": "f6_BODY_DATA = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f6_BODY_DATA = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "The first STRING writes BODY-DATA from position 1, replacing the initial first character; with no line to STRING the length is 0 and the converse raises LENGERR without sending a body.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "e4c5151761",
    "op": "CON",
    "line": 428,
@@ -2058,6 +2175,19 @@
    ]
   },
   {
+   "id": "15e29c28c4",
+   "op": "DEL",
+   "line": 576,
+   "before": "pack_f2_SESSION_TOKEN();",
+   "after": "/* pack_f2_SESSION_TOKEN(); */",
+   "verdict": "equivalent",
+   "reason": "SESSION-TOKEN storage and its field hold the same bytes (the image equals the initial value, and the field is re-read from storage after every write to it), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "be93c983dd",
    "op": "CON",
    "line": 581,
@@ -2350,6 +2480,19 @@
    "reason": "A4000 WEB CONVERSE error path is unreachable because WEB CONVERSE succeeds normally in test scenarios."
   },
   {
+   "id": "6ee200b0ce",
+   "op": "CON",
+   "line": 637,
+   "before": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(pack_f6_BODY_DATA(), CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(held7, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, Cobol.text(pack_f6_BODY_DATA(), CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(held7, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "The changed argument is the query length of a WEB CONVERSE with no QUERYSTRING (null); the runtime reads it only when a query is given.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "28e2f1b242",
    "op": "CON",
    "line": 641,
@@ -2357,6 +2500,19 @@
    "after": "Cobol.move(f29_CICS_MSG2, f22_TERM_LINES.at(1, 81), CS);",
    "verdict": "unreachable",
    "reason": "A4000 WEB CONVERSE error path is unreachable because WEB CONVERSE succeeds normally in test scenarios."
+  },
+  {
+   "id": "ed46bd035c",
+   "op": "DEL",
+   "line": 643,
+   "before": "DetCics.putText(held7, web5.mediaType(), CS);",
+   "after": "/* DetCics.putText(held7, web5.mediaType(), CS); */",
+   "verdict": "equivalent",
+   "reason": "MEDIA-TYPE is read only by the pack before the one WEB CONVERSE with FROM; what that converse returns into it is never read again in the task.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "009c658c3e",
@@ -2377,6 +2533,19 @@
    "reason": "A4000 WEB CONVERSE error path is unreachable because WEB CONVERSE succeeds normally in test scenarios."
   },
   {
+   "id": "2a413bc55a",
+   "op": "DEL",
+   "line": 646,
+   "before": "unpack_f17_MEDIA_TYPE();",
+   "after": "/* unpack_f17_MEDIA_TYPE(); */",
+   "verdict": "equivalent",
+   "reason": "MEDIA-TYPE is read only by the pack before the one WEB CONVERSE with FROM; what that converse returns into it is never read again in the task.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "7020ce325a",
    "op": "CON",
    "line": 651,
@@ -2384,6 +2553,84 @@
    "after": "return 10;",
    "verdict": "equivalent",
    "reason": "Paragraph 8 (A4000-EXIT) is the thru paragraph for perform(7, 8); perform returns immediately when i == thru."
+  },
+  {
+   "id": "e04fdf52e2",
+   "op": "CON",
+   "line": 652,
+   "before": "CicsTask.WebResponse web8 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web8 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 1, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "The changed argument is FROMLENGTH of a WEB CONVERSE with no FROM (null); the runtime reads it only when FROM is given.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "e374c7a0c8",
+   "op": "CON",
+   "line": 652,
+   "before": "CicsTask.WebResponse web8 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web8 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "The changed argument is the query length of a WEB CONVERSE with no QUERYSTRING (null); the runtime reads it only when a query is given.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "72e8406753",
+   "op": "LIT",
+   "line": 654,
+   "before": "if (web8.body().length > held9.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held9, web8.body());",
+   "after": "if (web8.body().length > held9.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held9, web8.body());",
+   "verdict": "unreachable",
+   "reason": "The guard needs a body longer than the 3000-byte ECS-DATA, but WEB CONVERSE is given MAXLENGTH 3000 and truncates to it, so the message is never built.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "6b7b7a6e01",
+   "op": "DEL",
+   "line": 655,
+   "before": "Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web8.toLength()), false, CS);",
+   "after": "/* Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web8.toLength()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "ECS-DATA-LEN is stored after the WEB CONVERSE and no statement reads it afterwards (A5000 scans ECS-DATA up to its full length).",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "c0c8b7dcca",
+   "op": "CON",
+   "line": 656,
+   "before": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web8.status()), 4, false, false, CS);",
+   "after": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web8.status()), 5, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "HTTP-STATUS-CODE is converted with 5 digits instead of 4; an HTTP status has 3 digits, so the value stored is the same.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "4279cffa7f",
+   "op": "LIT",
+   "line": 657,
+   "before": "if (web8.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web8.statusText().getBytes(CS));",
+   "after": "if (web8.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"XEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web8.statusText().getBytes(CS));",
+   "verdict": "unreachable",
+   "reason": "The guard needs a status text longer than the 100-byte HTTP-STATUS-TEXT, but STATUSLEN is 100 and the runtime truncates to it, so the message is never built.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "7b64c8a3d9",
@@ -2507,6 +2754,19 @@
    "tried": [
     "attack-close-notopen-get",
     "attack-close-notopen-put"
+   ]
+  },
+  {
+   "id": "43fb974fa8",
+   "op": "CON",
+   "line": 707,
+   "before": "if (urimap10[0] == 0) {",
+   "after": "if (urimap10[1] == 0) {",
+   "verdict": "equivalent",
+   "reason": "The test reads RESP2 instead of RESP: both are 0 on a NORMAL inquire, and after a failed inquire PATH-NAME is not used because the task ends through Z1000.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -2746,6 +3006,58 @@
    "tried": [
     "atk-a",
     "atk-b"
+   ]
+  },
+  {
+   "id": "86bead9a4f",
+   "op": "CON",
+   "line": 836,
+   "before": "if (planned17[0] == 0) task.sendText(text16.substring(0, Math.min(text16.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
+   "after": "if (planned17[0] == 0) task.sendText(text16.substring(0, Math.min(text16.length(), BigDecimal.valueOf(1921).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
+   "verdict": "equivalent",
+   "reason": "The SEND TEXT length cap goes from 1920 to 1921 inside Math.min over TERM-DATA, which is 1920 characters, so the text sent is the same.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "5d1c32175e",
+   "op": "DEL",
+   "line": 837,
+   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned17[0]), false, CS);",
+   "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned17[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "Z1000 stores EIBRESP and EIBRESP2 after its SEND and then returns to CICS; nothing reads them again.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "6597a7dccf",
+   "op": "CON",
+   "line": 837,
+   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned17[0]), false, CS);",
+   "after": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned17[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "Z1000 stores EIBRESP and EIBRESP2 after its SEND and then returns to CICS; nothing reads them again.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "0a6d773d05",
+   "op": "DEL",
+   "line": 838,
+   "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned17[1]), false, CS);",
+   "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned17[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "Z1000 stores EIBRESP and EIBRESP2 after its SEND and then returns to CICS; nothing reads them again.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   }
  ]

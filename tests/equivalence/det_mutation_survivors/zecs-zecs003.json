@@ -1665,6 +1665,19 @@
    "reason": "Field scale for f158_GG_RETURN_CODE; GG_RETURN_CODE is only accessed by standalone batch runProgram()."
   },
   {
+   "id": "76055c1c51",
+   "op": "DEL",
+   "line": 358,
+   "before": "Cobol.putText(Field.alphanumeric(s_DC_TOKEN, 0, 16, false), f90_DC_TOKEN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_DC_TOKEN, 0, 16, false), f90_DC_TOKEN, CS); */",
+   "verdict": "equivalent",
+   "reason": "DC-TOKEN storage and its field always hold the same bytes (the image equals the initial value, and the field is only reassigned by unpack_ from that storage), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "76c5b4a6ca",
    "op": "CON",
    "line": 358,
@@ -1681,6 +1694,19 @@
     "atk-f",
     "atk-g",
     "atk-h"
+   ]
+  },
+  {
+   "id": "c1f9017ce8",
+   "op": "CON",
+   "line": 358,
+   "before": "Cobol.putText(Field.alphanumeric(s_DC_TOKEN, 0, 16, false), f90_DC_TOKEN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_DC_TOKEN, 0, 17, false), f90_DC_TOKEN, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 16-byte item; pack_ returns the 16-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -2041,6 +2067,32 @@
    "reason": "unpack_f77_NUMBER_OF_SPACES read as 9 digits: the value read, at most 512, is the same. 7200-WEB-CONVERSE is PERFORMed once, from 2000-REPLICATE (once per task); WEB-PATH starts as 512 spaces and is written only by STRING URI-PATH DOT ADR SLASH DELIMITED BY '*', so its byte counts are at most 512",
    "tried": [
     "replicate-again"
+   ]
+  },
+  {
+   "id": "b03db3d81a",
+   "op": "CON",
+   "line": 380,
+   "before": "Cobol.putText(Field.alphanumeric(s_URL_HOST_NAME, 0, 80, false), f97_URL_HOST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_URL_HOST_NAME, 0, 81, false), f97_URL_HOST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 80-byte item; pack_ returns the 80-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "e08cf4c409",
+   "op": "DEL",
+   "line": 380,
+   "before": "Cobol.putText(Field.alphanumeric(s_URL_HOST_NAME, 0, 80, false), f97_URL_HOST_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_URL_HOST_NAME, 0, 80, false), f97_URL_HOST_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "URL-HOST-NAME storage and its field always hold the same bytes (the image equals the initial value, and the field is only reassigned by unpack_ from that storage), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -2462,6 +2514,32 @@
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
   },
   {
+   "id": "30cf451f1b",
+   "op": "DEL",
+   "line": 413,
+   "before": "Cobol.putText(Field.alphanumeric(s_CLEAR_ALL, 0, 7, false), f13_CLEAR_ALL, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CLEAR_ALL, 0, 7, false), f13_CLEAR_ALL, CS); */",
+   "verdict": "equivalent",
+   "reason": "CLEAR-ALL storage and its field always hold the same bytes (the image equals the initial value, and the field is only reassigned by unpack_ from that storage), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "752701b747",
+   "op": "CON",
+   "line": 413,
+   "before": "Cobol.putText(Field.alphanumeric(s_CLEAR_ALL, 0, 7, false), f13_CLEAR_ALL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CLEAR_ALL, 0, 8, false), f13_CLEAR_ALL, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 7-byte item; pack_ returns the 7-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "89f58c6148",
    "op": "CON",
    "line": 413,
@@ -2552,6 +2630,45 @@
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
   },
   {
+   "id": "08823e577f",
+   "op": "CON",
+   "line": 419,
+   "before": "f13_CLEAR_ALL = Cobol.text(Field.alphanumeric(s_CLEAR_ALL, 0, 7, false), CS);",
+   "after": "f13_CLEAR_ALL = Cobol.text(Field.alphanumeric(s_CLEAR_ALL, 0, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of CLEAR-ALL is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "7c9a15c9a2",
+   "op": "CON",
+   "line": 419,
+   "before": "f13_CLEAR_ALL = Cobol.text(Field.alphanumeric(s_CLEAR_ALL, 0, 7, false), CS);",
+   "after": "f13_CLEAR_ALL = Cobol.text(Field.alphanumeric(s_CLEAR_ALL, 1, 7, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of CLEAR-ALL is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "accf6f6f9d",
+   "op": "DEL",
+   "line": 419,
+   "before": "f13_CLEAR_ALL = Cobol.text(Field.alphanumeric(s_CLEAR_ALL, 0, 7, false), CS);",
+   "after": "/* f13_CLEAR_ALL = Cobol.text(Field.alphanumeric(s_CLEAR_ALL, 0, 7, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_ of CLEAR-ALL is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "239fd2e0f8",
    "op": "AOR",
    "line": 423,
@@ -2575,6 +2692,162 @@
    "tried": [
     "dto-raw-long-type",
     "dto-raw-long-uri"
+   ]
+  },
+  {
+   "id": "080c93950b",
+   "op": "DEL",
+   "line": 435,
+   "before": "Cobol.putText(Field.alphanumeric(s_CRLF, 0, 2, false), f14_CRLF, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CRLF, 0, 2, false), f14_CRLF, CS); */",
+   "verdict": "equivalent",
+   "reason": "CRLF storage and its field always hold the same bytes (the image equals the initial value, and the field is only reassigned by unpack_ from that storage), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "4fa382dc47",
+   "op": "CON",
+   "line": 435,
+   "before": "Cobol.putText(Field.alphanumeric(s_CRLF, 0, 2, false), f14_CRLF, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CRLF, 0, 3, false), f14_CRLF, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 2-byte item; pack_ returns the 2-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "116923a410",
+   "op": "CON",
+   "line": 441,
+   "before": "f14_CRLF = Cobol.text(Field.alphanumeric(s_CRLF, 0, 2, false), CS);",
+   "after": "f14_CRLF = Cobol.text(Field.alphanumeric(s_CRLF, 1, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of CRLF is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "94aa4460e0",
+   "op": "DEL",
+   "line": 441,
+   "before": "f14_CRLF = Cobol.text(Field.alphanumeric(s_CRLF, 0, 2, false), CS);",
+   "after": "/* f14_CRLF = Cobol.text(Field.alphanumeric(s_CRLF, 0, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_ of CRLF is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "ca942690e4",
+   "op": "CON",
+   "line": 441,
+   "before": "f14_CRLF = Cobol.text(Field.alphanumeric(s_CRLF, 0, 2, false), CS);",
+   "after": "f14_CRLF = Cobol.text(Field.alphanumeric(s_CRLF, 0, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of CRLF is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "b92e0f997a",
+   "op": "CON",
+   "line": 446,
+   "before": "Cobol.putText(Field.alphanumeric(s_TEXT_PLAIN, 0, 56, false), f105_TEXT_PLAIN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TEXT_PLAIN, 0, 57, false), f105_TEXT_PLAIN, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 56-byte item; pack_ returns the 56-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "f996bc254e",
+   "op": "DEL",
+   "line": 446,
+   "before": "Cobol.putText(Field.alphanumeric(s_TEXT_PLAIN, 0, 56, false), f105_TEXT_PLAIN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TEXT_PLAIN, 0, 56, false), f105_TEXT_PLAIN, CS); */",
+   "verdict": "equivalent",
+   "reason": "TEXT-PLAIN storage and its field always hold the same bytes (the image equals the initial value, and the field is only reassigned by unpack_ from that storage), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "1a07311b87",
+   "op": "DEL",
+   "line": 452,
+   "before": "f105_TEXT_PLAIN = Cobol.text(Field.alphanumeric(s_TEXT_PLAIN, 0, 56, false), CS);",
+   "after": "/* f105_TEXT_PLAIN = Cobol.text(Field.alphanumeric(s_TEXT_PLAIN, 0, 56, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_ of TEXT-PLAIN is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "74f685f945",
+   "op": "CON",
+   "line": 452,
+   "before": "f105_TEXT_PLAIN = Cobol.text(Field.alphanumeric(s_TEXT_PLAIN, 0, 56, false), CS);",
+   "after": "f105_TEXT_PLAIN = Cobol.text(Field.alphanumeric(s_TEXT_PLAIN, 0, 57, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of TEXT-PLAIN is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "d45a2a0507",
+   "op": "CON",
+   "line": 452,
+   "before": "f105_TEXT_PLAIN = Cobol.text(Field.alphanumeric(s_TEXT_PLAIN, 0, 56, false), CS);",
+   "after": "f105_TEXT_PLAIN = Cobol.text(Field.alphanumeric(s_TEXT_PLAIN, 1, 56, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of TEXT-PLAIN is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "813c6712ae",
+   "op": "DEL",
+   "line": 457,
+   "before": "Cobol.putText(Field.alphanumeric(s_HTTP_OK, 0, 2, false), f74_HTTP_OK, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_HTTP_OK, 0, 2, false), f74_HTTP_OK, CS); */",
+   "verdict": "equivalent",
+   "reason": "HTTP-OK storage and its field always hold the same bytes (the image equals the initial value, and the field is only reassigned by unpack_ from that storage), so dropping pack_'s copy changes nothing.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "9035b54649",
+   "op": "CON",
+   "line": 457,
+   "before": "Cobol.putText(Field.alphanumeric(s_HTTP_OK, 0, 2, false), f74_HTTP_OK, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HTTP_OK, 0, 3, false), f74_HTTP_OK, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra position is past the 2-byte item; pack_ returns the 2-byte view, so nothing reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -2603,6 +2876,45 @@
    "after": "Cobol.move(d.getCaType() == null ? \"\" : d.getCaType(), Field.alphanumeric(s, base + 0, 4, false), CS);",
    "verdict": "unreachable",
    "reason": "in_Zecs003Dfhcommarea DTO field check; ZECS003 equivalence scenarios pass commarea: null or byte[]."
+  },
+  {
+   "id": "759ba093a9",
+   "op": "CON",
+   "line": 463,
+   "before": "f74_HTTP_OK = Cobol.text(Field.alphanumeric(s_HTTP_OK, 0, 2, false), CS);",
+   "after": "f74_HTTP_OK = Cobol.text(Field.alphanumeric(s_HTTP_OK, 1, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of HTTP-OK is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "899847fc81",
+   "op": "DEL",
+   "line": 463,
+   "before": "f74_HTTP_OK = Cobol.text(Field.alphanumeric(s_HTTP_OK, 0, 2, false), CS);",
+   "after": "/* f74_HTTP_OK = Cobol.text(Field.alphanumeric(s_HTTP_OK, 0, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_ of HTTP-OK is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "d05855abd6",
+   "op": "CON",
+   "line": 463,
+   "before": "f74_HTTP_OK = Cobol.text(Field.alphanumeric(s_HTTP_OK, 0, 2, false), CS);",
+   "after": "f74_HTTP_OK = Cobol.text(Field.alphanumeric(s_HTTP_OK, 0, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of HTTP-OK is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "c220b728a9",
@@ -3337,6 +3649,19 @@
    "reason": "EIB task header fields populated on startup but never read or referenced in ZECS003 program logic."
   },
   {
+   "id": "50d837d189",
+   "op": "LIT",
+   "line": 642,
+   "before": "f90_DC_TOKEN = \"                \";",
+   "after": "f90_DC_TOKEN = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "DC-TOKEN is used by DOCUMENT RETRIEVE only after a DOCUMENT CREATE that returned NORMAL, which overwrites all 16 bytes, so the initial value is never used.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "e9d55f5802",
    "op": "CON",
    "line": 643,
@@ -3344,6 +3669,19 @@
    "after": "perform(0, 23);",
    "verdict": "equivalent",
    "reason": "perform(0, 23) vs perform(0, 22); 9000-RETURN terminates execution via Goback() before paragraph 22 or 23."
+  },
+  {
+   "id": "3b2b4c234a",
+   "op": "LIT",
+   "line": 647,
+   "before": "f97_URL_HOST_NAME = \"                                                                                \";",
+   "after": "f97_URL_HOST_NAME = \"X                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "The initial URL-HOST-NAME reaches WEB OPEN only through a WEB PARSE that did not succeed, and then EIBRESP is not NORMAL, so 7100-WEB-OPEN is not performed; a successful parse overwrites all 80 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "47521fc0dc",
@@ -4048,6 +4386,19 @@
    "reason": "Dead store write to f156_EIBRESP2; EIBRESP2 is never read anywhere in ZECS003."
   },
   {
+   "id": "ed8befd306",
+   "op": "DEL",
+   "line": 956,
+   "before": "pack_f90_DC_TOKEN();",
+   "after": "/* pack_f90_DC_TOKEN(); */",
+   "verdict": "equivalent",
+   "reason": "The pack before DOCUMENT CREATE is redundant: storage already equals DC-TOKEN, and a successful create packs it again as the put target.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "c82013e59e",
    "op": "DEL",
    "line": 957,
@@ -4148,6 +4499,19 @@
    "after": "f96_URL_PORT = Cobol.binary(BigDecimal.valueOf(web15.port()), 9, true, false, CS);",
    "verdict": "equivalent",
    "reason": "DOCUMENT and WEB PARSE handling in 7000-GET-URL; buffer sizes and length calculations yield identical control flow and connection parameters."
+  },
+  {
+   "id": "2d2a4c9a23",
+   "op": "DEL",
+   "line": 980,
+   "before": "pack_f97_URL_HOST_NAME();",
+   "after": "/* pack_f97_URL_HOST_NAME(); */",
+   "verdict": "equivalent",
+   "reason": "The pack before WEB PARSE is redundant: storage already equals URL-HOST-NAME, and a successful parse packs it again as the put target.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "a02457a136",
@@ -4579,6 +4943,19 @@
    "reason": "7200-EXIT return statement; perform(15, 16) exits immediately when i == thru."
   },
   {
+   "id": "7156d71bc5",
+   "op": "CON",
+   "line": 1070,
+   "before": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(pack_f13_CLEAR_ALL(), CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 0, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
+   "after": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(pack_f13_CLEAR_ALL(), CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 1, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "The changed argument is FROMLENGTH of a WEB CONVERSE with no FROM (null); the runtime reads it only when FROM is given.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "035ef09ce7",
    "op": "CON",
    "line": 1075,
@@ -4685,6 +5062,19 @@
    "after": "return 23;",
    "verdict": "unreachable",
    "reason": "return statement after throw new Goback() in 9000-RETURN is unreachable dead code."
+  },
+  {
+   "id": "2a408c7344",
+   "op": "CON",
+   "line": 1112,
+   "before": "int[] web25 = task.webSend(Cobol.text(pack_f14_CRLF(), CS), BigDecimal.valueOf(f5_TWO).intValue(), Cobol.text(pack_f105_TEXT_PLAIN(), CS), BigDecimal.valueOf(f76_SEND_ACTION).intValue(), BigDecimal.valueOf(f75_HTTP_STATUS_200).intValue(), Cobol.text(pack_f74_HTTP_OK(), CS), -1, 1);",
+   "after": "int[] web25 = task.webSend(Cobol.text(pack_f14_CRLF(), CS), BigDecimal.valueOf(f5_TWO).intValue(), Cobol.text(pack_f105_TEXT_PLAIN(), CS), BigDecimal.valueOf(f76_SEND_ACTION).intValue(), BigDecimal.valueOf(f75_HTTP_STATUS_200).intValue(), Cobol.text(pack_f74_HTTP_OK(), CS), -1, 2);",
+   "verdict": "equivalent",
+   "reason": "The last WEB SEND argument goes from SRVCONVERT (1) to NOSRVCONVERT (2); the media type is text/plain, which the server converts without raising a condition, so the response is the same.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "accfb7cbdf",

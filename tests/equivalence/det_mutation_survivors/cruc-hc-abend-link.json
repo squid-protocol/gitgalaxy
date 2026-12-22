@@ -256,6 +256,19 @@
    ]
   },
   {
+   "id": "0a054758e8",
+   "op": "CON",
+   "line": 120,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_TRAIL, 0, 40, false), f1_WS_TRAIL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_TRAIL, 0, 41, false), f1_WS_TRAIL, CS);",
+   "verdict": "equivalent",
+   "reason": "The 41st byte is past the 40-byte item: pack_ returns the 40-byte view and every user of WS-TRAIL reads only that.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "1da4da225c",
    "op": "CON",
    "line": 120,

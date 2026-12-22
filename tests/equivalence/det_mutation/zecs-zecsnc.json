@@ -2011,7 +2011,7 @@
    "corpus": "09feecf8028c77a136bbff56380f9babddf0b2e28fbb6a7ad7ba456273989ff6",
    "harness": "9f2c34a68f2d5ce0dd800c0bbce703b3295b8b5da84a9b64192b92eebdb2adfd",
    "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
-   "survivors": "7dab535ef076d3bd4a3eac16c87cb1212848039edc325bc5bbea7327766b6da0"
+   "survivors": "376a97e182dc14abf016a42f33366bed7b7cc39f7ca6979abf34105f952630dc"
   },
   "components": {
    "generator": {

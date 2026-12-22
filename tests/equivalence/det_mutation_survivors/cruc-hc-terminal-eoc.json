@@ -306,6 +306,18 @@
    ]
   },
   {
+   "id": "1cbe3adfd5",
+   "op": "LIT",
+   "line": 162,
+   "before": "f1_WS_TRAIL = \"                                        \";",
+   "after": "f1_WS_TRAIL = \"X                                       \";",
+   "verdict": "equivalent",
+   "reason": "Only the first character of the initial blank trail changes, and every path to SEND TEXT first STRINGs a tag ('r', 'n', 'i' or 'e') into position 1.",
+   "tried": [
+    "probe-0"
+   ]
+  },
+  {
    "id": "77aaff913f",
    "op": "ROR",
    "line": 162,

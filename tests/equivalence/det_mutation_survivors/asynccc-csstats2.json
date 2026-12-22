@@ -219,6 +219,32 @@
    ]
   },
   {
+   "id": "b4bccba3e2",
+   "op": "CON",
+   "line": 122,
+   "before": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), f4_CUSTOMER_IMPORTANCE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 9, false), f4_CUSTOMER_IMPORTANCE, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack_ line states a length one past the 8-byte item: the text is space padded into the extra byte, and every reader (the returned 8-byte view, rewritten or cut to 8 by the command's FLENGTH) takes only the item's 8 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "bf0bfea6c7",
+   "op": "CON",
+   "line": 123,
+   "before": "return Field.alphanumeric(s_RETURN_DATA, 0, 8, false);",
+   "after": "return Field.alphanumeric(s_RETURN_DATA, 0, 9, false);",
+   "verdict": "equivalent",
+   "reason": "pack_ returns one byte past the 8-byte item, but its only consumer is DetCics.containerData with flen = 8, which takes exactly 8 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "378d2557df",
    "op": "LIT",
    "line": 126,
@@ -240,6 +266,45 @@
    "reason": "f10_GETSPND (GETSPND) is only declared and initialized in initialState(), never read anywhere in Csstats2Service",
    "tried": [
     "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "3d4c11ecfb",
+   "op": "CON",
+   "line": 128,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "54dde622a4",
+   "op": "CON",
+   "line": 128,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "77afecfd15",
+   "op": "DEL",
+   "line": 128,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "/* f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -366,6 +431,19 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "79cd356e66",
+   "op": "LIT",
+   "line": 172,
+   "before": "f4_CUSTOMER_IMPORTANCE = \"        \";",
+   "after": "f4_CUSTOMER_IMPORTANCE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "The constructor-state blank is replaced in its first character only, and every path assigns the whole field (both IF branches) before the single pack_ that reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {

@@ -99,6 +99,31 @@
    ]
   },
   {
+   "id": "01fb91efa5",
+   "op": "DEL",
+   "line": 130,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 8, false), f18_WS_DONE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 8, false), f18_WS_DONE, CS); */",
+   "verdict": "equivalent",
+   "reason": "Storage for WS-DONE is initialised from the program image with 'DONE OK ', the same value the field holds, and nothing else writes it, so SEND TEXT reads the same bytes without the sync.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "243524aace",
+   "op": "CON",
+   "line": 136,
+   "before": "f18_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f18_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f18_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "093cb30272",
    "op": "CON",
    "line": 144,

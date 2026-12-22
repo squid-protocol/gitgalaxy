@@ -737,6 +737,32 @@
    "reason": "store() method body; ZECSNC contains no file control commands and store() is never invoked."
   },
   {
+   "id": "01fa29e349",
+   "op": "CON",
+   "line": 169,
+   "before": "Cobol.putText(Field.alphanumeric(s_WTO_RC, 0, 2, false), f50_WTO_RC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WTO_RC, 0, 3, false), f50_WTO_RC, CS);",
+   "verdict": "equivalent",
+   "reason": "The third byte is past the 2-byte item and pack_ returns only the 2-byte view.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "b620fcf04a",
+   "op": "DEL",
+   "line": 169,
+   "before": "Cobol.putText(Field.alphanumeric(s_WTO_RC, 0, 2, false), f50_WTO_RC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WTO_RC, 0, 2, false), f50_WTO_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "Storage for WTO-RC is initialised from the program image with x'0111', the value the field is given, so dropping the sync leaves the same two bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "464c22824c",
    "op": "LIT",
    "line": 170,
@@ -825,6 +851,45 @@
    "after": "java.util.Map.entry(\"XY-0900\", 9),",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS table entry on line 174; table is only queried for dynamic condition handling which is unused in ZECSNC."
+  },
+  {
+   "id": "1f4daa9a18",
+   "op": "DEL",
+   "line": 175,
+   "before": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 2, false), CS);",
+   "after": "/* f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "3d856079e2",
+   "op": "CON",
+   "line": 175,
+   "before": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 2, false), CS);",
+   "after": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 1, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "560f16d8b5",
+   "op": "CON",
+   "line": 175,
+   "before": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 2, false), CS);",
+   "after": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "6cefd79964",

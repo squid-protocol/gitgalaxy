@@ -192,6 +192,19 @@
    ]
   },
   {
+   "id": "04529c663d",
+   "op": "CON",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 8, false), f25_WS_DONE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 9, false), f25_WS_DONE, CS);",
+   "verdict": "equivalent",
+   "reason": "The ninth byte is past the 8-byte item: pack_ returns the 8-byte view that SEND TEXT takes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "2f6f1b3268",
    "op": "CON",
    "line": 142,
@@ -213,6 +226,19 @@
    "reason": "store() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "0900452d50",
+   "op": "CON",
+   "line": 148,
+   "before": "f25_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f25_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -264,6 +290,45 @@
    ]
   },
   {
+   "id": "027263bef1",
+   "op": "CON",
+   "line": 181,
+   "before": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 20, false), CS);",
+   "after": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "09b5b7cecc",
+   "op": "CON",
+   "line": 181,
+   "before": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 20, false), CS);",
+   "after": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "36bdd19470",
+   "op": "DEL",
+   "line": 181,
+   "before": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 20, false), CS);",
+   "after": "/* f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "8176ee90de",
    "op": "DEL",
    "line": 183,
@@ -273,6 +338,19 @@
    "reason": "every read of s_WS_R_D's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "0974eb90e3",
+   "op": "DEL",
+   "line": 192,
+   "before": "f23_WS_QSHORT = Cobol.text(Field.alphanumeric(s_WS_QSHORT, 0, 12, false), CS);",
+   "after": "/* f23_WS_QSHORT = Cobol.text(Field.alphanumeric(s_WS_QSHORT, 0, 12, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -1783,6 +1861,19 @@
    ]
   },
   {
+   "id": "13d184ddfc",
+   "op": "LIT",
+   "line": 573,
+   "before": "CicsTask.TsResult ts7 = task.writeqTs(\"HCQ\".strip(), DetCics.toRegion(DetCics.padded(pack_f22_WS_QAREA(), 20, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts7 = task.writeqTs(\"HCQ\".strip(), DetCics.toRegion(DetCics.padded(pack_f22_WS_QAREA(), 20, \"XRITEQ TS\", CS), CS, REGION));",
+   "verdict": "equivalent",
+   "reason": "The mutated literal is the command name DetCics.padded puts in the error for an over-long FROM, which a FROM of exactly its item's length never raises.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "44b12f0173",
    "op": "ROR",
    "line": 573,
@@ -1832,6 +1923,19 @@
     "receive-too-long",
     "send-text-invreq",
     "show-map-invreq"
+   ]
+  },
+  {
+   "id": "124bab0ea0",
+   "op": "LIT",
+   "line": 581,
+   "before": "CicsTask.TsResult ts8 = task.writeqTs(\"HCQ\".strip(), DetCics.toRegion(DetCics.padded(pack_f23_WS_QSHORT(), 12, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts8 = task.writeqTs(\"HCQ\".strip(), DetCics.toRegion(DetCics.padded(pack_f23_WS_QSHORT(), 12, \"XRITEQ TS\", CS), CS, REGION));",
+   "verdict": "equivalent",
+   "reason": "The mutated literal is the command name DetCics.padded puts in the error for an over-long FROM, which a FROM of exactly its item's length never raises.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {

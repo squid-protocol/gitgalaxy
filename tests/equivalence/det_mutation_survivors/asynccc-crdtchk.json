@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -35,6 +35,68 @@
     "get-container-fault",
     "get-container-lengerr",
     "put-container-fault"
+   ]
+  },
+  {
+   "id": "ef7e6faf0f",
+   "op": "CON",
+   "line": 88,
+   "before": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), f4_CREDIT_CHECK_RESULT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 4, false), f4_CREDIT_CHECK_RESULT, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack_ line states a length one past the 3-byte item: the text is space padded into the extra byte, and every reader (the returned 3-byte view, rewritten or cut to 3 by the command's FLENGTH) takes only the item's 3 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "f012b1aa7b",
+   "op": "CON",
+   "line": 89,
+   "before": "return Field.alphanumeric(s_RETURN_DATA, 0, 3, false);",
+   "after": "return Field.alphanumeric(s_RETURN_DATA, 0, 4, false);",
+   "verdict": "equivalent",
+   "reason": "pack_ returns one byte past the 3-byte item, but its only consumer is DetCics.containerData with flen = 3, which takes exactly 3 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "7b3fd35799",
+   "op": "CON",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "98ece8424f",
+   "op": "CON",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bca682db2b",
+   "op": "DEL",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "/* f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -77,6 +139,19 @@
     "get-container-fault",
     "get-container-lengerr",
     "put-container-fault"
+   ]
+  },
+  {
+   "id": "88919b3ada",
+   "op": "LIT",
+   "line": 136,
+   "before": "f4_CREDIT_CHECK_RESULT = \"   \";",
+   "after": "f4_CREDIT_CHECK_RESULT = \"X  \";",
+   "verdict": "equivalent",
+   "reason": "The constructor-state blank is replaced in its first character only, and every path assigns the whole field (both IF branches) before the single pack_ that reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {

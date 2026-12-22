@@ -687,7 +687,7 @@
 <text class="axis" x="60" y="386.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="379.8" width="42.6" height="78.2" rx="2" fill="#4f9be8"><title>import:import: 162,968 uses in 20 repos (dotted-module); Supported; IMP-KT-001, IMP-KT-002, IMP-KT-005, IMP-KT-009, IMP-KT-010</title></rect>
+<rect x="64.0" y="379.8" width="42.6" height="78.2" rx="2" fill="#4f9be8"><title>import:import: 162,968 uses in 20 repos (dotted-module); Supported; IMP-KT-001, IMP-KT-002, IMP-KT-005, IMP-KT-009, IMP-KT-010, IMP-KT-011, IMP-KT-012, IMP-KT-013, IMP-KT-014, IMP-KT-015</title></rect>
 <rect x="108.6" y="394.1" width="42.6" height="63.9" rx="2" fill="#4f9be8"><title>import:import+wildcard: 18,123 uses in 10 repos (dotted-module); Supported; IMP-KT-003</title></rect>
 <rect x="153.2" y="416.0" width="42.6" height="42.0" rx="2" fill="#4f9be8"><title>import:import+alias: 634 uses in 8 repos (dotted-module); Supported; IMP-KT-004</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>

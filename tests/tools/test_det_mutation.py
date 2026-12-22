@@ -1058,8 +1058,10 @@ def test_a_rebased_entry_only_loses_the_sibling_kills_that_exist_and_survive(mon
 
 
 def test_the_committed_sibling_kills_are_all_kills_of_their_entry():
+    """A blank case fingerprint marks a kill that was lost (`renew_siblings`): never commit it (#11780)."""
     for case, e in dm.load().items():
         for name, rec in (e.get("siblings") or {}).items():
+            assert rec["case"], f"{case}: a kill on sibling {name} was lost: re-run `run`, then `sibling`"
             assert set(rec["killed"]) <= set(e["killed"]), f"{case}: sibling {name}"
 
 

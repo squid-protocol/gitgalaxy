@@ -5072,6 +5072,26 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-CALLBACK",
+   "family": "MQ",
+   "title": "MQCB / MQCTL with an Operation the verb does not have: the call fails with 2488 and registers or starts nothing; a valid Operation is refused by name",
+   "methods": [
+    "mqcb",
+    "mqctl"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCB - Manage callback; MQCTL - Control callbacks"
+   },
+   "ibm_note": "IBM MQ 10.0 MQCTL lists MQRC_OPERATION_ERROR as 2488; the MQCB page prints 2206, which IBM's cmqc constants give to MQRC_MSG_ID_ERROR, so 2488 is used for both (inferred). Judging the Operation after the connection and before the other parameters is assumed",
+   "options": [],
+   "register": [
+    "W6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-QUEUE-MANAGER",
    "family": "MQ",
    "title": "The task's queue manager: local queues, CCSID and messages from the case's mq.cfg; a name it does not hold is MQRC_UNKNOWN_OBJECT_NAME",

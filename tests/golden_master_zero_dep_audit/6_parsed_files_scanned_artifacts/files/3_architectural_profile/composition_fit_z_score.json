@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 1.756
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0.064,
-      "csharp/roslyn/CSharpSyntaxTree.cs": -0.552,
+      "csharp/roslyn/CSharpCompilation.cs": 0.239,
+      "csharp/roslyn/CSharpSyntaxTree.cs": -0.7,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 1.902,
-      "csharp/roslyn/LanguageParser.cs": -0.542,
+      "csharp/roslyn/LanguageParser.cs": -0.636,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": -1.942,
-      "csharp/roslyn/Workspace.cs": -0.403
+      "csharp/roslyn/MethodCompiler.cs": -1.448,
+      "csharp/roslyn/Workspace.cs": 0.628
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -1359,11 +1359,11 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": -0.657,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 1.402,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": -0.261,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.447,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.429,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -0.236,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": -0.347,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": -1.144,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 0.217
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 1.143,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 1.092,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 0.362
     },
     "css": {
       "css/SOURCES.md": 0.0
@@ -1820,7 +1820,7 @@
       "groovy/godot_android_gradle/java_settings.gradle": -0.566
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 1.041,
+      "groovy/gradle/DefaultPluginManager.java": 1.106,
       "groovy/gradle/DefaultProject.java": 0.214,
       "groovy/gradle/DefaultTask.java": -0.674
     },
@@ -2360,20 +2360,20 @@
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
-      "java/jenkins_cli/SetBuildDescriptionCommand.java": -0.354
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": 0.895
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0.0,
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 1.39
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 1.521,
+      "java/springboot/AutoConfigurationImportSelector.java": 1.55,
       "java/springboot/Binder.java": -0.323,
       "java/springboot/JarLauncher.java": 0.687,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": -1.058,
+      "java/springboot/OnClassCondition.java": -1.495,
       "java/springboot/ServletWebServerApplicationContext.java": 0.457,
-      "java/springboot/SpringApplication.java": -0.255,
+      "java/springboot/SpringApplication.java": -0.256,
       "java/springboot/WebMvcAutoConfiguration.java": -0.071
     },
     "javascript": {
@@ -2697,10 +2697,10 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 1.517,
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 0.0,
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 1.24,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0.643,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0.253,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": -0.675,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0.151,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 1.896,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 2.22,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": -0.998,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": -0.712
     },
@@ -2709,7 +2709,7 @@
       "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 0.0,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": -0.188,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 0.023,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": -0.703,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 0.44,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": -0.343,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 1.533,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": -0.649,
@@ -4095,8 +4095,8 @@
       "rust/serde/serde_core_macros.rs": 0.041,
       "rust/serde/serde_derive_de.rs": -1.379,
       "rust/serde/serde_internals_ast.rs": 0.401,
-      "rust/serde/serde_internals_attr.rs": 0.339,
-      "rust/serde/test_annotations.rs": 1.325
+      "rust/serde/serde_internals_attr.rs": 0.35,
+      "rust/serde/test_annotations.rs": 1.29
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,

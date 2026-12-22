@@ -1,0 +1,87 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSABRW",
+ "program_source": "estate/apps/MQSA/cobol/MQSABRW.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "BRW210",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSABRW, browse ORDERS.IN then take by CorrelId, as MQSARUN step BRW210 runs it (no PARM). COPY MQSMD / MQSOD / MQSGMO come from the MQSA overlays (register W9). Batch mode queue manager (register W11). The overlay's MQGMO is version 1, so MQMD MsgId and CorrelId select the message (register W13) and the program's MQS-GMO-MATCH is past the structure: with distinct ids the browse sees one message and the take fails, which the fault run 'distinct-ids' records. ORDERS.IN holds no message in the base run. The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "distinct-ids",
+   "mq_messages": {
+    "ORDERS.IN": [
+     {
+      "data": "ORDER 0001",
+      "msgid": "MSG1                    ",
+      "correlid": "ORD00001                "
+     },
+     {
+      "data": "ORDER 0002",
+      "msgid": "MSG2                    ",
+      "correlid": "ORD00002                "
+     }
+    ]
+   },
+   "why": "two orders with their own MsgId / CorrelId: the version 1 MQGMO selects on both fields of the MQMD, which hold the ids of the message just browsed, so MQGET BROWSE-NEXT ends 2033 after one, and the take (MsgId of order 1, CorrelId ORD00002) answers 2033 (the RETURN-CODE 4 it moves is replaced by the MQCLOSE and MQDISC calls that follow)"
+  },
+  {
+   "name": "shared-ids-take",
+   "mq_messages": {
+    "ORDERS.IN": [
+     {
+      "data": "ORDER 0001",
+      "msgid": "MSG1                    ",
+      "correlid": "ORD00002                "
+     },
+     {
+      "data": "ORDER 0002",
+      "msgid": "MSG1                    ",
+      "correlid": "ORD00002                "
+     }
+    ]
+   },
+   "why": "two messages with one MsgId and CorrelId ORD00002: the browse sees both (BROWSE-NEXT succeeds), and the take removes the first"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: the program ends with RETURN-CODE 12 before any browse"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers MQRC_Q_MGR_NAME_ERROR 2058 (W11), the program ends RETURN-CODE 12 at once"
+  }
+ ]
+}

@@ -46,9 +46,13 @@ public final class QueueManager {
     private static final int GMO_BROWSE_NEXT = 32;
     private static final int GMO_TRUNC = 64;
     private static final int GMO_UNDER_CURSOR = 256;
+    private static final int GMO_LOCK = 512;
+    private static final int GMO_UNLOCK = 1024;
+    private static final int GMO_BROWSE_CURSOR = 2048;
     private static final int GMO_CONVERT = 16384;
     private static final int GMO_MODELLED = GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT
-            | GMO_TRUNC | GMO_UNDER_CURSOR | 8192 | GMO_CONVERT;
+            | GMO_TRUNC | GMO_UNDER_CURSOR | 8192 | GMO_CONVERT
+            | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR;
     private static final int PMO_SYNC = 2;
     private static final int PMO_NOSYNC = 4;
     private static final int PMO_DEFAULT = 32;
@@ -67,7 +71,7 @@ public final class QueueManager {
         byte[] data;
     }
 
-    private record Handle(int q, int opts, boolean[] open, int[] browse) {
+    private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock) {
     }
 
     private final List<String> qnames = new ArrayList<>();
@@ -387,7 +391,7 @@ public final class QueueManager {
 
     /** IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED otherwise */
     private static int comp(int r) {
-        return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022) ? 1 : 2;
+        return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022 || r == 2209) ? 1 : 2;
     }
 
     private static void done(Ref cc, Ref rc, int r) {
@@ -465,7 +469,8 @@ public final class QueueManager {
             if (handles.size() == 64) {
                 throw refused("MQOPEN", "more than 64 object handles in a task");
             }
-            handles.add(new Handle(q, o, new boolean[] {true}, new int[] {-1}));
+            handles.add(new Handle(q, o, new boolean[] {true}, new int[] {-1},
+                    new int[] {-1}));  // lock: the locked message or -1 (W14)
             put32(hobj, 0, handles.size());  // W4: handles are 1, 2, 3 ... in the order opened
         }
         done(cc, rc, r);
@@ -524,7 +529,9 @@ public final class QueueManager {
                     "data", "");
             return;
         }
-        int mdv = checkMd("MQGET", md);
+        // IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14)
+        boolean unlock = bytesAre(gmo, 0, "GMO ") && (be32(gmo, 8) & GMO_UNLOCK) != 0;
+        int mdv = unlock ? 0 : checkMd("MQGET", md);
         if (!bytesAre(gmo, 0, "GMO ")) {
             throw refused("MQGET", "an MQGMO whose StrucId is not 'GMO ' (MQRC_GMO_ERROR)");
         }
@@ -543,27 +550,44 @@ public final class QueueManager {
         int r = 0;
         if ((o & ~GMO_MODELLED) != 0) {
             throw refused("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, "
-                    + "ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT");
+                    + "ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, "
+                    + "CONVERT");
         }
-        boolean isBrowse = (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) != 0;
+        boolean isBrowse = (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR)) != 0;
         int browseBits = ((o & GMO_BROWSE_FIRST) != 0 ? 1 : 0) + ((o & GMO_BROWSE_NEXT) != 0 ? 1 : 0)
-                + ((o & GMO_UNDER_CURSOR) != 0 ? 1 : 0);
+                + ((o & GMO_UNDER_CURSOR) != 0 ? 1 : 0) + ((o & GMO_BROWSE_CURSOR) != 0 ? 1 : 0);
         Msg m = null;
         int mIdx = -1;
+        // IBM MQGMO_LOCK: a locked message is invisible to any other handle open for the queue (W14)
+        java.util.BitSet elsewhere = new java.util.BitSet();
+        for (int j = 0; j < handles.size(); j++) {
+            if (j != h && handles.get(j).open()[0] && handles.get(j).lock()[0] >= 0) {
+                elsewhere.set(handles.get(j).lock()[0]);
+            }
+        }
         if (h < 0) {
             r = 2019;  // MQRC_HOBJ_ERROR
+        } else if (unlock) {
+            if ((o & ~(GMO_UNLOCK | GMO_NOSYNC | 8192)) != 0) {
+                r = 2046;  // NO_WAIT, NO_SYNCPOINT only
+            } else if (handles.get(h).lock()[0] < 0) {
+                r = 2209;  // MQRC_NO_MSG_LOCKED, a warning
+            } else {
+                handles.get(h).lock()[0] = -1;
+            }
         } else if (isBrowse && (handles.get(h).opts() & OO_BROWSE) == 0) {
             r = 2036;  // MQRC_NOT_OPEN_FOR_BROWSE
         } else if (!isBrowse && (handles.get(h).opts() & OO_INPUT) == 0) {
             r = 2037;  // MQRC_NOT_OPEN_FOR_INPUT
         } else if (((o & GMO_SYNC) != 0 && (o & GMO_NOSYNC) != 0) || browseBits > 1
-                || ((o & GMO_SYNC) != 0 && isBrowse)) {
+                || ((o & GMO_SYNC) != 0 && isBrowse) || ((o & GMO_LOCK) != 0 && !isBrowse)) {
             r = 2046;  // MQRC_OPTIONS_ERROR
         } else if (bl < 0) {
             r = 2005;  // MQRC_BUFFER_LENGTH_ERROR
-        } else if ((o & GMO_UNDER_CURSOR) != 0) {
+        } else if ((o & (GMO_UNDER_CURSOR | GMO_BROWSE_CURSOR)) != 0) {
             int bi = handles.get(h).browse()[0];
-            if (bi < 0 || bi >= msgs.size() || msgs.get(bi).q != q || msgs.get(bi).state != AVAIL) {
+            if (bi < 0 || bi >= msgs.size() || msgs.get(bi).q != q || msgs.get(bi).state != AVAIL
+                    || elsewhere.get(bi)) {
                 r = 2034;  // MQRC_NO_MSG_UNDER_CURSOR
             } else {
                 m = msgs.get(bi);
@@ -575,7 +599,7 @@ public final class QueueManager {
             int afterIdx = (o & GMO_BROWSE_NEXT) != 0 ? handles.get(h).browse()[0] : -1;
             for (int i = 0; i < msgs.size(); i++) {
                 Msg x = msgs.get(i);
-                if (x.q != q || x.state != AVAIL) {
+                if (x.q != q || x.state != AVAIL || elsewhere.get(i)) {
                     continue;
                 }
                 if (wantMid && !Arrays.equals(x.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)) {
@@ -600,6 +624,9 @@ public final class QueueManager {
                     throw refused("MQGET", "a negative WaitInterval (MQRC_WAIT_INTERVAL_ERROR)");
                 }
                 r = 2033;  // MQRC_NO_MSG_AVAILABLE: no other producer during the task, so a wait ends empty (W2)
+                if ((o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) != 0) {
+                    handles.get(h).lock()[0] = -1;
+                }
             }
         }
         int copied = 0;
@@ -626,18 +653,18 @@ public final class QueueManager {
             if (gmov == 2) {
                 put32(gmo, 96, copied);  // ReturnedLength
             }
-            if (isBrowse) {
-                handles.get(h).browse()[0] = mIdx;
-            }
             if (m.data.length > bl && (o & GMO_TRUNC) == 0) {
                 r = 2080;  // MQRC_TRUNCATED_MSG_FAILED: the message stays on the queue
             } else {
                 r = m.data.length > bl ? 2079 : 0;  // MQRC_TRUNCATED_MSG_ACCEPTED
-                if (!isBrowse) {
+                if (isBrowse) {  // IBM: a truncation-failed browse moves no cursor and takes no lock
+                    handles.get(h).browse()[0] = mIdx;
+                    handles.get(h).lock()[0] = (o & GMO_LOCK) != 0 ? mIdx : -1;
+                } else {
                     // on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT)
                     m.state = (o & GMO_NOSYNC) != 0 ? GONE : GET_PENDING;
-                    if ((o & GMO_UNDER_CURSOR) != 0) {
-                        handles.get(h).browse()[0] = -1;
+                    if (handles.get(h).lock()[0] == mIdx) {
+                        handles.get(h).lock()[0] = -1;  // the cursor stays where it is (IBM)
                     }
                 }
             }

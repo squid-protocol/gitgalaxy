@@ -453,10 +453,10 @@ def _throws_abend(method: str, java: str) -> bool:
 
 def _tail(lines: list[str], i: int, io: str, show: str) -> tuple[int, str, str, list[str]] | None:
     """(end, abend method, source, the comments) of the tail that starts at line i, else None."""
-    head = re.fullmatch(r"( +)// MOVE \S+ TO [A-Z0-9-]+", lines[i])
-    if head is None:
+    body = lines[i].lstrip(" ")
+    pad, k = lines[i][: len(lines[i]) - len(body)], i + 1
+    if not pad or re.fullmatch(r"// MOVE \S+ TO [A-Z0-9-]+", body) is None:
         return None
-    pad, k = head.group(1), i + 1
 
     def take(pattern: str) -> re.Match[str] | None:
         nonlocal k
@@ -475,8 +475,8 @@ def _tail(lines: list[str], i: int, io: str, show: str) -> tuple[int, str, str, 
     if first is None or not take(rf"{show}\(\);"):
         return None
     second = take(r"// PERFORM (?:9999|Z)-ABEND-PROGRAM")
-    abend = take(r"(\w+)\(\);") if second is not None else None
-    if abend is None:
+    abend = take(r"(\w+)\(\);")
+    if second is None or abend is None:
         return None
     name = put.group(1)
     source = put.group(2) if name is None else f"pack_{name}()" if packed else name

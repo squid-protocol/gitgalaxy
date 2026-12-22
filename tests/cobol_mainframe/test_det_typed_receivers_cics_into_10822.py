@@ -126,8 +126,11 @@ def test_the_unpack_runs_before_the_outcome(tmp_path: Path) -> None:
 
 
 def _packed_first(java: str, item: str) -> bool:
-    """`pack_item();` as its own statement, at the method's level (no `if` around it), before the runtime call."""
-    return re.search(rf"\n( +)pack_{item}\(\);\n(?:\1\S[^\n]*\n)*?\1\S[^\n]*\btask\.", java) is not None
+    """`pack_item();` (or `Field held = pack_item();`) as its own statement, at the method's level (no `if` around it), before the runtime call."""
+    return (
+        re.search(rf"\n( +)(?:Field held\d+ = )?pack_{item}\(\);\n(?:\1\S[^\n]*\n)*?\1\S[^\n]*\btask\.", java)
+        is not None
+    )
 
 
 def test_the_area_is_packed_before_the_command_whatever_its_outcome(tmp_path: Path) -> None:
@@ -146,3 +149,120 @@ def test_every_into_command_keeps_its_area_typed(tmp_path: Path) -> None:
         assert _packed_first(res.java, item), item
         assert re.search(rf"unpack_{item}\(\);\n\s+Cobol\.store\(eibresp,", res.java), item
     assert "packed_wsAlt()" in res.java  # (the plain alias's operand; its holder is what is packed and read back)
+
+
+# The other areas a command writes: ASKTIME / FORMATTIME, ASSIGN and their neighbours.
+AREAS = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-ABS                 PIC S9(15) COMP-3 VALUE 0.
+       01 WS-DATE                PIC X(10) VALUE SPACES.
+       01 WS-TIME                PIC X(8) VALUE SPACES.
+       01 WS-DAY                 PIC X(10) VALUE SPACES.
+       01 WS-APPL                PIC X(8) VALUE SPACES.
+       01 WS-USER                PIC X(8) VALUE SPACES.
+       01 WS-RTR                 PIC X(4) VALUE SPACES.
+       01 WS-TDT                 PIC X(4) VALUE SPACES.
+       01 WS-CHILD               PIC X(16) VALUE SPACES.
+       01 WS-DOC                 PIC X(16) VALUE SPACES.
+       01 WS-HOST                PIC X(20) VALUE SPACES.
+       01 WS-NUMDATE             PIC 9(8) VALUE 0.
+       01 WS-TAB.
+          05 WS-SLOT             PIC X(8) OCCURS 2.
+       01 WS-IX                  PIC 9 VALUE 1.
+       01 WS-ITEM                PIC S9(4) COMP VALUE 0.
+       01 WS-LEN                 PIC S9(4) COMP VALUE 8.
+       01 WS-HLEN                PIC S9(8) COMP VALUE 20.
+       01 WS-ULEN                PIC S9(8) COMP VALUE 10.
+       01 WS-RESP                PIC S9(8) COMP VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS ASKTIME ABSTIME(WS-ABS) END-EXEC
+           EXEC CICS FORMATTIME ABSTIME(WS-ABS) YYYYMMDD(WS-DATE)
+               DATESEP TIME(WS-TIME) TIMESEP RESP(WS-RESP) END-EXEC
+           EXEC CICS FORMATTIME ABSTIME(WS-ABS) MMDDYYYY(WS-DAY)
+               END-EXEC
+           EXEC CICS FORMATTIME ABSTIME(WS-ABS) YYYYMMDD(WS-NUMDATE)
+               END-EXEC
+           EXEC CICS ASSIGN APPLID(WS-APPL) END-EXEC
+           EXEC CICS ASSIGN USERID(WS-USER) FACILITY(WS-SLOT(WS-IX))
+               END-EXEC
+           EXEC CICS RETRIEVE RTRANSID(WS-RTR) RESP(WS-RESP) END-EXEC
+           EXEC CICS INQUIRE TDQUEUE("TDQ1") TRANSID(WS-TDT)
+               RESP(WS-RESP) END-EXEC
+           EXEC CICS RUN TRANSID("CHLD") CHILD(WS-CHILD)
+               RESP(WS-RESP) END-EXEC
+           EXEC CICS DOCUMENT CREATE DOCTOKEN(WS-DOC)
+               RESP(WS-RESP) END-EXEC
+           EXEC CICS WEB PARSE URL("http://a/b") URLLENGTH(WS-ULEN)
+               HOST(WS-HOST) HOSTLENGTH(WS-HLEN)
+               RESP(WS-RESP) END-EXEC
+           EXEC CICS WRITEQ TS QUEUE("Q1") FROM(WS-NUMDATE)
+               ITEM(WS-ITEM) RESP(WS-RESP) END-EXEC
+           EXEC CICS READQ TD QUEUE("TDQ1") INTO(WS-USER)
+               LENGTH(WS-LEN) RESP(WS-RESP) END-EXEC
+           DISPLAY WS-DATE WS-TIME WS-DAY WS-NUMDATE WS-APPL WS-USER
+           DISPLAY WS-RTR WS-TDT WS-CHILD WS-DOC WS-HOST WS-ITEM WS-LEN
+           EXEC CICS RETURN END-EXEC.
+"""
+AREA_ITEMS = ("wsDate", "wsTime", "wsDay", "wsAppl", "wsUser", "wsRtr", "wsTdt", "wsChild", "wsDoc", "wsHost")
+
+
+def test_the_other_areas_a_command_writes_stay_typed(tmp_path: Path) -> None:
+    res = _translate(tmp_path, AREAS)
+    reasons = set(res.stats["lift_reasons"])
+    assert {"WS-DATE", "WS-TIME", "WS-DAY", "WS-APPL", "WS-USER", "WS-RTR", "WS-TDT", "WS-CHILD"} <= reasons
+    assert {"WS-DOC", "WS-HOST", "WS-ABS", "WS-ITEM", "WS-LEN", "WS-HLEN"} <= reasons
+    for item in AREA_ITEMS:
+        assert re.search(rf"\bpack_{item}\(\);", res.java), item
+        assert f"unpack_{item}();" in res.java, item
+    for item in ("wsDate", "wsTime", "wsRtr", "wsTdt", "wsChild", "wsDoc", "wsHost"):
+        assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", res.java), item
+
+
+def test_a_typed_number_is_assigned_with_no_bytes(tmp_path: Path) -> None:
+    java = _translate(tmp_path, AREAS).java
+    for item in ("wsAbs", "wsItem", "wsLen", "wsHlen"):
+        assert f"pack_{item}()" not in java, item
+    assert re.search(r"\bwsAbs = [^\n]*task\.asktime\(\)", java)
+    assert "wsAbs.longValue()" in java
+
+
+def test_bytes_stay_bytes_where_a_typed_item_cannot_hold_them(tmp_path: Path) -> None:
+    res = _translate(tmp_path, AREAS)
+    assert "pack_wsNumdate()" not in res.java  # (a date's text into a numeric DISPLAY item)
+    assert "pack_wsSlot()" not in res.java  # (a subscripted area)
+
+
+# One command writing one item twice: two reference modifications, and an item with its alias.
+TWICE = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-ABS                 PIC S9(15) COMP-3 VALUE 0.
+       01 WS-STAMP               PIC X(20) VALUE SPACES.
+       01 WS-BASE                PIC X(10) VALUE SPACES.
+       01 WS-ALT REDEFINES WS-BASE PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS ASKTIME ABSTIME(WS-ABS) END-EXEC
+           EXEC CICS FORMATTIME ABSTIME(WS-ABS)
+               YYYYMMDD(WS-STAMP(1:10)) DATESEP
+               TIME(WS-STAMP(12:8)) TIMESEP END-EXEC
+           EXEC CICS FORMATTIME ABSTIME(WS-ABS) YYYYMMDD(WS-BASE)
+               TIME(WS-ALT(1:8)) END-EXEC
+           DISPLAY WS-STAMP WS-BASE
+           EXEC CICS RETURN END-EXEC.
+"""
+
+
+def test_one_item_written_twice_is_packed_once(tmp_path: Path) -> None:
+    """A second `pack_x()` would write the typed item's old value over what the first operand had just written."""
+    res = _translate(tmp_path, TWICE)
+    assert {"WS-STAMP", "WS-BASE"} <= set(res.stats["lift_reasons"])
+    body = res.java.split("class CicsAdapter", 1)[1].split("private final CicsPorts", 1)[0]  # (the commands alone)
+    for item in ("wsStamp", "wsBase"):
+        assert len(re.findall(rf"(?<!\w)pack_{item}\(\)", body)) == 1, item
+        assert re.search(rf"\bField (held\d+) = pack_{item}\(\);[\s\S]*?\b\1\b[\s\S]*?unpack_{item}\(\);", body), item
+    assert "packed_wsAlt()" not in body

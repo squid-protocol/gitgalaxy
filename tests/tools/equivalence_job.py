@@ -21,7 +21,9 @@ claim as a sequential feed. A step may be a batch case with `subprograms` (#8884
 its estate, as CBSTM03A CALLs CBSTM03B): the harness hands the whole case to both sides, so each compiles / translates
 the subprograms exactly as the step's own proof does. An IMS or Db2 step is accepted alone, as its JCL job's own step
 (`job` equals the case's `job`, and the step carries nothing but its case): the stub's databases, or the tables of a real
-Db2 created from the case's DDL, are compared as the step case's are (#10497). A CICS step (#11324 S4) is one task of an online case:
+Db2 created from the case's DDL, are compared as the step case's are (#10497). A Db2 step may also be the LAST step of
+its job behind IDCAMS steps only (#11322, CBSA BANKDATA), which touch no table; it may be fed a cluster they defined.
+A CICS step (#11324 S4) is one task of an online case:
 `cics` names the scenario and states each file it hands in or out; `feeds` / `inputs` fill its datasets and a `compare`
 file is its output, as the COBOL task left it (`_cics_step`). Refused by name: a CICS case without `cics`, a `kind: call`
 step, an IMS or Db2 step in a chain, a feed between an indexed and a sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
@@ -306,6 +308,22 @@ def _cics_case(name: str, case: dict[str, Any], spec: Any) -> dict[str, Any]:
             raise Unsupported(f"step {name}: cics file {dsn} must be a dataset of the case with reclen, keys, compare")
         datasets[dsn] = {**datasets[dsn], **f, "organization": "indexed" if f.get("keys") else "sequential"}
     return {**case, "datasets": datasets}
+
+
+def _cics_task(name: str, case: dict[str, Any], scenario: Any) -> dict[str, Any]:
+    """The one task a CICS step runs: a scenario of the case by name, or the screen the job itself types, for one that
+    depends on what an earlier step left (a record id the case's own seed does not hold)."""
+    named = [sc.get("name") for sc in case.get("scenarios", [])]
+    if isinstance(scenario, str):
+        if named.count(scenario) != 1:
+            raise Unsupported(f"step {name}: {scenario!r} is not one scenario of the case")
+        return case["scenarios"][named.index(scenario)]
+    stated = isinstance(scenario, dict) and set(scenario) <= {"name", "aid", "commarea", "receive"}
+    if not (stated and "aid" in scenario and re.fullmatch(r"[a-z0-9-]+", str(scenario.get("name")))):
+        raise Unsupported(f"step {name}: a stated scenario is {{name (a-z, 0-9, -), aid, commarea, receive}}")
+    if scenario["name"] in named:
+        raise Unsupported(f"step {name}: {scenario['name']!r} is already a scenario of the case: name it instead")
+    return scenario
 
 
 def _cond_ok(operands: str) -> bool:
@@ -893,6 +911,15 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
     # a chain, a database passed from step to step is not modelled.
     own_job = one_read and set(steps[0]) <= {"case", "job"}
+    # #11322 (CBSA BANKDATA): or the last step of that job behind IDCAMS steps only, which touch no Db2 table, so no
+    # database passes between steps. It may be fed the cluster they defined.
+    after_idcams = (
+        len(steps) > 1
+        and all("idcams" in s for s in steps[:-1])
+        and set(steps[-1]) <= {"case", "job", "feeds"}
+        and bool(job.get("job"))
+        and (cases.get(names[-1]) or {}).get("job") == job["job"]
+    )
     # a program step's case names its own corpus: a job-level one is allowed beside it only when it is the same (#10497)
     if (
         job.get("corpus")
@@ -944,8 +971,11 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
-        if what != "batch" and not (what in ("ims", "db2") and own_job):
-            only = "batch steps only; an IMS or Db2 step alone, as its JCL job's own step"
+        db2_last = what == "db2" and after_idcams and i == len(steps) - 1
+        if what != "batch" and not (what in ("ims", "db2") and own_job) and not db2_last:
+            only = (
+                "batch steps only; an IMS or Db2 step alone, or a Db2 step last behind IDCAMS steps, as its job's own"
+            )
             raise Unsupported(f"step {name}: a {what} step is not modelled in a job case ({only})")
         _check_subprograms(name, case)
         for dd, feed in step.get("feeds", {}).items():
@@ -1041,8 +1071,7 @@ def _check_cics(job: dict[str, Any], step: dict[str, Any], case: dict[str, Any])
         raise Unsupported(f"step {name}: a cics step takes no {', '.join(other)}")
     if restart_step(job) is not None:
         raise Unsupported(f"step {name}: a restart is not modelled for a job with a cics step")
-    if [sc.get("name") for sc in case.get("scenarios", [])].count(spec["scenario"]) != 1:
-        raise Unsupported(f"step {name}: {spec['scenario']!r} is not one scenario of the case")
+    _cics_task(name, case, spec["scenario"])
     if missing := sorted(set(step.get("feeds", {})) - set(spec["files"])):
         raise Unsupported(f"step {name}: a fed file needs its layout in cics files: {', '.join(missing)}")
     if stray := sorted(set(step.get("inputs", {})) - set(case["datasets"])):
@@ -1678,12 +1707,13 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
         path.write_bytes(records_as_lines(src, datasets[dsn]["reclen"], enc))
         datasets[dsn] = {**{k: v for k, v in datasets[dsn].items() if k != "append"}, "input": str(path.resolve())}
         fed[dsn] = f"{feed['step']}.{feed['dd']} ({len(src) // datasets[dsn]['reclen']} records)"
-    task = [sc for sc in case["scenarios"] if sc["name"] == spec["scenario"]]
+    task = _cics_task(name, case, spec["scenario"])
+    scenario = task["name"]
     (entry,) = mc.select([case["corpus"]])
     corpus = mc.require_clone(entry)
     sw = work / f"step{i + 1}-{name}"
     (sw / "report.json").unlink(missing_ok=True)  # a kept work dir: an earlier run's verdict is not this one's
-    rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": task}, corpus, sw, port=port,
+    rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": [task]}, corpus, sw, port=port,
                                    port_dir=port_dir, cobol_only=cobol_only, facades=True)  # fmt: skip
     judged: dict[str, Any] = {}
     if not cobol_only:
@@ -1691,7 +1721,7 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
             report["steps"].append({"case": name, "ok": False, "stopped": "the task left no report"})
             return False
         judged = json.loads((sw / "report.json").read_text(encoding="utf-8"))
-    left = sw / "cobol" / "scenarios" / spec["scenario"] / "files"
+    left = sw / "cobol" / "scenarios" / scenario / "files"
     out: dict[str, bytes] = {}
     for dsn, f in spec["files"].items():
         if not f.get("compare"):
@@ -1706,14 +1736,14 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
             records.sort(key=lambda r: b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in f["keys"]))
         out[dsn] = b"".join(records)
     outputs[name] = out
-    row = {"case": name, "program": case["program"], "scenario": spec["scenario"], "fed": fed}
+    row = {"case": name, "program": case["program"], "scenario": scenario, "fed": fed}
     if cobol_only:
         report["steps"].append({**row, "ok": True, "cobol_only": True})
         return True
     if wrong := _cics_layout_faults(spec["files"], judged.get("files", [])):
         report["steps"].append({**row, "ok": False, "stopped": "; ".join(wrong)})
         return False
-    task_out = judged["outputs"].get(spec["scenario"])
+    task_out = judged["outputs"].get(scenario)
     ok = rc == 0 and bool(judged.get("proven")) and task_out is not None and not judged.get("refused")
     differs = (task_out or {}).get("files", {})
     compared = {}

@@ -36,6 +36,8 @@ Not covered, said so in the PR: the forge's Java guard is not replayed here (`te
 for the CardDemo answers), `catalog_seeds` are not supplied (the hole check does not read them), and the DD / GDG half
 is the forge's own refusal, not an IBM answer key.
 
+It prints two tables: every job, then the OPERATING jobs alone (the S1 denominator, `job_class.py`'s committed record).
+
     python tests/tools/s1_wired.py CORPORA [--estate NAME ...] [--json OUT] [--write]
 """
 
@@ -286,6 +288,36 @@ def render(results: list[Result]) -> str:
     return "\n".join(lines)
 
 
+def operating_counts(results: list[Result], classes: dict[str, Any]) -> list[dict[str, Any]]:
+    """Per estate, the OPERATING jobs (`job_class.py`'s record, `classes`) that are wired, and each one that is not with
+    its hole. S1 and up count only these. A job is matched by `file#ordinal`; one with no record here is unwired and
+    says so."""
+    out: list[dict[str, Any]] = []
+    for r in results:
+        if r.estate not in classes:
+            continue
+        by_key = {f"{j.file}#{j.ordinal}": j for j in r.jobs}
+        keys: dict[str, str] = classes[r.estate].get("operating_keys") or {}
+        unwired: list[str] = []
+        for key, name in sorted(keys.items()):
+            j = by_key.get(key)
+            if j is None:
+                unwired.append(f"{name} ({key}): no S1 record")
+            elif not (j.no_hole and j.flow in FLOW_MET):
+                why = j.not_measured or "; ".join(j.holes) or f"flow {j.flow}: {j.flow_note}"
+                unwired.append(f"{name} ({key}): {why}")
+        out.append({"estate": r.estate, "operating": len(keys), "wired": len(keys) - len(unwired), "unwired": unwired})
+    return out
+
+
+def render_operating(rows: list[dict[str, Any]]) -> str:
+    lines = ["| estate | operating jobs | operating wired | unwired operating job: hole |", "|---|---|---|---|"]
+    for c in rows:
+        holes = "<br>".join(c["unwired"]).replace("|", "\\|") or "none"
+        lines.append(f"| {c['estate']} | {c['operating']} | {c['wired']} | {holes} |")
+    return "\n".join(lines)
+
+
 def load(path: Path = RECORD) -> dict[str, dict[str, Any]]:
     """Recorded S1 measurements per estate, or {} if the fixture is absent."""
     if not path.is_file():
@@ -323,6 +355,10 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             results.append(measure_estate(args.corpora, estate, Path(tmp)))
     print(render(results))
+    import job_class  # here: job_class imports this module
+
+    print()
+    print(render_operating(operating_counts(results, job_class.load())))
     if args.json:
         args.json.write_text(
             json.dumps(

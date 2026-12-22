@@ -62,6 +62,45 @@
       }
     },
     {
+      "case": "carddemo-tranview",
+      "cics": {
+        "scenario": {
+          "name": "view-the-payment",
+          "aid": "DFHENTER",
+          "commarea": {
+            "CDEMO-FROM-TRANID": "CT00",
+            "CDEMO-FROM-PROGRAM": "COTRN00C",
+            "CDEMO-USER-ID": "USER0001",
+            "CDEMO-USER-TYPE": "U",
+            "CDEMO-PGM-CONTEXT": 1
+          },
+          "receive": {
+            "COTRN1A": {
+              "TRNIDINI": "0000000996722788"
+            }
+          }
+        },
+        "files": {
+          "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ],
+            "compare": true
+          }
+        }
+      },
+      "feeds": {
+        "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+          "step": "carddemo-billpay",
+          "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+        }
+      }
+    },
+    {
       "case": "carddemo-intcalc",
       "job": "INTCALC",
       "feeds": {
@@ -106,7 +145,7 @@
       },
       "feeds": {
         "FILEIN": {
-          "step": "carddemo-billpay",
+          "step": "carddemo-tranview",
           "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
         }
       },
@@ -197,5 +236,5 @@
       }
     }
   ],
-  "notes": "The S4 cycle (#11324): POSTTRAN, one COBIL00C bill payment as a CICS task, then INTCALC, TRANBKP, COMBTRAN and TRANIDX. The task reads POSTTRAN's TRANSACT and ACCTDATA; INTCALC reads the paid ACCTDATA and TRANBKP the TRANSACT the task wrote to. Each step is judged on both sides on what the step before left on the COBOL side. When the task runs between the jobs is the case's statement, not read from a schedule. CREASTMT is left out (IBM ends it, as in carddemo-nightly). TRANIDX runs on the nightly's ASSUMED outcome (#10496), so the job is never proven over its last step."
+  "notes": "The S4 cycle (#11324): POSTTRAN, one COBIL00C bill payment as a CICS task, one COTRN01C task that looks the payment up by the id that payment got, then INTCALC, TRANBKP, COMBTRAN and TRANIDX. The payment reads POSTTRAN's TRANSACT and ACCTDATA; the view reads the TRANSACT the payment left, its screen stated here because the id is not in the case's seed; INTCALC reads the paid ACCTDATA and TRANBKP the TRANSACT the view left. Each step is judged on both sides on what the step before left on the COBOL side. When the task runs between the jobs is the case's statement, not read from a schedule. CREASTMT is left out (IBM ends it, as in carddemo-nightly). TRANIDX runs on the nightly's ASSUMED outcome (#10496), so the job is never proven over its last step."
 }

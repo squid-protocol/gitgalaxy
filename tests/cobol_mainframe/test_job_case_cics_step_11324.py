@@ -111,3 +111,29 @@ def test_one_task_is_fed_and_leaves_its_file_in_key_order(tmp_path, monkeypatch)
 def test_a_task_that_is_not_proven_fails_the_step(tmp_path, monkeypatch, verdict):
     ok, _, row, _ = _run(tmp_path, monkeypatch, verdict)
     assert not ok and not row["ok"] and row["stopped"]
+
+
+TYPED = {"name": "typed-here", "aid": "DFHENTER", "receive": {"M": {"ID": "02"}}}
+
+
+def test_a_step_may_type_its_own_screen():
+    job = _job(cics={"scenario": TYPED, "files": FILES})
+    ej.check_job(job, _cases(job))
+    assert ej._cics_task("pay", CASE, TYPED) == TYPED
+    assert ej._cics_task("pay", CASE, "pay") == {"name": "pay"}
+
+
+@pytest.mark.parametrize(
+    "scenario, said",
+    [
+        ({"name": "typed-here"}, "a stated scenario is"),
+        ({"aid": "DFHENTER"}, "a stated scenario is"),
+        ({**TYPED, "name": "../up"}, "a stated scenario is"),
+        ({**TYPED, "clock": "x"}, "a stated scenario is"),
+        ({**TYPED, "name": "look"}, "already a scenario of the case"),
+    ],
+)
+def test_a_stated_screen_is_refused_when_it_is_not_one(scenario, said):
+    job = _job(cics={"scenario": scenario, "files": FILES})
+    with pytest.raises(ej.Unsupported, match=said):
+        ej.check_job(job, _cases(job))

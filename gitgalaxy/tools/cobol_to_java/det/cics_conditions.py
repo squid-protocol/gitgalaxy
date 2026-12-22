@@ -59,7 +59,7 @@ class ConditionCommands:
                    "FACILITY": "task.assignFacility()"}.get(k)  # fmt: skip
             if src is None:
                 raise CicsError(f"ASSIGN {k}")
-            stores.append(f"DetCics.putText({self.field(_arg(v))}, {src}, CS);")
+            stores.append(f"DetCics.putText({self.into_field(_arg(v))}, {src}, CS);")
         if not any(k in opts for k in TERMINAL_OPTIONS):  # INVREQ RESP2 5 without a terminal (raised_by)
             return [ind + x for x in stores] + (
                 self.outcome(opts, "0", "0", ind) if "RESP" in opts or "RESP2" in opts else []

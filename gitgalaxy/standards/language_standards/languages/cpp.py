@@ -825,25 +825,46 @@ DEFINITION: dict[str, Any] = {
         # (O(1) alternation per the same fix already applied in C).
         "explicit_casts": re.compile(
             r"\b(?:static_cast|dynamic_cast|reinterpret_cast|const_cast|bit_cast)\b|"
-            r"\b(?<!["
+            # #11123: a template call is a cast only when its name says so (`narrow_cast<int>(x)`, `Object::cast_to<T>(p)`);
+            # `make_unique<T>(` and `GetVector<float>(` construct or fetch.
+            r"(?<!["
             + ID_CONTINUE
-            + r"])["
+            + r"])(?=["
+            + ID_CONTINUE
+            + r"]{0,60}?[Cc]ast)["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*<\s*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*\s*>\s*\(|"
+            + r"]*<[^<>()\n]{0,80}(?:<[^<>()\n]{0,60}>[^<>()\n]{0,20})?>\s*\(|"
+            # #11123: a functional cast to a built-in type (`int(x)`, `uint64_t(i)`), not a type written `std::function<int(int)>`,
+            # a `new int(5)` or an `operator int()`
+            r"(?<![" + ID_CONTINUE + r":.<>~])(?<!new )(?<!operator )"
+            r"(?:std::)?(?:bool|char|int|long|short|float|double|unsigned|u?int(?:8|16|32|64)_t|size_t)\("
+            r"(?![ \t]*(?:[*&)]|(?:const|int|char|float|double|bool|void|unsigned|long)\b))|"
             # #9470: the `(` may not follow an identifier or `]` (`void f(int) const;`, `[x](int) mutable {}` are
             # declarators, not casts), except after the keywords that take an expression (C's #9433 guard).
             r"(?:(?<![\w\]])(?<![\w\]][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
-            # multi-word types (`unsigned char`), standard typedefs (`size_t`, `std::uint8_t`) and an operand that
-            # starts with a digit or `(` (`(int)3`, `(int)(x)`) are casts too.
-            r"\(\s*(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
+            r"\(\s*(?:"
+            # multi-word types (`unsigned char`), standard typedefs (`size_t`, `std::uint8_t`)
+            r"(?:(?:const|volatile)[ \t\n]+)?"
+            r"(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
             r"|(?:std::)?(?:size|ssize|ptrdiff|intptr|uintptr|intmax|uintmax|wchar|u?int(?:8|16|32|64))_t)"
-            r"[ \t\n]*(?:\*[ \t\n]*)*\)\s*[(0-9" + ID_START + r"]"
+            r"[ \t\n]*(?:\*[ \t\n]*)*"
+            # #10807 / #11123: a C-style cast to any named pointer type (`(ClassFactoryInfo*)p->Key`, `(const Ref<T> *)&v`)
+            r"|(?:(?:const|volatile|struct|union|enum|class|typename)[ \t\n]+)*(?:::)?["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*"
+            r"(?:::[" + ID_START + r"][" + ID_CONTINUE + r"]*)*(?:[ \t]*<[^<>()\n]{0,80}>)?"
+            r"[ \t\n]*(?:\*[ \t\n]*)+(?:(?:const|volatile)[ \t\n]*(?:\*[ \t\n]*)*)?"
+            # #11123: a `_t` typedef (`(my_size_t)n`); a built-in keyword plus `_t` (`(int_t)x`) stays uncounted, as the decoys pin
+            r"|(?:const[ \t\n]+)?(?!(?:int|float|double|char|bool|long|short|unsigned|signed|void)_t\b)"
+            r"[" + ID_START + r"][" + ID_CONTINUE + r"]*_t[ \t\n]*"
+            r")\)\s*"
+            # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
+            r"(?!(?:const|volatile|noexcept|override|final|throw|requires)\b)"
+            r"(?:[(0-9\"'~" + ID_START + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*" + ID_START + r"]))"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9335: process-exit names count in call form (`exit(1)`, `std::abort()`), never as a bare identifier or a

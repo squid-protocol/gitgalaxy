@@ -565,7 +565,7 @@
       "c/micropython/modmachine.h": "Const/Pointer-Heavy Files",
       "c/micropython/objtype.c": "Pointer/Const-Heavy Modules",
       "c/micropython/objtype.h": "Const/Pointer-Heavy Files",
-      "c/micropython/vfs.c": "Unreferenced-Heavy Files",
+      "c/micropython/vfs.c": "Const/Guard-Heavy Files",
       "c/micropython/vfs.h": "Const/Pointer-Heavy Files",
       "c/micropython/vm.c": "Closure-Heavy Files"
     },

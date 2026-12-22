@@ -275,7 +275,7 @@ def _shift(nodes: list, by: int) -> list[str]:
     return [(x[by:] if by > 0 else " " * -by + x) if x.strip() else x for x in _render(nodes)]
 
 
-_EQUALS = re.compile(r'\(?Cobol\.compare\((?P<x>.+), "(?P<lit>\w\w)", CS\) == 0\)?')
+_EQUALS = re.compile(r'\A\(?Cobol\.compare\((?P<x>.+), "(?P<lit>\w\w)", CS\) == 0\)?')
 
 
 def _equals(cond: str) -> tuple[str, str] | None:
@@ -337,7 +337,7 @@ def _rewrite_checks(nodes: list, writers: set[str], counted: list[int]) -> list:
     return out
 
 
-_METHOD_HEAD = re.compile(r"^    (?:private|public|protected)\b[^=(]*?(\w+)\(")
+_METHOD_HEAD = re.compile(r"^    (?:private|public|protected)[^=(\w](?:[^=(]*[^=(\w])?(\w+)\(")
 
 
 def _flag_writers(nodes: list) -> set[str]:

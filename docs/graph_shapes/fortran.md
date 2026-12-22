@@ -15,7 +15,7 @@
 
 - imports: #10715: IMP-FTN-015, IMP-FTN-016, IMP-FTN-018 (`import:#include`, `import:#include+system`, `import:submodule+nested-parent`) (6.0% of its imports, score 0.010)
 - calls: #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) (2.7% of its calls, score 0.005)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+in-subroutine+only`, `import:use+in-program+only`, `import:#include+in-subroutine` and 2 more) (29.9% of its imports, score 0.003)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+in-subroutine+only`, `import:use+in-program+only`, `import:#include+in-subroutine` and 2 more) (29.9% of its imports, score 0.002)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:function+in-if+in-program`, `call:function+in-function+in-if`, `call:subroutine+in-if+in-program` and 2 more) (18.1% of its calls, score 0.002)
 - calls: #10711: CALL-FTN-016, CALL-FTN-017, CALL-FTN-018 (`call:type-bound+in-subroutine+no-args`, `call:type-bound+chained+in-subroutine+no-args`, `call:type-bound+element-receiver+in-subroutine+no-args`) (0.1% of its calls, score 0.000)
 

@@ -7,15 +7,14 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 86 | 1,950,812 | supported 82.8%, untested 17.2% |
-| imports | 18 | 216,220 | supported 97.4%, known gap 1.3%, untested 1.3% |
+| imports | 18 | 216,220 | supported 97.6%, known gap 1.1%, untested 1.3% |
 
 ![php](php.svg)
 
 ## Next in the priority order
 
 - imports: #10716: IMP-PHP-006 (`import:require-once+concat`) (17.2% of its imports, score 0.433)
-- imports: #10715: IMP-PHP-004 (`import:use+function`) (3.4% of its imports, score 0.087)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+concat`, `import:include+concat`, `import:require+dynamic` and 2 more) (19.6% of its imports, score 0.072)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+concat`, `import:include+concat`, `import:require+dynamic` and 2 more) (19.6% of its imports, score 0.061)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) (14.1% of its calls, score 0.003)
 
 ## Known gaps by uses
@@ -23,7 +22,6 @@
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `import:require-once+concat` | 2,381 | 12 | Known gap | IMP-PHP-006 |
-| `import:use+function` | 478 | 7 | Known gap | IMP-PHP-004 |
 
 ## Most-written untested shapes (most repositories first)
 

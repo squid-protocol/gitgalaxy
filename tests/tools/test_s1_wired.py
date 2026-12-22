@@ -204,3 +204,29 @@ def test_with_no_override_the_estates_own_table_row_is_supplied(library, monkeyp
     assert _rept(library).no_hole is False  # an estate with no row supplies nothing
     monkeypatch.setitem(s1.CONTROL_MEMBERS, "synthetic", {"A.CNTL(REPROCT)": "app/ctl/REPROCT.ctl"})
     assert _rept(library).no_hole is True
+
+
+def test_operating_counts_name_each_unwired_operating_job_and_its_hole():
+    jobs = [
+        s1.JobS1("a.jcl", "A", 0, no_hole=True, flow="modelled_no_tests"),
+        s1.JobS1("b.jcl", "B", 0, no_hole=False, holes=["S1: no port"], flow="modelled_no_tests"),
+        s1.JobS1("c.jcl", "C", 0, no_hole=True, flow="refused", flow_note="why"),
+        s1.JobS1("d.jcl", "D", 0, no_hole=False, holes=["build"], flow="modelled_no_tests"),  # not operating
+    ]
+    res = s1.Result("e", [(j.file, j.job) for j in jobs], jobs)
+    keys = {"a.jcl#0": "A", "b.jcl#0": "B", "c.jcl#0": "C", "z.jcl#0": "Z"}
+    (row,) = s1.operating_counts([res], {"e": {"operating_keys": keys}})
+    assert (row["operating"], row["wired"]) == (4, 1)
+    assert row["unwired"] == ["B (b.jcl#0): S1: no port", "C (c.jcl#0): flow refused: why", "Z (z.jcl#0): no S1 record"]
+    assert "| e | 4 | 1 |" in s1.render_operating([row])
+    assert s1.operating_counts([res], {}) == []  # an estate with no class record gets no number
+
+
+def test_every_operating_training_job_is_wired_in_the_committed_records():
+    """#11321: the S1 denominator is the operating jobs; all of them are wired, so a lost one must show."""
+    import job_class
+
+    wired, classes = s1.load(), job_class.load()
+    assert set(classes) == set(wired) == set(s1.ESTATES)
+    lost = {e: sorted(set(c["operating_keys"]) - set(wired[e]["wired_keys"])) for e, c in classes.items()}
+    assert not {e: keys for e, keys in lost.items() if keys}

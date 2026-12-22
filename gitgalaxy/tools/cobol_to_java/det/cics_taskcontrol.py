@@ -135,7 +135,7 @@ class TaskControlCommands:
             if settable and length is not None:
                 set_back = g.store_into(self.ref(length), f"BigDecimal.valueOf({r}.length())", False)
                 out.append(f"{ind}if ({r}.length() >= 0) {set_back}")
-        out += [f"{ind}if ({r}.{o.lower()}() != null) DetCics.putPadded({self.field(_arg(opts[o]))}, "
+        out += [f"{ind}if ({r}.{o.lower()}() != null) DetCics.putPadded({self.into_field(_arg(opts[o]))}, "
                 f"{r}.{o.lower()}(), CS);" for o in named]  # fmt: skip
         return out + self.outcome(opts, f"DetCics.resp({r}.resp())", "0", ind)
 
@@ -154,7 +154,7 @@ class TaskControlCommands:
             raise CicsError(NEEDS_ARGUMENT)
         arg = self.name(transid) + (f", {self.name(channel)}" if channel else "")
         return [f"{ind}CicsTask.RunResult {r} = task.runTransid({arg});",
-                f"{ind}if ({r}.child() != null) DetCics.putPadded({self.field(child)}, {r}.child(), CS);",
+                f"{ind}if ({r}.child() != null) DetCics.putPadded({self.into_field(child)}, {r}.child(), CS);",
                 *self.outcome(opts, f"DetCics.resp({r}.resp())", f"{r}.resp2()", ind)]  # fmt: skip
 
     def fetch(self, key: str, opts: dict, ind: str) -> list[str]:
@@ -180,12 +180,12 @@ class TaskControlCommands:
         out = [f'{ind}CicsTask.FetchResult {r} = task.fetch({child}, "{mode}", {timeout}, {str("CHANNEL" in opts).lower()});',
                f"{ind}if ({r}.child() != null) {{"]  # fmt: skip
         if form == "ANY":
-            out.append(f"{ind}    DetCics.putPadded({self.field(token)}, {r}.child(), CS);")
+            out.append(f"{ind}    DetCics.putPadded({self.into_field(token)}, {r}.child(), CS);")
         if "CHANNEL" in opts:
-            out.append(f"{ind}    DetCics.putPadded({self.field(_arg(opts['CHANNEL']))}, {r}.channel(), CS);")
+            out.append(f"{ind}    DetCics.putPadded({self.into_field(_arg(opts['CHANNEL']))}, {r}.channel(), CS);")
         if "ABCODE" in opts:
             out.append(
-                f"{ind}    if ({r}.abcode() != null) DetCics.putPadded({self.field(_arg(opts['ABCODE']))}, {r}.abcode(), CS);"
+                f"{ind}    if ({r}.abcode() != null) DetCics.putPadded({self.into_field(_arg(opts['ABCODE']))}, {r}.abcode(), CS);"
             )
         if "COMPSTATUS" in opts:
             out.append(ind + "    " + self.g.store_into(self.ref(_arg(opts["COMPSTATUS"])),

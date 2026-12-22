@@ -56,14 +56,22 @@ environment as above; it exits 1, see the last row).
 |---|---|
 | POSTTRAN | equal: ACCTFILE 50, TCATBALF 100, TRANFILE 264, DALYREJS 41 records |
 | COBIL00C task (CICS) | equal: 4/4 events (facade too), ACCTDATA 50, TRANSACT 265 records; 14/16 paragraphs, 16/48 branches |
+| COTRN01C task (CICS) | equal: 3/3 events (facade too), TRANSACT 265 records; 6/9 paragraphs, 7/24 branches |
 | INTCALC | equal: ACCTFILE 50, TRANSACT (SYSTRAN) 50 records |
 | TRANBKP | equal: FILEOUT 265 records, the payment's record among them |
 | COMBTRAN SORT | equal: 315 records (265 + 50) |
 | COMBTRAN STEP10 | equal |
 | TRANIDX | equal on an ASSUMED outcome (IDC1646I, #10496), as in the nightly |
 
-Job: 45/49 paragraphs, 103/182 branches. It reads **NOT proven over 7 of 7 steps**, only because of TRANIDX's assumed
+Job: 45/49 paragraphs, 103/182 branches. It reads **NOT proven over 8 of 8 steps**, only because of TRANIDX's assumed
 outcome. The payment's record reaches the rebuilt TRANSACT KSDS and its alternate-index path.
+
+The view step is online -> online: COTRN01C is fed the TRANSACT the payment task left, and TRANBKP is fed the one the
+view left. The case's own scenarios cannot name the payment's id (the run creates it), so the job step types that
+screen (`cics.scenario` as `{name, aid, commarea, receive}`; an existing case scenario is still named by string). The
+map it sends carries id `0000000996722788`, "BILL PAYMENT - ONLINE" and the amount 1288.10, the balance the batch
+posted. The id is written in the job case: if posting changes it, the view shows "not found" on both sides and the
+step still reads equal, so equality alone does not say the record was found.
 
 ## First break at each hand-off (slice 1)
 
@@ -78,7 +86,7 @@ Not yet in the cycle: CREASTMT (IBM ends it with ICE043A, as in the nightly), an
 
 ## Next slices
 
-- A second CICS step: COTRN01C reads the posted record in the same job case (and online -> online, one task's files fed to the next).
+- Take a typed field from an earlier step's records, or assert what the screen showed, instead of a written id.
 - Wire from the JCL (S3, #8886): the job case states the order; when the task runs between jobs is not read from a schedule.
 - CREASTMT over the combined TRANSACT, once its stop is settled.
 - Feed the Java side what the Java step before wrote, instead of the COBOL bytes.

@@ -1828,7 +1828,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 if header_regex:
                     headers = header_regex.findall(refraction.get("code_stream", content_buffer))
                     if len(headers) == 1 and headers[0]:
-                        declared_names.add(PACKAGE_HEADER_PREFIX + headers[0])
+                        quote = lang_defs.get(lang_id, {}).get("import_name_quote")
+                        header = headers[0].replace(quote, "") if quote else headers[0]
+                        declared_names.add(PACKAGE_HEADER_PREFIX + header)
 
                 # #10126: a Scheme library is named by its declaration, whatever the file is called.
                 if lang_defs.get(lang_id, {}).get("imports_follow_scheme_forms"):

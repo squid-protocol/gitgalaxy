@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1522,24 +1522,6 @@
    "after": "/* caBack.run(); */",
    "verdict": "equivalent",
    "reason": "caBack is a no-op runnable for ZECSPLT because it has no COMMAREA; omitting caBack.run() has no effect."
-  },
-  {
-   "id": "19a783d651",
-   "op": "DEL",
-   "line": 301,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
-  },
-  {
-   "id": "a780ce186e",
-   "op": "DEL",
-   "line": 302,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
   },
   {
    "id": "60753a1b5c",

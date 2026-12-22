@@ -3790,6 +3790,7 @@ def check_entity_table(src: Path, dsn: str, ent: str) -> None:
 
 _ENTRY_TRUNC = re.compile(r"boolean truncBefore = Cobol\.swapTruncBinary\((true|false)\);")
 _ENTRY_PFD = re.compile(r"boolean pfdBefore = Cobol\.swapNumprocPfd\((true|false)\);")
+_ENTRY_COMP5 = "boolean comp5Before = Cobol.swapZosComp5(true);"  # #7646: swapped on only, so the opposite is off
 
 
 def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
@@ -3797,7 +3798,7 @@ def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
     in (read off its `boolean truncBefore = Cobol.swapTruncBinary(X)` / `pfdBefore` lines), and those that, after the
     task, record whether they were handed back. A port that deletes its restore leaves its own value behind (the next
     scenario of the one session JVM, or a caller, would run under it): the task then carries a JVM-PROFILE-LEAK event the
-    COBOL side never has. ("", "") for a service without both swaps (nothing to restore), or one whose entry's
+    COBOL side never has. A program that also swaps the z/OS COMP-5 order on is probed for that restore too. ("", "") for a service without both swaps (nothing to restore), or one whose entry's
     values are not literals (the opposite is unknown, so no probe: never a blind one).
     """
     trunc, pfd = _ENTRY_TRUNC.search(svc_text), _ENTRY_PFD.search(svc_text)
@@ -3809,11 +3810,31 @@ def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
         f"            boolean profTruncWas = {cobol}.swapTruncBinary({set_trunc});\n"
         f"            boolean profPfdWas = {cobol}.swapNumprocPfd({set_pfd});\n"
     )
-    after = (
-        f"            boolean profLeak = {cobol}.swapTruncBinary(profTruncWas) != {set_trunc}\n"
-        f"                    | {cobol}.swapNumprocPfd(profPfdWas) != {set_pfd};\n"
-    )
+    leaks = [
+        f"{cobol}.swapTruncBinary(profTruncWas) != {set_trunc}",
+        f"{cobol}.swapNumprocPfd(profPfdWas) != {set_pfd}",
+    ]
+    if _ENTRY_COMP5 in svc_text:
+        before += f"            boolean profComp5Was = {cobol}.swapZosComp5(false);\n"
+        leaks.append(f"{cobol}.swapZosComp5(profComp5Was) != false")
+    joined = "\n                    | ".join(leaks)
+    after = f"            boolean profLeak = {joined};\n"
     return before, after
+
+
+def callee_run(program: str, var: str, svc_text: str, pkg: str) -> tuple[str, bool]:
+    """The `Programs.run` line for one of the case's other programs, and whether it is profile-probed (#11612): the
+    entry's `jvm_profile_probe` sees only the entry's own restore, so a LINK / RUN TRANSID target is probed around its
+    own `runTask` (a `finally`: it may end by abend or a refusal). Its leak is the test's `calleeLeak` field."""
+    before, after = jvm_profile_probe(svc_text, pkg)
+    call = f"{var}.runTask(t);"
+    if before:
+        call = f"\n{before}                        try {{ {call} }} finally {{\n{after}calleeLeak |= profLeak; }}\n"
+    line = (
+        f'                    if ("{program}".equals(program)) {{ if (facades) {{ region.enter("{program}", t, {var}); }} '
+        f"else {{ {call} }} return; }}\n"
+    )
+    return line, bool(before)
 
 
 def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str, Any]],
@@ -3844,13 +3865,6 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
     svc = ej._service_class(case["program"])
     var = svc[0].lower() + svc[1:]
     prof_before, prof_after = jvm_profile_probe(next(src.rglob(f"{svc}.java")).read_text(encoding="utf-8"), pkg)
-    prof_event = (
-        "            if (profLeak) {  // #11612: the port left its TRUNC / NUMPROC on the thread; COBOL has no such event\n"
-        '                events.add(new LinkedHashMap<>(Map.of("event", "JVM-PROFILE-LEAK")));\n'
-        "            }\n"
-        if prof_after
-        else ""
-    )
     program_id = f'            region.programId = "{case["program_id"]}";\n' if case.get("program_id") else ""
     ca = commarea_class(case, src, next(src.rglob(f"{svc}.java")))
     commarea_java = ("null" if ca is None else 'sc.get("commarea").isNull() ? null\n                    : '
@@ -3886,11 +3900,23 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
             flat = ", ".join(f'"{q}", "{k}", "{v}"' for q in sorted(tdattrs) for k, v in tdattrs[q].items())
             csd_java += f"            task.withTdQueueAttributes({flat});\n"
     extras = [x["program"].upper() for x in case.get("programs", [])]
-    runs = "".join(
-        f'                    if ("{p}".equals(program)) {{ if (facades) {{ region.enter("{p}", t, {_svc_var(p)}); }} '
-        f"else {{ {_svc_var(p)}.runTask(t); }} return; }}\n"
-        for p in extras
-    )  # the case's other programs (a LINK's target), each through its service (#4449: java-facade: its handleLink)
+    callees = [  # the case's other programs (a LINK's target), each through its service (#4449: java-facade: its handleLink)
+        callee_run(p, _svc_var(p), "".join(f.read_text(encoding="utf-8") for f in svc), pkg)
+        for p, svc in ((p, sorted(src.rglob(f"{ej._service_class(p)}.java"))[:1]) for p in extras)
+    ]
+    runs = "".join(line for line, _ in callees)
+    leaks = ["profLeak"] if prof_after else []
+    if any(probed for _, probed in callees):
+        leaks.append("calleeLeak")
+        prof_before += "            calleeLeak = false;\n"
+    prof_event = (
+        f"            if ({' || '.join(leaks)}) {{  // #11612: the port left its TRUNC / NUMPROC on the thread; "
+        "COBOL has no such event\n"
+        '                events.add(new LinkedHashMap<>(Map.of("event", "JVM-PROFILE-LEAK")));\n'
+        "            }\n"
+        if leaks
+        else ""
+    )
     transactions = case_transactions(case) if case.get("transactions") is not None else None
     gone = undefined_programs(case)  # #7589
     if (
@@ -4038,6 +4064,7 @@ class EquivalenceRunTest {{
     final ObjectMapper json = new ObjectMapper().findAndRegisterModules();
     // #4449: java-facade -- each task entered through the program's deployed entry point (FacadeRegion)
     final boolean facades = Boolean.getBoolean("equivalence.facades");
+    boolean calleeLeak;  // #11612: a LINKed program left its TRUNC / NUMPROC behind (callee_run)
 
     @Autowired {pkg}.service.{svc} {var};
 {"".join(f"    @Autowired {pkg}.service.{ej._service_class(p)} {_svc_var(p)};{chr(10)}" for p in extras)}
@@ -4987,6 +5014,15 @@ def java_area(area: str, ca_fields: list[dict[str, Any]], enc: str) -> dict[str,
     return decode_record(base64.b64decode(area), ca_fields, enc, exact=True, unnamed=True)
 
 
+def java_xctl_length(e: dict[str, Any]) -> None:
+    """#11193: an XCTL that codes no LENGTH passes the whole area, so its bytes on the event give the length the target
+    sees as EIBCALEN (the event's own "length" is then null). A coded LENGTH stays as issued."""
+    import base64
+
+    if e.get("event") == "XCTL" and e.get("length") is None and e.get("area") is not None:
+        e["length"] = len(base64.b64decode(e["area"]))
+
+
 def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
                  ca_fields: list[dict[str, Any]] | None = None) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
     """{scenario: the events the Java run wrote to out/<scenario>.json}, each COMMAREA by COBOL field names."""
@@ -5003,6 +5039,7 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
     def child(e: dict[str, Any]) -> None:  # #4950: a RUN TRANSID child's events, as a task's (no COMMAREA)
         for x in e.get("events") or []:
             queue_bytes(x)  # #11188: a child's temporary storage commands
+            java_xctl_length(x)
             if x.get("event") == "CHILD":
                 child(x)
             elif "commarea" in x:
@@ -5023,6 +5060,7 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
             if e.get("event") in cics_filecontrol.FILE_EVENT_VERBS:  # #7434: the data's bytes as hex
                 e.update(cics_filecontrol.java_file_event_as_compared(e))
             queue_bytes(e)
+            java_xctl_length(e)  # before "area" is read and dropped below
             if e.get("event") == "START":  # #4270: the FROM data's bytes as text
                 e.update(cics_taskcontrol.java_start_as_compared(e))
             if e.get("event") == "RETRIEVE":  # #5089: the data's bytes as text

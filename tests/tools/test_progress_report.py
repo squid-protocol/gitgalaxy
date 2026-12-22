@@ -557,6 +557,14 @@ def test_the_recorded_s_fixtures_share_their_job_keys():  # #10208: job_class an
         assert census >= 0  # names may repeat; the keys above are what the ladder counts
 
 
+def test_s3_moves_only_an_s2_job_up_and_is_not_measured_without_a_record():
+    classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}}
+    kw = {"classes": classes, "wired_keys": ["a#0", "b#0", "c#0"], "wired": ["A", "B", "C"]}
+    sy = pr.system_ladder(3, [], proven=["A", "B"], s3=["A", "C"], **kw)  # C is not at S2, so it stays at S1
+    assert sy["levels"] == {"S0": 0, "S1": 1, "S2": 1, "S3": 1, "S4": None} and sy["measured"][-1] == "S3"
+    assert pr.system_ladder(3, [], proven=["A", "B"], **kw)["levels"]["S3"] is None
+
+
 def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():
     sy = pr.system_ladder(None, ["TRANREPT"])
     assert sy["jobs"] is None and set(sy["levels"].values()) == {None}

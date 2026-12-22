@@ -948,6 +948,9 @@ def test_pyan_denominator_categorizes_artifacts_and_adjusted_recall(monkeypatch)
     }
     assert out["recall_adjusted_pct"] == 100.0
     assert "pyan3 denominator breakdown" in cgr.render_kinds(out, "python")
+    flat = cgr.gated_metrics(out)
+    assert flat["pyan_denominator"] == out["pyan_denominator"]
+    assert flat["recall_adjusted_pct"] == 100.0
 
 
 # ----------------------------------------------------------------------------- shape families (#3641 step 1)
@@ -1130,3 +1133,23 @@ def test_the_baseline_family_check_can_fail():
     assert _bucket_errors({"families": {"fn:chained-call": 2}, "family_fp": 0, "family_fn": 3}) == [
         "fn: families sum to 2, row says 3"
     ]
+
+
+def test_pyan_reads_the_files_in_one_order(tmp_path, monkeypatch):
+    """pyan3's edges depend on the order of its input files and glob's order is the
+    filesystem's, so the adapter sorts them (#11682): one reference graph on every machine."""
+    seen: list[str] = []
+
+    class Visitor:
+        def __init__(self, files, root):
+            seen.extend(files)
+            self.uses_edges, self.nodes = {}, {}
+
+    monkeypatch.setitem(sys.modules, "pyan", SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "pyan.analyzer", SimpleNamespace(CallGraphVisitor=Visitor))
+    paths = [str(tmp_path / n) for n in ("b.py", "c.py", "a.py")]
+    for p in paths:
+        Path(p).write_text("x = 1\n")
+    monkeypatch.setattr(callgraph_refs.glob, "glob", lambda *a, **k: list(paths))
+    callgraph_refs.pyan_contract(tmp_path)
+    assert seen == sorted(paths)

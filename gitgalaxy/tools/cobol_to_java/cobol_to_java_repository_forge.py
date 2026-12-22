@@ -667,7 +667,8 @@ class RepositoryForge:
 
     # ---- the store ----------------------------------------------------------
     def _plan(self, raw: dict, used_entities: ClassNames, used_tables: set[str]) -> Store | None:
-        label = raw.get("dataset") or f"CICS FILE {raw.get('name')}"
+        cics = any(u.get("kind") == "cics" for u in raw.get("users", []))
+        label = raw.get("dataset") or f"{'CICS FILE' if cics else 'DD'} {raw.get('name')}"
         if not raw.get("users"):
             self.unmapped.append((label, "no program in the repository touches it"))
             return None
@@ -860,6 +861,9 @@ class RepositoryForge:
         where = f"{raw['defined_in']}:{raw['line']}" if raw.get("defined_in") else "no IDCAMS DEFINE in the repository"
         java.append(f" * VSAM {raw.get('organization') or 'file'} {raw.get('dataset') or raw.get('name')} ({where}),")
         defined_by = raw.get("defined_by") or {}
+        users = raw.get("users") or []
+        if not raw.get("dataset") and users and all(u.get("kind") == "batch" for u in users):
+            java.append(" * No JCL gives this DD name a data set: taken from the SELECT and FD of the programs.")
         if defined_by.get("match") == "symbolic":
             java.append(
                 f" * IDCAMS define matched by installation-symbol pattern {defined_by.get('pattern')} (a candidate join: {'; '.join(defined_by.get('evidence', []))})."

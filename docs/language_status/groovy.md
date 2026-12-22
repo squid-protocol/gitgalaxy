@@ -479,12 +479,11 @@ metrics still out of band and both accounted for. Tracking issue
    planted 13 (+46%) because Groovy's call-paren shapes are counted the way the shared
    TypeScript/Apex/Objective-C entry describes. Bakes in as engine-semantic.
 3. **Not comparable by construction** (`control-flow-ratio-denominator-is-a-vocabulary-tally`,
-   validated): `control_flow_ratio` is `branch / (branch + structural_boundaries)`, and the corpus
-   pins the numerator at 3–4 in every language while never planting, gating or reporting the
-   denominator — which cannot be equalised by planting, because it is a per-language *keyword
-   vocabulary* tally rather than a structural count. The metric is sound for comparing files
-   *within* one repository, which is its actual use; only this corpus's cross-language comparison
-   is meaningless. See [#2689](https://github.com/squid-protocol/gitgalaxy/issues/2689) bucket B,
+   validated, as measured then): `control_flow_ratio` was `branch / (branch + structural_boundaries)`,
+   and the corpus pins the numerator at 3–4 in every language while never planting, gating or reporting
+   that denominator — which could not be equalised by planting, because it is a per-language *keyword
+   vocabulary* tally rather than a structural count. The ratio now divides by coding lines (the file
+   level since #2770, the function level since #11125), so the vocabulary tally no longer enters it. See [#2689](https://github.com/squid-protocol/gitgalaxy/issues/2689) bucket B,
    whose original recommendation to plant the denominator was withdrawn once the rule was read.
 
 **Remaining out-of-band: two metrics, both ledgered, neither actionable at the Groovy level.**

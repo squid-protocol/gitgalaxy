@@ -2383,24 +2383,6 @@
    "reason": "task.exactCommarea() && calen < 261 is never true: all scenarios pass the full 261-byte COMMAREA"
   },
   {
-   "id": "913a850a4e",
-   "op": "DEL",
-   "line": 423,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "UPDCUST references only EIBCALEN (and EIBRESP/RESP2 the commands set); unreferenced EIB fields or task setups cannot show"
-  },
-  {
-   "id": "8c99a3120f",
-   "op": "DEL",
-   "line": 424,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "UPDCUST references only EIBCALEN (and EIBRESP/RESP2 the commands set); unreferenced EIB fields or task setups cannot show"
-  },
-  {
    "id": "95d73f5331",
    "op": "CON",
    "line": 456,

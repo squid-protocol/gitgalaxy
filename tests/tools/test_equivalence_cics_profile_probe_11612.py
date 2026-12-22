@@ -43,3 +43,21 @@ def test_no_probe_without_both_swaps_or_with_a_non_literal():
     assert ec.jvm_profile_probe(only_trunc, PKG) == ("", "")
     computed = _svc().replace("swapNumprocPfd(false)", "swapNumprocPfd(flag)")
     assert ec.jvm_profile_probe(computed, PKG) == ("", "")
+
+
+def test_a_probed_callee_is_judged_around_its_own_run_and_in_a_finally():
+    for trunc, pfd in (("true", "true"), ("true", "false"), ("false", "true"), ("false", "false")):
+        line, probed = ec.callee_run("SUB1", "linkedSub1Service", _svc(trunc, pfd), PKG)
+        assert probed
+        other = {"true": "false", "false": "true"}
+        assert f"swapTruncBinary({other[trunc]});" in line and f"swapNumprocPfd({other[pfd]});" in line
+        assert line.index("profTruncWas =") < line.index("try { linkedSub1Service.runTask(t); } finally {")
+        assert line.index("finally") < line.index("calleeLeak |= profLeak;")
+        assert 'region.enter("SUB1", t, linkedSub1Service)' in line
+
+
+def test_a_callee_without_the_entry_swaps_runs_unprobed():
+    line, probed = ec.callee_run("SUB1", "linkedSub1Service", "", PKG)
+    assert not probed
+    assert "else { linkedSub1Service.runTask(t); } return; }" in line
+    assert "cobolrt" not in line

@@ -5,8 +5,8 @@
  "case": "cruc-ca-address-commarea-callee",
  "entry": {
   "program": "CAADSB",
-  "commit": "8016fd06841faa301f80b274e96c092c6f95d73c+uncommitted",
-  "date": "2026-12-19",
+  "commit": "2df26fd35b0685ecd90c94f56ed225a4151f8aee+uncommitted",
+  "date": "2026-12-21",
   "mode": "fast",
   "seed": 0,
   "mutants": 241,
@@ -14,9 +14,9 @@
   "chosen": 123,
   "coverage": "proven on 2 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 27,
+   "killed": 28,
    "timeout": 0,
-   "survived": 93,
+   "survived": 92,
    "stillborn": 3,
    "error": 0,
    "pending": 0
@@ -31,6 +31,7 @@
    "246c356b61",
    "246ccbfe30",
    "4bc9f709b1",
+   "6046224e8f",
    "681be67b53",
    "707ce15b69",
    "82beaf9d3c",
@@ -441,14 +442,6 @@
     "after": "perform(0, 1);"
    },
    {
-    "id": "6046224e8f",
-    "op": "DEL",
-    "file": "service/CaadsbService.java",
-    "line": 240,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
     "id": "ac5e647f47",
     "op": "LIT",
     "file": "service/CaadsbService.java",
@@ -849,9 +842,9 @@
   },
   "every": "00651c5f5e 00babacdfe 0345f638cc 038d1d413d 05e5bf920d 06df716199 07bd7ada6d 089ea28816 09123f9796 0bc9b1c0de 0d130660fb 0dc6e7172e 0deb4cd914 0e63184e11 10d8362fbe 10dd66ef68 1196d28baf 12e3d6d7c7 134ec68e87 138837af12 13893d0cca 144111fbe9 14e76460e9 14ef728136 1552e27986 1677a52d76 173c5d37ef 1860e0944f 18f472c650 19c8c5d4e5 1ab84e441e 1b60fb6b72 1f04516b2b 2063ed00cc 20a9a5e62a 2260bf9cd1 238c9f2d84 246c356b61 246ccbfe30 24c6111a3e 2551dae1a7 25837a505b 25dceef806 2760f116b6 2a7534d8dc 2a94d0c3fd 2b0011e4d3 2b297596f9 2c120fba49 2d044541be 2e835be111 2ea132d27e 2ed618d642 2fb270dbf9 303c322a13 30c02bf458 330ad88a11 34fe1dc979 3824d5f264 38e3f3ab4b 3aad98fad1 3b67c96a3e 3b7de00417 3bbdbc205e 3f6dd380b7 3fedb22946 41e9fa8989 4227a861b1 440c0686c4 44fb10de3b 46a38dfc4d 4aa6358b5b 4bc9f709b1 4c362323bc 4ed7406679 4ef0c714be 4f167d5bf7 4fde0aec31 5071d6a3e1 51168663a0 52a8000124 543a093596 544e210349 548496b93c 55e52aec07 572f52fbab 579183c9be 595a4ee838 5a7c2b9760 5b077b2436 5be2b143e1 5c71fec6a0 5db0a8378b 5e521df808 5f268d5776 5fb3790a21 5fbe80220d 6046224e8f 6085aceebd 60f0ef00c3 613b0803ce 61c21193a8 621a5879b5 62b0901027 630a36c9df 64326b78c5 649a1f946f 67f437b246 681be67b53 68a000c98e 6a5f1ccdfe 6ac49cc8a1 6bf832e299 6d11f1e456 707ce15b69 70be3070bf 71f2a80bcf 7277f95862 73033c919e 736e5e5ceb 74cca6603a 75167add29 751f8f3d4e 759d3b4a5f 75b24a0c90 79c81234e3 79eaa3f6f9 7a694f5ce1 7c397dbec1 7ccbd71c58 7d5274bbd8 7ecfbba7a1 80f487a003 826e277624 82beaf9d3c 8336de9bc7 83d5998aeb 86cc029020 8863029739 8d257069dd 8d538c313c 8ebc7cc969 8f868c9dfb 8fcf72720d 912728315e 91424edeff 92a8d972f0 92ec460ff8 94b2139587 94c9de7cce 953be6feea 986fa19a61 99b7442fa9 9b07ff4e69 9d795ee550 9dd71e2d4b 9ddc741d74 9e5c142f78 9e6a1e13da 9fe02dd539 a055738eab a06166e226 a132e45c8e a2c76d3cc4 a3b34703d1 a459a96e79 a5622a65d6 a5f32d2c4f a855341268 a9e4a9d639 a9fcc9c233 aa7b163120 aa9a7e709b aaa45d7378 ac0b4dee8b ac5e647f47 ad60414674 adf000bd4f ae97d40ba9 af72782301 b2181811fc b24c245645 b32cc486e4 b33dc964d5 b4bc8b52c3 b5e2af7d3a b775565a99 bac03dd2f9 bce43f11c2 c3c7055507 c3fe18679c c4ecd68c7e c73e5673c0 c75c44893c c813f694cf c81b56f2c6 ca29ad901e ca5761a21a cbdb1456d7 d07889092d d35f9cc188 d7a5c46a98 d7da1b654d d8aa876490 db443302e7 db47d3cc5f db4965ea51 db50b91186 dc9608a6ad dd473810ff dd51e95dc3 ddc9294040 de7386fa2e df2f069e10 e0adf4c404 e1c9639009 e362c8b249 e560d9ed34 e8f44d9e21 e9d9e3fb2a ea5bd5ae0c ea7bd3a341 ecd1d58b44 ed23f1bc91 f052552f64 f0c667ed55 f0d7ed1138 f292281275 f3678025d5 f406bc488d f46fece6d3 f5f7a5d737 f6285f4213 f659f08a26 f71927575a f792f0a112 f8e4aad191 f99ec0a275 fbe44da7e8 fbf738fbb0 fed8da6192",
   "refreshed": {
-   "from": "2026-12-11",
-   "survivors_rerun": 0,
-   "fresh": 2,
+   "from": "2026-12-19",
+   "survivors_rerun": 1,
+   "fresh": 0,
    "stale": []
   }
  }

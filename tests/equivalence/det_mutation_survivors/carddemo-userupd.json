@@ -6544,32 +6544,6 @@
    ]
   },
   {
-   "id": "6f1b7eaf3a",
-   "op": "DEL",
-   "line": 681,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "2eba130437",
-   "op": "DEL",
-   "line": 682,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "d27f3e795d",
    "op": "CON",
    "line": 697,
@@ -7342,19 +7316,6 @@
     "resp-code-receive-invreq-bad-key",
     "resp-code-receive-invreq-then-enter-ioerr",
     "resp-code-receive-invreq-then-pf4"
-   ]
-  },
-  {
-   "id": "938194b082",
-   "op": "CON",
-   "line": 1083,
-   "before": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr02cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 194).bytes);",
-   "after": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr02cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 195).bytes);",
-   "verdict": "equivalent",
-   "reason": "commarea return slice: terminal task return commarea is not passed to a caller; CICS terminal returns discard the commarea",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
    ]
   },
   {

@@ -2888,20 +2888,6 @@
    "reason": "planned1[1] is the RESP2 of the planned DELAY fault. Every DELAY fault this case plans is an INVREQ that carries a nonzero RESP2 (4; IBM sets RESP2 for these INVREQs), so planned[1] == 0 exactly when planned[0] == 0 on every input the case can plan, and the mutant behaves as the original (register X72, #5862)"
   },
   {
-   "id": "f1d4aa40da",
-   "op": "DEL",
-   "line": 307,
-   "before": "Cobol.swapZosComp5(comp5Before);",
-   "after": "/* Cobol.swapZosComp5(comp5Before); */",
-   "verdict": "equivalent",
-   "reason": "AsyncpntService runTask is the top-level entry of the asynccc-asyncpnt case: dropping the restore leaves Codec.zosComp5 true after the task ends; the next scenario's entry sets it true itself before running, and no code outside an entry reads a COMP-5 item through Codec (the comparator reverses raw oracle bytes), so no output, event or COMMAREA can differ",
-   "tried": [
-    "delay-invreq-geta",
-    "terminal-long-account",
-    "web-service-empty-container"
-   ]
-  },
-  {
    "id": "087cc83267",
    "op": "LIT",
    "line": 314,

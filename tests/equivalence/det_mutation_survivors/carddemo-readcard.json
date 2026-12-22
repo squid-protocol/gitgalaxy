@@ -309,20 +309,6 @@
    ]
   },
   {
-   "id": "d429d92388",
-   "op": "DEL",
-   "line": 164,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "restores the caller's NUMPROC setting after CBACT02C has ended; every statement of the program has already run under NOPFD",
-   "tried": [
-    "close-9x",
-    "end-on-first-read",
-    "first-read-error"
-   ]
-  },
-  {
    "id": "6cbfbba995",
    "op": "LIT",
    "line": 180,

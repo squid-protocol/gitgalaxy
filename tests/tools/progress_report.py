@@ -62,6 +62,7 @@ import ladder_exclusions  # noqa: E402
 import job_class  # noqa: E402
 import s1_wired  # noqa: E402
 import s2_job_proofs  # noqa: E402
+import s3_job_proofs  # noqa: E402
 
 FORMAT = "gitgalaxy-progress/1"
 STATUS_DOCS = REPO / "docs" / "language_status"
@@ -107,7 +108,8 @@ SOURCES = {
     "no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and "
     "every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected "
     "with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are "
-    "cumulative (S2 needs S1); S3 and S4 are not measured yet (#8888)",
+    "cumulative (S2 needs S1, S3 needs S2); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run "
+    "through the generated job); S4 is not measured yet (#8888)",
 }
 
 
@@ -128,7 +130,7 @@ def pct_text(n: int, d: int) -> str:
 
 
 S_LEVELS = ("S0", "S1", "S2", "S3", "S4")  # the system ladder (#8888), per job; beside L0-L5, never nested in it
-S_MEASURED = ("S0", "S1", "S2")  # S3 (wired from the JCL) and S4 (a cycle) have no measure yet: "not measured"
+S_MEASURED = ("S0", "S1", "S2")  # plus S3 when its record exists; S4 (a cycle) has no measure yet: "not measured"
 
 
 def job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> dict[str, list[str]]:
@@ -157,6 +159,7 @@ def system_ladder(
     wired_keys: list[str] | None = None,
     unprovable: dict[str, dict[str, str]] | None = None,
     assumed: dict[str, dict[str, Any]] | None = None,
+    s3: list[str] | None = None,
 ) -> dict[str, Any]:
     """An estate's S ladder (#8888), per JCL job. The rungs are CUMULATIVE like L0-L5 (owner ruling 2026-12-07, #10208):
     a job is at S2 only if it is also wired (S1), so a passing job case on a job that is not wired leaves it at S0/S1
@@ -187,6 +190,10 @@ def system_ladder(
         s1_only = len(wired_op) - s2
         of, denominator, measured = len(op), "operating", list(S_MEASURED)
         levels.update({"S0": of - s1_only - s2, "S1": s1_only, "S2": s2})
+        if s3 is not None:  # cumulative: only a job already at S2 moves up
+            at_s3 = len({k for k in proven_op & wired_op if op[k] in set(s3)})
+            measured.append("S3")
+            levels.update({"S2": s2 - at_s3, "S3": at_s3})
         ahead = sorted({op[k] for k in proven_op - wired_op})
         wired_list = sorted(set(wired or []))
     elif n is not None:
@@ -849,6 +856,7 @@ def build(
     s2_unprovable: dict[str, dict[str, dict[str, str]]] | None = None,
     s2_assumed: dict[str, dict[str, dict[str, Any]]] | None = None,
     open_world_report: dict[str, Any] | None = None,
+    s3: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
     per, pairs, undated = {}, {}, {}
     for name in sorted(reports):
@@ -881,6 +889,7 @@ def build(
             wired_keys=s1_row.get("wired_keys") if s1_row is not None else None,
             unprovable=(s2_unprovable or {}).get(name),
             assumed=(s2_assumed or {}).get(name),
+            s3=None if s3 is None else s3.get(name, []),
         )
     if sizes:
         keys = ("program_lines", "copybooks", "copybook_lines", "jcl_members", "jcl_jobs", "jcl_cond_jobs",
@@ -986,6 +995,7 @@ def gather() -> dict[str, Any]:
         s2_job_proofs.load_unprovable(),
         s2_job_proofs.load_assumed(),
         open_world,
+        s3=s3_job_proofs.load(),
     )
 
 
@@ -1026,6 +1036,7 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         lv = sy["levels"]
         s1 = "not measured" if lv.get("S1") is None else str(lv["S1"])
         s2 = "not measured" if lv.get("S2") is None else str(lv["S2"])
+        s3 = "not measured" if lv.get("S3") is None else str(lv["S3"])
         sc = sy.get("s1_counts") or {}
         if sc:
             detail = f"{sc['no_hole']}/{sc['tested']} no hole, {sc['flow_matches']}/{sc['tested']} flow"
@@ -1036,7 +1047,7 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         uncl = cl.get("unclassified", "not measured") if cl else "not measured"
         op = sy["of"] if sy.get("denominator") == "operating" else f"not classified (all {sy['jobs']} jobs)"
         out.append(f"| `{name}` | {sy['jobs']} | {build} | {uncl} | {op} | {lv['S0']} | {s1} | {detail} | {s2} "
-                   "| not measured | not measured |")  # fmt: skip
+                   f"| {s3} | not measured |")  # fmt: skip
         ahead += [f"`{name}` {job}" for job in sy.get("s2_without_s1") or []]
         blocked += [
             f"`{name}` {job} (`{why['program']}`: {s2_job_proofs.KIND_LABEL[why['kind']]}, {why['issue']})"

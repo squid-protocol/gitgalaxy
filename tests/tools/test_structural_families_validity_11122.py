@@ -1,9 +1,9 @@
 # ruff: noqa: S101
 """#11122 / #11125: the three structural families the archetypes lean on each have a validity row or a recorded decision.
 
-`class_start` and `func_start` are scored for every top-volume language. `structural_boundaries` has no oracle yet: it
-waits on an owner ruling (keep narrowed, compute from leaves, or retire; docs/structural_boundaries_decision.md). It is
-listed here so the gap is a decision, not an oversight. Scoring or retiring it makes the entry stale and fails the test.
+`class_start` and `func_start` are scored for every top-volume language. `structural_boundaries` gets no oracle: the
+owner ruled it retired (2026-12-21, docs/structural_boundaries_decision.md) and the removal is not finished. It is
+listed here so the gap is a decision, not an oversight. Scoring or removing it makes the entry stale and fails the test.
 """
 
 import json

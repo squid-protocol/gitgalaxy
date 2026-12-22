@@ -6668,32 +6668,6 @@
    ]
   },
   {
-   "id": "f5a2faf044",
-   "op": "DEL",
-   "line": 663,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 663: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "faa1f562c8",
-   "op": "DEL",
-   "line": 664,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 664: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "b6e2c87c5a",
    "op": "CON",
    "line": 679,
@@ -7336,19 +7310,6 @@
    "after": "Cobol.move(\"XOSGN00C\", f14_CDEMO_TO_PROGRAM, CS);",
    "verdict": "equivalent",
    "reason": "RETURN-TO-PREV-SCREEN XCTL handling at line 954: CDEMO-TO-PROGRAM is explicitly set prior to p2, and XCTL either succeeds (throwing Goback) or abends with PGMIDERR",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "d4934fd295",
-   "op": "CON",
-   "line": 963,
-   "before": "String xr1 = task.xctl(Cobol.text(f14_CDEMO_TO_PROGRAM, CS).strip(), out_CarddemoCommarea(f9_CARDDEMO_COMMAREA.storage(), f9_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f9_CARDDEMO_COMMAREA, 160).bytes);",
-   "after": "String xr1 = task.xctl(Cobol.text(f14_CDEMO_TO_PROGRAM, CS).strip(), out_CarddemoCommarea(f9_CARDDEMO_COMMAREA.storage(), f9_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f9_CARDDEMO_COMMAREA, 161).bytes);",
-   "verdict": "equivalent",
-   "reason": "RETURN-TO-PREV-SCREEN XCTL handling at line 963: CDEMO-TO-PROGRAM is explicitly set prior to p2, and XCTL either succeeds (throwing Goback) or abends with PGMIDERR",
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"

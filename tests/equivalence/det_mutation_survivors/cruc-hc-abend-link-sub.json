@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -371,46 +371,6 @@
    "after": "/* caBack.run(); */",
    "verdict": "unreachable",
    "reason": "The fallback RETURN after ca.run() runs only if the task has not ended. SUB-MAIN and SUB-ABEND both end in returnTransid or an abend, so task.ended() is always true there and no input reaches line 198.",
-   "tried": [
-    "count-max",
-    "count-neg",
-    "lb-hex-21",
-    "lb-hex-a-short",
-    "lower-q",
-    "n-empty-item",
-    "n-long-item",
-    "nocommarea",
-    "q-empty-item"
-   ]
-  },
-  {
-   "id": "700744101a",
-   "op": "DEL",
-   "line": 202,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "The deleted swap restores the TRUNC mode after the task. Every program of the cics-crucible estate is compiled with the same TRUNC(STD) (estate_options/cics-crucible.json), so a caller that runs after the LINK sees the same mode either way.",
-   "tried": [
-    "count-max",
-    "count-neg",
-    "lb-hex-21",
-    "lb-hex-a-short",
-    "lower-q",
-    "n-empty-item",
-    "n-long-item",
-    "nocommarea",
-    "q-empty-item"
-   ]
-  },
-  {
-   "id": "e939f5b317",
-   "op": "DEL",
-   "line": 203,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "The deleted swap restores the NUMPROC mode after the task. Every program of the cics-crucible estate is compiled with the same NUMPROC (estate_options/cics-crucible.json), so a caller that runs after the LINK sees the same mode either way.",
    "tried": [
     "count-max",
     "count-neg",

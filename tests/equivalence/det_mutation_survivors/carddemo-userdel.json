@@ -6622,32 +6622,6 @@
    ]
   },
   {
-   "id": "a8890fea76",
-   "op": "DEL",
-   "line": 673,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 673: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c19a108d7b",
-   "op": "DEL",
-   "line": 674,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the NUMPROC mode in runTask's finally matters only to code that runs after the task in the same JVM; every det-port entry point sets the mode itself (runTask: swapNumprocPfd(false)) before it runs a program",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "98fa08c316",
    "op": "CON",
    "line": 689,
@@ -7418,19 +7392,6 @@
    "after": "Cobol.move(\"XOSGN00C\", f15_CDEMO_TO_PROGRAM, CS);",
    "verdict": "equivalent",
    "reason": "RETURN-TO-PREV-SCREEN XCTL handling at line 987: CDEMO-TO-PROGRAM is explicitly set prior to p3, and XCTL either succeeds (throwing Goback) or abends with PGMIDERR",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "8d0e4c64d0",
-   "op": "CON",
-   "line": 996,
-   "before": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr03cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 194).bytes);",
-   "after": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr03cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 195).bytes);",
-   "verdict": "equivalent",
-   "reason": "RETURN-TO-PREV-SCREEN XCTL handling at line 996: CDEMO-TO-PROGRAM is explicitly set prior to p3, and XCTL either succeeds (throwing Goback) or abends with PGMIDERR",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"

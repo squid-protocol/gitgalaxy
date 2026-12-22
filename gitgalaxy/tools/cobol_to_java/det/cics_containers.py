@@ -101,7 +101,7 @@ class ContainerCommands:
             elif nodata:
                 out.append(f"{ind}CicsTask.ContainerResult {r} = task.getContainer({chan}, {name}, -1{conv});")
             else:
-                target = self.field(into)
+                target = self.into_field(into)
                 most = self.int_(flen) if flen else str(self.size(into))
                 if "BYTEOFFSET" in opts:
                     call = (

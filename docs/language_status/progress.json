@@ -1,5 +1,5 @@
 {
- "commit": "1852e1da7",
+ "commit": "961ee304d",
  "components": {
   "capabilities": {
    "groups": [
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-22T09:18:15Z",
+  "as_of": "2026-12-22T10:10:34Z",
   "core": {
    "closed": 296,
    "open": 21,

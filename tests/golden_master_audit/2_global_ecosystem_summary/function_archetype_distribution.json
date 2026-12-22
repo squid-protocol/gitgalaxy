@@ -5,18 +5,18 @@
   ],
   "value": {
     "Annotated / Decorated Methods": "3.4% (2085)",
-    "Branch-Dense Kernels": "5.2% (3185)",
+    "Branch-Dense Kernels": "5.2% (3184)",
     "C Struct Operations": "0.2% (95)",
     "Callbacks & Closures": "3.6% (2209)",
-    "Compute Cores": "9.8% (6023)",
-    "Defensive Guards": "10.7% (6569)",
-    "Encapsulated Accessors": "4.2% (2596)",
-    "Generic / Templated Code": "5.4% (3340)",
+    "Compute Cores": "9.8% (6020)",
+    "Defensive Guards": "10.7% (6566)",
+    "Encapsulated Accessors": "4.2% (2592)",
+    "Generic / Templated Code": "5.4% (3338)",
     "Interface Declarations": "15.2% (9377)",
-    "Many-Argument Workhorses": "10.7% (6574)",
-    "Parameter Forwarders": "11.9% (7314)",
+    "Many-Argument Workhorses": "10.7% (6573)",
+    "Parameter Forwarders": "11.9% (7313)",
     "State Mutators": "14.1% (8686)",
     "Test Methods": "1.6% (1001)",
-    "Type Conversions": "4.2% (2595)"
+    "Type Conversions": "4.2% (2610)"
   }
 }

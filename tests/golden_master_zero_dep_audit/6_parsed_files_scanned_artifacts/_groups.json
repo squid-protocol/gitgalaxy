@@ -3316,7 +3316,8 @@
       },
       "Directory Group Magnitude": 689.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "23.1%",
+        "Annotation/Test-Heavy Files": "15.4%",
+        "Closure/Test-Heavy Files": "7.7%",
         "Guard/Const-Heavy Files": "7.7%",
         "Mixed Snippets": "23.1%",
         "Pointer/Const-Heavy Files": "7.7%",

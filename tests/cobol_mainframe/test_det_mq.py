@@ -740,6 +740,21 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
         ],
     ),
     (
+        "batch-disc-ends-marks",  # W15: MQDISC without MQCLOSE ends the handle's and the cooperating set's marks
+        state(q("A", "m1"), mode="batch"),
+        [
+            (("CONN", "CSQ1"), "0/0"),
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_MARK_CO | G_MARK), "0/0"),
+            (GET(1, G_BROWSE_FIRST | G_UNMARKED), "2/2033"),
+            (("DISC",), "0/0"),
+            (("CONN", "CSQ1"), "0/0"),
+            (OPEN("A", BROWSE | CO_OP), "0/0"),
+            (GET(2, G_BROWSE_FIRST | G_UNMARKED), "0/0"),  # m1 is unmarked again
+            (("END",), None),
+        ],
+    ),
+    (
         "batch-cmit-and-back",  # W11: MQCMIT commits local UOW, MQBACK reinstates gets (BackoutCount+1) and drops puts
         state(q("IN", "r1", "r2"), q("OUT"), mode="batch"),
         [

@@ -351,6 +351,10 @@ public final class QueueManager {
             for (Handle h : handles) {
                 h.open()[0] = false;
             }
+            for (Msg x : msgs) {
+                x.marks = 0;  // IBM MQGMO marks (W15): all end with the connection
+                x.coop = false;
+            }
             uowEnd(false);
             connected = false;
             activeHconn = -1;

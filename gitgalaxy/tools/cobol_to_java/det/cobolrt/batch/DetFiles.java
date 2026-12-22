@@ -528,6 +528,11 @@ public final class DetFiles {
 
         @Override
         public String readNext() {
+            if (!opened) {
+                // IBM file status 47: READ of a file that is not open
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
+            }
             if (held != null && cursor == null) {
                 cursor = held.iterator();
                 lastRead = -1;
@@ -549,6 +554,11 @@ public final class DetFiles {
 
         @Override
         public String write(int length) {
+            if (!opened) {
+                // IBM file status 48: WRITE of a file that is not open
+                String planned = files.planned(dd, CobolFiles.Op.WRITE);
+                return planned != null ? planned : "48";
+            }
             byte[] b = Arrays.copyOfRange(rec.bytes, offset, offset + reclen);
             return files.write(dd, () -> {
                 if (out != null) {
@@ -596,6 +606,7 @@ public final class DetFiles {
      */
     public static final class VarSequential implements DetFile {
         private boolean locked;
+        private boolean opened;
 
         private final CobolFiles files;
         private final String dd;
@@ -644,6 +655,7 @@ public final class DetFiles {
             if (!st.startsWith("0")) {
                 return st;
             }
+            opened = true;
             try {
                 if (input) {
                     List<byte[]> recs = new ArrayList<>();
@@ -684,7 +696,12 @@ public final class DetFiles {
 
         @Override
         public String close() {
-            return files.close(dd, () -> {
+            if (!opened) {
+                // IBM file status 42: CLOSE of a file that is not open
+                String planned = files.planned(dd, CobolFiles.Op.CLOSE);
+                return planned != null ? planned : "42";
+            }
+            String closed = files.close(dd, () -> {
                 if (out != null) {
                     out.close();
                     out = null;
@@ -703,6 +720,10 @@ public final class DetFiles {
                     lastRead = -1;
                 }
             });
+            if (closed.startsWith("0")) {
+                opened = false;
+            }
+            return closed;
         }
 
         /** The data of each record of a file framed as write() frames it; a frame that is not is no file of ours. */
@@ -723,6 +744,11 @@ public final class DetFiles {
 
         @Override
         public String readNext() {
+            if (!opened) {
+                // IBM file status 47: READ of a file that is not open
+                String planned = files.planned(dd, CobolFiles.Op.READ);
+                return planned != null ? planned : "47";
+            }
             if (held != null && cursor == null) {
                 cursor = held.iterator();
                 lastRead = -1;
@@ -751,6 +777,11 @@ public final class DetFiles {
 
         @Override
         public String write(int length) {
+            if (!opened) {
+                // IBM file status 48: WRITE of a file that is not open
+                String planned = files.planned(dd, CobolFiles.Op.WRITE);
+                return planned != null ? planned : "48";
+            }
             if (length < min || length > max) {
                 return "44";
             }

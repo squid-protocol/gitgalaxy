@@ -432,7 +432,8 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
-        ev("MQGET", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, " len=-1", buffer, 0);
+        snprintf(extra, sizeof extra, " len=-1 options=%d", be32(gmo + 8));
+        ev("MQGET", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, extra, buffer, 0);
         return 0;
     }
     /* IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14) */
@@ -539,7 +540,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         }
     }
     done(cc, rc, r);
-    snprintf(extra, sizeof extra, " len=%d", m ? m->len : -1);
+    snprintf(extra, sizeof extra, " len=%d options=%d", m ? m->len : -1, o);
     ev("MQGET", qname(q), comp(r), r, extra, buffer, copied);
     return 0;
 }

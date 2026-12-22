@@ -2037,6 +2037,9 @@ def _run_all(case: dict[str, Any], project: Path, work: Path, inputs: Path, envs
         props = f"-Dgitgalaxy.faults.plan={area / 'fault.plan'} -Dgitgalaxy.faults.log={area / 'out' / 'FAULTS'}"
         if len(rest) > 1 and rest[1]:  # #5561: this run's own PARM (rest[1]), not the case's
             props += f" -Dequivalence.parm={run_parm(rest[1])}"
+        step = next((f["mvs_step"] for f in case.get("faults", []) if f["name"] == name and f.get("mvs_step")), None)
+        if step is not None:  # this run's own job step, as the COBOL side read it
+            props += f" -Dgitgalaxy.mvs.step={step}"
         if len(rest) > 2 and rest[2]:  # #5857: this run's own SYSIN (rest[2]), staged as the COBOL side read it
             sysin = rest[2]
             staged = (sysin if sysin.endswith("\n") else sysin + "\n").encode(common.data_encoding(case))
@@ -2110,7 +2113,7 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     mvswait = area / "out" / "mvswait.out"  # #11193: the wait value a CALL 'MVSWAIT' passed (Mvswait.java)
     mvswait.unlink(missing_ok=True)
     props = f"{props} -Dgitgalaxy.mvswait.out={mvswait}"
-    if case.get("mvs_step") is not None:  # #5856 (A2): the job step whose control blocks DetMvs lays
+    if case.get("mvs_step") is not None and "-Dgitgalaxy.mvs.step=" not in props:  # #5856 (A2): the job step whose control blocks DetMvs lays
         props = f"{props} -Dgitgalaxy.mvs.step={case['mvs_step']}"
     if case.get("sysin") is not None and "-Dequivalence.sysin=" not in props:  # #5106: what the COBOL side read
         props = f"{props} -Dequivalence.sysin={inputs / 'SYSIN.in'}"

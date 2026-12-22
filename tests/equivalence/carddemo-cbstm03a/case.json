@@ -349,6 +349,12 @@
     }
    ],
    "why": "#11193: the first READ of TRNXFILE answers status 04, which 8100-TRNXFILE-OPEN accepts as success."
+  },
+  {
+   "name": "under-a-proc-with-dump-dd",
+   "plan": [],
+   "mvs_step": "CREASTMT;STEP040;PSTEP01;STEPLIB:UCB,SYSPRINT:NOUCB,SYSOUT:NOUCB,TRNXFILE:UCB,XREFFILE:UCB,ACCTFILE:UCB,CUSTFILE:UCB,STMTFILE:UCB,HTMLFILE:UCB,SYSUDUMP:NOUCB",
+   "why": "#11193 (register A2): the same program run from a procedure whose last DD has no UCB (a SYSOUT DD): the step's proc-step name sits right after the job step name in the TIOT, and the DISPLAY after the TIOT loop takes its null-UCB arm"
   }
  ],
  "notes": "CardDemo CBSTM03A (job CREASTMT, STEP040), the statement writer: it walks PSA -> TCB -> TIOT to DISPLAY its job, step and DD names (register A2; `mvs_step` states the step, the DDs in CREASTMT.JCL order, on both sides), then drives CBSTM03B (CALLed, compiled and translated as a subprogram) through TRNXFILE, XREFFILE, CUSTFILE and ACCTFILE and writes the plain-text (STMTFILE) and HTML (HTMLFILE) statements, both compared with SYSOUT. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here); the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

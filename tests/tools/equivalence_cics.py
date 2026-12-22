@@ -4872,12 +4872,12 @@ def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
 def no_aid(case: dict[str, Any], sc: dict[str, Any], corpus: Path) -> bool:
     """#9630: `"no_aid": true` gives the port's task no AID (CicsTask.aid() null), as the region's LINK entry builds it
     (Region.linked). The COBOL side keeps the scenario's AID, so it is allowed only where no program of the case can
-    read one: a LINKed case, a task with no terminal, no EIBAID / DFHAID / HANDLE AID in any program source."""
+    read one: a LINKed or started case, a task with no terminal, no EIBAID / DFHAID / HANDLE AID in any program source."""
     if sc.get("no_aid") is None:
         return False
     name = sc.get("name")
-    if sc["no_aid"] is not True or not case.get("linked") or sc.get("termid") != "":
-        raise Unsupported(f'scenario {name}: "no_aid" is true, on a LINKed case and a task with "termid": ""', ["EIBAID"])  # fmt: skip
+    if sc["no_aid"] is not True or not (case.get("linked") or "start_data" in case) or sc.get("termid") != "":
+        raise Unsupported(f'scenario {name}: "no_aid" is true, on a LINKed or started ("start_data") case and a task with "termid": ""', ["EIBAID"])  # fmt: skip
     for source in [case["program_source"], *(p["program_source"] for p in case.get("programs") or [])]:
         text = common.read_program(case, common.program_file(case, corpus, source))[0]
         if re.search(r"\b(EIBAID|DFHAID|HANDLE\s+AID)\b", text, re.IGNORECASE):

@@ -27,6 +27,12 @@ The file-error tail: `MOVE status TO IO-STATUS`, `PERFORM 9910-DISPLAY-IO-STATUS
 (the `Z-` names too) becomes one call, `abendWithFileStatus(status)`. The site's own DISPLAY stays. Left as translated
 unless there are two or more such tails, the display paragraph is the one rewritten above, the abend paragraph
 throws, and no source shares IO-STATUS's storage (the source is now read before IO-STATUS is packed).
+
+The incident report: the `WRITE-ERROR-MESSAGE` of GenApp and of the health programs built on it LINKs one error-queue program three times (the message, then the
+commarea in either arm of an IF), and each LINK expands to the same CICS lines. They become one method,
+`linkErrorQueue(link, writeBack)`. The paragraph's own head and every literal and item name are free. Left as
+translated unless one paragraph, and only one, has exactly that shape: a HANDLE, another line in a block or another
+program named keeps the whole program.
 Off unless GITGALAXY_DET_PROTO=idioms."""
 
 from __future__ import annotations
@@ -532,10 +538,117 @@ def file_error_tails(java: str) -> tuple[str, int]:
     return "\n".join(out).replace(HELPER, f"{HELPER}\n{helpers.rstrip()}\n", 1), count
 
 
+# --- the incident report -----------------------------------------------------------------------------------------
+
+_QUEUE_HELPER = "linkErrorQueue"
+# one LINK in a program without HANDLE, as translated (indented as the `try` is)
+_LINK = (
+    "try {",
+    "    String @R = ports.@P();",
+    "    String @E = task.abendExit();",
+    '    if (@E != null) throw new IllegalStateException("a HANDLE exit in a program without HANDLE");',
+    "    if (task.ended()) throw abended();",
+    "    Cobol.store(eibresp, BigDecimal.valueOf(DetCics.resp(@R)), false, CS);",
+    "    Cobol.store(eibresp2, BigDecimal.valueOf(task.transferResp2()), false, CS);",
+    "    if (DetCics.resp(@R) != 0) {",
+    "        int to = condition(DetCics.condition(DetCics.resp(@R)));",
+    '        if (to >= 0) throw new IllegalStateException("a HANDLE exit in a program without HANDLE");',
+    "    }",
+    "} finally {",
+    "    @U();",
+    "}",
+)
+# (the program is a literal, or a data name as the health programs write it)
+_LINKS_TO = re.compile(r"// EXEC CICS LINK PROGRAM\(('?[\w-]+'?)\) COMMAREA\(([A-Z0-9-]+)\) [^\n]*END-EXEC")
+
+
+@dataclass
+class _Link:
+    """One translated LINK: the lines of its `try` statement, and what it names."""
+
+    start: int
+    program: str
+    record: str
+    port: str
+    write_back: str
+
+    @property
+    def end(self) -> int:
+        return self.start + len(_LINK)
+
+
+def _link(lines: list[str], i: int) -> _Link | None:
+    """The LINK whose `try {` is line i, with its comment and pack_ line above it, else None."""
+    if i < 2 or i + len(_LINK) > len(lines) or lines[i].strip() != "try {":
+        return None
+    pad = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
+    said = _LINKS_TO.fullmatch(lines[i - 2].strip())
+    packed = re.fullmatch(r"pack_(\w+)\(\);", lines[i - 1].strip())
+    sent = re.fullmatch(r"String (\w+) = ports\.(\w+)\(\);", lines[i + 1].strip())
+    checked = re.fullmatch(r"String (\w+) = task\.abendExit\(\);", lines[i + 2].strip())
+    if not (said and packed and sent and checked):
+        return None
+    names = {"@R": sent[1], "@P": sent[2], "@E": checked[1], "@U": f"unpack_{packed[1]}"}
+    for offset, want in enumerate(_LINK):
+        for mark, name in names.items():
+            want = want.replace(mark, name)
+        if lines[i + offset] != pad + want:
+            return None
+    return _Link(i, said[1], said[2], sent[2], f"unpack_{packed[1]}")
+
+
+def _queue_helper() -> str:
+    names = {"@R": "reply", "@E": "exit", "ports.@P()": "link.get()", "@U()": "writeBack.run()"}
+    body = "\n".join(f"        {line}" for line in _LINK)
+    for mark, name in names.items():
+        body = body.replace(mark, name)
+    return (
+        "    /** LINKs the error-queue program and writes the record it was passed back to its items. */\n"
+        f"    private void {_QUEUE_HELPER}(java.util.function.Supplier<String> link, Runnable writeBack) {{\n"
+        f"{body}\n"
+        "    }"
+    )
+
+
+def _is_report(lines: list[str], links: list[_Link]) -> bool:
+    """One program, linked with record A, then with record B in each arm of an if/else."""
+    if len(links) != 3 or len({x.program for x in links}) != 1:
+        return False
+    first, then, other = links
+    if first.record == then.record or then.record != other.record:
+        return False
+    arm = lines[then.start][: -len("try {") - 4] + "} else {"
+    return arm in lines[then.end : other.start]
+
+
+def incident_reports(java: str) -> tuple[str, int]:
+    """(java, 3) with the incident report's three LINKs as calls of one method, else (java, 0)."""
+    if _word(_QUEUE_HELPER, java):
+        return java, 0
+    lines = java.split("\n")
+    reports: list[tuple[int, list[_Link]]] = []  # (the paragraph's closing line, its LINKs)
+    links: list[_Link] = []
+    for i, line in enumerate(lines):
+        if line == "    }":
+            if _is_report(lines, links):
+                reports.append((i, links))
+            links = []
+        elif (found := _link(lines, i)) is not None:
+            links.append(found)
+    if len(reports) != 1:
+        return java, 0
+    close, links = reports[0]
+    out = [*lines[: close + 1], "", *_queue_helper().split("\n"), *lines[close + 1 :]]
+    for x in reversed(links):
+        pad = lines[x.start][: -len("try {")]
+        out[x.start : x.end] = [f"{pad}{_QUEUE_HELPER}(ports::{x.port}, this::{x.write_back});"]
+    return "\n".join(out), len(links)
+
+
 def apply(java: str) -> tuple[str, int]:
     """(java, number of rewrites) with every house idiom in its one Java form."""
     total = 0
-    for idiom in (file_status_display, status_checks, read_loops, file_error_tails):
+    for idiom in (file_status_display, status_checks, read_loops, file_error_tails, incident_reports):
         java, n = idiom(java)
         total += n
     return java, total

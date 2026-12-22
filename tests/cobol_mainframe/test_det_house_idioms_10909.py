@@ -674,3 +674,201 @@ def test_the_tail_call_does_what_the_tail_did(tmp_path: Path) -> None:
         capture_output=True,
     )
     assert run.stdout.decode().strip() == "same"
+
+
+# --- the incident report -----------------------------------------------------------------------------------------
+
+
+def _link(pad: str, record: str, port: str, n: int, program: str = "'ERRQ'") -> str:
+    """One LINK of a program without HANDLE, as the structured translator writes it."""
+    name = record.upper()
+    lines = f"""// EXEC CICS LINK PROGRAM({program}) COMMAREA({name}) LENGTH(LENGTH OF {name}) END-EXEC
+pack_{record}();
+try {{
+    String lr{n} = ports.{port}();
+    String exit{n} = task.abendExit();
+    if (exit{n} != null) throw new IllegalStateException("a HANDLE exit in a program without HANDLE");
+    if (task.ended()) throw abended();
+    Cobol.store(eibresp, BigDecimal.valueOf(DetCics.resp(lr{n})), false, CS);
+    Cobol.store(eibresp2, BigDecimal.valueOf(task.transferResp2()), false, CS);
+    if (DetCics.resp(lr{n}) != 0) {{
+        int to = condition(DetCics.condition(DetCics.resp(lr{n})));
+        if (to >= 0) throw new IllegalStateException("a HANDLE exit in a program without HANDLE");
+    }}
+}} finally {{
+    unpack_{record}();
+}}"""
+    return "".join(f"{pad}{line}\n" for line in lines.split("\n"))
+
+
+def _report(*, program: str = "'ERRQ'", head: str = "bad file", text: str = "text", area: str = "area") -> str:
+    ports = "".join(
+        f"""        public String send{k}() {{
+            log.append("send{k} " + {record}Item + ';');
+            if (fails == {k}) throw new CobolAbend();
+            return reply;
+        }}
+"""
+        for k, record in ((1, text), (2, area), (3, area))
+    )
+    units = "".join(
+        f"""    private void pack_{r}() {{
+        log.append("pack {r};");
+    }}
+
+    private void unpack_{r}() {{
+        log.append("unpack {r};");
+    }}
+
+"""
+        for r in (text, area)
+    )
+    return f"""public class Demo {{
+    final StringBuilder log = new StringBuilder();
+    final Task task = new Task();
+    final Ports ports = new Ports();
+    Object eibresp = "eibresp", eibresp2 = "eibresp2";
+    int length, fails;
+    String reply = "0", {text}Item = "t", {area}Item = "a";
+
+    class Ports {{
+{ports}    }}
+
+    private RuntimeException abended() {{
+        return new CobolAbend();
+    }}
+
+    private int condition(String name) {{
+        log.append("condition " + name + ';');
+        return -1;
+    }}
+
+{units}    void report() {{
+        // MOVE '{head}' TO TEXT
+        log.append("{head};");
+{_link("        ", text, "send1", 7, program)}        if (length > 0) {{
+            if (length < 91) {{
+{_link("                ", area, "send2", 11, program)}            }} else {{
+{_link("                ", area, "send3", 15, program)}            }}
+        }}
+        // EXIT
+    }}
+}}
+"""
+
+
+@pytest.mark.parametrize(
+    "names",
+    [{}, {"head": "bad row", "text": "message", "area": "caller", "program": "ERRPGM"}],
+    ids=["literal", "data-name"],
+)
+def test_the_report_links_become_one_method(names: dict[str, str]) -> None:
+    out, n = H.incident_reports(_report(**names))
+    text, area = names.get("text", "text"), names.get("area", "area")
+    assert n == 3
+    assert f"        linkErrorQueue(ports::send1, this::unpack_{text});\n" in out
+    for port in ("send2", "send3"):
+        assert f"                linkErrorQueue(ports::{port}, this::unpack_{area});\n" in out
+    assert out.count("task.abendExit()") == 1  # the helper's
+    assert out.count(f"        pack_{text}();\n") == 1 and out.count("// EXEC CICS LINK") == 3
+    assert H.incident_reports(out) == (out, 0)
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ("DetCics.resp(lr11) != 0", "DetCics.resp(lr11) > 0"),  # one block differs
+        ('if (to >= 0) throw new IllegalStateException("a HANDLE exit in a program without HANDLE");', "go(to);"),
+        ("} finally {\n                    unpack_area();", "} finally {\n                    unpack_text();"),
+        ("LINK PROGRAM('ERRQ') COMMAREA(AREA)", "LINK PROGRAM('OTHER') COMMAREA(AREA)"),
+        ("} else {", "}\n            if (length > 90) {"),  # not the two arms of one IF
+        ("int length, fails;", "int length, fails, linkErrorQueue;"),  # the name is taken
+    ],
+)
+def test_another_shape_keeps_the_program(old: str, new: str) -> None:
+    java = _report()
+    assert old in java
+    java = java.replace(old, new, 1)
+    assert H.incident_reports(java) == (java, 0)
+
+
+def test_two_links_or_two_report_paragraphs_are_not_the_idiom() -> None:
+    java = _report()
+    two = java.replace(_link("                ", "area", "send3", 15), "")
+    body = java[java.index("    void report() {") : java.rindex("}\n")]
+    twice = java.replace(body, body + body.replace("void report()", "void again()"))
+    for other in (two, twice):
+        assert other != java
+        assert H.incident_reports(other) == (other, 0)
+
+
+REPORT_RUNNER = """import java.math.BigDecimal;
+public class Main {
+    static final Object CS = null;
+    static class CobolAbend extends RuntimeException {}
+    static class Task {
+        String exit;
+        boolean ended;
+        String abendExit() { return exit; }
+        boolean ended() { return ended; }
+        int transferResp2() { return 3; }
+    }
+    static class DetCics {
+        static int resp(String reply) { return Integer.parseInt(reply); }
+        static String condition(int resp) { return "R" + resp; }
+    }
+    static class Cobol {
+        static StringBuilder log;
+        static void store(Object item, BigDecimal value, boolean rounded, Object cs) {
+            log.append(item + "=" + value + ';');
+        }
+    }
+@CLASSES@
+    public static void main(String[] args) {
+        for (int length : new int[] {0, 50, 91})
+            for (String reply : new String[] {"0", "27"})
+                for (int end = 0; end < 3; end++)
+                    for (int fails = 0; fails <= 3; fails++) {
+                        A a = new A();
+                        B b = new B();
+                        a.length = b.length = length;
+                        a.reply = b.reply = reply;
+                        a.fails = b.fails = fails;
+                        a.task.ended = b.task.ended = end == 1;
+                        a.task.exit = b.task.exit = end == 2 ? "x" : null;
+                        String before = run(a::report, a.log);
+                        String after = run(b::report, b.log);
+                        if (!before.equals(after)) throw new AssertionError(before + " / " + after);
+                    }
+        System.out.println("same");
+    }
+
+    static String run(Runnable paragraph, StringBuilder log) {
+        Cobol.log = log;
+        String end = "returned";
+        try {
+            paragraph.run();
+        } catch (RuntimeException e) {
+            end = e.getClass().getName() + " " + e.getMessage();
+        }
+        return end + " " + log;
+    }
+}
+"""
+
+
+@pytest.mark.skipif(shutil.which("javac") is None or shutil.which("java") is None, reason="no JDK")
+def test_the_report_method_does_what_the_links_did(tmp_path: Path) -> None:
+    old = _report()
+    new = H.incident_reports(old)[0]
+    classes = [j.replace("public class Demo", f"static class {n}") for n, j in (("A", old), ("B", new))]
+    src = tmp_path / "Main.java"
+    src.write_text(REPORT_RUNNER.replace("@CLASSES@", "\n".join(classes)), encoding="utf-8")
+    cls = tmp_path / "cls"
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(cls), str(src)], check=True, capture_output=True)
+    run = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(cls), "Main"],
+        check=True,
+        capture_output=True,
+    )
+    assert run.stdout.decode().strip() == "same"

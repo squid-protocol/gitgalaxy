@@ -3752,7 +3752,7 @@ public class JclSteps {
 
     /**
      * #11321: IKJEFT01 running DSNTEP2: the SELECTs of `sysin` run on the application's database, the step's RC is 0,
-     * or 8 when a statement failed (`Dsntep2`). No SYSPRINT report is written (its layout is ASSUMED, register Q11):
+     * or 8 when a statement failed (`Dsntep2`). SYSPRINT gets one line per row (the layout is ASSUMED, register Q11);
      * the log says what ran. A statement or PARMS the model does not cover fails the step by name.
      */
     public Tasklet dsntep2(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
@@ -3763,7 +3763,7 @@ public class JclSteps {
                 kinds.put(dd.name(), dd.kind() == null ? "" : dd.kind());
             }
             try (Connection db = database.getConnection()) {
-                Dsntep2.Result res = Dsntep2.run(parms, sysin, db, kinds);
+                Dsntep2.Result res = Dsntep2.run(parms, sysin, db, kinds, Sysout::display);
                 for (String line : res.log) {
                     LOG.info("{} DSNTEP2 (ASSUMED, Q11): {}", jcl, line);
                 }

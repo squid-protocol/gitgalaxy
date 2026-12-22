@@ -2312,6 +2312,31 @@ _JAVA_PASS_THROUGH_HOSTS = frozenset(
 )
 
 
+# #11127: final java.lang classes, visible without an import, whose statics and instances hand back no repo object
+_JAVA_LANG_HOSTS = frozenset(
+    {
+        "Boolean",
+        "Byte",
+        "Character",
+        "Double",
+        "Float",
+        "Integer",
+        "Long",
+        "Math",
+        "Short",
+        "String",
+        "StringBuffer",
+        "StringBuilder",
+        "System",
+    }
+)
+
+
+def _java_jdk_import(name: str, java_imports: tuple[str, ...]) -> bool:
+    """Whether a single-type import binds `name` to a JDK class (it shadows the package's and any wildcard's)."""
+    return any(i.startswith(("java.", "javax.")) and i.rsplit(".", 1)[-1] == name for i in java_imports)
+
+
 def _java_jdk_chain(chain: str, java_imports: tuple[str, ...]) -> bool:
     """#10711: a receiver chain `java.util.TimeZone.getDefault()` (or `TimeZone.getDefault()` under
     `import java.util.TimeZone;`) rooted at a JDK class that cannot hand back a repo object."""
@@ -2320,7 +2345,7 @@ def _java_jdk_chain(chain: str, java_imports: tuple[str, ...]) -> bool:
         host = next((x for x in segments if x[:1].isupper()), "")
     else:
         host = segments[0]
-        if not any(i.startswith(("java.", "javax.")) and i.rsplit(".", 1)[-1] == host for i in java_imports):
+        if host not in _JAVA_LANG_HOSTS and not _java_jdk_import(host, java_imports):
             return False
     return bool(host) and host not in _JAVA_PASS_THROUGH_HOSTS
 
@@ -2834,6 +2859,9 @@ def _resolve_one(
         hit = None if qualifier == "" and caller.lang == "php" else walk(lineage)
         if hit is not None:
             return hit
+        if caller.lang == "java" and qualifier == "" and bucket.defs:
+            if _java_jdk_import(_leaf(bucket.defs[0].name)[0], caller.java_imports):
+                return "none", None  # #11127: `new ArrayList<>()` under `import java.util.ArrayList;`
         if caller.java_imports and qualifier == "" and bucket.defs:
             imported = _java_static_member(bucket, caller)
             if imported is not None:

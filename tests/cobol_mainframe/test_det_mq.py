@@ -180,6 +180,63 @@ def SET(h: int, selectors: list[int], intcount: int = 1, charlen: int = 0, selco
     return ("SET", *INQ(h, selectors, intcount, charlen, selcount)[1:])
 
 
+def CB(h: int, operation: int):
+    return ("CB", str(h), str(operation))
+
+
+def CTL(operation: int):
+    return ("CTL", str(operation))
+
+
+def _callback_scripts() -> list:
+    """W6 (#11607): every Operation value of MQCB and MQCTL, valid (refused) and invalid (2/2488)."""
+    opened = (OPEN("A", INPUT_SHARED), "0/0")
+    cb, ctl = sorted(SPEC.MQCB_OPERATIONS.values()), sorted(SPEC.MQCTL_OPERATIONS.values())
+    # MQOP_START's 1 is what MQSACBK passes to MQCB; 2 and 4 are MQCTL's; 768 adds two MQCB bits (legal, so refused)
+    bad_cb = [0, 1, 2, 4, 257, -1]
+    bad_ctl = [0, 3, 5, 256, 512, 65537, -1]
+    scripts = [
+        (
+            "callback-operation-errors",
+            state(q("A"), q("B")),
+            [
+                opened,
+                *[(CB(1, op), "2/2488") for op in bad_cb],
+                (CB(9, 1), "2/2488"),  # the Operation is judged before the handle (assumed)
+                *[(CTL(op), "2/2488") for op in bad_ctl],
+                (GET(1), "2/2033"),  # nothing was registered or started
+                (("HCONN", "7"), None),
+                (CB(1, 1), "2/2018"),
+                (CTL(1), "2/2018"),
+            ],
+        )
+    ]
+    scripts += [(f"callback-cb-{op}-refused", state(q("A")), [opened, (CB(1, op), REFUSED)]) for op in [*cb, 768]]
+    scripts += [(f"callback-ctl-{op}-refused", state(q("A")), [(CTL(op), REFUSED)]) for op in ctl]
+    faults = [{"call": "MQCB", "nth": 1, "reason": 2009}, {"call": "MQCTL", "nth": 2, "reason": 2009}]
+    scripts.append(
+        (
+            "callback-batch",  # batch needs its connection first
+            state(q("A"), mode="batch"),
+            [
+                (CB(1, 1), "2/2018"),  # before MQCONN
+                (CTL(1), "2/2018"),
+                (("CONN", "-"), "0/0"),
+                (CB(1, 1), "2/2488"),
+                (CTL(99), "2/2488"),
+            ],
+        )
+    )
+    scripts.append(
+        (
+            "callback-injected-faults",
+            {**state(q("A")), "faults": faults},
+            [(CB(1, 1), "2/2009"), (CB(1, 1), "2/2488"), (CTL(5), "2/2488"), (CTL(1), "2/2009")],
+        )
+    )
+    return scripts
+
+
 SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     (
         "open-modes",
@@ -527,11 +584,31 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (("END",), None),
         ],
     ),
-    ("mark-co-op-without-co-op-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED)]),
-    ("unmark-co-op-without-co-op-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_UNMARK_CO), REFUSED)]),
-    ("unmarked-destructive-refused", state(q("A", "x")), [(OPEN("A", BROWSE | INPUT_SHARED), "0/0"), (GET(1, G_UNMARKED | G_NOSYNC), REFUSED)]),
-    ("unmarked-under-cursor-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_CURSOR | G_UNMARKED), REFUSED)]),
-    ("mark-and-unmark-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK | G_UNMARK), REFUSED)]),
+    (
+        "mark-co-op-without-co-op-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED)],
+    ),
+    (
+        "unmark-co-op-without-co-op-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_UNMARK_CO), REFUSED)],
+    ),
+    (
+        "unmarked-destructive-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE | INPUT_SHARED), "0/0"), (GET(1, G_UNMARKED | G_NOSYNC), REFUSED)],
+    ),
+    (
+        "unmarked-under-cursor-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_CURSOR | G_UNMARKED), REFUSED)],
+    ),
+    (
+        "mark-and-unmark-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK | G_UNMARK), REFUSED)],
+    ),
     (
         "mark-co-op-twice-refused",  # MQRC_MSG_MARKED_BROWSE_CO_OP: its number is not confirmed, so no answer
         state(q("A", "x")),
@@ -541,11 +618,31 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED),
         ],
     ),
-    ("mark-co-op-without-co-op-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED)]),
-    ("unmark-co-op-without-co-op-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_UNMARK_CO), REFUSED)]),
-    ("unmarked-destructive-refused", state(q("A", "x")), [(OPEN("A", BROWSE | INPUT_SHARED), "0/0"), (GET(1, G_UNMARKED | G_NOSYNC), REFUSED)]),
-    ("unmarked-under-cursor-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_CURSOR | G_UNMARKED), REFUSED)]),
-    ("mark-and-unmark-refused", state(q("A", "x")), [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK | G_UNMARK), REFUSED)]),
+    (
+        "mark-co-op-without-co-op-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK_CO), REFUSED)],
+    ),
+    (
+        "unmark-co-op-without-co-op-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_UNMARK_CO), REFUSED)],
+    ),
+    (
+        "unmarked-destructive-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE | INPUT_SHARED), "0/0"), (GET(1, G_UNMARKED | G_NOSYNC), REFUSED)],
+    ),
+    (
+        "unmarked-under-cursor-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_CURSOR | G_UNMARKED), REFUSED)],
+    ),
+    (
+        "mark-and-unmark-refused",
+        state(q("A", "x")),
+        [(OPEN("A", BROWSE), "0/0"), (GET(1, G_BROWSE_FIRST | G_MARK | G_UNMARK), REFUSED)],
+    ),
     (
         "mark-co-op-twice-refused",  # MQRC_MSG_MARKED_BROWSE_CO_OP: its number is not confirmed, so no answer
         state(q("A", "x")),
@@ -882,6 +979,7 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     ("set-no-selector-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, []), REFUSED)]),
     ("set-two-selectors-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, [6, 6]), REFUSED)]),
 ]
+SCRIPTS += _callback_scripts()
 
 C_DRIVER = r"""
 #include <stdio.h>
@@ -904,6 +1002,9 @@ int MQINQ(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsign
           unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 int MQSET(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
           unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQCB(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
+         unsigned char*);
+int MQCTL(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 void ggmq_uow_end(int);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
 void ggcics_event(const char *line, const char *data, int len) {
@@ -955,6 +1056,12 @@ int main(void) {
             printf("%s %d/%d ia=", verb, g(cc), g(rc)); hx(ia, ic_v > 0 ? ic_v * 4 : 0);
             printf(" ca="); hx(ca, cl_v > 0 ? cl_v : 0); printf("\n"); continue;
         }
+        if (!strcmp(verb, "CB")) {
+            l(hobj, atoi(a)); l(opt, atoi(b));
+            MQCB(hconn, opt, x1, hobj, x2, x3, cc, rc);
+            printf("CB %d/%d\n", g(cc), g(rc)); continue;
+        }
+        if (!strcmp(verb, "CTL")) { l(opt, atoi(a)); MQCTL(hconn, opt, x1, cc, rc); printf("CTL %d/%d\n", g(cc), g(rc)); continue; }
         if (!strcmp(verb, "UOW")) { ggmq_uow_end(atoi(a)); printf("UOW\n"); continue; }
         if (!strcmp(verb, "END")) { exit(0); }
         if (!strcmp(verb, "OPEN")) {
@@ -1067,6 +1174,15 @@ public class Probe {
                         System.out.println(t[0] + " " + g(cc) + "/" + g(rc) + " ia="
                                 + H.formatHex(ia, 0, Math.max(icv, 0) * 4) + " ca="
                                 + H.formatHex(ca, 0, Math.max(clv, 0)));
+                    }
+                    case "CB" -> {
+                        qm.mqcb(r(hconn), r(l(Integer.parseInt(t[2]))), r(new byte[0]), r(l(Integer.parseInt(t[1]))),
+                                r(new byte[0]), r(new byte[0]), r(cc), r(rc));
+                        System.out.println("CB " + g(cc) + "/" + g(rc));
+                    }
+                    case "CTL" -> {
+                        qm.mqctl(r(hconn), r(l(Integer.parseInt(t[1]))), r(new byte[0]), r(cc), r(rc));
+                        System.out.println("CTL " + g(cc) + "/" + g(rc));
                     }
                     case "UOW" -> { qm.uowEnd(t[1].equals("1")); System.out.println("UOW"); }
                     case "END" -> {
@@ -1440,6 +1556,13 @@ def test_every_modelled_call_is_in_both_models_with_its_arity():
         mb = re.search(rf"public static void {call.lower()}\(([^)]*)\)", java_batch, re.S)
         assert mb and mb.group(1).count("Field ") == len(params), call
     assert not set(SPEC.CALLS) & set(SPEC.UNMODELLED)
+    java = (RT / "mq" / "QueueManager.java").read_text(encoding="utf-8")
+    for call, params in SPEC.MODEL_ONLY.items():  # in both models, not yet emitted by the translator
+        sig = re.search(rf"^int {call}\(([^)]*)\)", c, re.M | re.S)
+        assert sig and sig.group(1).count("unsigned char *") == len(params), call
+        m = re.search(rf"public void {call.lower()}\(([^)]*)\)", java, re.S)
+        assert m and m.group(1).count("Ref ") == len(params), call
+        assert call in SPEC.UNMODELLED and call not in SPEC.CALLS, call
 
 
 # ---- the translator ------------------------------------------------------------------------------------------------

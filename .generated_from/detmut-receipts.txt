@@ -1,2 +1,2 @@
-Generated output only, never edit by hand. Source: main @ aba5cd94ef46031633c60f047854a8c02935ddaa
+Generated output only, never edit by hand. Source: main @ e0e206b6753f1415e36221ad8d4f545460e542ae
 Writer: detmut-receipts

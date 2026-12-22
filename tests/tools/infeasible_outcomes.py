@@ -70,16 +70,17 @@ PRACTICAL = "P"  # the family of an owner-ruled 'practically unreachable' outcom
 PRACTICAL_CASES = {"cbsa-bankdata": "owner 2026-11-04: GOD010 917:true needs 100 failed opened-date draws in a row"}
 
 
-def load(path: Path | None = None) -> dict[str, list[dict[str, Any]]]:
+def load(path: Path | None = None, case: str | None = None) -> dict[str, list[dict[str, Any]]]:
     """case -> entries: the per-case files of directory `path` (default LEDGER), plus the old single file
-    `<path>.json` when one sits beside it."""
+    `<path>.json` when one sits beside it. With `case`, only that case's file is opened (#11750)."""
     path = LEDGER if path is None else path
     out: dict[str, list[dict[str, Any]]] = {}
     legacy = path.with_name(path.name + ".json")
     if legacy.is_file():
         out.update(json.loads(legacy.read_text(encoding="utf-8")).get("cases", {}))
     if path.is_dir():
-        for f in sorted(path.glob("*.json")):
+        files = sorted(path.glob("*.json")) if case is None else [f for f in [path / f"{case}.json"] if f.is_file()]
+        for f in files:
             out[f.stem] = json.loads(f.read_text(encoding="utf-8")).get("entries", [])
     return out
 
@@ -137,7 +138,7 @@ def stated(case: str, path: Path = LEDGER) -> list[dict[str, Any]]:
     """The case's infeasible outcomes, each {unit, line, kind, outcome, family, reason, key} (a PARAGRAPH entry may have
     no `line`; test `is_paragraph` before reading it): for a report that shows
     them as stated assumptions of the proof (tests/tools/evidence_report.py)."""
-    return [dict(e, key=key(e)) for e in load(path).get(case, [])]
+    return [dict(e, key=key(e)) for e in load(path, case).get(case, [])]
 
 
 def problems_in(ledger: dict[str, list[dict[str, Any]]], cases_dir: Path = CASES) -> list[str]:

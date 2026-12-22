@@ -363,6 +363,7 @@ def det_coverage() -> dict[str, Any]:
     return out
 
 
+@ev.tree_snapshot()
 def record_status() -> dict[str, dict[str, Any]]:
     """case -> the evidence record's computed status (evidence.status, live: the tree now)."""
     out = {}
@@ -1942,6 +1943,7 @@ def expected(live: bool = False, built: Any = None) -> dict[Path, str]:
     return out
 
 
+@ev.tree_snapshot()  # #11762: every estate reads the same tree, and nothing here writes it
 def rebuilt(live: bool = False) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
     """(estate, committed report, report as the repo makes it now) -- built once, a live build is slow."""
     now = (record_status(), det_coverage(), translator_now()) if live else None  # once for every estate

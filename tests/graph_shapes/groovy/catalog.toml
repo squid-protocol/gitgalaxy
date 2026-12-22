@@ -22,10 +22,8 @@ id = "IMP-GV-002"
 kind = "import"
 title = "static import of a member"
 shape = "import:import+static"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["app.groovy -> a/b/D.groovy"]
-observed = []
 [case.files]
 "app.groovy" = '''
 import static a.b.D.e
@@ -499,4 +497,52 @@ interface Shape {
 }
 def helper(x) { x }
 helper(1)
+'''
+
+[[case]]
+id = "IMP-GV-014"
+kind = "import"
+title = "static import of a member of a Java class"
+shape = "import:import+static"
+status = "supported"
+expect = ["app.groovy -> a/b/J.java"]
+[case.files]
+"app.groovy" = '''
+import static a.b.J.e
+'''
+"a/b/J.java" = '''
+package a.b;
+public class J { public static int e() { return 1; } }
+'''
+
+[[case]]
+id = "IMP-GV-015"
+kind = "import"
+title = "import of a class outside the repo beside a like-named local class"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+import org.junit.Assert
+'''
+"x/Assert.groovy" = '''
+package x
+class Assert {}
+'''
+
+[[case]]
+id = "IMP-GV-016"
+kind = "import"
+title = "static import from outside the repo beside a file named like the member"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+import static org.foo.Bar.e
+'''
+"x/e.groovy" = '''
+package x
+class e {}
 '''

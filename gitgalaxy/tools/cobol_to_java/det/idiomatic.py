@@ -13,11 +13,12 @@ Four semantics-preserving passes that make generated Java read and classify like
 6. ``plain_figurative_equality`` (#10912): the same for SPACES, ZEROS and LOW-VALUES, the character repeated to the
    item's width.
 7. ``plain_byte_copy`` (#10912): a MOVE between alphanumeric, alphabetic or group items (declared or inline) of equal
-   width, or from a wider sender into a left-aligned receiver, is ``putRaw`` of the sender's bytes.
+   width, or into a left-aligned receiver of another width, is ``putRaw`` of the sender's bytes (a shorter sender's
+   space-padded by the ``spacePadded`` helper the pass adds).
 8. ``plain_literal_move`` (#10912): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or group item
    is ``putRaw`` of the padded/truncated literal's bytes.
-9. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS or LOW-VALUES into such an item is ``putRaw`` of that
-   byte, repeated to its width.
+9. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS, LOW-VALUES or QUOTES into such an item is ``putRaw``
+   of that byte, repeated to its width; HIGH-VALUES too (X'FF') in a program with no PROGRAM COLLATING SEQUENCE.
 10. ``plain_text_move`` (#10912): a MOVE of a typed ``String`` into a plain alphanumeric item or inline view is
     ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
 11. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
@@ -758,20 +759,44 @@ def _receiver_byte(receiver: str, sender: str, info: dict[str, tuple[int, bool]]
     return spec if spec is not None and spec[0] > 0 else None
 
 
+_SPACE_PADDED_HELPER = """
+    /** A shorter MOVE sender's bytes, space-padded to the receiver's width. */
+    private static byte[] spacePadded(byte[] sender, int width) {
+        byte[] out = " ".repeat(width).getBytes(CS);
+        System.arraycopy(sender, 0, out, 0, Math.min(sender.length, width));
+        return out;
+    }
+"""
+_HIGH_VALUES_HELPER = """
+    /** HIGH-VALUES: X'FF' to the receiver's width, in every code page. */
+    private static byte[] highValues(int width) {
+        byte[] out = new byte[width];
+        java.util.Arrays.fill(out, (byte) 0xFF);
+        return out;
+    }
+"""
+
+
+def _add_helper(java: str, helper: str) -> str:
+    """``java`` with ``helper`` as the last member of its class."""
+    end = java.rfind("\n}")
+    return java + helper if end < 0 else java[: end + 1] + helper + java[end + 1 :]
+
+
 def plain_byte_copy(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.move(a, b, CS);`` to ``b.putRaw(a.raw());`` where both are alphanumeric, alphabetic or group
     operands of fixed width (declared or inline, subscripted, or reference-modified with a constant length), and either
-    the widths match or the sender is wider into a left-aligned receiver.
+    the widths match or the receiver is left-aligned. A shorter sender becomes ``spacePadded(a.raw(), width)``.
 
-    The runtime moves such a pair as bytes, cutting or padding to the receiver. At equal widths (any JUSTIFIED) or a
-    wider sender into a non-JUSTIFIED receiver, ``putRaw`` copies the exact leading ``b.len`` bytes. ``raw()`` copies
-    first, so overlapping operands behave as before. A subscript outside the storage, which IBM leaves undefined, may
+    The runtime moves such a pair as bytes, cutting or space-padding to the receiver. At equal widths (any JUSTIFIED) or
+    into a non-JUSTIFIED receiver, ``putRaw`` of the (padded) sender writes those bytes. ``raw()`` copies first, so overlapping operands behave as before. A subscript outside the storage, which IBM leaves undefined, may
     throw without the runtime's part copy. Exact from the code alone, so it needs no rule telemetry. Anything else (a
-    literal, a numeric or edited item, a shorter sender, a wider sender into a JUSTIFIED receiver, unknown widths) is
-    kept."""
+    literal, a numeric or edited item, unequal widths into a JUSTIFIED receiver, unknown widths) is kept."""
     info = _byte_info(java)
+    padded = False
 
     def plain(args: list[str]) -> str | None:
+        nonlocal padded
         sender, receiver = args[0], args[1]
         r_spec = _receiver_byte(receiver, sender, info)
         s_spec = _byte_operand(sender, info)
@@ -779,11 +804,15 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
             return None
         r_width, r_just = r_spec
         s_width, _ = s_spec
-        if s_width != r_width and not (s_width > r_width and not r_just):
+        if s_width != r_width and r_just:
             return None
+        if s_width < r_width:
+            padded = True
+            return f"{receiver}.putRaw(spacePadded({sender}.raw(), {r_width}))"
         return f"{receiver}.putRaw({sender}.raw())"
 
-    return _rewrite_statements(java, "Cobol.move(", plain)
+    java, count = _rewrite_statements(java, "Cobol.move(", plain)
+    return (_add_helper(java, _SPACE_PADDED_HELPER) if padded else java), count
 
 
 def _padded_literal_expr(lit: str, width: int, just_right: bool) -> str:
@@ -823,25 +852,33 @@ def plain_literal_move(java: str) -> tuple[str, int]:
     return _rewrite_statements(java, "Cobol.move(", plain)
 
 
-def plain_figurative_fill(java: str) -> tuple[str, int]:
-    """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS and LOW_VALUES) to ``b.putRaw(...)`` of
-    that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of fixed width
-    (declared or inline): the runtime fills such a receiver with the byte. HIGH-VALUES, QUOTES and every other receiver
-    are kept."""
+def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str, int]:
+    """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS, LOW_VALUES and QUOTES) to
+    ``b.putRaw(...)`` of that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of
+    fixed width (declared or inline): the runtime fills such a receiver with the byte. HIGH-VALUES is X'FF' in every
+    code page and is rewritten only with ``high_values``, which the caller sets for a program with no PROGRAM COLLATING
+    SEQUENCE (under one, HIGH-VALUE is the sequence's highest character). Every other receiver is kept."""
     info = _byte_info(java)
+    filled_high = False
 
     def plain(args: list[str]) -> str | None:
-        char = _FIGURATIVE_CHARS.get(args[0].removeprefix("Figurative."))
+        nonlocal filled_high
+        name = args[0].removeprefix("Figurative.")
+        char = '\\"' if name == "QUOTES" else _FIGURATIVE_CHARS.get(name)
         spec = _receiver_byte(args[1], "", info)
-        if char is None or spec is None:
+        if spec is None or (char is None and not (high_values and name == "HIGH_VALUES")):
             return None
         width, _ = spec
+        if char is None:
+            filled_high = True
+            return f"{args[1]}.putRaw(highValues({width}))"
         if char == "\\0":
             return f"{args[1]}.putRaw(new byte[{width}])"
         value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
         return f"{args[1]}.putRaw({value}.getBytes(CS))"
 
-    return _rewrite_statements(java, "Cobol.moveFigurative(", plain)
+    java, count = _rewrite_statements(java, "Cobol.moveFigurative(", plain)
+    return (_add_helper(java, _HIGH_VALUES_HELPER) if filled_high else java), count
 
 
 # A plain item the MOVE of a String writes as text: alphanumeric, not JUSTIFIED.

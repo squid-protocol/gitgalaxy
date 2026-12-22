@@ -1356,7 +1356,8 @@ def test_batch_mq_calls_route_to_batch_mq_runtime():
     ("MQCLOSE", ("HC", "HO", "C5", "CC", "RC"), "not a fullword BINARY item"),  # COMP-5: native on the oracle
     ("MQCLOSE", ("HC", "HO", "HALF", "CC", "RC"), "not a fullword BINARY item"),
     ("MQCMIT", ("C5", "CC", "RC"), "not a fullword BINARY item"),
-    ("MQSET", ("HC", "HO"), "object attributes"),
+    ("MQSET", ("HC", "HO"), "10 items BY REFERENCE"),  # arity
+    ("MQSET", ("HC", "HO", "C5", "OD", "OPT", "OD", "OPT", "OD", "CC", "RC"), "not a fullword BINARY item"),
     ("MQBEGIN", ("HC", "OD", "CC", "RC"), "a unit of work of MQ's own"),
 ])  # fmt: skip
 def test_what_the_runtime_does_not_model_is_a_named_hole(prog, args, why):
@@ -1376,6 +1377,20 @@ def test_by_content_is_a_named_hole():
     gb, Gb = _gen(False)
     with pytest.raises(Gb.Untranslatable, match="BY REFERENCE"):
         mq.call(gb, "MQCONN", _args("OD", "HC", "CC", "RC", mode="CONTENT"), "")
+
+
+def test_mqset_is_a_runtime_call_in_both_facades():
+    """#11412: MQSET (10 parameters) is emitted on DetMq under CICS and on BatchMq in batch; BY CONTENT stays a hole."""
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    args = ("HC", "HO", "OPT", "OD", "OPT", "OD", "OPT", "OD", "CC", "RC")
+    refs = "f_HC, f_HO, f_OPT, f_OD, f_OPT, f_OD, f_OPT, f_OD, f_CC, f_RC"
+    g, G = _gen(True)
+    assert mq.call(g, "MQSET", _args(*args), "  ") == [f"  __PACKAGE__.cobolrt.cics.DetMq.mqset(task, {refs});"]
+    with pytest.raises(G.Untranslatable, match="BY REFERENCE"):
+        mq.call(g, "MQSET", _args(*args, mode="CONTENT"), "")
+    gb, _ = _gen(False)
+    assert _batch_call(mq, gb, "MQSET", _args(*args), "  ") == [f"  __PACKAGE__.cobolrt.mq.BatchMq.mqset({refs});"]
 
 
 def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
@@ -1532,7 +1547,7 @@ def _burned_mq_calls() -> dict[str, set[str]]:
 
 
 def test_no_burned_program_calls_an_mq_routine_the_models_lack():
-    """The MQI calls the burned estates make are all modelled (MQINQ / MQSET, used by none, stay refused: #4892)."""
+    """The MQI calls the burned estates make are all modelled (MQINQ / MQSET are used by none of BURNED_CORPORA: #4892)."""
     calls = _burned_mq_calls()
     if not calls:
         pytest.skip("needs the burned mainframe corpora (GITGALAXY_MAINFRAME_CORPORA)")
@@ -1595,14 +1610,14 @@ def test_no_burned_program_names_an_mq_unit_of_work_call():
 
 
 REST_MQ_VERBS = (
-    "MQSET", "MQSUB", "MQSUBRQ", "MQCB", "MQCTL", "MQSTAT",
+    "MQSUB", "MQSUBRQ", "MQCB", "MQCTL", "MQSTAT",
     "MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH",
 )  # fmt: skip
 REST_MQ_NAME = re.compile(r"\b(?:" + "|".join(REST_MQ_VERBS) + r")\b", re.IGNORECASE)
 
 
 def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
-    """#5259 (W6): MQINQ / MQSET, pub/sub, async, status and the message-handle calls are each in UNMODELLED, not in
+    """#5259 (W6): the pub/sub, async, status and message-handle calls are each in UNMODELLED, not in
     CALLS, and a CALL of any of them is a translation hole naming W6 (never a silent pass-through)."""
     from gitgalaxy.tools.cobol_to_java.det import mq
 

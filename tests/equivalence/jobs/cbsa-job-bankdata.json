@@ -1,0 +1,30 @@
+{
+  "kind": "job",
+  "job": "BANKDATA",
+  "corpus": "cics-banking-sample-application-cbsa",
+  "steps": [
+    {
+      "case": "cbsa-bankdata-bankdat0-idcams",
+      "idcams": {
+        "deck": "cbsa-bankdata-bankdat0.idc",
+        "dds": {
+          "ABNDFILE": {"cluster": "CBSA.CICSBSA.ABNDFILE", "reclen": 681, "keys": [{"offset": 0, "length": 12}]}
+        }
+      }
+    },
+    {
+      "case": "cbsa-bankdata-bankdat1-idcams",
+      "idcams": {
+        "deck": "cbsa-bankdata-bankdat1.idc",
+        "dds": {
+          "CUSTOMER": {"cluster": "CBSA.CICSBSA.CUSTOMER", "reclen": 259, "keys": [{"offset": 4, "length": 16}]}
+        }
+      }
+    },
+    {
+      "case": "cbsa-bankdata",
+      "feeds": {"VSAM": {"step": "cbsa-bankdata-bankdat1-idcams", "dd": "CUSTOMER"}}
+    }
+  ],
+  "notes": "#11322: CBSA job BANKDATA (etc/install/base/installjcl/BANKDATA.jcl), all three steps. BANKDAT0 and BANKDAT1 are IDCAMS DELETE / SET MAXCC=0 / DEFINE CLUSTER steps, run on det/idcams_model.py and cobolrt/job/Idcams.java, which must agree. BANKDAT5 (IKJEFT01 running BANKDATA under DSN) is the step case cbsa-bankdata on GnuCOBOL and the det port, both on one real Db2, with IBMUSER.ACCOUNT, IBMUSER.CONTROL and the CUSTOMER KSDS compared. The hand-off is the empty CUSTOMER KSDS BANKDAT1 defines, staged as the VSAM DD BANKDAT5 opens OUTPUT (same key and record length, checked). The decks are the JCL's in-stream SYSIN with @BANK_PREFIX@ set to CBSA.CICSBSA as the JCL's own comment says (test_job_case_cbsa_11322.py holds them equal). The program step runs with the step case's PARM and seed rows, NOT the JCL's PARM '1,10000,1,1000000000000000'. DELETE runs on an existing cluster (a re-run). The DSN command stream (SYSTSIN) is not interpreted. The oracle is GnuCOBOL plus our stub and Db2 for Linux, not z/OS. Assumption: the JCL wiring is this file, not a read job (register F6)."
+}

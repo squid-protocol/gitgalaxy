@@ -21,7 +21,8 @@ claim as a sequential feed. A step may be a batch case with `subprograms` (#8884
 its estate, as CBSTM03A CALLs CBSTM03B): the harness hands the whole case to both sides, so each compiles / translates
 the subprograms exactly as the step's own proof does. An IMS or Db2 step is accepted alone, as its JCL job's own step
 (`job` equals the case's `job`, and the step carries nothing but its case): the stub's databases, or the tables of a real
-Db2 created from the case's DDL, are compared as the step case's are (#10497). Refused by name: a CICS / `kind: call`
+Db2 created from the case's DDL, are compared as the step case's are (#10497). A Db2 step may also be the LAST step of
+its job behind IDCAMS steps only (#11322, CBSA BANKDATA), which touch no table; it may be fed a cluster they defined. Refused by name: a CICS / `kind: call`
 step, an IMS or Db2 step in a chain, a feed between an indexed and a sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
 step does not compare, record lengths that differ across a feed, a fault run on a step (a fault plan names one step's
 datasets; not modelled in the job). A step that abended feeds nothing (the job stops). An `inputs` value beginning
@@ -872,6 +873,15 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
     # a chain, a database passed from step to step is not modelled.
     own_job = one_read and set(steps[0]) <= {"case", "job"}
+    # #11322 (CBSA BANKDATA): or the last step of that job behind IDCAMS steps only, which touch no Db2 table, so no
+    # database passes between steps. It may be fed the cluster they defined.
+    after_idcams = (
+        len(steps) > 1
+        and all("idcams" in s for s in steps[:-1])
+        and set(steps[-1]) <= {"case", "job", "feeds"}
+        and bool(job.get("job"))
+        and (cases.get(names[-1]) or {}).get("job") == job["job"]
+    )
     # a program step's case names its own corpus: a job-level one is allowed beside it only when it is the same (#10497)
     if (
         job.get("corpus")
@@ -920,8 +930,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
-        if what != "batch" and not (what in ("ims", "db2") and own_job):
-            only = "batch steps only; an IMS or Db2 step alone, as its JCL job's own step"
+        db2_last = what == "db2" and after_idcams and i == len(steps) - 1
+        if what != "batch" and not (what in ("ims", "db2") and own_job) and not db2_last:
+            only = "batch steps only; an IMS or Db2 step alone, or a Db2 step last behind IDCAMS steps, as its job's own"
             raise Unsupported(f"step {name}: a {what} step is not modelled in a job case ({only})")
         _check_subprograms(name, case)
         for dd, feed in step.get("feeds", {}).items():

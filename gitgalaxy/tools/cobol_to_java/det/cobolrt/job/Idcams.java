@@ -314,7 +314,7 @@ public final class Idcams {
         FLAGS.put("CLUSTER", cluster);
         FLAGS.put("ALTERNATEINDEX", aix);
         FLAGS.put("PATH", path);
-        VALUED.put("CLUSTER", Set.of("NAME", "KEYS", "RECORDSIZE"));
+        VALUED.put("CLUSTER", Set.of("NAME", "KEYS", "RECORDSIZE", "LOG"));
         VALUED.put("ALTERNATEINDEX", Set.of("NAME", "RELATE", "KEYS", "RECORDSIZE"));
         VALUED.put("PATH", Set.of("NAME", "PATHENTRY"));
         VALUED.put("GENERATIONDATAGROUP", Set.of("NAME", "LIMIT"));
@@ -780,6 +780,14 @@ public final class Idcams {
             if (kind.equals("GENERATIONDATAGROUP")) {
                 defineGdg(name, got, flags);
                 return;
+            }
+            // LOG(NONE | UNDO): recoverability under RLS / CICS, nothing a batch step reads (SC23-6846-60).
+            if (got.containsKey("LOG")) {
+                List<Op> log = got.get("LOG");
+                if (log.size() != 1 || log.get(0).args != null
+                        || !(log.get(0).name.equals("NONE") || log.get(0).name.equals("UNDO"))) {
+                    throw new Refused("the IDCAMS DEFINE " + kind + " LOG value (only NONE or UNDO is modelled)");
+                }
             }
             if (!got.containsKey("RECORDSIZE")) {
                 throw new Refused("the IDCAMS DEFINE " + kind + " without RECORDSIZE (the default is not modelled)");

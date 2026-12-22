@@ -1,5 +1,5 @@
 {
- "commit": "5cc1cbeae",
+ "commit": "97aafe0c8",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 172,
+    "entries": 173,
     "refused": 75
    },
    "rows": [
@@ -699,17 +699,17 @@
       ],
       "jobs": 2,
       "ladder": {
-       "l2_plus": 16,
-       "l2_plus_pct": 42.1,
-       "l4_plus": 16,
-       "l4_plus_pct": 42.1,
+       "l2_plus": 18,
+       "l2_plus_pct": 47.4,
+       "l4_plus": 18,
+       "l4_plus_pct": 47.4,
        "l5": 0,
        "levels": {
-        "L0": 9,
-        "L1": 13,
+        "L0": 8,
+        "L1": 12,
         "L2": 0,
         "L3": 0,
-        "L4": 16,
+        "L4": 18,
         "L5": 0
        },
        "netted": {
@@ -719,7 +719,7 @@
        },
        "programs": 38,
        "stale": 0,
-       "translated_whole": 29
+       "translated_whole": 30
       },
       "latest_translate": {
        "date": "2026-12-07",
@@ -817,7 +817,7 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 7871,
+     "caught": 7868,
      "closed": 21,
      "closed_caught": 4338,
      "closed_survived": 2888,
@@ -826,11 +826,11 @@
      "measured": 42,
      "mutants": 74220,
      "programs": 44,
-     "raw_pct": 57.2,
+     "raw_pct": 57.1,
      "ready": 0,
      "sampled": 14246,
      "sampled_pct": 19.2,
-     "survived": 5899,
+     "survived": 5902,
      "unreachable": 554
     },
     "cics-async-api-credit-card-application-example": {
@@ -851,7 +851,7 @@
      "unreachable": 69
     },
     "cics-banking-sample-application-cbsa": {
-     "caught": 3351,
+     "caught": 3324,
      "closed": 7,
      "closed_caught": 1029,
      "closed_survived": 1139,
@@ -864,7 +864,7 @@
      "ready": 0,
      "sampled": 8013,
      "sampled_pct": 17.7,
-     "survived": 4531,
+     "survived": 4500,
      "unreachable": 814
     },
     "cics-genapp": {
@@ -956,7 +956,7 @@
     }
    },
    "total": {
-    "caught": 18639,
+    "caught": 18609,
     "closed": 34,
     "closed_caught": 5821,
     "closed_survived": 4458,
@@ -969,7 +969,7 @@
     "ready": 0,
     "sampled": 39195,
     "sampled_pct": 28.7,
-    "survived": 19938,
+    "survived": 19910,
     "unreachable": 1761
    }
   },
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-22T18:35:32Z",
+  "as_of": "2026-12-22T18:44:04Z",
   "core": {
    "closed": 297,
    "open": 20,

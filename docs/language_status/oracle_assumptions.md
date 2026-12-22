@@ -248,6 +248,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W13 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MsgId/CorrelId matching, MQPMO_NEW_MSG_ID/NEW_CORREL_ID, MQOO_BROWSE + BROWSE_FIRST/NEXT/MSG_UNDER_CURSOR, MQINQ (queue depth and attributes), v2 MQOD/MQGMO/MQPMO (no distribution lists), and CMQ*L linkage + CMQDLHV stand-in copybooks | ASSUMED | yes (translator, runtime models and stand-in copybooks) |
 | W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
+| W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, refuse an MQGET of a grouped or segmented message, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -9142,6 +9143,30 @@ that the health estate's own `CUSTOMER` table behaves the same.
   names `MQRC_MSG_MARKED_BROWSE_CO_OP`; its number is not confirmed here). Marks never expire (no `MsgMarkBrowseInterval`).
   Only the handles of one program form the set. Oracle-unbacked.
 
+### W16. MQ message groups and segments without MQPMO_LOGICAL_ORDER, and the planned MQPUT1 warnings (#11412)
+- **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal
+  in `test_det_mq.py`. This narrows W12, which refused every non-default version-2 field.
+  - `MQPUT` / `MQPUT1` with a version-2 `MQMD` and `MsgFlags` among `SEGMENTATION_ALLOWED`, `SEGMENT`, `LAST_SEGMENT`,
+    `MSG_IN_GROUP`, `LAST_MSG_IN_GROUP`: the stored message keeps `GroupId`, `MsgSeqNumber` (group members, else 1),
+    `Offset` (segments, else 0) and the flags, with `MSG_IN_GROUP` / `SEGMENT` turned on for the `LAST_` forms. The
+    program's `MQMD` keeps its own flags and numbers. A version-1 `MQMD` ignores all of them.
+  - A `GroupId` of `MQGI_NONE` with any flag gets a new identifier, returned in the program's `MQMD`.
+  - Refused by name: any other flag bit; version-2 fields off their defaults with `MsgFlags` 0; a `MsgSeqNumber` below 1
+    or a negative `Offset` where read; a zero-length segment that is not the last; `MQGET` of a grouped or segmented
+    message (no reassembly).
+  - A case may plan `MQPUT1` to answer `MQCC_WARNING` with 2241 (`INCOMPLETE_GROUP`), 2242 (`INCOMPLETE_MSG`) or 2049
+    (`PRIORITY_EXCEEDS_MAXIMUM`): the message is put.
+- **IBM's text (MQ 9.2, "Logical and physical ordering", https://www.ibm.com/docs/en/SSFKSJ_9.2.0/develop/q026270_.html;
+  the MQMD `GroupId` and `MsgFlags` field pages; the MQPUT1 page).** Without `MQPMO_LOGICAL_ORDER` the queue manager
+  takes `MsgSeqNumber` and `Offset` from the `MQMD` only where the matching flag is set, and supplies a new group
+  identifier for `MQGI_NONE`; it does not alter the flags in the program's `MQMD`; `GroupId` and `MsgFlags` are ignored
+  below version 2; MQPUT1 lists 2049, 2241 and 2242 as warning reasons.
+- **What we assume.** The queues are not indexed by `GroupId` (z/OS refuses segments on a queue with `MQIT_GROUP_ID`).
+  With `SEGMENTATION_ALLOWED` alone the message still gets a `GroupId`: z/OS says the option is accepted but ignored and
+  says nothing about the identifier. The identifier's bytes are our own (`GGGR` and a counter). When a planned warning
+  arises, and that each warning leaves the message put, is the case's statement, not the model's. The numeric `MQMF_`
+  values (1, 2, 4, 8, 16) were not found on an IBM page. Oracle-unbacked.
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -9244,4 +9269,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 172 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 173 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

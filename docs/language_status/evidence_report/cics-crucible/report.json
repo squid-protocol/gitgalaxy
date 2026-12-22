@@ -1962,6 +1962,12 @@
     12,
     12
    ],
+   "est-aixa-aixafsq": [
+    5,
+    5,
+    6,
+    6
+   ],
    "est-aixa-aixaks2": [
     4,
     4,
@@ -2076,6 +2082,12 @@
     6,
     6
    ],
+   "est-mqsa-mqsabrw": [
+    4,
+    4,
+    10,
+    10
+   ],
    "est-mqsa-mqsacb2": [
     2,
     2,
@@ -2112,6 +2124,12 @@
     6,
     6
    ],
+   "est-mqsa-mqsalck": [
+    4,
+    4,
+    10,
+    10
+   ],
    "est-mqsa-mqsaput": [
     3,
     3,
@@ -2141,6 +2159,12 @@
     2,
     6,
     6
+   ],
+   "est-mqsa-mqsaucr": [
+    3,
+    3,
+    8,
+    8
    ],
    "genapp-lgacdb01": [
     4,
@@ -6072,10 +6096,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+   "sha": "aba5cd94ef46031633c60f047854a8c02935ddaa",
    "translator": {
-    "files": 231,
-    "sha256": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
+    "files": 233,
+    "sha256": "be370f27f61838c96e2ff7e331a599e9d9d755a48682b24c97ba865c94e8a25e"
    }
   },
   "sweeps": {}
@@ -6235,6 +6259,670 @@
   "what": "GnuCOBOL plus the gitgalaxy CICS stub and models (CICS, Db2 precompiler, Language Environment, DISPLAY), not IBM z/OS"
  },
  "programs": [
+  {
+   "assumptions": {
+    "facts_stated": [
+     "facility",
+     "screen",
+     "startcode",
+     "userid"
+    ],
+    "facts_unstated": [],
+    "named_by_commands": [
+     {
+      "area": "CICS",
+      "entry": "HANDLE AID, IGNORE CONDITION, PUSH / POP HANDLE and HANDLE CONDITION ERROR on the det port",
+      "id": "X16",
+      "status": "MATCHED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
+      "id": "X19",
+      "status": "ASSUMED (REFUSED where the harness cannot decide)"
+     },
+     {
+      "area": "CICS",
+      "entry": "SEND TEXT on the det port and the stub: TERMINAL accepted as the default output disposition (the principal facility; the event is that of SEND TEXT without it); ACCUM, PAGING, SET, REQID, HEADER, TRAILER, JUSTIFY / JUSFIRST / JUSLAST, the printer, partition and LDC options, MSR, FMHPARM, DEFAULT / ALTERNATE refused",
+      "id": "X20",
+      "status": "MATCHED (REFUSED where the region cannot decide)"
+     },
+     {
+      "area": "CICS",
+      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
+      "id": "X27",
+      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
+      "id": "X42",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "EXEC CICS HANDLE ABEND PROGRAM(name) names a program that gets control when the task abends. The det translator honours LABEL, CANCEL and RESET and refuses PROGRAM by name with this entry; the cobol-stub refuses it too (equivalence_cics.Unsupported), so the two sides agree",
+      "id": "X67",
+      "status": "REFUSED"
+     }
+    ],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 100.0,
+    "branches": {
+     "covered": 4,
+     "total": 4
+    },
+    "branches_net": {
+     "covered": 4,
+     "total": 4
+    },
+    "current": true,
+    "infeasible_netted": [],
+    "infeasible_refuted": [],
+    "infeasible_stated": [],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 4,
+     "live": 4
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "cruc-hc-abend-link",
+      "case_scenarios": 10,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "cruc-hc-abend-link",
+     "case_scenarios": 10,
+     "db2": false,
+     "det": {
+      "source": "CI det-sweep ratchet on main",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L5",
+   "level_current": true,
+   "mutation": {
+    "accounted": 77,
+    "chosen": 138,
+    "current": true,
+    "det_port": "raw 43% (58/135 caught; 138 of 746 mutants, seed 0); every survivor accounted for (77)",
+    "killed": 58,
+    "l5": true,
+    "mutants": 746,
+    "orphaned_gaps": [],
+    "score": 0.4296,
+    "stale_inputs": [],
+    "survived": 77,
+    "unaccounted": 0
+   },
+   "next": [],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": null
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.packages",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "none"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [
+    {
+     "backed": true,
+     "command": "ASSIGN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [
+      "startcode",
+      "userid",
+      "facility",
+      "screen"
+     ],
+     "registers": [
+      "X19"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "HANDLE ABEND",
+     "crucible_cases": [
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X67"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "HANDLE CONDITION",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X16"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "LINK",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "POP HANDLE",
+     "crucible_cases": [
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X16"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "PUSH HANDLE",
+     "crucible_cases": [
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X16"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "READQ TS",
+     "crucible_cases": [
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETURN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "SEND TEXT",
+     "crucible_cases": [
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X20"
+     ],
+     "spec_entry": "full"
+    }
+   ],
+   "program": "cases/condition-handling/hc-abend-link/src/HCMAIN.cbl",
+   "residual": {
+    "assumed_or_differs_named": [
+     "X19",
+     "X27",
+     "X42"
+    ],
+    "branch_outcomes_unrun": 0,
+    "commands": 9,
+    "commands_backed": 9,
+    "commands_not_backed": [],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 24,
+    "translated": 24,
+    "whole": true
+   }
+  },
   {
    "assumptions": {
     "facts_stated": [],
@@ -8883,17 +9571,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 56,
+    "accounted": 55,
     "chosen": 132,
     "current": true,
-    "det_port": "raw 54% (66/122 caught; 132 of 583 mutants, seed 0); every survivor accounted for (56)",
-    "killed": 66,
+    "det_port": "raw 55% (67/122 caught; 132 of 583 mutants, seed 0); every survivor accounted for (55)",
+    "killed": 67,
     "l5": true,
     "mutants": 583,
     "orphaned_gaps": [],
-    "score": 0.541,
+    "score": 0.5492,
     "stale_inputs": [],
-    "survived": 56,
+    "survived": 55,
     "unaccounted": 0
    },
    "next": [],
@@ -9430,688 +10118,6 @@
      },
      {
       "area": "CICS",
-      "entry": "SEND TEXT on the det port and the stub: TERMINAL accepted as the default output disposition (the principal facility; the event is that of SEND TEXT without it); ACCUM, PAGING, SET, REQID, HEADER, TRAILER, JUSTIFY / JUSFIRST / JUSLAST, the printer, partition and LDC options, MSR, FMHPARM, DEFAULT / ALTERNATE refused",
-      "id": "X20",
-      "status": "MATCHED (REFUSED where the region cannot decide)"
-     },
-     {
-      "area": "CICS",
-      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
-      "id": "X27",
-      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "SEND MAP / RECEIVE MAP for a map its mapset does not hold (MAPSET omitted: IBM defaults it to the MAP name, so `SEND MAP('BNK1CCM')` looks for map BNK1CCM in mapset BNK1CCM): abend ABM0, the transaction terminated, no condition raised (RESP / RESP2 / HANDLE CONDITION do not see it; a HANDLE ABEND exit does), recorded as an ABEND event with cause `system`",
-      "id": "X31",
-      "status": "ASSUMED (REFUSED where IBM is silent: the mapset itself undefined, a non-constant name)"
-     },
-     {
-      "area": "CICS",
-      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
-      "id": "X42",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "FORMATTIME YYDDD / YYYYDDD / YYDDMM / YYYYDDMM (the date's parts in IBM's order, the day of the year three digits) and DAYCOUNT (1 January 1900 is day 1) / DAYOFMONTH / DAYOFWEEK (Sunday=0) / MONTHOFYEAR / YEAR / MILLISECONDS (binary integers, written by the receiving area's declared usage); DATE / DATEFORM / FULLDATE (the installation's DATFORM), DATESTRING / STRINGFORMAT / STRINGZONE (the zone) refused by name; DUMP TRANSACTION and the bare DUMP form refused by name (the outcome is the region's dump setup)",
-      "id": "X46",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     }
-    ],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 100.0,
-    "branches": {
-     "covered": 6,
-     "total": 6
-    },
-    "branches_net": {
-     "covered": 6,
-     "total": 6
-    },
-    "current": true,
-    "infeasible_netted": [],
-    "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 7,
-     "live": 7
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "cruc-hc-resp-options",
-      "case_scenarios": 13,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "cruc-hc-resp-options",
-     "case_scenarios": 13,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L5",
-   "level_current": true,
-   "mutation": {
-    "accounted": 75,
-    "chosen": 151,
-    "current": true,
-    "det_port": "raw 49% (72/147 caught; 151 of 588 mutants, seed 0); every survivor accounted for (75)",
-    "killed": 72,
-    "l5": true,
-    "mutants": 588,
-    "orphaned_gaps": [],
-    "score": 0.4898,
-    "stale_inputs": [],
-    "survived": 75,
-    "unaccounted": 0
-   },
-   "next": [],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": null
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.packages",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "none"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [
-    {
-     "backed": false,
-     "command": "ASKTIME",
-     "crucible_cases": [],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "FORMATTIME",
-     "crucible_cases": [],
-     "facts_stated": [],
-     "registers": [
-      "X46"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "READQ TS",
-     "crucible_cases": [
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RECEIVE",
-     "crucible_cases": [
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X15"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RECEIVE MAP",
-     "crucible_cases": [
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X31"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETURN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "SEND MAP",
-     "crucible_cases": [
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X31"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "SEND TEXT",
-     "crucible_cases": [
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X20"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "WRITEQ TS",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    }
-   ],
-   "program": "cases/condition-handling/hc-resp-options/src/HCOPT.cbl",
-   "residual": {
-    "assumed_or_differs_named": [
-     "X15",
-     "X27",
-     "X31",
-     "X42",
-     "X46"
-    ],
-    "branch_outcomes_unrun": 0,
-    "commands": 9,
-    "commands_backed": 7,
-    "commands_not_backed": [
-     "ASKTIME",
-     "FORMATTIME"
-    ],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 53,
-    "translated": 53,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [],
-    "facts_unstated": [],
-    "named_by_commands": [
-     {
-      "area": "CICS",
-      "entry": "Terminal RECEIVE (INTO / SET, LENGTH, MAXLENGTH, NOTRUNCATE; LENGERR, EOC on an LUTYPE2 terminal) and SEND CONTROL",
-      "id": "X15",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
       "entry": "HANDLE AID, IGNORE CONDITION, PUSH / POP HANDLE and HANDLE CONDITION ERROR on the det port",
       "id": "X16",
       "status": "MATCHED (REFUSED where IBM is silent)"
@@ -10193,17 +10199,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 73,
+    "accounted": 72,
     "chosen": 119,
     "current": true,
-    "det_port": "raw 37% (43/116 caught; 119 of 308 mutants, seed 0); every survivor accounted for (73), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15; not killed, not equivalent): e6421ebb5a (WS-INLEN PIC S9(4) BINARY: over-long RECEIVE of 10001 bytes (out-of-range field read))",
-    "killed": 43,
+    "det_port": "raw 38% (44/116 caught; 119 of 308 mutants, seed 0); every survivor accounted for (72), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21; not killed, not equivalent): e6421ebb5a (WS-INLEN PIC S9(4) BINARY: over-long RECEIVE of 10001 bytes (out-of-range field read))",
+    "killed": 44,
     "l5": true,
     "mutants": 308,
     "orphaned_gaps": [],
-    "score": 0.3707,
+    "score": 0.3793,
     "stale_inputs": [],
-    "survived": 73,
+    "survived": 72,
     "unaccounted": 0
    },
    "next": [],
@@ -10766,17 +10772,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 281,
+    "accounted": 279,
     "chosen": 598,
     "current": true,
-    "det_port": "raw 52% (309/590 caught; 598 of 598 mutants, seed 0); every survivor accounted for (281)",
-    "killed": 309,
+    "det_port": "raw 53% (311/590 caught; 598 of 598 mutants, seed 0); every survivor accounted for (279)",
+    "killed": 311,
     "l5": true,
     "mutants": 598,
     "orphaned_gaps": [],
-    "score": 0.5237,
+    "score": 0.5271,
     "stale_inputs": [],
-    "survived": 281,
+    "survived": 279,
     "unaccounted": 0
    },
    "next": [],
@@ -11203,17 +11209,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 238,
+    "accounted": 236,
     "chosen": 472,
     "current": true,
-    "det_port": "raw 49% (227/465 caught; 472 of 472 mutants, seed 0); every survivor accounted for (238)",
-    "killed": 227,
+    "det_port": "raw 49% (229/465 caught; 472 of 472 mutants, seed 0); every survivor accounted for (236)",
+    "killed": 229,
     "l5": true,
     "mutants": 472,
     "orphaned_gaps": [],
-    "score": 0.4882,
+    "score": 0.4925,
     "stale_inputs": [],
-    "survived": 238,
+    "survived": 236,
     "unaccounted": 0
    },
    "next": [],
@@ -11657,17 +11663,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 105,
+    "accounted": 103,
     "chosen": 218,
     "current": true,
-    "det_port": "raw 51% (108/213 caught; 218 of 218 mutants, seed 0); every survivor accounted for (105)",
-    "killed": 108,
+    "det_port": "raw 52% (110/213 caught; 218 of 218 mutants, seed 0); every survivor accounted for (103)",
+    "killed": 110,
     "l5": true,
     "mutants": 218,
     "orphaned_gaps": [],
-    "score": 0.507,
+    "score": 0.5164,
     "stale_inputs": [],
-    "survived": 105,
+    "survived": 103,
     "unaccounted": 0
    },
    "next": [],
@@ -12132,17 +12138,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 83,
+    "accounted": 81,
     "chosen": 168,
     "current": true,
-    "det_port": "raw 49% (79/162 caught; 168 of 168 mutants, seed 0); every survivor accounted for (83)",
-    "killed": 79,
+    "det_port": "raw 50% (81/162 caught; 168 of 168 mutants, seed 0); every survivor accounted for (81)",
+    "killed": 81,
     "l5": true,
     "mutants": 168,
     "orphaned_gaps": [],
-    "score": 0.4877,
+    "score": 0.5,
     "stale_inputs": [],
-    "survived": 83,
+    "survived": 81,
     "unaccounted": 0
    },
    "next": [],
@@ -12945,17 +12951,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 158,
+    "accounted": 156,
     "chosen": 205,
     "current": true,
-    "det_port": "raw 21% (43/201 caught; 205 of 205 mutants, seed 0); every survivor accounted for (158)",
-    "killed": 43,
+    "det_port": "raw 22% (45/201 caught; 205 of 205 mutants, seed 0); every survivor accounted for (156)",
+    "killed": 45,
     "l5": true,
     "mutants": 205,
     "orphaned_gaps": [],
-    "score": 0.2139,
+    "score": 0.2239,
     "stale_inputs": [],
-    "survived": 158,
+    "survived": 156,
     "unaccounted": 0
    },
    "next": [],
@@ -13389,18 +13395,18 @@
     "accounted": 22,
     "chosen": 128,
     "current": true,
-    "det_port": "raw 28% (36/127 caught; 128 of 743 mutants, seed 0); 69 of 91 survivors unaccounted",
-    "killed": 36,
+    "det_port": "raw 29% (37/127 caught; 128 of 743 mutants, seed 0); 68 of 90 survivors unaccounted",
+    "killed": 37,
     "l5": false,
     "mutants": 743,
     "orphaned_gaps": [],
-    "score": 0.2835,
+    "score": 0.2913,
     "stale_inputs": [],
-    "survived": 91,
-    "unaccounted": 69
+    "survived": 90,
+    "unaccounted": 68
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (36/127 caught; 128 of 743 mutants, seed 0); 69 of 91 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (37/127 caught; 128 of 743 mutants, seed 0); 68 of 90 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14002,18 +14008,18 @@
     "accounted": 26,
     "chosen": 123,
     "current": true,
-    "det_port": "raw 22% (27/120 caught; 123 of 241 mutants, seed 0); 67 of 93 survivors unaccounted",
-    "killed": 27,
+    "det_port": "raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 66 of 92 survivors unaccounted",
+    "killed": 28,
     "l5": false,
     "mutants": 241,
     "orphaned_gaps": [],
-    "score": 0.225,
+    "score": 0.2333,
     "stale_inputs": [],
-    "survived": 93,
-    "unaccounted": 67
+    "survived": 92,
+    "unaccounted": 66
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 22% (27/120 caught; 123 of 241 mutants, seed 0); 67 of 93 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 66 of 92 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14436,18 +14442,18 @@
     "accounted": 57,
     "chosen": 128,
     "current": true,
-    "det_port": "raw 27% (33/124 caught; 128 of 618 mutants, seed 0); 34 of 91 survivors unaccounted",
-    "killed": 33,
+    "det_port": "raw 28% (35/124 caught; 128 of 618 mutants, seed 0); 32 of 89 survivors unaccounted",
+    "killed": 35,
     "l5": false,
     "mutants": 618,
     "orphaned_gaps": [],
-    "score": 0.2661,
+    "score": 0.2823,
     "stale_inputs": [],
-    "survived": 91,
-    "unaccounted": 34
+    "survived": 89,
+    "unaccounted": 32
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 27% (33/124 caught; 128 of 618 mutants, seed 0); 34 of 91 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (35/124 caught; 128 of 618 mutants, seed 0); 32 of 89 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15049,18 +15055,18 @@
     "accounted": 58,
     "chosen": 115,
     "current": true,
-    "det_port": "raw 16% (18/113 caught; 115 of 225 mutants, seed 0); 37 of 95 survivors unaccounted",
-    "killed": 18,
+    "det_port": "raw 17% (19/113 caught; 115 of 225 mutants, seed 0); 36 of 94 survivors unaccounted",
+    "killed": 19,
     "l5": false,
     "mutants": 225,
     "orphaned_gaps": [],
-    "score": 0.1593,
+    "score": 0.1681,
     "stale_inputs": [],
-    "survived": 95,
-    "unaccounted": 37
+    "survived": 94,
+    "unaccounted": 36
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (18/113 caught; 115 of 225 mutants, seed 0); 37 of 95 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (19/113 caught; 115 of 225 mutants, seed 0); 36 of 94 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15521,18 +15527,18 @@
     "accounted": 20,
     "chosen": 132,
     "current": true,
-    "det_port": "raw 29% (38/131 caught; 132 of 829 mutants, seed 0); 73 of 93 survivors unaccounted",
-    "killed": 38,
+    "det_port": "raw 30% (39/131 caught; 132 of 830 mutants, seed 0); 72 of 92 survivors unaccounted",
+    "killed": 39,
     "l5": false,
-    "mutants": 829,
+    "mutants": 830,
     "orphaned_gaps": [],
-    "score": 0.2901,
+    "score": 0.2977,
     "stale_inputs": [],
-    "survived": 93,
-    "unaccounted": 73
+    "survived": 92,
+    "unaccounted": 72
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (38/131 caught; 132 of 829 mutants, seed 0); 73 of 93 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (39/131 caught; 132 of 830 mutants, seed 0); 72 of 92 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -16158,18 +16164,18 @@
     "accounted": 21,
     "chosen": 115,
     "current": true,
-    "det_port": "raw 27% (31/113 caught; 115 of 284 mutants, seed 0); 61 of 82 survivors unaccounted",
-    "killed": 31,
+    "det_port": "raw 28% (32/113 caught; 115 of 284 mutants, seed 0); 60 of 81 survivors unaccounted",
+    "killed": 32,
     "l5": false,
     "mutants": 284,
     "orphaned_gaps": [],
-    "score": 0.2743,
+    "score": 0.2832,
     "stale_inputs": [],
-    "survived": 82,
-    "unaccounted": 61
+    "survived": 81,
+    "unaccounted": 60
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 27% (31/113 caught; 115 of 284 mutants, seed 0); 61 of 82 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (32/113 caught; 115 of 284 mutants, seed 0); 60 of 81 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -16592,18 +16598,18 @@
     "accounted": 55,
     "chosen": 135,
     "current": true,
-    "det_port": "raw 32% (42/132 caught; 135 of 678 mutants, seed 0); 35 of 90 survivors unaccounted",
-    "killed": 42,
+    "det_port": "raw 33% (43/132 caught; 135 of 678 mutants, seed 0); 34 of 89 survivors unaccounted",
+    "killed": 43,
     "l5": false,
     "mutants": 678,
     "orphaned_gaps": [],
-    "score": 0.3182,
+    "score": 0.3258,
     "stale_inputs": [],
-    "survived": 90,
-    "unaccounted": 35
+    "survived": 89,
+    "unaccounted": 34
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (42/132 caught; 135 of 678 mutants, seed 0); 35 of 90 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (43/132 caught; 135 of 678 mutants, seed 0); 34 of 89 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -17205,18 +17211,18 @@
     "accounted": 60,
     "chosen": 117,
     "current": true,
-    "det_port": "raw 17% (19/115 caught; 117 of 227 mutants, seed 0); 36 of 96 survivors unaccounted",
-    "killed": 19,
+    "det_port": "raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 35 of 95 survivors unaccounted",
+    "killed": 20,
     "l5": false,
     "mutants": 227,
     "orphaned_gaps": [],
-    "score": 0.1652,
+    "score": 0.1739,
     "stale_inputs": [],
-    "survived": 96,
-    "unaccounted": 36
+    "survived": 95,
+    "unaccounted": 35
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (19/115 caught; 117 of 227 mutants, seed 0); 36 of 96 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 35 of 95 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -18250,18 +18256,18 @@
     "accounted": 51,
     "chosen": 114,
     "current": true,
-    "det_port": "raw 23% (26/111 caught; 114 of 265 mutants, seed 0); 34 of 85 survivors unaccounted",
-    "killed": 26,
+    "det_port": "raw 24% (27/111 caught; 114 of 265 mutants, seed 0); 33 of 84 survivors unaccounted",
+    "killed": 27,
     "l5": false,
     "mutants": 265,
     "orphaned_gaps": [],
-    "score": 0.2342,
+    "score": 0.2432,
     "stale_inputs": [],
-    "survived": 85,
-    "unaccounted": 34
+    "survived": 84,
+    "unaccounted": 33
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (26/111 caught; 114 of 265 mutants, seed 0); 34 of 85 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (27/111 caught; 114 of 265 mutants, seed 0); 33 of 84 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -19278,20 +19284,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 35,
-    "chosen": 113,
+    "chosen": 115,
     "current": true,
-    "det_port": "raw 38% (42/112 caught; 113 of 1197 mutants, seed 0); 35 of 70 survivors unaccounted",
-    "killed": 42,
+    "det_port": "raw 39% (44/114 caught; 115 of 1206 mutants, seed 0); 35 of 70 survivors unaccounted",
+    "killed": 44,
     "l5": false,
-    "mutants": 1197,
+    "mutants": 1206,
     "orphaned_gaps": [],
-    "score": 0.375,
+    "score": 0.386,
     "stale_inputs": [],
     "survived": 70,
     "unaccounted": 35
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (42/112 caught; 113 of 1197 mutants, seed 0); 35 of 70 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 39% (44/114 caught; 115 of 1206 mutants, seed 0); 35 of 70 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -19814,20 +19820,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 54,
-    "chosen": 119,
+    "chosen": 123,
     "current": true,
-    "det_port": "raw 25% (29/118 caught; 119 of 274 mutants, seed 0); 35 of 89 survivors unaccounted",
-    "killed": 29,
+    "det_port": "raw 25% (31/122 caught; 123 of 283 mutants, seed 0); 37 of 91 survivors unaccounted",
+    "killed": 31,
     "l5": false,
-    "mutants": 274,
+    "mutants": 283,
     "orphaned_gaps": [],
-    "score": 0.2458,
+    "score": 0.2541,
     "stale_inputs": [],
-    "survived": 89,
-    "unaccounted": 35
+    "survived": 91,
+    "unaccounted": 37
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (29/118 caught; 119 of 274 mutants, seed 0); 35 of 89 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (31/122 caught; 123 of 283 mutants, seed 0); 37 of 91 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -20288,20 +20294,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 27,
-    "chosen": 123,
+    "chosen": 129,
     "current": true,
-    "det_port": "raw 43% (52/121 caught; 123 of 451 mutants, seed 0); 42 of 69 survivors unaccounted",
-    "killed": 52,
+    "det_port": "raw 43% (55/127 caught; 129 of 460 mutants, seed 0); 45 of 72 survivors unaccounted",
+    "killed": 55,
     "l5": false,
-    "mutants": 451,
+    "mutants": 460,
     "orphaned_gaps": [],
-    "score": 0.4298,
+    "score": 0.4331,
     "stale_inputs": [],
-    "survived": 69,
-    "unaccounted": 42
+    "survived": 72,
+    "unaccounted": 45
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (52/121 caught; 123 of 451 mutants, seed 0); 42 of 69 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (55/127 caught; 129 of 460 mutants, seed 0); 45 of 72 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -29549,672 +29555,6 @@
     "named_by_commands": [
      {
       "area": "CICS",
-      "entry": "HANDLE AID, IGNORE CONDITION, PUSH / POP HANDLE and HANDLE CONDITION ERROR on the det port",
-      "id": "X16",
-      "status": "MATCHED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
-      "id": "X19",
-      "status": "ASSUMED (REFUSED where the harness cannot decide)"
-     },
-     {
-      "area": "CICS",
-      "entry": "SEND TEXT on the det port and the stub: TERMINAL accepted as the default output disposition (the principal facility; the event is that of SEND TEXT without it); ACCUM, PAGING, SET, REQID, HEADER, TRAILER, JUSTIFY / JUSFIRST / JUSLAST, the printer, partition and LDC options, MSR, FMHPARM, DEFAULT / ALTERNATE refused",
-      "id": "X20",
-      "status": "MATCHED (REFUSED where the region cannot decide)"
-     },
-     {
-      "area": "CICS",
-      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
-      "id": "X27",
-      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
-      "id": "X42",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "EXEC CICS HANDLE ABEND PROGRAM(name) names a program that gets control when the task abends. The det translator honours LABEL, CANCEL and RESET and refuses PROGRAM by name with this entry; the cobol-stub refuses it too (equivalence_cics.Unsupported), so the two sides agree",
-      "id": "X67",
-      "status": "REFUSED"
-     }
-    ],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 100.0,
-    "branches": {
-     "covered": 4,
-     "total": 4
-    },
-    "branches_net": {
-     "covered": 4,
-     "total": 4
-    },
-    "current": true,
-    "infeasible_netted": [],
-    "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 4,
-     "live": 4
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "cruc-hc-abend-link",
-      "case_scenarios": 10,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "cruc-hc-abend-link",
-     "case_scenarios": 10,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L4",
-   "level_current": true,
-   "mutation": {
-    "accounted": 72,
-    "chosen": 138,
-    "current": true,
-    "det_port": "raw 43% (58/135 caught; 138 of 741 mutants, seed 0); 5 of 77 survivors unaccounted",
-    "killed": 58,
-    "l5": false,
-    "mutants": 741,
-    "orphaned_gaps": [],
-    "score": 0.4296,
-    "stale_inputs": [],
-    "survived": 77,
-    "unaccounted": 5
-   },
-   "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (58/135 caught; 138 of 741 mutants, seed 0); 5 of 77 survivors unaccounted)"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": null
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.packages",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "none"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [
-    {
-     "backed": true,
-     "command": "ASSIGN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [
-      "startcode",
-      "userid",
-      "facility",
-      "screen"
-     ],
-     "registers": [
-      "X19"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "HANDLE ABEND",
-     "crucible_cases": [
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X67"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "HANDLE CONDITION",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X16"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "LINK",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "POP HANDLE",
-     "crucible_cases": [
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X16"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "PUSH HANDLE",
-     "crucible_cases": [
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X16"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "READQ TS",
-     "crucible_cases": [
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETURN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "SEND TEXT",
-     "crucible_cases": [
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X20"
-     ],
-     "spec_entry": "full"
-    }
-   ],
-   "program": "cases/condition-handling/hc-abend-link/src/HCMAIN.cbl",
-   "residual": {
-    "assumed_or_differs_named": [
-     "X19",
-     "X27",
-     "X42"
-    ],
-    "branch_outcomes_unrun": 0,
-    "commands": 9,
-    "commands_backed": 9,
-    "commands_not_backed": [],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 24,
-    "translated": 24,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [
-     "facility",
-     "screen",
-     "startcode",
-     "userid"
-    ],
-    "facts_unstated": [],
-    "named_by_commands": [
-     {
-      "area": "CICS",
       "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
       "id": "X19",
       "status": "ASSUMED (REFUSED where the harness cannot decide)"
@@ -30307,21 +29647,21 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 40,
+    "accounted": 38,
     "chosen": 103,
     "current": true,
-    "det_port": "raw 52% (53/101 caught; 103 of 255 mutants, seed 0); 8 of 48 survivors unaccounted",
-    "killed": 53,
+    "det_port": "raw 54% (55/101 caught; 103 of 257 mutants, seed 0); 8 of 46 survivors unaccounted",
+    "killed": 55,
     "l5": false,
-    "mutants": 255,
+    "mutants": 257,
     "orphaned_gaps": [],
-    "score": 0.5248,
+    "score": 0.5446,
     "stale_inputs": [],
-    "survived": 48,
+    "survived": 46,
     "unaccounted": 8
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 52% (53/101 caught; 103 of 255 mutants, seed 0); 8 of 48 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 54% (55/101 caught; 103 of 257 mutants, seed 0); 8 of 46 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -37623,18 +36963,18 @@
     "accounted": 55,
     "chosen": 116,
     "current": true,
-    "det_port": "raw 30% (34/112 caught; 116 of 276 mutants, seed 0); 23 of 78 survivors unaccounted",
-    "killed": 34,
+    "det_port": "raw 32% (36/112 caught; 116 of 276 mutants, seed 0); 21 of 76 survivors unaccounted",
+    "killed": 36,
     "l5": false,
     "mutants": 276,
     "orphaned_gaps": [],
-    "score": 0.3036,
+    "score": 0.3214,
     "stale_inputs": [],
-    "survived": 78,
-    "unaccounted": 23
+    "survived": 76,
+    "unaccounted": 21
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (34/112 caught; 116 of 276 mutants, seed 0); 23 of 78 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (36/112 caught; 116 of 276 mutants, seed 0); 21 of 76 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -43624,18 +42964,18 @@
     "accounted": 51,
     "chosen": 137,
     "current": true,
-    "det_port": "raw 40% (53/134 caught; 137 of 541 mutants, seed 0); 30 of 81 survivors unaccounted",
-    "killed": 53,
+    "det_port": "raw 41% (55/134 caught; 137 of 541 mutants, seed 0); 28 of 79 survivors unaccounted",
+    "killed": 55,
     "l5": false,
     "mutants": 541,
     "orphaned_gaps": [],
-    "score": 0.3955,
+    "score": 0.4104,
     "stale_inputs": [],
-    "survived": 81,
-    "unaccounted": 30
+    "survived": 79,
+    "unaccounted": 28
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (53/134 caught; 137 of 541 mutants, seed 0); 30 of 81 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (55/134 caught; 137 of 541 mutants, seed 0); 28 of 79 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -47421,18 +46761,18 @@
     "accounted": 159,
     "chosen": 528,
     "current": true,
-    "det_port": "raw 44% (224/515 caught; 528 of 528 mutants, seed 0); 132 of 291 survivors unaccounted",
-    "killed": 224,
+    "det_port": "raw 44% (226/515 caught; 528 of 528 mutants, seed 0); 130 of 289 survivors unaccounted",
+    "killed": 226,
     "l5": false,
     "mutants": 528,
     "orphaned_gaps": [],
-    "score": 0.435,
+    "score": 0.4388,
     "stale_inputs": [],
-    "survived": 291,
-    "unaccounted": 132
+    "survived": 289,
+    "unaccounted": 130
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (224/515 caught; 528 of 528 mutants, seed 0); 132 of 291 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (226/515 caught; 528 of 528 mutants, seed 0); 130 of 289 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -49503,18 +48843,18 @@
     "accounted": 138,
     "chosen": 405,
     "current": true,
-    "det_port": "raw 40% (159/397 caught; 405 of 405 mutants, seed 0); 100 of 238 survivors unaccounted",
-    "killed": 159,
+    "det_port": "raw 41% (161/397 caught; 405 of 405 mutants, seed 0); 98 of 236 survivors unaccounted",
+    "killed": 161,
     "l5": false,
     "mutants": 405,
     "orphaned_gaps": [],
-    "score": 0.4005,
+    "score": 0.4055,
     "stale_inputs": [],
-    "survived": 238,
-    "unaccounted": 100
+    "survived": 236,
+    "unaccounted": 98
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (159/397 caught; 405 of 405 mutants, seed 0); 100 of 238 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (161/397 caught; 405 of 405 mutants, seed 0); 98 of 236 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -50158,20 +49498,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 49,
-    "chosen": 135,
+    "chosen": 136,
     "current": true,
-    "det_port": "raw 36% (47/132 caught; 135 of 635 mutants, seed 0); 36 of 85 survivors unaccounted",
+    "det_port": "raw 35% (47/133 caught; 136 of 638 mutants, seed 0); 37 of 86 survivors unaccounted",
     "killed": 47,
     "l5": false,
-    "mutants": 635,
+    "mutants": 638,
     "orphaned_gaps": [],
-    "score": 0.3561,
+    "score": 0.3534,
     "stale_inputs": [],
-    "survived": 85,
-    "unaccounted": 36
+    "survived": 86,
+    "unaccounted": 37
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (47/132 caught; 135 of 635 mutants, seed 0); 36 of 85 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 35% (47/133 caught; 136 of 638 mutants, seed 0); 37 of 86 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -53288,20 +52628,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 62,
-    "chosen": 129,
+    "chosen": 130,
     "current": true,
-    "det_port": "raw 28% (35/124 caught; 129 of 467 mutants, seed 0); 27 of 89 survivors unaccounted",
-    "killed": 35,
+    "det_port": "raw 29% (36/125 caught; 130 of 470 mutants, seed 0); 27 of 89 survivors unaccounted",
+    "killed": 36,
     "l5": false,
-    "mutants": 467,
+    "mutants": 470,
     "orphaned_gaps": [],
-    "score": 0.2823,
+    "score": 0.288,
     "stale_inputs": [],
     "survived": 89,
     "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (35/124 caught; 129 of 467 mutants, seed 0); 27 of 89 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (36/125 caught; 130 of 470 mutants, seed 0); 27 of 89 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -53753,6 +53093,690 @@
     "source_defects": [],
     "statements": 35,
     "translated": 35,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [],
+    "facts_unstated": [],
+    "named_by_commands": [
+     {
+      "area": "CICS",
+      "entry": "Terminal RECEIVE (INTO / SET, LENGTH, MAXLENGTH, NOTRUNCATE; LENGERR, EOC on an LUTYPE2 terminal) and SEND CONTROL",
+      "id": "X15",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "SEND TEXT on the det port and the stub: TERMINAL accepted as the default output disposition (the principal facility; the event is that of SEND TEXT without it); ACCUM, PAGING, SET, REQID, HEADER, TRAILER, JUSTIFY / JUSFIRST / JUSLAST, the printer, partition and LDC options, MSR, FMHPARM, DEFAULT / ALTERNATE refused",
+      "id": "X20",
+      "status": "MATCHED (REFUSED where the region cannot decide)"
+     },
+     {
+      "area": "CICS",
+      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
+      "id": "X27",
+      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "SEND MAP / RECEIVE MAP for a map its mapset does not hold (MAPSET omitted: IBM defaults it to the MAP name, so `SEND MAP('BNK1CCM')` looks for map BNK1CCM in mapset BNK1CCM): abend ABM0, the transaction terminated, no condition raised (RESP / RESP2 / HANDLE CONDITION do not see it; a HANDLE ABEND exit does), recorded as an ABEND event with cause `system`",
+      "id": "X31",
+      "status": "ASSUMED (REFUSED where IBM is silent: the mapset itself undefined, a non-constant name)"
+     },
+     {
+      "area": "CICS",
+      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
+      "id": "X42",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "FORMATTIME YYDDD / YYYYDDD / YYDDMM / YYYYDDMM (the date's parts in IBM's order, the day of the year three digits) and DAYCOUNT (1 January 1900 is day 1) / DAYOFMONTH / DAYOFWEEK (Sunday=0) / MONTHOFYEAR / YEAR / MILLISECONDS (binary integers, written by the receiving area's declared usage); DATE / DATEFORM / FULLDATE (the installation's DATFORM), DATESTRING / STRINGFORMAT / STRINGZONE (the zone) refused by name; DUMP TRANSACTION and the bare DUMP form refused by name (the outcome is the region's dump setup)",
+      "id": "X46",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     }
+    ],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 100.0,
+    "branches": {
+     "covered": 6,
+     "total": 6
+    },
+    "branches_net": {
+     "covered": 6,
+     "total": 6
+    },
+    "current": true,
+    "infeasible_netted": [],
+    "infeasible_refuted": [],
+    "infeasible_stated": [],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 7,
+     "live": 7
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "cruc-hc-resp-options",
+      "case_scenarios": 13,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "cruc-hc-resp-options",
+     "case_scenarios": 13,
+     "db2": false,
+     "det": {
+      "source": "CI det-sweep ratchet on main",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L4",
+   "level_current": true,
+   "mutation": {
+    "accounted": 74,
+    "chosen": 153,
+    "current": true,
+    "det_port": "raw 49% (73/149 caught; 153 of 590 mutants, seed 0); 2 of 76 survivors unaccounted",
+    "killed": 73,
+    "l5": false,
+    "mutants": 590,
+    "orphaned_gaps": [],
+    "score": 0.4899,
+    "stale_inputs": [],
+    "survived": 76,
+    "unaccounted": 2
+   },
+   "next": [
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 49% (73/149 caught; 153 of 590 mutants, seed 0); 2 of 76 survivors unaccounted)"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": null
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.packages",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "none"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [
+    {
+     "backed": false,
+     "command": "ASKTIME",
+     "crucible_cases": [],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "FORMATTIME",
+     "crucible_cases": [],
+     "facts_stated": [],
+     "registers": [
+      "X46"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "READQ TS",
+     "crucible_cases": [
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RECEIVE",
+     "crucible_cases": [
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X15"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RECEIVE MAP",
+     "crucible_cases": [
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X31"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETURN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "SEND MAP",
+     "crucible_cases": [
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X31"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "SEND TEXT",
+     "crucible_cases": [
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X20"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "WRITEQ TS",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    }
+   ],
+   "program": "cases/condition-handling/hc-resp-options/src/HCOPT.cbl",
+   "residual": {
+    "assumed_or_differs_named": [
+     "X15",
+     "X27",
+     "X31",
+     "X42",
+     "X46"
+    ],
+    "branch_outcomes_unrun": 0,
+    "commands": 9,
+    "commands_backed": 7,
+    "commands_not_backed": [
+     "ASKTIME",
+     "FORMATTIME"
+    ],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 53,
+    "translated": 53,
     "whole": true
    }
   },
@@ -57110,18 +57134,18 @@
     "accounted": 55,
     "chosen": 137,
     "current": true,
-    "det_port": "raw 36% (48/135 caught; 137 of 459 mutants, seed 0); 32 of 87 survivors unaccounted",
-    "killed": 48,
+    "det_port": "raw 36% (49/135 caught; 137 of 459 mutants, seed 0); 31 of 86 survivors unaccounted",
+    "killed": 49,
     "l5": false,
     "mutants": 459,
     "orphaned_gaps": [],
-    "score": 0.3556,
+    "score": 0.363,
     "stale_inputs": [],
-    "survived": 87,
-    "unaccounted": 32
+    "survived": 86,
+    "unaccounted": 31
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (48/135 caught; 137 of 459 mutants, seed 0); 32 of 87 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (49/135 caught; 137 of 459 mutants, seed 0); 31 of 86 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -58195,18 +58219,18 @@
     "accounted": 150,
     "chosen": 222,
     "current": true,
-    "det_port": "raw 19% (41/218 caught; 222 of 222 mutants, seed 0); 27 of 177 survivors unaccounted",
-    "killed": 41,
+    "det_port": "raw 20% (43/218 caught; 222 of 222 mutants, seed 0); 25 of 175 survivors unaccounted",
+    "killed": 43,
     "l5": false,
     "mutants": 222,
     "orphaned_gaps": [],
-    "score": 0.1881,
+    "score": 0.1972,
     "stale_inputs": [],
-    "survived": 177,
-    "unaccounted": 27
+    "survived": 175,
+    "unaccounted": 25
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 19% (41/218 caught; 222 of 222 mutants, seed 0); 27 of 177 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 20% (43/218 caught; 222 of 222 mutants, seed 0); 25 of 175 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -58659,18 +58683,18 @@
     "accounted": 403,
     "chosen": 855,
     "current": true,
-    "det_port": "raw 22% (182/841 caught; 855 of 855 mutants, seed 0); 256 of 659 survivors unaccounted",
-    "killed": 182,
+    "det_port": "raw 22% (184/841 caught; 855 of 855 mutants, seed 0); 254 of 657 survivors unaccounted",
+    "killed": 184,
     "l5": false,
     "mutants": 855,
     "orphaned_gaps": [],
-    "score": 0.2164,
+    "score": 0.2188,
     "stale_inputs": [],
-    "survived": 659,
-    "unaccounted": 256
+    "survived": 657,
+    "unaccounted": 254
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 22% (182/841 caught; 855 of 855 mutants, seed 0); 256 of 659 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 22% (184/841 caught; 855 of 855 mutants, seed 0); 254 of 657 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -59303,18 +59327,18 @@
     "accounted": 141,
     "chosen": 259,
     "current": true,
-    "det_port": "raw 31% (79/255 caught; 259 of 259 mutants, seed 0); 35 of 176 survivors unaccounted",
-    "killed": 79,
+    "det_port": "raw 32% (81/255 caught; 259 of 259 mutants, seed 0); 33 of 174 survivors unaccounted",
+    "killed": 81,
     "l5": false,
     "mutants": 259,
     "orphaned_gaps": [],
-    "score": 0.3098,
+    "score": 0.3176,
     "stale_inputs": [],
-    "survived": 176,
-    "unaccounted": 35
+    "survived": 174,
+    "unaccounted": 33
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 31% (79/255 caught; 259 of 259 mutants, seed 0); 35 of 176 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (81/255 caught; 259 of 259 mutants, seed 0); 33 of 174 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -59758,18 +59782,18 @@
     "accounted": 141,
     "chosen": 226,
     "current": true,
-    "det_port": "raw 23% (52/222 caught; 226 of 226 mutants, seed 0); 29 of 170 survivors unaccounted",
-    "killed": 52,
+    "det_port": "raw 24% (54/222 caught; 226 of 226 mutants, seed 0); 27 of 168 survivors unaccounted",
+    "killed": 54,
     "l5": false,
     "mutants": 226,
     "orphaned_gaps": [],
-    "score": 0.2342,
+    "score": 0.2432,
     "stale_inputs": [],
-    "survived": 170,
-    "unaccounted": 29
+    "survived": 168,
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (52/222 caught; 226 of 226 mutants, seed 0); 29 of 170 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (54/222 caught; 226 of 226 mutants, seed 0); 27 of 168 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -60188,18 +60212,18 @@
     "accounted": 180,
     "chosen": 473,
     "current": true,
-    "det_port": "raw 43% (200/465 caught; 473 of 473 mutants, seed 0); 85 of 265 survivors unaccounted",
-    "killed": 200,
+    "det_port": "raw 43% (202/465 caught; 473 of 473 mutants, seed 0); 83 of 263 survivors unaccounted",
+    "killed": 202,
     "l5": false,
     "mutants": 473,
     "orphaned_gaps": [],
-    "score": 0.4301,
+    "score": 0.4344,
     "stale_inputs": [],
-    "survived": 265,
-    "unaccounted": 85
+    "survived": 263,
+    "unaccounted": 83
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (200/465 caught; 473 of 473 mutants, seed 0); 85 of 265 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (202/465 caught; 473 of 473 mutants, seed 0); 83 of 263 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -60736,18 +60760,18 @@
     "accounted": 147,
     "chosen": 230,
     "current": true,
-    "det_port": "raw 23% (53/226 caught; 230 of 235 mutants, seed 0); 26 of 173 survivors unaccounted",
-    "killed": 53,
+    "det_port": "raw 24% (55/226 caught; 230 of 235 mutants, seed 0); 24 of 171 survivors unaccounted",
+    "killed": 55,
     "l5": false,
     "mutants": 235,
     "orphaned_gaps": [],
-    "score": 0.2345,
+    "score": 0.2434,
     "stale_inputs": [],
-    "survived": 173,
-    "unaccounted": 26
+    "survived": 171,
+    "unaccounted": 24
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (53/226 caught; 230 of 235 mutants, seed 0); 26 of 173 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (55/226 caught; 230 of 235 mutants, seed 0); 24 of 171 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -61273,20 +61297,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 307,
-    "chosen": 512,
+    "chosen": 523,
     "current": true,
-    "det_port": "raw 15% (76/504 caught; 512 of 519 mutants, seed 0); 121 of 428 survivors unaccounted",
-    "killed": 76,
+    "det_port": "raw 16% (81/515 caught; 523 of 528 mutants, seed 0); 127 of 434 survivors unaccounted",
+    "killed": 81,
     "l5": false,
-    "mutants": 519,
+    "mutants": 528,
     "orphaned_gaps": [],
-    "score": 0.1508,
+    "score": 0.1573,
     "stale_inputs": [],
-    "survived": 428,
-    "unaccounted": 121
+    "survived": 434,
+    "unaccounted": 127
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 15% (76/504 caught; 512 of 519 mutants, seed 0); 121 of 428 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (81/515 caught; 523 of 528 mutants, seed 0); 127 of 434 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -61874,18 +61898,18 @@
     "accounted": 136,
     "chosen": 180,
     "current": true,
-    "det_port": "raw 15% (26/176 caught; 180 of 180 mutants, seed 0); 14 of 150 survivors unaccounted",
-    "killed": 26,
+    "det_port": "raw 16% (28/176 caught; 180 of 180 mutants, seed 0); 12 of 148 survivors unaccounted",
+    "killed": 28,
     "l5": false,
     "mutants": 180,
     "orphaned_gaps": [],
-    "score": 0.1477,
+    "score": 0.1591,
     "stale_inputs": [],
-    "survived": 150,
-    "unaccounted": 14
+    "survived": 148,
+    "unaccounted": 12
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 15% (26/176 caught; 180 of 180 mutants, seed 0); 14 of 150 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (28/176 caught; 180 of 180 mutants, seed 0); 12 of 148 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -62293,20 +62317,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 609,
-    "chosen": 1100,
+    "chosen": 1109,
     "current": true,
-    "det_port": "raw 17% (189/1083 caught; 1100 of 1100 mutants, seed 0); 285 of 894 survivors unaccounted",
+    "det_port": "raw 17% (189/1092 caught; 1109 of 1109 mutants, seed 0); 294 of 903 survivors unaccounted",
     "killed": 189,
     "l5": false,
-    "mutants": 1100,
+    "mutants": 1109,
     "orphaned_gaps": [],
-    "score": 0.1745,
+    "score": 0.1731,
     "stale_inputs": [],
-    "survived": 894,
-    "unaccounted": 285
+    "survived": 903,
+    "unaccounted": 294
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (189/1083 caught; 1100 of 1100 mutants, seed 0); 285 of 894 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (189/1092 caught; 1109 of 1109 mutants, seed 0); 294 of 903 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -62916,20 +62940,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 140,
-    "chosen": 248,
+    "chosen": 257,
     "current": true,
-    "det_port": "raw 30% (74/244 caught; 248 of 248 mutants, seed 0); 30 of 170 survivors unaccounted",
-    "killed": 74,
+    "det_port": "raw 32% (80/253 caught; 257 of 257 mutants, seed 0); 33 of 173 survivors unaccounted",
+    "killed": 80,
     "l5": false,
-    "mutants": 248,
+    "mutants": 257,
     "orphaned_gaps": [],
-    "score": 0.3033,
+    "score": 0.3162,
     "stale_inputs": [],
-    "survived": 170,
-    "unaccounted": 30
+    "survived": 173,
+    "unaccounted": 33
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (74/244 caught; 248 of 248 mutants, seed 0); 30 of 170 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (80/253 caught; 257 of 257 mutants, seed 0); 33 of 173 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -63365,18 +63389,18 @@
     "accounted": 139,
     "chosen": 209,
     "current": true,
-    "det_port": "raw 22% (45/205 caught; 209 of 209 mutants, seed 0); 21 of 160 survivors unaccounted",
-    "killed": 45,
+    "det_port": "raw 23% (47/205 caught; 209 of 209 mutants, seed 0); 19 of 158 survivors unaccounted",
+    "killed": 47,
     "l5": false,
     "mutants": 209,
     "orphaned_gaps": [],
-    "score": 0.2195,
+    "score": 0.2293,
     "stale_inputs": [],
-    "survived": 160,
-    "unaccounted": 21
+    "survived": 158,
+    "unaccounted": 19
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 22% (45/205 caught; 209 of 209 mutants, seed 0); 21 of 160 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (47/205 caught; 209 of 209 mutants, seed 0); 19 of 158 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -63811,20 +63835,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 304,
-    "chosen": 558,
+    "chosen": 567,
     "current": true,
-    "det_port": "raw 22% (119/550 caught; 558 of 566 mutants, seed 0); 127 of 431 survivors unaccounted",
-    "killed": 119,
+    "det_port": "raw 22% (121/559 caught; 567 of 575 mutants, seed 0); 134 of 438 survivors unaccounted",
+    "killed": 121,
     "l5": false,
-    "mutants": 566,
+    "mutants": 575,
     "orphaned_gaps": [],
-    "score": 0.2164,
+    "score": 0.2165,
     "stale_inputs": [],
-    "survived": 431,
-    "unaccounted": 127
+    "survived": 438,
+    "unaccounted": 134
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 22% (119/550 caught; 558 of 566 mutants, seed 0); 127 of 431 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 22% (121/559 caught; 567 of 575 mutants, seed 0); 134 of 438 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -64391,20 +64415,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 139,
-    "chosen": 224,
+    "chosen": 233,
     "current": true,
-    "det_port": "raw 26% (57/220 caught; 224 of 224 mutants, seed 0); 24 of 163 survivors unaccounted",
-    "killed": 57,
+    "det_port": "raw 28% (63/229 caught; 233 of 233 mutants, seed 0); 27 of 166 survivors unaccounted",
+    "killed": 63,
     "l5": false,
-    "mutants": 224,
+    "mutants": 233,
     "orphaned_gaps": [],
-    "score": 0.2591,
+    "score": 0.2751,
     "stale_inputs": [],
-    "survived": 163,
-    "unaccounted": 24
+    "survived": 166,
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 26% (57/220 caught; 224 of 224 mutants, seed 0); 24 of 163 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (63/229 caught; 233 of 233 mutants, seed 0); 27 of 166 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -64846,18 +64870,18 @@
     "accounted": 137,
     "chosen": 240,
     "current": true,
-    "det_port": "raw 30% (71/236 caught; 240 of 247 mutants, seed 0); 28 of 165 survivors unaccounted",
-    "killed": 71,
+    "det_port": "raw 31% (73/236 caught; 240 of 247 mutants, seed 0); 26 of 163 survivors unaccounted",
+    "killed": 73,
     "l5": false,
     "mutants": 247,
     "orphaned_gaps": [],
-    "score": 0.3008,
+    "score": 0.3093,
     "stale_inputs": [],
-    "survived": 165,
-    "unaccounted": 28
+    "survived": 163,
+    "unaccounted": 26
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (71/236 caught; 240 of 247 mutants, seed 0); 28 of 165 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 31% (73/236 caught; 240 of 247 mutants, seed 0); 26 of 163 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -65336,18 +65360,18 @@
     "accounted": 301,
     "chosen": 570,
     "current": true,
-    "det_port": "raw 19% (109/562 caught; 570 of 582 mutants, seed 0); 152 of 453 survivors unaccounted",
-    "killed": 109,
+    "det_port": "raw 20% (111/562 caught; 570 of 582 mutants, seed 0); 150 of 451 survivors unaccounted",
+    "killed": 111,
     "l5": false,
     "mutants": 582,
     "orphaned_gaps": [],
-    "score": 0.194,
+    "score": 0.1975,
     "stale_inputs": [],
-    "survived": 453,
-    "unaccounted": 152
+    "survived": 451,
+    "unaccounted": 150
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 19% (109/562 caught; 570 of 582 mutants, seed 0); 152 of 453 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 20% (111/562 caught; 570 of 582 mutants, seed 0); 150 of 451 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -65910,18 +65934,18 @@
     "accounted": 306,
     "chosen": 600,
     "current": true,
-    "det_port": "raw 27% (158/591 caught; 600 of 611 mutants, seed 0); 127 of 433 survivors unaccounted",
-    "killed": 158,
+    "det_port": "raw 27% (160/591 caught; 600 of 611 mutants, seed 0); 125 of 431 survivors unaccounted",
+    "killed": 160,
     "l5": false,
     "mutants": 611,
     "orphaned_gaps": [],
-    "score": 0.2673,
+    "score": 0.2707,
     "stale_inputs": [],
-    "survived": 433,
-    "unaccounted": 127
+    "survived": 431,
+    "unaccounted": 125
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 27% (158/591 caught; 600 of 611 mutants, seed 0); 127 of 433 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 27% (160/591 caught; 600 of 611 mutants, seed 0); 125 of 431 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -66388,18 +66412,18 @@
     "accounted": 141,
     "chosen": 198,
     "current": true,
-    "det_port": "raw 15% (30/194 caught; 198 of 198 mutants, seed 0); 23 of 164 survivors unaccounted",
-    "killed": 30,
+    "det_port": "raw 16% (32/194 caught; 198 of 198 mutants, seed 0); 21 of 162 survivors unaccounted",
+    "killed": 32,
     "l5": false,
     "mutants": 198,
     "orphaned_gaps": [],
-    "score": 0.1546,
+    "score": 0.1649,
     "stale_inputs": [],
-    "survived": 164,
-    "unaccounted": 23
+    "survived": 162,
+    "unaccounted": 21
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 15% (30/194 caught; 198 of 198 mutants, seed 0); 23 of 164 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (32/194 caught; 198 of 198 mutants, seed 0); 21 of 162 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -66836,20 +66860,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 150,
-    "chosen": 303,
+    "chosen": 312,
     "current": true,
-    "det_port": "raw 32% (96/299 caught; 303 of 306 mutants, seed 0); 53 of 203 survivors unaccounted",
-    "killed": 96,
+    "det_port": "raw 33% (102/308 caught; 312 of 315 mutants, seed 0); 56 of 206 survivors unaccounted",
+    "killed": 102,
     "l5": false,
-    "mutants": 306,
+    "mutants": 315,
     "orphaned_gaps": [],
-    "score": 0.3211,
+    "score": 0.3312,
     "stale_inputs": [],
-    "survived": 203,
-    "unaccounted": 53
+    "survived": 206,
+    "unaccounted": 56
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (96/299 caught; 303 of 306 mutants, seed 0); 53 of 203 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (102/308 caught; 312 of 315 mutants, seed 0); 56 of 206 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -69388,18 +69412,18 @@
     "accounted": 170,
     "chosen": 469,
     "current": true,
-    "det_port": "raw 46% (213/461 caught; 469 of 469 mutants, seed 0); 78 of 248 survivors unaccounted",
-    "killed": 213,
+    "det_port": "raw 47% (215/461 caught; 469 of 469 mutants, seed 0); 76 of 246 survivors unaccounted",
+    "killed": 215,
     "l5": false,
     "mutants": 469,
     "orphaned_gaps": [],
-    "score": 0.462,
+    "score": 0.4664,
     "stale_inputs": [],
-    "survived": 248,
-    "unaccounted": 78
+    "survived": 246,
+    "unaccounted": 76
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 46% (213/461 caught; 469 of 469 mutants, seed 0); 78 of 248 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 47% (215/461 caught; 469 of 469 mutants, seed 0); 76 of 246 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -72172,20 +72196,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 143,
-    "chosen": 368,
+    "chosen": 376,
     "current": true,
-    "det_port": "raw 40% (145/364 caught; 368 of 374 mutants, seed 0); 76 of 219 survivors unaccounted",
-    "killed": 145,
+    "det_port": "raw 40% (150/372 caught; 376 of 383 mutants, seed 0); 79 of 222 survivors unaccounted",
+    "killed": 150,
     "l5": false,
-    "mutants": 374,
+    "mutants": 383,
     "orphaned_gaps": [],
-    "score": 0.3984,
+    "score": 0.4032,
     "stale_inputs": [],
-    "survived": 219,
-    "unaccounted": 76
+    "survived": 222,
+    "unaccounted": 79
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (145/364 caught; 368 of 374 mutants, seed 0); 76 of 219 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (150/372 caught; 376 of 383 mutants, seed 0); 79 of 222 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -72604,18 +72628,18 @@
     "accounted": 143,
     "chosen": 308,
     "current": true,
-    "det_port": "raw 36% (108/304 caught; 308 of 313 mutants, seed 0); 53 of 196 survivors unaccounted",
-    "killed": 108,
+    "det_port": "raw 36% (110/304 caught; 308 of 313 mutants, seed 0); 51 of 194 survivors unaccounted",
+    "killed": 110,
     "l5": false,
     "mutants": 313,
     "orphaned_gaps": [],
-    "score": 0.3553,
+    "score": 0.3618,
     "stale_inputs": [],
-    "survived": 196,
-    "unaccounted": 53
+    "survived": 194,
+    "unaccounted": 51
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (108/304 caught; 308 of 313 mutants, seed 0); 53 of 196 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (110/304 caught; 308 of 313 mutants, seed 0); 51 of 194 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -74685,18 +74709,18 @@
     "accounted": 192,
     "chosen": 777,
     "current": true,
-    "det_port": "raw 44% (332/760 caught; 777 of 777 mutants, seed 0); 236 of 428 survivors unaccounted",
-    "killed": 332,
+    "det_port": "raw 44% (335/760 caught; 777 of 777 mutants, seed 0); 233 of 425 survivors unaccounted",
+    "killed": 335,
     "l5": false,
     "mutants": 777,
     "orphaned_gaps": [],
-    "score": 0.4368,
+    "score": 0.4408,
     "stale_inputs": [],
-    "survived": 428,
-    "unaccounted": 236
+    "survived": 425,
+    "unaccounted": 233
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (332/760 caught; 777 of 777 mutants, seed 0); 236 of 428 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (335/760 caught; 777 of 777 mutants, seed 0); 233 of 425 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -75257,18 +75281,18 @@
     "accounted": 306,
     "chosen": 658,
     "current": true,
-    "det_port": "raw 24% (152/645 caught; 658 of 658 mutants, seed 0); 187 of 493 survivors unaccounted",
-    "killed": 152,
+    "det_port": "raw 24% (156/645 caught; 658 of 658 mutants, seed 0); 183 of 489 survivors unaccounted",
+    "killed": 156,
     "l5": false,
     "mutants": 658,
     "orphaned_gaps": [],
-    "score": 0.2357,
+    "score": 0.2419,
     "stale_inputs": [],
-    "survived": 493,
-    "unaccounted": 187
+    "survived": 489,
+    "unaccounted": 183
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (152/645 caught; 658 of 658 mutants, seed 0); 187 of 493 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (156/645 caught; 658 of 658 mutants, seed 0); 183 of 489 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -75791,18 +75815,18 @@
     "accounted": 175,
     "chosen": 463,
     "current": true,
-    "det_port": "raw 37% (169/453 caught; 463 of 463 mutants, seed 0); 109 of 284 survivors unaccounted",
-    "killed": 169,
+    "det_port": "raw 38% (171/453 caught; 463 of 463 mutants, seed 0); 107 of 282 survivors unaccounted",
+    "killed": 171,
     "l5": false,
     "mutants": 463,
     "orphaned_gaps": [],
-    "score": 0.3731,
+    "score": 0.3775,
     "stale_inputs": [],
-    "survived": 284,
-    "unaccounted": 109
+    "survived": 282,
+    "unaccounted": 107
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (169/453 caught; 463 of 463 mutants, seed 0); 109 of 284 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (171/453 caught; 463 of 463 mutants, seed 0); 107 of 282 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -76298,18 +76322,18 @@
     "accounted": 149,
     "chosen": 278,
     "current": true,
-    "det_port": "raw 16% (45/273 caught; 278 of 278 mutants, seed 0); 79 of 228 survivors unaccounted",
-    "killed": 45,
+    "det_port": "raw 17% (47/273 caught; 278 of 278 mutants, seed 0); 77 of 226 survivors unaccounted",
+    "killed": 47,
     "l5": false,
     "mutants": 278,
     "orphaned_gaps": [],
-    "score": 0.1648,
+    "score": 0.1722,
     "stale_inputs": [],
-    "survived": 228,
-    "unaccounted": 79
+    "survived": 226,
+    "unaccounted": 77
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (45/273 caught; 278 of 278 mutants, seed 0); 79 of 228 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (47/273 caught; 278 of 278 mutants, seed 0); 77 of 226 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -76733,18 +76757,18 @@
     "accounted": 214,
     "chosen": 544,
     "current": true,
-    "det_port": "raw 36% (192/530 caught; 544 of 544 mutants, seed 0); 124 of 338 survivors unaccounted",
-    "killed": 192,
+    "det_port": "raw 37% (196/530 caught; 544 of 544 mutants, seed 0); 120 of 334 survivors unaccounted",
+    "killed": 196,
     "l5": false,
     "mutants": 544,
     "orphaned_gaps": [],
-    "score": 0.3623,
+    "score": 0.3698,
     "stale_inputs": [],
-    "survived": 338,
-    "unaccounted": 124
+    "survived": 334,
+    "unaccounted": 120
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (192/530 caught; 544 of 544 mutants, seed 0); 124 of 338 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (196/530 caught; 544 of 544 mutants, seed 0); 120 of 334 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -77274,18 +77298,18 @@
     "accounted": 394,
     "chosen": 1328,
     "current": true,
-    "det_port": "raw 26% (340/1310 caught; 1328 of 1328 mutants, seed 0); 576 of 970 survivors unaccounted",
-    "killed": 340,
+    "det_port": "raw 26% (343/1310 caught; 1328 of 1328 mutants, seed 0); 573 of 967 survivors unaccounted",
+    "killed": 343,
     "l5": false,
     "mutants": 1328,
     "orphaned_gaps": [],
-    "score": 0.2595,
+    "score": 0.2618,
     "stale_inputs": [],
-    "survived": 970,
-    "unaccounted": 576
+    "survived": 967,
+    "unaccounted": 573
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 26% (340/1310 caught; 1328 of 1328 mutants, seed 0); 576 of 970 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 26% (343/1310 caught; 1328 of 1328 mutants, seed 0); 573 of 967 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -77880,18 +77904,18 @@
     "accounted": 171,
     "chosen": 592,
     "current": true,
-    "det_port": "raw 42% (247/583 caught; 592 of 592 mutants, seed 0); 165 of 336 survivors unaccounted",
-    "killed": 247,
+    "det_port": "raw 43% (249/583 caught; 592 of 592 mutants, seed 0); 163 of 334 survivors unaccounted",
+    "killed": 249,
     "l5": false,
     "mutants": 592,
     "orphaned_gaps": [],
-    "score": 0.4237,
+    "score": 0.4271,
     "stale_inputs": [],
-    "survived": 336,
-    "unaccounted": 165
+    "survived": 334,
+    "unaccounted": 163
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (247/583 caught; 592 of 592 mutants, seed 0); 165 of 336 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (249/583 caught; 592 of 592 mutants, seed 0); 163 of 334 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -78312,8 +78336,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32",
-   "python tests/tools/evidence_report.py cics-crucible --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+   "python tests/tools/cics_census.py survey --baseline --sha aba5cd94ef46031633c60f047854a8c02935ddaa",
+   "python tests/tools/evidence_report.py cics-crucible --baseline --sha aba5cd94ef46031633c60f047854a8c02935ddaa",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cruc-ca-address-commarea,cruc-ca-address-commarea-callee,cruc-ca-address-cwa,cruc-ca-address-cwa-callee,cruc-ca-address-eib-commarea,cruc-ca-address-eib-commarea-callee,cruc-ca-address-twa-callee,cruc-ca-address-twa-tctua,cruc-ca-bll-cells,cruc-ca-bll-cells-linked,cruc-ca-channel-browse,cruc-ca-channel-browse-err,cruc-ca-channel-containers,cruc-ca-channel-containers-callee,cruc-ca-channel-errors,cruc-ca-channel-xctl-target,cruc-ca-container-bit,cruc-ca-container-byteoffset,cruc-ca-container-byteoffset-past-end,cruc-ca-container-ccsid,cruc-ca-get-container-set,cruc-ca-get-container-set-errors,cruc-ca-getmain-pointer,cruc-ca-getmain-pointer-zero,cruc-ca-link-lengths,cruc-ca-link-lengths-callee,cruc-ca-load-set,cruc-ca-load-set-caldtg,cruc-ca-load-set-pgmiderr,cruc-ca-receive-retrieve-callee,cruc-ca-receive-retrieve-set,cruc-ca-xctl-versions,cruc-ca-xctl-versions-front,cruc-gt-asab,cruc-gt-asnt,cruc-gt-assign-startcode,cruc-gt-chld,cruc-gt-http-inbound,cruc-gt-post-wait-event,cruc-gt-read,cruc-gt-rtrn,cruc-gt-send-text-terminal,cruc-gt-show,cruc-gt-start-options,cruc-gt-start-retrieve,cruc-gt-stxs,cruc-gt-terminal-coalesce,cruc-gt-unext,cruc-gt-urimap-browse,cruc-gt-web-client,cruc-gt-web-converse-status,cruc-gt-web-extract-scheme-type,cruc-gt-web-formfield,cruc-gt-web-header-browse,cruc-gt-web-open-port,cruc-gt-web-parse-url,cruc-gt-web-query-form,cruc-gt-web-receive-set,cruc-gt-web-send-doctoken,cruc-gt-web-send-notfnd,cruc-gt-web-server-receive,cruc-gt-web-server-send,cruc-gt-web-write-header,cruc-gt-work,cruc-hc-abend-cancel,cruc-hc-abend-link,cruc-hc-abend-link-sub,cruc-hc-assign-identity,cruc-hc-assign-identity-sub,cruc-hc-assign-prinsysid,cruc-hc-assign-prinsysid-sub,cruc-hc-assign-region,cruc-hc-assign-region-sub,cruc-hc-counter-increment-wrap,cruc-hc-counter-rewind-update,cruc-hc-counter-shared-namespace,cruc-hc-dcounters,cruc-hc-deedit-uctranst,cruc-hc-delay,cruc-hc-delay-range,cruc-hc-document,cruc-hc-document-dataonly,cruc-hc-enq-deq,cruc-hc-enq-scope,cruc-hc-eoc-error,cruc-hc-fetch-child,cruc-hc-fetch-child-cha,cruc-hc-fetch-child-chd,cruc-hc-fetch-nosuspend,cruc-hc-fetch-nosuspend-sch,cruc-hc-file-dataset-synonym,cruc-hc-file-delete,cruc-hc-file-into-browse,cruc-hc-file-read-gteq,cruc-hc-file-read-set,cruc-hc-file-token,cruc-hc-file-unlock,cruc-hc-file-write,cruc-hc-file-write-keylength,cruc-hc-formattime-forms,cruc-hc-freemain-datapointer,cruc-hc-freemain-datapointer-invreq,cruc-hc-handle-aid,cruc-hc-handle-aid-pf-keys,cruc-hc-handle-mapfail,cruc-hc-handle-pgmiderr,cruc-hc-handle-pgmiderr-callee,cruc-hc-ignore-error,cruc-hc-inquire-deleteq,cruc-hc-inquire-program,cruc-hc-map-not-in-mapset,cruc-hc-named-counters,cruc-hc-perform-range,cruc-hc-readq-td,cruc-hc-resp-options,cruc-hc-run-channel,cruc-hc-run-channel-chd,cruc-hc-send-map-freekb,cruc-hc-syncpoint-rollback,cruc-hc-syncpoint-rollback-callee,cruc-hc-tdqueue-enable,cruc-hc-terminal-eoc,cruc-hc-terminal-receive,cruc-hc-writeq-ts-forms,cruc-hx-attr-bytes,cruc-hx-attr-linked,cruc-hx-cursor-offset,cruc-hx-ext-precedence,cruc-hx-extended-cursor,cruc-hx-extended-linked,cruc-hx-mdt-reset,cruc-pc-aid-menu,cruc-pc-confirm,cruc-pc-detl,cruc-pc-detl-top,cruc-pc-immediate-a,cruc-pc-immediate-l,cruc-pc-immediate-s,cruc-pc-return-channel,cruc-pc-return-channel-b,cruc-pc-return-channel-l,cruc-pc-return-immediate-b,cruc-pc-wizard",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -78334,13 +78358,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+   "sha": "aba5cd94ef46031633c60f047854a8c02935ddaa",
    "translator": {
-    "files": 231,
-    "sha256": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
+    "files": 233,
+    "sha256": "be370f27f61838c96e2ff7e331a599e9d9d755a48682b24c97ba865c94e8a25e"
    }
   },
-  "translator_commit": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+  "translator_commit": "aba5cd94ef46031633c60f047854a8c02935ddaa",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -78383,6 +78407,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
+  "fingerprint": "be370f27f61838c96e2ff7e331a599e9d9d755a48682b24c97ba865c94e8a25e"
  }
 }

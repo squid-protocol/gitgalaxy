@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `d52c6d96fe78384981780a04d32e98fa5b3aaa32` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `aba5cd94ef46031633c60f047854a8c02935ddaa` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `51a0fcae9aa8`).
+The translation survey matches the translator in the tree (translator fingerprint `be370f27f618`).
 
 ## How to read this report
 
@@ -93,18 +93,18 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 | program | level | translated / statements | holes | case | det port | scenarios | record | paragraphs | branches (raw) | branches (net of infeasible) | det-port mutation (raw) | det-port mutation | CICS commands oracle-backed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| src/base/cobol_src/ABNDPROC.cbl | L5 | 13/13 | 0 | cbsa-abndproc | equal | 44 | none | 4/4 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 52% | raw 52% (174/335 caught; 348 of 348 mutants, seed 0); every survivor accounted for (161) | 1/2 |
-| src/base/cobol_src/ACCTCTRL.cbl | L5 | 18/18 | 0 | cbsa-acctctrl | equal | 50 | none | 7/7 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 44% | raw 44% (207/466 caught; 490 of 490 mutants, seed 0); every survivor accounted for (259) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/3 |
-| src/base/cobol_src/CRDTAGY1.cbl | L5 | 44/44 | 0 | cbsa-crdtagy1 | equal | 16 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 34% | raw 34% (303/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (586) | 4/9 |
-| src/base/cobol_src/CRDTAGY2.cbl | L5 | 44/44 | 0 | cbsa-crdtagy2 | equal | 15 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 34% | raw 34% (303/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (586) | 4/9 |
-| src/base/cobol_src/CRDTAGY3.cbl | L5 | 44/44 | 0 | cbsa-crdtagy3 | equal | 15 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 34% | raw 34% (303/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (586) | 4/9 |
-| src/base/cobol_src/CRDTAGY4.cbl | L5 | 44/44 | 0 | cbsa-crdtagy4 | equal | 16 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 34% | raw 34% (303/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (586) | 4/9 |
+| src/base/cobol_src/ABNDPROC.cbl | L5 | 13/13 | 0 | cbsa-abndproc | equal | 44 | none | 4/4 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 53% | raw 53% (176/335 caught; 348 of 348 mutants, seed 0); every survivor accounted for (159) | 1/2 |
+| src/base/cobol_src/ACCTCTRL.cbl | L5 | 18/18 | 0 | cbsa-acctctrl | equal | 50 | none | 7/7 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 41% | raw 41% (155/381 caught; 398 of 398 mutants, seed 0); every survivor accounted for (226) (recorded generator differ from the tree; the port's bytes are checked by refresh) | 1/3 |
+| src/base/cobol_src/CRDTAGY1.cbl | L5 | 44/44 | 0 | cbsa-crdtagy1 | equal | 16 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 35% | raw 35% (307/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (582) | 4/9 |
+| src/base/cobol_src/CRDTAGY2.cbl | L5 | 44/44 | 0 | cbsa-crdtagy2 | equal | 15 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 35% | raw 35% (307/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (582) | 4/9 |
+| src/base/cobol_src/CRDTAGY3.cbl | L5 | 44/44 | 0 | cbsa-crdtagy3 | equal | 15 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 35% | raw 35% (307/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (582) | 4/9 |
+| src/base/cobol_src/CRDTAGY4.cbl | L5 | 44/44 | 0 | cbsa-crdtagy4 | equal | 16 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 35% | raw 35% (307/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (582) | 4/9 |
 | src/base/cobol_src/CRDTAGY5.cbl | L5 | 44/44 | 0 | cbsa-crdtagy5 | equal | 13 | none | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 41% | raw 41% (52/127 caught; 129 of 914 mutants, seed 0); every survivor accounted for (75) | 4/9 |
-| src/base/cobol_src/CUSTCTRL.cbl | L5 | 21/21 | 0 | cbsa-custctrl | equal | 41 | none | 7/7 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 46% | raw 46% (247/540 caught; 564 of 564 mutants, seed 0); every survivor accounted for (293) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/5 |
-| src/base/cobol_src/GETCOMPY.cbl | L5 | 3/3 | 0 | cbsa-getcompy | equal | 34 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 28% | raw 28% (30/106 caught; 112 of 112 mutants, seed 0); every survivor accounted for (76) | 1/1 |
-| src/base/cobol_src/GETSCODE.cbl | L5 | 3/3 | 0 | cbsa-getscode | equal | 35 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 33% | raw 33% (37/113 caught; 119 of 119 mutants, seed 0); every survivor accounted for (76) | 1/1 |
-| src/base/cobol_src/UPDACC.cbl | L5 | 58/58 | 0 | cbsa-updacc | equal | 27 | shown equal, unapproved | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 62% | raw 62% (365/590 caught; 607 of 607 mutants, seed 0); every survivor accounted for (225), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15; not killed, not equivalent): eb7aa72523 (COMM-OVERDRAFT (UPDACC COMMAREA, numeric DISPLAY): raw-overdraft-spaces: COMM-OVERDRAFT all spaces) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 1/3 |
-| src/base/cobol_src/UPDCUST.cbl | L5 | 64/64 | 0 | cbsa-updcust | equal | 59 | none | 7/7 (100.0%) | 28/28 (100.0%) | 28/28 (100.0%) | 57% | raw 57% (334/584 caught; 603 of 603 mutants, seed 0); every survivor accounted for (250), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15; not killed, not equivalent): ab6f13f763 (COMM-CUSTNO (UPDCUST COMMAREA, numeric DISPLAY): custno-embedded-spaces: COMM-CUSTNO holds `00000 0001`) | 1/5 |
+| src/base/cobol_src/CUSTCTRL.cbl | L5 | 21/21 | 0 | cbsa-custctrl | equal | 41 | none | 7/7 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | 40% | raw 40% (181/455 caught; 474 of 474 mutants, seed 0); every survivor accounted for (274) (recorded generator differ from the tree; the port's bytes are checked by refresh) | 1/5 |
+| src/base/cobol_src/GETCOMPY.cbl | L5 | 3/3 | 0 | cbsa-getcompy | equal | 34 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 30% | raw 30% (32/106 caught; 112 of 112 mutants, seed 0); every survivor accounted for (74) | 1/1 |
+| src/base/cobol_src/GETSCODE.cbl | L5 | 3/3 | 0 | cbsa-getscode | equal | 35 | none | 2/2 (100.0%) | 0/0 (—%) | 0/0 (100.0%) | 35% | raw 35% (39/113 caught; 119 of 119 mutants, seed 0); every survivor accounted for (74) | 1/1 |
+| src/base/cobol_src/UPDACC.cbl | L5 | 58/58 | 0 | cbsa-updacc | equal | 27 | shown equal, unapproved | 7/7 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 60% | raw 60% (393/650 caught; 667 of 667 mutants, seed 0); every survivor accounted for (257), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21; not killed, not equivalent): eb7aa72523 (COMM-OVERDRAFT (UPDACC COMMAREA, numeric DISPLAY): raw-overdraft-spaces: COMM-OVERDRAFT all spaces) (recorded generator differ from the tree; the port's bytes are checked by refresh) | 1/3 |
+| src/base/cobol_src/UPDCUST.cbl | L5 | 64/64 | 0 | cbsa-updcust | equal | 59 | none | 7/7 (100.0%) | 28/28 (100.0%) | 28/28 (100.0%) | 58% | raw 58% (336/584 caught; 603 of 603 mutants, seed 0); every survivor accounted for (248), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21; not killed, not equivalent): ab6f13f763 (COMM-CUSTNO (UPDCUST COMMAREA, numeric DISPLAY): custno-embedded-spaces: COMM-CUSTNO holds `00000 0001`) | 1/5 |
 | src/base/cobol_src/BANKDATA.cbl | L4 | 464/464 | 0 | cbsa-bankdata | equal | None | none | 24/24 (100.0%) | 47/48 (97.9%) | 47/47 (100.0%) | 86% | raw 86% (128/149 caught; 150 of 1968 mutants, seed 0); 4 of 21 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | — |
 | src/base/cobol_src/BNK1CAC.cbl | L4 | 389/389 | 0 | cbsa-bnk1cac | equal | 47 | none | 25/25 (100.0%) | 77/97 (79.4%) | 77/77 (100.0%) | — | not measured (no det_mutation/ entry) | 7/11 |
 | src/base/cobol_src/BNK1CCA.cbl | L4 | 234/234 | 0 | cbsa-bnk1cca | equal | 24 | none | 25/25 (100.0%) | 35/41 (85.4%) | 35/35 (100.0%) | — | not measured (no det_mutation/ entry) | 7/10 |
@@ -116,14 +116,14 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 | src/base/cobol_src/BNK1UAC.cbl | L4 | 441/441 | 0 | cbsa-bnk1uac | equal | 77 | none | 31/31 (100.0%) | 82/88 (93.2%) | 82/82 (100.0%) | — | not measured (no det_mutation/ entry) | 7/10 |
 | src/base/cobol_src/BNKMENU.cbl | L4 | 366/366 | 0 | cbsa-bnkmenu | equal | 33 | none | 24/25 (96.0%) | 48/62 (77.4%) | 48/48 (100.0%) | 55% | raw 55% (76/138 caught; 139 of 3019 mutants, seed 0); 52 of 62 survivors unaccounted | 7/10 |
 | src/base/cobol_src/CREACC.cbl | L4 | 292/292 | 0 | cbsa-creacc | equal | 24 | none | 34/34 (100.0%) | 35/38 (92.1%) | 35/35 (100.0%) | 27% | raw 27% (40/148 caught; 150 of 6525 mutants, seed 0); 102 of 108 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 4/8 |
-| src/base/cobol_src/CRECUST.cbl | L4 | 321/321 | 0 | cbsa-crecust | equal | 24 | none | 37/37 (100.0%) | 57/70 (81.4%) | 57/57 (100.0%) | 47% | raw 47% (55/117 caught; 119 of 5352 mutants, seed 0); 54 of 62 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 4/16 |
+| src/base/cobol_src/CRECUST.cbl | L4 | 321/321 | 0 | cbsa-crecust | equal | 24 | none | 37/37 (100.0%) | 57/70 (81.4%) | 57/57 (100.0%) | 48% | raw 48% (56/117 caught; 119 of 5352 mutants, seed 0); 53 of 61 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh) | 4/16 |
 | src/base/cobol_src/DBCRFUN.cbl | L4 | 148/148 | 0 | cbsa-dbcrfun | equal | 31 | none | 21/22 (95.5%) | 34/35 (97.1%) | 34/34 (100.0%) | 56% | raw 56% (82/147 caught; 150 of 1776 mutants, seed 0); 58 of 65 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/8 |
 | src/base/cobol_src/DELACC.cbl | L4 | 134/134 | 0 | cbsa-delacc | equal | 11 | none | 19/19 (100.0%) | 13/14 (92.9%) | 13/13 (100.0%) | 47% | raw 47% (68/145 caught; 150 of 1359 mutants, seed 0); 71 of 77 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 3/5 |
 | src/base/cobol_src/DELCUS.cbl | L4 | 140/140 | 0 | cbsa-delcus | equal | 13 | none | 22/22 (100.0%) | 16/16 (100.0%) | 16/16 (100.0%) | 33% | raw 33% (47/143 caught; 150 of 7480 mutants, seed 0); 93 of 96 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 4/9 |
 | src/base/cobol_src/INQACC.cbl | L4 | 227/227 | 0 | cbsa-inqacc | equal | 26 | shown equal, unapproved | 24/25 (96.0%) | 24/25 (96.0%) | 24/24 (100.0%) | 46% | raw 46% (68/148 caught; 150 of 2300 mutants, seed 0); 66 of 80 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/8 |
 | src/base/cobol_src/INQACCCU.cbl | L4 | 186/186 | 0 | cbsa-inqacccu | equal | 22 | none | 21/22 (95.5%) | 32/33 (97.0%) | 32/32 (100.0%) | 30% | raw 30% (44/148 caught; 150 of 3817 mutants, seed 0); 101 of 104 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/8 |
 | src/base/cobol_src/INQCUST.cbl | L4 | 162/162 | 0 | cbsa-inqcust | equal | 30 | none | 24/25 (96.0%) | 44/46 (95.7%) | 44/44 (100.0%) | 52% | raw 52% (60/116 caught; 117 of 1805 mutants, seed 0); 49 of 56 survivors unaccounted | 5/13 |
-| src/base/cobol_src/XFRFUN.cbl | L4 | 426/426 | 0 | cbsa-xfrfun | equal | 43 | none | 27/28 (96.4%) | 78/81 (96.3%) | 78/78 (100.0%) | 50% | raw 50% (74/147 caught; 150 of 3572 mutants, seed 0); 65 of 73 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh) | 5/9 |
+| src/base/cobol_src/XFRFUN.cbl | L4 | 426/426 | 0 | cbsa-xfrfun | equal | 43 | none | 27/28 (96.4%) | 78/81 (96.3%) | 78/78 (100.0%) | 54% | raw 54% (81/149 caught; 150 of 3426 mutants, seed 0); 68 of 68 survivors unaccounted (recorded generator differ from the tree; the port's bytes are checked by refresh) | 5/9 |
 
 ## Per program
 
@@ -218,7 +218,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 - **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 2 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 52% (174/335 caught; 348 of 348 mutants, seed 0); every survivor accounted for (161)
+- **Det-port mutation:** raw 53% (176/335 caught; 348 of 348 mutants, seed 0); every survivor accounted for (159)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; commands without oracle backing: WRITE; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/ACCTCTRL.cbl -- L5
@@ -245,7 +245,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 - **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 3 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 44% (207/466 caught; 490 of 490 mutants, seed 0); every survivor accounted for (259) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)
+- **Det-port mutation:** raw 41% (155/381 caught; 398 of 398 mutants, seed 0); every survivor accounted for (226) (recorded generator differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42, X46; commands without oracle backing: ASKTIME, FORMATTIME; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/CRDTAGY1.cbl -- L5
@@ -283,7 +283,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Assumptions relied on:** named by its commands' spec entries: X17 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X19 (ASSUMED (REFUSED where the harness cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
   - runtime facts the harness states for its commands: facility, screen, startcode, userid
-- **Det-port mutation:** raw 34% (303/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (586)
+- **Det-port mutation:** raw 35% (307/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (582)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X17, X18, X19, X27, X42, X46; commands without oracle backing: ASKTIME, DELAY, FORMATTIME, GET CONTAINER, PUT CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/CRDTAGY2.cbl -- L5
@@ -321,7 +321,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Assumptions relied on:** named by its commands' spec entries: X17 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X19 (ASSUMED (REFUSED where the harness cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
   - runtime facts the harness states for its commands: facility, screen, startcode, userid
-- **Det-port mutation:** raw 34% (303/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (586)
+- **Det-port mutation:** raw 35% (307/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (582)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X17, X18, X19, X27, X42, X46; commands without oracle backing: ASKTIME, DELAY, FORMATTIME, GET CONTAINER, PUT CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/CRDTAGY3.cbl -- L5
@@ -359,7 +359,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Assumptions relied on:** named by its commands' spec entries: X17 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X19 (ASSUMED (REFUSED where the harness cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
   - runtime facts the harness states for its commands: facility, screen, startcode, userid
-- **Det-port mutation:** raw 34% (303/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (586)
+- **Det-port mutation:** raw 35% (307/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (582)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X17, X18, X19, X27, X42, X46; commands without oracle backing: ASKTIME, DELAY, FORMATTIME, GET CONTAINER, PUT CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/CRDTAGY4.cbl -- L5
@@ -397,7 +397,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 - **Assumptions relied on:** named by its commands' spec entries: X17 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X19 (ASSUMED (REFUSED where the harness cannot decide)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
   - runtime facts the harness states for its commands: facility, screen, startcode, userid
-- **Det-port mutation:** raw 34% (303/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (586)
+- **Det-port mutation:** raw 35% (307/889 caught; 914 of 914 mutants, seed 0); every survivor accounted for (582)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X17, X18, X19, X27, X42, X46; commands without oracle backing: ASKTIME, DELAY, FORMATTIME, GET CONTAINER, PUT CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/CRDTAGY5.cbl -- L5
@@ -462,7 +462,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 - **Assumptions relied on:** named by its commands' spec entries: X14 (ASSUMED (REFUSED where IBM is silent)), X18 (ASSUMED (REFUSED where IBM is silent)), X22 (ASSUMED (REFUSED where IBM is silent or the layout decides)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 46% (247/540 caught; 564 of 564 mutants, seed 0); every survivor accounted for (293) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)
+- **Det-port mutation:** raw 40% (181/455 caught; 474 of 474 mutants, seed 0); every survivor accounted for (274) (recorded generator differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X14, X18, X22, X27, X42, X46; commands without oracle backing: ASKTIME, DELAY, FORMATTIME, READ; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/GETCOMPY.cbl -- L5
@@ -483,7 +483,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 - **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 2 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 28% (30/106 caught; 112 of 112 mutants, seed 0); every survivor accounted for (76)
+- **Det-port mutation:** raw 30% (32/106 caught; 112 of 112 mutants, seed 0); every survivor accounted for (74)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/GETSCODE.cbl -- L5
@@ -504,7 +504,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 - **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 2 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 33% (37/113 caught; 119 of 119 mutants, seed 0); every survivor accounted for (76)
+- **Det-port mutation:** raw 35% (39/113 caught; 119 of 119 mutants, seed 0); every survivor accounted for (74)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/UPDACC.cbl -- L5
@@ -537,7 +537,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 - **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)); reach: X27, X42 (entries of the commands case cbsa-updacc executed: RETURN)
   - z/OS-calibrated: 0 of 3 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 62% (365/590 caught; 607 of 607 mutants, seed 0); every survivor accounted for (225), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15; not killed, not equivalent): eb7aa72523 (COMM-OVERDRAFT (UPDACC COMMAREA, numeric DISPLAY): raw-overdraft-spaces: COMM-OVERDRAFT all spaces) (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)
+- **Det-port mutation:** raw 60% (393/650 caught; 667 of 667 mutants, seed 0); every survivor accounted for (257), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21; not killed, not equivalent): eb7aa72523 (COMM-OVERDRAFT (UPDACC COMMAREA, numeric DISPLAY): raw-overdraft-spaces: COMM-OVERDRAFT all spaces) (recorded generator differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42, X46; commands without oracle backing: ASKTIME, FORMATTIME; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/UPDCUST.cbl -- L5
@@ -566,7 +566,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 
 - **Assumptions relied on:** named by its commands' spec entries: X14 (ASSUMED (REFUSED where IBM is silent)), X22 (ASSUMED (REFUSED where IBM is silent or the layout decides)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)), X52 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 6 named assumptions (none measured on z/OS)
-- **Det-port mutation:** raw 57% (334/584 caught; 603 of 603 mutants, seed 0); every survivor accounted for (250), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15; not killed, not equivalent): ab6f13f763 (COMM-CUSTNO (UPDCUST COMMAREA, numeric DISPLAY): custno-embedded-spaces: COMM-CUSTNO holds `00000 0001`)
+- **Det-port mutation:** raw 58% (336/584 caught; 603 of 603 mutants, seed 0); every survivor accounted for (248), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21; not killed, not equivalent): ab6f13f763 (COMM-CUSTNO (UPDCUST COMMAREA, numeric DISPLAY): custno-embedded-spaces: COMM-CUSTNO holds `00000 0001`)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X14, X22, X27, X42, X46, X52; commands without oracle backing: ASKTIME, FORMATTIME, READ, REWRITE; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/BANKDATA.cbl -- L4
@@ -1029,7 +1029,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 ### src/base/cobol_src/CRECUST.cbl -- L4
 
 - **Executed equivalent** on the 24 scenarios of cbsa-crecust against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 47% (55/117 caught; 119 of 5352 mutants, seed 0); 54 of 62 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 48% (56/117 caught; 119 of 5352 mutants, seed 0); 53 of 61 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))
 - **Translation:** 321/321 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL 6.3; 1 found, 5 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(OPT) [found at etc/install/base/buildjcl/CICS.jcl:7]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.ACTION=REPLACE [no effect; found at etc/install/base/db2jcl/DB2BIND.jcl:96]; db2.bind.ISOLATION=UR [no effect; found at etc/install/base/db2jcl/DB2BIND.jcl:115]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.coprocessor=integrated (CICS + SQL on the compile PARM / CBL cards) [no effect; found at etc/install/base/buildjcl/CICS.jcl:7]; cics.program_definition.CONCURRENCY=THREADSAFE [no effect; found at etc/install/base/installjcl/BANK.csd:80]; cics.program_definition.EXECKEY=USER [no effect; found at etc/install/base/installjcl/BANK.csd:80]; cics.region.DB2CONN=YES [no effect; found at etc/install/base/installjcl/DFH$SIP1.jcl:12]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS('SP,EDF') via the program's CBL card [no effect; found at src/base/cobol_src/ACCTCTRL.cbl:1]
@@ -1079,7 +1079,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
   - stated infeasible branch outcome (reviewed claim, family G): CC010:859:WHEN@882 (EVALUATE) -- Only five children are RUN (WS-CC-CNT 1 to 5 fills WS-CHILD-TKN(1) to (5)), so a token FETCH ANY returns is one of those five: the first five WHENs match it, and WHEN WS-CHILD-TKN(6) to (9) (never filled) and the no-WHEN arm are not reachable.
   - stated infeasible branch outcome (reviewed claim, family G): CC010:859:WHEN@885 (EVALUATE) -- Only five children are RUN (WS-CC-CNT 1 to 5 fills WS-CHILD-TKN(1) to (5)), so a token FETCH ANY returns is one of those five: the first five WHENs match it, and WHEN WS-CHILD-TKN(6) to (9) (never filled) and the no-WHEN arm are not reachable.
   - stated infeasible branch outcome (reviewed claim, family G): CC010:859:none (EVALUATE) -- Only five children are RUN (WS-CC-CNT 1 to 5 fills WS-CHILD-TKN(1) to (5)), so a token FETCH ANY returns is one of those five: the first five WHENs match it, and WHEN WS-CHILD-TKN(6) to (9) (never filled) and the no-WHEN arm are not reachable.
-- **Det-port mutation:** raw 47% (55/117 caught; 119 of 5352 mutants, seed 0); 54 of 62 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)
+- **Det-port mutation:** raw 48% (56/117 caught; 119 of 5352 mutants, seed 0); 53 of 61 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** 13 branch outcomes unrun; ASSUMED / DIFFERS entries named: X14, X17, X18, X19, X22, X27, X42, X46, X52, X60; commands without oracle backing: (unparsed), ASKTIME, DELAY, DEQ, ENQ, FETCH ANY, FORMATTIME, PUT CONTAINER, READ, REWRITE, RUN, WRITE; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### src/base/cobol_src/DBCRFUN.cbl -- L4
@@ -1361,7 +1361,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
 ### src/base/cobol_src/XFRFUN.cbl -- L4
 
 - **Executed equivalent** on the 43 scenarios of cbsa-xfrfun against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (74/147 caught; 150 of 3572 mutants, seed 0); 65 of 73 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 54% (81/149 caught; 150 of 3426 mutants, seed 0); 68 of 68 survivors unaccounted (recorded generator differ from the tree; the port's bytes are checked by refresh))
 - **Translation:** 426/426 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL 6.3; 2 found, 4 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [found at src/base/cobol_src/XFRFUN.cbl:1]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [found at src/base/cobol_src/XFRFUN.cbl:1]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.ACTION=REPLACE [no effect; found at etc/install/base/db2jcl/DB2BIND.jcl:96]; db2.bind.ISOLATION=UR [no effect; found at etc/install/base/db2jcl/DB2BIND.jcl:115]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.coprocessor=integrated (CICS + SQL on the compile PARM / CBL cards) [no effect; found at etc/install/base/buildjcl/CICS.jcl:7]; cics.program_definition.CONCURRENCY=THREADSAFE [no effect; found at etc/install/base/installjcl/BANK.csd:80]; cics.program_definition.EXECKEY=USER [no effect; found at etc/install/base/installjcl/BANK.csd:80]; cics.region.DB2CONN=YES [no effect; found at etc/install/base/installjcl/DFH$SIP1.jcl:12]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS('SP,EDF') via the program's CBL card [no effect; found at src/base/cobol_src/ACCTCTRL.cbl:1]
@@ -1395,7 +1395,7 @@ From `tests/equivalence/estate_options/cics-banking-sample-application-cbsa.json
   - stated infeasible branch outcome (reviewed claim, family G): UAD010:406:false (IF) -- `IF COMM-FAIL-CODE = '2'` (l.406, under `IF COMM-SUCCESS = 'N'` after PERFORM UPDATE-ACCOUNT-DB2-TO at l.398) is false only if UPDATE-ACCOUNT-DB2-TO returns COMM-SUCCESS 'N' with a fail code other than '2'. The paragraph sets 'N' at l.1044 and leaves it only by GO TO UADT999 (l.1181) after MOVE '2' (l.1103, the +100 arm) or by the 'Y' at l.1557; the other fail code it sets, '3' (l.1188), is followed by the -911 handling and then COMPUTE/UPDATE from unset host variables, and every failure after that (UPDATE -180, the deadlock/timeout exhaustion arms, a failing SYNCPOINT ROLLBACK) ends in EXEC CICS ABEND, which does not return. No input returns 'N' with a code other than '2' (the to-select/to-update -911 and 923 scenarios all abend).
   - stated infeasible branch outcome (reviewed claim, family G): UAD010:766:true (IF) -- `IF COMM-FAIL-CODE NOT = '2'` (l.766, the ELSE of `IF COMM-SUCCESS = 'Y'` at l.606 after PERFORM UPDATE-ACCOUNT-DB2-TO at l.600) is true only if UPDATE-ACCOUNT-DB2-TO returns COMM-SUCCESS 'N' with a fail code other than '2': the same fact as the false arm of l.406 -- UPDATE-ACCOUNT-DB2-TO returns 'N' only by GO TO UADT999 after MOVE '2' (l.1103/1181); its other failure code '3' (l.1188) goes on to an UPDATE that fails -180 and ends in EXEC CICS ABEND, which does not return.
   - stated infeasible branch outcome (reviewed claim, family G): AH010:1897:false (IF) -- `IF WS-STORM-DRAIN = 'N'` (l.1897) is false only when WS-STORM-DRAIN is 'Y'. It starts 'N' (l.242) and is set 'Y' only at l.1810, in the WHEN 'AFCR'/'AFCS'/'AFCT' arm of the EVALUATE, which ends in EXEC CICS RETURN (l.1892) before END-EVALUATE (l.1895), so l.1897 is never reached with 'Y'.
-- **Det-port mutation:** raw 50% (74/147 caught; 150 of 3572 mutants, seed 0); 65 of 73 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)
+- **Det-port mutation:** raw 54% (81/149 caught; 150 of 3426 mutants, seed 0); 68 of 68 survivors unaccounted (recorded generator differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** 1 live paragraphs unrun; 3 branch outcomes unrun; ASSUMED / DIFFERS entries named: X18, X19, X27, X42, X46; commands without oracle backing: ASKTIME, DELAY, FORMATTIME, SYNCPOINT ROLLBACK; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ## Assumptions the estate's CICS commands name
@@ -1426,18 +1426,18 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `d52c6d96fe78384981780a04d32e98fa5b3aaa32`
+- translator commit (the survey's): `aba5cd94ef46031633c60f047854a8c02935ddaa`
 - corpus pin: `cics-banking-sample-application-cbsa` at `417334533178ab6e753cc64b0e0e5cf0b4952704`
 - crucible pins: cics `v0.19.0`, estate `v0.12.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
 - oracle base image: `debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251`
-- oracle images the evidence records ran on: `sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc`, `sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1`
+- oracle images the evidence records ran on: `sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc`, `sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6`
 
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32
-python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32
+python tests/tools/cics_census.py survey --baseline --sha aba5cd94ef46031633c60f047854a8c02935ddaa
+python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha aba5cd94ef46031633c60f047854a8c02935ddaa
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases cbsa-abndproc,cbsa-acctctrl,cbsa-acctctrl-count,cbsa-acctctrl-generated,cbsa-bankdata,cbsa-bnk1cac,cbsa-bnk1cac-generated,cbsa-bnk1cca,cbsa-bnk1cca-generated,cbsa-bnk1ccs,cbsa-bnk1ccs-generated,cbsa-bnk1cra,cbsa-bnk1cra-generated,cbsa-bnk1dac,cbsa-bnk1dac-generated,cbsa-bnk1dcs,cbsa-bnk1dcs-generated,cbsa-bnk1tfn,cbsa-bnk1tfn-generated,cbsa-bnk1uac,cbsa-bnk1uac-generated,cbsa-bnkmenu,cbsa-crdtagy1,cbsa-crdtagy2,cbsa-crdtagy3,cbsa-crdtagy4,cbsa-crdtagy5,cbsa-creacc,cbsa-creacc-generated,cbsa-crecust,cbsa-crecust-generated,cbsa-custctrl,cbsa-custctrl-caller,cbsa-dbcrfun,cbsa-dbcrfun-generated,cbsa-delacc,cbsa-delacc-generated,cbsa-delcus,cbsa-delcus-generated,cbsa-getcompy,cbsa-getscode,cbsa-inqacc,cbsa-inqacc-generated,cbsa-inqacccu,cbsa-inqacccu-generated,cbsa-inqcust,cbsa-updacc,cbsa-updacc-beyond,cbsa-updacc-faults,cbsa-updacc-generated,cbsa-updcust,cbsa-xfrfun,cbsa-xfrfun-generated  # Db2 cases (42) need the Db2 container
 python tests/tools/evidence.py prove cbsa-inqacc cbsa-updacc cbsa-updacc-generated

@@ -1860,6 +1860,12 @@
     12,
     12
    ],
+   "est-aixa-aixafsq": [
+    5,
+    5,
+    6,
+    6
+   ],
    "est-aixa-aixaks2": [
     4,
     4,
@@ -1974,6 +1980,12 @@
     6,
     6
    ],
+   "est-mqsa-mqsabrw": [
+    4,
+    4,
+    10,
+    10
+   ],
    "est-mqsa-mqsacb2": [
     2,
     2,
@@ -2010,6 +2022,12 @@
     6,
     6
    ],
+   "est-mqsa-mqsalck": [
+    4,
+    4,
+    10,
+    10
+   ],
    "est-mqsa-mqsaput": [
     3,
     3,
@@ -2039,6 +2057,12 @@
     2,
     6,
     6
+   ],
+   "est-mqsa-mqsaucr": [
+    3,
+    3,
+    8,
+    8
    ],
    "genapp-lgacdb01": [
     4,
@@ -3618,10 +3642,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+   "sha": "aba5cd94ef46031633c60f047854a8c02935ddaa",
    "translator": {
-    "files": 231,
-    "sha256": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
+    "files": 233,
+    "sha256": "be370f27f61838c96e2ff7e331a599e9d9d755a48682b24c97ba865c94e8a25e"
    }
   },
   "sweeps": {}
@@ -5568,18 +5592,18 @@
     "accounted": 138,
     "chosen": 827,
     "current": true,
-    "det_port": "raw 24% (198/811 caught; 827 of 827 mutants, seed 0); 475 of 613 survivors unaccounted",
-    "killed": 198,
+    "det_port": "raw 25% (200/811 caught; 827 of 827 mutants, seed 0); 473 of 611 survivors unaccounted",
+    "killed": 200,
     "l5": false,
     "mutants": 827,
     "orphaned_gaps": [],
-    "score": 0.2441,
+    "score": 0.2466,
     "stale_inputs": [],
-    "survived": 613,
-    "unaccounted": 475
+    "survived": 611,
+    "unaccounted": 473
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (198/811 caught; 827 of 827 mutants, seed 0); 475 of 613 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (200/811 caught; 827 of 827 mutants, seed 0); 473 of 611 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -6103,7 +6127,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+       "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -6312,7 +6336,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+      "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
       "oracle_matches_pin": true,
       "records_compared": 98,
       "records_equal": 98,
@@ -7529,7 +7553,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+       "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -7820,18 +7844,18 @@
     "accounted": 138,
     "chosen": 974,
     "current": true,
-    "det_port": "raw 32% (305/958 caught; 974 of 974 mutants, seed 0); 515 of 653 survivors unaccounted",
-    "killed": 305,
+    "det_port": "raw 32% (307/958 caught; 974 of 974 mutants, seed 0); 513 of 651 survivors unaccounted",
+    "killed": 307,
     "l5": false,
     "mutants": 974,
     "orphaned_gaps": [],
-    "score": 0.3184,
+    "score": 0.3205,
     "stale_inputs": [],
-    "survived": 653,
-    "unaccounted": 515
+    "survived": 651,
+    "unaccounted": 513
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (305/958 caught; 974 of 974 mutants, seed 0); 515 of 653 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (307/958 caught; 974 of 974 mutants, seed 0); 513 of 651 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -8313,20 +8337,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 71,
-    "chosen": 449,
+    "chosen": 467,
     "current": true,
-    "det_port": "raw 22% (97/443 caught; 449 of 449 mutants, seed 0); 275 of 346 survivors unaccounted",
-    "killed": 97,
+    "det_port": "raw 22% (103/461 caught; 467 of 467 mutants, seed 0); 287 of 358 survivors unaccounted",
+    "killed": 103,
     "l5": false,
-    "mutants": 449,
+    "mutants": 467,
     "orphaned_gaps": [],
-    "score": 0.219,
+    "score": 0.2234,
     "stale_inputs": [],
-    "survived": 346,
-    "unaccounted": 275
+    "survived": 358,
+    "unaccounted": 287
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 22% (97/443 caught; 449 of 449 mutants, seed 0); 275 of 346 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 22% (103/461 caught; 467 of 467 mutants, seed 0); 287 of 358 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -10024,18 +10048,18 @@
     "accounted": 138,
     "chosen": 858,
     "current": true,
-    "det_port": "raw 25% (212/842 caught; 858 of 858 mutants, seed 0); 492 of 630 survivors unaccounted",
-    "killed": 212,
+    "det_port": "raw 25% (214/842 caught; 858 of 858 mutants, seed 0); 490 of 628 survivors unaccounted",
+    "killed": 214,
     "l5": false,
     "mutants": 858,
     "orphaned_gaps": [],
-    "score": 0.2518,
+    "score": 0.2542,
     "stale_inputs": [],
-    "survived": 630,
-    "unaccounted": 492
+    "survived": 628,
+    "unaccounted": 490
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (212/842 caught; 858 of 858 mutants, seed 0); 492 of 630 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (214/842 caught; 858 of 858 mutants, seed 0); 490 of 628 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -10532,7 +10556,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+       "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
        "oracle_matches_pin": true,
        "records_compared": 55,
        "records_equal": 55,
@@ -10697,7 +10721,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+      "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
       "oracle_matches_pin": true,
       "records_compared": 55,
       "records_equal": 55,
@@ -11870,18 +11894,18 @@
     "accounted": 107,
     "chosen": 564,
     "current": true,
-    "det_port": "raw 31% (171/555 caught; 564 of 564 mutants, seed 0); 277 of 384 survivors unaccounted",
-    "killed": 171,
+    "det_port": "raw 31% (173/555 caught; 564 of 564 mutants, seed 0); 275 of 382 survivors unaccounted",
+    "killed": 173,
     "l5": false,
     "mutants": 564,
     "orphaned_gaps": [],
-    "score": 0.3081,
+    "score": 0.3117,
     "stale_inputs": [],
-    "survived": 384,
-    "unaccounted": 277
+    "survived": 382,
+    "unaccounted": 275
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 31% (171/555 caught; 564 of 564 mutants, seed 0); 277 of 384 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 31% (173/555 caught; 564 of 564 mutants, seed 0); 275 of 382 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -13678,18 +13702,18 @@
     "accounted": 80,
     "chosen": 450,
     "current": true,
-    "det_port": "raw 29% (130/441 caught; 450 of 450 mutants, seed 0); 231 of 311 survivors unaccounted",
-    "killed": 130,
+    "det_port": "raw 30% (132/441 caught; 450 of 450 mutants, seed 0); 229 of 309 survivors unaccounted",
+    "killed": 132,
     "l5": false,
     "mutants": 450,
     "orphaned_gaps": [],
-    "score": 0.2948,
+    "score": 0.2993,
     "stale_inputs": [],
-    "survived": 311,
-    "unaccounted": 231
+    "survived": 309,
+    "unaccounted": 229
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (130/441 caught; 450 of 450 mutants, seed 0); 231 of 311 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (132/441 caught; 450 of 450 mutants, seed 0); 229 of 309 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -14296,18 +14320,18 @@
     "accounted": 320,
     "chosen": 1039,
     "current": true,
-    "det_port": "raw 14% (144/996 caught; 1039 of 1039 mutants, seed 0); 532 of 852 survivors unaccounted",
-    "killed": 144,
+    "det_port": "raw 15% (146/996 caught; 1039 of 1039 mutants, seed 0); 530 of 850 survivors unaccounted",
+    "killed": 146,
     "l5": false,
     "mutants": 1039,
     "orphaned_gaps": [],
-    "score": 0.1446,
+    "score": 0.1466,
     "stale_inputs": [],
-    "survived": 852,
-    "unaccounted": 532
+    "survived": 850,
+    "unaccounted": 530
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 14% (144/996 caught; 1039 of 1039 mutants, seed 0); 532 of 852 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 15% (146/996 caught; 1039 of 1039 mutants, seed 0); 530 of 850 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -15083,7 +15107,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+       "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -15365,7 +15389,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+       "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
        "oracle_matches_pin": true,
        "records_compared": 55,
        "records_equal": 55,
@@ -15739,7 +15763,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+       "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -16012,18 +16036,18 @@
     "accounted": 81,
     "chosen": 359,
     "current": true,
-    "det_port": "raw 25% (88/353 caught; 359 of 359 mutants, seed 0); 184 of 265 survivors unaccounted",
-    "killed": 88,
+    "det_port": "raw 26% (90/353 caught; 359 of 359 mutants, seed 0); 182 of 263 survivors unaccounted",
+    "killed": 90,
     "l5": false,
     "mutants": 359,
     "orphaned_gaps": [],
-    "score": 0.2493,
+    "score": 0.255,
     "stale_inputs": [],
-    "survived": 265,
-    "unaccounted": 184
+    "survived": 263,
+    "unaccounted": 182
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (88/353 caught; 359 of 359 mutants, seed 0); 184 of 265 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 26% (90/353 caught; 359 of 359 mutants, seed 0); 182 of 263 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -21192,20 +21216,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 138,
-    "chosen": 873,
+    "chosen": 874,
     "current": true,
-    "det_port": "raw 26% (219/857 caught; 873 of 873 mutants, seed 0); 500 of 638 survivors unaccounted",
-    "killed": 219,
+    "det_port": "raw 26% (221/858 caught; 874 of 874 mutants, seed 0); 499 of 637 survivors unaccounted",
+    "killed": 221,
     "l5": false,
-    "mutants": 873,
+    "mutants": 874,
     "orphaned_gaps": [],
-    "score": 0.2555,
+    "score": 0.2576,
     "stale_inputs": [],
-    "survived": 638,
-    "unaccounted": 500
+    "survived": 637,
+    "unaccounted": 499
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 26% (219/857 caught; 873 of 873 mutants, seed 0); 500 of 638 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 26% (221/858 caught; 874 of 874 mutants, seed 0); 499 of 637 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -21781,7 +21805,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+       "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -21967,7 +21991,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+      "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
       "oracle_matches_pin": true,
       "records_compared": 158,
       "records_equal": 158,
@@ -23305,7 +23329,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1",
+       "oracle_image": "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -23577,20 +23601,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 139,
-    "chosen": 1022,
+    "chosen": 1023,
     "current": true,
-    "det_port": "raw 32% (327/1006 caught; 1022 of 1022 mutants, seed 0); 540 of 679 survivors unaccounted",
-    "killed": 327,
+    "det_port": "raw 33% (329/1007 caught; 1023 of 1023 mutants, seed 0); 539 of 678 survivors unaccounted",
+    "killed": 329,
     "l5": false,
-    "mutants": 1022,
+    "mutants": 1023,
     "orphaned_gaps": [],
-    "score": 0.325,
+    "score": 0.3267,
     "stale_inputs": [],
-    "survived": 679,
-    "unaccounted": 540
+    "survived": 678,
+    "unaccounted": 539
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (327/1006 caught; 1022 of 1022 mutants, seed 0); 540 of 679 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (329/1007 caught; 1023 of 1023 mutants, seed 0); 539 of 678 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -24127,18 +24151,18 @@
     "accounted": 342,
     "chosen": 1966,
     "current": true,
-    "det_port": "raw 34% (662/1958 caught; 1966 of 1966 mutants, seed 0); 954 of 1296 survivors unaccounted",
-    "killed": 662,
+    "det_port": "raw 34% (664/1958 caught; 1966 of 1966 mutants, seed 0); 952 of 1294 survivors unaccounted",
+    "killed": 664,
     "l5": false,
     "mutants": 1966,
     "orphaned_gaps": [],
-    "score": 0.3381,
+    "score": 0.3391,
     "stale_inputs": [],
-    "survived": 1296,
-    "unaccounted": 954
+    "survived": 1294,
+    "unaccounted": 952
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 34% (662/1958 caught; 1966 of 1966 mutants, seed 0); 954 of 1296 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 34% (664/1958 caught; 1966 of 1966 mutants, seed 0); 952 of 1294 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -24623,8 +24647,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32",
-   "python tests/tools/evidence_report.py cics-genapp --baseline --sha d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+   "python tests/tools/cics_census.py survey --baseline --sha aba5cd94ef46031633c60f047854a8c02935ddaa",
+   "python tests/tools/evidence_report.py cics-genapp --baseline --sha aba5cd94ef46031633c60f047854a8c02935ddaa",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases genapp-lgacdb01,genapp-lgacdb01-generated,genapp-lgacdb02,genapp-lgacdb02-generated,genapp-lgacus01,genapp-lgacus01-generated,genapp-lgacvs01,genapp-lgapdb01,genapp-lgapdb01-generated,genapp-lgapol01,genapp-lgapol01-generated,genapp-lgapvs01,genapp-lgastat1,genapp-lgdpdb01,genapp-lgdpdb01-generated,genapp-lgdpol01,genapp-lgdpol01-generated,genapp-lgdpvs01,genapp-lgicdb01,genapp-lgicdb01-generated,genapp-lgicus01,genapp-lgicus01-generated,genapp-lgicvs01,genapp-lgicvs01-linked,genapp-lgipdb01,genapp-lgipdb01-generated,genapp-lgipol01,genapp-lgipol01-generated,genapp-lgipvs01,genapp-lgipvs01-linked,genapp-lgsetup,genapp-lgstsq,genapp-lgtestc1,genapp-lgtestp1,genapp-lgtestp2,genapp-lgtestp3,genapp-lgtestp4,genapp-lgucdb01,genapp-lgucdb01-generated,genapp-lgucus01,genapp-lgucus01-generated,genapp-lgucvs01,genapp-lgupdb01,genapp-lgupdb01-generated,genapp-lgupol01,genapp-lgupol01-generated,genapp-lgupvs01,genapp-lgwebst5  # Db2 cases (35) need the Db2 container",
    "python tests/tools/evidence.py prove genapp-lgapdb01 genapp-lgapvs01 genapp-lgicdb01 genapp-lgstsq genapp-lgupdb01 genapp-lgupvs01",
@@ -24642,20 +24666,20 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:acb80f51e58b180d13df6a44fff0abb0c37de4d6a33d13dc17bb2a8118f448f1"
+   "sha256:d520b5e36577b08cf94967fd9bc1dac647804a1256088b49c776fe4ade24b2d6"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+   "sha": "aba5cd94ef46031633c60f047854a8c02935ddaa",
    "translator": {
-    "files": 231,
-    "sha256": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
+    "files": 233,
+    "sha256": "be370f27f61838c96e2ff7e331a599e9d9d755a48682b24c97ba865c94e8a25e"
    }
   },
-  "translator_commit": "d52c6d96fe78384981780a04d32e98fa5b3aaa32",
+  "translator_commit": "aba5cd94ef46031633c60f047854a8c02935ddaa",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -24698,6 +24722,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "51a0fcae9aa8615220119bbcd8eaba68599b5c31b0b3f6cb580766241b08cc53"
+  "fingerprint": "be370f27f61838c96e2ff7e331a599e9d9d755a48682b24c97ba865c94e8a25e"
  }
 }

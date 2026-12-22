@@ -90,7 +90,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 21
+   "tests": 22
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -270,7 +270,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 3
+   "tests": 5
   },
   {
    "corpus": "cics-async-api-credit-card-application-example",
@@ -882,7 +882,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 31
+   "tests": 33
   },
   {
    "corpus": "zecs",
@@ -1582,7 +1582,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 3
+   "tests": 5
   },
   "asynccc-csstatus": {
    "generated": [],
@@ -1707,7 +1707,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 21,
+   "tests": 22,
    "non_vsam": [
     "mq"
    ]
@@ -2777,7 +2777,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 31
+   "tests": 33
   },
   "zecs-zecs000": {
    "generated": [],
@@ -3499,7 +3499,7 @@
     "app/app-vsam-mq/cbl/COACCT01.cbl",
     "app/app-vsam-mq/cbl/CODATE01.cbl"
    ],
-   "tests_held": 65
+   "tests_held": 66
   }
  ],
  "jobs": {
@@ -3579,9 +3579,9 @@
       "pct": 100.0
      },
      "branches": {
-      "covered": 43,
+      "covered": 44,
       "total": 46,
-      "pct": 93.5
+      "pct": 95.7
      }
     }
    },
@@ -3604,9 +3604,9 @@
       "pct": 100.0
      },
      "branches": {
-      "covered": 43,
+      "covered": 44,
       "total": 46,
-      "pct": 93.5
+      "pct": 95.7
      }
     }
    },
@@ -3629,9 +3629,9 @@
       "pct": 100.0
      },
      "branches": {
-      "covered": 43,
+      "covered": 44,
       "total": 46,
-      "pct": 93.5
+      "pct": 95.7
      }
     }
    },
@@ -4195,9 +4195,9 @@
       "pct": 100.0
      },
      "branches": {
-      "covered": 223,
+      "covered": 224,
       "total": 228,
-      "pct": 97.8
+      "pct": 98.2
      }
     }
    },

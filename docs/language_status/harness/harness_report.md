@@ -399,7 +399,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
    - carddemo-copaua0c: case input
    - carddemo-copaus0c: case input
    - carddemo-copaus1c: case input
-3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 65 tests across 3 programs.
+3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 66 tests across 3 programs.
    - carddemo-coacct01: case input
    - carddemo-codate01: case input
    - carddemo-copaua0c: case input

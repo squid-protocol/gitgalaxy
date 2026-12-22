@@ -63,3 +63,59 @@ def test_a_job_needs_every_forged_step_and_s2():
 
 def test_no_record_is_not_measured_not_zero(tmp_path):
     assert s3.load(tmp_path / "absent.json") is None
+
+
+CONFIG = """
+    static final List<Dd> DDS_PREDEL = List.of(new Dd("DD1", "APP.OUT", "MOD", "DELETE", null).onAbend("DELETE"));
+    static final List<Dd> DDS_STEP05 = List.of(new Dd("IN", "APP.IN", "SHR", null, null), new Dd("OUTFILE", "APP.OUT", "NEW", "CATLG", null));
+                .start(new StepBuilder("PREDEL", jobRepository)
+                        .tasklet(steps.dropping(steps.iefbr14("PREDEL", "PREDEL", null, null, null, DDS_PREDEL), DDS_PREDEL), tx).build())
+                .next(new StepBuilder("STEP05", jobRepository)
+                        .tasklet(steps.dropping(steps.program("STEP05", "STEP05", null, null, null, () -> x.runBatch(DDS_STEP05, null)), DDS_STEP05), tx).build())
+"""  # noqa: E501
+
+
+def test_the_generated_job_states_its_steps():
+    assert s3.generated_steps(CONFIG) == [
+        {"step": "PREDEL", "runs": "iefbr14", "always": True, "dds": {"DD1": "APP.OUT"}},
+        {"step": "STEP05", "runs": "program", "always": True, "dds": {"IN": "APP.IN", "OUTFILE": "APP.OUT"}},
+    ]
+
+
+def test_a_step_that_cannot_be_read_is_an_error():
+    with pytest.raises(ValueError, match="PREDEL"):
+        s3.generated_steps(CONFIG.replace("steps.iefbr14(", "other("))
+
+
+def test_a_delete_step_counts_when_the_proven_step_rewrites_what_it_names():
+    assert s3.delete_steps(s3.generated_steps(CONFIG), "STEP05", {"OUTFILE"}) == {"PREDEL"}
+
+
+@pytest.mark.parametrize(
+    ("config", "compared"),
+    [
+        (CONFIG, set()),  # the rewritten data set is not compared
+        (CONFIG.replace('"DD1", "APP.OUT"', '"DD1", "APP.ELSE"'), {"OUTFILE"}),
+        (CONFIG.replace('"PREDEL", null,', '"PREDEL", "(0,NE)",'), {"OUTFILE"}),
+        (CONFIG.replace("steps.iefbr14(", "steps.utility("), {"OUTFILE"}),
+    ],
+)
+def test_any_other_step_before_the_program_counts_nothing(config, compared):
+    assert s3.delete_steps(s3.generated_steps(config), "STEP05", compared) == set()
+
+
+def test_a_step_after_the_program_counts_nothing():
+    steps = s3.generated_steps(CONFIG)[::-1]
+    assert s3.delete_steps(steps, "STEP05", {"OUTFILE"}) == set()
+
+
+def test_a_program_job_is_read_from_the_run_it_kept(tmp_path):
+    case = {"steps": [{"case": "p", "forged_job": {"job": "J", "step": "STEP05", "config": "JJobConfig"}}]}
+    ran = {"case": "p", "ok": True, "outputs": {"OUTFILE": {}}}
+    with pytest.raises(SystemExit, match="kept no generated"):
+        s3.program_job(case, {"steps": [ran]}, tmp_path)
+    kept = tmp_path / "step1-p/java/java_h2/src/main/java/com/batch"
+    kept.mkdir(parents=True)
+    (kept / "JJobConfig.java").write_text(CONFIG)
+    assert s3.program_job(case, {"steps": [ran]}, tmp_path) == ({"J": ["PREDEL", "STEP05"]}, {("J", "PREDEL")})
+    assert s3.program_job(case, {"steps": [{**ran, "ok": False}]}, tmp_path) == ({"J": ["PREDEL", "STEP05"]}, set())

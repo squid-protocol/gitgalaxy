@@ -87,7 +87,7 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 |---|---|
 | **MQBEGIN** (and MQBO) | IBM's MQBEGIN starts a unit "coordinated by the queue manager, and that can involve external resource managers"; those are "defined in the queue manager configuration file" (usage 5), a distributed-platform mechanism. The text read gives **no z/OS statement** for MQBEGIN, so there is no IBM z/OS behaviour to model against. Stays refused (owner OK 2026-12-09). |
 | **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). z/OS statements: the CICS default Hconn, and the call-names table lists stubs `CSQBSTAT` (batch), `CSQCSTAT` (CICS, TS 3.2+) and `MQSTAT` (IMS) (W9, 2026-12-15). Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. Stays refused (owner OK 2026-12-09). |
-| MQCB / MQCTL | Asynchronous consumption: callbacks run on a second thread, so the outcome depends on a scheduler no oracle fixes. Delivery is refused. Calls with an Operation the verb does not have fail deterministically (2488) and are in both models, not yet in the translator (W6, #11607). |
+| MQCB / MQCTL | Asynchronous consumption: callbacks run on a second thread, so the outcome depends on a scheduler no oracle fixes. Delivery is refused. Calls with an Operation the verb does not have fail deterministically (2488) and are in both models and the translator emits both verbs (W6, #11607). |
 | MQSUB / MQSUBRQ | Publish / subscribe needs topic objects, the retained-publication store and subscription durability; none is in the oracle. |
 | MQINQ / MQSET (other shapes) | Object attributes; the model answers only what the MQSA programs read: MQINQ of the modelled attributes (W13) and MQSET of selector 6 as a failed call (W6). Every other selector stops the run by name. |
 | Message-handle calls (MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Message properties; ungrounded in the oracle. |
@@ -177,14 +177,15 @@ does not give them.
 opens with `MQOO_CO_OP` and marks for the cooperating set. Both twins model the five MQGMO mark options and `MQOO_CO_OP`; each case
 runs equivalent at L4 (MQSAMRK 4/4 paragraphs, 10/10 branches, 6 runs; MQSACOP 3/3, 8/8, 5 runs).
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 18 have a case. The other 20
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 19 have a case. The other 19
 are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
 is then the model's, at run time, read from the program's option literals and not measured by a run.
 `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the first four rows.
+MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not have, so `est-mqsa-mqsacbk` proves the failing call.
 
 | Program | What stops it | Needs |
 |---|---|---|
-| MQSACBF, MQSACBK | MQCB, MQCTL (and, for CBF, `SET ... TO ENTRY 'MQSACB3'`, refused by class since #11509: MQSACB3 is a program of its own file and the pointer is a callback-descriptor member for the queue manager, not an LE handler; no burned program calls through such a pointer): asynchronous consumption (section 3) | a model, or refused by design |
+| MQSACBF | `SET ... TO ENTRY 'MQSACB3'`, refused by class since #11509: MQSACB3 is a program of its own file and the pointer is a callback-descriptor member for the queue manager, not an LE handler; no burned program calls through such a pointer. Its MQCB / MQCTL calls would also meet the refusal of callback delivery (section 3) | a model, or refused by design |
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
 | MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
 | MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |

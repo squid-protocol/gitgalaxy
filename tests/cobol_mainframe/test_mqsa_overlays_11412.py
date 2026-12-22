@@ -39,7 +39,7 @@ def _items(path: Path) -> list[tuple[str, int, bytes]]:
     for line in path.read_text(encoding="ascii").splitlines():
         if line[6:7] == "*" or not line.strip():
             continue
-        m = re.fullmatch(r"\s+05\s+([A-Z0-9-]+)\s+PIC\s+(\S+?)(?:\s+BINARY)?\s+VALUE\s+(.+?)\.\s*", line)
+        m = re.fullmatch(r"\s+05\s+([A-Z0-9-]+)\s+PIC\s+(\S+?)(?:\s+(?:BINARY|COMP))?\s+VALUE\s+(.+?)\.\s*", line)
         assert m, line
         name, pic, value = m.groups()
         if pic == "S9(9)":
@@ -111,7 +111,9 @@ def test_each_overlay_is_ibms_version_1_structure_with_its_initial_values(name, 
     )
 
 
-@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2"])
+@pytest.mark.parametrize(
+    "name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCTLO"]
+)
 def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
     head = (OVERLAYS / f"{name}.cpy").read_text(encoding="ascii").split("PIC", 1)[0]
     assert "GitGalaxy-written" in head and "NOT IBM's member" in head and "W9" in head
@@ -159,6 +161,20 @@ def test_every_estate_field_sits_in_the_overlay_at_ibms_offset(name):
         assert items.get(f) == IBM_OFFSET[f], f
 
 
+# MQCB / MQCTL's descriptor and options (#11607, register W6): the model reads neither, so these overlays are the
+# estate's own declarations, not IBM's MQCBD / MQCTLO
+@pytest.mark.parametrize("name, size", [("MQSCBD", 136), ("MQSCTLO", 4)])
+def test_the_callback_overlays_declare_what_the_estates_members_declare(name, size):
+    assert len(_image(name)) == size
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    theirs = estate / f"estate/apps/MQSA/copybook/{name}.cpy"
+    assert [" ".join(x.split()) for x in re.findall(r"^\s+05\s.*$", theirs.read_text(), re.M)] == [
+        " ".join(x.split()) for x in re.findall(r"^\s+05\s.*$", (OVERLAYS / f"{name}.cpy").read_text(), re.M)
+    ]
+
+
 CORE = {
     "MQSAGET": 0,
     "MQSAPUT": 0,
@@ -173,6 +189,7 @@ CORE = {
     "MQSABRW": 0,
     "MQSAUCR": 0,
     "MQSALCK": 0,
+    "MQSACBK": 0,
 }
 
 
@@ -219,7 +236,6 @@ def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_
 # replace (a COPY member held by two directories is ambiguous). A verb that leaves the refused set moves a count here.
 BLOCKED = {
     "MQSACBF": {"SET TO ENTRY": 1},
-    "MQSACBK": {},  # #11607: translates whole; its case is not written yet
     "MQSASUB": {"MQSUB": 1},
     "MQSASRQ": {"MQSUB": 1, "MQSUBRQ": 1},
     "MQSAMHG": {"MQCRTMH": 1, "MQDLTMH": 1, "MQINQMP": 1},
@@ -271,7 +287,8 @@ def test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuse
     assert not (ROOT / "tests/equivalence/est-mqsa-mqsacnx").exists()
 
 
-# The core calls (#11412, checklist c8d2ce27) MQSAGET, MQSAPUT, MQSAINQ, MQSASET and the browse family (register W14)
+# The core calls (#11412, checklist c8d2ce27) MQSAGET, MQSAPUT, MQSAINQ, MQSASET, the browse family (register W14)
+# and the callback program MQSACBK (#11607)
 # each hold a case that runs on the batch MQ model and the overlays alone, with fault runs that state their MQ world and
 # say why. A case dropped or a fault run left without a reason fails here.
 CORE_CASES = {
@@ -282,6 +299,7 @@ CORE_CASES = {
     "MQSABRW": {"distinct-ids", "shared-ids-take", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSAUCR": {"empty-queue", "take-inhibited", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSALCK": {"empty-queue", "reread-inhibited", "unlock-quiescing", "open-not-authorized", "connect-unknown-qmgr"},
+    "MQSACBK": {"connect-unknown-qmgr", "open-not-authorized"},
 }
 
 

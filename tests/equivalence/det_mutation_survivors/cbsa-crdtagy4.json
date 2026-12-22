@@ -2119,6 +2119,44 @@
    ]
   },
   {
+   "id": "59305f8b68",
+   "op": "CON",
+   "line": 134,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f28_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f28_WS_ORIG_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY4: pack_f28 pads one byte past WS-ORIG-DATE (line 134); the FORMATTIME date move that follows overwrites all 10 bytes and only those are unpacked.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "e5283dc094",
+   "op": "DEL",
+   "line": 134,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f28_WS_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f28_WS_ORIG_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY4: pack_f28 drops the copy of WS-ORIG-DATE (line 134); the FORMATTIME date move that follows overwrites all 10 bytes and only those are unpacked.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "45fa82cf7d",
    "op": "LIT",
    "line": 143,
@@ -6762,6 +6800,25 @@
     "probe-taskn-5",
     "probe-taskn-8",
     "probe-taskn-9999998"
+   ]
+  },
+  {
+   "id": "19a3fbb67b",
+   "op": "LIT",
+   "line": 248,
+   "before": "f28_WS_ORIG_DATE = \"          \";",
+   "after": "f28_WS_ORIG_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY4: WS-ORIG-DATE's initial value is read only at line 446, after the unpack at line 577 has replaced it with the formatted date.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {
@@ -11766,6 +11823,44 @@
    ]
   },
   {
+   "id": "66deb4fdb5",
+   "op": "CON",
+   "line": 572,
+   "before": "f27_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f27_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY4: WS-U-TIME precision 15 to 16; ASKTIME's 13-digit value fits both pictures unchanged.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "c6801ae1de",
+   "op": "CON",
+   "line": 572,
+   "before": "f27_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f27_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY4: WS-U-TIME gains a decimal place; only longValue() goes to FORMATTIME and ABND-UTIME-KEY receives the same number.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "afb2833b23",
    "op": "CON",
    "line": 573,
@@ -11787,6 +11882,25 @@
     "probe-taskn-5",
     "probe-taskn-8",
     "probe-taskn-9999998"
+   ]
+  },
+  {
+   "id": "c32f706eee",
+   "op": "DEL",
+   "line": 574,
+   "before": "pack_f28_WS_ORIG_DATE();",
+   "after": "/* pack_f28_WS_ORIG_DATE(); */",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY4: this standalone pack before FORMATTIME is repeated by the pack_f28 call in line 575's move target, so removing it leaves the same storage.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {

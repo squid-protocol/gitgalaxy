@@ -102,3 +102,12 @@ def test_the_stub_source_parses_the_column_and_copies_it_only_when_stated():
     assert "int GGCRCOD(gg_cics *c, unsigned char *eibrcode)" in src
     assert "fault_rcode_set = 0;" in src  # cleared by every injected_at: a later command never inherits a stale value
     assert "if (fault_rcode_set && c->resp != NORMAL) memcpy(eibrcode, fault_rcode, 6);" in src
+
+
+def test_a_planned_ts_queue_read_failure_is_ioerr_without_resp2():
+    """#11717: the one READQ TS condition a scenario may plan; the rest follow from the queue and the call."""
+    (line,) = cf.fault_lines(_sc({"cmd": "READQ-TS", "file": "Q1", "resp": "IOERR"}))
+    assert line.split()[:2] == ["READQ-TS", "Q1"]
+    for bad in ({"resp": "ITEMERR"}, {"resp": "IOERR", "resp2": 1}):
+        with pytest.raises(ec.Unsupported, match="READQ TS is planned"):
+            cf.fault_lines(_sc({"cmd": "READQ-TS", "file": "Q1", **bad}))

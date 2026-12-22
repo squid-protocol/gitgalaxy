@@ -603,6 +603,158 @@
    ]
   },
   {
+   "id": "a4ee863486",
+   "op": "DEL",
+   "line": 174,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f58_WS_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f58_WS_ORIG_DATE, CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 174 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "b7576cc0e0",
+   "op": "CON",
+   "line": 174,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f58_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f58_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 174 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "f66872afe7",
+   "op": "CON",
+   "line": 174,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f58_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), f58_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 174 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "9d387114ec",
+   "op": "CON",
+   "line": 175,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 175 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "fb0281ba80",
+   "op": "CON",
+   "line": 175,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 175 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "210ce3b833",
+   "op": "DEL",
+   "line": 180,
+   "before": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "/* f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 180 inside unpack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "3d719e12f3",
+   "op": "CON",
+   "line": 180,
+   "before": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 180 inside unpack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "b00e9a7325",
+   "op": "CON",
+   "line": 180,
+   "before": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 180 inside unpack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "6d55de8e66",
    "op": "CON",
    "line": 185,
@@ -1516,6 +1668,25 @@
    ]
   },
   {
+   "id": "a00e8ce20d",
+   "op": "LIT",
+   "line": 303,
+   "before": "f58_WS_ORIG_DATE = \"          \";",
+   "after": "f58_WS_ORIG_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The blank initial WS-ORIG-DATE (line 303) is only read by pack_f58, which is called from the never-performed POPULATE-TIME-DATE section, so its first character is never observed.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "de33d3ad8a",
    "op": "LIT",
    "line": 303,
@@ -1901,6 +2072,139 @@
    "reason": "`next == 12` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 11 is reached only as a PERFORM's thru, which returns before the count is read",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "67734b774a",
+   "op": "DEL",
+   "line": 534,
+   "before": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "/* f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS); */",
+   "verdict": "unreachable",
+   "reason": "Removing the ASKTIME store into WS-U-TIME (port line 534) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "81d037691e",
+   "op": "CON",
+   "line": 534,
+   "before": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 534) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "d0c49885ae",
+   "op": "CON",
+   "line": 534,
+   "before": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 534) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "a240bd0726",
+   "op": "DEL",
+   "line": 536,
+   "before": "pack_f58_WS_ORIG_DATE();",
+   "after": "/* pack_f58_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the pack of WS-ORIG-DATE before FORMATTIME (port line 536) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "a2442f818a",
+   "op": "LIT",
+   "line": 537,
+   "before": "Cobol.move(CicsTask.formatDate(f57_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f58_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f57_WS_U_TIME.longValue(), \"DDMMYYYY\", \"X\"), pack_f58_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 537) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "dd7cdeca86",
+   "op": "LIT",
+   "line": 537,
+   "before": "Cobol.move(CicsTask.formatDate(f57_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f58_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f57_WS_U_TIME.longValue(), \"XDMMYYYY\", \"/\"), pack_f58_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 537) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "bffba08a24",
+   "op": "DEL",
+   "line": 539,
+   "before": "unpack_f58_WS_ORIG_DATE();",
+   "after": "/* unpack_f58_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the unpack of WS-ORIG-DATE after FORMATTIME (port line 539) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {

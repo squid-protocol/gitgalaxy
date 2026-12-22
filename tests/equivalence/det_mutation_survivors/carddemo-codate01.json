@@ -148,6 +148,18 @@
    ]
   },
   {
+   "id": "4748973c52",
+   "op": "CON",
+   "line": 187,
+   "before": "private final Field f234_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f234_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f234_EIBTASKN is only stored into: bytes 12..15 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "d5c783a556",
    "op": "CON",
    "line": 187,
@@ -175,6 +187,18 @@
     "request-close-reply-fails",
     "request-with-commarea",
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b27df7712b",
+   "op": "CON",
+   "line": 192,
+   "before": "private final Field f262_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f262_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f262_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
    ]
   },
   {
@@ -488,6 +512,18 @@
    ]
   },
   {
+   "id": "014f156492",
+   "op": "DEL",
+   "line": 469,
+   "before": "f142_MQGMO_BROWSE_NEXT = 32L;",
+   "after": "/* f142_MQGMO_BROWSE_NEXT = 32L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f142_MQGMO_BROWSE_NEXT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "05e4559b9c",
    "op": "AOR",
    "line": 475,
@@ -609,6 +645,18 @@
    "after": "/* f179_MQPER_NOT_PERSISTENT = 0L; */",
    "verdict": "equivalent",
    "reason": "every read of f179_MQPER_NOT_PERSISTENT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1b34363fed",
+   "op": "DEL",
+   "line": 506,
+   "before": "f179_MQAT_MVS = 2L;",
+   "after": "/* f179_MQAT_MVS = 2L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f179_MQAT_MVS follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
    ]
@@ -766,6 +814,18 @@
    ]
   },
   {
+   "id": "b6d567a356",
+   "op": "DEL",
+   "line": 534,
+   "before": "f228_WS_RESP_CD = 0L;",
+   "after": "/* f228_WS_RESP_CD = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f228_WS_RESP_CD follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "d52ede29a5",
    "op": "NEG",
    "line": 534,
@@ -913,6 +973,90 @@
    ]
   },
   {
+   "id": "239ae4a50e",
+   "op": "AOR",
+   "line": 565,
+   "before": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f232_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7dcb2b5ee4",
+   "op": "AOR",
+   "line": 565,
+   "before": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f232_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a6f91dd1ce",
+   "op": "AOR",
+   "line": 565,
+   "before": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f232_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f232_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "080f4c157e",
+   "op": "AOR",
+   "line": 566,
+   "before": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f231_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "382791ba17",
+   "op": "AOR",
+   "line": 566,
+   "before": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f231_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "61e925e20d",
+   "op": "AOR",
+   "line": 566,
+   "before": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f231_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f334c0990a",
+   "op": "AOR",
+   "line": 566,
+   "before": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f231_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f231_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "84d7a3535d",
    "op": "AOR",
    "line": 635,
@@ -963,6 +1107,22 @@
    "reason": "f205_EIBRESP2 at line 664 is unconditionally overwritten by f205_EIBRESP2 at line 667 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "25f663e2b8",
+   "op": "DEL",
+   "line": 691,
+   "before": "f7_WS_CICS_RESP2_CD = Cobol.binary(BigDecimal.valueOf(0), 8, true, false, CS);",
+   "after": "/* f7_WS_CICS_RESP2_CD = Cobol.binary(BigDecimal.valueOf(0), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-CICS-RESP2-CD already holds 0 at line 691: init sets 0 and the only other store (line 704) writes the field back to itself.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e"
    ]
   },
   {
@@ -1140,6 +1300,18 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "85035376c2",
+   "op": "DEL",
+   "line": 1024,
+   "before": "Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS);",
+   "after": "/* Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f35_MQ_APPL_CONDITION_CODE at line 1024 is unconditionally overwritten by f35_MQ_APPL_CONDITION_CODE at line 1029 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {

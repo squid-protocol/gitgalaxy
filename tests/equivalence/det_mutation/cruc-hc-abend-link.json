@@ -5,35 +5,37 @@
  "case": "cruc-hc-abend-link",
  "entry": {
   "program": "HCMAIN",
-  "commit": "a674b5ae1d556aa6078248a709f5c0048e24218e+uncommitted",
+  "commit": "84b1020a7c7095ea2151a14aa5564f587b11f56a+uncommitted",
   "date": "2026-12-22",
   "mode": "fast",
   "seed": 0,
-  "mutants": 746,
+  "mutants": 756,
   "out_of_scope": 12,
   "chosen": 138,
   "coverage": "proven on 10 scenarios, covering 4/4 paragraphs and 4/4 branches",
   "counts": {
-   "killed": 58,
+   "killed": 59,
    "timeout": 0,
-   "survived": 77,
+   "survived": 76,
    "stillborn": 3,
    "error": 0,
    "pending": 0
   },
   "killed": [
    "00821ce3a9",
-   "027d45a44c",
    "042d3aece0",
    "05d4177bc8",
    "0628907df3",
+   "069c5e6cc9",
    "0883b9749c",
    "08def83f92",
+   "0967324006",
    "09873417df",
    "0c15d9c8eb",
    "11b5070963",
    "14eace41a2",
    "15caf95e6c",
+   "17e8c1ab2c",
    "19f8145d8a",
    "1a9819ef91",
    "1c6da9f1f2",
@@ -43,6 +45,7 @@
    "20e21e32c3",
    "21911ce3f2",
    "26bfd4a794",
+   "275b405129",
    "2bce1955a9",
    "38f0b701ed",
    "3c44ea7e62",
@@ -58,9 +61,7 @@
    "855a86852c",
    "8c31e2fcfb",
    "9d533d7e30",
-   "a549943bcf",
    "a5e558e890",
-   "a985e0e328",
    "ad0b96e382",
    "b003fc706b",
    "b7e996b28a",
@@ -91,7 +92,7 @@
     "id": "294b198200",
     "op": "LIT",
     "file": "service/HcmainService.java",
-    "line": 70,
+    "line": 66,
     "before": "\"AAA=\"));",
     "after": "\"XAA=\"));"
    },
@@ -99,7 +100,7 @@
     "id": "03e50d6a6e",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 86,
+    "line": 77,
     "before": "private final Field f8_WS_CA = Field.group(s_WS_CA, 0, 20);",
     "after": "private final Field f8_WS_CA = Field.group(s_WS_CA, 0, 21);"
    },
@@ -107,7 +108,7 @@
     "id": "f5b8f7f0fd",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 97,
+    "line": 88,
     "before": "private final Field f44_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f44_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);"
    },
@@ -115,7 +116,7 @@
     "id": "967efd1ae7",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 98,
+    "line": 89,
     "before": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);"
    },
@@ -123,7 +124,7 @@
     "id": "c531dd76fb",
     "op": "LIT",
     "file": "service/HcmainService.java",
-    "line": 155,
+    "line": 160,
     "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
     "after": "java.util.Map.entry(\"XAIN-PARA\", 0)"
    },
@@ -131,7 +132,7 @@
     "id": "1f9c4bec34",
     "op": "ROR",
     "file": "service/HcmainService.java",
-    "line": 168,
+    "line": 173,
     "before": "if (d == null) {",
     "after": "if (d != null) {"
    },
@@ -139,7 +140,7 @@
     "id": "ae7c847cf0",
     "op": "ROR",
     "file": "service/HcmainService.java",
-    "line": 171,
+    "line": 176,
     "before": "Cobol.move(d.getCaMode() == null ? \"\" : d.getCaMode(), Field.alphanumeric(s, base + 0, 1, false), CS);",
     "after": "Cobol.move(d.getCaMode() != null ? \"\" : d.getCaMode(), Field.alphanumeric(s, base + 0, 1, false), CS);"
    },
@@ -147,7 +148,7 @@
     "id": "792b28787d",
     "op": "AOR",
     "file": "service/HcmainService.java",
-    "line": 172,
+    "line": 177,
     "before": "Cobol.move(d.getCaTrail() == null ? \"\" : d.getCaTrail(), Field.alphanumeric(s, base + 1, 9, false), CS);",
     "after": "Cobol.move(d.getCaTrail() == null ? \"\" : d.getCaTrail(), Field.alphanumeric(s, base - 1, 9, false), CS);"
    },
@@ -155,7 +156,7 @@
     "id": "51f2100ab3",
     "op": "AOR",
     "file": "service/HcmainService.java",
-    "line": 173,
+    "line": 178,
     "before": "Cobol.move(d.getCaResult() == null ? \"\" : d.getCaResult(), Field.alphanumeric(s, base + 10, 4, false), CS);",
     "after": "Cobol.move(d.getCaResult() == null ? \"\" : d.getCaResult(), Field.alphanumeric(s, base - 10, 4, false), CS);"
    },
@@ -163,7 +164,7 @@
     "id": "e5350c9155",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 174,
+    "line": 179,
     "before": "Cobol.move(d.getCaCount() == null ? BigDecimal.ZERO : new BigDecimal(d.getCaCount().toString()), Field.binary(s, base + 14, 4, 0, true, false), CS);",
     "after": "/* Cobol.move(d.getCaCount() == null ? BigDecimal.ZERO : new BigDecimal(d.getCaCount().toString()), Field.binary(s, base + 14, 4, 0, true, false), CS); */"
    },
@@ -171,7 +172,7 @@
     "id": "2f80827b71",
     "op": "AOR",
     "file": "service/HcmainService.java",
-    "line": 174,
+    "line": 179,
     "before": "Cobol.move(d.getCaCount() == null ? BigDecimal.ZERO : new BigDecimal(d.getCaCount().toString()), Field.binary(s, base + 14, 4, 0, true, false), CS);",
     "after": "Cobol.move(d.getCaCount() == null ? BigDecimal.ZERO : new BigDecimal(d.getCaCount().toString()), Field.binary(s, base - 14, 4, 0, true, false), CS);"
    },
@@ -179,7 +180,7 @@
     "id": "3611607606",
     "op": "AOR",
     "file": "service/HcmainService.java",
-    "line": 175,
+    "line": 180,
     "before": "Cobol.move(d.getCaSpare() == null ? \"\" : d.getCaSpare(), Field.alphanumeric(s, base + 16, 4, false), CS);",
     "after": "Cobol.move(d.getCaSpare() == null ? \"\" : d.getCaSpare(), Field.alphanumeric(s, base - 16, 4, false), CS);"
    },
@@ -187,7 +188,7 @@
     "id": "89791e44e3",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 180,
+    "line": 185,
     "before": "d.setCaTrail(Cobol.text(Field.alphanumeric(s, base + 1, 9, false), CS));",
     "after": "d.setCaTrail(Cobol.text(Field.alphanumeric(s, base + 2, 9, false), CS));"
    },
@@ -195,7 +196,7 @@
     "id": "d4a1e39207",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 182,
+    "line": 187,
     "before": "d.setCaCount(Cobol.num(Field.binary(s, base + 14, 4, 0, true, false), CS).intValue());",
     "after": "d.setCaCount(Cobol.num(Field.binary(s, base + 15, 4, 0, true, false), CS).intValue());"
    },
@@ -203,7 +204,7 @@
     "id": "16705b8a35",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 183,
+    "line": 188,
     "before": "d.setCaSpare(Cobol.text(Field.alphanumeric(s, base + 16, 4, false), CS));",
     "after": "/* d.setCaSpare(Cobol.text(Field.alphanumeric(s, base + 16, 4, false), CS)); */"
    },
@@ -211,7 +212,7 @@
     "id": "ef836df680",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 214,
+    "line": 217,
     "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
     "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */"
    },
@@ -219,7 +220,7 @@
     "id": "924cb49dc5",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 239,
+    "line": 245,
     "before": "caBack = () -> { };",
     "after": "/* caBack = () -> { }; */"
    },
@@ -227,7 +228,7 @@
     "id": "3830cf704d",
     "op": "AOR",
     "file": "service/HcmainService.java",
-    "line": 250,
+    "line": 256,
     "before": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -235,7 +236,7 @@
     "id": "6cc56702f2",
     "op": "AOR",
     "file": "service/HcmainService.java",
-    "line": 250,
+    "line": 256,
     "before": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);"
    },
@@ -243,7 +244,7 @@
     "id": "ac74906f24",
     "op": "AOR",
     "file": "service/HcmainService.java",
-    "line": 250,
+    "line": 256,
     "before": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);"
    },
@@ -251,7 +252,7 @@
     "id": "c672321b9a",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 256,
+    "line": 262,
     "before": "if (ca instanceof CaaddrWsArea) {",
     "after": "if (!(ca instanceof CaaddrWsArea)) {"
    },
@@ -259,7 +260,7 @@
     "id": "dbd71c52ff",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 260,
+    "line": 266,
     "before": "} else if (ca instanceof CaboffWsOut) {",
     "after": "} else if (!(ca instanceof CaboffWsOut)) {"
    },
@@ -267,7 +268,7 @@
     "id": "db563f72d8",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 268,
+    "line": 274,
     "before": "} else if (ca instanceof CaccsidWsAsc) {",
     "after": "} else if (!(ca instanceof CaccsidWsAsc)) {"
    },
@@ -275,7 +276,7 @@
     "id": "07f655dd8d",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 282,
+    "line": 288,
     "before": "} else if (ca instanceof CagcstWsPtr) {",
     "after": "} else if (!(ca instanceof CagcstWsPtr)) {"
    },
@@ -283,7 +284,7 @@
     "id": "22f9de92f2",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 292,
+    "line": 298,
     "before": "} else if (ca instanceof PcconfWsState) {",
     "after": "} else if (!(ca instanceof PcconfWsState)) {"
    },
@@ -291,7 +292,7 @@
     "id": "09fa68d838",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 298,
+    "line": 304,
     "before": "} else if (ca instanceof PcrcbWsExtra) {",
     "after": "} else if (!(ca instanceof PcrcbWsExtra)) {"
    },
@@ -299,7 +300,7 @@
     "id": "e227b16bae",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 300,
+    "line": 306,
     "before": "} else if (ca instanceof PcrcbWsNew1) {",
     "after": "} else if (!(ca instanceof PcrcbWsNew1)) {"
    },
@@ -307,7 +308,7 @@
     "id": "903529ca20",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 336,
+    "line": 342,
     "before": "lastAnswerBytes = task.returnedBytes();",
     "after": "/* lastAnswerBytes = task.returnedBytes(); */"
    },
@@ -315,23 +316,15 @@
     "id": "0bdf027ce0",
     "op": "LIT",
     "file": "service/HcmainService.java",
-    "line": 379,
+    "line": 385,
     "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);"
-   },
-   {
-    "id": "458dc986c8",
-    "op": "ROR",
-    "file": "service/HcmainService.java",
-    "line": 393,
-    "before": "if (ts1.length() >= 0) Cobol.store(f4_WS_MLEN, BigDecimal.valueOf(ts1.length()), false, CS);",
-    "after": "if (ts1.length() > 0) Cobol.store(f4_WS_MLEN, BigDecimal.valueOf(ts1.length()), false, CS);"
    },
    {
     "id": "a22dbaad16",
     "op": "ROR",
     "file": "service/HcmainService.java",
-    "line": 399,
+    "line": 405,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -339,7 +332,7 @@
     "id": "8096d0ff1e",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 399,
+    "line": 405,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -347,7 +340,7 @@
     "id": "b428aa0d9a",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 432,
+    "line": 440,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -355,7 +348,7 @@
     "id": "470e7dfb3e",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 444,
+    "line": 452,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -363,7 +356,7 @@
     "id": "14808d4167",
     "op": "AOR",
     "file": "service/HcmainService.java",
-    "line": 451,
+    "line": 460,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f8_WS_CA.storage(), f8_WS_CA.offset() + 0, 1, false), CS);",
     "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f8_WS_CA.storage(), f8_WS_CA.offset() - 0, 1, false), CS);"
    },
@@ -371,7 +364,7 @@
     "id": "3531d850d7",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 455,
+    "line": 464,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f8_WS_CA.storage(), f8_WS_CA.offset() + 16, 4, false), CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f8_WS_CA.storage(), f8_WS_CA.offset() + 16, 4, false), CS); */"
    },
@@ -379,23 +372,15 @@
     "id": "c48814e5b7",
     "op": "ROR",
     "file": "service/HcmainService.java",
-    "line": 473,
+    "line": 482,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
-   },
-   {
-    "id": "4fd7426abe",
-    "op": "NEG",
-    "file": "service/HcmainService.java",
-    "line": 484,
-    "before": "if (ts9.length() >= 0) Cobol.store(f6_WS_JLEN, BigDecimal.valueOf(ts9.length()), false, CS);",
-    "after": "if (!(ts9.length() >= 0)) Cobol.store(f6_WS_JLEN, BigDecimal.valueOf(ts9.length()), false, CS);"
    },
    {
     "id": "ce112693b9",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 486,
+    "line": 496,
     "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts9.resp())), false, CS);",
     "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts9.resp())), false, CS); */"
    },
@@ -403,7 +388,7 @@
     "id": "a53a4bd109",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 487,
+    "line": 497,
     "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -411,7 +396,7 @@
     "id": "3bd4445df7",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 526,
+    "line": 539,
     "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned11[0]), false, CS);",
     "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned11[0]), false, CS); */"
    },
@@ -419,7 +404,7 @@
     "id": "c3b6b5c61a",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 526,
+    "line": 539,
     "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned11[0]), false, CS);",
     "after": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned11[1]), false, CS);"
    },
@@ -427,7 +412,7 @@
     "id": "b21fd77b97",
     "op": "LIT",
     "file": "service/HcsubService.java",
-    "line": 58,
+    "line": 56,
     "before": "\"ICAgIA==\"));",
     "after": "\"XCAgIA==\"));"
    },
@@ -435,7 +420,7 @@
     "id": "087c3b5346",
     "op": "LIT",
     "file": "service/HcsubService.java",
-    "line": 60,
+    "line": 58,
     "before": "\"ICAgICAgICAgICAgICAAACAgICAAAAAAAAAAAAAA\"));",
     "after": "\"XCAgICAgICAgICAgICAAACAgICAAAAAAAAAAAAAA\"));"
    },
@@ -443,7 +428,7 @@
     "id": "51a1a22be0",
     "op": "LIT",
     "file": "service/HcsubService.java",
-    "line": 62,
+    "line": 60,
     "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
     "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));"
    },
@@ -451,7 +436,7 @@
     "id": "0b5173b18c",
     "op": "CON",
     "file": "service/HcsubService.java",
-    "line": 86,
+    "line": 81,
     "before": "private final Field f43_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f43_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);"
    },
@@ -459,7 +444,7 @@
     "id": "97110e93f7",
     "op": "AOR",
     "file": "service/HcsubService.java",
-    "line": 132,
+    "line": 140,
     "before": "Cobol.move(d.getCaMode() == null ? \"\" : d.getCaMode(), Field.alphanumeric(s, base + 0, 1, false), CS);",
     "after": "Cobol.move(d.getCaMode() == null ? \"\" : d.getCaMode(), Field.alphanumeric(s, base - 0, 1, false), CS);"
    },
@@ -467,7 +452,7 @@
     "id": "1da4da225c",
     "op": "CON",
     "file": "service/HcsubService.java",
-    "line": 136,
+    "line": 144,
     "before": "Cobol.move(d.getCaSpare() == null ? \"\" : d.getCaSpare(), Field.alphanumeric(s, base + 16, 4, false), CS);",
     "after": "Cobol.move(d.getCaSpare() == null ? \"\" : d.getCaSpare(), Field.alphanumeric(s, base + 16, 5, false), CS);"
    },
@@ -475,7 +460,7 @@
     "id": "c66730dacb",
     "op": "AOR",
     "file": "service/HcsubService.java",
-    "line": 140,
+    "line": 148,
     "before": "d.setCaMode(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
     "after": "d.setCaMode(Cobol.text(Field.alphanumeric(s, base - 0, 1, false), CS));"
    },
@@ -483,7 +468,7 @@
     "id": "adf2aaea99",
     "op": "DEL",
     "file": "service/HcsubService.java",
-    "line": 166,
+    "line": 174,
     "before": "System.arraycopy(IMAGE_s_WS_JUNK, 0, s_WS_JUNK.bytes, 0, IMAGE_s_WS_JUNK.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_JUNK, 0, s_WS_JUNK.bytes, 0, IMAGE_s_WS_JUNK.length); */"
    },
@@ -491,7 +476,7 @@
     "id": "db04afd5d9",
     "op": "DEL",
     "file": "service/HcsubService.java",
-    "line": 170,
+    "line": 177,
     "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
     "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */"
    },
@@ -499,7 +484,7 @@
     "id": "41eca9a047",
     "op": "DEL",
     "file": "service/HcsubService.java",
-    "line": 195,
+    "line": 204,
     "before": "caBack = () -> { };",
     "after": "/* caBack = () -> { }; */"
    },
@@ -507,7 +492,7 @@
     "id": "31bb731fb3",
     "op": "AOR",
     "file": "service/HcsubService.java",
-    "line": 203,
+    "line": 212,
     "before": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -515,7 +500,7 @@
     "id": "b62f62c372",
     "op": "AOR",
     "file": "service/HcsubService.java",
-    "line": 203,
+    "line": 212,
     "before": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);"
    },
@@ -523,7 +508,7 @@
     "id": "b03ad0b6b7",
     "op": "AOR",
     "file": "service/HcsubService.java",
-    "line": 204,
+    "line": 213,
     "before": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -531,23 +516,15 @@
     "id": "3a3ed1cea1",
     "op": "AOR",
     "file": "service/HcsubService.java",
-    "line": 204,
+    "line": 213,
     "before": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);"
-   },
-   {
-    "id": "0ca3f51fe4",
-    "op": "ROR",
-    "file": "service/HcsubService.java",
-    "line": 301,
-    "before": "if (ts3.length() >= 0) Cobol.store(f2_WS_JLEN, BigDecimal.valueOf(ts3.length()), false, CS);",
-    "after": "if (ts3.length() < 0) Cobol.store(f2_WS_JLEN, BigDecimal.valueOf(ts3.length()), false, CS);"
    },
    {
     "id": "31a9530835",
     "op": "DEL",
     "file": "service/HcsubService.java",
-    "line": 304,
+    "line": 313,
     "before": "Cobol.store(f41_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f41_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -555,7 +532,7 @@
     "id": "893ea2ccfc",
     "op": "NEG",
     "file": "service/HcsubService.java",
-    "line": 307,
+    "line": 316,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -563,7 +540,7 @@
     "id": "8e6270c917",
     "op": "DEL",
     "file": "service/HcsubService.java",
-    "line": 357,
+    "line": 368,
     "before": "task.returnTransid(null, null);",
     "after": "/* task.returnTransid(null, null); */"
    },
@@ -571,7 +548,7 @@
     "id": "0a5f0b14a5",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 288,
+    "line": 294,
     "before": "} else if (ca instanceof HcrparWsV1) {",
     "after": "} else if (!(ca instanceof HcrparWsV1)) {"
    },
@@ -579,7 +556,7 @@
     "id": "29a503307b",
     "op": "NEG",
     "file": "service/HcmainService.java",
-    "line": 290,
+    "line": 296,
     "before": "} else if (ca instanceof HcrparWsV2) {",
     "after": "} else if (!(ca instanceof HcrparWsV2)) {"
    },
@@ -587,7 +564,7 @@
     "id": "037c6d5fb2",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 297,
+    "line": 303,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -595,7 +572,7 @@
     "id": "18eb444d96",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 267,
+    "line": 273,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -603,7 +580,7 @@
     "id": "19481c80c7",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 305,
+    "line": 311,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -611,7 +588,7 @@
     "id": "1f53388ad8",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 285,
+    "line": 291,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -619,7 +596,7 @@
     "id": "258d141e8a",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 301,
+    "line": 307,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -627,7 +604,7 @@
     "id": "29222be35b",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 263,
+    "line": 269,
     "before": "calen = DetCics.eibCalen(task, 2);",
     "after": "calen = DetCics.eibCalen(task, 3);"
    },
@@ -635,7 +612,7 @@
     "id": "2a9e53dc0d",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 299,
+    "line": 305,
     "before": "calen = DetCics.eibCalen(task, 5);",
     "after": "/* calen = DetCics.eibCalen(task, 5); */"
    },
@@ -643,7 +620,7 @@
     "id": "104d95d586",
     "op": "DEL",
     "file": "service/HcsubService.java",
-    "line": 221,
+    "line": 230,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -659,7 +636,7 @@
     "id": "2c9b6a5c84",
     "op": "CON",
     "file": "service/HcsubService.java",
-    "line": 209,
+    "line": 218,
     "before": ".typed(HcsubDfhcommarea.class, 20, (dto, area) -> in_HcsubDfhcommarea(dto, area, 0), (dto, area) -> fill_HcsubDfhcommarea(dto, area, 0))",
     "after": ".typed(HcsubDfhcommarea.class, 21, (dto, area) -> in_HcsubDfhcommarea(dto, area, 0), (dto, area) -> fill_HcsubDfhcommarea(dto, area, 0))"
    },
@@ -667,7 +644,7 @@
     "id": "02ba40c6e6",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 104,
+    "line": 98,
     "before": "Cobol.putText(Field.alphanumeric(s_WS_MODE, 0, 1, false), f3_WS_MODE, CS);",
     "after": "/* Cobol.putText(Field.alphanumeric(s_WS_MODE, 0, 1, false), f3_WS_MODE, CS); */"
    },
@@ -675,7 +652,7 @@
     "id": "04909782eb",
     "op": "DEL",
     "file": "service/HcmainService.java",
-    "line": 132,
+    "line": 137,
     "before": "f5_WS_JUNK = Cobol.text(Field.alphanumeric(s_WS_JUNK, 0, 8, false), CS);",
     "after": "/* f5_WS_JUNK = Cobol.text(Field.alphanumeric(s_WS_JUNK, 0, 8, false), CS); */"
    },
@@ -683,7 +660,7 @@
     "id": "07286c323c",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 127,
+    "line": 132,
     "before": "return Field.alphanumeric(s_WS_JUNK, 0, 8, false);",
     "after": "return Field.alphanumeric(s_WS_JUNK, 0, 9, false);"
    },
@@ -691,7 +668,7 @@
     "id": "24bc49355b",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 126,
+    "line": 131,
     "before": "Cobol.putText(Field.alphanumeric(s_WS_JUNK, 0, 8, false), f5_WS_JUNK, CS);",
     "after": "Cobol.putText(Field.alphanumeric(s_WS_JUNK, 0, 9, false), f5_WS_JUNK, CS);"
    },
@@ -699,20 +676,36 @@
     "id": "2bf88a3893",
     "op": "CON",
     "file": "service/HcmainService.java",
-    "line": 105,
+    "line": 99,
     "before": "return Field.alphanumeric(s_WS_MODE, 0, 1, false);",
     "after": "return Field.alphanumeric(s_WS_MODE, 0, 2, false);"
+   },
+   {
+    "id": "19b8095f16",
+    "op": "ROR",
+    "file": "service/HcsubService.java",
+    "line": 310,
+    "before": "if (ts3.length() >= 0) f2_WS_JLEN = Cobol.binary(BigDecimal.valueOf(ts3.length()), 4, true, false, CS);",
+    "after": "if (ts3.length() > 0) f2_WS_JLEN = Cobol.binary(BigDecimal.valueOf(ts3.length()), 4, true, false, CS);"
+   },
+   {
+    "id": "0a054758e8",
+    "op": "CON",
+    "file": "service/HcmainService.java",
+    "line": 120,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_TRAIL, 0, 40, false), f1_WS_TRAIL, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_WS_TRAIL, 0, 41, false), f1_WS_TRAIL, CS);"
    }
   ],
   "inputs": {
-   "port": "00a9d90bfd1c5ab076667f7516438657fac396c229882cf024f2603636faad58",
-   "runtime": "27bd90062504d9d7eba717b1fa26c4f34bedeb499a6eb79db589ff9ab0ef5656",
-   "generator": "c9c8fa182b511daf8ec3ded242fd5b15f711c1a0211cac44aba259489c7da66d",
+   "port": "e0f5f28442bc100212a84c2183db4c00d89e214b06ad7bc2a4867d12f2fe366b",
+   "runtime": "b9c967d5a7af550fffd55d25374e452955e036f9438b7c5aded7bb66e1537be9",
+   "generator": "8438bedf51e925f0dae3dc9201fae7d061b5fcfb6d477bd03ae75a1effa2de54",
    "case": "5a2b1e2fd0cad9b1a152c7d5c1c101e10ed865ff12a9065329ba4ea25392ebe9",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "9b3dd801185b5c0b03bfee7bfdb6fbde9ce7ae5143d39e355e82c4e4e0f70a39",
-   "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "3bd89615f37f5bb2c7329ac8580de220bbe15c09db5fba885ec27e952a59d47a"
+   "harness": "9f2c34a68f2d5ce0dd800c0bbce703b3295b8b5da84a9b64192b92eebdb2adfd",
+   "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
+   "survivors": "0a564775c58f0fc0e33d189c9d4005f7e9a36cd549433ccfd04755c267a5bd24"
   },
   "components": {
    "generator": {
@@ -724,7 +717,7 @@
     "generator:cobolrt/CobolRuntime.java": "bb52f4ed5f74d50ab63062310030d1ed96cec5aaedca1130ae46b2969007829f",
     "generator:cobolrt/Codec.java": "2a3e22ff504b6f209d8ac047ed24688bd150a0b256ff42cab11d63e32ffc6356",
     "generator:cobolrt/CompareSpec.java": "d0d21666d912658ddcbd00146d3e079e8d57d77e1110f051c8abc61bd8cccaf2",
-    "generator:cobolrt/DetMvs.java": "a0ec173645a0a27376d9cd19e48e17d51510fa49c0f946f48f8cd09bdabc6ca4",
+    "generator:cobolrt/DetMvs.java": "b62de4886146be40f60379ac48152634570714cfb766d8a53c5388342bfa7e78",
     "generator:cobolrt/DetProgram.java": "d899f06bc86061ba0e9cfdb726f78288ef2b0537acc5d988143a172f01737a73",
     "generator:cobolrt/Editing.java": "e3ee0c8b1a9d8c853efeeac164b835b7303855a397a6224bfc8cfb6ff5ca52f1",
     "generator:cobolrt/EditingSpec.java": "65833ba7abef39702ef6d535a4e2af4032392b9b97db72abda145bc68a54ca15",
@@ -747,15 +740,15 @@
     "generator:cobolrt/XmlGenerate.java": "a6af9b98f341a68142220c8e991ca848275948ec0e7ede635d6e0566609552e2",
     "generator:cobolrt/XmlParse.java": "cd65686f2ac7bbf250ff1e33d3d91c4cfaac75301e3b4a9c51add1bb88ba59ae",
     "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
-    "generator:cobolrt/batch/DetFiles.java": "014d154d92f07af9333c753bff055213791b9875b866e03a4eec3bf7909e8d9a",
+    "generator:cobolrt/batch/DetFiles.java": "b5103bc613c821288e8b7523cad36dc4299b282ec2c49231447e611b2a1bc8b6",
     "generator:cobolrt/cics/CommareaBinding.java": "6b6e761ce0a5cf525b1730e87262654821980b3772784327830e508415672bfc",
     "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
     "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
-    "generator:cobolrt/cics/DetMq.java": "2f52f54ab55e3f5468ae73ff988faefb53c9bdc33350edd9ebaf510a5c37a3e7",
+    "generator:cobolrt/cics/DetMq.java": "076764404c17cc0f20c1963cb8e236f5868b463636a00b1466e92fce22d20847",
     "generator:cobolrt/dli/DetDli.java": "bdd9e563547a896adadced978b6afef962405bdcd151c98b64ccd012b9864724",
     "generator:cobolrt/job/Dsntep2.java": "a7192c3579bb606a426faadadf22bfa7b3e494bb40c2ed9ce967bb37943b316b",
     "generator:cobolrt/job/Dsntiaul.java": "6e30002d2d38a0016153303467d26dda5a09093c98b553b42b9860c619fa9f17",
-    "generator:cobolrt/job/Idcams.java": "1615fd22679202c8ce6918c53f4f436398e69b6f112395e3eea2e06c1830bdd4",
+    "generator:cobolrt/job/Idcams.java": "6dfe1800872491c3c44ba31b9f4050b195efbd533f91cdb13956d71aace08c10",
     "generator:cobolrt/le/Ceecond.java": "21a275a88008d20eb974f4d55f78df0cf51745725830717ab733a130e07c88bd",
     "generator:cobolrt/le/Ceedate.java": "70613bf5c75dbdf02cc883a0ba74b4a83fd60292085c9ceae3fbc5b5c272d503",
     "generator:cobolrt/le/Ceedatm.java": "1585bc803db4c422637cad851a8bf3285d3a761d2b118badef6b006852f6e248",
@@ -775,30 +768,30 @@
     "generator:cobolrt/le/LeTime.java": "0f07e6aec9a364c52b425c5a86adcc9946f9182edc37caa92010bb3986d5f5a8",
     "generator:cobolrt/le/Mvswait.java": "06f17d20460d891b6371901a3c6eb0830ca81d713eba05b8b87db00b24632532",
     "generator:cobolrt/le/Zuidstck.java": "e16376df0eeed8b8815210b35854eb6369e5f690a9cb056f8b4841140e0b24a1",
-    "generator:cobolrt/mq/BatchMq.java": "25fe1280eb3304da8184a267d473a0278f7e133de8a4430ade05284041799c67",
-    "generator:cobolrt/mq/QueueManager.java": "315a667742916141aceec72de65f360d5cde75aa61c55ef532b0d050b98d2e2f",
+    "generator:cobolrt/mq/BatchMq.java": "8bd15ac1f687c230ee82e43aed180e7a9720a578236918d5a00977e45e2f4cbc",
+    "generator:cobolrt/mq/QueueManager.java": "24642559a095931ff7968db1913965dee055f3cfd34144e730f3638c9ba80ee1",
     "generator:cobolrt/sql/DetSql.java": "0f1ad0d33d9ce5301ba16bfa1e0b3562d71dce1518af8932c3ea93d77bc89bf9",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "dbb869f460e5c94d6bec3b6636f79ee0ddbe5bdf65ebb2206e43332b0042c9eb",
+    "generator:core": "a5c425a5e695f7273d2de8786b3571bfbc798ce572af6cfdf7254806ad729509",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/batch_files": "303350146cf3dca37b0a5dd1828e3f836a1ac7c19854de4a91a7f81f90d8a605",
     "generator:det/beans": "c4a155523a2939309f59fac3357e5ff62180c9425fdc5b466fdf9d59e3080dd5",
     "generator:det/bll": "0f9d3094de557a77bca6dc25c681353b2238a756d071a8d72c9e86aca3bea4f5",
-    "generator:det/cics": "f2b18c52019e137f3830209e8e435237344384b36b51a13686b44b71172e1b09",
+    "generator:det/cics": "90c91978b35a497f6406afdc55729764567b59acc39ef9ba9f491ed44071a6c1",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
-    "generator:det/cics_conditions": "c2abb45bfc9eba1f265db47a5b34f41a21ea27de20d322aa7c011325632bcc9f",
+    "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
     "generator:det/cics_containers": "234f60f90304be29c3ad1d5d26b101365326f59270b2ee8b67607eba86860192",
     "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
-    "generator:det/cics_filecontrol": "a30f3f03b4682fe6f2b12fc3b746364163095fbd94ef553a95c36835f07d100b",
-    "generator:det/cics_program": "149c6194ff068a6758dc994eeb216768dd4264e5d060da56cebd5d7da5398a5f",
-    "generator:det/cics_queues": "f05937b779743ec9e8390c73026a00581592a7f489e2180ade4a5cb83e7ae1cc",
+    "generator:det/cics_filecontrol": "8dacf96443f17680932d483c05bfe10bcc4fcfbfc70dffc358d44c9dd943e89b",
+    "generator:det/cics_program": "24a0deec4869b7eb0d2784babd485d2f110e84ac16d758ecdb73ef7279ea7d41",
+    "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
-    "generator:det/cics_system": "2f9aed35e311ed43ffa83b5fb9ecd535c8b85cb4fb62c3a64604b683c3b8abeb",
-    "generator:det/cics_taskcontrol": "3828fefd9bfa9c3ce68f1676378d1878ec7680412b863a636ac1956b675e2c9a",
+    "generator:det/cics_system": "714555ab83d039930fab05858c310c9abcd00bd37203da48663b16abeb1d70bd",
+    "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
     "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
-    "generator:det/cics_web": "833b7655d959e190b7c317ff83ccd372701702dbdb139c391afb91ae730cf47c",
+    "generator:det/cics_web": "09d93d5c5febfa8ef72b574360053a3f6f8855c6e549b3aefd2e6776fbbb5906",
     "generator:det/comments": "9f2dfdf76c45fb44a672cf63b6b22d079ce387cd050a444003812c3e290d9acf",
     "generator:det/companions": "d8812e467a73de367c1061e9a1b4180e3e12c65b1d2a3363913567f386397f53",
     "generator:det/contract": "a2c017bbdfb825eca0ba1ba95f68446a2b8192e501210cb71f4386a490f5e869",
@@ -815,10 +808,10 @@
     "generator:det/gen": "b7019fab0a8364b6f8c3302483e1bfe4abf8df287e378f618be657b802c4c40b",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
-    "generator:det/house_idioms": "42b2d09beeccac2538c09fbc4e778423555dfae16ce295107198a9cc7079da85",
+    "generator:det/house_idioms": "21f5e8b989d1a41f0ad9749b93464a909af5411b3fd8fa3eca27fb02081b1831",
     "generator:det/idcams": "51a9bbef4ed24288fc9abd58bae6c8795ac02d2b21700e750334a286acf2f577",
-    "generator:det/idcams_model": "dfc184659b61f8e843640642b7be304f3e885cd2ed53f3b341cc291a138dd97b",
-    "generator:det/idiomatic": "6107e06c33b08b42cb6b3194acbf978be75a6ccf268d16f5ebe3cb1a99b5108b",
+    "generator:det/idcams_model": "162f4bc66331edd206ab486dfb139c5c6df707f892a87afa569b17653f78d67d",
+    "generator:det/idiomatic": "fc0d240e5025b1bfef1302ca92b42eefb02104027b75f2c12d41b5fa1db42c13",
     "generator:det/ims_region": "97df6215f6c59589df76fb5df0e1cd1b853017ac9a6ac6c9952e599036afc040",
     "generator:det/inline": "831d22ace6d2ba3d97ef192c710d7c0b8d7e9d0d4fd5288af8b0ba5c66f4d0fb",
     "generator:det/jumps": "3ef05bd7026f48aafbe56a5e00bcf8d3b903b8c61b5d9dbba036c640d74728b5",
@@ -829,33 +822,31 @@
     "generator:det/mq": "df51bcd63be2131d36de16be01d950c132c3c1242e3f35975b36c191dd2395a7",
     "generator:det/osvs": "4ca3599a4d9a49bd17def291a921278d6f4f45858f65acaf75ae817c17644dd5",
     "generator:det/ports": "4107ed0fcd2fa7ea4ec1df36fb54e525c67c2049693759600118cf1ae9327362",
-    "generator:det/program": "d1b71fe809f064c85f5c0eda2c8a78822a0d45954de977fc325a2f4a87093fb7",
+    "generator:det/program": "7f2edfbb7fbd902829fcedacbf93fd3e3bf391fb818e4f881992416fa484265b",
     "generator:det/refine": "1a90e7054a89970990cd78d4d71da2352f94388eb07003026f14c0333512ca48",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
     "generator:det/sibling_calls": "853b52d7cc114da85a3edc7c058bde46aafae0bd3897beb86039c8f376e5a53a",
     "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d",
     "generator:det/sql": "632b0027b9e7e51361e0416bcf58165ab56982214f8771a4655e776a37df87d1",
     "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5",
-    "generator:det/tso": "bc14d8ae65cb20e6733cb6efae68fa966c392ec7f91d4076d6fc946bbb4ea8ef"
+    "generator:det/tso": "376ea402697b8506930a1c4da55154e808f9220b28450bcbba4a3328cde123ca"
    },
    "harness": {
-    "harness:cics": "ef76ef5f78f9f9035fdbfb6bdee759ad3d05d60b38dea7b383d9e1c03256106b",
-    "harness:core": "aef24ce9a80c089908b0f3d9ee87d5f36adfc2037ffb28ffb3742a8e70457351"
+    "harness:cics": "1e78ff2cd8009fe61086a0fec2eb191cab8afc7a6858dccd5497c5ff112b0de5",
+    "harness:core": "17a8f61aa0c465d9f5307b7b6d64a9f960ffb2b458b0a3efc2b19d1a52a250ce"
    },
    "oracle": {
-    "oracle:cics-stub": "74c15e128ff9067217b63446b8bbc5209a5705c921632362e203cd57a6c9de73",
+    "oracle:cics-stub": "2eb1b5625e43e4e3f37684e0095d715e18c3c69d8e3c956602bb15fac94f735a",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   },
-  "every": "002fce566c 004cf0536d 00821ce3a9 0127a17842 017c25f735 0217184d6c 021b96b22e 0243580153 027d45a44c 028758c427 02ba40c6e6 02eb773ae2 037c6d5fb2 03e50d6a6e 042d3aece0 044cf89f55 045dcba8e1 0464c75958 04909782eb 051273cf9a 0562fb6ce1 05d4177bc8 061c71c632 0628907df3 0672da0325 0676ec1c1d 0710c0703d 07286c323c 07572e2c64 07d8962b55 07f655dd8d 087c3b5346 0883b9749c 089d90b6f2 08def83f92 08e239d347 09873417df 09fa68d838 0a3755b97e 0a5f0b14a5 0a6f6acb5f 0aaa09eeda 0b5173b18c 0b72ea8dcf 0b8b042b74 0bdf027ce0 0c12e1054e 0c15d9c8eb 0c60885bfe 0ca3f51fe4 0d1861c2e4 0dcf41d5cf 0dd5928152 0e08f90b1b 0ee4d902ae 0fa8305b8b 0fb185c06a 0fc96e5689 0fc9d5a006 104d95d586 112bf3a55f 11ad0484c2 11b5070963 122d17c143 123d7d872b 12561ffa0d 129b865427 12acd4bc34 1427339477 1430b5388d 14808d4167 149ea90f79 14a40324d9 14eace41a2 15b2bcac83 15caf95e6c 16705b8a35 174dc46cda 18b548c4f9 18e30ddc27 18eb444d96 19017cfac4 19481c80c7 19f8145d8a 1a5bfd18ab 1a9819ef91 1b0810fe8c 1ba73703a5 1ba99f060f 1c6da9f1f2 1d817e2aa3 1da4da225c 1dcfaeba5f 1e67125058 1ec671e1c3 1f53388ad8 1f9c4bec34 1faf03119a 1fd01a48bc 20e21e32c3 20fc8db49b 21093fb932 218afd83b8 21911ce3f2 21edeab7bb 22158e4151 2215be1c67 22395b148c 22833a8664 22a84790b9 22f9de92f2 2367fb3d95 240317aaf0 2420782855 24a5069c03 24bc49355b 25063ec2a8 258d141e8a 264c673448 26936f2bb1 26bfd4a794 271d1d7e3d 27576c261d 276bc1aba3 27f61cbee2 2909f1e4b5 29222be35b 294b198200 29a503307b 2a587496a4 2a9e53dc0d 2b0f9c4e51 2b10553fcb 2b6a59d11b 2bc18d4932 2bce1955a9 2bf88a3893 2c9b6a5c84 2d4b2a4ea0 2d6c465c15 2f0d2714a9 2f64aed310 2f6948af4e 2f80827b71 2fe3d3bfc9 304573d6af 30f4721850 313eb2ab59 31814bda96 318667b762 319f54a0e0 31a9530835 31bb731fb3 31ecde5edf 3284ad00e7 3360ab1ee5 336f9c85d5 33f6210949 3459eb286d 345fd0b285 34cee5e7c8 3531d850d7 35389c5c57 3544f2488e 354af3e8e6 355f1d768a 35aa56c487 3611607606 36ae3bf4d0 3709976247 370bcaf966 3790e471bb 37aa55447b 3830cf704d 3887c0221a 3898561c0c 389ec1d884 38b53687af 38d98c37c0 38f0b701ed 393ed45a26 39595ef3d3 395a01b2b4 398d8cfe31 399bdb5e37 39fca82128 3a3ed1cea1 3aa61b0379 3af8d4d316 3b3e1bb88f 3b911cbaf2 3bd4445df7 3c44ea7e62 3c54a3e017 3dd6e416cb 3df16dec06 3e302bab5a 3e6f5dcb8e 3f06572866 3f0c2ee93e 3f751804a7 3fb85dd90b 3fd0bbaa53 4050ff36a2 409ed3df84 40d128755b 414dc970ee 415867a3bc 4191b16031 41eca9a047 422f9fca56 424b4b3593 42d64a08a5 43517d8d9c 43bbc079a4 4424a92c07 4451d16128 457810c61c 458dc986c8 466642d4d6 470e7dfb3e 471d48c096 472cfbbe2e 47351ac4ee 475e46a4ae 47bfe43db5 47d042de5a 47d06fc8de 47ec83127d 4836e45b49 49ad9dc301 4a77f3b455 4ad40f7cb2 4afee83bbb 4c27388822 4d07c1f73f 4dce47fcb7 4e84b5ffd8 4f9cf9c2e8 4fd7426abe 502813a27b 50aa9e1738 51201f135d 51a1a22be0 51e10481ed 51f2100ab3 52aad350e6 5334337e34 53688e9c10 53816ad20a 53af198f8d 5418f9f360 54bbcaa3fe 55651d63cc 55c50dff8c 56131fe1f9 56acea4957 56f7f3e936 5737b27473 57e6364994 582affc4b4 589428d0b6 58d5694c06 5934de712e 5999eda06e 599ba1df2f 5a3b6a0577 5ad96507d9 5b2c7dbbd4 5c1cbf5225 5c419e86f9 5c4add4418 5cec8d17e9 5d271e5cf5 5e585f7a3e 5ec344f1a3 5ed71672d0 5f0eebb895 5f2e831802 5fafee35cb 6016fd8b37 602eb7cf0f 6071d42de1 607b493c36 60ee32e875 612f7b2e09 613ee1952c 6166fc9bb3 61aaf88d88 61fb78009a 62893de8f1 629f52d617 62a1a3c45b 62a80822b5 630c8d9cc9 6316805913 6336e34183 6365aac062 6399561965 64032b8287 641f9fb522 64c1c7cd57 64feb1390b 65d426f5b1 65d46a4f7d 6658163ab4 66e51c4a1c 66f56d2415 674486b31e 674af7c65a 674bd2ff80 676ba76958 67f533e73a 6912d45257 6936f87da5 6937980bcb 6990480186 6a653b0bd4 6adf06376b 6b015948ae 6b10620a6d 6b36cff023 6be90e960a 6c417ac37c 6c863c3196 6c87a56aff 6cb41dfa1b 6cc56702f2 6cc9cb25c1 6dae24a46e 6dc192dd74 6e05f0621d 6e1b0c3130 6e9538025a 6eaec8466d 6ed5ecf072 6f895c5676 6fb8639481 700744101a 702934fd5c 702a2cff2c 704aafc9af 704d430bc7 7050643876 70acd89c03 715d9e639f 71ee7ce6f0 71f74902ce 728a6796bd 728dbf2719 72b506b7a7 72dfe34985 73b56dd809 7442540bfc 749c76946f 74f0ba0f8e 75e433e921 7611b4a10d 761a2866a9 762d9292f9 766889575d 7705db17c0 7799880d84 7867c27154 78a757a600 78e3a01ac5 791104d006 791dab5ebf 792b28787d 797c882f22 79dbe7b7b7 7a13a60446 7b2d158aa2 7b5a0fafb1 7c345ce97b 7c547758c0 7cc8339432 7d0a4e70cf 7de3578cf0 7e6cbcfef3 7edcb75362 7eff62db75 7f519925db 7f9bfdb2f5 7fd76e5354 800465ade1 804bb4058f 8096d0ff1e 8127d13317 813c10298b 819ab62e89 820d427913 82109c3ef3 8228f30612 82dc6c2459 839023f206 84219992d2 84a0daff97 84f4ec8714 85023a262d 855a86852c 857bcc35f8 85a094c890 874d753a76 875e773b92 87bde97777 87c4a9b5e9 88991e6d3f 88be332826 8903fdeac3 89132ae378 893ea2ccfc 89791e44e3 89a82e5579 89f88e2de9 8b84f3d4c7 8c09dd17e9 8c1c53231a 8c31e2fcfb 8d13bda727 8d2965fb3d 8dcd1be2a1 8de8cd4654 8dfe65aa0d 8dfeb8c34f 8e4d4bc703 8e5213a632 8e6270c917 8f20bcb14d 8f2145b944 8f47a8f8ab 8f52db7c57 8fc71492aa 8fdb41ab51 903529ca20 911fdfdaf2 917879f03b 9203a31b4a 924cb49dc5 9271cc3762 9317693bef 93c2422d90 93ca200525 93eefb1157 941a24a3a9 947142878c 94fc193feb 952fc80ae6 95da711105 95fa1fd833 960f2581d4 967efd1ae7 96a039308a 96e446cd89 97110e93f7 97d3d15f3b 982c6f385a 982d1d5cc4 991ff2e577 99b324a447 9b46078ece 9b4f17f59e 9ce7bcc990 9d533d7e30 9d6ac08da5 9d7d5e527a 9ddd622422 9eb14d86c0 9f1d4e5ca7 9f29812523 9f81758ec4 9fc43eb982 a03566ed59 a08dd72fbb a220683c53 a227470c01 a22dbaad16 a26718d3af a31ad3dd67 a32c1a51db a35f31d577 a3bc516977 a429cac841 a4ad7c490e a4b5f44cd6 a4d6065f4a a53a4bd109 a549943bcf a550fb5d9e a5bbe31961 a5e558e890 a626de77d6 a703e28262 a7effacda8 a7f0886ac9 a8281ea66b a968b40e48 a985e0e328 a9a98d167e aa2dc6159a aa48192381 aa99edbf00 ab4e8cdcfa ac74906f24 ad0b96e382 adf2aaea99 ae7c847cf0 aea65cab38 aebc6156ee aee02f3938 af1d7c4e99 af4edde439 af5a9e4e31 afa7dcf877 b003fc706b b03ad0b6b7 b07fe37c25 b081800360 b0abead919 b0e8b96b68 b11ce380c5 b132e7f8e2 b197efb972 b1c2b9c33c b1dec3bc03 b21fd77b97 b24a93d102 b27d6f4185 b2a5a5e45a b2be2121d0 b37c5af0f5 b3fe9b0786 b428aa0d9a b5517c4402 b56a199dcf b5af35ff86 b5e811234e b62f62c372 b6329e4ec0 b7855ab785 b7e996b28a b869206083 b87cf233ec b990c1010d b9c6e80a74 b9e23d49e8 ba7edab0b7 bae85222ec bb380f38be bb5567f989 bba9adde91 bbbd63d793 bc1239d359 bc35b82e3a bc5c2bac0a bc987bcaa1 bcc4210203 bdb777c8a8 c0677e4fd6 c081cc1dc3 c10cb0fd94 c29d868c0b c35ce92b13 c390d80f79 c3b6b5c61a c4837cf484 c48814e5b7 c4e1b5a6e3 c531a25c86 c531dd76fb c568cbc7b6 c5b9a3258b c66730dacb c6697ba399 c672321b9a c6983a33db c6c42483c0 c718c3c20d c77542ed41 c7af0c6f59 c7b528a816 c822f46d5c c913735abd c9471d5db9 ca30aff829 ca4690d1b6 ca7d75623b ca86cccdc8 ca8ff89572 cb30837962 cb8b554ae3 cda8eca646 ce112693b9 ce19b17f8e cf1381f983 cf2ae8420e cf7f84e9ec d01897f5b8 d0295a12af d0b4205ee9 d1bff6b9d2 d2934bad40 d30bc29b2f d382a3c9db d3a3a6b036 d3aaccc788 d3e1465016 d3f706c75e d418594a44 d4a1e39207 d4e790a1f0 d6299e3deb d62a3ca36f d74b447aec d7576c6489 d7a3ad654b d7b578b0b2 d88572ce17 d918a56373 da25176ce0 da39a0d7e8 da8815d101 dae15794f1 daee263d8b db04afd5d9 db186f08f8 db563f72d8 dbd71c52ff dc4e039549 dc4f72714d dc926dcfb5 dcafbb9ea8 dcbb766025 dcc99449de dd02927094 dd443c9723 dd76827c19 ddac187631 de93f4c0ca dea33bcb9c df5f086f02 dffc474a4d e06044c31c e0632b7e5b e11ce999ec e1278caa00 e146dc44b9 e15d37b01b e16208ce0a e18a050250 e18a334c32 e227b16bae e229cc93b6 e293fe8317 e2a102a503 e2d15de645 e2ffe34c57 e30adc4ce6 e3d9f69cfc e3deda6956 e4245d45d3 e458409ded e4946a9480 e4cd72ad43 e5350c9155 e5546a44f2 e587f62b6f e58b617272 e5b1234c99 e5d7b53f7a e5d97b4e91 e6d5064bcb e74c6b9ec6 e7adb62288 e822148a89 e8339b232d e844d3ce0e e85c980c92 e8ca6f9320 e8f959ab00 e939f5b317 e9850b30c4 e98a0e8f9d e9cb0d2c7a ea42be4dbe ea743d9b58 ea74dd7170 ead1b68342 ead4a53f06 eb0d017bec eb16476ad6 ebee0ef8f6 ec70012c2f ed8c97a2e1 edb0c7f1d2 ee196d4d4a ee34a619cc eeb679781d eedc5ed569 eeebdf234d ef24131760 ef836df680 ef94431aba f02173bca6 f03340677f f083bc7bb0 f103d40c92 f13df2e323 f20c766b0e f29f310334 f2a8caff5c f3072d9f69 f36fc2f913 f3c5fcc145 f3ebfa4dbe f4105c085c f5529b94e2 f5b8f7f0fd f608d9dea9 f6b5b45be5 f6ed49a3c7 f78c2e68e7 f7ab44d8e8 f7cf87882c f7fd76ca45 f82877c910 f8d0632ea5 f8fa49dc09 f93eb0438d fa8889d290 fac9a49d31 fb150356a3 fb66c97bf4 fc0533c486 fcb1bd3e19 fcf0d4562b fd112e91ec fe1ac97300 fe36499d6a fe9585d591 fea728ab4a fee07d793b fefd978347 ff17c356ce ff5fe7ae54 fff942a982",
+  "every": "00821ce3a9 0127a17842 017c25f735 0217184d6c 021b96b22e 0243580153 028758c427 02ba40c6e6 037c6d5fb2 03e50d6a6e 042d3aece0 044cf89f55 045dcba8e1 0464c75958 04909782eb 051273cf9a 0562fb6ce1 05d4177bc8 061c71c632 0628907df3 0672da0325 0676ec1c1d 069c5e6cc9 0710c0703d 07286c323c 07572e2c64 07d8962b55 07f655dd8d 087c3b5346 0883b9749c 089d90b6f2 08def83f92 08e239d347 0967324006 09873417df 09fa68d838 0a054758e8 0a3755b97e 0a5f0b14a5 0a6f6acb5f 0aaa09eeda 0b5173b18c 0b72ea8dcf 0b8b042b74 0bdf027ce0 0c12e1054e 0c15d9c8eb 0c60885bfe 0d1861c2e4 0dcf41d5cf 0dd5928152 0e08f90b1b 0ee4d902ae 0fa8305b8b 0fb185c06a 0fc96e5689 0fc9d5a006 104d95d586 112bf3a55f 11b5070963 122d17c143 123d7d872b 12561ffa0d 129b865427 12acd4bc34 1430b5388d 14808d4167 149ea90f79 14a40324d9 14eace41a2 15b2bcac83 15caf95e6c 16705b8a35 174dc46cda 17e8c1ab2c 18b548c4f9 18e30ddc27 18eb444d96 19017cfac4 19481c80c7 19b8095f16 19f8145d8a 1a5bfd18ab 1a9819ef91 1b0810fe8c 1ba73703a5 1ba99f060f 1c6da9f1f2 1d817e2aa3 1da4da225c 1dcfaeba5f 1e67125058 1f53388ad8 1f9c4bec34 1faf03119a 1fd01a48bc 20e21e32c3 20fc8db49b 21093fb932 218afd83b8 21911ce3f2 21edeab7bb 22158e4151 2215be1c67 22395b148c 22833a8664 22a84790b9 22f9de92f2 2367fb3d95 240317aaf0 2420782855 24a5069c03 24bc49355b 25063ec2a8 258d141e8a 264c673448 26936f2bb1 26bfd4a794 27576c261d 275b405129 276bc1aba3 27f61cbee2 2909f1e4b5 29222be35b 294b198200 29a503307b 2a587496a4 2a9e53dc0d 2b0f9c4e51 2b6a59d11b 2bc18d4932 2bce1955a9 2bf88a3893 2c9b6a5c84 2d4b2a4ea0 2d6c465c15 2f0d2714a9 2f64aed310 2f6948af4e 2f80827b71 2fe3d3bfc9 304573d6af 30c8136832 30f4721850 313eb2ab59 31814bda96 318667b762 319f54a0e0 31a0361913 31a9530835 31bb731fb3 31ecde5edf 32243d1055 3284ad00e7 3360ab1ee5 336f9c85d5 340c632f04 3459eb286d 345fd0b285 34cee5e7c8 3531d850d7 35389c5c57 3544f2488e 354af3e8e6 355f1d768a 35aa56c487 35e520d6d3 3611607606 36ae3bf4d0 370bcaf966 3790e471bb 37aa55447b 3830cf704d 3863210784 3898561c0c 38b53687af 38d98c37c0 38f0b701ed 39595ef3d3 395a01b2b4 398d8cfe31 399bdb5e37 39fca82128 3a3ed1cea1 3aa61b0379 3af113f2a0 3af8d4d316 3b338d5ec6 3b3e1bb88f 3b911cbaf2 3bd4445df7 3be95697fa 3bf85d903d 3c44ea7e62 3c54a3e017 3dd6e416cb 3df16dec06 3e302bab5a 3f06572866 3f0c2ee93e 3f751804a7 3fb85dd90b 3fd0bbaa53 4050ff36a2 40d128755b 414dc970ee 415867a3bc 4191b16031 41eca9a047 422f9fca56 424b4b3593 42d64a08a5 43517d8d9c 43bbc079a4 4424a92c07 4451d16128 44c1949cbf 457810c61c 470e7dfb3e 472cfbbe2e 47351ac4ee 47bfe43db5 47d042de5a 47d06fc8de 47ec83127d 4836e45b49 49ad9dc301 4a77f3b455 4ad40f7cb2 4afee83bbb 4b5662d02f 4c27388822 4d07c1f73f 4d2d6d2dff 4dce47fcb7 4dde52b141 4e6787e221 4f9cf9c2e8 502813a27b 50aa9e1738 51201f135d 5186117a50 51a1a22be0 51e10481ed 51f2100ab3 5334337e34 53688e9c10 53816ad20a 53af198f8d 5418f9f360 54675b498a 55651d63cc 556d0dc9a3 55c50dff8c 55cd378dd6 56131fe1f9 56acea4957 56f7f3e936 5737b27473 57e6364994 582affc4b4 5871c373e7 589428d0b6 5999eda06e 599ba1df2f 5a3b6a0577 5ad96507d9 5b2c7dbbd4 5c1cbf5225 5c4add4418 5e585f7a3e 5ec344f1a3 5ed71672d0 5f0eebb895 5f2e831802 5fafee35cb 6016fd8b37 6071d42de1 607b493c36 60ee32e875 612f7b2e09 613ee1952c 6166fc9bb3 61aaf88d88 61fb78009a 62893de8f1 629f52d617 62a1a3c45b 62a80822b5 630c8d9cc9 6316805913 6336e34183 6365aac062 6399561965 64032b8287 641f9fb522 64feb1390b 657a6b7ab0 65d426f5b1 65d46a4f7d 6658163ab4 66e51c4a1c 66f56d2415 674486b31e 674af7c65a 674bd2ff80 676ba76958 67f533e73a 6912d45257 6936f87da5 6937980bcb 6990480186 6a653b0bd4 6ac9e93592 6adf06376b 6b10620a6d 6b36cff023 6be90e960a 6c417ac37c 6c863c3196 6cb41dfa1b 6cc56702f2 6cc9cb25c1 6dae24a46e 6dbf4c3f1a 6dc192dd74 6e05f0621d 6e1b0c3130 6e9538025a 6eaec8466d 6ed5ecf072 6f300ac36a 6f806ef00d 6f895c5676 6fb8639481 700744101a 702934fd5c 702a2cff2c 704aafc9af 704d430bc7 7050643876 70acd89c03 715d9e639f 716bb8662f 71e3b6d2f0 71ee7ce6f0 71f74902ce 728a6796bd 728dbf2719 72b506b7a7 72dfe34985 73b56dd809 7442540bfc 749c76946f 75071cc81d 75e433e921 7611b4a10d 761a2866a9 762d9292f9 766889575d 76c7e0dde0 7705db17c0 7799880d84 7867c27154 78a757a600 78e3a01ac5 791104d006 791dab5ebf 792b28787d 797c882f22 79dbe7b7b7 7a13a60446 7b2d158aa2 7b5a0fafb1 7c345ce97b 7c547758c0 7cc8339432 7d0a4e70cf 7de3578cf0 7edcb75362 7eff62db75 7f519925db 7f9bfdb2f5 7fcbe124e0 7fd76e5354 800465ade1 8096d0ff1e 8127d13317 813c10298b 819ab62e89 820d427913 82109c3ef3 8228f30612 82cde99437 82dc6c2459 839023f206 84219992d2 845085932a 84a0daff97 84f4ec8714 85023a262d 855a86852c 857bcc35f8 85a094c890 8616dd059a 874d753a76 875e773b92 8792150c85 87bde97777 87c4a9b5e9 882ba8956e 88991e6d3f 88be332826 8903fdeac3 89132ae378 893ea2ccfc 89791e44e3 89a82e5579 8a60671dfd 8adeb32bb7 8b84f3d4c7 8c09dd17e9 8c1c53231a 8c31e2fcfb 8d13bda727 8d2965fb3d 8dcd1be2a1 8de8cd4654 8dfe65aa0d 8dfeb8c34f 8e4d4bc703 8e5213a632 8e6270c917 8f13b95ff5 8f20bcb14d 8f2145b944 8f47a8f8ab 8f52db7c57 8fc71492aa 8fdb41ab51 903529ca20 90756aa3e9 911fdfdaf2 917879f03b 9203a31b4a 924cb49dc5 9271cc3762 93c2422d90 93ca200525 93eefb1157 941a24a3a9 947142878c 94fc193feb 95da711105 95fa1fd833 960f2581d4 9671d569c0 967efd1ae7 96a039308a 97110e93f7 97d3d15f3b 982c6f385a 982d1d5cc4 988fd3d555 991ff2e577 99b324a447 9ae41e1a60 9b46078ece 9b4f17f59e 9d533d7e30 9d6ac08da5 9d7d5e527a 9ddd622422 9f1d4e5ca7 9f29812523 9f81758ec4 a03566ed59 a05a7b591b a08dd72fbb a220683c53 a227470c01 a22dbaad16 a26718d3af a31ad3dd67 a32c1a51db a35f31d577 a429cac841 a483d6af7a a4ad7c490e a4b5f44cd6 a4d6065f4a a53a4bd109 a550fb5d9e a570a535fc a5bbe31961 a5e558e890 a5ed1b9b63 a626de77d6 a703e28262 a7effacda8 a7f0886ac9 a8281ea66b a968b40e48 a9a98d167e aa1195eb86 aa2dc6159a aa48192381 aa99edbf00 ab4e8cdcfa ac74906f24 ac9cd971b8 ad0b96e382 adf2aaea99 ae7c847cf0 aea65cab38 aebc6156ee aee02f3938 af1d7c4e99 af4edde439 af5a9e4e31 b003fc706b b03ad0b6b7 b07fe37c25 b081800360 b0abead919 b0e8b96b68 b11ce380c5 b132e7f8e2 b197efb972 b1dec3bc03 b21fd77b97 b2a5a5e45a b2be2121d0 b2d5cfb5a5 b37c5af0f5 b3fe9b0786 b428aa0d9a b5517c4402 b56a199dcf b5af35ff86 b5e811234e b62f62c372 b7855ab785 b7e996b28a b87cf233ec b990c1010d b9c6e80a74 b9e23d49e8 ba7edab0b7 bae85222ec bb1759c816 bb380f38be bb5567f989 bba9adde91 bbbd63d793 bc1239d359 bc35b82e3a bc987bcaa1 bcc4210203 bdb777c8a8 bdf0a1addc be57fb842b bfe61b0010 c0217a246d c0677e4fd6 c081cc1dc3 c10cb0fd94 c29d868c0b c32ce2521d c35ce92b13 c390d80f79 c3b6b5c61a c4837cf484 c48814e5b7 c4e1b5a6e3 c4ef7e3b1d c531dd76fb c568cbc7b6 c5b9a3258b c66730dacb c6697ba399 c672321b9a c6983a33db c6c42483c0 c718c3c20d c77542ed41 c7af0c6f59 c7b528a816 c822f46d5c c913735abd c9471d5db9 ca30aff829 ca4690d1b6 ca7d75623b ca86cccdc8 ca8ff89572 cb30837962 cb8b554ae3 cba8db8e46 cbaa0bec76 cda8eca646 ce112693b9 ce19b17f8e cf1381f983 cf2ae8420e cf7f84e9ec cff83d2ad9 d01897f5b8 d0295a12af d0576d13ee d0b4205ee9 d1bff6b9d2 d2934bad40 d30bc29b2f d382a3c9db d3aaccc788 d3e1465016 d3f706c75e d418594a44 d4a1e39207 d4e790a1f0 d6299e3deb d62a3ca36f d74b447aec d7576c6489 d7a3ad654b d7b578b0b2 d86c0391ac d88572ce17 d918a56373 da25176ce0 da39a0d7e8 da8815d101 dae15794f1 daee263d8b db04afd5d9 db186f08f8 db563f72d8 db78d71256 dbd71c52ff dc4e039549 dc4f72714d dc926dcfb5 dcafbb9ea8 dcbb766025 dcc99449de dd02927094 dd76827c19 ddac187631 de93f4c0ca df5f086f02 dffc474a4d e06044c31c e0632b7e5b e11ce999ec e1278caa00 e146dc44b9 e15d37b01b e16208ce0a e18a050250 e18a334c32 e227b16bae e229cc93b6 e293fe8317 e2a102a503 e2d15de645 e2ffe34c57 e30adc4ce6 e3c4ffed80 e3deda6956 e4245d45d3 e458409ded e4946a9480 e4cd72ad43 e5350c9155 e5546a44f2 e587f62b6f e58b617272 e5b1234c99 e5d7b53f7a e5d97b4e91 e6d5064bcb e74c6b9ec6 e7adb62288 e822148a89 e8339b232d e844d3ce0e e8ca6f9320 e939f5b317 e9850b30c4 e98a0e8f9d e9cb0d2c7a ea42be4dbe ea743d9b58 ea74dd7170 eac8a31227 ead1b68342 ead4a53f06 eb0d017bec eb16476ad6 ebee0ef8f6 ec70012c2f ed2573f6dd ed8c97a2e1 edb0c7f1d2 ee196d4d4a ee34a619cc eeb679781d eedc5ed569 eeebdf234d ef24131760 ef836df680 ef94431aba f02173bca6 f05305255b f103d40c92 f1112a15d0 f13535e58e f13df2e323 f29f310334 f2a8caff5c f3072d9f69 f36fc2f913 f3a3bc825e f4105c085c f413cf7516 f5b8f7f0fd f608d9dea9 f6b5b45be5 f6ed49a3c7 f78c2e68e7 f7ab44d8e8 f7cf87882c f82877c910 f8d0632ea5 f8fa49dc09 f93eb0438d fa8889d290 fa8d0e794b fac9a49d31 fb150356a3 fb66c97bf4 fc0533c486 fcb1bd3e19 fcf0d4562b fd112e91ec fde9fb8116 fe1ac97300 fe36499d6a fe9585d591 fea728ab4a fee07d793b fefd978347 ff17c356ce ff5fe7ae54 fff942a982",
   "refreshed": {
    "from": "2026-12-22",
-   "survivors_rerun": 77,
-   "fresh": 0,
-   "stale": [
-    "survivors"
-   ]
+   "survivors_rerun": 0,
+   "fresh": 2,
+   "stale": []
   },
   "siblings": {
    "cruc-hc-abend-link-sub": {

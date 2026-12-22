@@ -7770,6 +7770,67 @@
    ]
   },
   {
+   "id": "373ca95b85",
+   "op": "CON",
+   "line": 371,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 81, false), f4_WS_MESSAGE, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 92-92 of s_WS_VARIABLES that the changed pack of f4_WS_MESSAGE reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6c5360bf62",
+   "op": "CON",
+   "line": 372,
+   "before": "return Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
+   "after": "return Field.alphanumeric(s_WS_VARIABLES, 12, 81, false);",
+   "verdict": "equivalent",
+   "reason": "pack_ returns 81 bytes, and its one consumer sends substring(0, 80) with LENGTH(WS-MESSAGE) 80.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "703c89107a",
+   "op": "CON",
+   "line": 377,
+   "before": "f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), CS);",
+   "after": "f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 13, 80, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MESSAGE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "b09120bfb4",
+   "op": "CON",
+   "line": 377,
+   "before": "f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), CS);",
+   "after": "f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 12, 81, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MESSAGE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "d2b0152b27",
+   "op": "DEL",
+   "line": 377,
+   "before": "f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), CS);",
+   "after": "/* f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MESSAGE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "6f996af5b1",
    "op": "LIT",
    "line": 385,
@@ -8500,6 +8561,18 @@
     "admin-full-commarea-xctl",
     "over-long-screen-fields",
     "pf3-full-commarea"
+   ]
+  },
+  {
+   "id": "039c667820",
+   "op": "LIT",
+   "line": 501,
+   "before": "f4_WS_MESSAGE = \"                                                                                \";",
+   "after": "f4_WS_MESSAGE = \"X                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "f4_WS_MESSAGE's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -10153,6 +10226,18 @@
    ]
   },
   {
+   "id": "2ea1369d54",
+   "op": "CON",
+   "line": 716,
+   "before": "f4_WS_MESSAGE = Cobol.fit(f213_CCDA_MSG_THANK_YOU, 80);",
+   "after": "f4_WS_MESSAGE = Cobol.fit(f213_CCDA_MSG_THANK_YOU, 81);",
+   "verdict": "equivalent",
+   "reason": "f4_WS_MESSAGE is read only through MOVEs into items of at most 80 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "a59a3340e7",
    "op": "DEL",
    "line": 717,
@@ -10189,6 +10274,18 @@
    "reason": "line 720 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "4fb1fc1750",
+   "op": "CON",
+   "line": 723,
+   "before": "f4_WS_MESSAGE = Cobol.fit(f214_CCDA_MSG_INVALID_KEY, 80);",
+   "after": "f4_WS_MESSAGE = Cobol.fit(f214_CCDA_MSG_INVALID_KEY, 81);",
+   "verdict": "equivalent",
+   "reason": "f4_WS_MESSAGE is read only through MOVEs into items of at most 80 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {

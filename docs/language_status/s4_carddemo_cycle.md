@@ -44,7 +44,28 @@ All four legs prove: POSTTRAN (RC 4 / 4, ACCTFILE 50, TCATBALF 100, TRANFILE 264
 (2 scenarios, COBOL and Java facade, 3/3 events each), COBIL00C (2 scenarios, 3/3 and 4/4 events, facade too), INTCALC
 (RC 0 / 0, ACCTFILE 50, TRANSACT 50 records, SYSOUT 302 lines equal).
 
-## First break at each hand-off
+## Slice 2: the cycle as a job case
+
+A job case can now hold a CICS task (`cics` on a step: one scenario, and the files it hands in and out), so the wiring
+is `tests/equivalence/jobs/carddemo-job-s4-billpay.json`, not the script's. COBIL00C's TRANSACT write is carried
+through TRANBKP, COMBTRAN and TRANIDX. Each step is judged on both sides on what the step before left on the COBOL side.
+Run: `python tests/tools/equivalence.py run carddemo-job-s4-billpay --keep <fresh scratch dir>` (equivalence
+environment as above; it exits 1, see the last row).
+
+| Step | Result (2026-12-21) |
+|---|---|
+| POSTTRAN | equal: ACCTFILE 50, TCATBALF 100, TRANFILE 264, DALYREJS 41 records |
+| COBIL00C task (CICS) | equal: 4/4 events (facade too), ACCTDATA 50, TRANSACT 265 records; 14/16 paragraphs, 16/48 branches |
+| INTCALC | equal: ACCTFILE 50, TRANSACT (SYSTRAN) 50 records |
+| TRANBKP | equal: FILEOUT 265 records, the payment's record among them |
+| COMBTRAN SORT | equal: 315 records (265 + 50) |
+| COMBTRAN STEP10 | equal |
+| TRANIDX | equal on an ASSUMED outcome (IDC1646I, #10496), as in the nightly |
+
+Job: 45/49 paragraphs, 103/182 branches. It reads **NOT proven over 7 of 7 steps**, only because of TRANIDX's assumed
+outcome. The payment's record reaches the rebuilt TRANSACT KSDS and its alternate-index path.
+
+## First break at each hand-off (slice 1)
 
 | Hand-off | First break, by name |
 |---|---|
@@ -53,11 +74,11 @@ All four legs prove: POSTTRAN (RC 4 / 4, ACCTFILE 50, TCATBALF 100, TRANFILE 264
 | Online -> online (a sequence of screens) | Not run: each scenario starts from the case's seed, so a second task does not see the first task's writes (COBIL00C's "show-balance" then "pay" are two seeds). The pseudo-conversational sequence across tasks is not carried by the harness. |
 | Both sides, one hand-over | The Java side is given the COBOL side's bytes (the same claim as the job harness's feeds). No break. |
 
-Not yet in the cycle: online TRANSACT writes (COBIL00C's new record) reaching TRANBKP / COMBTRAN / CREASTMT, and
-COTRN02C / COACTUPC as writers.
+Not yet in the cycle: CREASTMT (IBM ends it with ICE043A, as in the nightly), and COTRN02C / COACTUPC as writers.
 
 ## Next slices
 
-- A job-case step kind for a CICS case (one task per step, datasets fed in and left out), so the wiring leaves the script.
-- Carry the TRANSACT COBIL00C wrote through TRANBKP, COMBTRAN and TRANIDX.
-- Wire from the JCL (S3, #8886) rather than from the script.
+- A second CICS step: COTRN01C reads the posted record in the same job case (and online -> online, one task's files fed to the next).
+- Wire from the JCL (S3, #8886): the job case states the order; when the task runs between jobs is not read from a schedule.
+- CREASTMT over the combined TRANSACT, once its stop is settled.
+- Feed the Java side what the Java step before wrote, instead of the COBOL bytes.

@@ -2241,10 +2241,10 @@
         "AIXAFSQ"
       ],
       "issue": 11410,
-      "fixed_by": null,
+      "fixed_by": "#11702",
       "refused_by_name": true,
       "new_class": false,
-      "summary": "estate-crucible AIXAFSQ's ORDSEQ KSDS is bound by no JCL and no IDCAMS DEFINE in the estate, so the generated project has no repository for it and the det port leaves every statement on the file a hole (`OPEN SEQ-FILE: no repository for this file in the generated project`, 10 holes). The program stays L0 and has no equivalence case."
+      "summary": "estate-crucible AIXAFSQ's ORDSEQ KSDS is bound by no JCL and no IDCAMS DEFINE in the estate, so the generated project has no repository for it and the det port leaves every statement on the file a hole (`OPEN SEQ-FILE: no repository for this file in the generated project`, 10 holes). Fixed: such a KSDS gets its entity and repository from the SELECT and FD (#11410); AIXAFSQ then has an equivalence case (`est-aixa-aixafsq`)."
     },
     {
       "id": "P149",

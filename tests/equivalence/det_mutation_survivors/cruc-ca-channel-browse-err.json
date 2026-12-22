@@ -684,6 +684,18 @@
    ]
   },
   {
+   "id": "9c6c417cb4",
+   "op": "ROR",
+   "line": 282,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "63f1a3ee1f",
    "op": "DEL",
    "line": 290,

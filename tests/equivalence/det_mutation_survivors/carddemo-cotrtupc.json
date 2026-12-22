@@ -72,6 +72,18 @@
    ]
   },
   {
+   "id": "8dd23d4a2c",
+   "op": "ROR",
+   "line": 1215,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 63 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "0b1e58d787",
    "op": "DEL",
    "line": 1220,

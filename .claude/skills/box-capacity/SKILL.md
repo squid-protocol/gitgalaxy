@@ -78,7 +78,8 @@ Put the wrapping in every worker brief (the `gitgalaxy-pr-worker` agent already 
 **Parallel tools size themselves from the slot.** `heavy-run.sh` exports `GG_JOB_CORES` = nproc / the heavy slots held
 when the job starts (alone: every core; two jobs: half each). `pr_gates`' unicode gauntlet uses it for `--jobs`; before
 #4882 it took every core in every slot, so two gates at once ran load 52-86 on 12 cores. A new parallel step (an `-n`
-pytest, a `--jobs` sweep) reads `GG_JOB_CORES` the same way, never `os.cpu_count()` alone.
+pytest, a `--jobs` sweep) reads `GG_JOB_CORES` the same way, never `os.cpu_count()` alone: use `tests/tools/job_cores.py`
+(`type=job_cores.jobs, default=job_cores.default_jobs(8)`), which also lowers an explicit `--jobs` to the share.
 
 ## 4. Overload response
 

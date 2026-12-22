@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `10ae809d5` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `46b43f356` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -86,15 +86,15 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 57.2% (7871 of 13770) | 19.2% (14245 of 74183) | 5147 | 551 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 57.2% (7871 of 13770) | 19.2% (14245 of 74183) | 5152 | 551 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 6 | 0 | 69.9% (3302 of 4723) | 100.0% (4605 of 4605) | 1187 | 69 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 7 | 0 | 42.5% (3351 of 7882) | 17.5% (8081 of 46118) | 3279 | 814 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 28.0% (2641 of 9419) | 100.0% (9365 of 9365) | 2030 | 1 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 0 | 0 | 52.6% (1167 of 2217) | 100.0% (2252 of 2252) | 880 | 323 |
-| **Total** | 158 | 92 | 34 | 0 | 48.3% (18639 of 38577) | 28.5% (39122 of 137097) | 12535 | 1758 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 12 | 0 | 36.4% (6438 of 17691) | 57.7% (17828 of 30878) | 8699 | 367 |
+| **Total** | 158 | 92 | 34 | 0 | 48.3% (18639 of 38577) | 28.5% (39122 of 137097) | 12540 | 1758 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 12 | 0 | 36.4% (6438 of 17691) | 57.7% (17828 of 30878) | 8807 | 367 |
 
 ## Capability ledger
 
@@ -170,11 +170,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T12:01:15Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T12:41:09Z.
 
-- `scope:core`: 21 open, 296 closed.
+- `scope:core`: 20 open, 297 closed.
 - Milestone 28: 5 open, 51 closed.
-- Last 7 days: 24 opened, 15 closed, net -9 closed.
+- Last 7 days: 24 opened, 16 closed, net -8 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas

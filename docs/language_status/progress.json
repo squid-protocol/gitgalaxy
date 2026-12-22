@@ -1,5 +1,5 @@
 {
- "commit": "10ae809d5",
+ "commit": "46b43f356",
  "components": {
   "capabilities": {
    "groups": [
@@ -821,7 +821,7 @@
      "closed": 21,
      "closed_caught": 4338,
      "closed_survived": 2888,
-     "equivalent": 5147,
+     "equivalent": 5152,
      "l5": 21,
      "measured": 42,
      "mutants": 74183,
@@ -942,7 +942,7 @@
      "closed": 12,
      "closed_caught": 1239,
      "closed_survived": 1326,
-     "equivalent": 8699,
+     "equivalent": 8807,
      "l5": 12,
      "measured": 69,
      "mutants": 30878,
@@ -960,7 +960,7 @@
     "closed": 34,
     "closed_caught": 5821,
     "closed_survived": 4458,
-    "equivalent": 12535,
+    "equivalent": 12540,
     "l5": 34,
     "measured": 92,
     "mutants": 137097,
@@ -1286,15 +1286,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-22T12:01:15Z",
+  "as_of": "2026-12-22T12:41:09Z",
   "core": {
-   "closed": 296,
-   "open": 21,
+   "closed": 297,
+   "open": 20,
    "total": 317
   },
   "core_last_window": {
-   "closed": 15,
-   "net_closed": -9,
+   "closed": 16,
+   "net_closed": -8,
    "opened": 24
   },
   "core_milestone": {
@@ -1534,9 +1534,9 @@
     "total": 21
    },
    {
-    "closed": 11,
+    "closed": 12,
     "number": 33,
-    "open": 7,
+    "open": 6,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
     "total": 18
    },

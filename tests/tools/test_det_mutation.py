@@ -388,7 +388,7 @@ def refresh_env(monkeypatch, tmp_path, ported, fresh, verdicts):
     monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: [claim(S1), claim(S2)]})
     monkeypatch.setattr(dm, "fingerprints", lambda case: {k: {"sha256": v} for k, v in fresh.items()})
     monkeypatch.setattr(dm, "translate", lambda cases, work: tmp_path / "det")
-    monkeypatch.setattr(dm, "scope_filter", lambda kind, p: lambda ms: ms)
+    monkeypatch.setattr(dm, "scope_filter", lambda kind, p, case=None: lambda ms: ms)
     monkeypatch.setattr(dm, "write", lambda case, ent, path=None: written.update({case: ent}))
     monkeypatch.setattr(evidence, "harness_commit", lambda: "abc")
 

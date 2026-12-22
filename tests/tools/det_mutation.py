@@ -373,9 +373,76 @@ def callee_invoked_entry_points(texts: dict[str, str]) -> dict[str, set[str]]:
     return invoked
 
 
-def scope_filter(kind: str, port: Path) -> Callable[[list[Any]], list[Any]]:
+_DYNAMIC_LINK = re.compile(r'\btask\.link\(\s*(?!["\s])')
+_DYNAMIC_XCTL = re.compile(r'\btask\.xctl\(\s*(?!["\s])')
+
+
+def dispatched(texts: dict[str, str], root: str, services: dict[str, str], children: set[str]) -> set[str] | None:
+    """The programs a CICS case can run, from its port's text (#11612), or None when that cannot be told. The harness
+    runs `root` (runTask, so its XCTL is only recorded); it runs another program only through Programs.run, which a
+    LINK (and the XCTLs inside it) and a RUN TRANSID child reach, or through a direct call of its service. `services`:
+    {PROGRAM: service class name}; `texts`: {service class name: source}. Any mention of a program that is not an XCTL
+    from a program nothing LINKed to keeps it."""
+    seen: dict[str, bool] = {}  # program -> runs under a LINK, where its XCTL is followed
+    queue = [(root, False)] + [(p, True) for p in children]
+    while queue:
+        program, linked = queue.pop()
+        if program in seen and (seen[program] or not linked):
+            continue
+        seen[program] = linked
+        text = texts.get(services.get(program, ""))
+        if text is None or _DYNAMIC_LINK.search(text) or (linked and _DYNAMIC_XCTL.search(text)):
+            return None
+        if not linked:
+            text = re.sub(r'\btask\.xctl\(\s*"[^"]*"', "task.xctl(", text)
+        for other, cls in services.items():
+            if other != program and (re.search(rf'"{re.escape(other)}\s*"|\b{cls}\b', text)):
+                queue.append((other, True))
+    return set(seen)
+
+
+def never_dispatched(case: str, port: Path) -> dict[str, str]:
+    """{port file: the case that judges it} for the case's other programs it can never dispatch (#11612): each is the
+    own program of another case with a mutation ledger, which is where its code is judged."""
+    import equivalence_cics as cics
+    import equivalence_java as ej
+
+    path = CASES / case / "case.json"
+    spec = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    others = [str(x["program"]).upper() for x in spec.get("programs", [])]
+    if spec.get("kind") != "cics" or not others:
+        return {}
+    root = str(spec["program"]).upper()
+    services = {p: ej._service_class(p) for p in [root, *others]}
+    files = {f.stem: f for f in port.glob(FILES)}
+    texts = {name: f.read_text(encoding="utf-8") for name, f in files.items()}
+    runs = dispatched(texts, root, services, set(cics.case_child_programs(spec).values()))
+    if runs is None:
+        return {}
+    judged: dict[str, str] = {}
+    for name in sorted(committed()):
+        f = CASES / name / "case.json"
+        other = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+        if other.get("kind") == "cics" and other.get("corpus") == spec.get("corpus"):
+            judged.setdefault(str(other.get("program", "")).upper(), name)
+    return {
+        files[services[p]].relative_to(port).as_posix(): judged[p]
+        for p in others
+        if p not in runs and p in judged and services[p] in files
+    }
+
+
+def method_spans(text: str, cls: str) -> list[tuple[int, int]]:
+    """Every method's lines, the constructor apart: it and the field initializers run when the service is built."""
+    import survivor_attack as sa
+
+    return [span for name, spans in sa.methods(text).items() if name != cls for span in spans]
+
+
+def scope_filter(kind: str, port: Path, case: str | None = None) -> Callable[[list[Any]], list[Any]]:
     """mutation.run's `select`: drops the mutants inside the entry points `kind` never calls, and (#11610) inside a
-    called subprogram's entry points no other port file ever invokes."""
+    called subprogram's entry points no other port file ever invokes, and (#11612) inside every method of a program
+    `case` never dispatches."""
     texts = {f.relative_to(port).as_posix(): f.read_text(encoding="utf-8") for f in port.glob(FILES)}
     names = SCOPE.get(kind, ())
     spans = {rel: member_spans(text, names) for rel, text in texts.items()}
@@ -386,6 +453,8 @@ def scope_filter(kind: str, port: Path) -> Callable[[list[Any]], list[Any]]:
         if used:  # a callee this port calls through only some of its entry points: the rest are dead for this case
             unused = tuple(n for n in CALLEE_ENTRY_POINTS if n not in used)
             spans[rel] = spans[rel] + member_spans(text, unused)
+    for rel in never_dispatched(case, port) if case else ():
+        spans[rel] = spans[rel] + method_spans(texts[rel], Path(rel).stem)
 
     def select(mutants: list[Any]) -> list[Any]:
         return [m for m in mutants if not any(a <= m.line <= b for a, b in spans.get(m.file, []))]
@@ -748,7 +817,7 @@ def record(case: str, run_dir: Path, port: Path) -> int:
         print(f"{case}: not recorded: {why}")
         return 1
     every = mu.all_mutants(port, set(mu.OPERATORS), FILES)
-    in_scope = scope_filter(case_kind(case), port)(every)
+    in_scope = scope_filter(case_kind(case), port, case)(every)
     entry = {
         **entry_from_run(case, run, port, len(every) - len(in_scope)),
         "every": " ".join(sorted(m.id for m in in_scope)),
@@ -783,7 +852,7 @@ def run(cases: list[str], work: Path, sample: int | None, seed: int, jobs: int, 
             return 1
         try:
             mu.run(case, work / case, jobs, sample, seed, set(mu.OPERATORS), None, False, full, port=port,
-                   files=FILES, select=scope_filter(case_kind(case), port), one_jvm=not full)  # fmt: skip
+                   files=FILES, select=scope_filter(case_kind(case), port, case), one_jvm=not full)  # fmt: skip
         except SystemExit as e:  # the det port is not proven: nothing to measure; the batch goes on
             print(f"{case}: {e}")
             return 1
@@ -939,7 +1008,7 @@ def mutant_ids(case: str, port: Path) -> set[str]:
     """The ids of the case's mutants in scope in `port`."""
     import mutation as mu
 
-    return {m.id for m in scope_filter(case_kind(case), port)(mu.all_mutants(port, set(mu.OPERATORS), FILES))}
+    return {m.id for m in scope_filter(case_kind(case), port, case)(mu.all_mutants(port, set(mu.OPERATORS), FILES))}
 
 
 FRESH_FLOOR, FRESH_SHARE = 40, 0.25  # more new mutants than this, and more than this share of them: a full `run`
@@ -1091,7 +1160,7 @@ def rejudge(cases: list[str], match: str, work: Path, jobs: int | None = None, d
         try:
             res = mu.run(case, work / case / "rerun", n_jobs, None, entry["seed"], set(mu.OPERATORS), None, False,
                          entry.get("mode") == "full", only=only, port=port, files=FILES,
-                         select=scope_filter(case_kind(case), port), one_jvm=entry.get("mode") != "full")  # fmt: skip
+                         select=scope_filter(case_kind(case), port, case), one_jvm=entry.get("mode") != "full")  # fmt: skip
         except SystemExit as e:  # the det port is not proven now: nothing to carry
             print(f"{case}: {e}")
             rc = 1
@@ -1240,7 +1309,7 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
             try:
                 res = mu.run(case, work / case / "rerun", n_jobs, None, entry["seed"], set(mu.OPERATORS), None, False,
                              entry.get("mode") == "full", only=only, port=port, files=FILES,
-                             select=scope_filter(case_kind(case), port),
+                             select=scope_filter(case_kind(case), port, case),
                              one_jvm=entry.get("mode") != "full")  # fmt: skip
             except SystemExit as e:  # the det port is not proven now: nothing to carry
                 print(f"{case}: {e}")
@@ -1673,6 +1742,64 @@ def survivors_table(cases: list[str] | None = None) -> str:
     return "\n".join(rows)
 
 
+def rescope_entry(entry: dict[str, Any], mutants: list[Any], in_scope: set[str]) -> dict[str, Any] | str:
+    """`entry` without the mutants no longer in scope, no run needed; a string says why not. `mutants`: every mutant of
+    today's port (one the port no longer has stays: nothing says where it was). A kill of the case's
+    own (not a sibling's) on a mutant leaving scope proves its code ran: refused."""
+    ids = {m.id for m in mutants}
+    every = set((entry.get("every") or "").split())
+    if not every:
+        return "the entry has no `every`: run the case"
+    gone = every & ids - in_scope
+    sibling = {i for s in (entry.get("siblings") or {}).values() for i in s["killed"]}
+    if ran := sorted(gone & set(entry.get("killed", [])) - sibling):
+        return f"its own run killed {', '.join(ran[:5])}, so that code runs: the scope is wrong"
+    out = json.loads(json.dumps(entry))  # (a copy)
+    out["survived"] = [s for s in entry.get("survived", []) if s["id"] not in gone]
+    lost = {"survived": len(entry.get("survived", [])) - len(out["survived"])}
+    for key in ("killed", "stillborn"):
+        out[key] = [i for i in entry.get(key, []) if i not in gone]
+        lost[key] = len(entry.get(key, [])) - len(out[key])
+    for key, n in lost.items():
+        out["counts"][key] -= n
+    for s in (out.get("siblings") or {}).values():
+        s["killed"] = [i for i in s["killed"] if i not in gone]
+    out["every"] = " ".join(sorted(every - gone))
+    out["mutants"] -= len(gone)
+    out["chosen"] -= sum(lost.values())
+    out["out_of_scope"] += len(gone)
+    return out
+
+
+def rescope(cases: list[str], work: Path, jobs: int) -> int:
+    """#11612: apply a scope that shrank to the committed ledgers: translate, drop the mutants and their verdicts."""
+    import mutation as mu
+
+    rc = 0
+    translated = _run_translate(cases, work, jobs)
+    for case in cases:
+        port = translated / case / "port"
+        mutants = mu.all_mutants(port, set(mu.OPERATORS), FILES)
+        entry = load()[case]
+        out = rescope_entry(entry, mutants, {m.id for m in scope_filter(case_kind(case), port, case)(mutants)})
+        if isinstance(out, str):
+            print(f"{case}: not rescoped: {out}")
+            rc = 1
+            continue
+        gone = out["out_of_scope"] - entry["out_of_scope"]
+        if not gone:
+            print(f"{case}: scope unchanged")
+            continue
+        left = set(entry["every"].split()) - set(out["every"].split())
+        write(case, out)
+        write_survivors(case, [e for e in load_survivors().get(case, []) if e["id"] not in left])
+        out["inputs"]["survivors"] = survivors_sha(case)
+        write(case, out)
+        print(f"{case}: {gone} mutants out of scope, {len(entry['survived']) - len(out['survived'])} of them survivors")
+        print(_row(summary(case, out)))
+    return rc
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1715,6 +1842,10 @@ def main(argv: list[str] | None = None) -> int:
     sb.add_argument("sibling")
     sb.add_argument("--work", type=Path, required=True)
     sb.add_argument("--jobs", type=int, default=_default_jobs())
+    rs = sub.add_parser("rescope")
+    rs.add_argument("cases", nargs="+")
+    rs.add_argument("--work", type=Path, required=True)
+    rs.add_argument("--jobs", type=int, default=_default_jobs())
     sub.add_parser("check")
     sc = sub.add_parser("stale-check")
     sc.add_argument("--vs", metavar="REF", help="only the cases this branch changes against REF (merge base)")
@@ -1741,6 +1872,8 @@ def main(argv: list[str] | None = None) -> int:
         return merge_receipts(args.files)
     if args.cmd == "sibling":
         return sibling(args.case, args.sibling, args.work, args.jobs)
+    if args.cmd == "rescope":
+        return rescope(args.cases, args.work, args.jobs)
     if args.cmd == "stale-check":
         return stale_check(args.vs)
     if args.cmd == "table":

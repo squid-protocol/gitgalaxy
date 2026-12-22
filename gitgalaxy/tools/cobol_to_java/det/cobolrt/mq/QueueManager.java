@@ -28,10 +28,13 @@ public final class QueueManager {
     }
 
     static final int MDLEN = 324;  // MQMD_LENGTH_1
+    private static final int MQMF_SEGMENTATION_ALLOWED = 1;
     private static final int MQMF_SEGMENT = 2;
     private static final int MQMF_LAST_SEGMENT = 4;
     private static final int MQMF_MSG_IN_GROUP = 8;
     private static final int MQMF_LAST_MSG_IN_GROUP = 16;
+    private static final int MQMF_GROUP_BITS = MQMF_MSG_IN_GROUP | MQMF_LAST_MSG_IN_GROUP;
+    private static final int MQMF_SEGMENT_BITS = MQMF_SEGMENT | MQMF_LAST_SEGMENT;
     private static final int AVAIL = 0;
     private static final int PUT_PENDING = 1;
     private static final int GET_PENDING = 2;
@@ -73,8 +76,9 @@ public final class QueueManager {
     private static final int PMO_NEW_MSG_ID = 64;
     private static final int PMO_NEW_CORREL_ID = 128;
     private static final int PMO_NOCONTEXT = 16384;
+    private static final int PMO_LOGICAL_ORDER = 32768;
     private static final int PMO_MODELLED = PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | PMO_NEW_MSG_ID | PMO_NEW_CORREL_ID
-            | 8192 | PMO_NOCONTEXT;
+            | 8192 | PMO_NOCONTEXT | PMO_LOGICAL_ORDER;
     private static final HexFormat HEX = HexFormat.of().withUpperCase();
 
     private static final class Msg {
@@ -95,7 +99,20 @@ public final class QueueManager {
         Arrays.fill(NO_EXT, 36, 40, (byte) 0xFF);
     }
 
-    private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock) {
+    /** MQPMO_LOGICAL_ORDER (W16): what a handle's puts have left unterminated (open: 0 none, 1 a group, 2 a segmented
+     *  logical message), and what the next member or segment continues from; `plain`: it put flags without the option. */
+    private static final class Order {
+        boolean used;
+        boolean plain;
+        boolean sync;
+        int open;
+        int seq;
+        int off;
+        int per;
+        final byte[] gid = new byte[24];
+    }
+
+    private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock, Order order) {
     }
 
     private final List<String> qnames = new ArrayList<>();
@@ -505,7 +522,7 @@ public final class QueueManager {
                 throw refused("MQOPEN", "more than 64 object handles in a task");
             }
             handles.add(new Handle(q, o, new boolean[] {true}, new int[] {-1},
-                    new int[] {-1}));  // lock: the locked message or -1 (W14)
+                    new int[] {-1}, new Order()));  // lock: the locked message or -1 (W14)
             put32(hobj, 0, handles.size());  // W4: handles are 1, 2, 3 ... in the order opened
         }
         done(cc, rc, r);
@@ -529,6 +546,10 @@ public final class QueueManager {
         int q = h >= 0 ? handles.get(h).q() : -1;
         int r = h < 0 ? 2019 : 0;  // MQRC_HOBJ_ERROR
         if (h >= 0) {
+            int open = handles.get(h).order().open;
+            if (open != 0) {
+                r = open == 1 ? 2241 : 2242;  // IBM: MQCC_WARNING, the handle closes (W16)
+            }
             handles.get(h).open()[0] = false;
             // IBM MQGMO marks (W15): a handle's marks end when it is closed, the cooperating set's with its last handle
             boolean member = handles.stream().anyMatch(x -> x.open()[0] && x.q() == q && (x.opts() & OO_CO_OP) != 0);
@@ -545,8 +566,9 @@ public final class QueueManager {
     }
 
     /** Check MQMD version 1 or 2 (W12): with no MsgFlags the version-2 fields are at their defaults; with flags (W16)
-     *  only the MsgSeqNumber of a group member and the Offset of a segment are read. */
-    private static int checkMd(String call, Ref md) {
+     *  only the MsgSeqNumber of a group member and the Offset of a segment are read. `managed` (MQPMO_LOGICAL_ORDER): the
+     *  queue manager sets GroupId, MsgSeqNumber and Offset, so what the MQMD holds in them is not read. */
+    private static int checkMd(String call, Ref md, boolean managed) {
         if (!bytesAre(md, 0, "MD  ")) {
             throw refused(call, "an MQMD whose StrucId is not 'MD  ' (MQRC_MD_ERROR)");
         }
@@ -558,6 +580,9 @@ public final class QueueManager {
             int flags = be32(md, 356);
             if ((flags & ~31) != 0) {
                 throw refused(call, "an MQMD MsgFlags bit outside the segmentation and group flags");
+            }
+            if (managed) {
+                return v;
             }
             if (flags == 0 && (!zero(md, 324, 24) || be32(md, 348) != 1 || be32(md, 352) != 0)) {
                 throw refused(call, "MQMD version-2 grouping or segmentation with no MsgFlags");
@@ -585,7 +610,7 @@ public final class QueueManager {
         }
         // IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14)
         boolean unlock = bytesAre(gmo, 0, "GMO ") && (be32(gmo, 8) & GMO_UNLOCK) != 0;
-        int mdv = unlock ? 0 : checkMd("MQGET", md);
+        int mdv = unlock ? 0 : checkMd("MQGET", md, false);
         if (!bytesAre(gmo, 0, "GMO ")) {
             throw refused("MQGET", "an MQGMO whose StrucId is not 'GMO ' (MQRC_GMO_ERROR)");
         }
@@ -765,8 +790,52 @@ public final class QueueManager {
     }
 
     /** the put both MQPUT and MQPUT1 make: the reason code, the message stored */
-    private int put(String call, int q, Ref md, Ref pmo, Ref buflen, Ref buffer) {
-        int mdv = checkMd(call, md);
+    /** MQPMO_LOGICAL_ORDER (W16): refuse what is not modelled; the reason an out-of-order put fails with, or 0.
+     *  `ord` is the handle's, null for MQPUT1. The twin of ggmq.c's order_check(). */
+    private static int orderCheck(String call, Order ord, boolean managed, int mdv, int flags, int per, boolean sync) {
+        if (!managed) {
+            if (ord != null && ord.used && (flags != 0 || ord.open != 0)) {
+                throw refused(call, "a grouped, segmented or interrupting put without MQPMO_LOGICAL_ORDER on a handle "
+                        + "that used it");
+            }
+            return 0;
+        }
+        if (ord == null) {
+            throw refused(call, "MQPMO_LOGICAL_ORDER, which is not valid on MQPUT1");
+        }
+        if (mdv != 2) {
+            throw refused(call, "MQPMO_LOGICAL_ORDER with a version-1 MQMD (MQRC_WRONG_MD_VERSION)");
+        }
+        if (ord.plain) {
+            throw refused(call, "MQPMO_LOGICAL_ORDER on a handle that put flagged messages without it");
+        }
+        if ((flags & MQMF_SEGMENTATION_ALLOWED) != 0) {
+            throw refused(call, "MQMF_SEGMENTATION_ALLOWED under MQPMO_LOGICAL_ORDER");
+        }
+        if ((flags & MQMF_GROUP_BITS) != 0 && (flags & MQMF_SEGMENT_BITS) != 0) {
+            throw refused(call, "a segmented message inside a group under MQPMO_LOGICAL_ORDER");
+        }
+        if (ord.open == 0) {
+            return 0;
+        }
+        if (flags == 0) {
+            return ord.open == 1 ? 2241 : 2242;  // MQRC_INCOMPLETE_GROUP, MQRC_INCOMPLETE_MSG
+        }
+        if (((flags & MQMF_GROUP_BITS) != 0 ? 1 : 2) != ord.open) {
+            throw refused(call, "a change between group members and segments before the last one");
+        }
+        if (per != ord.per) {
+            throw refused(call, "a change of Persistence inside a group or segmented message");
+        }
+        if (sync != ord.sync) {
+            throw refused(call, "a change of syncpoint option inside a group or segmented message");
+        }
+        return 0;
+    }
+
+    private int put(String call, int q, Ref md, Ref pmo, Ref buflen, Ref buffer, Order ord) {
+        boolean managed = bytesAre(pmo, 0, "PMO ") && (be32(pmo, 8) & PMO_LOGICAL_ORDER) != 0;
+        int mdv = checkMd(call, md, managed);
         if (!bytesAre(pmo, 0, "PMO ")) {
             throw refused(call, "an MQPMO whose StrucId is not 'PMO ' (MQRC_PMO_ERROR)");
         }
@@ -781,7 +850,7 @@ public final class QueueManager {
         int bl = be32(buflen, 0);
         if ((o & ~PMO_MODELLED) != 0) {
             throw refused(call, "an option other than SYNCPOINT, NO-SYNCPOINT, DEFAULT-CONTEXT, NEW-MSG-ID, "
-                    + "NEW-CORREL-ID, NO-CONTEXT, FAIL-IF-QUIESCING");
+                    + "NEW-CORREL-ID, NO-CONTEXT, FAIL-IF-QUIESCING, LOGICAL-ORDER");
         }
         if ((o & PMO_SYNC) != 0 && (o & PMO_NOSYNC) != 0) {
             return 2046;
@@ -802,6 +871,13 @@ public final class QueueManager {
         }
         if (per < 0 || per > 2) {
             throw refused(call, "a Persistence other than 0, 1, 2 (MQRC_PERSISTENCE_ERROR)");
+        }
+        int flags = mdv == 2 ? be32(md, 356) : 0;  // a version-1 MQMD: the fields are ignored (IBM)
+        int eff = per == 2 ? qdefaults.get(q)[1] : per;
+        boolean sync = (o & PMO_NOSYNC) == 0;
+        int out = orderCheck(call, ord, managed, mdv, flags, eff, sync);
+        if (out != 0) {
+            return out;  // nothing put, the MQMD and the handle's group or message as they were (IBM)
         }
         if ((o & PMO_NEW_MSG_ID) != 0 || zero(md, 48, 24)) {  // MQMI_NONE / NEW_MSG_ID: unique MsgId (W4, W13)
             byte[] id = String.format("GGMQ%020d", ++msgidc).getBytes(StandardCharsets.US_ASCII);
@@ -827,9 +903,17 @@ public final class QueueManager {
             pad(md, 312, putTime, 8);
             fill(md, 320, 4, ' ');  // ApplOriginData: blank
         }
-        int flags = mdv == 2 ? be32(md, 356) : 0;  // a version-1 MQMD: the fields are ignored (IBM)
         if (bl == 0 && (flags & MQMF_SEGMENT) != 0 && (flags & MQMF_LAST_SEGMENT) == 0) {
             throw refused(call, "a zero-length segment that is not the last (MQRC_SEGMENT_LENGTH_ZERO)");
+        }
+        if (managed) {  // the queue manager's GroupId, MsgSeqNumber and Offset, returned in the MQMD (W16)
+            if (ord.open != 0) {
+                System.arraycopy(ord.gid, 0, md.b(), md.at() + 324, 24);
+            } else {
+                fill(md, 324, 24, 0);
+            }
+            put32(md, 348, ord.open == 1 ? ord.seq + 1 : 1);
+            put32(md, 352, ord.open == 2 ? ord.off : 0);
         }
         if (flags != 0 && zero(md, 324, 24)) {  // MQGI_NONE: a new GroupId, returned to the program
             byte[] id = String.format("GGGR%020d", ++msgidc).getBytes(StandardCharsets.US_ASCII);
@@ -867,15 +951,30 @@ public final class QueueManager {
             }
             put32(e, 32, flags);
         }
+        if (managed) {
+            ord.used = true;
+            if ((flags & MQMF_GROUP_BITS) != 0) {
+                ord.open = (flags & MQMF_LAST_MSG_IN_GROUP) != 0 ? 0 : 1;
+            } else {
+                ord.open = (flags & MQMF_SEGMENT_BITS) != 0 && (flags & MQMF_LAST_SEGMENT) == 0 ? 2 : 0;
+            }
+            System.arraycopy(md.b(), md.at() + 324, ord.gid, 0, 24);
+            ord.seq = be32(md, 348);
+            ord.off = be32(md, 352) + bl;
+            ord.per = eff;
+            ord.sync = sync;
+        } else if (ord != null && flags != 0) {
+            ord.plain = true;
+        }
         pad(pmo, 32, qnames.get(q), 48);  // ResolvedQName, ResolvedQMgrName
         pad(pmo, 80, qmgr, 48);
         return 0;
     }
 
-    private void putEvent(String call, String queue, int r, Ref md, Ref buffer, int bl) {
-        sink.event(call, "queue", queue, "cc", comp(r), "rc", r,
-                "msgid", comp(r) == 2 ? "-" : HEX.formatHex(md.b(), md.at() + 48, md.at() + 72),
-                "data", comp(r) == 2 ? "" : HEX.formatHex(bytesAt(buffer, Math.max(bl, 0))));
+    private void putEvent(String call, String queue, int c, int r, Ref md, Ref buffer, int bl) {
+        sink.event(call, "queue", queue, "cc", c, "rc", r,
+                "msgid", c == 2 ? "-" : HEX.formatHex(md.b(), md.at() + 48, md.at() + 72),
+                "data", c == 2 ? "" : HEX.formatHex(bytesAt(buffer, Math.max(bl, 0))));
     }
 
     /** MQPUT (Hconn, Hobj, MsgDesc, PutMsgOpts, BufferLength, Buffer, CompCode, Reason) */
@@ -885,7 +984,7 @@ public final class QueueManager {
         if (fr != 0) {
             int fh = handle(hobj);
             done(cc, rc, fr);
-            putEvent("MQPUT", qname(fh >= 0 ? handles.get(fh).q() : -1), fr, md, buffer, be32(buflen, 0));
+            putEvent("MQPUT", qname(fh >= 0 ? handles.get(fh).q() : -1), comp(fr), fr, md, buffer, be32(buflen, 0));
             return;
         }
         int h = handle(hobj);
@@ -896,10 +995,12 @@ public final class QueueManager {
         } else if ((handles.get(h).opts() & OO_OUTPUT) == 0) {
             r = 2039;  // MQRC_NOT_OPEN_FOR_OUTPUT
         } else {
-            r = put("MQPUT", q, md, pmo, buflen, buffer);
+            r = put("MQPUT", q, md, pmo, buflen, buffer, handles.get(h).order());
         }
-        done(cc, rc, r);
-        putEvent("MQPUT", qname(q), r, md, buffer, be32(buflen, 0));
+        int c = r == 2241 || r == 2242 ? 2 : comp(r);  // out of logical order: the put failed (W16)
+        put32(cc, 0, c);
+        put32(rc, 0, r);
+        putEvent("MQPUT", qname(q), c, r, md, buffer, be32(buflen, 0));
     }
 
     /** MQPUT1 (Hconn, ObjDesc, MsgDesc, PutMsgOpts, BufferLength, Buffer, CompCode, Reason): open, put, close */
@@ -907,17 +1008,17 @@ public final class QueueManager {
         int fr = hconnReason(hconn, planned("MQPUT1"));
         if (fr != 0 && !PUT1_WARNINGS.contains(fr)) {
             done(cc, rc, fr);
-            putEvent("MQPUT1", name48(od, 12), fr, md, buffer, be32(buflen, 0));
+            putEvent("MQPUT1", name48(od, 12), comp(fr), fr, md, buffer, be32(buflen, 0));
             return;
         }
         String[] name = new String[1];
         int q = resolveOd("MQPUT1", od, name);
-        int r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer);
+        int r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer, null);
         if (r == 0) {
             r = fr;  // a planned warning: the put was made
         }
         done(cc, rc, r);
-        putEvent("MQPUT1", name[0], r, md, buffer, be32(buflen, 0));
+        putEvent("MQPUT1", name[0], comp(r), r, md, buffer, be32(buflen, 0));
     }
 
     /** MQINQ (Hconn, Hobj, SelectorCount, Selectors, IntAttrCount, IntAttrs, CharAttrLength, CharAttrs, CompCode,

@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 165, "types_public": 128, "members": 1517, "members_public": 976, "members_internal": 541},
+  "summary": {"types": 165, "types_public": 128, "members": 1518, "members_public": 976, "members_internal": 542},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -827,7 +827,7 @@
       {"id": "cobolrt.Cobol.isAlphabeticLower(Field,Charset)", "kind": "method", "static": true, "returns": "boolean", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.isAlphabeticUpper(Field,Charset)", "kind": "method", "static": true, "returns": "boolean", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.isNan(BigDecimal)", "kind": "method", "static": true, "returns": "boolean", "visibility": "public", "evidence": ["emitter", "runtime"]},
-      {"id": "cobolrt.Cobol.isNumeric(Field,Charset)", "kind": "method", "static": true, "returns": "boolean", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness"]},
+      {"id": "cobolrt.Cobol.isNumeric(Field,Charset)", "kind": "method", "static": true, "returns": "boolean", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.move(BigDecimal,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.move(Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.move(String,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
@@ -919,7 +919,7 @@
       {"id": "cobolrt.CobolProfile.arithExtend()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.codepage()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.CobolProfile.current()", "kind": "method", "static": true, "returns": "cobolrt.CobolProfile", "visibility": "public", "evidence": ["harness", "runtime"]},
-      {"id": "cobolrt.CobolProfile.decimalComma()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["emitter-dynamic", "runtime"]},
+      {"id": "cobolrt.CobolProfile.decimalComma()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["emitter-dynamic", "harness", "runtime"]},
       {"id": "cobolrt.CobolProfile.defaults()", "kind": "method", "static": true, "returns": "cobolrt.CobolProfile", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.equals(Object)", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.CobolProfile.fingerprint()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness", "runtime"]},
@@ -1027,7 +1027,7 @@
       {"id": "cobolrt.Field.alphanumericEdited(Storage,int,int,String)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Field.at(int,int)", "kind": "method", "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Field.binary(Storage,int,int,int,boolean,boolean)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
-      {"id": "cobolrt.Field.decimalComma()", "kind": "method", "returns": "cobolrt.Field", "visibility": "public", "evidence": ["emitter-dynamic", "runtime"]},
+      {"id": "cobolrt.Field.decimalComma()", "kind": "method", "returns": "cobolrt.Field", "visibility": "public", "evidence": ["emitter-dynamic", "harness", "runtime"]},
       {"id": "cobolrt.Field.digits()", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.Field.group(Storage,int,int)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Field.hfp(Storage,int,boolean)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -1735,6 +1735,7 @@
       {"id": "cobolrt.mq.QueueManager.mqopen(Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.mqput(Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.mqput1(Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.mq.QueueManager.mqset(Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.srrback(Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.srrcmit(Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.uowEnd(boolean)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]}

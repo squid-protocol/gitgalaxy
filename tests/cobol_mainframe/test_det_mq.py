@@ -102,6 +102,7 @@ def pmo(options: int = 0, version: int = 1, recs: int = 0) -> bytes:
 # MQI constants (IBM MQ documentation, "Constants"), as CMQV.cpy declares them
 INPUT_AS_Q_DEF, INPUT_SHARED, INPUT_EXCLUSIVE, OUTPUT, SAVE_ALL, PASS_ALL, FIQ = 1, 2, 4, 16, 128, 512, 8192
 BROWSE, INQUIRE = 8, 32
+OO_SET = 64
 G_WAIT, G_SYNC, G_NOSYNC, G_TRUNC, G_CONVERT = 1, 2, 4, 64, 16384
 G_BROWSE_FIRST, G_BROWSE_NEXT, G_UNDER_CURSOR = 16, 32, 256
 G_LOCK, G_UNLOCK, G_BROWSE_CURSOR = 512, 1024, 2048
@@ -171,6 +172,10 @@ def INQ(h: int, selectors: list[int], intcount: int, charlen: int, selcount: int
     sc = len(selectors) if selcount is None else selcount
     sel_hex = b"".join(_l(s) for s in selectors).hex() or "-"
     return ("INQ", str(h), str(sc), sel_hex, str(intcount), str(charlen))
+
+
+def SET(h: int, selectors: list[int], intcount: int = 1, charlen: int = 0, selcount: int | None = None):
+    return ("SET", *INQ(h, selectors, intcount, charlen, selcount)[1:])
 
 
 SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
@@ -674,6 +679,25 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (PUT(1, "grp", P_NOSYNC, m=md2(msgflags=8)), REFUSED),
         ],
     ),
+    (
+        "set-def-priority-fails",  # W6 (#11412): MQSET on selector 6 is 2/2067 and changes nothing (inferred, ruled)
+        state(q("A", priority=4)),
+        [
+            (OPEN("A", INQUIRE), "0/0"),
+            (SET(1, [6]), "2/2040"),  # MQRC_NOT_OPEN_FOR_SET
+            (OPEN("A", OO_SET), "0/0"),  # MQOO_SET is an access option of its own
+            (INQ(1, [6], 1, 0), "0/0"),
+            (SET(2, [6]), "2/2067"),  # MQRC_SELECTOR_ERROR
+            (INQ(1, [6], 1, 0), "0/0"),  # the same priority as before
+            (SET(9, [6]), "2/2019"),  # MQRC_HOBJ_ERROR
+            (("HCONN", "7"), None),
+            (SET(2, [6]), "2/2018"),  # MQRC_HCONN_ERROR
+        ],
+    ),
+    ("set-settable-selector-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, [10]), REFUSED)]),
+    ("set-unknown-selector-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, [999]), REFUSED)]),
+    ("set-no-selector-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, []), REFUSED)]),
+    ("set-two-selectors-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, [6, 6]), REFUSED)]),
 ]
 
 C_DRIVER = r"""
@@ -694,6 +718,8 @@ int MQDISC(unsigned char*, unsigned char*, unsigned char*);
 int MQCMIT(unsigned char*, unsigned char*, unsigned char*);
 int MQBACK(unsigned char*, unsigned char*, unsigned char*);
 int MQINQ(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
+          unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQSET(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
           unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 void ggmq_uow_end(int);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
@@ -735,15 +761,15 @@ int main(void) {
         if (!strcmp(verb, "DISC")) { MQDISC(hconn, cc, rc); printf("DISC %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue; }
         if (!strcmp(verb, "CMIT")) { MQCMIT(hconn, cc, rc); printf("CMIT %d/%d\n", g(cc), g(rc)); continue; }
         if (!strcmp(verb, "BACK")) { MQBACK(hconn, cc, rc); printf("BACK %d/%d\n", g(cc), g(rc)); continue; }
-        if (!strcmp(verb, "INQ")) {
+        if (!strcmp(verb, "INQ") || !strcmp(verb, "SET")) {
             unsigned char sc_b[4], ic_b[4], cl_b[4], ia[256], ca[512];
             int h_v = atoi(a), sc_v = atoi(b), ic_v = atoi(d), cl_v = 0;
             sscanf(line, "%*s %*s %*s %*s %*s %d", &cl_v);
             l(hobj, h_v); l(sc_b, sc_v); l(ic_b, ic_v); l(cl_b, cl_v);
             unhex(c, x1);
             memset(ia, 0, sizeof ia); memset(ca, '.', sizeof ca);
-            MQINQ(hconn, hobj, sc_b, x1, ic_b, ia, cl_b, ca, cc, rc);
-            printf("INQ %d/%d ia=", g(cc), g(rc)); hx(ia, ic_v > 0 ? ic_v * 4 : 0);
+            (verb[0] == 'S' ? MQSET : MQINQ)(hconn, hobj, sc_b, x1, ic_b, ia, cl_b, ca, cc, rc);
+            printf("%s %d/%d ia=", verb, g(cc), g(rc)); hx(ia, ic_v > 0 ? ic_v * 4 : 0);
             printf(" ca="); hx(ca, cl_v > 0 ? cl_v : 0); printf("\n"); continue;
         }
         if (!strcmp(verb, "UOW")) { ggmq_uow_end(atoi(a)); printf("UOW\n"); continue; }
@@ -844,14 +870,18 @@ public class Probe {
                         qm.mqback(r(hconn), r(cc), r(rc));
                         System.out.println("BACK " + g(cc) + "/" + g(rc));
                     }
-                    case "INQ" -> {
+                    case "INQ", "SET" -> {
                         int hv = Integer.parseInt(t[1]), scv = Integer.parseInt(t[2]);
                         byte[] sels = x(t[3]);
                         int icv = Integer.parseInt(t[4]), clv = Integer.parseInt(t[5]);
                         byte[] ia = new byte[256], ca = new byte[512];
                         java.util.Arrays.fill(ca, (byte) '.');
-                        qm.mqinq(r(hconn), r(l(hv)), r(l(scv)), r(sels), r(l(icv)), r(ia), r(l(clv)), r(ca), r(cc), r(rc));
-                        System.out.println("INQ " + g(cc) + "/" + g(rc) + " ia="
+                        if (t[0].equals("SET")) {
+                            qm.mqset(r(hconn), r(l(hv)), r(l(scv)), r(sels), r(l(icv)), r(ia), r(l(clv)), r(ca), r(cc), r(rc));
+                        } else {
+                            qm.mqinq(r(hconn), r(l(hv)), r(l(scv)), r(sels), r(l(icv)), r(ia), r(l(clv)), r(ca), r(cc), r(rc));
+                        }
+                        System.out.println(t[0] + " " + g(cc) + "/" + g(rc) + " ia="
                                 + H.formatHex(ia, 0, Math.max(icv, 0) * 4) + " ca="
                                 + H.formatHex(ca, 0, Math.max(clv, 0)));
                     }

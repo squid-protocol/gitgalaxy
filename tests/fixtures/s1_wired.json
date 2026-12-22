@@ -270,10 +270,10 @@
         "jobs": 29,
         "not_measured": 0,
         "tested": 29,
-        "no_hole": 3,
+        "no_hole": 4,
         "holes_by_kind": {
           "build": 21,
-          "db2-sql": 2,
+          "db2-sql": 1,
           "utility": 3
         },
         "flow_matches": 29,
@@ -281,7 +281,7 @@
           "modelled_tests": 5,
           "modelled_no_tests": 24
         },
-        "wired_both": 3
+        "wired_both": 4
       },
       "census_jobs": [
         "<CMASAPPL>",
@@ -310,6 +310,7 @@
       "wired_keys": [
         "base/cntl/adef121.jcl#0",
         "base/cntl/db2cre.jcl#0",
+        "base/cntl/db2del.jcl#0",
         "base/cntl/defwrep.jcl#0"
       ]
     },

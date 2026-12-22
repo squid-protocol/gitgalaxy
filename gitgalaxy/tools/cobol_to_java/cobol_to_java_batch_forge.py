@@ -195,6 +195,7 @@ class Step:
     )
     operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
     dsntep2: str | None = None  # #11321: the SYSIN of a DSNTEP2 step the model runs (cobolrt/job/Dsntep2.java)
+    frees: tuple[str, ...] = ()  # #11321: FREE commands after a stubbed DSNTIAD's RUN
     dsntiaul: str | None = None  # #10497: the SYSIN of a DSNTIAUL unload the model runs (cobolrt/job/Dsntiaul.java)
     assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
 
@@ -594,6 +595,9 @@ class BatchForge:
             if inner is not None and (why := self._call_refusal(s, inner, steps[first:])):
                 for st in steps[first:]:
                     st.call_refused = why
+        for at, st in enumerate(steps):  # #11321: a later program could need the plan or package freed here
+            if st.frees and any(later.runner for later in steps[at + 1 :]):
+                st.assumed, st.refused = "", "frees a Db2 plan or package before a later step runs a program"
         names = [st.jcl for st in steps]
         for st in steps:
             if names.count(st.jcl) > 1:
@@ -924,12 +928,12 @@ class BatchForge:
         if len(decks) != 1:
             return None  # a SYSTSIN dataset or none: the runner's rows already say what is known
         try:
-            run = tso.parse(decks[0])
+            run = tso.parse(decks[0], frees_ok=st.program == "DSNTIAD")
         except dfsort.Refused as e:
             return f"uses {e}, which the IKJEFT01 model refuses"
         if run.program != st.program:
             return f"runs {run.program} in its SYSTSIN, not {st.program}"
-        st.parm = run.parms
+        st.parm, st.frees = run.parms, run.frees
         return None
 
     def _dsntiaul_deck(self, unit: tuple, ordinal: int, st: Step, member_text: str | None) -> str | None:
@@ -986,6 +990,8 @@ class BatchForge:
         except dfsort.Refused:
             return
         st.assumed = _DSNTIAD_NOTE
+        if st.frees:
+            st.assumed += f"; {', '.join(st.frees)} not run: no Db2 catalog here"
 
     def _ims_refusal(self, st: Step) -> str | None:
         """#4890: a DFSRRC00 step's PARM is the IMS region (`det/ims_region.py`), not the program's parameter: the program

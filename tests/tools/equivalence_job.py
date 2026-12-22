@@ -22,7 +22,10 @@ its estate, as CBSTM03A CALLs CBSTM03B): the harness hands the whole case to bot
 the subprograms exactly as the step's own proof does. An IMS or Db2 step is accepted alone, as its JCL job's own step
 (`job` equals the case's `job`, and the step carries nothing but its case): the stub's databases, or the tables of a real
 Db2 created from the case's DDL, are compared as the step case's are (#10497). A Db2 step may also be the LAST step of
-its job behind IDCAMS steps only (#11322, CBSA BANKDATA), which touch no table; it may be fed a cluster they defined. Refused by name: a CICS / `kind: call`
+its job behind IDCAMS steps only (#11322, CBSA BANKDATA), which touch no table; it may be fed a cluster they defined.
+A CICS step (#11324 S4) is one task of an online case:
+`cics` names the scenario and states each file it hands in or out; `feeds` / `inputs` fill its datasets and a `compare`
+file is its output, as the COBOL task left it (`_cics_step`). Refused by name: a CICS case without `cics`, a `kind: call`
 step, an IMS or Db2 step in a chain, a feed between an indexed and a sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
 step does not compare, record lengths that differ across a feed, a fault run on a step (a fault plan names one step's
 datasets; not modelled in the job). A step that abended feeds nothing (the job stops). An `inputs` value beginning
@@ -275,6 +278,8 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
         spec = step.get("idcams")
         if spec is None:
             out[name] = load_case(name)
+            if "cics" in step:
+                out[name] = _cics_case(name, out[name], step["cics"])
             continue
         dds = spec.get("dds") if isinstance(spec, dict) else None
         if not isinstance(dds, dict) or not (dds or spec.get("generations")):
@@ -286,6 +291,23 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
                  **({"organization": "sequential"} if "organization" in d else {})}  # an ESDS / RRDS has no key
             for dd, d in dds.items()}}  # fmt: skip
     return out
+
+
+def _cics_case(name: str, case: dict[str, Any], spec: Any) -> dict[str, Any]:
+    """A CICS step's case (#11324 S4): the online case with the step's declared files made readable to the feed
+    rules. A CICS case names its datasets by DSN and states no layout, so the step states each file it hands in or
+    out (`reclen`, `keys` of a KSDS, `compare` on one it leaves); `_cics_step` holds that to what the program's
+    own file definitions say."""
+    files = spec.get("files") if isinstance(spec, dict) else None
+    if not isinstance(files, dict) or not files or set(spec) != {"scenario", "files"}:
+        raise Unsupported(f"step {name}: cics needs {{'scenario': one task's name, 'files': {{DSN: layout}}}}")
+    datasets = dict(case.get("datasets") or {})
+    for dsn, f in files.items():
+        reclen = f.get("reclen") if isinstance(f, dict) else None
+        if dsn not in datasets or not isinstance(reclen, int) or set(f) - {"reclen", "keys", "compare"}:
+            raise Unsupported(f"step {name}: cics file {dsn} must be a dataset of the case with reclen, keys, compare")
+        datasets[dsn] = {**datasets[dsn], **f, "organization": "indexed" if f.get("keys") else "sequential"}
+    return {**case, "datasets": datasets}
 
 
 def _cond_ok(operands: str) -> bool:
@@ -924,6 +946,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
 
             unload.check(job, step)
             what = "batch"
+        elif "cics" in step:
+            _check_cics(job, step, case)
+            what = "batch"
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
         if "assume" in step:
@@ -932,7 +957,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
         db2_last = what == "db2" and after_idcams and i == len(steps) - 1
         if what != "batch" and not (what in ("ims", "db2") and own_job) and not db2_last:
-            only = "batch steps only; an IMS or Db2 step alone, or a Db2 step last behind IDCAMS steps, as its job's own"
+            only = (
+                "batch steps only; an IMS or Db2 step alone, or a Db2 step last behind IDCAMS steps, as its job's own"
+            )
             raise Unsupported(f"step {name}: a {what} step is not modelled in a job case ({only})")
         _check_subprograms(name, case)
         for dd, feed in step.get("feeds", {}).items():
@@ -954,7 +981,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     if stop is not None and not stopped_join:
         raise Unsupported(f"ibm_stops {job['ibm_stops']['step']}: no later step reads a DFSORT output shorter than its "
                           "own LRECL, so IBM does not end the job there (nothing is declared stopped that is not)")  # fmt: skip
-    for step in steps:  # a dataset the JCL gives the step its own input for (the job's shared parameter card or @generate)
+    for (
+        step
+    ) in steps:  # a dataset the JCL gives the step its own input for (the job's shared parameter card or @generate)
         for dd, rel in step.get("inputs", {}).items():
             if dd not in cases[step["case"]]["datasets"] or dd in step.get("feeds", {}):
                 raise Unsupported(f"step {step['case']}: input {dd} is not one of its datasets, or is also fed")
@@ -962,7 +991,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
                 if "idcams" in step:
                     raise Unsupported(f"step {step['case']}: input {dd} @generate is not supported on an IDCAMS step")
                 ds = cases[step["case"]]["datasets"][dd]
-                has_gen = bool(ds.get("layout") or ds.get("generate") or (isinstance(rel, dict) and rel.get("generate")))
+                has_gen = bool(
+                    ds.get("layout") or ds.get("generate") or (isinstance(rel, dict) and rel.get("generate"))
+                )
                 if not has_gen:
                     raise Unsupported(
                         f"step {step['case']}: input {dd} @generate needs a record layout or generate spec"
@@ -983,6 +1014,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "made_up",
         "submits",
         "assume",
+        "cics",
     }
     if unknown:
         raise Unsupported(f"unknown step key(s) {sorted(unknown)}")
@@ -1012,6 +1044,23 @@ def _check_sort_assume(job: dict[str, Any], steps: list[dict[str, Any]], i: int,
         raise Unsupported(f"step {name}: assume only on the last step of its JCL job")
     if any(f.get("step") == name for s in steps[i + 1 :] for f in s.get("feeds", {}).values()):
         raise Unsupported(f"step {name}: a later step reads what a step with an ASSUMED outcome left (#10497)")
+
+
+def _check_cics(job: dict[str, Any], step: dict[str, Any], case: dict[str, Any]) -> None:
+    """A CICS step is one task of an online case: it hands files in (`inputs`, `feeds`) and leaves them."""
+    name, spec = step["case"], step["cics"]
+    if case.get("kind") != "cics":
+        raise Unsupported(f"step {name}: cics is for an online case")
+    if other := sorted(set(step) - {"case", "cics", "inputs", "feeds"}):
+        raise Unsupported(f"step {name}: a cics step takes no {', '.join(other)}")
+    if restart_step(job) is not None:
+        raise Unsupported(f"step {name}: a restart is not modelled for a job with a cics step")
+    if [sc.get("name") for sc in case.get("scenarios", [])].count(spec["scenario"]) != 1:
+        raise Unsupported(f"step {name}: {spec['scenario']!r} is not one scenario of the case")
+    if missing := sorted(set(step.get("feeds", {})) - set(spec["files"])):
+        raise Unsupported(f"step {name}: a fed file needs its layout in cics files: {', '.join(missing)}")
+    if stray := sorted(set(step.get("inputs", {})) - set(case["datasets"])):
+        raise Unsupported(f"step {name}: inputs {', '.join(stray)} are not datasets of the case")
 
 
 def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
@@ -1290,10 +1339,22 @@ def run_case(
                         case["datasets"][dd] = {**case["datasets"][dd], "input": str(p.resolve())}
                     for dd, rel in step.get("inputs", {}).items():
                         if is_generated_input(rel):
-                            gen = {**(case["datasets"][dd].get("generate") or {}), **(rel.get("generate") or {})} if isinstance(rel, dict) else case["datasets"][dd].get("generate")
-                            case["datasets"][dd] = {**case["datasets"][dd], "input": GENERATE_INPUT, **({"generate": gen} if gen else {})}
+                            gen = (
+                                {**(case["datasets"][dd].get("generate") or {}), **(rel.get("generate") or {})}
+                                if isinstance(rel, dict)
+                                else case["datasets"][dd].get("generate")
+                            )
+                            case["datasets"][dd] = {
+                                **case["datasets"][dd],
+                                "input": GENERATE_INPUT,
+                                **({"generate": gen} if gen else {}),
+                            }
                         else:
-                            path = rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else str((JOBS / rel).resolve())
+                            path = (
+                                rel[len(CORPUS_PREFIX) :]
+                                if rel.startswith(CORPUS_PREFIX)
+                                else str((JOBS / rel).resolve())
+                            )
                             case["datasets"][dd] = {**case["datasets"][dd], "input": path}
                     for dd, feed in step.get("feeds", {}).items():
                         src = outputs.get(feed["step"], {}).get(feed["dd"])
@@ -1327,6 +1388,12 @@ def run_case(
             import equivalence_dsntiaul as unload  # (it imports this module)
 
             ok &= unload.run(job, step, outputs, report, utility_corpus, work, cobol_only)
+            continue
+        if "cics" in step:
+            det_dir = (step_ports or {}).get(name)
+            ok &= _cics_step(api, i, step, case, outputs, report, work, port, det_dir, cobol_only)
+            if not ok:
+                break
             continue
         enc = api.data_encoding(case)
         if "forged_job" in step:  # #8886: the Java side enters the step through the forge's generated Spring Batch job
@@ -1397,13 +1464,15 @@ def run_case(
                     fed[f"{dd} (out)"] = catalog.create(base, cobol[dd])
                     gdg_created.setdefault(base, _digest(cobol[dd]))
             if cobol_only:
-                report["steps"].append({
-                    "case": name,
-                    "ok": True,
-                    "cobol_only": True,
-                    "fed": fed,
-                    **({"coverage": step_cov} if step_cov is not None else {}),
-                })
+                report["steps"].append(
+                    {
+                        "case": name,
+                        "ok": True,
+                        "cobol_only": True,
+                        "fed": fed,
+                        **({"coverage": step_cov} if step_cov is not None else {}),
+                    }
+                )
                 continue
             if step_ports and name in step_ports:
                 det_dir: Path | None = step_ports[name]
@@ -1597,6 +1666,94 @@ def _export_generations(catalog: gdg.Catalog, out: Path) -> bool:
                 (out / base / f"G{n:04d}V00").write_bytes(data)
                 wrote = True
     return wrote
+
+
+def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], outputs: dict[str, dict[str, bytes]],
+               report: dict[str, Any], work: Path, port: bool, port_dir: Path | None, cobol_only: bool) -> bool:  # fmt: skip
+    """Run one CICS task as a job step (#11324 S4): the earlier steps' datasets go in, the online harness judges the
+    task on both sides, and the files the step declares `compare` are its outputs -- as the COBOL task left them,
+    a KSDS in key order. The step is proven only when the task is."""
+    import equivalence_cics
+    import mainframe_corpus as mc
+
+    name, spec = step["case"], step["cics"]
+    enc = api.data_encoding(case)
+    datasets, fed = dict(case["datasets"]), {}
+    for dsn, rel in step.get("inputs", {}).items():
+        path = rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else str((JOBS / rel).resolve())
+        datasets[dsn] = {**{k: v for k, v in datasets[dsn].items() if k != "append"}, "input": path}
+    for dsn, feed in step.get("feeds", {}).items():
+        src = outputs.get(feed["step"], {}).get(feed["dd"])
+        if src is None:
+            report["steps"].append({"case": name, "ok": False, "stopped": f"{feed['step']} left no {feed['dd']}"})
+            return False
+        path = work / "feeds" / f"{i + 1}-{name}-{dsn}.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(records_as_lines(src, datasets[dsn]["reclen"], enc))
+        datasets[dsn] = {**{k: v for k, v in datasets[dsn].items() if k != "append"}, "input": str(path.resolve())}
+        fed[dsn] = f"{feed['step']}.{feed['dd']} ({len(src) // datasets[dsn]['reclen']} records)"
+    task = [sc for sc in case["scenarios"] if sc["name"] == spec["scenario"]]
+    (entry,) = mc.select([case["corpus"]])
+    corpus = mc.require_clone(entry)
+    sw = work / f"step{i + 1}-{name}"
+    (sw / "report.json").unlink(missing_ok=True)  # a kept work dir: an earlier run's verdict is not this one's
+    rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": task}, corpus, sw, port=port,
+                                   port_dir=port_dir, cobol_only=cobol_only, facades=True)  # fmt: skip
+    judged: dict[str, Any] = {}
+    if not cobol_only:
+        if not (sw / "report.json").is_file():
+            report["steps"].append({"case": name, "ok": False, "stopped": "the task left no report"})
+            return False
+        judged = json.loads((sw / "report.json").read_text(encoding="utf-8"))
+    left = sw / "cobol" / "scenarios" / spec["scenario"] / "files"
+    out: dict[str, bytes] = {}
+    for dsn, f in spec["files"].items():
+        if not f.get("compare"):
+            continue
+        if not (left / dsn).is_file():
+            report["steps"].append({"case": name, "ok": False, "stopped": f"the task left no {dsn}"})
+            return False
+        data = (left / dsn).read_bytes()
+        records_as_lines(data, f["reclen"], enc)  # whole records of the stated length, or refused
+        records = [data[at : at + f["reclen"]] for at in range(0, len(data), f["reclen"])]
+        if f.get("keys"):
+            records.sort(key=lambda r: b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in f["keys"]))
+        out[dsn] = b"".join(records)
+    outputs[name] = out
+    row = {"case": name, "program": case["program"], "scenario": spec["scenario"], "fed": fed}
+    if cobol_only:
+        report["steps"].append({**row, "ok": True, "cobol_only": True})
+        return True
+    if wrong := _cics_layout_faults(spec["files"], judged.get("files", [])):
+        report["steps"].append({**row, "ok": False, "stopped": "; ".join(wrong)})
+        return False
+    task_out = judged["outputs"].get(spec["scenario"])
+    ok = rc == 0 and bool(judged.get("proven")) and task_out is not None and not judged.get("refused")
+    differs = (task_out or {}).get("files", {})
+    compared = {}
+    for dsn, data in out.items():
+        n = len(data) // spec["files"][dsn]["reclen"]
+        compared[dsn] = {"equal": differs.get(dsn, {}).get("equal", n if task_out is not None else 0),
+                         "records": differs.get(dsn, {}).get("records", n)}  # fmt: skip
+    report["steps"].append({**row, "ok": ok, "outputs": compared,
+                            **({} if ok else {"stopped": "the task is not proven"})})  # fmt: skip
+    return ok
+
+
+def _cics_layout_faults(files: dict[str, Any], facts: list[dict[str, Any]]) -> list[str]:
+    """Where a CICS step's stated file layouts differ from the program's own file definitions."""
+    by_base = {f["base"]: f for f in facts}
+    wrong = []
+    for dsn, f in files.items():
+        have = by_base.get(dsn)
+        if have is None:
+            wrong.append(f"{dsn} is not a file of the program")
+            continue
+        keys = [{"offset": have["key_offset"], "length": have["key_length"]}] if have.get("key_length") else None
+        if (f["reclen"], f.get("keys")) != (have["reclen"], keys):
+            wrong.append(f"{dsn} is stated as {f['reclen']} bytes keyed {f.get('keys')}, the program has "
+                         f"{have['reclen']} keyed {keys}")  # fmt: skip
+    return wrong
 
 
 def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], report: dict[str, Any],

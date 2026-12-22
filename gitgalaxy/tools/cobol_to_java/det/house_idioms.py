@@ -282,7 +282,7 @@ def _equals(cond: str) -> tuple[str, str] | None:
     m = _EQUALS.fullmatch(cond)
     if m is None or (cond.startswith("(") != cond.endswith("== 0)")) or "||" in cond or "&&" in cond:
         return None
-    return m["x"], m["lit"]
+    return m.group("x"), m.group("lit")
 
 
 def _not(cond: str) -> str:
@@ -406,8 +406,8 @@ def _rewrite_loops(nodes: list, java: str, counted: list[int]) -> list:
             m = _LOOP.fullmatch(n.parts[0][0].strip())
             body = n.parts[0][1]
             guard = next((k for k, x in enumerate(body) if _is_code(x)), None)
-            if m and guard is not None and _heads(body[guard]) == [f'if ({m["flag"]}.equals("N")) {{']:
-                sets = re.findall(rf"(?<!\w){m['flag']}\s*=(?!=)\s*([^\n]*)", java)
+            if m and guard is not None and _heads(body[guard]) == [f'if ({m.group("flag")}.equals("N")) {{']:
+                sets = re.findall(rf"(?<!\w){m.group('flag')}\s*=(?!=)\s*([^\n]*)", java)
                 if sets and '"N";' in sets and set(sets) <= {'"Y";', '"N";'}:
                     body[guard : guard + 1] = _shift(body[guard].parts[0][1], 4)
                     counted[0] += 1

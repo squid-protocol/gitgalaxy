@@ -511,16 +511,37 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-22",
+      "engine_commit": "961ee304",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.992,
+      "agreement": 0.9915,
       "eroding": {
         "Encapsulated Accessors Files": {
           "files": 49,
           "mostly_to": "Large Core Modules",
           "retained": 0.9796
+        },
+        "Parameter Forwarders Files": {
+          "files": 130,
+          "mostly_to": "State Mutators Files",
+          "retained": 0.9769
         },
         "Test Methods Files": {
           "files": 119,
@@ -529,7 +550,7 @@
         }
       },
       "files_compared": 3889,
-      "fit_shift": -0.017
+      "fit_shift": -0.018
     },
     "composition_repo": {
       "crucible_label": {
@@ -539,7 +560,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9897,
+      "agreement": 0.9895,
       "eroding": {
         "Guard/Test-Heavy Files": {
           "files": 153,
@@ -560,7 +581,7 @@
       "files_compared": 3889
     },
     "function": {
-      "agreement": 0.991,
+      "agreement": 0.9908,
       "eroding": {
         "C Struct Operations": {
           "functions": 205,
@@ -568,7 +589,7 @@
         },
         "Encapsulated Accessors": {
           "functions": 2675,
-          "retained": 0.963
+          "retained": 0.9615
         },
         "State Mutators": {
           "functions": 9319,
@@ -585,7 +606,7 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "7f2b3c7f",
+    "engine_commit": "961ee304",
     "measured_at": "2026-12-22"
   },
   "retrain_issue": null,

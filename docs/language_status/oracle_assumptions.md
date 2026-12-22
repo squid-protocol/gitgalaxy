@@ -8850,7 +8850,9 @@ that the health estate's own `CUSTOMER` table behaves the same.
   MQRC_OPERATION_ERROR, "MQCTL" 2488; cmqc gives 2206 to MQRC_MSG_ID_ERROR, so the models use 2488 (inferred). Assumed:
   the Operation is judged before the handle and the other parameters, and MQCB with Operation 0 is 2488. The translator
   emits both verbs, batch (`BatchMq`) and CICS (`DetMq`), with every parameter BY REFERENCE and the handles, Operation,
-  CompCode and Reason fullword BINARY; CMQV declares MQRC_OPERATION_ERROR and the MQOP_* values the two verbs own.
+  CompCode and Reason fullword BINARY; CMQV declares MQRC_OPERATION_ERROR and the MQOP_* values the two verbs own. The
+  equivalence case is `est-mqsa-mqsacbk` (MQSA MQSACBK, Operation 1 on MQCB); the success arm after the call and
+  `2000-RUN` are stated infeasible on this inference.
 - **Refused by name.** A CALL of MQBEGIN, MQSUB / MQSUBRQ, MQSTAT and the
   message-handle calls is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set (including MQCNO options beyond 0), Report
@@ -8949,13 +8951,14 @@ that the health estate's own `CUSTOMER` table behaves the same.
   lengths; no z/OS run backs them), and that the absence of a z/OS statement for MQBEGIN / MQSTAT is not support. Oracle-unbacked.
 - **Overlays for MQSA cases (#11412).** The estate's own `MQSMD` / `MQSOD` / `MQSGMO` / `MQSPMO` are not IBM's layout (no StrucId or Version,
   112-byte MD against IBM's 324), so the MQ models, which read IBM's version-1 structures and refuse any other StrucId, cannot run a
-  program that COPYs them. `tests/equivalence/mq/mqsa_overlays/` holds seven GitGalaxy-written members of the same names (`MQSDLH`, MQDLH 172 bytes, added for MQSADLQ; `MQSTM`, MQTM 684 bytes, added for MQSATRG; `MQSTMC2`, MQTMC2 version 2, 732 bytes of character data, added for MQSATMC, whose LINKAGE record it is), written from
+  program that COPYs them. `tests/equivalence/mq/mqsa_overlays/` holds GitGalaxy-written members of the same names (`MQSDLH`, MQDLH 172 bytes, added for MQSADLQ; `MQSTM`, MQTM 684 bytes, added for MQSATRG; `MQSTMC2`, MQTMC2 version 2, 732 bytes of character data, added for MQSATMC, whose LINKAGE record it is), written from
   the public field tables (never IBM's), that keep the estate's `MQS-` field names over IBM's layout (MD 324, OD 168, GMO 72, PMO 128
   bytes; unnamed IBM fields are FILLER with IBM's initial values; the estate's own values for MsgType, Format and Persistence are
   kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses
   a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. **Not yet nameable (#11412):** copy_dirs resolve against the corpus clone at every harness site, so the overlay directory needs a repo-local form first (mq_model_design.md, section 7). The estate's files stay untouched. The overlays hold
-  no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). MQSET is modelled for MQSASET's one shape (W6). Still refused:
-  MQSUB, message handles, callbacks; the estate's other members (`MQSCNO`, `MQSSD` ...) have no overlay yet.
+  no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). MQSET is modelled for MQSASET's one shape (W6). `MQSCBD` (136 bytes) and `MQSCTLO` (4 bytes), added for MQSACBK
+  (#11607), and `MQSCBC` repeat the estate's own declarations rather than IBM's layout, because the models read none of them. Still refused:
+  MQSUB, message handles, callback delivery (MQCB / MQCTL are failing calls only, W6); the estate's other members (`MQSCNO`, `MQSSD` ...) have no overlay yet.
 - **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's
   first-time run on this level is recorded once in the level README with its date and commit, as scan evidence only.
 - **Status:** ASSUMED (IBM text for the shapes and lengths; the estate's own names and unasserted values).
@@ -9055,8 +9058,9 @@ that the health estate's own `CUSTOMER` table behaves the same.
   - **MQ structure stand-in copybooks (`det/copy/CMQ*.cpy`).** GitGalaxy-written stand-ins from IBM MQ 9.4 field tables
     for `CMQCNOV` (12 bytes), `CMQMD2V` (364 bytes), `CMQPDV` (24 bytes), `CMQSTSV` (224 bytes), `CMQCBDV` (156 bytes,
     31-bit z/OS pointer slots) and `CMQSDV` (312 bytes, 31-bit z/OS `MQCHARV` slots). Copybooks alone allow programs
-    that `COPY` them to scan and translate their data divisions; verbs that consume `MQPD`, `MQSTS`, `MQCBD` and `MQSD`
-    (`MQSTAT`, `MQCB`, `MQCTL`, `MQSUB`, `MQSUBRQ`, message-handle calls) remain refused by name (W6).
+    that `COPY` them to scan and translate their data divisions; verbs that consume `MQPD`, `MQSTS` and `MQSD`
+    (`MQSTAT`, `MQSUB`, `MQSUBRQ`, message-handle calls) remain refused by name (W6). `MQCB` and `MQCTL` are modelled
+    as failing calls only and read no `MQCBD` (W6, #11607).
 - **IBM's text (MQ 9.4 *Developing applications reference*: MQCONNX, MQCNO, MQMD, MQPD, MQSTS, MQCBD, MQSD;
   https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqconnx-connect-queue-manager-extended,
   https://www.ibm.com/docs/en/ibm-mq/9.4?topic=reference-mqcno-connect-options,

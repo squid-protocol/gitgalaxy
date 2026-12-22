@@ -485,3 +485,192 @@ def test_the_new_form_does_what_the_old_one_did(tmp_path: Path) -> None:
         capture_output=True,
     )
     assert run.stdout.decode().strip() == "same"
+
+
+# --- the file-error tail -----------------------------------------------------------------------------------------
+
+
+def _site(source: str, *, pack: str = "", z: bool = False, message: str = "ERROR") -> str:
+    """One paragraph ending in the tail, as the structured translator writes it."""
+    show, abend = ("zShow", "zAbend") if z else ("p9910Show", "p9999Abend")
+    names = ("Z-DISPLAY-IO-STATUS", "Z-ABEND-PROGRAM") if z else ("9910-DISPLAY-IO-STATUS", "9999-ABEND-PROGRAM")
+    packed = f"            pack_{pack}();\n" if pack else ""
+    return f"""        if (failed) {{
+            // DISPLAY '{message}'
+            log("{message}");
+            // MOVE X-STATUS TO IO-STATUS
+            pack_ioStatus();
+{packed}            Cobol.move({source}, ioStatus, CS);
+            unpack_ioStatus();
+            // PERFORM {names[0]}
+            {show}();
+            // PERFORM {names[1]}
+            {abend}();
+        }}
+"""
+
+
+SITES = (
+    _site("inStatus", pack="inStatus"),
+    _site("outStatus", message="OTHER"),
+    _site('"23"', message="INVALID"),
+)
+
+
+def _tails(sites: tuple[str, ...] = SITES, *, z: bool = False) -> str:
+    show, abend = ("zShow", "zAbend") if z else ("p9910Show", "p9999Abend")
+    paragraphs = "".join(f"    void p{k}(boolean failed) {{\n{s}    }}\n\n" for k, s in enumerate(sites))
+    return f"""public class Demo {{
+    private final Field ioStatus = Field.group(s_IO, 0, 2);
+    private final Field inStatus = Field.group(s_IN, 0, 2);
+    private final Field outStatus = Field.alphanumeric(s_OUT, 0, 2, false);
+    private final StringBuilder trace = new StringBuilder();
+
+    private void log(String s) {{
+        trace.append(s).append(';');
+    }}
+
+    private Field pack_ioStatus() {{
+        return ioStatus;
+    }}
+
+    private Field pack_inStatus() {{
+        inStatus.putRaw(typedIn.getBytes(CS));
+        return inStatus;
+    }}
+
+    private void unpack_ioStatus() {{
+        typedIo = new String(ioStatus.raw(), CS);
+    }}
+
+{paragraphs}    private void {show}() {{
+        // DISPLAY 'FILE STATUS IS: NNNN' for IO-STATUS (idiom: file status as four digits)
+        Sysout.display("FILE STATUS IS: NNNN", fileStatusNnnn(pack_ioStatus().raw()));
+    }}
+
+{H.HELPER}
+    private void {abend}() {{
+        log("ABENDING " + typedIo);
+        if (true) throw CobolAbend.user(999, "CEE3ABD");
+    }}
+}}
+"""
+
+
+@pytest.mark.parametrize("z", [False, True])
+def test_each_tail_becomes_one_call_and_the_message_stays(z: bool) -> None:
+    sites = tuple(s.replace("p9910Show", "zShow").replace("p9999Abend", "zAbend") for s in SITES) if z else SITES
+    if z:
+        sites = tuple(s.replace("9910-", "Z-").replace("9999-", "Z-") for s in sites)
+    out, n = H.file_error_tails(_tails(sites, z=z))
+    assert n == 3
+    for call in ("pack_inStatus()", "outStatus", '"23"'):
+        assert f"            abendWithFileStatus({call});\n" in out
+    for kind in ("Field", "String"):
+        assert out.count(f"private void abendWithFileStatus({kind} shownStatus) {{") == 1
+    assert out.count("Cobol.move(") == 2  # the helpers'
+    for kept in ('log("OTHER");', "// MOVE X-STATUS TO IO-STATUS", "// PERFORM "):
+        assert kept in out
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ("p9910Show();\n            // PERFORM", 'p9910Show();\n            log("x");\n            // PERFORM'),
+        ('        if (true) throw CobolAbend.user(999, "CEE3ABD");\n', ""),  # an abend that returns
+        ("Field.alphanumeric(s_OUT,", "Field.alphanumeric(s_IO,"),  # a source on IO-STATUS's storage
+        ("private final Field outStatus", "private Field outStatus"),  # storage unknown
+        ("Field pack_inStatus()", "void pack_inStatus()"),
+        ("private void log(", "private void abendWithFileStatus("),  # the name is taken
+        ("String s) {", "String shownStatus) {"),  # so is the parameter's
+        ("fileStatusNnnn(pack_ioStatus().raw())", "pack_ioStatus().raw()"),  # not the rewritten display paragraph
+    ],
+)
+def test_a_tail_that_is_not_safe_keeps_the_program(old: str, new: str) -> None:
+    java = _tails()
+    assert old in java
+    java = java.replace(old, new)
+    assert H.file_error_tails(java) == (java, 0)
+
+
+def test_one_tail_or_two_abend_paragraphs_are_not_the_idiom() -> None:
+    for sites in (SITES[:1], (SITES[0], SITES[1].replace("p9999Abend", "otherAbend"))):
+        java = _tails(sites)
+        assert H.file_error_tails(java) == (java, 0)
+
+
+STUBS = """import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+public class Main {
+    static final Charset CS = StandardCharsets.ISO_8859_1;
+    static final byte[] s_IO = new byte[2], s_IN = new byte[2], s_OUT = new byte[2];
+    static String typedIn, typedIo;
+    static final StringBuilder shown = new StringBuilder();
+    static class Field {
+        final byte[] b;
+        Field(byte[] b) { this.b = b; }
+        static Field group(byte[] s, int o, int l) { return new Field(s); }
+        static Field alphanumeric(byte[] s, int o, int l, boolean j) { return new Field(s); }
+        byte[] raw() { return b.clone(); }
+        void putRaw(byte[] v) { System.arraycopy(v, 0, b, 0, b.length); }
+    }
+    static class Cobol {
+        static void move(Field from, Field to, Charset cs) { to.putRaw(from.raw()); }
+        static void move(String literal, Field to, Charset cs) { to.putRaw(literal.getBytes(cs)); }
+    }
+    static class Sysout {
+        static void display(Object a, Object b) { shown.append(a).append(b).append(';'); }
+    }
+    static class CobolAbend extends RuntimeException {
+        static CobolAbend user(int code, String by) { return new CobolAbend(); }
+    }
+@CLASSES@
+    static String run(Runnable paragraph, StringBuilder trace) {
+        shown.setLength(0);
+        trace.setLength(0);
+        String end = "returned";
+        try {
+            paragraph.run();
+        } catch (CobolAbend e) {
+            end = "abend";
+        }
+        return end + " " + trace + " " + shown + " " + new String(s_IO, CS);
+    }
+
+    public static void main(String[] args) {
+        for (String code : new String[] {"00", "23", "35", "9A"}) {
+            for (int p = 0; p < 3; p++) {
+                for (boolean failed : new boolean[] {false, true}) {
+                    A a = new A();
+                    B b = new B();
+                    typedIn = code;
+                    Field.group(s_OUT, 0, 2).putRaw(code.getBytes(CS));
+                    Runnable[] old = {() -> a.p0(failed), () -> a.p1(failed), () -> a.p2(failed)};
+                    Runnable[] now = {() -> b.p0(failed), () -> b.p1(failed), () -> b.p2(failed)};
+                    String before = run(old[p], a.trace);
+                    String after = run(now[p], b.trace);
+                    if (!before.equals(after)) throw new AssertionError(code + p + " " + before + " / " + after);
+                }
+            }
+        }
+        System.out.println("same");
+    }
+}
+"""
+
+
+@pytest.mark.skipif(shutil.which("javac") is None or shutil.which("java") is None, reason="no JDK")
+def test_the_tail_call_does_what_the_tail_did(tmp_path: Path) -> None:
+    old = _tails()
+    new = H.file_error_tails(old)[0]
+    classes = [j.replace("public class Demo", f"static class {n}") for n, j in (("A", old), ("B", new))]
+    src = tmp_path / "Main.java"
+    src.write_text(STUBS.replace("@CLASSES@", "\n".join(classes)), encoding="utf-8")
+    cls = tmp_path / "cls"
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(cls), str(src)], check=True, capture_output=True)
+    run = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(cls), "Main"],
+        check=True,
+        capture_output=True,
+    )
+    assert run.stdout.decode().strip() == "same"

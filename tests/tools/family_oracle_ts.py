@@ -414,6 +414,42 @@ _JAVA_TO_TEXT = re.compile(
 )
 
 
+# #11123: the `generics` contract names a type-parameter list on a declaration or an instantiation, in the language's
+# bracket syntax. The grammar settles what the text cannot: `<` as an operator, Go's `a[i]` and a built-in `map[K]V` are
+# no list. Not read: an empty `<>` (the Java diamond is an open owner question; C++ `template<>` declares no parameter),
+# the `<..>` of a cast (`static_cast<T>`, TypeScript `<Foo>y`: explicit_casts' construct), and a bare `where` / `impl
+# Trait` / `keyof`, which constrain or derive a type without a bracketed list.
+_GENERIC_FAMILY = (
+    "struct_generics",
+    "generics",
+    "a non-empty type-parameter or type-argument list on a declaration or an instantiation (not a cast's `<..>`)",
+    "generics",
+)
+_GENERIC_LANGS = ("cpp", "go", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
+_GENERIC_LISTS = frozenset(
+    {
+        "type_parameters",
+        "type_parameter_list",
+        "type_arguments",
+        "type_argument_list",
+        "template_parameter_list",
+        "template_argument_list",
+    }
+)
+
+
+def _generic_site(node) -> str | None:
+    """The token of the type-parameter / type-argument list `node` is, else None."""
+    if node.type not in _GENERIC_LISTS or not node.named_child_count:
+        return None
+    parent = node.parent
+    if parent.type == "type_assertion":
+        return None
+    if parent.type == "template_function" and _text(parent.child_by_field_name("name")) in _CPP_NAMED_CASTS:
+        return None
+    return node.type
+
+
 def _cast_site(lang: str, node) -> str | None:
     """The token of the explicit conversion `node` is, else None."""
     t = node.type
@@ -1558,6 +1594,7 @@ class TreeSitterOracle:
         rows += (_JAVA_TEST_FAMILY,) if spec.ts_name == "java" else ()
         rows += (_RUST_TEST_FAMILY,) if spec.ts_name == "rust" else ()
         rows += (_CAST_FAMILY,) if spec.ts_name in _CAST_LANGS else ()
+        rows += (_GENERIC_FAMILY,) if spec.ts_name in _GENERIC_LANGS else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
         self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
@@ -1635,6 +1672,11 @@ class TreeSitterOracle:
                 add("test", declared)
 
         stack = list(fn.children)
+        if spec.ts_name == "cpp" and fn.parent is not None and fn.parent.type == "template_declaration":
+            # the function's own parameter list sits on the declaration around the node (its decorator position)
+            listed = fn.parent.child_by_field_name("parameters")
+            if listed is not None and _generic_site(listed):
+                add("generics", listed.type)
         while stack:
             node = stack.pop()
             stack.extend(node.children)
@@ -1656,6 +1698,10 @@ class TreeSitterOracle:
                 cast = _cast_site(spec.ts_name, node)
                 if cast:
                     add("cast", cast)
+            if spec.ts_name in _GENERIC_LANGS:
+                listed = _generic_site(node)
+                if listed:
+                    add("generics", listed)
             if t in spec.branch_types:
                 add("branch", t)
             elif t in ("binary_expression", "boolean_operator"):

@@ -16,8 +16,12 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS.parents[1]))
 sys.path.insert(0, str(TOOLS))
+sys.path.insert(0, str(TOOLS.parents[0] / "extraction" / "languages"))
 import family_oracle as fo  # noqa: E402
 import family_oracle_ts as ts  # noqa: E402
+from _strict_harness import assert_redos_immune  # noqa: E402
+
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 
 try:
     import tree_sitter_language_pack  # noqa: F401
@@ -699,3 +703,90 @@ def test_c_test_declarations(src: str, name: str, want: int) -> None:
 def test_c_block_macros_do_not_hide_the_next_call() -> None:
     src = "void kit(void)\n{\n    EXPECT_ABORT_BEGIN\n    TEST_ASSERT_TRUE(0);\n    VERIFY_FAILS_END\n}\n"
     assert _count("c", src, "kit", "test") == 1
+
+
+# #11123: the `generics` oracle counts type-parameter and type-argument lists, never `<` as an operator or a cast's `<..>`.
+_GENERIC_COUNTS = [
+    ("cpp", "template <typename T> void f(std::vector<T> v) { auto p = make_unique<Foo>(); }", "f", 3),
+    ("cpp", "void f(int a, int b) { bool c = a < b; auto d = static_cast<long>(a); }", "f", 0),
+    ("csharp", "class C { T F<T>(List<byte> a) { return default; } }", "F", 2),
+    ("csharp", "class C { bool F(int a, int b) { return a < b && b > 0; } }", "F", 0),
+    ("java", "class C { <T> List<T> f(T a) { return new ArrayList<>(); } }", "f", 2),
+    ("typescript", "function f(a: Promise<string>) { return a; }", "f", 1),
+    ("typescript", "function f(a: unknown, b: number) { const c = <string>a; return b < 1; }", "f", 0),
+    ("rust", "fn f(a: Option<usize>) -> Vec<u8> { a.iter().collect::<Vec<_>>() }", "f", 4),
+    ("kotlin", "fun f(a: List<String>): Int { return a.size }", "f", 1),
+    ("go", "func f[T any](a T) {}", "f", 1),
+    ("go", "func f(m map[string]int) int { return m[`a`] }", "f", 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "name", "want"), _GENERIC_COUNTS)
+def test_oracle_counts_generic_lists(lang, src, name, want):
+    assert _count(lang, src, name, "generics") == want
+
+
+# #11123: the engine rules read the lists the oracle counts: instantiations, and built-in or lower-case type arguments.
+_GENERIC_RULE_HITS = [
+    ("cpp", "Ref<Texture2D> t;"),
+    ("cpp", "auto p = std::make_unique<Foo>();"),
+    ("cpp", "isa<mlir::ConstantOp, const char *>(op);"),
+    ("cpp", "std::function<void(int)> f;"),
+    ("csharp", "ImmutableArray<byte> a;"),
+    ("csharp", "IEnumerable<long?> a;"),
+    ("csharp", "Func<(int, string)> a;"),
+    ("typescript", "Promise<string>"),
+    ("typescript", "new Map<string, boolean>()"),
+    ("typescript", "Event<any>"),
+    ("typescript", "Array<string | undefined>"),
+    ("typescript", "Thenable<vscode.Task[]>"),
+    ("rust", "-> io::Result<()> {"),
+    ("rust", "x: Option<usize>,"),
+    ("rust", "Vec<&str>"),
+    ("rust", "collect::<_>()"),
+    ("rust", "Box<dyn Fn()>"),
+]
+_GENERIC_RULE_MISSES = [
+    ("cpp", "#include<vector>"),
+    ("cpp", "x = static_cast<int>(y);"),
+    ("cpp", "if (a < b && c > d) {}"),
+    ("cpp", "for (i = 0; i<n; ++i) x >>= 1;"),
+    ("cpp", "if (i<count || j>0) {}"),
+    ("csharp", "if (a<int.MaxValue) {}"),
+    ("csharp", "if (a < bytes && b > 0) {}"),
+    ("typescript", "const c = <string>a;"),
+    ("typescript", "if (a<nullable && b > 0) {}"),
+    ("typescript", "if (a<b.length) {}"),
+    ("rust", "if a < u8::MAX && b > 0 {}"),
+    ("rust", "let c = a<<(2);"),
+]
+
+
+@pytest.mark.parametrize(("lang", "src"), _GENERIC_RULE_HITS)
+def test_generics_rule_reads_the_list(lang, src):
+    assert LANGUAGE_DEFINITIONS[lang]["rules"]["generics"].search(src)
+
+
+@pytest.mark.parametrize(("lang", "src"), _GENERIC_RULE_MISSES)
+def test_generics_rule_leaves_operators_and_casts(lang, src):
+    assert not LANGUAGE_DEFINITIONS[lang]["rules"]["generics"].search(src)
+
+
+@pytest.mark.parametrize(
+    ("lang", "payload"),
+    [
+        ("cpp", "a<" * 20000),
+        ("cpp", "a<b " * 20000),
+        ("cpp", "a<" + "const " * 20000),
+        ("cpp", "a<" + "b," * 40000),
+        ("cpp", "a" * 100000),
+        ("csharp", "a<(" * 20000),
+        ("typescript", "a<string " * 20000),
+        ("typescript", "a<" + "b" * 100000),
+        ("rust", "a<(" * 20000),
+        ("rust", "a<" + "b" * 100000),
+    ],
+)
+def test_generics_rule_is_redos_immune(lang, payload):
+    assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"]["generics"], payload, timeout_sec=3.0)

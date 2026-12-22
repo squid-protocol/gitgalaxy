@@ -175,3 +175,6 @@ What changed is that nothing records it. Like L0-L4 and S0-S4 it is read at repo
 * The notes (`det_mutation_survivors/`) stay on main and are optional: write one to raise a case. CI checks only that
   a new note is honest (an attack on record, no one template on many mutants).
 * A stated mutant that a run kills is a report warning: remove the note.
+* A translator change that indents a line, or adds one like it, re-keys its mutant. The nightly carries an
+  `equivalent` / `unreachable` verdict to the new id only when the file, method, operator and line before / after are
+  the same and it is the only such site in both ports (`det_mutation.carried`). Anything else stays unstated.

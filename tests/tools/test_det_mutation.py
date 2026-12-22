@@ -1334,6 +1334,83 @@ def test_rejudge_drop_refuted_removes_the_wrong_claim(monkeypatch, tmp_path):
     assert kept[CASE] == [claim(S1)] and written[CASE]["inputs"]["survivors"] == "new"
 
 
+# ---- a verdict follows a re-keyed mutant only when nothing is in doubt ------------------------------------------------
+def _sv(i, method="p10", twins=1, before="x = 1;", after="x = 2;", line=5):
+    return {"id": i, "op": "CON", "file": "service/X.java", "line": line, "before": before, "after": after,
+            "method": method, "twins": twins}  # fmt: skip
+
+
+def _entry(*survivors, every=""):
+    return {"survived": list(survivors), "killed": [], "stillborn": [], "every": every}
+
+
+def _verdict(i="old", **over):
+    return {"id": i, "op": "CON", "line": 5, "before": "x = 1;", "after": "x = 2;", "verdict": "equivalent",
+            "reason": "x is overwritten by the next MOVE before any read of it", **over}  # fmt: skip
+
+
+def test_a_verdict_is_carried_to_the_same_line_of_the_same_method_under_a_new_id():
+    old, new = _entry(_sv("old"), every="old k"), _entry(_sv("new", line=9), every="new k")
+    (got,) = dm.carried(old, new, {"old": _verdict()}, {"old"})
+    assert (got["id"], got["line"], got["verdict"], got["carried_from"], got["carried_note"]) == (
+        "new", 9, "equivalent", "old", True)  # fmt: skip
+    (again,) = dm.carried(new, _entry(_sv("third"), every="third"), {"new": got}, set())
+    assert again["carried_from"] == "old" and again["carried_note"] is True  # still tied to the note
+
+
+@pytest.mark.parametrize(
+    ("was", "now", "verdict", "every"),
+    [
+        (_sv("old"), _sv("new", method="p20"), _verdict(), "new"),  # another paragraph
+        (_sv("old"), _sv("new", before="x = 3;"), _verdict(), "new"),  # another line
+        (_sv("old"), _sv("new", after="x = 0;"), _verdict(), "new"),  # another mutation
+        (_sv("old", twins=2), _sv("new"), _verdict(), "new"),  # two such sites before: which one was it?
+        (_sv("old"), _sv("new", twins=2), _verdict(), "new"),  # two such sites now
+        ({k: v for k, v in _sv("old").items() if k != "twins"}, _sv("new"), _verdict(), "new"),  # not stamped
+        (_sv("old"), _sv("new"), _verdict(), "new old"),  # the old site is still there
+        (_sv("old"), _sv("new"), _verdict(verdict="case-gap"), "new"),
+        (_sv("old"), _sv("new"), _verdict(verdict=dm.UNDEFINED), "new"),
+        (_sv("old"), _sv("new"), _verdict(before="y = 1;"), "new"),  # the verdict was about another line
+    ],
+)
+def test_any_doubt_leaves_the_new_mutant_unstated(was, now, verdict, every):
+    assert dm.carried(_entry(was, every="old"), _entry(now, every=every), {"old": verdict}, {"old"}) == []
+
+
+def test_a_mutant_judged_before_or_already_stated_takes_nothing():
+    old = _entry(_sv("old"), every="old new")
+    assert dm.carried(old, _entry(_sv("new"), every="new"), {"old": _verdict()}, {"old"}) == []
+    old = _entry(_sv("old"), every="old")
+    stated = {"old": _verdict(), "new": _verdict("new", verdict="case-gap")}
+    assert dm.carried(old, _entry(_sv("new"), every="new"), stated, {"old"}) == []
+
+
+def test_carry_writes_beside_the_runs_and_goes_when_its_note_goes(monkeypatch, tmp_path):
+    floating_env(monkeypatch, tmp_path)
+    dm.write_survivors("a", [_verdict()], dm.SURVIVORS)
+    assert dm.carry("a", _entry(_sv("old"), every="old"), _entry(_sv("new"), every="new")) == 1
+    assert [e["id"] for e in dm.load_survivors(dm.SURVIVORS)["a"]] == ["old", "new"]
+    assert [e["id"] for e in dm._entries(dm.SURVIVORS)["a"]] == ["old"]  # the notes are not written
+    dm.write_survivors("a", [_verdict(verdict="case-gap")], dm.SURVIVORS)
+    assert [e["id"] for e in dm.load_survivors(dm.SURVIVORS)["a"]] == ["old"]  # the note changed: not carried
+    dm.write_survivors("a", [], dm.SURVIVORS)
+    assert dm.load_survivors(dm.SURVIVORS)["a"] == []
+    assert dm.carry("a", None, _entry(_sv("new"))) == 0
+
+
+def test_stamp_sites_names_the_method_and_counts_identical_changes_in_it(tmp_path):
+    import mutation as mu
+
+    (tmp_path / "service").mkdir()
+    (tmp_path / "service" / "X.java").write_text(
+        "class X {\n    void p10() {\n        a = 7;\n        a = 7;\n    }\n    void p20() {\n        a = 7;\n    }\n}\n",
+        encoding="utf-8",
+    )
+    every = mu.all_mutants(tmp_path, {"CON"}, "service/*.java")
+    entry = dm.stamp_sites({"survived": [{"id": m.id} for m in every]}, every, tmp_path)
+    assert [(s["method"], s["twins"]) for s in entry["survived"]] == [("p10", 2), ("p10", 2), ("p20", 1)]
+
+
 def test_a_question_about_one_case_reads_only_its_files(tmp_path):
     """#11750: every per-case lookup read and decoded every case's ledger. A sibling's file that cannot be decoded
     shows one that still does."""

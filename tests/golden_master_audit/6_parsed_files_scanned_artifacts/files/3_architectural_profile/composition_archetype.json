@@ -1322,7 +1322,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": "Many-Argument Workhorses Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": "Defensive Guards Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": "Many-Argument Workhorses Files",
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Defensive Guards Files",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Type Conversions Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": "Large Core Modules",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": "Declarative / Non-Code",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": "Defensive Guards Files"
@@ -1344,7 +1344,7 @@
     "csharp/roslyn": {
       "csharp/roslyn/CSharpCompilation.cs": "Large Core Modules",
       "csharp/roslyn/CSharpSyntaxTree.cs": "Large Core Modules",
-      "csharp/roslyn/DiagnosticAnalyzer.cs": "Parameter Forwarders Files",
+      "csharp/roslyn/DiagnosticAnalyzer.cs": "State Mutators Files",
       "csharp/roslyn/LanguageParser.cs": "Large Core Modules",
       "csharp/roslyn/License.txt": "Data / Markup / Trivial",
       "csharp/roslyn/MethodCompiler.cs": "Large Core Modules",

@@ -4372,11 +4372,11 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 1,
-        "Encapsulated Accessors": 9,
+        "Encapsulated Accessors": 8,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 3,
         "State Mutators": 2,
-        "Type Conversions": 5
+        "Type Conversions": 6
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": {
         "Encapsulated Accessors": 1
@@ -4407,7 +4407,7 @@
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": {
         "Callbacks & Closures": 1,
-        "Defensive Guards": 1
+        "Type Conversions": 1
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": {
         "Defensive Guards": 1,
@@ -4461,13 +4461,13 @@
         "Branch-Dense Kernels": 3,
         "Callbacks & Closures": 4,
         "Compute Cores": 5,
-        "Defensive Guards": 69,
-        "Encapsulated Accessors": 62,
+        "Defensive Guards": 68,
+        "Encapsulated Accessors": 60,
         "Generic / Templated Code": 37,
         "Many-Argument Workhorses": 19,
         "Parameter Forwarders": 6,
         "State Mutators": 10,
-        "Type Conversions": 13
+        "Type Conversions": 16
       },
       "csharp/roslyn/CSharpSyntaxTree.cs": {
         "Annotated / Decorated Methods": 5,
@@ -4483,8 +4483,9 @@
         "Type Conversions": 1
       },
       "csharp/roslyn/DiagnosticAnalyzer.cs": {
-        "Parameter Forwarders": 2,
-        "State Mutators": 2
+        "Parameter Forwarders": 1,
+        "State Mutators": 2,
+        "Type Conversions": 1
       },
       "csharp/roslyn/LanguageParser.cs": {
         "Branch-Dense Kernels": 31,
@@ -4503,12 +4504,12 @@
         "Callbacks & Closures": 1,
         "Compute Cores": 5,
         "Defensive Guards": 8,
-        "Encapsulated Accessors": 10,
+        "Encapsulated Accessors": 9,
         "Generic / Templated Code": 2,
         "Many-Argument Workhorses": 16,
         "Parameter Forwarders": 6,
         "State Mutators": 6,
-        "Type Conversions": 1
+        "Type Conversions": 2
       },
       "csharp/roslyn/Workspace.cs": {
         "Annotated / Decorated Methods": 1,
@@ -4547,27 +4548,28 @@
         "State Mutators": 6
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": {
-        "Branch-Dense Kernels": 1,
         "Defensive Guards": 4,
         "Generic / Templated Code": 14,
         "Many-Argument Workhorses": 8,
-        "State Mutators": 9
+        "State Mutators": 9,
+        "Type Conversions": 1
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": {
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 6,
+        "Defensive Guards": 5,
         "Encapsulated Accessors": 19,
         "Generic / Templated Code": 14,
         "Many-Argument Workhorses": 5,
-        "State Mutators": 3
+        "State Mutators": 3,
+        "Type Conversions": 1
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 1,
         "Defensive Guards": 1,
         "Generic / Templated Code": 4,
         "Parameter Forwarders": 2,
-        "State Mutators": 2
+        "State Mutators": 2,
+        "Type Conversions": 1
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": {
         "Defensive Guards": 3,
@@ -4580,13 +4582,13 @@
         "State Mutators": 1
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": {
-        "Compute Cores": 5,
+        "Compute Cores": 3,
         "Defensive Guards": 6,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 14,
-        "Many-Argument Workhorses": 3,
+        "Generic / Templated Code": 12,
+        "Many-Argument Workhorses": 2,
         "State Mutators": 3,
-        "Type Conversions": 1
+        "Type Conversions": 6
       }
     },
     "css": {

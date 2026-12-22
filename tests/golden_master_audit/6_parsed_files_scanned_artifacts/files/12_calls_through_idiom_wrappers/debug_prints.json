@@ -88,10 +88,24 @@
         "Wrapped Sites": 1
       }
     },
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": {
+        "Literal Sites": 30,
+        "Wrapped Sites": 1
+      }
+    },
     "lua/darwin-xnu": {
+      "lua/darwin-xnu/bridgetime.lua": {
+        "Literal Sites": 0,
+        "Wrapped Sites": 1
+      },
       "lua/darwin-xnu/kqtrace.lua": {
         "Literal Sites": 0,
-        "Wrapped Sites": 7
+        "Wrapped Sites": 8
+      },
+      "lua/darwin-xnu/wqtrace.lua": {
+        "Literal Sites": 0,
+        "Wrapped Sites": 1
       }
     },
     "matlab/eeglab": {

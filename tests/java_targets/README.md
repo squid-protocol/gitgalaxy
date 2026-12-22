@@ -14,6 +14,7 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`carddemo-readacct/`](carddemo-readacct/README.md) | CardDemo READACCT (CBACT01C), a batch account extract | 16/16 runs (main run and 15 fault runs) |
 | [`genapp-lgucus01/`](genapp-lgucus01/README.md) | GenApp update customer: LGUCUS01, LGUCDB01, LGUCVS01, LGSTSQ | 56/56 scenarios over four cases, and 56/56 through the facade |
 | [`genapp-lgacvs01/`](genapp-lgacvs01/README.md) | GenApp add customer to the file: LGACVS01, on the shared domain records | 9/9 scenarios, and 9/9 through the facade |
+| [`genapp-lgapvs01/`](genapp-lgapvs01/README.md) | GenApp add policy to the file: LGAPVS01, the policy record and its four views as shared domain records | 14/14 scenarios, and 14/14 through the facade |
 | [`carddemo-sort-sorttest/`](carddemo-sort-sorttest/README.md) | CardDemo SORTTEST STEP05R (DFSORTST), a DFSORT include-and-sort step | 2/2 runs (SORTOUT 20/20 records, and the `sortin-eof` fault run) |
 | [`carddemo-job-trantype/`](carddemo-job-trantype/README.md) | CardDemo job TRANTYPE, three IDCAMS steps (delete, define, load a KSDS) | compared with the IDCAMS model, 12 cases over four same-shape jobs (no compiler oracle: GnuCOBOL has no IDCAMS) |
 | [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, a CICS account-update screen (BMS) | 249/249 scenarios, and 249/249 through the REST facade |

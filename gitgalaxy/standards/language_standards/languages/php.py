@@ -75,6 +75,16 @@ DEFINITION: dict[str, Any] = {
     # only evidence, and only a token spelled with the separator is looked up (never a `require` path).
     "imports_may_name_declaration": True,
     "import_declaration_separator": "\\",
+    # #10716: a path built from the script's own directory (`__DIR__ . '/x.php'`, `dirname(__FILE__, 2) . '/x'`,
+    # `__DIR__ . DIRECTORY_SEPARATOR . 'x.php'`) names exactly one file, recorded as `__DIR__/...`. Groups: the
+    # `dirname(` openers, the constant, their closers (with levels), the concatenated pieces. A variable, another
+    # constant or an interpolated string does not match. Every repetition is bounded and delimiter-led: linear.
+    "import_script_dir_expression": re.compile(
+        r"((?:dirname[ \t]{0,8}\([ \t]{0,8}){0,8})(__DIR__|__FILE__)"
+        r"((?:[ \t]{0,8}(?:,[ \t]{0,8}[1-9][ \t]{0,8})?\)){0,8})"
+        r"((?:[ \t]{0,8}\.[ \t]{0,8}(?:'[^'\\$\n]{0,300}'|\"[^\"\\$\n]{0,300}\"|DIRECTORY_SEPARATOR)){1,12})",
+        re.I,
+    ),
     "package_header_capture": re.compile(
         r"^[ \t]*(?:<\?php[ \t]+)?namespace(?![\w\\])(?:[ \t]+([\w\\]{1,300}))?[ \t\r]*(?=[;{]|$)", re.M | re.I
     ),

@@ -62,10 +62,8 @@ id = "IMP-PHP-006"
 kind = "import"
 title = "require_once of __DIR__ . a relative path"
 shape = "import:require-once+concat"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["app/Main.php -> app/part.php"]
-observed = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once __DIR__ . '/part.php';\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
@@ -184,7 +182,7 @@ expect = ["app/Main.php -> src/Util/funcs.php"]
 [[case]]
 id = "IMP-PHP-017"
 kind = "import"
-title = "a method of the namespace's class is not a function (decoy: name)"
+title = "a method of the namespace's class is not a function"
 shape = "import:use+function"
 status = "supported"
 expect = []
@@ -408,4 +406,73 @@ status = "supported"
 expect = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\n?>\n<p>helper()</p>\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-019"
+kind = "import"
+title = "require of dirname(__FILE__) . a path"
+shape = "import:require+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\nrequire dirname(__FILE__) . '/part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-020"
+kind = "import"
+title = "include of a parent directory path"
+shape = "import:include+concat"
+status = "supported"
+expect = ["app/Main.php -> lib/part.php"]
+[case.files]
+"app/Main.php" = "<?php\ninclude dirname(__DIR__, 1) . '/lib/part.php';\n"
+"lib/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-021"
+kind = "import"
+title = "include_once with DIRECTORY_SEPARATOR"
+shape = "import:include-once+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\ninclude_once __DIR__ . DIRECTORY_SEPARATOR . 'part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-022"
+kind = "import"
+title = "require of a path held in a variable"
+shape = "import:require+dynamic"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire $part;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-023"
+kind = "import"
+title = "a built path naming no scanned file"
+shape = "import:require-once+concat"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once __DIR__ . '/vendor/part.php';\n"
+"lib/vendor/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-024"
+kind = "import"
+title = "include of a path held in a variable"
+shape = "import:include+dynamic"
+status = "supported"
+decoy = "name"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\ninclude $part;\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"

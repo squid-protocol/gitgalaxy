@@ -1776,6 +1776,42 @@
    ]
   },
   {
+   "id": "62801ebcc2",
+   "op": "CON",
+   "line": 389,
+   "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS);",
+   "after": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web5[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f50_EIBRESP at line 389 is unconditionally overwritten by f50_EIBRESP at line 397 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d958116b40",
+   "op": "DEL",
+   "line": 389,
+   "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS);",
+   "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f50_EIBRESP at line 389 is unconditionally overwritten by f50_EIBRESP at line 397 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4e7d9c765b",
+   "op": "DEL",
+   "line": 390,
+   "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(web5[1]), false, CS);",
+   "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(web5[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f51_EIBRESP2 at line 390 is unconditionally overwritten by f51_EIBRESP2 at line 398 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "f1ec03fd67",
    "op": "DEL",
    "line": 390,
@@ -1809,6 +1845,42 @@
    "reason": "line 393 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "62e5a913c7",
+   "op": "DEL",
+   "line": 397,
+   "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS);",
+   "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f50_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "df2d539f44",
+   "op": "CON",
+   "line": 397,
+   "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS);",
+   "after": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(planned7[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f50_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "3444052a95",
+   "op": "DEL",
+   "line": 398,
+   "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(planned7[1]), false, CS);",
+   "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(planned7[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f51_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   }
  ]

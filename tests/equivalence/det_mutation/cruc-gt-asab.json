@@ -1533,7 +1533,7 @@
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "9b3dd801185b5c0b03bfee7bfdb6fbde9ce7ae5143d39e355e82c4e4e0f70a39",
    "oracle": "1669431b3ce3bf5a7800e12e21f2c620020da095db733236d04ebef33a3b0c06",
-   "survivors": "fc72f3371fc8b6a861cef114249540c78868ee0dba624087a42dcbf9e687a867"
+   "survivors": "7865b33f724e5a546d443946d836efad6ef310edaba5531cbcceeaa2347e7178"
   },
   "components": {
    "generator": {

@@ -42,6 +42,12 @@ DEFINITION: dict[str, Any] = {
     # EXECUTION SIGNATURES
     "shebangs": ["groovy"],
     # LEXICAL FAMILY
+    # #11127: `import a.b.C` is .../a/b/C.groovy (or C.java), so a candidate must end in a/b/C even when it
+    # is the only C: `org.junit.Assert` never binds a local x/Assert.groovy (network_risk_sensor.py).
+    "import_path_mirrors_module_path": True,
+    # #11127: `import static a.b.C.member` and a nested `a.b.Outer.Inner` name something inside a class
+    # file; when the full name resolves to nothing the resolver retries the enclosing class.
+    "imports_may_name_member": True,
     "lexical_family": "standard_block",
     # #3641: group 2 of `_dependency_capture` is a `.groovy` path a script loads from its own
     # directory (`loadScript(new File("${scriptDir}/x.groovy"))`), recorded as `./x.groovy`. A `./`

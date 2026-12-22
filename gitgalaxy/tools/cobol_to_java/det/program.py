@@ -2184,8 +2184,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         )
     if gen.sqlca_bytes and comp5_idle and not gen.zos_comp5:  # (the first pass of the default switch, #7646)
         raise SqlcaBytesRead(program.name)
-    if structured and proto("idioms"):  # #10909: a house idiom as one Java form (opt-in)
-        java, house_idioms = HOUSE.file_status_display(java)
+    if structured and proto("idioms"):  # #10909: house idioms as one Java form (opt-in)
+        java, house_idioms = HOUSE.apply(java)
         if house_idioms:
             stats["house_idioms"] = house_idioms
     java = drop_unused_fields(java)

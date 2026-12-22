@@ -29,8 +29,8 @@ id = "IMP-JV-003"
 kind = "import"
 title = "on-demand (wildcard) import of a package"
 shape = "import:decl+wildcard"
-status = "gap"
-issue = 10715
+status = "out-of-contract"
+why = "docs/import_rule_contract.md C7 (#3641): a whole-package wildcard is an edge to the package's own file or to nothing; a Java package has none, and the engine does not track which of its names the importer uses"
 expect = ["app/Main.java -> util/Util.java"]
 observed = []
 [case.files]
@@ -430,3 +430,15 @@ expect = []
 [case.files]
 "app/Main.java" = "package app;\n\nimport java.math.BigDecimal;\nimport util.*;\n\npublic class Main {\n    public static Object main(String[] a) { return BigDecimal.valueOf(1.5); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"
+
+[[case]]
+id = "IMP-JV-011"
+kind = "import"
+title = "wildcard import beside a file named like the package (no edge, contract C7)"
+shape = "import:decl+wildcard"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    Util u;\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {}\n"
+"other/util.java" = "package other;\n\npublic class util {}\n"

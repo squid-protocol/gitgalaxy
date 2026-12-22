@@ -1,7 +1,7 @@
 """#10909, proto `idioms`: house idioms that recur across an estate's programs become one Java form.
 
-Slice 1: CardDemo's `9910-DISPLAY-IO-STATUS` (six batch programs), the paragraph that shows a file status as four
-digits through a TWO-BYTES-BINARY / TWO-BYTES-ALPHA REDEFINES. The translated paragraph moves a byte through a binary
+CardDemo's `9910-DISPLAY-IO-STATUS` (`Z-DISPLAY-IO-STATUS` in two of its eight batch programs), the paragraph that shows
+a file status as four digits through a TWO-BYTES-BINARY / TWO-BYTES-ALPHA REDEFINES. The translated paragraph moves a byte through a binary
 halfword, a zoned field and a group; the Java form is one method, `fileStatusNnnn(byte[])`, in the service.
 
 The match is the finished paragraph itself, line by line (each COBOL statement's comment and the Java under it, the
@@ -15,19 +15,28 @@ runs both through javac):
 - a status that is not numeric, or whose first byte is '9', shows that first byte and the value of the second byte
   (0..255) as three digits: the second byte lands in the low half of a 9(4) BINARY item and is MOVEd to a 999 item;
 - any other status shows `00` and the two bytes.
+The status check: CardDemo's programs test a file status through a flag, `IF status = '00' MOVE 0 TO APPL-RESULT
+ELSE MOVE 12`, then `IF APPL-AOK CONTINUE ELSE <error>` (a read adds `'10'` -> 16 and `APPL-EOF`). The Java tests the
+status itself and the flag goes, all or nothing: one other use of APPL-RESULT, or a success branch that performs a
+paragraph which writes it, leaves the whole program as translated.
+
+The read loop: inside `PERFORM UNTIL flag = 'Y'` a leading `IF flag = 'N'` with no ELSE always holds when the flag is
+only ever set to the literals 'Y' and 'N', so it is dropped.
 Off unless GITGALAXY_DET_PROTO=idioms."""
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 
 _N = r"(?P<{0}>[a-z]\w*)"  # a camelCase Java id, captured once and reused
 
 
 def _pattern() -> re.Pattern[str]:
     ids = {k: _N.format(k) for k in ("m", "st", "s1", "s2", "tb", "ta", "tr", "s4", "s43")}
+    ids["para"] = "(?P<para>9910|Z)"
     body = (
-        "    /** 9910-DISPLAY-IO-STATUS. */\n"
+        "    /** {para}-DISPLAY-IO-STATUS. */\n"
         "    private void {m}() {{\n"
         "        // IF IO-STATUS NOT NUMERIC OR IO-STAT1 = '9'\n"
         '        if ((!(Cobol.isNumeric(pack_{st}(), CS)) || {s1}.equals("9"))) {{\n'
@@ -74,7 +83,7 @@ def _pattern() -> re.Pattern[str]:
 
 _METHOD = _pattern()
 
-HELPER = """    /** The file status as `FILE STATUS IS: NNNN` shows it (CardDemo's 9910-DISPLAY-IO-STATUS): a status that is not two
+HELPER = """    /** The file status as `FILE STATUS IS: NNNN` shows it (CardDemo's DISPLAY-IO-STATUS): a status that is not two
      *  digits, or starts with '9', is its first byte and the value of its second byte as three digits (the COBOL
      *  moves that byte through a halfword); any other status is `00` and its two bytes. */
     private static String fileStatusNnnn(byte[] status) {
@@ -98,7 +107,7 @@ def _upper_snake(camel: str) -> str:
 
 
 def file_status_display(java: str) -> tuple[str, int]:
-    """(java, 1) with the 9910-DISPLAY-IO-STATUS paragraph rewritten as one formatting method, else (java, 0)."""
+    """(java, 1) with the DISPLAY-IO-STATUS paragraph rewritten as one formatting method, else (java, 0)."""
     m = _METHOD.search(java)
     if m is None or len(_METHOD.findall(java)) != 1:
         return java, 0
@@ -107,7 +116,7 @@ def file_status_display(java: str) -> tuple[str, int]:
         return java, 0
     method = m.group("m")
     call = (
-        f"    /** 9910-DISPLAY-IO-STATUS. */\n"
+        f"    /** {m.group('para')}-DISPLAY-IO-STATUS. */\n"
         f"    private void {method}() {{\n"
         f"        // DISPLAY 'FILE STATUS IS: NNNN' for IO-STATUS (idiom: file status as four digits)\n"
         f'        Sysout.display("FILE STATUS IS: NNNN", fileStatusNnnn(pack_{st}().raw()));\n'
@@ -139,3 +148,287 @@ def file_status_display(java: str) -> tuple[str, int]:
     if any(_word(n, out) for n in names) or any(_word(f"{p}_{m.group('ta')}", out) for p in ("pack", "unpack")):
         return java, 0  # something else names a helper item: leave the program as translated
     return out, 1
+
+
+# --- the status check and the read loop --------------------------------------------------------------------------
+
+
+@dataclass
+class _Block:
+    """A braced statement: each part is its header line (`if (c) {`, `} else {`) and its body; `end` closes it."""
+
+    parts: list[tuple[str, list]] = field(default_factory=list)
+    end: str = ""
+
+
+def _parse(lines: list[str], i: int = 0) -> tuple[list, int]:
+    """The statements from line i up to the `}` that closes their block; a line is a str, a braced one a _Block."""
+    out: list = []
+    while i < len(lines):
+        text = lines[i].strip()
+        if text.startswith("}") and text != "}}":
+            break
+        if not text.endswith("{") or text.startswith(("//", "/*", "*")):
+            out.append(lines[i])
+            i += 1
+            continue
+        block = _Block()
+        while i < len(lines):
+            head = lines[i]
+            body, i = _parse(lines, i + 1)
+            block.parts.append((head, body))
+            if i >= len(lines) or not lines[i].strip().endswith("{"):
+                break
+        block.end = lines[i] if i < len(lines) else ""
+        i += 1
+        out.append(block)
+    return out, i
+
+
+def _render(nodes: list) -> list[str]:
+    out: list[str] = []
+    for n in nodes:
+        if isinstance(n, str):
+            out.append(n)
+            continue
+        for head, body in n.parts:
+            out.append(head)
+            out += _render(body)
+        out.append(n.end)
+    return out
+
+
+def _is_code(node) -> bool:
+    return not isinstance(node, str) or (bool(node.strip()) and not node.strip().startswith("//"))
+
+
+def _code(nodes: list) -> list:
+    return [n for n in nodes if _is_code(n)]
+
+
+def _heads(node) -> list[str]:
+    return [h.strip() for h, _ in node.parts] if isinstance(node, _Block) else []
+
+
+def _if_else(node) -> tuple[str, list, list] | None:
+    """(condition, then, else) of an `if` with exactly one `else`."""
+    heads = _heads(node)
+    if len(heads) != 2 or heads[1] != "} else {" or not (heads[0].startswith("if (") and heads[0].endswith(") {")):
+        return None
+    return heads[0][4:-3], node.parts[0][1], node.parts[1][1]
+
+
+def _set_flag(body: list) -> tuple[int, list] | None:
+    """(value, the statements after it) of a body that starts by setting applResult: MOVE, ADD or SUBTRACT."""
+    at = [k for k, n in enumerate(body) if _is_code(n)]
+    if not at or not isinstance(body[at[0]], str):
+        return None
+    first = body[at[0]].strip()
+    m = re.fullmatch(r"applResult = (\d+)L;", first)
+    if m:
+        return int(m[1]), body[at[0] + 1 :]
+    if len(at) < 2 or not isinstance(body[at[1]], str):
+        return None
+    second = body[at[1]].strip()
+    add = re.fullmatch(r"BigDecimal (\w+) = D(\d+)\.add\(BigDecimal\.ZERO\);", first)
+    if add and second == f"applResult = Cobol.binary({add[1]}, 9, true, false, CS);":
+        return int(add[2]), body[at[1] + 1 :]
+    sub = re.fullmatch(r"BigDecimal (\w+) = BigDecimal\.valueOf\(applResult\);", first)
+    zero = "applResult = Cobol.binary(BigDecimal.valueOf(applResult).subtract({0}), 9, true, false, CS);"
+    if sub and second == zero.format(sub[1]):
+        return 0, body[at[1] + 1 :]
+    return None
+
+
+def _only_flag(body: list, value: int) -> bool:
+    got = _set_flag(body)
+    return got is not None and got[0] == value and not _code(got[1])
+
+
+def _status_if(node) -> tuple[str, list, str | None] | None:
+    """(condition of success, what success does, condition of end of file or None) of the IF that sets the flag."""
+    heads = _heads(node)
+    if not heads or not (heads[0].startswith("if (") and heads[0].endswith(") {")):
+        return None
+    ok = _set_flag(node.parts[0][1])
+    if ok is None or ok[0] != 0:
+        return None
+    cond = heads[0][4:-3]
+    if len(heads) == 3 and heads[2] == "} else if (true) {" and heads[1].startswith("} else if ("):  # EVALUATE
+        if not (_only_flag(node.parts[1][1], 16) and _only_flag(node.parts[2][1], 12)):
+            return None
+        return cond, ok[1], heads[1][len("} else if (") : -3]
+    two = _if_else(node)
+    if two is None:
+        return None
+    other = two[2]
+    if _only_flag(other, 12):
+        return cond, ok[1], None
+    inner = _if_else(_code(other)[0]) if len(_code(other)) == 1 else None
+    if inner is None or not (_only_flag(inner[1], 16) and _only_flag(inner[2], 12)):
+        return None
+    return cond, ok[1], inner[0]
+
+
+def _shift(nodes: list, by: int) -> list[str]:
+    """The nodes' lines moved `by` columns left (negative: right)."""
+    return [(x[by:] if by > 0 else " " * -by + x) if x.strip() else x for x in _render(nodes)]
+
+
+_EQUALS = re.compile(r'\A\(?Cobol\.compare\((?P<x>.+), "(?P<lit>\w\w)", CS\) == 0\)?')
+
+
+def _equals(cond: str) -> tuple[str, str] | None:
+    m = _EQUALS.fullmatch(cond)
+    if m is None or (cond.startswith("(") != cond.endswith("== 0)")) or "||" in cond or "&&" in cond:
+        return None
+    return m.group("x"), m.group("lit")
+
+
+def _not(cond: str) -> str:
+    eq = _equals(cond)
+    return f'Cobol.compare({eq[0]}, "{eq[1]}", CS) != 0' if eq else f"!({cond})"
+
+
+def _merge(flag_if, aok, writers: set[str]) -> list[str] | None:
+    """The flag IF and `IF APPL-AOK` as one IF on the status itself, or None when they are not the idiom."""
+    status, tested = _status_if(flag_if), _if_else(aok)
+    if status is None or tested is None or tested[0] != "isApplAok()":
+        return None
+    cond, ok, eof_cond = status
+    success = (ok if _code(ok) else []) + (tested[1] if _code(tested[1]) else [])
+    if set(re.findall(r"\b(\w+)\(", "\n".join(_render(success)))) & writers:
+        return None  # a paragraph performed on success would change the flag before APPL-AOK reads it
+    pad = " " * (len(aok.end) - len(aok.end.lstrip()))
+    failed = tested[2]
+    if eof_cond is None:
+        head = [f"{pad}if ({cond}) {{", *_render(success), f"{pad}}} else {{"] if success else []
+        return (head or [f"{pad}if ({_not(cond)}) {{"]) + _render(failed) + [f"{pad}}}"]
+    first, second = _equals(cond), _equals(eof_cond)
+    if not (first and second and first[0] == second[0] and first[1] != second[1]):
+        return None  # two tests of one status against two literals: they cannot both hold
+    inner = _if_else(_code(failed)[0]) if len(_code(failed)) == 1 else None
+    if inner is None or inner[0] != "isApplEof()":
+        return None
+    _, at_end, error = inner
+    body = [*_shift(at_end, 4)]
+    if success:
+        out = [f"{pad}if ({cond}) {{", *_render(success), f"{pad}}} else if ({eof_cond}) {{", *body]
+        return [*out, f"{pad}}} else {{", *_shift(error, 4), f"{pad}}}"]
+    out = [f"{pad}if ({eof_cond}) {{", *body, f"{pad}}} else if ({_not(cond)}) {{"]
+    return [*out, *_shift(error, 4), f"{pad}}}"]
+
+
+def _rewrite_checks(nodes: list, writers: set[str], counted: list[int]) -> list:
+    for n in nodes:
+        if isinstance(n, _Block):
+            n.parts = [(h, _rewrite_checks(b, writers, counted)) for h, b in n.parts]
+    out: list = []
+    for n in nodes:
+        if _heads(n)[:1] == ["if (isApplAok()) {"]:
+            at = next((k for k in range(len(out) - 1, -1, -1) if _is_code(out[k])), None)
+            merged = _merge(out[at], n, writers) if at is not None else None
+            if merged is not None:
+                del out[at:]  # the flag IF and the comments between it and APPL-AOK
+                out += merged
+                counted[0] += 1
+                continue
+        out.append(n)
+    return out
+
+
+_METHOD_HEAD = re.compile(r"^    (?:private|public|protected)[^=(\w](?:[^=(]*[^=(\w])?(\w+)\(")
+
+
+def _flag_writers(nodes: list) -> set[str]:
+    """The methods that set applResult, directly or through a method they call."""
+    bodies: dict[str, str] = {}
+
+    def walk(items: list) -> None:
+        for n in items:
+            if not isinstance(n, _Block):
+                continue
+            m = _METHOD_HEAD.match(n.parts[0][0])
+            if m:
+                bodies[m[1]] = "\n".join(_render(n.parts[0][1]))
+            else:
+                walk(n.parts[0][1])
+
+    walk(nodes)
+    writers = {name for name, body in bodies.items() if "applResult =" in body}
+    while True:
+        more = {name for name, body in bodies.items() if set(re.findall(r"\b(\w+)\(", body)) & writers} - writers
+        if not more:
+            return writers
+        writers |= more
+
+
+# what is left of the flag once every read of it is gone: MOVE 8 / ADD 8 before the I/O, the item and its 88s
+_DEAD = (
+    r"(?m)^ +// (?:MOVE|ADD) 8 [^\n]*APPL-RESULT\n",
+    r"(?m)^ +applResult = 8L;\n",
+    r"(?m)^ +BigDecimal (\w+) = D8\.add\(BigDecimal\.ZERO\);\n +applResult = Cobol\.binary\(\1, 9, true, false, CS\);\n",
+)
+_DECLARED = (
+    r"(?m)^    private long applResult;[^\n]*\n",
+    r"(?m)^    /\*\* 88 APPL-\w+ of APPL-RESULT\. \*/\n    private boolean isAppl\w+\(\) \{ return [^\n]*\}\n\n?",
+)
+
+
+def status_checks(java: str) -> tuple[str, int]:
+    """(java, n) with n flag-encoded status checks as direct tests and APPL-RESULT gone, else (java, 0)."""
+    if "applResult" not in java:
+        return java, 0
+    nodes, _ = _parse(java.split("\n"))
+    if "\n".join(_render(nodes)) != java:
+        return java, 0
+    counted = [0]
+    out = "\n".join(_render(_rewrite_checks(nodes, _flag_writers(nodes), counted)))
+    for pattern in _DEAD:
+        out = re.sub(pattern, "", out)
+    # initialState's own `applResult = 0L;` is the one set outside a paragraph
+    out = re.sub(r"(?m)^        applResult = 0L;\n", "", out, count=1)
+    for pattern in _DECLARED:
+        out = re.sub(pattern, "", out)
+    if not counted[0] or any(_word(n, out) for n in ("applResult", "isApplAok", "isApplEof")):
+        return java, 0
+    return out, counted[0]
+
+
+_LOOP = re.compile(r'while \(!\((?P<flag>[a-z]\w*)\.equals\("Y"\)\)\) \{')
+
+
+def _rewrite_loops(nodes: list, java: str, counted: list[int]) -> list:
+    out: list = []
+    for n in nodes:
+        if isinstance(n, _Block):
+            n.parts = [(h, _rewrite_loops(b, java, counted)) for h, b in n.parts]
+            m = _LOOP.fullmatch(n.parts[0][0].strip())
+            body = n.parts[0][1]
+            guard = next((k for k, x in enumerate(body) if _is_code(x)), None)
+            if m and guard is not None and _heads(body[guard]) == [f'if ({m.group("flag")}.equals("N")) {{']:
+                sets = re.findall(rf"(?<!\w){m.group('flag')}\s*=(?!=)\s*([^\n]*)", java)
+                if sets and '"N";' in sets and set(sets) <= {'"Y";', '"N";'}:
+                    body[guard : guard + 1] = _shift(body[guard].parts[0][1], 4)
+                    counted[0] += 1
+        out.append(n)
+    return out
+
+
+def read_loops(java: str) -> tuple[str, int]:
+    """(java, n) with n read loops' always-true `IF flag = 'N'` guard dropped."""
+    nodes, _ = _parse(java.split("\n"))
+    if "\n".join(_render(nodes)) != java:
+        return java, 0
+    counted = [0]
+    out = "\n".join(_render(_rewrite_loops(nodes, java, counted)))
+    return (out, counted[0]) if counted[0] else (java, 0)
+
+
+def apply(java: str) -> tuple[str, int]:
+    """(java, number of rewrites) with every house idiom in its one Java form."""
+    total = 0
+    for idiom in (file_status_display, status_checks, read_loops):
+        java, n = idiom(java)
+        total += n
+    return java, total

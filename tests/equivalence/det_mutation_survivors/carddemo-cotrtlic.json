@@ -34,6 +34,18 @@
    "tried": [
     "inert-image"
    ]
+  },
+  {
+   "id": "9294e6d138",
+   "op": "ROR",
+   "line": 1568,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
   }
  ]
 }

@@ -1,0 +1,30 @@
+{
+  "kind": "job",
+  "job": "GENAVSAM",
+  "corpus": "cics-genapp",
+  "steps": [
+    {
+      "case": "genapp-genavsam-idcams",
+      "inputs": {
+        "CUSTDATA.DDIN": "@corpus/base/data/ksdscust.txt",
+        "POLYDATA.DDIN": "@corpus/base/data/ksdspoly.txt"
+      },
+      "idcams": {
+        "deck": "@corpus/base/cntl/adef121.jcl",
+        "tokens": {
+          "<USRHLQ>": "USERID",
+          "<KSDSCUS>": "USERID.GENAPP.KSDSCUST.TXT",
+          "<KSDSPOL>": "USERID.GENAPP.KSDSPOLY.TXT"
+        },
+        "text": ["CUSTDATA.DDIN", "POLYDATA.DDIN"],
+        "dds": {
+          "CUSTDATA.DDIN": {"reclen": 225},
+          "CUSTDATA.DDOUT": {"reclen": 225, "keys": [{"offset": 0, "length": 10}]},
+          "POLYDATA.DDIN": {"reclen": 64},
+          "POLYDATA.DDOUT": {"reclen": 64, "keys": [{"offset": 0, "length": 21}]}
+        }
+      }
+    }
+  ],
+  "notes": "#11322: GenApp GENAVSAM (base/cntl/adef121.jcl), IDCAMS only: delete, define and load KSDSCUST and KSDSPOLY. The deck and the DD-to-data-set wiring are read from the JCL. The install values are the estate's own (base/exec/cust1.rexx: KSDSCUS and KSDSPOL are the library HLQ's .KSDSCUST.TXT / .KSDSPOLY.TXT; userid is its placeholder). The two inputs are base/data's text files as base/data/README.md uploads them: FB, one record per line, converted to EBCDIC (cp037), no line padded or cut. There is no program on either side: the Java IDCAMS step is held to the IDCAMS model, which is not z/OS."
+}

@@ -388,24 +388,6 @@
    "reason": "Initial working-storage base64 image constants for unused structures or overwritten initial states."
   },
   {
-   "id": "6a32414e29",
-   "op": "CON",
-   "line": 133,
-   "before": "private final Field f4_ECS_KEY_LEN = Field.binary(s_ECS_KEY_LEN, 0, 9, 0, false, false);",
-   "after": "private final Field f4_ECS_KEY_LEN = Field.binary(s_ECS_KEY_LEN, 0, 9, 1, false, false);",
-   "verdict": "equivalent",
-   "reason": "Field definition length/scale/offset mutation on working-storage binary/group field has identical runtime behavior."
-  },
-  {
-   "id": "38cd1e205f",
-   "op": "CON",
-   "line": 136,
-   "before": "private final Field f7_BODY_DATA_LEN = Field.binary(s_BODY_DATA_LEN, 0, 9, 0, false, false);",
-   "after": "private final Field f7_BODY_DATA_LEN = Field.binary(s_BODY_DATA_LEN, 0, 9, 1, false, false);",
-   "verdict": "equivalent",
-   "reason": "Field definition length/scale/offset mutation on working-storage binary/group field has identical runtime behavior."
-  },
-  {
    "id": "b3fbe2a214",
    "op": "CON",
    "line": 138,
@@ -1303,6 +1285,34 @@
    "reason": "Initial working-storage base64 image constants for unused structures or overwritten initial states."
   },
   {
+   "id": "472b16b202",
+   "op": "CON",
+   "line": 275,
+   "before": "Cobol.putText(Field.alphanumeric(s_HTTP_STATUS_TEXT, 0, 100, false), f14_HTTP_STATUS_TEXT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HTTP_STATUS_TEXT, 0, 101, false), f14_HTTP_STATUS_TEXT, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack's view of HTTP-STATUS-TEXT is 101 wide, but putText copies min(data, view) bytes and the item's value is 100 characters, so the same 100 bytes are written.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
+   "id": "cb42557bc9",
+   "op": "DEL",
+   "line": 275,
+   "before": "Cobol.putText(Field.alphanumeric(s_HTTP_STATUS_TEXT, 0, 100, false), f14_HTTP_STATUS_TEXT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_HTTP_STATUS_TEXT, 0, 100, false), f14_HTTP_STATUS_TEXT, CS); */",
+   "verdict": "equivalent",
+   "reason": "Without the pack the area keeps its initial image, 100 spaces, which equals the item's value at both converses (MOVE SPACES ran just before and nothing else writes the area in a task).",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
    "id": "81b320c7e2",
    "op": "DEL",
    "line": 276,
@@ -1310,6 +1320,20 @@
    "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
    "verdict": "equivalent",
    "reason": "System.arraycopy of IMAGE_s_DFHEIBLK in initialState(); EIB fields are populated by runTask on task invocation"
+  },
+  {
+   "id": "a7efe1b7d5",
+   "op": "CON",
+   "line": 276,
+   "before": "return Field.alphanumeric(s_HTTP_STATUS_TEXT, 0, 100, false);",
+   "after": "return Field.alphanumeric(s_HTTP_STATUS_TEXT, 0, 101, false);",
+   "verdict": "equivalent",
+   "reason": "The returned view differs only for a 101st byte of status text, and webConverse refuses a status text longer than STATUSLEN (100) before any INTO is written.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
   },
   {
    "id": "58b1863852",
@@ -1772,6 +1796,20 @@
    ]
   },
   {
+   "id": "7fc4851b61",
+   "op": "LIT",
+   "line": 362,
+   "before": "f14_HTTP_STATUS_TEXT = \"                                                                                                    \";",
+   "after": "f14_HTTP_STATUS_TEXT = \"X                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of HTTP-STATUS-TEXT is replaced by A4000's MOVE SPACES before the only statements that read it.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
    "id": "e4c5151761",
    "op": "CON",
    "line": 428,
@@ -1959,24 +1997,6 @@
    "reason": "f18_INPUT_PARMS is immediately overwritten by UNSTRING."
   },
   {
-   "id": "7ed9b69194",
-   "op": "DEL",
-   "line": 493,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, f4_ECS_KEY_LEN, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f4_ECS_KEY_LEN, CS); */",
-   "verdict": "equivalent",
-   "reason": "f4_ECS_KEY_LEN is immediately overwritten by UNSTRING countIn."
-  },
-  {
-   "id": "cf331d06bb",
-   "op": "CON",
-   "line": 495,
-   "before": "Cobol.unstring(f22_TERM_LINES.at(1, 80), null, null, java.util.List.of(Cobol.Delim.of(\" \", true, CS)), CS, Cobol.Into.of(f19_INPUT_PARM1), Cobol.Into.of(f20_INPUT_PARM2), Cobol.Into.of(f3_ECS_KEY).countIn(f4_ECS_KEY_LEN));",
-   "after": "Cobol.unstring(f22_TERM_LINES.at(1, 81), null, null, java.util.List.of(Cobol.Delim.of(\" \", true, CS)), CS, Cobol.Into.of(f19_INPUT_PARM1), Cobol.Into.of(f20_INPUT_PARM2), Cobol.Into.of(f3_ECS_KEY).countIn(f4_ECS_KEY_LEN));",
-   "verdict": "equivalent",
-   "reason": "Unstringing from 80-byte vs 81-byte first terminal line produces identical parsed tokens."
-  },
-  {
    "id": "0eb96ae5dc",
    "op": "CON",
    "line": 507,
@@ -2127,19 +2147,6 @@
    "reason": "Paragraph exit contains only an EXIT statement; jumping directly to the next paragraph executes identical statements."
   },
   {
-   "id": "c10f2223de",
-   "op": "CON",
-   "line": 563,
-   "before": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(f6_BODY_DATA, CS), Cobol.num(f7_BODY_DATA_LEN, CS).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, Cobol.text(f6_BODY_DATA, CS), Cobol.num(f7_BODY_DATA_LEN, CS).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "PUT webConverse queryLength 0 becomes 1 while query is null: CicsTaskWeb.webConverse reads queryLength only under query != null (the <= 0 and past-area checks) and builds the query as query == null ? \"\" : substring, so a null query never looks at it. put-body-3001 / put-body-3000 survived.",
-   "tried": [
-    "put-body-3000",
-    "put-body-3001"
-   ]
-  },
-  {
    "id": "271d7e19ad",
    "op": "CON",
    "line": 575,
@@ -2147,32 +2154,6 @@
    "after": "return 8;",
    "verdict": "equivalent",
    "reason": "Paragraph 6 (A3000-EXIT) is the thru paragraph for perform(5, 6); perform returns immediately when i == thru."
-  },
-  {
-   "id": "cb1e112533",
-   "op": "CON",
-   "line": 575,
-   "before": "CicsTask.WebResponse web6 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web6 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "GET webConverse queryLength 0 becomes 1 while query is null: the facade reads queryLength only when query != null, and a null query becomes the empty string. put-body-3001 / put-body-3000 survived.",
-   "tried": [
-    "put-body-3000",
-    "put-body-3001"
-   ]
-  },
-  {
-   "id": "fd00f350bd",
-   "op": "CON",
-   "line": 575,
-   "before": "CicsTask.WebResponse web6 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web6 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 1, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "GET webConverse fromLength 0 becomes 1 while from is null: the facade reads fromLength only under from != null (the <= 0 check, the past-area check, the substring), and a null from gives a null body. put-body-3001 / put-body-3000 survived.",
-   "tried": [
-    "put-body-3000",
-    "put-body-3001"
-   ]
   },
   {
    "id": "15e29c28c4",
@@ -2215,18 +2196,6 @@
    "reason": "f9_ECS_DATA_LEN is overwritten by WEB CONVERSE toLength before any read."
   },
   {
-   "id": "c5856e92b3",
-   "op": "CON",
-   "line": 584,
-   "before": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(f6_BODY_DATA, CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, Cobol.text(f6_BODY_DATA, CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "WEB CONVERSE QUERYLENGTH 0 to 1: the command has no QUERYSTRING (the query argument is null), and webConverse reads QUERYLENGTH only with a query",
-   "tried": [
-    "get-again"
-   ]
-  },
-  {
    "id": "010fb806fb",
    "op": "CON",
    "line": 585,
@@ -2245,24 +2214,6 @@
    "reason": "f11_PATH_NAME_LEN is recalculated by trailing whitespace loop in A4100 before WEB CONVERSE."
   },
   {
-   "id": "4ae7de4494",
-   "op": "DEL",
-   "line": 587,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f14_HTTP_STATUS_TEXT, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f14_HTTP_STATUS_TEXT, CS); */",
-   "verdict": "equivalent",
-   "reason": "Fields are overwritten by INQUIRE URIMAP (PATH_NAME) and WEB CONVERSE (ECS_DATA, HTTP_STATUS_TEXT) before being read."
-  },
-  {
-   "id": "b0d108aeba",
-   "op": "DEL",
-   "line": 588,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f8_ECS_DATA, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f8_ECS_DATA, CS); */",
-   "verdict": "equivalent",
-   "reason": "Fields are overwritten by INQUIRE URIMAP (PATH_NAME) and WEB CONVERSE (ECS_DATA, HTTP_STATUS_TEXT) before being read."
-  },
-  {
    "id": "37f6804fc2",
    "op": "DEL",
    "line": 589,
@@ -2270,15 +2221,6 @@
    "after": "/* Cobol.moveFigurative(Figurative.SPACES, f10_PATH_NAME, CS); */",
    "verdict": "equivalent",
    "reason": "Fields are overwritten by INQUIRE URIMAP (PATH_NAME) and WEB CONVERSE (ECS_DATA, HTTP_STATUS_TEXT) before being read."
-  },
-  {
-   "id": "6c25d5a36f",
-   "op": "LIT",
-   "line": 597,
-   "before": "if (web5.body().length > f8_ECS_DATA.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(f8_ECS_DATA, web5.body());",
-   "after": "if (web5.body().length > f8_ECS_DATA.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(f8_ECS_DATA, web5.body());",
-   "verdict": "unreachable",
-   "reason": "web5 is the PUT branch of WEB CONVERSE; test scenarios execute the GET branch."
   },
   {
    "id": "69c5d1047d",
@@ -2312,156 +2254,6 @@
    ]
   },
   {
-   "id": "f22ec872db",
-   "op": "LIT",
-   "line": 600,
-   "before": "if (web5.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web5.statusText().getBytes(CS));",
-   "after": "if (web5.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"XEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web5.statusText().getBytes(CS));",
-   "verdict": "unreachable",
-   "reason": "Status text buffer overflow exception message in PUT branch of A4000; scenario uses GET method"
-  },
-  {
-   "id": "fa2eed4d73",
-   "op": "ROR",
-   "line": 600,
-   "before": "if (web5.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web5.statusText().getBytes(CS));",
-   "after": "if (web5.statusText().getBytes(CS).length >= f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web5.statusText().getBytes(CS));",
-   "verdict": "unreachable",
-   "reason": "Status text buffer overflow check in PUT branch of A4000; scenario uses GET method"
-  },
-  {
-   "id": "89040b9db0",
-   "op": "DEL",
-   "line": 601,
-   "before": "DetCics.putText(f17_MEDIA_TYPE, web5.mediaType(), CS);",
-   "after": "/* DetCics.putText(f17_MEDIA_TYPE, web5.mediaType(), CS); */",
-   "verdict": "unreachable",
-   "reason": "web5 is the PUT branch of WEB CONVERSE; test scenarios execute the GET branch."
-  },
-  {
-   "id": "72a1faab42",
-   "op": "LIT",
-   "line": 609,
-   "before": "if (web6.body().length > f8_ECS_DATA.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(f8_ECS_DATA, web6.body());",
-   "after": "if (web6.body().length > f8_ECS_DATA.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(f8_ECS_DATA, web6.body());",
-   "verdict": "equivalent",
-   "reason": "Response body length is strictly less than 3000 bytes; buffer overflow exception is never thrown."
-  },
-  {
-   "id": "2e557d6380",
-   "op": "DEL",
-   "line": 610,
-   "before": "Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web6.toLength()), false, CS);",
-   "after": "/* Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web6.toLength()), false, CS); */",
-   "verdict": "unreachable",
-   "reason": "store() is only invoked for CICS file control operations; ECS001 has no file operations."
-  },
-  {
-   "id": "3122b09114",
-   "op": "CON",
-   "line": 611,
-   "before": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web6.status()), 4, false, false, CS);",
-   "after": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web6.status()), 5, false, false, CS);",
-   "verdict": "equivalent",
-   "reason": "HTTP status code integer conversion preserves numeric status code 200."
-  },
-  {
-   "id": "8272c16aaa",
-   "op": "CON",
-   "line": 611,
-   "before": "CicsTask.WebResponse web7 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web7 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 1, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "FROMLENGTH 0 becomes 1 while FROM is null on a GET; no body is sent and the length is not looked at without one.",
-   "tried": [
-    "atk-a",
-    "atk-b"
-   ]
-  },
-  {
-   "id": "a6e5f430af",
-   "op": "CON",
-   "line": 611,
-   "before": "CicsTask.WebResponse web7 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web7 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "QUERYSTRLEN 0 becomes 1 while the query string is null on a GET; the request's query stays empty.",
-   "tried": [
-    "atk-a",
-    "atk-b"
-   ]
-  },
-  {
-   "id": "57eec758cc",
-   "op": "LIT",
-   "line": 612,
-   "before": "if (web6.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web6.statusText().getBytes(CS));",
-   "after": "if (web6.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"XEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web6.statusText().getBytes(CS));",
-   "verdict": "equivalent",
-   "reason": "Status text length is strictly less than buffer capacity; buffer overflow exception is never thrown."
-  },
-  {
-   "id": "c094157adc",
-   "op": "ROR",
-   "line": 612,
-   "before": "if (web6.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web6.statusText().getBytes(CS));",
-   "after": "if (web6.statusText().getBytes(CS).length >= f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web6.statusText().getBytes(CS));",
-   "verdict": "equivalent",
-   "reason": "Status text buffer overflow check in GET branch of A4000; response text OK length 2 is strictly less than buffer 31 so neither > nor >= triggers"
-  },
-  {
-   "id": "92a215cd28",
-   "op": "LIT",
-   "line": 613,
-   "before": "if (web7.body().length > held8.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held8, web7.body());",
-   "after": "if (web7.body().length > held8.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held8, web7.body());",
-   "verdict": "unreachable",
-   "reason": "GET's WEB CONVERSE cannot return more than its MAXLENGTH 3000 into the 3000-byte ECS-DATA area, so this guard never fires.",
-   "tried": [
-    "atk-a",
-    "atk-b"
-   ]
-  },
-  {
-   "id": "4ed864f732",
-   "op": "DEL",
-   "line": 614,
-   "before": "Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web7.toLength()), false, CS);",
-   "after": "/* Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web7.toLength()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "ECS-DATA-LEN is stored from TOLENGTH but never read (f9 is only written, at lines 576, 600 and 614).",
-   "tried": [
-    "atk-a",
-    "atk-b"
-   ]
-  },
-  {
-   "id": "6969ee62c4",
-   "op": "CON",
-   "line": 615,
-   "before": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web7.status()), 4, false, false, CS);",
-   "after": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web7.status()), 5, false, false, CS);",
-   "verdict": "equivalent",
-   "reason": "HTTP-STATUS-CODE precision 4 to 5 on an unsigned binary halfword: a 3-digit HTTP status is stored unchanged.",
-   "tried": [
-    "atk-a",
-    "atk-b"
-   ]
-  },
-  {
-   "id": "c1ed265066",
-   "op": "LIT",
-   "line": 616,
-   "before": "if (web7.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web7.statusText().getBytes(CS));",
-   "after": "if (web7.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"XEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web7.statusText().getBytes(CS));",
-   "verdict": "unreachable",
-   "reason": "The runtime refuses a status text longer than STATUSLEN before returning, so the STATUSTEXT overflow guard and its message cannot be reached.",
-   "tried": [
-    "atk-a",
-    "atk-b"
-   ]
-  },
-  {
    "id": "c7bb6d2256",
    "op": "CON",
    "line": 620,
@@ -2480,19 +2272,6 @@
    "reason": "A4000 WEB CONVERSE error path is unreachable because WEB CONVERSE succeeds normally in test scenarios."
   },
   {
-   "id": "6ee200b0ce",
-   "op": "CON",
-   "line": 637,
-   "before": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(pack_f6_BODY_DATA(), CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(held7, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, Cobol.text(pack_f6_BODY_DATA(), CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(held7, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "The changed argument is the query length of a WEB CONVERSE with no QUERYSTRING (null); the runtime reads it only when a query is given.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
    "id": "28e2f1b242",
    "op": "CON",
    "line": 641,
@@ -2500,19 +2279,6 @@
    "after": "Cobol.move(f29_CICS_MSG2, f22_TERM_LINES.at(1, 81), CS);",
    "verdict": "unreachable",
    "reason": "A4000 WEB CONVERSE error path is unreachable because WEB CONVERSE succeeds normally in test scenarios."
-  },
-  {
-   "id": "ed46bd035c",
-   "op": "DEL",
-   "line": 643,
-   "before": "DetCics.putText(held7, web5.mediaType(), CS);",
-   "after": "/* DetCics.putText(held7, web5.mediaType(), CS); */",
-   "verdict": "equivalent",
-   "reason": "MEDIA-TYPE is read only by the pack before the one WEB CONVERSE with FROM; what that converse returns into it is never read again in the task.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
   },
   {
    "id": "009c658c3e",
@@ -2546,6 +2312,20 @@
    ]
   },
   {
+   "id": "5b86020c2f",
+   "op": "CON",
+   "line": 650,
+   "before": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(pack_f6_BODY_DATA(), CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(held8, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, Cobol.text(pack_f6_BODY_DATA(), CS), BigDecimal.valueOf(f7_BODY_DATA_LEN).intValue(), Cobol.text(held8, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "PUT converse, the query length beside a null QUERYSTRING: both the length guard and the substring in webConverse are behind `query != null`.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
    "id": "7020ce325a",
    "op": "CON",
    "line": 651,
@@ -2555,103 +2335,73 @@
    "reason": "Paragraph 8 (A4000-EXIT) is the thru paragraph for perform(7, 8); perform returns immediately when i == thru."
   },
   {
-   "id": "e04fdf52e2",
-   "op": "CON",
-   "line": 652,
-   "before": "CicsTask.WebResponse web8 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web8 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 1, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "The changed argument is FROMLENGTH of a WEB CONVERSE with no FROM (null); the runtime reads it only when FROM is given.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
-   "id": "e374c7a0c8",
-   "op": "CON",
-   "line": 652,
-   "before": "CicsTask.WebResponse web8 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web8 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "The changed argument is the query length of a WEB CONVERSE with no QUERYSTRING (null); the runtime reads it only when a query is given.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
-   "id": "72e8406753",
+   "id": "b44de64650",
    "op": "LIT",
-   "line": 654,
-   "before": "if (web8.body().length > held9.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held9, web8.body());",
-   "after": "if (web8.body().length > held9.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held9, web8.body());",
-   "verdict": "unreachable",
-   "reason": "The guard needs a body longer than the 3000-byte ECS-DATA, but WEB CONVERSE is given MAXLENGTH 3000 and truncates to it, so the message is never built.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
-   "id": "6b7b7a6e01",
-   "op": "DEL",
    "line": 655,
-   "before": "Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web8.toLength()), false, CS);",
-   "after": "/* Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web8.toLength()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "ECS-DATA-LEN is stored after the WEB CONVERSE and no statement reads it afterwards (A5000 scans ECS-DATA up to its full length).",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
-   "id": "c0c8b7dcca",
-   "op": "CON",
-   "line": 656,
-   "before": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web8.status()), 4, false, false, CS);",
-   "after": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web8.status()), 5, false, false, CS);",
-   "verdict": "equivalent",
-   "reason": "HTTP-STATUS-CODE is converted with 5 digits instead of 4; an HTTP status has 3 digits, so the value stored is the same.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
-   "id": "4279cffa7f",
-   "op": "LIT",
-   "line": 657,
-   "before": "if (web8.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web8.statusText().getBytes(CS));",
-   "after": "if (web8.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"XEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web8.statusText().getBytes(CS));",
+   "before": "if (web5.statusText().getBytes(CS).length > held7.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(held7, web5.statusText().getBytes(CS));",
+   "after": "if (web5.statusText().getBytes(CS).length > held7.length()) throw new DetCics.PastFrom(\"XEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(held7, web5.statusText().getBytes(CS));",
    "verdict": "unreachable",
-   "reason": "The guard needs a status text longer than the 100-byte HTTP-STATUS-TEXT, but STATUSLEN is 100 and the runtime truncates to it, so the message is never built.",
+   "reason": "The text of the PUT status-text refusal: webConverse rejects a status text over STATUSLEN 100, the size of the area, so the guard after it cannot fire.",
    "tried": [
-    "probe-0",
-    "probe-1"
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
    ]
   },
   {
-   "id": "7b64c8a3d9",
-   "op": "CON",
-   "line": 659,
-   "before": "if (urimap7[0] == 0) {",
-   "after": "if (urimap7[1] == 0) {",
+   "id": "bf974094a0",
+   "op": "DEL",
+   "line": 656,
+   "before": "DetCics.putText(held8, web5.mediaType(), CS);",
+   "after": "/* DetCics.putText(held8, web5.mediaType(), CS); */",
    "verdict": "equivalent",
-   "reason": "Both resp (urimap7[0]) and resp2 (urimap7[1]) are 0 on successful INQUIRE URIMAP."
+   "reason": "MEDIA-TYPE is packed for the single PUT converse before the call; without the write-back of the response's type the item keeps the request's, and nothing reads it afterwards.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
   },
   {
-   "id": "5e9fd842ba",
+   "id": "0e06b1861a",
    "op": "CON",
-   "line": 666,
-   "before": "if (urimap9[0] == 0) {",
-   "after": "if (urimap9[1] == 0) {",
+   "line": 667,
+   "before": "CicsTask.WebResponse web9 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web9 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
    "verdict": "equivalent",
-   "reason": "INQUIRE URIMAP's RESP2 is tested instead of RESP: NORMAL returns 0 for both, and the conditions the run raises here carry a nonzero RESP2.",
+   "reason": "GET/DELETE converse, QUERYSTRINGLENGTH 0 becomes 1 while the query string is null: webConverse compares the query length with the query only when a query is given, and uses an empty query otherwise.",
    "tried": [
-    "atk-a",
-    "atk-b"
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
+   "id": "89f0e6f401",
+   "op": "CON",
+   "line": 667,
+   "before": "CicsTask.WebResponse web9 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web9 = task.webConverse(Cobol.text(pack_f2_SESSION_TOKEN(), CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 1, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "GET/DELETE converse has no FROM: its FROMLENGTH 0 becomes 1, and webConverse tests fromLength and takes the body only when `from` is not null.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
+   "id": "8f93a721c6",
+   "op": "LIT",
+   "line": 669,
+   "before": "if (web9.body().length > held10.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held10, web9.body());",
+   "after": "if (web9.body().length > held10.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held10, web9.body());",
+   "verdict": "unreachable",
+   "reason": "The text of the GET/DELETE body-overflow refusal: webConverse truncates the body to MAXLENGTH 3000, the size of ECS-DATA, so the guard never fires.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
    ]
   },
   {
@@ -2664,6 +2414,34 @@
    "reason": "Sentence1 break skips the else block which is the unreachable INQUIRE URIMAP error handler."
   },
   {
+   "id": "1deda15201",
+   "op": "DEL",
+   "line": 670,
+   "before": "Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web9.toLength()), false, CS);",
+   "after": "/* Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web9.toLength()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "ECS-DATA-LEN receives TOLENGTH after the GET/DELETE converse and no later statement of ECS001 reads that item; the reply is scanned from ECS-DATA itself.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
+   "id": "72faf354d1",
+   "op": "CON",
+   "line": 671,
+   "before": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web9.status()), 4, false, false, CS);",
+   "after": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web9.status()), 5, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "Five digits instead of four for HTTP-STATUS-CODE truncate differently only from 10000 up; an HTTP status code has three digits.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
    "id": "413b2dbed1",
    "op": "DEL",
    "line": 672,
@@ -2671,6 +2449,20 @@
    "after": "/* Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS); */",
    "verdict": "unreachable",
    "reason": "Screen buffer clearing in INQUIRE URIMAP error path; INQUIRE URIMAP succeeds normally in test scenario"
+  },
+  {
+   "id": "d04f881ed0",
+   "op": "LIT",
+   "line": 672,
+   "before": "if (web9.statusText().getBytes(CS).length > held11.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(held11, web9.statusText().getBytes(CS));",
+   "after": "if (web9.statusText().getBytes(CS).length > held11.length()) throw new DetCics.PastFrom(\"XEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(held11, web9.statusText().getBytes(CS));",
+   "verdict": "unreachable",
+   "reason": "Message of the GET/DELETE STATUSTEXT guard, which needs more than 100 bytes; the converse itself refuses such a response before returning.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
   },
   {
    "id": "e4896a54e3",
@@ -2757,19 +2549,6 @@
    ]
   },
   {
-   "id": "43fb974fa8",
-   "op": "CON",
-   "line": 707,
-   "before": "if (urimap10[0] == 0) {",
-   "after": "if (urimap10[1] == 0) {",
-   "verdict": "equivalent",
-   "reason": "The test reads RESP2 instead of RESP: both are 0 on a NORMAL inquire, and after a failed inquire PATH-NAME is not used because the task ends through Z1000.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
    "id": "870f9a549e",
    "op": "CON",
    "line": 707,
@@ -2786,6 +2565,20 @@
    "after": "if (true) return GOTO | 13;",
    "verdict": "equivalent",
    "reason": "Paragraph exit contains only an EXIT statement; jumping directly to the next paragraph executes identical statements."
+  },
+  {
+   "id": "73fac38956",
+   "op": "CON",
+   "line": 723,
+   "before": "if (urimap12[0] == 0) {",
+   "after": "if (urimap12[1] == 0) {",
+   "verdict": "equivalent",
+   "reason": "inquireUrimap returns {0, 0} or {13, 3}: its two elements are zero together and non-zero together, so testing RESP2 in place of RESP copies the path in the same runs.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
   },
   {
    "id": "546c85f338",
@@ -2858,15 +2651,6 @@
    "reason": "Loop boundary condition mutation in A6000 UNSTRING loop; response text length is far less than 3000 bytes so boundary is not reached."
   },
   {
-   "id": "095f6dd420",
-   "op": "DEL",
-   "line": 755,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, f7_BODY_DATA_LEN, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f7_BODY_DATA_LEN, CS); */",
-   "verdict": "equivalent",
-   "reason": "Zeroing BODY-DATA-LEN before UNSTRING; UNSTRING countIn immediately overwrites BODY-DATA-LEN on each iteration"
-  },
-  {
    "id": "9605a4d6ec",
    "op": "DEL",
    "line": 757,
@@ -2892,42 +2676,6 @@
    "after": "return 16;",
    "verdict": "equivalent",
    "reason": "Paragraph exit return value mutation: thru condition terminates perform loop or control transfers to next sequential paragraph identically."
-  },
-  {
-   "id": "c8c22e9cb2",
-   "op": "CON",
-   "line": 780,
-   "before": "if (planned14[0] == 0) task.sendText(text13.substring(0, Math.min(text13.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-   "after": "if (planned14[0] == 0) task.sendText(text13.substring(0, Math.min(text13.length(), BigDecimal.valueOf(1921).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-   "verdict": "equivalent",
-   "reason": "Buffer length 1920 vs 1921: text length is 1920 so Math.min clamps to 1920 producing identical output."
-  },
-  {
-   "id": "3347a9258f",
-   "op": "CON",
-   "line": 781,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned14[0]), false, CS);",
-   "after": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned14[1]), false, CS);",
-   "verdict": "unreachable",
-   "reason": "store() is only invoked for CICS file control operations; ECS001 has no file operations."
-  },
-  {
-   "id": "f51ff65fdd",
-   "op": "DEL",
-   "line": 781,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned14[0]), false, CS);",
-   "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned14[0]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "Storing EIBRESP from CICS SEND in Z1000-EXIT-PROGRAM; followed immediately by EXEC CICS RETURN and never read"
-  },
-  {
-   "id": "e6585341e1",
-   "op": "DEL",
-   "line": 782,
-   "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned14[1]), false, CS);",
-   "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned14[1]), false, CS); */",
-   "verdict": "unreachable",
-   "reason": "store() is only invoked for CICS file control operations; ECS001 has no file operations."
   },
   {
    "id": "47cae7dde3",
@@ -2957,107 +2705,59 @@
    "reason": "Z1000-EXIT-PROGRAM terminates via Goback, so paragraph 16 (Z1000-EXIT) is never reached."
   },
   {
-   "id": "e51c9441b6",
+   "id": "7153101cfa",
    "op": "CON",
-   "line": 795,
-   "before": "if (planned16[0] == 0) task.sendText(text15.substring(0, Math.min(text15.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-   "after": "if (planned16[0] == 0) task.sendText(text15.substring(0, Math.min(text15.length(), BigDecimal.valueOf(1921).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
+   "line": 852,
+   "before": "if (planned19[0] == 0) task.sendText(text18.substring(0, Math.min(text18.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
+   "after": "if (planned19[0] == 0) task.sendText(text18.substring(0, Math.min(text18.length(), BigDecimal.valueOf(1921).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
    "verdict": "equivalent",
-   "reason": "The SEND TEXT substring cap rises to 1921, but TERM-DATA is 1920 characters, so min() picks the same length.",
+   "reason": "TERM-DATA is 1920 bytes (24 lines of 80), so Math.min of its length with 1920 or with 1921 is 1920.",
    "tried": [
-    "atk-a",
-    "atk-b"
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
    ]
   },
   {
-   "id": "82bffde027",
+   "id": "8bc14ec349",
+   "op": "DEL",
+   "line": 853,
+   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned19[0]), false, CS);",
+   "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned19[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The EIBRESP store after Z1000's SEND TEXT: the next statement returns from the task, so the value is never tested or displayed.",
+   "tried": [
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
+   ]
+  },
+  {
+   "id": "d24c6a1adc",
    "op": "CON",
-   "line": 796,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned16[0]), false, CS);",
-   "after": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned16[1]), false, CS);",
+   "line": 853,
+   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned19[0]), false, CS);",
+   "after": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned19[1]), false, CS);",
    "verdict": "equivalent",
-   "reason": "EIBRESP takes RESP2 after SEND TEXT; the program returns without testing EIBRESP again.",
+   "reason": "EIBRESP takes the SEND TEXT's RESP2 instead of its RESP just before RETURN; no statement reads EIBRESP after this point.",
    "tried": [
-    "atk-a",
-    "atk-b"
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
    ]
   },
   {
-   "id": "c8887ad401",
+   "id": "28eb50b145",
    "op": "DEL",
-   "line": 796,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned16[0]), false, CS);",
-   "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned16[0]), false, CS); */",
+   "line": 854,
+   "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned19[1]), false, CS);",
+   "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned19[1]), false, CS); */",
    "verdict": "equivalent",
-   "reason": "The EIBRESP store after SEND TEXT is dead: the paragraph goes straight to RETURN.",
+   "reason": "EIBRESP2 stored after the SEND TEXT of Z1000 is followed only by EXEC CICS RETURN, which hands nothing from the EIB to anything.",
    "tried": [
-    "atk-a",
-    "atk-b"
-   ]
-  },
-  {
-   "id": "ec1d420771",
-   "op": "DEL",
-   "line": 797,
-   "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned16[1]), false, CS);",
-   "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned16[1]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "EIBRESP2 after SEND TEXT is never tested before the task returns.",
-   "tried": [
-    "atk-a",
-    "atk-b"
-   ]
-  },
-  {
-   "id": "86bead9a4f",
-   "op": "CON",
-   "line": 836,
-   "before": "if (planned17[0] == 0) task.sendText(text16.substring(0, Math.min(text16.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-   "after": "if (planned17[0] == 0) task.sendText(text16.substring(0, Math.min(text16.length(), BigDecimal.valueOf(1921).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-   "verdict": "equivalent",
-   "reason": "The SEND TEXT length cap goes from 1920 to 1921 inside Math.min over TERM-DATA, which is 1920 characters, so the text sent is the same.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
-   "id": "5d1c32175e",
-   "op": "DEL",
-   "line": 837,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned17[0]), false, CS);",
-   "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned17[0]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "Z1000 stores EIBRESP and EIBRESP2 after its SEND and then returns to CICS; nothing reads them again.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
-   "id": "6597a7dccf",
-   "op": "CON",
-   "line": 837,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned17[0]), false, CS);",
-   "after": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned17[1]), false, CS);",
-   "verdict": "equivalent",
-   "reason": "Z1000 stores EIBRESP and EIBRESP2 after its SEND and then returns to CICS; nothing reads them again.",
-   "tried": [
-    "probe-0",
-    "probe-1"
-   ]
-  },
-  {
-   "id": "0a6d773d05",
-   "op": "DEL",
-   "line": 838,
-   "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned17[1]), false, CS);",
-   "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned17[1]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "Z1000 stores EIBRESP and EIBRESP2 after its SEND and then returns to CICS; nothing reads them again.",
-   "tried": [
-    "probe-0",
-    "probe-1"
+    "get-empty-status-text",
+    "put-empty-status-text",
+    "put-status-text-100"
    ]
   }
  ]

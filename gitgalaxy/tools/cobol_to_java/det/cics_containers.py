@@ -186,7 +186,7 @@ class ContainerCommands:
         elif key == "GETNEXT CONTAINER":
             out.append(f"{ind}CicsTask.ContainerResult {r} = task.getNextContainer({self.int_(token)});")
             out.append(
-                f"{ind}if ({r}.name() != null) DetCics.putText({self.field(_arg(opts['CONTAINER']))}, {r}.name(), CS);"
+                f"{ind}if ({r}.name() != null) DetCics.putText({self.into_field(_arg(opts['CONTAINER']))}, {r}.name(), CS);"
             )
         else:
             out.append(f"{ind}CicsTask.ContainerResult {r} = task.endBrowseContainer({self.int_(token)});")

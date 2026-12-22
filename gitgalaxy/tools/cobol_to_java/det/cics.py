@@ -620,7 +620,7 @@ class Cics(
         return self.g.field_expr(ref)
 
     def into_field(self, text: str) -> str:
-        """#10822: the data area an EXEC CICS command writes through INTO. A typed `X` item (or a plain alias of one) stays
+        """#10822: a data area an EXEC CICS command writes (INTO or any other option). A typed `X` item (or a plain alias of one) stays
         typed: its bytes are packed before the command (command()), written through this operand and read back by
         outcome() -- before a RESP store or a HANDLE jump -- or at the command's end. Any other operand is `field`'s."""
         with self.receiving(True):
@@ -629,7 +629,7 @@ class Cics(
 
     @contextmanager
     def receiving(self, on: bool):
-        """`field`, inside this with `on`, is `into_field` (for a helper that writes INTO and other areas)."""
+        """`field`, inside this with `on`, is `into_field`."""
         self._receiving = on
         try:
             yield

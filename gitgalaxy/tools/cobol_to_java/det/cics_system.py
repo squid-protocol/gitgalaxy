@@ -76,7 +76,7 @@ class SystemCommands:
                     f"{ind}}}",
                     *self.outcome(opts, f"{chk}[0]", f"{chk}[1]", ind)]  # fmt: skip
         if key == "BIF DEEDIT":  # #4415 slice 1: IBM, EXEC CICS BIF DEEDIT (register X26)
-            fld = self.field(_arg(opts.get("FIELD")))
+            fld = self.into_field(_arg(opts.get("FIELD")))
             n = self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else f"{fld}.length()"
             r = g.tmpname("resp")
             self.region_used = True

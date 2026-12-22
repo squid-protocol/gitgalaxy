@@ -15,6 +15,7 @@ AT_L4 = (
     "est-aixa-aixaesu",
     "est-aixa-aixaflk",
     "est-aixa-aixafop",
+    "est-aixa-aixafsq",
     "est-aixa-aixaks2",
     "est-aixa-aixaks3",
     "est-aixa-aixaksd",

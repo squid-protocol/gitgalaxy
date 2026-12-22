@@ -491,18 +491,6 @@ public final class QueueManager {
         sink.event("MQOPEN", "queue", name[0], "cc", comp(r), "rc", r, "options", o, "hobj", r != 0 ? 0 : handles.size());
     }
 
-    /** IBM MQGMO marks (W15): a handle's marks end when it is closed, the cooperating set's when its last handle is */
-    private void unmarkClosed(int h) {
-        int q = handles.get(h).q();
-        boolean member = handles.stream().anyMatch(x -> x.open()[0] && x.q() == q && (x.opts() & OO_CO_OP) != 0);
-        for (Msg x : msgs) {
-            x.marks &= ~(1L << h);
-            if (x.q == q && !member) {
-                x.coop = false;
-            }
-        }
-    }
-
     /** MQCLOSE (Hconn, Hobj, Options, CompCode, Reason) */
     // [rule RT-MQ-CLOSE]
     public void mqclose(Ref hconn, Ref hobj, Ref options, Ref cc, Ref rc) {
@@ -521,7 +509,14 @@ public final class QueueManager {
         int r = h < 0 ? 2019 : 0;  // MQRC_HOBJ_ERROR
         if (h >= 0) {
             handles.get(h).open()[0] = false;
-            unmarkClosed(h);
+            // IBM MQGMO marks (W15): a handle's marks end when it is closed, the cooperating set's with its last handle
+            boolean member = handles.stream().anyMatch(x -> x.open()[0] && x.q() == q && (x.opts() & OO_CO_OP) != 0);
+            for (Msg x : msgs) {
+                x.marks &= ~(1L << h);
+                if (x.q == q && !member) {
+                    x.coop = false;
+                }
+            }
             put32(hobj, 0, -1);  // MQHO_UNUSABLE_HOBJ
         }
         done(cc, rc, r);

@@ -148,6 +148,18 @@
    ]
   },
   {
+   "id": "d5c783a556",
+   "op": "CON",
+   "line": 187,
+   "before": "private final Field f226_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f226_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f226_EIBTASKN is only stored into: bytes 12..15 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "ca578b28db",
    "op": "CON",
    "line": 188,
@@ -163,6 +175,18 @@
     "request-close-reply-fails",
     "request-with-commarea",
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e939cca8d0",
+   "op": "CON",
+   "line": 192,
+   "before": "private final Field f254_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f254_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f254_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
    ]
   },
   {
@@ -225,6 +249,18 @@
    "line": 329,
    "before": "java.util.Map.entry(\"2100-OPEN-ERROR-QUEUE\", 3),",
    "after": "java.util.Map.entry(\"2100-OPEN-ERROR-QUEUE\", 4),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "775c1cfc22",
+   "op": "CON",
+   "line": 343,
+   "before": "java.util.Map.entry(\"4100-PUT-REPLY\", 7),",
+   "after": "java.util.Map.entry(\"4100-PUT-REPLY\", 8),",
    "verdict": "equivalent",
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
    "tried": [
@@ -380,6 +416,18 @@
    ]
   },
   {
+   "id": "7341284ab0",
+   "op": "DEL",
+   "line": 407,
+   "before": "f7_WS_CICS_RESP2_CD = 0L;",
+   "after": "/* f7_WS_CICS_RESP2_CD = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f7_WS_CICS_RESP2_CD follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "7e2c9c0c70",
    "op": "DEL",
    "line": 409,
@@ -398,17 +446,15 @@
    ]
   },
   {
-   "id": "1c165258d6",
+   "id": "a9f3c1a768",
    "op": "DEL",
-   "line": 441,
-   "before": "f140_MQGMO_FAIL_IF_QUIESCING = 8192L;",
-   "after": "/* f140_MQGMO_FAIL_IF_QUIESCING = 8192L; */",
-   "verdict": "harness-gap",
-   "reason": "MQGMO-FAIL-IF-QUIESCING (8192) is dropped from the options. IBM fails the MQGET with MQRC_Q_MGR_QUIESCING when the queue manager is quiescing; the stub accepts the bit and models no quiescing, so no input can show the difference (open: the harness must model a quiescing queue manager)",
+   "line": 425,
+   "before": "f106_MQRC_HCONN_ERROR = 2018L;",
+   "after": "/* f106_MQRC_HCONN_ERROR = 2018L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f106_MQRC_HCONN_ERROR follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
-    "empty-request-then-reply-fail",
-    "get-fails-second",
-    "two-requests-ids"
+    "store-dominates-read"
    ]
   },
   {
@@ -426,6 +472,18 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea",
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f36ab73a56",
+   "op": "DEL",
+   "line": 461,
+   "before": "f142_MQGMO_ACCEPT_TRUNCATED_MSG = 64L;",
+   "after": "/* f142_MQGMO_ACCEPT_TRUNCATED_MSG = 64L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f142_MQGMO_ACCEPT_TRUNCATED_MSG follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
     "store-dominates-read"
    ]
   },
@@ -541,6 +599,18 @@
    "reason": "local calen at line 487 is overwritten at line 489 before any read (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "849ebbb972",
+   "op": "DEL",
+   "line": 498,
+   "before": "f179_MQPER_NOT_PERSISTENT = 0L;",
+   "after": "/* f179_MQPER_NOT_PERSISTENT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f179_MQPER_NOT_PERSISTENT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -735,6 +805,114 @@
    ]
   },
   {
+   "id": "33d63c3077",
+   "op": "DEL",
+   "line": 547,
+   "before": "Cobol.store(f226_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f226_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f226_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "4f217637ce",
+   "op": "AOR",
+   "line": 549,
+   "before": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f224_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "74fbc66f95",
+   "op": "AOR",
+   "line": 549,
+   "before": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f224_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b94b5d0f0c",
+   "op": "AOR",
+   "line": 549,
+   "before": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f224_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f224_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "063f9869e3",
+   "op": "AOR",
+   "line": 550,
+   "before": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f223_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "560a9b87b0",
+   "op": "AOR",
+   "line": 550,
+   "before": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f223_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "851a66ec59",
+   "op": "AOR",
+   "line": 550,
+   "before": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f223_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f84f55ad32",
+   "op": "AOR",
+   "line": 550,
+   "before": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f223_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f223_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "bf3cf48fe7",
+   "op": "NEG",
+   "line": 558,
+   "before": "} else if (ca instanceof Cbstm03bLkM03bArea) {",
+   "after": "} else if (!(ca instanceof Cbstm03bLkM03bArea)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "84d7a3535d",
    "op": "AOR",
    "line": 635,
@@ -749,6 +927,30 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "2deacc8396",
+   "op": "CON",
+   "line": 663,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() + 54, 2, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() + 54, 2, 1, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "MOVE ZEROS into the two-byte MQ-APPL-CONDITION-CODE writes '00' whatever scale the receiving item is given.",
+   "tried": [
+    "atk-mqclose-1",
+    "atk-mqclose-2",
+    "atk-mqclose-3",
+    "atk-mqget-2",
+    "atk-mqopen-2",
+    "atk-mqopen-3",
+    "atk-mqput-2",
+    "atk-no-error-queue",
+    "atk-no-reply-queue",
+    "atk-no-request",
+    "atk-no-trigger-data",
+    "atk-several-requests",
+    "atk-unknown-request-queue"
    ]
   },
   {
@@ -771,6 +973,18 @@
    "after": "/* Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS); */",
    "verdict": "equivalent",
    "reason": "f37_MQ_APPL_REASON_CODE at line 756 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 759 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "357dc9d9b2",
+   "op": "DEL",
+   "line": 808,
+   "before": "Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS);",
+   "after": "/* Cobol.move(f18_MQ_REASON_CODE, f37_MQ_APPL_REASON_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f37_MQ_APPL_REASON_CODE at line 808 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 817 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
    ]
@@ -801,29 +1015,15 @@
    ]
   },
   {
-   "id": "5a5c2c0412",
-   "op": "BDM",
-   "line": 843,
-   "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
-   "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).subtract(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
-   "verdict": "harness-gap",
-   "reason": "the options lose MQGMO-CONVERT (FAIL-IF-QUIESCING subtracted). IBM converts a request in another CCSID or encoding; the oracle refuses that (\"MQGMO_CONVERT to another CCSID or encoding is not modelled\": input request-other-ccsid was refused), so no input can show the difference (open: the oracle must model conversion)",
+   "id": "f3370ac8bd",
+   "op": "ROR",
+   "line": 839,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
    "tried": [
-    "empty-request-then-reply-fail",
-    "get-fails-second",
-    "two-requests-ids"
-   ]
-  },
-  {
-   "id": "236c24c3f7",
-   "op": "BDM",
-   "line": 855,
-   "before": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f133_MQGMO_WAIT));",
-   "after": "BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f134_MQGMO_SYNCPOINT).add(BigDecimal.valueOf(f140_MQGMO_FAIL_IF_QUIESCING)), 0).add(BigDecimal.valueOf(f141_MQGMO_CONVERT)), 0).subtract(BigDecimal.valueOf(f133_MQGMO_WAIT));",
-   "verdict": "harness-gap",
-   "reason": "dropping MQGMO_WAIT (the sum minus the option instead of plus): the MQ stub reads the WAIT bit only to refuse a WaitInterval of -1 or below on an empty queue (ggmq.c MQGET) and ends an empty wait at once with 2033, so with the constant interval 5000 the oracle cannot tell a wait from no wait. A real queue manager waits 5 s: the proof does not compare it. The SYNCPOINT fault input (syncpoint-invreq) does not reach this line differently",
-   "tried": [
-    "syncpoint-invreq"
+    "flow-plumbing"
    ]
   },
   {
@@ -885,6 +1085,30 @@
    ]
   },
   {
+   "id": "4dfab532b7",
+   "op": "CON",
+   "line": 983,
+   "before": "return 8;",
+   "after": "return 9;",
+   "verdict": "equivalent",
+   "reason": "The paragraph is entered only as a single-paragraph PERFORM, which returns when it completes and ignores the index of the next paragraph.",
+   "tried": [
+    "atk-mqclose-1",
+    "atk-mqclose-2",
+    "atk-mqclose-3",
+    "atk-mqget-2",
+    "atk-mqopen-2",
+    "atk-mqopen-3",
+    "atk-mqput-2",
+    "atk-no-error-queue",
+    "atk-no-reply-queue",
+    "atk-no-request",
+    "atk-no-trigger-data",
+    "atk-several-requests",
+    "atk-unknown-request-queue"
+   ]
+  },
+  {
    "id": "f5af0d0a3b",
    "op": "CON",
    "line": 996,
@@ -919,6 +1143,30 @@
    ]
   },
   {
+   "id": "4511a7ab7a",
+   "op": "CON",
+   "line": 1025,
+   "before": "return 9;",
+   "after": "return 10;",
+   "verdict": "equivalent",
+   "reason": "9000-ERROR is entered only as a single-paragraph PERFORM, which returns when it completes and ignores the index of the next paragraph.",
+   "tried": [
+    "atk-mqclose-1",
+    "atk-mqclose-2",
+    "atk-mqclose-3",
+    "atk-mqget-2",
+    "atk-mqopen-2",
+    "atk-mqopen-3",
+    "atk-mqput-2",
+    "atk-no-error-queue",
+    "atk-no-reply-queue",
+    "atk-no-request",
+    "atk-no-trigger-data",
+    "atk-several-requests",
+    "atk-unknown-request-queue"
+   ]
+  },
+  {
    "id": "33428a2abb",
    "op": "DEL",
    "line": 1043,
@@ -936,6 +1184,30 @@
    ]
   },
   {
+   "id": "b159681052",
+   "op": "NEG",
+   "line": 1050,
+   "before": "if (true) throw new Goback();",
+   "after": "if (!(true)) throw new Goback();",
+   "verdict": "unreachable",
+   "reason": "The statement follows `if (true) throw new Goback();` in 8000-TERMINATION (CICS RETURN, then GOBACK), so it is never executed.",
+   "tried": [
+    "atk-mqclose-1",
+    "atk-mqclose-2",
+    "atk-mqclose-3",
+    "atk-mqget-2",
+    "atk-mqopen-2",
+    "atk-mqopen-3",
+    "atk-mqput-2",
+    "atk-no-error-queue",
+    "atk-no-reply-queue",
+    "atk-no-request",
+    "atk-no-trigger-data",
+    "atk-several-requests",
+    "atk-unknown-request-queue"
+   ]
+  },
+  {
    "id": "b8794da347",
    "op": "LIT",
    "line": 1052,
@@ -950,6 +1222,30 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "774aa6da53",
+   "op": "DEL",
+   "line": 1057,
+   "before": "f14_MQ_QUEUE = f203_INPUT_QUEUE_NAME;",
+   "after": "/* f14_MQ_QUEUE = f203_INPUT_QUEUE_NAME; */",
+   "verdict": "equivalent",
+   "reason": "MQ-QUEUE is only ever written; no statement of the program reads it.",
+   "tried": [
+    "atk-mqclose-1",
+    "atk-mqclose-2",
+    "atk-mqclose-3",
+    "atk-mqget-2",
+    "atk-mqopen-2",
+    "atk-mqopen-3",
+    "atk-mqput-2",
+    "atk-no-error-queue",
+    "atk-no-reply-queue",
+    "atk-no-request",
+    "atk-no-trigger-data",
+    "atk-several-requests",
+    "atk-unknown-request-queue"
    ]
   },
   {
@@ -979,6 +1275,18 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "805e02ef8e",
+   "op": "CON",
+   "line": 1081,
+   "before": "perform(9, 9);",
+   "after": "perform(9, 10);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {

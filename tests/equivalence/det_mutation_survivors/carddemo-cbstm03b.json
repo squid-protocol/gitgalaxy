@@ -1065,10 +1065,29 @@
    "line": 145,
    "before": "return;",
    "after": "/* return; */",
-   "verdict": "harness-gap",
-   "reason": "in_Cbstm03bLkM03bArea (line 145) returns early when the DTO argument is null; a CALL case builds every argument as an object (a `via: dto` call included), so a null DTO is not an input the harness can express: this `return;` is reached only by a Java caller that passes null",
+   "verdict": "unreachable",
+   "reason": "Owner ruling 2026-12-22 (#11193): in_Cbstm03bLkM03bArea returns early only for a null DTO argument, which the generator adds for Java callers; CBSTM03B is entered by a COBOL CALL USING LK-M03B-AREA, which cannot pass a null DTO, so no input of the program reaches the `return;`.",
    "tried": [
-    "dto-unknown-dd-filled"
+    "atk-dto-unknown-dd-all-fields",
+    "atk-open-acct-0",
+    "atk-open-acct-1",
+    "atk-open-acct-2",
+    "atk-open-acct-3",
+    "atk-open-cust-0",
+    "atk-open-cust-1",
+    "atk-open-cust-2",
+    "atk-open-cust-3",
+    "atk-open-trnx-0",
+    "atk-open-trnx-1",
+    "atk-open-trnx-2",
+    "atk-open-trnx-3",
+    "atk-open-trnx-4",
+    "atk-open-trnx-5",
+    "atk-open-trnx-6",
+    "atk-open-xref-0",
+    "atk-open-xref-1",
+    "atk-open-xref-2",
+    "atk-open-xref-3"
    ]
   },
   {

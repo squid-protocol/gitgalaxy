@@ -94,4 +94,10 @@ public final class DetMq {
         qm(task, "MQINQ").mqinq(r(hconn), r(hobj), r(selCount), r(selectors), r(intCount), r(intAttrs), r(charLen),
                 r(charAttrs), r(cc), r(rc));
     }
+
+    public static void mqset(CicsTask task, Field hconn, Field hobj, Field selCount, Field selectors, Field intCount,
+            Field intAttrs, Field charLen, Field charAttrs, Field cc, Field rc) {
+        qm(task, "MQSET").mqset(r(hconn), r(hobj), r(selCount), r(selectors), r(intCount), r(intAttrs), r(charLen),
+                r(charAttrs), r(cc), r(rc));
+    }
 }

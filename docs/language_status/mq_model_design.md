@@ -89,7 +89,7 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 | **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). z/OS statements: the CICS default Hconn, and the call-names table lists stubs `CSQBSTAT` (batch), `CSQCSTAT` (CICS, TS 3.2+) and `MQSTAT` (IMS) (W9, 2026-12-15). Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. Stays refused (owner OK 2026-12-09). |
 | MQCB / MQCTL | Asynchronous consumption: callbacks run on a second thread, so the outcome depends on a scheduler no oracle fixes. Refused (nothing deterministic to prove). |
 | MQSUB / MQSUBRQ | Publish / subscribe needs topic objects, the retained-publication store and subscription durability; none is in the oracle. |
-| MQINQ / MQSET | Object attributes; the model's queues carry only the W3 attributes. Not built until a burned program reads one (policy rule 2: nothing to prove); the planted level program is scanned, not proven. |
+| MQINQ / MQSET (other shapes) | Object attributes; the model answers only what the MQSA programs read: MQINQ of the modelled attributes (W13) and MQSET of selector 6 as a failed call (W6). Every other selector stops the run by name. |
 | Message-handle calls (MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Message properties; ungrounded in the oracle. |
 | MQRC_BACKED_OUT / MQRC_OUTCOME_PENDING / mixed outcome from MQCMIT | Need a failing second resource manager; none modelled. |
 | Remote, alias, model, dynamic and cluster queues; ObjectQMgrName; client connections; shared handles; MQCNO handle-share and reconnect options; connection to a queue sharing group | W3 / W6 refusals extended to MQCONNX. |
@@ -124,7 +124,8 @@ unreached) is not proven (rule 4's callee rule applied to verbs: a hole anywhere
 8. **Verbs left refused**: a test that pins each section 3 row to its reason (extends
    `test_every_other_mqi_verb_is_refused_by_name_with_its_reason`), so a verb cannot leave the refused set silently.
 
-MQINQ / MQSET and MQSUB are **not** slices: they enter the build only when a burned program reads one.
+MQSUB is **not** a slice: it enters the build only when a burned program reads it. MQINQ and MQSET were built for the
+MQSA programs that call them (W6, W13).
 
 ## 6. Open IBM-text reads before slices 2-3
 - MQDISC usage 2c (abnormal end) and the MQCONN usage notes 6 (z/OS batch / IMS connect rules) are read in slice 2 / 3.
@@ -135,29 +136,28 @@ MQINQ / MQSET and MQSUB are **not** slices: they enter the build only when a bur
 Slices 2-5 of section 5 are built (W10-W13), so the batch model exists. What kept Warlords (estate-crucible `MQSA`) from
 running on it was layout: the estate's own `MQSMD` / `MQSOD` / `MQSGMO` / `MQSPMO` are not IBM's version-1 structures, and
 the models refuse any other StrucId. Measured at HEAD, the translator already takes MQSAGET, MQSAPUT, MQSAINQ, MQSADYN and
-MQSAREP whole and MQSASET with the one MQSET hole (the estate's `MQSCNO` and `MQSTM` members are not covered here). The fix is
+MQSAREP whole, and MQSASET with one MQSET hole, since closed (the estate's `MQSCNO` and `MQSTM` members are not covered here). The fix is
 `tests/equivalence/mq/mqsa_overlays/`: the estate's field names over IBM's layout, used as a case's only copy_dirs (a member held
-by two directories is `CopyAmbiguous`). Cases and L2-L4 for those programs are the next slices; MQSET stays refused until a
-slice builds it for MQSASET.
+by two directories is `CopyAmbiguous`). Cases and L2-L4 for those programs followed, MQSASET last.
 
 **Repo-local copy_dirs (#11412).** A case's `copy_dirs` were read as `corpus / d`, always relative to the corpus clone, so a case
 could not name `tests/equivalence/mq/mqsa_overlays`. An entry `@repo/<path>` now resolves to that path under this repository, through
 the one resolver `equivalence_common.copy_dir` that every tool reading `copy_dirs` (or `db2.include_dirs`) calls;
 `test_copy_dirs_repo_form_11412.py` fails a tool that joins them to the corpus again. The MQSAGET case is the slice after it.
 
-**MQSET is not a slice yet (#11412, read 2026-12-19).** MQSASET's comment says it inhibits puts, but its one selector is 6, which
-the model's MQINQ reads as `MQIA_DEF_PRIORITY`, and it opens with `MQOO_SET` (64, not in the model's modelled options). IBM's MQSET
-page (9.4, Table 1) lists only `MQIA_DIST_LISTS`, `INHIBIT_GET`, `INHIBIT_PUT`, the four `TRIGGER_*` integers and `MQCA_TRIGGER_DATA` as
-settable ("No other attributes can be set using this call"), and names no reason code for another selector (`MQRC_SELECTOR_ERROR`
-2067 is "attribute selector not valid"; the page does not say a non-settable one is that). A model of the settable attributes would
-leave MQSASET on an outcome nothing states, so MQSET stays refused (rule 8) until the owner rules on the outcome or a source states it.
-`test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_stays_refused` pins this. MQSASET has no case; the other
-MQSET callers (MQSAPRP, MQSAPMH) are not in the core four.
+**MQSET (#11412).** MQSASET's comment says it inhibits puts, but its one selector is 6, which the model's MQINQ reads as
+`MQIA_DEF_PRIORITY`, and it opens with `MQOO_SET`. IBM's MQSET page (9.4, Table 1) lists only `MQIA_DIST_LISTS`,
+`INHIBIT_GET`, `INHIBIT_PUT`, the four `TRIGGER_*` integers and `MQCA_TRIGGER_DATA` as settable ("No other attributes can
+be set using this call"), and names no reason code for another selector. The owner ruled (2026-12-21) that the call fails
+with `MQRC_SELECTOR_ERROR` 2067 and sets nothing: an inference, not IBM text (register W6). That one shape is modelled and
+translated; `test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_it` pins it. MQSASET is the only
+MQSA program that calls MQSET. Its case proves on 4 runs (1/1 paragraphs, 5/6 branches); the sixth arm, the call
+succeeding, is stated infeasible on the same inference.
 
 **Put-family cases (#11412).** MQSABKO (MQPUT under syncpoint, then MQBACK) and MQSADYN (the five MQI verb names held in data items, so
 every call is a dynamic `CALL`) run on the batch model and the MQSA overlays with no model change: each case proves on 4 runs at L4 (MQSABKO 1/1 paragraphs, 6/6
 branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS; modelled since #11598, L4), MQSADLQ needs an MQDLH overlay, MQSACNX an MQCNO
-overlay, and MQSASET waits on the ruling above.
+overlay.
 
 **MQSAINQ (#11412).** It inquires `MQIA_CURRENT_Q_DEPTH` (3) and `MQIA_MAX_Q_DEPTH` (15). The model answered the first and refused the
 second; it now answers the second from a per-queue `max_depth` the case states (`Q <name> <prio> <pers> <maxdepth>` in mq.cfg, both twins),
@@ -173,8 +173,8 @@ estate's names over IBM's MQTMC2 version 2 layout. That a z/OS trigger monitor p
 and is ASSUMED, not calibrated. Left on this path: MQSACB2 / MQSACB3 are entered by MQCB with several USING records, which a single raw image
 does not give them.
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-20, refreshed 2026-12-21).** Twelve of the estate's 21 programs have a case at L4 (MQSARRS joined
-when #11598 modelled `SRRCMIT` / `SRRBACK`). The other nine each stop on a named refusal; `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes.
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-20, refreshed 2026-12-21).** The programs below have no case (MQSARRS got one
+when #11598 modelled `SRRCMIT` / `SRRBACK`, MQSASET when `MQSET` was translated). Each stops on a named refusal; `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes.
 
 | Program | What stops it | Needs |
 |---|---|---|
@@ -182,12 +182,11 @@ when #11598 modelled `SRRCMIT` / `SRRBACK`). The other nine each stop on a named
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
 | MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
 | MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |
-| MQSASET | selector 6 is not settable (above) | owner ruling o552 |
 
 `test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these
 verbs, so building a model for them is frontier work (policy rule 8: no model on assumptions alone).
 
 **The core four (#11412, checklist c8d2ce27, 2026-12-20).** MQSAGET (4 fault runs), MQSAPUT (4) and MQSAINQ (4) hold batch-model cases at L4
 (#11504, #11511, #11535); `test_the_core_mqsa_programs_hold_a_batch_mq_case_with_stated_fault_runs` pins each case's overlay-only copy_dirs,
-batch mode and stated fault runs. MQSASET is the fourth: no case, because no outcome for selector 6 is stated (owner ruling o552). Evidence
+batch mode and stated fault runs. MQSASET is the fourth, with 3 fault runs. Evidence
 levels are read from the evidence report, never from this page.

@@ -571,8 +571,9 @@ DEFINITION: dict[str, Any] = {
             # #11123: a pointer to any named type (`(PyObject *)v`, `(struct s **)&p`): `*)` then an operand
             r"|(?:(?:const|volatile|struct|union|enum)[ \t\n]+)*[" + ID_START + r"][" + ID_CONTINUE + r"]*"
             r"[ \t\n]*(?:\*[ \t\n]*)+(?:(?:const|volatile|restrict)[ \t\n]*(?:\*[ \t\n]*)*)?"
-            # #11123: a `_t` typedef (`(Py_ssize_t)n`)
-            r"|(?:const[ \t\n]+)?[" + ID_START + r"][" + ID_CONTINUE + r"]*_t[ \t\n]*"
+            # #11123: a `_t` typedef (`(Py_ssize_t)n`); a built-in keyword plus `_t` (`(int_t)x`) stays uncounted, as the decoys pin
+            r"|(?:const[ \t\n]+)?(?!(?:int|float|double|char|bool|long|short|unsigned|signed|void)_t\b)"
+            r"[" + ID_START + r"][" + ID_CONTINUE + r"]*_t[ \t\n]*"
             r")\)\s*"
             # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
             r"(?!(?:const|volatile|noexcept|override|final|throw|restrict)\b)"

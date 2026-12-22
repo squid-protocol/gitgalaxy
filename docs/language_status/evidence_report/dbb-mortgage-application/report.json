@@ -237,7 +237,7 @@
    "carddemo-cbstm03a": [
     25,
     25,
-    43,
+    44,
     46
    ],
    "carddemo-cbstm03b": [
@@ -1926,6 +1926,12 @@
     4,
     4
    ],
+   "est-mqsa-mqsacbk": [
+    2,
+    3,
+    5,
+    8
+   ],
    "est-mqsa-mqsacop": [
     3,
     3,
@@ -1968,6 +1974,12 @@
     10,
     10
    ],
+   "est-mqsa-mqsap1g": [
+    3,
+    3,
+    10,
+    10
+   ],
    "est-mqsa-mqsaput": [
     3,
     3,
@@ -1985,6 +1997,12 @@
     1,
     6,
     6
+   ],
+   "est-mqsa-mqsaseg": [
+    3,
+    3,
+    10,
+    10
    ],
    "est-mqsa-mqsaset": [
     1,
@@ -3046,10 +3064,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
+   "sha": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
    "translator": {
     "files": 233,
-    "sha256": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
+    "sha256": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
    }
   },
   "sweeps": {}
@@ -5482,8 +5500,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 9a79fcbd1661cc004eb774aadc6ef515c01e616c",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 9a79fcbd1661cc004eb774aadc6ef515c01e616c",
+   "python tests/tools/cics_census.py survey --baseline --sha 8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -5504,13 +5522,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
+   "sha": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
    "translator": {
     "files": 233,
-    "sha256": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
+    "sha256": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
    }
   },
-  "translator_commit": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
+  "translator_commit": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5553,6 +5571,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
+  "fingerprint": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
  }
 }

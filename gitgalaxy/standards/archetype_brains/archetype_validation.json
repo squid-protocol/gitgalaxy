@@ -495,12 +495,33 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-22",
+      "engine_commit": "7f2b3c7f",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.9933,
+      "agreement": 0.992,
       "eroding": {
+        "Encapsulated Accessors Files": {
+          "files": 49,
+          "mostly_to": "Large Core Modules",
+          "retained": 0.9796
+        },
         "Test Methods Files": {
           "files": 119,
           "mostly_to": "Interface Declarations Files",
@@ -508,7 +529,7 @@
         }
       },
       "files_compared": 3889,
-      "fit_shift": -0.016
+      "fit_shift": -0.017
     },
     "composition_repo": {
       "crucible_label": {
@@ -518,7 +539,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9902,
+      "agreement": 0.9897,
       "eroding": {
         "Guard/Test-Heavy Files": {
           "files": 153,
@@ -533,25 +554,29 @@
         "Unreferenced-Heavy Files": {
           "files": 24,
           "mostly_to": "Spiky Guard/Const-Heavy Files",
-          "retained": 0.9167
+          "retained": 0.875
         }
       },
       "files_compared": 3889
     },
     "function": {
-      "agreement": 0.9958,
+      "agreement": 0.991,
       "eroding": {
         "C Struct Operations": {
           "functions": 205,
           "retained": 0.4634
         },
+        "Encapsulated Accessors": {
+          "functions": 2675,
+          "retained": 0.963
+        },
         "State Mutators": {
           "functions": 9319,
-          "retained": 0.9308
+          "retained": 0.9307
         },
         "Test Methods": {
           "functions": 1012,
-          "retained": 0.9684
+          "retained": 0.9674
         }
       },
       "functions_compared": 62213
@@ -560,8 +585,8 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "032e673e",
-    "measured_at": "2026-12-21"
+    "engine_commit": "7f2b3c7f",
+    "measured_at": "2026-12-22"
   },
   "retrain_issue": null,
   "schema": 1,

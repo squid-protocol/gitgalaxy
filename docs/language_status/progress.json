@@ -1,5 +1,5 @@
 {
- "commit": "927c25233",
+ "commit": "d1849b311",
  "components": {
   "capabilities": {
    "groups": [
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-22T04:26:43Z",
+  "as_of": "2026-12-22T04:56:07Z",
   "core": {
    "closed": 294,
    "open": 23,
@@ -2163,14 +2163,14 @@
       "flow_matches": 29,
       "holes_by_kind": {
        "build": 21,
-       "db2-sql": 2,
+       "db2-sql": 1,
        "utility": 3
       },
       "jobs": 29,
-      "no_hole": 3,
+      "no_hole": 4,
       "not_measured": 0,
       "tested": 29,
-      "wired_both": 3
+      "wired_both": 4
      },
      "s2_without_s1": [],
      "wired_jobs": [

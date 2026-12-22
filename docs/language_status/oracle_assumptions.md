@@ -2433,7 +2433,7 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   | IDCAMS forms the model refuses (list below) | refused | refused: at generation when the deck does not parse, else when the step runs | stops by name unless the case opts in: `carddemo-job-posttran-tranidx` and `carddemo-nightly` run IDC1646I ASSUMED, never proven |
   | IDCAMS every other command: ALTER, LISTCAT, PRINT, VERIFY, EXPORT, IMPORT, EXAMINE, CANCEL ... | refused (`idcams._REFUSED`) | refused | none committed (the model refuses it) |
   | IKJEFT01 `DSN` / `RUN PROGRAM(x) PLAN LIB PARMS('..')` / `END` (`det/tso.py`) | not a copy utility | runs the program with PARMS as its PARM; SSID, PLAN, LIB recorded, not compared (no Db2); the EXEC PARM is not passed (#4890) | no committed job case |
-  | IKJEFT01 BIND / REBIND / FREE / RETRY, a second RUN or DSN, other RUN keywords, a PARMS that is not one quoted string | not a copy utility | refused (`tso.parse`, `test_batch_tso_4890.py`): BIND / REBIND / FREE cite the Db2 13 Command Reference effect on the catalog and name the missing text (no Db2 catalog in the oracle; how a later RUN PLAN of a freed or rebound plan fails is in the Messages book, not modelled); a second RUN names what IBM's RUN (DSN) text leaves unsaid (open datasets, Db2 thread, plan allocation) (#4890) | none |
+  | IKJEFT01 BIND / REBIND / FREE / RETRY, a second RUN or DSN, other RUN keywords, a PARMS that is not one quoted string | not a copy utility | refused (`tso.parse`, `test_batch_tso_4890.py`): BIND / REBIND / FREE cite the Db2 13 Command Reference effect on the catalog and name the missing text (no Db2 catalog in the oracle; how a later RUN PLAN of a freed or rebound plan fails is in the Messages book, not modelled); a second RUN names what IBM's RUN (DSN) text leaves unsaid (open datasets, Db2 thread, plan allocation) (#4890). One exception, ASSUMED (Q12, #11321): `FREE PLAN` / `FREE PACKAGE` after a stubbed DSNTIAD RUN is logged and not run | none |
   | DFSRRC00 `PARM='BMP,prog,psb'` (also DLI, DBB; `det/ims_region.py`) | not a copy utility | runs the program with no PARM; region type and PSB recorded, not compared; IMS option names ASSUMED from memory, not re-read (#4890) | no committed job case |
   | DFSRRC00 DLI / DBB with `N` at PARM position 14 (`DBRC=N`, #10494) | not a copy utility | runs as the row above; IBM IMS 15.5 System Definition pp.615, 642 (position), p.543 (`N`); `DBRC=FORCE` in DFSIDEF0 ASSUMED not set: IBM would end the step with a message and a nonzero return code | no committed job case |
   | DFSRRC00 other region type, any other value at PARM position 4 on (BMP position 14 is IMSID), a `&` symbol, a missing PARM / program | not a copy utility | refused (`ims_region.parse`, `test_batch_ims_region_4890.py`) | none |
@@ -7787,8 +7787,14 @@ that the health estate's own `CUSTOMER` table behaves the same.
   this repository to compare with.
 - **Refused:** any PARMS (PKGSET, RC0 and SQLTERM change what runs or the RC), a SELECT, VALUES or WITH statement,
   `--` and `/*` comments, a literal continued onto the next record, a statement with no closing semicolon, an empty
-  SYSIN, a SYSIN that is a data set or holds symbols, and DSNTEP4. A job that also runs `FREE PLAN` / `FREE PACKAGE`
-  (GenApp `db2del.jcl`) stays a hole through the TSO model's FREE refusal. RC 4, 8 and 12 are not modelled.
+  SYSIN, a SYSIN that is a data set or holds symbols, and DSNTEP4. RC 4, 8 and 12 are not modelled.
+- **FREE after the RUN** (GenApp `db2del.jcl`: `FREE PACKAGE(collection.*)`, `FREE PLAN(name)`). IBM: Db2 13 for z/OS
+  Command Reference, "FREE PACKAGE (DSN)" and "FREE PLAN (DSN)": they delete the package's and plan's catalog entries,
+  and a failure on one name does not stop the others. **ASSUMED** (listed for z/OS verification): they succeed and the
+  step ends RC 0. They are not run, and the step's log names them. The generated application has no Db2 catalog, plans
+  or packages, so a later run of a freed plan, which z/OS would fail, is not modelled. Still refused: FREE with any
+  other keyword, FREE before the RUN, FREE after a RUN of any other program, a FREE-only step (CardDemo `DB2FREE`), and
+  a job where a later step runs a program.
 
 ## IMS DL/I (`equivalence_ims.py`, `ggdli.c`, `DetDli`)
 

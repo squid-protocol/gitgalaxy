@@ -1559,7 +1559,7 @@
     },
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": 1.238,
-      "elixir/elixir_stdlib/agent.ex": 1.305,
+      "elixir/elixir_stdlib/agent.ex": 1.329,
       "elixir/elixir_stdlib/agent_server.ex": 1.222,
       "elixir/elixir_stdlib/application.ex": 2.509,
       "elixir/elixir_stdlib/atom.ex": 1.626,
@@ -2926,7 +2926,7 @@
       "lua/pandoc/pandoc-list.lua": 0.861,
       "lua/pandoc/pandoc-log.lua": 0.142,
       "lua/pandoc/pandoc-mediabag.lua": 0.501,
-      "lua/pandoc/sample.lua": 1.286,
+      "lua/pandoc/sample.lua": 1.266,
       "lua/pandoc/writer-template.lua": 0.0
     },
     "lua/redis": {
@@ -5079,7 +5079,7 @@
       "zig/tigerbeetle/build_multiversion.zig": -0.096,
       "zig/tigerbeetle/cluster.zig": 0.44,
       "zig/tigerbeetle/config.zig": 0.841,
-      "zig/tigerbeetle/constants.zig": 0.907,
+      "zig/tigerbeetle/constants.zig": 0.884,
       "zig/tigerbeetle/copyhound.zig": 0.493,
       "zig/tigerbeetle/counting_allocator.zig": 0.747,
       "zig/tigerbeetle/direction.zig": 0.691,

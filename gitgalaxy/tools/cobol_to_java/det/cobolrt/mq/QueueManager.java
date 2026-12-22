@@ -88,13 +88,11 @@ public final class QueueManager {
         boolean coop;  // browse-marked for the cooperating set (W15)
     }
 
-    private static final byte[] NO_EXT = noExt();  // not grouped, not segmented
+    private static final byte[] NO_EXT = new byte[40];  // not grouped, not segmented
 
-    private static byte[] noExt() {
-        byte[] e = new byte[40];
-        e[27] = 1;
-        Arrays.fill(e, 36, 40, (byte) 0xFF);
-        return e;
+    static {
+        NO_EXT[27] = 1;
+        Arrays.fill(NO_EXT, 36, 40, (byte) 0xFF);
     }
 
     private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock) {
@@ -421,14 +419,12 @@ public final class QueueManager {
         put32(returnCode, 0, 0);
     }
 
+    /** the MQPUT1 warnings a case plans: the message is put all the same (W16) */
+    private static final List<Integer> PUT1_WARNINGS = List.of(2049, 2241, 2242);
+
     /** IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED otherwise */
     private static int comp(int r) {
-        return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022 || r == 2209 || put1Warning(r)) ? 1 : 2;
-    }
-
-    /** the MQPUT1 warnings a case plans: the message is put all the same (W16) */
-    private static boolean put1Warning(int r) {
-        return r == 2049 || r == 2241 || r == 2242;
+        return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022 || r == 2209 || PUT1_WARNINGS.contains(r)) ? 1 : 2;
     }
 
     private static void done(Ref cc, Ref rc, int r) {
@@ -909,7 +905,7 @@ public final class QueueManager {
     /** MQPUT1 (Hconn, ObjDesc, MsgDesc, PutMsgOpts, BufferLength, Buffer, CompCode, Reason): open, put, close */
     public void mqput1(Ref hconn, Ref od, Ref md, Ref pmo, Ref buflen, Ref buffer, Ref cc, Ref rc) {
         int fr = hconnReason(hconn, planned("MQPUT1"));
-        if (fr != 0 && !put1Warning(fr)) {
+        if (fr != 0 && !PUT1_WARNINGS.contains(fr)) {
             done(cc, rc, fr);
             putEvent("MQPUT1", name48(od, 12), fr, md, buffer, be32(buflen, 0));
             return;

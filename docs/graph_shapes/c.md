@@ -7,20 +7,20 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 20 | 15,779,801 | supported 81.5%, out of contract 2.9%, untested 15.6% |
-| imports | 3 | 1,357,604 | supported 99.9%, known gap 0.1% |
+| imports | 3 | 1,357,604 | supported 99.9%, partly supported 0.1% |
 
 ![c](c.svg)
 
 ## Next in the priority order
 
-- imports: #10716: IMP-C-008 (`import:include+dynamic`) (1.5% of its imports, score 0.125)
+- imports: #10716: IMP-C-014 (`import:include+dynamic`) (0.7% of its imports, score 0.062)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) (32.0% of its calls, score 0.015)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `import:include+dynamic` | 897 | 30 | Known gap | IMP-C-008 |
+| `import:include+dynamic` | 897 | 30 | Partly supported | IMP-C-008, IMP-C-012, IMP-C-013, IMP-C-014 |
 
 ## Most-written untested shapes (most repositories first)
 

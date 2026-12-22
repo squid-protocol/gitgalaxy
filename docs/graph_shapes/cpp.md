@@ -7,20 +7,13 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 36 | 11,384,048 | supported 91.6%, out of contract 0.3%, untested 8.2% |
-| imports | 3 | 613,447 | supported 100%, known gap 0.0% |
+| imports | 3 | 613,447 | supported 100% |
 
 ![cpp](cpp.svg)
 
 ## Next in the priority order
 
-- imports: #10716: IMP-CPP-008 (`import:include+dynamic`) (0.2% of its imports, score 0.010)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) (22.7% of its calls, score 0.004)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `import:include+dynamic` | 68 | 13 | Known gap | IMP-CPP-008 |
 
 ## Most-written untested shapes (most repositories first)
 

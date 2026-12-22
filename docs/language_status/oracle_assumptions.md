@@ -8833,6 +8833,15 @@ that the health estate's own `CUSTOMER` table behaves the same.
   name. **Inferred (owner ruling 2026-12-21):** IBM MQ 9.4 "MQSET", Table 1 omits selector 6 and says an invalid selector
   fails the call; applying 2067 to selector 6 is our inference. It is not "undefined by IBM". The equivalence case is
   `est-mqsa-mqsaset` (MQSA MQSASET); the never-taken success arm after the call is stated infeasible on this inference.
+- **MQCB / MQCTL: the models only, failing calls only (#11607).** `ggmq.c` and `QueueManager.mqcb` / `mqctl` answer an
+  Operation the verb does not have (MQCB: none of MQOP_REGISTER 256 / DEREGISTER 512 / SUSPEND 65536 / RESUME 131072, or
+  another bit; MQCTL: not exactly one of START 1 / START_WAIT 2 / STOP 4 / SUSPEND / RESUME) with MQCC_FAILED,
+  MQRC_OPERATION_ERROR 2488; a bad connection handle (2018) and an injected fault come first. A valid Operation stops the
+  run by name: no callback is registered or delivered. Sources: IBM MQ 10.0 reference pages "MQCB" and "MQCTL"; the values
+  are those of IBM's cmqc (`ibm-messaging/mq-golang`). **IBM's pages disagree:** "MQCB" prints 2206 for
+  MQRC_OPERATION_ERROR, "MQCTL" 2488; cmqc gives 2206 to MQRC_MSG_ID_ERROR, so the models use 2488 (inferred). Assumed:
+  the Operation is judged before the handle and the other parameters, and MQCB with Operation 0 is 2488. The translator
+  does not emit either verb yet.
 - **Refused by name.** A CALL of MQBEGIN, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the
   message-handle calls is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set (including MQCNO options beyond 0), Report

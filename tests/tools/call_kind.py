@@ -600,9 +600,17 @@ def _kt_symbols(root: Any) -> dict[str, Any]:
     }
 
 
+def _kt_receiver(node: Any) -> Any:
+    """A Kotlin receiver without its parentheses and `!!` assertions (`i++` is a postfix_expression too: kept)."""
+    node = _unwrap(node)
+    while node.type == "postfix_expression" and any(c.type == "!!" for c in node.children):
+        node = _unwrap(node.named_children[0])
+    return node
+
+
 def _kt_root(node: Any) -> Any:
     while node.type == "navigation_expression":
-        node = node.named_children[0]
+        node = _kt_receiver(node.named_children[0])
     return node
 
 
@@ -629,7 +637,7 @@ def _kt_sites(root: Any) -> list[CallSite]:
         elif function.type == "navigation_expression":
             suffix = function.named_children[-1]
             name = _text(suffix.named_children[-1]) if suffix.named_children else ""
-            receiver = _unwrap(function.named_children[0])
+            receiver = _kt_receiver(function.named_children[0])
             if receiver.type in ("this_expression", "super_expression"):
                 found.append(_site(node, name, "inherited", receiver.type))
             elif receiver.type == "call_expression":
@@ -823,10 +831,17 @@ def _rs_sites(root: Any) -> list[CallSite]:
 
 def _cpp_symbols(root: Any) -> dict[str, Any]:
     classes: set[str] = set()
+    types: set[str] = set()  # scopes a `Scope::MEMBER.m()` receiver is static through; not constructor names
     functions: set[str] = set()
     has_ancestor = False
     for node in _walk(root):
-        if node.type in ("class_specifier", "struct_specifier"):
+        if node.type in ("enum_specifier", "alias_declaration"):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                types.add(_text(name))
+        elif node.type == "using_declaration":  # `using ns::Color;` imports the name; `using namespace ns;` does not
+            types.update(_cpp_last_name(c) for c in node.named_children if c.type == "qualified_identifier")
+        elif node.type in ("class_specifier", "struct_specifier"):
             name = node.child_by_field_name("name")
             if name is not None:
                 classes.add(_text(name))
@@ -835,7 +850,7 @@ def _cpp_symbols(root: Any) -> dict[str, Any]:
             inner = node.child_by_field_name("declarator")
             if inner is not None and inner.type in ("identifier", "field_identifier"):
                 functions.add(_text(inner))
-    return {"classes": classes, "declared": functions | classes, "ancestor": has_ancestor}
+    return {"classes": classes, "types": classes | types, "declared": functions | classes, "ancestor": has_ancestor}
 
 
 def _cpp_last_name(node: Any) -> str:
@@ -844,6 +859,17 @@ def _cpp_last_name(node: Any) -> str:
     if node.type == "template_function" or node.type == "template_method":
         node = node.child_by_field_name("name")
     return _text(node)
+
+
+def _cpp_scope_name(node: Any) -> str:
+    """The scope nearest the member in `a::Type::MEMBER` (`Type`), without template arguments; "" for `::name`."""
+    scope = None
+    while node.type == "qualified_identifier":
+        scope = node.child_by_field_name("scope")
+        node = node.child_by_field_name("name")
+    if scope is not None and scope.type == "template_type":
+        scope = scope.child_by_field_name("name")
+    return _text(scope)
 
 
 def _cpp_sites(root: Any) -> list[CallSite]:
@@ -871,6 +897,11 @@ def _cpp_sites(root: Any) -> list[CallSite]:
                     found.append(_site(node, name, "inherited", "this"))
                 elif receiver.type in ("call_expression", "new_expression"):
                     found.append(_site(node, name, "chained"))
+                elif receiver.type == "qualified_identifier":
+                    if _cpp_scope_name(receiver) in table["types"]:
+                        found.append(_site(node, name, "static", "qualified-type"))
+                    else:
+                        found.append(_site(node, name, "object", "scoped-value"))
                 elif receiver.type in ("identifier", "field_expression", "subscript_expression", "pointer_expression"):
                     found.append(_site(node, name, "object"))
                 else:

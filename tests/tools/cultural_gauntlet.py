@@ -93,6 +93,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import job_cores
 from unicode_gauntlet import fixed_block  # #3899: the one FB80 EBCDIC writer
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -1772,7 +1773,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pages", nargs="*", help=f"columns to run, of {', '.join(COLUMNS)} (default: all)")
     ap.add_argument("--out", type=Path, help="write report.md and results.json here")
     ap.add_argument("--work", type=Path, help="keep the estates and the generated projects here")
-    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4, help="cells run in parallel")
+    ap.add_argument("--jobs", type=job_cores.jobs, default=job_cores.default_jobs(), help="cells run in parallel")
     ap.add_argument("--ci", action="store_true", help="fail when a cell fails that the baseline does not list")
     ap.add_argument("--update-baseline", action="store_true")
     ap.add_argument("--run", action="store_true", help="also execute the generated runtime under the JVM "

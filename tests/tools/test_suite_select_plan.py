@@ -220,7 +220,11 @@ def test_the_workflow_wires_the_plan_to_skip_select_and_full():
     part = jobs["full-suite-part"]
     assert "suite-plan" in part["needs"] and "!= 'skip'" in part["if"]  # skip starts no part
     pytest_step = next(s for s in part["steps"] if s.get("name", "").startswith("Golden Record Integration Test"))
-    assert "matrix.group == 1" in pytest_step["if"] and "!= 'select'" in pytest_step["if"]
+    # #11754: every part runs its share of a select run, sized by the plan job from the same selection
+    assert "if" not in pytest_step and '"${paths[@]}" --splits "$SPLITS"' in pytest_step["run"]
+    sizing = jobs["shard-plan"]
+    assert sizing["env"]["SELECTED"] == "${{ needs.suite-plan.outputs.paths }}"
+    assert '--select "$SELECTED"' in "\n".join(s.get("run", "") for s in sizing["steps"])
     assert '[ "$PLAN" = "select" ]' in pytest_step["run"] and "$SELECTED" in pytest_step["run"]
     # the required check passes on a skipped part only for a skip plan (or the tested-tree gate)
     agg = jobs["full-suite"]

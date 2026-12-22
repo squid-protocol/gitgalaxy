@@ -106,7 +106,6 @@ def test_a_member_of_groups_only_is_one_record(tmp_path):
     "storage",
     [
         pytest.param(["01 WS-AREA.", "COPY CUSTOMER.", "03 WS-EXTRA PIC X."], id="an-item-beside-the-copy"),
-        pytest.param(["01 WS-AREA.", "COPY CUSTOMER.", "COPY TWOGRP."], id="two-members"),
         pytest.param(["01 WS-TOP.", "02 WS-AREA OCCURS 5.", "COPY CUSTOMER."], id="a-table"),
         pytest.param(
             ["01 A-GROUP.", "02 WS-AREA.", "COPY CUSTOMER.", "01 B-GROUP.", "02 WS-AREA.", "COPY TWOGRP."],

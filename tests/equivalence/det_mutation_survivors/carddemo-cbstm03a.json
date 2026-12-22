@@ -28147,36 +28147,6 @@
    ]
   },
   {
-   "id": "613e24f1ac",
-   "op": "LIT",
-   "line": 2159,
-   "before": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"04\", CS) == 0)) {",
-   "after": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"X4\", CS) == 0)) {",
-   "verdict": "case-gap",
-   "reason": "Separated only by an OPEN status 04 on the file, which IBM cannot return. Attack on record: OPEN 04 on all four input files shows a port-versus-COBOL difference (COBOL abends U0000, the port continues), so it cannot be proved as it stands; reported in the PR as a port finding, not fixed here.",
-   "tried": [
-    "filler-account",
-    "filler-customer",
-    "filler-trnx-0",
-    "filler-trnx-1",
-    "filler-trnx-2",
-    "filler-xref",
-    "full-width-account",
-    "full-width-customer",
-    "full-width-xref",
-    "trnx-0",
-    "trnx-1",
-    "trnx-2",
-    "trnx-3",
-    "trnx-4",
-    "trnx-5",
-    "trnx-6",
-    "trnx-7",
-    "trnx-8",
-    "trnx-9"
-   ]
-  },
-  {
    "id": "1ed666e9f6",
    "op": "CON",
    "line": 2165,
@@ -28238,36 +28208,6 @@
     "trnx-star-in-id-and-desc",
     "xref-card-without-transactions",
     "xref-customer-not-on-file"
-   ]
-  },
-  {
-   "id": "e4806d68b7",
-   "op": "LIT",
-   "line": 2179,
-   "before": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"04\", CS) == 0)) {",
-   "after": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"X4\", CS) == 0)) {",
-   "verdict": "case-gap",
-   "reason": "Separated only by an OPEN status 04 on the file, which IBM cannot return. Attack on record: OPEN 04 on all four input files shows a port-versus-COBOL difference (COBOL abends U0000, the port continues), so it cannot be proved as it stands; reported in the PR as a port finding, not fixed here.",
-   "tried": [
-    "filler-account",
-    "filler-customer",
-    "filler-trnx-0",
-    "filler-trnx-1",
-    "filler-trnx-2",
-    "filler-xref",
-    "full-width-account",
-    "full-width-customer",
-    "full-width-xref",
-    "trnx-0",
-    "trnx-1",
-    "trnx-2",
-    "trnx-3",
-    "trnx-4",
-    "trnx-5",
-    "trnx-6",
-    "trnx-7",
-    "trnx-8",
-    "trnx-9"
    ]
   },
   {
@@ -28504,36 +28444,6 @@
    ]
   },
   {
-   "id": "1f0cad80a5",
-   "op": "LIT",
-   "line": 2219,
-   "before": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"04\", CS) == 0)) {",
-   "after": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"X4\", CS) == 0)) {",
-   "verdict": "case-gap",
-   "reason": "Separated only by an OPEN status 04 on the file, which IBM cannot return. Attack on record: OPEN 04 on all four input files shows a port-versus-COBOL difference (COBOL abends U0000, the port continues), so it cannot be proved as it stands; reported in the PR as a port finding, not fixed here.",
-   "tried": [
-    "filler-account",
-    "filler-customer",
-    "filler-trnx-0",
-    "filler-trnx-1",
-    "filler-trnx-2",
-    "filler-xref",
-    "full-width-account",
-    "full-width-customer",
-    "full-width-xref",
-    "trnx-0",
-    "trnx-1",
-    "trnx-2",
-    "trnx-3",
-    "trnx-4",
-    "trnx-5",
-    "trnx-6",
-    "trnx-7",
-    "trnx-8",
-    "trnx-9"
-   ]
-  },
-  {
    "id": "c219ae08ef",
    "op": "CON",
    "line": 2225,
@@ -28643,36 +28553,6 @@
    ]
   },
   {
-   "id": "47d9ba7f59",
-   "op": "LIT",
-   "line": 2251,
-   "before": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"04\", CS) == 0)) {",
-   "after": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"X4\", CS) == 0)) {",
-   "verdict": "case-gap",
-   "reason": "Separated only by an OPEN status 04 on the file, which IBM cannot return. Attack on record: OPEN 04 on all four input files shows a port-versus-COBOL difference (COBOL abends U0000, the port continues), so it cannot be proved as it stands; reported in the PR as a port finding, not fixed here.",
-   "tried": [
-    "filler-account",
-    "filler-customer",
-    "filler-trnx-0",
-    "filler-trnx-1",
-    "filler-trnx-2",
-    "filler-xref",
-    "full-width-account",
-    "full-width-customer",
-    "full-width-xref",
-    "trnx-0",
-    "trnx-1",
-    "trnx-2",
-    "trnx-3",
-    "trnx-4",
-    "trnx-5",
-    "trnx-6",
-    "trnx-7",
-    "trnx-8",
-    "trnx-9"
-   ]
-  },
-  {
    "id": "29fc38faaf",
    "op": "CON",
    "line": 2257,
@@ -28779,36 +28659,6 @@
     "trnx-star-in-id-and-desc",
     "xref-card-without-transactions",
     "xref-customer-not-on-file"
-   ]
-  },
-  {
-   "id": "b26aea59cc",
-   "op": "LIT",
-   "line": 2283,
-   "before": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"04\", CS) == 0)) {",
-   "after": "if ((Cobol.compare(f74_WS_M03B_RC, \"00\", CS) == 0 || Cobol.compare(f74_WS_M03B_RC, \"X4\", CS) == 0)) {",
-   "verdict": "case-gap",
-   "reason": "Separated only by an OPEN status 04 on the file, which IBM cannot return. Attack on record: OPEN 04 on all four input files shows a port-versus-COBOL difference (COBOL abends U0000, the port continues), so it cannot be proved as it stands; reported in the PR as a port finding, not fixed here.",
-   "tried": [
-    "filler-account",
-    "filler-customer",
-    "filler-trnx-0",
-    "filler-trnx-1",
-    "filler-trnx-2",
-    "filler-xref",
-    "full-width-account",
-    "full-width-customer",
-    "full-width-xref",
-    "trnx-0",
-    "trnx-1",
-    "trnx-2",
-    "trnx-3",
-    "trnx-4",
-    "trnx-5",
-    "trnx-6",
-    "trnx-7",
-    "trnx-8",
-    "trnx-9"
    ]
   },
   {

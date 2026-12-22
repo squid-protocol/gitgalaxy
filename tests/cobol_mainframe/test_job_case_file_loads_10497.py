@@ -140,7 +140,7 @@ def test_a_java_difference_stops_the_case(tmp_path, monkeypatch):
     ("old", "new", "why"),
     [
         ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IEBGENER", "only an unconditional EXEC PGM=IDCAMS"),
-        ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IDCAMS,COND=(4,LT)", "only an unconditional"),
+        ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IDCAMS,COND=(4,GT)", "only an unconditional"),
         ("//S2      EXEC", "// IF (S1.RC = 0) THEN\n//S2      EXEC", "IF statement"),
         (
             "//SYSIN    DD *\n   DEFINE AIX",
@@ -817,3 +817,57 @@ def test_a_data_set_a_leading_utility_step_leaves_is_not_bound_to_the_shipped_fi
     step = ej_job.read_dd_wiring(_bare(), _corpus(tmp_path, jcl=jcl))["steps"][0]
     assert "inputs" not in step
     assert step["idcams"]["dds"]["OUTDD"]["cluster"] == "APP.K"
+
+
+# ----- #11322: GenApp's GENAVSAM (install tokens, text-mode inputs, COND forms that bypass nothing on code 0) --------
+
+
+@pytest.mark.parametrize(
+    ("operands", "earlier", "runs"),
+    [
+        ("PGM=IDCAMS", [], True),
+        ("PGM=IDCAMS,COND=(0,NE)", [], True),
+        ("PGM=IDCAMS,COND=(4,LT)", ["A"], True),
+        ("PGM=IDCAMS,COND=(4,LT,A)", ["A"], True),
+        ("PGM=IDCAMS,COND=(4,LT,B)", ["A"], False),
+        ("PGM=IDCAMS,COND=(4,GT,A)", ["A"], False),
+        ("PGM=IDCAMS,COND=EVEN", [], False),
+    ],
+)
+def test_only_conditions_that_bypass_nothing_on_code_zero_are_taken(operands, earlier, runs):
+    assert ej_job._cond_ok(operands, earlier) is runs
+
+
+def test_tokens_are_replaced_and_an_absent_one_is_refused(tmp_path):
+    jcl = tmp_path / "deck.jcl"
+    jcl.write_text(" DELETE <HLQ>.A\n", encoding="utf-8")
+    spec = {"deck": "@corpus/deck.jcl", "tokens": {"<HLQ>": "USERID"}}
+    assert ej_job.deck_text(spec, jcl) == " DELETE USERID.A\n"
+    with pytest.raises(ej_job.Unsupported, match="no token <NOPE>"):
+        ej_job.deck_text({**spec, "tokens": {"<NOPE>": "X"}}, jcl)
+
+
+def test_a_text_input_is_one_cp037_record_per_line_never_padded_or_cut(tmp_path):
+    src = tmp_path / "data.txt"
+    src.write_bytes(b"AB\r\nCD\r\n")
+    assert ej_job._line_records("IN", src, 2) == "ABCD".encode("cp037")
+    for bad in (b"AB\nC\n", b"ABC\n", b"A\t\n", b""):
+        src.write_bytes(bad)
+        with pytest.raises(ej_job.Unsupported, match="printable ASCII"):
+            ej_job._line_records("IN", src, 2)
+
+
+def test_the_genavsam_case_reads_the_estate_jcl_and_data():
+    job = json.loads((TOOLS.parent / "equivalence" / "jobs" / "genapp-job-genavsam.json").read_text(encoding="utf-8"))
+    clone = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", "")) / job["corpus"]
+    if not clone.is_dir():
+        pytest.skip(f"no {job['corpus']} clone")
+    step = job["steps"][0]
+    spec = step["idcams"]
+    text = ej_job.deck_text(spec, clone / spec["deck"].removeprefix("@corpus/"))
+    assert "<" not in "".join(deck for deck, _ in ej_job.jcl_idcams_steps(text))
+    for dd, rel in step["inputs"].items():
+        assert ej_job._line_records(dd, clone / rel.removeprefix("@corpus/"), spec["dds"][dd]["reclen"])
+    wired = ej_job.read_dd_wiring(job, clone)
+    _check(wired)
+    assert wired["steps"][0]["idcams"]["dds"]["CUSTDATA.DDOUT"]["cluster"].startswith("USERID.")

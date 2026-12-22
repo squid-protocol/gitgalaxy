@@ -120,12 +120,12 @@
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": 0.036,
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 0.599,
-      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": -0.264,
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": -0.283,
       "agc_assembly/apollo-11/CONTRIBUTING.md": 0.0,
       "agc_assembly/apollo-11/EXECUTIVE.agc": -0.612,
       "agc_assembly/apollo-11/INTERPRETER.agc": 0.003,
       "agc_assembly/apollo-11/LICENSE.md": 0.0,
-      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.839,
+      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.819,
       "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 0.407,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": -0.7,
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": -0.264,
@@ -664,7 +664,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COMEN01.CPY": 0.061,
       "cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl": 0.855,
       "cobol/aws-mainframe-modernization-carddemo/COMEN02Y.cpy": -0.401,
-      "cobol/aws-mainframe-modernization-carddemo/CORPT00.CPY": -0.036,
+      "cobol/aws-mainframe-modernization-carddemo/CORPT00.CPY": -0.067,
       "cobol/aws-mainframe-modernization-carddemo/CORPT00C.cbl": 1.054,
       "cobol/aws-mainframe-modernization-carddemo/COSGN00.CPY": -0.259,
       "cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl": 1.381,
@@ -746,7 +746,7 @@
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET.cbl": 0.0,
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET2.cbl": 0.0,
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET_IDMS.cbl": 0.0,
-      "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": -0.288,
+      "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": -0.171,
       "cobol/che-che4z_lsp_project_fixtures/TEST1.CBL": -0.293,
       "cobol/che-che4z_lsp_project_fixtures/TEST10.CBL": 1.443,
       "cobol/che-che4z_lsp_project_fixtures/TEST14.CBL": -0.762,
@@ -1163,7 +1163,7 @@
       "cobol/gnucobol/COPYING": 0.0,
       "cobol/gnucobol/numeric-display.cob": -0.627,
       "cobol/gnucobol/numeric-dump.cob": -0.166,
-      "cobol/gnucobol/sqlca.cpy": 0.345,
+      "cobol/gnucobol/sqlca.cpy": 0.306,
       "cobol/gnucobol/sqlda.cpy": -0.334,
       "cobol/gnucobol/tutorial.cob": 0.487,
       "cobol/gnucobol/xfhfcd.cpy": 0.0,
@@ -1211,47 +1211,47 @@
       "cpp/NVDA/inProcess.cpp": -0.847,
       "cpp/NVDA/nvdaControllerInternal.cpp": -1.18,
       "cpp/NVDA/readme.md": 0.0,
-      "cpp/NVDA/storage.cpp": -1.387
+      "cpp/NVDA/storage.cpp": -1.656
     },
     "cpp/godot": {
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": -0.751,
-      "cpp/godot/editor_node.h": 0.248,
-      "cpp/godot/gdscript_vm.cpp": 1.014,
-      "cpp/godot/main.cpp": 0.024,
+      "cpp/godot/editor_node.cpp": -1.006,
+      "cpp/godot/editor_node.h": 0.288,
+      "cpp/godot/gdscript_vm.cpp": 1.205,
+      "cpp/godot/main.cpp": 0.004,
       "cpp/godot/main.h": 1.415,
-      "cpp/godot/node.cpp": -0.404,
+      "cpp/godot/node.cpp": -0.738,
       "cpp/godot/node.h": 0.633,
-      "cpp/godot/object.cpp": -1.222,
+      "cpp/godot/object.cpp": -1.574,
       "cpp/godot/object.h": -0.839,
-      "cpp/godot/rendering_server_default.cpp": -0.414,
+      "cpp/godot/rendering_server_default.cpp": -0.675,
       "cpp/godot/rendering_server_default.h": 0.414,
-      "cpp/godot/variant.cpp": 0.076,
-      "cpp/godot/variant.h": 0.124
+      "cpp/godot/variant.cpp": 0.415,
+      "cpp/godot/variant.h": 0.686
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": -0.602,
+      "cpp/mlir/flatbuffer_export.cc": 0.708,
       "cpp/mlir/glob_lit_test.bzl": 0.467,
-      "cpp/mlir/mlir_bridge_rollout_policy.cc": -0.862,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 1.925,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 1.477,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 1.634,
       "cpp/mlir/stablehlo.cc": 0.0,
       "cpp/mlir/tf_mlir_opt_main.cc": -0.094,
       "cpp/mlir/tf_tfl_translate.cc": -0.783
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": -0.099,
+      "cpp/powertoys/FancyZones.cpp": -0.721,
       "cpp/powertoys/FancyZones.h": 0.028,
       "cpp/powertoys/ImageResizerExt.cpp": 1.009,
-      "cpp/powertoys/centralized_kb_hook.cpp": -0.869,
-      "cpp/powertoys/logger.cpp": 0.36,
+      "cpp/powertoys/centralized_kb_hook.cpp": -1.713,
+      "cpp/powertoys/logger.cpp": -0.094,
       "cpp/powertoys/main.cpp": -0.763,
       "cpp/powertoys/powertoy_module.h": -0.387
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 1.244,
-      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 0.814
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 0.512
     },
     "crystal": {
       "crystal/SOURCES.md": 0.0
@@ -1314,7 +1314,7 @@
     },
     "csharp/powershell_commands_utility": {
       "csharp/powershell_commands_utility/LICENSE.txt": 0.0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 0.246,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 0.233,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": -0.055,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": 0.061,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": 1.98,
@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 1.756
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": -0.028,
-      "csharp/roslyn/CSharpSyntaxTree.cs": -0.495,
-      "csharp/roslyn/DiagnosticAnalyzer.cs": 2.117,
+      "csharp/roslyn/CSharpCompilation.cs": 0.064,
+      "csharp/roslyn/CSharpSyntaxTree.cs": -0.552,
+      "csharp/roslyn/DiagnosticAnalyzer.cs": 1.902,
       "csharp/roslyn/LanguageParser.cs": -0.542,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": -1.856,
-      "csharp/roslyn/Workspace.cs": -0.385
+      "csharp/roslyn/MethodCompiler.cs": -1.942,
+      "csharp/roslyn/Workspace.cs": -0.403
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -1358,12 +1358,12 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0.478,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": -0.657,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 1.402,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 0.151,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.474,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -0.413,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": -0.261,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.447,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -0.236,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": -0.347,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": -1.144,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 0.464
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 0.217
     },
     "css": {
       "css/SOURCES.md": 0.0
@@ -1822,13 +1822,13 @@
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 1.041,
       "groovy/gradle/DefaultProject.java": 0.214,
-      "groovy/gradle/DefaultTask.java": -0.674
+      "groovy/gradle/DefaultTask.java": -0.264
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 1.222,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0.033,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0.562,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": -0.055,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": -0.074,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 2.145,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 1.612,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": -0.645,
@@ -1919,7 +1919,7 @@
       "groovy/gradle_sample_task_classes/groovy_crossCompilation_common_src_main_groovy_org_gradle_PersonList.groovy": 0.0,
       "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_GroovyPerson.groovy": 0.0,
       "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_PersonList.groovy": 0.0,
-      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": 1.325,
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": 1.305,
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": -0.605,
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": 0.426,
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_StringUtils.groovy": -0.536,
@@ -2017,14 +2017,14 @@
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": -0.925,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": 0.613,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 0.902,
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 0.785,
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 0.744,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": -0.208,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": -0.64,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 0.163,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": -1.089,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": -0.8,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": 1.568,
-      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 0.296,
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 0.258,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": -0.686,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": 0.006,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": 0.0,
@@ -2143,22 +2143,22 @@
       "haskell/pandoc/CONTRIBUTING.md": 0.0,
       "haskell/pandoc/COPYING.md": 0.0,
       "haskell/pandoc/COPYRIGHT": 0.0,
-      "haskell/pandoc/Class.hs": 0.441,
-      "haskell/pandoc/Filter.hs": -0.023,
+      "haskell/pandoc/Class.hs": 0.475,
+      "haskell/pandoc/Filter.hs": 0.049,
       "haskell/pandoc/Options.hs": 2.332,
-      "haskell/pandoc/Pandoc.hs": 0.555,
+      "haskell/pandoc/Pandoc.hs": 0.618,
       "haskell/pandoc/Parsing.hs": 0.611,
-      "haskell/pandoc/Shared.hs": 0.201
+      "haskell/pandoc/Shared.hs": 0.252
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 0.0,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 1.265,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 1.291,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": 0.483,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": -0.951,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": -1.075,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": 0.248,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -1.72,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": -0.57,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": -0.52,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 0.299,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": -0.019,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": -1.851
@@ -2175,7 +2175,7 @@
       "haskell/xmonad_core/tests_Properties_GreedyView.hs": -0.605,
       "haskell/xmonad_core/tests_Properties_Layout_Full.hs": -0.342,
       "haskell/xmonad_core/tests_Properties_Screen.hs": -0.102,
-      "haskell/xmonad_core/tests_Properties_Stack.hs": 2.987
+      "haskell/xmonad_core/tests_Properties_Stack.hs": 3.006
     },
     "hcl": {
       "hcl/SOURCES.md": 0.0
@@ -2677,7 +2677,7 @@
       "kotlin/SOURCES.md": 0.0
     },
     "kotlin/okhttp": {
-      "kotlin/okhttp/Call.kt": 0.568,
+      "kotlin/okhttp/Call.kt": 0.64,
       "kotlin/okhttp/Dispatcher.kt": -0.462,
       "kotlin/okhttp/LICENSE.txt": 0.0,
       "kotlin/okhttp/OkHttp.android.kt": 0.395,
@@ -2926,7 +2926,7 @@
       "lua/pandoc/pandoc-list.lua": 0.861,
       "lua/pandoc/pandoc-log.lua": 0.142,
       "lua/pandoc/pandoc-mediabag.lua": 0.501,
-      "lua/pandoc/sample.lua": 1.286,
+      "lua/pandoc/sample.lua": 1.266,
       "lua/pandoc/writer-template.lua": 0.0
     },
     "lua/redis": {
@@ -3106,7 +3106,7 @@
       "nim/nim_stdlib/collections_chains.nim": 6.454,
       "nim/nim_stdlib/collections_critbits.nim": 1.122,
       "nim/nim_stdlib/collections_deques.nim": 0.316,
-      "nim/nim_stdlib/collections_hashcommon.nim": 0.089,
+      "nim/nim_stdlib/collections_hashcommon.nim": 0.064,
       "nim/nim_stdlib/collections_heapqueue.nim": 0.829,
       "nim/nim_stdlib/collections_intsets.nim": 0.0,
       "nim/nim_stdlib/collections_lists.nim": -0.265,
@@ -3220,7 +3220,7 @@
       "ocaml/janestreet_base/binary_searchable.ml": -0.33,
       "ocaml/janestreet_base/binary_searchable.mli": 0.0,
       "ocaml/janestreet_base/binary_searchable_intf.ml": -0.342,
-      "ocaml/janestreet_base/blit.ml": -0.57,
+      "ocaml/janestreet_base/blit.ml": -0.606,
       "ocaml/janestreet_base/blit.mli": 0.0,
       "ocaml/janestreet_base/blit_intf.ml": 0.267,
       "ocaml/janestreet_base/bool.ml": -0.107,
@@ -3257,7 +3257,7 @@
       "perl/mojo/IOLoop.pm": -0.247,
       "perl/mojo/Makefile.PL": -0.609,
       "perl/mojo/Promise.pm": 0.449,
-      "perl/mojo/Template.pm": -1.316,
+      "perl/mojo/Template.pm": -1.162,
       "perl/mojo/WebSocket.pm": -0.006
     },
     "perl/spamassassin": {
@@ -3301,7 +3301,7 @@
       "php/magento2/AbstractModel.php": -0.941,
       "php/magento2/Application.php": -0.078,
       "php/magento2/Http.php": 0.41,
-      "php/magento2/Interceptor.php": -1.124,
+      "php/magento2/Interceptor.php": -1.067,
       "php/magento2/LICENSE.txt": 0.0,
       "php/magento2/Mysql.php": -1.783,
       "php/magento2/ObjectManager.php": -0.254
@@ -4065,12 +4065,12 @@
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
       "rust/bevy/bevy_ecs_macros.rs": 1.58,
-      "rust/bevy/bevy_ecs_query.rs": 1.517,
+      "rust/bevy/bevy_ecs_query.rs": 1.788,
       "rust/bevy/bevy_ecs_table.rs": 1.766,
-      "rust/bevy/bevy_ecs_world.rs": 1.271,
+      "rust/bevy/bevy_ecs_world.rs": 1.193,
       "rust/bevy/bevy_reflect_path.rs": 0.54,
       "rust/bevy/bevy_render_phase.rs": 1.141,
-      "rust/bevy/bevy_schedule_graph.rs": 0.145
+      "rust/bevy/bevy_schedule_graph.rs": -0.632
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
@@ -4083,26 +4083,26 @@
       "rust/holylang/compile.rs": -0.379,
       "rust/holylang/error.rs": -0.131,
       "rust/holylang/main.rs": 0.686,
-      "rust/holylang/parser.rs": -0.15,
+      "rust/holylang/parser.rs": -0.237,
       "rust/holylang/semantic.rs": -0.041,
       "rust/holylang/transpiler.rs": -0.613
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 0.839,
-      "rust/serde/serde_core_de_mod.rs": -0.136,
+      "rust/serde/serde_core_de_impls.rs": 0.845,
+      "rust/serde/serde_core_de_mod.rs": -0.02,
       "rust/serde/serde_core_macros.rs": 0.041,
-      "rust/serde/serde_derive_de.rs": -1.717,
+      "rust/serde/serde_derive_de.rs": -1.379,
       "rust/serde/serde_internals_ast.rs": 0.401,
-      "rust/serde/serde_internals_attr.rs": 0.649,
-      "rust/serde/test_annotations.rs": 1.334
+      "rust/serde/serde_internals_attr.rs": 0.339,
+      "rust/serde/test_annotations.rs": 1.325
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,
       "rust/syn/bigint.rs": 0.793,
       "rust/syn/buffer.rs": -0.611,
-      "rust/syn/classify.rs": -0.66,
+      "rust/syn/classify.rs": -0.667,
       "rust/syn/custom_keyword.rs": -0.007,
       "rust/syn/custom_punctuation.rs": 0.543,
       "rust/syn/data.rs": 0.444,
@@ -4116,22 +4116,22 @@
       "rust/tokio/config.rs": -0.22,
       "rust/tokio/fuzz.rs": 0.0,
       "rust/tokio/interval.rs": -0.397,
-      "rust/tokio/lib.rs": 0.437,
-      "rust/tokio/maybe_done.rs": -0.839,
+      "rust/tokio/lib.rs": 2.058,
+      "rust/tokio/maybe_done.rs": -1.336,
       "rust/tokio/tests.rs": 0.561,
-      "rust/tokio/tokio_mpsc_bounded.rs": 0.768,
-      "rust/tokio/tokio_named_pipe.rs": 0.528,
-      "rust/tokio/tokio_udp.rs": 0.804
+      "rust/tokio/tokio_mpsc_bounded.rs": 0.848,
+      "rust/tokio/tokio_named_pipe.rs": -0.114,
+      "rust/tokio/tokio_udp.rs": -0.044
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 0.69
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.587,
-      "rust/wasmtime/wasmtime_instance.rs": -0.105,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": -0.855,
-      "rust/wasmtime/wasmtime_isle_parser.rs": -0.568,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 0.33
+      "rust/wasmtime/wasmtime_instance.rs": -0.437,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": -0.744,
+      "rust/wasmtime/wasmtime_isle_parser.rs": -0.353,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 0.313
     },
     "scala": {
       "scala/SOURCES.md": 0.0
@@ -4505,7 +4505,7 @@
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 0.239,
       "solidity/openzeppelin/ERC2771Forwarder.sol": -0.201,
       "solidity/openzeppelin/Governor.sol": -0.886,
-      "solidity/openzeppelin/Proxy.sol": 1.433,
+      "solidity/openzeppelin/Proxy.sol": 1.467,
       "solidity/openzeppelin/ReentrancyGuard.sol": 1.074,
       "solidity/openzeppelin/StorageSlot.sol": 0.321
     },
@@ -4671,7 +4671,7 @@
       "swift/alamofire/Package.swift": -0.306,
       "swift/alamofire/ParameterEncoder.swift": 1.344,
       "swift/alamofire/Request.swift": -0.192,
-      "swift/alamofire/Response.swift": -0.292,
+      "swift/alamofire/Response.swift": -0.261,
       "swift/alamofire/Session.swift": 1.013
     },
     "swift/ghostty_macos": {
@@ -4837,10 +4837,10 @@
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0.0,
       "typescript/assemblyscript/ast.ts": 0.373,
-      "typescript/assemblyscript/builtins.ts": 0.591,
+      "typescript/assemblyscript/builtins.ts": 0.592,
       "typescript/assemblyscript/compiler.ts": -0.276,
       "typescript/assemblyscript/package.json": 0.0,
-      "typescript/assemblyscript/parser.ts": -0.182
+      "typescript/assemblyscript/parser.ts": -0.127
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0.158
@@ -4854,7 +4854,7 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 0.423
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 0.593,
+      "typescript/fp-ts/Either.ts": 0.481,
       "typescript/fp-ts/HKT.ts": 0.855,
       "typescript/fp-ts/TaskEither.ts": -0.39,
       "typescript/fp-ts/package.json": 0.0,
@@ -4873,34 +4873,34 @@
       "typescript/playwright/SECURITY.md": 0.0,
       "typescript/playwright/SUPPORT.md": 0.0,
       "typescript/playwright/api.ts": 0.228,
-      "typescript/playwright/bidiConnection.ts": -1.134,
+      "typescript/playwright/bidiConnection.ts": -1.498,
       "typescript/playwright/connection.ts": -2.282,
       "typescript/playwright/crConnection.ts": -1.836,
-      "typescript/playwright/dispatcher.ts": -1.819,
-      "typescript/playwright/frames.ts": -0.752,
+      "typescript/playwright/dispatcher.ts": -1.728,
+      "typescript/playwright/frames.ts": -0.503,
       "typescript/playwright/protocol.ts": 0.252
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": -1.179,
-      "typescript/typescript_compiler/checker.ts": -1.536,
+      "typescript/typescript_compiler/binder.ts": -1.192,
+      "typescript/typescript_compiler/checker.ts": -1.54,
       "typescript/typescript_compiler/emitter.ts": 0.053,
       "typescript/typescript_compiler/package.json": 0.0,
       "typescript/typescript_compiler/parser.ts": -1.373,
-      "typescript/typescript_compiler/types.ts": 1.69
+      "typescript/typescript_compiler/types.ts": 1.695
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
-      "typescript/vscode/async.ts": -1.549,
-      "typescript/vscode/codeEditorWidget.ts": -1.375,
+      "typescript/vscode/async.ts": -1.269,
+      "typescript/vscode/codeEditorWidget.ts": -1.387,
       "typescript/vscode/eslint.config.js": 0.621,
-      "typescript/vscode/extHost.api.impl.ts": 0.947,
-      "typescript/vscode/gulpfile.vscode.ts": 0.689,
-      "typescript/vscode/instantiationService.ts": -2.81,
-      "typescript/vscode/ipc.ts": -1.747,
+      "typescript/vscode/extHost.api.impl.ts": 0.64,
+      "typescript/vscode/gulpfile.vscode.ts": -0.015,
+      "typescript/vscode/instantiationService.ts": -2.304,
+      "typescript/vscode/ipc.ts": -1.565,
       "typescript/vscode/lifecycle.ts": -1.963,
       "typescript/vscode/package.json": 0.0,
-      "typescript/vscode/vscode.d.ts": 1.174
+      "typescript/vscode/vscode.d.ts": 1.34
     },
     "typescript/zod": {
       "typescript/zod/package.json": 0.0,
@@ -5079,7 +5079,7 @@
       "zig/tigerbeetle/build_multiversion.zig": -0.096,
       "zig/tigerbeetle/cluster.zig": 0.44,
       "zig/tigerbeetle/config.zig": 0.841,
-      "zig/tigerbeetle/constants.zig": 0.907,
+      "zig/tigerbeetle/constants.zig": 0.884,
       "zig/tigerbeetle/copyhound.zig": 0.493,
       "zig/tigerbeetle/counting_allocator.zig": 0.747,
       "zig/tigerbeetle/direction.zig": 0.691,

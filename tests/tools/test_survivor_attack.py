@@ -712,16 +712,17 @@ def _planned(cmd):
     return _FLOW.replace(
         "        int to = condition",
         f'        int[] planned1 = task.planned("{cmd}", "M");\n        int to = condition',
-    )
+    ).replace('int to = condition("X");', "int to = condition(DetCics.condition(planned1[0]));")
 
 
 def test_an_inverted_dispatch_guard_is_settled_only_for_a_command_that_is_never_planned_ignorable():
     guard = "        if (to >= 0) return GOTO | to;"
     flips = (guard.replace(">= 0", "< 0"), guard.replace("(to >= 0)", "(!(to >= 0))"), guard.replace(">= 0", "== 0"))
-    for cmd in ("SEND-MAP", "RECEIVE-MAP", "SEND-TEXT"):  # every planned condition throws by default
+    for cmd in ("SEND-MAP", "SEND-TEXT"):  # every planned condition throws by default
         for after in flips:
             assert _flow(_planned(cmd), guard, after)["result"] == "flow-plumbing"
-    for cmd in ("DELAY", "NO-SUCH-CMD"):  # EXPIRED returns -1; an unlisted command is not argued
+    # EXPIRED and the EOC of an unplanned RECEIVE MAP return -1; an unlisted command is not argued
+    for cmd in ("DELAY", "RECEIVE-MAP", "NO-SUCH-CMD"):
         for after in flips:
             assert _flow(_planned(cmd), guard, after) is None
     assert _flow(_FLOW, guard, flips[0]) is None  # no planned fault before the guard
@@ -2460,11 +2461,94 @@ def test_the_goto_guard_needs_no_label_but_not_the_perform_flow(monkeypatch):
         sa.flow_plumbing(FLOW_PORT, spans, _flow_mutant("if (performThru[d] == i) {", "if (performThru[d] != i) {"))
         is None
     )
-    put = FLOW_PORT.replace("int to = ", 'handlers.put("A", 1); int to = ')
+    put = FLOW_PORT.replace("int to = ", 'handlers.put("A", 0); int to = ')  # paragraph 0 is a label: `>= 1` drops it
     assert (
         sa.flow_plumbing(put, sa.methods(put), _flow_mutant("if (to >= 0) return", "if (to >= 1) return GOTO | to;"))
         is None
     )
+
+
+_WRITEQ = 'CicsTask.TsResult ts1 = task.writeqTs("PCLOG".strip(),'
+
+
+def _guard_fact(port, after):
+    line = next(k for k, ln in enumerate(port.splitlines(), 1) if "if (to >= 0) return" in ln)
+    mutant = {**_flow_mutant("if (to >= 0) return", after), "line": line}
+    return sa.flow_plumbing(port, sa.methods(port), mutant)
+
+
+@pytest.mark.parametrize(
+    "rhs",
+    [
+        'CicsTask.TsResult ts1 = task.writeqTs("Q".strip(),',
+        'CicsTask.LinkResult ts1 = task.link("P".strip(),',
+        'int[] ts1 = task.planned("SEND-TEXT", "-"); x(',
+    ],
+)
+def test_a_guard_whose_command_raises_no_ignorable_condition_never_runs(rhs):
+    port = FLOW_PORT.replace(_WRITEQ, rhs)
+    assert port != FLOW_PORT
+    for after in ("if (to < 0) return GOTO | to;", "if (!(to >= 0)) return GOTO | to;"):
+        fact = _guard_fact(port, after)
+        assert fact and "never assigned" in fact["fact"], after
+
+
+@pytest.mark.parametrize(
+    "rhs",
+    [
+        "CicsTask.Received ts1 = task.receive(",  # EOC, ignored by default
+        "CicsTask.Received ts1 = task.converse(",
+        "int ts1 = task.delayOrInvreq(",  # EXPIRED
+        "int ts1 = task.post(",
+        'int[] ts1 = task.planned("DELAY", "-"); x(',
+        'int[] ts1 = task.planned("RECEIVE-MAP", "-"); x(',
+        'int[] ts1 = task.planned("NO-SUCH-COMMAND", "-"); x(',
+        "CicsTask.TsResult ts1 = other(",
+    ],
+)
+def test_a_guard_on_a_command_that_may_raise_an_ignorable_condition_stays_open(rhs):
+    port = FLOW_PORT.replace(_WRITEQ, rhs)
+    assert port != FLOW_PORT
+    assert _guard_fact(port, "if (to < 0) return GOTO | to;") is None
+
+
+def test_a_label_or_a_moved_line_keeps_the_guard_open():
+    after = "if (to < 0) return GOTO | to;"
+    for label in ('handlers.put("A", 1); ', 'task.handleAbend("LOG-B"); ', 'task.ignoreCondition(handlers, "EOC"); '):
+        assert _guard_fact(FLOW_PORT.replace("int to = ", label + "int to = "), after) is None, label
+    received = FLOW_PORT.replace(_WRITEQ, _WRITEQ + " x);\n        ts1 = task.receive(")
+    assert _guard_fact(received, after) is None  # any assignment of the RESP counts
+    spans = sa.methods(FLOW_PORT)
+    moved = {**_flow_mutant("if (to >= 0) return", after)}
+    moved["line"] += 1  # the ledger's line is not the guard in this port
+    assert sa.flow_plumbing(FLOW_PORT, spans, moved) is None
+
+
+def test_a_guard_above_every_label_index_takes_the_same_jumps():
+    at_one = FLOW_PORT.replace("int to = ", 'handlers.put("A", 1); int to = ')
+    abend = FLOW_PORT.replace("int to = ", 'task.handleAbend("LOG-B"); int to = ')
+    for port in (at_one, abend):
+        for after in ("if (to > 0) return GOTO | to;", "if (to >= 1) return GOTO | to;"):
+            fact = _guard_fact(port, after)
+            assert fact and "1 at the lowest" in fact["fact"], after
+        for after in (
+            "if (to >= 2) return GOTO | to;",
+            "if (to > 1) return GOTO | to;",
+            "if (to < 0) return GOTO | to;",
+        ):
+            assert _guard_fact(port, after) is None, after
+    for label in ('handlers.put("A", NEXT); ', "task.handleAbend(name); ", 'task.handleAbend("ELSEWHERE"); '):
+        port = at_one.replace("int to = ", label + "int to = ")
+        assert _guard_fact(port, "if (to >= 1) return GOTO | to;") is None, label
+
+
+def test_no_harness_fault_plans_an_ignorable_condition_on_a_command_the_guard_fact_settles():
+    import equivalence_cics_faults as ecf
+
+    for command, conds in ecf.UI_FAULT_CONDITIONS.items():
+        if set(conds) & set(sa._IGNORED_BY_DEFAULT):
+            assert "RECEIVE" in command or command in {"DELAY", "POST", "CONVERSE"}, command
+    assert not sa._NEVER_IGNORABLE & {"receive", "mapInputResp", "converse", "delay", "delayOrInvreq", "post"}
 
 
 def test_a_raw_field_gives_a_numeric_display_item_non_digit_data():

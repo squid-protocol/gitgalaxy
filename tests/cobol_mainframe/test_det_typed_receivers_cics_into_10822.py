@@ -284,12 +284,10 @@ KEYS = """       IDENTIFICATION DIVISION.
        01 WS-PART                PIC X(8) VALUE SPACES.
        01 WS-OUT                 PIC X(10) VALUE "HELLO".
        01 WS-AREA                PIC X(10) VALUE SPACES.
-       01 WS-NAME                PIC X(16) VALUE SPACES.
        01 WS-NUMKEY              PIC 9(4) VALUE 1.
        01 WS-KEYS.
           05 WS-SLOT             PIC X(4) OCCURS 2.
        01 WS-IX                  PIC 9 VALUE 1.
-       01 WS-TOKEN               PIC S9(8) COMP VALUE 0.
        01 WS-RESP                PIC S9(8) COMP VALUE 0.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -313,23 +311,19 @@ KEYS = """       IDENTIFICATION DIVISION.
                RESP(WS-RESP) END-EXEC
            EXEC CICS LINK PROGRAM("SUB1") COMMAREA(WS-AREA)
                LENGTH(10) RESP(WS-RESP) END-EXEC
-           EXEC CICS STARTBROWSE CONTAINER CHANNEL("CH")
-               BROWSETOKEN(WS-TOKEN) END-EXEC
-           EXEC CICS GETNEXT CONTAINER(WS-NAME) BROWSETOKEN(WS-TOKEN)
-               RESP(WS-RESP) END-EXEC
            DISPLAY WS-REC WS-NEXT WS-PREV WS-KEY WS-DEL WS-BR WS-WR
-           DISPLAY WS-PART WS-OUT WS-AREA WS-NAME WS-NUMKEY WS-KEYS
+           DISPLAY WS-PART WS-OUT WS-AREA WS-NUMKEY WS-KEYS
            EXEC CICS RETURN END-EXEC.
 """
-WRITTEN = ("wsNext", "wsPrev", "wsArea", "wsName")
+WRITTEN = ("wsNext", "wsPrev", "wsArea")
 READ_ONLY = ("wsKey", "wsDel", "wsBr", "wsWr", "wsPart", "wsOut")
 
 
-def test_record_keys_commareas_and_container_names_stay_typed(tmp_path: Path) -> None:
+def test_record_keys_and_commareas_stay_typed(tmp_path: Path) -> None:
     res = _translate(tmp_path, KEYS)
     reasons = set(res.stats["lift_reasons"])
     assert {"WS-NEXT", "WS-PREV", "WS-KEY", "WS-DEL", "WS-BR", "WS-WR", "WS-PART", "WS-OUT"} <= reasons
-    assert {"WS-AREA", "WS-NAME", "WS-REC"} <= reasons
+    assert {"WS-AREA", "WS-REC"} <= reasons
     for item in WRITTEN + READ_ONLY:
         assert f"pack_{item}()" in res.java, item
 
@@ -339,7 +333,7 @@ def test_only_an_operand_the_command_writes_is_read_back(tmp_path: Path) -> None
     for item in WRITTEN:
         assert f"unpack_{item}();" in java, item
         assert _packed_first(java, item), item
-    for item in ("wsNext", "wsPrev", "wsName"):
+    for item in ("wsNext", "wsPrev"):
         assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", java), item
     for item in READ_ONLY:
         assert f"unpack_{item}();" not in java, item

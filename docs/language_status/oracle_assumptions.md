@@ -246,6 +246,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c), runtime (QueueManager.java / BatchMq.java) and translator (det/mq.py) support batch MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK (2/2012 under CICS), normal-end commit and abnormal-end backout | ASSUMED | yes (translator and runtime models; no burned batch program calls MQ yet) |
 | W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING only) and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables | ASSUMED | yes (translator, runtime models and stand-in copybooks; no burned program calls MQCONNX yet) |
 | W13 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MsgId/CorrelId matching, MQPMO_NEW_MSG_ID/NEW_CORREL_ID, MQOO_BROWSE + BROWSE_FIRST/NEXT/MSG_UNDER_CURSOR, MQINQ (queue depth and attributes), v2 MQOD/MQGMO/MQPMO (no distribution lists), and CMQ*L linkage + CMQDLHV stand-in copybooks | ASSUMED | yes (translator, runtime models and stand-in copybooks) |
+| W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -9072,6 +9073,23 @@ that the health estate's own `CUSTOMER` table behaves the same.
   `GGMQ` `MsgId`); `MQINQ` selectors outside the 8 modelled attributes (`MQIA_MAX_Q_DEPTH` returns the case's stated value: IBM gives no installation default, and `MQPUT` does not enforce it, `MQRC_Q_FULL` is not modelled) and distribution lists (`RecsPresent != 0`) stop
   the run by name. Oracle-unbacked.
 
+### W14. MQGET browse locks: MQGMO_LOCK, MQGMO_UNLOCK, MQGMO_BROWSE_MSG_UNDER_CURSOR (#11412)
+- **What is modelled.** Both twins, byte-for-byte equal in `test_det_mq.py`: `MQGMO_LOCK` (`512`) with a browse option
+  locks the message returned; one lock a handle; another open handle neither browses nor gets a locked message. The lock
+  goes with `MQGMO_UNLOCK` (`1024`), a `BROWSE_FIRST` / `BROWSE_NEXT` that completes (or ends `2033`), a
+  `BROWSE_MSG_UNDER_CURSOR` (`2048`) without `LOCK`, a destructive get of that message, or `MQCLOSE` / `MQDISC`.
+  `UNLOCK` with nothing locked is `1/2209` (`MQRC_NO_MSG_LOCKED`) and reads no MQMD or buffer. The browse cursor is not
+  moved by a destructive get (`MSG_UNDER_CURSOR` then answers `2/2034` until the next browse) or by a browse that ends
+  `2080`; before #11412 the model moved it in both cases.
+- **IBM's text (MQ 9.4, MQGMO `Options`: https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q096715_.html;
+  `2209`: https://www.ibm.com/docs/en/SSFKSJ_latest/reference/q042500_.html).**
+  "Only one message can be locked for each queue handle"; a locked message "becomes invisible to any other handle open
+  for the queue"; if the call fails or ends `MQRC_TRUNCATED_MSG_FAILED` "no message is locked", and the browse cursor
+  "is not moved" by a non-browse get.
+- **What we assume (declared difference).** `LOCK` without a browse option answers `2/2046`, and so does `UNLOCK` with
+  any option but `NO_SYNCPOINT` / `FAIL_IF_QUIESCING` (IBM says the combinations are not valid and names no reason
+  there). Callback delivery (`MQCB`) is not modelled, so no consumer meets a lock. A lock never expires. Oracle-unbacked.
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -9174,4 +9192,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 170 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 171 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

@@ -314,15 +314,21 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
 
 
 def plan_adapters(
-    scans: dict[str, dict], records: list[dict], name_class: Callable[[str, str, str], str]
+    scans: dict[str, dict],
+    records: list[dict],
+    name_class: Callable[[str, str, str], str],
+    units: dict[tuple[str, str], str] | None = None,
 ) -> list[dict]:
     """The adapters of the programs' `scans`. An area that is a record of the plan carries its class.
-    `name_class(id, resource, suffix)` gives the adapter's Java name."""
+    `name_class(id, resource, suffix)` gives the adapter's Java name. `units`: (program, group name) -> the class of a
+    program's group that wraps one record."""
     classes: dict[tuple[str, str], str] = {}
     for r in records:
         for program in r["programs"]:
             for cobol in (r["cobol"], *r["aliases"]):
                 classes.setdefault((program, cobol), r["java"])
+    for place, java in (units or {}).items():
+        classes.setdefault(place, java)  # a record's own name wins
     found: dict[tuple[str, str], dict[str, dict]] = {}
     for program, result in scans.items():
         for kind, resource, verb, areas in result["uses"]:

@@ -79,9 +79,15 @@ def _literal(v: tuple) -> str:
 _STATUS_WIDTH = 8  # a literal longer than this (or with a blank in it) is message text, not a status
 
 
+def _table(it: L.Item) -> bool:
+    """The item has an OCCURS (the parser gives every other item 1)."""
+    return (it.occurs or 1) > 1 or it.occurs_min is not None
+
+
 class _Reader:
     """One program's records, added to `found`: (copybook, declaring line, level) -> program -> instances; the groups
-    it declares itself go to `own_groups`, keyed the same way by the program."""
+    it declares itself go to `own_groups`, keyed the same way by the program. `units`: (program, group name) -> the
+    keys a group of that name stands for (None: it is no member's record)."""
 
     def __init__(
         self,
@@ -92,11 +98,14 @@ class _Reader:
         found: dict,
         own_groups: dict,
         uses: dict[int, dict] | str = "",
+        units: dict[tuple[str, str], set[str | None]] | None = None,
     ) -> None:
         self.uses = uses  # shared_literals.literal_uses of the program, or why it could not be read
         self.root, self.program, self.own = root, program, str(program_file)
         self.excluded, self.found, self.own_groups = excluded, found, own_groups
+        self.units = {} if units is None else units
         self.loose: dict[str, dict[tuple[int, int], L.Item]] = {}
+        self.tops: dict[str, dict[tuple[int, int], L.Item]] = {}  # a member's groups directly under the program's
 
     def rel(self, path: str) -> str:
         return Path(os.path.relpath(Path(path).resolve(), self.root.resolve())).as_posix()
@@ -116,19 +125,60 @@ class _Reader:
             for it in record.walk():
                 if not self.member(it):
                     self.declared(it)
+                    self.unit(it)
                     continue
                 root = it.parent is None or it.parent.src_file != it.src_file
+                if it.children and it.parent is not None and it.parent.src_file == self.own:
+                    self.tops.setdefault(it.src_file, {}).setdefault((it.src_line, it.level), it)
                 if it.children and (root or it.redefines):
                     self.add(
                         self.key(it), it.src_file, it.name, self.fields(it, it.children), self.extent(it), it.redefines
                     )
                 elif root and not it.children:
                     self.loose.setdefault(it.src_file, {}).setdefault((it.src_line, it.level), it)
-        for src, items in sorted(self.loose.items()):
-            ordered = [items[k] for k in sorted(items)]
-            first = ordered[0]
-            fields = [self.field(it, first.offset if it.record is first.record else None) for it in ordered]
-            self.add(f"{self.rel(src)}#0#0", src, Path(src).stem.upper(), fields, None, None)
+        for src in sorted({*self.loose, *self.tops}):
+            self.headerless(src)
+
+    def headerless(self, src: str) -> None:
+        """A member with no one group of its own, as one record: its loose items and, under a program's group, its
+        groups too (each a reference to that group's record)."""
+        loose, tops = self.loose.get(src, {}), self.tops.get(src, {})
+        if not loose and len(tops) < 2:
+            return
+        items = {**tops, **loose}
+        ordered = [items[k] for k in sorted(items)]
+        first = ordered[0]
+        fields = []
+        for it in ordered:
+            base = first.offset if it.record is first.record else None
+            if not it.children:
+                fields.append(self.field(it, base))
+                continue
+            ref = {"cobol": it.name, "record": self.key(it), "offset": None if base is None else it.offset - base}
+            if _table(it):
+                ref["occurs"] = it.occurs
+            if it.redefines:
+                ref["redefines"] = it.redefines
+            fields.append(ref)
+        self.add(f"{self.rel(src)}#0#0", src, Path(src).stem.upper(), fields, None, None)
+
+    def unit(self, it: L.Item) -> None:
+        """A program's group holding one member's items and nothing else is that member's record, so the group read
+        or written is that record. Items of its own, several members or an OCCURS: it is not."""
+        if it.src_file != self.own or it.name == "FILLER":
+            return
+        key = None
+        if it.children and not _table(it):
+            src = it.children[0].src_file
+            whole = all(c.src_file == src and self.member(c) for c in it.children) and not any(
+                x.src_file == self.own for c in it.children for x in c.walk()
+            )
+            only = it.children[0]
+            if whole and len(it.children) == 1 and only.children:
+                key = None if _table(only) else self.key(only)
+            elif whole:
+                key = f"{self.rel(src)}#0#0"
+        self.units.setdefault((self.program, it.name.upper()), set()).add(key)
 
     def declared(self, it: L.Item) -> None:
         """A named group the program's own text declares whole (one holding a COPY is left to its member)."""
@@ -491,7 +541,27 @@ def _name_fields(
             _name_fields(f["fields"], mine[i][0], prefix, owner, gloss, below, fixed)
 
 
-def _plan_records(found: dict, own_groups: dict, previous: dict | None) -> tuple[list[dict], list[dict], dict]:
+def _unit_classes(
+    units: dict[tuple[str, str], set[str | None]], by_key: dict[str, list[dict]], records: list[dict]
+) -> dict[tuple[str, str], str]:
+    """(program, group name) -> the class of the one record every group of that name in the program is."""
+    java = {i: r["java"] for r in records for i in (r["id"], *(m["id"] for m in r.get("merged", [])))}
+    out: dict[tuple[str, str], str] = {}
+    for (program, area), keys in units.items():
+        key = next(iter(keys)) if len(keys) == 1 else None
+        rids = [
+            key if n == 1 else f"{key}/{n}"
+            for n, v in enumerate(by_key.get(key or "", []), 1)
+            if program in v["programs"]
+        ]
+        if len(rids) == 1 and rids[0] in java:  # a program with two layouts of the member names neither
+            out[(program, area)] = java[rids[0]]
+    return out
+
+
+def _plan_records(
+    found: dict, own_groups: dict, previous: dict | None, units: dict[tuple[str, str], set[str | None]]
+) -> tuple[list[dict], list[dict], dict, dict[tuple[str, str], str]]:
     gloss = _Glossary(previous)
     records: list[dict] = []
     ids: dict[str, str] = {}  # the record key -> the id of its first variant
@@ -536,7 +606,10 @@ def _plan_records(found: dict, own_groups: dict, previous: dict | None) -> tuple
                 if part:
                     fixed[f["cobol"]] = part.lower()
         # a REDEFINES prefix, or the date's qualifier, is dropped from the names
-        prefix = _prefix(v["fields"])
+        own = v["fields"]
+        if rid.endswith("#0#0"):  # the groups a whole member also references do not rename its own items
+            own = [f for f in own if "record" not in f] or own
+        prefix = _prefix(own)
         for _, fields in mirrors:
             _merge(v["fields"], fields)
         base = gloss.kept(every, computed)
@@ -567,7 +640,7 @@ def _plan_records(found: dict, own_groups: dict, previous: dict | None) -> tuple
         records.append(record)
     _resolve_references(records, ids)
     near = _near_matches(sets, pending, likeness, [r["java"] for r in records])
-    return records, near, {"names": dict(sorted(gloss.names.items()))}
+    return records, near, {"names": dict(sorted(gloss.names.items()))}, _unit_classes(units, by_key, records)
 
 
 def _resolve_references(records: list[dict], ids: dict[str, str]) -> None:
@@ -587,7 +660,9 @@ def _resolve_references(records: list[dict], ids: dict[str, str]) -> None:
         walk(r["fields"], set(r["programs"]))
 
 
-def _plan_adapters(scans: dict, records: list[dict], glossary: dict) -> tuple[list[dict], dict]:
+def _plan_adapters(
+    scans: dict, records: list[dict], glossary: dict, units: dict[tuple[str, str], str]
+) -> tuple[list[dict], dict]:
     """The adapters, named after the records so no record's name moves."""
     gloss = _Glossary(glossary)
     gloss.classes.update(r["java"] for r in records)
@@ -598,7 +673,7 @@ def _plan_adapters(scans: dict, records: list[dict], glossary: dict) -> tuple[li
         keys = [f"adapter:{key}"]
         return gloss.put(keys[0], gloss.kept(keys, computed) or _unique(computed, gloss.classes), "class")
 
-    adapters = A.plan_adapters(scans, records, name_class)
+    adapters = A.plan_adapters(scans, records, name_class, units)
     return adapters, {"names": dict(sorted(gloss.names.items()))}
 
 
@@ -616,6 +691,7 @@ def seed(
     unreadable: list[dict] = []
     scans: dict[str, dict] = {}
     unscanned: list[dict] = []
+    units: dict[tuple[str, str], set[str | None]] = {}
     with tempfile.TemporaryDirectory(prefix="shared-domain-") as tmp:
         bms = Path(tmp).resolve()
         screens = set(S.bms_copybooks(_files(root, (".bms",)), bms))
@@ -638,13 +714,13 @@ def seed(
                 uses: dict[int, dict] | str = SL.literal_uses(lines, records)
             except Exception as e:  # its fields are not candidates; the plan says why
                 uses = f"{name} not read ({type(e).__name__})"
-            _Reader(root, name, path, screens, found, own_groups, uses).read(records)
+            _Reader(root, name, path, screens, found, own_groups, uses, units).read(records)
             try:
                 scans[name] = A.scan(lines, records)
             except Exception as e:  # its records stay in the plan; its resources are listed as not read
                 unscanned.append({"program": name, "reason": f"{type(e).__name__}: {e}".replace(str(bms), "<bms>")})
-    planned, near, glossary = _plan_records(found, own_groups, previous)
-    adapters, glossary = _plan_adapters(scans, planned, glossary)
+    planned, near, glossary, classes = _plan_records(found, own_groups, previous, units)
+    adapters, glossary = _plan_adapters(scans, planned, glossary, classes)
     packages: dict[str, list[str]] = {}
     for r in (*planned, *adapters):
         packages.setdefault(r["package"], []).append(r["java"])

@@ -22,6 +22,11 @@ paragraph which writes it, leaves the whole program as translated.
 
 The read loop: inside `PERFORM UNTIL flag = 'Y'` a leading `IF flag = 'N'` with no ELSE always holds when the flag is
 only ever set to the literals 'Y' and 'N', so it is dropped.
+
+The file-error tail: `MOVE status TO IO-STATUS`, `PERFORM 9910-DISPLAY-IO-STATUS`, `PERFORM 9999-ABEND-PROGRAM`
+(the `Z-` names too) becomes one call, `abendWithFileStatus(status)`. The site's own DISPLAY stays. Left as translated
+unless there are two or more such tails, the display paragraph is the one rewritten above, the abend paragraph
+throws, and no source shares IO-STATUS's storage (the source is now read before IO-STATUS is packed).
 Off unless GITGALAXY_DET_PROTO=idioms."""
 
 from __future__ import annotations
@@ -425,10 +430,112 @@ def read_loops(java: str) -> tuple[str, int]:
     return (out, counted[0]) if counted[0] else (java, 0)
 
 
+# --- the file-error tail -----------------------------------------------------------------------------------------
+
+_ABEND_HELPER = "abendWithFileStatus"
+_PARAMETER = "shownStatus"  # refused when taken: idiomatic.py sizes a sender by its name
+_SHOWS = re.compile(
+    r"    private void (?P<show>\w+)\(\) \{\n[^\n]*\n"
+    r'        Sysout\.display\("FILE STATUS IS: NNNN", fileStatusNnnn\(pack_(?P<io>\w+)\(\)\.raw\(\)\)\);\n'
+)
+
+
+def _storage(name: str, java: str) -> str | None:
+    """The storage a Field is declared on, or None when it is not declared as a view of one."""
+    m = re.search(rf"(?m)^    private final Field {name} = Field\.\w+\((s_\w+),", java)
+    return m.group(1) if m else None
+
+
+def _throws_abend(method: str, java: str) -> bool:
+    m = re.search(rf"(?m)^    private void {method}\(\) \{{\n(?P<body>(?:        [^\n]*\n)*)    \}}\n", java)
+    return m is not None and "        if (true) throw CobolAbend." in m.group("body")
+
+
+def _tail(lines: list[str], i: int, io: str, show: str) -> tuple[int, str, str, list[str]] | None:
+    """(end, abend method, source, the comments) of the tail that starts at line i, else None."""
+    body = lines[i].lstrip(" ")
+    pad, k = lines[i][: len(lines[i]) - len(body)], i + 1
+    if not pad or re.fullmatch(r"// MOVE \S+ TO [A-Z0-9-]+", body) is None:
+        return None
+
+    def take(pattern: str) -> re.Match[str] | None:
+        nonlocal k
+        m = re.fullmatch(pad + pattern, lines[k]) if k < len(lines) else None
+        k += m is not None
+        return m
+
+    if not take(rf"pack_{io}\(\);"):
+        return None
+    packed = take(r"pack_(\w+)\(\);")
+    put = take(rf'Cobol\.move\((?:([a-z]\w*)|("[^"\\]*")), {io}, CS\);')
+    if put is None or (packed is not None and packed.group(1) != put.group(1)):
+        return None
+    take(rf"unpack_{io}\(\);")
+    first = take(r"// PERFORM (?:9910|Z)-DISPLAY-IO-STATUS")
+    if first is None or not take(rf"{show}\(\);"):
+        return None
+    second = take(r"// PERFORM (?:9999|Z)-ABEND-PROGRAM")
+    abend = take(r"(\w+)\(\);")
+    if second is None or abend is None:
+        return None
+    name = put.group(1)
+    source = put.group(2) if name is None else f"pack_{name}()" if packed else name
+    return k, abend.group(1), source, [lines[i], first.group(0), second.group(0)]
+
+
+def file_error_tails(java: str) -> tuple[str, int]:
+    """(java, n) with n `status to IO-STATUS, show it, abend` tails as one call each, else (java, 0)."""
+    shown = _SHOWS.search(java)
+    if shown is None or _word(_ABEND_HELPER, java) or _word(_PARAMETER, java) or HELPER not in java:
+        return java, 0
+    io, show = shown.group("io"), shown.group("show")
+    lines = java.split("\n")
+    out: list[str] = []
+    abends: set[str] = set()
+    sources: set[str] = set()
+    count = i = 0
+    while i < len(lines):
+        tail = _tail(lines, i, io, show)
+        if tail is None:
+            out.append(lines[i])
+            i += 1
+            continue
+        i, abend, source, comments = tail
+        pad = comments[0][: len(comments[0]) - len(comments[0].lstrip())]
+        out += [*comments, f"{pad}{_ABEND_HELPER}({source});"]
+        abends.add(abend)
+        sources.add(source)
+        count += 1
+    if count < 2 or len(abends) != 1:
+        return java, 0
+    abend = abends.pop()
+    mine = _storage(io, java)
+    literals = {s for s in sources if s.startswith('"')}
+    fields = {s.removeprefix("pack_").removesuffix("()") for s in sources - literals}
+    if mine is None or not _throws_abend(abend, java) or any(_storage(f, java) in (None, mine) for f in fields):
+        return java, 0
+    if any(f"pack_{f}()" in sources and f"    private Field pack_{f}() {{" not in java for f in fields):
+        return java, 0
+    unpack = f"        unpack_{io}();\n" if f"    private void unpack_{io}() {{" in java else ""
+    helpers = "".join(
+        f"    /** A file error: the status goes to IO-STATUS, is shown, and the program abends. */\n"
+        f"    private void {_ABEND_HELPER}({kind} {_PARAMETER}) {{\n"
+        f"        pack_{io}();\n"
+        f"        Cobol.move({_PARAMETER}, {io}, CS);\n"
+        f"{unpack}"
+        f"        {show}();\n"
+        f"        {abend}();\n"
+        f"    }}\n\n"
+        for kind, used in (("Field", fields), ("String", literals))
+        if used
+    )
+    return "\n".join(out).replace(HELPER, f"{HELPER}\n{helpers.rstrip()}\n", 1), count
+
+
 def apply(java: str) -> tuple[str, int]:
     """(java, number of rewrites) with every house idiom in its one Java form."""
     total = 0
-    for idiom in (file_status_display, status_checks, read_loops):
+    for idiom in (file_status_display, status_checks, read_loops, file_error_tails):
         java, n = idiom(java)
         total += n
     return java, total

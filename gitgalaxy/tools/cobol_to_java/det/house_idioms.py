@@ -674,8 +674,9 @@ def _date_record(java: str, record: str) -> tuple[str, list[str]] | None:
     )
     if storage is None or pack is None:
         return None
-    puts = [_PUT.fullmatch(line) for line in pack.group("body").splitlines()]
-    if len(puts) < 4 or any(x is None or x[1] != storage for x in puts):
+    body = pack.group("body").splitlines()
+    puts = [m for line in body if (m := _PUT.fullmatch(line)) is not None]
+    if len(puts) < 4 or len(puts) != len(body) or any(x[1] != storage for x in puts):
         return None
     if [(x[2], x[3]) for x in puts[:4]] != _LAYOUT or any(int(x[2]) < 42 for x in puts[4:]):
         return None
@@ -722,7 +723,7 @@ def known_routines(java: str) -> tuple[str, int]:
             if sorted(before) != sorted(f'{pad}{name} = "2";' for name in (in_type, out_type)):
                 break  # another type is refused by the runtime: the call stays
         else:
-            done.update({i: f"{out_date} = {_DATE_HELPER}({in_date}, {out_date});" for i in at})
+            done.update(dict.fromkeys(at, f"{out_date} = {_DATE_HELPER}({in_date}, {out_date});"))
             gone.append(record)
     if not done:
         return java, 0

@@ -882,7 +882,7 @@ def apply_sibling(case: str, sib: str, results: list[dict[str, Any]]) -> int:
     """Record a sibling run's verdicts (mutation.py results for the case's survivors, judged on `sib`'s case.json
     against the case's det port): the kills leave `survived`, the entry notes them under `siblings`, and their stated
     verdicts are dropped. 1 when the run killed nothing, or a survivor was not judged."""
-    entry = load()[case]
+    entry = load(case=case)[case]
     merged = merge_survivors(entry, results)
     if merged is None:
         print(f"{case}: the sibling run did not judge every survivor with the same line: re-run the case")
@@ -893,7 +893,7 @@ def apply_sibling(case: str, sib: str, results: list[dict[str, Any]]) -> int:
     siblings[sib] = {"case": fingerprints(sib)["case"]["sha256"], "ran": len(before), "killed": killed,
                      "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat()}  # fmt: skip
     write(case, merged)
-    mine = [e for e in load_survivors().get(case, []) if e["id"] not in killed]
+    mine = [e for e in load_survivors(case=case).get(case, []) if e["id"] not in killed]
     write_survivors(case, mine)
     merged["inputs"]["survivors"] = survivors_sha(case)
     write(case, merged)
@@ -907,7 +907,7 @@ def pad_unreached(case: str, results: list[dict[str, Any]]) -> tuple[list[dict[s
     `runBatch`): a survivor there was not judged, so it stays a survivor (#11193). Returns the results padded with a
     `survived` row per such survivor, and how many."""
     got = {r["id"] for r in results}
-    miss = [s for s in (load().get(case) or {}).get("survived", []) if s["id"] not in got]
+    miss = [s for s in (load(case=case).get(case) or {}).get("survived", []) if s["id"] not in got]
     return results + [{**s, "verdict": "survived"} for s in miss], len(miss)
 
 
@@ -915,7 +915,7 @@ def sibling(case: str, sib: str, work: Path, jobs: int) -> int:
     """Judge the case's recorded survivors on the sibling case's case.json, against the case's own det port."""
     import mutation as mu
 
-    ids = {s["id"] for s in (load().get(case) or {}).get("survived", [])}
+    ids = {s["id"] for s in (load(case=case).get(case) or {}).get("survived", [])}
     if not ids:
         raise SystemExit(f"{case}: no survivors in the ledger")
     if not (CASES / sib / "case.json").is_file():
@@ -1193,7 +1193,7 @@ def rejudge(cases: list[str], match: str, work: Path, jobs: int | None = None, d
         if wrong := refuted(case, merged):
             print(f"{case}: a stated claim is wrong, the run killed {', '.join(wrong)}")
             if drop_refuted:
-                write_survivors(case, [e for e in load_survivors().get(case, []) if e["id"] not in wrong])
+                write_survivors(case, [e for e in load_survivors(case=case).get(case, []) if e["id"] not in wrong])
                 merged["inputs"]["survivors"] = survivors_sha(case)
             else:
                 rc = 1
@@ -1675,7 +1675,7 @@ def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list
     from the ledger's run (an id the run did not see survive is refused). An `equivalent` / `unreachable` verdict needs
     a reason that says something about the program and an attack it held against (`attempts`, written by
     tests/tools/survivor_attack.py), recorded in the entry's `tried`; `case-gap` / `harness-gap` need neither."""
-    run = load().get(case) or {}
+    run = load(case=case).get(case) or {}
     survived = {s["id"]: s for s in run.get("survived", [])}
     unknown = sorted(set(triage) - set(survived))
     if unknown:
@@ -1710,7 +1710,7 @@ def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list
     if problems:
         raise SystemExit("\n".join(problems))
     write_survivors(case, entries)
-    entry = load()[case]
+    entry = load(case=case)[case]
     if "survivors" in (entry.get("inputs") or {}):  # the person just reviewed these against the recorded run
         entry["inputs"]["survivors"] = survivors_sha(case)
         write(case, entry)
@@ -1788,7 +1788,7 @@ def rescope(cases: list[str], work: Path, jobs: int) -> int:
     for case in cases:
         port = translated / case / "port"
         mutants = mu.all_mutants(port, set(mu.OPERATORS), FILES)
-        entry = load()[case]
+        entry = load(case=case)[case]
         out = rescope_entry(entry, mutants, {m.id for m in scope_filter(case_kind(case), port, case)(mutants)})
         if isinstance(out, str):
             print(f"{case}: not rescoped: {out}")
@@ -1800,7 +1800,7 @@ def rescope(cases: list[str], work: Path, jobs: int) -> int:
             continue
         left = set(entry["every"].split()) - set(out["every"].split())
         write(case, out)
-        write_survivors(case, [e for e in load_survivors().get(case, []) if e["id"] not in left])
+        write_survivors(case, [e for e in load_survivors(case=case).get(case, []) if e["id"] not in left])
         out["inputs"]["survivors"] = survivors_sha(case)
         write(case, out)
         print(f"{case}: {gone} mutants out of scope, {len(entry['survived']) - len(out['survived'])} of them survivors")

@@ -54,6 +54,9 @@ static const unsigned char no_ext[EXTLEN] = {[27] = 1, [36] = 0xFF, 0xFF, 0xFF, 
 static int nmsgs = 0, cap = 0;
 static long seqc = 0, msgidc = 0;
 static struct { int q, opts, open, browse, lock; } handles[MAXH]; /* lock: the locked message or -1 (W14) */
+/* MQPMO_LOGICAL_ORDER (W16): what a handle's puts have left unterminated (open: 0 none, 1 a group, 2 a segmented
+ * logical message), and what the next member or segment continues from; `plain`: it put flags without the option */
+static struct { int used, plain, open, seq, off, per, sync; unsigned char gid[24]; } order[MAXH];
 static int nh = 0, loaded = 0;
 /* the calls the case plans to fail (mq.cfg `FAULT VERB NTH REASON`): the nth call of that verb answers the reason, unperformed */
 #define MAXF 32
@@ -350,6 +353,7 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
         handles[nh].open = 1;
         handles[nh].browse = -1;
         handles[nh].lock = -1;
+        memset(&order[nh], 0, sizeof order[nh]);
         put32(hobj, ++nh); /* W4: handles are 1, 2, 3 ... in the order opened */
     }
     done(cc, rc, r);
@@ -382,6 +386,7 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
     if (be32(options) != 0) refuse("MQCLOSE", "an option other than MQCO_NONE");
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r = h < 0 ? 2019 : 0; /* MQRC_HOBJ_ERROR */
     if (h >= 0) {
+        if (order[h].open) r = order[h].open == 1 ? 2241 : 2242; /* IBM: MQCC_WARNING, the handle closes (W16) */
         handles[h].open = 0;
         unmark_closed(h);
         put32(hobj, -1); /* MQHO_UNUSABLE_HOBJ */
@@ -426,14 +431,16 @@ static const unsigned char zero24[24];
 #define MQMF_LAST_MSG_IN_GROUP 16
 
 /* check MQMD version 1 or 2 (W12): with no MsgFlags the version-2 fields are at their defaults; with flags (W16) only
- * the MsgSeqNumber of a group member and the Offset of a segment are read */
-static int check_md(const char *call, const unsigned char *md) {
+ * the MsgSeqNumber of a group member and the Offset of a segment are read; `managed` (MQPMO_LOGICAL_ORDER): the queue
+ * manager sets GroupId, MsgSeqNumber and Offset, so what the MQMD holds in them is not read */
+static int check_md(const char *call, const unsigned char *md, int managed) {
     if (memcmp(md, "MD  ", 4) != 0) refuse(call, "an MQMD whose StrucId is not 'MD  ' (MQRC_MD_ERROR)");
     int v = be32(md + 4);
     if (v != 1 && v != 2) refuse(call, "an MQMD other than version 1 or 2");
     if (v == 2) {
         int flags = be32(md + 356);
         if (flags & ~31) refuse(call, "an MQMD MsgFlags bit outside the segmentation and group flags");
+        if (managed) return v;
         if (!flags && (memcmp(md + 324, zero24, 24) != 0 || be32(md + 348) != 1 || be32(md + 352) != 0))
             refuse(call, "MQMD version-2 grouping or segmentation with no MsgFlags");
         if ((flags & (MQMF_MSG_IN_GROUP | MQMF_LAST_MSG_IN_GROUP)) && be32(md + 348) < 1)
@@ -459,7 +466,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     }
     /* IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14) */
     int unlock = memcmp(gmo, "GMO ", 4) == 0 && (be32(gmo + 8) & GMO_UNLOCK);
-    int mdv = unlock ? 0 : check_md("MQGET", md);
+    int mdv = unlock ? 0 : check_md("MQGET", md, 0);
     if (memcmp(gmo, "GMO ", 4) != 0) refuse("MQGET", "an MQGMO whose StrucId is not 'GMO ' (MQRC_GMO_ERROR)");
     int gmov = be32(gmo + 4);
     if (gmov != 1 && gmov != 2) refuse("MQGET", "an MQGMO other than version 1 or 2");
@@ -573,7 +580,8 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
 #define PMO_NEW_MSG_ID 64
 #define PMO_NEW_CORREL_ID 128
 #define PMO_NOCONTEXT 16384
-#define PMO_MODELLED (PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | PMO_NEW_MSG_ID | PMO_NEW_CORREL_ID | 8192 | PMO_NOCONTEXT)
+#define PMO_LOGICAL_ORDER 32768
+#define PMO_MODELLED (PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | PMO_NEW_MSG_ID | PMO_NEW_CORREL_ID | 8192 | PMO_NOCONTEXT | PMO_LOGICAL_ORDER)
 
 /* the clock's date and time (PutDate YYYYMMDD, PutTime HHMMSSTH): the run's pinned clock, taken as GMT (W8) */
 static void put_clock(unsigned char *date, unsigned char *time) {
@@ -588,17 +596,44 @@ static void put_clock(unsigned char *date, unsigned char *time) {
     memcpy(time, b, 8);
 }
 
+#define MQMF_GROUP_BITS (MQMF_MSG_IN_GROUP | MQMF_LAST_MSG_IN_GROUP)
+#define MQMF_SEGMENT_BITS (MQMF_SEGMENT | MQMF_LAST_SEGMENT)
+
+/* MQPMO_LOGICAL_ORDER (W16): refuse what is not modelled; the reason an out-of-order put fails with, or 0.
+ * `h` is the handle, -1 for MQPUT1 */
+static int order_check(const char *call, int h, int managed, int mdv, int flags, int per, int sync) {
+    if (!managed) {
+        if (h >= 0 && order[h].used && (flags || order[h].open))
+            refuse(call, "a grouped, segmented or interrupting put without MQPMO_LOGICAL_ORDER on a handle that used it");
+        return 0;
+    }
+    if (h < 0) refuse(call, "MQPMO_LOGICAL_ORDER, which is not valid on MQPUT1");
+    if (mdv != 2) refuse(call, "MQPMO_LOGICAL_ORDER with a version-1 MQMD (MQRC_WRONG_MD_VERSION)");
+    if (order[h].plain) refuse(call, "MQPMO_LOGICAL_ORDER on a handle that put flagged messages without it");
+    if (flags & MQMF_SEGMENTATION_ALLOWED) refuse(call, "MQMF_SEGMENTATION_ALLOWED under MQPMO_LOGICAL_ORDER");
+    if ((flags & MQMF_GROUP_BITS) && (flags & MQMF_SEGMENT_BITS))
+        refuse(call, "a segmented message inside a group under MQPMO_LOGICAL_ORDER");
+    if (!order[h].open) return 0;
+    if (!flags) return order[h].open == 1 ? 2241 : 2242; /* MQRC_INCOMPLETE_GROUP, MQRC_INCOMPLETE_MSG */
+    if (((flags & MQMF_GROUP_BITS) ? 1 : 2) != order[h].open)
+        refuse(call, "a change between group members and segments before the last one");
+    if (per != order[h].per) refuse(call, "a change of Persistence inside a group or segmented message");
+    if (sync != order[h].sync) refuse(call, "a change of syncpoint option inside a group or segmented message");
+    return 0;
+}
+
 /* the put both MQPUT and MQPUT1 make: rc, the message stored */
 static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, unsigned char *buflen,
-               unsigned char *buffer) {
+               unsigned char *buffer, int h) {
     char id[32];
-    int mdv = check_md(call, md);
+    int managed = !memcmp(pmo, "PMO ", 4) && (be32(pmo + 8) & PMO_LOGICAL_ORDER);
+    int mdv = check_md(call, md, managed);
     if (memcmp(pmo, "PMO ", 4) != 0) refuse(call, "an MQPMO whose StrucId is not 'PMO ' (MQRC_PMO_ERROR)");
     int pmov = be32(pmo + 4);
     if (pmov != 1 && pmov != 2) refuse(call, "an MQPMO other than version 1 or 2");
     if (pmov == 2 && be32(pmo + 128) != 0) refuse(call, "an MQPMO version-2 distribution list (RecsPresent != 0)");
     int o = be32(pmo + 8), bl = be32(buflen);
-    if (o & ~PMO_MODELLED) refuse(call, "an option other than SYNCPOINT, NO-SYNCPOINT, DEFAULT-CONTEXT, NEW-MSG-ID, NEW-CORREL-ID, NO-CONTEXT, FAIL-IF-QUIESCING");
+    if (o & ~PMO_MODELLED) refuse(call, "an option other than SYNCPOINT, NO-SYNCPOINT, DEFAULT-CONTEXT, NEW-MSG-ID, NEW-CORREL-ID, NO-CONTEXT, FAIL-IF-QUIESCING, LOGICAL-ORDER");
     if ((o & PMO_SYNC) && (o & PMO_NOSYNC)) return 2046;
     if ((o & PMO_DEFAULT) && (o & PMO_NOCONTEXT)) return 2046;
     if (bl < 0) return 2005;
@@ -606,6 +641,10 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
     int pri = be32(md + 40), per = be32(md + 44);
     if (pri < -1 || pri > 9) refuse(call, "a Priority outside -1..9 (MQRC_PRIORITY_ERROR)");
     if (per < 0 || per > 2) refuse(call, "a Persistence other than 0, 1, 2 (MQRC_PERSISTENCE_ERROR)");
+    int flags = mdv == 2 ? be32(md + 356) : 0; /* a version-1 MQMD: the fields are ignored (IBM) */
+    int eff = per == 2 ? qpers[q] : per, sync = !(o & PMO_NOSYNC);
+    int out = order_check(call, h, managed, mdv, flags, eff, sync);
+    if (out) return out; /* nothing put, the MQMD and the handle's group or message as they were (IBM) */
     if ((o & PMO_NEW_MSG_ID) || memcmp(md + 48, zero24, 24) == 0) { /* MQMI_NONE / NEW_MSG_ID: unique MsgId (W4, W13) */
         snprintf(id, sizeof id, "GGMQ%020ld", ++msgidc);
         memcpy(md + 48, id, 24);
@@ -629,9 +668,15 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
         put_clock(md + 304, md + 312);
         memset(md + 320, ' ', 4);   /* ApplOriginData: blank */
     }
-    int flags = mdv == 2 ? be32(md + 356) : 0; /* a version-1 MQMD: the fields are ignored (IBM) */
     if (bl == 0 && (flags & MQMF_SEGMENT) && !(flags & MQMF_LAST_SEGMENT))
         refuse(call, "a zero-length segment that is not the last (MQRC_SEGMENT_LENGTH_ZERO)");
+    if (managed) { /* the queue manager's GroupId, MsgSeqNumber and Offset, returned in the MQMD (W16) */
+        int in_group = order[h].open == 1, in_msg = order[h].open == 2;
+        if (order[h].open) memcpy(md + 324, order[h].gid, 24);
+        else memset(md + 324, 0, 24);
+        put32(md + 348, in_group ? order[h].seq + 1 : 1);
+        put32(md + 352, in_msg ? order[h].off : 0);
+    }
     if (flags && memcmp(md + 324, zero24, 24) == 0) { /* MQGI_NONE: a new GroupId, returned to the program */
         snprintf(id, sizeof id, "GGGR%020ld", ++msgidc);
         memcpy(md + 324, id, 24);
@@ -652,16 +697,29 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
         if (flags & MQMF_LAST_SEGMENT) flags |= MQMF_SEGMENT;
         put32(m->ext + 32, flags);
     }
+    if (managed) {
+        order[h].used = 1;
+        order[h].open = (flags & MQMF_GROUP_BITS) ? !(flags & MQMF_LAST_MSG_IN_GROUP)
+                        : (flags & MQMF_SEGMENT_BITS) && !(flags & MQMF_LAST_SEGMENT) ? 2 : 0;
+        memcpy(order[h].gid, md + 324, 24);
+        order[h].seq = be32(md + 348);
+        order[h].off = be32(md + 352) + bl;
+        order[h].per = eff;
+        order[h].sync = sync;
+    } else if (h >= 0 && flags) {
+        order[h].plain = 1;
+    }
     pad(pmo + 32, qnames[q], 48); /* ResolvedQName, ResolvedQMgrName */
     pad(pmo + 80, qmgr, 48);
     return 0;
 }
 
-static void put_event(const char *call, const char *queue, int r, const unsigned char *md, const unsigned char *buffer, int bl) {
+static void put_event(const char *call, const char *queue, int c, int r, const unsigned char *md, const unsigned char *buffer,
+                      int bl) {
     char extra[96], id[49];
     hex(md + 48, 24, id);
-    snprintf(extra, sizeof extra, " msgid=%s", comp(r) == 2 ? "-" : id);
-    ev(call, queue, comp(r), r, extra, buffer, comp(r) == 2 ? 0 : bl);
+    snprintf(extra, sizeof extra, " msgid=%s", c == 2 ? "-" : id);
+    ev(call, queue, c, r, extra, buffer, c == 2 ? 0 : bl);
 }
 
 /* MQPUT (Hconn, Hobj, MsgDesc, PutMsgOpts, BufferLength, Buffer, CompCode, Reason) */
@@ -672,15 +730,17 @@ int MQPUT(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
-        put_event("MQPUT", qname(fh >= 0 ? handles[fh].q : -1), fr, md, buffer, be32(buflen));
+        put_event("MQPUT", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, md, buffer, be32(buflen));
         return 0;
     }
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r;
     if (h < 0) r = 2019;                                   /* MQRC_HOBJ_ERROR */
     else if (!(handles[h].opts & OO_OUTPUT)) r = 2039;     /* MQRC_NOT_OPEN_FOR_OUTPUT */
-    else r = put("MQPUT", q, md, pmo, buflen, buffer);
-    done(cc, rc, r);
-    put_event("MQPUT", qname(q), r, md, buffer, be32(buflen));
+    else r = put("MQPUT", q, md, pmo, buflen, buffer, h);
+    int c = r == 2241 || r == 2242 ? 2 : comp(r); /* out of logical order: the put failed (W16) */
+    put32(cc, c);
+    put32(rc, r);
+    put_event("MQPUT", qname(q), c, r, md, buffer, be32(buflen));
     return 0;
 }
 
@@ -693,13 +753,13 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
     if (fr && !put1_warning(fr)) {
         name48(od + 12, name);
         done(cc, rc, fr);
-        put_event("MQPUT1", name, fr, md, buffer, be32(buflen));
+        put_event("MQPUT1", name, comp(fr), fr, md, buffer, be32(buflen));
         return 0;
     }
-    int q = resolve_od("MQPUT1", od, name), r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer);
+    int q = resolve_od("MQPUT1", od, name), r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer, -1);
     if (r == 0) r = fr; /* a planned warning: the put was made */
     done(cc, rc, r);
-    put_event("MQPUT1", name, r, md, buffer, be32(buflen));
+    put_event("MQPUT1", name, comp(r), r, md, buffer, be32(buflen));
     return 0;
 }
 

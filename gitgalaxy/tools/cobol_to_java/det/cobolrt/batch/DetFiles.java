@@ -430,17 +430,17 @@ public final class DetFiles {
             Path p = path.get();
             List<Path> parts = DatasetResolver.parts(dd, mode, p);
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
-            String st = files.planned(dd, CobolFiles.Op.OPEN);
-            if (st != null) {
-                // an injected OPEN status answers for the statement and the file is not touched (an OPEN EXTEND leaves
-                // no file behind)
-                if (st.startsWith("0")) {
+            String planned = files.planned(dd, CobolFiles.Op.OPEN);
+            // any injected OPEN status but a successful one other than 00 answers for the statement and the file is not
+            // touched (an OPEN EXTEND leaves no file behind); a first digit 0 (04; #11193) means the file is open
+            if (planned != null && (!planned.startsWith("0") || planned.equals("00"))) {
+                if (planned.startsWith("0")) {
                     opened = true;
                 }
-                return st;
+                return planned;
             }
             // IBM file status 35 (F1, AIXAFLK #11410): OPEN EXTEND of a non-OPTIONAL file that is not there
-            st = (input || mode.equals("EXTEND")) && (p == null || !Files.exists(p)) ? "35" : "00";
+            String st = (input || mode.equals("EXTEND")) && (p == null || !Files.exists(p)) ? "35" : "00";
             if (!st.startsWith("0")) {
                 return st;
             }
@@ -478,7 +478,7 @@ public final class DetFiles {
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
-            return st;
+            return planned != null ? planned : st;
         }
 
         // [rule RT-FILE-CLOSE-LOCK]

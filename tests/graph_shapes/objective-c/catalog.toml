@@ -140,11 +140,8 @@ id = "IMP-OC-013"
 kind = "import"
 title = "macro-named #import"
 shape = "import:import+dynamic"
-status = "gap"
-issue = 10716
-why = "a macro-named #import is not followed"
+status = "supported"
 expect = ["app/main.m -> app/X.h"]
-observed = []
 [case.files]
 "app/main.m" = "#define HDR \"X.h\"\n#import HDR\n\nint main(void) { return 0; }\n"
 "app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"

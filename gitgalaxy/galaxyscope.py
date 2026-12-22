@@ -659,6 +659,25 @@ def _script_dir_token(expression: "re.Pattern[str]", captured: str) -> str | Non
     return "__DIR__" + "/.." * up + path
 
 
+# #10716: `#include HDR` / `#import HDR`, and the `#define HDR "x.h"` (or `<x.h>`) naming its file.
+_MACRO_INCLUDE = re.compile(r"^[ \t]*#[ \t]*(?:include_next|include|import|embed)[ \t]+([A-Za-z_]\w*)[ \t\r]*$", re.M)
+_HEADER_DEFINE = re.compile(
+    r"""^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)[ \t]+(?:"([^"\n]+)"|<([^<>\n]+)>)[ \t\r]*$""", re.M
+)
+
+
+def _macro_include_tokens(content: str) -> set[str]:
+    """#10716: the files a macro-named include names, through the `#define`s of the same file.
+
+    Every definition counts, as every `#if` branch's literal include does. A macro this file does not define
+    as a literal (a build flag, a header's macro, another macro, a function-like one) names nothing.
+    """
+    used = {match.group(1) for match in _MACRO_INCLUDE.finditer(content)}
+    if not used:
+        return set()
+    return {m.group(2) or m.group(3) for m in _HEADER_DEFINE.finditer(content) if m.group(1) in used}
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -675,6 +694,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
     `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
     `import_script_dir_expression` (PHP `__DIR__ . '/x.php'`, #10716) reads a concatenation as one token.
+    `imports_follow_macro_includes` (C family) reads `#include HDR` through this file's `#define HDR "x.h"`.
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
     # so its forms are read whole instead of one capture per form.
@@ -800,6 +820,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                     item = rescope_to_file(item, inline_path)
                 if item:
                     tokens.add(item)
+    if lang_def.get("imports_follow_macro_includes"):
+        tokens.update(_macro_include_tokens(content))
     return tokens
 
 

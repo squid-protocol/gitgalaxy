@@ -735,6 +735,9 @@ class NetworkRiskSensor:
         # #3597: Dart `package:name/path.dart` is <name>/lib/path.dart, found as a
         # path tail; any other scheme (`dart:io`) is the SDK.
         scheme = src_def.get("import_package_scheme")
+        # #10718: with exact relative imports, a scheme-less Dart URI is that one file or no file.
+        if scheme and src_def.get("relative_imports_are_exact") and not _URI_SCHEME.match(target_token):
+            return self._resolve_from_importer_dir(target_token, curr_path, resolution_map, src_lang, file_facts)
         if scheme and _URI_SCHEME.match(target_token):
             if not target_token.startswith(scheme):
                 return None

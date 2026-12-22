@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import contextlib
 import datetime
 import fnmatch
 import functools
@@ -62,7 +63,7 @@ import subprocess
 import sys
 import tempfile
 import threading
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -182,13 +183,50 @@ def _match(files: tuple[str, ...], patterns: list[str], exclude: list[str]) -> l
     return list(_match_cached(tuple(files), tuple(patterns), tuple(exclude)))
 
 
+_SNAPSHOT: dict[str, dict[Any, Any]] | None = None
+
+
+@contextlib.contextmanager
+def tree_snapshot() -> Iterator[None]:
+    """#11762: treat the working tree as unchanging for this block, so tree_sha256 reads each file once however many
+    cases share it (a report build read 1,000 files 238,000 times; minutes on a Windows runner). Nests: an inner block
+    shares the outer one's reads, dropped when the outer block ends. Only around code that writes no fingerprinted
+    file: an edit made inside the block is not seen until it ends."""
+    global _SNAPSHOT
+    if _SNAPSHOT is not None:
+        yield
+        return
+    _SNAPSHOT = {"bytes": {}, "digest": {}}
+    try:
+        yield
+    finally:
+        _SNAPSHOT = None
+
+
+def _tree_bytes(p: str) -> bytes:
+    """A working-tree file's bytes, read once per tree_snapshot() block."""
+    path = REPO_ROOT / p
+    if _SNAPSHOT is None:
+        return path.read_bytes()
+    if path not in _SNAPSHOT["bytes"]:
+        _SNAPSHOT["bytes"][path] = path.read_bytes()
+    return _SNAPSHOT["bytes"][path]
+
+
 def tree_sha256(paths: list[str], read: Any = None) -> str:
     """sha256 over sorted repo-relative paths, each fed as `path \\0 bytes \\0` (equivalence_cache.engine_hash's
     scheme, repo-relative so the digest is the same in every checkout)."""
+    names = sorted(paths)
+    snap = None if read else _SNAPSHOT  # (a caller's own reader, e.g. a historical commit, is never cached)
+    key = (str(REPO_ROOT), tuple(names))
+    if snap is not None and key in snap["digest"]:
+        return snap["digest"][key]
     h = hashlib.sha256()
-    for p in sorted(paths):
-        data = read(p) if read else (REPO_ROOT / p).read_bytes()
+    for p in names:
+        data = read(p) if read else _tree_bytes(p)
         h.update(p.encode() + b"\0" + data + b"\0")
+    if snap is not None:
+        snap["digest"][key] = h.hexdigest()
     return h.hexdigest()
 
 
@@ -440,7 +478,7 @@ def component_shas(
     parts, rt, det = _partition(input_name, tuple(matched))
 
     def source(p: str) -> str:
-        return (read(p) if read else (REPO_ROOT / p).read_bytes()).decode("utf-8", "replace")
+        return (read(p) if read else _tree_bytes(p)).decode("utf-8", "replace")
 
     def port_text() -> str:
         return " ".join(
@@ -682,7 +720,10 @@ def spec_inputs(t: Target, files: Any, read: Any = None, names: Any = None) -> d
 
 def rules_input(exercised_rules: Iterable[str] | None = None, read: Any = None) -> dict[str, Any]:
     """#4713: Fingerprint of docs/language_status/cobolrt_rules.json, plus per-rule digests for exercised rules."""
-    raw = read(RULES_REL) if read is not None else (RULES_CATALOGUE.read_bytes() if RULES_CATALOGUE.is_file() else b"")
+    if read is not None:
+        raw = read(RULES_REL)
+    else:
+        raw = _tree_bytes(str(RULES_CATALOGUE)) if RULES_CATALOGUE.is_file() else b""
     out: dict[str, Any] = {"path": RULES_REL, "sha256": hashlib.sha256(raw).hexdigest()}
     ids = sorted({str(r) for r in (exercised_rules or ()) if r})
     if ids and raw:
@@ -1900,7 +1941,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.cmd == "status":
-        rows = [(t, status(load(t), t)) for t in _pick(args.keys, False)]
+        with tree_snapshot():
+            rows = [(t, status(load(t), t)) for t in _pick(args.keys, False)]
         if args.json:
             for t, st in rows:  # #4707: only when the record holds runtime / compiler options
                 opts = (((load(t) or {}).get("inputs")) or {}).get("options")

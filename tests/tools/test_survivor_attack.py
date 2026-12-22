@@ -165,10 +165,10 @@ def test_attempts_accumulate(tmp_path):
 def _state_setup(monkeypatch, tmp_path):
     entry = {"survived": [S1], "counts": {"killed": 1, "survived": 1}, "inputs": {}, "program": "X", "chosen": 2,
              "mutants": 2, "seed": 0}  # fmt: skip
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {"cbsa-abndproc": entry})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {"cbsa-abndproc": entry})
     written = {}
     monkeypatch.setattr(dm, "write_survivors", lambda case, entries, path=dm.SURVIVORS: written.update({case: entries}))
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {})
     monkeypatch.setattr(dm, "write", lambda *a, **k: None)
     monkeypatch.setattr(dm, "stated", lambda case, survivors=None: {})
     return written
@@ -192,7 +192,7 @@ def test_state_keeps_what_was_tried(monkeypatch, tmp_path):
 def test_state_by_machine_writes_beside_the_runs_and_not_into_the_notes(monkeypatch, tmp_path):
     written = _state_setup(monkeypatch, tmp_path)
     paths = []
-    monkeypatch.setattr(dm, "load_auto", lambda: {})
+    monkeypatch.setattr(dm, "load_auto", lambda *a: {})
     monkeypatch.setattr(dm, "write_survivors", lambda case, entries, path=dm.SURVIVORS: paths.append(path))
     triage = {S1["id"]: {"verdict": "equivalent", "reason": "x is overwritten by the next MOVE before any read of it"}}
     dm.state("cbsa-abndproc", triage, {S1["id"]: [{"result": "survived", "inputs": ["long-body"]}]}, machine=True)
@@ -458,7 +458,7 @@ def test_a_change_that_writes_bulk_reasons_is_refused_and_a_carried_one_is_not()
 def test_state_refuses_a_bulk_reason_and_keeps_the_attack_a_gap_stays_open_after(monkeypatch, tmp_path):
     written = _state_setup(monkeypatch, tmp_path)
     many = [{**S1, "id": f"m{n}", "line": n} for n in range(11)]
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {"cbsa-abndproc": {
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {"cbsa-abndproc": {
         "survived": many, "counts": {"killed": 1, "survived": 11}, "inputs": {}, "program": "X", "chosen": 12,
         "mutants": 12, "seed": 0}})  # fmt: skip
     triage = {e["id"]: {"verdict": "case-gap", "reason": f"line {e['line']}: an input the case lacks"} for e in many}
@@ -1348,7 +1348,7 @@ def test_auto_state_and_apply_inputs(tmp_path, monkeypatch):
     recorded: dict[str, dict[str, object]] = {}
     monkeypatch.setattr(sa, "cmd_facts", lambda c, w: 0)
     monkeypatch.setattr(sa.dm, "stated", lambda c: {})
-    monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1"}, {"id": "m2"}]}})
+    monkeypatch.setattr(sa.dm, "load", lambda **_: {"c1": {"survived": [{"id": "m1"}, {"id": "m2"}]}})
     monkeypatch.setattr(sa.dm, "state", lambda c, t, a, **_: recorded.update(t) or 0)
     assert sa.cmd_auto_state("c1", work) == 0
     assert recorded["m1"]["verdict"] == "equivalent"
@@ -2345,14 +2345,14 @@ def test_a_cics_attack_builds_its_records_and_apply_refuses_them(monkeypatch, tm
 def test_packet_shows_the_verdict_a_re_keyed_survivor_had(monkeypatch):
     """#11193: a re-run after a translator change gives a survivor a new id; the old entry naming the same item, the
     closest line first, is the reasoning to check against the new shape."""
-    monkeypatch.setattr(sa.dm, "load", lambda: {"c": {"survived": [{"id": "new"}]}})
+    monkeypatch.setattr(sa.dm, "load", lambda **_: {"c": {"survived": [{"id": "new"}]}})
     old = [
         {"id": "decl", "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS, 0, 80, false);"},
         {"id": "move", "before": 'Cobol.move("User ID NOT found...", f4_WS_MESSAGE, CS);', "verdict": "equivalent"},
         {"id": "other", "before": 'Cobol.move("x", f9_OTHER, CS);'},
         {"id": "new", "before": 'f4_WS_MESSAGE = "User ID NOT found...";'},
     ]
-    monkeypatch.setattr(sa.dm, "load_survivors", lambda: {"c": old})
+    monkeypatch.setattr(sa.dm, "load_survivors", lambda **_: {"c": old})
     got = [e["id"] for e in sa.earlier_verdicts("c", '        f4_WS_MESSAGE = "User ID NOT found...    ";')]
     assert got == ["move", "decl"]  # the live survivor itself and an entry on another item are not shown
     assert sa.earlier_verdicts("c", "return 0;") == []
@@ -2396,8 +2396,8 @@ def _clusters_ledger(monkeypatch):
         }
         for i in range(3)
     ]
-    monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": surv[:2]}, "c2": {"survived": surv[2:]}})
-    monkeypatch.setattr(sa.dm, "load_survivors", lambda: {"c1": [{"id": "m1"}]})
+    monkeypatch.setattr(sa.dm, "load", lambda **_: {"c1": {"survived": surv[:2]}, "c2": {"survived": surv[2:]}})
+    monkeypatch.setattr(sa.dm, "load_survivors", lambda **_: {"c1": [{"id": "m1"}]})
 
 
 def test_clusters_json_counts_only_open_survivors(monkeypatch, capsys):
@@ -2425,7 +2425,9 @@ def test_facts_counts_already_stated_apart_from_new(tmp_path, monkeypatch, capsy
     monkeypatch.setattr(sa.dm, "CASES", tmp_path)
     monkeypatch.setattr(sa, "det_port", lambda c, w: port)
     monkeypatch.setattr(
-        sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1", "file": "A.java"}, {"id": "m2", "file": "A.java"}]}}
+        sa.dm,
+        "load",
+        lambda **_: {"c1": {"survived": [{"id": "m1", "file": "A.java"}, {"id": "m2", "file": "A.java"}]}},
     )
     monkeypatch.setattr(sa.dm, "stated", lambda c: {"m1": {}})
     monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: {"result": "inert-image", "fact": "f"})
@@ -2441,7 +2443,7 @@ def test_facts_blames_the_solver_only_when_it_was_asked(tmp_path, monkeypatch, c
     (tmp_path / "c1" / "case.json").write_text('{"kind": "cics"}', encoding="utf-8")
     monkeypatch.setattr(sa.dm, "CASES", tmp_path)
     monkeypatch.setattr(sa, "det_port", lambda c, w: port)
-    monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1", "file": "A.java"}]}})
+    monkeypatch.setattr(sa.dm, "load", lambda **_: {"c1": {"survived": [{"id": "m1", "file": "A.java"}]}})
     monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: None)
     monkeypatch.setattr(sa, "solver_paragraphs", lambda c, w: None)
     monkeypatch.setattr(sa.dm, "stated", lambda c: {})

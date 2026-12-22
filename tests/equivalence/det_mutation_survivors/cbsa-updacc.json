@@ -1434,6 +1434,126 @@
    ]
   },
   {
+   "id": "40232fa6a1",
+   "op": "CON",
+   "line": 294,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f85_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), f85_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 294 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "4aa9d3d6f0",
+   "op": "DEL",
+   "line": 294,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f85_WS_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f85_WS_ORIG_DATE, CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 294 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "5215d16e78",
+   "op": "CON",
+   "line": 294,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f85_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f85_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 294 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "0477d5534c",
+   "op": "CON",
+   "line": 295,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 295 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "ffebbc088e",
+   "op": "CON",
+   "line": 295,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 295 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "66fb94b256",
+   "op": "CON",
+   "line": 300,
+   "before": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 300 inside unpack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "b551ee1fc7",
+   "op": "CON",
+   "line": 300,
+   "before": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 300 inside unpack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "d983b4cab4",
+   "op": "DEL",
+   "line": 300,
+   "before": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "/* f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 300 inside unpack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
    "id": "bebc900bd4",
    "op": "DEL",
    "line": 319,
@@ -2110,6 +2230,21 @@
    "reason": "p0 (PREMIERE) is empty and returns 1, so starting at paragraph 1 or stopping at thru 12 runs the same paragraphs: p7's RETURN throws Goback before anything after it"
   },
   {
+   "id": "459314f1bb",
+   "op": "LIT",
+   "line": 437,
+   "before": "f85_WS_ORIG_DATE = \"          \";",
+   "after": "f85_WS_ORIG_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The blank initial WS-ORIG-DATE (line 437) is only read by pack_f85, which is called from the never-performed POPULATE-TIME-DATE section, so its first character is never observed.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
    "id": "5d7799109b",
    "op": "CON",
    "line": 470,
@@ -2670,6 +2805,111 @@
    "after": "return 13;",
    "verdict": "unreachable",
    "reason": "POPULATE-TIME-DATE (p9..p11) is never PERFORMed: the program runs P010 -> UPDATE-ACCOUNT-DB2 -> GET-ME-OUT-OF-HERE and GOBACKs at the RETURN"
+  },
+  {
+   "id": "ab5e4acf57",
+   "op": "CON",
+   "line": 840,
+   "before": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 840) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "b55eddc4be",
+   "op": "CON",
+   "line": 840,
+   "before": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 840) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "ed1edef9f6",
+   "op": "DEL",
+   "line": 840,
+   "before": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "/* f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS); */",
+   "verdict": "unreachable",
+   "reason": "Removing the ASKTIME store into WS-U-TIME (port line 840) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "44608b7f8e",
+   "op": "DEL",
+   "line": 842,
+   "before": "pack_f85_WS_ORIG_DATE();",
+   "after": "/* pack_f85_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the pack of WS-ORIG-DATE before FORMATTIME (port line 842) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "4103079cb6",
+   "op": "LIT",
+   "line": 843,
+   "before": "Cobol.move(CicsTask.formatDate(f84_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f85_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f84_WS_U_TIME.longValue(), \"DDMMYYYY\", \"X\"), pack_f85_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 843) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "8b110e35fe",
+   "op": "LIT",
+   "line": 843,
+   "before": "Cobol.move(CicsTask.formatDate(f84_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f85_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f84_WS_U_TIME.longValue(), \"XDMMYYYY\", \"/\"), pack_f85_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 843) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "4b946280a6",
+   "op": "DEL",
+   "line": 845,
+   "before": "unpack_f85_WS_ORIG_DATE();",
+   "after": "/* unpack_f85_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the unpack of WS-ORIG-DATE after FORMATTIME (port line 845) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
   }
  ]
 }

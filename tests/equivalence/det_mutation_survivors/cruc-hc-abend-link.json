@@ -256,6 +256,19 @@
    ]
   },
   {
+   "id": "0a054758e8",
+   "op": "CON",
+   "line": 120,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_TRAIL, 0, 40, false), f1_WS_TRAIL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_TRAIL, 0, 41, false), f1_WS_TRAIL, CS);",
+   "verdict": "equivalent",
+   "reason": "The 41st byte is past the 40-byte item: pack_ returns the 40-byte view and every user of WS-TRAIL reads only that.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "1da4da225c",
    "op": "CON",
    "line": 120,
@@ -1095,6 +1108,19 @@
     "none-item-empty",
     "pushed-queue-exists",
     "send-text-invreq"
+   ]
+  },
+  {
+   "id": "19b8095f16",
+   "op": "ROR",
+   "line": 310,
+   "before": "if (ts3.length() >= 0) f2_WS_JLEN = Cobol.binary(BigDecimal.valueOf(ts3.length()), 4, true, false, CS);",
+   "after": "if (ts3.length() > 0) f2_WS_JLEN = Cobol.binary(BigDecimal.valueOf(ts3.length()), 4, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "`>= 0` and `> 0` differ only for an empty string, where the only effect is WS-JLEN, read solely at lines 308 and 334 in other EVALUATE branches.",
+   "tried": [
+    "m81-empty-none-item",
+    "sub-empty-none-item"
    ]
   },
   {

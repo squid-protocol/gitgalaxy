@@ -82,12 +82,47 @@ id = "IMP-C-008"
 kind = "import"
 title = "include computed by a macro"
 shape = "import:include+dynamic"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["app/main.c -> app/x.h"]
-observed = []
 [case.files]
 "app/main.c" = "#define HDR \"x.h\"\n#include HDR\n\nint main(void) { return 0; }\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-012"
+kind = "import"
+title = "a macro naming the file in angle brackets, one definition per #if branch"
+shape = "import:include+dynamic"
+status = "supported"
+expect = ["app/main.c -> app/a.h", "app/main.c -> app/b.h"]
+[case.files]
+"app/main.c" = "#ifdef FAST\n#  define HDR <a.h>\n#else\n#  define HDR \"b.h\"\n#endif\n#include HDR\n\nint main(void) { return 0; }\n"
+"app/a.h" = "int a(void);\n"
+"app/b.h" = "int b(void);\n"
+
+[[case]]
+id = "IMP-C-013"
+kind = "import"
+title = "a macro-named include the file does not define"
+shape = "import:include+dynamic"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "// #define HDR \"x.h\"\n#include HDR\n\nint main(void) { return 0; }\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-014"
+kind = "import"
+title = "a macro-named include whose macro an included header defines"
+shape = "import:include+dynamic"
+status = "gap"
+issue = 10716
+expect = ["app/main.c -> app/cfg.h", "app/main.c -> app/x.h"]
+observed = ["app/main.c -> app/cfg.h"]
+[case.files]
+"app/main.c" = "#include \"cfg.h\"\n#include HDR\n\nint main(void) { return 0; }\n"
+"app/cfg.h" = "#define HDR <x.h>\n"
 "app/x.h" = "int x(void);\n"
 
 [[case]]

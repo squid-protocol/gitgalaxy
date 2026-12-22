@@ -494,9 +494,13 @@ def main(argv: list[str] | None = None) -> int:
     if LEGACY.exists() and args.mode in ("update", "migrate"):
         print(legacy_problem(), file=sys.stderr)
         return 1
+    import evidence as ev  # noqa: PLC0415
+
+    # #11762: each mode below fingerprints every case before it writes, and writes no fingerprinted file
     if args.mode == "migrate":  # #4731: no sweep needed
         old = load(receipts=False)
-        cases = migrate(old)
+        with ev.tree_snapshot():
+            cases = migrate(old)
         write(cases)
         print(f"{where}/: {sum(1 for c in cases if cases[c] != old[c])} of {len(cases)} entries migrated")
         return 0
@@ -505,7 +509,8 @@ def main(argv: list[str] | None = None) -> int:
     det = sweep_rows(args.sweep)
     if args.mode == "update":
         receipts = load_receipts() if args.receipts else None
-        cases = build(det, load(receipts=False), receipts)
+        with ev.tree_snapshot():
+            cases = build(det, load(receipts=False), receipts)
         changed = write(cases)
         print(f"{where}/: {len(cases)} cases, {len(changed)} file(s) written or removed")
         if receipts is not None:
@@ -514,7 +519,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.receipts:
         ap.error("--receipts is for update")
-    problems, warnings = check(det, load())
+    with ev.tree_snapshot():
+        problems, warnings = check(det, load())
     for w in warnings:
         print(f"warning: {w}")
     for p in problems:

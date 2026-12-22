@@ -252,17 +252,20 @@ def ledger_readings(cases: list[str] | None = None, cases_dir: Path = CASES) -> 
 
     if cases_dir != CASES:  # a fixture tree: fingerprints are the repo's
         return {}
+    import evidence as ev  # noqa: PLC0415
+
     ledger = _ledger()
     out: dict[str, Any] = {}
-    for case in sorted(ledger) if cases is None else cases:
-        last = dcl.last_coverage(case, ledger)
-        if last is None or last["blocking"]:
-            out[case] = None
-        elif not last["stale_inputs"]:
-            out[case] = list(last["coverage"])
-        else:
-            out[case] = {"coverage": list(last["coverage"]), "stale_inputs": list(last["stale_inputs"]),
-                         "stale_since": last["measured_at"]}  # fmt: skip
+    with ev.tree_snapshot():  # #11762: the cases share most of their fingerprinted files
+        for case in sorted(ledger) if cases is None else cases:
+            last = dcl.last_coverage(case, ledger)
+            if last is None or last["blocking"]:
+                out[case] = None
+            elif not last["stale_inputs"]:
+                out[case] = list(last["coverage"])
+            else:
+                out[case] = {"coverage": list(last["coverage"]), "stale_inputs": list(last["stale_inputs"]),
+                             "stale_since": last["measured_at"]}  # fmt: skip
     return out
 
 
@@ -274,12 +277,15 @@ def ledger_linked(cases: list[str] | None = None, cases_dir: Path = CASES) -> di
 
     if cases_dir != CASES:
         return {}
+    import evidence as ev  # noqa: PLC0415
+
     ledger = _ledger()
     out: dict[str, dict[str, Any]] = {}
-    for case in sorted(ledger) if cases is None else cases:
-        last = dcl.last_coverage(case, ledger)
-        if last is not None and not last["blocking"] and last.get("linked"):
-            out[case] = dict(last["linked"])
+    with ev.tree_snapshot():
+        for case in sorted(ledger) if cases is None else cases:
+            last = dcl.last_coverage(case, ledger)
+            if last is not None and not last["blocking"] and last.get("linked"):
+                out[case] = dict(last["linked"])
     return out
 
 
@@ -437,7 +443,7 @@ def evidence_uncovered(case: str, cases_dir: Path = CASES) -> tuple[list[Any] | 
         return None, incomplete and str(cov.get("source") or "").startswith("det sweep")
     # A record names no uncovered paragraphs, so it cannot show a stated paragraph claim reached: leave those entries
     # open, as the ledger-count path does (CI's det-sweep `check` holds them on a real sweep).
-    stated = io.load(cases_dir / io.LEDGER.name).get(case, [])
+    stated = io.load(cases_dir / io.LEDGER.name, case).get(case, [])
     return [*uncovered, *(io.PARAGRAPH_MARK + e["unit"] for e in stated if io.is_paragraph(e))], True
 
 
@@ -447,7 +453,7 @@ def stated_infeasible(run: Run, cov: tuple[int, int, int, int] | None, uncovered
     total, listed in run.infeasible; one the proof reached refutes the claim and is a gap."""
     import infeasible_outcomes as io
 
-    ledger = io.load(cases_dir / io.LEDGER.name)
+    ledger = io.load(cases_dir / io.LEDGER.name, run.case)
     cov, taken, reached = io.adjust(run.case, cov, uncovered, ledger)
     run.infeasible = taken
     if reached:

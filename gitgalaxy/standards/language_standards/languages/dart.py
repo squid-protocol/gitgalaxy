@@ -53,6 +53,9 @@ DEFINITION: dict[str, Any] = {
     # A relative URI (`import 'src/client.dart'`) names a file beside the importer; the
     # same name repeats across a monorepo's packages.
     "imports_resolve_from_importer_dir": True,
+    # #10718: a URI with no scheme means that one location. One naming no scanned file (a
+    # generated `part 'x.g.dart'`, a file outside the repo) draws no edge, not a name search.
+    "relative_imports_are_exact": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -591,12 +594,10 @@ DEFINITION: dict[str, Any] = {
         # The third branch takes each `if (...) 'uri'` right after a closing quote
         # (the previous URI's); a collection-`if` in code (`['a', if (c) 'b']`)
         # always has a comma there, so it never matches. Bounded, one condition.
+        # #10718: only a URI names a file. The legacy `part of my_lib;` names a library by name, and
+        # the library's own `part 'x.dart';` already draws the edge.
         "_dependency_capture": re.compile(
-            r"(?:^|[ \t;{}])(?:import|export|part(?:[ \t\n]+of)?)\b[ \t\n]*(?:['\"]([^'\"]+)['\"]|(["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*)[ \t\n]*;)"
+            r"(?:^|[ \t;{}])(?:import|export|part(?:[ \t\n]+of)?)\b[ \t\n]*['\"]([^'\"]+)['\"]"
             r"|(?<=['\"])[ \t\n]{1,40}if[ \t\n]*\([^()\n]{1,120}\)[ \t\n]*['\"]([^'\"\n]+)['\"]",
             re.M,
         ),

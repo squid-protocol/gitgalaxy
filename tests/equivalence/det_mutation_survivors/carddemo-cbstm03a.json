@@ -26183,8 +26183,16 @@
    "line": 1905,
    "before": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Account ID         : \", \"*\", CS), Cobol.StringPart.delimited(f102_ST_ACCT_ID, \"*\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
    "after": "Cobol.string(pack_f150_HTML_BSIC_LN(), null, CS, Cobol.StringPart.delimited(\"<p>Account ID         : \", \"*\", CS), Cobol.StringPart.delimited(f102_ST_ACCT_ID, \"X\", CS), Cobol.StringPart.delimited(\"</p>\", \"*\", CS));",
-   "verdict": "harness-gap",
-   "reason": "The mutant changes the STRING delimiter for ST-ACCT-ID (line 1905) from '*' to 'X'; only an ACCT-ID holding 'X' or '*' (non-digit data in a numeric DISPLAY item) separates it. The Java side cannot load such a record: the generated AccountRecord entity takes ACCT-ID as its @Id and fails with 'Identifier of entity AccountRecord must be manually assigned before calling persist()' on the baseline run, so no kill can be recorded."
+   "verdict": "undefined-by-ibm",
+   "reason": "Owner ruling 2026-12-22 (#11193): the STRING delimiter of ST-ACCT-ID differs only for an ACCT-ID holding 'X' or '*', non-digit data in a numeric USAGE DISPLAY key, for which IBM documents no result; the unmutated port cannot load such a record, so no kill can be recorded.",
+   "undefined": {
+    "item": "ACCT-ID PIC 9(11) (ACCTFILE record)",
+    "input": "account '0000000090X' with an XREF record pointing to it (non-digit data in a numeric DISPLAY item)"
+   },
+   "tried": [
+    "acct-id-non-digit",
+    "xref-to-non-digit-acct"
+   ]
   },
   {
    "id": "e5dd2d1093",

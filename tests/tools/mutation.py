@@ -1000,6 +1000,8 @@ class _DirectContext:
             fp = f"-Dgitgalaxy.faults.plan={fdir / 'fault.plan'}"
             if f.get("parm") is not None:
                 fp += f" -Dequivalence.parm={ej.run_parm(eq.run_parm(case, f))}"
+            if f.get("mvs_step") is not None:
+                fp += f" -Dgitgalaxy.mvs.step={f['mvs_step']}"
             if f.get("sysin") is not None:
                 sysin = f["sysin"] if f["sysin"].endswith("\n") else f["sysin"] + "\n"
                 (fdir / "SYSIN.in").write_bytes(sysin.encode(enc))
@@ -1036,7 +1038,7 @@ class _DirectContext:
         mvswait = out / "mvswait.out"  # #11193: the wait value a CALL 'MVSWAIT' passes (Mvswait.java)
         mvswait.unlink(missing_ok=True)
         props = f"{props} -Dgitgalaxy.mvswait.out={mvswait}"
-        if self.case.get("mvs_step") is not None:
+        if self.case.get("mvs_step") is not None and "-Dgitgalaxy.mvs.step=" not in props:
             props = f"{props} -Dgitgalaxy.mvs.step={self.case['mvs_step']}"
         if self.case.get("sysin") is not None and "-Dequivalence.sysin=" not in props:
             props = f"{props} -Dequivalence.sysin={self.inputs / 'SYSIN.in'}"

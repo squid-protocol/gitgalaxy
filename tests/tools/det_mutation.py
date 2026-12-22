@@ -153,6 +153,10 @@ RULED_UNDEFINED = {
         "owner ruling 2026-12-17 (o545, #11193): CBACT04C's empty PARM",
     ),
     ("carddemo-cbstm03b", "b0a0dbd3bf"): ("refused", "owner ruling 2026-12-21 (o571, #11193): CBSTM03B's KEY-LN 26"),
+    ("carddemo-cbstm03a", "f6287a0ed1"): (
+        "port-differs",
+        "owner ruling 2026-12-22 (#11193): CBSTM03A's non-numeric ACCT-ID",
+    ),
 }
 # what must stand behind an accounted verdict in `state`: an attack the mutant survived, or a fact of the port's own
 # text (tests/tools/survivor_attack.py). A verdict is a claim about every input; a reason alone does not show that
@@ -707,7 +711,7 @@ def describe(s: dict[str, Any] | None) -> str:
            + (f", {len(s['orphaned_gaps'])} gap entries no run still measures (#11662: delete or re-triage them)"
               if s.get("orphaned_gaps") else ""))  # fmt: skip
     if s.get("undefined_by_ibm"):
-        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21; not killed, "
+        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22; not killed, "
                 f"not equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
     line = (f"raw {score} ({s['killed']}/{s['killed'] + s['survived']} caught; {s['chosen']} of {s['mutants']} "
             f"mutants, seed {s['seed']}); {acc}")  # fmt: skip

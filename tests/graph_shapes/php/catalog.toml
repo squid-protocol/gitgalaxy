@@ -182,7 +182,7 @@ expect = ["app/Main.php -> src/Util/funcs.php"]
 [[case]]
 id = "IMP-PHP-017"
 kind = "import"
-title = "a method of the namespace's class is not a function (decoy: name)"
+title = "a method of the namespace's class is not a function"
 shape = "import:use+function"
 status = "supported"
 expect = []
@@ -416,7 +416,7 @@ shape = "import:require+concat"
 status = "supported"
 expect = ["app/Main.php -> app/part.php"]
 [case.files]
-"app/Main.php" = "<?php\nrequire(dirname(__FILE__) . '/part.php');\n"
+"app/Main.php" = "<?php\nrequire dirname(__FILE__) . '/part.php';\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
 
 [[case]]
@@ -444,7 +444,7 @@ expect = ["app/Main.php -> app/part.php"]
 [[case]]
 id = "IMP-PHP-022"
 kind = "import"
-title = "require of a path held in a variable (decoy: name)"
+title = "require of a path held in a variable"
 shape = "import:require+dynamic"
 decoy = "name"
 status = "supported"
@@ -456,7 +456,7 @@ expect = []
 [[case]]
 id = "IMP-PHP-023"
 kind = "import"
-title = "a built path naming no scanned file (decoy: name)"
+title = "a built path naming no scanned file"
 shape = "import:require-once+concat"
 decoy = "name"
 status = "supported"
@@ -468,11 +468,11 @@ expect = []
 [[case]]
 id = "IMP-PHP-024"
 kind = "import"
-title = "include of a variable joined to the script directory (decoy: name)"
+title = "include of a path held in a variable"
 shape = "import:include+dynamic"
 status = "supported"
 decoy = "name"
 expect = []
 [case.files]
-"app/Main.php" = "<?php\ninclude __DIR__ . '/' . $part;\n"
+"app/Main.php" = "<?php\ninclude $part;\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"

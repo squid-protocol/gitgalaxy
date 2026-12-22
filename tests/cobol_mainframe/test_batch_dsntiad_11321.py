@@ -5,7 +5,7 @@ Db2 SQL utility step, refused by name. What the stub stands in for is ASSUMED (r
 import pytest
 
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import BatchForge
-from gitgalaxy.tools.cobol_to_java.det import dsntiad
+from gitgalaxy.tools.cobol_to_java.det import dsntiad, tso
 from gitgalaxy.tools.cobol_to_java.det.dfsort import Refused
 from gitgalaxy.tools.cobol_to_java.java_target import load_target
 
@@ -13,9 +13,9 @@ FILE = "jcl/TIAD.jcl"
 SQL = "  CREATE DATABASE <DB2DBID>\n     STOGROUP GENASG01;\n  GRANT ALL ON DATABASE <DB2DBID> TO PUBLIC;\n  COMMIT;\n"
 
 
-def _forge(*, deck: str | None = SQL, parms: str | None = None, program: str = "DSNTIAD", sysin_dsn: str | None = None, ssid: str = "DB2A") -> BatchForge:  # fmt: skip
+def _forge(*, deck: str | None = SQL, parms: str | None = None, program: str = "DSNTIAD", sysin_dsn: str | None = None, ssid: str = "DB2A", then: str = "", later: bool = False) -> BatchForge:  # fmt: skip
     tail = f" PARMS('{parms}')" if parms is not None else ""
-    systsin = f" DSN SYSTEM({ssid})\n RUN PROGRAM({program}) PLAN(ZZPLAN) -\n   LIB('ZZ.RUN.LOAD'){tail}\n END\n"
+    systsin = f" DSN SYSTEM({ssid})\n RUN PROGRAM({program}) PLAN(ZZPLAN) -\n   LIB('ZZ.RUN.LOAD'){tail}\n{then} END\n"
     step = {"step": "S2", "ordinal": 2, "line": 2, "program": "IKJEFT01",
             "runner_programs": [{"program": program, "via": "RUN PROGRAM"}]}  # fmt: skip
     where = {"file": FILE, "ordinal": 2, "proc_step": None}
@@ -24,13 +24,16 @@ def _forge(*, deck: str | None = SQL, parms: str | None = None, program: str = "
     if deck is not None:
         rows.append({**where, "dd": "SYSIN", "kind": "INSTREAM", "dsn": sysin_dsn})
         decks.append({**where, "dd": "SYSIN", "body": deck})
+    steps = [{"step": "S1", "ordinal": 1, "line": 1, "program": "POSTIT"}, step]
+    if later:  # a third step running the estate program under IKJEFT01
+        steps.append({**step, "step": "S3", "ordinal": 3, "runner_programs": [{"program": "POSTIT", "via": "RUN PROGRAM"}]})  # fmt: skip
     sections = {
         "job_steps": {
             "facts": [
                 {
                     "file": FILE,
                     "job": "TIADJOB",
-                    "steps": [{"step": "S1", "ordinal": 1, "line": 1, "program": "POSTIT"}, step],
+                    "steps": steps,
                 }
             ]
         },
@@ -107,3 +110,43 @@ def test_a_long_blank_run_is_linear():
 )
 def test_an_install_placeholder_subsystem_is_recorded_not_compared(ssid, stubbed):
     assert ("Q12" in _line(_forge(ssid=ssid))) is stubbed
+
+
+FREES = " FREE PACKAGE(ZZCOLL.*)\n free plan(ZZPLAN)\n"
+
+
+def test_free_after_the_run_is_not_run_and_is_named_in_the_log():
+    """GenApp `db2del.jcl`: drop the objects, then free the package and the plan."""
+    forge = _forge(then=FREES)
+    line = _line(forge)
+    assert "DSNTIAD SQL not run (ASSUMED, Q12)" in line
+    assert "FREE PACKAGE(ZZCOLL.*), FREE PLAN(ZZPLAN) not run: no Db2 catalog here" in line
+    assert "0 utility steps to port" in forge.audit_line()
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"then": " FREE PLAN(ZZPLAN) FLAG(E)\n"},
+        {"then": " FREE SERVICE(ZZ)\n"},
+        {"then": " BIND PLAN(ZZPLAN)\n"},
+        {"then": FREES, "program": "DSNTEP2"},
+        {"then": FREES, "deck": " SELECT * FROM ZZ.T;\n"},
+        {"then": FREES, "later": True},
+    ],
+)
+def test_every_other_free_stays_a_hole(kwargs):
+    forge = _forge(**kwargs)
+    assert "Q12" not in _line(forge)
+    assert "0 utility steps to port" not in forge.audit_line()
+
+
+def test_free_is_read_only_when_asked_for_and_only_after_the_run():
+    run = " RUN PROGRAM(DSNTIAD)\n"
+    assert tso.parse(f"DSN SYSTEM(D)\n{run}{FREES}END\n", frees_ok=True).frees == (
+        "FREE PACKAGE(ZZCOLL.*)",
+        "FREE PLAN(ZZPLAN)",
+    )
+    for deck, ok in ((f"DSN SYSTEM(D)\n{run}{FREES}", False), (f"DSN SYSTEM(D)\n{FREES}{run}", True)):
+        with pytest.raises(Refused, match="the FREE command"):
+            tso.parse(deck, frees_ok=ok)

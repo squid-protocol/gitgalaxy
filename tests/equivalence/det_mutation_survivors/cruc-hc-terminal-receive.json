@@ -660,6 +660,18 @@
    ]
   },
   {
+   "id": "ea42869040",
+   "op": "ROR",
+   "line": 352,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 8 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "5f575c1a7d",
    "op": "CON",
    "line": 388,
@@ -696,6 +708,18 @@
    ]
   },
   {
+   "id": "9d04e726eb",
+   "op": "ROR",
+   "line": 450,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 8 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "3258b6876e",
    "op": "DEL",
    "line": 480,
@@ -708,6 +732,18 @@
    ]
   },
   {
+   "id": "325533ac99",
+   "op": "ROR",
+   "line": 505,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 8 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "b699dc61ad",
    "op": "DEL",
    "line": 530,
@@ -717,6 +753,18 @@
    "reason": "f41_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "379bd53e26",
+   "op": "ROR",
+   "line": 536,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 8 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {

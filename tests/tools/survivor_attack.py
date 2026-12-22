@@ -606,19 +606,82 @@ _IGNORED_BY_DEFAULT = ("EOC", "EXPIRED")  # DetCics.ignoredByDefault (the runtim
 _PLANNED = re.compile(r'\btask\.planned\("([A-Z-]+)"')
 
 
-def _planned_never_ignored(text: str, line: int) -> bool:
-    """The `if (to ...)` guard at `line` follows `task.planned("CMD", ..)` within a few lines, and every condition the
-    harness may plan on CMD (equivalence_cics_faults.UI_FAULT_CONDITIONS) throws by default: none is ignored by default,
-    so `condition()` never returns for it. False on any doubt (a command the table does not list)."""
+# the commands whose RESP is never EOC or EXPIRED (IBM's condition lists): only RECEIVE / RECEIVE MAP / CONVERSE raise
+# EOC and only DELAY / POST raise EXPIRED, so those (`receive`, `mapInputResp`, `converse`, `delayOrInvreq`, `post`) and
+# any command not listed here are refused
+_NEVER_IGNORABLE = frozenset(
+    "assignTerminalResp deleteChannel deleteContainer enqChecked getContainer link pushHandle putContainer readqTs "
+    "retrieve returnChannel startRequest webReceive webSend writeqTs xctl".split()
+)
+_GUARD_RESP = re.compile(r"^\s*int to = condition\(DetCics\.condition\((.*)\)\);\s*$")
+_RESP_OF = re.compile(r"^(?:DetCics\.resp\((\w+)(?:\.resp\(\))?\)|(\w+)(?:\[\d+\]|\.resp\(\))?)$")
+_TASK_CALL = re.compile(r"^(?:DetCics\.resp\()?task\.(\w+)\(")
+
+
+def _never_ignorable_call(rhs: str) -> bool:
+    call = _TASK_CALL.match(rhs)
+    if not call:
+        return False
+    if call.group(1) != "planned":
+        return call.group(1) in _NEVER_IGNORABLE
     import equivalence_cics_faults as ecf
 
+    m = _PLANNED.match(rhs)
+    if not m or "RECEIVE" in m.group(1):  # a RECEIVE MAP that was not planned answers EOC itself (mapInputResp)
+        return False
+    conds = ecf.UI_FAULT_CONDITIONS.get(m.group(1))
+    return bool(conds) and not any(c in _IGNORED_BY_DEFAULT for c in conds)
+
+
+def _never_ignored(text: str, line: int) -> bool:
+    """The `if (to ...)` guard at `line` judges a RESP that is never EOC or EXPIRED: a constant, or a variable every
+    assignment of which is a command that cannot raise one (and, for `task.planned`, on which the harness plans none).
+    So `condition()` never returns for it in a program with no label. False on any doubt."""
     lines = text.splitlines()
-    for ln in reversed(lines[max(0, line - 12) : line - 1]):
-        m = _PLANNED.search(ln)
-        if m:
-            conds = ecf.UI_FAULT_CONDITIONS.get(m.group(1))
-            return bool(conds) and not any(c in _IGNORED_BY_DEFAULT for c in conds)
-    return False
+    m = _GUARD_RESP.match(lines[line - 2]) if 2 <= line <= len(lines) else None
+    if not m or not _GUARD.match(lines[line - 1]):  # a ledger line the port has moved under
+        return False
+    arg = m.group(1)
+    if arg.isdigit():
+        return int(arg) not in (6, 31)  # DFHRESP(EOC), DFHRESP(EXPIRED)
+    v = _RESP_OF.match(arg)
+    if not v:
+        return False
+    name = re.escape(v.group(1) or v.group(2))
+    code = [x for x in lines if not x.lstrip().startswith(("*", "/*", "//"))]
+    if any(re.search(rf"(?<![\w.]){name}\s*(?:\[[^\]]*\]\s*)?(?:[-+*/|&^]=|\+\+|--)|(?<![\w.]){name}\s*\[[^\]]*\]\s*=(?!=)", x) for x in code):  # fmt: skip
+        return False
+    sets = [r.group(1) for x in code for r in re.finditer(rf"(?<![\w.]){name}\s*=(?!=)\s*(.*)", x)]
+    return bool(sets) and all(_never_ignorable_call(r) for r in sets)
+
+
+_HANDLERS_READ = re.compile(
+    r"\bhandlers\.(?:get|clear|remove)\(|Map<[^>]*>\s+handlers\s*=|\bresolveCondition\(handlers,"
+    r"|\bDetCics\.Handlers\(handlers, aids\)|\.restore\(handlers, aids\)"
+)
+_HANDLERS_PUT = re.compile(r'\bhandlers\.put\("[A-Z0-9-]+", (-?\d+)\)')
+_ABEND_LABEL = re.compile(r'\btask\.handleAbend\("([A-Z0-9-]+)"\)')
+
+
+def _lowest_label(text: str) -> int | None:
+    """The lowest paragraph index `condition()` can answer with: the HANDLE CONDITION indexes `handlers` is given (-1,
+    IGNORE, is no label) and the paragraphs of the HANDLE ABEND labels. None when there is no label, or on any doubt."""
+    code = [x for x in text.splitlines() if not x.lstrip().startswith(("*", "/*", "//"))]
+    paragraphs = dict(re.findall(r'java\.util\.Map\.entry\("([A-Z0-9-]+)", (\d+)\)', text))
+    labels: list[int] = []
+    for ln in code:
+        labels += [int(n) for n in _HANDLERS_PUT.findall(ln) if int(n) >= 0]
+        for name in _ABEND_LABEL.findall(ln):
+            if name not in paragraphs:
+                return None
+            labels.append(int(paragraphs[name]))
+        if _word("handlers", _HANDLERS_READ.sub("", _HANDLERS_PUT.sub("", ln))):
+            return None
+        if re.search(r"\bhandleAbend\b", _ABEND_LABEL.sub("", ln)):  # a label that is not a literal
+            return None
+        if re.search(r"\bint to = (?!condition\()", ln):
+            return None
+    return min(labels) if labels else None
 
 
 def flow_plumbing(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
@@ -632,12 +695,19 @@ def flow_plumbing(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
     kind = ""
     if _GUARD.match(before):
         m = re.match(r"^\s*if \(to (>|>=) (\d+)\) return GOTO \| to;\s*$", after)
-        if dead or (m and (m.group(1) == ">" or int(m.group(2)) >= 1)):
+        least = int(m.group(2)) + (m.group(1) == ">") if m else 0  # the smallest `to` the mutant's guard takes
+        if (dead or least >= 1) and _no_labels(text):
             kind = "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists"
-        elif re.match(r"^\s*if \(.*\bto\b.*\) return GOTO \| to;\s*$", after) and _planned_never_ignored(text, line):
+        elif m and (floor := _lowest_label(text)) is not None and floor >= least:
+            return {
+                "result": "flow-plumbing",
+                "fact": f"`to` is -1 or a HANDLE label's paragraph, {floor} at the lowest, so `to {m.group(1)} "
+                f"{m.group(2)}` takes the same jumps as `to >= 0`",
+            }
+        elif re.match(r"^\s*if \(.*\bto\b.*\) return GOTO \| to;\s*$", after) and _never_ignored(text, line):
             kind = (
-                "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default "
-                "(EOC, EXPIRED), and the harness plans no such condition on this command"
+                "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by "
+                "default (EOC, EXPIRED), which the command this RESP is from never raises"
             )
     elif owner == "condition" and re.match(r"^\s*return -1;\s*$", before) and re.match(r"^\s*return -\d+;\s*$", after):
         kind = "condition()'s -1 only meets the `to >= 0` guard, which any negative value fails alike"

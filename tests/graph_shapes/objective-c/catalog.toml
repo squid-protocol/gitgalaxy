@@ -636,3 +636,15 @@ expect = []
 "Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
 "Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
 "Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "IMP-OC-019"
+kind = "import"
+title = "a macro-named #import whose macro an imported header defines"
+shape = "import:import+dynamic"
+status = "supported"
+expect = ["app/main.m -> app/Cfg.h", "app/main.m -> app/X.h"]
+[case.files]
+"app/main.m" = "#import \"Cfg.h\"\n#import HDR\n\nint main(void) { return 0; }\n"
+"app/Cfg.h" = "#define HDR \"X.h\"\n"
+"app/X.h" = "@interface X\n@end\n"

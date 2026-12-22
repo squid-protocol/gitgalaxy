@@ -162,7 +162,9 @@ def test_a_ruled_mutant_wants_its_port_differs_attack_and_no_other_is_excused():
     assert dm.attempt_problems(dm.UNDEFINED, differs)  # unruled: a port difference is a finding, not a verdict
     assert dm.attempt_problems("equivalent", differs, ruled="port-differs")
     assert dm.attempt_problems("unreachable", differs, ruled="port-differs")
-    assert set(dm.RULED_UNDEFINED) == {("carddemo-intcalc", "8b0eeee56a"), ("carddemo-cbstm03b", "b0a0dbd3bf")}
+    # owner ruling 2026-12-22 (#11193): CBSTM03A's non-numeric ACCT-ID, which the unmutated port cannot load
+    assert set(dm.RULED_UNDEFINED) == {("carddemo-intcalc", "8b0eeee56a"), ("carddemo-cbstm03b", "b0a0dbd3bf"),
+                                       ("carddemo-cbstm03a", "f6287a0ed1")}  # fmt: skip
 
 
 def test_state_excuses_the_kill_for_the_ruled_case_and_id_only(monkeypatch):

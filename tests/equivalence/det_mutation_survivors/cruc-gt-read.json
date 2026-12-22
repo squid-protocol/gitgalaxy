@@ -1690,6 +1690,30 @@
    "tried": [
     "dead-after-throw"
    ]
+  },
+  {
+   "id": "5873ef6c89",
+   "op": "NEG",
+   "line": 390,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "cd58b28c78",
+   "op": "ROR",
+   "line": 390,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
   }
  ]
 }

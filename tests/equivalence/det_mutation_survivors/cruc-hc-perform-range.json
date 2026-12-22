@@ -660,6 +660,30 @@
    ]
   },
   {
+   "id": "06c2c77f5e",
+   "op": "CON",
+   "line": 378,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 2 at the lowest, so `to >= 1` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "3e2effff40",
+   "op": "ROR",
+   "line": 396,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 2 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "8e37839fbe",
    "op": "CON",
    "line": 396,
@@ -684,6 +708,18 @@
    ]
   },
   {
+   "id": "50dab6991a",
+   "op": "CON",
+   "line": 419,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 2 at the lowest, so `to >= 1` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "a5a8c8ebe2",
    "op": "DEL",
    "line": 419,
@@ -696,6 +732,18 @@
    ]
   },
   {
+   "id": "fdf353579d",
+   "op": "ROR",
+   "line": 419,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 2 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "e2cf164b3c",
    "op": "DEL",
    "line": 457,
@@ -705,6 +753,18 @@
    "reason": "f39_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "244a6d8f19",
+   "op": "ROR",
+   "line": 484,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 2 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {

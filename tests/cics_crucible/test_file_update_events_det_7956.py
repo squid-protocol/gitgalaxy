@@ -31,7 +31,7 @@ def _fc(*execs):
     fc.g = _G
     fc.store = lambda opts: "store(F)"
     fc.file_name = lambda t: '"F"'
-    fc.field = lambda t: t
+    fc.field = fc.read_field = lambda t: t
     fc.outcome = lambda *a: []
     fc._keylength = lambda *a: None
     fc.record_from = lambda opts: "REC"

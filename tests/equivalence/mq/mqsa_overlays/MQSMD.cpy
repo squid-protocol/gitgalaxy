@@ -1,17 +1,16 @@
       * MQSMD overlay (GitGalaxy-written, NOT IBM's member, NOT the
       * estate's). The estate's MQSMD field names laid over the IBM
-      * MQMD version 1 layout (MQMD_LENGTH_1, 324 bytes) so the MQ
+      * MQMD layout so the MQ
       * model GitGalaxy runs can read it. Source: IBM MQ documentation,
       * "MQMD - Message descriptor" (fields, initial values). The
       * estate's own values (MsgType, Format, Persistence) are kept.
-      * The version-2 fields the estate's member declares (GroupId,
-      * MsgSeqNumber, Offset, MsgFlags, OriginalLength) follow the
-      * 324-byte structure at IBM's version-2 offsets and are inert:
-      * Version stays 1, so the model never reads them. A program that
-      * sets them needs a version-2 overlay (#11412).
+      * Version 2 (364 bytes), as the estate's member declares: GroupId,
+      * MsgSeqNumber, Offset, MsgFlags and OriginalLength follow the
+      * 324-byte structure at IBM's version-2 offsets. With MsgFlags 0
+      * they are at their defaults and change nothing (W16, #11412).
       * Level-estate cases only: register W9, #11412.
            05  MQS-STRUCID            PIC X(4) VALUE 'MD  '.
-           05  MQS-MD-VERSION         PIC S9(9) BINARY VALUE 1.
+           05  MQS-MD-VERSION         PIC S9(9) BINARY VALUE 2.
            05  FILLER                 PIC S9(9) BINARY VALUE 0.
            05  MQS-MSGTYPE            PIC S9(9) BINARY VALUE 8.
            05  FILLER                 PIC S9(9) BINARY VALUE -1.

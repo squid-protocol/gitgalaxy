@@ -77,6 +77,12 @@ in `tests/equivalence/infeasible_outcomes/<case>.json`.
   reference modification past the 25-byte LK-M03B-KEY, which IBM leaves undefined and GnuCOBOL refuses, so
   `carddemo-cbstm03b` `b0a0dbd3bf` is `undefined-by-ibm`. No kill can be recorded: the evidence is that `refused` attack,
   and the mutant is named in `det_mutation.RULED_UNDEFINED`. This mutant only (`9f2227302c` and the rest unchanged).
+  **Non-numeric ACCT-ID, CBSTM03A only (owner, 2026-12-22, #11193):** CardDemo CBSTM03A `f6287a0ed1` (the STRING delimiter
+  of ST-ACCT-ID) is separated only by an ACCT-ID holding 'X' or '*', non-digit data in a numeric DISPLAY key, so it is
+  `undefined-by-ibm`. No kill can be recorded (the unmutated port cannot load such a record): the evidence is that
+  `port-differs` attack, and the mutant is named in `det_mutation.RULED_UNDEFINED`. This mutant only.
+* **CBSTM03B null DTO (owner, 2026-12-22, #11193):** `carddemo-cbstm03b` `073664bc44` deletes the early return the Java
+  port takes when its DTO argument is null. A COBOL CALL cannot pass a null DTO, so it is `unreachable`.
 * Report it by name with counts (the evidence report's "undefined by IBM" line). Never as proven, never as infeasible: an
   input does reach it, and IBM does not say what happens.
 * The branch bar is taken net of it, as of stated infeasible outcomes; a proof that reaches one still refutes the entry.

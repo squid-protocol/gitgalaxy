@@ -5,12 +5,24 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "cbsa-delcus",
  "survivors": [
+  {
+   "id": "79646de334",
+   "op": "LIT",
+   "line": 89,
+   "before": "\"ICAuICAuICAgIA==\"));",
+   "after": "\"XCAuICAuICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_WS_ORIG_DATE_GRP_X lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
   {
    "id": "d752d45453",
    "op": "CON",
@@ -45,6 +57,66 @@
    "reason": "every read of s_WS_ORIG_DATE_GRP_X's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "17ca05ddfe",
+   "op": "DEL",
+   "line": 583,
+   "before": "System.arraycopy(IMAGE_s_ACCOUNT_KEY_RID, 0, s_ACCOUNT_KEY_RID.bytes, 0, IMAGE_s_ACCOUNT_KEY_RID.length);",
+   "after": "/* System.arraycopy(IMAGE_s_ACCOUNT_KEY_RID, 0, s_ACCOUNT_KEY_RID.bytes, 0, IMAGE_s_ACCOUNT_KEY_RID.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_ACCOUNT_KEY_RID's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "653dbf7dc5",
+   "op": "AOR",
+   "line": 754,
+   "before": "Cobol.store(f341_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f341_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f341_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "5c24fc8f70",
+   "op": "CON",
+   "line": 762,
+   "before": ".typed(InqacccuDfhcommarea.class, 1985, (dto, area) -> in_InqacccuDfhcommarea(dto, area, 0), (dto, area) -> fill_InqacccuDfhcommarea(dto, area, 0))",
+   "after": ".typed(InqacccuDfhcommarea.class, 1986, (dto, area) -> in_InqacccuDfhcommarea(dto, area, 0), (dto, area) -> fill_InqacccuDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4adb5a5bec",
+   "op": "ROR",
+   "line": 1014,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d7e2134cd4",
+   "op": "NEG",
+   "line": 1239,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   }
  ]

@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.tools.cobol_to_java.det import house_idioms as H
+from gitgalaxy.tools.cobol_to_java.det import idiomatic
 
 PARAGRAPH = """    /** 9910-DISPLAY-IO-STATUS. */
     private void p9910DisplayIoStatus() {
@@ -766,9 +767,9 @@ def test_the_report_links_become_one_method(names: dict[str, str]) -> None:
     out, n = H.incident_reports(_report(**names))
     text, area = names.get("text", "text"), names.get("area", "area")
     assert n == 3
-    assert f"        linkErrorQueue(ports::send1, this::unpack_{text});\n" in out
+    assert f"        linkErrorQueue(() -> ports.send1(), () -> unpack_{text}());\n" in out
     for port in ("send2", "send3"):
-        assert f"                linkErrorQueue(ports::{port}, this::unpack_{area});\n" in out
+        assert f"                linkErrorQueue(() -> ports.{port}(), () -> unpack_{area}());\n" in out
     assert out.count("task.abendExit()") == 1  # the helper's
     assert out.count(f"        pack_{text}();\n") == 1 and out.count("// EXEC CICS LINK") == 3
     assert H.incident_reports(out) == (out, 0)
@@ -855,6 +856,17 @@ public class Main {
     }
 }
 """
+
+
+def test_the_leaf_pass_still_sees_the_write_back() -> None:
+    """`--idiomatic` must not take the paragraph for a leaf: the write-back and a port can write the items it reads."""
+    java = _report().replace("    void report() {\n", "    private void report() {\n        log.append(stamp);\n")
+    java = java.replace("public class Demo {\n", "public class Demo {\n    private String stamp;\n")
+    java += "    private void run() {\n        report();\n    }\n"
+    out, n = H.incident_reports(java)
+    assert n == 3
+    _, changes = idiomatic.parameterize_leaf_methods(out)
+    assert "report" not in [c["method"] for c in changes]
 
 
 @pytest.mark.skipif(shutil.which("javac") is None or shutil.which("java") is None, reason="no JDK")

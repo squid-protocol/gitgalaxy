@@ -598,6 +598,7 @@ def _link(lines: list[str], i: int) -> _Link | None:
 
 
 def _queue_helper() -> str:
+    # the sites pass lambdas, not method references: idiomatic.py's leaf test reads `name(` as the call (#10909)
     names = {"@R": "reply", "@E": "exit", "ports.@P()": "link.get()", "@U()": "writeBack.run()"}
     body = "\n".join(f"        {line}" for line in _LINK)
     for mark, name in names.items():
@@ -641,7 +642,7 @@ def incident_reports(java: str) -> tuple[str, int]:
     out = [*lines[: close + 1], "", *_queue_helper().split("\n"), *lines[close + 1 :]]
     for x in reversed(links):
         pad = lines[x.start][: -len("try {")]
-        out[x.start : x.end] = [f"{pad}{_QUEUE_HELPER}(ports::{x.port}, this::{x.write_back});"]
+        out[x.start : x.end] = [f"{pad}{_QUEUE_HELPER}(() -> ports.{x.port}(), () -> {x.write_back}());"]
     return "\n".join(out), len(links)
 
 

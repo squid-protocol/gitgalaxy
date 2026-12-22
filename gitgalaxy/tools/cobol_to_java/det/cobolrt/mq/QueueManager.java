@@ -552,7 +552,7 @@ public final class QueueManager {
             int fh = handle(hobj);
             done(cc, rc, fr);
             sink.event("MQGET", "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr, "len", -1,
-                    "data", "");
+                    "options", be32(gmo, 8), "data", "");
             return;
         }
         // IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14)
@@ -730,7 +730,7 @@ public final class QueueManager {
         }
         done(cc, rc, r);
         sink.event("MQGET", "queue", qname(q), "cc", comp(r), "rc", r, "len", m != null ? m.data.length : -1,
-                "data", HEX.formatHex(buffer.b(), buffer.at(), buffer.at() + copied));
+                "options", be32(gmo, 8), "data", HEX.formatHex(buffer.b(), buffer.at(), buffer.at() + copied));
     }
 
     /** the put both MQPUT and MQPUT1 make: the reason code, the message stored */

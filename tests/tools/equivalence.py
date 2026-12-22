@@ -392,6 +392,14 @@ def run_parm(case: dict[str, Any], fault: dict[str, Any] | None = None) -> str |
     return case.get("parm")
 
 
+def run_mvs_step(case: dict[str, Any], fault: dict[str, Any] | None = None) -> str | None:
+    """The job step whose control blocks a run walks (register A2): the fault run's own `mvs_step` (the same program
+    under another job stream: a proc-step name, a last DD with no UCB), else the case's."""
+    if fault is not None and fault.get("mvs_step") is not None:
+        return str(fault["mvs_step"])
+    return case.get("mvs_step")
+
+
 def cobc_failure_report(case: dict[str, Any], cobol_work: Path, error: str) -> dict[str, Any] | None:
     """#4493: the report of a case whose COBOL side did not COMPILE (cobc left no `program`): `cobol_compile_failed`
     and cobc's own stderr, so a sweep row and the blocker page can name it. None for any other COBOL-side failure
@@ -596,7 +604,8 @@ def run_cobol(
         (work / "dli.faults").write_text(dli_fault_plan(fault_plan(fault)), encoding="ascii")
         sqlenv += "GGDLI_FAULTS=/work/dli.faults GGDLI_FAULTS_LOG=/work/FAULTS "
     sqlenv += le_out_size.env(program)  # #5003: the output item's size, which the LE date models cannot see
-    sqlenv += f"GGMVS_STEP='{case['mvs_step']}' " if case.get("mvs_step") is not None else ""
+    step = run_mvs_step(case, fault)
+    sqlenv += f"GGMVS_STEP='{step}' " if step is not None else ""
     sqlenv += "GGC_MVSWAIT_OUT=/work/mvswait.out "  # #11193: the wait value MVSWAIT was called with (le/mvswait.c)
     (work / "mvswait.out").unlink(missing_ok=True)
     if db2:  # #4173: each statement the step runs traced; a fault run's SQL faults, those that fire logged

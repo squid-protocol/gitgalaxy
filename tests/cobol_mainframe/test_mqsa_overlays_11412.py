@@ -282,6 +282,8 @@ CORE_CASES = {
     "MQSABRW": {"distinct-ids", "shared-ids-take", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSAUCR": {"empty-queue", "take-inhibited", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSALCK": {"empty-queue", "reread-inhibited", "unlock-quiescing", "open-not-authorized", "connect-unknown-qmgr"},
+    "MQSAP1G": {"first-put1-fails", "second-put1-fails", "group-incomplete", "msg-incomplete", "priority-warning", "connect-unknown-qmgr"},
+    "MQSASEG": {"open-not-authorized", "segment-put-fails", "last-segment-put-fails", "allowed-put-fails", "connect-unknown-qmgr"},
 }
 
 

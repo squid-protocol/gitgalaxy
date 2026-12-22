@@ -192,7 +192,6 @@ is then the model's, at run time, read from the program's option literals and no
 | MQSASTA | MQSTAT: asynchronous put status | a model |
 | MQSAAVL, MQSAGCM, MQSAGLO, MQSAGST, MQSAFLR | translate whole; their MQGMO options ask for message groups or segments (`LOGICAL_ORDER`, `COMPLETE_MSG`, `ALL_MSGS_AVAILABLE`, `ALL_SEGMENTS_AVAILABLE`), none of them modelled | a group and segment model |
 | MQSAGRP, MQSASGB | translate whole; MQPMO `LOGICAL_ORDER`, not modelled | the same model |
-| MQSAP1G, MQSASEG | translate whole; they put group members and segments by `MsgFlags`, modelled by both twins (W16) | their cases |
 | MQSAMDL | translates whole; it opens a model queue (a case cannot state one) and closes it with close options other than `MQCO_NONE` | a dynamic-queue model |
 
 `test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these

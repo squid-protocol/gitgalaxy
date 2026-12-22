@@ -594,7 +594,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 20. generics (Generics / Type Parameters)
-        "generics": re.compile(r"<\s*[A-Z][^>]*>|\bwhere\s+[" + ID_CONTINUE + r"]+\s*:"),
+        # #11123: a list opening on a built-in type (`ImmutableArray<byte>`) or a tuple is glued to its name
+        "generics": re.compile(
+            r"<\s*[A-Z][^>]*>|\bwhere\s+[" + ID_CONTINUE + r"]+\s*:"
+            r"|(?<=\w)<(?:(?:" + _CSHARP_BUILTIN + r")\b[ \t]*+[>,?\[]|\((?=[^<>;\n]{0,80}\)\??>))"
+        ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|(?:^|[=(,]|\breturn\b)[ \t]*from\s+["

@@ -854,3 +854,43 @@ int MQSET(unsigned char *hconn, unsigned char *hobj, unsigned char *selcount, un
     ev("MQSET", qname(q), comp(r), r, "", NULL, 0);
     return 0;
 }
+
+/* MQCB (Hconn, Operation, CallbackDesc, Hobj, MsgDesc, GetMsgOpts, CompCode, Reason) -- W6 (#11607). Only the call that
+ * must fail: an Operation naming none of MQOP_REGISTER / DEREGISTER / SUSPEND / RESUME, or any other bit, is
+ * MQRC_OPERATION_ERROR (2488). A valid Operation stops the run by name. The twin of QueueManager.mqcb. */
+int MQCB(unsigned char *hconn, unsigned char *operation, unsigned char *cbdesc, unsigned char *hobj, unsigned char *md,
+         unsigned char *gmo, unsigned char *cc, unsigned char *rc) {
+    (void)cbdesc;
+    (void)md;
+    (void)gmo;
+    load("MQCB");
+    int r = hconn_reason(hconn, planned("MQCB"));
+    int h = handle(hobj), q = h >= 0 ? handles[h].q : -1;
+    if (!r) {
+        int op = be32(operation);
+        if (op != 0 && (op & ~(256 | 512 | 65536 | 131072)) == 0)
+            refuse("MQCB", "registering, deregistering, suspending or resuming a callback");
+        r = 2488; /* MQRC_OPERATION_ERROR */
+    }
+    done(cc, rc, r);
+    ev("MQCB", qname(q), comp(r), r, "", NULL, 0);
+    return 0;
+}
+
+/* MQCTL (Hconn, Operation, ControlOpts, CompCode, Reason) -- W6 (#11607). Only the call that must fail: an Operation that
+ * is not exactly one of MQOP_START / START_WAIT / STOP / SUSPEND / RESUME is MQRC_OPERATION_ERROR (2488). The twin of
+ * QueueManager.mqctl. */
+int MQCTL(unsigned char *hconn, unsigned char *operation, unsigned char *ctlopts, unsigned char *cc, unsigned char *rc) {
+    (void)ctlopts;
+    load("MQCTL");
+    int r = hconn_reason(hconn, planned("MQCTL"));
+    if (!r) {
+        int op = be32(operation);
+        if (op == 1 || op == 2 || op == 4 || op == 65536 || op == 131072)
+            refuse("MQCTL", "starting, stopping, suspending or resuming callback delivery");
+        r = 2488; /* MQRC_OPERATION_ERROR */
+    }
+    done(cc, rc, r);
+    ev("MQCTL", "", comp(r), r, "", NULL, 0);
+    return 0;
+}

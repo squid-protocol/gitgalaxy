@@ -963,6 +963,9 @@ DEFINITION: dict[str, Any] = {
         "generics": re.compile(
             # #8010: bare `extends` (class/interface heritage) is not generic; only a conditional type
             # (`T extends U ? X : Y`) counts here. Constraints (`<T extends U>`) match the `<...>` branch.
+            # #11123: a list opening on a built-in type (`Promise<string>`) or a namespace (`<vscode.Task>`) is glued to its name
+            r"(?<=\w)<(?:(?:string|number|boolean|void|any|unknown|never|object|symbol|bigint|null|undefined)\b"
+            r"[ \t]*+(?:[>,\[]|[|&](?![|&]))|[a-z]\w*+\.[A-Z])|"
             r"<\s*[A-Z][^>]*>|\bextends\b(?=[^\n;{]*\?)|\b(?:keyof|infer|Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)\b"
         ),
         # 21. comprehensions (Iterators / Comprehensions)

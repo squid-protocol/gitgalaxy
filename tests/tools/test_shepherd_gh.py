@@ -291,6 +291,28 @@ def test_attempts_reports_a_live_sibling_run_of_the_same_workflow_on_the_branch(
     assert "branch=churn%2F1-x" in seen[1]
 
 
+@pytest.mark.parametrize(
+    ("change", "held"),
+    [
+        ({}, True),
+        ({"conclusion": "failure"}, True),
+        ({"conclusion": "skipped"}, False),
+        ({"head_sha": "other"}, False),
+        ({"event": "workflow_dispatch"}, False),
+        ({"id": 499}, False),  # older than the cancelled run
+        ({"updated_at": "2026-10-10T19:00:00Z"}, False),  # long finished: the next pass's read has already judged it
+    ],
+)
+def test_attempts_holds_a_cancelled_run_whose_replacement_has_just_finished(monkeypatch, change, held):
+    # #11670: the pass read the checks while the fresh copy ran; rerunning the old copy now would repeat all its work
+    monkeypatch.setattr(sg.time, "time", lambda: sg._to_epoch("2026-10-10T20:01:00Z"))
+    fresh = {"id": 501, "status": "completed", "conclusion": "success", "head_sha": "h", "event": "pull_request",
+             "updated_at": "2026-10-10T20:00:00Z", **change}  # fmt: skip
+    old = {"conclusion": "cancelled", "head_sha": "h", "event": "pull_request"}
+    assert sg._attempts(_rerun_api([fresh], run=old)[0], 500)[2] is held
+    assert sg._attempts(_rerun_api([fresh], run={**old, "conclusion": "failure"})[0], 500)[2] is False
+
+
 def test_attempts_without_a_workflow_id_asks_nothing_more():
     api, seen = _rerun_api([], run={"workflow_id": None})
     assert sg._attempts(api, 500)[2] is False and len(seen) == 1

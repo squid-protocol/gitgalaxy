@@ -30,7 +30,8 @@ Rules, all in decide() (pure: a snapshot in, actions out):
   * "Depends on #N" in the body blocks auto-merge until #N is merged;
   * an infra/flake failure is rerun up to INFRA_RERUNS times, RETRY_GAP seconds apart (the count is run_attempt
     of the run, kept by GitHub: no local state), never while another run of that workflow is live on the PR's
-    branch (the rerun would cancel it through the per-PR concurrency group);
+    branch (the rerun would cancel it through the per-PR concurrency group), and never for a cancelled run that a
+    newer run of its workflow on the same head has replaced (#11670);
   * a real failure, a merge conflict or a red matrix gets ONE digest comment per head (marker in the comment);
   * behind main is NOT acted on: the bot never updates a branch to keep it current (#5134, option A). The one exception
     (#5484, reconcile only): a PR labelled shepherd:waiting-on-main whose failing check is now green on main's newest
@@ -434,7 +435,9 @@ def _attempts(api: Api, run_id: int) -> tuple[int, float | None, bool]:
     """(reruns used, last update, whether another run of the same workflow is queued or running on the same branch).
     2026-10-29 (#6971, #7026): a rerun joins the workflow's per-PR concurrency group, and `cancel-in-progress` then
     cancels the newer run already testing the head; its cancelled shards failed the gate jobs, which triaged infra and
-    were rerun in turn. While a sibling run is live the rerun waits: that run's own result decides the check."""
+    were rerun in turn. While a sibling run is live the rerun waits: that run's own result decides the check.
+    #11670: a newer run on the same head that finished within RETRY_GAP counts as live for a cancelled run. The pass read
+    the head's checks before it finished; the next pass sees it and drops the cancelled run (pr_check._replaced)."""
     r = api(f"repos/{REPO_SLUG}/actions/runs/{run_id}")
     used, updated = int(r.get("run_attempt") or 1) - 1, _to_epoch(r.get("updated_at"))
     wid, branch = r.get("workflow_id"), r.get("head_branch")
@@ -444,11 +447,16 @@ def _attempts(api: Api, run_id: int) -> tuple[int, float | None, bool]:
         page = api(f"repos/{REPO_SLUG}/actions/workflows/{wid}/runs?branch={quote(branch, safe='')}&per_page=20")
     except SystemExit:
         return used, updated, False  # unreadable: rerun as before rather than hold the PR
-    live = any(
-        x.get("id") != run_id and x.get("status") in ("queued", "in_progress", "waiting", "pending", "requested")
-        for x in (page or {}).get("workflow_runs") or []
+    siblings = [x for x in (page or {}).get("workflow_runs") or [] if x.get("id") != run_id]
+    live = any(x.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for x in siblings)
+    just_replaced = r.get("conclusion") == "cancelled" and any(
+        x["id"] > run_id
+        and (x.get("head_sha"), x.get("event")) == (r.get("head_sha"), r.get("event"))
+        and (x.get("conclusion") or "").upper() in pr_check.REPLACES
+        and time.time() - (_to_epoch(x.get("updated_at")) or 0) < RETRY_GAP
+        for x in siblings
     )
-    return used, updated, live
+    return used, updated, live or just_replaced
 
 
 def _files(api: Api, base: str, head: str) -> dict[str, tuple[str, str]] | None:

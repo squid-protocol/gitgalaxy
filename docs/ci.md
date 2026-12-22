@@ -80,9 +80,15 @@ was fixed it held #7673's `ci-gate` red with every other check green. A conflict
   green, every required check has reported, and GitHub has still called it `blocked` for 30 minutes
   (`STUCK_GRACE`), the shepherd reruns the runs its own reading hid (`pr_check.superseded_failures`) and, when there is
   nothing left to rerun, posts the digest and sets `shepherd:needs-fix` instead of leaving the PR looking healthy. The
-  two copies arise from the drop-to-draft cycle: dropping a new head to draft cancels the head's runs, the shepherd
-  reruns them, and `ready_for_review` then starts a fresh copy of the whole set, which also doubles the load that made
-  one copy flake (#11670).
+  two copies came from the drop-to-draft cycle, see the next rule.
+- **A cancelled run is not rerun once a newer run replaced it (#11670).** Dropping a new head to draft cancels its runs,
+  and `ready_for_review` starts a fresh copy of each. A matrix job cancelled before it expanded leaves a check named
+  `shard ${{ matrix.shard }}`, which the fresh copy never reports, so it stayed failed and the shepherd reran the whole
+  old run as soon as the fresh one finished: 16 of the 120 PRs merged up to 2026-12-22, 138-355 runner minutes each in
+  the 8 measured. `pr_check.runs_from_suites` now leaves out a run's cancelled checks when a newer run of the same
+  workflow and event on that head ended in success or failure. Failed checks are never left out, a copy still running
+  replaces nothing, and neither does a run that ended `skipped`, as every heavy run started on a draft does. The REST fallback has no workflow identity and
+  reads as before.
 
 Every check that can hold a PR is listed in `tests/tools/gate_controls.py` with the test that proves it can fail (#7155).
 `python tests/tools/gate_controls.py` prints the ones with no proof yet; that count may only go down. The list covers every workflow, not only PR ones: main, nightly and release checks carry a `trigger`, a gate that is one job of a workflow names it (`job`), and a workflow that holds nothing is in `NOT_GATES` with the reason.
@@ -96,7 +102,7 @@ Every check that can hold a PR is listed in `tests/tools/gate_controls.py` with 
   - A gate in a cancelled run ends `cancelled`, not `skipped`: 77 of 78 main Smoke runs of 2026-10-21..24 that reached `full-suite` under this same condition (the 78th ended `success`), and the check run on the commit said the same in the 3 sampled. None was `skipped`, the result that reads as green. On a PR too: in run 41321330516, `shard` and `db2`, whose `if:` carries `!cancelled()`, never started and ended `cancelled`.
   - GitHub counts only `success`, `skipped` and `neutral` as a passing required check. `cancelled` is not one of them.
   - A job that hits `timeout-minutes` also reports `cancelled`, but the run lives on and `cancelled()` stays false, so the gate runs and its own step fails (run 41330481108 on the scratch branch: a timed-out needed job, a single leg and a matrix leg, each left a `!cancelled()` gate at `failure`). Each gate's shell is unchanged; `tests/tools/test_cancelled_gates.py` runs it on `cancelled` inputs.
-  - `pr_check.classify` files a cancelled check as failed, `ci_digest` triages it `infra`, so `ci-gate` stays `pending` while the shepherd reruns it. The one exception was already there: a same-name success on the same SHA wins, because that tree was proven.
+  - `pr_check.classify` files a cancelled check as failed, `ci_digest` triages it `infra`, so `ci-gate` stays `pending` while the shepherd reruns it. Two exceptions: a same-name success on the same SHA wins, because that tree was proven, and a run replaced by a newer finished run of its workflow is left out (#11670, above).
   - Do not add another condition to these `if:`s. A false `if:` that is not a cancel is a `skipped` job, which reads as green. `test_cancelled_gates.py` pins the exact text.
 - **Permissions.** The request labels are honoured only from collaborators with `write`, `maintain` or `admin`.
 

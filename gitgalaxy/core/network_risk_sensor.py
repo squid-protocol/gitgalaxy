@@ -443,8 +443,14 @@ class NetworkRiskSensor:
                 # import must not link, so the captured names stand in for the units when present.
                 # Flat module-declaration languages (Fortran, Tcl) index ONLY `_declaration_capture`.
                 units: list[Any] | None = [] if (is_flat or (lang_low == "swift" and f.get("declared_names"))) else None
+                # #10715: a quoted name (Kotlin ``class `in` ``) is imported as the bare identifier.
+                quote = LANGUAGE_DEFINITIONS.get(lang_low, {}).get("import_name_quote") or ""
+
+                def bare(name: Any, quote: str = quote) -> Any:
+                    return name.replace(quote, "") if quote and name else name
+
                 for unit in (f.get("functions") or []) + (f.get("classes") or []) if units is None else units:
-                    name = unit.get("name") if isinstance(unit, dict) else None
+                    name = bare(unit.get("name")) if isinstance(unit, dict) else None
                     if name:
                         self._declared_in[name].append(path)
                 # #3660: top-level properties (`val KmConstructor.isPrimary`), which are
@@ -455,7 +461,7 @@ class NetworkRiskSensor:
                 if headers:
                     # #10715: what another file can import from the package: never a method or other member.
                     top_level = {
-                        u.get("name")
+                        bare(u.get("name"))
                         for u in (f.get("functions") or []) + (f.get("classes") or [])
                         if isinstance(u, dict) and not u.get("parent_class_name")
                     }

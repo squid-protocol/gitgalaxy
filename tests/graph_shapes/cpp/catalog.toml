@@ -82,10 +82,8 @@ id = "IMP-CPP-008"
 kind = "import"
 title = "include computed by a macro"
 shape = "import:include+dynamic"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["app/main.cpp -> app/x.hpp"]
-observed = []
 [case.files]
 "app/main.cpp" = "#define HDR \"x.hpp\"\n#include HDR\n\nint main() { return 0; }\n"
 "app/x.hpp" = "int x();\n"

@@ -457,8 +457,10 @@ def _generic_site(node) -> str | None:
 _SAFETY_FAMILY = (
     "def_safety",
     "safety",
-    "a guarded region's opener or handler, a runtime assertion or validation call, a fallback or handled-absence form, or an "
-    "installed failure handler (not a plain null or type comparison, not a raise)",
+    (
+        "a guarded region's opener or handler, a runtime assertion or validation call, a fallback or handled-absence form, or an "
+        "installed failure handler (not a plain null or type comparison, not a raise)"
+    ),
     "safety",
 )
 _SAFETY_LANGS = ("cpp", "go", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`

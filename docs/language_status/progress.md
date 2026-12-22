@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `a674b5ae1` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `7cbb0b8a4` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -118,7 +118,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | CICS | Macro resource tables | Reads only | no denominator | FCT, PCT, PPT, DCT, TST, SIT, SRT, JCT, TCT, MCT, PLT, DSNCRCT (12 tables read into the resource map; not run) |
 | Data and messaging | Db2 embedded SQL | Partial | 12 of 14 rules match IBM | 8 verbs refused by name (18 more IBM statement keywords, beyond the modelled ones, each refused by name, never dropped) |
 | Data and messaging | LE callable services | Partial | 13 of 24 rules match IBM | date, time and condition services |
-| Data and messaging | VSAM KSDS | Works | no denominator | keyed read, write and browse, in 23 equivalence cases |
+| Data and messaging | VSAM KSDS | Works | no denominator | keyed read, write and browse, in 24 equivalence cases |
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO |
 | Data and messaging | VSAM RRDS | Refused | no denominator | relative record access under CICS (CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)) |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T01:41:25Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T03:02:08Z.
 
 - `scope:core`: 23 open, 294 closed.
 - Milestone 28: 5 open, 51 closed.

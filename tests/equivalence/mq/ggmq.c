@@ -28,6 +28,7 @@
 
 void ggcics_event(const char *line, const char *data, int len); /* ggcics.c */
 
+#define EXTLEN 40
 #define MDLEN 324  /* MQMD_LENGTH_1 */
 #define MAXQ 64
 #define MAXH 64
@@ -41,6 +42,7 @@ typedef struct {
     unsigned char *data;
     unsigned long long marks; /* bit h: browse-marked for handle h (W15) */
     int coop;                 /* browse-marked for the cooperating set (W15) */
+    unsigned char ext[EXTLEN]; /* the version-2 MQMD fields: GroupId, MsgSeqNumber, Offset, MsgFlags, OriginalLength (W16) */
 } msg_t;
 
 static char qnames[MAXQ][49];
@@ -48,6 +50,7 @@ static int qprio[MAXQ], qpers[MAXQ], qmaxd[MAXQ], nq = 0; /* qmaxd: stated MAXDE
 static char qmgr[49] = "";
 static int qmgr_ccsid = 37;
 static msg_t *msgs = NULL;
+static const unsigned char no_ext[EXTLEN] = {[27] = 1, [36] = 0xFF, 0xFF, 0xFF, 0xFF}; /* not grouped, not segmented */
 static int nmsgs = 0, cap = 0;
 static long seqc = 0, msgidc = 0;
 static struct { int q, opts, open, browse, lock; } handles[MAXH]; /* lock: the locked message or -1 (W14) */
@@ -133,6 +136,7 @@ static msg_t *add_msg(int q, const unsigned char *md, const unsigned char *data,
     m->marks = 0;
     m->coop = 0;
     memcpy(m->md, md, MDLEN);
+    memcpy(m->ext, no_ext, EXTLEN);
     m->data = malloc(len > 0 ? (size_t)len : 1);
     if (len > 0) memcpy(m->data, data, (size_t)len);
     return m;
@@ -211,7 +215,7 @@ static int before(const msg_t *a, const msg_t *b) {
 
 static void dump(void) {
     char path[4096];
-    static char hx[2 * 65536 + 1], mdh[2 * MDLEN + 1];
+    static char hx[2 * 65536 + 1], mdh[2 * (MDLEN + EXTLEN) + 1];
     if (!loaded) return;
     ggmq_uow_end(0);
     const char *d = getenv("GGCICS_OUT");
@@ -229,6 +233,7 @@ static void dump(void) {
             if (best < 0) break;
             done[best] = 1;
             hex(msgs[best].md, MDLEN, mdh);
+            if (memcmp(msgs[best].ext, no_ext, EXTLEN) != 0) hex(msgs[best].ext, EXTLEN, mdh + 2 * MDLEN); /* W16 */
             hex(msgs[best].data, msgs[best].len, hx);
             fprintf(f, "M %s %s\n", mdh, msgs[best].len ? hx : "-");
         }
@@ -252,7 +257,10 @@ static void ev(const char *verb, const char *queue, int cc, int rc, const char *
 }
 
 /* IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED for every other */
-static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022 || r == 2209) ? 1 : 2; }
+/* the MQPUT1 warnings a case plans: the message is put all the same (W16) */
+static int put1_warning(int r) { return r == 2049 || r == 2241 || r == 2242; }
+
+static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022 || r == 2209 || put1_warning(r)) ? 1 : 2; }
 
 static void done(unsigned char *cc, unsigned char *rc, int r) {
     put32(cc, comp(r));
@@ -411,14 +419,27 @@ static int locked_elsewhere(int i, int h) {
 
 static const unsigned char zero24[24];
 
-/* check MQMD version 1 or 2 (W12): version-2 grouping/segmentation fields must be inert (defaults) */
+#define MQMF_SEGMENTATION_ALLOWED 1
+#define MQMF_SEGMENT 2
+#define MQMF_LAST_SEGMENT 4
+#define MQMF_MSG_IN_GROUP 8
+#define MQMF_LAST_MSG_IN_GROUP 16
+
+/* check MQMD version 1 or 2 (W12): with no MsgFlags the version-2 fields are at their defaults; with flags (W16) only
+ * the MsgSeqNumber of a group member and the Offset of a segment are read */
 static int check_md(const char *call, const unsigned char *md) {
     if (memcmp(md, "MD  ", 4) != 0) refuse(call, "an MQMD whose StrucId is not 'MD  ' (MQRC_MD_ERROR)");
     int v = be32(md + 4);
     if (v != 1 && v != 2) refuse(call, "an MQMD other than version 1 or 2");
     if (v == 2) {
-        if (memcmp(md + 324, zero24, 24) != 0 || be32(md + 348) != 1 || be32(md + 352) != 0 || be32(md + 356) != 0)
-            refuse(call, "MQMD version-2 grouping or segmentation");
+        int flags = be32(md + 356);
+        if (flags & ~31) refuse(call, "an MQMD MsgFlags bit outside the segmentation and group flags");
+        if (!flags && (memcmp(md + 324, zero24, 24) != 0 || be32(md + 348) != 1 || be32(md + 352) != 0))
+            refuse(call, "MQMD version-2 grouping or segmentation with no MsgFlags");
+        if ((flags & (MQMF_MSG_IN_GROUP | MQMF_LAST_MSG_IN_GROUP)) && be32(md + 348) < 1)
+            refuse(call, "a MsgSeqNumber below 1 (MQRC_MSG_SEQ_NUMBER_ERROR)");
+        if ((flags & (MQMF_SEGMENT | MQMF_LAST_SEGMENT)) && be32(md + 352) < 0)
+            refuse(call, "a negative Offset (MQRC_OFFSET_ERROR)");
     }
     return v;
 }
@@ -502,6 +523,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
             if ((want ? want : qmgr_ccsid) != be32(m->md + 28) || be32(md + 24) != be32(m->md + 24))
                 refuse("MQGET", "MQGMO_CONVERT to another CCSID or encoding");
         }
+        if (memcmp(m->ext, no_ext, EXTLEN) != 0) refuse("MQGET", "a grouped or segmented message (W16)");
         copied = m->len < bl ? m->len : bl;
         memcpy(md, m->md, MDLEN);
         if (mdv == 2) {
@@ -569,7 +591,7 @@ static void put_clock(unsigned char *date, unsigned char *time) {
 static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, unsigned char *buflen,
                unsigned char *buffer) {
     char id[32];
-    check_md(call, md);
+    int mdv = check_md(call, md);
     if (memcmp(pmo, "PMO ", 4) != 0) refuse(call, "an MQPMO whose StrucId is not 'PMO ' (MQRC_PMO_ERROR)");
     int pmov = be32(pmo + 4);
     if (pmov != 1 && pmov != 2) refuse(call, "an MQPMO other than version 1 or 2");
@@ -606,6 +628,13 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
         put_clock(md + 304, md + 312);
         memset(md + 320, ' ', 4);   /* ApplOriginData: blank */
     }
+    int flags = mdv == 2 ? be32(md + 356) : 0; /* a version-1 MQMD: the fields are ignored (IBM) */
+    if (bl == 0 && (flags & MQMF_SEGMENT) && !(flags & MQMF_LAST_SEGMENT))
+        refuse(call, "a zero-length segment that is not the last (MQRC_SEGMENT_LENGTH_ZERO)");
+    if (flags && memcmp(md + 324, zero24, 24) == 0) { /* MQGI_NONE: a new GroupId, returned to the program */
+        snprintf(id, sizeof id, "GGGR%020ld", ++msgidc);
+        memcpy(md + 324, id, 24);
+    }
     unsigned char stored[MDLEN];
     memcpy(stored, md, MDLEN);
     put32(stored + 4, 1); /* stored queue image stays MQMD v1 (324 bytes) */
@@ -613,7 +642,15 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
     if (per == 2) put32(stored + 44, qpers[q]);       /* MQPER_PERSISTENCE_AS_Q_DEF */
     if (be32(md + 28) == 0) put32(stored + 28, qmgr_ccsid); /* MQCCSI_Q_MGR */
     put32(stored + 96, 0);                            /* BackoutCount */
-    add_msg(q, stored, buffer, bl, (o & PMO_NOSYNC) ? AVAIL : PUT_PENDING); /* z/OS: in the unit of work by default */
+    msg_t *m = add_msg(q, stored, buffer, bl, (o & PMO_NOSYNC) ? AVAIL : PUT_PENDING); /* z/OS: in the unit of work by default */
+    if (flags) { /* the copy sent with the message; the program's MQMD keeps its flags and numbers (IBM MsgFlags) */
+        memcpy(m->ext, md + 324, 24);
+        if (flags & (MQMF_MSG_IN_GROUP | MQMF_LAST_MSG_IN_GROUP)) memcpy(m->ext + 24, md + 348, 4);
+        if (flags & (MQMF_SEGMENT | MQMF_LAST_SEGMENT)) memcpy(m->ext + 28, md + 352, 4);
+        if (flags & MQMF_LAST_MSG_IN_GROUP) flags |= MQMF_MSG_IN_GROUP;
+        if (flags & MQMF_LAST_SEGMENT) flags |= MQMF_SEGMENT;
+        put32(m->ext + 32, flags);
+    }
     pad(pmo + 32, qnames[q], 48); /* ResolvedQName, ResolvedQMgrName */
     pad(pmo + 80, qmgr, 48);
     return 0;
@@ -622,8 +659,8 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
 static void put_event(const char *call, const char *queue, int r, const unsigned char *md, const unsigned char *buffer, int bl) {
     char extra[96], id[49];
     hex(md + 48, 24, id);
-    snprintf(extra, sizeof extra, " msgid=%s", r ? "-" : id);
-    ev(call, queue, comp(r), r, extra, buffer, r ? 0 : bl);
+    snprintf(extra, sizeof extra, " msgid=%s", comp(r) == 2 ? "-" : id);
+    ev(call, queue, comp(r), r, extra, buffer, comp(r) == 2 ? 0 : bl);
 }
 
 /* MQPUT (Hconn, Hobj, MsgDesc, PutMsgOpts, BufferLength, Buffer, CompCode, Reason) */
@@ -652,13 +689,14 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
     char name[49];
     load("MQPUT1");
     int fr = hconn_reason(hconn, planned("MQPUT1"));
-    if (fr) {
+    if (fr && !put1_warning(fr)) {
         name48(od + 12, name);
         done(cc, rc, fr);
         put_event("MQPUT1", name, fr, md, buffer, be32(buflen));
         return 0;
     }
     int q = resolve_od("MQPUT1", od, name), r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer);
+    if (r == 0) r = fr; /* a planned warning: the put was made */
     done(cc, rc, r);
     put_event("MQPUT1", name, r, md, buffer, be32(buflen));
     return 0;

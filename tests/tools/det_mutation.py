@@ -14,31 +14,35 @@ mode and seeded sample -- and each mutant the proof does not kill either killed 
     python tests/tools/det_mutation.py rejudge CASE ... --match REGEX --work DIR [--drop-refuted]  # a new harness kill
     python tests/tools/det_mutation.py receipts [FILE ...]               # merge shards' receipts files, prune (#8033)
     python tests/tools/det_mutation.py sibling CASE SIBLING --work DIR   # re-judge CASE's survivors on a sibling case
-    python tests/tools/det_mutation.py check                             # the ledgers' form and the claims
-    python tests/tools/det_mutation.py stale-check [--vs REF]            # exit 1: a ledger an input moved (the PR's cases)
+    python tests/tools/det_mutation.py fetch                             # the latest published runs (not on main)
+    python tests/tools/det_mutation.py check                             # the notes' form; claims the run disputes warn
+    python tests/tools/det_mutation.py stale-check [--vs REF]            # stale runs (reported); exit 1: a bad new note
     python tests/tools/det_mutation.py table [CASE ...]                  # per program, as the PR table
     python tests/tools/det_mutation.py survivors [CASE ...]              # the survivors and their stated verdicts
     python tests/tools/det_mutation.py state CASE TRIAGE.json --attempts DIR/attempts.json  # {id: {verdict, reason}}
         # an `equivalent` / `unreachable` verdict needs an attack on record: tests/tools/survivor_attack.py
 
-Two committed directories, one <CASE>.json per case in each (two PRs measuring different cases never collide):
+L5 floats (owner 2026-12-22): it is read at report time from the latest published run and the notes on main. No
+commit holds it, no PR is needed to earn or keep it, and no test or CI job asserts it: a missing, stale or unreadable
+run reads as L4 ("not measured").
 
-  tests/equivalence/det_mutation/ -- written only by `run` / `record` / `refresh`: per case the run's counts,
-    every judged mutant's verdict, the survivors in full, and the fingerprints of what the score depends on: the det
-    port's own files (`port`), the case, the corpus pin, the harness and the oracle (tests/tools/evidence.py's), and
-    the Java generator (`generator`), the cheap stand-in for the port: a reader cannot translate. An entry is
-    trusted while the inputs that decide the score match the tree (`BLOCKING`: the case, the corpus pin and the
-    survivors list; the det port's bytes are checked by `refresh`, which translates); stale or missing is unknown
-    (`status` returns None). The generator, harness and oracle (`INFO`) are whole-tree hashes: their drift alone
-    does not stale an entry (owner 2026-10-23, #5862), it is recorded and shown. `refresh` translates the case again
-    and, when the port is byte-identical, renews the fingerprints (a case / corpus / survivors move re-runs only
-    the recorded survivors, same seed, and carries the rest). `port` covers the translated program only: the cobolrt
-    runtime is never mutated and moved on most days, so it has its own `runtime` fingerprint, recorded like the other
-    INFO inputs. A port whose program moved is carried too (#5862): a mutant keeps its id while its line does, so
-    `refresh` runs the mutants the entry's port did not have (`every` lists the ones it had), sampled at the entry's
-    own rate, and keeps the other verdicts. A move too large to carry marks the entry stale (`port`) until `run`.
+One <CASE>.json per case in each of:
 
-  tests/equivalence/det_mutation_survivors/ -- written by a person: per case, a surviving mutant (by id, with
+  tests/equivalence/det_mutation/ -- the runs, written only by `run` / `record` / `refresh`: per case the counts, every
+    judged mutant's verdict, the survivors in full, and the fingerprints of what the score depends on. git-ignored on
+    main; Evidence Refresh publishes it to the `generated` branch and `fetch` reads it back (a new case's first run:
+    `run`, then `generated_branch.py publish --message ... tests/equivalence/det_mutation/CASE.json`). A run is
+    current while `BLOCKING` (the case and the corpus pin) match the tree; the det port's bytes are checked by
+    `refresh`, which translates. The generator, harness, oracle and the notes (`INFO`) are recorded and their drift
+    does not stale it. `port` covers the translated program only: the cobolrt runtime is never mutated. A port whose
+    program moved is carried (#5862): a mutant keeps its id while its line does, so `refresh` runs the new ones and
+    keeps the other verdicts. A move too large to carry marks the entry stale (`port`) until `run`.
+
+  tests/equivalence/det_mutation_auto/ -- the verdicts the nightly settled from the port's text
+    (`survivor_attack.py facts-all --auto-state --machine`); published and fetched like the runs.
+
+  tests/equivalence/det_mutation_survivors/ -- the notes, on main, written by a person to raise a case (never because
+    CI asks): per case, a surviving mutant (by id, with
     the Java line before / after) and its verdict, `equivalent` (the change cannot alter anything the program
     shows: an initial value overwritten before use, a pad the field's width truncates) or `unreachable` (no input
     gets there: an entry point the case's kind never calls is out of scope already; this is code after a transfer,
@@ -50,13 +54,11 @@ Two committed directories, one <CASE>.json per case in each (two PRs measuring d
     case.json against the case's own det port; a kill moves the mutant to `killed`, is recorded under the entry's
     `siblings` with the sibling case's fingerprint (a moved sibling stales the entry), and drops its stated verdict.
 
-Receipts (#8033): when only fingerprints moved (the claim -- everything in the entry but `inputs` and `components`
--- and the `BLOCKING` inputs are the committed ones), `refresh --receipts` leaves the entry alone and records the new
-fingerprints in tests/equivalence/det_mutation_receipts.json, which git ignores on main and Evidence Refresh publishes
-to the `generated` branch (`generated_branch.py fetch` reads it back). `load` applies a matching receipt; a missing
-file is the committed ledger. A moved verdict, count, line, case, corpus or survivors list still rewrites the entry.
+Receipts (#8033): when only fingerprints moved, `refresh --receipts` leaves the entry alone and records the new
+fingerprints in tests/equivalence/det_mutation_receipts.json (published and fetched with the runs); `load` applies a
+matching receipt.
 
-    A run that KILLS a stated mutant fails (`record` exits 1 and `check` fails): the claim was wrong, the entry goes.
+    A run that KILLS a stated mutant warns: the claim was wrong, remove the note.
 
 Scope (`SCOPE`): a det port's service file carries every entry point the translator writes; the ones the case's kind
 never calls (a CICS program's runProgram / runBatch) are left out before sampling and counted as out of scope.
@@ -94,9 +96,11 @@ def _default_jobs() -> int:
 
 
 CASES = REPO / "tests" / "equivalence"
-LEDGER_DIRS = {"det_mutation", "det_mutation_survivors"}  # under CASES but not cases
+LEDGER_DIRS = {"det_mutation", "det_mutation_survivors", "det_mutation_auto"}  # under CASES but not cases
 LEDGER = CASES / "det_mutation"  # one <CASE>.json per case (like det_sweep_coverage/, #4789: PRs do not collide)
-SURVIVORS = CASES / "det_mutation_survivors"  # one <CASE>.json per case
+SURVIVORS = CASES / "det_mutation_survivors"  # one <CASE>.json per case: the notes people write, on main
+# verdicts the nightly settled from the port's text: like LEDGER, git-ignored on main and published to `generated`
+AUTO = CASES / "det_mutation_auto"
 FORMAT = "det-mutation/1"
 RECEIPTS = CASES / "det_mutation_receipts.json"  # #8033: published to the `generated` branch; git-ignored on main
 RECEIPTS_FORMAT = "det-mutation-receipts/1"
@@ -127,8 +131,9 @@ SURVIVORS_FORMAT = "det-mutation-survivors/1"
 INPUTS = ("port", "generator", "case", "corpus", "harness", "oracle", "survivors")
 # what decides a recorded score: a moved one makes the entry stale. The generator / harness / oracle fingerprints are
 # whole-tree hashes kept as information (`drifted`); the port's bytes are what they could change, checked by `refresh`
-BLOCKING = ("case", "corpus", "survivors")
-INFO = ("generator", "harness", "oracle")
+BLOCKING = ("case", "corpus")
+# a note is applied when the report is read, so writing one never stales the run
+INFO = ("generator", "harness", "oracle", "survivors")
 UNDEFINED = "undefined-by-ibm"
 VERDICTS = {
     "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
@@ -474,7 +479,10 @@ def committed(path: Path | None = None) -> dict[str, dict[str, Any]]:
     path = path or LEDGER
     out = {}
     for f in sorted(path.glob("*.json")) if path.is_dir() else []:
-        out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["entry"]
+        try:
+            out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["entry"]
+        except (OSError, ValueError, KeyError, TypeError):  # an unreadable result reads as not measured
+            print(f"det mutation: warning: {f.name} cannot be read: {f.stem} is not measured", file=sys.stderr)
     return out
 
 
@@ -548,11 +556,30 @@ def merge_receipts(files: list[Path]) -> int:
     return 0
 
 
-def load_survivors(path: Path = SURVIVORS) -> dict[str, list[dict[str, Any]]]:
-    """{case: stated survivors}, from path/<CASE>.json."""
+def _entries(path: Path) -> dict[str, list[dict[str, Any]]]:
     out = {}
     for f in sorted(path.glob("*.json")) if path.is_dir() else []:
         out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["survivors"]
+    return out
+
+
+def load_auto() -> dict[str, list[dict[str, Any]]]:
+    """{case: machine-settled survivors}; an unreadable set is none (the case then reads lower, never an error)."""
+    try:
+        return _entries(AUTO)
+    except (OSError, ValueError, KeyError, TypeError):
+        print("det mutation: warning: the machine-settled verdicts cannot be read", file=sys.stderr)
+        return {}
+
+
+def load_survivors(path: Path = SURVIVORS) -> dict[str, list[dict[str, Any]]]:
+    """{case: stated survivors}, from path/<CASE>.json; for the repo's own notes, the machine-settled verdicts too (a
+    note about the same mutant wins)."""
+    out = _entries(path)
+    if path == SURVIVORS:
+        for case, entries in load_auto().items():
+            noted = {e.get("id") for e in out.get(case, [])}
+            out[case] = [*out.get(case, []), *(e for e in entries if e.get("id") not in noted)]
     return out
 
 
@@ -567,8 +594,12 @@ def write(case: str, entry: dict[str, Any], path: Path = LEDGER) -> None:
 
 
 def write_survivors(case: str, entries: list[dict[str, Any]], path: Path = SURVIVORS) -> None:
-    """The case's reviewed survivors, as path/<CASE>.json (removed when none is left)."""
+    """The case's reviewed survivors, as path/<CASE>.json (removed when none is left). A machine-settled verdict that
+    `load_survivors` merged in is not written back into the notes."""
     f = path / f"{case}.json"
+    if path == SURVIVORS:
+        machine = load_auto().get(case, [])
+        entries = [e for e in entries if e not in machine]
     if not entries:
         f.unlink(missing_ok=True)
         return
@@ -668,8 +699,7 @@ def summary(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
             "chosen": entry.get("chosen"), "mutants": entry.get("mutants"), "seed": entry.get("seed"),
             "refuted": refuted(case, entry, survivors), "orphaned_gaps": orph,
             **({"undefined_by_ibm": und} if und else {}),
-            "l5": bool(judged) and not open_ and not c.get("pending") and not c.get("error")
-                  and not refuted(case, entry, survivors) and not orph}  # fmt: skip
+            "l5": bool(judged) and not open_ and not c.get("pending") and not c.get("error") and not orph}  # fmt: skip
 
 
 def measured(case: str, program: str | None = None) -> dict[str, Any] | None:
@@ -758,29 +788,29 @@ def problems_in_survivors(survivors: dict[str, list[dict[str, Any]]]) -> list[st
 
 def check(ledger: dict[str, dict[str, Any]] | None = None, survivors: dict[str, list[dict[str, Any]]] | None = None,
           tracked: bool = True) -> tuple[list[str], list[str]]:  # fmt: skip
-    """(problems, warnings): the files committed, the survivor list's form, and every stated claim against the
-    ledger: a stated mutant the ledger's run killed fails; one the run did not judge (another sample, a changed
-    port) warns."""
+    """(problems, warnings). A problem is in what main holds: a note's form, a note for a case that is not there, a note
+    file git does not track. What the latest run says about a note (killed, not judged, another Java line) only warns:
+    the run is not on main and moves with the translator."""
     ledger = load() if ledger is None else ledger
     survivors = load_survivors() if survivors is None else survivors
     problems: list[str] = []
     warnings: list[str] = []
     if tracked:
-        files = [LEDGER / f"{c}.json" for c in ledger] + [SURVIVORS / f"{c}.json" for c in survivors]
+        files = sorted(SURVIVORS.glob("*.json"))
         problems += [f"det mutation: {f.relative_to(REPO)} is not a committed file (git-ignored?)" for f in files
-                     if not f.is_file() or not _tracked(f)]  # fmt: skip
+                     if not _tracked(f)]  # fmt: skip
     problems += problems_in_survivors(survivors)
     for case in sorted(ledger):
         if not (CASES / case / "case.json").is_file():
-            problems.append(f"det mutation: {case}: no such case any more")
+            warnings.append(f"det mutation: {case}: measured, but no such case any more")
     for case, entries in sorted(survivors.items()):
         entry = ledger.get(case)
         if entry is None:
             warnings.append(f"det mutation survivors: {case}: stated, but no run in the ledger")
             continue
         for i in refuted(case, entry, survivors):
-            problems.append(f"det mutation survivors: {case}: {i} is stated {stated(case, survivors)[i]['verdict']}, "
-                            f"but the run killed it: the claim is wrong -- remove the entry and say why in the PR")  # fmt: skip
+            warnings.append(f"det mutation survivors: {case}: {i} is stated {stated(case, survivors)[i]['verdict']}, "
+                            f"but the run killed it: the claim is wrong -- remove the note")  # fmt: skip
         judged = {s["id"]: s for s in entry.get("survived", [])}
         for e in entries:
             s = judged.get(e["id"])
@@ -788,8 +818,8 @@ def check(ledger: dict[str, dict[str, Any]] | None = None, survivors: dict[str, 
                 warnings.append(f"det mutation survivors: {case}: {e['id']} ({e['verdict']}) is killed now: drop it")
             elif s is None and e["id"] not in entry.get("killed", []):
                 warnings.append(f"det mutation survivors: {case}: {e['id']} not judged by the ledger's run")
-            elif s is not None and (s["before"], s["after"]) != (e["before"], e["after"]):
-                problems.append(f"det mutation survivors: {case}: {e['id']}: the stated line differs from the run's")
+            elif s is not None and (s["before"], s["after"]) != (e.get("before"), e.get("after")):
+                warnings.append(f"det mutation survivors: {case}: {e['id']}: the stated line differs from the run's")
     return problems, warnings
 
 
@@ -841,8 +871,8 @@ def record(case: str, run_dir: Path, port: Path) -> int:
     s = summary(case, entry)
     print(_row(s))
     for i in s["refuted"]:
-        print(f"{case}: {i} is stated {stated(case)[i]['verdict']} but this run killed it: the claim is wrong")
-    return 1 if s["refuted"] else 0
+        print(f"{case}: warning: {i} is stated {stated(case)[i]['verdict']} but this run killed it: the claim is wrong")
+    return 0
 
 
 def run(cases: list[str], work: Path, sample: int | None, seed: int, jobs: int, full: bool,
@@ -1189,12 +1219,10 @@ def rejudge(cases: list[str], match: str, work: Path, jobs: int | None = None, d
         merged["date"] = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
         merged["commit"] = ev.harness_commit()
         if wrong := refuted(case, merged):
-            print(f"{case}: a stated claim is wrong, the run killed {', '.join(wrong)}")
+            print(f"{case}: warning: a stated claim is wrong, the run killed {', '.join(wrong)}")
             if drop_refuted:
                 write_survivors(case, [e for e in load_survivors().get(case, []) if e["id"] not in wrong])
                 merged["inputs"]["survivors"] = survivors_sha(case)
-            else:
-                rc = 1
         write(case, merged)
     return rc
 
@@ -1372,9 +1400,9 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
             )
             for i in s["refuted"]:
                 print(
-                    f"{case}: {i} is stated {stated(case)[i]['verdict']} but the re-run killed it: the claim is wrong"
+                    f"{case}: warning: {i} is stated {stated(case)[i]['verdict']} but the re-run killed it: the claim "
+                    "is wrong"
                 )
-                case_rc = 1
         return case_rc, False, None
 
     if case_jobs <= 1 or len(todo) <= 1 or budget_min is not None:
@@ -1417,13 +1445,6 @@ def changed_cases(ref: str) -> set[str] | None:
     }
 
 
-def cases_to_rerun(ref: str) -> list[str]:
-    """The cases this PR changes that carry a ledger (what `stale-check --vs REF` would test): cheap, a git diff and a
-    ledger read with no fingerprinting, so pr_gates can hint on every run (#5862)."""
-    changed = changed_cases(ref)
-    return sorted(changed & set(load())) if changed else []
-
-
 def _at_ref(ref: str, path: Path) -> dict[str, Any] | None:
     """The JSON file `path` as `ref` has it, or None (the file is new there, or git cannot say)."""
     rel = path.relative_to(REPO).as_posix()
@@ -1431,42 +1452,20 @@ def _at_ref(ref: str, path: Path) -> dict[str, Any] | None:
     return json.loads(got.stdout) if got.returncode == 0 else None
 
 
-def _judged(entry: dict[str, Any]) -> set[str]:
-    """The ids of the mutants an entry's run judged: killed (with timeouts), stillborn and survived."""
-    return set(entry.get("killed", [])) | set(entry.get("stillborn", [])) | {s["id"] for s in entry.get("survived", [])}
-
-
-def _rebased_away(entry: dict[str, Any], old_entry: dict[str, Any]) -> bool:
-    """True when every mutant `old_entry` judged and `entry` does not is gone from `entry`'s port (its `every`): the
-    count fell because the program moved and `rebase_entry` dropped what it no longer has, not because a narrower
-    sample was cut. A mutant still in the port but no longer judged is a narrower run. False when either entry lacks
-    the ids to tell (an older ledger, or an entry with no `every`): the count alone then decides, as before."""
-    every = set((entry.get("every") or "").split())
-    lost = _judged(old_entry) - _judged(entry)
-    return bool(every) and bool(lost) and not lost & every
-
-
 def regressions(case: str, entry: dict[str, Any] | None, survivors: list[dict[str, Any]],
-                old_entry: dict[str, Any] | None, old_survivors: list[dict[str, Any]]) -> list[str]:  # fmt: skip
-    """What a change does to a case's ledgers that it must not. A narrower run than the one it replaces judges fewer
-    mutants under the same claim: an evidence refresh cut from an older commit wrote a sample over a full run. A
-    `refresh` that carries a moved port's verdicts (`rebase_entry`, #7292) also judges fewer, but only by the mutants the
-    port no longer has: that is not a narrower run (`_rebased_away`). A new `equivalent` / `unreachable` verdict with no
-    `tried` came round `state`, which requires an attack."""
+                old_survivors: list[dict[str, Any]]) -> list[str]:  # fmt: skip
+    """What a change does to a case's notes that it must not: a new `equivalent` / `unreachable` verdict with no `tried`
+    came round `state`, which requires an attack; one template on many mutants; code said not to run that the proof
+    covers (2026-11-07: #7981 stated 2,040 survivors from ~5 templates). `entry`: the latest run, for its coverage, or
+    None. No level is asserted here: a case's level follows the latest run."""
     out = []
-    was, now = (old_entry or {}).get("chosen") or 0, (entry or {}).get("chosen") or 0
-    if entry and now < was and not _rebased_away(entry, old_entry or {}):
-        out.append(f"{case}: this run judged {now} mutants and replaces one that judged {was}: merge main, or run "
-                   f"`det_mutation.py run {case} --sample 0`")  # fmt: skip
     known = {(e.get("before"), e.get("after"), e.get("verdict")) for e in old_survivors}
     bare = [e["id"] for e in survivors if e.get("verdict") in ACCOUNTED and not e.get("tried")
             and (e.get("before"), e.get("after"), e.get("verdict")) not in known]  # fmt: skip
     if bare:
         out.append(f"{case}: {len(bare)} new verdicts with no attack on record, e.g. {', '.join(bare[:3])}: use "
                    "`survivor_attack.py`, then `det_mutation.py state --attempts`")  # fmt: skip
-    out += l5_lost(case, entry, survivors, old_entry, old_survivors)
-    # the reasons this change writes (a carried verdict keeps its words): one template on many, or code said not to
-    # run that the proof covers (2026-11-07: #7981 stated 2,040 survivors from ~5 templates)
+    # the reasons this change writes (a carried verdict keeps its words)
     worded = {(e.get("before"), e.get("after"), e.get("verdict"), e.get("reason")) for e in old_survivors}
     fresh = {e["id"] for e in survivors
              if (e.get("before"), e.get("after"), e.get("verdict"), e.get("reason")) not in worded}  # fmt: skip
@@ -1482,93 +1481,82 @@ def regressions(case: str, entry: dict[str, Any] | None, survivors: list[dict[st
     return out
 
 
-def l5_lost(case: str, entry: dict[str, Any] | None, survivors: list[dict[str, Any]],
-            old_entry: dict[str, Any] | None, old_survivors: list[dict[str, Any]]) -> list[str]:  # fmt: skip
-    """#11193: a change that takes an L5 case out of L5. A re-run after a translator change gives the same survivors new
-    ids (the Java around them moved), so the stated verdicts stop matching: 2026-12-18 an evidence refresh (#11380)
-    merged green and dropped COUSR01C / 02C / 03C and COADM01C, found only by hand. Each new survivor is restated
-    (`survivor_attack.py auto-state` settles what the port's text proves) or killed in the same PR."""
-    if not entry or not old_entry or not old_entry.get("counts") or not entry.get("counts"):
-        return []
-    if not summary(case, old_entry, {case: old_survivors})["l5"] or summary(case, entry, {case: survivors})["l5"]:
-        return []
-    _, open_ = account(case, entry, {case: survivors})
-    out = []
-    if open_:
-        out.append(f"{case}: was L5 and this change leaves {len(open_)} survivor(s) unaccounted, e.g. "
-                   f"{', '.join(open_[:3])}: python tests/tools/survivor_attack.py auto-state {case} --work DIR, "
-                   "then `try` / `state` the rest (a re-keyed survivor's old verdict is shown by "
-                   "`survivor_attack.py packet`)")  # fmt: skip
-    orph = orphaned(case, entry, {case: survivors})
-    if orph:
-        out.append(f"{case}: was L5 and this change leaves {len(orph)} `harness-gap` / `case-gap` entr(y/ies) no run "
-                   f"still measures, e.g. {', '.join(orph[:3])} (#11662): delete each one whose gap really is closed, "
-                   f"or re-triage it against today's port (tests/tools/l5_gap_report.py --ids {case})")  # fmt: skip
-    return out
-
-
 def changed_ledgers(ref: str) -> set[str]:
-    """The cases whose ledger or survivor list differs from `ref`'s merge base (`changed_cases` leaves these out: a
-    ledger is an output there, and a change to one is what this guards)."""
+    """The cases whose notes differ from `ref`'s merge base (`changed_cases` leaves these out: a note is not a case
+    input)."""
     base = subprocess.run(["git", "merge-base", ref, "HEAD"], cwd=REPO, capture_output=True, text=True, check=False)  # noqa: S603, S607
     if base.returncode:
         return set()
-    dirs = [(CASES / d).relative_to(REPO).as_posix() for d in sorted(LEDGER_DIRS)]
-    diff = subprocess.run(["git", "diff", "--name-only", base.stdout.strip(), "--", *dirs], cwd=REPO,  # noqa: S603, S607
-                          capture_output=True, text=True, check=False)  # fmt: skip
+    diff = subprocess.run(["git", "diff", "--name-only", base.stdout.strip(), "--",  # noqa: S603, S607
+                           SURVIVORS.relative_to(REPO).as_posix()], cwd=REPO, capture_output=True, text=True,
+                          check=False)  # fmt: skip
     return {Path(f).stem for f in diff.stdout.split() if f.endswith(".json")}
 
 
-def ledger_regressions(ref: str, scope: set[str]) -> list[str]:
-    """`regressions` for the cases this branch changes against `ref`."""
+def note_regressions(ref: str, scope: set[str]) -> list[str]:
+    """`regressions` for the notes this branch changes against `ref`."""
     out = []
-    ledger, survivors = load(), load_survivors()
+    ledger, survivors = load(), _entries(SURVIVORS)
     for case in sorted(scope):
-        old = _at_ref(ref, LEDGER / f"{case}.json") or {}
-        old_s = _at_ref(ref, SURVIVORS / f"{case}.json") or {}
-        out += regressions(
-            case, ledger.get(case), survivors.get(case, []), old.get("entry"), old_s.get("survivors", [])
-        )
+        old = _at_ref(ref, SURVIVORS / f"{case}.json") or {}
+        out += regressions(case, ledger.get(case), survivors.get(case, []), old.get("survivors", []))
     return out
 
 
 def stale_check(ref: str | None = None) -> int:
-    """Exit 1 when a ledger's case has an input that moved (cheap: fingerprints only, no translate). With `ref`, only
-    the cases this PR changes: a case-strengthening PR re-runs its ledger in the same PR (#5862); drift main already
-    carries is the nightly lane's (evidence-refresh.yml)."""
+    """Exit 1 only for what a branch's own notes do wrong (`regressions`, with `ref`). A stale run is reported and never
+    fails: the case reads below L5 until the nightly lane (evidence-refresh.yml) measures it again."""
     ledger = load()
-    scope = changed_cases(ref) if ref else None
-    if ref and scope is None:
-        print(f"det mutation: cannot diff against {ref}: checking every ledger")
-    bad: list[str] = []
-    drift: list[str] = []
-    if ref:
-        for problem in ledger_regressions(ref, changed_ledgers(ref)):
-            print(f"det mutation: {problem}")
-            bad.append(problem)
+    bad = note_regressions(ref, changed_ledgers(ref)) if ref else []
+    for problem in bad:
+        print(f"det mutation: {problem}")
+    old: list[str] = []
     for case in sorted(ledger):
-        if scope is not None and case not in scope or not (CASES / case / "case.json").is_file():
+        if not (CASES / case / "case.json").is_file():
             continue
-        info: list[str] = []
         try:
-            now = fingerprints(case)
-            moved, info = stale(ledger[case], now), drifted(ledger[case], now)
+            moved = stale(ledger[case], fingerprints(case))
         except (RuntimeError, KeyError, OSError):
             moved = ["unknown"]
-        if not moved and info:
-            drift.append(case)
         if moved:
-            bad.append(case)
-            print(f"det mutation: {case}: stale ({', '.join(moved)}): python tests/tools/det_mutation.py refresh "
-                  f"{case} --work DIR (a det port that moved needs `run`), then commit "
-                  f"tests/equivalence/det_mutation/{case}.json")  # fmt: skip
-    if drift:
-        print(
-            f"det mutation: {len(drift)} current ledger(s) with generator / harness / oracle drift (recorded, not "
-            "staling; `refresh` compares the port's bytes)"
-        )
-    print("det mutation: no stale ledger" if not bad else f"det mutation: {len(bad)} stale ledger(s)")
+            old.append(case)
+    if old:
+        print(f"det mutation: {len(old)} stale run(s), read below L5 until re-measured: {', '.join(old)}")
+    print("det mutation: ok" if not bad else f"det mutation: {len(bad)} problem(s) in this branch's notes")
     return 1 if bad else 0
+
+
+def fetch(root: Path = REPO, remote: str = "origin") -> list[str]:
+    """Put the published runs (LEDGER, AUTO and the receipts) in the working tree, over any local ones. Until the first
+    publish, the runs come from the last commit that tracked them (needs history; a shallow checkout gets none, and
+    every case then reads as not measured)."""
+    import generated_branch as gb
+
+    def listed(rev: str, directory: str) -> list[str]:
+        got = subprocess.run(["git", "ls-tree", "-r", "--name-only", rev, "--", directory], cwd=root,  # noqa: S603, S607
+                             capture_output=True, text=True, check=False)  # fmt: skip
+        return got.stdout.split() if got.returncode == 0 else []
+
+    tip = gb.fetch_tip(root, remote)
+    dirs = [p.relative_to(REPO).as_posix() for p in (LEDGER, AUTO)]
+    sources = [(tip, f) for d in dirs for f in listed(tip, d)] if tip else []
+    if not any(f.startswith(dirs[0] + "/") for _, f in sources):
+        gone = subprocess.run(["git", "log", "-1", "--format=%H", "--diff-filter=D", "HEAD", "--", dirs[0]],  # noqa: S603, S607
+                              cwd=root, capture_output=True, text=True, check=False).stdout.strip()  # fmt: skip
+        if gone:
+            sources += [(f"{gone}^", f) for f in listed(f"{gone}^", dirs[0])]
+    if tip:
+        rel = RECEIPTS.relative_to(REPO).as_posix()
+        sources += [(tip, rel)] if listed(tip, rel) else []
+    done = []
+    for rev, rel in sources:
+        data = gb.read_at(rev, rel, root)
+        if data is None:
+            continue
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data)
+        done.append(rel)
+    return done
 
 
 def reason_problems(verdict: str, reason: str, coverage: str | None = None) -> list[str]:
@@ -1668,11 +1656,13 @@ def attempt_problems(verdict: str, attempts: list[dict[str, Any]], ruled: str | 
     return []
 
 
-def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list[dict[str, Any]]] | None = None) -> int:
+def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list[dict[str, Any]]] | None = None,
+          machine: bool = False) -> int:  # fmt: skip
     """Write verdicts for the case's surviving mutants into the survivor list, the Java line before / after taken
     from the ledger's run (an id the run did not see survive is refused). An `equivalent` / `unreachable` verdict needs
     a reason that says something about the program and an attack it held against (`attempts`, written by
-    tests/tools/survivor_attack.py), recorded in the entry's `tried`; `case-gap` / `harness-gap` need neither."""
+    tests/tools/survivor_attack.py), recorded in the entry's `tried`; `case-gap` / `harness-gap` need neither.
+    `machine`: the verdicts were settled by a tool (the nightly lane) and go to AUTO, not into the notes."""
     run = load().get(case) or {}
     survived = {s["id"]: s for s in run.get("survived", [])}
     unknown = sorted(set(triage) - set(survived))
@@ -1707,9 +1697,14 @@ def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list
     problems = problems_in_survivors({case: entries})
     if problems:
         raise SystemExit("\n".join(problems))
-    write_survivors(case, entries)
+    if machine:
+        auto = {e["id"]: e for e in load_auto().get(case, []) if e["id"] in survived}
+        auto.update({i: mine[i] for i in triage})
+        write_survivors(case, sorted(auto.values(), key=lambda e: (e["line"], e["id"])), AUTO)
+    else:
+        write_survivors(case, entries)
     entry = load()[case]
-    if "survivors" in (entry.get("inputs") or {}):  # the person just reviewed these against the recorded run
+    if not machine and "survivors" in (entry.get("inputs") or {}):  # the person just reviewed these against the run
         entry["inputs"]["survivors"] = survivors_sha(case)
         write(case, entry)
     s = summary(case, entry)
@@ -1853,6 +1848,7 @@ def main(argv: list[str] | None = None) -> int:
     rs.add_argument("--work", type=Path, required=True)
     rs.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     sub.add_parser("check")
+    sub.add_parser("fetch", help="put the published runs in the working tree (they are not on main)")
     sc = sub.add_parser("stale-check")
     sc.add_argument("--vs", metavar="REF", help="only the cases this branch changes against REF (merge base)")
     t = sub.add_parser("table")
@@ -1880,6 +1876,9 @@ def main(argv: list[str] | None = None) -> int:
         return sibling(args.case, args.sibling, args.work, args.jobs)
     if args.cmd == "rescope":
         return rescope(args.cases, args.work, args.jobs)
+    if args.cmd == "fetch":
+        print(f"det mutation: {len(fetch())} published file(s) fetched")
+        return 0
     if args.cmd == "stale-check":
         return stale_check(args.vs)
     if args.cmd == "table":

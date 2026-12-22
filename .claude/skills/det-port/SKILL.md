@@ -46,7 +46,6 @@ export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 GITGALAXY_LICENSE_KEY=COMMUN
 | translate every case only | `$PY tests/tools/det_port.py run --all-cases --translate-only --work DIR` |
 | **did my change move a port?** | `$PY tests/tools/det_port.py check --work DIR` (base: `origin/main`; `--base-ref REF`, `--base DIR`). A runtime class counts only for the ports that name it, but a change to the shared `CicsTask.java` marks every port changed in `check`: re-prove the ones that can reach the changed code and name them in the report (#5147); `check` also marks every port changed after any `DetCics.java` edit, so read the per-port diff line (`DetCics.java N lines`) before assuming behaviour moved. `CicsTask.java` is the string `CICS_TASK_JAVA` in `cobol_to_java_transaction_forge.py`: re-prove only the ports whose `*Service.java` moved, plus a sample using the touched verb (#5185, #5187, #5204) |
 | structural parity of one port | printed by `run` and `check` as `parity warning:` lines (`parity_warnings` in summary.json / check.json); `tests/tools/det_parity.py`, fit and bands in `det_port_design.md` |
-| **a PR that changes a case with a `det_mutation` ledger** | `pr_gates.py` prints a `HINT det-mutation` line; run `pr_gates.py --only-ratchets det-mutation`, then `det_mutation.py refresh CASE --work DIR` and commit `tests/equivalence/det_mutation/CASE.json`, so strengthening a case never drops its program from L5 (#5862) |
 | **run a det case** | `det_port.py run`: only it applies the deterministic port. `equivalence.py run` uses the generated skeleton, not the deterministic port (#5147) |
 | prove one port by hand | `$PY tests/tools/equivalence.py run CASE --port DIR/CASE/port --keep DIR/proof --faults all` |
 | **an evidence-ladder slice** (#6072) | the `ladder-slice` skill: `tests/tools/ladder_gaps.py CASE` lists the uncovered paragraphs and branch outcomes, `tests/tools/ladder_refresh.py CASE` reruns the sweep, ledger, evidence and pin tests after an edit |
@@ -238,14 +237,11 @@ A translator fix is never a hand edit of a port.
   needs identical mutant ids, and any port edit shifts them: refresh with the port edit or not at all (#6053). A survivor in
   code no proof runs is not `unreachable` for that reason alone: code an input of the program reaches is `case-gap` (the
   `survivor-attack` skill). `test_proof_reach` pins the flagged count of the hand-port scores (#6217).
-- **After a case change refresh together**: `det_mutation.py refresh` (`det_mutation/<case>.json`), `proof_sweep.py --det-only
-  --db2-only --cases CASE --no-ratchet --skip-ledger-check` then `det_coverage_ledger.py update` (`det_sweep_coverage/<case>.json`),
-  and `equivalence.py run CASE --record` (`evidence.json`) (#6217). A PR adding a proven det case adds its ledger entry; the
-  det-sweep summary lists expected NOT PROVEN cases, the real failure is the `coverage ledger: unexpected` line (#6161). After
-  merging main run `pr_gates --ratchets --only-ratchets det-mutation`; stale ledgers need `det_mutation.py run --sample 0`
-  (refresh refuses) and dropping killed ids from the survivors file (#6024, #6165). `det_mutation.py run` defaults to
-  `--sample 150` and `--sample 0` means every mutant: match the ledger's own sample (the flag only for a full-sample one). A `refresh` after a survivors-text edit re-runs every
-  survivor (~30 min/case): start it with `bg-job.sh`, since a foreground `heavy-run.sh` hits the 10-min cap (#8092).
+- **After a case change refresh together**: `proof_sweep.py --det-only --db2-only --cases CASE --no-ratchet
+  --skip-ledger-check` then `det_coverage_ledger.py update` (`det_sweep_coverage/<case>.json`), and `equivalence.py run
+  CASE --record` (`evidence.json`) (#6217). A PR adding a proven det case adds its ledger entry; the det-sweep summary
+  lists expected NOT PROVEN cases, the real failure is the `coverage ledger: unexpected` line (#6161). **No mutation
+  run or survivor restatement belongs in a PR**: L5 floats (evidence policy §13), the nightly re-measures.
 - **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
   Until the coverage ledger is updated after a case change, `pr_gates --fast` fails `derived` (#11177).
 - **Case-draw traps (2).** A new LINKed-program scenario with no COMMAREA or a stated `commarea_length` fails the java-facade
@@ -266,7 +262,7 @@ A translator fix is never a hand edit of a port.
   repeated identical approve collides on the PAUTDTL1 key at the fixed clock (I004): only a path writing nothing to IMS can
   repeat. A `STRING ... WITH POINTER` whose pointer is never reset overruns a bounded buffer within a few loop iterations (#6153).
 - **`det_port.py check` needs every pinned corpus at its ref:** use a private corpora dir, don't move the shared cache (#6087).
-- **A new Java method in a catalogued runtime family** fails `test_cobolrt_rules` until `docs/language_status/cobolrt_rules.json` names it; count that file in the file cap (#6222). **Adding a line to a det port reseeds the 150-mutant sample:** drop stale survivor claims as `det_mutation.py check` says, and resolve `mutation_testing.md` conflicts by regenerating with `mutation_scores.py table` (#6233).
+- **A new Java method in a catalogued runtime family** fails `test_cobolrt_rules` until `docs/language_status/cobolrt_rules.json` names it; count that file in the file cap (#6222). **Adding a line to a det port reseeds the 150-mutant sample:** `det_mutation.py check` warns about notes the run no longer matches; resolve `mutation_testing.md` conflicts by regenerating with `mutation_scores.py table` (#6233).
   `progress_report.gather()` in a test reads the translator (~12 s): use `build()` with stubs (#5948).
 - **A det failure saying "coverage moved" on cases your PR doesn't touch is main drift:** merge main and take main's `det_sweep_coverage/*.json`; never re-sweep and commit ledgers on the PR branch (conflicts with evidence-refresh) (#6777).
 - **`dto_for`'s fallback to the program's own contract is wrong for a LINK:** a LINK area of another size with no DTO travels as bytes, and a translation that "builds whole" can still fail Java-side with `#5053 ... no layout converts`: read `java_failed` in `report.json` (#7009).

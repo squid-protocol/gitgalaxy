@@ -162,5 +162,16 @@ two). A live survivor holding one is unaccounted and keeps its program at L4 -- 
   really is closed) or re-triaged against today's port. This is the staleness family of #5862, not a new level.
 * A gap entry whose mutant the entry **killed** is not orphaned: the kill is the evidence the gap closed. It is stale
   bookkeeping to delete (`det_mutation.refuted`'s note already says so) and does not hold the program down.
-* `tests/tools/l5_gap_report.py` lists both kinds per case (`--l5-only`, `--ids CASE`); `det_mutation.l5_lost` names an
-  orphaned-gap loss separately from an unaccounted-survivor one.
+* `tests/tools/l5_gap_report.py` lists both kinds per case (`--l5-only`, `--ids CASE`).
+
+### 13. L5 floats (owner, 2026-12-22)
+The L5 definition is unchanged: every surviving mutant accounted `equivalent`, `unreachable` or `undefined-by-ibm`.
+What changed is that nothing records it. Like L0-L4 and S0-S4 it is read at report time from the latest run.
+* The runs (`det_mutation/`) and the verdicts the nightly settles from the port's text (`det_mutation_auto/`) are not
+  on main: Evidence Refresh publishes them to the `generated` branch (`det_mutation.py fetch` reads them back). A
+  missing, stale or unreadable run reads as L4.
+* **No PR earns or keeps L5.** Never restate survivors or re-run a ledger because a PR moved a port or a case, and add
+  no test or CI job that asserts a case is at L5 (or a count of L5 cases). Tests of the tool use fixtures.
+* The notes (`det_mutation_survivors/`) stay on main and are optional: write one to raise a case. CI checks only that
+  a new note is honest (an attack on record, no one template on many mutants).
+* A stated mutant that a run kills is a report warning: remove the note.

@@ -25,7 +25,7 @@ first 20 lines.
 | folder | what | written by |
 |---|---|---|
 | `det_sweep_coverage/` | per-case coverage ledger: scenarios, paragraphs, branches, `uncovered`, input fingerprints | `det_coverage_ledger.py update SWEEP` (or `ladder_refresh.py`) |
-| `det_mutation/` | L5 mutation run: counts, every verdict, survivors, fingerprints | `det_mutation.py run` / `record` / `refresh` only |
+| `det_mutation/` | L5 mutation run: counts, every verdict, survivors, fingerprints. Not on main: `det_mutation.py fetch` | `det_mutation.py run` / `record` / `refresh` only |
 | `det_mutation_survivors/` | each survivor's verdict (`equivalent`, `unreachable`, `undefined-by-ibm`) with reason and `tried` | a person, after `survivor_attack.py`; owner reviews |
 | `infeasible_outcomes/` | branch outcomes / paragraphs no input reaches, with `family` (G C R U P) and reason | a person (`infeasible_outcomes.py add`); owner reviews |
 

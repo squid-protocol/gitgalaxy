@@ -189,6 +189,16 @@ def test_state_keeps_what_was_tried(monkeypatch, tmp_path):
     assert written["cbsa-abndproc"][0]["tried"] == ["empty", "long-body"]
 
 
+def test_state_by_machine_writes_beside_the_runs_and_not_into_the_notes(monkeypatch, tmp_path):
+    written = _state_setup(monkeypatch, tmp_path)
+    paths = []
+    monkeypatch.setattr(dm, "load_auto", lambda: {})
+    monkeypatch.setattr(dm, "write_survivors", lambda case, entries, path=dm.SURVIVORS: paths.append(path))
+    triage = {S1["id"]: {"verdict": "equivalent", "reason": "x is overwritten by the next MOVE before any read of it"}}
+    dm.state("cbsa-abndproc", triage, {S1["id"]: [{"result": "survived", "inputs": ["long-body"]}]}, machine=True)
+    assert paths == [dm.AUTO] and not written
+
+
 def test_state_takes_a_gap_without_an_attack(monkeypatch, tmp_path):
     written = _state_setup(monkeypatch, tmp_path)
     dm.state("cbsa-abndproc", {S1["id"]: {"verdict": "case-gap", "reason": "a longer COMMAREA would kill it"}})
@@ -196,20 +206,13 @@ def test_state_takes_a_gap_without_an_attack(monkeypatch, tmp_path):
     assert "tried" not in written["cbsa-abndproc"][0]
 
 
-def test_a_change_cannot_narrow_a_run():
-    full, sample = {"chosen": 455}, {"chosen": 149}
-    assert "replaces one that judged 455" in dm.regressions("c", sample, [], full, [])[0]
-    assert dm.regressions("c", full, [], sample, []) == []
-    assert dm.regressions("c", full, [], None, []) == []
-
-
 def test_a_new_verdict_needs_its_attack_but_a_carried_one_does_not():
     old = {"id": "a", "before": "x", "after": "y", "verdict": "equivalent"}
-    assert dm.regressions("c", None, [{**old, "id": "b"}], None, [old]) == []  # the same mutant, a new id
+    assert dm.regressions("c", None, [{**old, "id": "b"}], [old]) == []  # the same mutant, a new id
     new = {"id": "n", "before": "p", "after": "q", "verdict": "unreachable"}
-    assert "1 new verdicts" in dm.regressions("c", None, [old, new], None, [old])[0]
-    assert dm.regressions("c", None, [old, {**new, "tried": ["long-body"]}], None, [old]) == []
-    assert dm.regressions("c", None, [old, {**new, "verdict": "case-gap"}], None, [old]) == []
+    assert "1 new verdicts" in dm.regressions("c", None, [old, new], [old])[0]
+    assert dm.regressions("c", None, [old, {**new, "tried": ["long-body"]}], [old]) == []
+    assert dm.regressions("c", None, [old, {**new, "verdict": "case-gap"}], [old]) == []
 
 
 # ---- what the COBOL settles (branch_solver.py, #4175): the verdicts are data here, no z3 ----------------------------
@@ -440,16 +443,16 @@ def test_a_gap_that_says_covered_code_does_not_run_is_refused():
 def test_a_change_that_writes_bulk_reasons_is_refused_and_a_carried_one_is_not():
     entry = {"chosen": 9, "coverage": FULL}
     old = [_gap(f"m{n}", n, f"Execution path at line {n}: condition 'q' is unexercised") for n in range(12)]
-    out = dm.regressions("c", entry, old, entry, [])
+    out = dm.regressions("c", entry, old, [])
     assert any("12 survivors on 12 lines" in p for p in out)
     assert any("12 new reasons say the code does not run" in p for p in out)
-    assert dm.regressions("c", entry, old, entry, old) == []  # the same words carried: main's, not this change's
+    assert dm.regressions("c", entry, old, old) == []  # the same words carried: main's, not this change's
     names = "ACCT CUST ADDR CITY ZIP PHONE LIMIT BAL DATE TYPE CODE NOTE".split()
     ok = [
         _gap(f"m{n}", n, f"WS-{x} reaches the report line, which the proof does not compare")
         for n, x in enumerate(names)
     ]
-    assert dm.regressions("c", entry, ok, entry, []) == []
+    assert dm.regressions("c", entry, ok, []) == []
 
 
 def test_state_refuses_a_bulk_reason_and_keeps_the_attack_a_gap_stays_open_after(monkeypatch, tmp_path):
@@ -1346,7 +1349,7 @@ def test_auto_state_and_apply_inputs(tmp_path, monkeypatch):
     monkeypatch.setattr(sa, "cmd_facts", lambda c, w: 0)
     monkeypatch.setattr(sa.dm, "stated", lambda c: {})
     monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1"}, {"id": "m2"}]}})
-    monkeypatch.setattr(sa.dm, "state", lambda c, t, a: recorded.update(t) or 0)
+    monkeypatch.setattr(sa.dm, "state", lambda c, t, a, **_: recorded.update(t) or 0)
     assert sa.cmd_auto_state("c1", work) == 0
     assert recorded["m1"]["verdict"] == "equivalent"
     assert recorded["m2"]["verdict"] == "unreachable"

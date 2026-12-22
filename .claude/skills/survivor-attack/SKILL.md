@@ -3,6 +3,9 @@ name: survivor-attack
 description: Work surviving det-port mutants by attacking them first -- rank the likeliest wrong verdicts, let the port settle what its text can, get one mutant's packet, try inputs on the real COBOL oracle, keep what kills, and state a verdict only for what held. Use for any L5, mutation survivor or `det_mutation.py state` work, and before writing `equivalent` or `unreachable`.
 ---
 
+The runs are not on main: `python tests/tools/det_mutation.py fetch` first. Nothing here is owed by a PR: L5 floats
+(evidence policy §13), so this is work you choose in order to raise a case, never a fix for red CI.
+
 A survivor means no test tells the mutant from the port. Start from "the tests are too weak", not "the mutant is harmless".
 The job is to make the tests harder. A verdict is what is left when the attack fails.
 
@@ -91,7 +94,7 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - A new kill in the harness (not the case) never re-judges old survivors: `refresh` only renews the `harness` fingerprint.
   Run `det_mutation.py rejudge CASE ... --match REGEX --work DIR`, matching the lines the new check sees (#11612);
   `--drop-refuted` removes the stated claims those kills disprove.
-- Hand-pruning a `det_mutation_survivors` file stales the ledger: run `det_mutation.py refresh CASE --work <run dir>` after (#8043).
+- Editing a `det_mutation_survivors` note does not stale the run: the report applies the notes when it is read.
 - An empty `commarea_hex` is refused by the harness (EIBCALEN 0 = no COMMAREA), and one refused input makes `survivor_attack.py try` report every mutant refused: read `baseline.log` in the attacks dir; delete `attempts.json` between `try` runs if batches should not merge (#8389).
 - `survivor_attack.py facts` re-settles only what main already states: check the ledger before counting it as yield (#8047).
 - Check main first (`git fetch`, `git log HEAD..origin/main`) before redoing a slice a handoff calls "never pushed": #7955's redo duplicated #8007.
@@ -173,7 +176,8 @@ SYSIN or fault from the trial case `try` prints into `tests/equivalence/<case>/c
 
 ## What `check` refuses in a PR
 
-`det_mutation.py stale-check --vs origin/main` (a PR gate) refuses, for the survivor entries a PR writes:
+`det_mutation.py stale-check --vs origin/main` (a PR gate) refuses, for the survivor notes a PR writes (and nothing
+else: it never asks for a note or a level):
 
 - An `equivalent` / `unreachable` verdict with no attack on record.
 - **One reason on many lines.** The same wording (numbers, quoted code and method names aside) on more than 10 Java

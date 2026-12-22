@@ -112,6 +112,10 @@ python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts
   tests/equivalence/det_sweep_receipts.json tests/equivalence/det_mutation_receipts.json
 ```
 
+The det mutation runs themselves are not on main at all (owner 2026-12-22, L5 floats): `python tests/tools/det_mutation.py
+fetch` puts them, the nightly's settled verdicts and the receipts in the working tree. Without them every case reads
+"not measured".
+
 A fetched receipt stops applying once main rewrites what it was taken for. `evidence_receipts.json` also carries
 `refreshed`: the commit and time of the last full refresh that needed nothing on main, which the release gate accepts.
 

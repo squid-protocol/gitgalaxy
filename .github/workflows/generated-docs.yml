@@ -225,6 +225,12 @@ jobs:
           tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
           tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
 
+      # L5 floats (owner 2026-12-22): progress.md reads it from the runs on `generated`
+      - name: Fetch the published det mutation runs
+        run: |
+          python tests/tools/det_mutation.py fetch \
+            || echo "::warning title=Generated docs::the det mutation runs could not be fetched: L5 reads as not measured"
+
       - name: Render the pages into the checkout (must succeed and be deterministic)
         env:
           GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER

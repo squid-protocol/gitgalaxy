@@ -300,6 +300,21 @@ CORE_CASES = {
     "MQSAUCR": {"empty-queue", "take-inhibited", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSALCK": {"empty-queue", "reread-inhibited", "unlock-quiescing", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSACBK": {"connect-unknown-qmgr", "open-not-authorized"},
+    "MQSAP1G": {
+        "first-put1-fails",
+        "second-put1-fails",
+        "group-incomplete",
+        "msg-incomplete",
+        "priority-warning",
+        "connect-unknown-qmgr",
+    },
+    "MQSASEG": {
+        "open-not-authorized",
+        "segment-put-fails",
+        "last-segment-put-fails",
+        "allowed-put-fails",
+        "connect-unknown-qmgr",
+    },
 }
 
 
@@ -346,3 +361,18 @@ def test_the_rrs_calls_are_batch_only_and_take_one_fullword_return_code():
     assert mq.RRS_CALLS == {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
     assert not set(mq.RRS_CALLS) & set(mq.CALLS)
     assert "ReturnCode" in mq.MQLONG
+
+
+def test_the_planned_mqput1_warnings_are_accepted_for_mqput1_alone():
+    """#11412 (register W16): 2049, 2241 and 2242 leave the message put, which both MQ models do for MQPUT1 only."""
+    sys.path.insert(0, str(ROOT / "tests/tools"))
+    import equivalence_mq as emq
+
+    for reason in (2049, 2241, 2242):
+        for verb in emq.EVENTS:
+            plan = [{"call": verb, "nth": 1, "reason": reason}]
+            if verb == "MQPUT1":
+                assert emq.fault_plan(plan, "s") == plan
+            else:
+                with pytest.raises(ValueError, match="not one IBM gives"):
+                    emq.fault_plan(plan, "s")

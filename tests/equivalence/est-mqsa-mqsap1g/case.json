@@ -1,0 +1,95 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAP1G",
+ "program_source": "estate/apps/MQSA/cobol/MQSAP1G.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "P1G330",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.GRP": {
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAP1G puts the two members of a message group with MQPUT1 (register W16), as MQSARUN step P1G330 runs it. COPY MQSMD / MQSOD / MQSPMO come from the MQSA overlays (register W9; MQSMD is version 2). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "first-put1-fails",
+   "mq_faults": [
+    {
+     "call": "MQPUT1",
+     "nth": 1,
+     "reason": 2051
+    }
+   ],
+   "why": "the first MQPUT1 answers MQRC_PUT_INHIBITED: MQBACK, PUT1 FAILED, RETURN-CODE 12"
+  },
+  {
+   "name": "second-put1-fails",
+   "mq_faults": [
+    {
+     "call": "MQPUT1",
+     "nth": 2,
+     "reason": 2051
+    }
+   ],
+   "why": "the last member's MQPUT1 fails: MQBACK takes the first member off the queue again"
+  },
+  {
+   "name": "group-incomplete",
+   "mq_faults": [
+    {
+     "call": "MQPUT1",
+     "nth": 1,
+     "reason": 2241
+    }
+   ],
+   "why": "a planned warning MQRC_INCOMPLETE_GROUP (W16): the message is put and the program names it"
+  },
+  {
+   "name": "msg-incomplete",
+   "mq_faults": [
+    {
+     "call": "MQPUT1",
+     "nth": 1,
+     "reason": 2242
+    }
+   ],
+   "why": "a planned warning MQRC_INCOMPLETE_MSG (W16): the message is put and the program names it"
+  },
+  {
+   "name": "priority-warning",
+   "mq_faults": [
+    {
+     "call": "MQPUT1",
+     "nth": 2,
+     "reason": 2049
+    }
+   ],
+   "why": "a planned warning the program has no message of its own for: MQRC_PRIORITY_EXCEEDS_MAXIMUM (W16)"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers MQRC_Q_MGR_NAME_ERROR 2058 (W11), the program ends RETURN-CODE 12 at once"
+  }
+ ]
+}

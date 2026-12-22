@@ -238,10 +238,10 @@ class _Reader:
                     if not any(f.get("record") == ref for f in out):
                         out.append({"cobol": c.name, "record": ref, "offset": c.offset - group.offset})
             elif c.children and c.src_file != self.own and (c.redefines or self.key(c) in self.keyed):
-                ref = {"cobol": c.name, "record": self.key(c), "offset": c.offset - group.offset}
+                nested = {"cobol": c.name, "record": self.key(c), "offset": c.offset - group.offset}
                 if c.redefines:  # a variant: a record of its own
-                    ref["redefines"] = c.redefines
-                out.append(ref)
+                    nested["redefines"] = c.redefines
+                out.append(nested)
             else:
                 out.append(self.field(c, group.offset))
         return out

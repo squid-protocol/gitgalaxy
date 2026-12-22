@@ -67,6 +67,12 @@ proof of its own); a one-step COBOL program job is refused unless its step case 
 READ jobs, #10497). An IDCAMS job's `deck` may be `@corpus/<jcl>`: EVERY step
 of that JCL job, in JCL order, each one its own IDCAMS run with
 its own DDs and condition code, the catalog carried from step to step (the Java driver carries its own the same way).
+A deck that carries the install's own tokens (GenApp's `<USRHLQ>`) takes their values from the step's `"tokens"` (#11322;
+the estate's install procedure gives them, a token the JCL does not hold is refused). A sequential DD named in `"text"` is
+fed a text file as a text-mode upload leaves it (one cp037 record per line, each exactly the DD's record length, never
+padded or cut), to the data set whose last qualifiers are the file's name. Each step is unconditional or carries
+`COND=(0,NE)` or `COND=(n,LT[,step])` naming an earlier step, which bypass nothing while every earlier code is 0; a
+step with another code ends the chain.
 A `PGM=SDSF` step whose in-stream ISFIN only opens, closes, enables or disables CICS files (CARDFILE, CUSTFILE,
 TRANFILE) runs on neither side: its commands are listed in the report as not issued (register X79, ASSUMED).
 Leading `PGM=IEFBR14` / `PGM=IEBGENER` steps (DUSRSECJ) run first, in the harness: sequential datasets are carried by DSN

@@ -4,7 +4,9 @@
 A job case of one IDCAMS step over a whole JCL member already states what the JCL does not (record lengths, keys). The
 Spring run needs the rest, and the member states it: the data set each DD names, and the steps. So nothing is written by
 hand per job: every input DD's corpus file seeds the data set the JCL names for it, and every cluster DD's final records
-are compared. `derive` refuses by name a shape it does not cover (GDG, IEBGENER sources, INTRDR, assumptions, program
+are compared. An input the job itself makes (an IEBGENER step copying in-stream cards, DUSRSECJ) is not seeded: the
+generated job must write it, and it is compared too. Its cards are text (the forge refuses any but printable ASCII), which
+the chain holds in cp037 and the generated job in the target's code page, so they are compared as text. `derive` refuses by name a shape it does not cover (GDG, IEBGENER sources, INTRDR, assumptions, program
 steps); the job then earns no S3 credit.
 
     python tests/tools/equivalence_forged_utility.py NAME --keep DIR [--corpus DIR]
@@ -45,18 +47,37 @@ def corpus_of(case: dict[str, Any]) -> Path:
 
 
 def jcl_facts(text: str) -> tuple[list[str], dict[str, str]]:
-    """(EXEC step names in order, {DD: DSN}) of a JCL member. A DD naming two data sets, or a PROC call, is refused."""
+    """(EXEC step names in order, {DD: DSN}) of a JCL member. Each DD is also keyed STEP.DD, and a name two steps give two
+    data sets has only those keys. A PROC call is refused."""
     steps: list[str] = []
     dds: dict[str, str] = {}
+    twice: set[str] = set()
     for _, name, op, operands in job_flow._statements(text.replace("\r\n", "\n")):
         if op == "EXEC":
             if not any(k == "PGM" for k, _ in job_flow._split(operands)):
                 raise NotDerivable(f"step {name} calls a procedure")
             steps.append(name)
         elif op == "DD" and name and (dsn := next((v for k, v in job_flow._split(operands) if k == "DSN"), None)):
+            if steps:
+                dds[f"{steps[-1]}.{name}"] = dsn
             if dds.setdefault(name, dsn) != dsn:
-                raise NotDerivable(f"DD {name} names two data sets")
-    return steps, dds
+                twice.add(name)
+    return steps, {k: v for k, v in dds.items() if k not in twice}
+
+
+def instream_copies(text: str) -> set[str]:
+    """The data sets an IEBGENER step of the member writes from in-stream cards (SYSUT1 DD *, SYSUT2 DSN=)."""
+    program, cards, made = "", False, set()
+    for _, name, op, operands in job_flow._statements(text.replace("\r\n", "\n")):
+        params = job_flow._split(operands)
+        if op == "EXEC":
+            program, cards = next((v for k, v in params if k == "PGM"), ""), False
+        elif op == "DD" and program == "IEBGENER":
+            if name == "SYSUT1":
+                cards = operands.strip().startswith("*")
+            elif name == "SYSUT2" and cards and (dsn := next((v for k, v in params if k == "DSN"), None)):
+                made.add(dsn)
+    return made
 
 
 def derive(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
@@ -69,10 +90,13 @@ def derive(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
         raise NotDerivable("the step is not a whole JCL member with DDs only")
     member = Path(deck[len(job_harness.CORPUS_PREFIX) :])
     step = job_harness.read_dd_wiring(case, corpus)["steps"][0]
-    exec_steps, wired = jcl_facts((corpus / member).read_text(encoding="latin-1"))
+    text = (corpus / member).read_text(encoding="latin-1")
+    exec_steps, wired = jcl_facts(text)
+    made = instream_copies(text)
     name, job = str(step["case"]), str(case["job"])
     datasets: dict[str, dict[str, Any]] = {}
     finals: list[dict[str, str]] = []
+    dds_with_cluster = {dd for dd, d in step["idcams"]["dds"].items() if "cluster" in d}
     for dd, d in step["idcams"]["dds"].items():
         if "path" in d:
             raise NotDerivable(f"DD {dd} reads an alternate-index path")
@@ -80,12 +104,19 @@ def derive(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
             finals.append({"case": name, "dd": dd, "job": job, "dataset": d["cluster"]})
             continue
         rel = str(step.get("inputs", {}).get(dd, ""))
+        if not rel and wired.get(dd) in made:
+            finals.append({"case": name, "dd": dd, "job": job, "dataset": wired[dd]})
+            continue
         if dd not in wired or not rel.startswith(job_harness.CORPUS_PREFIX):
             raise NotDerivable(f"DD {dd} has no shipped input file")
         datasets[wired[dd]] = {"job": job, "lrecl": d["reclen"], "recfm": "FB",
                                "bytes": str(corpus / rel[len(job_harness.CORPUS_PREFIX) :])}  # fmt: skip
-    if not finals:
+    if not any(f["dd"] in dds_with_cluster for f in finals):
         raise NotDerivable("no cluster whose records could be compared")
+    if any(f["dd"] not in dds_with_cluster for f in finals):  # every record came from the in-stream cards
+        if datasets:
+            raise NotDerivable("in-stream cards beside a shipped input file")
+        finals = [{**f, "text": "cp037"} for f in finals]
     return {
         "case": name,
         "corpus": case["corpus"],

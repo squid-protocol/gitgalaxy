@@ -3,8 +3,14 @@
   "job": "READACCT",
   "steps": [
     {
-      "case": "carddemo-readacct"
+      "case": "carddemo-readacct",
+      "forged_job": {
+        "job": "READACCT",
+        "step": "STEP05",
+        "config": "ReadacctJobConfig",
+        "dds": "DDS_STEP05"
+      }
     }
   ],
-  "notes": "#10497: CardDemo job READACCT (app/jcl/READACCT.jcl), its program step STEP05 (CBACT01C) run as the step case carddemo-readacct. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. The PREDEL IEFBR14 step deletes a prior output and is not run. Assumption: the JCL wiring is this file, not a read job (register F4)."
+  "notes": "#10497: CardDemo job READACCT (app/jcl/READACCT.jcl), its program step STEP05 (CBACT01C) run as the step case carddemo-readacct. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. The PREDEL IEFBR14 step deletes a prior output and is not run. Assumption: the JCL wiring is this file, not a read job (register F4). #11323: the Java side enters the step through the forge's generated Spring Batch job, whose DD / DSN wiring is read from the JCL."
 }

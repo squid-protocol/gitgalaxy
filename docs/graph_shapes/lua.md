@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 54 | 21,451 | supported 57.8%, known gap 8.4%, untested 33.8% |
+| calls | 54 | 21,451 | supported 63.2%, known gap 3.0%, untested 33.8% |
 | imports | 7 | 267 | supported 35.6%, partly supported 23.6%, known gap 0.7%, untested 40.1% |
 
 ![lua](lua.svg)
@@ -14,16 +14,15 @@
 ## Next in the priority order
 
 - imports: #10715: IMP-LUA-004 (`import:require`) (11.8% of its imports, score 0.001)
-- calls: #10709: CALL-LUA-010 (`call:name+in-closure`) (7.4% of its calls, score 0.001)
 - calls: #10711: CALL-LUA-003, CALL-LUA-004 (`call:method+in-function`, `call:self+in-function`) (4.1% of its calls, score 0.000)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector`, `call:selector+in-closure`, `call:name+multiline` and 2 more) (34.6% of its calls, score 0.000)
 - imports: #10716: IMP-LUA-006 (`import:loadfile`) (0.7% of its imports, score 0.000)
+- imports: probe: write catalog cases for the 2 most-written untested shapes (`import:require+bare`, `import:loadfile+bare`) (40.1% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name+in-closure` | 1,157 | 10 | Known gap | CALL-LUA-010 |
 | `call:method+in-function` | 587 | 10 | Known gap | CALL-LUA-003 |
 | `import:require` | 63 | 5 | Partly supported | IMP-LUA-003, IMP-LUA-004 |
 | `call:self+in-function` | 58 | 4 | Known gap | CALL-LUA-004 |

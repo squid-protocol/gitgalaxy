@@ -9,7 +9,7 @@ Every open gap and untested shape, ranked by language popularity first and then 
 - **fix** slices are one engine-fix issue's known gap cases in one language. **probe** slices write catalog cases for a language's most-written untested shapes, scored at the rate tested shapes turned out to be gaps (an untested shape may already work).
 - Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0; one repository counts for at most 200 uses of a shape.
 
-Total on the table: 1.67 points of known gaps and 0.385 points of expected gaps behind untested shapes.
+Total on the table: 1.67 points of known gaps and 0.384 points of expected gaps behind untested shapes.
 
 ## The next 60 slices
 
@@ -45,28 +45,28 @@ Total on the table: 1.67 points of known gaps and 0.385 points of expected gaps 
 | 28 | 0.015 | 32.0% | 89% | c | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) |
 | 29 | 0.012 | 45.7% | 89% | perl | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:use+pragma`, `import:use+qualified+qw`, `import:use+pragma+string-arg` and 2 more) |
 | 30 | 0.012 | 25.3% | 90% | powershell | imports | #10718: IMP-PS-018 (`import:using-namespace+name`) |
-| 31 | 0.011 | 1.5% | 90% | swift | calls | #10708: CALL-SW-024 (`call:implicit-member`) |
+| 31 | 0.011 | 1.5% | 91% | swift | calls | #10708: CALL-SW-024 (`call:implicit-member`) |
 | 32 | 0.011 | 0.4% | 91% | java | calls | #10710: CALL-JV-013 (`call:selector+in-method+type-args`) |
 | 33 | 0.011 | 9.5% | 92% | crystal | imports | #10715: IMP-CR-010, IMP-CR-012, IMP-CR-016 (`import:include+scoped`, `import:extend+scoped`) |
 | 34 | 0.010 | 0.2% | 92% | cpp | imports | #10716: IMP-CPP-008 (`import:include+dynamic`) |
-| 35 | 0.010 | 9.2% | 92% | dart | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-function`, `call:selector+in-function+multiline`, `call:chained+generic+in-function` and 2 more) |
+| 35 | 0.010 | 9.2% | 93% | dart | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-function`, `call:selector+in-function+multiline`, `call:chained+generic+in-function` and 2 more) |
 | 36 | 0.010 | 6.0% | 93% | fortran | imports | #10715: IMP-FTN-015, IMP-FTN-016, IMP-FTN-018 (`import:#include`, `import:#include+system`, `import:submodule+nested-parent`) |
 | 37 | 0.009 | 1.8% | 93% | perl | imports | #10715: IMP-PL-009, IMP-PL-010 (`import:use+base+qw`, `import:use+parent+string-arg`) |
 | 38 | 0.008 | 17.6% | 94% | powershell | imports | #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) |
 | 39 | 0.007 | 1.4% | 94% | perl | calls | #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) |
-| 40 | 0.006 | 15.9% | 94% | scheme | calls | #10708: CALL-SC-004 (`call:name`) |
+| 40 | 0.006 | 15.9% | 95% | scheme | calls | #10708: CALL-SC-004 (`call:name`) |
 | 41 | 0.006 | 1.2% | 95% | perl | imports | #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) |
 | 42 | 0.006 | 3.9% | 95% | python | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+await`, `call:attribute+await+multiline`, `call:name+await+multiline` and 2 more) |
 | 43 | 0.005 | 2.7% | 95% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
-| 44 | 0.004 | 50.0% | 95% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
+| 44 | 0.004 | 50.0% | 96% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
 | 45 | 0.004 | 22.7% | 96% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) |
 | 46 | 0.004 | 15.4% | 96% | haskell | imports | #10715: IMP-HS-015 (`import:module`) |
 | 47 | 0.004 | 0.4% | 96% | ruby | calls | #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) |
 | 48 | 0.004 | 12.4% | 96% | swift | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+in-accessor`, `call:selector` and 2 more) |
 | 49 | 0.003 | 14.4% | 96% | ada | calls | #10713: CALL-ADA-002, CALL-ADA-003 (`call:qualified`, `call:qualified+no-parens+statement`) |
 | 50 | 0.003 | 0.4% | 97% | swift | calls | #10707: CALL-SW-003 (`call:super+in-method`) |
-| 51 | 0.003 | 14.6% | 97% | csharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-ctor`, `call:selector+in-lambda`, `call:other+in-method` and 2 more) |
-| 52 | 0.003 | 40.6% | 97% | scheme | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) |
+| 51 | 0.003 | 40.6% | 97% | scheme | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) |
+| 52 | 0.003 | 14.6% | 97% | csharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-ctor`, `call:selector+in-lambda`, `call:other+in-method` and 2 more) |
 | 53 | 0.003 | 37.2% | 97% | shell | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) |
 | 54 | 0.003 | 10.2% | 97% | kotlin | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) |
 | 55 | 0.003 | 14.1% | 97% | php | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) |
@@ -103,5 +103,5 @@ Total on the table: 1.67 points of known gaps and 0.385 points of expected gaps 
 | apex | 0.02% | 0.006 | 0.000 |
 | ruby | 1.98% | 0.004 | 0.001 |
 | ada | 0.05% | 0.003 | 0.002 |
-| lua | 0.02% | 0.003 | 0.000 |
 | csharp | 5.49% | 0.000 | 0.003 |
+| tcl | 0.04% | 0.002 | 0.000 |

@@ -146,11 +146,10 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 54 shapes, 21,451 uses. Supported 57.8%, partly 0.0%, known gap 8.4%, untested 33.8%</text>
-<rect x="64.0" y="104.0" width="514.0" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 12,408 of 21,451 uses (57.8%), 7 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">57.8%</text>
-<rect x="580.0" y="104.0" width="72.9" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 1,802 of 21,451 uses (8.4%), 3 shapes</title></rect>
-<text class="seg" x="584.0" y="116.0">8.4%</text>
+<text class="head" x="20" y="96">Calls: 54 shapes, 21,451 uses. Supported 63.2%, partly 0.0%, known gap 3.0%, untested 33.8%</text>
+<rect x="64.0" y="104.0" width="562.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 13,565 of 21,451 uses (63.2%), 8 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">63.2%</text>
+<rect x="628.1" y="104.0" width="24.8" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 645 of 21,451 uses (3.0%), 2 shapes</title></rect>
 <rect x="654.9" y="104.0" width="299.1" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 7,241 of 21,451 uses (33.8%), 44 shapes</title></rect>
 <text class="small" x="658.9" y="116.0">33.8%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
@@ -167,7 +166,7 @@
 <rect x="80.5" y="153.2" width="14.5" height="128.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector: 2,721 uses in 15 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="97.0" y="154.7" width="14.5" height="127.3" rx="2" fill="#4f9be8"><title>call:name+in-function: 2,486 uses in 11 repos (bare-name-call); Supported; CALL-LUA-001</title></rect>
 <rect x="113.6" y="164.1" width="14.5" height="117.9" rx="2" fill="#4f9be8"><title>call:selector+in-function: 1,390 uses in 12 repos (receiver-qualified-call); Supported; CALL-LUA-002, CALL-LUA-005</title></rect>
-<rect x="130.1" y="167.1" width="14.5" height="114.9" rx="2" fill="#e5534b"><title>call:name+in-closure: 1,157 uses in 10 repos (bare-name-call); Known gap; CALL-LUA-010</title></rect>
+<rect x="130.1" y="167.1" width="14.5" height="114.9" rx="2" fill="#4f9be8"><title>call:name+in-closure: 1,157 uses in 10 repos (bare-name-call); Supported; CALL-LUA-010</title></rect>
 <rect x="146.6" y="167.4" width="14.5" height="114.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure: 1,140 uses in 9 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="163.1" y="172.5" width="14.5" height="109.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 833 uses in 6 repos (bare-name-call); Untested</title></rect>
 <rect x="179.6" y="178.2" width="14.5" height="103.8" rx="2" fill="#e5534b"><title>call:method+in-function: 587 uses in 10 repos (bare-name-call); Known gap; CALL-LUA-003</title></rect>

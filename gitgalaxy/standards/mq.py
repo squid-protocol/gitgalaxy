@@ -55,7 +55,11 @@ MQLONG = frozenset(
 # CALLS above; under CICS they stay a translation hole (RRS is not the CICS syncpoint manager)
 RRS_CALLS: dict[str, tuple[str, ...]] = {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
 
-# the MQI calls not modelled, each refused by name (a translation hole; the oracle has no symbol for them)
+# the MQI calls not modelled, each refused by name (a translation hole; the oracle has no symbol for them).
+# MQSET (#11412): the two models answer one shape of it (register W6), but the translator does not emit it yet, so a
+# CALL of it is still a hole. Owner ruling 2026-12-21: selector 6 (MQIA_DEF_PRIORITY) is a failed call, MQCC_FAILED
+# MQRC_SELECTOR_ERROR 2067, no attributes set. IBM MQ 9.4 "MQSET", Table 1 omits selector 6 and an invalid selector
+# fails the call; applying 2067 to selector 6 is our inference. It is not "undefined by IBM".
 UNMODELLED: dict[str, str] = {
     "MQBEGIN": "a unit of work of MQ's own (W5: no IBM z/OS statement)",
     "MQSET": "object attributes (MQSET)",
@@ -92,9 +96,11 @@ REASONS = {
     2037: "MQRC_NOT_OPEN_FOR_INPUT",
     2038: "MQRC_NOT_OPEN_FOR_INQUIRE",
     2039: "MQRC_NOT_OPEN_FOR_OUTPUT",
+    2040: "MQRC_NOT_OPEN_FOR_SET",
     2046: "MQRC_OPTIONS_ERROR",
     2058: "MQRC_Q_MGR_NAME_ERROR",
     2065: "MQRC_SELECTOR_COUNT_ERROR",
+    2067: "MQRC_SELECTOR_ERROR",
     2079: "MQRC_TRUNCATED_MSG_ACCEPTED",
     2080: "MQRC_TRUNCATED_MSG_FAILED",
     2085: "MQRC_UNKNOWN_OBJECT_NAME",

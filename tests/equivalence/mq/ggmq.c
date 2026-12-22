@@ -296,9 +296,10 @@ static int resolve_od(const char *call, const unsigned char *od, char *name) {
 #define OO_BROWSE 8
 #define OO_OUTPUT 16
 #define OO_INQUIRE 32
+#define OO_SET 64
 #define OO_SAVE_ALL 128
 #define OO_PASS (256 | 512)
-#define OO_MODELLED (OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SAVE_ALL | OO_PASS | 8192)
+#define OO_MODELLED (OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SET | OO_SAVE_ALL | OO_PASS | 8192)
 
 /* MQOPEN (Hconn, ObjDesc, Options, Hobj, CompCode, Reason) */
 int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsigned char *hobj, unsigned char *cc,
@@ -313,13 +314,13 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
         ev("MQOPEN", name, comp(fr), fr, extra, NULL, 0);
         return 0;
     }
-    if (o & ~OO_MODELLED) refuse("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SAVE-ALL-CONTEXT, PASS-*-CONTEXT, FAIL-IF-QUIESCING");
+    if (o & ~OO_MODELLED) refuse("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SET, SAVE-ALL-CONTEXT, PASS-*-CONTEXT, FAIL-IF-QUIESCING");
     int q = resolve_od("MQOPEN", od, name);
     int inputs = !!(o & 1) + !!(o & 2) + !!(o & 4);
     int r = 0;
-    /* IBM MQOPEN Options: one MQOO_INPUT_* at most; at least an input, output, browse or inquire option;
+    /* IBM MQOPEN Options: one MQOO_INPUT_* at most; at least an input, output, browse, inquire or set option;
      * SAVE_ALL_CONTEXT needs an input option, PASS_*_CONTEXT needs MQOO_OUTPUT (MQRC_OPTIONS_ERROR 2046) */
-    if (inputs > 1 || (!inputs && !(o & (OO_OUTPUT | OO_BROWSE | OO_INQUIRE))) || ((o & OO_SAVE_ALL) && !inputs)
+    if (inputs > 1 || (!inputs && !(o & (OO_OUTPUT | OO_BROWSE | OO_INQUIRE | OO_SET))) || ((o & OO_SAVE_ALL) && !inputs)
         || ((o & OO_PASS) && !(o & OO_OUTPUT)))
         r = 2046;
     else if (q < 0)
@@ -758,5 +759,28 @@ int MQINQ(unsigned char *hconn, unsigned char *hobj, unsigned char *selcount, un
     }
     done(cc, rc, r);
     ev("MQINQ", qname(q), comp(r), r, "", NULL, 0);
+    return 0;
+}
+
+/* MQSET (Hconn, Hobj, SelectorCount, Selectors, IntAttrCount, IntAttrs, CharAttrLength, CharAttrs, CompCode, Reason)
+ * -- W6 (#11412). One shape: the single selector 6 (MQIA_DEF_PRIORITY), which IBM MQ 9.4 "MQSET" Table 1 does not
+ * list, so the call fails and sets nothing. INFERRED (owner ruling 2026-12-21): the reason is 2067. */
+int MQSET(unsigned char *hconn, unsigned char *hobj, unsigned char *selcount, unsigned char *selectors,
+          unsigned char *intcount, unsigned char *intattrs, unsigned char *charlen, unsigned char *charattrs,
+          unsigned char *cc, unsigned char *rc) {
+    (void)intattrs;
+    (void)charattrs;
+    load("MQSET");
+    int fr = hconn_reason(hconn, planned("MQSET"));
+    int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r = fr;
+    if (!r && h < 0) r = 2019;                                 /* MQRC_HOBJ_ERROR */
+    else if (!r && !(handles[h].opts & OO_SET)) r = 2040;      /* MQRC_NOT_OPEN_FOR_SET */
+    else if (!r) {
+        if (be32(selcount) != 1 || be32(selectors) != 6 || be32(intcount) < 0 || be32(charlen) < 0)
+            refuse("MQSET", "an MQSET other than the one selector MQIA_DEF_PRIORITY");
+        r = 2067; /* MQRC_SELECTOR_ERROR */
+    }
+    done(cc, rc, r);
+    ev("MQSET", qname(q), comp(r), r, "", NULL, 0);
     return 0;
 }

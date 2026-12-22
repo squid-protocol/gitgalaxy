@@ -351,3 +351,98 @@ def test_a_numeric_or_subscripted_key_stays_bytes(tmp_path: Path) -> None:
     java = _translate(tmp_path, KEYS).java
     assert "pack_wsNumkey()" not in java
     assert "pack_wsSlot()" not in java
+
+
+# The text areas written through options other than INTO: a container browse's name, the WEB pieces, BIF DEEDIT.
+PIECES = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-CNAME               PIC X(16) VALUE SPACES.
+       01 WS-HVAL                PIC X(64) VALUE SPACES.
+       01 WS-FVAL                PIC X(20) VALUE SPACES.
+       01 WS-QVAL                PIC X(20) VALUE SPACES.
+       01 WS-BNAME               PIC X(20) VALUE SPACES.
+       01 WS-BVAL                PIC X(20) VALUE SPACES.
+       01 WS-STAT                PIC X(40) VALUE SPACES.
+       01 WS-BODY                PIC X(40) VALUE SPACES.
+       01 WS-DEE                 PIC X(8) VALUE "1,234".
+       01 WS-BASE                PIC X(10) VALUE SPACES.
+       01 WS-ALT REDEFINES WS-BASE PIC X(10).
+       01 WS-MOD                 PIC X(10) VALUE SPACES.
+       01 WS-NUM                 PIC 9(8) VALUE 0.
+       01 WS-TAB.
+          05 WS-SLOT             PIC X(16) OCCURS 2.
+       01 WS-IX                  PIC 9 VALUE 1.
+       01 WS-SESS                PIC X(8) VALUE SPACES.
+       01 WS-HNAME               PIC X(8) VALUE "Host".
+       01 WS-TOKEN               PIC S9(8) COMP VALUE 0.
+       01 WS-VLEN                PIC S9(8) COMP VALUE 64.
+       01 WS-NLEN                PIC S9(8) COMP VALUE 20.
+       01 WS-SLEN                PIC S9(8) COMP VALUE 40.
+       01 WS-RESP                PIC S9(8) COMP VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS STARTBROWSE CONTAINER BROWSETOKEN(WS-TOKEN)
+               RESP(WS-RESP) END-EXEC
+           EXEC CICS GETNEXT CONTAINER(WS-CNAME) BROWSETOKEN(WS-TOKEN)
+               RESP(WS-RESP) END-EXEC
+           DISPLAY WS-CNAME
+           EXEC CICS GETNEXT CONTAINER(WS-ALT) BROWSETOKEN(WS-TOKEN)
+               RESP(WS-RESP) END-EXEC
+           DISPLAY WS-BASE
+           EXEC CICS GETNEXT CONTAINER(WS-MOD(2:4))
+               BROWSETOKEN(WS-TOKEN) RESP(WS-RESP) END-EXEC
+           DISPLAY WS-MOD
+           EXEC CICS GETNEXT CONTAINER(WS-SLOT(WS-IX))
+               BROWSETOKEN(WS-TOKEN) RESP(WS-RESP) END-EXEC
+           EXEC CICS GETNEXT CONTAINER(WS-NUM) BROWSETOKEN(WS-TOKEN)
+               RESP(WS-RESP) END-EXEC
+           DISPLAY WS-NUM
+           EXEC CICS WEB READ HTTPHEADER(WS-HNAME) NAMELENGTH(4)
+               VALUE(WS-HVAL) VALUELENGTH(WS-VLEN)
+               RESP(WS-RESP) END-EXEC
+           DISPLAY WS-HVAL
+           EXEC CICS WEB READ FORMFIELD("f") NAMELENGTH(1)
+               VALUE(WS-FVAL) VALUELENGTH(WS-VLEN)
+               RESP(WS-RESP) END-EXEC
+           DISPLAY WS-FVAL
+           EXEC CICS WEB READ QUERYPARM("q") NAMELENGTH(1)
+               VALUE(WS-QVAL) VALUELENGTH(WS-VLEN)
+               RESP(WS-RESP) END-EXEC
+           DISPLAY WS-QVAL
+           EXEC CICS WEB STARTBROWSE FORMFIELD RESP(WS-RESP) END-EXEC
+           EXEC CICS WEB READNEXT FORMFIELD(WS-BNAME)
+               NAMELENGTH(WS-NLEN) VALUE(WS-BVAL)
+               VALUELENGTH(WS-VLEN) RESP(WS-RESP) END-EXEC
+           DISPLAY WS-BNAME WS-BVAL
+           EXEC CICS WEB CONVERSE SESSTOKEN(WS-SESS) GET
+               INTO(WS-BODY) TOLENGTH(WS-VLEN) MAXLENGTH(40)
+               STATUSTEXT(WS-STAT) STATUSLEN(WS-SLEN)
+               RESP(WS-RESP) END-EXEC
+           DISPLAY WS-BODY WS-STAT
+           EXEC CICS BIF DEEDIT FIELD(WS-DEE) END-EXEC
+           DISPLAY WS-DEE
+           EXEC CICS RETURN END-EXEC.
+"""
+PIECE_ITEMS = ("wsCname", "wsBase", "wsMod", "wsHval", "wsFval", "wsQval", "wsBname", "wsBval", "wsStat")
+
+
+def test_the_areas_written_through_other_options_stay_typed(tmp_path: Path) -> None:
+    res = _translate(tmp_path, PIECES)
+    reasons = set(res.stats["lift_reasons"])
+    assert {"WS-CNAME", "WS-BASE", "WS-MOD", "WS-HVAL", "WS-FVAL", "WS-QVAL"} <= reasons
+    assert {"WS-BNAME", "WS-BVAL", "WS-STAT", "WS-DEE"} <= reasons
+    for item in PIECE_ITEMS:
+        assert _packed_first(res.java, item), item
+        assert f"unpack_{item}();" in res.java, item
+    for item in ("wsCname", "wsBase", "wsMod", "wsHval", "wsStat"):
+        assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", res.java), item
+    # DEEDIT reads and writes its field, with no task call: packed once (length and data), read back before EIBRESP
+    assert re.search(
+        r"Field (held\d+) = pack_wsDee\(\);[\s\S]*?deedit\(\1, \1\.length\(\)[^\n]*\n\s+unpack_wsDee\(\);\n\s+Cobol\.store\(eibresp,",
+        res.java,
+    )
+    assert "packed_wsAlt()" in res.java
+    assert "pack_wsNum()" not in res.java  # (a typed number that receives text stays bytes)
+    assert "pack_wsSlot()" not in res.java  # (a subscripted area)

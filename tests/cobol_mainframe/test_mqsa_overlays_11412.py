@@ -190,6 +190,7 @@ CORE = {
     "MQSAUCR": 0,
     "MQSALCK": 0,
     "MQSACBK": 0,
+    "MQSAGRP": 0,
 }
 
 
@@ -315,6 +316,7 @@ CORE_CASES = {
         "allowed-put-fails",
         "connect-unknown-qmgr",
     },
+    "MQSAGRP": {"open-not-authorized", "member-put-fails", "last-member-put-fails", "connect-unknown-qmgr"},
 }
 
 

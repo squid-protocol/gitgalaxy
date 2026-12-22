@@ -5,33 +5,35 @@
  "case": "cruc-ca-channel-browse",
  "entry": {
   "program": "CABROW",
-  "commit": "d18aa6f9e0db53ff8e0733ce6952edfe9927e280+uncommitted",
-  "date": "2026-12-21",
+  "commit": "a838b46e6518519abce2aa1482ec4904b23d09b4",
+  "date": "2026-12-22",
   "mode": "fast",
   "seed": 0,
-  "mutants": 634,
+  "mutants": 644,
   "out_of_scope": 6,
-  "chosen": 135,
+  "chosen": 137,
   "coverage": "proven on 2 scenarios, covering 6/6 paragraphs and 11/16 branches",
   "counts": {
    "killed": 60,
    "timeout": 0,
-   "survived": 73,
+   "survived": 75,
    "stillborn": 2,
    "error": 0,
    "pending": 0
   },
   "killed": [
+   "046a30cfd5",
    "0c426b10ec",
    "16328c8807",
    "1b24600067",
    "1bd5a153c1",
    "219f9745ad",
+   "21ade135ac",
    "2216025825",
+   "24a7effced",
    "29f0014e8c",
    "40f8cffa61",
    "42c10d1768",
-   "44c5219745",
    "4a3878ac58",
    "4ffacf682e",
    "5268ba7ced",
@@ -57,7 +59,6 @@
    "ab0cbdb078",
    "b0e64b0056",
    "b4693cf479",
-   "b5f461b94c",
    "b74accc514",
    "b7d3dd89a8",
    "b86bf7b2ce",
@@ -70,7 +71,6 @@
    "dcfe145bb8",
    "e018ed13af",
    "e220ff3f2c",
-   "e3766dd4d9",
    "e6d7573303",
    "e8edab986d",
    "e96014bdf8",
@@ -116,7 +116,7 @@
     "id": "31f1c2b8da",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 78,
+    "line": 76,
     "before": "private final Field f22_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f22_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);"
    },
@@ -124,7 +124,7 @@
     "id": "f9197d2b6c",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 84,
+    "line": 82,
     "before": "private final Field f50_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f50_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);"
    },
@@ -132,7 +132,7 @@
     "id": "3a22ab699a",
     "op": "LIT",
     "file": "service/CabrowService.java",
-    "line": 115,
+    "line": 137,
     "before": "java.util.Map.entry(\"NEXT-NAME\", 3),",
     "after": "java.util.Map.entry(\"XEXT-NAME\", 3),"
    },
@@ -140,7 +140,7 @@
     "id": "8fb429c465",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 116,
+    "line": 138,
     "before": "java.util.Map.entry(\"QUERY-MV\", 2),",
     "after": "java.util.Map.entry(\"QUERY-MV\", 3),"
    },
@@ -148,7 +148,7 @@
     "id": "3f4d732d7b",
     "op": "LIT",
     "file": "service/CabrowService.java",
-    "line": 118,
+    "line": 140,
     "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
     "after": "java.util.Map.entry(\"XAIN-PARA\", 0)"
    },
@@ -156,7 +156,7 @@
     "id": "34898fd594",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 118,
+    "line": 140,
     "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
     "after": "java.util.Map.entry(\"MAIN-PARA\", 1)"
    },
@@ -164,7 +164,7 @@
     "id": "a273732cf1",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 144,
+    "line": 166,
     "before": "System.arraycopy(IMAGE_s_WS_NAME, 0, s_WS_NAME.bytes, 0, IMAGE_s_WS_NAME.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_NAME, 0, s_WS_NAME.bytes, 0, IMAGE_s_WS_NAME.length); */"
    },
@@ -172,7 +172,7 @@
     "id": "d6d657a301",
     "op": "LIT",
     "file": "service/CabrowService.java",
-    "line": 150,
+    "line": 172,
     "before": "f2_WS_MV = \"CABMOVED        \";",
     "after": "f2_WS_MV = \"XABMOVED        \";"
    },
@@ -180,7 +180,7 @@
     "id": "4129feca54",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 189,
+    "line": 213,
     "before": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -188,7 +188,7 @@
     "id": "c76206cc96",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 189,
+    "line": 213,
     "before": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -196,7 +196,7 @@
     "id": "e3732a2b2b",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 189,
+    "line": 213,
     "before": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);"
    },
@@ -204,7 +204,7 @@
     "id": "cc8ce5d357",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 190,
+    "line": 214,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -212,7 +212,7 @@
     "id": "4165d64e7b",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 190,
+    "line": 214,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -220,7 +220,7 @@
     "id": "16c8394b8d",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 190,
+    "line": 214,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);"
    },
@@ -228,7 +228,7 @@
     "id": "5543757486",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 190,
+    "line": 214,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);"
    },
@@ -236,7 +236,7 @@
     "id": "a123d9e064",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 196,
+    "line": 220,
     "before": "if (ca instanceof CaaddrWsArea) {",
     "after": "if (!(ca instanceof CaaddrWsArea)) {"
    },
@@ -244,7 +244,7 @@
     "id": "c192b921d7",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 198,
+    "line": 222,
     "before": "} else if (ca instanceof CabllDfhcommarea) {",
     "after": "} else if (!(ca instanceof CabllDfhcommarea)) {"
    },
@@ -252,7 +252,7 @@
     "id": "ede050f80a",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 200,
+    "line": 224,
     "before": "} else if (ca instanceof CaboffWsOut) {",
     "after": "} else if (!(ca instanceof CaboffWsOut)) {"
    },
@@ -260,7 +260,7 @@
     "id": "8696253e91",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 202,
+    "line": 226,
     "before": "} else if (ca instanceof CaboffWsPre) {",
     "after": "} else if (!(ca instanceof CaboffWsPre)) {"
    },
@@ -268,7 +268,7 @@
     "id": "2c0f1fb272",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 212,
+    "line": 236,
     "before": "} else if (ca instanceof CachanWsMore) {",
     "after": "} else if (!(ca instanceof CachanWsMore)) {"
    },
@@ -276,7 +276,7 @@
     "id": "175abbfaae",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 216,
+    "line": 240,
     "before": "} else if (ca instanceof CachsubWsReply) {",
     "after": "} else if (!(ca instanceof CachsubWsReply)) {"
    },
@@ -284,7 +284,7 @@
     "id": "c186fba074",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 218,
+    "line": 242,
     "before": "} else if (ca instanceof CachsubWsShort) {",
     "after": "} else if (!(ca instanceof CachsubWsShort)) {"
    },
@@ -292,7 +292,7 @@
     "id": "21a1f9c73e",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 220,
+    "line": 244,
     "before": "} else if (ca instanceof CachxbWsOwn) {",
     "after": "} else if (!(ca instanceof CachxbWsOwn)) {"
    },
@@ -300,7 +300,7 @@
     "id": "c71be61dbd",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 224,
+    "line": 248,
     "before": "} else if (ca instanceof CagcstWsSrc2) {",
     "after": "} else if (!(ca instanceof CagcstWsSrc2)) {"
    },
@@ -308,7 +308,7 @@
     "id": "cb11133049",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 232,
+    "line": 256,
     "before": "} else if (ca instanceof PcconfWsState) {",
     "after": "} else if (!(ca instanceof PcconfWsState)) {"
    },
@@ -316,7 +316,7 @@
     "id": "c73d19673c",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 236,
+    "line": 260,
     "before": "} else if (ca instanceof PcrcaWsModify) {",
     "after": "} else if (!(ca instanceof PcrcaWsModify)) {"
    },
@@ -324,7 +324,7 @@
     "id": "5f30499493",
     "op": "LIT",
     "file": "service/CabrowService.java",
-    "line": 267,
+    "line": 291,
     "before": "throw new UnsupportedOperationException(\"handleTransaction: the program has no task facade (a channel program); it runs as runTask\");",
     "after": "throw new UnsupportedOperationException(\"XandleTransaction: the program has no task facade (a channel program); it runs as runTask\");"
    },
@@ -332,7 +332,7 @@
     "id": "eda400ed0e",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 312,
+    "line": 336,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f15_WS_LOG.storage(), f15_WS_LOG.offset() + 0, 4, false), CS);",
     "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f15_WS_LOG.storage(), f15_WS_LOG.offset() - 0, 4, false), CS);"
    },
@@ -340,7 +340,7 @@
     "id": "5e6a2322b8",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 314,
+    "line": 338,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f15_WS_LOG.storage(), f15_WS_LOG.offset() + 7, 3, 0, false, false, false), CS);",
     "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f15_WS_LOG.storage(), f15_WS_LOG.offset() + 7, 4, 0, false, false, false), CS);"
    },
@@ -348,7 +348,7 @@
     "id": "613899b55a",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 359,
+    "line": 383,
     "before": "f13_WS_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont7.resp())), 8, true, false, CS);",
     "after": "/* f13_WS_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont7.resp())), 8, true, false, CS); */"
    },
@@ -356,7 +356,7 @@
     "id": "9c84673999",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 360,
+    "line": 384,
     "before": "f14_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont7.resp2()), 8, true, false, CS);",
     "after": "/* f14_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont7.resp2()), 8, true, false, CS); */"
    },
@@ -364,7 +364,7 @@
     "id": "4b6efe0cdf",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 401,
+    "line": 425,
     "before": "f8_WS_SEEN = Cobol.binary(BigDecimal.valueOf(f8_WS_SEEN).add(t12), 8, true, false, CS);",
     "after": "f8_WS_SEEN = Cobol.binary(BigDecimal.valueOf(f8_WS_SEEN).add(t12), 9, true, false, CS);"
    },
@@ -372,7 +372,7 @@
     "id": "8ddc29e6aa",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 436,
+    "line": 460,
     "before": "f14_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont15.resp2()), 8, true, false, CS);",
     "after": "/* f14_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont15.resp2()), 8, true, false, CS); */"
    },
@@ -380,7 +380,7 @@
     "id": "c2c6b9016e",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 446,
+    "line": 470,
     "before": "f14_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont16.resp2()), 8, true, false, CS);",
     "after": "f14_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont16.resp2()), 9, true, false, CS);"
    },
@@ -388,7 +388,7 @@
     "id": "afc271e9cc",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 461,
+    "line": 485,
     "before": "if (cont17.length() >= 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont17.length()), 8, true, false, CS);",
     "after": "if (cont17.length() >= 1) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont17.length()), 8, true, false, CS);"
    },
@@ -396,7 +396,7 @@
     "id": "d480d8b8cc",
     "op": "ROR",
     "file": "service/CabrowService.java",
-    "line": 474,
+    "line": 498,
     "before": "if (cont18.length() >= 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont18.length()), 8, true, false, CS);",
     "after": "if (cont18.length() < 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont18.length()), 8, true, false, CS);"
    },
@@ -404,7 +404,7 @@
     "id": "c2cdf9897f",
     "op": "ROR",
     "file": "service/CabrowService.java",
-    "line": 474,
+    "line": 498,
     "before": "if (cont18.length() >= 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont18.length()), 8, true, false, CS);",
     "after": "if (cont18.length() > 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont18.length()), 8, true, false, CS);"
    },
@@ -412,7 +412,7 @@
     "id": "ae6692a786",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 476,
+    "line": 500,
     "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(cont18.resp2()), false, CS);",
     "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(cont18.resp2()), false, CS); */"
    },
@@ -420,7 +420,7 @@
     "id": "065ccff897",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 488,
+    "line": 512,
     "before": "f14_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont19.resp2()), 8, true, false, CS);",
     "after": "f14_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont19.resp2()), 9, true, false, CS);"
    },
@@ -428,7 +428,7 @@
     "id": "d278317766",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 495,
+    "line": 519,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan20.resp())), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan20.resp())), false, CS); */"
    },
@@ -436,7 +436,7 @@
     "id": "389a25c147",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 509,
+    "line": 533,
     "before": "if (cont21.length() >= 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont21.length()), 8, true, false, CS);",
     "after": "if (!(cont21.length() >= 0)) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont21.length()), 8, true, false, CS);"
    },
@@ -444,7 +444,7 @@
     "id": "026474c84e",
     "op": "ROR",
     "file": "service/CabrowService.java",
-    "line": 509,
+    "line": 533,
     "before": "if (cont21.length() >= 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont21.length()), 8, true, false, CS);",
     "after": "if (cont21.length() > 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont21.length()), 8, true, false, CS);"
    },
@@ -452,7 +452,7 @@
     "id": "f70de1d461",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 509,
+    "line": 533,
     "before": "if (cont21.length() >= 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont21.length()), 8, true, false, CS);",
     "after": "if (cont21.length() >= 1) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont21.length()), 8, true, false, CS);"
    },
@@ -460,7 +460,7 @@
     "id": "9dbb70f460",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 520,
+    "line": 544,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan22.resp())), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(chan22.resp())), false, CS); */"
    },
@@ -468,7 +468,7 @@
     "id": "b8f7cdbad2",
     "op": "LIT",
     "file": "service/CabrowService.java",
-    "line": 544,
+    "line": 568,
     "before": "CicsTask.ContainerResult cont25 = task.getContainer(f1_WS_CH.strip(), \"ALPHA\".strip(), -1);",
     "after": "CicsTask.ContainerResult cont25 = task.getContainer(f1_WS_CH.strip(), \"XLPHA\".strip(), -1);"
    },
@@ -476,7 +476,7 @@
     "id": "9242624e79",
     "op": "ROR",
     "file": "service/CabrowService.java",
-    "line": 545,
+    "line": 569,
     "before": "if (cont25.length() >= 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont25.length()), 8, true, false, CS);",
     "after": "if (cont25.length() < 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont25.length()), 8, true, false, CS);"
    },
@@ -484,7 +484,7 @@
     "id": "cf721271fe",
     "op": "ROR",
     "file": "service/CabrowService.java",
-    "line": 545,
+    "line": 569,
     "before": "if (cont25.length() >= 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont25.length()), 8, true, false, CS);",
     "after": "if (cont25.length() > 0) f7_WS_LEN = Cobol.binary(BigDecimal.valueOf(cont25.length()), 8, true, false, CS);"
    },
@@ -492,7 +492,7 @@
     "id": "15242c32a3",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 547,
+    "line": 571,
     "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(cont25.resp2()), false, CS);",
     "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(cont25.resp2()), false, CS); */"
    },
@@ -500,7 +500,7 @@
     "id": "310eae4e92",
     "op": "ROR",
     "file": "service/CabrowService.java",
-    "line": 579,
+    "line": 603,
     "before": "if (chan27.length() >= 0) f6_WS_CNT = Cobol.binary(BigDecimal.valueOf(chan27.length()), 8, true, false, CS);",
     "after": "if (chan27.length() > 0) f6_WS_CNT = Cobol.binary(BigDecimal.valueOf(chan27.length()), 8, true, false, CS);"
    },
@@ -508,7 +508,7 @@
     "id": "83bc060866",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 597,
+    "line": 621,
     "before": "f6_WS_CNT = 0L;",
     "after": "/* f6_WS_CNT = 0L; */"
    },
@@ -516,7 +516,7 @@
     "id": "cfe1b438e7",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 600,
+    "line": 624,
     "before": "if (chan28.length() >= 0) f6_WS_CNT = Cobol.binary(BigDecimal.valueOf(chan28.length()), 8, true, false, CS);",
     "after": "if (chan28.length() >= 0) f6_WS_CNT = Cobol.binary(BigDecimal.valueOf(chan28.length()), 9, true, false, CS);"
    },
@@ -524,7 +524,7 @@
     "id": "58c77d4806",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 623,
+    "line": 649,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont29.resp())), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont29.resp())), false, CS); */"
    },
@@ -532,7 +532,7 @@
     "id": "410ad3c1e9",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 652,
+    "line": 678,
     "before": "return 5;",
     "after": "return 6;"
    },
@@ -540,7 +540,7 @@
     "id": "1e3ce17234",
     "op": "ROR",
     "file": "service/CabrowService.java",
-    "line": 663,
+    "line": 689,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -548,7 +548,7 @@
     "id": "3b81c2bd2c",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 663,
+    "line": 689,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -556,7 +556,7 @@
     "id": "89fbbb5bfa",
     "op": "AOR",
     "file": "service/CabrowService.java",
-    "line": 666,
+    "line": 692,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f15_WS_LOG.storage(), f15_WS_LOG.offset() + 0, 4, false), CS);",
     "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f15_WS_LOG.storage(), f15_WS_LOG.offset() - 0, 4, false), CS);"
    },
@@ -564,7 +564,7 @@
     "id": "a48cec74e4",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 666,
+    "line": 692,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f15_WS_LOG.storage(), f15_WS_LOG.offset() + 0, 4, false), CS);",
     "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f15_WS_LOG.storage(), f15_WS_LOG.offset() + 0, 5, false), CS);"
    },
@@ -572,7 +572,7 @@
     "id": "043f82a3b1",
     "op": "NEG",
     "file": "service/CabrowService.java",
-    "line": 228,
+    "line": 252,
     "before": "} else if (ca instanceof HcrparWsV1) {",
     "after": "} else if (!(ca instanceof HcrparWsV1)) {"
    },
@@ -580,7 +580,7 @@
     "id": "02dcd30957",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 225,
+    "line": 249,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -588,7 +588,7 @@
     "id": "04962a70de",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 241,
+    "line": 265,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -596,7 +596,7 @@
     "id": "066e5947c6",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 239,
+    "line": 263,
     "before": "calen = DetCics.eibCalen(task, 5);",
     "after": "/* calen = DetCics.eibCalen(task, 5); */"
    },
@@ -604,7 +604,7 @@
     "id": "0a623bdc59",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 209,
+    "line": 233,
     "before": "calen = DetCics.eibCalen(task, 6);",
     "after": "calen = DetCics.eibCalen(task, 7);"
    },
@@ -612,7 +612,7 @@
     "id": "0a6ff71796",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 235,
+    "line": 259,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -620,7 +620,7 @@
     "id": "16e2021612",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 229,
+    "line": 253,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -628,7 +628,7 @@
     "id": "19a693c718",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 201,
+    "line": 225,
     "before": "calen = DetCics.eibCalen(task, 16);",
     "after": "/* calen = DetCics.eibCalen(task, 16); */"
    },
@@ -636,7 +636,7 @@
     "id": "1ac2798f74",
     "op": "DEL",
     "file": "service/CabrowService.java",
-    "line": 221,
+    "line": 245,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -644,7 +644,7 @@
     "id": "2d094b6c54",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 245,
+    "line": 269,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -652,7 +652,7 @@
     "id": "2e2c02664a",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 235,
+    "line": 259,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -660,7 +660,7 @@
     "id": "32ab350243",
     "op": "CON",
     "file": "service/CabrowService.java",
-    "line": 197,
+    "line": 221,
     "before": "calen = DetCics.eibCalen(task, 20);",
     "after": "calen = DetCics.eibCalen(task, 21);"
    },
@@ -671,36 +671,52 @@
     "line": 49,
     "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
     "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
+   },
+   {
+    "id": "029432501d",
+    "op": "CON",
+    "file": "service/CabrowService.java",
+    "line": 100,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_DATA, 0, 5, false), f3_WS_DATA, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_WS_DATA, 0, 6, false), f3_WS_DATA, CS);"
+   },
+   {
+    "id": "1cdb10b822",
+    "op": "DEL",
+    "file": "service/CabrowService.java",
+    "line": 111,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_NAME, 0, 16, false), f4_WS_NAME, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_WS_NAME, 0, 16, false), f4_WS_NAME, CS); */"
    }
   ],
   "inputs": {
-   "port": "ae55846b3675ad80c21ff484c44f49515c1ebef5bcb3563583c474ca259ace20",
-   "runtime": "51f39416721b48d814c12c4645e09d4e1f898794571e811a629d1c34d1bc2a9d",
-   "generator": "64c0a2ef9526635dc68ae8ccf188dd85028a95252e256a405065b40ab8886729",
+   "port": "eae2ee3f3d24af50ce7ed652020e4eb7cd8c2871cc66162128070c27553052bb",
+   "runtime": "b9c967d5a7af550fffd55d25374e452955e036f9438b7c5aded7bb66e1537be9",
+   "generator": "196e20a214239f5d5348668915dd39137d9d20c8d0209afcdb8050ec4575baf5",
    "case": "4862fe7d450bae1dae95c9cbc756fa50f9dd3fd04faf9ed882def12d4f8d3851",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "dfd97c37287decc1be4ff3e9fc227f141210de0363469b5c2ab902c30eafe642",
-   "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
+   "harness": "9f2c34a68f2d5ce0dd800c0bbce703b3295b8b5da84a9b64192b92eebdb2adfd",
+   "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
    "survivors": "c1c4978477af50a0326bfb5a88e472c258c8d27ef4e792e6765914a165e49e31"
   },
   "components": {
    "generator": {
-    "generator:core": "5c2b7b410f292b6535f5d1446f871fb272d57f5eee0173bf36f2998e74a1f498",
+    "generator:core": "a5c425a5e695f7273d2de8786b3571bfbc798ce572af6cfdf7254806ad729509",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "2c25cea092a11bf76ab7bcccd9e70641d647d84f1ed4a0b6ad5ae18d32596b4d",
+    "generator:det/cics": "3f66a6c023335eb3a7f3f2c4b80f099884f3733ff8834faf9e0ac180f1d98bcf",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
-    "generator:det/cics_conditions": "c2abb45bfc9eba1f265db47a5b34f41a21ea27de20d322aa7c011325632bcc9f",
-    "generator:det/cics_containers": "5b77c5c49588c57c834c64958976ad77180f7a66d297ced327a010314d655e96",
+    "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
+    "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
     "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
-    "generator:det/cics_filecontrol": "95b163599650902bcf7c6b1bf71449424572929cb8845819ddf00e80324f1361",
-    "generator:det/cics_program": "149c6194ff068a6758dc994eeb216768dd4264e5d060da56cebd5d7da5398a5f",
-    "generator:det/cics_queues": "0ad690c3e8132ee2c8ab6c28177e5069625a4d8821a374d3f9d69ba3a930e914",
+    "generator:det/cics_filecontrol": "8dacf96443f17680932d483c05bfe10bcc4fcfbfc70dffc358d44c9dd943e89b",
+    "generator:det/cics_program": "24a0deec4869b7eb0d2784babd485d2f110e84ac16d758ecdb73ef7279ea7d41",
+    "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
-    "generator:det/cics_system": "2f9aed35e311ed43ffa83b5fb9ecd535c8b85cb4fb62c3a64604b683c3b8abeb",
-    "generator:det/cics_taskcontrol": "d25af58fbbb9a367274e13b481e36c1a4f1012c7fc11618e278345a51af432b9",
-    "generator:det/cics_terminal": "6b3bab93e910dd1f2c4544fad58471e6d45784d863cd5f46f2e245cc76c49977",
-    "generator:det/cics_web": "d99f731a399051290955dc150fb6b24f7b806f34522a7a4431a08f86f90300b2",
+    "generator:det/cics_system": "ecc3860eee720a104e94a035ac9b1c22bb3da86c376c9ace7c55cff39664d133",
+    "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
+    "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
+    "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
@@ -710,23 +726,21 @@
     "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
    },
    "harness": {
-    "harness:cics": "73e8035307e841476eb087c0c6a9cd49d39f0c1a6d6d9cc247f6722dbef9f394",
-    "harness:core": "5afc5729b30e7cf2fa269f4d65c44702f44f955c669120ff2422f455444648ae"
+    "harness:cics": "1e78ff2cd8009fe61086a0fec2eb191cab8afc7a6858dccd5497c5ff112b0de5",
+    "harness:core": "17a8f61aa0c465d9f5307b7b6d64a9f960ffb2b458b0a3efc2b19d1a52a250ce"
    },
    "oracle": {
-    "oracle:cics-stub": "74c15e128ff9067217b63446b8bbc5209a5705c921632362e203cd57a6c9de73",
+    "oracle:cics-stub": "2eb1b5625e43e4e3f37684e0095d715e18c3c69d8e3c956602bb15fac94f735a",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   },
-  "every": "001ee7208c 004058319f 00d3f4eee3 00e68b4cce 01457cc254 01bba9e653 020db036ef 026474c84e 02dcd30957 041b6420df 043f82a3b1 0493395634 04962a70de 04d25c06f2 0548e9d875 056576a2ef 05838be480 05c87639c5 065ccff897 066e5947c6 0696c5bb26 07847d4b1e 08419a31ee 08b36e216f 08b65f7037 0a623bdc59 0a6ff71796 0a83259d9b 0affd11d23 0bfad60c60 0c426b10ec 0c500e7e07 0da921ffff 0e2c328090 0e415138d9 0f1a84b530 102913ae26 11fc210054 12dab592db 1465ed5b49 1508b2608c 15242c32a3 153b4fca8b 15c66414ef 15f9a2ced6 1609223cb6 16328c8807 16c8394b8d 16e2021612 17317e5cff 175abbfaae 1955774955 19a693c718 1ac2798f74 1b24600067 1b26c905e1 1b2f227672 1b31837543 1bd5a153c1 1dcab4d2c5 1e0ec55e2b 1e3ce17234 1ebc822e8d 1f8c55af38 1f978ee7af 1fe58bb186 1feaca43e7 2001a85e74 219f9745ad 21a1f9c73e 2216025825 22e639a9ba 2377040c71 238469510a 23a1ede917 24231f0359 2423d7bd16 2479af935d 249c3e971b 251b8d1bdb 2589fa1189 25c953d862 261d6b11c9 26f1ab78f9 277a1abff0 27b540b76f 28566e9792 28d6c942a6 2974f8c5b4 297c295375 297f8a82f1 29f0014e8c 2ae4d665af 2b890cf8aa 2bba5eda78 2c0f1fb272 2c9758b2f0 2cd012b83b 2d094b6c54 2d528c41bd 2db2e93a8f 2de6ce700b 2e08b525f0 2e137f7429 2e2c02664a 2e6c023ac6 2eadd5df69 2eb758ba74 2fcaf2f9e5 303b7e0fad 30b15c4666 310bc34cc6 310eae4e92 3142063521 31d9609536 31f1c2b8da 32ab350243 32be0f9407 3349b90d87 335722ebb5 34898fd594 34cac995a1 3576fcfb81 35c2bf3779 35f45bdb9f 364dba9a7f 369be901ee 371dbdbabe 372ef8cdc2 389a25c147 38e9913c9b 39af542919 39d5022018 3a09732970 3a0a6e17e6 3a1da053c4 3a22ab699a 3b0e5d5611 3b81c2bd2c 3b832a6d83 3d7d8cef8e 3e884bc840 3f2601022f 3f4d732d7b 3fdbc2c213 402047ea2a 40798e10bb 40e2c95666 40f8cffa61 410ad3c1e9 4129feca54 4165d64e7b 4179d25375 41c9aa1cad 425e741f60 42c10d1768 42deb8f620 42ff19ca86 4322a9fd54 44857def95 44aab4dde3 44c23bd166 44c5219745 44df7ecffc 44e957034e 460b682245 4664d5ceb1 474ec35733 475a66c8d9 47d32beaeb 482175a051 4873e0c622 4883ce61e5 48bc60c0b8 490abf2065 493ccf1309 497989f51b 49a890b590 4a3878ac58 4a9ed36d40 4b6efe0cdf 4bb68dc7da 4bc5b5280e 4cc3ed4cc0 4cca5350d3 4cee5bc475 4d1462ec36 4da91ad416 4de1ccfe3a 4e7b7e4171 4efb77b294 4f19c69f43 4f50fad08a 4ffacf682e 5071a64bd3 50a4ea054a 5178ea1c97 5268ba7ced 527ae7d082 5280f4a865 52be866ec6 53025ebae0 5465923974 54f64a04b9 5543757486 55e23e5390 55e6086a8f 5601223528 569baf9220 56ac816010 56e4eb0fb8 583d295b76 5864fa457c 58a80cb1ab 58c77d4806 5906dd44a9 5955a4c140 59678aff8a 59d37d3885 5a690374b4 5a862f3a05 5b8ff1ee9b 5bd962104f 5bdfa9379d 5cbc65e0ef 5dbd456cd2 5e07424c9d 5e6a2322b8 5ee64d23a5 5f30499493 5fbee73475 60d7f28c58 613899b55a 6149074e60 61d5f3a81a 62d63fc80a 636a5f15f9 638cfbe7ac 63bd79fa57 64813bc72d 6532a27778 65624b3b66 666838a0e4 666f80c19e 6698b3d0cb 66ad7c8a4f 67167bbdd7 67acc91064 67e32608b9 684308aa28 68a5c98246 699fd5a3af 6a686b3e2f 6ab6c27ba5 6b130e2cf3 6b754a85c9 6b93fa4799 6bbcab9466 6c4afeee39 6c5caac5dc 6c6a70b3f4 6c78776d9c 6e80f984a1 6f1b765828 6fabe2b4f5 7013a1108e 70441d37dd 711831fd53 71d25add9c 7252f275e6 7270173175 7272014699 7353d72410 73a61ddaf5 74b024c057 74e6158f47 7522d3588a 7534e291a3 75bcdf1b49 76143da664 762d0c91f4 764307f7b6 76b3cfd8ac 76baae67b1 76c66cc8e2 76cbc85a07 76fbbbee85 77a74abc7e 77dc62a18d 782c51a1b3 78b9a7e867 790c9eb198 79429d0c1f 79681a82ad 79c71e920c 79cb1181c4 79e2799f5e 7a0726db13 7a5f91bfa2 7af24785f6 7bed2833d0 7c0144ec66 7d434153ce 7ef52df83c 7ef67548d3 7f7c618f49 7fe73f1282 8015189042 807d25feb8 80b64eca05 81058c5fbf 8177672e77 8212791624 8263c99e28 82fabf3df0 83133703fd 83bc060866 84653f102a 84e59a2198 8578055fb7 85a75ba8a4 85ba558375 868d987f8d 8696253e91 86a00f51f2 873295e05f 875c43da77 87f8fd4fe0 885bb2e152 88aafa8920 88cdf7be01 88e1edbfd3 8956ed6627 89653abe23 897e744d22 89add178d5 89cf241d57 89d88483c5 89fbbb5bfa 8a067a84ca 8aae0aea75 8acbdda546 8bec79091f 8d844e4ced 8da675b44b 8daae128a9 8db0ab94b9 8ddc29e6aa 8df8ed5cec 8e66e48cf4 8e96737370 8f553b4bef 8fb429c465 8ff4102a41 9006c2c465 901f7ca98f 904b879d48 90a2693be6 90c499bc84 90f8431e3e 90fdd36b91 918af91acd 91d7fd03ff 91e50a1ccf 922f9c4e36 923007c68f 9242624e79 92daf6c70c 92fe1e6b27 93837c8b4e 93894860c3 9557ce7b15 969c5a43e4 96b376d272 96d57f6996 976f15c3a3 97fc20dd6a 983a937e05 997e6a152e 99a4dffc36 9a62993ea5 9a7148ac52 9b8989f1b7 9c00efa237 9c07aecceb 9c4f344ba9 9c84673999 9d086aa9f0 9d3129a2ba 9d40b4a190 9d44f9b5ec 9d8a3e6b06 9da73755f0 9db3efabe7 9dbb70f460 9dc1b8651f 9dda33c5f7 9e20119fa1 9e54e95abc 9ed07f1e23 9f3f52970f a03deb87b5 a0b13e5e07 a0b3baa6de a0f75b4af8 a123d9e064 a13e20d024 a1df9874b1 a267f6a3c0 a273732cf1 a445213d21 a48cec74e4 a492caac25 a4b593e75e a4c60595c5 a52b4b2f50 a8486fe039 a9708c1232 a9722258de aac262adfa ab04007962 ab0cbdb078 abb39ce8f5 abf5e95565 ad04de2b3e adda8df4fe ae3e29f70e ae6692a786 ae909ea48a af4cfe4bc3 afa114c49b afc271e9cc b0233ecbae b0889730eb b0e64b0056 b1a53343f5 b1c20f44ad b2505ff923 b398758159 b44304db78 b4693cf479 b47f1141ec b4ead49165 b5f461b94c b668468b08 b6c77b6685 b74accc514 b765f89451 b7d3dd89a8 b86bf7b2ce b8aaffd879 b8f5ec50d3 b8f7cdbad2 b99e398d2e ba983f1bfb bb9c7d566f bc4ff3f545 bc6d93a328 bc87b2955a bcb198bdd1 bd09435148 bd99434b67 bdc161f9c7 bdf582e9b9 bdf80c2fe1 be9f2e97c1 bf45561016 bf5230ac9b bf5272c9fc bf56b2058c bf6d2244f5 bfb54609af c0003e8475 c052b77fe9 c115c8e3a2 c186fba074 c192b921d7 c1ac48bc78 c1e71077c6 c2503cca84 c27e004916 c2c6b9016e c2cdf9897f c3078150ce c35636c436 c5119d9e76 c5442c7556 c55291523d c559e612a5 c641fe5dd4 c648f216b9 c6fe9d4383 c71be61dbd c73d19673c c76206cc96 c7c0dd4702 c7cedad5dc c8044e1d83 c84ac2bfd7 c89e25faec c954b32e14 c9895232ef c99101f1f2 c9a48b220c ca3ac60ddc cacda4c777 cb08b28930 cb11133049 cb22ab6b18 cbaeb3b0cd cc01f74bc5 cc066ff298 cc67c53c3c cc8ce5d357 ccef9a5dd6 cf721271fe cf833af8f3 cfc887a432 cfe1b438e7 d05b40fb9c d07dd37ef4 d16637776a d1ab44210b d1d9d910a2 d1de02198b d236f39be3 d278317766 d2889fe91a d3c418490d d3d4f883dd d3f2cc4801 d458d20878 d47d51970e d480d8b8cc d4d6a4424a d661e8a01d d68d796323 d6c910ee87 d6d657a301 d762250b82 d78684b0cb d7c7e92ec6 d8591ee057 d8606deca6 d927804330 d939278ba6 da890cb521 db1844b3fa dc17546747 dca181df1d dce90b14ef dcf19f0d09 dcfe145bb8 de427a330d de68bc8aeb deda062f2a df04306e0d df586058be e018ed13af e10fc03364 e1203120f1 e20af482a5 e220ff3f2c e2ab44843f e2bc3c6e93 e3732a2b2b e3766dd4d9 e3dca12139 e43ae06738 e44c421f49 e48bca2821 e49105ee2b e4dfba0182 e57d7b18c1 e5ebb772d9 e617718225 e6d7573303 e72cf84f75 e7b7332edf e7dad99c18 e8edab986d e919e3554a e934f31294 e96014bdf8 ea1f61632a eac031982a eaeafe09f7 eb0c0378f9 eb13582384 eb14ade0fd ebaf11c594 ec2f0fe51b ecdf1a5799 ed053e19ed ed66918ea6 eda400ed0e ede050f80a ee769ef381 eef0771aee eef24f913d efa924e6fa f058af897f f070cd2f14 f08769081a f10777b70f f175070e2a f229c3f6c2 f29ad12431 f29c62e69a f34ec4e747 f3893a3aa7 f3a8047278 f55e25db7c f5fafdddf0 f70de1d461 f850b6d18e f9197d2b6c f92f8d90f2 f9da01b8a8 fa1311585e fa1fb666cf fa7ac6f715 fb882ce537 fb9f986023 fc10e84404 fc13cbd83e fc6183ba8d fc6f036d67 fd2cb9a194 fda6305245 fdcc562be3 ff36859dfc ff53222ee6 ffd8f393de",
+  "every": "001ee7208c 004058319f 00d3f4eee3 01457cc254 01bba9e653 020db036ef 026474c84e 029432501d 02dcd30957 041b6420df 043f82a3b1 046a30cfd5 0493395634 04962a70de 0548e9d875 056576a2ef 05838be480 05c87639c5 065ccff897 066e5947c6 07847d4b1e 08419a31ee 08b36e216f 08b65f7037 0a623bdc59 0a6ff71796 0a83259d9b 0affd11d23 0bfad60c60 0c426b10ec 0c500e7e07 0da921ffff 0e2c328090 0e415138d9 0f1a84b530 102913ae26 11fc210054 12dab592db 1465ed5b49 1508b2608c 15242c32a3 153b4fca8b 15c66414ef 15f9a2ced6 1609223cb6 16328c8807 16c8394b8d 16e2021612 175abbfaae 1955774955 19a693c718 1ac2798f74 1b24600067 1b26c905e1 1b31837543 1bd5a153c1 1cdb10b822 1dcab4d2c5 1e3ce17234 1ebc822e8d 1f8c55af38 1f978ee7af 1fe58bb186 1feaca43e7 2001a85e74 219f9745ad 21a1f9c73e 21ade135ac 2216025825 22e639a9ba 2377040c71 238469510a 23a1ede917 24231f0359 2423d7bd16 2479af935d 249c3e971b 24a7effced 251b8d1bdb 25c953d862 26f1ab78f9 277a1abff0 27b540b76f 28566e9792 28d6c942a6 2974f8c5b4 297c295375 297f8a82f1 29f0014e8c 2ae4d665af 2b890cf8aa 2bba5eda78 2c0f1fb272 2c9758b2f0 2cd012b83b 2d094b6c54 2d528c41bd 2db2e93a8f 2de6ce700b 2e08b525f0 2e137f7429 2e2c02664a 2e6c023ac6 2eadd5df69 2eb758ba74 2fcaf2f9e5 303b7e0fad 30b15c4666 310bc34cc6 310eae4e92 3142063521 31d9609536 31f1c2b8da 32ab350243 32be0f9407 3349b90d87 335722ebb5 34898fd594 34cac995a1 3576fcfb81 35c2bf3779 35f45bdb9f 364dba9a7f 369be901ee 372ef8cdc2 389a25c147 38e9913c9b 39af542919 39d5022018 3a09732970 3a0a6e17e6 3a1da053c4 3a22ab699a 3ad9846088 3b0e5d5611 3b81c2bd2c 3b832a6d83 3d7d8cef8e 3e884bc840 3f2601022f 3f4d732d7b 3fdbc2c213 402047ea2a 40798e10bb 40e2c95666 40f8cffa61 410ad3c1e9 4129feca54 4165d64e7b 4179d25375 425e741f60 42c10d1768 42deb8f620 42ff19ca86 4322a9fd54 44aab4dde3 44c23bd166 44df7ecffc 44e957034e 460b682245 4664d5ceb1 475a66c8d9 47d32beaeb 482175a051 4873e0c622 4883ce61e5 48bc60c0b8 490abf2065 493ccf1309 497989f51b 49a890b590 4a3878ac58 4a9ed36d40 4b6efe0cdf 4bb68dc7da 4bc5b5280e 4cc3ed4cc0 4cca5350d3 4cee5bc475 4d1462ec36 4da91ad416 4de1ccfe3a 4e7b7e4171 4efb77b294 4f19c69f43 4f50fad08a 4ffacf682e 5071a64bd3 50a4ea054a 5178ea1c97 5268ba7ced 527ae7d082 5280f4a865 52be866ec6 53025ebae0 535c824424 5465923974 54f64a04b9 54f996aca4 5543757486 554f9d9d74 55e23e5390 55e6086a8f 5601223528 569baf9220 56ac816010 56e4eb0fb8 583d295b76 5864fa457c 58a80cb1ab 58c77d4806 5906dd44a9 5955a4c140 59678aff8a 59aec8a4c5 59d37d3885 5a690374b4 5a862f3a05 5b8ff1ee9b 5bd962104f 5bdfa9379d 5cbc65e0ef 5dbd456cd2 5e07424c9d 5e6a2322b8 5ee64d23a5 5f30499493 60d7f28c58 613899b55a 6149074e60 61d5f3a81a 62d63fc80a 636a5f15f9 63bd79fa57 63dc806f0c 64813bc72d 6532a27778 65624b3b66 666838a0e4 666f80c19e 6698b3d0cb 66ad7c8a4f 67167bbdd7 67e32608b9 684308aa28 68a5c98246 68dd6a05ad 699fd5a3af 6a686b3e2f 6ab6c27ba5 6b130e2cf3 6b754a85c9 6b93fa4799 6bbcab9466 6c4afeee39 6c5caac5dc 6c78776d9c 6e80f984a1 6f1b765828 6fabe2b4f5 7013a1108e 70441d37dd 711831fd53 71d25add9c 7252f275e6 7270173175 7272014699 72a32b24a8 7353d72410 73a61ddaf5 74b024c057 74e6158f47 7522d3588a 75bcdf1b49 76143da664 764307f7b6 76b3cfd8ac 76baae67b1 76c66cc8e2 76cbc85a07 76fbbbee85 77a74abc7e 77dc62a18d 782c51a1b3 78b9a7e867 790c9eb198 79429d0c1f 79681a82ad 79c71e920c 79cb1181c4 79e2799f5e 7a0726db13 7a5f91bfa2 7af24785f6 7bed2833d0 7c0144ec66 7d434153ce 7ef52df83c 7ef67548d3 7f7c618f49 7fe73f1282 8015189042 8057ff5915 807d25feb8 80b64eca05 81058c5fbf 8177672e77 825724d5e8 8263c99e28 82fabf3df0 83133703fd 83bc060866 84653f102a 84e59a2198 8578055fb7 85a75ba8a4 85ba558375 868d987f8d 8696253e91 86a00f51f2 873295e05f 875c43da77 87f8fd4fe0 885bb2e152 88aafa8920 88cdf7be01 88e1edbfd3 88e9535e22 8956ed6627 89653abe23 897e744d22 89add178d5 89cf241d57 89d88483c5 89fbbb5bfa 8a067a84ca 8aae0aea75 8acbdda546 8bec79091f 8d844e4ced 8da675b44b 8daae128a9 8db0ab94b9 8ddc29e6aa 8df8ed5cec 8e66e48cf4 8e96737370 8f553b4bef 8fb429c465 8ff4102a41 9006c2c465 901f7ca98f 904b879d48 90a2693be6 90c499bc84 90f8431e3e 90fdd36b91 918af91acd 91d7fd03ff 91e50a1ccf 922f9c4e36 923007c68f 9242624e79 92daf6c70c 92fe1e6b27 93837c8b4e 93894860c3 93b1594e66 94f3f3383a 9557ce7b15 969c5a43e4 96b376d272 96d57f6996 976f15c3a3 97fc20dd6a 983a937e05 997e6a152e 99a4dffc36 9a62993ea5 9a7148ac52 9b8989f1b7 9c00efa237 9c07aecceb 9c4f344ba9 9c84673999 9d086aa9f0 9d3129a2ba 9d40b4a190 9d44f9b5ec 9d8a3e6b06 9da73755f0 9db3efabe7 9dbb70f460 9dc1b8651f 9dd5663b3e 9dda33c5f7 9e20119fa1 9e54e95abc 9ed07f1e23 9f3f52970f a03deb87b5 a0b13e5e07 a0b3baa6de a0f75b4af8 a123d9e064 a13e20d024 a1df9874b1 a22c827623 a23861446b a267f6a3c0 a273732cf1 a332170759 a445213d21 a48cec74e4 a492caac25 a4b593e75e a4c60595c5 a52b4b2f50 a8486fe039 a9708c1232 a9722258de aac262adfa aaf6a3d59d ab04007962 ab0cbdb078 abb39ce8f5 abf5e95565 ad04de2b3e adda8df4fe ae3e29f70e ae6692a786 ae909ea48a af4cfe4bc3 afa114c49b afc271e9cc b0233ecbae b0889730eb b0e64b0056 b1a53343f5 b1c20f44ad b2505ff923 b36f3f66b0 b398758159 b44304db78 b44e2bcbdb b4693cf479 b47f1141ec b4ead49165 b668468b08 b69b14a803 b6c77b6685 b74accc514 b765f89451 b7d3dd89a8 b86bf7b2ce b8aaffd879 b8f5ec50d3 b8f7cdbad2 b95091efc3 b99e398d2e ba983f1bfb bb9c7d566f bc4ff3f545 bc6d93a328 bc87b2955a bcb198bdd1 bd09435148 bd99434b67 bdc161f9c7 bdf582e9b9 bdf80c2fe1 be9f2e97c1 bf45561016 bf5230ac9b bf5272c9fc bf56b2058c bf6077d71e bf6d2244f5 bfb54609af c0003e8475 c052b77fe9 c115c8e3a2 c186fba074 c192b921d7 c19323c4ad c1ac48bc78 c1e71077c6 c27e004916 c2c6b9016e c2cdf9897f c3078150ce c325cf4287 c35636c436 c386c8c44d c5119d9e76 c52431a6f9 c5442c7556 c55291523d c559e612a5 c621499570 c641fe5dd4 c648f216b9 c6fe9d4383 c71be61dbd c73d19673c c76206cc96 c7c0dd4702 c7cedad5dc c8044e1d83 c84ac2bfd7 c89e25faec c954b32e14 c9895232ef c99101f1f2 c9a48b220c ca3ac60ddc cacda4c777 cb08b28930 cb11133049 cb22ab6b18 cbaeb3b0cd cc01f74bc5 cc066ff298 cc67c53c3c cc8ce5d357 ccef9a5dd6 cf721271fe cf833af8f3 cfc887a432 cfe1b438e7 d05b40fb9c d07dd37ef4 d16637776a d1ab44210b d1d9d910a2 d1de02198b d236f39be3 d278317766 d2889fe91a d3c418490d d3d4f883dd d3f2cc4801 d458d20878 d47d51970e d480d8b8cc d4d6a4424a d661e8a01d d68d796323 d6c910ee87 d6d657a301 d762250b82 d78684b0cb d7c7e92ec6 d7c9893c27 d8591ee057 d8606deca6 d8cb771ef1 d927804330 d939278ba6 da890cb521 db1844b3fa dc17546747 dca181df1d dce90b14ef dcf19f0d09 dcfe145bb8 de427a330d de68bc8aeb deda062f2a df04306e0d df586058be e018ed13af e10fc03364 e1203120f1 e20af482a5 e220ff3f2c e2ab44843f e2bc3c6e93 e3732a2b2b e3dca12139 e43ae06738 e44c421f49 e48bca2821 e49105ee2b e4dfba0182 e5ebb772d9 e617718225 e6d7573303 e72cf84f75 e7b7332edf e7dad99c18 e8edab986d e919e3554a e934f31294 e96014bdf8 ea1f61632a eac031982a eaeafe09f7 eb0c0378f9 eb13582384 eb14ade0fd ebaf11c594 ecdf1a5799 ed053e19ed ed66918ea6 eda400ed0e ede050f80a ee769ef381 eef0771aee eef24f913d efa924e6fa f058af897f f070cd2f14 f08769081a f10777b70f f12cedab0d f175070e2a f229c3f6c2 f29ad12431 f29c62e69a f34ec4e747 f3893a3aa7 f3a8047278 f55e25db7c f5fafdddf0 f70de1d461 f850b6d18e f9197d2b6c f92f8d90f2 f9da01b8a8 fa1fb666cf fa7ac6f715 fb882ce537 fb9f986023 fc10e84404 fc6183ba8d fc6f036d67 fcffb0b42f fd2cb9a194 fda6305245 fdcc562be3 ff36859dfc ff53222ee6 ffd8f393de",
   "refreshed": {
-   "from": "2026-12-19",
-   "survivors_rerun": 75,
-   "fresh": 0,
-   "stale": [
-    "case"
-   ]
+   "from": "2026-12-21",
+   "survivors_rerun": 0,
+   "fresh": 5,
+   "stale": []
   }
  }
 }

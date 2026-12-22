@@ -73,6 +73,10 @@ in `tests/equivalence/infeasible_outcomes/<case>.json`.
   leaves undefined, so `carddemo-intcalc` `8b0eeee56a` is `undefined-by-ibm`. No kill can be recorded (the unmutated port
   differs from the COBOL run there too): the evidence is that `port-differs` attack, and the mutant is named in
   `det_mutation.RULED_UNDEFINED`. Another program or mutant needs its own ruling.
+  **KEY-LN 26, CBSTM03B only (owner, 2026-12-21, o571, #11193):** CardDemo CBSTM03B with a LK-M03B-KEY-LN of 26 is a
+  reference modification past the 25-byte LK-M03B-KEY, which IBM leaves undefined and GnuCOBOL refuses, so
+  `carddemo-cbstm03b` `b0a0dbd3bf` is `undefined-by-ibm`. No kill can be recorded: the evidence is that `refused` attack,
+  and the mutant is named in `det_mutation.RULED_UNDEFINED`. This mutant only (`9f2227302c` and the rest unchanged).
 * Report it by name with counts (the evidence report's "undefined by IBM" line). Never as proven, never as infeasible: an
   input does reach it, and IBM does not say what happens.
 * The branch bar is taken net of it, as of stated infeasible outcomes; a proof that reaches one still refutes the entry.

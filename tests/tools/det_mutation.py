@@ -143,11 +143,16 @@ ACCOUNTED = ("equivalent", "unreachable", UNDEFINED)
 # The verdicts that are triaged but NOT accounted: open work by their own text. Derived from VERDICTS so a new
 # verdict joins one list or the other and neither can drift from the schema.
 GAPS = tuple(v for v in VERDICTS if v not in ACCOUNTED)
-# The mutants an owner ruling names `undefined-by-ibm` although no kill can be recorded: on the only input that shows
-# them the unmutated port already differs from the COBOL run, so the attack answers `port-differs`. By (case, id): each
-# needs its own ruling (mainframe-evidence-policy.md section 7).
+# The mutants an owner ruling names `undefined-by-ibm` although no kill can be recorded. By (case, id): each needs its
+# own ruling (mainframe-evidence-policy.md section 7). The value is (the result the attack on the ruled input answers,
+# the ruling): `port-differs` where the unmutated port already differs from the COBOL run, `refused` where the oracle
+# refuses the input itself.
 RULED_UNDEFINED = {
-    ("carddemo-intcalc", "8b0eeee56a"): "owner ruling 2026-12-17 (o545, #11193): CBACT04C's empty PARM",
+    ("carddemo-intcalc", "8b0eeee56a"): (
+        "port-differs",
+        "owner ruling 2026-12-17 (o545, #11193): CBACT04C's empty PARM",
+    ),
+    ("carddemo-cbstm03b", "b0a0dbd3bf"): ("refused", "owner ruling 2026-12-21 (o571, #11193): CBSTM03B's KEY-LN 26"),
 }
 # what must stand behind an accounted verdict in `state`: an attack the mutant survived, or a fact of the port's own
 # text (tests/tools/survivor_attack.py). A verdict is a claim about every input; a reason alone does not show that
@@ -553,9 +558,7 @@ def orphaned(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[st
     live = {s["id"] for s in entry.get("survived", [])}
     killed = set(entry.get("killed", []))
     return sorted(
-        i
-        for i, e in stated(case, survivors).items()
-        if e.get("verdict") in GAPS and i not in live and i not in killed
+        i for i, e in stated(case, survivors).items() if e.get("verdict") in GAPS and i not in live and i not in killed
     )
 
 
@@ -635,7 +638,7 @@ def describe(s: dict[str, Any] | None) -> str:
            + (f", {len(s['orphaned_gaps'])} gap entries no run still measures (#11662: delete or re-triage them)"
               if s.get("orphaned_gaps") else ""))  # fmt: skip
     if s.get("undefined_by_ibm"):
-        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15; not killed, "
+        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21; not killed, "
                 f"not equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
     line = (f"raw {score} ({s['killed']}/{s['killed'] + s['survived']} caught; {s['chosen']} of {s['mutants']} "
             f"mutants, seed {s['seed']}); {acc}")  # fmt: skip
@@ -1569,14 +1572,14 @@ def template_problems(case: str, entries: list[dict[str, Any]], only: set[str] |
     return out
 
 
-def attempt_problems(verdict: str, attempts: list[dict[str, Any]], ruled: bool = False) -> list[str]:
-    """Why the attempts on record do not support an accounted verdict, or []. A kill always wins. `ruled`: the mutant
-    is in RULED_UNDEFINED, whose evidence is the `port-differs` attack on the ruled input, not a kill."""
+def attempt_problems(verdict: str, attempts: list[dict[str, Any]], ruled: str | None = None) -> list[str]:
+    """Why the attempts on record do not support an accounted verdict, or []. A kill always wins. `ruled`: for a mutant
+    in RULED_UNDEFINED, the attack result on the ruled input that is its evidence in place of a kill."""
     if verdict not in ACCOUNTED:
         return []
     results = {a.get("result") for a in attempts}
     if verdict == UNDEFINED and ruled:
-        return [] if "port-differs" in results else ["no `port-differs` attack on record: `try` the ruled input first"]
+        return [] if ruled in results else [f"no `{ruled}` attack on record: `try` the ruled input first"]
     if verdict == UNDEFINED:  # the kill on the oracle IS the evidence: IBM leaves that input undefined
         return (
             [] if "killed" in results else ["no killing attack on record: `try` the non-digit or over-long input first"]
@@ -1603,7 +1606,7 @@ def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list
     attempts = attempts or {}
     refused = [f"{case} {i}: {p}" for i, t in sorted(triage.items())
                for p in [*reason_problems(t["verdict"], t["reason"], run.get("coverage")),
-                         *attempt_problems(t["verdict"], attempts.get(i, []), (case, i) in RULED_UNDEFINED)]]  # fmt: skip
+                         *attempt_problems(t["verdict"], attempts.get(i, []), RULED_UNDEFINED.get((case, i), (None,))[0])]]  # fmt: skip
     all_ = load_survivors()
     mine = {e["id"]: e for e in all_.get(case, [])}
     proposed = {**mine, **{i: {"id": i, "line": survived[i]["line"], "verdict": t["verdict"], "reason": t["reason"],
@@ -1620,7 +1623,7 @@ def state(case: str, triage: dict[str, dict[str, Any]], attempts: dict[str, list
             mine[i]["undefined"] = t["undefined"]
         held = [a for a in attempts.get(i, []) if a.get("result") in ATTACK_HELD]
         if t["verdict"] == UNDEFINED:
-            shown = "port-differs" if (case, i) in RULED_UNDEFINED else "killed"
+            shown = RULED_UNDEFINED.get((case, i), ("killed",))[0]
             mine[i]["tried"] = sorted({n for a in attempts.get(i, []) if a.get("result") == shown
                                        for n in a.get("inputs") or [shown]})  # fmt: skip
         elif held:  # an accounted verdict's attack, or the attack a gap stays open after

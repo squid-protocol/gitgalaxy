@@ -2100,6 +2100,12 @@
     4,
     4
    ],
+   "est-mqsa-mqsacop": [
+    3,
+    3,
+    8,
+    8
+   ],
    "est-mqsa-mqsadlq": [
     2,
     2,
@@ -2125,6 +2131,12 @@
     6
    ],
    "est-mqsa-mqsalck": [
+    4,
+    4,
+    10,
+    10
+   ],
+   "est-mqsa-mqsamrk": [
     4,
     4,
     10,
@@ -6102,10 +6114,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "e0e206b6753f1415e36221ad8d4f545460e542ae",
+   "sha": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
    "translator": {
     "files": 233,
-    "sha256": "8c4c740bec438bd0a9f905f7ac753c64c996def27684e59e927766e98de94400"
+    "sha256": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
    }
   },
   "sweeps": {}
@@ -12734,10 +12746,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 22,
+    "accounted": 23,
     "chosen": 128,
     "current": true,
-    "det_port": "raw 29% (37/127 caught; 128 of 743 mutants, seed 0); 68 of 90 survivors unaccounted",
+    "det_port": "raw 29% (37/127 caught; 128 of 743 mutants, seed 0); 67 of 90 survivors unaccounted",
     "killed": 37,
     "l5": false,
     "mutants": 743,
@@ -12745,10 +12757,10 @@
     "score": 0.2913,
     "stale_inputs": [],
     "survived": 90,
-    "unaccounted": 68
+    "unaccounted": 67
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (37/127 caught; 128 of 743 mutants, seed 0); 68 of 90 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (37/127 caught; 128 of 743 mutants, seed 0); 67 of 90 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -13347,10 +13359,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 26,
+    "accounted": 28,
     "chosen": 123,
     "current": true,
-    "det_port": "raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 66 of 92 survivors unaccounted",
+    "det_port": "raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 64 of 92 survivors unaccounted",
     "killed": 28,
     "l5": false,
     "mutants": 241,
@@ -13358,10 +13370,10 @@
     "score": 0.2333,
     "stale_inputs": [],
     "survived": 92,
-    "unaccounted": 66
+    "unaccounted": 64
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 66 of 92 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 64 of 92 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -13781,10 +13793,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 57,
+    "accounted": 62,
     "chosen": 128,
     "current": true,
-    "det_port": "raw 28% (35/124 caught; 128 of 618 mutants, seed 0); 32 of 89 survivors unaccounted",
+    "det_port": "raw 28% (35/124 caught; 128 of 618 mutants, seed 0); 27 of 89 survivors unaccounted",
     "killed": 35,
     "l5": false,
     "mutants": 618,
@@ -13792,10 +13804,10 @@
     "score": 0.2823,
     "stale_inputs": [],
     "survived": 89,
-    "unaccounted": 32
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (35/124 caught; 128 of 618 mutants, seed 0); 32 of 89 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (35/124 caught; 128 of 618 mutants, seed 0); 27 of 89 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14394,10 +14406,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 58,
+    "accounted": 62,
     "chosen": 115,
     "current": true,
-    "det_port": "raw 17% (19/113 caught; 115 of 225 mutants, seed 0); 36 of 94 survivors unaccounted",
+    "det_port": "raw 17% (19/113 caught; 115 of 225 mutants, seed 0); 32 of 94 survivors unaccounted",
     "killed": 19,
     "l5": false,
     "mutants": 225,
@@ -14405,10 +14417,10 @@
     "score": 0.1681,
     "stale_inputs": [],
     "survived": 94,
-    "unaccounted": 36
+    "unaccounted": 32
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (19/113 caught; 115 of 225 mutants, seed 0); 36 of 94 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (19/113 caught; 115 of 225 mutants, seed 0); 32 of 94 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14866,10 +14878,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 20,
+    "accounted": 27,
     "chosen": 131,
     "current": true,
-    "det_port": "raw 29% (38/130 caught; 131 of 824 mutants, seed 0); 72 of 92 survivors unaccounted",
+    "det_port": "raw 29% (38/130 caught; 131 of 824 mutants, seed 0); 65 of 92 survivors unaccounted",
     "killed": 38,
     "l5": false,
     "mutants": 824,
@@ -14877,10 +14889,10 @@
     "score": 0.2923,
     "stale_inputs": [],
     "survived": 92,
-    "unaccounted": 72
+    "unaccounted": 65
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (38/130 caught; 131 of 824 mutants, seed 0); 72 of 92 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (38/130 caught; 131 of 824 mutants, seed 0); 65 of 92 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15503,10 +15515,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 21,
+    "accounted": 25,
     "chosen": 115,
     "current": true,
-    "det_port": "raw 28% (32/113 caught; 115 of 284 mutants, seed 0); 60 of 81 survivors unaccounted",
+    "det_port": "raw 28% (32/113 caught; 115 of 284 mutants, seed 0); 56 of 81 survivors unaccounted",
     "killed": 32,
     "l5": false,
     "mutants": 284,
@@ -15514,10 +15526,10 @@
     "score": 0.2832,
     "stale_inputs": [],
     "survived": 81,
-    "unaccounted": 60
+    "unaccounted": 56
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (32/113 caught; 115 of 284 mutants, seed 0); 60 of 81 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (32/113 caught; 115 of 284 mutants, seed 0); 56 of 81 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15937,10 +15949,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 55,
+    "accounted": 65,
     "chosen": 135,
     "current": true,
-    "det_port": "raw 33% (43/132 caught; 135 of 678 mutants, seed 0); 34 of 89 survivors unaccounted",
+    "det_port": "raw 33% (43/132 caught; 135 of 678 mutants, seed 0); 24 of 89 survivors unaccounted",
     "killed": 43,
     "l5": false,
     "mutants": 678,
@@ -15948,10 +15960,10 @@
     "score": 0.3258,
     "stale_inputs": [],
     "survived": 89,
-    "unaccounted": 34
+    "unaccounted": 24
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (43/132 caught; 135 of 678 mutants, seed 0); 34 of 89 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (43/132 caught; 135 of 678 mutants, seed 0); 24 of 89 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -16550,10 +16562,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 60,
+    "accounted": 64,
     "chosen": 117,
     "current": true,
-    "det_port": "raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 35 of 95 survivors unaccounted",
+    "det_port": "raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 31 of 95 survivors unaccounted",
     "killed": 20,
     "l5": false,
     "mutants": 227,
@@ -16561,10 +16573,10 @@
     "score": 0.1739,
     "stale_inputs": [],
     "survived": 95,
-    "unaccounted": 35
+    "unaccounted": 31
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 35 of 95 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 31 of 95 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -17595,10 +17607,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 51,
+    "accounted": 52,
     "chosen": 114,
     "current": true,
-    "det_port": "raw 24% (27/111 caught; 114 of 265 mutants, seed 0); 33 of 84 survivors unaccounted",
+    "det_port": "raw 24% (27/111 caught; 114 of 265 mutants, seed 0); 32 of 84 survivors unaccounted",
     "killed": 27,
     "l5": false,
     "mutants": 265,
@@ -17606,10 +17618,10 @@
     "score": 0.2432,
     "stale_inputs": [],
     "survived": 84,
-    "unaccounted": 33
+    "unaccounted": 32
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (27/111 caught; 114 of 265 mutants, seed 0); 33 of 84 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (27/111 caught; 114 of 265 mutants, seed 0); 32 of 84 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -18096,10 +18108,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 33,
+    "accounted": 34,
     "chosen": 135,
     "current": true,
-    "det_port": "raw 45% (60/133 caught; 135 of 634 mutants, seed 0); 40 of 73 survivors unaccounted",
+    "det_port": "raw 45% (60/133 caught; 135 of 634 mutants, seed 0); 39 of 73 survivors unaccounted",
     "killed": 60,
     "l5": false,
     "mutants": 634,
@@ -18107,10 +18119,10 @@
     "score": 0.4511,
     "stale_inputs": [],
     "survived": 73,
-    "unaccounted": 40
+    "unaccounted": 39
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (60/133 caught; 135 of 634 mutants, seed 0); 40 of 73 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (60/133 caught; 135 of 634 mutants, seed 0); 39 of 73 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -19161,10 +19173,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 55,
+    "accounted": 60,
     "chosen": 122,
     "current": true,
-    "det_port": "raw 25% (30/121 caught; 122 of 282 mutants, seed 0); 36 of 91 survivors unaccounted",
+    "det_port": "raw 25% (30/121 caught; 122 of 282 mutants, seed 0); 31 of 91 survivors unaccounted",
     "killed": 30,
     "l5": false,
     "mutants": 282,
@@ -19172,10 +19184,10 @@
     "score": 0.2479,
     "stale_inputs": [],
     "survived": 91,
-    "unaccounted": 36
+    "unaccounted": 31
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (30/121 caught; 122 of 282 mutants, seed 0); 36 of 91 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (30/121 caught; 122 of 282 mutants, seed 0); 31 of 91 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -19635,10 +19647,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 27,
+    "accounted": 29,
     "chosen": 135,
     "current": true,
-    "det_port": "raw 43% (57/133 caught; 135 of 468 mutants, seed 0); 49 of 76 survivors unaccounted",
+    "det_port": "raw 43% (57/133 caught; 135 of 468 mutants, seed 0); 47 of 76 survivors unaccounted",
     "killed": 57,
     "l5": false,
     "mutants": 468,
@@ -19646,10 +19658,10 @@
     "score": 0.4286,
     "stale_inputs": [],
     "survived": 76,
-    "unaccounted": 49
+    "unaccounted": 47
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (57/133 caught; 135 of 468 mutants, seed 0); 49 of 76 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (57/133 caught; 135 of 468 mutants, seed 0); 47 of 76 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -20199,10 +20211,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 43,
+    "accounted": 44,
     "chosen": 125,
     "current": true,
-    "det_port": "raw 36% (44/123 caught; 125 of 339 mutants, seed 0); 36 of 79 survivors unaccounted",
+    "det_port": "raw 36% (44/123 caught; 125 of 339 mutants, seed 0); 35 of 79 survivors unaccounted",
     "killed": 44,
     "l5": false,
     "mutants": 339,
@@ -20210,10 +20222,10 @@
     "score": 0.3577,
     "stale_inputs": [],
     "survived": 79,
-    "unaccounted": 36
+    "unaccounted": 35
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (44/123 caught; 125 of 339 mutants, seed 0); 36 of 79 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (44/123 caught; 125 of 339 mutants, seed 0); 35 of 79 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -21553,10 +21565,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 50,
+    "accounted": 52,
     "chosen": 129,
     "current": true,
-    "det_port": "raw 33% (42/127 caught; 129 of 342 mutants, seed 0); 35 of 85 survivors unaccounted",
+    "det_port": "raw 33% (42/127 caught; 129 of 342 mutants, seed 0); 33 of 85 survivors unaccounted",
     "killed": 42,
     "l5": false,
     "mutants": 342,
@@ -21564,10 +21576,10 @@
     "score": 0.3307,
     "stale_inputs": [],
     "survived": 85,
-    "unaccounted": 35
+    "unaccounted": 33
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (42/127 caught; 129 of 342 mutants, seed 0); 35 of 85 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (42/127 caught; 129 of 342 mutants, seed 0); 33 of 85 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -36968,10 +36980,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 55,
+    "accounted": 58,
     "chosen": 116,
     "current": true,
-    "det_port": "raw 32% (36/112 caught; 116 of 276 mutants, seed 0); 21 of 76 survivors unaccounted",
+    "det_port": "raw 32% (36/112 caught; 116 of 276 mutants, seed 0); 18 of 76 survivors unaccounted",
     "killed": 36,
     "l5": false,
     "mutants": 276,
@@ -36979,10 +36991,10 @@
     "score": 0.3214,
     "stale_inputs": [],
     "survived": 76,
-    "unaccounted": 21
+    "unaccounted": 18
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (36/112 caught; 116 of 276 mutants, seed 0); 21 of 76 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (36/112 caught; 116 of 276 mutants, seed 0); 18 of 76 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -42969,10 +42981,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 51,
+    "accounted": 52,
     "chosen": 137,
     "current": true,
-    "det_port": "raw 41% (55/134 caught; 137 of 541 mutants, seed 0); 28 of 79 survivors unaccounted",
+    "det_port": "raw 41% (55/134 caught; 137 of 541 mutants, seed 0); 27 of 79 survivors unaccounted",
     "killed": 55,
     "l5": false,
     "mutants": 541,
@@ -42980,10 +42992,10 @@
     "score": 0.4104,
     "stale_inputs": [],
     "survived": 79,
-    "unaccounted": 28
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (55/134 caught; 137 of 541 mutants, seed 0); 28 of 79 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (55/134 caught; 137 of 541 mutants, seed 0); 27 of 79 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -48848,10 +48860,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 138,
+    "accounted": 152,
     "chosen": 405,
     "current": true,
-    "det_port": "raw 41% (161/397 caught; 405 of 405 mutants, seed 0); 98 of 236 survivors unaccounted",
+    "det_port": "raw 41% (161/397 caught; 405 of 405 mutants, seed 0); 84 of 236 survivors unaccounted",
     "killed": 161,
     "l5": false,
     "mutants": 405,
@@ -48859,10 +48871,10 @@
     "score": 0.4055,
     "stale_inputs": [],
     "survived": 236,
-    "unaccounted": 98
+    "unaccounted": 84
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (161/397 caught; 405 of 405 mutants, seed 0); 98 of 236 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (161/397 caught; 405 of 405 mutants, seed 0); 84 of 236 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -49505,10 +49517,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 52,
+    "accounted": 61,
     "chosen": 146,
     "current": true,
-    "det_port": "raw 35% (50/143 caught; 146 of 673 mutants, seed 0); 41 of 93 survivors unaccounted",
+    "det_port": "raw 35% (50/143 caught; 146 of 673 mutants, seed 0); 32 of 93 survivors unaccounted",
     "killed": 50,
     "l5": false,
     "mutants": 673,
@@ -49516,10 +49528,10 @@
     "score": 0.3497,
     "stale_inputs": [],
     "survived": 93,
-    "unaccounted": 41
+    "unaccounted": 32
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 35% (50/143 caught; 146 of 673 mutants, seed 0); 41 of 93 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 35% (50/143 caught; 146 of 673 mutants, seed 0); 32 of 93 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -50710,10 +50722,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 63,
+    "accounted": 67,
     "chosen": 134,
     "current": true,
-    "det_port": "raw 28% (37/133 caught; 134 of 348 mutants, seed 0); 33 of 96 survivors unaccounted",
+    "det_port": "raw 28% (37/133 caught; 134 of 348 mutants, seed 0); 29 of 96 survivors unaccounted",
     "killed": 37,
     "l5": false,
     "mutants": 348,
@@ -50721,10 +50733,10 @@
     "score": 0.2782,
     "stale_inputs": [],
     "survived": 96,
-    "unaccounted": 33
+    "unaccounted": 29
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (37/133 caught; 134 of 348 mutants, seed 0); 33 of 96 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (37/133 caught; 134 of 348 mutants, seed 0); 29 of 96 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -52042,10 +52054,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 55,
+    "accounted": 60,
     "chosen": 137,
     "current": true,
-    "det_port": "raw 36% (48/135 caught; 137 of 392 mutants, seed 0); 32 of 87 survivors unaccounted",
+    "det_port": "raw 36% (48/135 caught; 137 of 392 mutants, seed 0); 27 of 87 survivors unaccounted",
     "killed": 48,
     "l5": false,
     "mutants": 392,
@@ -52053,10 +52065,10 @@
     "score": 0.3556,
     "stale_inputs": [],
     "survived": 87,
-    "unaccounted": 32
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (48/135 caught; 137 of 392 mutants, seed 0); 32 of 87 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (48/135 caught; 137 of 392 mutants, seed 0); 27 of 87 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -57139,10 +57151,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 55,
+    "accounted": 59,
     "chosen": 137,
     "current": true,
-    "det_port": "raw 36% (49/135 caught; 137 of 459 mutants, seed 0); 31 of 86 survivors unaccounted",
+    "det_port": "raw 36% (49/135 caught; 137 of 459 mutants, seed 0); 27 of 86 survivors unaccounted",
     "killed": 49,
     "l5": false,
     "mutants": 459,
@@ -57150,10 +57162,10 @@
     "score": 0.363,
     "stale_inputs": [],
     "survived": 86,
-    "unaccounted": 31
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (49/135 caught; 137 of 459 mutants, seed 0); 31 of 86 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 36% (49/135 caught; 137 of 459 mutants, seed 0); 27 of 86 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -58224,10 +58236,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 150,
+    "accounted": 156,
     "chosen": 231,
     "current": true,
-    "det_port": "raw 20% (46/227 caught; 231 of 231 mutants, seed 0); 31 of 181 survivors unaccounted",
+    "det_port": "raw 20% (46/227 caught; 231 of 231 mutants, seed 0); 25 of 181 survivors unaccounted",
     "killed": 46,
     "l5": false,
     "mutants": 231,
@@ -58235,10 +58247,10 @@
     "score": 0.2026,
     "stale_inputs": [],
     "survived": 181,
-    "unaccounted": 31
+    "unaccounted": 25
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 20% (46/227 caught; 231 of 231 mutants, seed 0); 31 of 181 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 20% (46/227 caught; 231 of 231 mutants, seed 0); 25 of 181 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -58688,10 +58700,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 169,
+    "accounted": 181,
     "chosen": 506,
     "current": true,
-    "det_port": "raw 40% (196/494 caught; 506 of 506 mutants, seed 0); 129 of 298 survivors unaccounted",
+    "det_port": "raw 40% (196/494 caught; 506 of 506 mutants, seed 0); 117 of 298 survivors unaccounted",
     "killed": 196,
     "l5": false,
     "mutants": 506,
@@ -58699,10 +58711,10 @@
     "score": 0.3968,
     "stale_inputs": [],
     "survived": 298,
-    "unaccounted": 129
+    "unaccounted": 117
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (196/494 caught; 506 of 506 mutants, seed 0); 129 of 298 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (196/494 caught; 506 of 506 mutants, seed 0); 117 of 298 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -59332,10 +59344,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 141,
+    "accounted": 143,
     "chosen": 286,
     "current": true,
-    "det_port": "raw 33% (93/282 caught; 286 of 286 mutants, seed 0); 48 of 189 survivors unaccounted",
+    "det_port": "raw 33% (93/282 caught; 286 of 286 mutants, seed 0); 46 of 189 survivors unaccounted",
     "killed": 93,
     "l5": false,
     "mutants": 286,
@@ -59343,10 +59355,10 @@
     "score": 0.3298,
     "stale_inputs": [],
     "survived": 189,
-    "unaccounted": 48
+    "unaccounted": 46
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (93/282 caught; 286 of 286 mutants, seed 0); 48 of 189 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (93/282 caught; 286 of 286 mutants, seed 0); 46 of 189 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -59787,10 +59799,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 141,
+    "accounted": 145,
     "chosen": 226,
     "current": true,
-    "det_port": "raw 24% (54/222 caught; 226 of 226 mutants, seed 0); 27 of 168 survivors unaccounted",
+    "det_port": "raw 24% (54/222 caught; 226 of 226 mutants, seed 0); 23 of 168 survivors unaccounted",
     "killed": 54,
     "l5": false,
     "mutants": 226,
@@ -59798,10 +59810,10 @@
     "score": 0.2432,
     "stale_inputs": [],
     "survived": 168,
-    "unaccounted": 27
+    "unaccounted": 23
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (54/222 caught; 226 of 226 mutants, seed 0); 27 of 168 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (54/222 caught; 226 of 226 mutants, seed 0); 23 of 168 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -60217,10 +60229,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 180,
+    "accounted": 182,
     "chosen": 473,
     "current": true,
-    "det_port": "raw 43% (202/465 caught; 473 of 473 mutants, seed 0); 83 of 263 survivors unaccounted",
+    "det_port": "raw 43% (202/465 caught; 473 of 473 mutants, seed 0); 81 of 263 survivors unaccounted",
     "killed": 202,
     "l5": false,
     "mutants": 473,
@@ -60228,10 +60240,10 @@
     "score": 0.4344,
     "stale_inputs": [],
     "survived": 263,
-    "unaccounted": 83
+    "unaccounted": 81
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (202/465 caught; 473 of 473 mutants, seed 0); 83 of 263 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (202/465 caught; 473 of 473 mutants, seed 0); 81 of 263 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -60765,10 +60777,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 147,
+    "accounted": 149,
     "chosen": 240,
     "current": true,
-    "det_port": "raw 25% (60/236 caught; 240 of 244 mutants, seed 0); 29 of 176 survivors unaccounted",
+    "det_port": "raw 25% (60/236 caught; 240 of 244 mutants, seed 0); 27 of 176 survivors unaccounted",
     "killed": 60,
     "l5": false,
     "mutants": 244,
@@ -60776,10 +60788,10 @@
     "score": 0.2542,
     "stale_inputs": [],
     "survived": 176,
-    "unaccounted": 29
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (60/236 caught; 240 of 244 mutants, seed 0); 29 of 176 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (60/236 caught; 240 of 244 mutants, seed 0); 27 of 176 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -61304,10 +61316,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 188,
+    "accounted": 194,
     "chosen": 333,
     "current": true,
-    "det_port": "raw 25% (81/326 caught; 333 of 337 mutants, seed 0); 57 of 245 survivors unaccounted",
+    "det_port": "raw 25% (81/326 caught; 333 of 337 mutants, seed 0); 51 of 245 survivors unaccounted",
     "killed": 81,
     "l5": false,
     "mutants": 337,
@@ -61315,10 +61327,10 @@
     "score": 0.2485,
     "stale_inputs": [],
     "survived": 245,
-    "unaccounted": 57
+    "unaccounted": 51
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (81/326 caught; 333 of 337 mutants, seed 0); 57 of 245 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 25% (81/326 caught; 333 of 337 mutants, seed 0); 51 of 245 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -61903,10 +61915,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 136,
+    "accounted": 138,
     "chosen": 180,
     "current": true,
-    "det_port": "raw 16% (28/176 caught; 180 of 180 mutants, seed 0); 12 of 148 survivors unaccounted",
+    "det_port": "raw 16% (28/176 caught; 180 of 180 mutants, seed 0); 10 of 148 survivors unaccounted",
     "killed": 28,
     "l5": false,
     "mutants": 180,
@@ -61914,10 +61926,10 @@
     "score": 0.1591,
     "stale_inputs": [],
     "survived": 148,
-    "unaccounted": 12
+    "unaccounted": 10
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (28/176 caught; 180 of 180 mutants, seed 0); 12 of 148 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (28/176 caught; 180 of 180 mutants, seed 0); 10 of 148 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -62324,10 +62336,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 284,
+    "accounted": 300,
     "chosen": 612,
     "current": true,
-    "det_port": "raw 32% (192/598 caught; 612 of 612 mutants, seed 0); 122 of 406 survivors unaccounted",
+    "det_port": "raw 32% (192/598 caught; 612 of 612 mutants, seed 0); 106 of 406 survivors unaccounted",
     "killed": 192,
     "l5": false,
     "mutants": 612,
@@ -62335,10 +62347,10 @@
     "score": 0.3211,
     "stale_inputs": [],
     "survived": 406,
-    "unaccounted": 122
+    "unaccounted": 106
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (192/598 caught; 612 of 612 mutants, seed 0); 122 of 406 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (192/598 caught; 612 of 612 mutants, seed 0); 106 of 406 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -62947,10 +62959,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 140,
+    "accounted": 142,
     "chosen": 284,
     "current": true,
-    "det_port": "raw 34% (95/280 caught; 284 of 284 mutants, seed 0); 45 of 185 survivors unaccounted",
+    "det_port": "raw 34% (95/280 caught; 284 of 284 mutants, seed 0); 43 of 185 survivors unaccounted",
     "killed": 95,
     "l5": false,
     "mutants": 284,
@@ -62958,10 +62970,10 @@
     "score": 0.3393,
     "stale_inputs": [],
     "survived": 185,
-    "unaccounted": 45
+    "unaccounted": 43
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 34% (95/280 caught; 284 of 284 mutants, seed 0); 45 of 185 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 34% (95/280 caught; 284 of 284 mutants, seed 0); 43 of 185 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -63394,10 +63406,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 139,
+    "accounted": 141,
     "chosen": 218,
     "current": true,
-    "det_port": "raw 24% (52/214 caught; 218 of 218 mutants, seed 0); 23 of 162 survivors unaccounted",
+    "det_port": "raw 24% (52/214 caught; 218 of 218 mutants, seed 0); 21 of 162 survivors unaccounted",
     "killed": 52,
     "l5": false,
     "mutants": 218,
@@ -63405,10 +63417,10 @@
     "score": 0.243,
     "stale_inputs": [],
     "survived": 162,
-    "unaccounted": 23
+    "unaccounted": 21
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (52/214 caught; 218 of 218 mutants, seed 0); 23 of 162 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (52/214 caught; 218 of 218 mutants, seed 0); 21 of 162 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -63842,10 +63854,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 196,
+    "accounted": 210,
     "chosen": 384,
     "current": true,
-    "det_port": "raw 32% (121/377 caught; 384 of 390 mutants, seed 0); 60 of 256 survivors unaccounted",
+    "det_port": "raw 32% (121/377 caught; 384 of 390 mutants, seed 0); 46 of 256 survivors unaccounted",
     "killed": 121,
     "l5": false,
     "mutants": 390,
@@ -63853,10 +63865,10 @@
     "score": 0.321,
     "stale_inputs": [],
     "survived": 256,
-    "unaccounted": 60
+    "unaccounted": 46
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (121/377 caught; 384 of 390 mutants, seed 0); 60 of 256 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 32% (121/377 caught; 384 of 390 mutants, seed 0); 46 of 256 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -64422,10 +64434,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 139,
+    "accounted": 141,
     "chosen": 233,
     "current": true,
-    "det_port": "raw 28% (63/229 caught; 233 of 233 mutants, seed 0); 27 of 166 survivors unaccounted",
+    "det_port": "raw 28% (63/229 caught; 233 of 233 mutants, seed 0); 25 of 166 survivors unaccounted",
     "killed": 63,
     "l5": false,
     "mutants": 233,
@@ -64433,10 +64445,10 @@
     "score": 0.2751,
     "stale_inputs": [],
     "survived": 166,
-    "unaccounted": 27
+    "unaccounted": 25
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (63/229 caught; 233 of 233 mutants, seed 0); 27 of 166 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (63/229 caught; 233 of 233 mutants, seed 0); 25 of 166 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -65365,10 +65377,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 192,
+    "accounted": 204,
     "chosen": 372,
     "current": true,
-    "det_port": "raw 30% (111/365 caught; 372 of 379 mutants, seed 0); 62 of 254 survivors unaccounted",
+    "det_port": "raw 30% (111/365 caught; 372 of 379 mutants, seed 0); 50 of 254 survivors unaccounted",
     "killed": 111,
     "l5": false,
     "mutants": 379,
@@ -65376,10 +65388,10 @@
     "score": 0.3041,
     "stale_inputs": [],
     "survived": 254,
-    "unaccounted": 62
+    "unaccounted": 50
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (111/365 caught; 372 of 379 mutants, seed 0); 62 of 254 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (111/365 caught; 372 of 379 mutants, seed 0); 50 of 254 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -65939,10 +65951,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 197,
+    "accounted": 203,
     "chosen": 444,
     "current": true,
-    "det_port": "raw 37% (160/436 caught; 444 of 451 mutants, seed 0); 79 of 276 survivors unaccounted",
+    "det_port": "raw 37% (160/436 caught; 444 of 451 mutants, seed 0); 73 of 276 survivors unaccounted",
     "killed": 160,
     "l5": false,
     "mutants": 451,
@@ -65950,10 +65962,10 @@
     "score": 0.367,
     "stale_inputs": [],
     "survived": 276,
-    "unaccounted": 79
+    "unaccounted": 73
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (160/436 caught; 444 of 451 mutants, seed 0); 79 of 276 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (160/436 caught; 444 of 451 mutants, seed 0); 73 of 276 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -66417,10 +66429,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 141,
+    "accounted": 145,
     "chosen": 198,
     "current": true,
-    "det_port": "raw 16% (32/194 caught; 198 of 198 mutants, seed 0); 21 of 162 survivors unaccounted",
+    "det_port": "raw 16% (32/194 caught; 198 of 198 mutants, seed 0); 17 of 162 survivors unaccounted",
     "killed": 32,
     "l5": false,
     "mutants": 198,
@@ -66428,10 +66440,10 @@
     "score": 0.1649,
     "stale_inputs": [],
     "survived": 162,
-    "unaccounted": 21
+    "unaccounted": 17
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (32/194 caught; 198 of 198 mutants, seed 0); 21 of 162 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 16% (32/194 caught; 198 of 198 mutants, seed 0); 17 of 162 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -69417,10 +69429,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 170,
+    "accounted": 172,
     "chosen": 469,
     "current": true,
-    "det_port": "raw 47% (215/461 caught; 469 of 469 mutants, seed 0); 76 of 246 survivors unaccounted",
+    "det_port": "raw 47% (215/461 caught; 469 of 469 mutants, seed 0); 74 of 246 survivors unaccounted",
     "killed": 215,
     "l5": false,
     "mutants": 469,
@@ -69428,10 +69440,10 @@
     "score": 0.4664,
     "stale_inputs": [],
     "survived": 246,
-    "unaccounted": 76
+    "unaccounted": 74
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 47% (215/461 caught; 469 of 469 mutants, seed 0); 76 of 246 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 47% (215/461 caught; 469 of 469 mutants, seed 0); 74 of 246 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -72203,10 +72215,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 144,
+    "accounted": 146,
     "chosen": 374,
     "current": true,
-    "det_port": "raw 41% (152/370 caught; 374 of 382 mutants, seed 0); 74 of 218 survivors unaccounted",
+    "det_port": "raw 41% (152/370 caught; 374 of 382 mutants, seed 0); 72 of 218 survivors unaccounted",
     "killed": 152,
     "l5": false,
     "mutants": 382,
@@ -72214,10 +72226,10 @@
     "score": 0.4108,
     "stale_inputs": [],
     "survived": 218,
-    "unaccounted": 74
+    "unaccounted": 72
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (152/370 caught; 374 of 382 mutants, seed 0); 74 of 218 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (152/370 caught; 374 of 382 mutants, seed 0); 72 of 218 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -74714,10 +74726,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 155,
+    "accounted": 157,
     "chosen": 640,
     "current": true,
-    "det_port": "raw 41% (254/625 caught; 640 of 640 mutants, seed 0); 216 of 371 survivors unaccounted",
+    "det_port": "raw 41% (254/625 caught; 640 of 640 mutants, seed 0); 214 of 371 survivors unaccounted",
     "killed": 254,
     "l5": false,
     "mutants": 640,
@@ -74725,10 +74737,10 @@
     "score": 0.4064,
     "stale_inputs": [],
     "survived": 371,
-    "unaccounted": 216
+    "unaccounted": 214
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (254/625 caught; 640 of 640 mutants, seed 0); 216 of 371 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (254/625 caught; 640 of 640 mutants, seed 0); 214 of 371 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -75286,10 +75298,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 306,
+    "accounted": 314,
     "chosen": 658,
     "current": true,
-    "det_port": "raw 24% (156/645 caught; 658 of 658 mutants, seed 0); 183 of 489 survivors unaccounted",
+    "det_port": "raw 24% (156/645 caught; 658 of 658 mutants, seed 0); 175 of 489 survivors unaccounted",
     "killed": 156,
     "l5": false,
     "mutants": 658,
@@ -75297,10 +75309,10 @@
     "score": 0.2419,
     "stale_inputs": [],
     "survived": 489,
-    "unaccounted": 183
+    "unaccounted": 175
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (156/645 caught; 658 of 658 mutants, seed 0); 183 of 489 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (156/645 caught; 658 of 658 mutants, seed 0); 175 of 489 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -75820,10 +75832,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 175,
+    "accounted": 181,
     "chosen": 472,
     "current": true,
-    "det_port": "raw 38% (175/462 caught; 472 of 472 mutants, seed 0); 112 of 287 survivors unaccounted",
+    "det_port": "raw 38% (175/462 caught; 472 of 472 mutants, seed 0); 106 of 287 survivors unaccounted",
     "killed": 175,
     "l5": false,
     "mutants": 472,
@@ -75831,10 +75843,10 @@
     "score": 0.3788,
     "stale_inputs": [],
     "survived": 287,
-    "unaccounted": 112
+    "unaccounted": 106
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (175/462 caught; 472 of 472 mutants, seed 0); 112 of 287 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (175/462 caught; 472 of 472 mutants, seed 0); 106 of 287 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -76327,10 +76339,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 149,
+    "accounted": 151,
     "chosen": 278,
     "current": true,
-    "det_port": "raw 17% (47/273 caught; 278 of 278 mutants, seed 0); 77 of 226 survivors unaccounted",
+    "det_port": "raw 17% (47/273 caught; 278 of 278 mutants, seed 0); 75 of 226 survivors unaccounted",
     "killed": 47,
     "l5": false,
     "mutants": 278,
@@ -76338,10 +76350,10 @@
     "score": 0.1722,
     "stale_inputs": [],
     "survived": 226,
-    "unaccounted": 77
+    "unaccounted": 75
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (47/273 caught; 278 of 278 mutants, seed 0); 77 of 226 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (47/273 caught; 278 of 278 mutants, seed 0); 75 of 226 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -76762,10 +76774,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 214,
+    "accounted": 218,
     "chosen": 544,
     "current": true,
-    "det_port": "raw 37% (196/530 caught; 544 of 544 mutants, seed 0); 120 of 334 survivors unaccounted",
+    "det_port": "raw 37% (196/530 caught; 544 of 544 mutants, seed 0); 116 of 334 survivors unaccounted",
     "killed": 196,
     "l5": false,
     "mutants": 544,
@@ -76773,10 +76785,10 @@
     "score": 0.3698,
     "stale_inputs": [],
     "survived": 334,
-    "unaccounted": 120
+    "unaccounted": 116
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (196/530 caught; 544 of 544 mutants, seed 0); 120 of 334 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (196/530 caught; 544 of 544 mutants, seed 0); 116 of 334 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -77303,10 +77315,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 337,
+    "accounted": 341,
     "chosen": 929,
     "current": true,
-    "det_port": "raw 37% (343/917 caught; 929 of 929 mutants, seed 0); 237 of 574 survivors unaccounted",
+    "det_port": "raw 37% (343/917 caught; 929 of 929 mutants, seed 0); 233 of 574 survivors unaccounted",
     "killed": 343,
     "l5": false,
     "mutants": 929,
@@ -77314,10 +77326,10 @@
     "score": 0.374,
     "stale_inputs": [],
     "survived": 574,
-    "unaccounted": 237
+    "unaccounted": 233
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (343/917 caught; 929 of 929 mutants, seed 0); 237 of 574 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (343/917 caught; 929 of 929 mutants, seed 0); 233 of 574 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -78344,8 +78356,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha e0e206b6753f1415e36221ad8d4f545460e542ae",
-   "python tests/tools/evidence_report.py cics-crucible --baseline --sha e0e206b6753f1415e36221ad8d4f545460e542ae",
+   "python tests/tools/cics_census.py survey --baseline --sha 9a79fcbd1661cc004eb774aadc6ef515c01e616c",
+   "python tests/tools/evidence_report.py cics-crucible --baseline --sha 9a79fcbd1661cc004eb774aadc6ef515c01e616c",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cruc-ca-address-commarea,cruc-ca-address-commarea-callee,cruc-ca-address-cwa,cruc-ca-address-cwa-callee,cruc-ca-address-eib-commarea,cruc-ca-address-eib-commarea-callee,cruc-ca-address-twa-callee,cruc-ca-address-twa-tctua,cruc-ca-bll-cells,cruc-ca-bll-cells-linked,cruc-ca-channel-browse,cruc-ca-channel-browse-err,cruc-ca-channel-containers,cruc-ca-channel-containers-callee,cruc-ca-channel-errors,cruc-ca-channel-xctl-target,cruc-ca-container-bit,cruc-ca-container-byteoffset,cruc-ca-container-byteoffset-past-end,cruc-ca-container-ccsid,cruc-ca-get-container-set,cruc-ca-get-container-set-errors,cruc-ca-getmain-pointer,cruc-ca-getmain-pointer-zero,cruc-ca-link-lengths,cruc-ca-link-lengths-callee,cruc-ca-load-set,cruc-ca-load-set-caldtg,cruc-ca-load-set-pgmiderr,cruc-ca-receive-retrieve-callee,cruc-ca-receive-retrieve-set,cruc-ca-xctl-versions,cruc-ca-xctl-versions-front,cruc-gt-asab,cruc-gt-asnt,cruc-gt-assign-startcode,cruc-gt-chld,cruc-gt-http-inbound,cruc-gt-post-wait-event,cruc-gt-read,cruc-gt-rtrn,cruc-gt-send-text-terminal,cruc-gt-show,cruc-gt-start-options,cruc-gt-start-retrieve,cruc-gt-stxs,cruc-gt-terminal-coalesce,cruc-gt-unext,cruc-gt-urimap-browse,cruc-gt-web-client,cruc-gt-web-converse-status,cruc-gt-web-extract-scheme-type,cruc-gt-web-formfield,cruc-gt-web-header-browse,cruc-gt-web-open-port,cruc-gt-web-parse-url,cruc-gt-web-query-form,cruc-gt-web-receive-set,cruc-gt-web-send-doctoken,cruc-gt-web-send-notfnd,cruc-gt-web-server-receive,cruc-gt-web-server-send,cruc-gt-web-write-header,cruc-gt-work,cruc-hc-abend-cancel,cruc-hc-abend-link,cruc-hc-abend-link-sub,cruc-hc-assign-identity,cruc-hc-assign-identity-sub,cruc-hc-assign-prinsysid,cruc-hc-assign-prinsysid-sub,cruc-hc-assign-region,cruc-hc-assign-region-sub,cruc-hc-counter-increment-wrap,cruc-hc-counter-rewind-update,cruc-hc-counter-shared-namespace,cruc-hc-dcounters,cruc-hc-deedit-uctranst,cruc-hc-delay,cruc-hc-delay-range,cruc-hc-document,cruc-hc-document-dataonly,cruc-hc-enq-deq,cruc-hc-enq-scope,cruc-hc-eoc-error,cruc-hc-fetch-child,cruc-hc-fetch-child-cha,cruc-hc-fetch-child-chd,cruc-hc-fetch-nosuspend,cruc-hc-fetch-nosuspend-sch,cruc-hc-file-dataset-synonym,cruc-hc-file-delete,cruc-hc-file-into-browse,cruc-hc-file-read-gteq,cruc-hc-file-read-set,cruc-hc-file-token,cruc-hc-file-unlock,cruc-hc-file-write,cruc-hc-file-write-keylength,cruc-hc-formattime-forms,cruc-hc-freemain-datapointer,cruc-hc-freemain-datapointer-invreq,cruc-hc-handle-aid,cruc-hc-handle-aid-pf-keys,cruc-hc-handle-mapfail,cruc-hc-handle-pgmiderr,cruc-hc-handle-pgmiderr-callee,cruc-hc-ignore-error,cruc-hc-inquire-deleteq,cruc-hc-inquire-program,cruc-hc-map-not-in-mapset,cruc-hc-named-counters,cruc-hc-perform-range,cruc-hc-readq-td,cruc-hc-resp-options,cruc-hc-run-channel,cruc-hc-run-channel-chd,cruc-hc-send-map-freekb,cruc-hc-syncpoint-rollback,cruc-hc-syncpoint-rollback-callee,cruc-hc-tdqueue-enable,cruc-hc-terminal-eoc,cruc-hc-terminal-receive,cruc-hc-writeq-ts-forms,cruc-hx-attr-bytes,cruc-hx-attr-linked,cruc-hx-cursor-offset,cruc-hx-ext-precedence,cruc-hx-extended-cursor,cruc-hx-extended-linked,cruc-hx-mdt-reset,cruc-pc-aid-menu,cruc-pc-confirm,cruc-pc-detl,cruc-pc-detl-top,cruc-pc-immediate-a,cruc-pc-immediate-l,cruc-pc-immediate-s,cruc-pc-return-channel,cruc-pc-return-channel-b,cruc-pc-return-channel-l,cruc-pc-return-immediate-b,cruc-pc-wizard",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -78366,13 +78378,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "e0e206b6753f1415e36221ad8d4f545460e542ae",
+   "sha": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
    "translator": {
     "files": 233,
-    "sha256": "8c4c740bec438bd0a9f905f7ac753c64c996def27684e59e927766e98de94400"
+    "sha256": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
    }
   },
-  "translator_commit": "e0e206b6753f1415e36221ad8d4f545460e542ae",
+  "translator_commit": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -78415,6 +78427,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "8c4c740bec438bd0a9f905f7ac753c64c996def27684e59e927766e98de94400"
+  "fingerprint": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
  }
 }

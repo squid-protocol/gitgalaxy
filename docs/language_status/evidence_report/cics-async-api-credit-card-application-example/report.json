@@ -1920,6 +1920,12 @@
     4,
     4
    ],
+   "est-mqsa-mqsacop": [
+    3,
+    3,
+    8,
+    8
+   ],
    "est-mqsa-mqsadlq": [
     2,
     2,
@@ -1945,6 +1951,12 @@
     6
    ],
    "est-mqsa-mqsalck": [
+    4,
+    4,
+    10,
+    10
+   ],
+   "est-mqsa-mqsamrk": [
     4,
     4,
     10,
@@ -3188,10 +3200,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "e0e206b6753f1415e36221ad8d4f545460e542ae",
+   "sha": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
    "translator": {
     "files": 233,
-    "sha256": "8c4c740bec438bd0a9f905f7ac753c64c996def27684e59e927766e98de94400"
+    "sha256": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
    }
   },
   "sweeps": {}
@@ -8031,8 +8043,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha e0e206b6753f1415e36221ad8d4f545460e542ae",
-   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha e0e206b6753f1415e36221ad8d4f545460e542ae",
+   "python tests/tools/cics_census.py survey --baseline --sha 9a79fcbd1661cc004eb774aadc6ef515c01e616c",
+   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha 9a79fcbd1661cc004eb774aadc6ef515c01e616c",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases asynccc-asyncpnt,asynccc-crdtchk,asynccc-csstats2,asynccc-csstatus,asynccc-getaddr,asynccc-getname,asynccc-getpol,asynccc-getspnd,asynccc-seqpnt,asynccc-updcsdb",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -8053,13 +8065,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "e0e206b6753f1415e36221ad8d4f545460e542ae",
+   "sha": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
    "translator": {
     "files": 233,
-    "sha256": "8c4c740bec438bd0a9f905f7ac753c64c996def27684e59e927766e98de94400"
+    "sha256": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
    }
   },
-  "translator_commit": "e0e206b6753f1415e36221ad8d4f545460e542ae",
+  "translator_commit": "9a79fcbd1661cc004eb774aadc6ef515c01e616c",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -8102,6 +8114,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "8c4c740bec438bd0a9f905f7ac753c64c996def27684e59e927766e98de94400"
+  "fingerprint": "9c75ad21b7d42788353ca973a36e762a773e7114636c8c50053425344186e370"
  }
 }

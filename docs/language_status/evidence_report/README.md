@@ -18,10 +18,10 @@ These files are derived output, published on the `generated` branch and not comm
 | [cics-crucible](cics-crucible/report.md) | 139 | 0 | 0 | 0 | 0 | 127 | 12 |
 | [cics-genapp](cics-genapp/report.md) | 31 | 0 | 0 | 0 | 0 | 31 | 0 |
 | [dbb-mortgage-application](dbb-mortgage-application/report.md) | 6 | 0 | 1 | 0 | 0 | 5 | 0 |
-| [estate-crucible](estate-crucible/report.md) | 62 | 9 | 13 | 0 | 0 | 40 | n/a |
+| [estate-crucible](estate-crucible/report.md) | 62 | 8 | 12 | 0 | 0 | 42 | n/a |
 | [example-health-apis](example-health-apis/report.md) | 29 | 0 | 0 | 0 | 2 | 27 | 0 |
 | [zecs](zecs/report.md) | 7 | 0 | 0 | 0 | 0 | 7 | 0 |
-| total | 359 | 11 | 14 | 0 | 2 | 286 | 46 |
+| total | 359 | 10 | 13 | 0 | 2 | 288 | 46 |
 
 estate-crucible: the levels above L4 are n/a: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407).
 

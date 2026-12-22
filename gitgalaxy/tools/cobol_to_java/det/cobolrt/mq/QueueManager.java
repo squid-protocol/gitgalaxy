@@ -792,6 +792,7 @@ public final class QueueManager {
     /** the put both MQPUT and MQPUT1 make: the reason code, the message stored */
     /** MQPMO_LOGICAL_ORDER (W16): refuse what is not modelled; the reason an out-of-order put fails with, or 0.
      *  `ord` is the handle's, null for MQPUT1. The twin of ggmq.c's order_check(). */
+    // [rule RT-MQ-LOGICAL-ORDER]
     private static int orderCheck(String call, Order ord, boolean managed, int mdv, int flags, int per, boolean sync) {
         if (!managed) {
             if (ord != null && ord.used && (flags != 0 || ord.open != 0)) {

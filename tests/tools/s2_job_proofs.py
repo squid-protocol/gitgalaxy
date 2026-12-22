@@ -19,7 +19,7 @@ An operating job with a step that runs a program the L ladder excludes (`ladder_
 rejects, ...) can never be proven. It is listed in the estate's `unprovable_jobs` with the blocking issue (#10497).
 So is one with a step that runs an IBM program whose output layout IBM does not publish (`UNPUBLISHED_OUTPUT`): a model
 of it would be a guess, and a step run on an assumption credits nothing (#10496). And so is one with a step no oracle can
-run (`NO_ORACLE_STEP`: a file transfer to a remote server, a REXX the estate does not ship).
+run (`NO_ORACLE_STEP`: a file transfer to a remote server, a REXX the estate does not ship, Db2's own SQL programs).
 
 An operating job whose case runs only on an assumption is listed in the estate's `assumed_jobs` with its cases and the
 register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked.
@@ -66,11 +66,16 @@ NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
     # TXT2PDF (#11320): a third-party REXX the estate does not ship (SYSEXEC names a data set outside the repo); there is
     # no source to translate and GnuCOBOL cannot run a REXX, so no second side exists.
     ("aws-mainframe-modernization-carddemo", "TXT2PDF"): {"kind": "no_oracle", "issue": "#11320"},
+    # Db2's SQL sample programs (#11322): DSNTIAD / DSNTEP2 run the DDL in SYSIN against a Db2 subsystem. GnuCOBOL has
+    # neither; the forge's DSNTIAD is a stub that runs no SQL (register Q12) and DSNTEP2 is a model (Q11), both ASSUMED.
+    ("cics-banking-sample-application-cbsa", "DSNTEP2"): {"kind": "no_oracle", "issue": "#11322"},
+    ("cics-genapp", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
+    ("example-health-apis", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
 }
 KIND_LABEL = {
     **ladder_exclusions.KIND_LABEL,
     "unpublished_output": "IBM publishes no layout for its output",
-    "no_oracle": "no oracle runs its remote server",
+    "no_oracle": "no oracle runs it",
 }
 
 # (estate, job) -> the register entry the job's case assumes, and where lifting it is tracked (#10497). Not a proof and

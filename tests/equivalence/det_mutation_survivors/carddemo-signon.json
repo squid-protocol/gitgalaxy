@@ -9965,34 +9965,6 @@
    ]
   },
   {
-   "id": "ed876b1740",
-   "op": "DEL",
-   "line": 593,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "Cobol.swapTruncBinary(truncBefore) in the finally block of runTask restores the process-wide TRUNC flag after the program has ended; every entry sets TRUNC again on entry (line before the try), and nothing of COSGN00C runs after the finally, so a stale flag is visible only to a different program run later in the same JVM, not to any input of this program. Three inputs over a second run in one JVM (menu re-entry, no terminal, XCTL abend) left the mutant equal to the port.",
-   "tried": [
-    "try-abend-xctl-pgmiderr",
-    "try-no-terminal-signon",
-    "try-user-then-fromprog"
-   ]
-  },
-  {
-   "id": "059f0c67f3",
-   "op": "DEL",
-   "line": 594,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Deleting the restore Cobol.swapNumprocPfd(pfdBefore) leaves NUMPROC(NOPFD) in the thread profile after COSGN00C ends. The program sets NOPFD on entry (line 524) and the thread default is NOPFD (CobolProfile.DEFAULTS), and COSGN00C is the entry program of this case (no caller runs under PFD), so the value before is NOPFD and the restore writes what is already there; each XCTL target swaps its own setting on entry. Port text read; attack on record (3 batches, 0 kills).",
-   "tried": [
-    "admin-full-commarea-xctl",
-    "over-long-screen-fields",
-    "pf3-full-commarea"
-   ]
-  },
-  {
    "id": "afb6059c29",
    "op": "LIT",
    "line": 601,

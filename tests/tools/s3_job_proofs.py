@@ -6,13 +6,14 @@ generated (procedure steps expanded) ran inside that generated Spring Batch job 
 
   program   a job case step with `forged_job` (the proven port is the service of the generated job's step): the step is
             equal, not assumed. `equivalence.py run <case>`.
-  utility   a `tests/equivalence/jobs/*.forged.json` run of a job with utility steps only (`equivalence_forged_spring.py`,
-            nothing is stubbed): every step row of the job is equal as shipped (`strict`), every dataset row of the job is
+  utility   a run of a job with utility steps only (`equivalence_forged_spring.py`, nothing is stubbed), from a
+            `tests/equivalence/jobs/*.forged.json` spec or one derived from a one-step IDCAMS job case
+            (`equivalence_forged_utility.py`): every step row of the job is equal as shipped (`strict`), every dataset row of the job is
             equal, and every chain step of the job that wrote data has a dataset row.
 
 A program step that ran as the harness's stub service (the `.forged.json` run of an application job) is never credit: it
-returns the chain's condition code and writes nothing. A job with no forge step list (no `.forged.json` spec names it) is
-not credited. Only S2 jobs are recorded (cumulative rungs). The oracle is GnuCOBOL plus stubs and models, not z/OS. A
+returns the chain's condition code and writes nothing. A job with no forge step list (no spec, written or derived, names it)
+is not credited. Only S2 jobs are recorded (cumulative rungs). The oracle is GnuCOBOL plus stubs and models, not z/OS. A
 record format a spec or case states because the job's own DDs do not (`datasets`, `forged_job.dcb`) is test input cited
 from the estate, not wiring.
 
@@ -35,6 +36,7 @@ REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO))
 
+import equivalence_forged_utility as utility  # noqa: E402
 import s2_job_proofs  # noqa: E402
 
 JOB_CASES = s2_job_proofs.JOB_CASES
@@ -141,6 +143,25 @@ def measure(work: Path, env: dict[str, str]) -> dict[str, Any]:
             covered.setdefault(estate, set()).update((job, s) for s in steps)
         runs.append(path.stem)
 
+    for info in s2_job_proofs.discover_job_cases():
+        case = json.loads((JOB_CASES / f"{info['case']}.json").read_text(encoding="utf-8"))
+        estate, name = info["corpus"], info["case"]
+        if not set(case.get("declared_jobs") or info["declared_jobs"]) & set(s2.get(estate, [])):
+            continue  # no S2 job: nothing this run could credit
+        try:
+            utility.derive(case, utility.corpus_of(case))
+        except (utility.NotDerivable, utility.job_harness.Unsupported):
+            continue
+        out = work / f"{name}.forged.json"
+        argv = [str(TOOLS / "equivalence_forged_utility.py"), name, "--keep", str(work / name), "--json", str(out)]
+        result = _run(argv, env, out)
+        report = json.loads((work / name / "report.json").read_text(encoding="utf-8"))
+        for job, row in result["jobs"].items():
+            forge_steps.setdefault(estate, {})[job] = row["steps"]
+        for job, steps in utility_jobs(result, report).items():
+            covered.setdefault(estate, set()).update((job, s) for s in steps)
+        runs.append(f"{name} (derived)")
+
     estates = {}
     for estate, jobs in sorted(s2.items()):
         proven, missing = credit(forge_steps.get(estate, {}), covered.get(estate, set()), set(jobs))
@@ -160,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
     args = ap.parse_args(argv)
+    if args.corpora is not None:
+        os.environ["GITGALAXY_MAINFRAME_CORPORA"] = str(args.corpora)  # `derive` reads it here too
     env = {**os.environ, "PYTHONPATH": str(REPO)}
     env.setdefault("GITGALAXY_LICENSE_KEY", "COMMUNITY_FREE_TIER")
     if args.corpora is not None:

@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""The `.forged.json` spec of a utility-only job case, derived from the case and its JCL (#11323).
+
+A job case of one IDCAMS step over a whole JCL member already states what the JCL does not (record lengths, keys). The
+Spring run needs the rest, and the member states it: the data set each DD names, and the steps. So nothing is written by
+hand per job: every input DD's corpus file seeds the data set the JCL names for it, and every cluster DD's final records
+are compared. `derive` refuses by name a shape it does not cover (GDG, IEBGENER sources, INTRDR, assumptions, program
+steps); the job then earns no S3 credit.
+
+    python tests/tools/equivalence_forged_utility.py NAME --keep DIR [--corpus DIR]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parents[1]
+sys.path.insert(0, str(TOOLS))
+sys.path.insert(0, str(REPO))
+
+import equivalence_forged_spring as spring  # noqa: E402
+import equivalence_job as job_harness  # noqa: E402
+
+from gitgalaxy.core import job_flow  # noqa: E402
+
+
+class NotDerivable(ValueError):
+    """The case has a shape this derivation does not cover."""
+
+
+NOT_DERIVABLE = 3  # the exit code that says so
+
+
+def corpus_of(case: dict[str, Any]) -> Path:
+    """The case's corpus root; a case that names its corpus through a step case is not a utility-only job."""
+    if not case.get("corpus"):
+        raise NotDerivable("the case runs a program step")
+    return Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", REPO / ".mainframe_corpora")) / str(case["corpus"])
+
+
+def jcl_facts(text: str) -> tuple[list[str], dict[str, str]]:
+    """(EXEC step names in order, {DD: DSN}) of a JCL member. A DD naming two data sets, or a PROC call, is refused."""
+    steps: list[str] = []
+    dds: dict[str, str] = {}
+    for _, name, op, operands in job_flow._statements(text.replace("\r\n", "\n")):
+        if op == "EXEC":
+            if not any(k == "PGM" for k, _ in job_flow._split(operands)):
+                raise NotDerivable(f"step {name} calls a procedure")
+            steps.append(name)
+        elif op == "DD" and name and (dsn := next((v for k, v in job_flow._split(operands) if k == "DSN"), None)):
+            if dds.setdefault(name, dsn) != dsn:
+                raise NotDerivable(f"DD {name} names two data sets")
+    return steps, dds
+
+
+def derive(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
+    """The spec `equivalence_forged_spring.scan_and_run` takes, for a one-step IDCAMS job case."""
+    steps = case.get("steps") or []
+    if len(steps) != 1 or set(steps[0]) - {"case", "idcams", "inputs"} or "idcams" not in steps[0]:
+        raise NotDerivable("not a single IDCAMS step")
+    deck = str(steps[0]["idcams"].get("deck", ""))
+    if not deck.startswith(job_harness.CORPUS_PREFIX) or set(steps[0]["idcams"]) - {"deck", "dds"}:
+        raise NotDerivable("the step is not a whole JCL member with DDs only")
+    member = Path(deck[len(job_harness.CORPUS_PREFIX) :])
+    step = job_harness.read_dd_wiring(case, corpus)["steps"][0]
+    exec_steps, wired = jcl_facts((corpus / member).read_text(encoding="latin-1"))
+    name, job = str(step["case"]), str(case["job"])
+    datasets: dict[str, dict[str, Any]] = {}
+    finals: list[dict[str, str]] = []
+    for dd, d in step["idcams"]["dds"].items():
+        if "path" in d:
+            raise NotDerivable(f"DD {dd} reads an alternate-index path")
+        if "cluster" in d:
+            finals.append({"case": name, "dd": dd, "job": job, "dataset": d["cluster"]})
+            continue
+        rel = str(step.get("inputs", {}).get(dd, ""))
+        if dd not in wired or not rel.startswith(job_harness.CORPUS_PREFIX):
+            raise NotDerivable(f"DD {dd} has no shipped input file")
+        datasets[wired[dd]] = {"job": job, "lrecl": d["reclen"], "recfm": "FB",
+                               "bytes": str(corpus / rel[len(job_harness.CORPUS_PREFIX) :])}  # fmt: skip
+    if not finals:
+        raise NotDerivable("no cluster whose records could be compared")
+    return {
+        "case": name,
+        "corpus": case["corpus"],
+        "jcl_dir": member.parent.as_posix(),
+        "proc_dir": "app/proc",
+        "jobs": {job: member.name},
+        "forge_utility_jobs": [job],
+        "datasets": datasets,
+        "final_outputs": finals,
+        "steps": [{"case": name, "job": job, "jcl_steps": exec_steps}],
+    }
+
+
+def run(case: dict[str, Any], report: dict[str, Any], corpus: Path) -> dict[str, Any] | None:
+    """The derived spec's Spring run against the chain's `report`; None without Spring jars or a JDK."""
+    import equivalence_forged_job as efj
+
+    return spring.scan_and_run(
+        derive(case, corpus), case, report, corpus, efj.chain_rcs, None, Path(report["outputs_dir"])
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("name", help="job case under tests/equivalence/jobs")
+    ap.add_argument("--keep", type=Path, required=True)
+    ap.add_argument("--corpus", type=Path)
+    ap.add_argument("--json", type=Path, help="write rows, datasets and jobs here")
+    a = ap.parse_args(argv)
+    case = json.loads((REPO / "tests/equivalence/jobs" / f"{a.name}.json").read_text(encoding="utf-8"))
+    try:
+        corpus = a.corpus or corpus_of(case)
+        derive(case, corpus)  # before the chain: a case this does not cover costs nothing
+    except (NotDerivable, job_harness.Unsupported) as e:
+        print(f"{a.name}: not derivable: {e}")
+        return NOT_DERIVABLE
+    report_path = a.keep / "report.json"
+    if not report_path.is_file():
+        spring.run_chain(a.name, a.keep)
+    res = run(case, json.loads(report_path.read_text(encoding="utf-8")), corpus)
+    if res is None:
+        print("no Spring Batch jars or JDK: nothing was run", file=sys.stderr)
+        return 2
+    print("\n".join(spring.render(res, a.name)))
+    if a.json:
+        a.json.write_text(json.dumps({k: res[k] for k in ("rows", "datasets", "jobs")}, default=str), encoding="utf-8")
+    return 1 if spring.differs(res) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

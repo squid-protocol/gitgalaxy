@@ -152,14 +152,17 @@ def test_an_over_long_input_is_undefined_by_ibm_like_non_digit_data():
 def test_a_ruled_mutant_wants_its_port_differs_attack_and_no_other_is_excused():
     # owner ruling 2026-12-17 (o545, #11193): no kill can be recorded where the unmutated port differs too
     differs = [{"result": "port-differs", "inputs": ["empty-parm"]}]
-    assert dm.attempt_problems(dm.UNDEFINED, differs, ruled=True) == []
-    for result in ("refused", "survived", "stillborn"):
-        assert dm.attempt_problems(dm.UNDEFINED, [{"result": result}], ruled=True), result
-    assert dm.attempt_problems(dm.UNDEFINED, [], ruled=True)
+    # each ruled result accepts itself and nothing else (o571: the oracle's refusal, for CBSTM03B's KEY-LN 26)
+    for ruled in ("port-differs", "refused"):
+        assert dm.attempt_problems(dm.UNDEFINED, [{"result": ruled}], ruled=ruled) == []
+        for result in {"port-differs", "refused", "survived", "stillborn", "killed"} - {ruled}:
+            assert dm.attempt_problems(dm.UNDEFINED, [{"result": result}], ruled=ruled), (ruled, result)
+        assert dm.attempt_problems(dm.UNDEFINED, [], ruled=ruled), ruled
+    assert dm.attempt_problems(dm.UNDEFINED, [{"result": "refused"}])  # unruled: a refusal is no information
     assert dm.attempt_problems(dm.UNDEFINED, differs)  # unruled: a port difference is a finding, not a verdict
-    assert dm.attempt_problems("equivalent", differs, ruled=True)
-    assert dm.attempt_problems("unreachable", differs, ruled=True)
-    assert set(dm.RULED_UNDEFINED) == {("carddemo-intcalc", "8b0eeee56a")}
+    assert dm.attempt_problems("equivalent", differs, ruled="port-differs")
+    assert dm.attempt_problems("unreachable", differs, ruled="port-differs")
+    assert set(dm.RULED_UNDEFINED) == {("carddemo-intcalc", "8b0eeee56a"), ("carddemo-cbstm03b", "b0a0dbd3bf")}
 
 
 def test_state_excuses_the_kill_for_the_ruled_case_and_id_only(monkeypatch):
@@ -201,6 +204,28 @@ def test_cbact04c_empty_parm_mutant_is_stated_undefined_citing_the_ruling():
     assert all(s.get("parm") != "" for s in case.get("scenarios", []))  # the input stays out of the case
     # a kill recorded later still refutes the entry
     assert dm.refuted("carddemo-intcalc", {"killed": ["8b0eeee56a"]}) == ["8b0eeee56a"]
+
+
+def test_cbstm03b_key_length_26_mutant_is_stated_undefined_citing_the_ruling():
+    import json
+
+    def ledger(case):
+        path = dm.CASES / "det_mutation_survivors" / f"{case}.json"
+        return {s["id"]: s for s in json.loads(path.read_text(encoding="utf-8"))["survivors"]}
+
+    mine = ledger("carddemo-cbstm03b")
+    e = mine["b0a0dbd3bf"]
+    assert e["verdict"] == dm.UNDEFINED and e["tried"] == ["cust-key-len26"]
+    assert "o571" in e["reason"] and "26" in e["undefined"]["input"] and "LK-M03B-KEY" in e["undefined"]["item"]
+    # this mutant only: its neighbour, and the same ids in the caller's case, keep their own verdicts
+    assert mine["9f2227302c"]["verdict"] == "equivalent"
+    assert {ledger("carddemo-cbstm03a")[i]["verdict"] for i in ("b0a0dbd3bf", "9f2227302c")} == {"equivalent"}
+    case = json.loads((dm.CASES / "carddemo-cbstm03b" / "case.json").read_text(encoding="utf-8"))
+    assert all("002F" not in a for c in case["calls"] for a in c["args"])  # the input stays out of the case
+    # reported by name, and a kill recorded later still refutes the entry
+    entry = dm.load()["carddemo-cbstm03b"]
+    assert any("b0a0dbd3bf" in u or "KEY-LN" in u for u in dm.summary("carddemo-cbstm03b", entry)["undefined_by_ibm"])
+    assert dm.refuted("carddemo-cbstm03b", {"killed": ["b0a0dbd3bf"]}) == ["b0a0dbd3bf"]
 
 
 def test_hceoc_over_long_length_mutant_is_stated_undefined_and_none_is_open():

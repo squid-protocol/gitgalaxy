@@ -261,6 +261,10 @@ DECLARATION_IMPORT_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_may_name_declaration")
 )
 
+# #10715: a file's `package` / `namespace` header, carried in `declared_names` (so the DB and an incremental
+# scan keep it) under a prefix no identifier can spell.
+PACKAGE_HEADER_PREFIX = "package:"
+
 # #10123: languages whose mixin statement names a module by constant ("imports_name_modules_by_constant").
 CONSTANT_IMPORT_LANGS = frozenset(
     lang_id
@@ -348,6 +352,8 @@ class NetworkRiskSensor:
         self._c_by_basename: dict[str, list[str]] | None = None
         # #3596: declared name -> the files declaring it (DECLARATION_IMPORT_LANGS).
         self._declared_in: dict[str, list[str]] = defaultdict(list)
+        # #10715: (package header, top-level declared name) -> the files declaring it there.
+        self._package_decls: dict[tuple[str, str], list[str]] = defaultdict(list)
         # #10123: path -> the leaf names of the classes and modules it declares (CONSTANT_IMPORT_LANGS).
         self._constants_in: dict[str, set[str]] = {}
         # #4128: every trailing run of directory names (`circe/pointer`, `pointer`)
@@ -411,6 +417,7 @@ class NetworkRiskSensor:
         self._dependencies = {}
         self._tsconfig = None
         self._declared_in = defaultdict(list)
+        self._package_decls = defaultdict(list)
         self._declares: dict[str, set[str]] = {}
         self._flat_decl_langs = set()
         self._dir_tails = None
@@ -442,7 +449,21 @@ class NetworkRiskSensor:
                         self._declared_in[name].append(path)
                 # #3660: top-level properties (`val KmConstructor.isPrimary`), which are
                 # neither units nor classes: the language's `_declaration_capture`.
-                for name in f.get("declared_names") or ():
+                declared = f.get("declared_names") or ()
+                headers = [n[len(PACKAGE_HEADER_PREFIX) :] for n in declared if n.startswith(PACKAGE_HEADER_PREFIX)]
+                declared = [n for n in declared if not n.startswith(PACKAGE_HEADER_PREFIX)]
+                if headers:
+                    # #10715: what another file can import from the package: never a method or other member.
+                    top_level = {
+                        u.get("name")
+                        for u in (f.get("functions") or []) + (f.get("classes") or [])
+                        if isinstance(u, dict) and not u.get("parent_class_name")
+                    }
+                    for package in headers:
+                        for name in top_level.union(declared):
+                            if name:
+                                self._package_decls[(package, name)].append(path)
+                for name in declared:
                     if is_flat:
                         self._flat_decl_langs.add(lang_low)
                         self._declares.setdefault(path, set()).add(name)
@@ -1760,7 +1781,10 @@ class NetworkRiskSensor:
     ) -> list[str]:
         """#3596/#4125: every file of the importer's language that declares
         `parts[-1]` and sits under a directory ending in `a/b` (or, for flat
-        module-declaration languages like Fortran/Tcl, declares `target_token` directly)."""
+        module-declaration languages like Fortran/Tcl, declares `target_token` directly).
+
+        #10715: where no directory mirrors the package, the files whose header names it and declare the
+        name at top level. A language with `import_declaration_separator` (PHP) reads the header only."""
         if LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("imports_declaration_is_flat"):
             key = target_token.casefold() if src_lang in CASE_INSENSITIVE_IMPORT_LANGS else target_token
             hits = [
@@ -1777,21 +1801,33 @@ class NetworkRiskSensor:
                 if nearest is not None:
                     return [nearest]
             return hits
-        parts = target_token.split(".")
+        separator = LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("import_declaration_separator")
+        if separator and separator not in target_token:
+            return []
+        separator = separator or "."
+        parts = target_token.strip(separator).split(separator)
         if len(parts) < 2:
             return []
-        package_dir = "/".join(parts[:-1])
-        hits = [
-            c
-            for c in dict.fromkeys(self._declared_in.get(parts[-1], ()))
-            if self._path_ends_with(posixpath.dirname(c.replace("\\", "/")), package_dir)
-            and (not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang)
-        ]
-        # A test's helper of the same name is not what production code imports
-        # (a Kotlin test `fun joinToCode()` beside an unextracted main one).
-        if not _is_test_path(curr_path):
-            hits = [c for c in hits if not _is_test_path(c)]
-        return hits
+
+        def importable(paths: list[str]) -> list[str]:
+            same = [
+                c for c in dict.fromkeys(paths) if not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang
+            ]
+            # A test's helper of the same name is not what production code imports
+            # (a Kotlin test `fun joinToCode()` beside an unextracted main one).
+            return same if _is_test_path(curr_path) else [c for c in same if not _is_test_path(c)]
+
+        mirrored: list[str] = []
+        if separator == ".":
+            package_dir = "/".join(parts[:-1])
+            mirrored = importable(
+                [
+                    c
+                    for c in self._declared_in.get(parts[-1], ())
+                    if self._path_ends_with(posixpath.dirname(c.replace("\\", "/")), package_dir)
+                ]
+            )
+        return mirrored or importable(self._package_decls.get((separator.join(parts[:-1]), parts[-1]), []))
 
     def _resolve_unit(
         self,

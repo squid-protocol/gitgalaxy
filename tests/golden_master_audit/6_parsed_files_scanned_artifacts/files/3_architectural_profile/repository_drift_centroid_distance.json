@@ -2702,7 +2702,7 @@
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 3.932,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 5.98,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 5.542,
-      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 6.347
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 6.376
     },
     "kotlin/spring_boot_kotlin": {
       "kotlin/spring_boot_kotlin/LICENSE.txt": 0.0,
@@ -2710,7 +2710,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 4.992,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 5.342,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 5.532,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 5.674,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 5.677,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 6.726,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 5.986,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 4.307,
@@ -3283,7 +3283,7 @@
       "php/guzzle/StreamHandler.php": 7.716
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 6.147,
+      "php/laravel_core/Application.php": 6.144,
       "php/laravel_core/BladeCompiler.php": 4.892,
       "php/laravel_core/Collection.php": 5.278,
       "php/laravel_core/Container.php": 5.037,
@@ -3310,10 +3310,10 @@
       "php/symfony/Application.php": 6.333,
       "php/symfony/ContainerBuilder.php": 6.487,
       "php/symfony/EventDispatcher.php": 9.945,
-      "php/symfony/HttpKernel.php": 7.277,
+      "php/symfony/HttpKernel.php": 7.264,
       "php/symfony/Parser.php": 5.634,
       "php/symfony/Request.php": 6.496,
-      "php/symfony/Router.php": 4.936
+      "php/symfony/Router.php": 4.921
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 1.725

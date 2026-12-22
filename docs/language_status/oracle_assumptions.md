@@ -238,7 +238,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W3 | MQ | the queue manager and its local queues are case facts; MSGDLVSQ(PRIORITY), DEFPRTY / DEFPSIST stated (default 0 / NO) | ASSUMED | yes (carddemo-codate01, #4892) |
 | W4 | MQ | a generated MsgId is GGMQ + a 20-digit counter; a stated message's is GGMQSTATED + its number; handles 1, 2, 3 ... | ASSUMED | yes (carddemo-codate01, #4892) |
 | W5 | MQ | gets / puts under syncpoint joined to the CICS UOW (z/OS default: in it); BackoutCount counted; MQCMIT / MQBACK / MQBEGIN refused | ASSUMED | yes (carddemo-codate01, #4892) |
-| W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK / MQINQ from CICS or batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
+| W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK / MQINQ / MQSET (one shape) from CICS or batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
 | W7 | MQ | CONVERT with the message's own CCSID and encoding (MQCCSI_Q_MGR: the queue manager's, stated, default 37) is a no-op; any conversion refused | REFUSED | yes (carddemo-codate01, #4892) |
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
 | W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN is not planted (no z/OS statement) and MQSTAT is plantable on z/OS (stub rows, 2026-12-15) but not yet planted; none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
@@ -8826,26 +8826,28 @@ that the health estate's own `CUSTOMER` table behaves the same.
   BY REFERENCE, each scalar MQLONG a fullword BINARY item (`gitgalaxy/standards/mq.py`, `det/mq.py`). Under CICS no
   MQCONN is needed and Hconn is MQHC_DEF_HCONN (0); any other Hconn is MQRC_HCONN_ERROR in the models (W10). Under
   batch, MQCONN / MQCONNX is required and returns handles 1, 2, ... (W11, W12).
-- **MQSET: in the two models, not yet translated (#11412).** `ggmq.c` and `QueueManager.mqset` answer one shape: one
-  selector, 6 (MQIA_DEF_PRIORITY). The call fails (MQCC_FAILED, MQRC_SELECTOR_ERROR 2067) and sets no attribute. A
-  handle not opened with MQOO_SET is 2040, a bad handle 2019. Any other selector or count stops the run by name.
-  **Inferred (owner ruling 2026-12-21):** IBM MQ 9.4 "MQSET", Table 1 omits selector 6 and says an invalid selector
-  fails the call; applying 2067 to selector 6 is our inference. It is not "undefined by IBM".
-- **Refused by name.** A CALL of MQBEGIN, MQSET, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the
+- **MQSET: one shape (#11412).** The translator emits it (`det/mq.py`), and `ggmq.c` and `QueueManager.mqset` answer one
+  shape: one selector, 6 (MQIA_DEF_PRIORITY). The call fails (MQCC_FAILED, MQRC_SELECTOR_ERROR 2067) and sets no
+  attribute. A handle not opened with MQOO_SET is 2040, a bad handle 2019. Any other selector or count stops the run by
+  name. **Inferred (owner ruling 2026-12-21):** IBM MQ 9.4 "MQSET", Table 1 omits selector 6 and says an invalid selector
+  fails the call; applying 2067 to selector 6 is our inference. It is not "undefined by IBM". The equivalence case is
+  `est-mqsa-mqsaset` (MQSA MQSASET); the never-taken success arm after the call is stated infeasible on this inference.
+- **Refused by name.** A CALL of MQBEGIN, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the
   message-handle calls is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set (including MQCNO options beyond 0), Report
   options, MQMD v2 grouping/segmentation, distribution lists, unmodelled MQINQ selectors, and MQCLOSE options other than
   MQCO_NONE stop the run by name on both sides.
 - **Burned estates (#5278).** The MQI calls the burned programs make are MQOPEN, MQGET, MQPUT1 and MQCLOSE (CardDemo
-  CODATE01, COACCT01, COPAUA0C), all modelled; none calls MQINQ or MQSET (`test_det_mq.py`). COPAUA0C is not held
+  CODATE01, COACCT01, COPAUA0C), all modelled; none calls MQINQ or MQSET (`test_det_mq.py`; these are the
+  `BURNED_CORPORA` of that test, which leave out the MQSA level app). COPAUA0C is not held
   by MQ.
 - **Batch MQ has no burned consumer (#5259).** No burned estate source (`.cbl`, `.cob`, `.cpy`) names MQCONN, MQCONNX or
   MQDISC in code, and the three programs that call the MQI (CODATE01, COACCT01, COPAUA0C) are all CICS programs
   (`test_no_burned_program_is_batch_mq`). The connection model (a handle from MQCONN, MQDISC, MQCONNX options) stays
   refused by name until a burned program needs it (`mainframe-evidence-policy.md`, section 2: nothing to prove).
-- **The other verbs have no burned consumer (#5259).** No burned estate source names MQINQ, MQSET, MQSUB, MQSUBRQ,
+- **The other verbs have no burned consumer (#5259).** No `BURNED_CORPORA` source names MQINQ, MQSET, MQSUB, MQSUBRQ,
   MQCB, MQCTL, MQSTAT or a message-handle call (MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) in code
-  (`test_no_burned_program_names_any_other_mqi_verb`), and each is refused by name with its reason
+  (`test_no_burned_program_names_any_other_mqi_verb`), and each but MQINQ and MQSET is refused by name with its reason
   (`test_every_other_mqi_verb_is_refused_by_name_with_its_reason`). Their models stay unbuilt until a burned program
   needs one (`mainframe-evidence-policy.md`, section 2: nothing to prove).
 - **COPAUA0C translates with no MQ hole (#5278).** Under CICS its MQOPEN / MQGET / MQPUT1 / MQCLOSE and the CMQ* layouts
@@ -8933,9 +8935,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   bytes; unnamed IBM fields are FILLER with IBM's initial values; the estate's own values for MsgType, Format and Persistence are
   kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses
   a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. **Not yet nameable (#11412):** copy_dirs resolve against the corpus clone at every harness site, so the overlay directory needs a repo-local form first (mq_model_design.md, section 7). The estate's files stay untouched. The overlays hold
-  no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). Still refused:
-  MQSET (MQSASET: its one selector is 6, MQIA_DEF_PRIORITY, which IBM's MQSET page (9.4, Table 1) does not list as settable and
-  gives no reason code for, so no outcome is stated to model; MQOO_SET is not modelled by MQOPEN either; #11412), MQSUB, message handles, callbacks; the estate's other members (`MQSCNO`, `MQSSD` ...) have no overlay yet.
+  no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). MQSET is modelled for MQSASET's one shape (W6). Still refused:
+  MQSUB, message handles, callbacks; the estate's other members (`MQSCNO`, `MQSSD` ...) have no overlay yet.
 - **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's
   first-time run on this level is recorded once in the level README with its date and commit, as scan evidence only.
 - **Status:** ASSUMED (IBM text for the shapes and lengths; the estate's own names and unasserted values).

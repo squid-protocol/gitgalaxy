@@ -7,7 +7,7 @@ member held by two directories (CopyAmbiguous).
 
 1. the overlay images are IBM's structures byte for byte (sizes, StrucId, Version, initial values);
 2. every `MQS-` field the estate's member declares sits in the overlay at IBM's offset for that field;
-3. the core MQSA programs translate whole (or hold only the named MQSET hole) on the overlays alone.
+3. the core MQSA programs translate whole on the overlays alone.
 """
 
 from __future__ import annotations
@@ -169,7 +169,7 @@ CORE = {
     "MQSABKO": 0,
     "MQSATRG": 0,
     "MQSATMC": 0,
-    "MQSASET": 1,
+    "MQSASET": 0,
     "MQSABRW": 0,
     "MQSAUCR": 0,
     "MQSALCK": 0,
@@ -186,13 +186,12 @@ def test_the_core_programs_translate_on_the_overlays_alone(prog, holes):
 
     res = P.translate(estate / f"estate/apps/MQSA/cobol/{prog}.cbl", [OVERLAYS], "public class S {\n}\n", "pkg")
     assert len(res.stats["holes"]) == holes
-    if holes:  # MQSASET: MQSET is refused by name (register W6), the one hole
-        assert "MQSET" in res.stats["holes"][0] and "not modelled" in res.stats["holes"][0]
 
 
 # IBM MQ 9.4, "MQSET - Set object attributes", Table 1: the only attributes MQSET sets are MQIA_DIST_LISTS,
 # INHIBIT_GET, INHIBIT_PUT, TRIGGER_CONTROL / DEPTH / MSG_PRIORITY / TYPE and MQCA_TRIGGER_DATA ("No other attributes
-# can be set using this call"). The page names no reason code for any other selector.
+# can be set using this call"). The page names no reason code for any other selector, so the
+# models' 2067 for selector 6 is our inference (owner ruling 2026-12-21, register W6).
 MQSET_SETTABLE_NAMES = {
     "MQIA_DIST_LISTS", "MQIA_INHIBIT_GET", "MQIA_INHIBIT_PUT", "MQIA_TRIGGER_CONTROL",
     "MQIA_TRIGGER_DEPTH", "MQIA_TRIGGER_MSG_PRIORITY", "MQIA_TRIGGER_TYPE", "MQCA_TRIGGER_DATA",
@@ -200,20 +199,19 @@ MQSET_SETTABLE_NAMES = {
 MQIA_DEF_PRIORITY = 6  # the selector the model's MQINQ reads as DEF_PRIORITY (QueueManager.mqinq)
 
 
-def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_stays_refused():
+def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_it():
     """#11412: MQSASET's comment says 'inhibit puts' but its one selector is 6 = MQIA_DEF_PRIORITY, which MQSET cannot
-    set, and IBM states no outcome for it. Building MQSET would put an assumed reason code in the oracle (rule 8), so it
-    stays in UNMODELLED until an owner ruling or a z/OS-grounded text names the outcome."""
+    set. MQSET is modelled for that one shape: the call fails with 2067 and sets nothing (owner ruling, inferred)."""
     from gitgalaxy.standards import mq
 
-    assert "MQSET" in mq.UNMODELLED and "MQSET" not in mq.CALLS
+    assert "MQSET" in mq.CALLS and "MQSET" not in mq.UNMODELLED
     assert "MQIA_DEF_PRIORITY" not in MQSET_SETTABLE_NAMES
     estate = _estate()
     if estate is None:
         pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
     text = (estate / "estate/apps/MQSA/cobol/MQSASET.cbl").read_text()
     assert re.search(rf"WS-SEL-INHIBIT\s+PIC S9\(9\) COMP VALUE {MQIA_DEF_PRIORITY}\.", text)
-    assert re.search(r"MOVE 64 TO WS-OO-OPTIONS", text)  # MQOO_SET, not modelled by mqopen either
+    assert re.search(r"MOVE 64 TO WS-OO-OPTIONS", text)  # MQOO_SET
 
 
 # The other MQSA programs (#11412): each calls a verb or option the MQ model refuses by name (design doc, section 3), so
@@ -273,13 +271,14 @@ def test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuse
     assert not (ROOT / "tests/equivalence/est-mqsa-mqsacnx").exists()
 
 
-# The core calls (#11412, checklist c8d2ce27) MQSAGET, MQSAPUT, MQSAINQ and the browse family (register W14) each hold a case that runs on the batch MQ model
-# and the overlays alone, with fault runs that state their MQ world and say why. MQSASET is the one core program with no
-# case (test above). A case dropped or a fault run left without a reason fails here.
+# The core calls (#11412, checklist c8d2ce27) MQSAGET, MQSAPUT, MQSAINQ, MQSASET and the browse family (register W14)
+# each hold a case that runs on the batch MQ model and the overlays alone, with fault runs that state their MQ world and
+# say why. A case dropped or a fault run left without a reason fails here.
 CORE_CASES = {
     "MQSAGET": {"two-orders", "open-not-authorized", "get-inhibited", "connect-unknown-qmgr"},
     "MQSAPUT": {"connect-unknown-qmgr", "open-not-authorized", "first-put-inhibited", "second-put-inhibited"},
     "MQSAINQ": {"connect-unknown-qmgr", "open-not-authorized", "inquire-fails", "empty-queue"},
+    "MQSASET": {"connect-unknown-qmgr", "open-not-authorized", "set-connection-broken"},
     "MQSABRW": {"distinct-ids", "shared-ids-take", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSAUCR": {"empty-queue", "take-inhibited", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSALCK": {"empty-queue", "reread-inhibited", "unlock-quiescing", "open-not-authorized", "connect-unknown-qmgr"},

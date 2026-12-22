@@ -31,6 +31,20 @@ CALLS: dict[str, tuple[str, ...]] = {
         "CompCode",
         "Reason",
     ),
+    # W6 (#11412): one shape, the selector 6 (MQIA_DEF_PRIORITY), which IBM MQ 9.4 "MQSET" Table 1 does not list. The
+    # models answer MQCC_FAILED / MQRC_SELECTOR_ERROR 2067 and set nothing (owner ruling 2026-12-21, inferred).
+    "MQSET": (
+        "Hconn",
+        "Hobj",
+        "SelectorCount",
+        "Selectors",
+        "IntAttrCount",
+        "IntAttrs",
+        "CharAttrLength",
+        "CharAttrs",
+        "CompCode",
+        "Reason",
+    ),
 }
 
 # the MQLONG parameters (MQHCONN / MQHOBJ / MQLONG): a fullword binary item, big-endian on z/OS and in GnuCOBOL's
@@ -56,13 +70,8 @@ MQLONG = frozenset(
 RRS_CALLS: dict[str, tuple[str, ...]] = {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
 
 # the MQI calls not modelled, each refused by name (a translation hole; the oracle has no symbol for them).
-# MQSET (#11412): the two models answer one shape of it (register W6), but the translator does not emit it yet, so a
-# CALL of it is still a hole. Owner ruling 2026-12-21: selector 6 (MQIA_DEF_PRIORITY) is a failed call, MQCC_FAILED
-# MQRC_SELECTOR_ERROR 2067, no attributes set. IBM MQ 9.4 "MQSET", Table 1 omits selector 6 and an invalid selector
-# fails the call; applying 2067 to selector 6 is our inference. It is not "undefined by IBM".
 UNMODELLED: dict[str, str] = {
     "MQBEGIN": "a unit of work of MQ's own (W5: no IBM z/OS statement)",
-    "MQSET": "object attributes (MQSET)",
     "MQSUB": "publish / subscribe",
     "MQSUBRQ": "publish / subscribe",
     "MQCB": "asynchronous consumption",

@@ -247,6 +247,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING only) and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables | ASSUMED | yes (translator, runtime models and stand-in copybooks; no burned program calls MQCONNX yet) |
 | W13 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MsgId/CorrelId matching, MQPMO_NEW_MSG_ID/NEW_CORREL_ID, MQOO_BROWSE + BROWSE_FIRST/NEXT/MSG_UNDER_CURSOR, MQINQ (queue depth and attributes), v2 MQOD/MQGMO/MQPMO (no distribution lists), and CMQ*L linkage + CMQDLHV stand-in copybooks | ASSUMED | yes (translator, runtime models and stand-in copybooks) |
 | W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
+| W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -9101,6 +9102,24 @@ that the health estate's own `CUSTOMER` table behaves the same.
   any option but `NO_SYNCPOINT` / `FAIL_IF_QUIESCING` (IBM says the combinations are not valid and names no reason
   there). Callback delivery (`MQCB`) is not modelled, so no consumer meets a lock. A lock never expires. Oracle-unbacked.
 
+### W15. MQGET message marks: MQGMO_MARK_* / UNMARK_* / UNMARKED_BROWSE_MSG and MQOO_CO_OP (#11412)
+- **What is modelled.** Both twins, byte-for-byte equal in `test_det_mq.py`: `MQGMO_MARK_BROWSE_HANDLE` (`1048576`) marks
+  the message a browse returned for that handle, `MARK_BROWSE_CO_OP` (`2097152`) for the cooperating set, and
+  `UNMARK_BROWSE_HANDLE` (`8388608`) / `UNMARK_BROWSE_CO_OP` (`4194304`) remove them (succeeding when there is none).
+  `UNMARKED_BROWSE_MSG` (`16777216`) on a `BROWSE_FIRST` / `BROWSE_NEXT` skips messages this handle marked and, on a
+  `MQOO_CO_OP` (`131072`) handle, ones the set marked. A handle's marks end with `MQCLOSE`; the set's with the last
+  `MQOO_CO_OP` handle of the queue; all with `MQDISC` and with a destructive get of the message, even one backed out. A
+  browse that ends `2080` marks nothing. `MQOO_CO_OP` without `MQOO_BROWSE` is `2/2046`, and so are the combinations IBM
+  lists as not valid.
+- **IBM's text (MQ 9.4, MQGMO `Options`: https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q096715_.html; MQOPEN
+  `Options`, `MQOO_CO_OP`).** A co-operative mark is "for all handles in the cooperating set" and "is in addition to any
+  handle level mark that might have been set".
+- **What we assume (declared difference).** Refused by name, with no reason code claimed: a co-operative mark or unmark on
+  a handle not opened with `MQOO_CO_OP`; `UNMARKED_BROWSE_MSG` without `BROWSE_FIRST` / `BROWSE_NEXT`; marking and
+  unmarking the handle in one call; marking for the set a message already so marked without `UNMARKED_BROWSE_MSG` (IBM
+  names `MQRC_MSG_MARKED_BROWSE_CO_OP`; its number is not confirmed here). Marks never expire (no `MsgMarkBrowseInterval`).
+  Only the handles of one program form the set. Oracle-unbacked.
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -9203,4 +9222,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 171 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 172 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

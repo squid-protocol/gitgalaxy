@@ -20,7 +20,8 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
   (the default) is a KSDS, NONINDEXED an ESDS, NUMBERED a fixed-length relative record data set (RRDS; no KEYS, and
   average = maximum), which the log line says (`DEFINE CLUSTER n NUMBERED`). A name already in the catalog is code 12 (duplicate data set name) and the
   catalog is unchanged. Allocation (VOLUMES, CYLINDERS, TRACKS, RECORDS, MEGABYTES, KILOBYTES, SHAREOPTIONS, FREESPACE,
-  SPEED, RECOVERY, UNIQUE, SUBALLOCATION) always succeeds and has no effect the model reads.
+  SPEED, RECOVERY, UNIQUE, SUBALLOCATION) always succeeds and has no effect the model reads. A cluster's LOG(NONE) or
+  LOG(UNDO) (its recoverability under RLS / CICS) is likewise read by nothing here; LOG(ALL) is refused.
 * DEFINE ALTERNATEINDEX (NAME(n) RELATE(base) KEYS(length offset) [UNIQUEKEY | NONUNIQUEKEY] [UPGRADE] RECORDSIZE(avg
   max) ...), DEFINE PATH (NAME(n) PATHENTRY(aix) [UPDATE | NOUPDATE]) and BLDINDEX INDATASET(base) OUTDATASET(aix)
   ("DEFINE ALTERNATEINDEX", "DEFINE PATH", "BLDINDEX"; SC23-6846-60). An alternate index is related to a cataloged
@@ -93,7 +94,7 @@ _MAX_SET = 16
 _HANDLED = ("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX")
 _KIND = {"AIX": "ALTERNATEINDEX", "GDG": "GENERATIONDATAGROUP"}
 # DEFINE operands by entry kind: the ones that carry a value, and the flag groups (flag -> (group, canonical flag))
-_VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE"), "ALTERNATEINDEX": ("NAME", "RELATE", "KEYS", "RECORDSIZE"),
+_VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE", "LOG"), "ALTERNATEINDEX": ("NAME", "RELATE", "KEYS", "RECORDSIZE"),
            "PATH": ("NAME", "PATHENTRY"), "GENERATIONDATAGROUP": ("NAME", "LIMIT")}  # fmt: skip
 _ORG = "organisation"
 _UNIQ = "key uniqueness"
@@ -501,6 +502,10 @@ class _Step:
         if kind == "GENERATIONDATAGROUP":
             self._define_gdg(name, got, flags)
             return
+        # LOG(NONE | UNDO) sets whether RLS / CICS may back out changes (SC23-6846-60, "DEFINE CLUSTER", LOG): no
+        # effect on the records a batch step reads or writes. LOG(ALL) also needs a LOGSTREAMID, and stays refused.
+        if "LOG" in got and [(o.name, o.args) for o in got["LOG"]] not in ([("NONE", None)], [("UNDO", None)]):
+            raise Refused(f"the IDCAMS DEFINE {kind} LOG value (only NONE or UNDO is modelled)")
         if "RECORDSIZE" not in got:
             raise Refused(f"the IDCAMS DEFINE {kind} without RECORDSIZE (the default is not modelled)")
         avg, mx = _pair(got["RECORDSIZE"], "RECORDSIZE")

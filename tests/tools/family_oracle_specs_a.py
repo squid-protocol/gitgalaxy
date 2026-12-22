@@ -1120,6 +1120,8 @@ class OracleA(TreeSitterOracle):
             self.families += (fots.Family(*_KOTLIN_TEST_FAMILY),)
         if spec.lang == "csharp":
             self.families += (fots.Family(*_CSHARP_TEST_FAMILY),)
+        if spec.lang in ("kotlin", "csharp"):
+            self.families += (fots.Family(*fots._CAST_FAMILY),)
         if spec.lang == "swift":
             self.families += (fots.Family(*_SWIFT_TEST_FAMILY),)
         self._sw_file: tuple[bytes, _SwTestFile] | None = None  # likewise for Swift
@@ -1341,6 +1343,10 @@ class OracleA(TreeSitterOracle):
             if not node.is_named:
                 continue
             t = node.type
+            if lang in ("kotlin", "csharp"):
+                cast = fots._cast_site(lang, node)
+                if cast:
+                    add("cast", cast)
             if (
                 lang == "scala"
                 and t == "wildcard"

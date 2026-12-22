@@ -248,7 +248,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W13 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MsgId/CorrelId matching, MQPMO_NEW_MSG_ID/NEW_CORREL_ID, MQOO_BROWSE + BROWSE_FIRST/NEXT/MSG_UNDER_CURSOR, MQINQ (queue depth and attributes), v2 MQOD/MQGMO/MQPMO (no distribution lists), and CMQ*L linkage + CMQDLHV stand-in copybooks | ASSUMED | yes (translator, runtime models and stand-in copybooks) |
 | W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
-| W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, refuse an MQGET of a grouped or segmented message, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments) |
+| W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, refuse an MQGET of a grouped or segmented message, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -9143,7 +9143,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   names `MQRC_MSG_MARKED_BROWSE_CO_OP`; its number is not confirmed here). Marks never expire (no `MsgMarkBrowseInterval`).
   Only the handles of one program form the set. Oracle-unbacked.
 
-### W16. MQ message groups and segments without MQPMO_LOGICAL_ORDER, and the planned MQPUT1 warnings (#11412)
+### W16. MQ message groups and segments, with and without MQPMO_LOGICAL_ORDER, and the planned MQPUT1 warnings (#11412)
 - **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal
   in `test_det_mq.py`. This narrows W12, which refused every non-default version-2 field.
   - `MQPUT` / `MQPUT1` with a version-2 `MQMD` and `MsgFlags` among `SEGMENTATION_ALLOWED`, `SEGMENT`, `LAST_SEGMENT`,
@@ -9166,6 +9166,23 @@ that the health estate's own `CUSTOMER` table behaves the same.
   says nothing about the identifier. The identifier's bytes are our own (`GGGR` and a counter). When a planned warning
   arises, and that each warning leaves the message put, is the case's statement, not the model's. The numeric `MQMF_`
   values (1, 2, 4, 8, 16) were not found on an IBM page. Oracle-unbacked.
+- **Logical order (`MQPUT` with `MQPMO_LOGICAL_ORDER`, both twins).** The program states only `MsgFlags`, in a version-2
+  `MQMD`. The model sets `GroupId`, `MsgSeqNumber` and `Offset` in the program's `MQMD`: a new identifier, 1 and 0 for a new
+  group or segmented message; the same identifier with the next number, or the previous offset plus length, while it is open;
+  `MQGI_NONE`, 1 and 0 for a plain message. A put without flags inside an open group or message fails (`MQCC_FAILED`, 2241 or
+  2242) and stores nothing. `MQCLOSE` with one still open answers `MQCC_WARNING` with the same reason and closes the handle.
+  - Refused by name: the option on `MQPUT1` or with a version-1 `MQMD`; group and segment flags together;
+    `SEGMENTATION_ALLOWED`; a change between a group and a segmented message while one is open; a change of persistence or
+    syncpoint inside one; a put without the option, with flags or with state open, on a handle that used it, and a put with it
+    after a flagged put without it on the same handle.
+- **IBM's text for logical order (the same page; MQ 9.2 MQPMO options,
+  https://www.ibm.com/docs/en/ibm-mq/9.2?topic=mqpmo-options-mqlong).** The queue manager generates and keeps the three
+  fields; the `MQMD` must be version 2; not valid on MQPUT1; an inconsistent put under logical order fails and keeps the
+  state; `MQCLOSE` with an unterminated group or message warns; a group may span units of work.
+- **What we assume.** `MQBACK` and `MQCMIT` leave the handle's group or message state as it is, so a close after a backout
+  still warns, and `MQDISC` does nothing with it: the pages read state neither. The numeric value of
+  `MQPMO_LOGICAL_ORDER` (32768) was not found on those pages. 2241 and 2242 are not in the reason names of
+  `gitgalaxy/standards/mq.py`. Oracle-unbacked.
 
 ## The Java side
 

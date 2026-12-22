@@ -184,6 +184,18 @@
    ]
   },
   {
+   "id": "8935be3e4d",
+   "op": "CON",
+   "line": 217,
+   "before": "private final Field f275_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f275_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f275_EIBDATE is only stored into: bytes 4..7 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "e2fade08cd",
    "op": "CON",
    "line": 217,
@@ -497,6 +509,18 @@
    ]
   },
   {
+   "id": "1bbfe017de",
+   "op": "DEL",
+   "line": 510,
+   "before": "f132_MQOO_SET = 64L;",
+   "after": "/* f132_MQOO_SET = 64L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f132_MQOO_SET follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "2aa66f8fdd",
    "op": "DEL",
    "line": 515,
@@ -504,6 +528,18 @@
    "after": "/* f163_MQMT_REQUEST = 1L; */",
    "verdict": "equivalent",
    "reason": "DEL at Java line 515: every read of f163_MQMT_REQUEST follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7965047806",
+   "op": "DEL",
+   "line": 515,
+   "before": "f137_MQGMO_NO_WAIT = 0L;",
+   "after": "/* f137_MQGMO_NO_WAIT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f137_MQGMO_NO_WAIT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
    ]
@@ -919,6 +955,90 @@
    ]
   },
   {
+   "id": "37a0f1a74b",
+   "op": "AOR",
+   "line": 617,
+   "before": "Cobol.store(f275_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f275_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f275_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a1992af18d",
+   "op": "AOR",
+   "line": 617,
+   "before": "Cobol.store(f275_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f275_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f275_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ca55066fb3",
+   "op": "AOR",
+   "line": 617,
+   "before": "Cobol.store(f275_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f275_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f275_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2ad164a467",
+   "op": "AOR",
+   "line": 618,
+   "before": "Cobol.store(f274_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f274_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f274_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "4fc7286537",
+   "op": "AOR",
+   "line": 618,
+   "before": "Cobol.store(f274_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f274_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f274_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "6d9f4253cd",
+   "op": "AOR",
+   "line": 618,
+   "before": "Cobol.store(f274_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f274_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f274_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "8c974d085b",
+   "op": "AOR",
+   "line": 618,
+   "before": "Cobol.store(f274_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f274_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f274_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "d708c4e0e3",
    "op": "LIT",
    "line": 688,
@@ -1105,6 +1225,30 @@
    ]
   },
   {
+   "id": "5ce48b223d",
+   "op": "DEL",
+   "line": 904,
+   "before": "Cobol.store(f303_EIBRESP2, BigDecimal.valueOf(planned5[1]), false, CS);",
+   "after": "/* Cobol.store(f303_EIBRESP2, BigDecimal.valueOf(planned5[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f303_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "c89eab3513",
+   "op": "NEG",
+   "line": 907,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "05c1cc015b",
    "op": "DEL",
    "line": 916,
@@ -1255,6 +1399,18 @@
     "atk-no-request",
     "atk-no-trigger-data",
     "atk-several-requests"
+   ]
+  },
+  {
+   "id": "eaaffad78c",
+   "op": "DEL",
+   "line": 1195,
+   "before": "Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS);",
+   "after": "/* Cobol.move(f17_MQ_CONDITION_CODE, f35_MQ_APPL_CONDITION_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f35_MQ_APPL_CONDITION_CODE at line 1195 is unconditionally overwritten by f35_MQ_APPL_CONDITION_CODE at line 1200 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {

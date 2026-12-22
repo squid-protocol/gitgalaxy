@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -55,6 +55,18 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "Csstats2Service.java line 102: the guard of the private store(String) helper, which has no caller in Csstats2Service.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "e29fa2273c",
+   "op": "CON",
+   "line": 106,
+   "before": "f17_GET_POLICY_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), CS);",
+   "after": "f17_GET_POLICY_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 0, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f17_GET_POLICY_TKN is read only through MOVEs into items of at most 16 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
   },
   {
    "id": "378d2557df",

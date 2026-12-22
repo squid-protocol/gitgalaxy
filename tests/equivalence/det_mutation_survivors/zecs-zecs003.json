@@ -4073,6 +4073,18 @@
    "reason": "Delimiter character in STRING statement; input strings contain no asterisk delimiters."
   },
   {
+   "id": "cece4bfa4d",
+   "op": "DEL",
+   "line": 1038,
+   "before": "Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web25[1]), false, CS);",
+   "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web25[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f156_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "d5252fe755",
    "op": "LIT",
    "line": 1038,

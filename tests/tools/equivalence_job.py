@@ -308,6 +308,22 @@ def _cics_case(name: str, case: dict[str, Any], spec: Any) -> dict[str, Any]:
     return {**case, "datasets": datasets}
 
 
+def _cics_task(name: str, case: dict[str, Any], scenario: Any) -> dict[str, Any]:
+    """The one task a CICS step runs: a scenario of the case by name, or the screen the job itself types, for one that
+    depends on what an earlier step left (a record id the case's own seed does not hold)."""
+    named = [sc.get("name") for sc in case.get("scenarios", [])]
+    if isinstance(scenario, str):
+        if named.count(scenario) != 1:
+            raise Unsupported(f"step {name}: {scenario!r} is not one scenario of the case")
+        return case["scenarios"][named.index(scenario)]
+    stated = isinstance(scenario, dict) and set(scenario) <= {"name", "aid", "commarea", "receive"}
+    if not (stated and "aid" in scenario and re.fullmatch(r"[a-z0-9-]+", str(scenario.get("name")))):
+        raise Unsupported(f"step {name}: a stated scenario is {{name (a-z, 0-9, -), aid, commarea, receive}}")
+    if scenario["name"] in named:
+        raise Unsupported(f"step {name}: {scenario['name']!r} is already a scenario of the case: name it instead")
+    return scenario
+
+
 def _cond_ok(operands: str) -> bool:
     """No COND, or `COND=(0,NE)`: bypass when an earlier code is not 0, which never happens where the case runs on."""
     conds = [v for k, v in job_flow._split(operands) if k == "COND"]
@@ -1041,8 +1057,7 @@ def _check_cics(job: dict[str, Any], step: dict[str, Any], case: dict[str, Any])
         raise Unsupported(f"step {name}: a cics step takes no {', '.join(other)}")
     if restart_step(job) is not None:
         raise Unsupported(f"step {name}: a restart is not modelled for a job with a cics step")
-    if [sc.get("name") for sc in case.get("scenarios", [])].count(spec["scenario"]) != 1:
-        raise Unsupported(f"step {name}: {spec['scenario']!r} is not one scenario of the case")
+    _cics_task(name, case, spec["scenario"])
     if missing := sorted(set(step.get("feeds", {})) - set(spec["files"])):
         raise Unsupported(f"step {name}: a fed file needs its layout in cics files: {', '.join(missing)}")
     if stray := sorted(set(step.get("inputs", {})) - set(case["datasets"])):
@@ -1678,12 +1693,13 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
         path.write_bytes(records_as_lines(src, datasets[dsn]["reclen"], enc))
         datasets[dsn] = {**{k: v for k, v in datasets[dsn].items() if k != "append"}, "input": str(path.resolve())}
         fed[dsn] = f"{feed['step']}.{feed['dd']} ({len(src) // datasets[dsn]['reclen']} records)"
-    task = [sc for sc in case["scenarios"] if sc["name"] == spec["scenario"]]
+    task = _cics_task(name, case, spec["scenario"])
+    scenario = task["name"]
     (entry,) = mc.select([case["corpus"]])
     corpus = mc.require_clone(entry)
     sw = work / f"step{i + 1}-{name}"
     (sw / "report.json").unlink(missing_ok=True)  # a kept work dir: an earlier run's verdict is not this one's
-    rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": task}, corpus, sw, port=port,
+    rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": [task]}, corpus, sw, port=port,
                                    port_dir=port_dir, cobol_only=cobol_only, facades=True)  # fmt: skip
     judged: dict[str, Any] = {}
     if not cobol_only:
@@ -1691,7 +1707,7 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
             report["steps"].append({"case": name, "ok": False, "stopped": "the task left no report"})
             return False
         judged = json.loads((sw / "report.json").read_text(encoding="utf-8"))
-    left = sw / "cobol" / "scenarios" / spec["scenario"] / "files"
+    left = sw / "cobol" / "scenarios" / scenario / "files"
     out: dict[str, bytes] = {}
     for dsn, f in spec["files"].items():
         if not f.get("compare"):
@@ -1706,14 +1722,14 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
             records.sort(key=lambda r: b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in f["keys"]))
         out[dsn] = b"".join(records)
     outputs[name] = out
-    row = {"case": name, "program": case["program"], "scenario": spec["scenario"], "fed": fed}
+    row = {"case": name, "program": case["program"], "scenario": scenario, "fed": fed}
     if cobol_only:
         report["steps"].append({**row, "ok": True, "cobol_only": True})
         return True
     if wrong := _cics_layout_faults(spec["files"], judged.get("files", [])):
         report["steps"].append({**row, "ok": False, "stopped": "; ".join(wrong)})
         return False
-    task_out = judged["outputs"].get(spec["scenario"])
+    task_out = judged["outputs"].get(scenario)
     ok = rc == 0 and bool(judged.get("proven")) and task_out is not None and not judged.get("refused")
     differs = (task_out or {}).get("files", {})
     compared = {}

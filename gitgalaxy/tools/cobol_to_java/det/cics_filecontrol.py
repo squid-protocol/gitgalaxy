@@ -191,6 +191,7 @@ class FileControlCommands:
         def int_(self, text: str) -> str: ...
         def field(self, text: str) -> str: ...
         def read_field(self, text: str) -> str: ...
+        def into_field(self, text: str) -> str: ...
         def size(self, text: str) -> int: ...
         def store(self, opts: dict) -> str: ...
         def constant(self, text: str | None) -> str | None: ...
@@ -228,7 +229,7 @@ class FileControlCommands:
     def rba_browse(self, verb: str, opts: dict, ind: str) -> list[str]:
 
         file = self.file_name(_arg(opts.get("DATASET") or opts.get("FILE")))
-        rid = self.field(opts["RIDFLD"])
+        rid = self.read_field(opts["RIDFLD"]) if verb in ("READ", "STARTBR") else self.into_field(opts["RIDFLD"])
         rba = f"CicsTask.rba(DetCics.bytes({rid}, 4))"
         if verb == "READ":  # #11410 (X87): CicsTask.readRba / readRrn; LENGERR copies what INTO takes
             r = self.g.tmpname("read")
@@ -402,7 +403,7 @@ class FileControlCommands:
                 if (
                     "RIDFLD" in opts and self._records_file_events()
                 ):  # #7965: the stub logs a READ for the refused command
-                    call = (f"task.readInvalidEvent({file}, DetCics.bytes({self.field(opts['RIDFLD'])}), "
+                    call = (f"task.readInvalidEvent({file}, DetCics.bytes({self.read_field(opts['RIDFLD'])}), "
                             f"{'true' if 'UPDATE' in opts else 'false'}, {update}, "
                             f"{'true' if 'SET' in opts else 'false'}, {bad.resp2})")  # fmt: skip
                 return [
@@ -417,7 +418,7 @@ class FileControlCommands:
         st = self.store(opts)
         file = self.file_name(_arg(opts.get("DATASET") or opts.get("FILE")))
         into = self.into_field(opts["INTO"])
-        rid = self.field(opts["RIDFLD"])
+        rid = self.read_field(opts["RIDFLD"]) if verb == "READ" else self.into_field(opts["RIDFLD"])
         if verb == "READ" and length is not None:
             return self.read_length(opts, length, file, st, into, rid, ind)
         g = self.g
@@ -476,7 +477,7 @@ class FileControlCommands:
         ptr, put = self.set_target(opts["SET"])
         st = self.store(opts)
         file = self.file_name(_arg(opts.get("DATASET") or opts.get("FILE")))
-        rid = self.field(opts["RIDFLD"])
+        rid = self.read_field(opts["RIDFLD"]) if verb == "READ" else self.into_field(opts["RIDFLD"])
         length = None
         if "LENGTH" in opts:
             arg = _arg(opts["LENGTH"])
@@ -654,7 +655,7 @@ class FileControlCommands:
             raise CicsError(f"DELETE RIDFLD({rid}) is {self.size(rid)} bytes, shorter than the {n}-byte generic key")
         st = self.store(opts)
         gk, found = g.tmpname("generic"), g.tmpname("found")
-        out = [f"{ind}byte[] {gk} = DetCics.bytes({self.field(rid)});"]
+        out = [f"{ind}byte[] {gk} = DetCics.bytes({self.read_field(rid)});"]
         call = [f"task.deleteGeneric({file}, {st}.search({gk}, {n}, false).isPresent(), () -> {{",
                 f"{ind}    java.util.Optional<byte[]> {found};",
                 f"{ind}    while (({found} = {st}.search({gk}, {n}, false)).isPresent()) {st}.remove({st}.keyOf({found}.get()));",
@@ -763,7 +764,7 @@ class FileControlCommands:
         g = self.g
         r = g.tmpname("resp")
         if verb == "WRITE":
-            rid = self.field(opts["RIDFLD"])
+            rid = self.read_field(opts["RIDFLD"])
             if self._records_file_updates():  # #7956: recorded as the SPEC 6.2 WRITE event (`data` as issued)
                 key, frm = g.tmpname("key"), g.tmpname("from")
                 out = [f"{ind}byte[] {key} = DetCics.bytes({rid});",
@@ -781,7 +782,7 @@ class FileControlCommands:
                 out = [f"{ind}int {r} = task.rewrite({file}, () -> {st}.store({self.record_from(opts)}));"]
         elif verb == "DELETE":
             if opts.get("RIDFLD"):
-                rid = self.field(opts["RIDFLD"])
+                rid = self.read_field(opts["RIDFLD"])
                 if self._records_file_updates():  # #7956: recorded as the SPEC 6.2 DELETE event
                     key = g.tmpname("key")
                     out = [f"{ind}byte[] {key} = DetCics.bytes({rid});",
@@ -795,7 +796,7 @@ class FileControlCommands:
                 out = [f"{ind}byte[] {held} = heldKey.get({file});",
                        f"{ind}int {r} = task.{fn}({file}, () -> {st}.remove({held}));"]  # fmt: skip
         elif verb == "STARTBR":
-            rid = self.field(opts["RIDFLD"])
+            rid = self.read_field(opts["RIDFLD"])
             if self._browses_with_set():
                 entry = g.tmpname("rid")  # #7434: recorded as the SPEC 6.2 STARTBR event; RIDFLD as it is on entry
                 equal = "true" if "EQUAL" in opts else "false"

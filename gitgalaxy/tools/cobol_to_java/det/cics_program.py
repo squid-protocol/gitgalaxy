@@ -55,7 +55,7 @@ class ProgramControlCommands:
                     if "no generated DTO" not in str(e):
                         raise
                     cls = None
-                f = g.field_expr(area)
+                f = self.into_field(_arg(opts["COMMAREA"]))  # #10822: the linked program may write it
                 length = (
                     self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else str(self.size(_arg(opts["COMMAREA"])))
                 )
@@ -92,7 +92,10 @@ class ProgramControlCommands:
                         f"{ind}    if (!task.linkAreaBack()) {{ in_{cls}({ca}, {w}, 0); }}",
                         f"{ind}    Cobol.commareaBack({w}, {f});",
                         f"{ind}}}"]  # fmt: skip
-            out += self.abend_exit(ind)  # #4534: an abend below went to the exit, or unwound
+            exits = self.abend_exit(ind)
+            if exits:  # #10822: a typed COMMAREA read back before an abend's jump too
+                out += [f"{ind}{u}" for u in self._unpacks]
+            out += exits  # #4534: an abend below went to the exit, or unwound
             return out + self.outcome(opts, f"DetCics.resp({r})", "task.transferResp2()", ind)  # #4679
         if verb == "RETURN":
             if "CHANNEL" in opts:  # #5005 (X17): the next task's current channel (CicsTask.returnChannel)

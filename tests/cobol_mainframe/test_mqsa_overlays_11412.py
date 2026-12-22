@@ -62,7 +62,7 @@ def _od() -> bytes:
 
 def _md() -> bytes:
     return b"".join([
-        _c("MD  ", 4), _l(1), _l(0), _l(8), _l(-1), _l(0), _l(785), _l(0), _c("MQSTR", 8), _l(-1), _l(1),
+        _c("MD  ", 4), _l(2), _l(0), _l(8), _l(-1), _l(0), _l(785), _l(0), _c("MQSTR", 8), _l(-1), _l(1),
         b"\0" * 24, b"\0" * 24, _l(0), _c("", 48), _c("", 48), _c("", 12), b"\0" * 32, _c("", 32), _l(0),
         _c("", 28), _c("", 8), _c("", 8), _c("", 4),
     ])  # fmt: skip
@@ -94,7 +94,7 @@ def _pmo() -> bytes:
     return b"".join([_c("PMO ", 4), _l(1), _l(0), _l(-1), _l(0), _l(0), _l(0), _l(0), _c("", 48), _c("", 48)])
 
 
-# MQSMD's version-2 fields (GroupId, MsgSeqNumber, Offset, MsgFlags, OriginalLength) follow its 324 bytes, inert
+# MQSMD is version 2: GroupId, MsgSeqNumber, Offset, MsgFlags, OriginalLength follow its 324 bytes, at defaults
 _MD_V2_TAIL = b"\0" * 24 + _l(1) + _l(0) + _l(0) + _l(-1)
 
 
@@ -103,7 +103,7 @@ _MD_V2_TAIL = b"\0" * 24 + _l(1) + _l(0) + _l(0) + _l(-1)
     ("MQSMD", _md(), _MD_V2_TAIL), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0) + b"    "), ("MQSPMO", _pmo(), b""),
     ("MQSDLH", _dlh(), b""), ("MQSTM", _tm(), b""), ("MQSTMC2", _tmc(), b""),
 ])  # fmt: skip
-def test_each_overlay_is_ibms_version_1_structure_with_its_initial_values(name, want, tail):
+def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail):
     assert _image(name) == want + tail
     assert (
         len(want)

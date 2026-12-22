@@ -952,11 +952,47 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
         ],
     ),
     (
-        "md-v2-grouping-refused",  # W12: non-default MQMD v2 grouping/segmentation stays refused
+        "md-v2-grouped-and-segmented-puts",  # W16 (#11412): no MQPMO_LOGICAL_ORDER, the program states the flags
         state(q("A")),
         [
+            (PUT1("A", "line 1", P_NOSYNC, m=md2(msgflags=8)), "0/0"),
+            (PUT1("A", "line 2", P_NOSYNC, m=md2(msgflags=16, msgseqnumber=2)), "0/0"),
             (OPEN("A", OUTPUT), "0/0"),
-            (PUT(1, "grp", P_NOSYNC, m=md2(msgflags=8)), REFUSED),
+            (PUT(1, "part 1", P_NOSYNC, m=md2(msgflags=2)), "0/0"),
+            (PUT(1, "part 2", P_NOSYNC, m=md2(msgflags=4, offset=80, groupid="G1")), "0/0"),
+            (PUT(1, "whole", P_NOSYNC, m=md2(msgflags=1, offset=80, msgseqnumber=7)), "0/0"),
+            (PUT(1, "", P_NOSYNC, m=md2(msgflags=4)), "0/0"),  # an empty last segment is allowed
+            (PUT(1, "plain", P_NOSYNC, m=md2()), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "md-v2-grouped-get-refused",  # W16: the model does not reassemble
+        state(q("A")),
+        [
+            (PUT1("A", "line 1", P_NOSYNC, m=md2(msgflags=8)), "0/0"),
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (GET(1, G_NOSYNC, m=md2()), REFUSED),
+        ],
+    ),
+    ("md-v2-fields-with-no-flags-refused", state(q("A")), [(PUT1("A", "x", m=md2(msgseqnumber=2)), REFUSED)]),
+    ("md-v2-unknown-flag-refused", state(q("A")), [(PUT1("A", "x", m=md2(msgflags=32)), REFUSED)]),
+    ("md-v2-seq-zero-refused", state(q("A")), [(PUT1("A", "x", m=md2(msgflags=8, msgseqnumber=0)), REFUSED)]),
+    ("md-v2-offset-negative-refused", state(q("A")), [(PUT1("A", "x", m=md2(msgflags=2, offset=-1)), REFUSED)]),
+    ("md-v2-empty-segment-refused", state(q("A")), [(PUT1("A", "", m=md2(msgflags=2)), REFUSED)]),
+    (
+        "put1-injected-warnings",  # W16: the warnings MQPUT1's page lists still put the message
+        {
+            **state(q("A")),
+            "faults": [{"call": "MQPUT1", "nth": n, "reason": r} for n, r in enumerate((2241, 2242, 2049, 2051), 1)],
+        },
+        [
+            (PUT1("A", "a", P_NOSYNC), "1/2241"),
+            (PUT1("A", "b", P_NOSYNC), "1/2242"),
+            (PUT1("A", "c", P_NOSYNC), "1/2049"),
+            (PUT1("A", "d", P_NOSYNC), "2/2051"),
+            (PUT1("NONE", "e", P_NOSYNC), "2/2085"),
+            (("END",), None),
         ],
     ),
     (
@@ -1294,6 +1330,24 @@ def test_the_oracle_model_gives_ibms_answers(c_driver, tmp_path, name, st, steps
     for line, want in zip(got, wants, strict=True):
         if want is not None:
             assert line.split()[1] == want, (name, line)
+
+
+def test_grouping_fields_are_kept_with_the_message_as_ibm_says(c_driver, tmp_path):
+    """W16 (#11412): the stored copy carries the flags (implied bit added), a new GroupId when the program gave
+    MQGI_NONE, the MsgSeqNumber of a group member and the Offset of a segment; a plain message carries nothing."""
+    name, st, steps = next(s for s in SCRIPTS if s[0] == "md-v2-grouped-and-segmented-puts")
+    stored = [bytes.fromhex(x.split()[1])[324:] for x in _run_c(c_driver, name, st, steps, tmp_path) if x[:2] == "M "]
+    fields = [(x[24:28], x[28:32], x[32:36]) for x in stored if x]
+    assert fields == [
+        (_l(1), _l(0), _l(8)),
+        (_l(2), _l(0), _l(24)),
+        (_l(1), _l(0), _l(2)),
+        (_l(1), _l(80), _l(6)),
+        (_l(1), _l(0), _l(1)),
+        (_l(1), _l(0), _l(6)),
+    ]
+    assert stored[-1] == b""  # the plain message: no version-2 fields
+    assert stored[3][:2] == b"G1" and all(x[:4] == b"GGGR" for i, x in enumerate(stored[:-1]) if i != 3)
 
 
 def test_the_unit_of_work_moves_messages_as_ibm_says(c_driver, tmp_path):

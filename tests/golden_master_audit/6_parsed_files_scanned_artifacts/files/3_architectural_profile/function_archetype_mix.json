@@ -9165,18 +9165,19 @@
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": {
         "Compute Cores": 2,
+        "Defensive Guards": 1,
         "Parameter Forwarders": 2
       },
       "lua/cosmopolitan/api.lua": {
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 2,
         "Compute Cores": 5,
-        "Defensive Guards": 6,
+        "Defensive Guards": 7,
         "Parameter Forwarders": 5
       },
       "lua/cosmopolitan/attrib.lua": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 2,
+        "Callbacks & Closures": 4,
         "Compute Cores": 2,
         "Parameter Forwarders": 8
       },
@@ -9189,18 +9190,19 @@
       },
       "lua/cosmopolitan/bitwise.lua": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 1,
+        "Compute Cores": 2,
         "Defensive Guards": 1,
         "Parameter Forwarders": 8
       },
       "lua/cosmopolitan/bwcoercion.lua": {
+        "Callbacks & Closures": 6,
         "Compute Cores": 2,
         "Type Conversions": 1
       },
       "lua/cosmopolitan/call-lua-module.lua": {},
       "lua/cosmopolitan/calls.lua": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 4,
+        "Callbacks & Closures": 6,
         "Compute Cores": 6,
         "Defensive Guards": 4,
         "Parameter Forwarders": 16
@@ -9212,20 +9214,21 @@
         "Parameter Forwarders": 1
       },
       "lua/cosmopolitan/code.lua": {
-        "Callbacks & Closures": 1,
+        "Callbacks & Closures": 3,
         "Compute Cores": 1,
         "Defensive Guards": 7,
         "Parameter Forwarders": 1
       },
       "lua/cosmopolitan/constructs.lua": {
-        "Branch-Dense Kernels": 6,
+        "Branch-Dense Kernels": 7,
+        "Callbacks & Closures": 1,
         "Compute Cores": 2,
         "Defensive Guards": 3,
         "Parameter Forwarders": 3
       },
       "lua/cosmopolitan/coroutine.lua": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 5,
+        "Callbacks & Closures": 16,
         "Compute Cores": 2,
         "Defensive Guards": 9,
         "Parameter Forwarders": 11
@@ -9234,13 +9237,13 @@
         "Parameter Forwarders": 3
       },
       "lua/cosmopolitan/cstack.lua": {
-        "Callbacks & Closures": 1,
+        "Callbacks & Closures": 2,
         "Defensive Guards": 4,
         "Parameter Forwarders": 4
       },
       "lua/cosmopolitan/db.lua": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 1,
+        "Callbacks & Closures": 2,
         "Compute Cores": 4,
         "Defensive Guards": 19,
         "Parameter Forwarders": 18
@@ -9250,10 +9253,10 @@
         "Parameter Forwarders": 7
       },
       "lua/cosmopolitan/events.lua": {
-        "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 1,
+        "Branch-Dense Kernels": 2,
+        "Callbacks & Closures": 5,
         "Compute Cores": 1,
-        "Defensive Guards": 2,
+        "Defensive Guards": 6,
         "Parameter Forwarders": 4
       },
       "lua/cosmopolitan/fetch.lua": {
@@ -9267,7 +9270,7 @@
       },
       "lua/cosmopolitan/finger.lua": {},
       "lua/cosmopolitan/gc.lua": {
-        "Callbacks & Closures": 5,
+        "Callbacks & Closures": 9,
         "Defensive Guards": 2,
         "Parameter Forwarders": 4
       },
@@ -9299,12 +9302,13 @@
       },
       "lua/cosmopolitan/locals.lua": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 16,
+        "Callbacks & Closures": 19,
         "Compute Cores": 4,
         "Defensive Guards": 8,
         "Parameter Forwarders": 17
       },
       "lua/cosmopolitan/main.lua": {
+        "Callbacks & Closures": 1,
         "Defensive Guards": 6,
         "Parameter Forwarders": 2
       },
@@ -9323,7 +9327,7 @@
       },
       "lua/cosmopolitan/nextvar.lua": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 1,
+        "Callbacks & Closures": 3,
         "Compute Cores": 2,
         "Defensive Guards": 12
       },
@@ -9343,7 +9347,7 @@
       },
       "lua/cosmopolitan/sort.lua": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 1,
+        "Callbacks & Closures": 2,
         "Compute Cores": 2,
         "Defensive Guards": 4
       },
@@ -9361,21 +9365,31 @@
     },
     "lua/darwin-xnu": {
       "lua/darwin-xnu/benchmark.lua": {
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 1
       },
-      "lua/darwin-xnu/bridgetime.lua": {},
+      "lua/darwin-xnu/bridgetime.lua": {
+        "Callbacks & Closures": 5
+      },
       "lua/darwin-xnu/fault_throughput.lua": {
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 1
       },
       "lua/darwin-xnu/kqtrace.lua": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 5,
+        "Callbacks & Closures": 6,
         "Compute Cores": 2,
         "State Mutators": 1
       },
       "lua/darwin-xnu/ktruss.lua": {},
-      "lua/darwin-xnu/perf_madvise.lua": {},
-      "lua/darwin-xnu/wqtrace.lua": {}
+      "lua/darwin-xnu/perf_madvise.lua": {
+        "Many-Argument Workhorses": 1
+      },
+      "lua/darwin-xnu/wqtrace.lua": {
+        "Branch-Dense Kernels": 1,
+        "Callbacks & Closures": 3,
+        "Many-Argument Workhorses": 2
+      }
     },
     "lua/freebsd-src": {
       "lua/freebsd-src/COPYRIGHT": {},
@@ -9389,6 +9403,7 @@
         "Parameter Forwarders": 1
       },
       "lua/freebsd-src/config.lua": {
+        "Callbacks & Closures": 9,
         "Compute Cores": 18,
         "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 7
@@ -9419,8 +9434,9 @@
       },
       "lua/freebsd-src/loader.lua": {},
       "lua/freebsd-src/menu.lua": {
+        "Callbacks & Closures": 28,
         "Compute Cores": 2,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 3
       },
       "lua/freebsd-src/password.lua": {
@@ -9451,6 +9467,7 @@
         "Compute Cores": 1
       },
       "lua/pandoc/count_words.lua": {
+        "Callbacks & Closures": 4,
         "Parameter Forwarders": 1
       },
       "lua/pandoc/creole.lua": {
@@ -9465,7 +9482,9 @@
         "Compute Cores": 1
       },
       "lua/pandoc/globals.lua": {},
-      "lua/pandoc/hello-world-doc.lua": {},
+      "lua/pandoc/hello-world-doc.lua": {
+        "Callbacks & Closures": 1
+      },
       "lua/pandoc/implicit-doc-filter.lua": {
         "Parameter Forwarders": 1
       },
@@ -9478,8 +9497,12 @@
         "Callbacks & Closures": 2,
         "Parameter Forwarders": 2
       },
-      "lua/pandoc/markdown-reader.lua": {},
-      "lua/pandoc/math.lua": {},
+      "lua/pandoc/markdown-reader.lua": {
+        "Callbacks & Closures": 1
+      },
+      "lua/pandoc/math.lua": {
+        "Callbacks & Closures": 1
+      },
       "lua/pandoc/pandoc-format.lua": {},
       "lua/pandoc/pandoc-image.lua": {},
       "lua/pandoc/pandoc-json.lua": {},
@@ -9506,6 +9529,7 @@
       "lua/redis/echo.lua": {},
       "lua/redis/env.lua": {},
       "lua/redis/factorial.lua": {
+        "Callbacks & Closures": 2,
         "Parameter Forwarders": 1
       },
       "lua/redis/fib.lua": {
@@ -9536,13 +9560,17 @@
         "Compute Cores": 3
       },
       "lua/redis/strict.lua": {
-        "Branch-Dense Kernels": 1
+        "Branch-Dense Kernels": 1,
+        "Callbacks & Closures": 2
       },
       "lua/redis/table.lua": {},
       "lua/redis/trace-calls.lua": {
         "Branch-Dense Kernels": 1
       },
-      "lua/redis/trace-globals.lua": {},
+      "lua/redis/trace-globals.lua": {
+        "Callbacks & Closures": 2,
+        "Type Conversions": 1
+      },
       "lua/redis/xd.lua": {}
     },
     "m4": {

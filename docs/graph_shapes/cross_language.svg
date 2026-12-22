@@ -27,9 +27,9 @@
 <text class="head" x="205" y="86">Status</text>
 <text class="head" x="795" y="86">Volume</text>
 <text class="small" x="20" y="104">groovy -&gt; java</text>
-<rect x="205.0" y="92.0" width="572.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 37,098 of 37,098 uses (100%), 1 shapes</title></rect>
+<rect x="205.0" y="92.0" width="572.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 39,861 of 39,861 uses (100%), 2 shapes</title></rect>
 <text class="seg" x="209.0" y="102.0">100%</text>
-<text class="small" x="795" y="104">37,098 uses · 1 cases</text>
+<text class="small" x="795" y="104">39,861 uses · 2 cases</text>
 <text class="small" x="20" y="126">jcl -&gt; cobol</text>
 <rect x="205.0" y="114.0" width="572.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 3,438 of 3,438 uses (100%), 4 shapes</title></rect>
 <text class="seg" x="209.0" y="124.0">100%</text>

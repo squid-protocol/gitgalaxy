@@ -14,8 +14,8 @@
 ## Next in the priority order
 
 - calls: #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) (0.4% of its calls, score 0.004)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:extend+scoped`, `import:require+in-block+interpolated`, `import:require-relative+in-block+path` and 2 more) (8.5% of its imports, score 0.001)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:local+block+no-parens`, `call:chained+block+no-parens`, `call:expression-attribute+no-parens` and 2 more) (4.7% of its calls, score 0.001)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:extend+scoped`, `import:require+in-block+interpolated`, `import:require-relative+in-block+path` and 2 more) (8.5% of its imports, score 0.000)
 
 ## Known gaps by uses
 

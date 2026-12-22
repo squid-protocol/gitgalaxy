@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+pragma`, `import:use+qualified+qw`, `import:use+pragma+string-arg` and 2 more) (45.7% of its imports, score 0.013)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+pragma`, `import:use+qualified+qw`, `import:use+pragma+string-arg` and 2 more) (45.7% of its imports, score 0.012)
 - imports: #10715: IMP-PL-009, IMP-PL-010 (`import:use+base+qw`, `import:use+parent+string-arg`) (1.8% of its imports, score 0.009)
 - calls: #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) (1.4% of its calls, score 0.007)
 - imports: #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) (1.2% of its imports, score 0.006)

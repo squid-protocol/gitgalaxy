@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - imports: #10716: IMP-PHP-006 (`import:require-once+concat`) (17.2% of its imports, score 0.433)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+concat`, `import:include+concat`, `import:require+dynamic` and 2 more) (19.6% of its imports, score 0.061)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+concat`, `import:include+concat`, `import:require+dynamic` and 2 more) (19.6% of its imports, score 0.059)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) (14.1% of its calls, score 0.003)
 
 ## Known gaps by uses

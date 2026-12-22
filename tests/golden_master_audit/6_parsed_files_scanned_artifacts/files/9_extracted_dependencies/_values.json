@@ -13342,7 +13342,7 @@
       "php/wordpress/admin-ajax.php": [
         "ABSPATH . 'wp-admin/includes/admin.php'",
         "ABSPATH . 'wp-admin/includes/ajax-actions.php'",
-        "dirname( __DIR__ ) . '/wp-load.php'"
+        "__DIR__/../wp-load.php"
       ],
       "php/wordpress/class-wp-query.php": [],
       "php/wordpress/formatting.php": [],
@@ -13357,11 +13357,11 @@
       ],
       "php/wordpress/license.txt": [],
       "php/wordpress/plugin.php": [
-        "__DIR__ . '/class-wp-hook.php'"
+        "__DIR__/class-wp-hook.php"
       ],
       "php/wordpress/wp-login.php": [
         "ABSPATH . WPINC . '/class-phpass.php'",
-        "__DIR__ . '/wp-load.php'"
+        "__DIR__/wp-load.php"
       ],
       "php/wordpress/wp-settings.php": [
         "$file",

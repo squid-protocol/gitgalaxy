@@ -597,7 +597,7 @@ class BatchForge:
                     st.call_refused = why
         for at, st in enumerate(steps):  # #11321: a later program could need the plan or package freed here
             if st.frees and any(later.runner for later in steps[at + 1 :]):
-                st.assumed, st.refused = None, "frees a Db2 plan or package before a later step runs a program"
+                st.assumed, st.refused = "", "frees a Db2 plan or package before a later step runs a program"
         names = [st.jcl for st in steps]
         for st in steps:
             if names.count(st.jcl) > 1:

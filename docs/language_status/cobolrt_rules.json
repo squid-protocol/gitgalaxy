@@ -5521,7 +5521,9 @@
    "id": "RT-DSNT-TEP2-RUN",
    "title": "DSNTEP2 step: PARMS none or ALIGN, SYSPRINT SYSOUT or DUMMY; SET CURRENT SQLID sets the schema for the run, each SELECT run and its rows printed, RC 0 or 8, stop after MAXERRORS 10 (the report and the RC after a failed statement are assumed)",
    "methods": [
-    "run"
+    "run",
+    "execute",
+    "select"
    ],
    "ibm": {
     "doc": "db2-app",

@@ -33,6 +33,24 @@ def _blank_csharp_attributes(text: str) -> str:
     return _CSHARP_ATTRIBUTE_LINE.sub(lambda m: " " * len(m.group(0)), text)
 
 
+# #11123: the parts of a cast type. Generic argument runs stop at `( ) ; { } =`, so each `<` has one reading (ReDoS-safe).
+_CSHARP_BUILTIN = (
+    "sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|string|object|dynamic"
+)
+_CSHARP_ARGS = r"[^<>();{}=]{0,80}"
+_CSHARP_GENERIC = rf"<{_CSHARP_ARGS}(?:<{_CSHARP_ARGS}(?:<{_CSHARP_ARGS}>{_CSHARP_ARGS}){{0,4}}>{_CSHARP_ARGS}){{0,4}}>"
+_CSHARP_NAME = rf"[{CAPITAL}][{ID_CONTINUE}]*"
+_CSHARP_NAMED_TYPE = (
+    rf"(?:global::)?{_CSHARP_NAME}(?:\.{_CSHARP_NAME}){{0,8}}(?:{_CSHARP_GENERIC}(?:\.{_CSHARP_NAME})?)?"
+)
+_CSHARP_TYPE_SUFFIX = r"\??(?:\[,{0,4}\]\??){0,3}\*{0,2}"
+# what may follow a cast's `)`: a primary or a prefix operator, never an operator keyword (`(x) is T`, `(x) switch`)
+_CSHARP_OPERAND = (
+    r"(?!(?:is|as|and|or|when|switch|with|in|equals|on|where|select|orderby|group|join|let|into|ascending|descending)\b)"
+    r"""(?:[\w$@("'~]|!(?!=))"""
+)
+
+
 def _not_after_keywords(*keywords: str) -> str:
     """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
     return "".join(rf"(?<!\b{k})(?<!\b{k}[ \t])(?<!\b{k}[ \t][ \t])" for k in keywords)
@@ -683,12 +701,11 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         "debug_prints": re.compile(r"\b(Console\.(?:Write|WriteLine|Error)|Debug\.(?:Write|WriteLine|Print))\b"),
         # # 40. explicit_casts (Explicit Type Casting)
+        # #11123: `as T`, or `(T)` with an operand after it. The operand is a lookahead, so `(A)(object)x` counts both casts.
+        # A `(` glued to a name (`typeof(T)`, `M(A)(b)`) or after a control keyword is no cast. `-` follows a built-in type only:
+        # `(Count) - 1` is a subtraction.
         "explicit_casts": re.compile(
-            r"\bas\s+["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|"
+            rf"\bas\s+(?:(?:{_CSHARP_BUILTIN})\b|{_CSHARP_NAMED_TYPE})|"
             + _not_after_keywords(
                 "if",
                 "while",
@@ -702,12 +719,14 @@ DEFINITION: dict[str, Any] = {
                 "when",
                 "checked",
                 "unchecked",
+                "typeof",
+                "sizeof",
+                "default",
+                "nameof",
             )
-            + r"\(\s*(?:int|long|short|byte|char|float|double|decimal|bool|string|["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*)\s*\)\s*[a-zA-Z_$]"
+            + r"(?:(?<![\w\]])|(?<=\breturn))(?<![\w>\]]>)\(\s*"
+            + rf"(?:(?:{_CSHARP_BUILTIN}){_CSHARP_TYPE_SUFFIX}\s*\)(?=\s*(?:-|{_CSHARP_OPERAND}))"
+            + rf"|{_CSHARP_NAMED_TYPE}{_CSHARP_TYPE_SUFFIX}\s*\)(?=\s*(?:{_CSHARP_OPERAND})))"
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
         "panics_and_aborts": re.compile(r"\b(throw|abort|FailFast|Environment\.Exit)\b"),

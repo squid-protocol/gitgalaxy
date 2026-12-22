@@ -150,6 +150,19 @@ NEGATIVES: list = [
     ("explicit_casts", "if (DEBUG) Log();\n"),
     ("explicit_casts", "lock (Gate) Run();\n"),
     ("explicit_casts", "} else if (IsReady) Run();\n"),
+    # #11123: a `(` glued to a name, an operator keyword or a binary operator after `)` is no cast
+    ("explicit_casts", "var t = typeof(Customer);\n"),
+    ("explicit_casts", "var t = typeof (Customer) ?? x;\n"),
+    ("explicit_casts", "var n = sizeof (int) - 1;\n"),
+    ("explicit_casts", "var v = default(int) - 1;\n"),
+    ("explicit_casts", "M(Name)(x);\n"),
+    ("explicit_casts", "Create<Foo>(Value)(x);\n"),
+    ("explicit_casts", "var n = (Count) - 1;\n"),
+    ("explicit_casts", "var b = (Value) is Customer;\n"),
+    ("explicit_casts", "var r = (Kind) switch { _ => 1 };\n"),
+    ("explicit_casts", "var b = (Value) != null;\n"),
+    ("explicit_casts", "var v = (Value) ?? other;\n"),
+    ("explicit_casts", "public void M(Customer)\nwhere T : new()\n"),
 ]
 
 
@@ -187,10 +200,32 @@ def test_csharp_import_directive_forms_fire(src: str):
         ("explicit_casts", "return (Customer) obj;"),
         ("explicit_casts", "foreach (var x in xs) total += (long) x;"),
         ("explicit_casts", "var n = (Customer) obj;"),
+        ("explicit_casts", "var n = (uint)i;"),
+        ("explicit_casts", "var o = (object)x;"),
+        ("explicit_casts", "var l = (List<object>)v;"),
+        ("explicit_casts", "var d = (Dictionary<string, List<int>>)v;"),
+        ("explicit_casts", "var s = (Foo?)null;"),
+        ("explicit_casts", "var a = (TKey[])v;"),
+        ("explicit_casts", "var q = (Symbols.PE.Module)m;"),
+        ("explicit_casts", "var g = (global::System.Int32)v;"),
+        ("explicit_casts", "var p = (byte*)ptr;"),
+        ("explicit_casts", "var n = (int)(y);"),
+        ("explicit_casts", "var n = (int)-y;"),
+        ("explicit_casts", 'var t = (string)@"a";'),
+        ("explicit_casts", "var b = (bool)!flag;"),
+        ("explicit_casts", "return(int)x;"),
+        ("explicit_casts", "var v = o as string;"),
+        ("explicit_casts", "var v = o as int?;"),
+        ("explicit_casts", "var v = o as global::System.String;"),
     ],
 )
 def test_csharp_every_branch_fires(family: str, src: str):
     assert _hits(family, src + "\n") >= 1
+
+
+@pytest.mark.parametrize("src", ["var x = (TSource)(object)value;", "_keys = (TKey[])(object)elements;"])
+def test_csharp_chained_casts_count_both(src: str):
+    assert _hits("explicit_casts", src + "\n") == 2
 
 
 def test_csharp_nested_block_comment_does_not_nest():

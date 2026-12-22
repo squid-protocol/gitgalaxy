@@ -13,7 +13,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 ## All reported estates
 
 - Programs: 63; at E0 0, E1 5, E2 3, E3 55, E4 0; executed equivalent or above (E2+): 58/63 (92.1%).
-- Coverage over the programs with a record: paragraphs 578/580 (99.7%), branch outcomes 1732/1821 (95.1%); net of 88 reviewed infeasible and 0 undefined-by-IBM outcome(s): 1732/1735 (99.8%).
+- Coverage over the programs with a record: paragraphs 578/580 (99.7%), branch outcomes 1733/1821 (95.2%); net of 87 reviewed infeasible and 0 undefined-by-IBM outcome(s): 1733/1736 (99.8%).
 - Mutation: 52 program(s) measured, killed 2868/4237 (67.7%) raw (adjusted for equivalent / unreachable survivors: 2868/3401 (84.3%)); survivors case_gap 388, harness_gap 144, equivalent 500, unreachable 336, untriaged 0; open survivors 532.
 - Holes (stub / ported_unproven methods): 3. Declared differences: 12.
 - Approved and current: 0. Stale records: 0 (stale mutation scores: 52).
@@ -22,7 +22,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 ## aws-mainframe-modernization-carddemo
 
 - Programs: 34; at E0 0, E1 4, E2 0, E3 30, E4 0; executed equivalent or above (E2+): 30/34 (88.2%).
-- Coverage over the programs with a record: paragraphs 466/467 (99.8%), branch outcomes 1503/1581 (95.1%); net of 79 reviewed infeasible and 0 undefined-by-IBM outcome(s): 1503/1503 (100.0%).
+- Coverage over the programs with a record: paragraphs 466/467 (99.8%), branch outcomes 1504/1581 (95.1%); net of 78 reviewed infeasible and 0 undefined-by-IBM outcome(s): 1504/1504 (100.0%).
 - Mutation: 23 program(s) measured, killed 2049/2737 (74.9%) raw (adjusted for equivalent / unreachable survivors: 2049/2132 (96.1%)); survivors case_gap 75, harness_gap 7, equivalent 380, unreachable 225, untriaged 0; open survivors 82.
 - Holes (stub / ported_unproven methods): 3. Declared differences: 0.
 - Approved and current: 0. Stale records: 0 (stale mutation scores: 23).
@@ -36,7 +36,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 | COCRDLIC | carddemo-cardlist | 849 | E3 | 46 runs / 9 fault | gnucobol-models | 36/36 / 147/149 (net 36/36 / 147/147) | 82/94, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (6d3d283347618d109842b3e8a7bd55709b974e45) |
 | COCRDSLC | carddemo-cardview | 442 | E3 | 25 runs / 3 fault | gnucobol-models | 30/30 / 69/75 (net 30/30 / 69/69) | 60/91, open 5 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
 | CBPAUP0C | carddemo-cbpaup0c | 180 | E3 | 14 runs / 13 fault | gnucobol-models | 15/16 / 39/40 (net 15/15 / 39/39) | - | 0 | - | no mutation score recorded |
-| CBSTM03A | carddemo-cbstm03a | 566 | E3 | 23 runs / 22 fault | gnucobol-models | 25/25 / 43/46 (net 25/25 / 43/43) | - | 0 | - | no mutation score recorded |
+| CBSTM03A | carddemo-cbstm03a | 566 | E3 | 24 runs / 23 fault | gnucobol-models | 25/25 / 44/46 (net 25/25 / 44/44) | - | 0 | - | no mutation score recorded |
 | COPAUA0C | carddemo-copaua0c | 607 | E3 | 26 runs / 7 fault | gnucobol-models | 41/41 / 66/71 (net 41/41 / 66/66) | - | 0 | - | no mutation score recorded |
 | COPAUS0C | carddemo-copaus0c | 665 | E3 | 39 runs / 12 fault | gnucobol-models | 20/20 / 90/93 (net 20/20 / 90/90) | - | 0 | - | no mutation score recorded |
 | COPAUS1C | carddemo-copaus1c | 343 | E1 | 35 runs / 14 fault | gnucobol-models | 15/15 / 50/50 | - | 0 | - | a program it LINKs or CALLs has holes or no executed-equivalent record: program:COPAUS2C |

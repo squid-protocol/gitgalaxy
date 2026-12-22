@@ -36,9 +36,10 @@ public final class QueueManager {
     private static final int OO_BROWSE = 8;
     private static final int OO_OUTPUT = 16;
     private static final int OO_INQUIRE = 32;
+    private static final int OO_SET = 64;
     private static final int OO_SAVE_ALL = 128;
     private static final int OO_PASS = 256 | 512;
-    private static final int OO_MODELLED = OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SAVE_ALL | OO_PASS | 8192;
+    private static final int OO_MODELLED = OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SET | OO_SAVE_ALL | OO_PASS | 8192;
     private static final int GMO_WAIT = 1;
     private static final int GMO_SYNC = 2;
     private static final int GMO_NOSYNC = 4;
@@ -442,16 +443,16 @@ public final class QueueManager {
             return;
         }
         if ((o & ~OO_MODELLED) != 0) {
-            throw refused("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SAVE-ALL-CONTEXT, "
+            throw refused("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SET, SAVE-ALL-CONTEXT, "
                     + "PASS-*-CONTEXT, FAIL-IF-QUIESCING");
         }
         String[] name = new String[1];
         int q = resolveOd("MQOPEN", od, name);
         int inputs = ((o & 1) != 0 ? 1 : 0) + ((o & 2) != 0 ? 1 : 0) + ((o & 4) != 0 ? 1 : 0);
         int r = 0;
-        // IBM MQOPEN Options: one MQOO_INPUT_* at most; an input, output, browse or inquire option;
+        // IBM MQOPEN Options: one MQOO_INPUT_* at most; an input, output, browse, inquire or set option;
         // SAVE_ALL_CONTEXT needs an input option, PASS_*_CONTEXT needs MQOO_OUTPUT (MQRC_OPTIONS_ERROR 2046)
-        if (inputs > 1 || (inputs == 0 && (o & (OO_OUTPUT | OO_BROWSE | OO_INQUIRE)) == 0)
+        if (inputs > 1 || (inputs == 0 && (o & (OO_OUTPUT | OO_BROWSE | OO_INQUIRE | OO_SET)) == 0)
                 || ((o & OO_SAVE_ALL) != 0 && inputs == 0) || ((o & OO_PASS) != 0 && (o & OO_OUTPUT) == 0)) {
             r = 2046;
         } else if (q < 0) {
@@ -889,5 +890,29 @@ public final class QueueManager {
         }
         done(cc, rc, r);
         sink.event("MQINQ", "queue", qname(q), "cc", comp(r), "rc", r);
+    }
+
+    /** MQSET (Hconn, Hobj, SelectorCount, Selectors, IntAttrCount, IntAttrs, CharAttrLength, CharAttrs, CompCode,
+     *  Reason) -- W6 (#11412). One shape: the single selector 6 (MQIA_DEF_PRIORITY), which IBM MQ 9.4 "MQSET" Table 1
+     *  does not list, so the call fails and sets nothing. INFERRED (owner ruling 2026-12-21): the reason is 2067. */
+    // [rule RT-MQ-SET]
+    public void mqset(Ref hconn, Ref hobj, Ref selCount, Ref selectors, Ref intCount, Ref intAttrs, Ref charLen,
+            Ref charAttrs, Ref cc, Ref rc) {
+        int fr = hconnReason(hconn, planned("MQSET"));
+        int h = handle(hobj);
+        int q = h >= 0 ? handles.get(h).q() : -1;
+        int r = fr;
+        if (r == 0 && h < 0) {
+            r = 2019;  // MQRC_HOBJ_ERROR
+        } else if (r == 0 && (handles.get(h).opts() & OO_SET) == 0) {
+            r = 2040;  // MQRC_NOT_OPEN_FOR_SET
+        } else if (r == 0) {
+            if (be32(selCount, 0) != 1 || be32(selectors, 0) != 6 || be32(intCount, 0) < 0 || be32(charLen, 0) < 0) {
+                throw refused("MQSET", "an MQSET other than the one selector MQIA_DEF_PRIORITY");
+            }
+            r = 2067;  // MQRC_SELECTOR_ERROR
+        }
+        done(cc, rc, r);
+        sink.event("MQSET", "queue", qname(q), "cc", comp(r), "rc", r);
     }
 }

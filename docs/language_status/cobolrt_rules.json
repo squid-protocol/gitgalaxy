@@ -5250,6 +5250,25 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-SET",
+   "family": "MQ",
+   "title": "MQSET of selector 6 (MQIA_DEF_PRIORITY), which IBM does not list as settable: the call fails with 2067 and sets nothing; an open without MQOO_SET is 2040; any other selector or count is refused by name",
+   "methods": [
+    "mqset"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQSET - Set object attributes"
+   },
+   "ibm_note": "IBM MQ 9.4 MQSET, Table 1 omits selector 6 and an invalid selector fails the call; applying 2067 to selector 6 is an inference (owner ruling 2026-12-21)",
+   "options": [],
+   "register": [
+    "W6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MVS-CONTROL-BLOCKS",
    "family": "MVS",
    "title": "SET ADDRESS OF a record TO a pointer into the PSA (a NULL pointer is address 0), the TCB (PSATNEW) or the TIOT (TCBTIO), and the pointer moved along its block through a numeric item it REDEFINES: the blocks laid from the stated job step at IBM's offsets; a record or an advance past what is laid is refused",

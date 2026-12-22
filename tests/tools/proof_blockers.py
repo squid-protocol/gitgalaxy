@@ -252,17 +252,20 @@ def ledger_readings(cases: list[str] | None = None, cases_dir: Path = CASES) -> 
 
     if cases_dir != CASES:  # a fixture tree: fingerprints are the repo's
         return {}
+    import evidence as ev  # noqa: PLC0415
+
     ledger = _ledger()
     out: dict[str, Any] = {}
-    for case in sorted(ledger) if cases is None else cases:
-        last = dcl.last_coverage(case, ledger)
-        if last is None or last["blocking"]:
-            out[case] = None
-        elif not last["stale_inputs"]:
-            out[case] = list(last["coverage"])
-        else:
-            out[case] = {"coverage": list(last["coverage"]), "stale_inputs": list(last["stale_inputs"]),
-                         "stale_since": last["measured_at"]}  # fmt: skip
+    with ev.tree_snapshot():  # #11762: the cases share most of their fingerprinted files
+        for case in sorted(ledger) if cases is None else cases:
+            last = dcl.last_coverage(case, ledger)
+            if last is None or last["blocking"]:
+                out[case] = None
+            elif not last["stale_inputs"]:
+                out[case] = list(last["coverage"])
+            else:
+                out[case] = {"coverage": list(last["coverage"]), "stale_inputs": list(last["stale_inputs"]),
+                             "stale_since": last["measured_at"]}  # fmt: skip
     return out
 
 
@@ -274,12 +277,15 @@ def ledger_linked(cases: list[str] | None = None, cases_dir: Path = CASES) -> di
 
     if cases_dir != CASES:
         return {}
+    import evidence as ev  # noqa: PLC0415
+
     ledger = _ledger()
     out: dict[str, dict[str, Any]] = {}
-    for case in sorted(ledger) if cases is None else cases:
-        last = dcl.last_coverage(case, ledger)
-        if last is not None and not last["blocking"] and last.get("linked"):
-            out[case] = dict(last["linked"])
+    with ev.tree_snapshot():
+        for case in sorted(ledger) if cases is None else cases:
+            last = dcl.last_coverage(case, ledger)
+            if last is not None and not last["blocking"] and last.get("linked"):
+                out[case] = dict(last["linked"])
     return out
 
 

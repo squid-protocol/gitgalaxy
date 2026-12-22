@@ -11,6 +11,11 @@ generated (procedure steps expanded) ran inside that generated Spring Batch job 
             (`equivalence_forged_utility.py`): every step row of the job is equal as shipped (`strict`), every dataset row of the job is
             equal, and every chain step of the job that wrote data has a dataset row.
 
+A `forged_job` job has no spec, so its step list is read from the job config the forge generated for the run
+(`generated_steps`). An IEFBR14 step of it is credited (`delete_steps`) only when it is unconditional, runs before the proven step
+(a failed step ends the job, so the proven step would not have run) and every data set it names is one the proven step
+writes and the case compares: the delete is then followed by an equal rewrite. Any other step keeps the job out.
+
 A program step that ran as the harness's stub service (the `.forged.json` run of an application job) is never credit: it
 returns the chain's condition code and writes nothing. A job with no forge step list (no spec, written or derived, names it)
 is not credited. Only S2 jobs are recorded (cumulative rungs). The oracle is GnuCOBOL plus stubs and models, not z/OS. A
@@ -25,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -53,6 +59,61 @@ def program_steps(case: dict[str, Any], report: dict[str, Any]) -> set[tuple[str
         if forged and got and got.get("ok") and not any(got.get(k) for k in ("assumed", "model_only", "cobol_only")):
             out.add((str(forged["job"]), str(forged["step"])))
     return out
+
+
+_BUILT = re.compile(r'new StepBuilder\("([^"]+)"')
+_TASKLET = re.compile(r"\.tasklet\((?:steps\.dropping\()?steps\.(?!dropping\b)(\w+)\(([^()]*)")
+_DDS = re.compile(r"List<Dd> (DDS_\w+) = (.*);")
+_DD_DSN = re.compile(r'new Dd\("([^"]+)", "([^"]+)"')
+
+
+def generated_steps(config: str) -> list[dict[str, Any]]:
+    """Each step of a generated JobConfig, in order: its JCL name, the `JclSteps` method it runs, whether it has no COND / IF,
+    and {DD: DSN}. A step this cannot read is an error, never left out."""
+    dds = {name: dict(_DD_DSN.findall(body)) for name, body in _DDS.findall(config)}
+    parts = _BUILT.split(config)[1:]
+    out = []
+    for name, body in zip(parts[::2], parts[1::2], strict=True):
+        m = _TASKLET.search(body)
+        if not m:
+            raise ValueError(f"step {name}: no tasklet read in the generated job")
+        conds = [a.strip() for a in m[2].split(",")][2:5]
+        out.append({"step": name, "runs": m[1], "always": conds == ["null"] * 3,
+                    "dds": dds.get("DDS_" + re.sub(r"\W", "_", name), {})})  # fmt: skip
+    return out
+
+
+def delete_steps(steps: list[dict[str, Any]], proven: str, compared: set[str]) -> set[str]:
+    """The IEFBR14 steps credited with the program step `proven` (see the module docstring); `compared` is its DDs."""
+    at = next((i for i, s in enumerate(steps) if s["step"] == proven), 0)
+    rewritten = {dsn for dd, dsn in steps[at]["dds"].items() if dd in compared} if steps else set()
+    return {
+        s["step"]
+        for s in steps[:at]
+        if s["runs"] == "iefbr14" and s["always"] and s["dds"] and set(s["dds"].values()) <= rewritten
+    }
+
+
+def program_job(case: dict[str, Any], report: dict[str, Any], keep: Path) -> tuple[dict[str, list[str]], set]:
+    """({job: its generated steps}, the IEFBR14 (job, step) pairs credited) of a case's `forged_job` steps."""
+    ran = {str(s.get("case")): s for s in report.get("steps") or []}
+    done = program_steps(case, report)
+    forge: dict[str, list[str]] = {}
+    deleted: set[tuple[str, str]] = set()
+    for step in case.get("steps") or []:
+        if not (forged := step.get("forged_job")):
+            continue
+        config = f"{forged['config']}.java"
+        found = sorted(keep.glob(f"step*-{step['case']}/java/**/src/main/java/**/batch/{config}"))
+        if not found:
+            raise SystemExit(f"{step['case']}: the run kept no generated {config}")
+        steps = generated_steps(found[0].read_text(encoding="utf-8"))
+        job, name = str(forged["job"]), str(forged["step"])
+        forge[job] = [s["step"] for s in steps]
+        if (job, name) in done:
+            outputs = ran[str(step["case"])].get("outputs") or {}
+            deleted |= {(job, s) for s in delete_steps(steps, name, set(outputs))}
+    return forge, deleted
 
 
 def utility_jobs(result: dict[str, Any], report: dict[str, Any]) -> dict[str, set[str]]:
@@ -128,7 +189,11 @@ def measure(work: Path, env: dict[str, str]) -> dict[str, Any]:
     for info in s2_job_proofs.discover_job_cases():
         case = json.loads((JOB_CASES / f"{info['case']}.json").read_text(encoding="utf-8"))
         if any("forged_job" in s for s in case["steps"]):
-            covered.setdefault(info["corpus"], set()).update(program_steps(case, chain(info["case"])))
+            report = chain(info["case"])
+            steps, deleted = program_job(case, report, work / info["case"])
+            covered.setdefault(info["corpus"], set()).update(program_steps(case, report) | deleted)
+            for job, names in steps.items():
+                forge_steps.setdefault(info["corpus"], {}).setdefault(job, names)
             runs.append(info["case"])
     for path in sorted(JOB_CASES.glob("*.forged.json")):
         spec = json.loads(path.read_text(encoding="utf-8"))

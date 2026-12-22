@@ -338,13 +338,17 @@ def compare_final(spec: dict, outputs: Path | None, run: dict) -> list[dict]:
     """The datasets a step leaves that no GDG catalogs (a KSDS after REPRO): per spec `final_outputs` entry
     `{case, dd, job, dataset}`, the bytes the COBOL chain's step wrote to that DD (`outputs/<case>/<DD>`) against the
     file the forged job left under the dataset's name, per mode. Same row shape as `compare_datasets`, so `render` and
-    `differs` carry it: no chain output, or no file from the job, is `differs` and says so."""
+    `differs` carry it: no chain output, or no file from the job, is `differs` and says so. `text` (#11323) names the code
+    page of a chain file that is text only: the generated job writes its records in the target's own (latin-1), so the
+    chain's bytes are compared as that text."""
     rows = []
     for f in spec.get("final_outputs", ()):
         want_file = outputs / f["case"] / f["dd"] if outputs else None
         want = None
         if want_file is not None and want_file.is_file():
             data = want_file.read_bytes()
+            if f.get("text"):
+                data = data.decode(f["text"]).encode("latin-1")
             want = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
         row: dict = {"case": f["case"], "job": f["job"], "dataset": f["dataset"], "chain": want, "modes": {}}
         for mode in ("strict", "skip"):

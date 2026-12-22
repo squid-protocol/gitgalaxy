@@ -9845,6 +9845,10 @@ class StructuralExtractor:
             m = re.search(r"\bfunction\s+([a-zA-Z0-9_.:]+)", line)
             if m:
                 return m.group(1)
+            # #10709: `name = function(` / `local name = function(` names its anonymous function
+            m = re.search(r"(?<![\w.:])([a-zA-Z_][\w.:]*)[ \t]*=[ \t]*function[ \t]*\(", line)
+            if m:
+                return m.group(1)
         elif lang_key == "vb":
             m = re.search(
                 r"\b(?:sub|function|class|property)\s+([a-zA-Z0-9_]+)",
@@ -13879,8 +13883,9 @@ class StructuralExtractor:
         # coroutine.wrap(function () ... end)` -> the wrap closure was being
         # mislabeled `foo`). lua-scoped, mirrors the function_opener gate.
         _fo = config.get("function_opener")
+        # #10709: `name = function() end` names its own function too, never the block below it.
         oneliner_decl_pattern = (
-            re.compile(_fo, flags)
+            re.compile(rf"{_fo}|=[ \t]*function\b", flags)
             if _fo and ScopeParsingRegistry._ALIASES.get(lang_id.lower(), lang_id.lower()) == "lua"
             else None
         )

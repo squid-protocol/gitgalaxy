@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-22T17:37:38Z, harness `9a79fcbd1661cc004eb774aadc6ef515c01e616c` |
-| inputs digest | `1a2bcef76953e3e9cb39f5c6bd6c2b5155061bf35ac59ff75f053d94dfea6410` |
+| proof | proven at 2026-12-22T22:05:39Z, harness `8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c` |
+| inputs digest | `b7e15ce3ccbf847626b2bfc427928588edab3999aaf446e4e6d5167a89d10467` |
 | port | 5 files `2c06f5be904441fc` |
 | case | 2 files `d663589b286b13d2` |
 | corpus | cics-genapp @ `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` `c5e4d52071fad96b` |
@@ -17,11 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `294b325426022875` |
 | runtime options | `95d95b29ee402f9e` (cics 3, db2 10, le 3): cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS via the compile OPTFILE, db2.bind.CURRENTDATA=NO, db2.bind.DYNAMICRULES=BIND, db2.bind.ISOLATION=CS, db2.bind.VALIDATE=BIND, db2.ccsid.EBCDIC_CCSID=285, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (SQL via the program's PROCESS SQL card), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `9b3dd801185b5c0b` |
-| oracle | 62 files `1669431b3ce3bf5a` |
-| generator | 195 files `ac36e33c090e553c` |
+| harness | 27 files `9f2c34a68f2d5ce0` |
+| oracle | 62 files `97330eceea3c99b3` |
+| generator | 195 files `6657679144b31512` |
 | rules |  `ecaff98a8def3d1a` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:9e2f698e8dcf` (matches pin: True) |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:327060c1d9e4` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs

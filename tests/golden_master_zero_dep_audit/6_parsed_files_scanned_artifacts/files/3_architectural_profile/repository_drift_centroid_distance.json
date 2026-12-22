@@ -1323,7 +1323,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 3.612,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 4.416,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 6.021,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 6.704,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 6.649,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 2.986,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 4.765
     },
@@ -1342,28 +1342,28 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 6.109
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 7.908,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 6.35,
+      "csharp/roslyn/CSharpCompilation.cs": 8.034,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 6.357,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 6.274,
-      "csharp/roslyn/LanguageParser.cs": 7.477,
+      "csharp/roslyn/LanguageParser.cs": 7.566,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": 7.007,
-      "csharp/roslyn/Workspace.cs": 6.946
+      "csharp/roslyn/MethodCompiler.cs": 7.263,
+      "csharp/roslyn/Workspace.cs": 6.833
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 7.17,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 6.55,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 6.596,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 4.518,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 6.391,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 5.42,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 5.281,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 7.892,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 7.214,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 5.36,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 6.447,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 6.648,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 5.679
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 7.304,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 5.642,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 6.412,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 6.52,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 5.823
     },
     "css": {
       "css/SOURCES.md": 0.0
@@ -1820,8 +1820,8 @@
       "groovy/godot_android_gradle/java_settings.gradle": 2.736
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 7.119,
-      "groovy/gradle/DefaultProject.java": 6.93,
+      "groovy/gradle/DefaultPluginManager.java": 7.021,
+      "groovy/gradle/DefaultProject.java": 6.9,
       "groovy/gradle/DefaultTask.java": 5.481
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2008,9 +2008,9 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 3.247
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 6.671,
-      "groovy/spock/SpecParser.java": 5.515,
-      "groovy/spock/SpecRewriter.java": 6.402,
+      "groovy/spock/DeepBlockRewriter.java": 6.653,
+      "groovy/spock/SpecParser.java": 5.401,
+      "groovy/spock/SpecRewriter.java": 6.336,
       "groovy/spock/SpockTransform.java": 5.978
     },
     "groovy/spock_core_groovy": {
@@ -2356,25 +2356,25 @@
       "java/SOURCES.md": 0.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4.308
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4.304
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
-      "java/jenkins_cli/SetBuildDescriptionCommand.java": 6.384
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": 6.8
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0.0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.025
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.048
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 7.31,
-      "java/springboot/Binder.java": 6.074,
+      "java/springboot/AutoConfigurationImportSelector.java": 7.234,
+      "java/springboot/Binder.java": 5.955,
       "java/springboot/JarLauncher.java": 5.04,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 7.492,
-      "java/springboot/ServletWebServerApplicationContext.java": 7.277,
-      "java/springboot/SpringApplication.java": 6.895,
-      "java/springboot/WebMvcAutoConfiguration.java": 7.254
+      "java/springboot/OnClassCondition.java": 7.266,
+      "java/springboot/ServletWebServerApplicationContext.java": 7.182,
+      "java/springboot/SpringApplication.java": 6.797,
+      "java/springboot/WebMvcAutoConfiguration.java": 7.159
     },
     "javascript": {
       "javascript/SOURCES.md": 0.0
@@ -2678,12 +2678,12 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": 4.476,
-      "kotlin/okhttp/Dispatcher.kt": 9.313,
+      "kotlin/okhttp/Dispatcher.kt": 9.331,
       "kotlin/okhttp/LICENSE.txt": 0.0,
       "kotlin/okhttp/OkHttp.android.kt": 5.202,
       "kotlin/okhttp/OkHttp.jvm.kt": 5.782,
       "kotlin/okhttp/OkHttp.kt": 4.476,
-      "kotlin/okhttp/build.gradle.kts": 4.422
+      "kotlin/okhttp/build.gradle.kts": 4.407
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0.0,
@@ -2696,20 +2696,20 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 6.516,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 6.476,
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 6.775,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 5.849,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 6.663,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 6.132,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 5.55,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 3.354,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 3.932,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 5.98,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 5.542,
-      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 6.376
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 6.508,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 5.344,
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 6.475
     },
     "kotlin/spring_boot_kotlin": {
       "kotlin/spring_boot_kotlin/LICENSE.txt": 0.0,
       "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 4.6,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 4.992,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 5.342,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 5.532,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 6.71,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 5.677,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 6.726,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 5.986,
@@ -4067,10 +4067,10 @@
       "rust/bevy/bevy_ecs_macros.rs": 8.839,
       "rust/bevy/bevy_ecs_query.rs": 6.365,
       "rust/bevy/bevy_ecs_table.rs": 6.355,
-      "rust/bevy/bevy_ecs_world.rs": 7.066,
+      "rust/bevy/bevy_ecs_world.rs": 7.075,
       "rust/bevy/bevy_reflect_path.rs": 5.934,
       "rust/bevy/bevy_render_phase.rs": 5.328,
-      "rust/bevy/bevy_schedule_graph.rs": 6.642
+      "rust/bevy/bevy_schedule_graph.rs": 6.652
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
@@ -4093,10 +4093,10 @@
       "rust/serde/serde_core_de_impls.rs": 5.415,
       "rust/serde/serde_core_de_mod.rs": 5.501,
       "rust/serde/serde_core_macros.rs": 3.458,
-      "rust/serde/serde_derive_de.rs": 4.67,
+      "rust/serde/serde_derive_de.rs": 4.674,
       "rust/serde/serde_internals_ast.rs": 6.436,
-      "rust/serde/serde_internals_attr.rs": 7.051,
-      "rust/serde/test_annotations.rs": 5.923
+      "rust/serde/serde_internals_attr.rs": 7.022,
+      "rust/serde/test_annotations.rs": 5.91
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,
@@ -4129,7 +4129,7 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 7.455,
       "rust/wasmtime/wasmtime_instance.rs": 6.328,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.825,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 6.823,
       "rust/wasmtime/wasmtime_isle_parser.rs": 8.319,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 5.473
     },

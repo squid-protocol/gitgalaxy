@@ -28,6 +28,7 @@ from gitgalaxy.tools.cobol_to_java.det import contract as CT
 from gitgalaxy.tools.cobol_to_java.det import dli as DLI
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
+from gitgalaxy.tools.cobol_to_java.det import house_idioms as HOUSE
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
@@ -2183,6 +2184,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         )
     if gen.sqlca_bytes and comp5_idle and not gen.zos_comp5:  # (the first pass of the default switch, #7646)
         raise SqlcaBytesRead(program.name)
+    if structured and proto("idioms"):  # #10909: a house idiom as one Java form (opt-in)
+        java, house_idioms = HOUSE.file_status_display(java)
+        if house_idioms:
+            stats["house_idioms"] = house_idioms
     java = drop_unused_fields(java)
     java = read_variant_numbers(java, [gen.ids[i] for i in view_members if gen.lifted[i] == "NUM"])
     java = record_views(java, view_forms)  # #10905: a view no statement writes is a record

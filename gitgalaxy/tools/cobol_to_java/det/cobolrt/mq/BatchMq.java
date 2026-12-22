@@ -159,4 +159,13 @@ public final class BatchMq {
         qm("MQSET").mqset(r(hconn), r(hobj), r(selCount), r(selectors), r(intCount), r(intAttrs), r(charLen),
                 r(charAttrs), r(cc), r(rc));
     }
+
+    public static void mqcb(Field hconn, Field operation, Field callbackDesc, Field hobj, Field md, Field gmo,
+            Field cc, Field rc) {
+        qm("MQCB").mqcb(r(hconn), r(operation), r(callbackDesc), r(hobj), r(md), r(gmo), r(cc), r(rc));
+    }
+
+    public static void mqctl(Field hconn, Field operation, Field controlOpts, Field cc, Field rc) {
+        qm("MQCTL").mqctl(r(hconn), r(operation), r(controlOpts), r(cc), r(rc));
+    }
 }

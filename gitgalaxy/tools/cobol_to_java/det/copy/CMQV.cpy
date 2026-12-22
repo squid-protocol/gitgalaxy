@@ -4,8 +4,9 @@
       * not compile -- refused, never guessed. Values: IBM MQ
       * documentation, "Constants" (MQCC_*, MQRC_*, MQOO_*, MQGMO_*,
       * MQPMO_*, MQCO_*, MQMI_*, MQCI_*, MQFMT_*, MQCCSI_*, MQMT_*,
-      * MQOT_*, MQPER_*). Shipped only with the MQ model GitGalaxy runs
-      * it against (det cobolrt.mq, tests/equivalence/mq/ggmq.c).
+      * MQOT_*, MQPER_*, MQOP_*). Shipped only
+      * with the MQ model GitGalaxy runs it against (det cobolrt.mq,
+      * tests/equivalence/mq/ggmq.c).
         10 MQCC-OK                      PIC S9(9) BINARY VALUE 0.
         10 MQCC-WARNING                 PIC S9(9) BINARY VALUE 1.
         10 MQCC-FAILED                  PIC S9(9) BINARY VALUE 2.
@@ -34,6 +35,7 @@
         10 MQRC-TRUNCATED-MSG-FAILED    PIC S9(9) BINARY VALUE 2080.
         10 MQRC-UNKNOWN-OBJECT-NAME     PIC S9(9) BINARY VALUE 2085.
         10 MQRC-NO-MSG-LOCKED           PIC S9(9) BINARY VALUE 2209.
+        10 MQRC-OPERATION-ERROR         PIC S9(9) BINARY VALUE 2488.
         10 MQOO-INPUT-AS-Q-DEF          PIC S9(9) BINARY VALUE 1.
         10 MQOO-INPUT-SHARED            PIC S9(9) BINARY VALUE 2.
         10 MQOO-INPUT-EXCLUSIVE         PIC S9(9) BINARY VALUE 4.
@@ -99,3 +101,10 @@
         10 MQCA-Q-MGR-NAME              PIC S9(9) BINARY VALUE 2015.
         10 MQCA-Q-NAME                  PIC S9(9) BINARY VALUE 2016.
         10 MQQT-LOCAL                   PIC S9(9) BINARY VALUE 1.
+        10 MQOP-START                   PIC S9(9) BINARY VALUE 1.
+        10 MQOP-START-WAIT              PIC S9(9) BINARY VALUE 2.
+        10 MQOP-STOP                    PIC S9(9) BINARY VALUE 4.
+        10 MQOP-REGISTER                PIC S9(9) BINARY VALUE 256.
+        10 MQOP-DEREGISTER              PIC S9(9) BINARY VALUE 512.
+        10 MQOP-SUSPEND                 PIC S9(9) BINARY VALUE 65536.
+        10 MQOP-RESUME                  PIC S9(9) BINARY VALUE 131072.

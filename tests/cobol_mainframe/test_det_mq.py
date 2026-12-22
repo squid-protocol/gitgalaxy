@@ -1535,6 +1535,10 @@ def test_cmqv_declares_only_the_modelled_constants_with_ibms_values():
     assert values["MQPMO-NEW-MSG-ID"] == "64" and values["MQPMO-NEW-CORREL-ID"] == "128"
     assert values["MQIA-CURRENT-Q-DEPTH"] == "3" and values["MQCA-Q-NAME"] == "2016"
     assert values["MQFMT-STRING"] == "'MQSTR   '" and values["MQMI-NONE"] == "LOW-VALUES"
+    ops = {**SPEC.MQCB_OPERATIONS, **SPEC.MQCTL_OPERATIONS}  # #11607
+    assert {n: v for n, v in values.items() if n.startswith("MQOP-")} == {
+        n.replace("_", "-"): str(v) for n, v in ops.items()
+    }
 
 
 @pytest.mark.parametrize("name", SPEC.STAND_INS)
@@ -1557,12 +1561,9 @@ def test_every_modelled_call_is_in_both_models_with_its_arity():
         assert mb and mb.group(1).count("Field ") == len(params), call
     assert not set(SPEC.CALLS) & set(SPEC.UNMODELLED)
     java = (RT / "mq" / "QueueManager.java").read_text(encoding="utf-8")
-    for call, params in SPEC.MODEL_ONLY.items():  # in both models, not yet emitted by the translator
-        sig = re.search(rf"^int {call}\(([^)]*)\)", c, re.M | re.S)
-        assert sig and sig.group(1).count("unsigned char *") == len(params), call
+    for call in ("MQCB", "MQCTL"):  # #11607: the port's methods behind those two facades
         m = re.search(rf"public void {call.lower()}\(([^)]*)\)", java, re.S)
-        assert m and m.group(1).count("Ref ") == len(params), call
-        assert call in SPEC.UNMODELLED and call not in SPEC.CALLS, call
+        assert m and m.group(1).count("Ref ") == len(SPEC.CALLS[call]), call
 
 
 # ---- the translator ------------------------------------------------------------------------------------------------
@@ -1664,6 +1665,15 @@ def test_batch_mq_calls_route_to_batch_mq_runtime():
     ("MQCMIT", ("C5", "CC", "RC"), "not a fullword BINARY item"),
     ("MQSET", ("HC", "HO"), "10 items BY REFERENCE"),  # arity
     ("MQSET", ("HC", "HO", "C5", "OD", "OPT", "OD", "OPT", "OD", "CC", "RC"), "not a fullword BINARY item"),
+    ("MQCB", ("HC", "OPT", "OD", "HO", "OD", "OD", "CC"), "8 items BY REFERENCE"),  # arity
+    ("MQCB", ("HC", "C5", "OD", "HO", "OD", "OD", "CC", "RC"), "not a fullword BINARY item"),  # Operation
+    ("MQCB", ("HC", "HALF", "OD", "HO", "OD", "OD", "CC", "RC"), "not a fullword BINARY item"),
+    ("MQCB", ("C5", "OPT", "OD", "HO", "OD", "OD", "CC", "RC"), "not a fullword BINARY item"),  # Hconn
+    ("MQCB", ("HC", "OPT", "OD", "C5", "OD", "OD", "CC", "RC"), "not a fullword BINARY item"),  # Hobj
+    ("MQCTL", ("HC", "OPT", "OD", "CC"), "5 items BY REFERENCE"),  # arity
+    ("MQCTL", ("HC", "C5", "OD", "CC", "RC"), "not a fullword BINARY item"),  # Operation
+    ("MQCTL", ("HC", "OPT", "OD", "HALF", "RC"), "not a fullword BINARY item"),  # CompCode
+    ("MQCTL", ("HC", "OPT", "OD", "CC", "C5"), "not a fullword BINARY item"),  # Reason
     ("MQBEGIN", ("HC", "OD", "CC", "RC"), "a unit of work of MQ's own"),
 ])  # fmt: skip
 def test_what_the_runtime_does_not_model_is_a_named_hole(prog, args, why):
@@ -1699,9 +1709,30 @@ def test_mqset_is_a_runtime_call_in_both_facades():
     assert _batch_call(mq, gb, "MQSET", _args(*args), "  ") == [f"  __PACKAGE__.cobolrt.mq.BatchMq.mqset({refs});"]
 
 
+@pytest.mark.parametrize("verb, args", [
+    ("MQCB", ("HC", "OPT", "OD", "HO", "OD", "OD", "CC", "RC")),
+    ("MQCTL", ("HC", "OPT", "OD", "CC", "RC")),
+])  # fmt: skip
+def test_mqcb_and_mqctl_are_runtime_calls_in_both_facades(verb, args):
+    """#11607: emitted on DetMq under CICS and on BatchMq in batch; a literal or BY CONTENT argument stays a hole."""
+    from gitgalaxy.tools.cobol_to_java.det import expr as E
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    refs, method = ", ".join(f"f_{a}" for a in args), verb.lower()
+    g, G = _gen(True)
+    assert mq.call(g, verb, _args(*args), "  ") == [f"  __PACKAGE__.cobolrt.cics.DetMq.{method}(task, {refs});"]
+    gb, _ = _gen(False)
+    assert _batch_call(mq, gb, verb, _args(*args), "  ") == [f"  __PACKAGE__.cobolrt.mq.BatchMq.{method}({refs});"]
+    literal = [("REFERENCE", E.Lit(E.NumLit("1"))) if a == "OPT" else ("REFERENCE", E.Ref(a)) for a in args]
+    for gen, gmod in (_gen(True), _gen(False)):
+        for bad in (literal, _args(*args, mode="CONTENT")):
+            with pytest.raises(gmod.Untranslatable, match="BY REFERENCE"):
+                mq.call(gen, verb, bad, "")
+
+
 def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
     """End-to-end: a standalone batch COBOL program using COPY CMQV/CMQODV/CMQMDV/CMQPMOV and CALLing
-    MQCONN / MQOPEN / MQPUT / MQCMIT / MQCLOSE / MQDISC translates whole with zero holes and emits BatchMq calls."""
+    MQCONN / MQOPEN / MQPUT / MQCB / MQCTL / MQCMIT / MQCLOSE / MQDISC translates whole with zero holes and emits BatchMq calls."""
     pytest.importorskip("tree_sitter_language_pack")
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
@@ -1721,6 +1752,8 @@ def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
                 "       01  WS-CC          PIC S9(9) BINARY VALUE 0.",
                 "       01  WS-RC          PIC S9(9) BINARY VALUE 0.",
                 "       01  WS-BUF         PIC X(5) VALUE 'HELLO'.",
+                "       01  WS-CBD         PIC X(156) VALUE SPACES.",
+                "       01  WS-CTLO        PIC X(32) VALUE SPACES.",
                 "       01  MQ-CONST.",
                 "           COPY CMQV.",
                 "       01  MQ-OD.",
@@ -1741,6 +1774,12 @@ def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
                 "           MOVE MQPMO-SYNCPOINT TO MQPMO-OPTIONS.",
                 "           CALL 'MQPUT' USING WS-HCONN WS-HOBJ MQ-MD MQ-PMO",
                 "                              WS-BUFLEN WS-BUF WS-CC WS-RC.",
+                "           MOVE MQOP-REGISTER TO WS-OPTS.",
+                "           CALL 'MQCB' USING WS-HCONN WS-OPTS WS-CBD WS-HOBJ",
+                "                             MQ-MD MQ-PMO WS-CC WS-RC.",
+                "           MOVE MQOP-START TO WS-OPTS.",
+                "           CALL 'MQCTL' USING WS-HCONN WS-OPTS WS-CTLO",
+                "                              WS-CC WS-RC.",
                 "           CALL 'MQCMIT' USING WS-HCONN WS-CC WS-RC.",
                 "           MOVE MQCO-NONE TO WS-OPTS.",
                 "           CALL 'MQCLOSE' USING WS-HCONN WS-HOBJ WS-OPTS WS-CC WS-RC.",
@@ -1755,7 +1794,7 @@ def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
     res = P.translate(cbl, [COPY], stub, "pkg", None, tmp_path / "out")
     assert not res.stats["holes"], res.stats["holes"]
     java_src = res.java
-    for verb in ("mqconnx", "mqopen", "mqput", "mqcmit", "mqclose", "mqdisc"):
+    for verb in ("mqconnx", "mqopen", "mqput", "mqcb", "mqctl", "mqcmit", "mqclose", "mqdisc"):
         assert f"pkg.cobolrt.mq.BatchMq.{verb}(" in java_src, verb
     assert "DetMq" not in java_src
 
@@ -1916,7 +1955,7 @@ def test_no_burned_program_names_an_mq_unit_of_work_call():
 
 
 REST_MQ_VERBS = (
-    "MQSUB", "MQSUBRQ", "MQCB", "MQCTL", "MQSTAT",
+    "MQSUB", "MQSUBRQ", "MQSTAT",
     "MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH",
 )  # fmt: skip
 REST_MQ_NAME = re.compile(r"\b(?:" + "|".join(REST_MQ_VERBS) + r")\b", re.IGNORECASE)
@@ -1936,7 +1975,7 @@ def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
 
 
 def test_no_burned_program_names_any_other_mqi_verb():
-    """#5259 (W6): no burned source names MQINQ / MQSET / MQSUB / MQSUBRQ / MQCB / MQCTL / MQSTAT or a message-handle
+    """#5259 (W6): no burned source names MQSUB / MQSUBRQ / MQSTAT or a message-handle
     call in code (a literal or a data item a dynamic CALL could hold), so none has a burned consumer to prove."""
     corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", ROOT / ".mainframe_corpora"))
     if not _burned_mq_calls():

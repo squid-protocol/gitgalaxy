@@ -218,8 +218,8 @@ def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_
 # none has a case. Measured holes per program, translated on the overlays plus the estate members the overlays do not
 # replace (a COPY member held by two directories is ambiguous). A verb that leaves the refused set moves a count here.
 BLOCKED = {
-    "MQSACBF": {"MQCB": 2, "MQCTL": 2, "SET TO ENTRY": 1},
-    "MQSACBK": {"MQCB": 2, "MQCTL": 2},
+    "MQSACBF": {"SET TO ENTRY": 1},
+    "MQSACBK": {},  # #11607: translates whole; its case is not written yet
     "MQSASUB": {"MQSUB": 1},
     "MQSASRQ": {"MQSUB": 1, "MQSUBRQ": 1},
     "MQSAMHG": {"MQCRTMH": 1, "MQDLTMH": 1, "MQINQMP": 1},

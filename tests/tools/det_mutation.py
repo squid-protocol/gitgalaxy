@@ -272,7 +272,7 @@ def fingerprints(case: str) -> dict[str, Any]:
 
 def survivors_sha(case: str) -> str:
     """sha256 of the case's stated survivors (the reviewed list), canonical JSON: a hand edit moves it."""
-    body = json.dumps(load_survivors().get(case, []), sort_keys=True, ensure_ascii=False)
+    body = json.dumps(load_survivors(case=case).get(case, []), sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
@@ -463,18 +463,26 @@ def scope_filter(kind: str, port: Path, case: str | None = None) -> Callable[[li
 
 
 # ---- the ledgers -----------------------------------------------------------------------------------------------------
-def committed(path: Path | None = None) -> dict[str, dict[str, Any]]:
-    """{case: ledger entry} as the files path/<CASE>.json have them (no receipts)."""
-    path = path or LEDGER
+def _case_files(path: Path, case: str | None) -> list[Path]:
+    """The per-case files a reader opens: `case`'s alone, or every case's. A question about one case must not read
+    them all (#11750: that was most of a live evidence report build, and timed out a CI leg)."""
+    if case is None:
+        return sorted(path.glob("*.json")) if path.is_dir() else []
+    f = path / f"{case}.json"
+    return [f] if f.is_file() else []
+
+
+def committed(path: Path | None = None, case: str | None = None) -> dict[str, dict[str, Any]]:
+    """{case: ledger entry} as the files path/<CASE>.json have them (no receipts); with `case`, that case's alone."""
     out = {}
-    for f in sorted(path.glob("*.json")) if path.is_dir() else []:
+    for f in _case_files(path or LEDGER, case):
         out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["entry"]
     return out
 
 
-def load(path: Path | None = None) -> dict[str, dict[str, Any]]:
+def load(path: Path | None = None, case: str | None = None) -> dict[str, dict[str, Any]]:
     """`committed`, and for the repo's own ledger each matching receipt's fingerprints in place of the entry's."""
-    ledger = committed(path)
+    ledger = committed(path, case)
     if path is None or path == LEDGER:
         return apply_receipts(ledger, load_receipts())
     return ledger
@@ -542,10 +550,10 @@ def merge_receipts(files: list[Path]) -> int:
     return 0
 
 
-def load_survivors(path: Path = SURVIVORS) -> dict[str, list[dict[str, Any]]]:
-    """{case: stated survivors}, from path/<CASE>.json."""
+def load_survivors(path: Path = SURVIVORS, case: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    """{case: stated survivors}, from path/<CASE>.json; with `case`, that case's alone."""
     out = {}
-    for f in sorted(path.glob("*.json")) if path.is_dir() else []:
+    for f in _case_files(path, case):
         out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["survivors"]
     return out
 
@@ -574,7 +582,7 @@ def write_survivors(case: str, entries: list[dict[str, Any]], path: Path = SURVI
 
 def stated(case: str, survivors: dict[str, list[dict[str, Any]]] | None = None) -> dict[str, dict[str, Any]]:
     """The case's stated survivors, by mutant id."""
-    return {e["id"]: e for e in (load_survivors() if survivors is None else survivors).get(case, [])}
+    return {e["id"]: e for e in (load_survivors(case=case) if survivors is None else survivors).get(case, [])}
 
 
 def entry_from_run(case: str, run: dict[str, Any], port: Path, out_of_scope: int) -> dict[str, Any]:
@@ -671,7 +679,7 @@ def measured(case: str, program: str | None = None) -> dict[str, Any] | None:
     `summary`'s keys plus `current` (every fingerprint matches the tree) and `stale_inputs` (the ones that moved;
     ["unknown"] when the fingerprints cannot be computed); `drifted` (only when non-empty) lists the generator /
     harness / oracle inputs that differ from the tree, which do not stale it (#5862)."""
-    entry = load().get(case)
+    entry = load(case=case).get(case)
     if not entry or not (CASES / case / "case.json").is_file():
         return None
     if program and entry.get("program") and str(entry["program"]).upper() != program.upper():

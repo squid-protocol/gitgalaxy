@@ -45,6 +45,9 @@ CALLS: dict[str, tuple[str, ...]] = {
         "CompCode",
         "Reason",
     ),
+    # MQCB / MQCTL (#11607): failing calls only, see below
+    "MQCB": ("Hconn", "Operation", "CallbackDesc", "Hobj", "MsgDesc", "GetMsgOpts", "CompCode", "Reason"),
+    "MQCTL": ("Hconn", "Operation", "ControlOpts", "CompCode", "Reason"),
 }
 
 # the MQLONG parameters (MQHCONN / MQHOBJ / MQLONG): a fullword binary item, big-endian on z/OS and in GnuCOBOL's
@@ -54,6 +57,7 @@ MQLONG = frozenset(
         "Hconn",
         "Hobj",
         "Options",
+        "Operation",
         "CompCode",
         "Reason",
         "BufferLength",
@@ -70,14 +74,8 @@ MQLONG = frozenset(
 RRS_CALLS: dict[str, tuple[str, ...]] = {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
 
 # MQCB / MQCTL (#11607, register W6): the two models answer only the calls that must fail, an Operation that is not one
-# of the verb's own (MQRC_OPERATION_ERROR 2488); a valid Operation stops the run by name. They stay UNMODELLED (the
-# translator does not emit them yet). The values are the MQOP_* constants of IBM's cmqc (ibm-messaging/mq-golang).
-MODEL_ONLY: dict[str, tuple[str, ...]] = {
-    "MQCB": ("Hconn", "Operation", "CallbackDesc", "Hobj", "MsgDesc", "GetMsgOpts", "CompCode", "Reason"),
-    "MQCTL": ("Hconn", "Operation", "ControlOpts", "CompCode", "Reason"),
-}
-# The models' own reason codes: REASONS (what CMQV declares) takes them when the translator takes the verbs
-MODEL_ONLY_REASONS = {2488: "MQRC_OPERATION_ERROR"}
+# of the verb's own (MQRC_OPERATION_ERROR 2488); a valid Operation stops the run by name. The values are the MQOP_*
+# constants of IBM's cmqc (ibm-messaging/mq-golang).
 MQCB_OPERATIONS = {"MQOP_REGISTER": 256, "MQOP_DEREGISTER": 512, "MQOP_SUSPEND": 65536, "MQOP_RESUME": 131072}
 MQCTL_OPERATIONS = {
     "MQOP_START": 1,
@@ -92,8 +90,6 @@ UNMODELLED: dict[str, str] = {
     "MQBEGIN": "a unit of work of MQ's own (W5: no IBM z/OS statement)",
     "MQSUB": "publish / subscribe",
     "MQSUBRQ": "publish / subscribe",
-    "MQCB": "asynchronous consumption",
-    "MQCTL": "asynchronous consumption",
     "MQSTAT": "asynchronous put status",
     "MQCRTMH": "message handles and properties",
     "MQDLTMH": "message handles and properties",
@@ -132,6 +128,7 @@ REASONS = {
     2080: "MQRC_TRUNCATED_MSG_FAILED",
     2085: "MQRC_UNKNOWN_OBJECT_NAME",
     2209: "MQRC_NO_MSG_LOCKED",
+    2488: "MQRC_OPERATION_ERROR",
 }
 WARNINGS = frozenset(
     {2002, 2008, 2022, 2079, 2080, 2209}

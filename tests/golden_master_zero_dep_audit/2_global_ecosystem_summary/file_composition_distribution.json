@@ -11,14 +11,14 @@
     "Data / Markup / Trivial": "19.4% (818)",
     "Declarative / Non-Code": "18.3% (773)",
     "Defensive Guards Files": "6.0% (254)",
-    "Encapsulated Accessors Files": "1.2% (49)",
+    "Encapsulated Accessors Files": "1.1% (48)",
     "Generic / Templated Code Files": "1.7% (70)",
     "Interface Declarations Files": "13.8% (580)",
-    "Large Core Modules": "15.1% (637)",
-    "Many-Argument Workhorses Files": "5.4% (227)",
+    "Large Core Modules": "15.1% (638)",
+    "Many-Argument Workhorses Files": "5.4% (226)",
     "Parameter Forwarders Files": "3.0% (128)",
     "State Mutators Files": "5.1% (215)",
     "Test Methods Files": "2.7% (112)",
-    "Type Conversions Files": "1.2% (51)"
+    "Type Conversions Files": "1.2% (52)"
   }
 }

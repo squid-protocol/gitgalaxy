@@ -386,6 +386,67 @@ class _RustTestFile(NamedTuple):
     declared: frozenset[str]  # the functions and macros the file declares
 
 
+# #11123: the `explicit_casts` contract names a cast expression, a conversion call or a cast keyword. Every language here reads
+# its cast syntax. A conversion CALL is read only where a ruling or the rule's own owner question names which calls convert:
+# Java (owner Q1, 2026-12-02) and Kotlin's `.toX()`. C, C++, C#, Rust and TypeScript name none yet (`atoi`, `Convert.ToInt32`,
+# `Number(x)` are not read).
+_CAST_FAMILY = (
+    "state_cast_hits",
+    "cast",
+    (
+        "explicit type conversion: a cast expression or cast keyword (C-style and named casts, `as`; not `as const`, `satisfies` or "
+        "an import rename), and in Java and Kotlin the standard conversion calls"
+    ),
+    "explicit_casts",
+)
+_CAST_LANGS = ("c", "cpp", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
+_CPP_NAMED_CASTS = ("static_cast", "dynamic_cast", "reinterpret_cast", "const_cast", "bit_cast")
+_KOTLIN_CONVERSION = re.compile(r"\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)$")
+_JAVA_CONVERSION = re.compile(
+    r"^(?:(?:java\.\w+\.)?(?:[A-Z]\w*\.valueOf|(?:Byte|Short|Integer|Long|Float|Double|Boolean)\.(?:parse\w*|decode)"
+    r"|Character\.(?:forDigit|digit|getNumericValue|toChars)"
+    r"|(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|ZoneId|ZoneOffset|Year"
+    r"|YearMonth|MonthDay|DayOfWeek|Month)\.(?:parse|of\w*|from)))$"
+)
+# the value-to-text forms convert their ARGUMENT; the no-argument `Integer.toString()` is an instance call on a variable
+_JAVA_TO_TEXT = re.compile(
+    r"^(?:Byte|Short|Integer|Long|Float|Double)\.to(?:String|HexString|OctalString|BinaryString|UnsignedString)$"
+)
+
+
+def _cast_site(lang: str, node) -> str | None:
+    """The token of the explicit conversion `node` is, else None."""
+    t = node.type
+    if t in ("cast_expression", "type_cast_expression", "type_assertion"):
+        return t
+    if lang in ("csharp", "kotlin") and t == "as_expression":
+        return "as"
+    if lang == "typescript" and t == "as_expression":
+        return None if any(c.type == "const" for c in node.children) else "as"
+    if lang == "cpp" and t == "call_expression":
+        fn = node.child_by_field_name("function")
+        if fn is None:
+            return None
+        if fn.type == "primitive_type" or fn.type == "sized_type_specifier":
+            return "functional-cast"
+        name = _text(fn).split("<")[0].split("::")[-1].strip()
+        # a template call that names itself a cast (`narrow_cast<T>(x)`, `Object::cast_to<T>(p)`) is a conversion call
+        return name if "<" in _text(fn) and (name in _CPP_NAMED_CASTS or "cast" in name.lower()) else None
+    if lang == "java" and t == "method_invocation":
+        obj, name = node.child_by_field_name("object"), node.child_by_field_name("name")
+        full = f"{_text(obj)}.{_text(name)}" if obj is not None else _text(name)
+        if _JAVA_CONVERSION.match(full):
+            return full
+        args = node.child_by_field_name("arguments")
+        return full if _JAVA_TO_TEXT.match(full) and args is not None and args.named_child_count else None
+    if lang == "kotlin" and t == "call_expression":
+        callee = node.children[0] if node.children else None
+        args = next((c for c in node.children if c.type == "call_suffix"), None)
+        hit = _KOTLIN_CONVERSION.search("".join(_text(callee).split()))
+        return hit.group(0) if hit and args is not None and "".join(_text(args).split()) == "()" else None
+    return None
+
+
 @dataclass(frozen=True)
 class Spec:
     ts_name: str
@@ -1496,6 +1557,7 @@ class TreeSitterOracle:
         rows += (_GO_TEST_FAMILY,) if spec.ts_name == "go" else ()
         rows += (_JAVA_TEST_FAMILY,) if spec.ts_name == "java" else ()
         rows += (_RUST_TEST_FAMILY,) if spec.ts_name == "rust" else ()
+        rows += (_CAST_FAMILY,) if spec.ts_name in _CAST_LANGS else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
         self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
@@ -1590,6 +1652,10 @@ class TreeSitterOracle:
                 site = _rust_test_site(node, rust_file)
             if site:
                 add("test", site)
+            if spec.ts_name in _CAST_LANGS:
+                cast = _cast_site(spec.ts_name, node)
+                if cast:
+                    add("cast", cast)
             if t in spec.branch_types:
                 add("branch", t)
             elif t in ("binary_expression", "boolean_operator"):

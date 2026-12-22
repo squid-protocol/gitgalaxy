@@ -821,10 +821,10 @@
         "Branch-Dense Kernels": 4,
         "Compute Cores": 2,
         "Encapsulated Accessors": 8,
-        "Many-Argument Workhorses": 6,
+        "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 1,
         "State Mutators": 1,
-        "Type Conversions": 6
+        "Type Conversions": 7
       },
       "assembly/cosmopolitan/notice.inc": {},
       "assembly/cosmopolitan/start.S": {
@@ -1649,68 +1649,68 @@
         "State Mutators": 207
       },
       "c/cpython/ceval.c": {
-        "Branch-Dense Kernels": 2,
-        "Compute Cores": 27,
-        "Defensive Guards": 11,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 24,
+        "Defensive Guards": 7,
         "Encapsulated Accessors": 5,
-        "Many-Argument Workhorses": 46,
+        "Many-Argument Workhorses": 43,
         "Parameter Forwarders": 17,
         "State Mutators": 2,
-        "Type Conversions": 5
+        "Type Conversions": 16
       },
       "c/cpython/compile.c": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 9,
-        "Defensive Guards": 12,
+        "Defensive Guards": 11,
         "Encapsulated Accessors": 7,
         "Many-Argument Workhorses": 18,
-        "Parameter Forwarders": 13
+        "Parameter Forwarders": 13,
+        "Type Conversions": 1
       },
       "c/cpython/dictobject.c": {
-        "Branch-Dense Kernels": 1,
-        "Compute Cores": 24,
-        "Defensive Guards": 62,
-        "Encapsulated Accessors": 85,
-        "Many-Argument Workhorses": 78,
+        "Compute Cores": 18,
+        "Defensive Guards": 52,
+        "Encapsulated Accessors": 53,
+        "Many-Argument Workhorses": 65,
         "Parameter Forwarders": 24,
-        "Test Methods": 2,
-        "Type Conversions": 6
+        "Test Methods": 1,
+        "Type Conversions": 69
       },
       "c/cpython/frameobject.c": {
         "Compute Cores": 5,
-        "Defensive Guards": 16,
-        "Encapsulated Accessors": 32,
-        "Many-Argument Workhorses": 23,
+        "Defensive Guards": 12,
+        "Encapsulated Accessors": 28,
+        "Many-Argument Workhorses": 21,
         "Parameter Forwarders": 3,
-        "Type Conversions": 3
+        "Type Conversions": 13
       },
       "c/cpython/gc.c": {
-        "Compute Cores": 12,
-        "Defensive Guards": 20,
-        "Encapsulated Accessors": 33,
+        "Compute Cores": 11,
+        "Defensive Guards": 19,
+        "Encapsulated Accessors": 29,
         "Many-Argument Workhorses": 15,
         "Parameter Forwarders": 9,
         "State Mutators": 1,
-        "Type Conversions": 14
+        "Type Conversions": 20
       },
       "c/cpython/object.c": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 33,
-        "Defensive Guards": 12,
-        "Encapsulated Accessors": 19,
-        "Many-Argument Workhorses": 29,
+        "Compute Cores": 29,
+        "Defensive Guards": 10,
+        "Encapsulated Accessors": 16,
+        "Many-Argument Workhorses": 28,
         "Parameter Forwarders": 50,
-        "Type Conversions": 8
+        "Type Conversions": 18
       },
       "c/cpython/typeobject.c": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 25,
-        "Defensive Guards": 54,
-        "Encapsulated Accessors": 145,
-        "Many-Argument Workhorses": 145,
-        "Parameter Forwarders": 34,
+        "Compute Cores": 20,
+        "Defensive Guards": 46,
+        "Encapsulated Accessors": 130,
+        "Many-Argument Workhorses": 117,
+        "Parameter Forwarders": 32,
         "State Mutators": 1,
-        "Type Conversions": 13
+        "Type Conversions": 71
       }
     },
     "c/doom": {
@@ -1725,7 +1725,8 @@
       "c/doom/i_system.c": {
         "Compute Cores": 1,
         "Encapsulated Accessors": 1,
-        "Parameter Forwarders": 10
+        "Parameter Forwarders": 8,
+        "Type Conversions": 2
       },
       "c/doom/m_fixed.c": {
         "Compute Cores": 1,
@@ -1748,9 +1749,9 @@
         "Parameter Forwarders": 3
       },
       "c/doom/z_zone.c": {
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 5,
-        "Type Conversions": 3
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 3,
+        "Type Conversions": 6
       }
     },
     "c/freebsd_openpam": {
@@ -1760,18 +1761,19 @@
     },
     "c/micropython": {
       "c/micropython/compile.c": {
-        "Defensive Guards": 5,
-        "Encapsulated Accessors": 51,
-        "Many-Argument Workhorses": 43,
-        "Parameter Forwarders": 1
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 43,
+        "Many-Argument Workhorses": 35,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 19
       },
       "c/micropython/compile.h": {},
       "c/micropython/emitnative.c": {
         "Branch-Dense Kernels": 3,
-        "Defensive Guards": 11,
-        "Encapsulated Accessors": 73,
+        "Defensive Guards": 10,
+        "Encapsulated Accessors": 71,
         "Many-Argument Workhorses": 23,
-        "Type Conversions": 5
+        "Type Conversions": 8
       },
       "c/micropython/gc.c": {
         "Compute Cores": 1,
@@ -1789,20 +1791,20 @@
       },
       "c/micropython/modmachine.h": {},
       "c/micropython/objtype.c": {
-        "Compute Cores": 3,
+        "Compute Cores": 1,
         "Defensive Guards": 1,
         "Encapsulated Accessors": 11,
         "Many-Argument Workhorses": 14,
         "Parameter Forwarders": 2,
-        "Type Conversions": 4
+        "Type Conversions": 6
       },
       "c/micropython/objtype.h": {},
       "c/micropython/vfs.c": {
-        "Compute Cores": 9,
+        "Compute Cores": 8,
         "Defensive Guards": 1,
-        "Encapsulated Accessors": 2,
         "Many-Argument Workhorses": 7,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 2,
+        "Type Conversions": 3
       },
       "c/micropython/vfs.h": {},
       "c/micropython/vm.c": {
@@ -1814,13 +1816,13 @@
       "c/sqlite/README.md": {},
       "c/sqlite/lemon.c": {
         "Branch-Dense Kernels": 11,
-        "Compute Cores": 31,
-        "Defensive Guards": 7,
-        "Encapsulated Accessors": 14,
-        "Interface Declarations": 2,
+        "Compute Cores": 19,
+        "Defensive Guards": 5,
+        "Encapsulated Accessors": 11,
+        "Interface Declarations": 1,
         "Many-Argument Workhorses": 42,
-        "Parameter Forwarders": 14,
-        "Type Conversions": 11
+        "Parameter Forwarders": 13,
+        "Type Conversions": 30
       },
       "c/sqlite/parse.y": {
         "Branch-Dense Kernels": 3,
@@ -3797,25 +3799,25 @@
       "cobol/gnucobol_internals/codegen.c": {
         "Branch-Dense Kernels": 6,
         "Compute Cores": 5,
-        "Encapsulated Accessors": 70,
-        "Many-Argument Workhorses": 117,
+        "Encapsulated Accessors": 67,
+        "Many-Argument Workhorses": 116,
         "Parameter Forwarders": 1,
-        "Type Conversions": 3
+        "Type Conversions": 7
       },
       "cobol/gnucobol_internals/fileio.c": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 15,
+        "Compute Cores": 13,
         "Encapsulated Accessors": 13,
-        "Many-Argument Workhorses": 74,
+        "Many-Argument Workhorses": 69,
         "Parameter Forwarders": 5,
-        "Type Conversions": 19
+        "Type Conversions": 26
       },
       "cobol/gnucobol_internals/numeric.c": {
         "Compute Cores": 8,
-        "Encapsulated Accessors": 10,
-        "Many-Argument Workhorses": 34,
-        "Parameter Forwarders": 11,
-        "Type Conversions": 7
+        "Encapsulated Accessors": 5,
+        "Many-Argument Workhorses": 26,
+        "Parameter Forwarders": 8,
+        "Type Conversions": 23
       },
       "cobol/gnucobol_internals/parser.y": {
         "Branch-Dense Kernels": 170,
@@ -3924,9 +3926,10 @@
         "Type Conversions": 1
       },
       "cpp/NVDA/inProcess.cpp": {
-        "Compute Cores": 7,
+        "Compute Cores": 6,
         "Interface Declarations": 1,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
       },
       "cpp/NVDA/nvdaControllerInternal.cpp": {
         "Interface Declarations": 1,
@@ -3950,25 +3953,25 @@
       "cpp/godot/LICENSE.txt": {},
       "cpp/godot/editor_node.cpp": {
         "Branch-Dense Kernels": 15,
-        "Compute Cores": 90,
+        "Compute Cores": 86,
         "Interface Declarations": 43,
         "Many-Argument Workhorses": 90,
-        "Parameter Forwarders": 52,
+        "Parameter Forwarders": 51,
         "State Mutators": 4,
-        "Type Conversions": 6
+        "Type Conversions": 11
       },
       "cpp/godot/editor_node.h": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 1,
+        "Compute Cores": 2,
         "Interface Declarations": 24,
         "Parameter Forwarders": 5,
-        "State Mutators": 2,
-        "Type Conversions": 1
+        "State Mutators": 2
       },
       "cpp/godot/gdscript_vm.cpp": {
         "Branch-Dense Kernels": 3,
         "Compute Cores": 1,
-        "Many-Argument Workhorses": 4
+        "Many-Argument Workhorses": 3,
+        "Type Conversions": 1
       },
       "cpp/godot/main.cpp": {
         "Compute Cores": 3,
@@ -3980,11 +3983,11 @@
       "cpp/godot/main.h": {},
       "cpp/godot/node.cpp": {
         "Branch-Dense Kernels": 8,
-        "Compute Cores": 77,
+        "Compute Cores": 80,
         "Generic / Templated Code": 1,
-        "Interface Declarations": 56,
-        "Many-Argument Workhorses": 45,
-        "Parameter Forwarders": 40,
+        "Interface Declarations": 57,
+        "Many-Argument Workhorses": 44,
+        "Parameter Forwarders": 37,
         "State Mutators": 2,
         "Type Conversions": 7
       },
@@ -3992,28 +3995,29 @@
         "Branch-Dense Kernels": 5,
         "Compute Cores": 1,
         "Defensive Guards": 1,
-        "Generic / Templated Code": 5,
+        "Generic / Templated Code": 2,
         "Interface Declarations": 27,
         "Parameter Forwarders": 5,
-        "State Mutators": 5
+        "State Mutators": 5,
+        "Type Conversions": 3
       },
       "cpp/godot/object.cpp": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 36,
+        "Compute Cores": 34,
         "Interface Declarations": 22,
         "Many-Argument Workhorses": 33,
         "Parameter Forwarders": 22,
         "State Mutators": 6,
-        "Type Conversions": 6
+        "Type Conversions": 8
       },
       "cpp/godot/object.h": {
         "Branch-Dense Kernels": 3,
         "Compute Cores": 3,
-        "Defensive Guards": 6,
+        "Defensive Guards": 3,
         "Encapsulated Accessors": 5,
         "Interface Declarations": 4,
         "Parameter Forwarders": 7,
-        "Type Conversions": 1
+        "Type Conversions": 4
       },
       "cpp/godot/rendering_server_default.cpp": {
         "Branch-Dense Kernels": 1,
@@ -4030,36 +4034,36 @@
       "cpp/godot/variant.cpp": {
         "Branch-Dense Kernels": 16,
         "Compute Cores": 6,
-        "Defensive Guards": 21,
+        "Defensive Guards": 20,
         "Generic / Templated Code": 2,
-        "Interface Declarations": 17,
-        "Many-Argument Workhorses": 14,
+        "Interface Declarations": 31,
+        "Many-Argument Workhorses": 13,
         "Parameter Forwarders": 3,
-        "State Mutators": 33,
-        "Type Conversions": 46
+        "State Mutators": 32,
+        "Type Conversions": 35
       },
       "cpp/godot/variant.h": {
         "Annotated / Decorated Methods": 4,
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 4,
-        "Generic / Templated Code": 10,
+        "Compute Cores": 3,
+        "Generic / Templated Code": 9,
         "Interface Declarations": 14,
-        "Parameter Forwarders": 3,
+        "Parameter Forwarders": 4,
         "State Mutators": 7,
-        "Type Conversions": 8
+        "Type Conversions": 9
       }
     },
     "cpp/mlir": {
       "cpp/mlir/flatbuffer_export.cc": {
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 2,
-        "Compute Cores": 5,
-        "Defensive Guards": 11,
+        "Compute Cores": 7,
+        "Defensive Guards": 12,
         "Interface Declarations": 12,
         "Many-Argument Workhorses": 33,
-        "Parameter Forwarders": 2,
+        "Parameter Forwarders": 3,
         "State Mutators": 1,
-        "Type Conversions": 13
+        "Type Conversions": 9
       },
       "cpp/mlir/glob_lit_test.bzl": {
         "Compute Cores": 1,
@@ -4086,11 +4090,11 @@
       "cpp/powertoys/FancyZones.cpp": {
         "Branch-Dense Kernels": 2,
         "Compute Cores": 3,
-        "Defensive Guards": 12,
+        "Defensive Guards": 13,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 7,
         "State Mutators": 1,
-        "Type Conversions": 3
+        "Type Conversions": 2
       },
       "cpp/powertoys/FancyZones.h": {},
       "cpp/powertoys/ImageResizerExt.cpp": {
@@ -4130,7 +4134,8 @@
         "Generic / Templated Code": 1,
         "Interface Declarations": 4,
         "Many-Argument Workhorses": 1,
-        "Type Conversions": 3
+        "State Mutators": 1,
+        "Type Conversions": 2
       }
     },
     "crystal": {
@@ -10242,9 +10247,10 @@
         "Type Conversions": 9
       },
       "objective-c/worldwideweb/HText.c": {
-        "Compute Cores": 13,
-        "Many-Argument Workhorses": 7,
-        "Parameter Forwarders": 21
+        "Compute Cores": 11,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 21,
+        "Type Conversions": 4
       },
       "objective-c/worldwideweb/HyperManager.m": {
         "Compute Cores": 3,
@@ -12635,8 +12641,9 @@
       },
       "python/numpy/lapack_litemodule.c": {
         "Encapsulated Accessors": 1,
-        "Many-Argument Workhorses": 8,
-        "Parameter Forwarders": 1
+        "Many-Argument Workhorses": 7,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
       },
       "python/numpy/numpy_api.py": {
         "Parameter Forwarders": 1
@@ -13727,23 +13734,23 @@
         "Type Conversions": 1
       },
       "scheme/racket/eval.c": {
-        "Compute Cores": 15,
-        "Encapsulated Accessors": 22,
-        "Interface Declarations": 6,
-        "Many-Argument Workhorses": 25,
-        "Parameter Forwarders": 34,
+        "Compute Cores": 11,
+        "Encapsulated Accessors": 15,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 22,
+        "Parameter Forwarders": 32,
         "State Mutators": 4,
-        "Type Conversions": 7
+        "Type Conversions": 24
       },
       "scheme/racket/fun.c": {
-        "Branch-Dense Kernels": 5,
-        "Compute Cores": 21,
-        "Encapsulated Accessors": 87,
+        "Branch-Dense Kernels": 4,
+        "Compute Cores": 15,
+        "Encapsulated Accessors": 76,
         "Interface Declarations": 3,
-        "Many-Argument Workhorses": 92,
-        "Parameter Forwarders": 63,
+        "Many-Argument Workhorses": 83,
+        "Parameter Forwarders": 59,
         "State Mutators": 3,
-        "Type Conversions": 8
+        "Type Conversions": 39
       },
       "scheme/racket/io.ss": {
         "Branch-Dense Kernels": 3,

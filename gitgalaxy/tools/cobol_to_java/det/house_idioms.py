@@ -654,7 +654,7 @@ def incident_reports(java: str) -> tuple[str, int]:
 # --- the known routine -------------------------------------------------------------------------------------------
 
 _DATE_HELPER = "compactDate"
-_COBDATFT = re.compile(r"( +)com\.[\w.]+\.cobolrt\.le\.Cobdatft\.call\((\w+)\);")
+_COBDATFT = re.compile(r"\A( +)com\.[\w.]+\.cobolrt\.le\.Cobdatft\.call\((\w+)\);")
 _PUT = re.compile(r" {8}Cobol\.putText\(Field\.alphanumeric\((s_\w+), (\d+), (\d+), false\), (\w+), CS\);")
 # input type, input date, output type, output date: (offset, length) in the record the routine is passed
 _LAYOUT = [("0", "1"), ("1", "20"), ("21", "1"), ("22", "20")]

@@ -99,7 +99,7 @@ class TerminalCommands:
         settable = length is not None and re.fullmatch(r"(?is)[+-]?\d+|LENGTH\s+OF\s+.+", length.strip()) is None
         g = self.g
         if opts.get("INTO") and "SET" not in opts:
-            target = self.field(opts["INTO"])
+            target = self.into_field(opts["INTO"])
             limit = self.int_(most) if most else self.int_(length) if length else str(self.size(opts["INTO"]))
             put = "received"
         elif opts.get("SET") and "INTO" not in opts:

@@ -255,7 +255,7 @@ class WebCommands:
         token = self.read_field(_arg(opts["DOCTOKEN"]))
         maxlength = self.int_(_arg(opts["MAXLENGTH"]))
         out = [f"{ind}CicsTask.DocumentData {r} = task.documentRetrieve(Cobol.text({token}, CS), {maxlength});",
-               f"{ind}if ({r}.data() != null) DetCics.putDocument({self.field(_arg(opts['INTO']))}, {r}.data());"]  # fmt: skip
+               f"{ind}if ({r}.data() != null) DetCics.putDocument({self.into_field(_arg(opts['INTO']))}, {r}.data());"]  # fmt: skip
         if "LENGTH" in opts:  # (written after MAXLENGTH was read: ZECS gives both the same area)
             out.append(
                 f"{ind}if ({r}.length() >= 0) "
@@ -337,7 +337,8 @@ class WebCommands:
         def received(area: str, data: str, what: str) -> str:
             """What a WEB CONVERSE received, at the area's start (the rest left alone); more bytes than the area holds
             refused (PastFrom): CICS writes the storage that follows it, which GnuCOBOL lays out unlike IBM's (X6)."""
-            f = self.field(area)
+            with self.receiving(what.endswith(" INTO")):
+                f = self.field(area)
             return (f'{ind}    if ({data}.length > {f}.length()) throw new DetCics.PastFrom("{what} beyond its area: '
                     f'not modelled"); DetCics.put({f}, {data});')  # fmt: skip
 
@@ -477,7 +478,8 @@ class WebCommands:
 
         def put(area: str, data: str, what: str) -> str:
             """A piece at the area's start (the rest left alone); more bytes than the area holds refused (PastFrom)."""
-            f = self.field(area)
+            with self.receiving(what.endswith(" INTO")):
+                f = self.field(area)
             return (f'{ind}    if ({data}.length > {f}.length()) throw new DetCics.PastFrom("{what} beyond its area: '
                     f'not modelled"); DetCics.put({f}, {data});')  # fmt: skip
 

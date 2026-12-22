@@ -129,7 +129,7 @@ class TaskControlCommands:
             out.append(f"{ind}if ({r}.length() >= 0) {set_back}")
         elif into:
             self.region_used = True
-            out.append(f"{ind}if ({r}.data() != null) DetCics.put({self.field(into)}, "
+            out.append(f"{ind}if ({r}.data() != null) DetCics.put({self.into_field(into)}, "
                        f"DetCics.fromRegion({r}.data(), REGION, CS));")  # fmt: skip
             settable = length is not None and re.fullmatch(r"(?is)[+-]?\d+|LENGTH\s+OF\s+.+", length.strip()) is None
             if settable and length is not None:
@@ -331,7 +331,7 @@ class TaskControlCommands:
             limit = self.int_(most) if most else "Integer.MAX_VALUE"  # TOLENGTH is output-only with SET (X15)
             store = f'DetCics.setBlock(task, {target}, "RECEIVE", {r}.data(), CS);'
         else:
-            target = self.field(opts["INTO"])
+            target = self.into_field(opts["INTO"])
             limit = self.int_(most) if most else self.int_(length) if length else str(self.size(opts["INTO"]))
             store = f"DetCics.received({target}, {r}.data(), CS);"
         out = [*([f"{ind}Field {g.tmpname('rec')} = {rec};"] if rec else []),

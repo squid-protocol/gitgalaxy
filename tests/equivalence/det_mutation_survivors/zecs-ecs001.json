@@ -1060,6 +1060,32 @@
    ]
   },
   {
+   "id": "c0b29d6a3c",
+   "op": "DEL",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_ECS_DATA, 0, 3000, false), f8_ECS_DATA, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ECS_DATA, 0, 3000, false), f8_ECS_DATA, CS); */",
+   "verdict": "equivalent",
+   "reason": "ECS-DATA storage equals f8 wherever pack_f8 runs (blank initially, and f8 is taken from storage after each CONVERSE), so the copy changes nothing.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
+   "id": "f4b71d1465",
+   "op": "CON",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_ECS_DATA, 0, 3000, false), f8_ECS_DATA, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ECS_DATA, 0, 3001, false), f8_ECS_DATA, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f8 pads a 3001st byte past ECS-DATA, which no statement reads.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
    "id": "390fb58a6b",
    "op": "DEL",
    "line": 258,
@@ -1522,6 +1548,19 @@
    "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
    "verdict": "equivalent",
    "reason": "The AID switch has only an empty default case; whether AID is null or non-null executes the identical no-op default."
+  },
+  {
+   "id": "a2e4d221fd",
+   "op": "LIT",
+   "line": 314,
+   "before": "f8_ECS_DATA = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f8_ECS_DATA = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "ECS-DATA's initial literal is overwritten with SPACES at line 581 before anything packs or reads it.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
   },
   {
    "id": "c5fa65d0ae",
@@ -2130,6 +2169,19 @@
    "reason": "HTTP status code field conversion in PUT branch of A4000; scenario uses GET method"
   },
   {
+   "id": "5baba05ece",
+   "op": "LIT",
+   "line": 599,
+   "before": "if (web5.body().length > held6.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held6, web5.body());",
+   "after": "if (web5.body().length > held6.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held6, web5.body());",
+   "verdict": "unreachable",
+   "reason": "PUT's WEB CONVERSE truncates the body to MAXLENGTH 3000, the size of the INTO area, so the past-the-area guard's message is never built.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
    "id": "f22ec872db",
    "op": "LIT",
    "line": 600,
@@ -2184,6 +2236,32 @@
    "reason": "HTTP status code integer conversion preserves numeric status code 200."
   },
   {
+   "id": "8272c16aaa",
+   "op": "CON",
+   "line": 611,
+   "before": "CicsTask.WebResponse web7 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web7 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 1, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "FROMLENGTH 0 becomes 1 while FROM is null on a GET; no body is sent and the length is not looked at without one.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
+   "id": "a6e5f430af",
+   "op": "CON",
+   "line": 611,
+   "before": "CicsTask.WebResponse web7 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "after": "CicsTask.WebResponse web7 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "QUERYSTRLEN 0 becomes 1 while the query string is null on a GET; the request's query stays empty.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
    "id": "57eec758cc",
    "op": "LIT",
    "line": 612,
@@ -2200,6 +2278,58 @@
    "after": "if (web6.statusText().getBytes(CS).length >= f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web6.statusText().getBytes(CS));",
    "verdict": "equivalent",
    "reason": "Status text buffer overflow check in GET branch of A4000; response text OK length 2 is strictly less than buffer 31 so neither > nor >= triggers"
+  },
+  {
+   "id": "92a215cd28",
+   "op": "LIT",
+   "line": 613,
+   "before": "if (web7.body().length > held8.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held8, web7.body());",
+   "after": "if (web7.body().length > held8.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held8, web7.body());",
+   "verdict": "unreachable",
+   "reason": "GET's WEB CONVERSE cannot return more than its MAXLENGTH 3000 into the 3000-byte ECS-DATA area, so this guard never fires.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
+   "id": "4ed864f732",
+   "op": "DEL",
+   "line": 614,
+   "before": "Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web7.toLength()), false, CS);",
+   "after": "/* Cobol.store(f9_ECS_DATA_LEN, BigDecimal.valueOf(web7.toLength()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "ECS-DATA-LEN is stored from TOLENGTH but never read (f9 is only written, at lines 576, 600 and 614).",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
+   "id": "6969ee62c4",
+   "op": "CON",
+   "line": 615,
+   "before": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web7.status()), 4, false, false, CS);",
+   "after": "f12_HTTP_STATUS_CODE = Cobol.binary(BigDecimal.valueOf(web7.status()), 5, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "HTTP-STATUS-CODE precision 4 to 5 on an unsigned binary halfword: a 3-digit HTTP status is stored unchanged.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
+   "id": "c1ed265066",
+   "op": "LIT",
+   "line": 616,
+   "before": "if (web7.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"WEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web7.statusText().getBytes(CS));",
+   "after": "if (web7.statusText().getBytes(CS).length > f14_HTTP_STATUS_TEXT.length()) throw new DetCics.PastFrom(\"XEB CONVERSE STATUSTEXT beyond its area: not modelled\"); DetCics.put(f14_HTTP_STATUS_TEXT, web7.statusText().getBytes(CS));",
+   "verdict": "unreachable",
+   "reason": "The runtime refuses a status text longer than STATUSLEN before returning, so the STATUSTEXT overflow guard and its message cannot be reached.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
   },
   {
    "id": "c7bb6d2256",
@@ -2263,6 +2393,19 @@
    "after": "if (urimap7[1] == 0) {",
    "verdict": "equivalent",
    "reason": "Both resp (urimap7[0]) and resp2 (urimap7[1]) are 0 on successful INQUIRE URIMAP."
+  },
+  {
+   "id": "5e9fd842ba",
+   "op": "CON",
+   "line": 666,
+   "before": "if (urimap9[0] == 0) {",
+   "after": "if (urimap9[1] == 0) {",
+   "verdict": "equivalent",
+   "reason": "INQUIRE URIMAP's RESP2 is tested instead of RESP: NORMAL returns 0 for both, and the conditions the run raises here carry a nonzero RESP2.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
   },
   {
    "id": "c14e20ada1",
@@ -2552,6 +2695,58 @@
    "after": "return 18;",
    "verdict": "unreachable",
    "reason": "Z1000-EXIT-PROGRAM terminates via Goback, so paragraph 16 (Z1000-EXIT) is never reached."
+  },
+  {
+   "id": "e51c9441b6",
+   "op": "CON",
+   "line": 795,
+   "before": "if (planned16[0] == 0) task.sendText(text15.substring(0, Math.min(text15.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
+   "after": "if (planned16[0] == 0) task.sendText(text15.substring(0, Math.min(text15.length(), BigDecimal.valueOf(1921).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
+   "verdict": "equivalent",
+   "reason": "The SEND TEXT substring cap rises to 1921, but TERM-DATA is 1920 characters, so min() picks the same length.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
+   "id": "82bffde027",
+   "op": "CON",
+   "line": 796,
+   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned16[0]), false, CS);",
+   "after": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned16[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBRESP takes RESP2 after SEND TEXT; the program returns without testing EIBRESP again.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
+   "id": "c8887ad401",
+   "op": "DEL",
+   "line": 796,
+   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned16[0]), false, CS);",
+   "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(planned16[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The EIBRESP store after SEND TEXT is dead: the paragraph goes straight to RETURN.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
+  },
+  {
+   "id": "ec1d420771",
+   "op": "DEL",
+   "line": 797,
+   "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned16[1]), false, CS);",
+   "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned16[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP2 after SEND TEXT is never tested before the task returns.",
+   "tried": [
+    "atk-a",
+    "atk-b"
+   ]
   }
  ]
 }

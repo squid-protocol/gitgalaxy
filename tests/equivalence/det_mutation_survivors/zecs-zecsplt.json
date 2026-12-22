@@ -435,6 +435,51 @@
    "reason": "caBack is a no-op runnable for ZECSPLT because it has no COMMAREA; omitting caBack.run() has no effect."
   },
   {
+   "id": "8cf7ef4d22",
+   "op": "DEL",
+   "line": 104,
+   "before": "Cobol.putText(Field.alphanumeric(s_URI_PATH, 0, 256, false), f22_URI_PATH, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_URI_PATH, 0, 256, false), f22_URI_PATH, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f22 need not copy f22 into storage: f22 was taken from that storage by the previous unpack, or both are still blank.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "987c527c2e",
+   "op": "CON",
+   "line": 104,
+   "before": "Cobol.putText(Field.alphanumeric(s_URI_PATH, 0, 256, false), f22_URI_PATH, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_URI_PATH, 0, 257, false), f22_URI_PATH, CS);",
+   "verdict": "equivalent",
+   "reason": "The pad written by pack_f22 extends one byte past URI-PATH; only 256 bytes are unpacked.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "4d68662af1",
+   "op": "CON",
+   "line": 105,
+   "before": "return Field.alphanumeric(s_URI_PATH, 0, 256, false);",
+   "after": "return Field.alphanumeric(s_URI_PATH, 0, 257, false);",
+   "verdict": "equivalent",
+   "reason": "pack_f22 returns 257 bytes for URI-PATH PIC X(256); the 255-byte urimap path is padded one byte further into nothing that unpack reads.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
    "id": "61c5dbd6c5",
    "op": "LIT",
    "line": 107,
@@ -907,6 +952,21 @@
    "after": "/* System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length); */",
    "verdict": "equivalent",
    "reason": "Initial state arraycopy is overwritten or unused before being read in ZECSPLT."
+  },
+  {
+   "id": "bd554e8404",
+   "op": "LIT",
+   "line": 190,
+   "before": "f22_URI_PATH = \"                                                                                                                                                                                                                                                                \";",
+   "after": "f22_URI_PATH = \"X                                                                                                                                                                                                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "URI-PATH is moved to TD-PATH only after a NORMAL INQUIRE URIMAP NEXT, which has just overwritten the whole field, so its initial value is never seen.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
   },
   {
    "id": "a1f6271cfb",
@@ -1534,6 +1594,21 @@
    "tried": [
     "att-facade-bytes",
     "att-facade-exact"
+   ]
+  },
+  {
+   "id": "2207c5e5c1",
+   "op": "DEL",
+   "line": 329,
+   "before": "pack_f22_URI_PATH();",
+   "after": "/* pack_f22_URI_PATH(); */",
+   "verdict": "equivalent",
+   "reason": "URI-PATH storage always equals f22 here (blank at start, and f22 is only reassigned by unpack_f22), so this pack copies identical bytes; the put on a NORMAL inquire packs again itself.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
    ]
   },
   {

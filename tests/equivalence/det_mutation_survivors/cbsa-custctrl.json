@@ -819,6 +819,101 @@
    ]
   },
   {
+   "id": "d84c8f875a",
+   "op": "CON",
+   "line": 176,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f59_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f59_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 176 inside pack_f59, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "e205a10787",
+   "op": "DEL",
+   "line": 176,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f59_WS_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f59_WS_ORIG_DATE, CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 176 inside pack_f59, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "f3df3f3e93",
+   "op": "CON",
+   "line": 176,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f59_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), f59_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 176 inside pack_f59, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "894da04d3e",
+   "op": "CON",
+   "line": 177,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 177 inside pack_f59, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "f5ee549015",
+   "op": "CON",
+   "line": 177,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 177 inside pack_f59, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
    "id": "2b2eb71e08",
    "op": "CON",
    "line": 178,
@@ -833,6 +928,63 @@
     "g-sysiderr-then-ioerr-dto",
     "g-sysiderr-then-notfnd",
     "g-sysiderr-twice-then-normal"
+   ]
+  },
+  {
+   "id": "0ca0cc84d5",
+   "op": "CON",
+   "line": 182,
+   "before": "f59_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f59_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 182 inside unpack_f59, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "2ac8964c99",
+   "op": "CON",
+   "line": 182,
+   "before": "f59_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f59_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 182 inside unpack_f59, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "3483b5a7eb",
+   "op": "DEL",
+   "line": 182,
+   "before": "f59_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "/* f59_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 182 inside unpack_f59, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
    ]
   },
   {
@@ -2995,6 +3147,25 @@
    ]
   },
   {
+   "id": "2f7995b4dc",
+   "op": "LIT",
+   "line": 341,
+   "before": "f59_WS_ORIG_DATE = \"          \";",
+   "after": "f59_WS_ORIG_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The blank initial WS-ORIG-DATE (line 341) is only read by pack_f59, which is called from the never-performed POPULATE-TIME-DATE section, so its first character is never observed.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
    "id": "fa6dcbcf34",
    "op": "LIT",
    "line": 341,
@@ -4446,6 +4617,139 @@
     "atk-sortcode-caller-set-dto",
     "atk-sysiderr-persistent-dto",
     "atk-sysiderr-twice"
+   ]
+  },
+  {
+   "id": "3ba579d03f",
+   "op": "CON",
+   "line": 618,
+   "before": "f58_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f58_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 618) changes a statement that cannot execute: CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "b2e5afecb9",
+   "op": "CON",
+   "line": 618,
+   "before": "f58_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f58_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 618) changes a statement that cannot execute: CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "ede4d1d8cd",
+   "op": "DEL",
+   "line": 618,
+   "before": "f58_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "/* f58_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS); */",
+   "verdict": "unreachable",
+   "reason": "Removing the ASKTIME store into WS-U-TIME (port line 618) changes a statement that cannot execute: CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "31f8853ee4",
+   "op": "DEL",
+   "line": 620,
+   "before": "pack_f59_WS_ORIG_DATE();",
+   "after": "/* pack_f59_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the pack of WS-ORIG-DATE before FORMATTIME (port line 620) changes a statement that cannot execute: CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "5f4ca2de83",
+   "op": "LIT",
+   "line": 621,
+   "before": "Cobol.move(CicsTask.formatDate(f58_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f59_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f58_WS_U_TIME.longValue(), \"XDMMYYYY\", \"/\"), pack_f59_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 621) changes a statement that cannot execute: CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "d423369359",
+   "op": "LIT",
+   "line": 621,
+   "before": "Cobol.move(CicsTask.formatDate(f58_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f59_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f58_WS_U_TIME.longValue(), \"DDMMYYYY\", \"X\"), pack_f59_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 621) changes a statement that cannot execute: CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
+   ]
+  },
+  {
+   "id": "93fcfc7c7a",
+   "op": "DEL",
+   "line": 623,
+   "before": "unpack_f59_WS_ORIG_DATE();",
+   "after": "/* unpack_f59_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the unpack of WS-ORIG-DATE after FORMATTIME (port line 623) changes a statement that cannot execute: CUSTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-control-record",
+    "attack-1-caller-data-overwritten",
+    "attack-2-raw-entry-direct-10",
+    "attack-3-entry-only-10",
+    "attack-4-control-record-not-found",
+    "attack-5-read-io-error",
+    "attack-6-file-not-open",
+    "attack-7-file-disabled"
    ]
   },
   {

@@ -1114,6 +1114,24 @@
    ]
   },
   {
+   "id": "ef32aa1ea6",
+   "op": "LIT",
+   "line": 726,
+   "before": "f210_QMGR_NAME = \"                                                \";",
+   "after": "f210_QMGR_NAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "The initial QMGR-NAME literal in f210 is never read by any statement.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g"
+   ]
+  },
+  {
    "id": "515030df93",
    "op": "DEL",
    "line": 764,
@@ -1329,6 +1347,24 @@
    ]
   },
   {
+   "id": "410d19a504",
+   "op": "DEL",
+   "line": 996,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f10_WS_DATE_TIME.storage(), f10_WS_DATE_TIME.offset() + 0, 15, 0, true), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f10_WS_DATE_TIME.storage(), f10_WS_DATE_TIME.offset() + 0, 15, 0, true), CS); */",
+   "verdict": "equivalent",
+   "reason": "MOVE ZEROS to WS-ABS-TIME in this INITIALIZE (line 996) is not followed by any read of WS-DATE-TIME; only lines 152 and 996 touch it.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g"
+   ]
+  },
+  {
    "id": "0deb11af1e",
    "op": "CON",
    "line": 1036,
@@ -1399,6 +1435,24 @@
     "atk-no-request",
     "atk-no-trigger-data",
     "atk-several-requests"
+   ]
+  },
+  {
+   "id": "4af99f0302",
+   "op": "NEG",
+   "line": 1175,
+   "before": "if (true) throw new Goback();",
+   "after": "if (!(true)) throw new Goback();",
+   "verdict": "equivalent",
+   "reason": "Negating the `if (true)` after returnTransid skips the Goback there, and line 1177 throws the same Goback immediately.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g"
    ]
   },
   {

@@ -1098,6 +1098,19 @@
    ]
   },
   {
+   "id": "19b8095f16",
+   "op": "ROR",
+   "line": 310,
+   "before": "if (ts3.length() >= 0) f2_WS_JLEN = Cobol.binary(BigDecimal.valueOf(ts3.length()), 4, true, false, CS);",
+   "after": "if (ts3.length() > 0) f2_WS_JLEN = Cobol.binary(BigDecimal.valueOf(ts3.length()), 4, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "`>= 0` and `> 0` differ only for an empty string, where the only effect is WS-JLEN, read solely at lines 308 and 334 in other EVALUATE branches.",
+   "tried": [
+    "m81-empty-none-item",
+    "sub-empty-none-item"
+   ]
+  },
+  {
    "id": "458dc986c8",
    "op": "ROR",
    "line": 323,

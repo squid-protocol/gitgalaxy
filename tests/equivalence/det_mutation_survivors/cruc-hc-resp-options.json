@@ -192,6 +192,18 @@
    ]
   },
   {
+   "id": "2f6f1b3268",
+   "op": "CON",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_DATE, 0, 10, false), f16_WS_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_DATE, 0, 11, false), f16_WS_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f16 pads an eleventh byte past WS-DATE PIC X(10) in its own storage, which is never unpacked.",
+   "tried": [
+    "survived"
+   ]
+  },
+  {
    "id": "bc243be1f4",
    "op": "LIT",
    "line": 146,
@@ -225,6 +237,18 @@
    "reason": "paragraph() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "04610dbf03",
+   "op": "CON",
+   "line": 153,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_TIME, 0, 8, false), f17_WS_TIME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_TIME, 0, 9, false), f17_WS_TIME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f17 pads a ninth byte past WS-TIME PIC X(8) in its own storage, which unpack does not read.",
+   "tried": [
+    "survived"
    ]
   },
   {
@@ -1301,6 +1325,18 @@
    ]
   },
   {
+   "id": "1ec2f3c5a0",
+   "op": "CON",
+   "line": 461,
+   "before": "f15_WS_ABS = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f15_WS_ABS = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-ABS precision 15 to 16: ASKTIME's 13-digit millisecond count fits both.",
+   "tried": [
+    "survived"
+   ]
+  },
+  {
    "id": "f12314d6b6",
    "op": "DEL",
    "line": 462,
@@ -1330,6 +1366,30 @@
     "receive-too-long",
     "send-text-invreq",
     "show-map-invreq"
+   ]
+  },
+  {
+   "id": "3a9ab864d5",
+   "op": "DEL",
+   "line": 463,
+   "before": "pack_f16_WS_DATE();",
+   "after": "/* pack_f16_WS_DATE(); */",
+   "verdict": "equivalent",
+   "reason": "f16 (WS-DATE) is assigned only by init and unpack, so storage already equals it and the pack before FORMATTIME is a no-op.",
+   "tried": [
+    "survived"
+   ]
+  },
+  {
+   "id": "374ad11e31",
+   "op": "DEL",
+   "line": 464,
+   "before": "pack_f17_WS_TIME();",
+   "after": "/* pack_f17_WS_TIME(); */",
+   "verdict": "equivalent",
+   "reason": "f17 (WS-TIME) is assigned only by init and unpack, so storage already equals it and the pack before FORMATTIME is a no-op.",
+   "tried": [
+    "survived"
    ]
   },
   {
@@ -1647,6 +1707,18 @@
    "reason": "f72_EIBRESP at line 549 is unconditionally overwritten by f72_EIBRESP at line 550 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "10405deb2e",
+   "op": "DEL",
+   "line": 557,
+   "before": "pack_f24_WS_SMALL();",
+   "after": "/* pack_f24_WS_SMALL(); */",
+   "verdict": "equivalent",
+   "reason": "Before the first READQ TS, WS-SMALL storage is still its blank initial image, equal to f24; a successful read packs again in the put argument.",
+   "tried": [
+    "survived"
    ]
   },
   {

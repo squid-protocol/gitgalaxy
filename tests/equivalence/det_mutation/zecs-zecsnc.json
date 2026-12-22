@@ -1969,7 +1969,7 @@
    "corpus": "09feecf8028c77a136bbff56380f9babddf0b2e28fbb6a7ad7ba456273989ff6",
    "harness": "e08075f10ddf07ab1e84197392d0eb9caf5892a9519bd452c4170c40f0819696",
    "oracle": "1669431b3ce3bf5a7800e12e21f2c620020da095db733236d04ebef33a3b0c06",
-   "survivors": "07ef1fa770c866a39d82c92cdc9289141c5e6a5c5bdbaac06797a265974231af"
+   "survivors": "7dab535ef076d3bd4a3eac16c87cb1212848039edc325bc5bbea7327766b6da0"
   },
   "components": {
    "generator": {

@@ -1110,6 +1110,22 @@
    ]
   },
   {
+   "id": "25f663e2b8",
+   "op": "DEL",
+   "line": 691,
+   "before": "f7_WS_CICS_RESP2_CD = Cobol.binary(BigDecimal.valueOf(0), 8, true, false, CS);",
+   "after": "/* f7_WS_CICS_RESP2_CD = Cobol.binary(BigDecimal.valueOf(0), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-CICS-RESP2-CD already holds 0 at line 691: init sets 0 and the only other store (line 704) writes the field back to itself.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e"
+   ]
+  },
+  {
    "id": "4641317a74",
    "op": "DEL",
    "line": 756,

@@ -1665,6 +1665,25 @@
    "reason": "Field scale for f158_GG_RETURN_CODE; GG_RETURN_CODE is only accessed by standalone batch runProgram()."
   },
   {
+   "id": "76c5b4a6ca",
+   "op": "CON",
+   "line": 358,
+   "before": "Cobol.putText(Field.alphanumeric(s_URL_SCHEME_NAME, 0, 16, false), f94_URL_SCHEME_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_URL_SCHEME_NAME, 0, 17, false), f94_URL_SCHEME_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "The blank padding written by pack_f94 runs one byte past URL-SCHEME-NAME PIC X(16); no statement reads that byte.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "db732fe82d",
    "op": "COR",
    "line": 358,
@@ -1678,6 +1697,44 @@
     "hex-nolink-sdr",
     "zc01-delete-with-zc02-installed",
     "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "ff27b28b68",
+   "op": "DEL",
+   "line": 358,
+   "before": "Cobol.putText(Field.alphanumeric(s_URL_SCHEME_NAME, 0, 16, false), f94_URL_SCHEME_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_URL_SCHEME_NAME, 0, 16, false), f94_URL_SCHEME_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "URL-SCHEME-NAME storage starts as blanks, the same value f94 holds when pack_f94 runs (only its initialiser and unpack_f94 assign it), so copying f94 into storage changes nothing.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "0dbe0429c0",
+   "op": "CON",
+   "line": 359,
+   "before": "return Field.alphanumeric(s_URL_SCHEME_NAME, 0, 16, false);",
+   "after": "return Field.alphanumeric(s_URL_SCHEME_NAME, 0, 17, false);",
+   "verdict": "equivalent",
+   "reason": "pack_f94 hands WEB PARSE's SCHEMENAME a 17-byte area instead of the 16-byte URL-SCHEME-NAME; the extra byte lies past the item and unpack reads only the first 16.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {
@@ -2005,6 +2062,63 @@
    "reason": "Default branch in store() throwing Hole for unhandled files is unreachable for valid ZECS files."
   },
   {
+   "id": "2104a510e1",
+   "op": "DEL",
+   "line": 391,
+   "before": "Cobol.putText(Field.alphanumeric(s_CONVERSE_RESPONSE, 0, 40, false), f104_CONVERSE_RESPONSE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CONVERSE_RESPONSE, 0, 40, false), f104_CONVERSE_RESPONSE, CS); */",
+   "verdict": "equivalent",
+   "reason": "CONVERSE-RESPONSE storage is only read back into f104, and f104 is read only by pack_f104 before the WEB CONVERSE; blank initial storage already equals what this copy writes.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "705f38c6b0",
+   "op": "CON",
+   "line": 391,
+   "before": "Cobol.putText(Field.alphanumeric(s_CONVERSE_RESPONSE, 0, 40, false), f104_CONVERSE_RESPONSE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CONVERSE_RESPONSE, 0, 41, false), f104_CONVERSE_RESPONSE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f104 pads one byte past CONVERSE-RESPONSE PIC X(40) in its own storage; only the first 40 bytes are ever handed back.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "4c6aec06af",
+   "op": "CON",
+   "line": 392,
+   "before": "return Field.alphanumeric(s_CONVERSE_RESPONSE, 0, 40, false);",
+   "after": "return Field.alphanumeric(s_CONVERSE_RESPONSE, 0, 41, false);",
+   "verdict": "equivalent",
+   "reason": "The INTO area becomes 41 bytes; CONVERSE-LENGTH is 40 so the runtime truncates the body to 40 bytes first and the 41st byte is never written or read.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "596a5d54be",
    "op": "LIT",
    "line": 395,
@@ -2048,6 +2162,25 @@
    "after": "java.util.Map.entry(\"8000-EXIT\", 21),",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
+  },
+  {
+   "id": "453623f27b",
+   "op": "DEL",
+   "line": 397,
+   "before": "f104_CONVERSE_RESPONSE = Cobol.text(Field.alphanumeric(s_CONVERSE_RESPONSE, 0, 40, false), CS);",
+   "after": "/* f104_CONVERSE_RESPONSE = Cobol.text(Field.alphanumeric(s_CONVERSE_RESPONSE, 0, 40, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f104 assigns f104 from storage, but no later statement reads f104, so the assignment inside it is dead.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
    "id": "7a1f252c09",
@@ -2936,6 +3069,25 @@
    ]
   },
   {
+   "id": "bf821ebf99",
+   "op": "LIT",
+   "line": 574,
+   "before": "f94_URL_SCHEME_NAME = \"                \";",
+   "after": "f94_URL_SCHEME_NAME = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "Only HTTPS is compared against URL-SCHEME-NAME; a parsed URL overwrites all 16 bytes of the initial value, and an unparsed one leaves a value that is not HTTPS with either first byte.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "00789e24c0",
    "op": "DEL",
    "line": 576,
@@ -2958,6 +3110,25 @@
    "reason": "f134_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d7288e1912",
+   "op": "LIT",
+   "line": 581,
+   "before": "f104_CONVERSE_RESPONSE = \"                                        \";",
+   "after": "f104_CONVERSE_RESPONSE = \"X                                       \";",
+   "verdict": "equivalent",
+   "reason": "The initial CONVERSE-RESPONSE only reaches bytes of the INTO area that a shorter response leaves unwritten, and that area is never inspected afterwards.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {
@@ -3263,6 +3434,44 @@
    "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
    "verdict": "equivalent",
    "reason": "perform() loop mechanics, thru check, and stack depth bounds; all paragraphs return normally."
+  },
+  {
+   "id": "3b52ab9625",
+   "op": "CON",
+   "line": 725,
+   "before": "f1_CURRENT_ABS = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f1_CURRENT_ABS = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-ABS gets one decimal place instead of none; ASKTIME is a whole millisecond count, so the value compared with ZF-ABS is numerically the same.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "aff3a58abe",
+   "op": "CON",
+   "line": 725,
+   "before": "f1_CURRENT_ABS = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f1_CURRENT_ABS = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-ABS precision 15 to 16: ASKTIME yields 13 digits, which both hold without truncation.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
    "id": "2c81bd218b",
@@ -3633,6 +3842,25 @@
    "reason": "3000-EXIT return statement; perform(5, 6) exits immediately when i == thru."
   },
   {
+   "id": "8a9db5126a",
+   "op": "DEL",
+   "line": 905,
+   "before": "pack_f94_URL_SCHEME_NAME();",
+   "after": "/* pack_f94_URL_SCHEME_NAME(); */",
+   "verdict": "equivalent",
+   "reason": "The pack before WEB PARSE is redundant: a successful parse calls pack_f94 again as the put target, and after a failed parse storage already equals the blank f94 that unpack reads back.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "11198bf762",
    "op": "LIT",
    "line": 912,
@@ -3967,6 +4195,25 @@
    "reason": "7000-EXIT return statement; perform(11, 12) exits immediately when i == thru."
   },
   {
+   "id": "0e3bd1d015",
+   "op": "LIT",
+   "line": 996,
+   "before": "if (web22.body().length > held23.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held23, web22.body());",
+   "after": "if (web22.body().length > held23.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held23, web22.body());",
+   "verdict": "unreachable",
+   "reason": "The guard fires only when the returned body exceeds the 40-byte INTO area, but WEB CONVERSE is given MAXLENGTH 40 and truncates to it, so the message is never built.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "fb4328b3e6",
    "op": "CON",
    "line": 996,
@@ -3980,6 +4227,25 @@
     "hex-nolink-sdr",
     "zc01-delete-with-zc02-installed",
     "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "dca3b7a4d8",
+   "op": "DEL",
+   "line": 1002,
+   "before": "unpack_f104_CONVERSE_RESPONSE();",
+   "after": "/* unpack_f104_CONVERSE_RESPONSE(); */",
+   "verdict": "equivalent",
+   "reason": "Skipping the unpack after WEB CONVERSE leaves f104 stale, and nothing reads CONVERSE-RESPONSE after that point.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {
@@ -4053,6 +4319,63 @@
    "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(urimap17[1]), false, CS); */",
    "verdict": "equivalent",
    "reason": "Dead store write to f156_EIBRESP2; EIBRESP2 is never read anywhere in ZECS003."
+  },
+  {
+   "id": "88058829ee",
+   "op": "CON",
+   "line": 1036,
+   "before": "int[] web25 = task.webSend(Cobol.text(f14_CRLF, CS), BigDecimal.valueOf(f5_TWO).intValue(), Cobol.text(f105_TEXT_PLAIN, CS), BigDecimal.valueOf(f76_SEND_ACTION).intValue(), BigDecimal.valueOf(f75_HTTP_STATUS_200).intValue(), Cobol.text(f74_HTTP_OK, CS), -1, 1);",
+   "after": "int[] web25 = task.webSend(Cobol.text(f14_CRLF, CS), BigDecimal.valueOf(f5_TWO).intValue(), Cobol.text(f105_TEXT_PLAIN, CS), BigDecimal.valueOf(f76_SEND_ACTION).intValue(), BigDecimal.valueOf(f75_HTTP_STATUS_200).intValue(), Cobol.text(f74_HTTP_OK, CS), -1, 2);",
+   "verdict": "equivalent",
+   "reason": "The last WEB SEND argument goes from SRVCONVERT (1) to NOSRVCONVERT (2); MEDIATYPE here is TEXT-PLAIN, a text type the server converts without raising a condition, so the response is the same.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "104c8197ca",
+   "op": "DEL",
+   "line": 1037,
+   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web25[0]), false, CS);",
+   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web25[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP stored after the final WEB SEND is never read: 8000-SEND-RESPONSE falls to its EXIT and 9000-RETURN ends the task.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "53af63a7de",
+   "op": "CON",
+   "line": 1037,
+   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web25[0]), false, CS);",
+   "after": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web25[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "web25[1] instead of web25[0] only changes EIBRESP after the WEB SEND, and the task returns without testing it.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
    "id": "1aadef4c5a",

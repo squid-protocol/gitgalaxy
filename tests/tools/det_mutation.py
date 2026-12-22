@@ -572,14 +572,106 @@ def load_auto() -> dict[str, list[dict[str, Any]]]:
         return {}
 
 
+# ---- carrying a verdict to a re-keyed mutant ---------------------------------------------------------------------------
+# A mutant's id hashes its line's text, its column (indentation included) and which copy of an identical line it is, so
+# the same change to the same line gets a new id when the translator indents it or adds a line like it, and its verdict
+# stops applying. Over 2026-10-18..12-22, 2,132 of 6,997 orphaned accounted verdicts had a survivor with the identical
+# line before / after; a match that was also the only one never disagreed with a later restatement (1,775 of 1,775).
+CARRIABLE = ("equivalent", "unreachable")  # `undefined-by-ibm` is ruled per mutant id; a gap is open work
+_METHOD = re.compile(r"^\s*(?:(?:public|private|protected|static|final|synchronized)\s+)*(?:[\w<>\[\].,]+\s+)?(\w+)"
+                     r"\s*\([^;]*\)\s*(?:throws [\w., ]+)?\{")  # fmt: skip
+_NOT_A_METHOD = {"if", "for", "while", "switch", "catch", "synchronized"}
+
+
+def method_lines(text: str) -> list[str]:
+    """For each line of a Java file, the method it is in (the last one declared at or above it; "" before the first)."""
+    out, cur = [], ""
+    for line in text.splitlines():
+        m = _METHOD.match(line)
+        if m and m.group(1) not in _NOT_A_METHOD:
+            cur = m.group(1)
+        out.append(cur)
+    return out
+
+
+def stamp_sites(entry: dict[str, Any], mutants: list[Any], port: Path) -> dict[str, Any]:
+    """Each survivor's `method`, and `twins`: how many mutants of the port make the same change to the same line in
+    that method (1: the line names the site). A survivor the port does not have keeps what it had."""
+    methods = {f: method_lines((port / f).read_text(encoding="utf-8")) for f in {m.file for m in mutants}}
+
+    def site(m: Any) -> tuple[str, ...]:
+        return (m.file, methods[m.file][m.line - 1], m.op, m.before.strip(), m.after.strip())
+
+    count = collections.Counter(site(m) for m in mutants)
+    now = {m.id: m for m in mutants}
+    for s in entry.get("survived", []):
+        if m := now.get(s["id"]):
+            s["method"], s["twins"] = site(m)[1], count[site(m)]
+    return entry
+
+
+def _site(s: dict[str, Any]) -> tuple[Any, ...]:
+    return (s.get("file"), s.get("method"), s.get("op"), s["before"].strip(), s["after"].strip())
+
+
+def carried(old: dict[str, Any], new: dict[str, Any], stated_by_id: dict[str, dict[str, Any]],
+            notes: set[str]) -> list[dict[str, Any]]:  # fmt: skip
+    """The verdicts of `old`'s survivors that move to a new id in `new`. Only when nothing is in doubt: the old id is
+    gone, the new one was never judged and has no verdict, both sites are the only one of their kind in their port
+    (`twins` 1) with the same file, method, operator and line before / after, and the verdict is in CARRIABLE and was
+    stated for that very line. An entry from before `twins` carries nothing."""
+    judged_before = _judged(old) | set((old.get("every") or "").split())
+    still = _judged(new) | set((new.get("every") or "").split())
+    gone = {_site(s): s for s in old.get("survived", []) if s.get("twins") == 1 and s["id"] not in still}
+    out = []
+    for s in new.get("survived", []):
+        was = gone.get(_site(s))
+        if s.get("twins") != 1 or s["id"] in judged_before or s["id"] in stated_by_id or was is None:
+            continue
+        e = stated_by_id.get(was["id"])
+        if (
+            not e
+            or e.get("verdict") not in CARRIABLE
+            or (e.get("before"), e.get("after")) != (was["before"], was["after"])
+        ):
+            continue
+        root = e.get("carried_from", e["id"])
+        out.append({**e, "id": s["id"], "line": s["line"], "before": s["before"], "after": s["after"],
+                    "carried_from": root, "carried_note": e.get("carried_note", root in notes)})  # fmt: skip
+    return out
+
+
+def carry(case: str, old: dict[str, Any] | None, new: dict[str, Any]) -> int:
+    """Write `carried`'s verdicts beside the runs (AUTO, published with them; never into the notes). How many."""
+    if not old:
+        return 0
+    notes = {e["id"] for e in _entries(SURVIVORS).get(case, [])}
+    moved = carried(old, new, stated(case, load_survivors(SURVIVORS)), notes)
+    if moved:
+        live = {s["id"] for s in new.get("survived", [])}
+        auto = {e["id"]: e for e in load_auto().get(case, []) if e["id"] in live}
+        auto.update({e["id"]: e for e in moved})
+        write_survivors(case, sorted(auto.values(), key=lambda e: (e["line"], e["id"])), AUTO)
+        print(f"{case}: {len(moved)} verdict(s) carried to a re-keyed mutant on the same line")
+    return len(moved)
+
+
+def _stands(e: dict[str, Any], notes: dict[str, dict[str, Any]]) -> bool:
+    """A verdict carried from a note stands only while that note does: removing or changing the note takes it along."""
+    if not e.get("carried_note"):
+        return True
+    note = notes.get(str(e.get("carried_from")))
+    return bool(note) and all(note.get(k) == e.get(k) for k in ("verdict", "before", "after"))
+
+
 def load_survivors(path: Path = SURVIVORS) -> dict[str, list[dict[str, Any]]]:
     """{case: stated survivors}, from path/<CASE>.json; for the repo's own notes, the machine-settled verdicts too (a
     note about the same mutant wins)."""
     out = _entries(path)
     if path == SURVIVORS:
         for case, entries in load_auto().items():
-            noted = {e.get("id") for e in out.get(case, [])}
-            out[case] = [*out.get(case, []), *(e for e in entries if e.get("id") not in noted)]
+            noted = {e.get("id"): e for e in out.get(case, [])}
+            out[case] = [*out.get(case, []), *(e for e in entries if e.get("id") not in noted and _stands(e, noted))]
     return out
 
 
@@ -867,7 +959,10 @@ def record(case: str, run_dir: Path, port: Path) -> int:
     with (Path(tempfile.gettempdir()) / "gitgalaxy-det-mutation.lock").open("w") as lock:
         if fcntl is not None:
             fcntl.flock(lock, fcntl.LOCK_EX)
+        stamp_sites(entry, every, port)
+        old = committed().get(case)
         write(case, entry)
+        carry(case, old, entry)
     s = summary(case, entry)
     print(_row(s))
     for i in s["refuted"]:
@@ -1088,12 +1183,13 @@ def resync_lines(entry: dict[str, Any], port: Path) -> dict[str, Any]:
     `facts`) then read the wrong text, or past the file's end."""
     import mutation as mu
 
-    now = {m.id: m for m in mu.all_mutants(port, set(mu.OPERATORS), FILES)}
+    every = mu.all_mutants(port, set(mu.OPERATORS), FILES)
+    now = {m.id: m for m in every}
     for s in entry.get("survived", []):
         m = now.get(s["id"])
         if m is not None and (m.before.strip(), m.after.strip()) == (s["before"].strip(), s["after"].strip()):
             s["line"], s["file"] = m.line, m.file
-    return entry
+    return stamp_sites(entry, every, port)
 
 
 def add_fresh(entry: dict[str, Any], rerun: list[dict[str, Any]], fresh: list[str]) -> dict[str, Any] | None:
@@ -1309,6 +1405,7 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
 
     def _refresh_one(case: str) -> tuple[int, bool, str | None]:
         entry, port = ledger[case], det / case / "port"
+        old = json.loads(json.dumps(entry))  # (as it was: `carry` matches its survivors against the renewed ones)
         every = mutant_ids(case, port) if port.is_dir() else set()
         same_port = port.is_dir() and port_sha(port) == entry["inputs"]["port"]
         fresh = None if not port.is_dir() else [] if same_port else fresh_mutants(entry, every)
@@ -1389,6 +1486,7 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
         only_fingerprints = held is not None and claim_digest(entry) == digest and receipt_applies(held, receipt)
         if not only_fingerprints:
             write(case, entry)
+            carry(case, old, entry)
         s = summary(case, entry)
         with lock:
             taken.pop(case, None)
@@ -1443,6 +1541,11 @@ def changed_cases(ref: str) -> set[str] | None:
         and parts[2] not in LEDGER_DIRS
         and parts[3] not in ("evidence.json", "evidence.md")
     }
+
+
+def _judged(entry: dict[str, Any]) -> set[str]:
+    """The ids of the mutants an entry's run judged: killed (with timeouts), stillborn and survived."""
+    return set(entry.get("killed", [])) | set(entry.get("stillborn", [])) | {s["id"] for s in entry.get("survived", [])}
 
 
 def _at_ref(ref: str, path: Path) -> dict[str, Any] | None:

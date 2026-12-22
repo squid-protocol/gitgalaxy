@@ -1186,8 +1186,11 @@ jobs:
           echo "${{ steps.detmut.outcome }}" > "$out/shard-${{ matrix.shard }}.done"
           cd gitgalaxy
           if [ -f "$RUNNER_TEMP/detmut.fetched" ]; then
-            find tests/equivalence/det_mutation -name '*.json' -newer "$RUNNER_TEMP/detmut.fetched" -print0 \
-              | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
+            for d in tests/equivalence/det_mutation tests/equivalence/det_mutation_auto; do  # (auto: carried verdicts)
+              [ -d "$d" ] || continue
+              find "$d" -name '*.json' -newer "$RUNNER_TEMP/detmut.fetched" -print0 \
+                | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
+            done
           fi
           # #8033: the receipts file, merged apart from the ledgers
           receipts=tests/equivalence/det_mutation_receipts.json
@@ -1532,10 +1535,12 @@ jobs:
             bad=$(find "$RUNNER_TEMP/detmut-in" -type f ! -name '*.json' ! -name 'shard-*.done' -o -type l)
             if [ -n "$bad" ]; then echo "::error title=det mutation::unexpected files in the artifact: $bad"; exit 1; fi
           fi
-          if [ -d "$in" ]; then
-            mkdir -p gitgalaxy/tests/equivalence/det_mutation
-            cp -r "$in"/. gitgalaxy/tests/equivalence/det_mutation/
-          fi
+          for d in det_mutation det_mutation_auto; do
+            if [ -d "${in%/det_mutation}/$d" ]; then
+              mkdir -p "gitgalaxy/tests/equivalence/$d"
+              cp -r "${in%/det_mutation}/$d"/. "gitgalaxy/tests/equivalence/$d/"
+            fi
+          done
 
       # #11193: a re-run after a translator change gives the same surviving mutants new ids (the Java around them moved),
       # so their stated verdicts stop matching. State what the port's text settles (survivor_attack.py's port facts,
@@ -1549,7 +1554,7 @@ jobs:
         run: |
           cd gitgalaxy
           set +e  # the summary below is written whatever facts-all returns; the step's own status is facts-all's
-          mapfile -t cases < <(find "$RUNNER_TEMP/detmut-in/records" -name '*.json' 2>/dev/null \
+          mapfile -t cases < <(find "$RUNNER_TEMP/detmut-in/records/tests/equivalence/det_mutation" -name '*.json' 2>/dev/null \
             | xargs -r -n1 basename | sed 's/\.json$//')
           if [ "${#cases[@]}" -eq 0 ]; then echo "no ledger renewed"; exit 0; fi
           python -u tests/tools/survivor_attack.py facts-all "${cases[@]}" --auto-state --machine --work "$RUNNER_TEMP/detmut-facts" \

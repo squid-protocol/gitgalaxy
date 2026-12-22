@@ -5,7 +5,7 @@
  "case": "carddemo-cbstm03a",
  "entry": {
   "program": "CBSTM03A",
-  "commit": "612ff93b0a72e97cbe60a601d2d2c088e9fc862a+uncommitted",
+  "commit": "f90f4da0f34a34e275802cd1c26e9ea7652335b2",
   "date": "2026-12-21",
   "mode": "fast+one-jvm",
   "seed": 0,
@@ -14,9 +14,9 @@
   "chosen": 3690,
   "coverage": "proven on 18 runs, covering 25/25 paragraphs and 43/46 branches",
   "counts": {
-   "killed": 1515,
+   "killed": 1517,
    "timeout": 16,
-   "survived": 1918,
+   "survived": 1916,
    "stillborn": 241,
    "error": 0,
    "pending": 0
@@ -161,6 +161,7 @@
    "179293d174",
    "17ac063c28",
    "17ac277a1d",
+   "17b8c2ef79",
    "17ba805621",
    "17c27e6598",
    "1837ab4603",
@@ -231,6 +232,7 @@
    "258ba4ac29",
    "259788c2a1",
    "25b0d842f3",
+   "25c52a252e",
    "25f8ca32fc",
    "2631e0635b",
    "26a508bcbd",
@@ -7709,22 +7711,6 @@
     "line": 981,
     "before": "perform(0, 25);",
     "after": "perform(0, 26);"
-   },
-   {
-    "id": "17b8c2ef79",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 987,
-    "before": "Cobol.swapTruncBinary(truncBefore);",
-    "after": "/* Cobol.swapTruncBinary(truncBefore); */"
-   },
-   {
-    "id": "25c52a252e",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 988,
-    "before": "Cobol.swapNumprocPfd(pfdBefore);",
-    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
    {
     "id": "b0762662bf",
@@ -17151,7 +17137,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "dfd97c37287decc1be4ff3e9fc227f141210de0363469b5c2ab902c30eafe642",
    "oracle": "6cd5b520a2d2c6338d68f2d8e8a5afbcb8c85321ec40a7d16217922e2a66b899",
-   "survivors": "3ddaa5130ff4b4f30e909747546334c9b15a110b740b1e47aabfc8bb4080f061"
+   "survivors": "ac38b83870df036eb98ef658c1b9e59142c178a7c9905875b55d6027269d8f17"
   },
   "components": {
    "generator": {
@@ -17238,11 +17224,9 @@
   },
   "refreshed": {
    "from": "2026-12-21",
-   "survivors_rerun": 1932,
+   "survivors_rerun": 2,
    "fresh": 0,
-   "stale": [
-    "case"
-   ]
+   "stale": []
   }
  }
 }

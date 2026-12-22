@@ -229,8 +229,10 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
     return call, members
 
 
-def equivalence_test(case: dict[str, Any]) -> str:
-    """The generated JUnit test that loads, runs and dumps one case (see the module docstring)."""
+def equivalence_test(case: dict[str, Any], svc_text: str = "") -> str:
+    """The generated JUnit test that loads, runs and dumps one case (see the module docstring).
+    #11612: given the port's service text, the step runs under the OPPOSITE of the profile the program swaps in
+    (equivalence_cics.jvm_profile_probe); a port that does not give it back ends ABEND JVM-PROFILE-LEAK."""
     svc = _service_class(case["program"])
     var = svc[0].lower() + svc[1:]
     fields, loads, dumps = [], [], []
@@ -297,6 +299,19 @@ def equivalence_test(case: dict[str, Any]) -> str:
                       + re.sub(r"\brc = ", "step[0] = ", "".join("    " + ln for ln in entry_call.splitlines(True)))
                       + "            });\n            rc = step[0];\n")  # fmt: skip
         db2_members = DB2_STEP
+    leak_decl, run_call, on_leak = "", entry_call, ""
+    abend_code = "abend.code()"
+    uncoded = '("UNCODED " + e).lines().findFirst().orElse("UNCODED")'
+    import equivalence_cics as ec  # lazy: it imports this module
+
+    before, after = ec.jvm_profile_probe(svc_text, PKG)
+    if before:  # around the step only: the loads and dumps run under the test's own profile
+        leak_decl = "        boolean jvmLeak = false;\n"
+        run_call = f"{before}            try {{\n{entry_call}            }} finally {{\n{after}jvmLeak = profLeak;\n            }}\n"
+        abend_code = f'jvmLeak ? "JVM-PROFILE-LEAK" : {abend_code}'
+        uncoded = f'jvmLeak ? "JVM-PROFILE-LEAK" : {uncoded}'
+        on_leak = ('\n        if (jvmLeak) {\n            Files.writeString(out.resolve("ABEND"), "JVM-PROFILE-LEAK");'
+                   "\n        }")  # fmt: skip
     return f"""package {PKG};
 
 import {PKG}.batch.CobolAbend;
@@ -342,15 +357,15 @@ class EquivalenceRunTest {{
         }}
 {chr(10).join(loads)}
         int rc;
-        try {{
-{entry_call}        }} catch (CobolAbend abend) {{  // the step ends ABEND Unnnn, with no return code
-            Files.writeString(out.resolve("ABEND"), abend.code());
+{leak_decl}        try {{
+{run_call}        }} catch (CobolAbend abend) {{  // the step ends ABEND Unnnn, with no return code
+            Files.writeString(out.resolve("ABEND"), {abend_code});
             return;
         }} catch (RuntimeException e) {{  // an abend the port did not code as one: never equal to the COBOL's
-            Files.writeString(out.resolve("ABEND"), ("UNCODED " + e).lines().findFirst().orElse("UNCODED"));
+            Files.writeString(out.resolve("ABEND"), {uncoded});
             return;
         }}
-        Files.writeString(out.resolve("RETURN-CODE"), Integer.toString(rc));
+        Files.writeString(out.resolve("RETURN-CODE"), Integer.toString(rc));{on_leak}
 {chr(10).join(dumps)}
     }}
 
@@ -1957,12 +1972,26 @@ def run_java_environments(
     `one_jvm`: the first environment's runs (it, the faults, the entries) go through one JVM (JvmSession) instead
     of one each; a Db2 / IMS case, and a project that cannot run directly, keep a JVM per run."""
     project = prepare_project(case, corpus, work, equivalence_test(case), port, port_dir)
+    probe_test(case, project)
     sessions = _Sessions(project, envs[0]) if one_jvm and not (case.get("db2") or case.get("ims")) else None
     try:
         return _run_all(case, project, work, inputs, envs, faults, stop, entries, sessions)
     finally:
         if sessions:
             sessions.close()
+
+
+def probe_test(case: dict[str, Any], project: Path) -> None:
+    """#11612: rewrite the generated test with the JVM-profile probe, read off the project's own service."""
+    java_root = project / "src/main/java"
+    if not java_root.is_dir():
+        return
+    svc = next(java_root.rglob(f"{_service_class(case['program'])}.java"), None)
+    if svc is None:
+        return
+    text = equivalence_test(case, svc.read_text(encoding="utf-8"))
+    if text != equivalence_test(case):
+        next(project.rglob("EquivalenceRunTest.java")).write_text(text, encoding="utf-8")
 
 
 class _Sessions:

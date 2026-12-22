@@ -105,6 +105,7 @@ BROWSE, INQUIRE = 8, 32
 OO_SET = 64
 G_WAIT, G_SYNC, G_NOSYNC, G_TRUNC, G_CONVERT = 1, 2, 4, 64, 16384
 G_BROWSE_FIRST, G_BROWSE_NEXT, G_UNDER_CURSOR = 16, 32, 256
+G_LOCK, G_UNLOCK, G_BROWSE_CURSOR = 512, 1024, 2048
 P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID, P_NEW_CORREL_ID = 2, 4, 32, 16384, 64, 128
 
 
@@ -297,6 +298,59 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (CLOSE(2), "0/0"),
             (GET(2), "2/2019"),
             (CLOSE(2), "2/2019"),  # a closed handle
+        ],
+    ),
+    (
+        "browse-lock",  # W14: LOCK / UNLOCK / BROWSE_MSG_UNDER_CURSOR, one lock a handle, hidden from the others
+        state(q("A", "m1", "m2", "m3")),
+        [
+            (OPEN("A", BROWSE | INPUT_SHARED), "0/0"),
+            (OPEN("A", BROWSE | INPUT_SHARED), "0/0"),
+            (GET(1, G_LOCK | G_NOSYNC), "2/2046"),  # LOCK without a browse option
+            (GET(1, G_UNLOCK), "1/2209"),  # MQRC_NO_MSG_LOCKED, a warning
+            (GET(1, G_UNLOCK | G_SYNC), "2/2046"),
+            (GET(1, G_BROWSE_CURSOR), "2/2034"),  # no browse since the open
+            (GET(1, G_BROWSE_FIRST | G_LOCK), "0/0"),  # m1, locked
+            (GET(2, G_BROWSE_FIRST), "0/0"),  # m2: m1 is hidden from the other handle
+            (GET(1, G_BROWSE_CURSOR | G_LOCK), "0/0"),  # m1 again, still locked
+            (GET(2, G_BROWSE_NEXT), "0/0"),  # m3
+            (GET(2, G_BROWSE_NEXT), "2/2033"),
+            (GET(1, G_UNLOCK), "0/0"),
+            (GET(1, G_UNLOCK), "1/2209"),
+            (GET(1, G_BROWSE_CURSOR | G_LOCK), "0/0"),
+            (GET(1, G_BROWSE_CURSOR), "0/0"),  # without LOCK: unlocked
+            (GET(1, G_UNLOCK), "1/2209"),
+            (GET(1, G_BROWSE_FIRST | G_LOCK), "0/0"),
+            (GET(1, G_UNDER_CURSOR | G_NOSYNC), "0/0"),  # the locked m1 is removed, and its lock with it
+            (GET(1, G_UNLOCK), "1/2209"),
+            (GET(1, G_BROWSE_FIRST | G_LOCK), "0/0"),  # m2
+            (GET(1, G_BROWSE_NEXT), "0/0"),  # m3: a completed browse releases the lock
+            (GET(1, G_UNLOCK), "1/2209"),
+            (GET(1, G_BROWSE_FIRST | G_LOCK), "0/0"),  # m2
+            (GET(1, G_BROWSE_NEXT | G_LOCK), "0/0"),  # m3, the lock moves
+            (GET(1, G_BROWSE_NEXT), "2/2033"),  # nothing left: unlocked too
+            (GET(1, G_UNLOCK), "1/2209"),
+            (GET(2, G_BROWSE_FIRST), "0/0"),  # m2
+            (GET(1, G_BROWSE_FIRST | G_LOCK), "0/0"),  # handle 1 locks what handle 2's cursor is on
+            (GET(2, G_UNDER_CURSOR | G_NOSYNC), "2/2034"),
+            (CLOSE(1), "0/0"),  # releases the lock
+            (GET(2, G_UNDER_CURSOR | G_NOSYNC), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "browse-cursor-stays",  # W14: neither a destructive get nor a truncation-failed browse moves it
+        state(q("A", "m1", "m2", "abcdefghij")),
+        [
+            (OPEN("A", BROWSE | INPUT_SHARED), "0/0"),
+            (GET(1, G_BROWSE_FIRST), "0/0"),
+            (GET(1, G_BROWSE_NEXT), "0/0"),  # m2
+            (GET(1, G_UNDER_CURSOR | G_NOSYNC), "0/0"),
+            (GET(1, G_BROWSE_NEXT | G_LOCK, buflen=4), "1/2080"),  # no move, no lock
+            (GET(1, G_UNLOCK), "1/2209"),
+            (GET(1, G_BROWSE_NEXT), "0/0"),  # the long one, not m1
+            (GET(1, G_BROWSE_NEXT), "2/2033"),
+            (("END",), None),
         ],
     ),
     (

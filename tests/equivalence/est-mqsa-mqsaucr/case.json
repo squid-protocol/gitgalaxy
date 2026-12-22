@@ -1,0 +1,76 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAUCR",
+ "program_source": "estate/apps/MQSA/cobol/MQSAUCR.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "UCR240",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": [
+     {
+      "data": "ORDER 0001"
+     },
+     {
+      "data": "ORDER 0002"
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAUCR, browse-and-lock ORDERS.IN then take the message under the cursor (register W14), as MQSARUN step UCR240 runs it. COPY MQSMD / MQSOD / MQSGMO come from the MQSA overlays (register W9). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "empty-queue",
+   "mq_messages": {
+    "ORDERS.IN": []
+   },
+   "why": "nothing to lock: the BROWSE-FIRST with LOCK answers 2033 and the program ends RETURN-CODE 4"
+  },
+  {
+   "name": "take-inhibited",
+   "mq_faults": [
+    {
+     "call": "MQGET",
+     "nth": 2,
+     "reason": 2016
+    }
+   ],
+   "why": "the get under the cursor answers MQRC_GET_INHIBITED: TAKE FAILED, both orders stay (the RETURN-CODE 4 is replaced by the MQCLOSE and MQDISC that follow)"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: the program ends with RETURN-CODE 12 before any browse"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers MQRC_Q_MGR_NAME_ERROR 2058 (W11), the program ends RETURN-CODE 12 at once"
+  }
+ ]
+}

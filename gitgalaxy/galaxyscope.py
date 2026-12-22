@@ -633,6 +633,32 @@ def _enclosing_elixir_module(content: str, pos: int) -> str:
     return ".".join(name for indent, name in stack if indent < here)
 
 
+_SCRIPT_DIR_PIECE = re.compile(r"""'([^'\n]*)'|"([^"\n]*)"|(DIRECTORY_SEPARATOR)""", re.I)
+
+
+def _script_dir_token(expression: "re.Pattern[str]", captured: str) -> str | None:
+    """#10716: `__DIR__/<path>` for a captured path expression built on the script's own directory, else None.
+
+    `expression` is the language's `import_script_dir_expression`. Each `dirname(` climbs one level (or its
+    `levels` argument); `__FILE__` needs one to reach the directory. The text after the constant must start
+    with a separator: `__DIR__ . 'x'` names a sibling of the directory, not a file in it.
+    """
+    match = expression.fullmatch(captured.strip())
+    if not match:
+        return None
+    openers, constant, closers, pieces = match.groups()
+    closed = closers.split(")")[:-1]
+    if len(closed) != openers.count("("):
+        return None
+    up = sum(int(level.strip(" \t,") or 1) for level in closed)
+    if constant.upper() == "__FILE__":
+        up -= 1
+    path = "".join("/" if sep else single or double for single, double, sep in _SCRIPT_DIR_PIECE.findall(pieces))
+    if up < 0 or not path.startswith("/") or not path.strip("/"):
+        return None
+    return "__DIR__" + "/.." * up + path
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -648,6 +674,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     literal is text, not an import (IMP-PY-025). `imports_skip_literal_text` (Ruby, Crystal; the value is the
     language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
     `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
+    `import_script_dir_expression` (PHP `__DIR__ . '/x.php'`, #10716) reads a concatenation as one token.
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
     # so its forms are read whole instead of one capture per form.
@@ -688,6 +715,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     local_group = lang_def.get("local_module_capture_group")
     path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
     path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
+    script_dir = lang_def.get("import_script_dir_expression")
     segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
@@ -740,6 +768,11 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             continue
         extracted_path = next((g for g in match.groups() if g), None)
         if extracted_path:
+            # #10716: read before the comma split, which would cut `dirname(__DIR__, 2)` in two.
+            built = _script_dir_token(script_dir, extracted_path) if script_dir else None
+            if built:
+                tokens.add(built)
+                continue
             # Comma-separated lists (Python `a, b as c`) and brace selectors (Scala
             # `a.b.{C, D => E}`, Rust `a::{b, c::{d}}`, PHP `A\\{B, C}`), each
             # item with its `as` / `=>` alias dropped.

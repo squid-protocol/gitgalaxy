@@ -230,7 +230,7 @@ def test_php_dependency_capture_statement_anchor():
     capture = PHP_RULES["_dependency_capture"]
     real = {
         "include_once ABSPATH . 'wp-admin/includes/admin.php';": "ABSPATH . 'wp-admin/includes/admin.php'",
-        "$config = require __DIR__ . '/cfg.php';": "__DIR__ . '/cfg.php'",
+        "$config = require __DIR__ . '/cfg.php';": "__DIR__/cfg.php",  # #10716: a script-dir path is read as one path
         "return require 'x.php';": "x.php",
         "if ( ! defined('X') ) require_once 'y.php';": "y.php",
         "} else include 'e.php';": "e.php",

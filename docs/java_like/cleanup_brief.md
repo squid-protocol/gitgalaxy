@@ -19,7 +19,7 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
 4. **The shared domain classes and names** (#10923): `python3 tests/tools/java_cleanup.py brief CASE --work W
    [--shared DIR ...]` writes `W/CASE/cleanup/prompt.md`, this page plus the records the case's programs use, with their
    class, field and enum names and the programs that share them. An I/O area shown with a class is read or written as
-   that record: pass the object, not its fields one by one. A key shown with a class (`keyed by`) is passed the same way (#10907). It also lists one adapter interface per external
+   that record: pass the object, not its fields one by one. That holds for a group only the program declares, and for a wrapper of several copybooks, whose record holds theirs. A key shown with a class (`keyed by`) is passed the same way (#10907). It also lists one adapter interface per external
    resource they use (file, queue, Db2 table, LINKed program, BMS map) with its operations: write each once, and share it. They are a seed a person reviews: edit
    `W/shared_domain/<corpus>/glossary.json` to rename, and run `brief` again.
    An enum marked "no 88" was seeded from the literals the code moves into the field and tests it against (#10907).

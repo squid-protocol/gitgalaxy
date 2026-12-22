@@ -49,6 +49,7 @@ from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
     JS_IMPORT_NAME_PREFIX,
+    PACKAGE_HEADER_PREFIX,
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
@@ -1820,6 +1821,14 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                         )
                     except Exception:
                         logging.exception("Declaration extraction failed for language '%s'.", lang_id)
+
+                # #10715: the file's `package` / `namespace` header: the first match, so a later one in a
+                # string literal is never read.
+                header_regex = lang_defs.get(lang_id, {}).get("package_header_capture")
+                if header_regex:
+                    header = header_regex.search(refraction.get("code_stream", content_buffer))
+                    if header:
+                        declared_names.add(PACKAGE_HEADER_PREFIX + header.group(1))
 
                 # #10126: a Scheme library is named by its declaration, whatever the file is called.
                 if lang_defs.get(lang_id, {}).get("imports_follow_scheme_forms"):

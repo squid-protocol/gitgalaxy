@@ -70,6 +70,14 @@ DEFINITION: dict[str, Any] = {
     # the Tier-3 lexical scan: a neighbourhood vote cannot confer PHP with no PHP
     # marker, and its broad rules do not outscore rival claimants (C/C++/Fortran/Assembly).
     "extensions_needing_discriminator": [".inc"],
+    # #10715: `use function A\B\helper` names a declaration of namespace `A\B`, whatever file or directory
+    # holds it (PSR-4 maps classes, not functions). The namespace header (group 1, the first match) is the
+    # only evidence, and only a token spelled with the separator is looked up (never a `require` path).
+    "imports_may_name_declaration": True,
+    "import_declaration_separator": "\\",
+    "package_header_capture": re.compile(
+        r"^[ \t]*(?:<\?php[ \t]+)?namespace[ \t]+([\w\\]{1,300})[ \t\r]*(?=[;{]|$)", re.M | re.I
+    ),
     # UPGRADED: Maps to Family 6 (Polyglot)
     # Rationale: PHP fundamentally operates within an HTML context, requiring the parser
     # to explicitly hunt for <?php execution boundaries. It also supports multiple
@@ -420,6 +428,9 @@ DEFINITION: dict[str, Any] = {
             r"[ \t]*(?:\([ \t]*)?(?:['\"]([^'\"\n]+)['\"]|([^;\n \t][^;\n]{0,299}?)[ \t]{0,40}(?=\)?[ \t]{0,40};))",
             re.M | re.I,
         ),
+        # #10715: namespace-level constants (`use const A\\LIMIT`), which are neither units nor classes.
+        # Unindented only: a class constant is indented and no other file imports it by namespace.
+        "_declaration_capture": re.compile(r"^const[ \t]+([A-Za-z_][\w]{0,127})[ \t]*=", re.M),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 `@copyright` out; C1 colon-less `Created by`/`Maintainer` matched prose
         # #3641: `(?<![ \t])` -- the lazy name never ends in a blank (the shorter name already matched), so the

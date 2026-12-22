@@ -40,10 +40,8 @@ id = "IMP-PHP-004"
 kind = "import"
 title = "use function"
 shape = "import:use+function"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["app/Main.php -> src/Util/funcs.php"]
-observed = []
 [case.files]
 "app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\helper;\n\nclass Main {}\n"
 "src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction helper() { return 1; }\n"
@@ -171,6 +169,39 @@ expect = []
 [case.files]
 "app/Main.php" = "<?php\nnamespace App;\n\n$x = 1;\n$f = function () use ($x) { return $x; };\n"
 "src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-016"
+kind = "import"
+title = "grouped use function"
+shape = "import:use+function"
+status = "supported"
+expect = ["app/Main.php -> src/Util/funcs.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\{first, second};\n\nclass Main {}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction first() { return 1; }\nfunction second() { return 2; }\n"
+
+[[case]]
+id = "IMP-PHP-017"
+kind = "import"
+title = "a method of the namespace's class is not a function (decoy: name)"
+shape = "import:use+function"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\run;\n\nclass Main {}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public function run() { return 1; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-018"
+kind = "import"
+title = "use const"
+shape = "import:use+const"
+status = "supported"
+expect = ["app/Main.php -> src/Util/consts.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse const Util\\LIMIT;\n\nclass Main {}\n"
+"src/Util/consts.php" = "<?php\nnamespace Util;\n\nconst LIMIT = 3;\n"
 
 [[case]]
 id = "CALL-PHP-001"

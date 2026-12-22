@@ -481,12 +481,11 @@
 <rect x="944.9" y="232.4" width="9.2" height="49.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+await+in-fn+multiline: 96 uses in 12 repos (bare-name-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 52 rarer shapes, 0.0% of uses (52 untested).</text>
-<text class="head" x="20" y="332">Imports: 57 shapes, 232,443 uses. Supported 64.0%, partly 0.0%, known gap 1.9%, untested 34.1%</text>
-<rect x="64.0" y="340.0" width="568.8" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 148,737 of 232,443 uses (64.0%), 10 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">64.0%</text>
-<rect x="634.8" y="340.0" width="15.3" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 4,509 of 232,443 uses (1.9%), 1 shapes</title></rect>
-<rect x="652.1" y="340.0" width="301.9" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 79,197 of 232,443 uses (34.1%), 46 shapes</title></rect>
-<text class="small" x="656.1" y="352.0">34.1%</text>
+<text class="head" x="20" y="332">Imports: 57 shapes, 232,443 uses. Supported 66.0%, partly 0.0%, known gap 0.0%, untested 34.0%</text>
+<rect x="64.0" y="340.0" width="586.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 153,349 of 232,443 uses (66.0%), 12 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">66.0%</text>
+<rect x="652.5" y="340.0" width="301.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 79,094 of 232,443 uses (34.0%), 45 shapes</title></rect>
+<text class="small" x="656.5" y="352.0">34.0%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="440.0" y2="440.0"/>
@@ -508,7 +507,7 @@
 <rect x="157.9" y="389.7" width="13.6" height="68.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+wildcard: 6,223 uses in 39 repos (scoped-name); Untested</title></rect>
 <rect x="173.5" y="390.2" width="13.6" height="67.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+super+wildcard: 5,828 uses in 43 repos (scoped-name); Untested</title></rect>
 <rect x="189.2" y="392.1" width="13.6" height="65.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+pub: 4,608 uses in 40 repos (scoped-name); Untested</title></rect>
-<rect x="204.8" y="392.2" width="13.6" height="65.8" rx="2" fill="#e5534b"><title>import:extern-crate: 4,509 uses in 35 repos (bare-name); Known gap; IMP-RS-013</title></rect>
+<rect x="204.8" y="392.2" width="13.6" height="65.8" rx="2" fill="#4f9be8"><title>import:extern-crate: 4,509 uses in 35 repos (bare-name); Supported; IMP-RS-013, IMP-RS-018, IMP-RS-019</title></rect>
 <rect x="220.5" y="393.3" width="13.6" height="64.7" rx="2" fill="#4f9be8"><title>import:use+super: 3,954 uses in 41 repos (scoped-name); Supported; IMP-RS-010</title></rect>
 <rect x="236.1" y="396.0" width="13.6" height="62.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+pub+wildcard: 2,777 uses in 28 repos (scoped-name); Untested</title></rect>
 <rect x="251.8" y="396.6" width="13.6" height="61.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+alias: 2,572 uses in 36 repos (scoped-name); Untested</title></rect>
@@ -535,7 +534,7 @@
 <rect x="580.4" y="420.5" width="13.6" height="37.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+alias+super: 121 uses in 11 repos (scoped-name); Untested</title></rect>
 <rect x="596.1" y="421.0" width="13.6" height="37.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+alias+list+pub: 113 uses in 15 repos (scoped-name); Untested</title></rect>
 <rect x="611.7" y="421.3" width="13.6" height="36.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+alias+list+wildcard: 109 uses in 9 repos (scoped-name); Untested</title></rect>
-<rect x="627.4" y="421.8" width="13.6" height="36.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:extern-crate+pub: 103 uses in 10 repos (bare-name); Untested</title></rect>
+<rect x="627.4" y="421.8" width="13.6" height="36.2" rx="2" fill="#4f9be8"><title>import:extern-crate+pub: 103 uses in 10 repos (bare-name); Supported; IMP-RS-017</title></rect>
 <rect x="643.0" y="423.7" width="13.6" height="34.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+list+pub+super: 80 uses in 13 repos (scoped-name); Untested</title></rect>
 <rect x="658.7" y="425.4" width="13.6" height="32.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+pub+super+wildcard: 65 uses in 11 repos (scoped-name); Untested</title></rect>
 <rect x="674.3" y="427.0" width="13.6" height="31.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+alias+self: 53 uses in 7 repos (scoped-name); Untested</title></rect>

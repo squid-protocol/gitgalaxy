@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:require+parent`, `import:require+member+package` and 2 more) (26.2% of its imports, score 0.001)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:require+parent`, `import:require+member+package` and 2 more) (26.2% of its imports, score 0.000)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+name-argument`, `call:attribute+multiline+name-argument`, `new:name+name-argument` and 2 more) (10.0% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)

@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `21b66e26c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `03563c25c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -18,14 +18,14 @@ Entries that no longer hold (the program is above L0): dbb-mortgage-application/
 
 | Estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L2+ | L4+ | L5 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 21 | 21 | 42 (95.5%) | 42 (95.5%) | 21 |
-| `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 4 | 6 | 10 (100.0%) | 10 (100.0%) | 6 |
-| `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 24 | 7 | 31 (100.0%) | 31 (100.0%) | 7 |
+| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 15 | 27 | 42 (95.5%) | 42 (95.5%) | 27 |
+| `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 3 | 7 | 10 (100.0%) | 10 (100.0%) | 7 |
+| `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 19 | 12 | 31 (100.0%) | 31 (100.0%) | 12 |
 | `cics-genapp` | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 31 (100.0%) | 31 (100.0%) | 0 |
 | `dbb-mortgage-application` | 6 | 0 | 1 | 0 | 0 | 5 | 0 | 5 (83.3%) | 5 (83.3%) | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | 2 | 27 | 0 | 29 (100.0%) | 27 (93.1%) | 0 |
-| `zecs` | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 7 (100.0%) | 7 (100.0%) | 0 |
-| **Total** | 158 | 2 | 1 | 0 | 2 | 119 | 34 | 155 (98.1%) | 153 (96.8%) | 34 |
+| `zecs` | 7 | 0 | 0 | 0 | 0 | 3 | 4 | 7 (100.0%) | 7 (100.0%) | 4 |
+| **Total** | 158 | 2 | 1 | 0 | 2 | 103 | 50 | 155 (98.1%) | 153 (96.8%) | 50 |
 
 L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every
 surviving translator mutant accounted for (`definition_of_done.md`).
@@ -34,7 +34,7 @@ Test estates, written to break the translator and so never in the denominator ab
 
 | Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| `cics-crucible` | 139 | 0 | 0 | 0 | 0 | 127 | 12 |
+| `cics-crucible` | 139 | 0 | 0 | 0 | 0 | 125 | 14 |
 
 Open World level apps of estate-crucible: development estates for the L1-L4 ladder only (capped at L4: no det mutation, no L5; owner 2026-12-18, #11407). Written before translator support, so most programs still have holes; never in the denominator above.
 
@@ -42,7 +42,7 @@ Open World level apps of estate-crucible: development estates for the L1-L4 ladd
 |---|---|---|---|---|---|---|---|---|---|
 | Batch Badlands | `BDLD` | 3 | 0 | 0 | 0 | 0 | 3 | n/a | 3 |
 | Alternate Index Archipelago | `AIXA` | 17 | 0 | 0 | 0 | 0 | 17 | n/a | 17 |
-| Warlords of the Message Seas | `MQSA` | 38 | 8 | 12 | 0 | 0 | 18 | n/a | 30 |
+| Warlords of the Message Seas | `MQSA` | 38 | 8 | 9 | 0 | 0 | 21 | n/a | 30 |
 | The Hierarchy Keep | `HKEP` | 4 | 0 | 0 | 0 | 0 | 4 | n/a | 4 |
 
 ## System ladder (S0-S4)
@@ -55,7 +55,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 
 | Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 7 | 46/55 no hole, 55/55 flow | 21 | 10 | not measured |
+| `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 7 | 46/55 no hole, 55/55 flow | 11 | 20 | not measured |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | 0 | not measured |
 | `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 1 | 2/46 no hole, 41/46 flow | 1 | 0 | not measured |
 | `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 1 | 4/29 no hole, 29/29 flow | 1 | 0 | not measured |
@@ -86,15 +86,15 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 21 | 0 | 57.1% (7868 of 13770) | 19.2% (14258 of 74263) | 5227 | 557 |
-| `cics-async-api-credit-card-application-example` | 10 | 10 | 6 | 0 | 69.9% (3302 of 4723) | 100.0% (4658 of 4658) | 1219 | 84 |
-| `cics-banking-sample-application-cbsa` | 31 | 23 | 7 | 0 | 42.5% (3324 of 7824) | 17.7% (8054 of 45405) | 3340 | 874 |
-| `cics-genapp` | 31 | 11 | 0 | 0 | 28.0% (2641 of 9419) | 100.0% (9505 of 9505) | 2069 | 1 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 27 | 0 | 57.2% (7884 of 13777) | 19.2% (14258 of 74263) | 5227 | 557 |
+| `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 68.7% (3323 of 4835) | 100.0% (4658 of 4658) | 1219 | 84 |
+| `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.4% (3322 of 7840) | 17.7% (8054 of 45405) | 3340 | 874 |
+| `cics-genapp` | 31 | 11 | 0 | 0 | 28.0% (2647 of 9439) | 100.0% (9505 of 9505) | 2069 | 1 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
-| `zecs` | 7 | 4 | 0 | 0 | 52.6% (1167 of 2217) | 100.0% (2382 of 2382) | 979 | 344 |
-| **Total** | 158 | 92 | 34 | 0 | 48.3% (18609 of 38519) | 28.8% (39431 of 136787) | 12846 | 1860 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 12 | 0 | 36.4% (6438 of 17691) | 57.8% (18046 of 31246) | 8949 | 380 |
+| `zecs` | 7 | 4 | 4 | 0 | 52.4% (1207 of 2304) | 100.0% (2382 of 2382) | 979 | 344 |
+| **Total** | 158 | 92 | 50 | 0 | 48.2% (18690 of 38761) | 28.8% (39431 of 136787) | 12846 | 1860 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 36.5% (6628 of 18175) | 57.8% (18046 of 31246) | 8949 | 380 |
 
 ## Capability ledger
 
@@ -170,11 +170,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T22:21:33Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-22T23:34:37Z.
 
-- `scope:core`: 20 open, 297 closed.
+- `scope:core`: 19 open, 298 closed.
 - Milestone 28: 5 open, 51 closed.
-- Last 7 days: 23 opened, 16 closed, net -7 closed.
+- Last 7 days: 23 opened, 17 closed, net -6 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas

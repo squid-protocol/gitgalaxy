@@ -7,23 +7,21 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 132 | 3,324,404 | supported 80.4%, known gap 0.2%, untested 19.4% |
-| imports | 57 | 232,443 | supported 64.0%, known gap 1.9%, untested 34.1% |
+| imports | 57 | 232,443 | supported 66.0%, untested 34.0% |
 
 ![rust](rust.svg)
 
 ## Next in the priority order
 
-- imports: #10718: IMP-RS-013 (`import:extern-crate`) (4.3% of its imports, score 0.107)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+list`, `import:use+wildcard`, `import:use+super+wildcard` and 2 more) (28.5% of its imports, score 0.048)
 - calls: #10708: CALL-RS-015 (`call:name+in-const`) (1.7% of its calls, score 0.044)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) (15.6% of its calls, score 0.020)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+list`, `import:use+wildcard`, `import:use+super+wildcard` and 2 more) (28.5% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:name+in-const` | 5,787 | 31 | Known gap | CALL-RS-015 |
-| `import:extern-crate` | 4,509 | 35 | Known gap | IMP-RS-013 |
 
 ## Most-written untested shapes (most repositories first)
 

@@ -13,8 +13,8 @@
 
 ## Next in the priority order
 
-- imports: probe: write catalog cases for the 1 most-written untested shapes (`import:copy+literal+replacing`) (0.6% of its imports, score 0.000)
 - calls: probe: write catalog cases for the 3 most-written untested shapes (`call:go-to+qualified`, `call:call+identifier+on-exception`, `call:go-to+qualified+without-to`) (0.3% of its calls, score 0.000)
+- imports: probe: write catalog cases for the 1 most-written untested shapes (`import:copy+literal+replacing`) (0.6% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

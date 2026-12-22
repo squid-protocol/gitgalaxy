@@ -1,5 +1,5 @@
 {
- "commit": "270b58092",
+ "commit": "10ae809d5",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "40 multi-step job cases (3 forged from JCL)",
+     "have": "41 multi-step job cases (3 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-22T11:47:50Z",
+  "as_of": "2026-12-22T12:01:15Z",
   "core": {
    "closed": 296,
    "open": 21,
@@ -2096,6 +2096,13 @@
       "wired_both": 2
      },
      "s2_without_s1": [],
+     "unprovable": {
+      "BTCHSQL": {
+       "issue": "#11322",
+       "kind": "no_oracle",
+       "program": "DSNTEP2"
+      }
+     },
      "wired_jobs": [
       "BANKDATA",
       "BTCHSQL"
@@ -2136,19 +2143,23 @@
     },
     "stale": 0,
     "system": {
-     "chain_proven": [],
+     "chain_proven": [
+      "GENAVSAM"
+     ],
      "classes": {
       "build": 27,
       "operating": 2,
       "unclassified": 0
      },
      "denominator": "operating",
-     "job_cases": [],
+     "job_cases": [
+      "GENAVSAM"
+     ],
      "jobs": 29,
      "levels": {
       "S0": 0,
-      "S1": 2,
-      "S2": 0,
+      "S1": 1,
+      "S2": 1,
       "S3": 0,
       "S4": null
      },
@@ -2177,6 +2188,13 @@
       "wired_both": 4
      },
      "s2_without_s1": [],
+     "unprovable": {
+      "GENADB2": {
+       "issue": "#11322",
+       "kind": "no_oracle",
+       "program": "DSNTIAD"
+      }
+     },
      "wired_jobs": [
       "EYUWREP",
       "GENADB2",
@@ -2335,6 +2353,13 @@
       "wired_both": 3
      },
      "s2_without_s1": [],
+     "unprovable": {
+      "HCZMDB2": {
+       "issue": "#11322",
+       "kind": "no_oracle",
+       "program": "DSNTIAD"
+      }
+     },
      "wired_jobs": [
       "HCZMDB2"
      ]

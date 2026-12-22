@@ -337,8 +337,7 @@ class WebCommands:
         def received(area: str, data: str, what: str) -> str:
             """What a WEB CONVERSE received, at the area's start (the rest left alone); more bytes than the area holds
             refused (PastFrom): CICS writes the storage that follows it, which GnuCOBOL lays out unlike IBM's (X6)."""
-            with self.receiving(what.endswith(" INTO")):
-                f = self.field(area)
+            f = self.into_field(area)
             return (f'{ind}    if ({data}.length > {f}.length()) throw new DetCics.PastFrom("{what} beyond its area: '
                     f'not modelled"); DetCics.put({f}, {data});')  # fmt: skip
 
@@ -478,8 +477,7 @@ class WebCommands:
 
         def put(area: str, data: str, what: str) -> str:
             """A piece at the area's start (the rest left alone); more bytes than the area holds refused (PastFrom)."""
-            with self.receiving(what.endswith(" INTO")):
-                f = self.field(area)
+            f = self.into_field(area)
             return (f'{ind}    if ({data}.length > {f}.length()) throw new DetCics.PastFrom("{what} beyond its area: '
                     f'not modelled"); DetCics.put({f}, {data});')  # fmt: skip
 

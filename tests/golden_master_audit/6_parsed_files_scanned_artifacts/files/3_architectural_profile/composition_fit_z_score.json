@@ -120,12 +120,12 @@
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": 0.036,
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 0.599,
-      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": -0.283,
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": -0.264,
       "agc_assembly/apollo-11/CONTRIBUTING.md": 0.0,
       "agc_assembly/apollo-11/EXECUTIVE.agc": -0.612,
       "agc_assembly/apollo-11/INTERPRETER.agc": 0.003,
       "agc_assembly/apollo-11/LICENSE.md": 0.0,
-      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.819,
+      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.839,
       "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 0.407,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": -0.7,
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": -0.264,
@@ -664,7 +664,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COMEN01.CPY": 0.061,
       "cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl": 0.855,
       "cobol/aws-mainframe-modernization-carddemo/COMEN02Y.cpy": -0.401,
-      "cobol/aws-mainframe-modernization-carddemo/CORPT00.CPY": -0.067,
+      "cobol/aws-mainframe-modernization-carddemo/CORPT00.CPY": -0.036,
       "cobol/aws-mainframe-modernization-carddemo/CORPT00C.cbl": 1.054,
       "cobol/aws-mainframe-modernization-carddemo/COSGN00.CPY": -0.259,
       "cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl": 1.381,
@@ -746,7 +746,7 @@
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET.cbl": 0.0,
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET2.cbl": 0.0,
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET_IDMS.cbl": 0.0,
-      "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": -0.171,
+      "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": -0.288,
       "cobol/che-che4z_lsp_project_fixtures/TEST1.CBL": -0.293,
       "cobol/che-che4z_lsp_project_fixtures/TEST10.CBL": 1.443,
       "cobol/che-che4z_lsp_project_fixtures/TEST14.CBL": -0.762,
@@ -1163,7 +1163,7 @@
       "cobol/gnucobol/COPYING": 0.0,
       "cobol/gnucobol/numeric-display.cob": -0.627,
       "cobol/gnucobol/numeric-dump.cob": -0.166,
-      "cobol/gnucobol/sqlca.cpy": 0.306,
+      "cobol/gnucobol/sqlca.cpy": 0.345,
       "cobol/gnucobol/sqlda.cpy": -0.334,
       "cobol/gnucobol/tutorial.cob": 0.487,
       "cobol/gnucobol/xfhfcd.cpy": 0.0,
@@ -1222,7 +1222,7 @@
       "cpp/godot/gdscript_vm.cpp": 1.205,
       "cpp/godot/main.cpp": 0.004,
       "cpp/godot/main.h": 1.415,
-      "cpp/godot/node.cpp": -0.738,
+      "cpp/godot/node.cpp": -0.716,
       "cpp/godot/node.h": 0.633,
       "cpp/godot/object.cpp": -1.574,
       "cpp/godot/object.h": -0.839,
@@ -1822,13 +1822,13 @@
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 1.106,
       "groovy/gradle/DefaultProject.java": 0.214,
-      "groovy/gradle/DefaultTask.java": -0.264
+      "groovy/gradle/DefaultTask.java": -0.674
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 1.222,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0.033,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0.562,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": -0.074,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": -0.055,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 2.145,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 1.612,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": -0.645,
@@ -1919,7 +1919,7 @@
       "groovy/gradle_sample_task_classes/groovy_crossCompilation_common_src_main_groovy_org_gradle_PersonList.groovy": 0.0,
       "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_GroovyPerson.groovy": 0.0,
       "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_PersonList.groovy": 0.0,
-      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": 1.305,
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": 1.325,
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": -0.605,
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": 0.426,
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_StringUtils.groovy": -0.536,
@@ -2017,14 +2017,14 @@
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": -0.925,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": 0.613,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 0.902,
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 0.744,
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 0.785,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": -0.208,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": -0.64,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 0.163,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": -1.089,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": -0.8,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": 1.568,
-      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 0.258,
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 0.296,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": -0.686,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": 0.006,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": 0.0,
@@ -2143,22 +2143,22 @@
       "haskell/pandoc/CONTRIBUTING.md": 0.0,
       "haskell/pandoc/COPYING.md": 0.0,
       "haskell/pandoc/COPYRIGHT": 0.0,
-      "haskell/pandoc/Class.hs": 0.475,
-      "haskell/pandoc/Filter.hs": 0.049,
+      "haskell/pandoc/Class.hs": 0.441,
+      "haskell/pandoc/Filter.hs": -0.023,
       "haskell/pandoc/Options.hs": 2.332,
-      "haskell/pandoc/Pandoc.hs": 0.618,
+      "haskell/pandoc/Pandoc.hs": 0.555,
       "haskell/pandoc/Parsing.hs": 0.611,
-      "haskell/pandoc/Shared.hs": 0.252
+      "haskell/pandoc/Shared.hs": 0.201
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 0.0,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 1.291,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 1.265,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": 0.483,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": -0.951,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": -1.075,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": 0.248,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -1.72,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": -0.52,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": -0.57,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 0.299,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": -0.019,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": -1.851
@@ -2175,7 +2175,7 @@
       "haskell/xmonad_core/tests_Properties_GreedyView.hs": -0.605,
       "haskell/xmonad_core/tests_Properties_Layout_Full.hs": -0.342,
       "haskell/xmonad_core/tests_Properties_Screen.hs": -0.102,
-      "haskell/xmonad_core/tests_Properties_Stack.hs": 3.006
+      "haskell/xmonad_core/tests_Properties_Stack.hs": 2.987
     },
     "hcl": {
       "hcl/SOURCES.md": 0.0
@@ -2677,7 +2677,7 @@
       "kotlin/SOURCES.md": 0.0
     },
     "kotlin/okhttp": {
-      "kotlin/okhttp/Call.kt": 0.64,
+      "kotlin/okhttp/Call.kt": 0.568,
       "kotlin/okhttp/Dispatcher.kt": -0.462,
       "kotlin/okhttp/LICENSE.txt": 0.0,
       "kotlin/okhttp/OkHttp.android.kt": 0.395,
@@ -2926,7 +2926,7 @@
       "lua/pandoc/pandoc-list.lua": 0.861,
       "lua/pandoc/pandoc-log.lua": 0.142,
       "lua/pandoc/pandoc-mediabag.lua": 0.501,
-      "lua/pandoc/sample.lua": 1.266,
+      "lua/pandoc/sample.lua": 1.286,
       "lua/pandoc/writer-template.lua": 0.0
     },
     "lua/redis": {
@@ -3106,7 +3106,7 @@
       "nim/nim_stdlib/collections_chains.nim": 6.454,
       "nim/nim_stdlib/collections_critbits.nim": 1.122,
       "nim/nim_stdlib/collections_deques.nim": 0.316,
-      "nim/nim_stdlib/collections_hashcommon.nim": 0.064,
+      "nim/nim_stdlib/collections_hashcommon.nim": 0.089,
       "nim/nim_stdlib/collections_heapqueue.nim": 0.829,
       "nim/nim_stdlib/collections_intsets.nim": 0.0,
       "nim/nim_stdlib/collections_lists.nim": -0.265,
@@ -3220,7 +3220,7 @@
       "ocaml/janestreet_base/binary_searchable.ml": -0.33,
       "ocaml/janestreet_base/binary_searchable.mli": 0.0,
       "ocaml/janestreet_base/binary_searchable_intf.ml": -0.342,
-      "ocaml/janestreet_base/blit.ml": -0.606,
+      "ocaml/janestreet_base/blit.ml": -0.57,
       "ocaml/janestreet_base/blit.mli": 0.0,
       "ocaml/janestreet_base/blit_intf.ml": 0.267,
       "ocaml/janestreet_base/bool.ml": -0.107,
@@ -3257,7 +3257,7 @@
       "perl/mojo/IOLoop.pm": -0.247,
       "perl/mojo/Makefile.PL": -0.609,
       "perl/mojo/Promise.pm": 0.449,
-      "perl/mojo/Template.pm": -1.162,
+      "perl/mojo/Template.pm": -1.316,
       "perl/mojo/WebSocket.pm": -0.006
     },
     "perl/spamassassin": {
@@ -3301,7 +3301,7 @@
       "php/magento2/AbstractModel.php": -0.941,
       "php/magento2/Application.php": -0.078,
       "php/magento2/Http.php": 0.41,
-      "php/magento2/Interceptor.php": -1.067,
+      "php/magento2/Interceptor.php": -1.124,
       "php/magento2/LICENSE.txt": 0.0,
       "php/magento2/Mysql.php": -1.783,
       "php/magento2/ObjectManager.php": -0.254
@@ -4505,7 +4505,7 @@
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 0.239,
       "solidity/openzeppelin/ERC2771Forwarder.sol": -0.201,
       "solidity/openzeppelin/Governor.sol": -0.886,
-      "solidity/openzeppelin/Proxy.sol": 1.467,
+      "solidity/openzeppelin/Proxy.sol": 1.433,
       "solidity/openzeppelin/ReentrancyGuard.sol": 1.074,
       "solidity/openzeppelin/StorageSlot.sol": 0.321
     },
@@ -4671,7 +4671,7 @@
       "swift/alamofire/Package.swift": -0.306,
       "swift/alamofire/ParameterEncoder.swift": 1.344,
       "swift/alamofire/Request.swift": -0.192,
-      "swift/alamofire/Response.swift": -0.261,
+      "swift/alamofire/Response.swift": -0.292,
       "swift/alamofire/Session.swift": 1.013
     },
     "swift/ghostty_macos": {
@@ -5079,7 +5079,7 @@
       "zig/tigerbeetle/build_multiversion.zig": -0.096,
       "zig/tigerbeetle/cluster.zig": 0.44,
       "zig/tigerbeetle/config.zig": 0.841,
-      "zig/tigerbeetle/constants.zig": 0.884,
+      "zig/tigerbeetle/constants.zig": 0.907,
       "zig/tigerbeetle/copyhound.zig": 0.493,
       "zig/tigerbeetle/counting_allocator.zig": 0.747,
       "zig/tigerbeetle/direction.zig": 0.691,

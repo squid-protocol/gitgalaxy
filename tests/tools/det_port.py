@@ -570,6 +570,14 @@ def compare(base: Path, new: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def unbuilt_switches(style: str) -> list[str]:
+    """The GITGALAXY_DET_PROTO switches `style` never applies (det/program.STRUCTURED_ONLY): a proof of such a run would
+    report PROVED for code it did not build (#10911)."""
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    return [] if style == "structured" else sorted(n for n in P.STRUCTURED_ONLY if P.proto(n))
+
+
 def check(args: argparse.Namespace) -> int:
     """Translate every case with the current code and with the base, and list the ports that changed."""
     work: Path = args.work
@@ -674,6 +682,10 @@ def main() -> int:
     c.add_argument("--typed", action=argparse.BooleanOptionalAction, default=True)
     c.add_argument("--groups", action="store_true")
     args = ap.parse_args()
+    if unbuilt := unbuilt_switches(args.style):
+        ap.error(
+            f"GITGALAXY_DET_PROTO={','.join(unbuilt)} needs --style structured: --style {args.style} never applies it"
+        )
     if args.cmd == "check":
         return check(args)
     import equivalence as eq

@@ -106,7 +106,7 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | ports scaffold: every EXEC CICS command but flow control (`CicsPorts`), DL/I (`DliPorts`), MQI (`MqPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` (promoted, default of `structured`, #10913) | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; where a condition leaves the method (`return`, or a HANDLE label's jump) the adapter takes the command and the dispatch stays at the call site; a command with nothing before that point stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
 | status enums from 88-levels (#10907, slice 1) | `enums` (opt-in, companion only) | an elementary item with two or more plain-literal 88s (no range, figurative, hex, WHEN SET TO FALSE, overlap, OCCURS or REDEFINES) gets a nested `enum` in `<Service>Statuses.java`: one constant per 88 (the words every 88 shares are dropped), each with its literals, `matches` and `of`. The port is byte-identical with the switch on or off (test); the enums are not wired into the port yet, which is the cleanup pass's job under the proof (#10920, #10923). Domain records of 01 groups already come from `--idiomatic` (`build_record_dtos`). Not measured on the spot sample: a companion moves no likeness number. |
 | file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` (promoted, default of `structured`, #10913) | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port. A store that reads program state stays in the service |
-| inline single-use paragraphs (#10911) | `inline` (opt-in) | a paragraph covered by exactly one PERFORM (no THRU, not a SECTION, no GO TO / ALTER / ENTRY target) whose generated body has no `return` / `break` / `continue` / label, and that `runAll` cannot fall into (an earlier paragraph ends the task), is emitted at its call site under a `// NAME` comment (a block only when it declares a local); programs with HANDLE / Leave / skip / ALTER / loop-head plans are left alone. Translate-only check against origin/main (`det_port.py check --style structured --typed --groups`): 187 of 404 ports moved, 217 unchanged. The 128 moved non-Db2 cases are all proved with `proof_sweep.py --det-only --skip-db2`; the 59 moved Db2 cases (GenApp, Health, a few CardDemo / mortgage) are left to the Db2 sweep. CardDemo READACCT (CBACT01C): methods 57 → 43, median 6 → 4, p90 23 → 8 lines, 809 → 755 code lines (`java_likeness_score.code_markers`); CardDemo signon: 35 → 31 methods, median 8 → 8. |
+| inline single-use paragraphs (#10911) | `inline` (opt-in) | a paragraph covered by exactly one PERFORM (no THRU, not a SECTION, no GO TO / ALTER / ENTRY target) whose generated body has no `return` / `break` / `continue` / label, and that `runAll` cannot fall into (an earlier paragraph ends the task), is emitted at its call site under a `// NAME` comment (a block only when it declares a local); programs with HANDLE / Leave / skip / ALTER / loop-head plans are left alone. Proof and recommendation: "Full proof with `inline` on" below. CardDemo READACCT (CBACT01C): methods 57 → 43, median 6 → 4, p90 23 → 8 lines, 809 → 755 code lines (`java_likeness_score.code_markers`); CardDemo signon: 35 → 31 methods, median 8 → 8. |
 | house idioms (#10909, slice 1): CardDemo `9910-DISPLAY-IO-STATUS` | `idioms` (opt-in) + `det/house_idioms.py` | the paragraph that shows a file status as `NNNN` through a `TWO-BYTES-BINARY` / `TWO-BYTES-ALPHA` REDEFINES becomes one call to a private `fileStatusNnnn(byte[])` method, and the helper items (`TWO-BYTES-*`, `IO-STATUS-04*`: fields, storage, pack / unpack) go with it. A text pass over the finished port that matches the whole paragraph statement by statement (one differing statement or literal, or any other use of a helper item, leaves the program as translated). Numbers and proof: PR for #10909. Slice 2: the file-status check through `APPL-RESULT` (`MOVE 8`, the I/O, `IF status = '00'` 0 / `'10'` 16 / else 12, then `IF APPL-AOK` / `APPL-EOF`) becomes a test of the status itself and the flag goes, all checks of a program or none; the read loop's `IF END-OF-FILE = 'N'` guard goes where every assignment to the flag is a literal; `Z-DISPLAY-IO-STATUS` is taken like `9910-`. Over the 8 CardDemo batch programs, switch on before and after: 6001 → 5298 code lines, p90 method 22 → 18 lines (`java_likeness_score.code_markers`), 278 → 182 `if`. Not yet: the repeated error block (show status, abend) as one helper, `GenApp` `WRITE-ERROR-MESSAGE`, known routines (COBDATFT, CEE*) |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
@@ -219,6 +219,34 @@ P="--style structured --typed --groups --idiomatic --faults all"
 tests/tools/box/heavy-run.sh python tests/tools/det_port.py run $BATCH --work W --jobs 2 $P
 cp W/summary.json results/$N.json   # checkpoint; a case is proved when its row has "proved": true
 ```
+
+## Full proof with `inline` on (2026-12-22, #10911)
+
+**The earlier `inline` proofs never built the stage.** It applies only in the `structured` style, and `proof_sweep.py`
+translated in the default `dispatch` style: the "128 moved cases proved" and "59 Db2 cases proved" results were proofs
+of ports without it. `det_port.py` now refuses a structured-only switch (`inline`, `idioms`) in another style, and
+`proof_sweep.py --det-only --java-like --no-ratchet` proves the Java-like profile.
+
+Measured on the Java-like profile (`--style structured --typed --groups --idiomatic`), every equivalence case:
+
+| | |
+|---|---|
+| cases | 411 (114 with Db2) |
+| ports the switch moves | **193, all proved** (59 of them Db2, on a real Db2) |
+| ports it leaves identical | 218 |
+| unproved cases | 13, all `cruc-gt-*` / `cruc-hc-*`, all among the 218; the same 13 fail with the switch off |
+| moved port services, switch off → on | `void` / `boolean` methods 9,491 → 8,771; code lines 314,215 → 311,759 |
+
+On the moved Db2 ports the typed share is unchanged (0.502). The one drop in typed fields (`mortgage-cmort`, 50 → 46)
+is four fields that became locals of the merged method. The oracle is GnuCOBOL plus our stubs, not z/OS.
+
+The 13 failures are a fault of the profile, not of this stage: values arrive blank in the Java (ASSIGN, web and channel
+fields). `cruc-gt-read` proves under `dispatch`, `structured`, `--typed` and `--groups`, and differs under
+`--idiomatic` alone; the other 12 are not isolated.
+
+**Recommendation: make `inline` a default of the `structured` style** (add it to `_PROMOTED`), in its own PR with a
+fresh proof. It removes 720 methods and no moved port failed. Know before doing it that no CI sweep proves the
+`structured` style, so a later regression shows only when someone runs `--java-like`.
 
 ## The model, and the plan (owner, 2026-12-11)
 

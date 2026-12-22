@@ -7,6 +7,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from gitgalaxy.standards.cics.commands.task import DATE_FORMS, NUMBER_FORMS
+from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     CicsError,
     _arg,
@@ -36,11 +37,15 @@ class SystemCommands:
         if verb == "ASKTIME":
             if "ABSTIME" not in opts:  # #4737: only EIBDATE / EIBTIME are updated, and the region keeps them (X4)
                 return [f"{ind}task.asktime();"]
-            return [
-                f"{ind}Cobol.store({self.field(_arg(opts['ABSTIME']))}, BigDecimal.valueOf(task.asktime()), false, CS);"
-            ]
+            # #10822: a typed number is assigned as it is; any other area is stored into its bytes
+            return [ind + g.store_into(self.ref(_arg(opts["ABSTIME"])), "BigDecimal.valueOf(task.asktime())", False)]
         if verb == "FORMATTIME":
-            t = f"Cobol.num({self.field(_arg(opts['ABSTIME']))}, CS).longValue()"
+            text = _arg(opts["ABSTIME"])
+            abstime, lift = self.operand(text), getattr(g, "lift", None)
+            # #10822: a typed ABSTIME is read as the number it is, not through its bytes
+            typed = lift is not None and isinstance(abstime, E.Ref) and lift(abstime)
+            read = g.num(abstime) if typed else f"Cobol.num({self.field(text)}, CS)"
+            t = f"{read}.longValue()"
             body = []
             for form in DATE_FORMS:
                 if form in opts:
@@ -48,7 +53,7 @@ class SystemCommands:
                     sep = (self.text(_arg(opts["DATESEP"])) if opts.get("DATESEP")
                            else '"/"' if "DATESEP" in opts else '""')  # fmt: skip
                     body.append(f"Cobol.move(CicsTask.formatDate({t}, {jstr(form)}, {sep}), "
-                                f"{self.field(_arg(opts[form]))}, CS);")  # fmt: skip
+                                f"{self.into_field(_arg(opts[form]))}, CS);")  # fmt: skip
             # #4415 slice 3 (X46): a binary integer, stored by the area's declared usage
             body += [self.g.store_into(self.ref(_arg(opts[form])),
                                        f"BigDecimal.valueOf(CicsTask.formatNumber({t}, {jstr(form)}))", False)
@@ -56,7 +61,7 @@ class SystemCommands:
             if "TIME" in opts:
                 sep = (self.text(_arg(opts["TIMESEP"])) if opts.get("TIMESEP")
                        else '":"' if "TIMESEP" in opts else '""')  # TIMESEP alone: IBM's ':'  # fmt: skip
-                body.append(f"Cobol.move(CicsTask.formatTime({t}, {sep}), {self.field(_arg(opts['TIME']))}, CS);")
+                body.append(f"Cobol.move(CicsTask.formatTime({t}, {sep}), {self.into_field(_arg(opts['TIME']))}, CS);")
             if not body:
                 raise CicsError("FORMATTIME form")
             if "RESP" not in opts and "RESP2" not in opts:
@@ -155,7 +160,7 @@ class SystemCommands:
         for k, acc in (("ODAPPLID", "applid"), ("ODUSERID", "userid"), ("ODFACILNAME", "facilname"),
                        ("ODNETWORKID", "networkid")):  # fmt: skip
             if k in opts:
-                out.append(f"{ind}DetCics.putText({self.field(_arg(opts[k]))}, {r}.{acc}(), CS);")
+                out.append(f"{ind}DetCics.putText({self.into_field(_arg(opts[k]))}, {r}.{acc}(), CS);")
         if "ODFACILTYPE" in opts:
             out.append(
                 ind
@@ -190,6 +195,6 @@ class SystemCommands:
             out.append(f"{ind}if ({r}[0] == 0) {{")
             for k, acc in (("URIMAP", "urimapName"), ("PATH", "urimapPath"), ("TRANSACTION", "urimapTransaction")):
                 if k in outs:
-                    out.append(f"{ind}    DetCics.putText({self.field(_arg(opts[k]))}, task.{acc}(), CS);")
+                    out.append(f"{ind}    DetCics.putText({self.into_field(_arg(opts[k]))}, task.{acc}(), CS);")
             out.append(f"{ind}}}")
         return out + self.outcome(opts, f"{r}[0]", f"{r}[1]", ind)

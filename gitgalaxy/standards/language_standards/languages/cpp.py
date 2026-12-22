@@ -827,7 +827,13 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:static_cast|dynamic_cast|reinterpret_cast|const_cast|bit_cast)\b|"
             # #11123: a template call is a cast only when its name says so (`narrow_cast<int>(x)`, `Object::cast_to<T>(p)`);
             # `make_unique<T>(` and `GetVector<float>(` construct or fetch.
-            r"(?<![" + ID_CONTINUE + r"])(?=[" + ID_CONTINUE + r"]{0,60}?[Cc]ast)[" + ID_START + r"]["
+            r"(?<!["
+            + ID_CONTINUE
+            + r"])(?=["
+            + ID_CONTINUE
+            + r"]{0,60}?[Cc]ast)["
+            + ID_START
+            + r"]["
             + ID_CONTINUE
             + r"]*<[^<>()\n]{0,80}(?:<[^<>()\n]{0,60}>[^<>()\n]{0,20})?>\s*\(|"
             # #11123: a functional cast to a built-in type (`int(x)`, `uint64_t(i)`), not a type written `std::function<int(int)>`,
@@ -845,7 +851,11 @@ DEFINITION: dict[str, Any] = {
             r"|(?:std::)?(?:size|ssize|ptrdiff|intptr|uintptr|intmax|uintmax|wchar|u?int(?:8|16|32|64))_t)"
             r"[ \t\n]*(?:\*[ \t\n]*)*"
             # #10807 / #11123: a C-style cast to any named pointer type (`(ClassFactoryInfo*)p->Key`, `(const Ref<T> *)&v`)
-            r"|(?:(?:const|volatile|struct|union|enum|class|typename)[ \t\n]+)*(?:::)?[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+            r"|(?:(?:const|volatile|struct|union|enum|class|typename)[ \t\n]+)*(?:::)?["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*"
             r"(?:::[" + ID_START + r"][" + ID_CONTINUE + r"]*)*(?:[ \t]*<[^<>()\n]{0,80}>)?"
             r"[ \t\n]*(?:\*[ \t\n]*)+(?:(?:const|volatile)[ \t\n]*(?:\*[ \t\n]*)*)?"
             # #11123: a `_t` typedef (`(my_size_t)n`)

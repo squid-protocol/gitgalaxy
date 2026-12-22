@@ -385,6 +385,7 @@ class _RustTestFile(NamedTuple):
     wildcard: bool  # `use <framework>::*;` or `#[macro_use] extern crate <framework>;`
     declared: frozenset[str]  # the functions and macros the file declares
 
+
 # #11123: the `explicit_casts` contract names a cast expression, a conversion call or a cast keyword. Every language here reads
 # its cast syntax. A conversion CALL is read only where a ruling or the rule's own owner question names which calls convert:
 # Java (owner Q1, 2026-12-02) and Kotlin's `.toX()`. C, C++, C#, Rust and TypeScript name none yet (`atoi`, `Convert.ToInt32`,
@@ -392,8 +393,10 @@ class _RustTestFile(NamedTuple):
 _CAST_FAMILY = (
     "state_cast_hits",
     "cast",
-    "explicit type conversion: a cast expression or cast keyword (C-style and named casts, `as`; not `as const`, `satisfies` or "
-    "an import rename), and in Java and Kotlin the standard conversion calls",
+    (
+        "explicit type conversion: a cast expression or cast keyword (C-style and named casts, `as`; not `as const`, `satisfies` or "
+        "an import rename), and in Java and Kotlin the standard conversion calls"
+    ),
     "explicit_casts",
 )
 _CAST_LANGS = ("c", "cpp", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
@@ -406,7 +409,9 @@ _JAVA_CONVERSION = re.compile(
     r"|YearMonth|MonthDay|DayOfWeek|Month)\.(?:parse|of\w*|from)))$"
 )
 # the value-to-text forms convert their ARGUMENT; the no-argument `Integer.toString()` is an instance call on a variable
-_JAVA_TO_TEXT = re.compile(r"^(?:Byte|Short|Integer|Long|Float|Double)\.to(?:String|HexString|OctalString|BinaryString|UnsignedString)$")
+_JAVA_TO_TEXT = re.compile(
+    r"^(?:Byte|Short|Integer|Long|Float|Double)\.to(?:String|HexString|OctalString|BinaryString|UnsignedString)$"
+)
 
 
 def _cast_site(lang: str, node) -> str | None:

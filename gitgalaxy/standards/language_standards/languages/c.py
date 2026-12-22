@@ -558,20 +558,25 @@ DEFINITION: dict[str, Any] = {
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            # =====================================================================
-            # [ROADMAP: NESTED OPTIONAL SPACES (ReDoS TRAP)]
-            # FIX 2: `\s*[*]*\s*` is highly vulnerable to ReDoS if the payload
-            # is spaced asterisks like `(int * * *)`. Flattened to strictly linear
-            # `[ \t\n]*(?:\*[ \t\n]*)*` to prevent any overlapping whitespace matching.
-            # =====================================================================
             # #9433: a parameter list `f(void) __THROW` / `f (int) __attribute__((x))` is a declarator, not a cast: the `(`
             # may not follow an identifier (none or one space), except after the keywords that take an expression.
             r"(?:(?<!\w)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
-            # #9469: a multi-word type (`unsigned char`, `long long`), a standard typedef (`size_t`, `uint8_t`) and an
-            # operand that starts with a digit or `(` (`(int)3`, `(int)(x)`) are casts too.
-            r"\(\s*(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
+            # Every `(?:\*[ \t\n]*)*` stays linear (no overlapping whitespace), so `(int * * *)` cannot backtrack.
+            r"\(\s*(?:"
+            # #9469: a multi-word type (`unsigned char`, `long long`) or a standard typedef (`size_t`, `uint8_t`)
+            r"(?:(?:const|volatile)[ \t\n]+)?"
+            r"(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
             r"|(?:size|ssize|ptrdiff|intptr|uintptr|intmax|uintmax|wchar|u?int(?:8|16|32|64))_t)"
-            r"[ \t\n]*(?:\*[ \t\n]*)*\)\s*[(0-9" + ID_START + r"]"
+            r"[ \t\n]*(?:\*[ \t\n]*)*"
+            # #11123: a pointer to any named type (`(PyObject *)v`, `(struct s **)&p`): `*)` then an operand
+            r"|(?:(?:const|volatile|struct|union|enum)[ \t\n]+)*[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+            r"[ \t\n]*(?:\*[ \t\n]*)+(?:(?:const|volatile|restrict)[ \t\n]*(?:\*[ \t\n]*)*)?"
+            # #11123: a `_t` typedef (`(Py_ssize_t)n`)
+            r"|(?:const[ \t\n]+)?[" + ID_START + r"][" + ID_CONTINUE + r"]*_t[ \t\n]*"
+            r")\)\s*"
+            # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
+            r"(?!(?:const|volatile|noexcept|override|final|throw|restrict)\b)"
+            r"(?:[(0-9\"'~" + ID_START + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*" + ID_START + r"]))"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #8868: `return -1` is an error return, not an abort (contract: abort, fatal error, unreachable, process exit);

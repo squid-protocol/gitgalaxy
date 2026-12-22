@@ -1822,13 +1822,13 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     except Exception:
                         logging.exception("Declaration extraction failed for language '%s'.", lang_id)
 
-                # #10715: the file's `package` / `namespace` header: the first match, so a later one in a
-                # string literal is never read.
+                # #10715: the file's `package` / `namespace` header. A file with several (PHP namespace
+                # blocks) records none: nothing says which block holds which declaration.
                 header_regex = lang_defs.get(lang_id, {}).get("package_header_capture")
                 if header_regex:
-                    header = header_regex.search(refraction.get("code_stream", content_buffer))
-                    if header:
-                        declared_names.add(PACKAGE_HEADER_PREFIX + header.group(1))
+                    headers = header_regex.findall(refraction.get("code_stream", content_buffer))
+                    if len(headers) == 1 and headers[0]:
+                        declared_names.add(PACKAGE_HEADER_PREFIX + headers[0])
 
                 # #10126: a Scheme library is named by its declaration, whatever the file is called.
                 if lang_defs.get(lang_id, {}).get("imports_follow_scheme_forms"):

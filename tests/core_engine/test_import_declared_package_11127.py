@@ -70,13 +70,14 @@ def test_php_reads_the_namespace_header_only():
 @pytest.mark.parametrize(
     "lang,code,header",
     [
-        ("kotlin", '@file:JvmName("U")\n\npackage a.b.util\n\nfun f() {}\n', "a.b.util"),
-        ("kotlin", "val packageName = 1\n", None),
-        ("php", "<?php\nnamespace App\\Util;\n", "App\\Util"),
-        ("php", "<?php namespace App {\n}\n", "App"),
-        ("php", "<?php\n$x = namespace\\helper();\n", None),
+        ("kotlin", '@file:JvmName("U")\n\npackage a.b.util\n\nfun f() {}\n', ["a.b.util"]),
+        ("kotlin", "val packageName = 1\n", []),
+        ("php", "<?php\nnamespace App\\Util;\n", ["App\\Util"]),
+        ("php", "<?php namespace App {\n}\n", ["App"]),
+        ("php", "<?php\n$x = namespace\\helper();\n", []),
+        # two blocks: the scan records a header only for a file with exactly one, and it names a namespace
+        ("php", "<?php\nnamespace {\n}\nnamespace Ssl {\n}\n", ["", "Ssl"]),
     ],
 )
 def test_header_capture(lang, code, header):
-    found = LANGUAGE_DEFINITIONS[lang]["package_header_capture"].search(code)
-    assert (found.group(1) if found else None) == header
+    assert LANGUAGE_DEFINITIONS[lang]["package_header_capture"].findall(code) == header

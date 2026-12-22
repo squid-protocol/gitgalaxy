@@ -71,12 +71,12 @@ DEFINITION: dict[str, Any] = {
     # marker, and its broad rules do not outscore rival claimants (C/C++/Fortran/Assembly).
     "extensions_needing_discriminator": [".inc"],
     # #10715: `use function A\B\helper` names a declaration of namespace `A\B`, whatever file or directory
-    # holds it (PSR-4 maps classes, not functions). The namespace header (group 1, the first match) is the
+    # holds it (PSR-4 maps classes, not functions). The namespace header (group 1, empty for a global `namespace {` block) is the
     # only evidence, and only a token spelled with the separator is looked up (never a `require` path).
     "imports_may_name_declaration": True,
     "import_declaration_separator": "\\",
     "package_header_capture": re.compile(
-        r"^[ \t]*(?:<\?php[ \t]+)?namespace[ \t]+([\w\\]{1,300})[ \t\r]*(?=[;{]|$)", re.M | re.I
+        r"^[ \t]*(?:<\?php[ \t]+)?namespace(?![\w\\])(?:[ \t]+([\w\\]{1,300}))?[ \t\r]*(?=[;{]|$)", re.M | re.I
     ),
     # UPGRADED: Maps to Family 6 (Polyglot)
     # Rationale: PHP fundamentally operates within an HTML context, requiring the parser

@@ -174,7 +174,7 @@ expect = []
 id = "IMP-PHP-016"
 kind = "import"
 title = "grouped use function"
-shape = "import:use+function"
+shape = "import:use+group"
 status = "supported"
 expect = ["app/Main.php -> src/Util/funcs.php"]
 [case.files]

@@ -1817,17 +1817,17 @@ class NetworkRiskSensor:
             # (a Kotlin test `fun joinToCode()` beside an unextracted main one).
             return same if _is_test_path(curr_path) else [c for c in same if not _is_test_path(c)]
 
-        hits: list[str] = []
+        mirrored: list[str] = []
         if separator == ".":
             package_dir = "/".join(parts[:-1])
-            hits = importable(
+            mirrored = importable(
                 [
                     c
                     for c in self._declared_in.get(parts[-1], ())
                     if self._path_ends_with(posixpath.dirname(c.replace("\\", "/")), package_dir)
                 ]
             )
-        return hits or importable(self._package_decls.get((separator.join(parts[:-1]), parts[-1]), []))
+        return mirrored or importable(self._package_decls.get((separator.join(parts[:-1]), parts[-1]), []))
 
     def _resolve_unit(
         self,

@@ -559,7 +559,7 @@ _LINK = (
     "}",
 )
 # (the program is a literal, or a data name as the health programs write it)
-_LINKS_TO = re.compile(r"// EXEC CICS LINK PROGRAM\(('?[\w-]+'?)\) COMMAREA\(([A-Z0-9-]+)\) [^\n]*END-EXEC")
+_LINKS_TO = re.compile(r"\A// EXEC CICS LINK PROGRAM\(('?[\w-]+'?)\) COMMAREA\(([A-Z0-9-]+)\) [^\n]*END-EXEC")
 
 
 @dataclass
@@ -583,7 +583,7 @@ def _link(lines: list[str], i: int) -> _Link | None:
         return None
     pad = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
     said = _LINKS_TO.fullmatch(lines[i - 2].strip())
-    packed = re.fullmatch(r"pack_(\w+)\(\);", lines[i - 1].strip())
+    packed = re.fullmatch(r"\Apack_(\w+)\(\);", lines[i - 1].strip())
     sent = re.fullmatch(r"String (\w+) = ports\.(\w+)\(\);", lines[i + 1].strip())
     checked = re.fullmatch(r"String (\w+) = task\.abendExit\(\);", lines[i + 2].strip())
     if not (said and packed and sent and checked):

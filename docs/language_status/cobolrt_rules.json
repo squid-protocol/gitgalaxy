@@ -5226,6 +5226,25 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-LOGICAL-ORDER",
+   "family": "MQ",
+   "title": "MQPUT with MQPMO_LOGICAL_ORDER: the handle's open group or segmented message is judged before the put (2241 / 2242 for a put that leaves it incomplete); shapes no burned program needs are refused by name",
+   "methods": [
+    "orderCheck"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQPMO: MQPMO_LOGICAL_ORDER; Logical and physical ordering"
+   },
+   "ibm_note": "IBM MQ 9.2: an inconsistent put under logical order fails and keeps the state; the effect of MQBACK / MQCMIT on that state is not stated and is assumed (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-UNIT-OF-WORK",
    "family": "MQ",
    "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",

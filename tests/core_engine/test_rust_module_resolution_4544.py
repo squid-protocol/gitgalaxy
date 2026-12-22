@@ -233,3 +233,25 @@ def test_a_raw_string_with_slashes_leaves_the_inline_module_spans_intact_10128()
     assert "http://x" in code
     assert len(inline_module_spans(code)) == 1
     assert extract_raw_imports(_RUST["rules"]["_dependency_capture"], code, _RUST) == {"self::*"}
+
+
+def test_a_bare_crate_name_is_never_the_file_beside_it(tmp_path):
+    # #10718: `extern crate util;` names a crate. The child module `util` is `mod util;`'s edge.
+    files = {
+        "src/main.rs": "extern crate util;\nextern crate log as logging;\n",
+        "src/util.rs": "pub struct U;\n",
+        "src/log.rs": "pub struct L;\n",
+        "src/other.rs": "use util::*;\n",
+    }
+    assert _edges(tmp_path, files) == set()
+
+
+def test_rust_2015_reads_a_bare_name_as_a_module_only_when_the_root_declares_it(tmp_path):
+    files = {
+        "Cargo.toml": '[package]\nname = "x"\nversion = "0.1.0"\n',
+        "src/lib.rs": "mod a;\nmod b;\n",
+        "src/a.rs": "use b;\nextern crate serde;\nextern crate stray;\n",
+        "src/b.rs": "",
+        "src/stray.rs": "",
+    }
+    assert _edges(tmp_path, files) == {("src/lib.rs", "src/a.rs"), ("src/lib.rs", "src/b.rs"), ("src/a.rs", "src/b.rs")}

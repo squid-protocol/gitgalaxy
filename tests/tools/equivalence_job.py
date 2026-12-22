@@ -942,7 +942,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
     # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
     # a chain, a database passed from step to step is not modelled.
-    own_job = one_read and set(steps[0]) <= {"case", "job"}
+    # (#11323: its Java side may be entered through that job's generated Spring Batch job)
+    own_job = one_read and set(steps[0]) <= {"case", "job", "forged_job"}
     # #11322 (CBSA BANKDATA): or the last step of that job behind IDCAMS steps only, which touch no Db2 table, so no
     # database passes between steps. It may be fed the cluster they defined.
     after_idcams = (

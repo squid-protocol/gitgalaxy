@@ -10,7 +10,10 @@ path is resolved here the way rustc does it, as far as the scanned files can sho
   `<crate dir>/a/b/mod.rs`, the crate dir being the crate root's directory (src/ for
   src/lib.rs and src/main.rs). A path names the deepest module that is a file; the
   rest is an item inside it (`crate::a::b::Node` -> a/b.rs).
-* A first segment that is no keyword is a child module of the importing module (Rust 2018
+* A bare one-segment name (`extern crate util;`, `use serde;`) names a crate, never a child
+  module: a child is declared by its own `mod`, which draws that edge. Rust 2015 also reads it
+  crate-relative, but only as a module the crate root declares or an item it holds (#10718).
+* A first segment of a longer path that is no keyword is a child module of the importing module (Rust 2018
   uniform paths) when one exists, else a crate: a dependency of the importing package
   (`[dependencies]`, `workspace = true` through `[workspace.dependencies]`, renames by
   key), the package's own library (bins, tests and examples use it by name) or any scanned
@@ -442,12 +445,23 @@ class RustModules:
             if n > len(module):
                 return None
             return self._walk(crate_dir, root, module[: len(module) - n], segments[n:], hops)
+        if "::" not in token:
+            return self._bare(head, crate_dir, root, package, hops)
         if self._module_file(crate_dir, [*module, head], root) is not None:
             return self._walk(crate_dir, root, module, segments, hops)
         hit = self._in_crate(segments, package, hops)
         if hit is None and package is not None and package.edition_2015:
             return self._walk(crate_dir, root, [], segments, hops)
         return hit
+
+    def _bare(self, name: str, crate_dir: str, root: str | None, package: Manifest | None, hops: int) -> str | None:
+        """The file a bare `extern crate name;` / `use name;` names (see the module docstring)."""
+        hit = self._in_crate([name], package, hops)
+        if hit is not None or root is None or package is None or not package.edition_2015:
+            return hit
+        if f"./{name}" in self._imports.get(root, ()):
+            return self._walk(crate_dir, root, [], [name], hops)
+        return root if name in self._declared.get(root, ()) else None
 
     def _in_crate(self, segments: list[str], package: Manifest | None, hops: int) -> str | None:
         """`other_crate::a::b`: module `a::b` of a scanned crate the package can name."""

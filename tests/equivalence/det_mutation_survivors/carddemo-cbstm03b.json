@@ -617,23 +617,14 @@
    "line": 115,
    "before": "private final Field f31_LK_M03B_KEY = Field.alphanumeric(s_LK_M03B_AREA, 11, 25, false);",
    "after": "private final Field f31_LK_M03B_KEY = Field.alphanumeric(s_LK_M03B_AREA, 11, 26, false);",
-   "verdict": "harness-gap",
-   "reason": "LK-M03B-KEY 25 to 26 (CBSTM03B.CBL:110) is seen only through LK-M03B-KEY (1:LK-M03B-KEY-LN) (CBSTM03B.CBL:189, 214), so it differs only for a KEY-LN of 26 or more: a reference modification past the field, which IBM without SSRANGE leaves undefined (register X8) and GnuCOBOL refuses. A CALL with KEY-LN 26 (CUSTFILEK, 002F) was refused by the oracle (attempt 2026-12-18), so no kill is on record; it is not stated undefined-by-ibm because that verdict needs a recorded kill or an owner ruling for the mutant (rule 7), and it stays open.",
+   "verdict": "undefined-by-ibm",
+   "reason": "Owner ruling 2026-12-21 (o571, #11193): LK-M03B-KEY 25 to 26 (CBSTM03B.CBL:110) is seen only through LK-M03B-KEY (1:LK-M03B-KEY-LN) (CBSTM03B.CBL:189, 214), so it differs only for a KEY-LN of 26 or more, a reference modification past the field, which IBM without SSRANGE leaves undefined (register X8). GnuCOBOL stops at line 189 (length of LK-M03B-KEY out of bounds: 26, maximum 25), so no kill can be recorded.",
+   "undefined": {
+    "item": "LK-M03B-KEY (1:LK-M03B-KEY-LN)",
+    "input": "a CALL with DD CUSTFILE, OPER K and LK-M03B-KEY-LN 26, past the 25-byte field"
+   },
    "tried": [
-    "acct-close-a",
-    "acct-key-alpha",
-    "acct-key-len12",
-    "acct-open-a",
-    "cust-close-a",
-    "cust-key-alpha",
-    "cust-key-blank",
-    "cust-key-len10",
-    "cust-open-a",
-    "trnx-open-a",
-    "trnx-read-a1",
-    "trnx-read-a2",
-    "xref-open-a",
-    "xref-read-a1"
+    "cust-key-len26"
    ]
   },
   {

@@ -944,7 +944,7 @@ class Cics(
         if self._unpacks and not self._unpacked:  # (a command with no outcome: its INTO items read back at its end)
             lines = [*lines, *(f"{ind}{u}" for u in self._unpacks)]
         # #10822: each is read back whatever the command did, so its bytes are packed first, outside any `if` of its write
-        lines = [*(f"{ind}{u.removeprefix('un')}" for u in self._unpacks), *lines]
+        lines = self.pack_first(lines, ind)
         self._unpacks, self._unpacked = outer
         self.rcode_cmd = False
         if self.eibds_read or self.handle_abend:
@@ -956,6 +956,26 @@ class Cics(
                 if self.eibds_read:
                     return [f"{ind}Cobol.move({self.text(file)}, {self.g.eib('EIBDS')}, CS);", *lines]
         return lines
+
+    def pack_first(self, lines: list[str], ind: str) -> list[str]:
+        """The command's Java with each typed item it writes packed ahead of it. An operand is the item's `pack_x()`
+        call, so a command naming one holder twice (two reference modifications, an item and its alias) would pack the
+        old value again over its first write: it packs once, into a local the operands then use."""
+        packs = []
+        for unpack in self._unpacks:
+            call = unpack.removeprefix("un").removesuffix(";")
+            holder = call.removeprefix("pack_").removesuffix("()")
+            aliases = [a for a, h in self.g.alias_helpers.items() if h == holder]
+            # (`(?<!\w)`: not the tail of `unpack_x()`)
+            names = {call: "", **{f"packed_{a}()": a for a in aliases}}
+            if sum(len(re.findall(rf"(?<!\w){re.escape(n)}", ln)) for n in names for ln in lines) < 2:
+                packs.append(f"{ind}{call};")
+                continue
+            names[call] = self.g.tmpname("held")
+            packs.append(f"{ind}Field {names[call]} = {call};")
+            for n, local in names.items():
+                lines = [re.sub(rf"(?<!\w){re.escape(n)}", local, ln) for ln in lines]
+        return [*packs, *lines]
 
     def _command(self, text: str, ind: str) -> list[str]:
         words, opts = parse_exec(text)

@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `2a92a1a2011750be5d11d75a0f209ac0751f55a7` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `0dd5faed3a64a21c125c80ef455b27d59dd37218` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `56ae28dd2f85`).
+The translation survey matches the translator in the tree (translator fingerprint `2b556ffd5e6e`).
 
 ## How to read this report
 
@@ -40,19 +40,19 @@ The translation survey matches the translator in the tree (translator fingerprin
 
 | level | programs | of which stale (awaiting re-check) |
 |---|---|---|
-| L0 | 8 | 0 |
-| L1 | 9 | 0 |
+| L0 | 7 | 0 |
+| L1 | 8 | 0 |
 | L2 | 0 | 0 |
 | L3 | 0 | 0 |
-| L4 | 45 | 0 |
+| L4 | 47 | 0 |
 | L5 | 0 | 0 |
 
 - stale (`*`, last measured): 0 of 62 programs; the rest are current
-- L2+: 45 (0 awaiting re-check); L3+: 45 (0 awaiting re-check); L4+: 45 (0 awaiting re-check)
+- L2+: 47 (0 awaiting re-check); L3+: 47 (0 awaiting re-check); L4+: 47 (0 awaiting re-check)
 
 - programs: 62 (with an EXEC CICS command: 1; source not read: 0)
-- translated whole: 54; refused whole: 0; holes left: 21
-- with an equivalence case: 45; det port equal on its case: 45; with an evidence record: 0; record current at build: 0
+- translated whole: 55; refused whole: 0; holes left: 20
+- with an equivalence case: 47; det port equal on its case: 47; with an evidence record: 0; record current at build: 0
 
 ## Options the estate compiles and runs under
 
@@ -115,6 +115,7 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 | estate/apps/MQSA/cobol/MQSADLQ.cbl | L4 | 27/27 | 0 | est-mqsa-mqsadlq | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSADYN.cbl | L4 | 22/22 | 0 | est-mqsa-mqsadyn | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAGET.cbl | L4 | 32/32 | 0 | est-mqsa-mqsaget | equal | None | none | 5/5 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSAGRP.cbl | L4 | 36/36 | 0 | est-mqsa-mqsagrp | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAINQ.cbl | L4 | 18/18 | 0 | est-mqsa-mqsainq | equal | None | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSALCK.cbl | L4 | 34/34 | 0 | est-mqsa-mqsalck | equal | None | none | 4/4 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAMRK.cbl | L4 | 34/34 | 0 | est-mqsa-mqsamrk | equal | None | none | 4/4 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
@@ -124,19 +125,18 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 | estate/apps/MQSA/cobol/MQSARRS.cbl | L4 | 21/21 | 0 | est-mqsa-mqsarrs | equal | None | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSASEG.cbl | L4 | 45/45 | 0 | est-mqsa-mqsaseg | equal | None | none | 3/3 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSASET.cbl | L4 | 18/18 | 0 | est-mqsa-mqsaset | equal | None | none | 1/1 (100.0%) | 5/6 (83.3%) | 5/5 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSASGB.cbl | L4 | 35/35 | 0 | est-mqsa-mqsasgb | equal | None | none | 2/2 (100.0%) | 9/10 (90.0%) | 9/9 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSATMC.cbl | L4 | 17/17 | 0 | est-mqsa-mqsatmc | equal | None | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSATRG.cbl | L4 | 25/25 | 0 | est-mqsa-mqsatrg | equal | None | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAUCR.cbl | L4 | 30/30 | 0 | est-mqsa-mqsaucr | equal | None | none | 3/3 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAAVL.cbl | L1 | 60/60 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
+| estate/apps/MQSA/cobol/MQSACBF.cbl | L1 | 34/34 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSACNX.cbl | L1 | 17/17 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAFLR.cbl | L1 | 54/54 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAGCM.cbl | L1 | 24/24 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAGLO.cbl | L1 | 29/29 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSAGRP.cbl | L1 | 36/36 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAGST.cbl | L1 | 48/48 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAMDL.cbl | L1 | 30/30 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSASGB.cbl | L1 | 35/35 | 0 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
-| estate/apps/MQSA/cobol/MQSACBF.cbl | L0 | 33/34 | 1 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAMHB.cbl | L0 | 33/39 | 6 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAMHG.cbl | L0 | 31/34 | 3 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
 | estate/apps/MQSA/cobol/MQSAPMH.cbl | L0 | 36/39 | 3 | — | — | — | — | not measured | not measured | not measured | — | not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407) | — |
@@ -690,6 +690,22 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
+### estate/apps/MQSA/cobol/MQSAGRP.cbl -- L4
+
+- **Executed equivalent** on the batch runs of est-mqsa-mqsagrp against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
+- **Translation:** 36/36 statements, 0 holes; whole: yes
+- **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
+  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
+- **Executed equivalence** (est-mqsa-mqsagrp, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
+  - evidence record: none (— scenarios in case.json)
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 3/3 (100.0%), branch outcomes 8/8 (100.0%) raw, 8/8 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
+- **Oracle backing:** no EXEC CICS command
+- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
+  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
+- **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
+- **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
+
 ### estate/apps/MQSA/cobol/MQSAINQ.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsainq against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
@@ -835,6 +851,23 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
+### estate/apps/MQSA/cobol/MQSASGB.cbl -- L4
+
+- **Executed equivalent** on the batch runs of est-mqsa-mqsasgb against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
+- **Next level needs:** none in scope: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407)
+- **Translation:** 35/35 statements, 0 holes; whole: yes
+- **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
+  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
+- **Executed equivalence** (est-mqsa-mqsasgb, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
+  - evidence record: none (— scenarios in case.json)
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 2/2 (100.0%), branch outcomes 9/10 (90.0%) raw, 9/9 (100.0%) net of 1 stated infeasible; unrun paragraphs by name: not recorded
+- **Oracle backing:** no EXEC CICS command
+- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
+  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
+  - stated infeasible branch outcome (reviewed claim, family R): 1000-PUT-SEGMENTS:68:false (IF) -- The second MQPUT keeps MQS-PMO-OPTIONS 32770 (MQPMO_LOGICAL_ORDER) from the first and moves 0 to MQS-MSGFLAGS, and it runs only after the first segment put succeeded, so a segmented message is open: IBM MQ 'Logical and physical ordering' fails such a put with MQCC_FAILED (2242, or a planned reason). WS-COMPCODE is never 0 here (register W16).
+- **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
+- **Residual risk:** 1 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
+
 ### estate/apps/MQSA/cobol/MQSATMC.cbl -- L4
 
 - **Executed equivalent** on the batch runs of est-mqsa-mqsatmc against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
@@ -887,6 +920,20 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 
 - **Next level needs:** an equivalence case that runs it
 - **Translation:** 60/60 statements, 0 holes; whole: yes
+- **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
+  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
+- **Executed equivalence:** no equivalence case runs it
+- **Coverage:** not measured
+- **Oracle backing:** no EXEC CICS command
+- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
+  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
+- **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
+- **Residual risk:** coverage not measured; assumption reach (where not stated above) and the migration dimensions above: not measured
+
+### estate/apps/MQSA/cobol/MQSACBF.cbl -- L1
+
+- **Next level needs:** an equivalence case that runs it
+- **Translation:** 34/34 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence:** no equivalence case runs it
@@ -953,20 +1000,6 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** coverage not measured; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### estate/apps/MQSA/cobol/MQSAGRP.cbl -- L1
-
-- **Next level needs:** an equivalence case that runs it
-- **Translation:** 36/36 statements, 0 holes; whole: yes
-- **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
-  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
-- **Executed equivalence:** no equivalence case runs it
-- **Coverage:** not measured
-- **Oracle backing:** no EXEC CICS command
-- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
-  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
-- **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
-- **Residual risk:** coverage not measured; assumption reach (where not stated above) and the migration dimensions above: not measured
-
 ### estate/apps/MQSA/cobol/MQSAGST.cbl -- L1
 
 - **Next level needs:** an equivalence case that runs it
@@ -994,35 +1027,6 @@ From `tests/equivalence/estate_options/estate-crucible.json`: 0 values found in 
   - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
 - **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
 - **Residual risk:** coverage not measured; assumption reach (where not stated above) and the migration dimensions above: not measured
-
-### estate/apps/MQSA/cobol/MQSASGB.cbl -- L1
-
-- **Next level needs:** an equivalence case that runs it
-- **Translation:** 35/35 statements, 0 holes; whole: yes
-- **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
-  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
-- **Executed equivalence:** no equivalence case runs it
-- **Coverage:** not measured
-- **Oracle backing:** no EXEC CICS command
-- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
-  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
-- **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
-- **Residual risk:** coverage not measured; assumption reach (where not stated above) and the migration dimensions above: not measured
-
-### estate/apps/MQSA/cobol/MQSACBF.cbl -- L0
-
-- **Next level needs:** translated whole (1 holes left)
-- **Translation:** 33/34 statements, 1 holes; whole: no
-  - hole: SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; MQS-CBDF-FUNCTION TO ENTRY 'MQSACB3': MQSACB3 is not a program of this source (an estate program in its own file has no entry address here); MQS-CBDF-FUNCTION is never given to CEEHDLR / CEEHDLU or CALLed through, so it is an entry address for a non-LE consumer (its bytes are not modelled) (register L8)
-- **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
-  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
-- **Executed equivalence:** no equivalence case runs it
-- **Coverage:** not measured
-- **Oracle backing:** no EXEC CICS command
-- **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
-  - z/OS-calibrated: 0 of 0 named assumptions (none measured on z/OS)
-- **Det-port mutation:** not in scope: this estate's ladder ends at L4, det mutation is not run for it (#11407)
-- **Residual risk:** 1 holes; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### estate/apps/MQSA/cobol/MQSAMHB.cbl -- L0
 
@@ -1157,7 +1161,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `2a92a1a2011750be5d11d75a0f209ac0751f55a7`
+- translator commit (the survey's): `0dd5faed3a64a21c125c80ef455b27d59dd37218`
 - corpus pin: `estate-crucible` at `—`
 - crucible pins: cics `v0.19.0`, estate `v0.12.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -1167,9 +1171,9 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha 2a92a1a2011750be5d11d75a0f209ac0751f55a7
-python tests/tools/evidence_report.py estate-crucible --baseline --sha 2a92a1a2011750be5d11d75a0f209ac0751f55a7
+python tests/tools/cics_census.py survey --baseline --sha 0dd5faed3a64a21c125c80ef455b27d59dd37218
+python tests/tools/evidence_report.py estate-crucible --baseline --sha 0dd5faed3a64a21c125c80ef455b27d59dd37218
 python tests/tools/evidence_report.py --refresh
-python tests/tools/proof_sweep.py --det-only --work DIR --cases est-aixa-aixacic,est-aixa-aixaesd,est-aixa-aixaesu,est-aixa-aixaflk,est-aixa-aixafop,est-aixa-aixafsq,est-aixa-aixaks2,est-aixa-aixaks3,est-aixa-aixaksd,est-aixa-aixamod,est-aixa-aixarrd,est-aixa-aixarrs,est-aixa-aixauxf,est-aixa-aixauxr,est-aixa-aixavar,est-aixa-aixavkw,est-aixa-aixavrw,est-bdld-bdldckp,est-bdld-bdlddb2,est-bdld-bdldrpt,est-hkep-hkepadd,est-hkep-hkepfind,est-hkep-hkepupd,est-hkep-hkepwalk,est-mqsa-mqsabko,est-mqsa-mqsabrw,est-mqsa-mqsacb2,est-mqsa-mqsacb3,est-mqsa-mqsacbk,est-mqsa-mqsacop,est-mqsa-mqsadlq,est-mqsa-mqsadyn,est-mqsa-mqsaget,est-mqsa-mqsainq,est-mqsa-mqsalck,est-mqsa-mqsamrk,est-mqsa-mqsap1g,est-mqsa-mqsaput,est-mqsa-mqsarep,est-mqsa-mqsarrs,est-mqsa-mqsaseg,est-mqsa-mqsaset,est-mqsa-mqsatmc,est-mqsa-mqsatrg,est-mqsa-mqsaucr  # Db2 cases (1) need the Db2 container
+python tests/tools/proof_sweep.py --det-only --work DIR --cases est-aixa-aixacic,est-aixa-aixaesd,est-aixa-aixaesu,est-aixa-aixaflk,est-aixa-aixafop,est-aixa-aixafsq,est-aixa-aixaks2,est-aixa-aixaks3,est-aixa-aixaksd,est-aixa-aixamod,est-aixa-aixarrd,est-aixa-aixarrs,est-aixa-aixauxf,est-aixa-aixauxr,est-aixa-aixavar,est-aixa-aixavkw,est-aixa-aixavrw,est-bdld-bdldckp,est-bdld-bdlddb2,est-bdld-bdldrpt,est-hkep-hkepadd,est-hkep-hkepfind,est-hkep-hkepupd,est-hkep-hkepwalk,est-mqsa-mqsabko,est-mqsa-mqsabrw,est-mqsa-mqsacb2,est-mqsa-mqsacb3,est-mqsa-mqsacbk,est-mqsa-mqsacop,est-mqsa-mqsadlq,est-mqsa-mqsadyn,est-mqsa-mqsaget,est-mqsa-mqsagrp,est-mqsa-mqsainq,est-mqsa-mqsalck,est-mqsa-mqsamrk,est-mqsa-mqsap1g,est-mqsa-mqsaput,est-mqsa-mqsarep,est-mqsa-mqsarrs,est-mqsa-mqsaseg,est-mqsa-mqsaset,est-mqsa-mqsasgb,est-mqsa-mqsatmc,est-mqsa-mqsatrg,est-mqsa-mqsaucr  # Db2 cases (1) need the Db2 container
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin
 ```

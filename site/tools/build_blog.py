@@ -40,6 +40,7 @@ SITE_URL = "https://gitgalaxy.io"
 DOCS_URL = "https://squid-protocol.github.io/gitgalaxy/"
 GITHUB_URL = "https://github.com/squid-protocol/gitgalaxy"
 BLOG_TITLE = "GitGalaxy blog"
+EMPTY_CATEGORY = '<p class="pending">First post coming soon.</p>\n'
 BLOG_DESC = "Studies of real software, from the Apollo 11 flight programs to mainframe COBOL and AI-written code."
 
 SITE = Path(__file__).resolve().parent.parent
@@ -329,8 +330,12 @@ def render_front(cats: list[Category]) -> str:
     for c in cats:
         parts.append(
             f'<section class="category">\n<h2><a href="{esc(c.url)}">{esc(c.title)}</a></h2>\n'
-            f'<p>{esc(c.description)}</p>\n<ul class="systems">\n'
+            f"<p>{esc(c.description)}</p>\n"
         )
+        if not c.systems:
+            parts.append(EMPTY_CATEGORY + "</section>\n")
+            continue
+        parts.append('<ul class="systems">\n')
         parts.extend(
             f'<li><a href="{esc(s.url)}"><strong>{esc(s.title)}</strong><span>{esc(s.description)}</span>'
             f"<small>{s.count}</small></a></li>\n"
@@ -349,6 +354,8 @@ def render_category(c: Category) -> str:
         )
         parts.extend(f'<li><a href="{esc(i.url)}">{esc(i.title)}</a></li>\n' for i in s.items)
         parts.append("</ul>\n")
+    if not c.systems:
+        parts.append(EMPTY_CATEGORY)
     return shell(f"{c.title} | GitGalaxy", c.description, SITE_URL + c.url, "".join(parts), current="blog")
 
 
@@ -410,7 +417,8 @@ def render_sitemap(posts: list[Post], cats: list[Category]) -> str:
     ]
     urls.append((f"{SITE_URL}/blog/all/", dated[0].date if dated else None))
     for c in cats:
-        urls.append((SITE_URL + c.url, None))
+        if c.systems:  # an empty category has nothing to index yet
+            urls.append((SITE_URL + c.url, None))
         for s in c.systems:
             if s.generated:
                 urls.append((SITE_URL + s.url, None))

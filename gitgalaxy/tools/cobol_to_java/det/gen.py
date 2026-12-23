@@ -1803,12 +1803,24 @@ class Gen:
             kept = kept.quantize(Decimal(1).scaleb(-scale), rounding="ROUND_DOWN")  # so do low-order ones
             return not (v.is_signed() and kept == 0)
         ls = self.lift(src)
-        if ls is None:
-            return False  # an item's bytes may be negative zero, or truncate to it
+        if ls is None:  # an item's bytes may be negative zero, or truncate to it; CICS's EIB numbers are never negative
+            return isinstance(src, E.Ref) and self.eib_number(src)
         _kind, _name, s = ls
         if ls[0] == "BIN":  # a long holds what its bytes hold, past its PICTURE's digits
             return {2: 5, 4: 10, 8: 19}[s.size] <= whole and scale >= 0
         return s.digits - s.scale <= whole and s.scale <= scale
+
+    def eib_number(self, e: E.Ref) -> bool:
+        """A numeric DFHEIBLK field (EIBRESP, EIBRESP2, EIBCALEN, ...) no statement writes: CICS sets no negative
+        value in one, so a MOVE of it cannot leave negative zero."""
+        try:
+            it = self.resolve(e)
+        except Untranslatable:
+            return False
+        top = it
+        while top.parent is not None:
+            top = top.parent
+        return e.refmod is None and top.name == "DFHEIBLK" and it.category == "NUMERIC" and self.never_written(it)
 
     def rel_lifted(self, jop: str, a, b) -> str | None:
         """A relation with a lifted item on either side, or None (not one)."""
@@ -4820,11 +4832,31 @@ class Gen:
 
     def string_operand(self, e) -> tuple[str, bool]:
         """A STRING sender or delimiter: (expression, is it a Field). A typed item (#10822) is its text -- a number
-        only when unsigned USAGE DISPLAY, whose bytes are exactly those digits; a literal / function, its text."""
+        only when an unscaled USAGE DISPLAY one, as its stored bytes read (unsigned, or signed_text); a literal /
+        function, its text."""
         text = self.typed_text(e) if isinstance(e, E.Ref) else None
         if text is not None and (text[2] == "X" or self.digit_bytes(text[1])):
             return text[0], False
+        signed = self.signed_text(e)
+        if signed is not None:
+            return signed, False
         return self.str_arg(e), isinstance(e, E.Ref)
+
+    def signed_text(self, e) -> str | None:
+        """#10822: the stored characters of a typed signed USAGE DISPLAY integer, made from its value: the sign in
+        the last digit, or (SIGN SEPARATE) a '+' or '-' before or after the digits -- it is never negative zero
+        (fits_without_negative_zero). None: not such an item, or a leading overpunched sign (its bytes are read)."""
+        lo = self.lift(e)
+        if not lo or lo[0] != "NUM" or self._family_of(lo[2]) is not None:
+            return None
+        _kind, name, it = lo
+        if it.usage != "DISPLAY" or not it.signed or it.scale or it.p_scaled:
+            return None
+        if not it.sign_separate:
+            return None if it.sign_leading else f"Cobol.displayNumber({name}, {it.digits}, 0, true, CS)"
+        sign = f'({name}.signum() < 0 ? "-" : "+")'
+        digits = f"Cobol.displayNumber({name}, {it.digits}, 0, false, CS)"
+        return f"({sign} + {digits})" if it.sign_leading else f"({digits} + {sign})"
 
     def string_sender(self, e) -> None:
         """Refuse a numeric STRING sender that is not an integer without a P (#4996): Enterprise COBOL 6.4 Language

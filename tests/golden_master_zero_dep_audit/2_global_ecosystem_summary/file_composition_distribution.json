@@ -10,7 +10,7 @@
     "Compute Cores Files": "2.4% (100)",
     "Data / Markup / Trivial": "19.4% (818)",
     "Declarative / Non-Code": "18.2% (765)",
-    "Defensive Guards Files": "6.0% (252)",
+    "Defensive Guards Files": "6.0% (251)",
     "Encapsulated Accessors Files": "1.1% (48)",
     "Generic / Templated Code Files": "1.8% (74)",
     "Interface Declarations Files": "13.7% (579)",
@@ -19,6 +19,6 @@
     "Parameter Forwarders Files": "2.9% (123)",
     "State Mutators Files": "5.1% (216)",
     "Test Methods Files": "2.6% (111)",
-    "Type Conversions Files": "1.2% (51)"
+    "Type Conversions Files": "1.2% (52)"
   }
 }

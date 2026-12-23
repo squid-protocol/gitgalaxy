@@ -1,5 +1,5 @@
 {
- "commit": "9d885867d",
+ "commit": "7df1d2a9c",
  "components": {
   "capabilities": {
    "groups": [
@@ -919,29 +919,29 @@
      "unreachable": 0
     },
     "zecs": {
-     "caught": 1207,
+     "caught": 1214,
      "closed": 4,
-     "closed_caught": 1207,
-     "closed_survived": 1097,
+     "closed_caught": 1214,
+     "closed_survived": 1099,
      "equivalent": 956,
      "l5": 4,
      "measured": 4,
      "mutants": 2391,
      "programs": 7,
-     "raw_pct": 52.4,
+     "raw_pct": 52.5,
      "ready": 0,
      "sampled": 2391,
      "sampled_pct": 100.0,
-     "survived": 1097,
+     "survived": 1099,
      "unreachable": 336
     }
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 6628,
+     "caught": 6638,
      "closed": 14,
-     "closed_caught": 1386,
-     "closed_survived": 1500,
+     "closed_caught": 1393,
+     "closed_survived": 1503,
      "equivalent": 8943,
      "l5": 14,
      "measured": 69,
@@ -951,15 +951,15 @@
      "ready": 0,
      "sampled": 18073,
      "sampled_pct": 57.7,
-     "survived": 11547,
+     "survived": 11556,
      "unreachable": 379
     }
    },
    "total": {
-    "caught": 18690,
+    "caught": 18697,
     "closed": 50,
-    "closed_caught": 10921,
-    "closed_survived": 10416,
+    "closed_caught": 10928,
+    "closed_survived": 10418,
     "equivalent": 12823,
     "l5": 50,
     "measured": 92,
@@ -969,7 +969,7 @@
     "ready": 0,
     "sampled": 39440,
     "sampled_pct": 28.8,
-    "survived": 20071,
+    "survived": 20073,
     "unreachable": 1852
    }
   },
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T01:04:01Z",
+  "as_of": "2026-12-23T01:31:16Z",
   "core": {
    "closed": 298,
    "open": 19,
@@ -1618,9 +1618,9 @@
     "total": 195
    },
    {
-    "closed": 18,
+    "closed": 19,
     "number": 47,
-    "open": 9,
+    "open": 8,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 27
    },
@@ -1640,8 +1640,8 @@
    }
   ],
   "sweep": {
-   "closed": 135,
-   "open": 10,
+   "closed": 136,
+   "open": 9,
    "total": 145
   },
   "title_counts": {

@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `9d885867d` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `7df1d2a9c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -92,9 +92,9 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 | `cics-genapp` | 31 | 11 | 0 | 0 | 28.0% (2647 of 9439) | 100.0% (9505 of 9505) | 2069 | 1 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
-| `zecs` | 7 | 4 | 4 | 0 | 52.4% (1207 of 2304) | 100.0% (2391 of 2391) | 956 | 336 |
-| **Total** | 158 | 92 | 50 | 0 | 48.2% (18690 of 38761) | 28.8% (39440 of 136796) | 12823 | 1852 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 36.5% (6628 of 18175) | 57.7% (18073 of 31327) | 8943 | 379 |
+| `zecs` | 7 | 4 | 4 | 0 | 52.5% (1214 of 2313) | 100.0% (2391 of 2391) | 956 | 336 |
+| **Total** | 158 | 92 | 50 | 0 | 48.2% (18697 of 38770) | 28.8% (39440 of 136796) | 12823 | 1852 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 36.5% (6638 of 18194) | 57.7% (18073 of 31327) | 8943 | 379 |
 
 ## Capability ledger
 
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T01:04:01Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T01:31:16Z.
 
 - `scope:core`: 19 open, 298 closed.
 - Milestone 28: 5 open, 51 closed.
@@ -183,5 +183,5 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 
 - `scope:frontier`: 12 found in the last 7 days, 248 in total (79 open, 169 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
-- `scope:sweep`: 10 open, 135 closed.
+- `scope:sweep`: 9 open, 136 closed.
 - `scope:infra`: 42 open, 583 closed.

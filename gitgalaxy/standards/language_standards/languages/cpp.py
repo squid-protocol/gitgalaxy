@@ -819,7 +819,7 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing and pointer manipulation. CRITICAL: Uses lookbehinds `(?<=[=\s,(])` to strictly capture pointer dereferences `*ptr` and memory addresses `&var` without flagging standard multiplication `a * b` or logical AND `a & b`.
         "pointers": re.compile(
-            r"->|\b(?:uintptr_t|intptr_t|ptrdiff_t|size_t)\b|(?<=[=\s,(])&["
+            r"(?<!\) )(?<!const )(?<!noexcept )(?<!mutable )(?<!override )(?<!\] )(?<!\} )->|\b(?:uintptr_t|intptr_t)\b|(?<=[=\s,(])&["
             + ID_CONTINUE
             + r"]+|(?<=[=\s,(])\*(?:\s*const\s*)?["
             + ID_CONTINUE

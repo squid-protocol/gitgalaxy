@@ -1009,29 +1009,27 @@ python tests/tools/det_mutation.py refresh --work DIR        # an input moved: s
   condition handling, the paragraphs. The same operators, fast mode and seeded sample (`--sample 150`, seed 0) as
   above; `mutation.py run --port DIR --files GLOB` is the hook.
 - **The ledger**, `tests/equivalence/det_mutation/<CASE>.json`, is written only by the tool: per case the counts, every
-  judged mutant's verdict, the survivors in full, and the fingerprints of the det port's files, the case, the
-  corpus pin, the reviewed survivor list, and the Java generator, harness and oracle. **Fresh (#5862, owner
-  2026-10-23)** means the case, the corpus pin and the survivor list match the tree and `refresh` has not found the
-  det port's bytes (the generated `.java` files) moved. The generator, harness and
-  oracle fingerprints are whole-tree hashes: their drift alone does not stale an entry, it is recorded (`drifted`,
-  shown by `describe` and `stale-check`). Because `status` cannot translate, a port that a translator change moved is
-  only found when `refresh` runs (the nightly Evidence Refresh lane): it then marks the entry stale (`port_moved`)
-  until `run` records the new port. `refresh` re-translates any entry that is stale or drifted and, when the port
-  bytes did not change, renews it: info drift only needs no re-run; a case / corpus / survivor-list move re-runs
-  only the recorded survivors (same seed, mode and scope) and carries the rest. A survivor that now dies drops out
-  (a stated `equivalent` / `unreachable` one is a wrong claim: exit 1); one still surviving with the same Java line
-  keeps its stated verdict. Mutants killed before are not re-proven, so a case weakened since would not show. The
-  entry records `refreshed` (the earlier date, the survivors re-run, the inputs that moved).
+  judged mutant's verdict, the survivors in full, and the fingerprints of the det port's files, the case, the corpus
+  pin, the notes, and the Java generator, harness and oracle. **It is not on main (owner 2026-12-22):** Evidence Refresh
+  publishes it to the `generated` branch and `det_mutation.py fetch` reads it back. **Fresh** means the case and the
+  corpus pin match the tree and `refresh` has not found the det port's bytes (the generated `.java` files) moved; the
+  other fingerprints are recorded (`drifted`) and do not stale it (#5862). Because `status` cannot translate, a port a
+  translator change moved is found when `refresh` runs (the nightly lane), which runs it again within its budget. A
+  survivor that now dies drops out; one still surviving with the same Java line keeps its stated verdict. Mutants killed
+  before are not re-proven, so a case weakened since would not show. The nightly refreshes cases that already have a
+  run; a new case's first run is `run`, then `generated_branch.py publish`.
 - **The reviewed survivor list**, `tests/equivalence/det_mutation_survivors/<CASE>.json` (the #4602 pattern): each survivor
   stated `equivalent` (the change cannot alter what the program shows) or `unreachable` (no input gets there), with
   the Java change and the reason, proposed in a PR and reviewed by the owner. Two more verdicts record a triaged
   survivor that is NOT accounted for: `case-gap` (an input the case lacks would kill it: strengthen the case) and
   `harness-gap` (the proof runs the difference but does not compare it). A run that kills a stated `equivalent` /
-  `unreachable` mutant fails (`record` exits 1, `check` fails): the claim was wrong.
+  `unreachable` mutant warns: the claim was wrong, remove the note. Verdicts the nightly settles from the port's text
+  are published with the runs (`det_mutation_auto/`), not committed.
   Open `harness-gap` survivors are grouped by cause, one harness change per group, by
   `tests/tools/harness_gap_rollup.py` (CardDemo by default; `--checklist` gives the standing issue's lines).
-- **L5** for a program: its entry is fresh, nothing is pending or in error, no claim is refuted and every survivor
-  of the sample has an accounted-for verdict. The raw score is always printed beside the level.
+- **L5** for a program, read at report time and held nowhere (it floats; evidence policy §13): the latest run is
+  fresh, nothing is pending or in error, no gap note is orphaned and every survivor of the sample has an accounted-for
+  verdict. The raw score is always printed beside the level.
   `det_mutation.status(case, program)` is the evidence report's hook (#4603); `describe(status)` its one line.
 - A sample is a sample: L5 says every survivor **of the 150 judged** is accounted for, at that seed.
 

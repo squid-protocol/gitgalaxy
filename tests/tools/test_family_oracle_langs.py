@@ -969,3 +969,45 @@ _FREEZE = [
 @pytest.mark.parametrize(("lang", "src", "want"), _FREEZE, ids=[c[0] for c in _FREEZE])
 def test_oracle_counts_immutability_locks(lang, src, want):
     assert _count(lang, src, "M", "freeze") == want
+
+
+# #11125: the raw-address sites of `pointers`; a safe reference, a size type and a return-type arrow are not.
+_POINTERS = [
+    (
+        "c",
+        "void M(int *p) { uintptr_t u; size_t n; int x = *p; int *y = &x; p->a = 1; (char *)q; int z = x * 2 & x; }",
+        7,
+    ),
+    (
+        "cpp",
+        "auto M(T* p) -> int { int& r = x; auto l = [](int a) -> int { return a; }; auto z = &x; p->y(); ptrdiff_t d; }",
+        3,
+    ),
+    (
+        "rust",
+        (
+            "fn M(p: *const u8, q: *mut u8) -> u8 { let a = &raw const x; let b = &x; let n: NonNull<u8>; "
+            "std::ptr::null(); let c = *r; let f = || -> u8 { 0 }; assert!(p as *const u8 == q); }"
+        ),
+        6,
+    ),
+    (
+        "go",
+        "func M(p *int, q pkg.T) { x := &y; z := *p; var u uintptr; var v unsafe.Pointer; a := []*foo{}; _ = x * z & z }",
+        6,
+    ),
+    (
+        "csharp",
+        (
+            "class C { unsafe void M(int* p) { int x = *p; int* y = &x; p->a = 1; fixed (char* c = s) {} "
+            'var s2 = stackalloc int[3]; IntPtr h; nint n; var t = "->"; var v = x => x * 2 & x; } }'
+        ),
+        10,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _POINTERS, ids=[c[0] for c in _POINTERS])
+def test_oracle_counts_pointers(lang, src, want):
+    assert _count(lang, src, "M", "pointer") == want

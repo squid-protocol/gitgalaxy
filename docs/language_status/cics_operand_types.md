@@ -76,7 +76,7 @@ Each entry is `function` (kind, count): `area` is the strict path, `value` is `v
 - `cics_program.py`: `dispatch_program` (area 2)
 - `cics_queues.py`: `dispatch_queues` (area 3), `readq_td` (area 2), `ts_queue` (area 6)
 - `cics_storage.py`: `load_release` (area 1), `storage` (area 1)
-- `cics_system.py`: `dispatch_system` (area 8), `dispatch_system` (value 3), `inquire_association` (area 2), `inquire_urimap` (area 1)
+- `cics_system.py`: `dispatch_system` (area 9), `dispatch_system` (value 3), `text_kinds` (area 1), `inquire_association` (area 2), `inquire_urimap` (area 1)
 - `cics_taskcontrol.py`: `converse` (area 4), `fetch` (area 4), `post` (area 1), `retrieve` (area 4), `run_transid` (area 1), `start` (area 1)
 - `cics_terminal.py`: `dispatch_terminal` (area 3), `map_names` (area 1), `receive` (area 3), `receive_map` (area 1), `send_map` (area 1)
 - `cics_web.py`: `document` (area 5), `extract_tcpip` (area 1), `put` (area 1), `received` (area 1), `soapfault_create` (value 2), `store` (area 2), `text` (area 3), `text` (value 1), `value` (value 1), `web` (area 4), `web` (value 2), `web_forms` (value 1), `web_parse` (area 4), `web_parse` (value 1), `web_request` (area 2), `web_request` (value 1), `web_send` (area 1)

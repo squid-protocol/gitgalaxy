@@ -109,4 +109,8 @@ public final class DetMq {
     public static void mqctl(CicsTask task, Field hconn, Field operation, Field controlOpts, Field cc, Field rc) {
         qm(task, "MQCTL").mqctl(r(hconn), r(operation), r(controlOpts), r(cc), r(rc));
     }
+
+    public static void mqstat(CicsTask task, Field hconn, Field type, Field sts, Field cc, Field rc) {
+        qm(task, "MQSTAT").mqstat(r(hconn), r(type), r(sts), r(cc), r(rc));
+    }
 }

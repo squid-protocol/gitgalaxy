@@ -2457,9 +2457,10 @@ class NetworkRiskSensor:
                         self.star_exports.setdefault(curr_path, set()).add(aliased)
                     else:
                         self.namespace_aliases.setdefault(curr_path, {})[alias] = aliased
-                elif not aliased and src_lang in GO_MODULE_LANGS:
+                elif not aliased and (src_lang in GO_MODULE_LANGS or src_lang == "dart"):
                     # #8161 (G1): a Go import name bound to a package outside the scan (`errors`, `net/http`): `""`,
-                    # so the call resolver knows `errors.New()` names that package and no repo function
+                    # so the call resolver knows `errors.New()` names that package and no repo function.
+                    # #10713: the same for a Dart prefix on such a library (`dart:math` as `math`)
                     self.namespace_aliases.setdefault(curr_path, {})[alias] = ""
 
             if src_lang in CSHARP_NAMESPACE_LANGS and self._csharp is not None and self._csharp.has_source(curr_path):

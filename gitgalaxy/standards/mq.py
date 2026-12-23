@@ -48,6 +48,9 @@ CALLS: dict[str, tuple[str, ...]] = {
     # MQCB / MQCTL (#11607): no delivery, see below
     "MQCB": ("Hconn", "Operation", "CallbackDesc", "Hobj", "MsgDesc", "GetMsgOpts", "CompCode", "Reason"),
     "MQCTL": ("Hconn", "Operation", "ControlOpts", "CompCode", "Reason"),
+    # MQSTAT (#11407, register W6): MQSTAT_TYPE_ASYNC_ERROR only. IBM's name for the second parameter is "Type"; it is
+    # "StatType" here so that MQLONG does not reach the "Type" of MQSETMP / MQINQMP
+    "MQSTAT": ("Hconn", "StatType", "Stat", "CompCode", "Reason"),
     # message handles and properties (#11407, register W6): see HANDLE_CALLS below
     "MQCRTMH": ("Hconn", "CrtMsgHOpts", "Hmsg", "CompCode", "Reason"),
     "MQDLTMH": ("Hconn", "Hmsg", "DltMsgHOpts", "CompCode", "Reason"),
@@ -125,6 +128,7 @@ MQLONG = frozenset(
         "IntAttrCount",
         "CharAttrLength",
         "ReturnCode",
+        "StatType",
     }
 )
 
@@ -149,7 +153,6 @@ UNMODELLED: dict[str, str] = {
     "MQBEGIN": "a unit of work of MQ's own (W5: no IBM z/OS statement)",
     "MQSUB": "publish / subscribe",
     "MQSUBRQ": "publish / subscribe",
-    "MQSTAT": "asynchronous put status",
 }
 
 # the completion and reason codes the models return (IBM MQ "Reason codes"); anything else is a refusal

@@ -51,6 +51,7 @@ EVENTS = (
     "MQBACK",
     "MQINQ",
     "MQSET",
+    "MQSTAT",
     "MQSUB",
     "MQSUBRQ",
 )
@@ -64,6 +65,7 @@ FAULT_VERBS = (
     "MQBACK",
     "MQINQ",
     "MQSET",
+    "MQSTAT",
     "MQSUB",
     "MQSUBRQ",
 )

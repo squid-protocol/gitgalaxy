@@ -2184,7 +2184,9 @@ def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> lis
     while frontier and len(out) < 16:
         nxt = []
         for c in frontier:
-            for p in sorted(parents.get((group, c), ())):
+            # #10707: dart records its parents in lookup order (mixins last first, then the superclass)
+            held = parents.get((group, c), {})
+            for p in held if lang == "dart" else sorted(held):
                 if p not in out:
                     out.append(p)
                     nxt.append(p)
@@ -2932,6 +2934,8 @@ def _resolve_one(
             qualifier = "self"
         else:
             return _rust_path(bucket, caller, path, owned, cache)
+    if caller.lang == "dart" and qualifier and caller.aliases.get(qualifier.split(".", 1)[0]) == {""}:
+        return "none", None  # #10713: an import prefix of a library outside the repo names no repo function
     if caller.lang == "go" and qualifier and caller.aliases:
         pkg_hit = _go_package_call(bucket, caller, qualifier)
         if pkg_hit is not None:

@@ -5115,7 +5115,7 @@
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "58.62%",
+        "State Flux Exposure": "58.88%",
         "Tech Debt Exposure": "82.0%",
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
@@ -6785,7 +6785,7 @@
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "55.97%",
+        "State Flux Exposure": "57.12%",
         "Tech Debt Exposure": "55.1%",
         "Testing Exposure": "50.59%",
         "Volatility Exposure": "0.0%"
@@ -11918,7 +11918,7 @@
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "38.89%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "28.27%",
+        "State Flux Exposure": "28.54%",
         "Tech Debt Exposure": "48.43%",
         "Testing Exposure": "27.72%",
         "Volatility Exposure": "0.0%"

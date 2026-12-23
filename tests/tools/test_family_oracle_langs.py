@@ -932,3 +932,40 @@ _CSHARP_CASTS = [
 @pytest.mark.parametrize(("body", "want"), _CSHARP_CASTS)
 def test_oracle_counts_csharp_casts(body, want):
     assert _count("csharp", f"class C\n{{\nunsafe void M()\n{{\n{body}\n}}\n}}\n", "M", "cast") == want
+
+
+# #11125: the lock sites of `immutability_locks`; a lock on a class or a function, and a mutable binding, are not.
+_FREEZE = [
+    ("c", "void M(const char *p) { constexpr int x = 1; int y; alignas(16) char b[4]; int *restrict r; }", 2),
+    ("cpp", "struct S { void M() const final { const int a = 1; auto f = [] () constexpr { return 1; }; } };", 2),
+    ("go", "func M() {\n  const a = 1\n  const (\n    b = 2\n    c = 3\n  )\n  var d = a\n}", 2),
+    (
+        "java",
+        (
+            "class C { final void M(final int a) { final int b = a; final class L {} var u = Collections.unmodifiableList(x);"
+            " var i = ImmutableList.of(1); var l = List.of(1); } }"
+        ),
+        4,
+    ),
+    (
+        "rust",
+        "fn M() { const A: u8 = 1; static B: u8 = 2; static mut C: u8 = 3; let d = 4; const fn e() {} let p: *const u8; }",
+        2,
+    ),
+    (
+        "typescript",
+        "function M(a: readonly string[]) { const b = [1] as const; const c = Object.freeze({}); type T = { -readonly [K in X]: 1 }; }",
+        3,
+    ),
+    (
+        "csharp",
+        'class C { void M() { const int a = 1; int b = 2; ImmutableList<int> c = ImmutableList.Create(1); var s = "readonly"; } }',
+        3,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _FREEZE, ids=[c[0] for c in _FREEZE])
+def test_oracle_counts_immutability_locks(lang, src, want):
+    assert _count(lang, src, "M", "freeze") == want

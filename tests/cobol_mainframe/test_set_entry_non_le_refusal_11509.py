@@ -1,10 +1,8 @@
-"""#11509: `SET p TO ENTRY 'NAME'` that is not an LE handler registration is refused with the reason of its class.
+"""#11509: `SET p TO ENTRY 'NAME'` that is not an LE handler registration (register L8, W12, both ASSUMED).
 
-The input class (register L8, ASSUMED): the target is a program of its own file (not a sibling of this source) and/or
-the pointer is an entry address for a non-LE consumer (a PROCEDURE- or FUNCTION-POINTER member of a descriptor group).
-The refusal keeps the `_ENTRY_HOLE` head (the refusal map's `procedure-pointer` row matches it) and names both facts.
-No burned program calls through such a pointer, so nothing is modelled: this pins the boundary, nothing is asserted
-about counts.
+Where nothing reads the pointer (MQSACBF: a FUNCTION-POINTER member of a callback descriptor that only MQCB takes), the
+SET writes a fixed non-null stand-in (cobolrt.EntryAddress). Every other shape is refused with the reason of its class,
+keeping the `_ENTRY_HOLE` head the refusal map's `procedure-pointer` row matches. MQCB callback delivery stays refused.
 """
 
 from __future__ import annotations
@@ -26,6 +24,7 @@ def _gen() -> G.Gen:
     g.le_entries = {}
     g.le_ptr_why = {}
     g.le_proc_ptrs = set()
+    g.entry_address_pointers = set()
     return g
 
 
@@ -67,3 +66,75 @@ def test_a_sibling_refusal_reason_is_kept_over_the_class_reason():
     with pytest.raises(Untranslatable) as e:
         g.set_entry(S.Stmt("SETENTRY", 1, "", {"ptr": "P", "target": "SIB"}), "")
     assert "the sibling program is refused (x)" in str(e.value)
+
+
+GROUP = [
+    "       01  WS-DESC.",
+    "           05  WS-TYPE   PIC S9(9) COMP VALUE 1.",
+    "           05  WS-FN     FUNCTION-POINTER.",
+]
+MQCB = ["           CALL 'MQCB' USING H OP WS-DESC OBJ MD GMO CC RC."]
+SET_FN = ["           SET WS-FN TO ENTRY 'CB1'"]
+
+
+def _translate(tmp_path, data: list[str], body: list[str]):
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp_path / "PTR.cbl"
+    head = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. PTR.", "       DATA DIVISION."]
+    words = [f"       01  {n:4} PIC S9(9) COMP VALUE 0." for n in ("H", "OP", "OBJ", "MD", "GMO", "CC", "RC")]
+    src.write_text(
+        "\n".join(
+            [*head, "       WORKING-STORAGE SECTION.", *words, *data, "       PROCEDURE DIVISION.",
+             "       0000-MAIN.", *body, "           GOBACK.", ""]
+        )
+    )  # fmt: skip
+    return P.translate(src, [], "public class S {\n}\n", "pkg")
+
+
+def _entry_holes(res) -> list[str]:
+    return [h for h in res.stats["holes"] if "SET TO ENTRY" in h]
+
+
+@pytest.mark.parametrize(
+    "data, body",
+    [
+        (GROUP, SET_FN + MQCB),
+        (GROUP, ["           INITIALIZE WS-DESC"] + SET_FN + MQCB),
+        ([x.replace("FUNCTION-POINTER", "USAGE PROCEDURE-POINTER") for x in GROUP], SET_FN + SET_FN + MQCB),
+    ],
+)
+def test_a_pointer_only_mqcb_takes_gets_the_stand_in(tmp_path, data, body):
+    res = _translate(tmp_path, data, body)
+    assert _entry_holes(res) == []
+    assert "cobolrt.EntryAddress.set(" in res.java
+
+
+@pytest.mark.parametrize(
+    "data, body",
+    [
+        (GROUP, SET_FN + ["           IF WS-FN = NULL CONTINUE END-IF"]),
+        (GROUP, SET_FN + ["           MOVE WS-DESC TO MD"]),
+        (GROUP, SET_FN + ["           CALL 'OTHER' USING WS-DESC"]),
+        (GROUP, SET_FN + ["           CALL 'MQCB' USING H OP OBJ WS-DESC MD GMO CC RC."]),
+        ([GROUP[0].replace("WS-DESC.", "WS-DESC EXTERNAL."), *GROUP[1:]], SET_FN + MQCB),
+        ([GROUP[0].replace("WS-DESC.", "WS-DESC GLOBAL."), *GROUP[1:]], SET_FN + MQCB),
+        ([*GROUP, "       01  WS-X REDEFINES WS-DESC PIC X(12)."], SET_FN + MQCB),
+        ([*GROUP, "       66  WS-R RENAMES WS-FN."], SET_FN + MQCB),
+        (["       LINKAGE SECTION.", "       01  WS-FN FUNCTION-POINTER."], SET_FN),
+        (["       01  WS-P USAGE POINTER."], ["           SET WS-P TO ENTRY 'CB1'"]),
+        (["       01  WS-FN FUNCTION-POINTER."], SET_FN),  # nothing takes it: not the shape #11509 models
+        (GROUP, SET_FN),
+        (GROUP, ["           INITIALIZE WS-DESC"] + SET_FN),
+    ],
+)
+def test_a_pointer_that_something_could_read_stays_refused(tmp_path, data, body):
+    res = _translate(tmp_path, data, body)
+    assert _entry_holes(res)
+    assert "EntryAddress" not in res.java
+
+
+def test_an_entry_address_of_this_program_itself_stays_refused(tmp_path):
+    res = _translate(tmp_path, GROUP, ["           SET WS-FN TO ENTRY 'PTR'"] + MQCB)
+    assert _entry_holes(res)

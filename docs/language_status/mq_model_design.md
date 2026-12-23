@@ -187,12 +187,12 @@ MQSAGRP puts a group of three under `MQPMO_LOGICAL_ORDER`, where the model numbe
 **The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 22 have a case. The other 16
 are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
 is then the model's, at run time, read from the program's option literals and not measured by a run.
-`test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the first four rows.
+`test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the MQSASUB to MQSAPRP rows.
 MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not have, so `est-mqsa-mqsacbk` proves the failing call.
 
 | Program | What stops it | Needs |
 |---|---|---|
-| MQSACBF | `SET ... TO ENTRY 'MQSACB3'`, refused by class since #11509: MQSACB3 is a program of its own file and the pointer is a callback-descriptor member for the queue manager, not an LE handler; no burned program calls through such a pointer. Its MQCB / MQCTL calls would also meet the refusal of callback delivery (section 3) | a model, or refused by design |
+| MQSACBF | translates whole since #11509: its `SET ... TO ENTRY 'MQSACB3'` writes a stand-in entry address that only MQCB takes (register W12, ASSUMED). Its MQCB call is a valid registration, so it meets the refusal of callback delivery (section 3) | refused by design |
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
 | MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
 | MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |

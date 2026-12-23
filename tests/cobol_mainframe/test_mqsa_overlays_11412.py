@@ -236,7 +236,6 @@ def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_
 # none has a case. Measured holes per program, translated on the overlays plus the estate members the overlays do not
 # replace (a COPY member held by two directories is ambiguous). A verb that leaves the refused set moves a count here.
 BLOCKED = {
-    "MQSACBF": {"SET TO ENTRY": 1},
     "MQSASUB": {"MQSUB": 1},
     "MQSASRQ": {"MQSUB": 1, "MQSUBRQ": 1},
     "MQSAMHG": {"MQCRTMH": 1, "MQDLTMH": 1, "MQINQMP": 1},
@@ -263,15 +262,10 @@ def test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_
     )
     got: dict[str, int] = {}
     for h in res.stats["holes"]:
-        m = re.search(r"CALL (?:CALL )?([A-Z]+)|SETENTRY (SET TO ENTRY)", h)
-        key = m.group(1) or m.group(2)
+        m = re.search(r"CALL (?:CALL )?([A-Z]+)", h)
+        key = m.group(1)
         got[key] = got.get(key, 0) + 1
     assert got == verbs
-    if (
-        prog == "MQSACBF"
-    ):  # #11509: the SET TO ENTRY refusal names its class (a program of its own file; a non-LE consumer)
-        entry = next(h for h in res.stats["holes"] if "SET TO ENTRY" in h)
-        assert "MQSACB3 is not a program of this source" in entry and "non-LE consumer" in entry
     assert not (ROOT / "tests/equivalence" / f"est-mqsa-{prog.lower()}").exists()
 
 
@@ -378,3 +372,27 @@ def test_the_planned_mqput1_warnings_are_accepted_for_mqput1_alone():
             else:
                 with pytest.raises(ValueError, match="not one IBM gives"):
                     emq.fault_plan(plan, "s")
+
+
+def test_mqsacbf_translates_whole_but_stays_blocked_on_callback_delivery():
+    """#11509 (register W12): its SET TO ENTRY writes a stand-in only MQCB takes; MQCB itself stays refused at run time
+    (register W6, #5259), so the program has no case."""
+    pytest.importorskip("tree_sitter_language_pack")
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    import shutil
+    import tempfile
+
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    with tempfile.TemporaryDirectory() as td:
+        for c in (estate / "estate/apps/MQSA/copybook").glob("*.cpy"):
+            if not (OVERLAYS / c.name).exists():
+                shutil.copy(c, Path(td) / c.name)
+        res = P.translate(
+            estate / "estate/apps/MQSA/cobol/MQSACBF.cbl", [OVERLAYS, Path(td)], "public class S {\n}\n", "pkg"
+        )
+    assert res.stats["holes"] == []
+    assert "cobolrt.EntryAddress.set(" in res.java and "mqcb(" in res.java
+    assert not (ROOT / "tests/equivalence/est-mqsa-mqsacbf").exists()

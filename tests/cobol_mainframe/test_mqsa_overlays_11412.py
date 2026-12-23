@@ -128,12 +128,46 @@ def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail
 
 @pytest.mark.parametrize(
     "name",
-    ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCBDF", "MQSCTLO",
-     "MQSCNO", "MQSST"],
+    [
+        "MQSMD",
+        "MQSOD",
+        "MQSODM",
+        "MQSGMO",
+        "MQSPMO",
+        "MQSDLH",
+        "MQSTM",
+        "MQSTMC2",
+        "MQSCBD",
+        "MQSCBDF",
+        "MQSCTLO",
+        "MQSCNO",
+        "MQSSD",
+        "MQSST",
+    ],
 )
 def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
     head = (OVERLAYS / f"{name}.cpy").read_text(encoding="ascii").split("PIC", 1)[0]
     assert "GitGalaxy-written" in head and "NOT IBM's member" in head and "W9" in head
+
+
+def test_the_subscription_overlay_is_ibms_mqsd_with_its_topic_field_after_it():
+    """#11412: MQSSD is the MQSD the twin tests build (test_det_mq.mqsd), its ObjectString naming the 64-byte topic
+    field that follows. The field is blank-padded, and IBM's pages read for this do not say what a trailing blank in a
+    topic string means, so the models stop by name on it (register W18)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from test_det_mq import mqsd
+
+    image = _image("MQSSD")
+    assert image[:312] == mqsd("", 0, length=64)
+    assert image[312:] == _c("", 64) + _c("", 48)
+    offsets = {n: o for n, o, _ in _items(OVERLAYS / "MQSSD.cpy")}
+    estate = _estate()
+    if estate is None:
+        pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
+    theirs = re.findall(
+        r"^\s+05\s+(MQS-[A-Z0-9-]+)", (estate / "estate/apps/MQSA/copybook/MQSSD.cpy").read_text(), re.M
+    )
+    assert {f: offsets[f] for f in theirs} == {"MQS-SD-OPTIONS": 8, "MQS-SD-TOPICSTR": 312, "MQS-SD-SUBNAME": 376}
 
 
 # the offset of every field the estate's own member declares, in IBM's structure (IBM MQ "Developing applications
@@ -168,7 +202,9 @@ def _estate() -> Path | None:
     return None
 
 
-@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSST"])
+@pytest.mark.parametrize(
+    "name", ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSST"]
+)
 def test_every_estate_field_sits_in_the_overlay_at_ibms_offset(name):
     items = {n: o for n, o, _ in _items(OVERLAYS / f"{name}.cpy") if n != "FILLER"}
     estate = _estate()
@@ -258,17 +294,11 @@ def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_
     assert re.search(r"MOVE 64 TO WS-OO-OPTIONS", text)  # MQOO_SET
 
 
-# The other MQSA programs (#11412): each calls a verb or option the MQ model refuses by name (design doc, section 3), so
-# none has a case. Measured holes per program, translated on the overlays plus the estate members the overlays do not
-# replace (a COPY member held by two directories is ambiguous). A verb that leaves the refused set moves a count here.
-BLOCKED = {
-    "MQSASUB": {"MQSUB": 1},
-    "MQSASRQ": {"MQSUB": 1, "MQSUBRQ": 1},
-}
-
-
-@pytest.mark.parametrize("prog, verbs", sorted(BLOCKED.items()))
-def test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case(prog, verbs, tmp_path):
+# The publish / subscribe programs (#11412): their verbs translate (register W18); no case yet. Translated on the
+# overlays plus the estate members the overlays do not replace (MQSSRO is already IBM's MQSRO layout; a COPY member held
+# by two directories is ambiguous).
+@pytest.mark.parametrize("prog, calls", [("MQSASUB", ("mqsub",)), ("MQSASRQ", ("mqsub", "mqsubrq"))])
+def test_the_subscription_programs_translate_whole(prog, calls, tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     estate = _estate()
     if estate is None:
@@ -283,13 +313,10 @@ def test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_
     res = P.translate(
         estate / f"estate/apps/MQSA/cobol/{prog}.cbl", [OVERLAYS, tmp_path], "public class S {\n}\n", "pkg"
     )
-    got: dict[str, int] = {}
-    for h in res.stats["holes"]:
-        m = re.search(r"CALL (?:CALL )?([A-Z]+)", h)
-        key = m.group(1)
-        got[key] = got.get(key, 0) + 1
-    assert got == verbs
-    assert not (ROOT / "tests/equivalence" / f"est-mqsa-{prog.lower()}").exists()
+    assert not res.stats["holes"]
+    java = res.java
+    for call in calls:
+        assert f"pkg.cobolrt.mq.BatchMq.{call}(" in java, call
 
 
 def test_mqsacnx_asks_for_a_connection_tag_below_the_version_ibm_needs_for_it():

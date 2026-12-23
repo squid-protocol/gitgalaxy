@@ -239,6 +239,11 @@ paths:
 * **A new `cobolrt` class or family method** needs `cobolrt_rules.json` (file and method names) and `cobolrt_api.json`
   (`public` if emitted code calls it). `cobolrt_api.py generate` without `--generated`, or from a worktree with no
   translator output, rewrites the evidence lists: splice only your entries into main's copy (#10975, #11010).
+* **A new constant in a `det/copy/` stand-in (`CMQV.cpy`) stales CardDemo's feature inventory:** its literal count moves,
+  and CI fails `test_feature_inventory_cli_check` and `test_assess_every_burned_estate` (4 MQ PRs, 2026-12-21 to 12-23;
+  `pr_gates` runs neither). Before the first push run `feature_inventory.py --all-burned --check` via `heavy-run.sh`
+  (~1 min); if stale, `--write`, check the diff is only that count, and commit the fixture. An estate it prints as
+  "Skipping" was not checked: set `GITGALAXY_MAINFRAME_CORPORA`.
 * **A det pass that rewrites finished Java by method** does not see statements moved into a port adapter: prove `ports`
   changes with `java_spot.py`; unit tests miss it (#10977).
 * **`variants` families:** a redefining 01's `.record` is the redefined base, so look the view up in `gen.variant` by the

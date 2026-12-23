@@ -84,7 +84,7 @@ def test_the_typed_port_writes_what_the_byte_port_writes(tmp_path: Path) -> None
 
 def test_a_reader_of_other_bytes_keeps_them(tmp_path: Path) -> None:
     items = [
-        "01 A-SGN       PIC S9(4)        VALUE -1.",
+        "01 A-SGN       PIC S9(4) SIGN LEADING VALUE -1.",
         "01 A-BIN       PIC 9(4) BINARY  VALUE 7.",
         "01 A-SEP       PIC S9(4) SIGN LEADING SEPARATE VALUE -1.",
         "01 S-OUT       PIC X(30).",

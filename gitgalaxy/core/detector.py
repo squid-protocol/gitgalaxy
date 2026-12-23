@@ -2330,16 +2330,16 @@ def _dart_class_parents(stream: str, name_end: int, body_end: int, is_mixin: boo
             if ch in "{;":
                 break
             head.append(ch)
-    clauses: dict[str, list[str]] = {}
+    clauses: dict[str, list[str]] = {"extends": [], "with": [], "implements": [], "on": []}
     keyword = ""
     for word in "".join(head).replace(",", " ").replace("=", " extends ").split():
-        if word in ("extends", "with", "implements", "on"):
+        if word in clauses:
             keyword = word
         elif keyword and "." not in word:
-            clauses.setdefault(keyword, []).append(word)
-    mixins = list(reversed(clauses.get("with", [])))
-    constraints = list(reversed(clauses.get("on", []))) if is_mixin else []
-    return mixins + constraints + clauses.get("extends", [])[:1]
+            clauses[keyword].append(word)
+    mixins = list(reversed(clauses["with"]))
+    constraints = list(reversed(clauses["on"])) if is_mixin else []
+    return mixins + constraints + clauses["extends"][:1]
 
 
 def _solidity_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:

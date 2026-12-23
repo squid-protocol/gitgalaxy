@@ -4065,10 +4065,10 @@
       "rust/bevy/LICENSE-APACHE": "Data / Markup / Trivial",
       "rust/bevy/LICENSE-MIT": "Data / Markup / Trivial",
       "rust/bevy/bevy_ecs_macros.rs": "Large Core Modules",
-      "rust/bevy/bevy_ecs_query.rs": "Large Core Modules",
+      "rust/bevy/bevy_ecs_query.rs": "Test Methods Files",
       "rust/bevy/bevy_ecs_table.rs": "Callbacks & Closures Files",
       "rust/bevy/bevy_ecs_world.rs": "Generic / Templated Code Files",
-      "rust/bevy/bevy_reflect_path.rs": "Generic / Templated Code Files",
+      "rust/bevy/bevy_reflect_path.rs": "Large Core Modules",
       "rust/bevy/bevy_render_phase.rs": "Annotated / Decorated Methods Files",
       "rust/bevy/bevy_schedule_graph.rs": "Generic / Templated Code Files"
     },
@@ -4094,7 +4094,7 @@
       "rust/serde/serde_core_de_mod.rs": "Generic / Templated Code Files",
       "rust/serde/serde_core_macros.rs": "Declarative / Non-Code",
       "rust/serde/serde_derive_de.rs": "Large Core Modules",
-      "rust/serde/serde_internals_ast.rs": "Generic / Templated Code Files",
+      "rust/serde/serde_internals_ast.rs": "Callbacks & Closures Files",
       "rust/serde/serde_internals_attr.rs": "Large Core Modules",
       "rust/serde/test_annotations.rs": "Test Methods Files"
     },
@@ -4104,7 +4104,7 @@
       "rust/syn/buffer.rs": "Large Core Modules",
       "rust/syn/classify.rs": "Large Core Modules",
       "rust/syn/custom_keyword.rs": "Large Core Modules",
-      "rust/syn/custom_punctuation.rs": "Large Core Modules",
+      "rust/syn/custom_punctuation.rs": "State Mutators Files",
       "rust/syn/data.rs": "Large Core Modules",
       "rust/syn/derive.rs": "Type Conversions Files"
     },

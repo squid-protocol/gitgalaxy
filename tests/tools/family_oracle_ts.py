@@ -451,7 +451,8 @@ _JAVA_TO_TEXT = re.compile(
 # bracket syntax. The grammar settles what the text cannot: `<` as an operator, Go's `a[i]` and a built-in `map[K]V` are
 # no list. Not read: an empty `<>` (the Java diamond is an open owner question; C++ `template<>` declares no parameter),
 # the `<..>` of a cast (`static_cast<T>`, TypeScript `<Foo>y`: explicit_casts' construct), and a bare `where` / `impl
-# Trait` / `keyof`, which constrain or derive a type without a bracketed list.
+# Trait` / `keyof`, which constrain or derive a type without a bracketed list. One list the grammar files elsewhere: Go's
+# `pkg.New[string]()` parses as an index, but a predeclared type name is no index value.
 _GENERIC_FAMILY = (
     "struct_generics",
     "generics",
@@ -471,8 +472,27 @@ _GENERIC_LISTS = frozenset(
 )
 
 
+_GO_PREDECLARED = frozenset(
+    "any bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 "
+    "uint32 uint64 uintptr".split()
+)
+
+
+def _go_instantiation_as_index(node) -> bool:
+    """A Go `index_expression` (the only grammar here with an `operand` field on one) whose index is a predeclared type."""
+    index = node.child_by_field_name("index")
+    return (
+        node.type == "index_expression"
+        and node.child_by_field_name("operand") is not None
+        and index is not None
+        and _text(index) in _GO_PREDECLARED
+    )
+
+
 def _generic_site(node) -> str | None:
     """The token of the type-parameter / type-argument list `node` is, else None."""
+    if _go_instantiation_as_index(node):
+        return node.type
     if node.type not in _GENERIC_LISTS or not node.named_child_count:
         return None
     parent = node.parent

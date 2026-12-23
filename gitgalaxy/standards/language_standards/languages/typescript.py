@@ -964,9 +964,15 @@ DEFINITION: dict[str, Any] = {
             # #8010: bare `extends` (class/interface heritage) is not generic; only a conditional type
             # (`T extends U ? X : Y`) counts here. Constraints (`<T extends U>`) match the `<...>` branch.
             # #11123: a list opening on a built-in type (`Promise<string>`) or a namespace (`<vscode.Task>`) is glued to its name
-            r"(?<=\w)<(?:(?:string|number|boolean|void|any|unknown|never|object|symbol|bigint|null|undefined)\b"
-            r"[ \t]*+(?:[>,\[]|[|&](?![|&]))|[a-z]\w*+\.[A-Z])|"
-            r"<\s*[A-Z][^>]*>|\bextends\b(?=[^\n;{]*\?)|\b(?:keyof|infer|Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)\b"
+            r"(?<=[\w$])<(?:(?:string|number|boolean|void|any|unknown|never|object|symbol|bigint|null|undefined"
+            r"|[iu](?:8|16|32|64)|[iu]size|f32|f64)\b[ \t]*+(?:[>,\[]|[|&](?![|&]))|(?:[a-z]\w*+\.)++[A-Z]"
+            # #11123: a list opening on an object or tuple type, `typeof`, `this[..]` or a `__Name`
+            r"|\{|\[|typeof\b|this\[|_\w*+[>,])|"
+            # #11123: a `<` not glued to a name opens a list only before `(` (a generic arrow or signature); before
+            # anything else `<Foo>x` is a cast (explicit_casts' construct)
+            r"(?<=[\w$])<\s*[A-Z][^>]{0,500}+>|"
+            r"<(?=\s*[A-Z](?:=>|[^<>=]|=(?!>)|<(?:=>|[^<>=]|=(?!>)){0,200}+>){0,300}+>[ \t]*\()|"
+            r"\bextends\b(?=[^\n;{]*\?)|\b(?:keyof|infer|Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)\b"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),

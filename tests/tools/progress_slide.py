@@ -684,7 +684,8 @@ def render(prog: dict[str, Any]) -> str:
             f"{dt['equivalent'] + dt['unreachable']:,} more are explained as harmless"
         )
         notes.append("(equivalent or unreachable: reviewed claims, not yet audited).")
-        notes.append(f"{dt['sampled_pct']:.0f}% of the {dt['mutants']:,} possible planted bugs have been run.")
+        if dt.get("sampled_pct") is not None:  # no run published: the levels are read, the sample is not (L5 floats)
+            notes.append(f"{dt['sampled_pct']:.0f}% of the {dt['mutants']:,} possible planted bugs have been run.")
     # the hand-written ports' score, always beside the L5 work so it is never read as the translator's
     m = comp["mutation"]
     notes.append(

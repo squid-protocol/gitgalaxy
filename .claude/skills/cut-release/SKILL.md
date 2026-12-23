@@ -41,12 +41,6 @@ commit could meet while translator PRs landed during the 2-3 h refresh; since 20
    `gh pr list --state all --search "head:auto/evidence-refresh-full" -L 5`
    - A day with no bot PR is normal when only fingerprints moved (#8033). One open for more than a day means its refresh is not landing, however green the
      Evidence Refresh runs look: read the bot PR's failing checks, not the refresh run's conclusion.
-   - **Known failure (fixed in #7718):** the `det` / `detmut` check printing
-     `det mutation: <case>: this run judged N mutants and replaces one that judged M`.
-     That was the stale-check guard refusing ledgers that only lost mutants the moved port no longer has. If it
-     comes back, compare the two entries
-     (`git show origin/main:tests/equivalence/det_mutation/<case>.json` against the bot branch): a lost mutant still
-     in the new entry's `every` is a narrower run, which is a real regression. One that is gone from `every` is not.
    - After a fix merges, the bot PR needs a new merge commit for its checks to run the new code
      (`gh pr update-branch <n>`, or the next refresh run). Re-running its old checks reuses the old merge commit.
 3. **Main is healthy:** the last smoke-test run on main that was not cancelled passed, and so did the last nightly

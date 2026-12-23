@@ -177,9 +177,9 @@ GATES = (
     Gate(
         "det-mutation",
         "det-sweep.yml",
-        "a det-port mutant ledger gone stale in a case the PR changes (#5862)",
-        "tests/tools/test_det_mutation.py::test_a_case_touch_in_a_real_branch_fails_the_ratchet_and_an_untouched_one_does_not",
-        open_gap="the fingerprints are stubbed, and the det job's shell step that turns a failed detmut into a red check is not exercised",
+        "a new survivor note in the PR with no attack on record, or one template on many",
+        "tests/tools/test_det_mutation.py::test_stale_check_fails_a_branch_only_for_its_own_bad_note",
+        open_gap="the det job's shell step that turns a failed detmut into a red check is not exercised",
         job="detmut",
     ),
     Gate("db2", "det-sweep.yml", "a Db2 det port that stops proving against the real database", job="db2"),

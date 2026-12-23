@@ -200,9 +200,12 @@ def test_write_pom_writes_a_maven_pom_from_the_project_and_keeps_an_existing_one
     assert "<groupId>org.x</groupId>" in g.write_pom(third, "golden", "org.x").read_text(encoding="utf-8")
 
 
-def test_killed_ids_reads_the_committed_ledger_and_is_empty_for_an_unknown_case():
+def test_killed_ids_reads_the_fetched_run_and_is_empty_for_an_unknown_case(monkeypatch):
+    import det_mutation
+
+    monkeypatch.setattr(det_mutation, "load", lambda case=None: {"a": {"killed": ["k1"]}} if case == "a" else {})
     assert g.killed_ids("no-such-case") == set()
-    assert g.killed_ids("carddemo-readcust")  # the ledger the prove-mutant command trusts
+    assert g.killed_ids("a") == {"k1"}  # the run the prove-mutant command trusts
 
 
 def test_find_mutants_names_the_missing_id(tmp_path):

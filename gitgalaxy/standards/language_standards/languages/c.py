@@ -539,7 +539,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(
-            r"->|\b(?:uintptr_t|intptr_t|ptrdiff_t|size_t)\b|(?<=[=\s,(])&["
+            r"->|\b(?:uintptr_t|intptr_t)\b|(?<=[=\s,(])&["
             + ID_CONTINUE
             + r"]+|(?<=[=\s,(])\*(?:\s*const\s*)?["
             + ID_CONTINUE

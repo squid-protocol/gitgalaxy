@@ -102,7 +102,9 @@ def reads_commarea_only(name: str, program: Path, copy_dirs: list[Path]) -> bool
         proc = S.parse(lines)
     except Exception:  # anything the translator cannot read is not proven
         return False
-    header = re.search(r"\bPROCEDURE\s+DIVISION\b([^.]*)\.", text := " ".join(ln.text for ln in lines), re.I)
+    header = re.search(
+        r"\bPROCEDURE\s{1,80}DIVISION\b([^.]{0,2000})\.", text := " ".join(ln.text for ln in lines), re.I
+    )
     names = _area_names(records)
     if header is None or names is None or not {u.upper() for u in proc.using} <= {"DFHEIBLK", AREA, "BY"}:
         return False

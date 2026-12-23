@@ -41,6 +41,6 @@
 | `call:static+in-method` | 4,371 | 12 | self-receiver-call |
 | `call:self+in-method+multiline` | 1,301 | 12 | self-receiver-call |
 
-Catalog shapes not seen in the mined sources: 2.
+Catalog shapes not seen in the mined sources: 3.
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

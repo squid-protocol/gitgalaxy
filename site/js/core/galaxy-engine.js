@@ -7,6 +7,7 @@
  * A copy of the license can be found in the LICENSE file in the root directory
  * of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
  */
+import { METRIC_MODES, architectureOf, functionRange, functionStride } from './scan-format.js';
 import * as THREE from 'three';
 import { DoubleSide } from 'three';
 
@@ -768,6 +769,11 @@ export class GalaxyEngine {
         // How many elements are in each flattened vector per star?
         const RISK_LENGTH = raw.meta?.schemas?.risk_vector_x1000?.length || 18;
         const HIT_LENGTH = raw.meta?.schemas?.hit_vector?.length || 60;
+        const satStride = functionStride(raw);
+        const metricAt = {};
+        (raw.meta?.schemas?.risk_vector_x1000 || []).forEach((name, at) => { metricAt[METRIC_MODES[name]] = at; });
+        const hitAt = name => raw.meta?.schemas?.hit_vector?.indexOf(name) ?? -1;
+        const [importAt, branchAt, safetyAt] = ['import', 'branch', 'safety'].map(hitAt);
 
         for (let i = 0; i < count; i++) {
             const loc = raw.galaxy.locs[i];
@@ -810,8 +816,10 @@ export class GalaxyEngine {
             const hStart = i * HIT_LENGTH;
             const hits = raw.galaxy.hits_flat ? raw.galaxy.hits_flat.slice(hStart, hStart + HIT_LENGTH) : Array(HIT_LENGTH).fill(0);
             
-            const importCount = hits[23] || 0; 
-            const popScore = Math.min(Math.log2(Math.max(importCount, 1)) / 6.0, 1.0);
+            const importCount = hits[importAt] || 0;
+            // Popularity: how many files import this one
+            const importedBy = raw.galaxy.edges?.[i]?.length ?? raw.galaxy.tel_pop?.[i] ?? 0;
+            const popScore = Math.min(Math.log2(Math.max(importedBy, 1)) / 6.0, 1.0);
             
             const labelEl = document.createElement('div');
             labelEl.className = 'star-label'; 
@@ -820,15 +828,20 @@ export class GalaxyEngine {
             this.labelContainer.appendChild(labelEl);
 
             const doc_loc = raw.galaxy.d_locs ? raw.galaxy.d_locs[i] : 0;
-            const tel = raw.galaxy.telemetry ? raw.galaxy.telemetry[i] : {};
-            const popRank = tel.pop || 0;
-            const sats = raw.galaxy.satellites ? raw.galaxy.satellites[i] : [];
+            const popRank = importedBy;
+            let sats = raw.galaxy.satellites ? raw.galaxy.satellites[i] : [];
+            if (raw.galaxy.satellite_data_flat && raw.galaxy.satellite_offsets) {
+                // name, loc, branch, angle, args, texture, control flow, impact, start line, end line
+                const [start, end] = functionRange(raw.galaxy, i);
+                sats = Array.from({ length: end - start }, (_, j) =>
+                    raw.galaxy.satellite_data_flat.slice((start + j) * satStride, (start + j + 1) * satStride));
+            }
 
             this.activeFiles.push({ 
                 name: names[i], path: raw.galaxy.paths[i] || "UNKNOWN", lang: langString, 
                 loc: loc, m_loc: m_loc, d_loc: doc_loc, mass: mass,
                 risks: risks, sats_count: sats.length, sats_data: sats, popRank: popRank,
-                logicRatio: logicRatio, importCount: importCount, pos: new THREE.Vector3(x, y, z),
+                logicRatio: logicRatio, controlFlow: raw.galaxy.tel_cfr ? raw.galaxy.tel_cfr[i] / 1000 : undefined, importCount: importCount, pos: new THREE.Vector3(x, y, z),
                 el: labelEl, baseScale: dummy.scale.x     
             });
 
@@ -838,44 +851,22 @@ export class GalaxyEngine {
             const pushAttrs = (g, targetGid, targetCid) => { 
                 const es = 1000.0;
                 
-                // --- THE FIX: Handle array of arrays AND correct the lookup path ---
-                const clusterData = raw.galaxy.a_ids ? raw.galaxy.a_ids[i] : 0;
-                let clusterId = Array.isArray(clusterData) ? clusterData[0] : clusterData;
-                
-                // =================================================================
-                // 🚨 DATA COMPRESSION: BUFFER OVERFLOW PREVENTION 🚨
-                // We pack `clusterId` (integer) and `popScore` (decimal) into ONE float.
-                // e.g., clusterId 12 + popScore 0.85 = 12.85.
-                // This eliminates the need for an extra buffer, keeping us strictly under
-                // the mobile GPU 8-buffer limit. Unpacked in the shader via floor/fract.
-                // =================================================================
-                
-                // Try to get the string from the lookups table (where it actually lives!)
-                const archetypesList = raw.meta?.schemas?.lookups?.archetypes || [];
-                const archString = archetypesList[clusterId] || "";
-                
-                let absoluteClusterId = 15; // Default to 15 (Slate Gray)
-                
-                // If the string exists, regex it. If not, maybe clusterId IS the absolute ID (legacy support)
-                const match = archString.match(/Cluster (\d+)/);
-                if (match) {
-                    absoluteClusterId = parseInt(match[1], 10);
-                } else if (typeof clusterId === 'number' && clusterId >= 0 && clusterId <= 15) {
-                    absoluteClusterId = clusterId; // Legacy fallback for older JSONs
-                }
-
-
+                // `architecture` (integer) and `popScore` (decimal) share ONE float, e.g. 12 + 0.85 = 12.85.
+                // That keeps us under the mobile GPU limit of 8 buffers; the shader unpacks it with floor/fract.
+                const architecture = window.Colors.getArchitectureIndex(architectureOf(raw, i));
 
                 // Now pack the absolute ID into your metadata float
                 const safePopScore = Math.min(popScore, 0.999);
-                const packedMeta = absoluteClusterId + safePopScore;
+                const packedMeta = architecture + safePopScore;
 
-                g.attrs.pack1.push((risks[0]||0)/es, (risks[1]||0)/es, (risks[2]||0)/es, (risks[3]||0)/es);
-                g.attrs.pack2.push((risks[4]||0)/es, (risks[5]||0)/es, (risks[6]||0)/es, (risks[7]||0)/es);
-                g.attrs.pack3.push((risks[8]||0)/es, (risks[9]||0)/es, (risks[10]||0)/es, (risks[11]||0)/es);
-                g.attrs.pack4.push((risks[13]||0)/es, (risks[14]||0)/es, (risks[15]||0)/es, (risks[16]||0)/es);
-                g.attrs.pack5.push((risks[17]||0)/es, rVal, gVal, bVal); 
-                g.attrs.meta.push((risks[12]||0)/es, packedMeta, targetGid, targetCid);
+                // Each metric goes to the slot the shader reads for its color mode, whatever its position in the scan.
+                const m = mode => (risks[metricAt[mode]] ?? 0) / es;
+                g.attrs.pack1.push(m(1), m(2), m(3), m(4));
+                g.attrs.pack2.push(m(5), m(6), m(7), m(8));
+                g.attrs.pack3.push(m(9), m(10), m(11), m(12));
+                g.attrs.pack4.push(m(15), m(16), m(17), m(18));
+                g.attrs.pack5.push(m(19), rVal, gVal, bVal);
+                g.attrs.meta.push(m(13), packedMeta, targetGid, targetCid);
             };
 
             const cId = raw.galaxy.c_ids ? raw.galaxy.c_ids[i] : -1; // <-- Grab it from JSON
@@ -886,35 +877,9 @@ export class GalaxyEngine {
             const moonGroup = groupData['moon'];
 
             // Calculate Composite Score for fractal depth
-            const structural = hits[0] || 0; 
-            const defensive = (hits[9] || 0) * 0.5;
+            const structural = hits[branchAt] || 0;
+            const defensive = (hits[safetyAt] || 0) * 0.5;
             const compositeScore = structural + defensive;
-
-            // --- NEW: Reconstruct the Satellite array from the flattened data ---
-            let moonData = sats; // Fallback to the original array if flat map isn't available
-            
-            if (raw.galaxy.satellite_data_flat && raw.galaxy.satellite_offsets) {
-                moonData = []; // clear and build from flat data
-                const startOffset = i === 0 ? 0 : raw.galaxy.satellite_offsets[i - 1];
-                const endOffset = raw.galaxy.satellite_offsets[i];
-                
-                // Each satellite has exactly 10 properties in the flat array
-                for (let j = startOffset; j < endOffset; j++) {
-                    const sIdx = j * 10;
-                    moonData.push([
-                        raw.galaxy.satellite_data_flat[sIdx],      // name
-                        raw.galaxy.satellite_data_flat[sIdx + 1],  // loc
-                        raw.galaxy.satellite_data_flat[sIdx + 2],  // branch
-                        raw.galaxy.satellite_data_flat[sIdx + 3],  // angle
-                        raw.galaxy.satellite_data_flat[sIdx + 4],  // args
-                        raw.galaxy.satellite_data_flat[sIdx + 5],  // texture
-                        raw.galaxy.satellite_data_flat[sIdx + 6],  // cfr
-                        raw.galaxy.satellite_data_flat[sIdx + 7],  // impact
-                        raw.galaxy.satellite_data_flat[sIdx + 8],  // start_line
-                        raw.galaxy.satellite_data_flat[sIdx + 9]   // end_line
-                    ]);
-                }
-            }
 
             let maxMoons = 1; // Level 0: The Bamboo
             if (compositeScore > 25) maxMoons = 12;      // Level 4: The Jungle
@@ -923,7 +888,7 @@ export class GalaxyEngine {
             else if (compositeScore > 2) maxMoons = 2;   // Level 1: The Fork
             
             // --- 2. IMPACT SCORING & FILTERING ---
-            const scoredSats = moonData.map(s => ({
+            const scoredSats = sats.map(s => ({
                     raw: s,
                     impact: ((s[2] + 1) * (s[4] + 1) + (0.05 * s[1])) * 10
                 })).sort((a, b) => b.impact - a.impact).slice(0, Math.min(maxMoons, 12));

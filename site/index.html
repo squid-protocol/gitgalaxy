@@ -16,7 +16,7 @@
     <meta name="twitter:card" content="summary">
     <link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"WebApplication","name":"GitGalaxy","url":"https://gitgalaxy.io/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (WebGPU or WebGL browser)","description":"Interactive 3D visualizer that maps a code repository as a galaxy of files, dependencies and risk. Runs entirely in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"author":{"@type":"Person","@id":"https://gitgalaxy.io/about/#joe","name":"Joe Esquibel","url":"https://gitgalaxy.io/about/"}}
+    {"@context":"https://schema.org","@type":"WebApplication","name":"GitGalaxy","url":"https://gitgalaxy.io/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (WebGPU or WebGL browser)","description":"Interactive 3D visualizer that maps a code repository as a galaxy of files, dependencies and structural exposure. Runs entirely in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"author":{"@type":"Person","@id":"https://gitgalaxy.io/about/#joe","name":"Joe Esquibel","url":"https://gitgalaxy.io/about/"}}
     </script>
 
     
@@ -104,25 +104,9 @@
         </div>
 
         <div class="panel-section">
-            <label>Structural Surface Profile (formerly Risk Exposure)</label>
+            <label>Structural Exposure</label>
             <select id="metric-select" onchange="App.setMetric(parseInt(this.value))">
                 <option value="0">Standard (Basal State)</option>
-                <option value="14">Language Identity</option>
-                <option value="1">Complexity Load (formerly Cognitive Load Exposure)</option>
-                <option value="2">Guard Balance (formerly Error & Exception Exposure)</option>
-                <option value="3">Debt Markers (formerly Tech Debt Exposure)</option>
-                <option value="4">Test Surface (formerly Testing Exposure)</option>
-                <option value="5">Connectivity (formerly API Exposure)</option>
-                <option value="6">Concurrency Surface (formerly Concurrency Exposure)</option>
-                <option value="7">Mutation Surface (formerly State Flux Exposure)</option>
-                <option value="8">Dead Code Surface (formerly Graveyard)</option>
-                <option value="9">Spec Alignment</option>
-                <option value="10">Historical Stability (formerly Stability; predictive layer, pending #2987)</option>
-                <option value="11">Historical Churn (formerly Deep Churn; predictive layer, pending #2987)</option>
-                <option value="12">Documentation Surface (formerly Documentation Risk)</option>
-                <option value="13">Civil War</option>
-                <option value="16">Exploit Generation Surface</option>
-                <option value="19">Credential Material (formerly Hardcoded Payload Artifacts)</option>
             </select>
         </div>
 
@@ -386,30 +370,21 @@
                     } 
                     // --- BRANCH 2: FILE ARCHITECTURE (ARCHETYPES) ---
                     else {
-                        let activeIndices = [];
+                        // The groups in this galaxy, largest first
                         const raw = window.currentRawGalaxyData;
-                        if (raw && raw.galaxy && raw.galaxy.a_ids) {
-                            const archetypesList = raw.meta?.schemas?.lookups?.archetypes || [];
-                            const clusters = raw.galaxy.a_ids.map(arr => {
-                                const cId = Array.isArray(arr) ? arr[0] : arr;
-                                const archStr = archetypesList[cId] || "";
-                                
-                                const match = archStr.match(/Cluster (\d+)/);
-                                if (match) return parseInt(match[1], 10);
-                                if (typeof cId === 'number' && cId >= 0 && cId <= 15) return cId; 
-                                return 15; 
-                            });
-                            activeIndices = Array.from(new Set(clusters)).sort((a, b) => a - b);
-                        } else {
-                            activeIndices = [0]; 
-                        }
+                        const lookup = raw?.meta?.schemas?.lookups?.archetypes || [];
+                        const sizes = new Map();
+                        (raw?.galaxy?.a_ids || []).forEach(id => {
+                            const name = lookup[Array.isArray(id) ? id[0] : id] || 'Unclassified';
+                            sizes.set(name, (sizes.get(name) || 0) + 1);
+                        });
+                        const groups = [...sizes].sort((a, b) => b[1] - a[1]).map(([name]) => name);
 
                         htmlContent = `<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px 15px; padding-top: 5px;">` +
-                            activeIndices.map(i => {
-                                const c = leg.colors[i];
-                                const rawLabel = leg.labels[i] || 'Type ' + i;
-                                const cleanLabel = rawLabel.replace(/^\d+:\s*/, '');
-                                
+                            groups.map(name => {
+                                const c = leg.colors[window.Colors.getArchitectureIndex(name)];
+                                const cleanLabel = name.replace(/^Static: /, '');
+
                                 return `<div style="display:flex; align-items:flex-start; gap:10px;">
                                             <div style="width:10px; height:10px; background:${c}; border-radius:50%; box-shadow: 0 0 8px ${c}; flex-shrink:0; margin-top:2px;"></div>
                                             <span style="font-family:'Space Mono', monospace; font-size:11px; font-weight:bold; color:#fff; text-transform:uppercase; letter-spacing:0.5px; line-height:1.3;" title="${cleanLabel}">${cleanLabel}</span>
@@ -527,7 +502,7 @@
                         "Total LOC": (data.loc || 0).toLocaleString(),
                         "Coding LOC": (data.m_loc || 0).toLocaleString(),
                         "Comment LOC": (data.d_loc || 0).toLocaleString(),
-                        "Control Flow Ratio": (data.logicRatio * 100).toFixed(1) + "%",
+                        "Control Flow Ratio": ((data.controlFlow ?? data.logicRatio) * 100).toFixed(1) + "%",
                         "Imported By": window.currentRawGalaxyData?.galaxy?.edges ? inCount : (data.popRank || 0),
                         "Outbound Imports": window.currentRawGalaxyData?.galaxy?.outbound_edges ? outCount : (data.importCount || 0),
                         "Functions": data.sats_count || 0
@@ -856,7 +831,7 @@
                 txt += `Total LOC: ${(d.loc || 0).toLocaleString()}\n`;
                 txt += `Coding LOC: ${(d.m_loc || 0).toLocaleString()}\n`;
                 txt += `Comment LOC: ${(d.d_loc || 0).toLocaleString()}\n`;
-                txt += `Control Flow Ratio: ${(d.logicRatio * 100).toFixed(1)}%\n`;
+                txt += `Control Flow Ratio: ${((d.controlFlow ?? d.logicRatio) * 100).toFixed(1)}%\n`;
                 txt += `Dependents (Imported By): ${d.inCount || 0}\n`;
                 txt += `Dependencies (Imports): ${d.outCount || 0}\n\n`;
 
@@ -882,30 +857,12 @@
                     txt += `\n`;
                 }
 
-                txt += `--- FORENSIC STRUCTURAL SURFACE PROFILE (formerly Risk Exposures) ---\n`;
+                txt += `--- STRUCTURAL EXPOSURE PROFILE ---\n`;
                 if (d.risks && window.RISK_SCHEMA) {
-                    const exposureLabels = {
-                        "cognitive_load": "Complexity Load (formerly Cognitive Load Exposure)",
-                        "safety_score": "Guard Balance (formerly Safety Exposure)",
-                        "tech_debt": "Debt Markers (formerly Tech Debt Exposure)",
-                        "verification": "Test Surface (formerly Testing Exposure)",
-                        "api_exposure": "Connectivity (formerly API Exposure)",
-                        "concurrency": "Concurrency Surface (formerly Concurrency Exposure)",
-                        "state_flux": "Mutation Surface (formerly State Flux Exposure)",
-                        "graveyard": "Dead Code Surface (formerly Graveyard Exposure)",
-                        "spec_match": "Spec Alignment (formerly Specification Exposure)",
-                        "stability": "Historical Stability (formerly Instability Exposure; predictive layer, pending #2987)",
-                        "churn": "Historical Churn (formerly Volatility Exposure; predictive layer, pending #2987)",
-                        "documentation": "Documentation Surface (formerly Documentation Exposure)",
-                        "civil_war": "Tabs Vs. Spaces",
-                        "logic_bomb": "Logic Bomb Exposure",
-                        "secrets_risk": "Credential Material (formerly Hardcoded Secrets Exposure)"
-                    };
-
                     window.RISK_SCHEMA.forEach((schemaKey, idx) => {
                         const score = (d.risks[idx] || 0) / 10;
                         
-                        let profName = exposureLabels[schemaKey];
+                        let profName = window.Colors?.LEGENDS?.[schemaKey]?.title;
                         if (!profName) profName = schemaKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
                         
                         const leg = (window.Colors && window.Colors.LEGENDS && window.Colors.LEGENDS[schemaKey]) || {
@@ -985,7 +942,7 @@
                 }
                 txt += `\n`;
 
-                txt += `--- AVERAGE RISK EXPOSURES ---\n`;
+                txt += `--- AVERAGE EXPOSURES ---\n`;
                 if (d.stats.avg_exposures) {
                     Object.keys(d.stats.avg_exposures).forEach(schemaKey => {
                         const score = Math.round(d.stats.avg_exposures[schemaKey] || 0);

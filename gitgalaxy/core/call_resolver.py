@@ -2859,9 +2859,9 @@ def _resolve_one(
         hit = None if qualifier == "" and caller.lang == "php" else walk(lineage)
         if hit is not None:
             return hit
-        if caller.lang == "java" and qualifier == "" and bucket.defs:
-            if _java_jdk_import(_leaf(bucket.defs[0].name)[0], caller.java_imports):
-                return "none", None  # #11127: `new ArrayList<>()` under `import java.util.ArrayList;`
+        jdk_name = qualifier == "" and bool(bucket.defs) and caller.lang == "java"
+        if jdk_name and _java_jdk_import(_leaf(bucket.defs[0].name)[0], caller.java_imports):
+            return "none", None  # #11127: `new ArrayList<>()` under `import java.util.ArrayList;`
         if caller.java_imports and qualifier == "" and bucket.defs:
             imported = _java_static_member(bucket, caller)
             if imported is not None:

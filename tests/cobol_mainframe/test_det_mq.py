@@ -1398,6 +1398,8 @@ int MQCONNX(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsi
 int MQDISC(unsigned char*, unsigned char*, unsigned char*);
 int MQCMIT(unsigned char*, unsigned char*, unsigned char*);
 int MQBACK(unsigned char*, unsigned char*, unsigned char*);
+int MQSUB(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQSUBRQ(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 int MQINQ(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
           unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 int MQSET(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
@@ -1441,6 +1443,18 @@ int main(void) {
             unhex(b, x1);
             MQCONNX((unsigned char *)qm, x1, hconn, cc, rc);
             printf("CONNX %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue;
+        }
+        if (!strcmp(verb, "SUB")) {
+            unsigned char hsub[4];
+            int n = unhex(a, x1); l(hobj, 0); l(hsub, 0);
+            MQSUB(hconn, x1, hobj, hsub, cc, rc);
+            printf("SUB %d/%d hobj=%d hsub=%d sd=", g(cc), g(rc), g(hobj), g(hsub)); hx(x1, n); printf("\n"); continue;
+        }
+        if (!strcmp(verb, "SUBRQ")) {
+            unsigned char hsub[4];
+            l(hsub, atoi(a)); l(opt, atoi(b)); int n = unhex(c, x1);
+            MQSUBRQ(hconn, hsub, opt, x1, cc, rc);
+            printf("SUBRQ %d/%d sro=", g(cc), g(rc)); hx(x1, n); printf("\n"); continue;
         }
         if (!strcmp(verb, "DISC")) { MQDISC(hconn, cc, rc); printf("DISC %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue; }
         if (!strcmp(verb, "CMIT")) { MQCMIT(hconn, cc, rc); printf("CMIT %d/%d\n", g(cc), g(rc)); continue; }
@@ -1549,6 +1563,17 @@ public class Probe {
                         byte[] cnoBytes = x(t[2]);
                         qm.mqconnx(r(qmName), r(cnoBytes), r(hconn), r(cc), r(rc));
                         System.out.println("CONNX " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
+                    }
+                    case "SUB" -> {
+                        byte[] sd = x(t[1]), hobj = l(0), hsub = l(0);
+                        qm.mqsub(r(hconn), r(sd), r(hobj), r(hsub), r(cc), r(rc));
+                        System.out.println("SUB " + g(cc) + "/" + g(rc) + " hobj=" + g(hobj) + " hsub=" + g(hsub)
+                                + " sd=" + H.formatHex(sd));
+                    }
+                    case "SUBRQ" -> {
+                        byte[] sro = x(t[3]);
+                        qm.mqsubrq(r(hconn), r(l(Integer.parseInt(t[1]))), r(l(Integer.parseInt(t[2]))), r(sro), r(cc), r(rc));
+                        System.out.println("SUBRQ " + g(cc) + "/" + g(rc) + " sro=" + H.formatHex(sro));
                     }
                     case "DISC" -> {
                         qm.mqdisc(r(hconn), r(cc), r(rc));
@@ -1881,7 +1906,7 @@ def test_the_runtime_is_the_oracle_model_byte_for_byte(c_driver, tmp_path):
     javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"), *map(str, src.rglob("*.java"))],
                    check=True)  # fmt: skip
     bad = []
-    for name, st, steps in SCRIPTS:
+    for name, st, steps in SCRIPTS + PUBSUB:  # PUBSUB: W18, at the end of this file
         cfg = tmp_path / f"{name}.cfg"
         cfg.write_text(EQ.cfg(st, "latin-1"), encoding="ascii")
         java = subprocess.run(  # noqa: S603
@@ -2608,3 +2633,166 @@ def test_copaua0c_translates_with_no_mq_hole(tmp_path):
     assert not [h for h in holes if "EXEC DLI" in h], holes
     assert not [h for h in holes if "DIBSTAT" not in h and "KEYLENGTH" not in h
                 and "INITIALIZE REPLACING" not in h], holes  # fmt: skip
+
+
+# ---- publish / subscribe (W18, #11412): MQSUB, MQSUBRQ and the MQCLOSE of a subscription ----------------------------
+SO_CREATE_MANAGED, SO_ON_REQUEST, SO_DURABLE = 2 | 32, 2048, 8
+
+
+def mqsd(topic: str, options: int = SO_CREATE_MANAGED, **f) -> bytes:
+    """A version-1 MQSD (IBM's initial values) with its topic string after it, named by VSOffset and VSLength."""
+    v = {"version": 1, "length": len(topic), "offset": 312, "ccsid": 0, "subname": 0, "objectname": ""} | f
+    no_charv = _l(0) * 5
+    return b"".join([
+        _c("SD  ", 4), _l(v["version"]), _l(options), _c(v["objectname"], 48), _c("", 12), bytes(40), _l(-1),
+        _l(0), _l(v["offset"]), _l(0), _l(v["length"]), _l(v["ccsid"]), _l(0), _l(0), _l(0), _l(v["subname"]), _l(0),
+        no_charv, bytes(24), _l(-3), bytes(32), _c("", 32), no_charv, _l(1), no_charv,
+    ]) + topic.encode("latin-1")  # fmt: skip
+
+
+def mqsro(options: int = 0, version: int = 1, strucid: str = "SRO ") -> bytes:
+    return _c(strucid, 4) + _l(version) + _l(options) + _l(0)
+
+
+def SUB(topic: str, options: int = SO_CREATE_MANAGED, **f):
+    return ("SUB", mqsd(topic, options, **f).hex())
+
+
+def SUBRQ(hsub: int, action: int = 1, sro: bytes | None = None):
+    return ("SUBRQ", str(hsub), str(action), (sro or mqsro()).hex())
+
+
+def _topics(*faults: dict, mode: str | None = "batch") -> dict:
+    out = state(q("A"), mode=mode)
+    if mode == "batch":
+        out["topics"] = {"ORDERS/NEW": {"retained": {"data": "new order", "format": "MQSTR"}}}
+    if faults:
+        out["faults"] = list(faults)
+    return out
+
+
+_CONN = (("CONN", "-"), "0/0")
+_ON_REQ = SO_CREATE_MANAGED | SO_ON_REQUEST
+PUBSUB: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
+    (
+        "sub-retained-sent-at-once",  # MQSASUB
+        _topics(),
+        [
+            _CONN,
+            (SUB("ORDERS/NEW"), "0/0"),  # Hobj 1, Hsub 2
+            (GET(1, G_NOSYNC), "0/0"),
+            (GET(1, G_NOSYNC), "2/2033"),
+            (CLOSE(1), "0/0"),
+            (CLOSE(2), "0/0"),
+            (("DISC",), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "sub-nothing-retained-and-hsub-closed-first",
+        _topics(),
+        [
+            _CONN,
+            (SUB("ORDERS/OTHER"), "0/0"),
+            (SUB("orders/new", SO_CREATE_MANAGED | FIQ), "0/0"),  # another case, another topic
+            (GET(1, G_NOSYNC), "2/2033"),
+            (GET(3, G_NOSYNC), "2/2033"),
+            (CLOSE(2), "0/0"),
+            (CLOSE(1), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "subrq-sends-on-request-only",  # MQSASRQ
+        _topics(),
+        [
+            _CONN,
+            (SUB("ORDERS/NEW", _ON_REQ), "0/0"),
+            (GET(1, G_NOSYNC), "2/2033"),
+            (SUBRQ(2), "0/0"),
+            (GET(1, G_NOSYNC), "0/0"),
+            (SUBRQ(2), "0/0"),  # sent each time it is asked for
+            (GET(1, G_NOSYNC), "0/0"),
+            (SUB("ORDERS/STATUS", _ON_REQ), "0/0"),
+            (SUBRQ(4), "2/2437"),
+            (CLOSE(2), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "sub-faults-and-hconn",
+        _topics(
+            {"call": "MQSUB", "nth": 2, "reason": 2035},
+            {"call": "MQSUBRQ", "nth": 1, "reason": 2009},
+        ),
+        [
+            (SUB("ORDERS/NEW"), "2/2018"),  # before MQCONN; the first MQSUB call
+            _CONN,
+            (SUB("ORDERS/NEW", _ON_REQ), "2/2035"),
+            (SUB("ORDERS/NEW", _ON_REQ), "0/0"),
+            (SUBRQ(2), "2/2009"),
+            (SUBRQ(2), "0/0"),
+            (("HCONN", "7"), None),
+            (SUBRQ(2), "2/2018"),
+        ],
+    ),
+]
+_PUBSUB_REFUSED = {
+    "under-cics": (_topics(mode=None), [SUB("ORDERS/NEW")]),
+    "durable": (None, [SUB("ORDERS/NEW", SO_CREATE_MANAGED | SO_DURABLE)]),
+    "unmanaged": (None, [SUB("ORDERS/NEW", 2)]),
+    "mqsd-version": (None, [SUB("ORDERS/NEW", version=2)]),
+    "subname": (None, [SUB("ORDERS/NEW", subname=4)]),
+    "objectname": (None, [SUB("ORDERS/NEW", objectname="TOPIC.OBJ")]),
+    "wildcard": (None, [SUB("ORDERS/#")]),
+    "trailing-blank": (None, [SUB("ORDERS/NEW ")]),
+    "empty-topic": (None, [SUB("", length=0)]),
+    "ccsid": (None, [SUB("ORDERS/NEW", ccsid=1208)]),
+    "no-offset": (None, [SUB("ORDERS/NEW", offset=0)]),
+    "subrq-without-on-request": (None, [SUB("ORDERS/NEW"), SUBRQ(2)]),
+    "subrq-action": (None, [SUB("ORDERS/NEW", _ON_REQ), SUBRQ(2, action=2)]),
+    "subrq-mqsro": (None, [SUB("ORDERS/NEW", _ON_REQ), SUBRQ(2, sro=mqsro(version=2))]),
+    "subrq-bad-hsub": (None, [SUB("ORDERS/NEW", _ON_REQ), SUBRQ(1)]),
+    "subrq-after-hsub-closed": (None, [SUB("ORDERS/NEW", _ON_REQ), CLOSE(2), SUBRQ(2)]),
+    "subrq-after-hobj-closed": (None, [SUB("ORDERS/NEW", _ON_REQ), CLOSE(1), SUBRQ(2)]),
+    "close-hsub-with-options": (None, [SUB("ORDERS/NEW"), CLOSE(2, 8)]),
+    "inquire-managed-queue": (None, [SUB("ORDERS/NEW"), INQ(1, [2016], 0, 48)]),
+}
+PUBSUB += [
+    (
+        f"sub-{name}-refused",
+        st or _topics(),
+        [*([] if st else [_CONN]), *((s, "0/0") for s in steps[:-1]), (steps[-1], REFUSED)],
+    )
+    for name, (st, steps) in _PUBSUB_REFUSED.items()
+]
+
+
+@pytest.mark.parametrize("name, st, steps", PUBSUB, ids=[s[0] for s in PUBSUB])
+def test_the_oracle_model_publishes_and_subscribes_as_ibm_says(c_driver, tmp_path, name, st, steps):
+    test_the_oracle_model_gives_ibms_answers(c_driver, tmp_path, name, st, steps)
+
+
+def test_the_retained_publication_reaches_the_managed_queue(c_driver, tmp_path):
+    name, st, steps = PUBSUB[0]
+    out = _run_c(c_driver, name, st, steps, tmp_path)
+    got = next(x for x in out if x.startswith("GET 0/0"))
+    assert bytes.fromhex(got.split(" buf=")[1].split()[0]).startswith(b"new order")
+    assert any(x.startswith("EV MQSUB queue=ORDERS/NEW ") and x.endswith("options=34 hobj=1") for x in out), out
+    assert not [x for x in out if x.startswith("Q SYSTEM.")]  # a managed queue is not one of the case's queues
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"topics": {"A B": {"retained": {"data": "x"}}}},
+        {"topics": {"A/#": {"retained": {"data": "x"}}}},
+        {"topics": {"A": {}}},
+        {"topics": {"A": {"retained": {"data": "x", "persistence": 1}}}},
+        {"topics": {"A": {"retained": {"data": "x"}}}, "mode": "cics"},
+    ],
+    ids=["blank", "wildcard", "nothing-retained", "persistent", "cics"],
+)
+def test_cfg_rejects_a_topic_the_model_does_not_hold(bad):
+    with pytest.raises(ValueError, match="topic"):
+        EQ.cfg({**QM, "mode": "batch", "queues": {}, **bad}, "latin-1")

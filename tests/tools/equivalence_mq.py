@@ -199,7 +199,7 @@ def cfg(st: dict[str, Any], enc: str) -> str:
             raise ValueError(f'{name!r}: a topic is 1-48 of A-Z a-z 0-9 . / _ %, stating only "retained"')
         msg = topic["retained"]
         if msg.get("persistence", 0):
-            raise ValueError(f"{name}: a retained publication is stated non-persistent")
+            raise ValueError(f"topic {name}: a retained publication is stated non-persistent")
         n += 1
         data = _data(msg, enc)
         lines.append(f"T {name} {md_image(msg, {}, st, n, enc).hex().upper()} {data.hex().upper() or '-'}")

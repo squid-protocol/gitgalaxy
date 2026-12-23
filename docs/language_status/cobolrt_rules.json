@@ -5419,6 +5419,29 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-SUBSCRIBE",
+   "family": "MQ",
+   "title": "MQSUB and MQSUBRQ: a non-durable managed subscription; the topic's retained publication is put on its queue",
+   "methods": [
+    "mqsub",
+    "mqsubrq",
+    "topicString",
+    "noCharv",
+    "sendRetained"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQSUB and MQSUBRQ; MQSD: Options"
+   },
+   "ibm_note": "IBM: without MQSO_PUBLICATIONS_ON_REQUEST a retained publication is sent at MQSUB, with it one is sent at each MQSUBRQ, and none retained is MQRC_NO_RETAINED_MSG. Handle numbers, the managed queue's name and exact-byte topic matching are assumed",
+   "options": [],
+   "register": [
+    "W18"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MVS-CONTROL-BLOCKS",
    "family": "MVS",
    "title": "SET ADDRESS OF a record TO a pointer into the PSA (a NULL pointer is address 0), the TCB (PSATNEW) or the TIOT (TCBTIO), and the pointer moved along its block through a numeric item it REDEFINES: the blocks laid from the stated job step at IBM's offsets; a record or an advance past what is laid is refused",

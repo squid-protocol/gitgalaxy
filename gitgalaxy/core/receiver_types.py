@@ -793,7 +793,7 @@ _JS_CALL_HEAD = re.compile(
     r"(?<![\w$.])([A-Za-z_$][\w$]{0,127})(?:\.[A-Za-z_$][\w$]{0,127}){0,4}(?:<[^<>()]{0,100}>)?[ \t\r\n]{0,40}$"
 )
 _JS_PARAM_NAME = re.compile(
-    r"[ \t\r\n]{0,200}(?:(?:public|private|protected|readonly)[ \t]{1,20}){0,3}(?:\.\.\.)?([A-Za-z_$][\w$]{0,127})"
+    r"(?:(?:public|private|protected|readonly)[ \t\r\n]{1,20}){0,3}(?:\.\.\.)?([A-Za-z_$][\w$]{0,127})"
 )
 _JS_PATTERN_NAME = re.compile(r"(?<![\w$])([A-Za-z_$][\w$]{0,127})(?![\w$])(?![ \t\r\n]{0,40}:)")
 
@@ -827,14 +827,14 @@ def js_param_scopes(code: str) -> list[_JsScope]:
     stack: list[int] = []
     arrows: list[tuple[int, int]] = []  # (offset of `=>`, the open bracket around the arrow or -1)
     functions: list[int] = []
-    for m in _JS_SCOPE_TOKEN.finditer(code):
-        tok, at = m.group(), m.start()
+    for token in _JS_SCOPE_TOKEN.finditer(code):
+        tok, at = token.group(), token.start()
         if tok in "([{":
             stack.append(at)
         elif tok in _JS_CLOSERS:
             if stack and code[stack[-1]] == _JS_CLOSERS[tok]:
-                opened = stack.pop()
-                match[opened], match[at] = at, opened
+                top = stack.pop()
+                match[top], match[at] = at, top
         elif tok == "=>":
             arrows.append((at, stack[-1] if stack else -1))
         else:

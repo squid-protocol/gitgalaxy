@@ -22,7 +22,8 @@ def _digit_text(form: str, sep: str) -> tuple[int, frozenset[int]] | None:
     None when the separator is a data item's or a literal of the program's (its length and bytes are not proved)."""
     if sep not in ('""', '"/"', '":"'):
         return None
-    gap, at, digits = len(sep) - 2, 0, set()
+    gap, at = len(sep) - 2, 0
+    digits: set[int] = set()
     for part in re.finditer(r"(.)\1*", form):  # YYYYDDD: 4 digits, then 3
         digits.update(range(at, at + len(part.group())))
         at += len(part.group()) + gap

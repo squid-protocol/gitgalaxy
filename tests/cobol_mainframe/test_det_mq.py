@@ -1839,6 +1839,17 @@ def test_cmqv_declares_only_the_modelled_constants_with_ibms_values():
     }
 
 
+def test_the_callback_register_entry_lists_the_operations_the_models_judge():
+    """#11607: W17 states each verb's operations with the values the models use, and the one modelled reason."""
+    text = (ROOT / "docs" / "language_status" / "register" / "W17.md").read_text(encoding="utf-8")
+    mqcb, mqctl = text.split("**MQCB** (")[1].split("**MQCTL** (")
+    mqctl = mqctl.split("**Reason codes**")[0]
+    for section, ops in ((mqcb, SPEC.MQCB_OPERATIONS), (mqctl, SPEC.MQCTL_OPERATIONS)):
+        rows = dict(re.findall(r"^\| (MQOP_\w+) (\d+) \|", section, re.M))
+        assert rows == {name: str(value) for name, value in ops.items()}
+    assert f"| 2488 {SPEC.REASONS[2488]} |" in text
+
+
 @pytest.mark.parametrize("name", SPEC.STAND_INS)
 def test_each_stand_in_says_it_is_gitgalaxys_not_ibms(name):
     head = (COPY / f"{name}.cpy").read_text(encoding="ascii").splitlines()[0]

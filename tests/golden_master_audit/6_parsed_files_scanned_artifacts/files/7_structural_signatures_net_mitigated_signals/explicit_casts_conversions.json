@@ -540,7 +540,7 @@
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
       "c/doom/README.TXT": 0,
-      "c/doom/d_main.c": 1,
+      "c/doom/d_main.c": 6,
       "c/doom/doomdef.h": 0,
       "c/doom/i_system.c": 2,
       "c/doom/m_fixed.c": 5,
@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 147,
+      "c/sqlite/lemon.c": 149,
       "c/sqlite/parse.y": 369
     },
     "cobol": {
@@ -1172,7 +1172,7 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
       "cobol/gnucobol_internals/codegen.c": 124,
-      "cobol/gnucobol_internals/fileio.c": 383,
+      "cobol/gnucobol_internals/fileio.c": 392,
       "cobol/gnucobol_internals/numeric.c": 117,
       "cobol/gnucobol_internals/parser.y": 24,
       "cobol/gnucobol_internals/scanner.l": 25,
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 16
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 234,
+      "cpp/mlir/flatbuffer_export.cc": 237,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 1,
@@ -2391,7 +2391,7 @@
       "javascript/jquery/ajax.js": 0,
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 0,
-      "javascript/jquery/css.js": 0,
+      "javascript/jquery/css.js": 2,
       "javascript/jquery/deferred.js": 0,
       "javascript/jquery/event.js": 0,
       "javascript/jquery/tokenize.js": 0
@@ -2409,20 +2409,20 @@
       "javascript/react/BabelPlugin.ts": 1,
       "javascript/react/ReactFiberBeginWork.js": 1,
       "javascript/react/ReactFiberWorkLoop.js": 0,
-      "javascript/react/ReactFlightServer.js": 16,
+      "javascript/react/ReactFlightServer.js": 17,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 0
+      "javascript/react/build.js": 2
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 0
+      "javascript/react_error_codes/extract-errors.js": 1
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
       "javascript/threejs/Editor.js": 0,
-      "javascript/threejs/GLTFLoader.js": 0,
+      "javascript/threejs/GLTFLoader.js": 1,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
-      "javascript/threejs/WebGLProgram.js": 0,
+      "javascript/threejs/WebGLProgram.js": 3,
       "javascript/threejs/WebGLRenderer.js": 0
     },
     "jcl": {
@@ -4064,74 +4064,74 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 0,
-      "rust/bevy/bevy_ecs_query.rs": 0,
+      "rust/bevy/bevy_ecs_macros.rs": 18,
+      "rust/bevy/bevy_ecs_query.rs": 7,
       "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 0,
-      "rust/bevy/bevy_reflect_path.rs": 0,
-      "rust/bevy/bevy_render_phase.rs": 0,
+      "rust/bevy/bevy_ecs_world.rs": 4,
+      "rust/bevy/bevy_reflect_path.rs": 4,
+      "rust/bevy/bevy_render_phase.rs": 1,
       "rust/bevy/bevy_schedule_graph.rs": 0
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
       "rust/bevy_asset_examples/LICENSE-MIT": 0,
       "rust/bevy_asset_examples/image_node.rs": 0,
-      "rust/bevy_asset_examples/rotation.rs": 0
+      "rust/bevy_asset_examples/rotation.rs": 1
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 0,
+      "rust/holylang/compile.rs": 1,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 0,
+      "rust/holylang/parser.rs": 1,
       "rust/holylang/semantic.rs": 0,
       "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 33,
+      "rust/serde/serde_core_de_impls.rs": 59,
       "rust/serde/serde_core_de_mod.rs": 7,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 1,
-      "rust/serde/serde_internals_ast.rs": 0,
-      "rust/serde/serde_internals_attr.rs": 0,
-      "rust/serde/test_annotations.rs": 1
+      "rust/serde/serde_derive_de.rs": 2,
+      "rust/serde/serde_internals_ast.rs": 1,
+      "rust/serde/serde_internals_attr.rs": 38,
+      "rust/serde/test_annotations.rs": 32
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
       "rust/syn/bigint.rs": 3,
-      "rust/syn/buffer.rs": 3,
+      "rust/syn/buffer.rs": 8,
       "rust/syn/classify.rs": 0,
       "rust/syn/custom_keyword.rs": 0,
       "rust/syn/custom_punctuation.rs": 0,
-      "rust/syn/data.rs": 0,
-      "rust/syn/derive.rs": 0
+      "rust/syn/data.rs": 14,
+      "rust/syn/derive.rs": 19
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": 0,
       "rust/tokio/block_on.rs": 0,
       "rust/tokio/blocking.rs": 0,
-      "rust/tokio/builder.rs": 1,
+      "rust/tokio/builder.rs": 4,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 0,
+      "rust/tokio/interval.rs": 1,
       "rust/tokio/lib.rs": 0,
-      "rust/tokio/maybe_done.rs": 0,
-      "rust/tokio/tests.rs": 5,
+      "rust/tokio/maybe_done.rs": 1,
+      "rust/tokio/tests.rs": 16,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
       "rust/tokio/tokio_named_pipe.rs": 9,
-      "rust/tokio/tokio_udp.rs": 20
+      "rust/tokio/tokio_udp.rs": 21
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 5
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": 0,
-      "rust/wasmtime/wasmtime_instance.rs": 0,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 10,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 2,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 93
+      "rust/wasmtime/wasmtime_component_macro.rs": 5,
+      "rust/wasmtime/wasmtime_instance.rs": 5,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 77,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 10,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 298
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4843,7 +4843,7 @@
       "typescript/assemblyscript/parser.ts": 23
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 1
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 2
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0,
@@ -4851,10 +4851,10 @@
       "typescript/excalibur_math/math_ray.ts": 0
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 10
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 12
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 2,
+      "typescript/fp-ts/Either.ts": 3,
       "typescript/fp-ts/HKT.ts": 0,
       "typescript/fp-ts/TaskEither.ts": 0,
       "typescript/fp-ts/package.json": 0,
@@ -4875,15 +4875,15 @@
       "typescript/playwright/api.ts": 0,
       "typescript/playwright/bidiConnection.ts": 0,
       "typescript/playwright/connection.ts": 1,
-      "typescript/playwright/crConnection.ts": 0,
-      "typescript/playwright/dispatcher.ts": 2,
-      "typescript/playwright/frames.ts": 9,
+      "typescript/playwright/crConnection.ts": 1,
+      "typescript/playwright/dispatcher.ts": 4,
+      "typescript/playwright/frames.ts": 13,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 184,
-      "typescript/typescript_compiler/checker.ts": 1925,
+      "typescript/typescript_compiler/checker.ts": 1927,
       "typescript/typescript_compiler/emitter.ts": 253,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 121,
@@ -4891,13 +4891,13 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 10,
-      "typescript/vscode/codeEditorWidget.ts": 1,
+      "typescript/vscode/async.ts": 11,
+      "typescript/vscode/codeEditorWidget.ts": 4,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 1,
-      "typescript/vscode/gulpfile.vscode.ts": 0,
-      "typescript/vscode/instantiationService.ts": 2,
-      "typescript/vscode/ipc.ts": 14,
+      "typescript/vscode/extHost.api.impl.ts": 4,
+      "typescript/vscode/gulpfile.vscode.ts": 3,
+      "typescript/vscode/instantiationService.ts": 8,
+      "typescript/vscode/ipc.ts": 18,
       "typescript/vscode/lifecycle.ts": 3,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 0

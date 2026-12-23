@@ -386,16 +386,15 @@ class _RustTestFile(NamedTuple):
     declared: frozenset[str]  # the functions and macros the file declares
 
 
-# #11123: the `explicit_casts` contract names a cast expression, a conversion call or a cast keyword. Every language here reads
-# its cast syntax. A conversion CALL is read only where a ruling or the rule's own owner question names which calls convert:
-# Java and C# (owner Q1, 2026-12-02) and Kotlin's `.toX()`. C, C++, Rust and TypeScript name none yet (`atoi`, `Number(x)`
-# are not read).
+# #11123: the `explicit_casts` contract names a cast expression, a conversion call or a cast keyword. The conversion calls
+# are standard-library ones: what Java and C# count (owner Q1, 2026-12-02), Kotlin's `.toX()`, C's and C++'s string-to-number
+# and multibyte calls, Rust's conversion traits and `parse`, and the JavaScript set TypeScript shares.
 _CAST_FAMILY = (
     "state_cast_hits",
     "cast",
     (
         "explicit type conversion: a cast expression or cast keyword (C-style and named casts, `as`; not `as const`, `satisfies` or "
-        "an import rename), and in Java, C# and Kotlin the standard conversion calls"
+        "an import rename) or a standard-library conversion call"
     ),
     "explicit_casts",
 )
@@ -412,6 +411,28 @@ _CSHARP_CONVERSION = re.compile(
     r"|Enum\.ToObject"
     r"|(?:char|Char)\.(?:ConvertToUtf32|ConvertFromUtf32|GetNumericValue))$"
     r"|\.Cast<.+>$"
+)
+_C_CONVERSION = re.compile(
+    r"^(?:ato(?:i|l|ll|f)|(?:str|wcs)to(?:l|ll|ul|ull|f|d|ld|imax|umax)|mbstowcs|wcstombs|mbsrtowcs|wcsrtombs|mbrtowc|wcrtomb"
+    r"|mbtowc|wctomb|btowc|wctob|mbrtoc(?:16|32)|c(?:16|32)rtomb)$"
+)
+# C++: C's calls, plain or `std::`, and the ones that are only the library's when written `std::`
+_CPP_STD_CONVERSION = re.compile(
+    r"^(?:::)?std::(?:sto(?:i|l|ll|ul|ull|f|d|ld)|to_w?string|(?:from|to)_chars|to_integer)$"
+)
+_JS_CONVERSION = re.compile(r"^(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))$")
+# Rust: `x.into()` / `s.parse()` (no argument), the digit and bit/byte methods, and the `T::from..(` constructors
+_RUST_NO_ARGUMENT_CONVERSIONS = frozenset({"into", "try_into", "parse"})
+_RUST_METHOD_CONVERSION = re.compile(r"^(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)$")
+_RUST_PATH_CONVERSION = re.compile(
+    r"^(?:from|try_from|from_str|from_str_radix|from_utf8(?:_lossy)?(?:_unchecked)?(?:_mut)?|from_utf16(?:_lossy)?"
+    r"|from_u32(?:_unchecked)?|from_digit|from_(?:be|le|ne)_bytes|from_bits)$"
+)
+# a macro's arguments are an opaque token tree, so the calls in one are read from its text
+_RUST_CONVERSION_IN_MACRO = re.compile(
+    r"\.\s*(?:into|try_into|parse)(?:::<[^()\n]{0,80}>)?\s*\(\s*\)|\.\s*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)\s*\("
+    r"|::\s*(?:from|try_from|from_str|from_str_radix|from_utf8\w{0,20}|from_utf16\w{0,8}|from_u32\w{0,10}|from_digit"
+    r"|from_(?:be|le|ne)_bytes|from_bits)(?:::<[^()\n]{0,80}>)?\s*\("
 )
 _KOTLIN_CONVERSION = re.compile(r"\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)$")
 _JAVA_CONVERSION = re.compile(
@@ -608,6 +629,34 @@ def _safety_sites(lang: str, node) -> list[str]:
     return []
 
 
+def _rust_conversion(node) -> str | None:
+    """The name of the conversion call a Rust `call_expression` is, else None."""
+    fn = node.child_by_field_name("function")
+    if fn is not None and fn.type == "generic_function":  # `parse::<u32>`
+        fn = fn.child_by_field_name("function")
+    if fn is None:
+        return None
+    if fn.type == "field_expression":
+        name = _text(fn.child_by_field_name("field"))
+        if name in _RUST_NO_ARGUMENT_CONVERSIONS:
+            args = node.child_by_field_name("arguments")
+            return name if args is not None and not args.named_child_count else None
+        return name if _RUST_METHOD_CONVERSION.match(name) else None
+    if fn.type == "scoped_identifier":
+        name = _text(fn.child_by_field_name("name"))
+        return name if _RUST_PATH_CONVERSION.match(name) else None
+    return None
+
+
+def _cast_sites(lang: str, node) -> list[str]:
+    """The tokens of the explicit conversions `node` itself is (a Rust macro's opaque arguments can hold several)."""
+    if lang == "rust" and node.type == "macro_invocation":
+        body = next((c for c in node.children if c.type == "token_tree"), None)
+        return _RUST_CONVERSION_IN_MACRO.findall(_text(body)) if body is not None else []
+    site = _cast_site(lang, node)
+    return [site] if site else []
+
+
 def _cast_site(lang: str, node) -> str | None:
     """The token of the explicit conversion `node` is, else None."""
     t = node.type
@@ -620,12 +669,24 @@ def _cast_site(lang: str, node) -> str | None:
         return name if _CSHARP_CONVERSION.search(name) else None
     if lang == "typescript" and t == "as_expression":
         return None if any(c.type == "const" for c in node.children) else "as"
+    if lang == "rust" and t == "call_expression":
+        return _rust_conversion(node)
+    if lang == "typescript" and t in ("call_expression", "new_expression"):
+        name = _callee(node)
+        # the built-in `Symbol` cannot be constructed: `new Symbol(..)` is a class of that name
+        return name if _JS_CONVERSION.match(name) and not (t == "new_expression" and name == "Symbol") else None
+    if lang == "c" and t == "call_expression":
+        name = _callee(node)
+        return name if _C_CONVERSION.match(name) else None
     if lang == "cpp" and t == "call_expression":
         fn = node.child_by_field_name("function")
         if fn is None:
             return None
         if fn.type == "primitive_type" or fn.type == "sized_type_specifier":
             return "functional-cast"
+        full = "".join(_text(fn).split()).split("<")[0]
+        if _C_CONVERSION.match(full.removeprefix("::").removeprefix("std::")) or _CPP_STD_CONVERSION.match(full):
+            return full
         name = _text(fn).split("<")[0].split("::")[-1].strip()
         # a template call that names itself a cast (`narrow_cast<T>(x)`, `Object::cast_to<T>(p)`) is a conversion call
         return name if "<" in _text(fn) and (name in _CPP_NAMED_CASTS or "cast" in name.lower()) else None
@@ -1857,9 +1918,8 @@ class TreeSitterOracle:
             if site:
                 add("test", site)
             if spec.ts_name in _CAST_LANGS:
-                cast = _cast_site(spec.ts_name, node)
-                if cast:
-                    add("cast", cast)
+                for token in _cast_sites(spec.ts_name, node):
+                    add("cast", token)
             if spec.ts_name in _SAFETY_LANGS:
                 for token in _safety_sites(spec.ts_name, node):
                     add("safety", token)

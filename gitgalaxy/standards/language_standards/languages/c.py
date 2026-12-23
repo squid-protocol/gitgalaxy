@@ -32,6 +32,15 @@ _C_FNPTR_TYPE = (
     r"\([ \t\n]*+(?:" + _C_ID + r"[ \t\n]*+)?+(?:\*[ \t\n]*+)++(?:const[ \t\n]*+)?+\)[ \t\n]*+"
     r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
 )
+# #11123: the standard library's conversion calls (string to number, multibyte to wide and back)
+_C_CONVERSIONS = (
+    r"ato(?:i|ll|l|f)|(?:str|wcs)to(?:imax|umax|ull|ul|ll|ld|l|f|d)|mbstowcs|wcstombs|mbsrtowcs|wcsrtombs"
+    r"|mbrtowc|wcrtomb|mbtowc|wctomb|btowc|wctob|mbrtoc(?:16|32)|c(?:16|32)rtomb"
+)
+# a call, not a prototype (`int atoi(const char *)`: the name follows a type) and not a member (`p->atoi(x)`)
+_C_CONVERSION_GUARD = (
+    r"(?:(?<![\w.])(?<!->)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
+)
 _C_ATTR = r"(?:[ \t\n]+__attribute__[ \t]*\((?:[^)(]|\([^)(]*\))*\)){0,3}"
 
 
@@ -588,7 +597,16 @@ DEFINITION: dict[str, Any] = {
             r")\)\s*"
             # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
             r"(?!(?:const|volatile|noexcept|override|final|throw|restrict)\b)"
-            r"(?:[(0-9\"'~" + ID_START + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*" + ID_START + r"]))"
+            # a conversion call as the operand is left for its own match (`(int)atoi(s)` is two)
+            r"(?:(?=(?:"
+            + _C_CONVERSIONS
+            + r")[ \t]*\()|[(0-9\"'~"
+            + ID_START
+            + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*"
+            + ID_START
+            + r"]))|"
+            # #11123: a conversion call is a cast too (`atoi(s)`, `strtoul(s, &end, 10)`)
+            r"(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #8868: `return -1` is an error return, not an abort (contract: abort, fatal error, unreachable, process exit);

@@ -657,10 +657,11 @@
   {
    "id": "DSNT",
    "prefix": "DSNT",
-   "title": "DSNTIAUL unload and DSNTEP2 SQL steps (job harness)",
+   "title": "DSNTIAUL unload, DSNTEP2 and DSNTIAD SQL steps (job harness)",
    "files": [
     "job/Dsntiaul.java",
-    "job/Dsntep2.java"
+    "job/Dsntep2.java",
+    "job/Dsntiad.java"
    ],
    "done": true,
    "about": "IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).",
@@ -5739,6 +5740,45 @@
    "options": [],
    "register": [
     "Q11"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-TIAD-SYSIN",
+   "title": "DSNTIAD SYSIN read as statements ending in a semicolon, columns 1-72; a statement the generator did not accept is refused by name",
+   "methods": [
+    "statements"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAD sample program"
+   },
+   "status": "MATCHED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "Q12"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-TIAD-RUN",
+   "title": "DSNTIAD step: CREATE TABLE / INDEX, INSERT and table GRANTs run on the application's database, RC 0, 4 for a warning, 8 for an error; Db2 for z/OS storage statements and clauses left out and logged (these, and the step going on after a failed statement, are assumed)",
+   "methods": [
+    "run",
+    "one",
+    "portable",
+    "words"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAD sample program"
+   },
+   "status": "ASSUMED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "Q12"
    ],
    "calibration": "uncalibrated"
   },

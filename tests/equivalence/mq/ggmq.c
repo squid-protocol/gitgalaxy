@@ -67,7 +67,29 @@ static struct { int used, plain, open, seq, off, per, sync; unsigned char gid[24
 typedef struct { int open, seq, off, sync, lo; unsigned char gid[24]; } gpos_t;
 static gpos_t gpos[MAXH], back[MAXH];
 static int moved[MAXH], lost[MAXH];
-static char callbacks[MAXH]; /* MQCB (W17): 0 none, 1 registered, 2 registered and suspended */
+/* MQCB (W17): one registration per handle. state: 0 none, 1 registered, 2 registered and suspended */
+static struct {
+    int state, told, gen, has_desc, max;
+    char name[129];
+    unsigned char md[364], gmo[80], area[4];
+} callbacks[MAXH];
+/* IBM's MQCB_FUNCTION: a message consumer. buffer is NULL when no message is delivered. */
+typedef void (*ggmq_consumer_fn)(unsigned char *hconn, unsigned char *md, unsigned char *gmo, unsigned char *buffer,
+                                 unsigned char *context);
+static struct { char name[129]; ggmq_consumer_fn fn; } routines[32]; /* the host's consumer routines, by name */
+static int nroutines;
+static int started;          /* MQCTL (W17): 0 stopped, 1 MQOP_START, 2 MQOP_START_WAIT */
+static int held;             /* the started connection is suspended */
+static int in_consumer;      /* a consumer routine is running */
+static int ask;              /* MQCTL from a consumer, taken on return: 0 none, 1 stop, 2 suspend */
+static int last_served = -1; /* the handle served last: consumers take turns (assumed) */
+static int generation;
+
+/* Make `fn` the consumer routine an MQCBD names with CallbackName `name`. */
+void ggmq_consumer(const char *name, ggmq_consumer_fn fn) {
+    snprintf(routines[nroutines].name, sizeof routines[0].name, "%s", name);
+    routines[nroutines++].fn = fn;
+}
 static int nh = 0, loaded = 0;
 /* publish/subscribe (W18): the case's retained publications (mq.cfg `T TOPIC MQMD DATA`), and the subscriptions,
  * indexed by their Hsub's place in handles[] (that place stays closed, so every other call answers 2019 for it) */
@@ -319,6 +341,8 @@ static int planned(const char *verb) {
         counts[ncounts++].n = 0;
     }
     n = ++counts[i].n;
+    if (started && !held && !in_consumer && strcmp(verb, "MQCTL"))
+        refuse(verb, "a call from outside a consumer on a started connection (MQRC_HCONN_ASYNC_ACTIVE)");
     for (i = 0; i < nfaults; i++)
         if (!strcmp(faults[i].verb, verb) && faults[i].nth == n) return faults[i].reason;
     return 0;
@@ -477,7 +501,7 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
         else if (order[h].open || (gpos[h].open && gpos[h].lo)) r = 2241;
         moved[h] = 0;
         handles[h].open = 0;
-        callbacks[h] = 0; /* IBM MQCB: closing the handle deregisters */
+        callbacks[h].state = 0; /* IBM MQCB: closing the handle deregisters */
         unmark_closed(h);
         put32(hobj, -1); /* MQHO_UNUSABLE_HOBJ */
         if (creator) {
@@ -744,18 +768,10 @@ static int matches(const msg_t *m, const unsigned char *md, int opts) {
 }
 
 /* MQGET (Hconn, Hobj, MsgDesc, GetMsgOpts, BufferLength, Buffer, DataLength, CompCode, Reason) */
-int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned char *gmo, unsigned char *buflen,
-          unsigned char *buffer, unsigned char *datalen, unsigned char *cc, unsigned char *rc) {
-    char extra[64];
-    load("MQGET");
-    int fr = hconn_reason(hconn, planned("MQGET"));
-    if (fr) {
-        int fh = handle(hobj);
-        done(cc, rc, fr);
-        snprintf(extra, sizeof extra, " len=-1 options=%d", be32(gmo + 8));
-        ev("MQGET", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, extra, buffer, 0);
-        return 0;
-    }
+/* What an MQGET on handle `h` does, also the get behind a delivery: got = {reason, the message length or -1, the bytes
+ * copied}. */
+static void take(int h, unsigned char *md, unsigned char *gmo, int bl, unsigned char *buffer, unsigned char *datalen,
+                 int delivery, int *got) {
     /* IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14) */
     int unlock = memcmp(gmo, "GMO ", 4) == 0 && (be32(gmo + 8) & GMO_UNLOCK);
     int mdv = unlock ? 0 : check_md("MQGET", md, 1); /* IBM: MQGET reads them only as match options say */
@@ -768,7 +784,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
                         "MATCH-MSG-SEQ-NUMBER");
     if (!unlock && (match_opts & 12) && mdv != 2)
         refuse("MQGET", "MQMO_MATCH_GROUP_ID or MATCH-MSG-SEQ-NUMBER with a version-1 MQMD");
-    int o = be32(gmo + 8), h = handle(hobj), q = h >= 0 ? handles[h].q : -1, bl = be32(buflen), r = 0;
+    int o = be32(gmo + 8), q = h >= 0 ? handles[h].q : -1, r = 0;
     if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT, MARK-BROWSE-HANDLE, MARK-BROWSE-CO-OP, UNMARK-BROWSE-CO-OP, UNMARK-BROWSE-HANDLE, UNMARKED-BROWSE-MSG, LOGICAL-ORDER, COMPLETE-MSG, ALL-MSGS-AVAILABLE, ALL-SEGMENTS-AVAILABLE");
     int is_browse = !!(o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR));
     int browse_bits = !!(o & GMO_BROWSE_FIRST) + !!(o & GMO_BROWSE_NEXT) + !!(o & GMO_UNDER_CURSOR) + !!(o & GMO_BROWSE_CURSOR);
@@ -831,7 +847,8 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
             if (!m || before(&msgs[i], m)) { m = &msgs[i]; m_idx = i; }
         }
         if (!m) {
-            if ((o & GMO_WAIT) && be32(gmo + 12) == -1) refuse("MQGET", "MQWI_UNLIMITED on a queue no producer fills (W2)");
+            if ((o & GMO_WAIT) && be32(gmo + 12) == -1 && !delivery) /* a consumer is just not called */
+                refuse("MQGET", "MQWI_UNLIMITED on a queue no producer fills (W2)");
             if ((o & GMO_WAIT) && be32(gmo + 12) < -1) refuse("MQGET", "a negative WaitInterval (MQRC_WAIT_INTERVAL_ERROR)");
             r = 2033; /* MQRC_NO_MSG_AVAILABLE: no other producer during the task, so a wait ends empty (W2) */
             if (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) handles[h].lock = -1;
@@ -921,9 +938,28 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
             }
         }
     }
-    done(cc, rc, r);
-    snprintf(extra, sizeof extra, " len=%d options=%d", m ? total : -1, o);
-    ev("MQGET", qname(q), comp(r), r, extra, buffer, copied);
+    got[0] = r;
+    got[1] = m ? total : -1;
+    got[2] = copied;
+}
+
+int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned char *gmo, unsigned char *buflen,
+          unsigned char *buffer, unsigned char *datalen, unsigned char *cc, unsigned char *rc) {
+    char extra[64];
+    load("MQGET");
+    int fr = hconn_reason(hconn, planned("MQGET"));
+    if (fr) {
+        int fh = handle(hobj);
+        done(cc, rc, fr);
+        snprintf(extra, sizeof extra, " len=-1 options=%d", be32(gmo + 8));
+        ev("MQGET", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, extra, buffer, 0);
+        return 0;
+    }
+    int h = handle(hobj), got[3];
+    take(h, md, gmo, be32(buflen), buffer, datalen, 0, got);
+    done(cc, rc, got[0]);
+    snprintf(extra, sizeof extra, " len=%d options=%d", got[1], be32(gmo + 8));
+    ev("MQGET", qname(h >= 0 ? handles[h].q : -1), comp(got[0]), got[0], extra, buffer, got[2]);
     return 0;
 }
 
@@ -1179,10 +1215,11 @@ int MQCONNX(unsigned char *qmgrname, unsigned char *cno, unsigned char *hconn, u
  * invalidates the connection and sets Hconn to MQHC_UNUSABLE_HCONN (-1; assumed, IBM: undefined on z/OS). */
 int MQDISC(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
     load("MQDISC");
+    if (in_consumer) refuse("MQDISC", "a disconnect from inside a consumer");
     int r = hconn_reason(hconn, 0);
     if (batch_mode && r == 0) {
         for (int i = 0; i < nh; i++) handles[i].open = 0;
-        memset(callbacks, 0, sizeof callbacks); memset(subs, 0, sizeof subs);
+        memset(callbacks, 0, sizeof callbacks); started = held = 0; memset(subs, 0, sizeof subs);
         for (int i = 0; i < nmsgs; i++) {
             msgs[i].marks = 0;
             msgs[i].coop = 0;
@@ -1333,12 +1370,30 @@ static int callback_named_once(const unsigned char *d) {
     return function != name;
 }
 
+/* What a REGISTER keeps. MsgDesc, GetMsgOpts and CallbackArea are copied at the call (assumed). */
+static void registration(int h, const unsigned char *d, const unsigned char *md, const unsigned char *gmo) {
+    int max = be32(d + 152), n = 0;
+    if (max < -1) refuse("MQCB", "a MaxMsgLength below MQCBD_FULL_MSG_LENGTH (MQRC_MAX_MSG_LENGTH_ERROR)");
+    memset(&callbacks[h], 0, sizeof callbacks[h]);
+    callbacks[h].gen = ++generation;
+    callbacks[h].max = max;
+    memcpy(callbacks[h].area, d + 16, 4);
+    if (!(d[20] | d[21] | d[22] | d[23])) {
+        while (n < 128 && d[24 + n]) n++;
+        while (n && (d[23 + n] == ' ' || (d[23 + n] >= 9 && d[23 + n] <= 13))) n--;
+        memcpy(callbacks[h].name, d + 24, (size_t)n);
+    }
+    if (!memcmp(md, "MD  ", 4) && !memcmp(gmo, "GMO ", 4)) {
+        callbacks[h].has_desc = 1;
+        memcpy(callbacks[h].md, md, be32(md + 4) == 2 ? 364 : MDLEN);
+        memcpy(callbacks[h].gmo, gmo, be32(gmo + 4) == 2 ? 80 : 72);
+    }
+}
+
 /* MQCB (Hconn, Operation, CallbackDesc, Hobj, MsgDesc, GetMsgOpts, CompCode, Reason) -- W6, W17 (#11607): a handle's
- * callback is registered, suspended, resumed and deregistered; nothing is delivered. The twin of QueueManager.mqcb. */
+ * callback is registered, suspended, resumed and deregistered; MQCTL delivers to it. The twin of QueueManager.mqcb. */
 int MQCB(unsigned char *hconn, unsigned char *operation, unsigned char *cbdesc, unsigned char *hobj, unsigned char *md,
          unsigned char *gmo, unsigned char *cc, unsigned char *rc) {
-    (void)md;
-    (void)gmo;
     load("MQCB");
     int r = hconn_reason(hconn, planned("MQCB"));
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1;
@@ -1352,34 +1407,149 @@ int MQCB(unsigned char *hconn, unsigned char *operation, unsigned char *cbdesc, 
             if (!(handles[h].opts & (OO_INPUT | OO_BROWSE))) r = 2037; /* MQRC_NOT_OPEN_FOR_INPUT */
             else if (!callback_named_once(cbdesc)) {
                 r = 2486; /* MQRC_CALLBACK_ROUTINE_ERROR */
-                callbacks[h] = 0; /* IBM: an error while replacing a callback deregisters it */
-            } else callbacks[h] = (op & 65536) ? 2 : 1;
-        } else if (!callbacks[h]) r = 2448; /* MQRC_CALLBACK_NOT_REGISTERED */
-        else callbacks[h] = op == 512 ? 0 : op == 65536 ? 2 : 1;
+                callbacks[h].state = 0; /* IBM: an error while replacing a callback deregisters it */
+            } else {
+                registration(h, cbdesc, md, gmo);
+                callbacks[h].state = (op & 65536) ? 2 : 1;
+            }
+        } else if (!callbacks[h].state) r = 2448; /* MQRC_CALLBACK_NOT_REGISTERED */
+        else callbacks[h].state = op == 512 ? 0 : op == 65536 ? 2 : 1;
     }
     done(cc, rc, r);
     ev("MQCB", qname(q), comp(r), r, "", NULL, 0);
     return 0;
 }
 
-/* MQCTL (Hconn, Operation, ControlOpts, CompCode, Reason) -- W6, W17 (#11607): the control calls that need no delivery.
- * The twin of QueueManager.mqctl. */
+static int any_active(void) {
+    for (int i = 0; i < MAXH; i++)
+        if (callbacks[i].state == 1) return 1;
+    return 0;
+}
+
+/* One turn for handle `h`: -1 when its consumer is not called, 1 when it is given a message that left the queue, else
+ * 0. The twin of QueueManager.serve. */
+static int serve(const unsigned char *hconn, int h) {
+    if (callbacks[h].state != 1) return -1;
+    ggmq_consumer_fn fn = NULL;
+    for (int i = 0; i < nroutines; i++)
+        if (!strcmp(routines[i].name, callbacks[h].name)) fn = routines[i].fn;
+    if (!fn) refuse("MQCTL", "delivering messages to a callback named by pointer or by an unknown name");
+    if (!callbacks[h].has_desc) refuse("MQCTL", "delivering to a callback registered without an MQMD and an MQGMO");
+    unsigned char md[364], gmo[80], datalen[4], context[48], conn[4];
+    memcpy(md, callbacks[h].md, sizeof md);
+    memcpy(gmo, callbacks[h].gmo, sizeof gmo);
+    int o = be32(gmo + 8);
+    int wait = (o & GMO_WAIT) ? be32(gmo + 12) : -1; /* NO_WAIT is never told of an empty queue, as unlimited */
+    if (started == 1 && wait > 0) refuse("MQCTL", "a finite WaitInterval under MQOP_START");
+    int size = callbacks[h].max, gen = callbacks[h].gen, max = callbacks[h].max;
+    if (size < 0) {
+        size = 0;
+        for (int i = 0; i < nmsgs; i++) size += msgs[i].q == handles[h].q ? msgs[i].len : 0;
+    }
+    unsigned char *buffer = calloc(1, (size_t)size + 1);
+    int got[3];
+    take(h, md, gmo, size, buffer, datalen, 1, got);
+    int r = got[0], total = got[1];
+    if (r == 2033) {
+        if (wait < 0 || (wait == 0 && callbacks[h].told)) {
+            free(buffer);
+            return -1;
+        }
+        callbacks[h].told = 1;
+    } else if (total < 0 || (r != 0 && r != 2079 && r != 2080)) {
+        char why[64];
+        snprintf(why, sizeof why, "a delivery whose get answers reason %d", r);
+        refuse("MQCTL", why);
+    } else {
+        callbacks[h].told = 0;
+    }
+    int gone = total >= 0 && r != 2080 && !(o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR));
+    memset(context, 0, sizeof context); /* MQCBC version 1 */
+    memcpy(context, "CBC ", 4);
+    put32(context + 4, 1);
+    put32(context + 8, gone ? 6 : 7); /* MQCBCT_MSG_REMOVED, MQCBCT_MSG_NOT_REMOVED */
+    put32(context + 12, h + 1);
+    memcpy(context + 16, callbacks[h].area, 4);
+    put32(context + 24, comp(r));
+    put32(context + 28, r);
+    put32(context + 36, total < 0 ? 0 : total);
+    put32(context + 40, max < 0 ? got[2] : max);
+    char extra[64];
+    snprintf(extra, sizeof extra, " len=%d options=%d", total, be32(gmo + 8));
+    ev("MQDELIVER", qname(handles[h].q), comp(r), r, extra, buffer, got[2]);
+    memcpy(conn, hconn, 4);
+    in_consumer = 1;
+    fn(conn, md, gmo, total < 0 ? NULL : buffer, context);
+    in_consumer = 0;
+    if (callbacks[h].gen == gen) memcpy(callbacks[h].area, context + 16, 4);
+    free(buffer);
+    return gone ? 1 : 0;
+}
+
+/* Deliver on the caller, one message a turn, until a consumer stops or suspends the connection, no consumer is left
+ * active, or (MQOP_START) there is nothing to deliver. Nothing else fills a queue meanwhile (W2), so a MQOP_START_WAIT
+ * with nothing left to call stops the run by name. The twin of QueueManager.deliver. */
+static void deliver(const unsigned char *hconn) {
+    int turns = 0;
+    ask = 0;
+    for (;;) {
+        if (!any_active()) {
+            if (started == 2) started = 0; /* IBM: an implicit MQOP_STOP */
+            return;
+        }
+        int removed = -1, last = last_served; /* -1: no consumer was called */
+        for (int i = 1; i <= MAXH && removed < 0; i++) {
+            int h = (last + i) % MAXH;
+            removed = serve(hconn, h);
+            if (removed >= 0) last_served = h;
+        }
+        if (removed < 0) {
+            if (started == 2) refuse("MQCTL", "a MQOP_START_WAIT nothing can end (no producer fills the queues, W2)");
+            return;
+        }
+        if (ask == 1) {
+            started = 0;
+            return;
+        }
+        if (ask == 2) {
+            held = 1;
+            return;
+        }
+        if (++turns > 10000) refuse("MQCTL", "a delivery of more than 10000 turns that does not end");
+    }
+}
+
+/* MQCTL (Hconn, Operation, ControlOpts, CompCode, Reason) -- W6, W17 (#11607): START and START_WAIT deliver on the
+ * caller; STOP, SUSPEND and RESUME. The twin of QueueManager.mqctl. */
 int MQCTL(unsigned char *hconn, unsigned char *operation, unsigned char *ctlopts, unsigned char *cc, unsigned char *rc) {
     (void)ctlopts;
     load("MQCTL");
     int r = hconn_reason(hconn, planned("MQCTL"));
     if (!r) {
-        int op = be32(operation), any = 0, active = 0;
-        for (int i = 0; i < MAXH; i++) {
-            any |= callbacks[i] != 0;
-            active |= callbacks[i] == 1;
-        }
+        int op = be32(operation), any = 0;
+        for (int i = 0; i < MAXH; i++) any |= callbacks[i].state != 0;
         if (op == 1 || op == 2) {
+            if (in_consumer) refuse("MQCTL", "a start from inside a consumer (MQRC_ENVIRONMENT_ERROR)");
             if (op == 1 && !batch_mode) refuse("MQCTL", "MQOP_START under CICS");
-            if (active) refuse("MQCTL", "delivering messages to a callback");
-            r = 2488; /* MQRC_OPERATION_ERROR: no registered, unsuspended consumer (W17) */
-        } else if (op == 65536 || op == 131072) r = any ? 0 : 2448;
-        else if (op != 4) r = 2488;
+            if (started) refuse("MQCTL", "a start of a connection that is already started");
+            if (!any_active()) r = 2488; /* MQRC_OPERATION_ERROR: no registered, unsuspended consumer (W17) */
+            else {
+                started = op;
+                deliver(hconn);
+            }
+        } else if (op == 4) {
+            if (in_consumer) ask = 1;
+            else started = held = 0;
+        } else if (op == 65536 || op == 131072) {
+            r = any ? 0 : 2448;
+            /* a STOP already asked for outranks a suspension, and RESUME cancels only a suspension */
+            if (!r && in_consumer) ask = op == 65536 ? (ask == 1 ? 1 : 2) : (ask == 2 ? 0 : ask);
+            else if (!r && started) {
+                int resumed = op == 131072 && held;
+                held = op == 65536;
+                if (resumed) deliver(hconn);
+            }
+        } else r = 2488;
     }
     done(cc, rc, r);
     ev("MQCTL", "", comp(r), r, "", NULL, 0);

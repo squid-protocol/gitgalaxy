@@ -83,7 +83,7 @@ def test_a_forged_job_with_an_entry_method_is_refused():
 
 
 def test_a_forged_job_may_run_a_db2_step():
-    """#11323: the step's unit of work opens inside the job (test_s3_job_proofs.py), so the launch is the plain one."""
+    """#11323: the step's unit of work opens inside the job, so the launch is the plain one."""
     assert ejava.forged_job_parts(_case() | {"db2": {"x": 1}}) == ejava.forged_job_parts(_case())
 
 

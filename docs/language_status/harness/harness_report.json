@@ -882,7 +882,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 33
+   "tests": 35
   },
   {
    "corpus": "zecs",
@@ -2777,7 +2777,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 33
+   "tests": 35
   },
   "zecs-zecs000": {
    "generated": [],

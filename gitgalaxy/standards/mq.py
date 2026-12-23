@@ -45,7 +45,7 @@ CALLS: dict[str, tuple[str, ...]] = {
         "CompCode",
         "Reason",
     ),
-    # MQCB / MQCTL (#11607): failing calls only, see below
+    # MQCB / MQCTL (#11607): no delivery, see below
     "MQCB": ("Hconn", "Operation", "CallbackDesc", "Hobj", "MsgDesc", "GetMsgOpts", "CompCode", "Reason"),
     "MQCTL": ("Hconn", "Operation", "ControlOpts", "CompCode", "Reason"),
 }
@@ -73,9 +73,9 @@ MQLONG = frozenset(
 # CALLS above; under CICS they stay a translation hole (RRS is not the CICS syncpoint manager)
 RRS_CALLS: dict[str, tuple[str, ...]] = {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
 
-# MQCB / MQCTL (#11607, register W6; IBM's semantics and reason codes: W17): the two models answer only the calls that must fail, an Operation that is not one
-# of the verb's own (MQRC_OPERATION_ERROR 2488); a valid Operation stops the run by name. The values are the MQOP_*
-# constants of IBM's cmqc (ibm-messaging/mq-golang).
+# MQCB / MQCTL (#11607, register W6; IBM's semantics and reason codes: W17): the two models keep each handle's callback
+# registration and suspension and answer the control calls; a call that would deliver a message stops the run by name.
+# The values are the MQOP_* constants of IBM's cmqc (ibm-messaging/mq-golang).
 MQCB_OPERATIONS = {"MQOP_REGISTER": 256, "MQOP_DEREGISTER": 512, "MQOP_SUSPEND": 65536, "MQOP_RESUME": 131072}
 MQCTL_OPERATIONS = {
     "MQOP_START": 1,
@@ -128,6 +128,8 @@ REASONS = {
     2080: "MQRC_TRUNCATED_MSG_FAILED",
     2085: "MQRC_UNKNOWN_OBJECT_NAME",
     2209: "MQRC_NO_MSG_LOCKED",
+    2448: "MQRC_CALLBACK_NOT_REGISTERED",
+    2486: "MQRC_CALLBACK_ROUTINE_ERROR",
     2488: "MQRC_OPERATION_ERROR",
 }
 WARNINGS = frozenset(

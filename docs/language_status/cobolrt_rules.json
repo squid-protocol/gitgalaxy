@@ -5075,10 +5075,11 @@
   {
    "id": "RT-MQ-CALLBACK",
    "family": "MQ",
-   "title": "MQCB / MQCTL with an Operation the verb does not have: the call fails with 2488 and registers or starts nothing; a valid Operation is refused by name",
+   "title": "MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; delivery is refused by name",
    "methods": [
     "mqcb",
-    "mqctl"
+    "mqctl",
+    "callbackNamedOnce"
    ],
    "ibm": {
     "doc": "mq-refdev",
@@ -5087,7 +5088,8 @@
    "ibm_note": "IBM MQ 10.0 MQCTL lists MQRC_OPERATION_ERROR as 2488; the MQCB page prints 2206, which IBM's cmqc constants give to MQRC_MSG_ID_ERROR, so 2488 is used for both (inferred). Judging the Operation after the connection and before the other parameters is assumed",
    "options": [],
    "register": [
-    "W6"
+    "W6",
+    "W17"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

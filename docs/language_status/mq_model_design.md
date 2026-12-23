@@ -87,7 +87,7 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 |---|---|
 | **MQBEGIN** (and MQBO) | IBM's MQBEGIN starts a unit "coordinated by the queue manager, and that can involve external resource managers"; those are "defined in the queue manager configuration file" (usage 5), a distributed-platform mechanism. The text read gives **no z/OS statement** for MQBEGIN, so there is no IBM z/OS behaviour to model against. Stays refused (owner OK 2026-12-09). |
 | **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). z/OS statements: the CICS default Hconn, and the call-names table lists stubs `CSQBSTAT` (batch), `CSQCSTAT` (CICS, TS 3.2+) and `MQSTAT` (IMS) (W9, 2026-12-15). Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. Stays refused (owner OK 2026-12-09). |
-| MQCB / MQCTL | Asynchronous consumption: under MQOP_START callbacks run on a system thread; under MQOP_START_WAIT (the CICS way) on the calling thread (W17). Neither oracle has it, so registration and delivery are refused. Calls with an Operation the verb does not have fail deterministically (2488) and are in both models and the translator emits both verbs (W6, #11607). |
+| MQCB / MQCTL | Asynchronous consumption: under MQOP_START callbacks run on a system thread; under MQOP_START_WAIT (the CICS way) on the calling thread (W17). Neither oracle has it, so delivery is refused. Registration, suspension, the control calls and their failures are in both models (assumed from IBM's documentation) and the translator emits both verbs (W6, #11607). |
 | MQSUB / MQSUBRQ | Publish / subscribe needs topic objects, the retained-publication store and subscription durability; none is in the oracle. |
 | MQINQ / MQSET (other shapes) | Object attributes; the model answers only what the MQSA programs read: MQINQ of the modelled attributes (W13) and MQSET of selector 6 as a failed call (W6). Every other selector stops the run by name. |
 | Message-handle calls (MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Message properties; ungrounded in the oracle. |
@@ -192,7 +192,7 @@ MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not
 
 | Program | What stops it | Needs |
 |---|---|---|
-| MQSACBF | translates whole since #11509: its `SET ... TO ENTRY 'MQSACB3'` writes a stand-in entry address that only MQCB takes (register W12, ASSUMED). Its MQCB call is a valid registration, so it meets the refusal of callback delivery (section 3) | refused by design |
+| MQSACBF | translates whole since #11509: its `SET ... TO ENTRY 'MQSACB3'` writes a stand-in entry address that only MQCB takes (register W12, ASSUMED). Its MQCB call passes Operation 1, which MQCB does not have, so it fails with 2488 and the program ends; no case yet (#11607) | open |
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
 | MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
 | MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |

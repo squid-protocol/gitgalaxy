@@ -187,8 +187,14 @@ def SET(h: int, selectors: list[int], intcount: int = 1, charlen: int = 0, selco
     return ("SET", *INQ(h, selectors, intcount, charlen, selcount)[1:])
 
 
-def CB(h: int, operation: int):
-    return ("CB", str(h), str(operation))
+def cbd(strucid="CBD ", version=1, kind=1, options=0, function=0, name="", area=b"") -> bytes:
+    """An MQCBD version 1 (IBM MQ documentation, "MQCBD"): a message consumer naming one routine."""
+    head = _c(strucid, 4) + _l(version) + _l(kind) + _l(options) + _c(area.decode(), 4, b"\0")
+    return head + _l(function) + _c(name, 128) + _l(-1)
+
+
+def CB(h: int, operation: int, desc: bytes | None = None):
+    return ("CB", str(h), str(operation), desc.hex() if desc is not None else "-")
 
 
 def CTL(operation: int):
@@ -196,34 +202,84 @@ def CTL(operation: int):
 
 
 def _callback_scripts() -> list:
-    """W6 (#11607): every Operation value of MQCB and MQCTL, valid (refused) and invalid (2/2488)."""
+    """W6 / W17 (#11607): MQCB registration and MQCTL control state; delivery and odd descriptors are refused."""
     opened = (OPEN("A", INPUT_SHARED | BROWSE), "0/0")
-    cb, ctl = sorted(SPEC.MQCB_OPERATIONS.values()), sorted(SPEC.MQCTL_OPERATIONS.values())
-    # MQOP_START's 1 is what MQSACBK passes to MQCB; 2 and 4 are MQCTL's; 768 adds two MQCB bits (legal, so refused)
-    bad_cb = [0, 1, 2, 4, 257, -1]
-    bad_ctl = [0, 3, 5, 256, 512, 65537, -1]
+    reg, dereg, susp, resume = 256, 512, 65536, 131072
+    start, wait, stop = 1, 2, 4
+    named = cbd(name="CBPGM")
+
+    def one(name, *steps, **mode):
+        return (f"callback-{name}", state(q("A"), **mode), [opened, *steps])
+
     scripts = [
-        (
-            "callback-operation-errors",
-            state(q("A"), q("B")),
-            [
-                opened,
-                *[(CB(1, op), "2/2488") for op in bad_cb],
-                (CB(9, 1), "2/2488"),  # the Operation is judged before the handle (assumed)
-                *[(CTL(op), "2/2488") for op in bad_ctl],
-                (GET(1), "2/2033"),  # nothing was registered or started
-                (("HCONN", "7"), None),
-                (CB(1, 1), "2/2018"),
-                (CTL(1), "2/2018"),
-            ],
-        )
+        one(
+            "operation-errors",
+            *[(CB(1, op), "2/2488") for op in (0, 1, 2, 4, 1024, reg | 1024)],
+            *[(CTL(op), "2/2488") for op in (0, 3, reg, dereg, stop | susp, -1)],
+            (("HCONN", "7"), None),
+            (CB(1, reg, named), "2/2018"),
+            (CTL(start), "2/2018"),
+        ),
+        one(
+            "lifecycle",
+            *[(CB(1, op), "2/2448") for op in (dereg, susp, resume)],
+            *[(CTL(op), "2/2448") for op in (susp, resume)],
+            (CTL(stop), "0/0"),
+            (CTL(wait), "2/2488"),  # no consumer
+            (CB(1, reg | susp, named), "0/0"),
+            (CTL(wait), "2/2488"),  # only a suspended consumer
+            (CTL(susp), "0/0"),
+            (CTL(resume), "0/0"),
+            (CTL(stop), "0/0"),
+            (CB(1, resume), "0/0"),
+            (CB(1, susp), "0/0"),
+            (CTL(wait), "2/2488"),
+            (CB(1, reg | resume, cbd(function=8)), "0/0"),  # replaces
+            (CB(1, dereg), "0/0"),
+            (CB(1, dereg), "2/2448"),
+        ),
+        one(
+            "routine-errors",
+            (CB(1, reg, named), "0/0"),
+            (CB(1, reg, cbd()), "2/2486"),  # neither; the registration it replaced is gone
+            (CB(1, susp), "2/2448"),
+            (CB(1, reg, cbd(name="CBPGM", function=8)), "2/2486"),  # both
+        ),
+        one(
+            "handles",
+            (OPEN("A", OUTPUT), "0/0"),
+            (CB(2, reg, named), "2/2037"),
+            (CB(9, reg, named), "2/2019"),
+            (CB(9, dereg), "2/2019"),
+            (CB(1, reg, named), "0/0"),
+            (CLOSE(1), "0/0"),
+            (CB(1, susp), "2/2019"),
+            (CTL(susp), "2/2448"),  # MQCLOSE deregistered it
+        ),
+        one("delivery-start-wait-refused", (CB(1, reg, named), "0/0"), (CTL(wait), REFUSED)),
+        one(
+            "delivery-resumed-refused", (CB(1, reg | susp, named), "0/0"), (CB(1, resume), "0/0"), (CTL(wait), REFUSED)
+        ),
+        one("cics-start-refused", (CTL(start), REFUSED)),
     ]
-    scripts += [(f"callback-cb-{op}-refused", state(q("A")), [opened, (CB(1, op), REFUSED)]) for op in [*cb, 768]]
-    scripts += [(f"callback-ctl-{op}-refused", state(q("A")), [(CTL(op), REFUSED)]) for op in ctl]
-    faults = [{"call": "MQCB", "nth": 1, "reason": 2009}, {"call": "MQCTL", "nth": 2, "reason": 2009}]
+    # batch: the connection comes first; MQDISC deregisters
+    opened_b = (OPEN("A", INPUT_SHARED), "0/0")
     scripts.append(
         (
-            "callback-batch",  # batch needs its connection first
+            "callback-delivery-start-refused",
+            state(q("A"), mode="batch"),
+            [
+                (("CONN", "-"), "0/0"),
+                opened_b,
+                (CTL(start), "2/2488"),
+                (CB(1, reg, named), "0/0"),
+                (CTL(start), REFUSED),
+            ],
+        )
+    )
+    scripts.append(
+        (
+            "callback-batch",
             state(q("A"), mode="batch"),
             [
                 (CB(1, 1), "2/2018"),  # before MQCONN
@@ -231,14 +287,37 @@ def _callback_scripts() -> list:
                 (("CONN", "-"), "0/0"),
                 (CB(1, 1), "2/2488"),
                 (CTL(99), "2/2488"),
+                opened_b,
+                (CB(1, reg, named), "0/0"),
+                (("DISC",), "0/0"),
+                (("CONN", "-"), "0/0"),
+                (CTL(susp), "2/2448"),
             ],
         )
     )
+    # a CallbackDesc that is not a plain version 1 MQCBD of a message consumer (an estate's overlay is one) is refused
+    others = {
+        "strucid": cbd(strucid="CBX ", name="P"),
+        "version": cbd(version=2, name="P"),
+        "type": cbd(kind=2, name="P"),
+        "options": cbd(options=1, name="P"),
+        "absent": None,
+    }
+    scripts += [one(f"descriptor-{k}-refused", (CB(1, reg, d), REFUSED)) for k, d in others.items()]
+    scripts.append(one("combination-refused", (CB(1, dereg | susp), REFUSED)))
+    faults = [{"call": "MQCB", "nth": 2, "reason": 2009}, {"call": "MQCTL", "nth": 2, "reason": 2009}]
     scripts.append(
         (
             "callback-injected-faults",
             {**state(q("A")), "faults": faults},
-            [(CB(1, 1), "2/2009"), (CB(1, 1), "2/2488"), (CTL(5), "2/2488"), (CTL(1), "2/2009")],
+            [
+                opened,
+                (CB(1, reg, named), "0/0"),
+                (CB(1, dereg), "2/2009"),  # a failed call changes nothing
+                (CB(1, susp), "0/0"),
+                (CTL(5), "2/2488"),
+                (CTL(susp), "2/2009"),
+            ],
         )
     )
     return scripts
@@ -1319,6 +1398,8 @@ int main(void) {
         }
         if (!strcmp(verb, "CB")) {
             l(hobj, atoi(a)); l(opt, atoi(b));
+            memset(x1, 0, sizeof x1);
+            unhex(c, x1);
             MQCB(hconn, opt, x1, hobj, x2, x3, cc, rc);
             printf("CB %d/%d\n", g(cc), g(rc)); continue;
         }
@@ -1437,7 +1518,7 @@ public class Probe {
                                 + H.formatHex(ca, 0, Math.max(clv, 0)));
                     }
                     case "CB" -> {
-                        qm.mqcb(r(hconn), r(l(Integer.parseInt(t[2]))), r(new byte[0]), r(l(Integer.parseInt(t[1]))),
+                        qm.mqcb(r(hconn), r(l(Integer.parseInt(t[2]))), r(x(t[3])), r(l(Integer.parseInt(t[1]))),
                                 r(new byte[0]), r(new byte[0]), r(cc), r(rc));
                         System.out.println("CB " + g(cc) + "/" + g(rc));
                     }

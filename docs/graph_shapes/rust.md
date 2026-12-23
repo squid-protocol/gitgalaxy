@@ -7,7 +7,7 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 132 | 3,324,404 | supported 80.4%, known gap 0.2%, untested 19.4% |
-| imports | 57 | 232,443 | supported 66.0%, untested 34.0% |
+| imports | 57 | 232,443 | supported 92.8%, untested 7.2% |
 
 ![rust](rust.svg)
 
@@ -15,7 +15,7 @@
 
 - calls: #10708: CALL-RS-015 (`call:name+in-const`) (1.7% of its calls, score 0.044)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) (15.6% of its calls, score 0.019)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+list`, `import:use+wildcard`, `import:use+super+wildcard` and 2 more) (28.5% of its imports, score 0.000)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+alias`, `import:use+alias+list`, `import:use+list+super` and 2 more) (10.4% of its imports, score 0.000)
 
 ## Known gaps by uses
 
@@ -28,7 +28,6 @@
 | shape | uses | repos | family |
 |---|---:|---:|---|
 | `call:other+in-fn` | 52,413 | 55 | bare-name-call |
-| `import:use+list` | 42,956 | 54 | scoped-name |
 | `call:selector+in-closure` | 127,814 | 52 | receiver-qualified-call |
 | `call:scoped+in-fn+multiline` | 56,758 | 51 | scoped-call |
 | `call:macro+in-closure` | 47,182 | 51 | other-call-shape |
@@ -39,7 +38,6 @@
 | `call:chained+in-fn+multiline` | 42,033 | 47 | bare-name-call |
 | `call:selector+in-fn+turbofish` | 9,093 | 46 | other-call-shape |
 | `call:selector+in-closure+multiline` | 6,501 | 43 | receiver-qualified-call |
-| `import:use+super+wildcard` | 5,828 | 43 | scoped-name |
 | `call:scoped+in-closure+multiline` | 8,632 | 42 | scoped-call |
 | `call:scoped+in-fn+turbofish` | 5,747 | 42 | other-call-shape |
 | `call:chained+in-fn+turbofish` | 9,458 | 41 | other-call-shape |
@@ -47,5 +45,7 @@
 | `call:other+in-closure` | 6,992 | 41 | bare-name-call |
 | `call:chained+in-closure+multiline` | 4,588 | 41 | bare-name-call |
 | `call:name+in-closure+multiline` | 5,238 | 40 | bare-name-call |
+| `call:macro+in-fn+scoped` | 13,947 | 38 | other-call-shape |
+| `import:use+alias+list` | 2,411 | 38 | scoped-name |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

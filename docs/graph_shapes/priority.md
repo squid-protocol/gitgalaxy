@@ -18,7 +18,7 @@ Total on the table: 0.442 points of known gaps and 0.115 points of expected gaps
 | 1 | 0.067 | 1.5% | 12% | python | calls | #10711: CALL-PY-100, CALL-PY-101, CALL-PY-102 (`call:attribute`) |
 | 2 | 0.067 | 1.5% | 24% | python | calls | #10712: CALL-PY-099, CALL-PY-103 (`call:attribute`) |
 | 3 | 0.044 | 1.7% | 32% | rust | calls | #10708: CALL-RS-015 (`call:name+in-const`) |
-| 4 | 0.036 | 12.7% | 38% | matlab | calls | #10711: CALL-MAT-004 (`call:method+dotted`) |
+| 4 | 0.036 | 12.7% | 39% | matlab | calls | #10711: CALL-MAT-004 (`call:method+dotted`) |
 | 5 | 0.030 | 2.0% | 44% | go | calls | #10708: CALL-GO-013 (`call:name`) |
 | 6 | 0.026 | 8.8% | 49% | zig | calls | #10708: CALL-ZIG-016, CALL-ZIG-017 (`call:selector+in-test`, `call:name`) |
 | 7 | 0.020 | 2.9% | 52% | shell | calls | #10709: CALL-SH-008, CALL-SH-024 (`call:name+in-backtick`, `call:name+in-heredoc`) |
@@ -29,14 +29,14 @@ Total on the table: 0.442 points of known gaps and 0.115 points of expected gaps
 | 12 | 0.012 | 25.3% | 67% | powershell | imports | #10718: IMP-PS-018 (`import:using-namespace+name`) |
 | 13 | 0.011 | 1.5% | 69% | swift | calls | #10708: CALL-SW-024 (`call:implicit-member`) |
 | 14 | 0.011 | 45.7% | 71% | perl | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:use+pragma`, `import:use+qualified+qw`, `import:use+pragma+string-arg` and 2 more) |
-| 15 | 0.011 | 0.4% | 72% | java | calls | #10710: CALL-JV-013 (`call:selector+in-method+type-args`) |
+| 15 | 0.011 | 0.4% | 73% | java | calls | #10710: CALL-JV-013 (`call:selector+in-method+type-args`) |
 | 16 | 0.010 | 6.0% | 74% | fortran | imports | #10715: IMP-FTN-015, IMP-FTN-016, IMP-FTN-018 (`import:#include`, `import:#include+system`, `import:submodule+nested-parent`) |
 | 17 | 0.009 | 32.0% | 76% | c | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) |
 | 18 | 0.009 | 1.8% | 78% | perl | imports | #10715: IMP-PL-009, IMP-PL-010 (`import:use+base+qw`, `import:use+parent+string-arg`) |
 | 19 | 0.008 | 17.6% | 79% | powershell | imports | #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) |
 | 20 | 0.007 | 1.4% | 80% | perl | calls | #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) |
 | 21 | 0.006 | 15.9% | 81% | scheme | calls | #10708: CALL-SC-004 (`call:name`) |
-| 22 | 0.006 | 1.2% | 82% | perl | imports | #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) |
+| 22 | 0.006 | 1.2% | 83% | perl | imports | #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) |
 | 23 | 0.006 | 3.9% | 84% | python | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+await`, `call:attribute+await+multiline`, `call:name+await+multiline` and 2 more) |
 | 24 | 0.005 | 2.7% | 84% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
 | 25 | 0.004 | 50.0% | 85% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
@@ -72,9 +72,9 @@ Total on the table: 0.442 points of known gaps and 0.115 points of expected gaps
 | 55 | 0.001 | 2.5% | 97% | powershell | calls | #10708: CALL-PS-010 (`call:verb-noun`) |
 | 56 | 0.001 | 8.4% | 97% | dart | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+generic`, `call:other+in-function+multiline`, `call:selector` and 2 more) |
 | 57 | 0.001 | 2.3% | 97% | powershell | calls | #10710: CALL-PS-025, CALL-PS-026 (`call:constructor+assigned`, `call:new-object+assigned`) |
-| 58 | 0.001 | 2.2% | 97% | scala | calls | #10714: CALL-SCA-008 (`call:infix+in-method`) |
+| 58 | 0.001 | 2.2% | 98% | scala | calls | #10714: CALL-SCA-008 (`call:infix+in-method`) |
 | 59 | 0.001 | 16.1% | 98% | pli | calls | probe: write catalog cases for the 2 most-written untested shapes (`call:function+undeclared`, `call:cics-xctl+identifier`) |
-| 60 | 0.001 | 37.2% | 98% | shell | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) |
+| 60 | 0.001 | 8.1% | 98% | apex | calls | #10715: CALL-APX-002 (`call:selector+in-method`) |
 
 ## By language
 

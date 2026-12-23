@@ -32,6 +32,7 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`genapp-lgtestp2/`](genapp-lgtestp1/README.md) | GenApp life policy menu: LGTESTP2 (BMS) | 25/25 scenarios, and 25/25 through the facade |
 | [`genapp-lgtestp3/`](genapp-lgtestp1/README.md) | GenApp house policy menu: LGTESTP3 (BMS) | 25/25 scenarios, and 25/25 through the facade |
 | [`genapp-lgtestp4/`](genapp-lgtestp1/README.md) | GenApp commercial policy menu: LGTESTP4 (BMS) | 25/25 scenarios, and 25/25 through the facade; one fault run the oracle refuses |
+| [`genapp-lgwebst5/`](genapp-lgwebst5/README.md) | GenApp statistics collector: LGWEBST5 (named counters, TS queues, START) | 4/4 scenarios, and 4/4 through the facade; counter queries are not compared |
 | [`carddemo-sort-sorttest/`](carddemo-sort-sorttest/README.md) | CardDemo SORTTEST STEP05R (DFSORTST), a DFSORT include-and-sort step | 2/2 runs (SORTOUT 20/20 records, and the `sortin-eof` fault run) |
 | [`carddemo-job-trantype/`](carddemo-job-trantype/README.md) | CardDemo job TRANTYPE, three IDCAMS steps (delete, define, load a KSDS) | compared with the IDCAMS model, 12 cases over four same-shape jobs (no compiler oracle: GnuCOBOL has no IDCAMS) |
 | [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, a CICS account-update screen (BMS) | 249/249 scenarios, and 249/249 through the REST facade |

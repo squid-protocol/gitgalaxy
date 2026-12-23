@@ -245,9 +245,13 @@ The 13 failures are a fault of the profile, not of this stage: values arrive bla
 fields). `cruc-gt-read` proves under `dispatch`, `structured`, `--typed` and `--groups`, and differs under
 `--idiomatic` alone; the other 12 are not isolated.
 
-**Recommendation: make `inline` a default of the `structured` style** (add it to `_PROMOTED`), in its own PR with a
-fresh proof. It removes 720 methods and no moved port failed. Know before doing it that no CI sweep proves the
-`structured` style, so a later regression shows only when someone runs `--java-like`.
+**`inline` is now a default of the `structured` style** (`_PROMOTED`, #10911; `-inline` turns it off). No CI sweep
+proves the `structured` style, so a later regression shows only when someone runs `--java-like`.
+
+Fresh proof with the default on (2026-12-22, `GITGALAXY_DET_PROTO` unset): 416 cases (114 with Db2), 399 proved, 17
+unproved, all `cruc-gt-*` / `cruc-hc-*`. All 17 also fail with `-inline`, so the stage causes none of them. Four of
+them were not among the 13 above: `cruc-gt-web-converse-status`, `cruc-gt-web-send-doctoken`,
+`cruc-gt-web-send-notfnd` and `cruc-gt-web-write-header`; their cause is not isolated.
 
 ### Plain `break` in the body's own loop (2026-12-22, #10911)
 

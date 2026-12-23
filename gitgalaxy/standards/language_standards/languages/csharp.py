@@ -49,6 +49,34 @@ _CSHARP_OPERAND = (
     r"(?!(?:is|as|and|or|when|switch|with|in|equals|on|where|select|orderby|group|join|let|into|ascending|descending)\b)"
     r"""(?:[\w$@("'~]|!(?!=))"""
 )
+# a tuple type, `(int, Foo b)`, and a function-pointer type, `delegate* unmanaged[Cdecl]<int, void>`
+_CSHARP_ELEMENT = (
+    rf"(?:(?:{_CSHARP_BUILTIN})\b|{_CSHARP_NAMED_TYPE}){_CSHARP_TYPE_SUFFIX}(?:[ \t]+[{ID_CONTINUE}]{{1,80}})?"
+)
+_CSHARP_TUPLE_TYPE = rf"\(\s*{_CSHARP_ELEMENT}(?:\s*,\s*{_CSHARP_ELEMENT}){{1,7}}\s*\)"
+_CSHARP_ARGUMENTS = r"<[^<>;{}=]{0,80}(?:<[^<>;{}=]{0,80}>[^<>;{}=]{0,80}){0,4}>"
+_CSHARP_FUNCTION_POINTER = (
+    rf"delegate[ \t]*\*[ \t]*(?:(?:un)?managed(?:[ \t]*\[[^\[\]\n]{{0,80}}\])?[ \t]*)?{_CSHARP_ARGUMENTS}"
+)
+
+# #11123: a conversion call is an explicit cast (owner Q1, 2026-12-02, first ruled on Java). The BCL's static conversion
+# API: `Convert`, `BitConverter`, `Parse` / `TryParse` of the value types, the `From*` factories of the date and time
+# types, `Enum.ToObject`, the `char` code-point conversions, and LINQ `Cast<T>()`. An instance `x.ToString()` is not one.
+_CSHARP_PARSED_TYPES = (
+    "sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|"
+    "SByte|Byte|Int16|UInt16|Int32|UInt32|Int64|UInt64|Int128|UInt128|IntPtr|UIntPtr|Half|Single|Double|Decimal|Boolean|Char|"
+    "DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan|Guid|Enum|Version|IPAddress|IPEndPoint|BigInteger"
+)
+_CSHARP_CONVERSION_CALL = (
+    r"(?<![\w.])(?:(?:global::)?System\.(?:Numerics\.|Net\.)?)?(?:"
+    r"Convert\.(?:To\w+|From\w+|TryTo\w+|TryFrom\w+|ChangeType)"
+    r"|BitConverter\.(?:To\w+|GetBytes|TryWriteBytes|\w+BitsTo\w+|\w+To\w*Int\d+Bits)"
+    rf"|(?:{_CSHARP_PARSED_TYPES})\.(?:Try)?Parse(?:Exact)?(?:[ \t]*{_CSHARP_ARGUMENTS})?"
+    r"|(?:DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan)\.From\w+"
+    r"|Enum\.ToObject"
+    r"|(?:char|Char)\.(?:ConvertToUtf32|ConvertFromUtf32|GetNumericValue)"
+    rf")[ \t]*\(|\.Cast[ \t]*{_CSHARP_ARGUMENTS}[ \t]*\("
+)
 
 
 def _not_after_keywords(*keywords: str) -> str:
@@ -708,7 +736,7 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         # #11123: `as T`, or `(T)` with an operand after it. The operand is a lookahead, so `(A)(object)x` counts both casts.
         # A `(` glued to a name (`typeof(T)`, `M(A)(b)`) or after a control keyword is no cast. `-` follows a built-in type only:
-        # `(Count) - 1` is a subtraction.
+        # `(Count) - 1` is a subtraction. A conversion call is a cast too (`_CSHARP_CONVERSION_CALL`).
         "explicit_casts": re.compile(
             rf"\bas\s+(?:(?:{_CSHARP_BUILTIN})\b|{_CSHARP_NAMED_TYPE})|"
             + _not_after_keywords(
@@ -730,8 +758,10 @@ DEFINITION: dict[str, Any] = {
                 "nameof",
             )
             + r"(?:(?<![\w\]])|(?<=\breturn))(?<![\w>\]]>)\(\s*"
-            + rf"(?:(?:{_CSHARP_BUILTIN}){_CSHARP_TYPE_SUFFIX}\s*\)(?=\s*(?:-|{_CSHARP_OPERAND}))"
-            + rf"|{_CSHARP_NAMED_TYPE}{_CSHARP_TYPE_SUFFIX}\s*\)(?=\s*(?:{_CSHARP_OPERAND})))"
+            + rf"(?:(?:(?:{_CSHARP_BUILTIN}){_CSHARP_TYPE_SUFFIX}|void\*{{1,2}})\s*\)(?=\s*(?:[-+&*]|{_CSHARP_OPERAND}))"
+            + rf"|(?:{_CSHARP_NAMED_TYPE}|{_CSHARP_TUPLE_TYPE}){_CSHARP_TYPE_SUFFIX}\s*\)(?=\s*(?:{_CSHARP_OPERAND}))"
+            + rf"|{_CSHARP_FUNCTION_POINTER}\s*\)(?=\s*(?:&|{_CSHARP_OPERAND})))|"
+            + _CSHARP_CONVERSION_CALL
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
         "panics_and_aborts": re.compile(r"\b(throw|abort|FailFast|Environment\.Exit)\b"),

@@ -630,9 +630,9 @@
    },
    "explicit_casts": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 910,
-    "n_family": 129,
-    "n_oracle": 129,
+    "functions": 907,
+    "n_family": 132,
+    "n_oracle": 132,
     "pinned": true,
     "precision": 1.0,
     "recall": 1.0,

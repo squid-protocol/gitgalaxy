@@ -147,8 +147,8 @@ A translator fix is never a hand edit of a port.
 - **A subagent writing scenarios works when it must stop, not work around**: every stop it made was a real gap.
 - **The bottleneck is proof throughput** (one Db2 lock, a Maven build per proof). `det_port.py check` scopes a change;
   `proof_sweep.py` re-proves everything when the runtime or harness moves.
-- **Process:** format, then test, then commit -- read the test result before committing; never force-push without
-  asking (push a rebased branch under a new name instead).
+- **Process:** format, then test, then commit -- read the test result before committing; force-push only with the
+  owner's OK (push a rebased branch under a new name instead).
 - **Readability rules: measure the det output, not the model ports.** The construct map ranked "88 tests as named
   methods" first (~3,800 lines, from the model ports' shape); in the det output each test was already one expression,
   so naming them saved nothing (+0.4%). Counting the det lines by kind (field declarations 17.6%, storage images

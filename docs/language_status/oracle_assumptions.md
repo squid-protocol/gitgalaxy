@@ -244,7 +244,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN is not planted (no z/OS statement) and MQSTAT is plantable on z/OS (stub rows, 2026-12-15) but not yet planted; none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
 | W10 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java) and translator (det/mq.py) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call | ASSUMED | yes (translator and runtime models; no burned CICS program calls MQCONN / MQDISC) |
 | W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c), runtime (QueueManager.java / BatchMq.java) and translator (det/mq.py) support batch MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK (2/2012 under CICS), normal-end commit and abnormal-end backout | ASSUMED | yes (translator and runtime models; no burned batch program calls MQ yet) |
-| W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING only) and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables; SET TO ENTRY into a pointer only MQCB takes writes a stand-in value | ASSUMED | yes (translator, runtime models and stand-in copybooks; no burned program calls MQCONNX yet) |
+| W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING), the failing call of a connection-tag option below MQCNO version 3 (2046, inferred), and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables; SET TO ENTRY into a pointer only MQCB takes writes a stand-in value | ASSUMED | yes (translator, runtime models and stand-in copybooks; est-mqsa-mqsacnx reaches the failing connection-tag MQCONNX, and no burned program makes a successful one) |
 | W13 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MsgId/CorrelId matching, MQPMO_NEW_MSG_ID/NEW_CORREL_ID, MQOO_BROWSE + BROWSE_FIRST/NEXT/MSG_UNDER_CURSOR, MQINQ (queue depth and attributes), v2 MQOD/MQGMO/MQPMO (no distribution lists), and CMQ*L linkage + CMQDLHV stand-in copybooks | ASSUMED | yes (translator, runtime models and stand-in copybooks) |
 | W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
@@ -9068,6 +9068,14 @@ that the health estate's own `CUSTOMER` table behaves the same.
     `Options == 0` (`MQCNO_NONE` / `MQCNO_STANDARD_BINDING`); any other `StrucId`, version or option bit (fastpath,
     shared handles, client binding, reconnect, connection tag) is refused by name on both sides. When valid, connects
     with the same CICS (W10) or batch (W11) connection rules as `MQCONN`.
+  - **The failing MQCONNX (#11412).** An `MQCNO` of version 1 or 2 whose `Options` are only connection-tag options
+    (`MQCNO_SERIALIZE_CONN_TAG_Q_MGR` 2, `..._QSG` 4, `MQCNO_RESTRICT_CONN_TAG_Q_MGR` 8, `..._QSG` 16) fails:
+    `CompCode` 2, reason 2046 (`MQRC_OPTIONS_ERROR`), no connection. IBM ("Connection-tag options"): these "are not
+    valid if Version is less than MQCNO_VERSION_3". The reason code is **inferred** (IBM lists 2046 and 2139
+    `MQRC_CNO_ERROR` for MQCONNX and names neither for this), and `Hconn` is left unchanged (assumed). Refused by name:
+    version 3 or later, version 0, a tag option with any other bit (`MQCNO_GENERATE_CONN_TAG` included), and a tag
+    option with another queue manager's name (IBM states no precedence). `tests/equivalence/mq/mqsa_overlays/MQSCNO.cpy`
+    lays the estate's names over the version-2 layout.
   - **MQMD version 2 (`CMQMD2V.cpy`, 364 bytes).** `MQGET`, `MQPUT` and `MQPUT1` accept both version-1 (324-byte) and
     version-2 (364-byte) `MQMD` structures when the version-2 fields are at their defaults (`GroupId == LOW-VALUES`,
     `MsgSeqNumber == 1`, `Offset == 0`, `MsgFlags == 0`). Any non-default grouping or segmentation value is refused by
@@ -9091,8 +9099,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   `MQMD_VERSION_2` adds `GroupId`, `MsgSeqNumber`, `Offset`, `MsgFlags` and `OriginalLength` (40 bytes) with defaults
   `MQGI_NONE`, `1`, `0`, `0`, `-1`.
 - **What we assume (declared difference).** Pointer slots in `CMQCBDV` and `CMQSDV` are declared as 4-byte
-  `PIC X(4) VALUE LOW-VALUES` matching 31-bit z/OS COBOL storage layout; `MQCONNX` options beyond `0` and `MQMD` v2
-  grouping/segmentation stop the run by name instead of returning an IBM reason code. Oracle-unbacked.
+  `PIC X(4) VALUE LOW-VALUES` matching 31-bit z/OS COBOL storage layout; `MQCONNX` options other than `0` and the failing tag options above, and `MQMD` v2
+  grouping/segmentation, stop the run by name instead of returning an IBM reason code. Oracle-unbacked.
 - **The stand-in entry address (#11509, owner 2026-12-22).** `SET p TO ENTRY 'NAME'`, NAME not a program of this source,
   writes HIGH-VALUES into `p` (every byte X'FF': not NULL) where only MQCB takes `p`:
   a PROCEDURE- / FUNCTION-POINTER in a WORKING- or LOCAL-STORAGE group passed as MQCB's third argument, not EXTERNAL or

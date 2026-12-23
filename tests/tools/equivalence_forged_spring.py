@@ -186,6 +186,12 @@ public final class SpringDrive {
                         System.getProperty("gitgalaxy.db2.password")));
             }
         }
+        for (java.lang.reflect.Field field : JclSteps.class.getDeclaredFields()) {
+            if (field.getName().equals("environment")) {  // an FTP step's configuration: the JVM's properties
+                field.setAccessible(true);
+                field.set(steps, new org.springframework.core.env.StandardEnvironment());
+            }
+        }
         // #11323: a job submitted through the internal reader is launched by the generated launcher, never by this driver
         java.util.Map<String, JobExecution> submitted = new java.util.LinkedHashMap<>();
         List<Job> held = new ArrayList<>();

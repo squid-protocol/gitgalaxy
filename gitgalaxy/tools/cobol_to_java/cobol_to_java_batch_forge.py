@@ -94,8 +94,8 @@ _SDSF_FILE_STATE = re.compile(
     r"(?:OP(?:EN?)?|CL(?:O|OS|OSE|OSED)?|ENA(?:B|BL|BLE|BLED)?|DIS(?:A|AB|ABL|ABLE|ABLED)?)'",
     re.I,
 )
-# #10493: z/OS's batch FTP client moves files to or from a remote server. Not modelled: no oracle runs the server, and the
-# subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
+# #10493: z/OS's batch FTP client moves files to or from a remote server. A session that only sends is run (`_ftp_step`);
+# any other is refused. The subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
 FTP = frozenset({"FTP"})
 # #10493: Db2's supplied programs that DSN RUN starts on SYSIN (SQL statements, or DSNTIAUL's table names). No oracle
 # runs them. #10497: one DSNTIAUL shape is modelled (`_dsntiaul_deck`, register F7, ASSUMED); the rest are refused.
@@ -121,12 +121,12 @@ IMS_UTILITIES = {
     "DFSURDB0": "recovers a database",
 }
 # #11320 (register X87, ASSUMED): steps with no oracle are modelled as "ends RC 0, moves nothing, the log says so" (the
-# SDSF shape, X79). DFSURGU0 under a DFSRRC00 `ULU` region (the HD unload; its DFSURGU1 output is not written) and the
-# batch FTP client (nothing is sent or received).
+# SDSF shape, X79). DFSURGU0 under a DFSRRC00 `ULU` region (the HD unload; its DFSURGU1 output is not written).
 _IMS_UNLOAD_PARM = re.compile(
     r"\(?[ \t]{0,8}ULU[ \t]{0,8},[ \t]{0,8}DFSURGU0[ \t]{0,8},[ \t]{0,8}[A-Z0-9$@#]{1,8}[ \t]{0,8}\)?", re.I
 )
-_FTP_RECEIVE = re.compile(r"^[ \t]{0,80}(?:GET|MGET|RECV|MRECV|APPEND)\b", re.I | re.M)
+# FTP (#10493, register X89): the subcommands of a session that only sends, as cobolrt/job/FtpSend.java runs them.
+_FTP_COMMAND = re.compile(r"ASCII|PWD|DIR|QUIT|CD +[^\s';+]{1,200}|PUT +'([A-Z0-9$@#.]{1,44})' +[^\s';+]{1,200}", re.I)
 # TXT2PDF (register X88): a REXX exec no estate ships, so only the one command shape read from CardDemo's deck (BROWSE Y IN
 # DD:ddname OUT 'dsn') is taken; our own writer (cobolrt/job/Txt2pdf.java) makes its PDF.
 _TXT2PDF_DECK = re.compile(
@@ -136,7 +136,6 @@ _TXT2PDF_DECK = re.compile(
 )
 _ASSUMED_NOTE = {
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
-    "FTP": "FTP not run (ASSUMED, X87): nothing was sent or received",
 }
 _SYSIN = "SYSIN"  # a DD name of the step, not a config key
 _DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
@@ -198,6 +197,7 @@ class Step:
     frees: tuple[str, ...] = ()  # #11321: FREE commands after a stubbed DSNTIAD's RUN
     dsntiaul: str | None = None  # #10497: the SYSIN of a DSNTIAUL unload the model runs (cobolrt/job/Dsntiaul.java)
     txt2pdf: tuple[str, int] | None = None  # X88: the TXT2PDF command (one line) and its input's record length
+    ftp: tuple[str, str, int] | None = None  # X89: an FTP step's host, subcommands and record length (0: not stated)
     assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
 
     @property
@@ -709,6 +709,7 @@ class BatchForge:
             or st.dsntiaul is not None
             or st.dsntep2 is not None
             or st.txt2pdf is not None
+            or st.ftp is not None
             or bool(st.assumed)
             for st in steps
         )
@@ -1039,23 +1040,40 @@ class BatchForge:
         return None
 
     def _assume(self, unit: tuple, ordinal: int, st: Step) -> None:
-        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload, an FTP step whose SYSIN deck was read and
-        receives nothing; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
+        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
         if st.program in RUNNERS:
             self._txt2pdf_step(unit, ordinal, st)
             return
+        if st.program in FTP and not st.key:
+            self._ftp_step(unit, ordinal, st)
+            return
         if st.key or st.program not in _ASSUMED_NOTE or st.symbol_refused:
             return
-        if st.program == "DFSURGU0":
-            if st.runner != "DFSRRC00" or not _IMS_UNLOAD_PARM.fullmatch(st.parm or ""):
-                return
-            st.refused = None
-            st.parm = None
-        else:
-            decks = self._deck(unit, ordinal, st, "SYSIN")
-            if not decks or any(_FTP_RECEIVE.search(body) for body in decks):
-                return  # no deck read, or a GET that would write a data set the model does not fill
+        if st.runner != "DFSRRC00" or not _IMS_UNLOAD_PARM.fullmatch(st.parm or ""):
+            return
+        st.refused = None
+        st.parm = None
         st.assumed = _ASSUMED_NOTE[st.program]
+
+    def _ftp_step(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#10493 (register X89): a batch FTP step with no PARM whose in-stream SYSIN is the host, the user and password (on
+        one line or two) and then only the subcommands `FtpSend` runs. The user and the password are never kept: the
+        generated step asks its configuration for them. Any other deck, one that receives a file included, stays a hole."""
+        decks = self._deck(unit, ordinal, st, "SYSIN")
+        if st.symbol_refused or st.parm or len(decks) != 1:
+            return
+        lines = [ln.strip() for ln in decks[0].splitlines() if ln.strip()]
+        first = 2 if len(lines) > 1 and len(lines[1].split()) == 2 else 3
+        commands = [_FTP_COMMAND.fullmatch(ln) for ln in lines[first:]]
+        if not commands or not all(commands) or not re.fullmatch(r"[A-Za-z0-9.-]{1,253}", lines[0]):
+            return
+        lengths: set[int] = set()
+        for dsn in {m.group(1).upper() for m in commands if m and m.group(1)}:
+            rows = self.estate_dds.get(dsn, [])
+            if any(d.get("recfm") and not str(d["recfm"]).upper().startswith("F") for d in rows):
+                return  # only fixed-length records are split
+            lengths |= {int(d["lrecl"]) for d in rows if d.get("lrecl")}
+        st.ftp = (lines[0], "\n".join(lines[first:]), lengths.pop() if len(lengths) == 1 else 0)
 
     def _txt2pdf_step(self, unit: tuple, ordinal: int, st: Step) -> None:
         """#11320 (register X88): a TSO step whose whole in-stream SYSTSIN is that one command and whose input DD names one
@@ -1424,6 +1442,7 @@ class BatchForge:
         dsntiaul_used = any(st.dsntiaul is not None for j in self.applications for st in j.steps)
         dsntep2_used = any(st.dsntep2 is not None for j in self.applications for st in j.steps)
         txt2pdf_used = any(st.txt2pdf is not None for j in self.applications for st in j.steps)
+        ftp_used = any(st.ftp is not None for j in self.applications for st in j.steps)
         submit_used = any(
             st.program in COPY and not st.refused and self._reader(st, "SYSUT2")
             for j in self.applications
@@ -1434,6 +1453,7 @@ class BatchForge:
             "DSNTIAUL": dsntiaul_used,
             "DSNTEP2": dsntep2_used,
             "TXT2PDF": txt2pdf_used,
+            "FTP": ftp_used,
             "DB2": dsntiaul_used or dsntep2_used,
             "SUBMIT": bool(submit_used),
         }
@@ -1463,7 +1483,8 @@ class BatchForge:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
         for j in self.applications:
             out[j.cls] = self._job_source(j)
-        models = {"Idcams": idcams_used, "Dsntiaul": dsntiaul_used, "Dsntep2": dsntep2_used, "Txt2pdf": txt2pdf_used}
+        models = {"Idcams": idcams_used, "Dsntiaul": dsntiaul_used, "Dsntep2": dsntep2_used, "Txt2pdf": txt2pdf_used,
+                  "FtpSend": ftp_used}  # fmt: skip
         used = [n for n, on in models.items() if on]
         return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._model_sources(used)}
 
@@ -1719,7 +1740,7 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: {todo}"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
-        if st.assumed or st.txt2pdf is not None:
+        if st.assumed or st.txt2pdf is not None or st.ftp is not None:
             return None
         if p in IMS_UTILITIES and not st.key:  # before the runner's refusal: the DL/I region model refuses ULU / UDR
             return (f"TODO: {st.jcl} runs {p}, an IMS utility that {IMS_UTILITIES[p]} (not modelled) "
@@ -1833,6 +1854,10 @@ class BatchForge:
             return f"steps.ended({head}, 0, {_jstr(st.assumed)})"
         if st.txt2pdf is not None:
             return f"steps.txt2pdf({head}, {consts}, {_jstr(st.txt2pdf[0])}, {st.txt2pdf[1]})"
+        if st.ftp is not None:
+            host, commands, lrecl = st.ftp
+            where = _jstr(f"gitgalaxy.ftp.{j.job}.{st.name}.")
+            return f"steps.ftp({head}, {where}, {_jstr(host)}, {_jstr(commands, text=True)}, {lrecl})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
         if st.dsntep2 is not None:  # #11321: PARMS is none or ALIGN; the model refused every other shape
@@ -3327,6 +3352,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import __BASE__.cobolrt.job.Txt2pdf;
 //{/TXT2PDF_IMPORT}
+//{FTP_IMPORT}
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import __BASE__.cobolrt.job.FtpSend;
+//{/FTP_IMPORT}
 import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -3361,6 +3394,10 @@ public class JclSteps {
     @Autowired
     private DataSource database;  // #10497, #11321: injected only where a DSNTIAUL or DSNTEP2 step is run
 //{/DB2_IMPORT}
+//{FTP_IMPORT}
+    @Autowired
+    private Environment environment;  // X89: an FTP step's logon, never in the generated code
+//{/FTP_IMPORT}
 //{SUBMIT_IMPORT}
     private static final Pattern JOB_CARD = Pattern.compile("//([A-Z@#$][A-Z0-9@#$]{0,7}) +JOB(?: .*)?");
     private final Map<Long, String> submitted = new ConcurrentHashMap<>();
@@ -3960,6 +3997,53 @@ public class JclSteps {
         });
     }
 //{/TXT2PDF_METHOD}
+//{FTP_METHOD}
+
+    /**
+     * PGM=FTP whose input only sends (`FtpSend`; ASSUMED, register X89): the subcommands run on the FTP server. The JCL's
+     * logon is not in this code: `where` + `user` and `password` are configuration (GITGALAXY_FTP_..., a secret store),
+     * and the step fails by name without them. `where` + `host` replaces the JCL's host, `where` + `lrecl` states the
+     * record length of the data sets sent when the estate's JCL does not. As IBM's client by default, the step ends
+     * RC 0 even when the server refused the logon or a transfer: each such error is logged as one.
+     */
+    public Tasklet ftp(String name, String jcl, String jobCond, String cond, String ifCond, String where, String host,
+            String subcommands, int lrecl) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            for (String key : List.of("user", "password")) {
+                if (environment.getProperty(where + key, "").isEmpty()) {
+                    throw new UnsupportedOperationException(jcl + " FTP: " + where + key + " is not configured");
+                }
+            }
+            int length = environment.getProperty(where + "lrecl", Integer.class, lrecl);
+            FtpSend.Logon logon = new FtpSend.Logon(environment.getProperty(where + "host", host),
+                    environment.getProperty(where + "user"), environment.getProperty(where + "password"));
+            Charset data = Charset.forName(System.getProperty("gitgalaxy.data.charset", "{record_charset}"));
+            try {
+                FtpSend.Result res = FtpSend.run(subcommands, logon, dsn -> fixedRecords(dsn, length, where), data, 60_000);
+                res.log().forEach(line -> LOG.info("{} FTP (ASSUMED, X89): {}", jcl, line));
+                res.errors().forEach(line -> LOG.error("{} FTP failed, RC=0 as IBM's client: {}", jcl, line));
+                return 0;
+            } catch (FtpSend.Refused e) {
+                throw new UnsupportedOperationException(jcl + " FTP: " + e.getMessage(), e);
+            }
+        });
+    }
+
+    private List<byte[]> fixedRecords(String dsn, int lrecl, String where) throws IOException {
+        if (lrecl <= 0) {
+            throw new FtpSend.Refused("the record length of " + dsn + " is not stated: configure " + where + "lrecl");
+        }
+        byte[] held = Files.readAllBytes(datasets.path(new Dd("PUT", dsn, "SHR", null, null)));
+        if (held.length % lrecl != 0) {
+            throw new FtpSend.Refused(dsn + " is not whole records of " + lrecl + " bytes");
+        }
+        List<byte[]> records = new ArrayList<>();
+        for (int at = 0; at < held.length; at += lrecl) {
+            records.add(Arrays.copyOfRange(held, at, at + lrecl));
+        }
+        return records;
+    }
+//{/FTP_METHOD}
 
     /** A step IBM ends before it does its work (a DFSORT ICE043A, #8886): its RC is the one IBM ends it with, the
      *  reason is logged, so COND / IF on it behave as in the chain. */

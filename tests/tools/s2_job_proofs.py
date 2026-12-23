@@ -63,9 +63,9 @@ FORMAT = "s2-job-proofs/1"
 UNPUBLISHED_OUTPUT: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "DFSURGU0"): {"kind": "unpublished_output", "issue": "#10497"},
 }
-# (estate, program) -> a step no oracle can run, refused by name by the forge, so no job case has a second side for it.
-# FTP (#10493): the batch FTP client moves a dataset to or from a remote server. Calling the step "equal" because it leaves
-# the mainframe datasets unchanged would drop the transfer, which is all the step does.
+# (estate, program) -> a step no oracle can run, so no job case has a second side for it.
+# FTP (#10493): the generated step sends the data set to an FTP server (register X89), but the estate ships no
+# AWS.M2.CARDEMO.FTP.TEST to send, and a made-up one needs the owner's ruling for this job (`MADE_UP_INPUTS`).
 NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "FTP"): {"kind": "no_oracle", "issue": "#10493"},
     # Db2's DSNTIAD (#11322) runs the DDL in SYSIN against a Db2 subsystem. The forge's DSNTIAD is a stub that runs no SQL

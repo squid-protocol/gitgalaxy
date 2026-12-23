@@ -676,6 +676,21 @@
    "done": true,
    "about": "The TXT2PDF exec's IN / OUT / BROWSE command as our own PDF writer, from the exec's user manual and ISO 32000-1 only (its source was not read), checked by tests/cobol_mainframe/test_txt2pdf_java.py. The batch forge runs it (JclSteps.txt2pdf, register X88); the job case is carddemo-job-txt2pdf1.",
    "plumbing": []
+  },
+  {
+   "id": "FTP",
+   "prefix": "FTP",
+   "title": "Batch FTP step (job harness)",
+   "files": [
+    "job/FtpSend.java"
+   ],
+   "done": true,
+   "about": "A PGM=FTP session that only sends, run on a real FTP server with the z/OS client's documented defaults, checked by tests/cobol_mainframe/test_batch_ftp_step_10493.py. The batch forge runs it (JclSteps.ftp, register X89).",
+   "plumbing": [
+    "close",
+    "records",
+    "toString"
+   ]
   }
  ],
  "rules": [
@@ -5759,6 +5774,45 @@
    "options": [],
    "register": [
     "X88"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FTP-SESSION",
+   "family": "FTP",
+   "title": "ASCII, PWD, DIR, CD, PUT and QUIT run in order on the server; an error of the session is kept for the log and the session goes on; every other subcommand is refused by name before anything is sent",
+   "methods": [
+    "run",
+    "check",
+    "one",
+    "transfer",
+    "dataPort",
+    "send",
+    "reply",
+    "expect"
+   ],
+   "ibm": null,
+   "ibm_note": "z/OS 3.1 Communications Server IP User's Guide and Commands (SC27-3662-60), FTP return codes: by default the client ignores any error of the session and ends with return code zero. ASSUMED: the subcommands are coded under SYSIN, where IBM documents the INPUT DD; data connections are opened by this client, not by the server.",
+   "options": [],
+   "register": [
+    "X89"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FTP-ASCII",
+   "family": "FTP",
+   "title": "A fixed-length data set sent in ASCII type: trailing blanks not sent, each record ended by CR LF; a character that is not printable ASCII is refused by name",
+   "methods": [
+    "ascii"
+   ],
+   "ibm": null,
+   "ibm_note": "z/OS 3.1 Communications Server IP Configuration Reference, TRAILINGBLANKS: FALSE, not sent, is the default. ASSUMED: the translation of printable characters, IBM's own table not being modelled.",
+   "options": [],
+   "register": [
+    "X89"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

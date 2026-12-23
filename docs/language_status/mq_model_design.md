@@ -136,14 +136,14 @@ MQSUB and MQSUBRQ (W18), MQINQ and MQSET (W6, W13) were built for the MQSA progr
 Slices 2-5 of section 5 are built (W10-W13), so the batch model exists. What kept Warlords (estate-crucible `MQSA`) from
 running on it was layout: the estate's own `MQSMD` / `MQSOD` / `MQSGMO` / `MQSPMO` are not IBM's version-1 structures, and
 the models refuse any other StrucId. Measured at HEAD, the translator already takes MQSAGET, MQSAPUT, MQSAINQ, MQSADYN and
-MQSAREP whole, and MQSASET with one MQSET hole, since closed (the estate's `MQSCNO` and `MQSTM` members are not covered here). The fix is
+MQSAREP whole, and MQSASET with one MQSET hole, since closed (overlays for the estate's `MQSCNO` and `MQSTM` members came later). The fix is
 `tests/equivalence/mq/mqsa_overlays/`: the estate's field names over IBM's layout, used as a case's only copy_dirs (a member held
 by two directories is `CopyAmbiguous`). Cases and L2-L4 for those programs followed, MQSASET last.
 
 **Repo-local copy_dirs (#11412).** A case's `copy_dirs` were read as `corpus / d`, always relative to the corpus clone, so a case
 could not name `tests/equivalence/mq/mqsa_overlays`. An entry `@repo/<path>` now resolves to that path under this repository, through
 the one resolver `equivalence_common.copy_dir` that every tool reading `copy_dirs` (or `db2.include_dirs`) calls;
-`test_copy_dirs_repo_form_11412.py` fails a tool that joins them to the corpus again. The MQSAGET case is the slice after it.
+`test_copy_dirs_repo_form_11412.py` fails a tool that joins them to the corpus again.
 
 **MQSET (#11412).** MQSASET's comment says it inhibits puts, but its one selector is 6, which the model's MQINQ reads as
 `MQIA_DEF_PRIORITY`, and it opens with `MQOO_SET`. IBM's MQSET page (9.4, Table 1) lists only `MQIA_DIST_LISTS`,
@@ -156,7 +156,7 @@ succeeding, is stated infeasible on the same inference.
 
 **Put-family cases (#11412).** MQSABKO (MQPUT under syncpoint, then MQBACK) and MQSADYN (the five MQI verb names held in data items, so
 every call is a dynamic `CALL`) run on the batch model and the MQSA overlays with no model change: each case proves on 4 runs at L4 (MQSABKO 1/1 paragraphs, 6/6
-branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS; modelled since #11598, L4), MQSADLQ needs an MQDLH overlay. MQSACNX has an MQSCNO overlay and proves its failing
+branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS; modelled since #11598, L4), MQSADLQ runs over the `MQSDLH` overlay. MQSACNX has an MQSCNO overlay and proves its failing
 connect (below).
 
 **MQSAINQ (#11412).** It inquires `MQIA_CURRENT_Q_DEPTH` (3) and `MQIA_MAX_Q_DEPTH` (15). The model answered the first and refused the
@@ -167,11 +167,12 @@ depth. `MQPUT` does not enforce MAXDEPTH (`MQRC_Q_FULL` is not modelled). The ca
 **MQSATMC: a raw LINKAGE image (#11412).** A trigger monitor starts MQSATMC with the 732-byte MQTMC2 as its one parameter, with no halfword
 length; a PARM is at most 100 bytes and is length-prefixed, so the case's `parm` cannot be it. A `parm` written `hex:<hex>` is now the
 LINKAGE record itself: the COBOL driver passes the bytes as they are (`equivalence.raw_linkage_lines`), and the det port copies them to the
-record (`program.py`, `_RAW_LINKAGE_PROGRAMS`) for the programs listed there (MQSATMC); every other program is written as a PARM as before, so no existing
+record (`program.py`, `_RAW_LINKAGE_PROGRAMS`) for the programs listed there (MQSATMC, MQSACB2, MQSACB3); every other program is written as a PARM as before, so no existing
 port moves (a size test alone moved 45 CBSA / CardDemo ports, so the list is opt-in). The model never reads an MQTMC2: the image is data (queue and queue-manager names), so no model change. The `MQSTMC2` overlay is the
 estate's names over IBM's MQTMC2 version 2 layout. That a z/OS trigger monitor passes the structure in this form is the IBM-documented shape
-and is ASSUMED, not calibrated. Left on this path: MQSACB2 / MQSACB3 are entered by MQCB with several USING records, which a single raw image
-does not give them.
+and is ASSUMED, not calibrated. MQSACB2 and MQSACB3 are entered by MQCB with several USING records, so their `parm` is one hex run per record,
+in USING order, joined by `|` (`equivalence.raw_linkage_images`): Hconn, MQMD, MQGMO, the buffer and the MQCBC. That the
+queue manager passes these five in this form is ASSUMED.
 
 **Message marks (#11412, register W15).** MQSAMRK marks a message for its own handle and browses on to the next unmarked one; MQSACOP
 opens with `MQOO_CO_OP` and marks for the cooperating set. Both twins model the five MQGMO mark options and `MQOO_CO_OP`; each case

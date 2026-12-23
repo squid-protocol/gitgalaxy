@@ -958,6 +958,29 @@ class Cics(
                     return [f"{ind}Cobol.move({self.text(file)}, {self.g.eib('EIBDS')}, CS);", *lines]
         return lines
 
+    def overrun_bytes(self, opts: dict) -> None:
+        """#10822: a LENGTH longer than its data area, or one not known here, lets the command (a LINKed program) read
+        and write the storage that follows it in the record: the items there are used through their bytes."""
+        length = next((opts[k] for k in ("LENGTH", "FLENGTH") if opts.get(k)), None)
+        if length is None or not self.g.lifted:
+            return
+        for key in ("COMMAREA", "FROM", "INTO"):
+            if not opts.get(key):
+                continue
+            try:
+                area = self.g.resolve(self.ref(opts[key]))
+            except (CicsError, Untranslatable, E.ExprError):
+                continue  # (the command's own translation says what is wrong with it)
+            n = self.constant_int(length)
+            if area.record is None or (n is not None and n <= area.size):
+                continue
+            after, items = area.offset + area.size, [area.record]
+            while items:
+                it = items.pop()
+                items += it.children
+                if it.offset >= after and id(it) in self.g.lifted:
+                    self.g.violate(it)
+
     def pack_first(self, lines: list[str], ind: str) -> list[str]:
         """The command's Java with each typed item it writes packed ahead of it. An operand is the item's `pack_x()`
         call, so a command naming one holder twice (two reference modifications, an item and its alias) would pack the
@@ -994,6 +1017,7 @@ class Cics(
         verb = " ".join(words)
         check_options(words, opts)  # #4411: an option the translation would ignore is refused first
         key = command_key(words, opts)
+        self.overrun_bytes(opts)
         for dispatch in COMMAND_FAMILIES:
             lines = dispatch(self, words, verb, key, opts, ind)
             if lines is not None:

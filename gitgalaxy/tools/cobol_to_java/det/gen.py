@@ -2930,11 +2930,11 @@ class Gen:
             self.noninteger_to_text(src, target)
             receiver = "ALPHANUMERIC" if target.refmod is not None else self.resolve(target).category
             if receiver in ("ALPHANUMERIC", "GROUP"):  # #10822: a typed item's characters, from its value
-                text = self.typed_text(src) or self.typed_part(src)
+                chars = self.typed_text(src) or self.typed_part(src)
                 # a group receiver takes the sender's bytes: an unsigned DISPLAY number's are its digits; a sign, a
                 # packed or a binary one is not text
-                if text is not None and (receiver == "ALPHANUMERIC" or text[2] == "X" or self.digit_bytes(text[1])):
-                    return f"Cobol.move({text[0]}, {ft}, CS);"
+                if chars is not None and (receiver == "ALPHANUMERIC" or chars[2] == "X" or self.digit_bytes(chars[1])):
+                    return f"Cobol.move({chars[0]}, {ft}, CS);"
             return f"Cobol.move({self.field_expr(src)}, {ft}, CS);"
         if isinstance(src, E.Lit):
             if isinstance(src.value, Decimal):

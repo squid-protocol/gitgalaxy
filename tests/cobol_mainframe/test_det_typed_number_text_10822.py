@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 pytest.importorskip("tree_sitter_language_pack")
 
-from test_det_typed_le_call_operands_10822 import _program, _translate  # noqa: E402
+from test_det_typed_le_call_operands_10822 import _program, _translate
 
 ITEMS = [
     "01 N-UNS       PIC 9(6)          VALUE 4211.",
@@ -98,3 +98,36 @@ def test_a_reader_of_other_bytes_keeps_them(tmp_path: Path) -> None:
     ]
     reasons = _translate(tmp_path / "t", _src(items, body)).stats["lift_reasons"]
     assert not {"A-SGN", "A-BIN", "A-SEP"} & set(reasons), reasons
+
+
+def test_an_item_past_a_commarea_a_link_may_overrun_keeps_its_bytes(tmp_path: Path) -> None:
+    """LINK with a LENGTH longer than the area: the linked program writes the storage that follows it."""
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TRN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-BLOCK.
+          05 WS-CA       PIC X(10).
+          05 WS-AFTER    PIC X     VALUE 'N'.
+       01 WS-ALONE       PIC X     VALUE 'N'.
+       01 S-OUT          PIC X(30).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS LINK PROGRAM('CASUB') COMMAREA(WS-CA)
+               LENGTH(20) END-EXEC
+           STRING WS-AFTER WS-ALONE DELIMITED BY SIZE INTO S-OUT
+           EXEC CICS RETURN END-EXEC.
+"""
+    stub = (
+        "package com.example.service;\nimport com.example.cics.CicsTask;\n"
+        "public class TrnService {\n    public void runTask(CicsTask task) {}\n}\n"
+    )
+    (tmp_path / "proj/src/main/java/com/example").mkdir(parents=True)
+    (tmp_path / "TRN.cbl").write_text(src, encoding="utf-8")
+    res = P.translate(tmp_path / "TRN.cbl", [], stub, "com.example", {}, tmp_path / "proj", typed=True, groups=True,
+                      zos_comp5=False, style="structured")  # fmt: skip
+    assert not res.stats["holes"], res.stats["holes"]
+    reasons = res.stats["lift_reasons"]
+    assert "WS-ALONE" in reasons and "WS-AFTER" not in reasons, sorted(reasons)

@@ -3321,7 +3321,7 @@ def _c_written_as_definition(code: str, start: int, name: str) -> bool:
     """#11839: True when the header at `start` of (shielded) `code` spells out a function: a type before `name`, and
     parameters that are empty, `void` or typed (`static int f(int *d)`). A macro use shaped like a definition
     (`OPCODE(OPCODE_OPERATOR) {`, `static SLOT(nb_add) {`) has no type of its own or passes bare arguments."""
-    paren = re.compile(r"\b" + re.escape(name) + r"[ \t]*\)?\s*\(").search(code, start, start + 4000)
+    paren = re.compile(r"\b" + re.escape(name) + r"\s*+(?:\)\s*+)?\(").search(code, start, start + 4000)
     if paren is None:
         return False
     words = _C_IDENT_TOKEN.findall(code, start, paren.start())

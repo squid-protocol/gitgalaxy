@@ -591,16 +591,32 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-23",
+      "engine_commit": "ed043911",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.9838,
+      "agreement": 0.9828,
       "eroding": {
         "Compute Cores Files": {
           "files": 104,
           "mostly_to": "Large Core Modules",
-          "retained": 0.9615
+          "retained": 0.9519
         },
         "Declarative / Non-Code": {
           "files": 780,
@@ -618,9 +634,9 @@
           "retained": 0.9565
         },
         "Large Core Modules": {
-          "files": 637,
+          "files": 636,
           "mostly_to": "Generic / Templated Code Files",
-          "retained": 0.978
+          "retained": 0.9748
         },
         "Parameter Forwarders Files": {
           "files": 130,
@@ -633,8 +649,8 @@
           "retained": 0.9244
         }
       },
-      "files_compared": 3889,
-      "fit_shift": -0.014
+      "files_compared": 3888,
+      "fit_shift": -0.015
     },
     "composition_repo": {
       "crucible_label": {
@@ -644,7 +660,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9866,
+      "agreement": 0.9856,
       "eroding": {
         "Closure/Test-Heavy Files": {
           "files": 130,
@@ -672,10 +688,10 @@
           "retained": 0.8333
         }
       },
-      "files_compared": 3889
+      "files_compared": 3888
     },
     "function": {
-      "agreement": 0.981,
+      "agreement": 0.9799,
       "eroding": {
         "Annotated / Decorated Methods": {
           "functions": 2110,
@@ -686,41 +702,45 @@
           "retained": 0.4634
         },
         "Compute Cores": {
-          "functions": 6086,
-          "retained": 0.9635
+          "functions": 5475,
+          "retained": 0.9573
         },
         "Encapsulated Accessors": {
-          "functions": 2675,
-          "retained": 0.9439
+          "functions": 2674,
+          "retained": 0.9435
         },
         "Generic / Templated Code": {
-          "functions": 3372,
-          "retained": 0.9784
+          "functions": 3333,
+          "retained": 0.979
         },
         "Many-Argument Workhorses": {
-          "functions": 6652,
-          "retained": 0.975
+          "functions": 6287,
+          "retained": 0.9723
         },
         "Parameter Forwarders": {
-          "functions": 7337,
-          "retained": 0.98
+          "functions": 7050,
+          "retained": 0.979
         },
         "State Mutators": {
-          "functions": 9319,
-          "retained": 0.9208
+          "functions": 9204,
+          "retained": 0.9199
         },
         "Test Methods": {
           "functions": 1012,
           "retained": 0.9625
+        },
+        "Type Conversions": {
+          "functions": 2010,
+          "retained": 0.9791
         }
       },
-      "functions_compared": 62213
+      "functions_compared": 59583
     }
   },
   "measured": {
     "corpus": "language-crucible@v1.9.0",
-    "coverage": 1.0,
-    "engine_commit": "778d8cf8",
+    "coverage": 0.9997,
+    "engine_commit": "ed043911",
     "measured_at": "2026-12-23"
   },
   "retrain_issue": null,

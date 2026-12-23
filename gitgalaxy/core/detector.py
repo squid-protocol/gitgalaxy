@@ -9464,30 +9464,40 @@ class StructuralExtractor:
     def _js_enclosing_parameter_calls(self, functions: list[FunctionNode], code_stream: str) -> None:
         """#10709: mark an inner unit's bare `done()` when an enclosing unit binds `done` as a parameter (or as a
         local holding a call's result) and no function of that name is written inside it."""
-        units = [u for u in functions if not u.get("is_synthetic_slice")]
-        bound: dict[int, list[tuple[frozenset[str], int, int, str]]] = {}
+        units = sorted(
+            (u for u in functions if not u.get("is_synthetic_slice")), key=lambda u: int(u.get("start_idx", 0) or 0)
+        )
+        starts = sorted((u["start_line"], u["name"]) for u in units)
+        # per enclosing unit: each bound name's spans, and the names of the functions written inside it
+        inside: dict[int, tuple[dict[str, list[tuple[int, int]]], set[str]]] = {}
+        around: list[FunctionNode] = []
         for func in units:
+            at = int(func.get("start_idx", 0) or 0)
+            # units nest by line, so the ones still open here are this unit's enclosers
+            while around and around[-1]["end_line"] < func["end_line"]:
+                around.pop()
+            outers = [u for u in around if int(u.get("start_idx", 0) or 0) < at]
+            around.append(func)
             bare = [c for c, quals in func.get("calls_out_qualifiers", {}).items() if "" in quals and c != func["name"]]
             if not bare:
                 continue
-            at = int(func.get("start_idx", 0) or 0)
-            for outer in units:
+            for outer in outers:
                 start = int(outer.get("start_idx", 0) or 0)
-                if not (
-                    start < at and outer["start_line"] <= func["start_line"] <= func["end_line"] <= outer["end_line"]
-                ):
-                    continue
-                if start not in bound:
+                if start not in inside:
                     end = start
                     for _ in range(outer["end_line"] - outer["start_line"] + 1):
                         end = code_stream.find("\n", end) + 1 or len(code_stream)
                     text = self._apply_literal_shield(code_stream[start:end], self.primary_lang_id)
-                    bound[start] = js_param_scopes(text) + js_local_value_scopes(text)
-                nested = {u["name"] for u in units if outer["start_line"] < u["start_line"] <= outer["end_line"]}
+                    spans: dict[str, list[tuple[int, int]]] = {}
+                    for names, lo, hi, _ in js_param_scopes(text) + js_local_value_scopes(text):
+                        for name in names:
+                            spans.setdefault(name, []).append((lo, hi))
+                    first = bisect.bisect_right(starts, (outer["start_line"], chr(0x10FFFF)))
+                    last = bisect.bisect_right(starts, (outer["end_line"], chr(0x10FFFF)))
+                    inside[start] = spans, {name for _, name in starts[first:last]}
+                spans, nested = inside[start]
                 for c in bare:
-                    if c not in nested and any(
-                        c in names and lo <= at - start <= hi for names, lo, hi, _ in bound[start]
-                    ):
+                    if c not in nested and any(lo <= at - start <= hi for lo, hi in spans.get(c, ())):
                         func.setdefault("calls_out_receiver_types", {})[f"@param:{c}"] = "1"
 
     def _apply_literal_shield(self, text: str, lang_id: str | None = None) -> str:

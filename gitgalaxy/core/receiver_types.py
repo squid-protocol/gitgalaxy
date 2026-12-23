@@ -978,12 +978,22 @@ def js_local_value_scopes(code: str) -> list[_JsScope]:
     """Scopes, shaped as `js_param_scopes`, of the locals that hold a call's result (`const done = wrap(cb)`): a bare
     `done()` in the declaring block runs that value, never a repo function of the name. A call that is handed a
     function literal is left out: the unit may be that literal under the local's name."""
-    closes = _brace_closes(code)
+    blocks = sorted(_brace_closes(code).items())
+    around: list[int] = []  # closing offsets of the blocks open at the declaration, innermost last
+    opened = 0
     out: list[_JsScope] = []
     for m, args in _js_call_results(code):
         if "=>" in args or re.search(r"(?<![\w$.])function\b", args):
             continue
-        end = min((e for s, e in closes.items() if s < m.start() < e), default=len(code))
+        while opened < len(blocks) and blocks[opened][0] < m.start():
+            while around and around[-1] <= blocks[opened][0]:
+                around.pop()
+            around.append(blocks[opened][1])
+            opened += 1
+        # blocks nest: whatever closed before the declaration sits above every block still around it
+        while around and around[-1] <= m.start():
+            around.pop()
+        end = around[-1] if around else len(code)
         out.append((frozenset({m.group("n")}), m.end(), end, ""))
     return out
 

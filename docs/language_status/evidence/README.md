@@ -19,7 +19,7 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [CBTRN01C](carddemo-dailyval.md) | carddemo-dailyval | batch | proven, unapproved |  | 24 | 18/18 / 65/66 | 63/96 / 63/71 | 0 | - |
 | [CSUTLDTC](carddemo-dateutil.md) | carddemo-dateutil | call | proven, unapproved |  | 1 | 2/2 / 4/10 | 197/260 / 197/197 | 0 | - |
 | [CBACT04C](carddemo-intcalc.md) | carddemo-intcalc | batch | proven, unapproved |  | 26 | 22/22 / 85/86 | 70/86 / 70/77 | 0 | - |
-| [COMEN01C](carddemo-menu.md) | carddemo-menu | cics | proven, unapproved |  | 16 | 7/7 / 29/33 | 87/139 / 87/87 | 0 | - |
+| [COMEN01C](carddemo-menu.md) | carddemo-menu | cics | proven, unapproved |  | 18 | 7/7 / 29/33 | 87/139 / 87/87 | 0 | - |
 | [CBTRN02C](carddemo-posttran.md) | carddemo-posttran | batch | proven, unapproved |  | 29 | 26/26 / 95/96 | 76/85 / 76/80 | 0 | - |
 | [CBACT02C](carddemo-readcard.md) | carddemo-readcard | batch | proven, unapproved |  | 7 | 5/5 / 21/22 | 69/83 / 69/73 | 0 | - |
 | [CBCUS01C](carddemo-readcust.md) | carddemo-readcust | batch | proven, unapproved |  | 7 | 5/5 / 21/22 | 63/74 / 63/70 | 0 | - |

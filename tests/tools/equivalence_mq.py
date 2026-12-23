@@ -7,6 +7,7 @@ A case's (or a scenario's own) "mq":
     {"qmgr": "CSQ1", "ccsid": 37,
      "connected": true (optional, batch only: the task is entered already connected, Hconn 1),
      "queues": {"NAME": {"priority": 0, "persistence": 0, "max_depth": 5000 (optional, MQINQ MQIA_MAX_Q_DEPTH), "messages": [MESSAGE, ...]}, ...}}
+     a queue with "model": "temporary" is a model queue: each MQOPEN of it creates a temporary dynamic queue
 a scenario's "mq_messages": {"NAME": [MESSAGE, ...]} replaces those queues' messages only. A MESSAGE:
     {"data": "text" | "hex": "C1C2", "format": "MQSTR", "msgid": "...", "correlid": "...", "replytoq": "...",
      "replytoqmgr": "...", "msgtype": 8, "priority": n, "persistence": n, "ccsid": n, "encoding": 785}
@@ -171,6 +172,10 @@ def cfg(st: dict[str, Any], enc: str) -> str:
                 raise ValueError(f"{name}: max_depth must be a non-negative integer (IBM MQIA_MAX_Q_DEPTH)")
             line += f" {q['max_depth']}"
         lines.append(line)
+        if "model" in q:  # #11412: a model queue, as the queue manager's DEFINE QMODEL would state it
+            if q["model"] != "temporary" or q.get("messages") or q.get("persistence", 0):
+                raise ValueError(f'{name}: a model queue is "temporary", with no messages and persistence 0')
+            lines.append(f"MODEL {name}")
     lines += [f"FAULT {f['call']} {f['nth']} {f['reason']}" for f in st.get("faults", [])]
     for name, q in st["queues"].items():
         for msg in q.get("messages", []):

@@ -426,7 +426,10 @@ DEFINITION: dict[str, Any] = {
             # `include_once ABSPATH . 'x.php'` captured `_once ABSPATH . ...`.
             # The keyword must now be a whole word in statement position: line
             # start, or after `;` `{` `}` `=` `(` `,` `@` `&` `|` `)` (`if (...)
-            # require ...`), `return`, `else`, `echo`, `print` or `<?php`. The whole
+            # require ...`), `return`, `else`, `echo`, `print` or `<?php`, or after the `:`
+            # of a `case`, `default:`, `else:` or `if (..):`. A built path ends at `;`, at
+            # `?>`, or, for `(require X)->run()` (Laravel's front controller), at the
+            # wrapping `)` (the last alternative, group 4). The whole
             # statement stays on one line, the expression bounded and never
             # starting with a blank (no nested-whitespace backtracking). `use` imports
             # sit at statement start too; a group-use list (`A\{B, C}`) may span
@@ -434,8 +437,10 @@ DEFINITION: dict[str, Any] = {
             # =====================================================================
             # the alias / group list runs to its last non-blank character (what the lazy `+?` found), linear (#3641)
             r"(?:^|(?<=[;{}]))[ \t]*use[ \t\n]+(?:function[ \t\n]+|const[ \t\n]+)?([a-zA-Z0-9_\\]+(?:[ \t\n]*(?:as[ \t\n]+|[,{])[a-zA-Z0-9_\\ \t\n{},](?:[ \t\n]*[a-zA-Z0-9_\\{},])*)?)[ \t\n]*;"
-            r"|(?:^|(?<=[;{}=(,@&|)])|(?<=\breturn)|(?<=\belse)|(?<=\becho)|(?<=\bprint)|(?<=<\?php))[ \t]*(?:require|include)(?:_once)?\b"
-            r"[ \t]*(?:\([ \t]*)?(?:['\"]([^'\"\n]+)['\"]|([^;\n \t][^;\n]{0,299}?)[ \t]{0,40}(?=\)?[ \t]{0,40};))",
+            r"|(?:^|(?<=[;{}=(,@&|)])|(?<=\breturn)|(?<=\belse)|(?<=\becho)|(?<=\bprint)|(?<=<\?php)|(?<=['\"0-9)]:)|(?<=\bdefault:)|(?<=\belse:))"
+            r"[ \t]*(?:require|include)(?:_once)?\b"
+            r"[ \t]*(?:\([ \t]*)?(?:['\"]([^'\"\n]+)['\"]|([^;\n \t][^;\n]{0,299}?)[ \t]{0,40}(?=\)?[ \t]{0,40}(?:;|\?>)))"
+            r"|\([ \t]{0,8}(?:require|include)(?:_once)?\b[ \t]{0,8}([^;\n \t'\"(][^;\n]{0,299}?)[ \t]{0,40}(?=\)[ \t\r\n]{0,40}\??->)",
             re.M | re.I,
         ),
         # #10715: namespace-level constants (`use const A\\LIMIT`), which are neither units nor classes.

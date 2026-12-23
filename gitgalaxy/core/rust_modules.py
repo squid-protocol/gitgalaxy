@@ -35,8 +35,9 @@ import re
 from typing import Any
 
 from gitgalaxy.core.source_text import read_source
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, NAME
 
-_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
+_IDENT = re.compile(NAME)
 _ROOT_DIRS = frozenset({"tests", "examples", "benches"})
 _MAX_HOPS = 2
 _MAX_SEGMENTS = 32
@@ -501,7 +502,7 @@ class RustModules:
             return None
         tokens = [t for t in self._imports.get(module_file, ()) if not t.startswith(".")]
         for token in tokens:
-            if token.rsplit("::", 1)[-1].strip() == name:
+            if token.rsplit("::", 1)[-1].strip().removeprefix("r#") == name:
                 hit = self.resolve(token, module_file, hops + 1)
                 if hit is not None and hit != module_file:
                     return hit
@@ -528,7 +529,7 @@ _LITERAL = re.compile(
     r"|b?\"(?:[^\"\\]|\\[\s\S])*\""
     r"|b?'(?:[^'\\\n]|\\(?:u\{[0-9a-fA-F]{1,6}\}|x[0-9a-fA-F]{2}|[^\n]))'"
 )
-_INLINE_MOD = re.compile(r"\bmod[ \t\n]+(?:r#)?([A-Za-z_][A-Za-z0-9_]{0,127})[ \t\n]*\{")
+_INLINE_MOD = re.compile(r"\bmod[ \t\n]+(?:r#)?([" + ID_CONTINUE + r"]{1,128})[ \t\n]*\{")
 
 
 def inline_module_spans(text: str) -> list[tuple[int, int, str]]:

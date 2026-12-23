@@ -624,14 +624,26 @@ DEFINITION: dict[str, Any] = {
             # the `import` rule's, and it counts `use` (docs/import_rule_contract.md).
             # blanks after `use` taken possessively; one is left to the capture only when `;` follows them (what the
             # backtracking `\s+` did), linear (#3641)
-            r"\b(?:pub[ \t]+)?use\s(?:\s*+(?!;)|\s*(?=\s;))([a-zA-Z0-9_:{},*\s]+);"
-            r"|\b(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})[ \t]*;"
+            # #11127: a name may be raw (`r#match`) or non-ASCII (Reference, "Identifiers"). `#` is read only in `r#`
+            # (`quote!`'s `use #path::X;` names nothing), and `r#` is not part of a module's file name, so the `mod` /
+            # `extern crate` groups start after it
+            r"\b(?:pub[ \t]+)?use\s(?:\s*+(?!;)|\s*(?=\s;))"
+            r"([" + ID_CONTINUE + r":{},*\s]+(?:(?<=\br)#[" + ID_CONTINUE + r":{},*\s]+)*);"
+            r"|\b(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+(?:r#)?(["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]{0,127})[ \t]*;"
             # #4544: `#[path = "x/y.rs"] mod name;` -- group 3, the file, relative to the
             # declaring file's directory (`module_path_capture_group`); other attributes may
             # sit between. `extern crate name;` -- group 4, the crate (`as` alias dropped).
             r"|#\[[ \t]*path[ \t]*=[ \t]*\"([^\"\n]{1,512})\"[ \t]*\](?:[ \t\n]*#\[[^\]\n]{0,200}\])*[ \t\n]*"
-            r"(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}[ \t]*;"
-            r"|\bextern[ \t]+crate[ \t]+([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})"
+            r"(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+(?:r#)?["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]{0,127}[ \t]*;"
+            r"|\bextern[ \t]+crate[ \t]+(?:r#)?([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})"
             r"(?:[ \t]+as[ \t]+[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})?[ \t]*;",
             re.M,
         ),

@@ -17,7 +17,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | SQL: embedded SQL | `sql/DetSql.java` | 14 | yes |
 | LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 24 | yes |
 | DLI: IMS DL/I database calls | `dli/DetDli.java` | 17 | yes |
-| MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 17 | yes |
+| MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 18 | yes |
 | DATA: items and storage | `Field.java`, `Storage.java`, `Lossless.java`, `Figurative.java`, `Hole.java`, `RuleTelemetry.java`, `CobolProfile.java`, `CobolRuntime.java` | 5 | yes |
 | SORT: SORT / MERGE and collating sequences | `Sort.java`, `SortSpec.java` | 7 | yes |
 | FILE: batch files | `batch/DetFiles.java` | 5 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload and DSNTEP2 SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java` | 4 | yes |
 
-228 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 79 ASSUMED; 0 measured on z/OS (#4702).
+229 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 80 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -329,6 +329,7 @@ The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQ
 | RT-MQ-UNIT-OF-WORK | The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012) | `mq-dev` Syncpoints in CICS Transaction Server for z/OS applications | - | W5 (ASSUMED); W11 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-INQ | MQINQ: inquires queue depth (MQIA_CURRENT_Q_DEPTH), queue defaults (priority, persistence, type), CCSID, queue name and queue manager name; other selectors refused by name | `mq-refdev` MQINQ - Inquire about object attributes | - | W13 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-SET | MQSET of selector 6 (MQIA_DEF_PRIORITY), which IBM does not list as settable: the call fails with 2067 and sets nothing; an open without MQOO_SET is 2040; any other selector or count is refused by name | `mq-refdev` MQSET - Set object attributes | - | W6 (REFUSED) | ASSUMED | uncalibrated |
+| RT-MQ-SUBSCRIBE | MQSUB and MQSUBRQ: a non-durable managed subscription; the topic's retained publication is put on its queue | `mq-refdev` MQSUB and MQSUBRQ; MQSD: Options | - | W18 (ASSUMED (translator refuses)) | ASSUMED | uncalibrated |
 
 ## DATA: items and storage
 

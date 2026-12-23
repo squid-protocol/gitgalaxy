@@ -250,6 +250,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
 | W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, deliver them under MQGMO_LOGICAL_ORDER or reassemble them under MQGMO_COMPLETE_MSG, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order; MQSASGB takes the 2242 path; MQSAGLO, MQSAGCM and MQSAFLR get under logical order or complete-message; MQSAGST and MQSAAVL get by availability and by match options) |
 | W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; registration, suspension and the control calls are modelled (W6), delivery is refused by name | ASSUMED (delivery REFUSED) | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
+| W18 | MQ | both MQ models subscribe from batch to a topic string and deliver the retained publication the case states, at MQSUB or at each MQSUBRQ; every other form stops by name; the translator still refuses both verbs | ASSUMED (translator refuses) | not yet (MQSA MQSASUB and MQSASRQ are translation holes) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -8873,6 +8874,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   Any other Type, StrucId or Version stops the run by name. **Assumed:** a queue's DEFPRESP is synchronous (so a
   synchronous put is never counted), the other MQSTS fields are left alone, and a failing call leaves the MQSTS
   unchanged.
+- **Publish/subscribe: the two models only (#11412).** `ggmq.c` and `QueueManager.mqsub` / `mqsubrq` model a
+  non-durable managed subscription and its retained publication (W18). The translator still refuses both verbs.
 - **MQCB / MQCTL: registration and control, no delivery (#11607).** IBM's semantics, reason codes and sources are in
   W17. `ggmq.c` and `QueueManager.mqcb` / `mqctl` keep, per object handle, whether a callback is registered and whether
   it is suspended. MQCB REGISTER (alone or with SUSPEND / RESUME) replaces the registration; DEREGISTER, SUSPEND and
@@ -9354,6 +9357,52 @@ are named in the MQCTL text without numbers and are refused. An XA application g
 or queues; whether two callbacks can run at once under MQOP_START; the order in which the Operation, handle and
 parameters are checked; the reason MQOP_START gets in CICS.
 
+### W18. MQSUB / MQSUBRQ — a non-durable, managed subscription and its retained publication (#11412, #11609)
+Sources, read 2026-12-23 (IBM MQ 9.4):
+[MQSUB](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=calls-mqsub-register-subscription),
+[MQSUBRQ](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=calls-mqsubrq-subscription-request),
+[MQCLOSE](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=calls-mqclose-close-object),
+[MQSD](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=mqi-mqsd-subscription-descriptor),
+[MQSRO](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=mqi-mqsro-subscription-request-options). The MQSO_* numbers are
+IBM's cmqc constants.
+
+**IBM, as modelled** (`tests/equivalence/mq/ggmq.c`, `cobolrt/mq/QueueManager.java`).
+
+- MQSUB with MQSO_CREATE and MQSO_MANAGED returns an object handle to a queue the queue manager manages, and a
+  subscription handle, which is used only on MQSUBRQ and MQCLOSE. The subscription is non-durable by default and ends
+  with the connection.
+- Without MQSO_PUBLICATIONS_ON_REQUEST the retained publication of the topic is sent at MQSUB. With it, MQSUB sends
+  nothing, and each MQSUBRQ with MQSR_ACTION_PUBLICATION sends it and counts it in NumPubs. With none retained MQSUBRQ
+  fails with MQRC_NO_RETAINED_MSG (2437).
+- The two handles close separately, with MQCO_NONE.
+- The case states the retained publications (`"topics"`, `tests/tools/equivalence_mq.py`). No publisher runs during
+  the task (W2), so nothing else is delivered. A planned fault can fail either verb; a bad connection handle is 2018.
+
+**ASSUMED** (IBM does not say, or the model chooses):
+
+- The two handles are the next two numbers, the object handle first.
+- The managed queue is named `SYSTEM.MANAGED.NDURABLE.` and a 16-digit counter. Its handle may get and browse.
+- The delivered message is the stated MQMD and data: no MQRFH2 and no message properties.
+- Topic strings match byte for byte, case included.
+- NumPubs is left unchanged when MQSUBRQ fails with 2437.
+
+**REFUSED** (the run stops by name on both sides):
+
+- A subscription under CICS.
+- Options other than CREATE and MANAGED, with PUBLICATIONS_ON_REQUEST or FAIL_IF_QUIESCING (so no durable, resume,
+  alter or unmanaged subscription).
+- An MQSD other than version 1; an ObjectName, SubName, SubUserData, SelectionString or ResObjectString; a SubExpiry,
+  PubPriority or SubLevel other than the default.
+- A topic string given by VSPtr, in a stated CCSID, at a VSOffset outside 1-65536, or with a VSLength outside 1-256
+  other than -1; an empty one, one ending in a blank (IBM does not say whether it counts), a wildcard or a
+  non-printable character.
+- MQSUBRQ with a handle that is not an open subscription, on a subscription without PUBLICATIONS_ON_REQUEST, with
+  another Action or MQSRO, or after the managed queue's handle was closed.
+- MQCLOSE of a subscription handle with other options; MQINQ on the managed queue.
+
+**Not built.** The translator emits neither verb (W6), so no equivalence case runs them yet. The two models are checked
+against each other (`test_det_mq.py`).
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -9456,4 +9505,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 174 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 175 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

@@ -1,5 +1,5 @@
 {
- "commit": "395a0c1af",
+ "commit": "92bdc2948",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 174,
+    "entries": 175,
     "refused": 76
    },
    "rows": [
@@ -228,7 +228,7 @@
      "done": 22,
      "found": "",
      "group": "Data and messaging",
-     "have": "CICS and batch calls (19 stand-in copybooks); 0 of 17 rules match IBM",
+     "have": "CICS and batch calls (19 stand-in copybooks); 0 of 18 rules match IBM",
      "name": "IBM MQ",
      "note": "",
      "of": 25,
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 228
+    "of": 229
    }
   },
   "cics": {
@@ -472,7 +472,7 @@
      "MATCHED": 13
     },
     "MQ": {
-     "ASSUMED": 15,
+     "ASSUMED": 16,
      "DIFFERS": 1,
      "REFUSED": 1
     },
@@ -497,9 +497,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 228,
+   "rules": 229,
    "status": {
-    "ASSUMED": 79,
+    "ASSUMED": 80,
     "DIFFERS": 29,
     "MATCHED": 106,
     "REFUSED": 14
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T12:57:52Z",
+  "as_of": "2026-12-23T13:19:53Z",
   "core": {
    "closed": 299,
    "open": 18,
@@ -1294,8 +1294,8 @@
   },
   "core_last_window": {
    "closed": 17,
-   "net_closed": -6,
-   "opened": 23
+   "net_closed": 2,
+   "opened": 15
   },
   "core_milestone": {
    "closed": 52,
@@ -1310,7 +1310,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "not converging",
+  "eta": "63 days",
   "frontier": {
    "closed": 169,
    "found_last_window": 11,

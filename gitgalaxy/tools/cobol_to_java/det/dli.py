@@ -114,10 +114,23 @@ def call(gen: Any, s: S.Stmt, ind: str) -> list[str]:
     valid_pcb = refs[1].name.upper() in pcbs or (isinstance(pcbs, BmpPcbs) and refs[1].name.upper() == pcbs.io)
     if not valid_pcb or refs[1].subscripts or refs[1].refmod is not None:
         raise Untranslatable(f"CALL {name}: the PCB {refs[1].name} is not one IMS passed at ENTRY '{ENTRY}'")
-    fields = ", ".join(gen.field_expr(r) for r in refs)
+    # #10822: a typed item stays typed. Only the I/O area (the third item) is read back: the function and the SSAs
+    # are only read, and the PCB is IMS's.
+    unpacks: dict[str, None] = {}
+    operands = []
+    for i, r in enumerate(refs):
+        if i == 1:
+            operands.append(gen.field_expr(r))
+        elif i == 2:
+            operands.append(gen.receiver(r, unpacks, kinds=("X", "BIN")))
+        else:
+            with gen.reading():
+                operands.append(gen.receiver(r, {}, kinds=("X", "BIN")))
+    fields = ", ".join(operands)
     rc = gen.field_expr(E.Ref("RETURN-CODE"))
     lines = [f"{ind}DetDli.call({fields});", f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]
-    return lines if gen.ports is None else gen.ports.dli("CBLTDLI", refs[1].name, lines, ind)  # #10906
+    lines = lines if gen.ports is None else gen.ports.dli("CBLTDLI", refs[1].name, lines, ind)  # #10906
+    return [*lines, *(ind + u for u in unpacks)]
 
 
 # ---- EXEC DLI under CICS (#5278): SCHD PSB, TERM, the gets and the writes; the other commands stay holes by name ------------------

@@ -643,6 +643,7 @@ public final class QueueManager {
     }
 
     /** A message's MsgFlags; a segment inside a group is not modelled where the grouping is read (W16). */
+    // [rule RT-MQ-GET-LOGICAL-ORDER]
     private static int flagsOf(Msg m) {
         int f = mdInt(m.ext, 32);
         if ((f & MQMF_GROUP_BITS) != 0 && (f & MQMF_SEGMENT_BITS) != 0) {
@@ -668,6 +669,7 @@ public final class QueueManager {
     }
 
     /** The segments of the logical message segment `head` starts, in offset order; empty when one is not there to get. */
+    // [rule RT-MQ-GET-COMPLETE-MSG]
     private List<Integer> segments(int head, java.util.BitSet elsewhere) {
         List<Integer> parts = new ArrayList<>();
         Msg first = msgs.get(head);

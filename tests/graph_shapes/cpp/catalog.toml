@@ -271,3 +271,15 @@ expect = ["app/main.cpp:main -> app/box.hpp:get", "app/main.cpp:main -> app/box.
 [case.files]
 "app/box.hpp" = "struct Box {\n    Box *self() { return this; }\n    int get() { return 1; }\n};\nBox *make();\n"
 "app/main.cpp" = "#include \"box.hpp\"\n\nint main() {\n    return make()->self()->get();\n}\n"
+
+[[case]]
+id = "IMP-CPP-012"
+kind = "import"
+title = "a macro-named include whose macro an included header defines"
+shape = "import:include+dynamic"
+status = "supported"
+expect = ["app/main.cpp -> app/cfg.hpp", "app/main.cpp -> app/x.hpp"]
+[case.files]
+"app/main.cpp" = "#include \"cfg.hpp\"\n#include HDR\n\nint main() { return 0; }\n"
+"app/cfg.hpp" = "#ifndef HDR\n#define HDR \"x.hpp\"\n#endif\n"
+"app/x.hpp" = "int x();\n"

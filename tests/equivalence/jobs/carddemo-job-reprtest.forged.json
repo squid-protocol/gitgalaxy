@@ -1,0 +1,36 @@
+{
+  "case": "carddemo-job-reprtest",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "jcl_dir": "samples/jcl",
+  "proc_dir": "app/proc",
+  "jobs": {
+    "REPRTEST": "REPRTEST.jcl"
+  },
+  "forge_utility_jobs": [
+    "REPRTEST"
+  ],
+  "control_members": {
+    "AWS.M2.CARDDEMO.CNTL(REPROCT)": "app/ctl/REPROCT.ctl"
+  },
+  "datasets": {
+    "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+      "job": "REPRTEST",
+      "lrecl": 350,
+      "recfm": "FB",
+      "chain_feed": {
+        "case": "carddemo-reprtest-load",
+        "dd": "TRANVSAM"
+      },
+      "source": "RECORDSIZE(350 350) in app/jcl/TRANFILE.jcl; the records are the KSDS the job case's load step leaves, which no step of REPRTEST makes"
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-reprtest-idcams",
+      "job": "REPRTEST",
+      "jcl_steps": [
+        "STEP05.PRC001"
+      ]
+    }
+  ]
+}

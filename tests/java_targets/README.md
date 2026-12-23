@@ -17,6 +17,7 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`genapp-lgapvs01/`](genapp-lgapvs01/README.md) | GenApp add policy to the file: LGAPVS01, the policy record and its four views as shared domain records | 14/14 scenarios, and 14/14 through the facade |
 | [`genapp-lgupvs01/`](genapp-lgupvs01/README.md) | GenApp update policy in the file: LGUPVS01, read for update and rewrite on the same shared records | 13/13 scenarios, and 13/13 through the facade |
 | [`genapp-lgdpvs01/`](genapp-lgdpvs01/README.md) | GenApp delete policy from the file: LGDPVS01, delete by the same shared policy key | 9/9 scenarios, and 9/9 through the facade |
+| [`genapp-lgdpol01/`](genapp-lgdpol01/README.md) | GenApp delete policy: LGDPOL01 and LGDPDB01 (Db2), which lead to LGDPVS01 | 43/43 scenarios over three cases, and 43/43 through the facade |
 | [`genapp-lgicvs01/`](genapp-lgicvs01/README.md) | GenApp customer inquiry from the file: LGICVS01, a number drawn within the control queue's range, from a terminal or by LINK | 18/18 scenarios over two cases, and 18/18 through the facade |
 | [`genapp-lgipvs01/`](genapp-lgipvs01/README.md) | GenApp policy key inquiry from the file: LGIPVS01, a generic read by type and customer on the shared policy key, from a terminal or by LINK | 12/12 scenarios over two cases, and 12/12 through the facade |
 | [`carddemo-sort-sorttest/`](carddemo-sort-sorttest/README.md) | CardDemo SORTTEST STEP05R (DFSORTST), a DFSORT include-and-sort step | 2/2 runs (SORTOUT 20/20 records, and the `sortin-eof` fault run) |

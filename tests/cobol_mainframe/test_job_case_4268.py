@@ -29,6 +29,9 @@ def test_the_job_case_loads_by_name_and_is_not_a_program_case():
 
 def test_the_job_wiring_passes_check_job_over_the_real_step_cases():
     job = eq.load_case(NAME)
+    for spec in job["gdgs"].values():
+        assert spec["limit"] == "@corpus/app/jcl/DEFGDGB.jcl"
+        spec["limit"] = 5  # what that JCL states: this test has no corpus clone
     cases = ej.load_steps(job, eq.load_case)
     ej.check_job(job, cases)
     names = ["carddemo-tranrept-load", "carddemo-tranrept-unload", "carddemo-sort-tranrept", "carddemo-trnrpt"]

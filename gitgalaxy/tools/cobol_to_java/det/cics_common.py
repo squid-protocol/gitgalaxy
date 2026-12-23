@@ -144,6 +144,19 @@ LIBRARY = {
     # #8062 (register L8): builds a case-1 condition token (pure; no frame is read), the twin of le/ceencod.c
     "CEENCOD": ("__PACKAGE__.cobolrt.le.Ceencod.call", 9),
 }
+# The arguments (by position) IBM documents as input only: the routine never stores into them, so a CALL leaves a group
+# named there as it was and its typed fields need no read back (#10822)
+LIBRARY_INPUTS = {
+    "CEEDAYS": {0, 1},
+    "CEEDATM": {0, 1},
+    "CEESECS": {0, 1},
+    "CEEDATE": {0, 1},
+    "CEEISEC": set(range(7)),
+    "CEESECI": {0},
+    "CEEDYWK": {0},
+    "CEESCEN": {0},
+    "CEENCOD": set(range(7)),
+}
 LIBRARY_RC = {"DSNTIAC"}  # the routines whose int result is the CALL's RETURN-CODE
 LIBRARY_CLOCK = {
     "CEELOCT",

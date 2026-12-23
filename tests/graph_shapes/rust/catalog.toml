@@ -401,3 +401,123 @@ status = "supported"
 expect = []
 [case.files]
 "src/lib.rs" = "fn helper() {}\n\npub fn go() {\n    let helper = 1;\n    let _ = helper;\n}\n"
+
+[[case]]
+id = "IMP-RS-020"
+kind = "import"
+title = "use of a brace list through a dependency"
+shape = "import:use+list"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/line.rs", "app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::{line::Line, point::Point};\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\n"
+"geo/src/point.rs" = "pub struct Point;\n"
+
+[[case]]
+id = "IMP-RS-021"
+kind = "import"
+title = "use of a glob through a dependency"
+shape = "import:use+wildcard"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/prelude.rs", "geo/src/lib.rs -> geo/src/prelude.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::prelude::*;\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod prelude;\n"
+"geo/src/prelude.rs" = "pub fn run() {}\npub fn other() {}\n"
+
+[[case]]
+id = "IMP-RS-022"
+kind = "import"
+title = "use super::* in a module file is the parent module"
+shape = "import:use+super+wildcard"
+status = "supported"
+expect = ["src/a/b.rs -> src/a/mod.rs", "src/a/mod.rs -> src/a/b.rs", "src/lib.rs -> src/a/mod.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a/mod.rs" = "mod b;\npub fn run() {}\npub fn other() {}\n"
+"src/a/b.rs" = "use super::*;\n"
+
+[[case]]
+id = "IMP-RS-023"
+kind = "import"
+title = "pub use re-export is followed to the defining file"
+shape = "import:use+pub"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::Point;\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "mod point;\npub use point::Point;\n"
+"geo/src/point.rs" = "pub struct Point;\n"
+
+[[case]]
+id = "IMP-RS-024"
+kind = "import"
+title = "pub use glob re-export is followed to the module that declares the name"
+shape = "import:use+pub+wildcard"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::Point;\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "mod line;\nmod point;\npub use line::*;\npub use point::*;\n"
+"geo/src/line.rs" = "pub struct Line;\n"
+"geo/src/point.rs" = "pub struct Point;\n"
+
+[[case]]
+id = "IMP-RS-025"
+kind = "import"
+title = "raw identifier module in mod and use"
+shape = "import:use+crate+list"
+status = "supported"
+expect = ["src/app.rs -> src/match.rs", "src/lib.rs -> src/app.rs", "src/lib.rs -> src/match.rs"]
+[case.files]
+"src/lib.rs" = "mod app;\nmod r#match;\n"
+"src/app.rs" = "use crate::r#match::{other, run};\n"
+"src/match.rs" = "pub fn run() {}\npub fn other() {}\n"
+
+[[case]]
+id = "IMP-RS-026"
+kind = "import"
+title = "non-ASCII module name in mod and use"
+shape = "import:use+crate+list"
+status = "supported"
+expect = ["src/app.rs -> src/über.rs", "src/lib.rs -> src/app.rs", "src/lib.rs -> src/über.rs"]
+[case.files]
+"src/lib.rs" = "mod app;\nmod über;\n"
+"src/app.rs" = "use crate::über::{other, run};\n"
+"src/über.rs" = "pub fn run() {}\npub fn other() {}\n"
+
+[[case]]
+id = "IMP-RS-027"
+kind = "import"
+title = "pub use of a raw-named module is followed"
+shape = "import:use+list"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/inner/yield.rs", "geo/src/inner.rs -> geo/src/inner/yield.rs", "geo/src/lib.rs -> geo/src/inner.rs", "geo/src/lib.rs -> geo/src/inner/yield.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::r#yield::{other, run};\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "mod inner;\npub use inner::r#yield;\n"
+"geo/src/inner.rs" = "pub mod r#yield;\n"
+"geo/src/inner/yield.rs" = "pub fn run() {}\npub fn other() {}\n"
+
+[[case]]
+id = "IMP-RS-028"
+kind = "import"
+title = "an interpolated path inside quote! names no file"
+status = "supported"
+decoy = "name"
+expect = []
+[case.files]
+"src/lib.rs" = "pub fn gen(krate: u8) {\n    quote! {\n        use #krate::inner::Thing;\n    };\n}\n"
+"src/krate/inner.rs" = "pub struct Thing;\n"

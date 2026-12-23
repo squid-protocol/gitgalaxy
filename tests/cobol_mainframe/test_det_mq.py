@@ -358,6 +358,46 @@ def _stat_scripts() -> list:
     return scripts + [(f"stat-{k}-refused", state(q("A")), [(step, REFUSED)]) for k, step in refused.items()]
 
 
+def CRTMH(cmho: bytes):
+    return ("CRTMH", cmho.hex())
+
+
+def mqcmho(strucid: bytes) -> bytes:
+    """An MQCMHO (12 bytes): StrucId, version 1, options 0."""
+    return strucid + _l(1) + _l(0)
+
+
+HANDLE_VERBS = ("MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH")
+
+
+def _handle_scripts() -> list:
+    """W6 (#11608): no message handle is ever made. MQCRTMH only fails (an MQCMHO whose StrucId is not 'CMHO' is 2461
+    and Hmsg is left alone); a 'CMHO' one, and each of the other six calls, stops the run by name."""
+    zero = bytes(12)  # what the estate's programs pass
+    good = mqcmho(b"CMHO")
+    faults = [{"call": "MQCRTMH", "nth": 2, "reason": 2009}]
+    scripts = [
+        (
+            "handle-create-fails",
+            {**state(q("A"), mode="batch"), "faults": faults},
+            [
+                (CRTMH(zero), "2/2018"),  # before MQCONN; the first MQCRTMH call
+                (("CONN", "-"), "0/0"),
+                (CRTMH(good), "2/2009"),  # planned: the call answers before the MQCMHO is read
+                (CRTMH(zero), "2/2461"),
+                (CRTMH(zero), "2/2461"),  # still no handle the second time
+                (CRTMH(mqcmho(b"CMHX")), "2/2461"),
+                (("HCONN", "7"), None),
+                (CRTMH(zero), "2/2018"),
+            ],
+        )
+    ]
+    batch = {**state(q("A"), mode="batch")}
+    connect = (("CONN", "-"), "0/0")
+    scripts.append(("handle-create-valid-refused", batch, [connect, (CRTMH(good), REFUSED)]))
+    return scripts + [(f"handle-{v.lower()}-refused", batch, [connect, (("HVERB", v), REFUSED)]) for v in HANDLE_VERBS]
+
+
 SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     (
         "open-modes",
@@ -1372,6 +1412,7 @@ def _logical_get_scripts() -> list:
 
 SCRIPTS += _callback_scripts()
 SCRIPTS += _logical_get_scripts()
+SCRIPTS += _handle_scripts()
 
 # ---- model queues and temporary dynamic queues (MQSAMDL): a made name is the DynamicQName prefix and a counter
 _MODEL = ("M", {"model": "temporary", "priority": 0, "persistence": 0, "messages": []})
@@ -1443,6 +1484,13 @@ int MQCB(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigne
          unsigned char*);
 int MQCTL(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 int MQSTAT(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQCRTMH(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQDLTMH(void);
+int MQSETMP(void);
+int MQINQMP(void);
+int MQDLTMP(void);
+int MQMHBUF(void);
+int MQBUFMH(void);
 void ggmq_uow_end(int);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
 void ggcics_event(const char *line, const char *data, int len) {
@@ -1517,6 +1565,19 @@ int main(void) {
         if (!strcmp(verb, "STAT")) {
             l(opt, atoi(a)); int n = unhex(b, x1); MQSTAT(hconn, opt, x1, cc, rc);
             printf("STAT %d/%d sts=", g(cc), g(rc)); hx(x1, n); printf("\n"); continue;
+        }
+        if (!strcmp(verb, "CRTMH")) {
+            unsigned char hmsg[8];
+            memset(hmsg, 7, sizeof hmsg); unhex(a, x1);
+            MQCRTMH(hconn, x1, hmsg, cc, rc);
+            printf("CRTMH %d/%d hmsg=", g(cc), g(rc)); hx(hmsg, 8); printf("\n"); continue;
+        }
+        if (!strcmp(verb, "HVERB")) {  /* each of these stops the run */
+            static const struct { const char *name; int (*call)(void); } calls[] = {
+                {"MQDLTMH", MQDLTMH}, {"MQSETMP", MQSETMP}, {"MQINQMP", MQINQMP},
+                {"MQDLTMP", MQDLTMP}, {"MQMHBUF", MQMHBUF}, {"MQBUFMH", MQBUFMH}};
+            for (int i = 0; i < 6; i++) if (!strcmp(a, calls[i].name)) calls[i].call();
+            printf("HVERB returned\n"); continue;
         }
         if (!strcmp(verb, "UOW")) { ggmq_uow_end(atoi(a)); printf("UOW\n"); continue; }
         if (!strcmp(verb, "END")) { exit(0); }
@@ -1655,6 +1716,15 @@ public class Probe {
                         byte[] sts = x(t[2]);
                         qm.mqstat(r(hconn), r(l(Integer.parseInt(t[1]))), r(sts), r(cc), r(rc));
                         System.out.println("STAT " + g(cc) + "/" + g(rc) + " sts=" + H.formatHex(sts));
+                    }
+                    case "CRTMH" -> {
+                        byte[] hmsg = {7, 7, 7, 7, 7, 7, 7, 7};
+                        qm.mqcrtmh(r(hconn), r(x(t[1])), r(hmsg), r(cc), r(rc));
+                        System.out.println("CRTMH " + g(cc) + "/" + g(rc) + " hmsg=" + H.formatHex(hmsg));
+                    }
+                    case "HVERB" -> {  // each of these stops the run
+                        qm.messageHandle(t[1]);
+                        System.out.println("HVERB returned");
                     }
                     case "UOW" -> { qm.uowEnd(t[1].equals("1")); System.out.println("UOW"); }
                     case "END" -> {
@@ -2038,6 +2108,14 @@ def test_a_put_longer_than_the_callers_field_stores_and_reports_the_same_bytes(t
     assert "PUT1 8 0/0" in out
     stored = [ln.split()[-1] for ln in out if ln.startswith("M ")]
     assert [m.upper() for m in stored if m != "-"] == [data(n) for n in (0, 5, 6, 7, 400, 8) if n]  # event == stored
+
+
+def test_a_failing_mqcrtmh_leaves_hmsg_alone_and_is_an_event(c_driver, tmp_path):
+    name, st, steps = next(s for s in SCRIPTS if s[0] == "handle-create-fails")
+    out = _run_c(c_driver, name, st, steps, tmp_path)
+    creates = [x for x in _results(out) if x.startswith("CRTMH ")]
+    assert len(creates) == 6 and all(x.endswith(" hmsg=" + "07" * 8) for x in creates), creates
+    assert sum(x.startswith("EV MQCRTMH ") for x in out) == 6
 
 
 def test_every_reason_code_and_refusal_is_reached_by_a_script():

@@ -50,8 +50,9 @@ EVENTS = (
     "MQBACK",
     "MQINQ",
     "MQSET",
+    "MQSTAT",
 )
-FAULT_VERBS = ("MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK", "MQINQ", "MQSET")
+FAULT_VERBS = ("MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK", "MQINQ", "MQSET", "MQSTAT")
 # IBM MQ reason codes a call may fail with whatever the queues hold (a planned fault's reasons), and the verbs each fits
 FAULT_REASONS = {
     2009: ("MQRC_CONNECTION_BROKEN", FAULT_VERBS),

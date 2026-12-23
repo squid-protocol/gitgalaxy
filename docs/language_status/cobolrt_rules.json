@@ -5095,6 +5095,25 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-STAT",
+   "family": "MQ",
+   "title": "MQSTAT of MQSTAT_TYPE_ASYNC_ERROR zeroes CompCode, Reason and the three put counts of a version 1 MQSTS; another Type, StrucId or version is refused by name",
+   "methods": [
+    "mqstat"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQSTAT - Retrieve status information"
+   },
+   "ibm_note": "IBM MQ 9.4: MQSTAT_TYPE_ASYNC_ERROR reports previous asynchronous MQPUT / MQPUT1 calls; asynchronous puts are refused, so the counts are zero. That a queue's DEFPRESP is synchronous, that the other MQSTS fields are left alone and that a failing call leaves the MQSTS unchanged are assumed",
+   "options": [],
+   "register": [
+    "W6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-HANDLE",
    "family": "MQ",
    "title": "MQCRTMH with an MQCMHO whose StrucId is not 'CMHO' fails with 2461 and creates no handle; a valid MQCMHO, and every other message-handle call reached, is refused by name",

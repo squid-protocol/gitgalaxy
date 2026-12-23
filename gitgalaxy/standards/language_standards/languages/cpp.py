@@ -23,6 +23,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
 _CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
@@ -43,6 +44,12 @@ _CPP_NOT_OPERAND = r"(?!(?:const|volatile|noexcept|override|final|throw|requires
 _CPP_TYPE_ARG = (
     r"[ \t\n]*+(?:(?:const|unsigned|signed|typename|struct|class)[ \t]++){0,2}+[\w:]{1,80}+"
     r"(?:[ \t]*+[*&]{1,2}+)?(?:\[\])?(?:\([^<>()\n]{0,80}+\))?"
+)
+
+# #11123: C's conversion calls (optionally `std::`), and the `<string>` / `<charconv>` / `<cstddef>` ones, which need `std::`
+_CPP_CONVERSIONS = (
+    r"(?:(?:(?:std)?::)?(?:" + _C_CONVERSIONS + r")"
+    r"|std::(?:sto(?:i|ll|l|ull|ul|f|ld|d)|to_w?string|(?:from|to)_chars|to_integer(?:<[^<>()\n]{0,60}>)?))"
 )
 
 # #5462: a class-template qualifier segment (`Foo<A, B>::`) in an out-of-line member
@@ -895,14 +902,24 @@ DEFINITION: dict[str, Any] = {
             r")\)\s*"
             # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
             r"(?!(?:const|volatile|noexcept|override|final|throw|requires)\b)"
-            r"(?:[(0-9\"'~" + ID_START + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*" + ID_START + r"]))|"
+            # a conversion call as the operand is left for its own match (`(int)std::stoi(s)` is two)
+            r"(?:(?="
+            + _CPP_CONVERSIONS
+            + r"[ \t]*\()|[(0-9\"'~"
+            + ID_START
+            + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*"
+            + ID_START
+            + r"]))|"
             # #11123: a cast to a qualified name (`(Variant::Type)x`, `(Node::Mode)(v + 1)`). No `-`, `*` or `&` operand
             # (`(Grid::kSize) - 1`), and a `(` only after a capitalised last name (`(std::max)(a, b)` is a call)
             # (the leading `(?=\()` keeps the lookbehinds off every other position)
             r"(?=\()(?:(?<![\w\]])(?<![\w\]][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
             r"\([ \t]*+(?:const[ \t]++)?+(?:::)?+(?:" + _CPP_QUALIFIER + r")++"
             r"(?:[" + CAPITAL + r"][" + ID_CONTINUE + r"]*+[ \t]*+\)(?=[ \t]*+\()|" + _CPP_ID + r"[ \t]*+\)"
-            r"(?=[ \t]*+" + _CPP_NOT_OPERAND + r"(?:[0-9\"'~" + ID_START + r"]|!(?!=))))"
+            r"(?=[ \t]*+" + _CPP_NOT_OPERAND + r"(?:[0-9\"'~" + ID_START + r"]|!(?!=))))|"
+            # #11123: a conversion call is a cast too: C's (`std::atoi`, `strtol`) and `std::stoi` / `to_string` / `from_chars`.
+            # `Parser::atoi(s)` is that class's own.
+            r"(?=[:abcmsw])" + _C_CONVERSION_GUARD + r"(?<!\w::)" + _CPP_CONVERSIONS + r"[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9335: process-exit names count in call form (`exit(1)`, `std::abort()`), never as a bare identifier or a

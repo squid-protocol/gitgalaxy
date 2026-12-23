@@ -249,7 +249,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
 | W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, deliver them under MQGMO_LOGICAL_ORDER or reassemble them under MQGMO_COMPLETE_MSG, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order; MQSASGB takes the 2242 path; MQSAGLO, MQSAGCM and MQSAFLR get under logical order or complete-message; MQSAGST and MQSAAVL get by availability and by match options) |
-| W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; only an Operation the verb does not have is modelled (2488, W6), every other rule here is refused by name until modelled | REFUSED | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
+| W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; registration, suspension and the control calls are modelled (W6), delivery is refused by name | ASSUMED (delivery REFUSED) | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -8852,13 +8852,23 @@ that the health estate's own `CUSTOMER` table behaves the same.
   name. **Inferred (owner ruling 2026-12-21):** IBM MQ 9.4 "MQSET", Table 1 omits selector 6 and says an invalid selector
   fails the call; applying 2067 to selector 6 is our inference. It is not "undefined by IBM". The equivalence case is
   `est-mqsa-mqsaset` (MQSA MQSASET); the never-taken success arm after the call is stated infeasible on this inference.
-- **MQCB / MQCTL: failing calls only (#11607).** IBM's semantics, reason codes and sources are in W17. `ggmq.c` and
-  `QueueManager.mqcb` / `mqctl` answer an Operation the verb does not have (MQCB: none of MQOP_REGISTER / DEREGISTER /
-  SUSPEND / RESUME, or another bit; MQCTL: not exactly one of START / START_WAIT / STOP / SUSPEND / RESUME) with
-  MQCC_FAILED, MQRC_OPERATION_ERROR 2488 (the reason code's own page and "MQCTL"; "MQCB" prints 2206, see W17); a bad
-  connection handle (2018) and an injected fault come first. A valid Operation stops the run by name: no callback is
-  registered or delivered. Assumed: the Operation is judged before the handle and the other parameters, and MQCB with
-  Operation 0 is 2488. The translator emits both verbs, batch (`BatchMq`) and CICS (`DetMq`), with every parameter BY
+- **MQCB / MQCTL: registration and control, no delivery (#11607).** IBM's semantics, reason codes and sources are in
+  W17. `ggmq.c` and `QueueManager.mqcb` / `mqctl` keep, per object handle, whether a callback is registered and whether
+  it is suspended. MQCB REGISTER (alone or with SUSPEND / RESUME) replaces the registration; DEREGISTER, SUSPEND and
+  RESUME with none registered are 2448; MQCLOSE, and a batch MQDISC, deregister. A bad handle is 2019, a queue not open
+  for input or browse 2037. Both or neither of CallbackFunction and CallbackName is 2486 and drops the registration it
+  would have replaced. An Operation the verb does not have (MQCB: none of MQOP_REGISTER / DEREGISTER / SUSPEND /
+  RESUME, or another bit; MQCTL: not exactly one of START / START_WAIT / STOP / SUSPEND / RESUME) is MQCC_FAILED,
+  MQRC_OPERATION_ERROR 2488 (the reason code's own page and "MQCTL"; "MQCB" prints 2206, see W17). A bad connection
+  handle (2018) and an injected fault come first and change nothing. MQCTL START / START_WAIT with no registered,
+  unsuspended consumer is 2488; SUSPEND / RESUME with no registered callback 2448. Stopped by name: delivery (START /
+  START_WAIT with a consumer), MQOP_START under CICS, another combination of MQCB Operation values, and a CallbackDesc
+  that is not a version 1 MQCBD of a message consumer with no options (an estate's own overlay layout included).
+  Assumed: the Operation is judged before the handle and the other parameters; MQCB with Operation 0 is 2488; MsgDesc
+  and GetMsgOpts are not read (delivery would judge them); a routine name is blank when it holds only spaces and nulls;
+  STOP, and SUSPEND / RESUME with a callback registered, succeed on a connection that was never started. No burned
+  program makes a valid call, so no COBOL case backs these rules: the two models are checked against each other.
+  The translator emits both verbs, batch (`BatchMq`) and CICS (`DetMq`), with every parameter BY
   REFERENCE and the handles, Operation, CompCode and Reason fullword BINARY; CMQV declares MQRC_OPERATION_ERROR and the
   MQOP_* values the two verbs own. The equivalence case is `est-mqsa-mqsacbk` (MQSA MQSACBK, Operation 1 on MQCB); the
   success arm after the call and `2000-RUN` are stated infeasible on this ground.
@@ -9299,10 +9309,10 @@ by name.
 
 | Reason | When | Page | Here |
 |---|---|---|---|
-| 2488 MQRC_OPERATION_ERROR | an invalid Operation; also no registered consumer on START / START_WAIT; non-threaded library | 2488, MQCTL | modelled for an invalid Operation; the rest refused |
+| 2488 MQRC_OPERATION_ERROR | an invalid Operation; also no registered consumer on START / START_WAIT; non-threaded library | 2488, MQCTL | modelled for both Operation cases |
 | 2018 MQRC_HCONN_ERROR | bad connection handle | MQCB, MQCTL | modelled |
-| 2448 MQRC_CALLBACK_NOT_REGISTERED | DEREGISTER, SUSPEND or RESUME with no registered callback | MQCB, MQCTL | refused (next slice) |
-| 2486 MQRC_CALLBACK_ROUTINE_ERROR | both or neither of CallbackFunction and CallbackName, or a mismatch with the registered one | MQCB, MQCTL | refused |
+| 2448 MQRC_CALLBACK_NOT_REGISTERED | DEREGISTER, SUSPEND or RESUME with no registered callback | MQCB, MQCTL | modelled |
+| 2486 MQRC_CALLBACK_ROUTINE_ERROR | both or neither of CallbackFunction and CallbackName, or a mismatch with the registered one | MQCB, MQCTL | modelled for both or neither; no call that could mismatch is modelled |
 | 2483 MQRC_CALLBACK_TYPE_ERROR | bad CallbackType | MQCB, MQCTL | refused |
 | 2484 MQRC_CBD_OPTIONS_ERROR | bad MQCBD Options | MQCB, MQCTL | refused |
 | 2444 MQRC_CBD_ERROR | bad MQCBD | MQCTL | refused |
@@ -9317,7 +9327,7 @@ are named in the MQCTL text without numbers and are refused. An XA application g
 - MQRC_OPERATION_ERROR: the MQCB page prints 2206, which the MQCTL page and cmqc give to MQRC_MSG_ID_ERROR. The MQCTL
   page and the reason code's own page print 2488. The models use 2488.
 - START_WAIT with no registered consumer: the MQCTL page says MQRC_NO_CALLBACKS_ACTIVE, the 2488 page counts it under
-  MQRC_OPERATION_ERROR. Neither is modelled; a slice that models it must pick one and record it here.
+  MQRC_OPERATION_ERROR. The models use 2488, which has a number in what was read (#11607).
 
 **Not stated in what was read**, so a model that needs one must record an assumption: the delivery order across handles
 or queues; whether two callbacks can run at once under MQOP_START; the order in which the Operation, handle and

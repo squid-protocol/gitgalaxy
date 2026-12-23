@@ -3787,13 +3787,13 @@ def resolve_calls(
         if plang not in ("python", "embedded_python"):
             continue
         pgroup = _group(plang)
-        outside = outside_names(pf, repo_names)
+        file_outside = outside_names(pf, repo_names)
         for unit in pf.get("functions", []) or []:
             pcls = unit.get("parent_class_name")
             if pcls:
                 cls_map = repo_class_self_types.setdefault((pgroup, _key(str(pcls), plang)), {})
                 facts = unit.get("calls_out_receiver_types") or {}
-                self_bindings.append(((pgroup, _key(str(pcls), plang)), facts, outside))
+                self_bindings.append(((pgroup, _key(str(pcls), plang)), facts, file_outside))
                 for q, c in facts.items():
                     if q.startswith("self."):
                         if q in cls_map and cls_map[q] != c:
@@ -3809,8 +3809,8 @@ def resolve_calls(
                 else:
                     func_return_types.setdefault(rkey, str(rtype))
 
-    for cls_key, origins in class_self_origins(self_bindings).items():
-        repo_class_self_types[cls_key].update(origins)
+    for origin_class, origins in class_self_origins(self_bindings).items():
+        repo_class_self_types[origin_class].update(origins)
 
     for f in parsed_files:
         src_path = f.get("path", "")

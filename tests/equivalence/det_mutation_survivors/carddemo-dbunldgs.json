@@ -12,6 +12,30 @@
  "case": "carddemo-dbunldgs",
  "survivors": [
   {
+   "id": "fcf6efad13",
+   "op": "LIT",
+   "line": 62,
+   "before": "\"AAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the changed byte is in the initial image of OPFIL2-REC, a record that is never written: ROOT-SEG-KEY is never read: its only reader, WRITE OPFIL2-REC, is commented out in DBUNLDGS",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
    "id": "8f1ed0e301",
    "op": "LIT",
    "line": 64,
@@ -48,6 +72,186 @@
    ]
   },
   {
+   "id": "e73677dcbe",
+   "op": "LIT",
+   "line": 80,
+   "before": "\"ICAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "DetDli.enter, which the batch entry runs after initialState, rewrites every byte of each PCB mask (spaces, then the DBD fields, then X'00' in the key feedback area), so the changed byte of the PAUTBPCB image is overwritten before any read",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "3c0383772f",
+   "op": "LIT",
+   "line": 86,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "RETURN-CODE is stored zero after every DL/I call and the only other store is the abend's 16, so a changed initial value of GG-RETURN-CODE is replaced by the first GN before anything reads it",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "055925edd7",
+   "op": "CON",
+   "line": 103,
+   "before": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 0, false, false, false);",
+   "after": "private final Field f8_CURRENT_YYDDD = Field.zoned(s_WS_VARIABLES, 14, 5, 1, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD is only written (ACCEPT FROM DAY) and never read or displayed, so its scale is not observable",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "7729c602d3",
+   "op": "CON",
+   "line": 104,
+   "before": "private final Field f36_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 9);",
+   "after": "private final Field f36_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 10);",
+   "verdict": "equivalent",
+   "reason": "DetDli reads an unqualified SSA as the 8-byte segment name and the blank in position 9; the Field's extra length is never read",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "6c35845dab",
+   "op": "CON",
+   "line": 109,
+   "before": "private final Field f63_PA_ACCT_ID = Field.packed(s_PENDING_AUTH_SUMMARY, 0, 11, 0, true);",
+   "after": "private final Field f63_PA_ACCT_ID = Field.packed(s_PENDING_AUTH_SUMMARY, 0, 11, 1, true);",
+   "verdict": "equivalent",
+   "reason": "the scale of PA-ACCT-ID only changes the value moved to ROOT-SEG-KEY (the NUMERIC test and the group moves use its bytes), and ROOT-SEG-KEY is never read: its only reader, WRITE OPFIL2-REC, is commented out in DBUNLDGS",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "0135b8d361",
+   "op": "CON",
+   "line": 168,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 5, false), f54_FUNC_GN, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 12-12 of s_FUNC_CODES that the changed pack of f54_FUNC_GN reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "2a12156994",
+   "op": "CON",
+   "line": 169,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 8, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 8, 5, false);",
+   "verdict": "equivalent",
+   "reason": "DetDli.call reads exactly 4 bytes of the function code from its offset, whatever the Field's length",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "2cf481f21b",
+   "op": "DEL",
+   "line": 174,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "/* f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "5087f4c1ea",
+   "op": "CON",
+   "line": 174,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 9, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "b5b9a12e67",
    "op": "DEL",
    "line": 182,
@@ -60,6 +264,30 @@
    ]
   },
   {
+   "id": "0203d92441",
+   "op": "CON",
+   "line": 185,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2def050d8d",
+   "op": "CON",
+   "line": 185,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 17, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "ad89ed77d9",
    "op": "DEL",
    "line": 185,
@@ -69,6 +297,66 @@
    "reason": "every read of s_PRM_INFO's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "2daa0bb560",
+   "op": "DEL",
+   "line": 190,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f59_FUNC_ISRT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f59_FUNC_ISRT, CS); */",
+   "verdict": "equivalent",
+   "reason": "the FUNC-CODES image already holds ISRT at offset 28 and FUNC-ISRT is never assigned anything else, so the put writes identical bytes",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "531a9d1fc8",
+   "op": "CON",
+   "line": 190,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f59_FUNC_ISRT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 5, false), f59_FUNC_ISRT, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 32-32 of s_FUNC_CODES that the changed pack of f59_FUNC_ISRT reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4d9409eeb4",
+   "op": "CON",
+   "line": 191,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 28, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 28, 5, false);",
+   "verdict": "equivalent",
+   "reason": "the ISRT function Field's length is unused: DetDli.call takes 4 bytes from offset 28",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
    ]
   },
   {
@@ -105,6 +393,18 @@
    "reason": "WS-PGMNAME is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "72153e9174",
+   "op": "CON",
+   "line": 196,
+   "before": "f59_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS);",
+   "after": "f59_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f59_FUNC_ISRT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -228,6 +528,30 @@
    ]
   },
   {
+   "id": "43a5d99acd",
+   "op": "DEL",
+   "line": 222,
+   "before": "System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length); */",
+   "verdict": "equivalent",
+   "reason": "DetDli.enter, which the batch entry runs after initialState, rewrites every byte of each PCB mask (spaces, then the DBD fields, then X'00' in the key feedback area), so copying the PAUTBPCB initial image first changes nothing the program sees",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
    "id": "79aede065a",
    "op": "LIT",
    "line": 222,
@@ -249,6 +573,54 @@
    "reason": "P-DEBUG-FLAG is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output.",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "32339179c2",
+   "op": "DEL",
+   "line": 224,
+   "before": "System.arraycopy(IMAGE_s_PADFLPCB, 0, s_PADFLPCB.bytes, 0, IMAGE_s_PADFLPCB.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PADFLPCB, 0, s_PADFLPCB.bytes, 0, IMAGE_s_PADFLPCB.length); */",
+   "verdict": "equivalent",
+   "reason": "DetDli.enter, which the batch entry runs after initialState, rewrites every byte of each PCB mask (spaces, then the DBD fields, then X'00' in the key feedback area), so the PADFLPCB image copy is overwritten before the child ISRT or its KFB display reads it",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "f009eb4b55",
+   "op": "DEL",
+   "line": 225,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE's image is two zero bytes, the same as a newly allocated Java byte array; and RETURN-CODE is stored zero after every DL/I call and the only other store is the abend's 16, so no read sees the missing copy",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
    ]
   },
   {
@@ -297,6 +669,54 @@
    "reason": "line 237-239 is in runProgram, the standalone entry; this IMS BMP case enters through runBatch (its own perform(0, 14)), so runProgram is never called",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "a406cc444e",
+   "op": "LIT",
+   "line": 262,
+   "before": "f57_FUNC_GHNP = \"GHNP\";",
+   "after": "f57_FUNC_GHNP = \"XHNP\";",
+   "verdict": "equivalent",
+   "reason": "FUNC-GHNP is assigned and then never passed to any DL/I call",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "1f3c0690e5",
+   "op": "LIT",
+   "line": 265,
+   "before": "f60_FUNC_DLET = \"DLET\";",
+   "after": "f60_FUNC_DLET = \"XLET\";",
+   "verdict": "equivalent",
+   "reason": "FUNC-DLET has no use after its initialisation: DBUNLDGS only reads and unloads, it deletes nothing",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
    ]
   },
   {
@@ -384,6 +804,150 @@
    ]
   },
   {
+   "id": "7aaeba7547",
+   "op": "DEL",
+   "line": 393,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "DetDli.call writes PAUT-PCB-STATUS on every path, faults included, before the program tests it: the SPACES moved before GN are never looked at",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "feb2ac4a9b",
+   "op": "AOR",
+   "line": 393,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "adding 0 and subtracting 0 give one offset, so the SPACES land on the same two status bytes",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "31d25a052d",
+   "op": "DEL",
+   "line": 396,
+   "before": "Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
+   "after": "/* Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "RETURN-CODE is stored zero after every DL/I call and the only other store is the abend's 16, so without the store after GN the item still holds its initial zero",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "39c529315b",
+   "op": "DEL",
+   "line": 415,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE of ROOT-SEG-KEY is overwritten by the next MOVE, and ROOT-SEG-KEY is never read: its only reader, WRITE OPFIL2-REC, is commented out in DBUNLDGS",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "b6669e3fdd",
+   "op": "AOR",
+   "line": 415,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() - 0, 11, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "offset plus 0 and offset minus 0 name the same bytes of ROOT-SEG-KEY",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "dbac6aec58",
+   "op": "DEL",
+   "line": 419,
+   "before": "Cobol.move(f63_PA_ACCT_ID, f3_ROOT_SEG_KEY, CS);",
+   "after": "/* Cobol.move(f63_PA_ACCT_ID, f3_ROOT_SEG_KEY, CS); */",
+   "verdict": "equivalent",
+   "reason": "the MOVE only fills ROOT-SEG-KEY, and ROOT-SEG-KEY is never read: its only reader, WRITE OPFIL2-REC, is commented out in DBUNLDGS",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
    "id": "f690f662f9",
    "op": "BDM",
    "line": 440,
@@ -465,6 +1029,54 @@
    "reason": "Paragraph 13 (9999-ABEND) always throws Goback, so the THRU bound after it is never consulted.",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "5b76991ca8",
+   "op": "AOR",
+   "line": 504,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the INITIALIZE after GNP targets offset+0, which equals offset-0: identical bytes are blanked",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "92a93b34fe",
+   "op": "DEL",
+   "line": 519,
+   "before": "Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
+   "after": "/* Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "RETURN-CODE is stored zero after every DL/I call and the only other store is the abend's 16, so without the store after the parent ISRT the item still holds the zero it already had",
+   "tried": [
+    "gn-first-ak",
+    "gn-first-da",
+    "gn-first-gb",
+    "gn-first-ge",
+    "gn-first-ii",
+    "gn-later-gk",
+    "gnp-first-gb",
+    "gnp-first-ge",
+    "gnp-first-ii",
+    "gnp-later-ge",
+    "isrt-first-am",
+    "isrt-later-da",
+    "isrt-second-ge"
    ]
   },
   {

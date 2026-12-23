@@ -65,6 +65,10 @@ from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.core.python_outside_receivers import (
     ORIGIN_PREFIX,
+    OUTSIDE_ORIGIN,
+    class_self_origins,
+    drop_rebound_origins,
+    inherit_self_facts,
     is_outside_receiver,
     outside_names,
     repo_module_names,
@@ -3775,17 +3779,22 @@ def resolve_calls(
     static_memo: dict[tuple[int, str], _Bucket] = {}
 
     repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
+    repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
+    self_bindings: list[tuple[tuple[str, str], dict[str, str], frozenset[str]]] = []  # #11127
     func_return_types: dict[tuple[str, str], str] = {}
     for pf in parsed_files:
         plang = str(pf.get("lang_id") or "").lower()
         if plang not in ("python", "embedded_python"):
             continue
         pgroup = _group(plang)
+        outside = outside_names(pf, repo_names)
         for unit in pf.get("functions", []) or []:
             pcls = unit.get("parent_class_name")
             if pcls:
                 cls_map = repo_class_self_types.setdefault((pgroup, _key(str(pcls), plang)), {})
-                for q, c in (unit.get("calls_out_receiver_types") or {}).items():
+                facts = unit.get("calls_out_receiver_types") or {}
+                self_bindings.append(((pgroup, _key(str(pcls), plang)), facts, outside))
+                for q, c in facts.items():
                     if q.startswith("self."):
                         if q in cls_map and cls_map[q] != c:
                             cls_map[q] = ""
@@ -3800,13 +3809,16 @@ def resolve_calls(
                 else:
                     func_return_types.setdefault(rkey, str(rtype))
 
-    repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
+    for cls_key, origins in class_self_origins(self_bindings).items():
+        repo_class_self_types[cls_key].update(origins)
 
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
         group = _scoped_group(lang, src_path)  # #9964
-        outside = outside_names(f, repo_names) if lang in ("python", "embedded_python") else frozenset()
+        outside: frozenset[str] = frozenset()
+        if lang in ("python", "embedded_python"):
+            outside = outside_names(f, repo_names) | {OUTSIDE_ORIGIN}
         file_aliases = (namespace_aliases or {}).get(src_path, {})
         if lang in _INCLUDE_VISIBILITY_LANGS:
             visible, depth, closure = _c_visibility(imports, src_path, lang, c_sources, closures)
@@ -3937,7 +3949,8 @@ def resolve_calls(
             if pcls and lang in ("python", "embedded_python"):
                 # `self.<attr>` types set in any method of the class or a base hold in every method
                 for owner_key in reversed(_lineage(str(pcls), group, lang, parents)):
-                    self_types.update(repo_class_self_types.get((group, owner_key), {}))
+                    inherit_self_facts(self_types, repo_class_self_types.get((group, owner_key), {}))
+                drop_rebound_origins(self_types, func.get("calls_out_receiver_types") or {})
             receiver_types = {**module_types, **self_types, **(func.get("calls_out_receiver_types") or {})}
             chains: dict[str, str] = {}  # local -> the constructor chain it is bound to, as written
             if lang in _NEW_MESSAGE_LANGS:

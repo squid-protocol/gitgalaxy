@@ -66,7 +66,7 @@ from gitgalaxy.core.php_module_text import module_text as php_module_text
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
-from gitgalaxy.core.python_outside_receivers import ORIGIN_PREFIX, is_constructor_chain
+from gitgalaxy.core.python_outside_receivers import NONE_PREFIX, ORIGIN_PREFIX, is_constructor_chain
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     cpp_const_receivers,
@@ -3868,15 +3868,18 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     the answer is a class it knows; a factory function's name is ignored there.
 
     `@from:<name>` keeps the head of the constructor chain (`threading` of `threading.Event()`), so the resolver
-    can tell a library's object from a repo class's (#10711).
+    can tell a library's object from a repo class's (#10711). `x = None` is a placeholder and does not hide it
+    (#11127); a `self.x` bound to nothing else is marked `@none:self.x`.
     """
     found: dict[str, str | None] = {}
     heads: dict[str, set[str]] = {}
 
-    def note(name: str, cls: str | None, ctor: bool = False) -> None:
+    def note(name: str, cls: str | None, ctor: bool = False, placeholder: bool = False) -> None:
         if name not in receivers:
             return
-        heads.setdefault(name, set()).add(cls.split(".", 1)[0] if ctor and cls and is_constructor_chain(cls) else "")
+        if not placeholder:
+            head = cls.split(".", 1)[0] if ctor and cls and is_constructor_chain(cls) else ""
+            heads.setdefault(name, set()).add(head)
         leaf = cls.rsplit(".", 1)[-1] if cls else None
         if name in found and found[name] != leaf:
             found[name] = None
@@ -3893,7 +3896,7 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
             note(name, annotation)
             continue
         call = _RECV_CTOR.match(rhs)
-        note(name, call.group(1) if call else None, ctor=True)
+        note(name, call.group(1) if call else None, ctor=True, placeholder=rhs.partition("#")[0].strip() == "None")
     for m in _RECV_WITH.finditer(text):
         note(m.group(2), m.group(1), ctor=True)
     for m in _RECV_FOR.finditer(text):
@@ -3904,6 +3907,9 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     for name, seen in heads.items():
         if len(seen) == 1 and (head := next(iter(seen))):
             types[ORIGIN_PREFIX + name] = head
+    for name in found:
+        if name.startswith("self.") and name not in heads:
+            types[NONE_PREFIX + name] = "1"
     return types
 
 

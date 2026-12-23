@@ -8998,7 +8998,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses
   a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. **Not yet nameable (#11412):** copy_dirs resolve against the corpus clone at every harness site, so the overlay directory needs a repo-local form first (mq_model_design.md, section 7). The estate's files stay untouched. The overlays hold
   no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). MQSET is modelled for MQSASET's one shape (W6). `MQSCBD` (136 bytes) and `MQSCTLO` (4 bytes), added for MQSACBK
-  (#11607), and `MQSCBC` repeat the estate's own declarations rather than IBM's layout, because the models read none of them. Still refused:
+  (#11607), and `MQSCBC` repeat the estate's own declarations rather than IBM's layout, because the models read none of them. `MQSCBDF`, added for MQSACBF (#11412), does the same with one change: the estate's FUNCTION-POINTER, which GnuCOBOL does not compile, is declared PROCEDURE-POINTER (the descriptor is never read). Still refused:
   MQSUB, message handles beyond a failing MQCRTMH, callback delivery (MQCB / MQCTL are failing calls only, W6); the estate's other members (`MQSCNO`, `MQSSD` ...) have no overlay yet.
 - **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's
   first-time run on this level is recorded once in the level README with its date and commit, as scan evidence only.
@@ -9130,7 +9130,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   GLOBAL, with no OCCURS, REDEFINES or RENAMES over it, named only as a SET TO ENTRY target, its groups named only as
   that argument or in INITIALIZE (`program.entry_address_pointers`). Any other use keeps the refusal (register L8). The value is ASSUMED:
   IBM gives the routine's entry address, which the port does not have, and no oracle run compares it. MQCB callback
-  delivery stays refused (W6, #5259), so MQSACBF translates whole and still has no case.
+  delivery stays refused (W6, #5259); MQSACBF's MQCB passes Operation 1, a failing call that `est-mqsa-mqsacbf` proves (#11412).
 
 ### W13. Enterprise MQI features — MsgId/CorrelId matching, queue browsing, MQINQ, v2 OD/GMO/PMO, and CMQ*L / CMQDLHV copybooks (#4892, #5259)
 - **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal

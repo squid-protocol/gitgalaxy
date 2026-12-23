@@ -442,8 +442,16 @@ class BatchForge:
             self.lineage[key] = (secs.get("dataset_lineage") or {}).get("facts", [])
             self.submissions[key] = [s for s in (secs.get("job_submissions") or {}).get("facts", [])
                                      if s.get("submitter") == prog.get("file")]  # fmt: skip
+        # #11323: the DDs routed to the internal reader, by the file and line that code them, with the job they submit
+        self.readers: dict[tuple[str, int], dict] = {
+            (str(s["submitter"]), int(s["line"])): s
+            for s in (sections.get("job_submissions") or {}).get("facts", [])
+            if s.get("via") == "intrdr_dd"
+        }
         dds: dict[tuple[tuple, int, str | None], list[dict]] = {}
         for d in (sections.get("job_dds") or {}).get("facts", []):
+            if reader := self.readers.get((str(d.get("source")), int(d.get("line") or 0))):
+                d = {**d, "intrdr": reader}
             dds.setdefault((_unit(d), d["ordinal"], d.get("proc_step")), []).append(d)
         self.file_dds: dict[tuple, list[dict]] = {}  # #4268: every DD of a job, to find a dataset's stated DCB
         for d in (sections.get("job_dds") or {}).get("facts", []):
@@ -547,6 +555,29 @@ class BatchForge:
             spring_taken.add(j.spring)
         # #10008: what a member of several jobs submits is not one generated job, so it is not wired (a TODO says so)
         self.by_file = {j.file: j for j in self.applications if j.index is None}
+        for j in self.applications:
+            for st in j.steps:
+                if st.program in COPY and not st.refused and self._reader(st, "SYSUT2"):
+                    st.refused = self._submit_refusal(j, st)
+
+    @staticmethod
+    def _reader(st: Step, dd: str) -> dict | None:
+        """The submission fact of the step's DD `dd` when it is routed to the internal reader (#11323)."""
+        return next((d["intrdr"] for d in st.dds if d.get("dd") == dd and d.get("intrdr")), None)
+
+    def _submit_refusal(self, j: Job, st: Step) -> str | None:
+        """#11323: an IEBGENER copy to the internal reader is modelled when it copies one library member that is a
+        generated job, as the last step: IBM (z/OS JES Application Programming, "Internal reader facility") does not say
+        when the submitted job runs relative to the steps after the submit."""
+        source = [d for d in st.dds if d.get("dd") == "SYSUT1"]
+        runs = (self._reader(st, "SYSUT2") or {}).get("runs") or []
+        if len(source) != 1 or not str(source[0].get("dsn") or "").endswith(")") or not runs:
+            return "submits what is not one member of a library to the internal reader, which is not modelled"
+        if st is not j.steps[-1]:
+            return "submits a job to the internal reader before the job's last step, whose order IBM does not state"
+        if runs[0].get("resolves_to") not in self.by_file:
+            return f"submits job {runs[0].get('name')} to the internal reader, and no generated job matches it"
+        return None
 
     @property
     def applications(self) -> list[Job]:
@@ -1381,16 +1412,20 @@ class BatchForge:
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
         dsntiaul_used = any(st.dsntiaul is not None for j in self.applications for st in j.steps)
         dsntep2_used = any(st.dsntep2 is not None for j in self.applications for st in j.steps)
+        submit_used = any(
+            st.program in COPY and not st.refused and self._reader(st, "SYSUT2")
+            for j in self.applications
+            for st in j.steps
+        )
+        parts = {
+            "IDCAMS": idcams_used,
+            "DSNTIAUL": dsntiaul_used,
+            "DSNTEP2": dsntep2_used,
+            "DB2": dsntiaul_used or dsntep2_used,
+            "SUBMIT": bool(submit_used),
+        }
         out = {
-            name: self._optional_part(
-                self._optional_part(
-                    self._optional_part(self._optional_part(text, "IDCAMS", idcams_used), "DSNTIAUL", dsntiaul_used),
-                    "DSNTEP2",
-                    dsntep2_used,
-                ),
-                "DB2",
-                dsntiaul_used or dsntep2_used,
-            )
+            name: self._optional_parts(text, parts)
             .replace(
                 "//{GDG_DEFINES}\n",
                 "".join(
@@ -1433,6 +1468,12 @@ class BatchForge:
             and dsn not in self.gdg_bases
             and not _ABSOLUTE_GENERATION.search(dsn)  # BASE.G0001V00: a generation, by its own name
         )
+
+    @classmethod
+    def _optional_parts(cls, text: str, parts: dict[str, bool]) -> str:
+        for model, used in parts.items():
+            text = cls._optional_part(text, model, used)
+        return text
 
     @staticmethod
     def _optional_part(text: str, model: str, used: bool) -> str:
@@ -1617,6 +1658,10 @@ class BatchForge:
                 )
                 out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
                 continue
+            if d.get("intrdr") and not (st.program in COPY and name == "SYSUT2"):
+                why = "a DD routed to the internal reader: a job is submitted only by an IEBGENER copy (#11323)"
+                out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
+                continue
             if kind == "SYSOUT":
                 refs = ",".join(d.get("output_refs") or []) or None
                 out.append(f"Dd.spool({_jstr(name)}, {_jstr(d.get('sysout'))}, {_jstr(refs)})")
@@ -1778,6 +1823,10 @@ class BatchForge:
             return f"steps.dsntep2({head}, {consts}, {_jstr(st.parm or '')}, {_jstr(st.dsntep2, text=True)})"
         if st.dsntiaul is not None:  # #10497: the model refused every other shape; PARMS is 'SQL'
             return f'steps.dsntiaul({head}, {consts}, "SQL", {_jstr(st.dsntiaul, text=True)})'
+        if st.program in COPY and not st.refused and (reader := self._reader(st, "SYSUT2")):
+            run = reader["runs"][0]
+            job = self.by_file[run["resolves_to"]]
+            return f"steps.submit({head}, {consts}, {_jstr(job.job)}, {_jstr(job.spring)})"
         if st.program in COPY and not st.refused:
             return f"steps.copy({head}, {consts})"
         if st.program in IDCAMS and st.copy_dds:
@@ -3241,6 +3290,13 @@ import java.sql.SQLException;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 //{/DB2_IMPORT}
+//{SUBMIT_IMPORT}
+import java.nio.charset.Charset;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+//{/SUBMIT_IMPORT}
 //{DSNTIAUL_IMPORT}
 import java.nio.charset.Charset;
 import java.nio.charset.CharsetEncoder;
@@ -3283,6 +3339,14 @@ public class JclSteps {
     @Autowired
     private DataSource database;  // #10497, #11321: injected only where a DSNTIAUL or DSNTEP2 step is run
 //{/DB2_IMPORT}
+//{SUBMIT_IMPORT}
+    private static final Pattern JOB_CARD = Pattern.compile("//([A-Z@#$][A-Z0-9@#$]{0,7}) +JOB(?: .*)?");
+    private final Map<Long, String> submitted = new ConcurrentHashMap<>();
+    private final ThreadLocal<Long> submitting = new ThreadLocal<>();
+    @Autowired
+    private ObjectProvider<JclJobLauncher> submitter;  // #11323: asked for late, as the launcher takes every job
+
+//{/SUBMIT_IMPORT}
 
     public JclSteps(DatasetResolver datasets,
             @Value("${gitgalaxy.batch.skip-unimplemented:false}") boolean skipUnimplemented) {
@@ -3380,6 +3444,63 @@ public class JclSteps {
         return true;
     }
 
+//{SUBMIT_METHOD}
+    /**
+     * IEBGENER with SYSUT2 on the internal reader (#11323): SYSUT1, one member of a JCL library, is submitted as job
+     * `job`, which is the generated job `spring`. The cards are read when the step runs and must be the one job the
+     * member held when this was generated, by name (its text is not compared: the generated job is that member's
+     * migration). JES control statements and a JOB card that keeps the job from running are refused. The job runs when
+     * this job has ended; what it does is no part of this job's result, as under JES.
+     */
+    public Tasklet submit(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds, String job,
+            String spring) {
+        Tasklet step = guarded(jcl, jobCond, cond, ifCond, () -> {
+            requireExisting(dds);
+            Dd source = dds.stream().filter(d -> d.name().equals("SYSUT1")).findFirst().orElseThrow();
+            String text;
+            try {
+                text = Files.readString(datasets.path(source),
+                        Charset.forName(System.getProperty("gitgalaxy.data.charset", "{record_charset}")));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            // a library member is 80-byte records with no line ending; a text upload of it has one line per record
+            String[] cards = text.indexOf('\\n') >= 0 ? text.split("\\r?\\n") : text.split("(?<=\\\\G.{80})");
+            checkSubmitted(source.dsn(), cards, job);
+            submitted.put(submitting.get(), spring);
+            return 0;
+        });
+        return (contribution, chunk) -> {
+            submitting.set(chunk.getStepContext().getStepExecution().getJobExecutionId());
+            try {
+                return step.execute(contribution, chunk);
+            } finally {
+                submitting.remove();
+            }
+        };
+    }
+
+    private static void checkSubmitted(String dsn, String[] cards, String job) {
+        for (int i = 0; i < cards.length; i++) {
+            String card = cards[i].stripTrailing();
+            Matcher m = JOB_CARD.matcher(card);
+            String why = null;
+            if (i == 0 && !(m.matches() && m.group(1).equals(job))) {
+                why = "does not start with the JOB card of " + job + ", the job generated from it";
+            } else if (i > 0 && m.matches()) {
+                why = "holds more than one job";
+            } else if (card.startsWith("/*") && card.length() > 2) {
+                why = "holds the JES control statement " + card;
+            } else if (card.startsWith("//") && !card.startsWith("//*") && card.matches(".*\\\\b(TYPRUN|RESTART)=.*")) {
+                why = "codes TYPRUN or RESTART";
+            }
+            if (why != null) {
+                throw new UnsupportedOperationException(dsn + " " + why + ": not submitted (#11323)");
+            }
+        }
+    }
+
+//{/SUBMIT_METHOD}
     /** IEBGENER / ICEGENER: copies SYSUT1 to SYSUT2. */
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return copy(name, jcl, jobCond, cond, ifCond, dds, "SYSUT1", "SYSUT2");
@@ -3401,7 +3522,8 @@ public class JclSteps {
                     .map(d -> "INSTREAM".equals(d.kind()) ? cardImages(datasets.path(d)) : datasets.path(d))
                     .toList();
             Dd target = dds.stream()
-                    .filter(d -> d.name().equals(outDd) && (d.dsn() != null || "SYSOUT".equals(d.kind())))
+                    .filter(d -> d.name().equals(outDd) && (d.dsn() != null || "SYSOUT".equals(d.kind())
+                            || "UNBINDABLE".equals(d.kind())))  // path() refuses it by name
                     .findFirst()
                     .orElse(null);
             Path out = target == null ? null : datasets.path(target);
@@ -3865,6 +3987,19 @@ public class JclSteps {
                     job.setStatus(BatchStatus.FAILED);
                     job.setExitStatus(new ExitStatus("ABEND " + abended.values().iterator().next()));
                 }
+//{SUBMIT_METHOD}
+                String next = submitted.remove(job.getId());
+                if (next != null) {  // #11323: the job this one handed to the internal reader, now that this one is over
+                    try {
+                        submitter.getObject().launch(next);
+                    } catch (RuntimeException e) {  // Spring Batch drops what a listener throws: never lose the submit
+                        LOG.error("{}: the submitted job {} did not start", job.getJobInstance().getJobName(), next, e);
+                        job.addFailureException(e);
+                        job.setStatus(BatchStatus.FAILED);
+                        job.setExitStatus(ExitStatus.FAILED.addExitDescription("submitted job " + next + ": " + e));
+                    }
+                }
+//{/SUBMIT_METHOD}
             }
         };
     }

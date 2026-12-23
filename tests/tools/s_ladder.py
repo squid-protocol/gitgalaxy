@@ -10,10 +10,11 @@ TRANFILE and XREFFILE together). Each job is in exactly one group, by the first 
 
   not wired (S1)       the generated job has a hole; `s1_wired.py` names it
   unprovable (S2)      a step no oracle can prove, with its issue; listed last, it is not work
-  assumed (S2)         the job runs only on a modelled assumption; an IBM statement or a z/OS output would settle it
+  assumed (S2)         the job runs only on a modelled assumption; an IBM statement or a z/OS output would settle it. One the
+                       owner allowed credit is counted apart, "+n assumed", never with the proven jobs
   no chain proof (S2)  no job case, or its case is not proven
-  S3, no forged run    its case submits a job through JES, or runs a program step with no `forged_job`, or why no Spring run
-                       could be derived from it (`equivalence_forged_utility.derive`)
+  S3, no forged run    its case runs a program step with no `forged_job`, or why no Spring run could be derived from it
+                       (`equivalence_forged_utility.derive`)
   S3, steps not equal  the generated job ran and these steps earned no credit
 
 S4 is a job's part in an operating cycle, not a next step for every S3 job: `s4_cycle_proofs.py` records it.
@@ -52,6 +53,7 @@ class Job:
     group: str = ""  # what blocks the next rung; "" at S3
     detail: str = ""
     cases: list[str] = field(default_factory=list)
+    assumed: str = ""  # "S2": at S2 on an assumption the owner allowed, counted apart from the proven rung (2026-12-23)
     file: str = ""  # its JCL member: a job name can repeat within an estate
 
 
@@ -61,12 +63,9 @@ def _s3_record() -> dict[str, dict[str, Any]]:
 
 
 def no_run_reason(name: str) -> tuple[str, str]:
-    """(why the case gives no Spring run, which steps): a job submitted through JES, program steps with no `forged_job`, else
-    the deriver's own refusal."""
+    """(why the case gives no Spring run, which steps): program steps with no `forged_job`, else the deriver's own refusal."""
     case = json.loads((s2_job_proofs.JOB_CASES / f"{name}.json").read_text(encoding="utf-8"))
     steps = case["steps"]
-    if sent := [str(d) for s in steps for d in s.get("submits") or []]:
-        return "a step submits a job through the JES internal reader", ", ".join(sent)
     cases = s2_job_proofs.CASES_DIR
     if programs := [s["case"] for s in steps if "forged_job" not in s and (cases / s["case"] / "case.json").is_file()]:
         return "a program step has no `forged_job`", ", ".join(programs)
@@ -102,6 +101,7 @@ def classify(
         elif why := (s2.get("assumed_jobs") or {}).get(job):
             out.group = f"assumed (S2): register {why['register']}"
             out.detail = why["issue"]
+            out.assumed = "S2" if s2_job_proofs.credited_on_assumption(estate, {job: why}) else ""
         else:
             out.group = "no chain proof (S2)"
             out.detail = "; ".join(f"{c['case']} {c['verdict']}" for c in cases) or "no job case"
@@ -158,7 +158,9 @@ def render(jobs: list[Job]) -> str:
     for estate in sorted({j.estate for j in jobs}):
         mine = [j for j in jobs if j.estate == estate]
         at = {r: sum(j.rung >= r for j in mine) for r in ("S1", "S2", "S3")}
-        out.append(f"{estate}: {len(mine)} operating jobs; " + ", ".join(f"{r} {n}" for r, n in at.items()))
+        extra = sum(j.assumed == "S2" for j in mine)
+        said = {r: f"{r} {n}" + (f" (+{extra} assumed)" if r == "S2" and extra else "") for r, n in at.items()}
+        out.append(f"{estate}: {len(mine)} operating jobs; " + ", ".join(said.values()))
     for why, members in groups(jobs):
         out += ["", f"[{len(members)}] {why}"]
         for j in members:
@@ -181,7 +183,8 @@ def main(argv: list[str] | None = None) -> int:
         if not found:
             raise SystemExit(f"{args.job} is not an operating job of a recorded estate")
         for j in found:
-            print(f"{j.job} ({j.estate}, {j.file}): {j.rung}" + (f"\n  blocked by: {j.group}" if j.group else ""))
+            also = f", {j.assumed} (assumed)" if j.assumed else ""
+            print(f"{j.job} ({j.estate}, {j.file}): {j.rung}{also}" + (f"\n  blocked by: {j.group}" if j.group else ""))
             print("\n".join([f"  {j.detail}"] * bool(j.detail) + [f"  case: {c}" for c in j.cases]))
         return 0
     jobs = survey(args.estate)

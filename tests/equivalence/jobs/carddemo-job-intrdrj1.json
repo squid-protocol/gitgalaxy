@@ -28,5 +28,5 @@
       "feeds": {"IN": {"step": "carddemo-intrdrj1-idcams", "dd": "OUT"}}
     }
   ],
-  "notes": "#10497, owner ruling 2026-12-08: the data and the record length (80) are made up, because CardDemo ships no AWS.M2.CARDEMO.FTP.TEST. INTRDRJ1 copies it and submits INTRDRJ2 through the internal reader (register F6): the submit has no Java side, that JES runs the submitted job is assumed, the BKUP datasets start empty (assumed), and app/jcl/INTRDRJ2.JCL standing for AWS.M2.CARDDEMO.JCL(INTRDRJ2) is this case's mapping."
+  "notes": "#10497, owner ruling 2026-12-08: the data and the record length (80) are made up, because CardDemo ships no AWS.M2.CARDEMO.FTP.TEST. INTRDRJ1 copies it and submits INTRDRJ2 through the internal reader (register F6). For S3 the generated STEP01 submits it (#11323): the generated launcher starts INTRDRJ2, the test driver never does. That JES runs the submitted job is assumed, the BKUP datasets start empty (assumed), and app/jcl/INTRDRJ2.JCL standing for AWS.M2.CARDDEMO.JCL(INTRDRJ2) is this case's mapping."
 }

@@ -1187,6 +1187,21 @@ def _groovy_loaded_scripts(code: str) -> dict[str, str]:
     return found
 
 
+# #10713: `import 'x.dart' [if (...) 'y.dart'] [deferred] as p`. Dart identifiers are ASCII.
+_DART_IMPORT_PREFIX = re.compile(
+    r"^[ \t]{0,40}import[ \t\n]{1,40}['\"]([^'\"\n]{1,300})['\"][^;]{0,300}?\bas[ \t\n]{1,40}([A-Za-z_$][A-Za-z0-9_$]{0,80})",
+    re.M,
+)
+
+
+def _dart_namespace_imports(code: str) -> dict[str, str]:
+    """#10713: `{prefix: import URI}` for a Dart file. A prefix shared by two libraries is dropped."""
+    bound: dict[str, set[str]] = {}
+    for m in _DART_IMPORT_PREFIX.finditer(code):
+        bound.setdefault(m.group(2), set()).add(m.group(1))
+    return {prefix: next(iter(specs)) for prefix, specs in bound.items() if len(specs) == 1}
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
     a Python file's imported names; #10126: and the variables a Groovy script holds loaded scripts in).
@@ -1197,6 +1212,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
+    if lang_id == "dart":
+        return _dart_namespace_imports(code) if "import" in code else {}
     if lang_id == "groovy":
         return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:

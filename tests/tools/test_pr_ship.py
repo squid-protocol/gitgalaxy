@@ -127,3 +127,22 @@ def test_the_only_change_it_makes_on_github_is_ready(monkeypatch):
     monkeypatch.setattr(ship.time, "sleep", lambda s: None)
     assert ship.main(["7", "--no-watch"], api, _git(calls)) == 0
     assert [c for c in calls if c[0] == "gh"] == [["gh", "pr", "ready", "7", "-R", ship.pr_check.REPO_SLUG]]
+
+
+def test_a_failed_read_is_tried_again_and_is_never_a_failed_check(monkeypatch):
+    """PR #11791: one dropped connection ended the watch with exit 1, the code of a failed check."""
+    monkeypatch.setattr(ship.time, "sleep", lambda s: None)
+    left = [2]
+
+    def flaky(path):
+        if left[0]:
+            left[0] -= 1
+            raise SystemExit("gh api failed: check your internet connection")
+        return {"total_count": 3} if "actions/runs" in path else _pr(sha=SHA)
+
+    assert ship.main(["7", "--no-watch"], flaky, _git([])) == 0
+
+    def down(path):
+        raise SystemExit("gh api failed: check your internet connection")
+
+    assert ship.main(["7", "--watch-only"], down, _git([])) == 5

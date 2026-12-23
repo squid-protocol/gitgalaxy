@@ -238,7 +238,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W3 | MQ | the queue manager and its local queues are case facts; MSGDLVSQ(PRIORITY), DEFPRTY / DEFPSIST stated (default 0 / NO) | ASSUMED | yes (carddemo-codate01, #4892) |
 | W4 | MQ | a generated MsgId is GGMQ + a 20-digit counter; a stated message's is GGMQSTATED + its number; handles 1, 2, 3 ... | ASSUMED | yes (carddemo-codate01, #4892) |
 | W5 | MQ | gets / puts under syncpoint joined to the CICS UOW (z/OS default: in it); BackoutCount counted; MQCMIT / MQBACK / MQBEGIN refused | ASSUMED | yes (carddemo-codate01, #4892) |
-| W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK / MQINQ / MQSET (one shape) from CICS or batch; a failing MQCRTMH from batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
+| W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK / MQINQ / MQSET (one shape) / MQSTAT (async error) from CICS or batch; a failing MQCRTMH from batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
 | W7 | MQ | CONVERT with the message's own CCSID and encoding (MQCCSI_Q_MGR: the queue manager's, stated, default 37) is a no-op; any conversion refused | REFUSED | yes (carddemo-codate01, #4892) |
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
 | W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN is not planted (no z/OS statement) and MQSTAT is plantable on z/OS (stub rows, 2026-12-15) but not yet planted; none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
@@ -8865,6 +8865,14 @@ that the health estate's own `CUSTOMER` table behaves the same.
   name. **Inferred (owner ruling 2026-12-21):** IBM MQ 9.4 "MQSET", Table 1 omits selector 6 and says an invalid selector
   fails the call; applying 2067 to selector 6 is our inference. It is not "undefined by IBM". The equivalence case is
   `est-mqsa-mqsaset` (MQSA MQSASET); the never-taken success arm after the call is stated infeasible on this inference.
+- **MQSTAT: asynchronous put status only (#11407).** `ggmq.c` and `QueueManager.mqstat` answer MQSTAT_TYPE_ASYNC_ERROR
+  (0) on an MQSTS with StrucId 'STAT' and Version 1. IBM MQ 9.4 "MQSTAT - Retrieve status information"
+  (https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqstat-retrieve-status-information): the call reports previous
+  asynchronous MQPUT / MQPUT1 calls. MQPMO_ASYNC_RESPONSE is refused, so CompCode, Reason and PutSuccessCount,
+  PutWarningCount and PutFailureCount come back zero. A bad connection handle (2018) and an injected fault come first.
+  Any other Type, StrucId or Version stops the run by name. **Assumed:** a queue's DEFPRESP is synchronous (so a
+  synchronous put is never counted), the other MQSTS fields are left alone, and a failing call leaves the MQSTS
+  unchanged.
 - **MQCB / MQCTL: registration and control, no delivery (#11607).** IBM's semantics, reason codes and sources are in
   W17. `ggmq.c` and `QueueManager.mqcb` / `mqctl` keep, per object handle, whether a callback is registered and whether
   it is suspended. MQCB REGISTER (alone or with SUSPEND / RESUME) replaces the registration; DEREGISTER, SUSPEND and
@@ -8895,7 +8903,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   that a StrucId other than 'CMHO' is what makes the structure not valid, and that Hmsg is left unchanged. CMQV declares
   no MQRC_CMHO_ERROR. The cases are `est-mqsa-mqsamhb`, `-mqsamhg`, `-mqsapmh` and `-mqsaprp`; everything after the
   create is stated infeasible on this inference.
-- **Refused by name.** A CALL of MQBEGIN, MQSUB / MQSUBRQ and MQSTAT is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
+- **Refused by name.** A CALL of MQBEGIN and MQSUB / MQSUBRQ is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set (including MQCNO options beyond 0), Report
   options, MQMD v2 grouping/segmentation, distribution lists, unmodelled MQINQ selectors, and MQCLOSE options other than
   MQCO_NONE (the delete options of a temporary dynamic queue's creator excepted, W3) stop the run by name on both sides.
@@ -8908,8 +8916,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   (`test_no_burned_program_is_batch_mq`). The connection model (a handle from MQCONN, MQDISC, MQCONNX options) stays
   refused by name until a burned program needs it (`mainframe-evidence-policy.md`, section 2: nothing to prove).
 - **The other verbs have no burned consumer (#5259).** No `BURNED_CORPORA` source names MQINQ, MQSET, MQSUB, MQSUBRQ,
-  MQCB, MQCTL or MQSTAT in code (nor, outside those level-app programs, a message-handle call)
-  (`test_no_burned_program_names_any_other_mqi_verb`), and MQSUB, MQSUBRQ and MQSTAT are refused by name with their reason
+  MQCB or MQCTL in code (nor, outside those level-app programs, a message-handle call; MQSTAT is MQSA MQSASTA's)
+  (`test_no_burned_program_names_any_other_mqi_verb`), and MQSUB and MQSUBRQ are refused by name with their reason
   (`test_every_other_mqi_verb_is_refused_by_name_with_its_reason`). The refused ones' models stay unbuilt until a burned
   program needs one (`mainframe-evidence-policy.md`, section 2: nothing to prove).
 - **COPAUA0C translates with no MQ hole (#5278).** Under CICS its MQOPEN / MQGET / MQPUT1 / MQCLOSE and the CMQ* layouts
@@ -9108,7 +9116,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
     for `CMQCNOV` (12 bytes), `CMQMD2V` (364 bytes), `CMQPDV` (24 bytes), `CMQSTSV` (224 bytes), `CMQCBDV` (156 bytes,
     31-bit z/OS pointer slots) and `CMQSDV` (312 bytes, 31-bit z/OS `MQCHARV` slots). Copybooks alone allow programs
     that `COPY` them to scan and translate their data divisions; verbs that consume `MQPD`, `MQSTS` and `MQSD`
-    (`MQSTAT`, `MQSUB`, `MQSUBRQ`) remain refused by name (W6). `MQCB`, `MQCTL` and the message-handle calls are
+    (`MQSUB`, `MQSUBRQ`; `MQSTAT` is modelled, W6) remain refused by name (W6). `MQCB`, `MQCTL` and the message-handle calls are
     modelled as failing calls only and read no `MQCBD` or `MQPD` (W6, #11607, #11407).
 - **IBM's text (MQ 9.4 *Developing applications reference*: MQCONNX, MQCNO, MQMD, MQPD, MQSTS, MQCBD, MQSD;
   https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqconnx-connect-queue-manager-extended,

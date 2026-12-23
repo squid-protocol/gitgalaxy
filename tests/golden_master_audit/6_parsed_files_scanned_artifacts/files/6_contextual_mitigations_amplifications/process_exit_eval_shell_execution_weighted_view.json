@@ -40,8 +40,9 @@
     },
     "go/core": {
       "go/core/main.go": 2,
-      "go/core/server.go": 10,
-      "go/core/syscall_linux.go": 0
+      "go/core/server.go": 8,
+      "go/core/syscall_linux.go": 0,
+      "go/core/value.go": 143
     },
     "haskell/pandoc": {
       "haskell/pandoc/App.hs": 1
@@ -249,7 +250,7 @@
       "tcl/sqlite/testrunner.tcl": 21
     },
     "typescript/playwright": {
-      "typescript/playwright/frames.ts": 1
+      "typescript/playwright/frames.ts": 2
     },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": 0,

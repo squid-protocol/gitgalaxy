@@ -1483,32 +1483,32 @@
       "dockerfile/SOURCES.md": 0.0
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": 0.996,
+      "dockerfile/moby/builder/dockerfile/buildargs.go": -0.512,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": -0.389,
       "dockerfile/moby/builder/dockerfile/builder.go": 0.264,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0.0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 1.153,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 0.483,
-      "dockerfile/moby/builder/dockerfile/copy.go": 0.781,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 0.22,
+      "dockerfile/moby/builder/dockerfile/copy.go": 0.578,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 2.605,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": -0.617,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 1.481,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": -0.057,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": -0.151,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": -0.219,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0.96,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0.255,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0.81,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0.028,
-      "dockerfile/moby/builder/dockerfile/evaluator.go": -1.615,
+      "dockerfile/moby/builder/dockerfile/evaluator.go": -0.94,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 2.592,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": -0.237,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": -0.275,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 0.021,
-      "dockerfile/moby/builder/dockerfile/internals.go": -0.05,
+      "dockerfile/moby/builder/dockerfile/internals.go": 0.261,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": -1.122,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": -0.617,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 2.477,
-      "dockerfile/moby/builder/dockerfile/internals_windows.go": 0.959,
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": 0.74,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": -0.349,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0.193,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 0.577,
@@ -1535,12 +1535,12 @@
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": -0.619,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": -1.117,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": -0.646,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": -1.058,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 2.487,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.221,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.686,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 1.688,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0.109,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 1.1,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": -0.292,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 0.286,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": -0.515
     },
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0.347,
       "go/core/mutex.go": 0.893,
       "go/core/proc.go": -0.16,
-      "go/core/server.go": -0.901,
+      "go/core/server.go": -0.99,
       "go/core/syscall_linux.go": 0.113,
       "go/core/value.go": 0.971
     },
@@ -1756,13 +1756,13 @@
       "go/go_runtime_rand/rand.go": 1.024
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 0.866,
-      "go/kubernetes/generic.go": 0.514,
+      "go/kubernetes/csi_plugin.go": 0.524,
+      "go/kubernetes/generic.go": 0.041,
       "go/kubernetes/kubelet.go": -1.272,
       "go/kubernetes/options.go": 1.46,
       "go/kubernetes/proxier.go": -0.797,
-      "go/kubernetes/replica_set.go": -0.887,
-      "go/kubernetes/scheduler.go": 1.025
+      "go/kubernetes/replica_set.go": -0.309,
+      "go/kubernetes/scheduler.go": 1.022
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 1.392
@@ -4843,7 +4843,7 @@
       "typescript/assemblyscript/parser.ts": -0.127
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0.158
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": -0.04
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0.0,
@@ -4883,7 +4883,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
       "typescript/typescript_compiler/binder.ts": -1.192,
-      "typescript/typescript_compiler/checker.ts": -1.537,
+      "typescript/typescript_compiler/checker.ts": -1.539,
       "typescript/typescript_compiler/emitter.ts": 0.053,
       "typescript/typescript_compiler/package.json": 0.0,
       "typescript/typescript_compiler/parser.ts": -1.368,
@@ -4892,12 +4892,12 @@
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
       "typescript/vscode/async.ts": -1.269,
-      "typescript/vscode/codeEditorWidget.ts": -1.417,
+      "typescript/vscode/codeEditorWidget.ts": -1.45,
       "typescript/vscode/eslint.config.js": 0.621,
-      "typescript/vscode/extHost.api.impl.ts": 0.611,
+      "typescript/vscode/extHost.api.impl.ts": 0.609,
       "typescript/vscode/gulpfile.vscode.ts": -0.015,
       "typescript/vscode/instantiationService.ts": -2.304,
-      "typescript/vscode/ipc.ts": -1.575,
+      "typescript/vscode/ipc.ts": -1.519,
       "typescript/vscode/lifecycle.ts": -2.01,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 1.361

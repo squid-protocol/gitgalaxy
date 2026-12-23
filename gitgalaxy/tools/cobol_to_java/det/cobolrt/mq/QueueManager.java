@@ -159,7 +159,35 @@ public final class QueueManager {
     private int qmgrCcsid = 37;
     private final List<Msg> msgs = new ArrayList<>();
     private final List<Handle> handles = new ArrayList<>();
-    private final Map<Integer, Boolean> callbacks = new HashMap<>();  // MQCB (W17): handle index -> suspended
+    private final java.util.TreeMap<Integer, Callback> callbacks = new java.util.TreeMap<>();  // MQCB (W17), by handle
+    private final Map<String, MessageConsumer> routines = new HashMap<>();  // the host's consumer routines, by name
+    private int started;           // MQCTL (W17): 0 stopped, 1 MQOP_START, 2 MQOP_START_WAIT
+    private boolean held;          // the started connection is suspended
+    private boolean inConsumer;    // a consumer routine is running
+    private int ask;               // MQCTL from a consumer, taken on return: 0 none, 1 stop, 2 suspend
+    private int lastServed = -1;   // the handle served last: consumers take turns (assumed)
+
+    /** IBM's MQCB_FUNCTION: a message consumer. `buffer` is empty when no message is delivered. */
+    public interface MessageConsumer {
+        void deliver(Ref hconn, Ref md, Ref gmo, Ref buffer, Ref context);
+    }
+
+    /** One MQCB registration: the CallbackName, the MsgDesc and GetMsgOpts as given (null when neither an MQMD nor an
+     *  MQGMO was given), MaxMsgLength and the CallbackArea. */
+    private static final class Callback {
+        private boolean suspended;
+        private boolean told;  // a WaitInterval of 0 has reported this run of empty reads
+        private String name = "";
+        private byte[] md;
+        private byte[] gmo;
+        private int max = -1;
+        private final byte[] area = new byte[4];
+    }
+
+    /** Make `fn` the consumer routine an MQCBD names with CallbackName `name`. */
+    public void consumer(String name, MessageConsumer fn) {
+        routines.put(name, fn);
+    }
     private final List<String[]> faults = new ArrayList<>();  // {verb, nth, reason}: the calls the case plans to fail
     private final Map<String, Integer> calls = new HashMap<>();
     // publish/subscribe (W18): the case's retained publications, {MQMD, data} by topic string, and the subscriptions by
@@ -239,6 +267,9 @@ public final class QueueManager {
      *  planned call is not performed: the caller answers the reason. The twin of ggmq.c's planned(). */
     private int planned(String verb) {
         int n = calls.merge(verb, 1, Integer::sum);
+        if (started != 0 && !held && !inConsumer && !verb.equals("MQCTL")) {
+            throw refused(verb, "a call from outside a consumer on a started connection (MQRC_HCONN_ASYNC_ACTIVE)");
+        }
         for (String[] f : faults) {
             if (f[0].equals(verb) && Integer.parseInt(f[1]) == n) {
                 return Integer.parseInt(f[2]);
@@ -464,12 +495,17 @@ public final class QueueManager {
      *  invalidates the connection and sets Hconn to MQHC_UNUSABLE_HCONN (-1; assumed, IBM: undefined on z/OS). */
     // [rule RT-MQ-CONNECTION]
     public void mqdisc(Ref hconn, Ref cc, Ref rc) {
+        if (inConsumer) {
+            throw refused("MQDISC", "a disconnect from inside a consumer");
+        }
         int r = hconnReason(hconn, 0);
         if (batchMode && r == 0) {
             for (Handle h : handles) {
                 h.open()[0] = false;
             }
             callbacks.clear();
+            started = 0;
+            held = false;
             subs.clear();  // a non-durable subscription ends with its connection
             for (Msg x : msgs) {
                 x.marks = 0;  // IBM MQGMO marks (W15): all end with the connection
@@ -1021,6 +1057,17 @@ public final class QueueManager {
                     "options", be32(gmo, 8), "data", "");
             return;
         }
+        int h = handle(hobj);
+        int[] got = take(h, md, gmo, be32(buflen, 0), buffer, datalen, false);
+        int r = got[0];
+        done(cc, rc, r);
+        sink.event("MQGET", "queue", qname(h >= 0 ? handles.get(h).q() : -1), "cc", comp(r), "rc", r, "len", got[1],
+                "options", be32(gmo, 8), "data", HEX.formatHex(buffer.b(), buffer.at(), buffer.at() + got[2]));
+    }
+
+    /** What an MQGET on handle `h` does, also the get behind a delivery: {reason, the message length or -1, the bytes
+     *  copied}. */
+    private int[] take(int h, Ref md, Ref gmo, int bl, Ref buffer, Ref datalen, boolean delivery) {
         // IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14)
         boolean unlock = bytesAre(gmo, 0, "GMO ") && (be32(gmo, 8) & GMO_UNLOCK) != 0;
         int mdv = unlock ? 0 : checkMd("MQGET", md, true);  // IBM: MQGET reads them only as match options say
@@ -1040,9 +1087,7 @@ public final class QueueManager {
             throw refused("MQGET", "MQMO_MATCH_GROUP_ID or MATCH-MSG-SEQ-NUMBER with a version-1 MQMD");
         }
         int o = be32(gmo, 8);
-        int h = handle(hobj);
         int q = h >= 0 ? handles.get(h).q() : -1;
-        int bl = be32(buflen, 0);
         int r = 0;
         if ((o & ~GMO_MODELLED) != 0) {
             throw refused("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, "
@@ -1153,7 +1198,7 @@ public final class QueueManager {
                 }
             }
             if (m == null) {
-                if ((o & GMO_WAIT) != 0 && be32(gmo, 12) == -1) {
+                if ((o & GMO_WAIT) != 0 && be32(gmo, 12) == -1 && !delivery) {  // a consumer just is not called
                     throw refused("MQGET", "MQWI_UNLIMITED on a queue no producer fills (W2)");
                 }
                 if ((o & GMO_WAIT) != 0 && be32(gmo, 12) < -1) {
@@ -1274,9 +1319,7 @@ public final class QueueManager {
                 }
             }
         }
-        done(cc, rc, r);
-        sink.event("MQGET", "queue", qname(q), "cc", comp(r), "rc", r, "len", m != null ? total : -1,
-                "options", be32(gmo, 8), "data", HEX.formatHex(buffer.b(), buffer.at(), buffer.at() + copied));
+        return new int[] {r, m != null ? total : -1, copied};
     }
 
     /** the put both MQPUT and MQPUT1 make: the reason code, the message stored */
@@ -1634,11 +1677,8 @@ public final class QueueManager {
         sink.event("MQSET", "queue", qname(q), "cc", comp(r), "rc", r);
     }
 
-    /** MQCB (Hconn, Operation, CallbackDesc, Hobj, MsgDesc, GetMsgOpts, CompCode, Reason) -- W6 (#11607). Only the call
-     *  that must fail: an Operation that names none of MQOP_REGISTER / DEREGISTER / SUSPEND / RESUME, or any other bit, is
-     *  MQRC_OPERATION_ERROR. A valid Operation stops the run by name: no callback is registered or delivered. */
+    /** MQCB (W17): a handle's callback is registered, suspended, resumed and deregistered; MQCTL delivers to it. */
     // [rule RT-MQ-CALLBACK]
-    /** MQCB (W17): a handle's callback is registered, suspended, resumed and deregistered; nothing is delivered. */
     public void mqcb(Ref hconn, Ref operation, Ref callbackDesc, Ref hobj, Ref md, Ref gmo, Ref cc, Ref rc) {
         int r = hconnReason(hconn, planned("MQCB"));
         int h = handle(hobj);
@@ -1659,18 +1699,45 @@ public final class QueueManager {
                     r = 2486;  // MQRC_CALLBACK_ROUTINE_ERROR
                     callbacks.remove(h);  // IBM: an error while replacing a callback deregisters it
                 } else {
-                    callbacks.put(h, (op & 65536) != 0);
+                    Callback c = registration(callbackDesc, md, gmo);
+                    c.suspended = (op & 65536) != 0;
+                    callbacks.put(h, c);
                 }
             } else if (!callbacks.containsKey(h)) {
                 r = 2448;  // MQRC_CALLBACK_NOT_REGISTERED
             } else if (op == 512) {
                 callbacks.remove(h);
             } else {
-                callbacks.put(h, op == 65536);
+                callbacks.get(h).suspended = op == 65536;
             }
         }
         done(cc, rc, r);
         sink.event("MQCB", "queue", qname(q), "cc", comp(r), "rc", r);
+    }
+
+    /** What a REGISTER keeps. MsgDesc, GetMsgOpts and CallbackArea are copied at the call (assumed). */
+    private static Callback registration(Ref d, Ref md, Ref gmo) {
+        Callback c = new Callback();
+        c.max = be32(d, 152);
+        if (c.max < -1) {
+            throw refused("MQCB", "a MaxMsgLength below MQCBD_FULL_MSG_LENGTH (MQRC_MAX_MSG_LENGTH_ERROR)");
+        }
+        System.arraycopy(d.b(), d.at() + 16, c.area, 0, 4);
+        if (zero(d, 20, 4)) {
+            StringBuilder n = new StringBuilder();
+            for (int i = 24; i < 152 && d.b()[d.at() + i] != 0; i++) {
+                n.append((char) (d.b()[d.at() + i] & 0xFF));
+            }
+            c.name = n.toString().stripTrailing();
+        }
+        if (md.b().length - md.at() >= MDLEN && bytesAre(md, 0, "MD  ")
+                && gmo.b().length - gmo.at() >= 72 && bytesAre(gmo, 0, "GMO ")) {
+            int mdLen = be32(md, 4) == 2 ? 364 : MDLEN;
+            int gmoLen = be32(gmo, 4) == 2 ? 80 : 72;
+            c.md = Arrays.copyOfRange(md.b(), md.at(), md.at() + mdLen);
+            c.gmo = Arrays.copyOfRange(gmo.b(), gmo.at(), gmo.at() + gmoLen);
+        }
+        return c;
     }
 
     /** IBM's MQCBD version 1 message consumer with no options; whether it names exactly one of the two routines. */
@@ -1688,27 +1755,167 @@ public final class QueueManager {
         return function != name;
     }
 
-    /** MQCTL (W17): the control calls that need no delivery. */
+    /** MQCTL (W17): START and START_WAIT deliver on the caller; STOP, SUSPEND and RESUME. The twin of ggmq.c's. */
     public void mqctl(Ref hconn, Ref operation, Ref controlOpts, Ref cc, Ref rc) {
         int r = hconnReason(hconn, planned("MQCTL"));
         if (r == 0) {
             int op = be32(operation, 0);
             if (op == 1 || op == 2) {
+                if (inConsumer) {
+                    throw refused("MQCTL", "a start from inside a consumer (MQRC_ENVIRONMENT_ERROR)");
+                }
                 if (op == 1 && !batchMode) {
                     throw refused("MQCTL", "MQOP_START under CICS");
                 }
-                if (callbacks.containsValue(false)) {
-                    throw refused("MQCTL", "delivering messages to a callback");
+                if (started != 0) {
+                    throw refused("MQCTL", "a start of a connection that is already started");
                 }
-                r = 2488;  // MQRC_OPERATION_ERROR: no registered, unsuspended consumer (W17)
+                if (!anyActive()) {
+                    r = 2488;  // MQRC_OPERATION_ERROR: no registered, unsuspended consumer (W17)
+                } else {
+                    started = op;
+                    deliver(hconn);
+                }
+            } else if (op == 4) {
+                if (inConsumer) {
+                    ask = 1;
+                } else {
+                    started = 0;
+                    held = false;
+                }
             } else if (op == 65536 || op == 131072) {
                 r = callbacks.isEmpty() ? 2448 : 0;
-            } else if (op != 4) {
+                if (r == 0 && inConsumer) {
+                    // a STOP already asked for outranks a suspension, and RESUME cancels only a suspension
+                    ask = op == 65536 ? (ask == 1 ? 1 : 2) : (ask == 2 ? 0 : ask);
+                } else if (r == 0 && started != 0) {
+                    boolean resumed = op == 131072 && held;
+                    held = op == 65536;
+                    if (resumed) {
+                        deliver(hconn);
+                    }
+                }
+            } else {
                 r = 2488;
             }
         }
         done(cc, rc, r);
         sink.event("MQCTL", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    private boolean anyActive() {
+        return callbacks.values().stream().anyMatch(c -> !c.suspended);
+    }
+
+    /** Deliver on the caller, one message a turn, until a consumer stops or suspends the connection, no consumer is
+     *  left active, or (MQOP_START) there is nothing to deliver. Nothing else fills a queue meanwhile (W2), so a
+     *  MQOP_START_WAIT with nothing left to call stops the run by name. */
+    // [rule RT-MQ-CALLBACK]
+    private void deliver(Ref hconn) {
+        int idle = 0;
+        ask = 0;
+        while (true) {
+            if (!anyActive()) {
+                if (started == 2) {
+                    started = 0;  // IBM: an implicit MQOP_STOP
+                }
+                return;
+            }
+            List<Integer> turn = new ArrayList<>(callbacks.tailMap(lastServed, false).keySet());
+            turn.addAll(callbacks.headMap(lastServed, true).keySet());
+            int removed = -1;  // -1: no consumer was called
+            for (int h : turn) {
+                removed = serve(hconn, h);
+                if (removed >= 0) {
+                    lastServed = h;
+                    break;
+                }
+            }
+            if (removed < 0) {
+                if (started == 2) {
+                    throw refused("MQCTL", "a MQOP_START_WAIT nothing can end (no producer fills the queues, W2)");
+                }
+                return;
+            }
+            if (ask == 1) {
+                started = 0;
+                return;
+            }
+            if (ask == 2) {
+                held = true;
+                return;
+            }
+            idle = removed == 1 ? 0 : idle + 1;
+            if (idle > 1000) {
+                throw refused("MQCTL", "a delivery that goes on without removing a message");
+            }
+        }
+    }
+
+    /** One turn for handle `h`: -1 when its consumer is not called, 1 when it is given a message that left the queue,
+     *  else 0. */
+    private int serve(Ref hconn, int h) {
+        Callback c = callbacks.get(h);
+        if (c.suspended) {
+            return -1;
+        }
+        MessageConsumer fn = routines.get(c.name);
+        if (fn == null) {
+            throw refused("MQCTL", "delivering messages to a callback named by pointer or by an unknown name");
+        }
+        if (c.md == null) {
+            throw refused("MQCTL", "delivering to a callback registered without an MQMD and an MQGMO");
+        }
+        Ref md = new Ref(c.md.clone(), 0);
+        Ref gmo = new Ref(c.gmo.clone(), 0);
+        int o = be32(gmo, 8);
+        int wait = (o & GMO_WAIT) != 0 ? be32(gmo, 12) : -1;  // NO_WAIT is never told of an empty queue, as unlimited
+        if (started == 1 && wait > 0) {
+            throw refused("MQCTL", "a finite WaitInterval under MQOP_START");
+        }
+        int size = c.max;
+        if (size < 0) {
+            size = 0;
+            for (Msg x : msgs) {
+                size += x.q == handles.get(h).q() ? x.data.length : 0;
+            }
+        }
+        Ref buffer = new Ref(new byte[size], 0);
+        int[] got = take(h, md, gmo, size, buffer, new Ref(new byte[4], 0), true);
+        int r = got[0];
+        int total = got[1];
+        if (r == 2033) {
+            if (wait < 0 || (wait == 0 && c.told)) {
+                return -1;
+            }
+            c.told = true;
+        } else if (total < 0 || (r != 0 && r != 2079 && r != 2080)) {
+            throw refused("MQCTL", "a delivery whose get answers reason " + r);
+        } else {
+            c.told = false;
+        }
+        boolean gone = total >= 0 && r != 2080 && (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR)) == 0;
+        Ref context = new Ref(new byte[48], 0);  // MQCBC version 1
+        System.arraycopy(new byte[] {'C', 'B', 'C', ' '}, 0, context.b(), 0, 4);
+        put32(context, 4, 1);
+        put32(context, 8, gone ? 6 : 7);  // MQCBCT_MSG_REMOVED, MQCBCT_MSG_NOT_REMOVED
+        put32(context, 12, h + 1);
+        System.arraycopy(c.area, 0, context.b(), 16, 4);
+        put32(context, 24, comp(r));
+        put32(context, 28, r);
+        put32(context, 36, Math.max(total, 0));
+        put32(context, 40, c.max < 0 ? got[2] : c.max);
+        sink.event("MQDELIVER", "queue", qname(handles.get(h).q()), "cc", comp(r), "rc", r, "len", total,
+                "options", be32(gmo, 8), "data", HEX.formatHex(buffer.b(), 0, got[2]));
+        Ref conn = new Ref(Arrays.copyOfRange(hconn.b(), hconn.at(), hconn.at() + 4), 0);
+        inConsumer = true;
+        try {
+            fn.deliver(conn, md, gmo, total < 0 ? new Ref(new byte[0], 0) : buffer, context);
+        } finally {
+            inConsumer = false;
+        }
+        System.arraycopy(context.b(), 16, c.area, 0, 4);
+        return gone ? 1 : 0;
     }
 
     /** MQSTAT (W6): MQSTAT_TYPE_ASYNC_ERROR on a version 1 MQSTS. It reports asynchronous puts, which are refused

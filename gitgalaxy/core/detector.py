@@ -3519,7 +3519,9 @@ def _python_scope_names(text: str) -> tuple[set[str], set[str]]:
 _PY_BIND_TOKEN = re.compile(
     r"""\"\"\"|'''|#[^\n]*+|\\\n|\*\*=|//=|<<=|>>=|==|!=|<=|>=|:=|->|[-+*/%@&|^]=|[=()\[\]{};:\n]"""
 )
-_PY_BIND_HEAD = re.compile(r"[ \t]*+(?:async[ \t]++)?(def|class|for|with|import|from|global|nonlocal|except|if|elif|else|while|try|finally)\b")
+_PY_BIND_HEAD = re.compile(
+    r"[ \t]*+(?:async[ \t]++)?(def|class|for|with|import|from|global|nonlocal|except|if|elif|else|while|try|finally)\b"
+)
 _PY_BIND_NAMES = re.compile(_PY_NAME)
 _PY_BIND_TAIL = re.compile(_PY_NOT_AFTER + r"(" + _PY_NAME + r")[ \t]*+\Z")
 
@@ -3605,39 +3607,39 @@ def _python_declaration_offsets(code: str) -> set[int]:
             targets: list[str] = []
             writes = False
             for at in equals:
-                names = _python_target_names(code[left:at].strip())
-                writes = writes or names is None or any(n in bound or n in outer for n in names)
-                targets.extend(names or ())
+                found = _python_target_names(code[left:at].strip())
+                writes = writes or found is None or any(n in bound or n in outer for n in found)
+                targets.extend(found or ())
                 left = at + 1
             if not writes:
                 out.add(equals[0])
             bound.update(targets)
 
     for m in _PY_BIND_TOKEN.finditer(code):
-        token = m.group(0)
-        if token in ('"""', "'''"):
-            quote = "" if quote == token else quote or token
-        elif quote or token[0] in "#\\":
+        mark = m.group(0)
+        if mark in ('"""', "'''"):
+            quote = "" if quote == mark else quote or mark
+        elif quote or mark[0] in "#\\":
             continue
-        elif token in "([{":
+        elif mark in "([{":
             depth += 1
-        elif token in ")]}":
+        elif mark in ")]}":
             depth = max(0, depth - 1)
-        elif token == ":=":
+        elif mark == ":=":
             walrus.append(m.start())
-        elif token == "=":
+        elif mark == "=":
             if depth:
                 out.add(m.start())  # a keyword argument or a default, never an assignment statement
             else:
                 equals.append(m.start())
-        elif token == ":" and not depth and not _PY_BIND_HEAD.match(code, start, m.start()):
+        elif mark == ":" and not depth and not _PY_BIND_HEAD.match(code, start, m.start()):
             colon = m.start()
-        elif token in (";", "\n", ":") and not depth:
+        elif mark in (";", "\n", ":") and not depth:
             statement(m.start())
             start, colon = m.end(), -1
             equals.clear()
             walrus.clear()
-        elif token == "\n":
+        elif mark == "\n":
             word = _PY_BIND_HEAD.match(code, m.end())
             if word and word.group(1) in ("def", "class"):  # an unbalanced bracket: resynchronize
                 statement(m.start())

@@ -122,7 +122,7 @@ rule was already inside the contract and is untouched.
 | `css` | `None` | n/a | contract-level absence (ledgered) |
 | `dart` | 764 -> 2052 | 2 | too narrow: only *unspaced* `x=1` matched; `x = 1` was invisible |
 | `dockerfile` | 13 -> 3 | 4 -> 2 | too broad: `ENV` is `globals` (corollary 4) |
-| `embedded_python` | 191 -> 894 -> 892 | 2 | agrees (#2817); hardware arm tightened to the contract: `.value(` requires an argument (the no-arg getter is a read, corollary 3), and `.on/.off/.high/.low/.toggle` match the no-arg form only (a parameterised `.on(evt, cb)` is an event subscription `events`/`listeners` own, corollary 4) |
+| `embedded_python` | 191 -> 894 -> 892 | 2 | agrees (#2817; since #11125 a first binding is not counted); hardware arm tightened to the contract: `.value(` requires an argument (the no-arg getter is a read, corollary 3), and `.on/.off/.high/.low/.toggle` match the no-arg form only (a parameterised `.on(evt, cb)` is an event subscription `events`/`listeners` own, corollary 4) |
 | `fortran` | 6344 -> 5066 | 3 | too broad: `INTEGER :: X = 1`, `CALL f(UNIT = 10)` mid-line specifiers |
 | `go` | 3344 -> 1548 | 5 -> 2 | too broad: `:=` declarations, `_ = x` discards, `append(` double-counting its own `=` |
 | `groovy` | 730 -> 895 | 2 | too broad/narrow: `@Setter`/`@Data` counted; `+=`, `++`, `.add(` did not |
@@ -142,7 +142,7 @@ rule was already inside the contract and is untouched.
 | `perl` | 5838 -> 3932 | 4 -> 2 | too broad: `my $x = v` declarations, bare `shift` (98 of `my $self = shift;`), `delete` inside a string |
 | `php` | 6096 -> 6328 | 2 | too broad/narrow: `global $x` (globals), `&$x`, `$a == $b`; `$a[] = v` did not count |
 | `powershell` | 5206 | 3 | agrees; c.ps1's 1 is the corpus's `probe_debt` assignment (corpus re-plant) |
-| `python` | 1490 -> 11647 | 2 | agrees (#2817): a plain assignment statement (`x = v`, `obj.attr = v`, `d[k] = v`) is a write; the space before `=` excludes `foo(x=1)`/`def f(x=1)`, `==` and annotated `x: int = 1` are not writes |
+| `python` | 1490 -> 11647 | 2 | agrees (#11125, replaces #2817): a re-binding, `obj.attr = v` or `d[k] = v` is a write, a name's first binding is not; the space before `=` excludes `foo(x=1)`/`def f(x=1)`, `==` and annotated `x: int = 1` are not writes |
 | `ruby` | 64 -> 140 | 2 | agrees (#2817): local `x = v` now counts; `CONST = 1` (Immutability, `freeze_hits`), `class << self`, `def delete`, heredocs and `=~`/`=>` still excluded |
 | `rust` | 2331 -> 636 | 2 -> 0 | too broad: every `mut` (`&mut self` 71 hits), `Cell::`/`RefCell::`/`Atomic*` types |
 | `scala` | 274 -> 322 | 2 -> 0 | too broad/narrow: `var` declarations, `mutable`/`Atomic*` imports; `+=` did not count |
@@ -186,8 +186,9 @@ abapGit, more than half of them parameters.
 
 **What the contract cannot do with a regex, and does not pretend to:**
 
-- **python / embedded_python / ruby locals (landed in [#2817](https://github.com/squid-protocol/gitgalaxy/issues/2817)).**
-  Python has no declaration syntax, so corollary 1's fallback says every assignment statement is a
+- **python / embedded_python / ruby locals (landed in [#2817](https://github.com/squid-protocol/gitgalaxy/issues/2817);
+  replaced for python and embedded_python by #11125, see "First bindings in Python are declarations" below).**
+  Python has no declaration syntax, so #2817 read every assignment statement as a
   write. These rules used to count only `self.x =`/`@ivar =`, `global`/`nonlocal`, container mutators
   and (ruby) bang methods -- never a plain `x = v` -- so `x = x + 1` counted in lua/php/shell/go and
   not in python. #2817 adds the assignment arm, anchored on the black/PEP8 convention that a
@@ -237,17 +238,19 @@ When you write a new language's `state_mutation` rule, answer these in order:
   The mutator vocabulary is the container methods (`push` ... `clear`, `delete`) and the four DOM Node child-list methods
   (`removeChild`, `replaceChild`, `appendChild`, `insertBefore`).
 
-## First bindings: the oracle and the Python rule read them differently (#11125)
+## First bindings in Python are declarations (#11125, replaces #2817 for Python)
 
-The parser oracles (`family_oracle.py` for Python, `family_oracle_ts.py` for Java, JavaScript and TypeScript) read this
-contract as #11124 words it: a write to an **existing** binding, not a first binding. For Java, JavaScript and TypeScript
-that is corollary 1. For Python it is narrower than the engine: the rule follows #2817 (no declaration syntax, so every
-plain assignment statement is a write), the oracle does not count the first binding of a name in its scope or the
-`global` / `nonlocal` statement. So `state_flux` precision for Python measures that difference. Changing the engine is an
-open owner question (#11125); the planted Python cases are written to #2817.
+Owner ruling 2026-12-23: for `python` and `embedded_python`, a first assignment is excluded. A plain `x = v`, `a, b = v`
+or `x := v` that is the first binding of every name it binds, in its function, class or module scope, brings state into
+existence (corollary 1) and is not a hit. #2817 counted it, on the grounds that Python has no declaration syntax.
+Re-binding a name (a parameter included), augmented assignment, an attribute or item write and a container mutator
+call still count. The `global` / `nonlocal` statement is not counted; the write it allows is. The rule's regex is
+unchanged: the detector drops these hits (`_python_declaration_offsets`, scope filter `python_first_binding`).
+The parser oracles (`family_oracle.py`, `family_oracle_ts.py`) read the same sentence. Ruby keeps #2817.
 
 "First" is textual order within a function, class or module scope, a stated approximation: an assignment in an `else:`
-arm after one in the `if` arm reads as a re-binding.
+arm after one in the `if` arm reads as a re-binding, and an assignment inside a loop body reads as a first binding
+although later iterations re-bind it.
 
 Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` against the oracle's writes):
 
@@ -256,5 +259,5 @@ Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` aga
 | Java | 0.996 | 1.000 | |
 | JavaScript | 0.982 | 0.990 | |
 | TypeScript | 0.938 | 0.997 | misses include `||=`, `??=`, `|=`, `delete` and some plain `=` |
-| Python | 0.995 | 0.521 | 2,494 hits, 1,306 oracle writes |
-| Python, first bindings not counted (held change, not in the engine) | 0.992 | 0.997 | 1,299 hits |
+| Python, before the ruling | 0.995 | 0.521 | 2,494 hits, 1,306 oracle writes |
+| Python, first bindings not counted | 0.992 | 0.997 | 1,299 hits |

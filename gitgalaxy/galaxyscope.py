@@ -700,6 +700,17 @@ def macro_include_facts(content: str) -> set[str]:
     return facts
 
 
+def _listed_module_names(listed: str) -> list[str]:
+    """#10715: the module names of a Perl `qw(A B)` or `'A', 'B'` argument list; none under `-norequire`."""
+    if listed.startswith("qw"):
+        names = listed[2:].strip()[1:-1].split()
+    else:
+        names = [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", listed)]
+    if "-norequire" in names:
+        return []
+    return [name for name in names if re.fullmatch(r"[^\W\d]\w*(?:::\w+)*", name)]
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -758,6 +769,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
     path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
     script_dir = lang_def.get("import_script_dir_expression")
+    list_group = lang_def.get("import_list_group")
     segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
@@ -808,6 +820,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 if name.isidentifier():
                     tokens.add(dots + name)
             continue
+        # #10715: `use parent qw(A B)` loads each listed module, beside the pragma itself.
+        if list_group and match.group(list_group) and match.group(1) in ("parent", "base"):
+            tokens.update(_listed_module_names(match.group(list_group)))
         extracted_path = next((g for g in match.groups() if g), None)
         if extracted_path:
             # #10716: read before the comma split, which would cut `dirname(__DIR__, 2)` in two.
@@ -3902,6 +3917,8 @@ class Orchestrator:
             # cross-language matches when the import token carries no extension
             # of its own (bare module imports: Python/JS `import base64`).
             importer_ext = Path(rel_path).suffix
+            importer_def = self.config.get("LANGUAGE_DEFINITIONS", {}).get(str(meta.get("lang_id", "")).lower(), {})
+            own_file = rel_path if importer_def.get("import_never_names_itself") else None
             for raw_import in raw_imports:
                 clean_path = import_cleaner.sub("", raw_import.strip())
                 if "from" in clean_path:
@@ -3927,6 +3944,8 @@ class Orchestrator:
                 matched_internal = False  # <--- NEW: Flag to verify if import is local
 
                 # --- FAST PATH 1: O(1) Suffix & Exact Match ---
+                # `own_file` is never credited (#11127, `import_never_names_itself`): Bugzilla's CGI.pm doing
+                # `use base qw(CGI)` names the CPAN module. Its stem still keeps the token off the external list.
                 # #2988: guard by the IMPORTING file's language, the same way the
                 # stem fallback below guards by token extension (#2684). Without it
                 # an extensionless bare import (`import base64` in a .py) matches the
@@ -3940,7 +3959,7 @@ class Orchestrator:
                     for target_path in suffix_map[clean_path]:
                         if not _extensions_can_name_the_same_file(importer_ext, Path(target_path).suffix):
                             continue
-                        self.popularity_scores[target_path] += 1
+                        self.popularity_scores[target_path] += target_path != own_file
                         matched_internal = True
 
                 # --- FAST PATH 2: O(1) Python Package Resolution ---
@@ -3949,7 +3968,7 @@ class Orchestrator:
                     if init_path in suffix_map:
                         matched_internal = True
                         for target_path in suffix_map[init_path]:
-                            self.popularity_scores[target_path] += 1
+                            self.popularity_scores[target_path] += target_path != own_file
 
                 # --- FAST PATH 1c (#2871 / #2540): case-folded retry ---
                 # Only after every exact-case form missed, only for a file
@@ -3962,7 +3981,7 @@ class Orchestrator:
                     lang_map = folded_suffix_map.get(fold_lang) if fold_lang in CASE_INSENSITIVE_IMPORT_LANGS else None
                     if lang_map:
                         for target_path in lang_map.get(clean_path.lower(), ()):
-                            self.popularity_scores[target_path] += 1
+                            self.popularity_scores[target_path] += target_path != own_file
                             matched_internal = True
 
                 # --- THE FALLBACK: Stem Matching ---
@@ -3985,7 +4004,7 @@ class Orchestrator:
                                     guard_ext, Path(target_path).suffix
                                 ):
                                     continue
-                                self.popularity_scores[target_path] += 1
+                                self.popularity_scores[target_path] += target_path != own_file
                                 matched_internal = True
 
                 # ---> NEW: LOG EXTERNAL IMPORTS <---

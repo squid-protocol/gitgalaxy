@@ -97,7 +97,7 @@ def test_plack_shaped_module_pod_synopsis_and_trailing_pod_are_no_import():
         + "prose line\n" * 3000
         + "\n  use Doc::Tail;\n"
     )
-    assert _imports(src) == {"strict", "parent"}
+    assert _imports(src) == {"strict", "parent", "Plack::Middleware"}
 
 
 @pytest.mark.parametrize("opener", ["=encoding utf8", "=for comment", "=begin text"])

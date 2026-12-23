@@ -13465,10 +13465,10 @@
       "ocaml/janestreet_base/buffer_intf.ml": "32914b8f283e",
       "perl/ack3_tests/file-permission.t": "96a83c5979e6",
       "perl/bugzilla/Auth.pm": "0b5497b4d397",
-      "perl/bugzilla/Bug.pm": "cab40d4bb25f",
-      "perl/bugzilla/CGI.pm": "4dc185644d02",
+      "perl/bugzilla/Bug.pm": "9c0274a2a398",
+      "perl/bugzilla/CGI.pm": "76342ae1a94f",
       "perl/bugzilla/DB.pm": "5f30a8bf8789",
-      "perl/bugzilla/Requirements.pm": "14e278603df5",
+      "perl/bugzilla/Requirements.pm": "b86b6823de8d",
       "perl/exiftool/ExifTool.pm": "446c5dee42b6",
       "perl/exiftool/Makefile.PL": "d3be6d03d570",
       "perl/exiftool/RandomAccess.pm": "3caaee28f324",
@@ -14180,7 +14180,7 @@
       "Directory Groups": 447,
       "Functions": 66629,
       "Inbound Dependencies": 965,
-      "Outbound Dependencies": 13919
+      "Outbound Dependencies": 13923
     }
   }
 }

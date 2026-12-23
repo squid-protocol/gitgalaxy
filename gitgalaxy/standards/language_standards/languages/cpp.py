@@ -31,7 +31,11 @@ _CPP_QUALIFIER = _CPP_ID + r"(?:<[^<>()\n]{0,80}>)?+::"
 # a parenthesised `*` with no name is an abstract declarator, never an expression or a declaration
 _CPP_FNPTR_TYPE = (
     r"(?:(?:::)?+(?:" + _CPP_QUALIFIER + r")*+" + _CPP_ID + r"(?:<[^<>()\n]{0,80}>)?+[ \t\n]*+(?:[*&][ \t\n]*+)*+){1,6}"
-    r"\([ \t\n]*+(?:" + _CPP_ID + r"(?!:)[ \t\n]*+)?+(?:" + _CPP_QUALIFIER + r")*+(?:\*[ \t\n]*+)++(?:const[ \t\n]*+)?+\)[ \t\n]*+"
+    r"\([ \t\n]*+(?:"
+    + _CPP_ID
+    + r"(?!:)[ \t\n]*+)?+(?:"
+    + _CPP_QUALIFIER
+    + r")*+(?:\*[ \t\n]*+)++(?:const[ \t\n]*+)?+\)[ \t\n]*+"
     r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)(?:[ \t]*+(?:const|noexcept))*+|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
 )
 # #11123: what may not open the operand of a cast to a qualified name (`(Ns::flag) and x`)

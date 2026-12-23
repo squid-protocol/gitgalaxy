@@ -57,9 +57,10 @@ _NOT_DECL_OPENED = r"(?![^()\n]*\)[ \t]*\{)"
 _JS_PARAMS = r"(?:[^()\n]|\([^()\n]{0,80}\)){0,200}\)[ \t]*"
 _JS_NOT_DECL = rf"(?!{_JS_PARAMS}\{{)"
 # #11123: the conversion calls, shared with TypeScript. Not a member (`x.String(`; a `...` spread is read), and not a
-# method or function declaration (`String(v: any): string`, `parseInt(s) {`).
+# method or function declaration (`String(v: any): string`, `parseInt(s) {`). `new Symbol(` is a class of that name
+# (the built-in cannot be constructed).
 _JS_CONVERSION_CALL = (
-    r"(?:(?<![\w$.])|(?<=\.\.\.))(?<!\bfunction )(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))"
+    r"(?:(?<![\w$.])|(?<=\.\.\.))(?<!\bfunction )(?!(?<=\bnew )Symbol\b)(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))"
     r"[ \t]*\((?![ \t]*[\w$]+\??[ \t]*:)(?![^()\n]{0,80}\)[ \t]*\{)"
 )
 # A name behind a member modifier is a declaration whatever its parameters look like.

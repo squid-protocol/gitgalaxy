@@ -126,6 +126,7 @@ def test_rust_conversion_counts_once(call):
         ("typescript", "String(v: any): string;\nNumber(value?: unknown): number;"),
         ("typescript", "class A { parseInt(s) { return 1 } }\nfunction Number(a) {}"),
         ("javascript", "class A { String() { return 'a' } }"),
+        ("typescript", "const s = new Symbol(flags, name);"),
     ],
 )
 def test_not_a_conversion_call(lang, source):

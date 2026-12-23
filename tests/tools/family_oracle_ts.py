@@ -673,7 +673,8 @@ def _cast_site(lang: str, node) -> str | None:
         return _rust_conversion(node)
     if lang == "typescript" and t in ("call_expression", "new_expression"):
         name = _callee(node)
-        return name if _JS_CONVERSION.match(name) else None
+        # the built-in `Symbol` cannot be constructed: `new Symbol(..)` is a class of that name
+        return name if _JS_CONVERSION.match(name) and not (t == "new_expression" and name == "Symbol") else None
     if lang == "c" and t == "call_expression":
         name = _callee(node)
         return name if _C_CONVERSION.match(name) else None

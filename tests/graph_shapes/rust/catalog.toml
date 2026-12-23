@@ -515,7 +515,6 @@ expect = ["app/src/main.rs -> geo/src/inner/yield.rs", "geo/src/inner.rs -> geo/
 id = "IMP-RS-028"
 kind = "import"
 title = "an interpolated path inside quote! names no file"
-shape = "import:use"
 status = "supported"
 decoy = "name"
 expect = []

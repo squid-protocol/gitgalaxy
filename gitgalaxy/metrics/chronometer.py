@@ -300,20 +300,21 @@ class Chronometer:
 
         # Fallback: OS Walk for boundaries utilizing global Aperture configs
         ignored_dirs = self.aperture_config.get("IGNORED_DIRECTORIES", set())
+        include_vendor = bool(self.aperture_config.get("INCLUDE_VENDOR", False))
         scan_limit = self.chrono_config.get("FALLBACK_SCAN_LIMIT", 25000)
 
         min_t, max_t = float("inf"), 0.0
         count = 0
         vendor_dirs = VendorDirectoryDetector(self.root)
         for root, dirs, files in os.walk(self.root):
-            # Skip noise sectors dynamically (#4545: vendored copies of other projects too)
+            # Skip noise sectors dynamically (#4545: vendored copies too, unless the scan admits them)
             dirs[:] = [
                 d
                 for d in dirs
                 if not d.startswith(".")
                 and d not in ignored_dirs
                 and not (d.lower() in VIRTUALENV_CANDIDATE_NAMES and looks_like_virtualenv(Path(root) / d))
-                and not vendor_dirs.is_vendored((Path(root) / d).relative_to(self.root).as_posix())
+                and (include_vendor or not vendor_dirs.is_vendored((Path(root) / d).relative_to(self.root).as_posix()))
             ]
             for f in files:
                 try:

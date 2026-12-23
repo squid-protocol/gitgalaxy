@@ -256,6 +256,19 @@
    ]
   },
   {
+   "id": "17733d99e5",
+   "op": "CON",
+   "line": 363,
+   "before": "return Field.binary(s_MQ_OPTIONS, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQ_OPTIONS, 0, 10, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "the MQ runtime takes only the storage and offset of this operand (DetMq.r) and reads and writes a 4-byte binary word, so the digit count given to MQ-OPTIONS of the returned view is never read",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "64bee55f27",
    "op": "COR",
    "line": 368,
@@ -319,6 +332,19 @@
    ]
   },
   {
+   "id": "106b656c74",
+   "op": "DEL",
+   "line": 423,
+   "before": "f21_MQ_BUFFER_LENGTH = Cobol.num(Field.binary(s_MQ_BUFFER_LENGTH, 0, 9, 0, true, false), CS).longValue();",
+   "after": "/* f21_MQ_BUFFER_LENGTH = Cobol.num(Field.binary(s_MQ_BUFFER_LENGTH, 0, 9, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "MQ treats BufferLength as input only and the runtime never writes the packed bytes, so reading them back returns the value just packed from the same typed item",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "4fcab9d4a0",
    "op": "DEL",
    "line": 435,
@@ -356,6 +382,32 @@
     "found-then-get-fails",
     "found-then-notfound-with-ids",
     "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "156d7ea694",
+   "op": "CON",
+   "line": 440,
+   "before": "return Field.binary(s_MQ_DATA_LENGTH, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQ_DATA_LENGTH, 0, 10, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "the MQ runtime takes only the storage and offset of this operand (DetMq.r) and reads and writes a 4-byte binary word, so the digit count given to MQ-DATA-LENGTH of the returned view is never read",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "25053648c0",
+   "op": "CON",
+   "line": 440,
+   "before": "return Field.binary(s_MQ_DATA_LENGTH, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQ_DATA_LENGTH, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "the MQ runtime takes only the storage and offset of this operand (DetMq.r) and reads and writes a 4-byte binary word, so the scale given to MQ-DATA-LENGTH of the returned view is never read",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -425,6 +477,32 @@
    ]
   },
   {
+   "id": "0cfcfd535f",
+   "op": "CON",
+   "line": 462,
+   "before": "return Field.binary(s_OUTPUT_QUEUE_HANDLE, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_OUTPUT_QUEUE_HANDLE, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "the MQ runtime takes only the storage and offset of this operand (DetMq.r) and reads and writes a 4-byte binary word, so the scale given to OUTPUT-QUEUE-HANDLE of the returned view is never read",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "1b74074284",
+   "op": "CON",
+   "line": 462,
+   "before": "return Field.binary(s_OUTPUT_QUEUE_HANDLE, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_OUTPUT_QUEUE_HANDLE, 0, 10, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "the MQ runtime takes only the storage and offset of this operand (DetMq.r) and reads and writes a 4-byte binary word, so the digit count given to OUTPUT-QUEUE-HANDLE of the returned view is never read",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "d95bf55114",
    "op": "DEL",
    "line": 464,
@@ -434,6 +512,19 @@
    "reason": "every read of f101_MQRC_ALREADY_CONNECTED follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1ad1da4105",
+   "op": "CON",
+   "line": 473,
+   "before": "return Field.binary(s_ERROR_QUEUE_HANDLE, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_ERROR_QUEUE_HANDLE, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "the MQ runtime takes only the storage and offset of this operand (DetMq.r) and reads and writes a 4-byte binary word, so the scale given to ERROR-QUEUE-HANDLE of the returned view is never read",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -771,6 +862,19 @@
    ]
   },
   {
+   "id": "00b9906ebb",
+   "op": "DEL",
+   "line": 585,
+   "before": "f16_MQ_HCONN = 0L;",
+   "after": "/* f16_MQ_HCONN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "MQ-HCONN is a Java long field whose default is already 0, and nothing stores into it before this statement, so the initial MOVE of 0 changes nothing",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "4d7b001572",
    "op": "NEG",
    "line": 586,
@@ -814,6 +918,19 @@
     "a-request-with-pf3",
     "a-short-request",
     "a-three-mixed"
+   ]
+  },
+  {
+   "id": "2028ee67b4",
+   "op": "DEL",
+   "line": 588,
+   "before": "f19_MQ_HOBJ = 0L;",
+   "after": "/* f19_MQ_HOBJ = 0L; */",
+   "verdict": "equivalent",
+   "reason": "MQ-HOBJ is a Java long field whose default is already 0, and nothing stores into it before this statement, so the initial MOVE of 0 changes nothing",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -1079,6 +1196,19 @@
    ]
   },
   {
+   "id": "0fc69eeac0",
+   "op": "DEL",
+   "line": 705,
+   "before": "f215_OUTPUT_QUEUE_HANDLE = 0L;",
+   "after": "/* f215_OUTPUT_QUEUE_HANDLE = 0L; */",
+   "verdict": "equivalent",
+   "reason": "OUTPUT-QUEUE-HANDLE is a Java long field whose default is already 0, and nothing stores into it before this statement, so the initial MOVE of 0 changes nothing",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "a2d46254e9",
    "op": "LIT",
    "line": 710,
@@ -1302,6 +1432,19 @@
    ]
   },
   {
+   "id": "0f7b23580e",
+   "op": "DEL",
+   "line": 920,
+   "before": "unpack_f20_MQ_OPTIONS();",
+   "after": "/* unpack_f20_MQ_OPTIONS(); */",
+   "verdict": "equivalent",
+   "reason": "MQOPEN's open options are an input: MQ treats Options as input only and the runtime never writes the packed bytes, so reading them back returns the value just packed from the same typed item",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "60bc1a003d",
    "op": "BDM",
    "line": 925,
@@ -1344,6 +1487,18 @@
     "found-then-get-fails",
     "found-then-notfound-with-ids",
     "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "04902b3edf",
+   "op": "DEL",
+   "line": 971,
+   "before": "Cobol.move(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), f35_MQ_APPL_CONDITION_CODE, CS);",
+   "after": "/* Cobol.move(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), f35_MQ_APPL_CONDITION_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f35_MQ_APPL_CONDITION_CODE at line 971 is unconditionally overwritten by f35_MQ_APPL_CONDITION_CODE at line 980 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -1412,6 +1567,19 @@
    "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1fddbb3f96",
+   "op": "DEL",
+   "line": 1100,
+   "before": "Cobol.move(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), f35_MQ_APPL_CONDITION_CODE, CS);",
+   "after": "/* Cobol.move(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), f35_MQ_APPL_CONDITION_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "MQ-APPL-CONDITION-CODE is read only inside MQ-ERR-DISPLAY, and every PERFORM 9000-ERROR reachable after this successful MQGET first stores the field again; the one perform with no store of its own runs at start-up, before any MQGET",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -1511,6 +1679,69 @@
     "atk-no-request",
     "atk-no-trigger-data",
     "atk-several-requests"
+   ]
+  },
+  {
+   "id": "14a054dec3",
+   "op": "DEL",
+   "line": 1240,
+   "before": "unpack_f16_MQ_HCONN();",
+   "after": "/* unpack_f16_MQ_HCONN(); */",
+   "verdict": "equivalent",
+   "reason": "MQPUT does not return a connection handle: MQ treats Hconn as input only and the runtime never writes the packed bytes, so reading them back returns the value just packed from the same typed item",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "1f9696bc52",
+   "op": "DEL",
+   "line": 1241,
+   "before": "unpack_f215_OUTPUT_QUEUE_HANDLE();",
+   "after": "/* unpack_f215_OUTPUT_QUEUE_HANDLE(); */",
+   "verdict": "equivalent",
+   "reason": "the output queue handle is an input of MQPUT: MQ treats Hobj as input only and the runtime never writes the packed bytes, so reading them back returns the value just packed from the same typed item",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "24e2def6d5",
+   "op": "DEL",
+   "line": 1242,
+   "before": "unpack_f21_MQ_BUFFER_LENGTH();",
+   "after": "/* unpack_f21_MQ_BUFFER_LENGTH(); */",
+   "verdict": "equivalent",
+   "reason": "after MQPUT the buffer length is unchanged: MQ treats it as input only and the runtime never writes the packed bytes, so reading them back returns the value just packed from the same typed item",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "21088e2418",
+   "op": "DEL",
+   "line": 1364,
+   "before": "Cobol.move(BigDecimal.valueOf(f18_MQ_REASON_CODE), f37_MQ_APPL_REASON_CODE, CS);",
+   "after": "/* Cobol.move(BigDecimal.valueOf(f18_MQ_REASON_CODE), f37_MQ_APPL_REASON_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f37_MQ_APPL_REASON_CODE at line 1364 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 1369 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "101d1f099f",
+   "op": "DEL",
+   "line": 1399,
+   "before": "Cobol.move(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), f35_MQ_APPL_CONDITION_CODE, CS);",
+   "after": "/* Cobol.move(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), f35_MQ_APPL_CONDITION_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f35_MQ_APPL_CONDITION_CODE at line 1399 is unconditionally overwritten by f35_MQ_APPL_CONDITION_CODE at line 1404 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   }
  ]

@@ -844,6 +844,118 @@
    ]
   },
   {
+   "id": "00b244e5fa",
+   "op": "DEL",
+   "line": 161,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f68_FUNC_ISRT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f68_FUNC_ISRT, CS); */",
+   "verdict": "equivalent",
+   "reason": "s_FUNC_CODES already holds 'ISRT' there from its initial image and the program never stores into FUNC-CODES, so packing the text again changes no byte",
+   "tried": [
+    "gu-ge-second",
+    "isrt-fail-ninth"
+   ]
+  },
+  {
+   "id": "fc7e6faa74",
+   "op": "CON",
+   "line": 161,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f68_FUNC_ISRT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 5, false), f68_FUNC_ISRT, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 32-32 of s_FUNC_CODES that the changed pack of f68_FUNC_ISRT reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "368ec09c85",
+   "op": "CON",
+   "line": 162,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 28, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 28, 5, false);",
+   "verdict": "equivalent",
+   "reason": "FUNC-ISRT is the only DL/I function code this statement passes, and the DL/I runtime takes the function as exactly the 4 bytes at the field's offset, so a returned view of length 5 is read the same as one of length 4",
+   "tried": [
+    "gu-ge-second",
+    "isrt-fail-ninth"
+   ]
+  },
+  {
+   "id": "491c91a94c",
+   "op": "CON",
+   "line": 167,
+   "before": "f68_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS);",
+   "after": "f68_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f68_FUNC_ISRT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "cb31a57dce",
+   "op": "DEL",
+   "line": 167,
+   "before": "f68_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS);",
+   "after": "/* f68_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f68_FUNC_ISRT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "cdc152d3d2",
+   "op": "CON",
+   "line": 167,
+   "before": "f68_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS);",
+   "after": "f68_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 29, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f68_FUNC_ISRT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "0a262bc724",
+   "op": "CON",
+   "line": 172,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 0, 4, false), f61_FUNC_GU, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 0, 5, false), f61_FUNC_GU, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 4-4 of s_FUNC_CODES that the changed pack of f61_FUNC_GU reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5a32d5e338",
+   "op": "DEL",
+   "line": 172,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 0, 4, false), f61_FUNC_GU, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 0, 4, false), f61_FUNC_GU, CS); */",
+   "verdict": "equivalent",
+   "reason": "s_FUNC_CODES already holds 'GU  ' there from its initial image and the program never stores into FUNC-CODES, so packing the text again changes no byte",
+   "tried": [
+    "gu-ge-second",
+    "isrt-fail-ninth"
+   ]
+  },
+  {
+   "id": "bea513a0ca",
+   "op": "CON",
+   "line": 173,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 0, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 0, 5, false);",
+   "verdict": "equivalent",
+   "reason": "FUNC-GU is the only DL/I function code this statement passes, and the DL/I runtime takes the function as exactly the 4 bytes at the field's offset, so the fifth byte of a longer returned view is never looked at",
+   "tried": [
+    "gu-ge-second",
+    "isrt-fail-ninth"
+   ]
+  },
+  {
    "id": "562b3669c1",
    "op": "DEL",
    "line": 175,
@@ -886,6 +998,30 @@
    ]
   },
   {
+   "id": "57361515e4",
+   "op": "CON",
+   "line": 178,
+   "before": "f61_FUNC_GU = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 0, 4, false), CS);",
+   "after": "f61_FUNC_GU = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 0, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f61_FUNC_GU() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "c8f149a371",
+   "op": "DEL",
+   "line": 178,
+   "before": "f61_FUNC_GU = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 0, 4, false), CS);",
+   "after": "/* f61_FUNC_GU = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 0, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f61_FUNC_GU() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "cdfbf6ea68",
    "op": "DEL",
    "line": 178,
@@ -895,6 +1031,18 @@
    "reason": "DEL at Java line 178: every read of s_WS_IMS_VARIABLES's items follows a top-level Cobol.store in its own method; initial image is never read",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "d4cac68402",
+   "op": "CON",
+   "line": 178,
+   "before": "f61_FUNC_GU = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 0, 4, false), CS);",
+   "after": "f61_FUNC_GU = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 1, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f61_FUNC_GU() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

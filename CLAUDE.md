@@ -41,8 +41,8 @@ ruff format <changed files>                    # zero-tolerance formatting (not 
 
 Commits and PRs targeting `main` are pre-authorized: don't ask before `git commit` or `gh pr create`. Merging a PR,
 force-pushing and any destructive git operation (`reset --hard`, `--no-verify`, rewriting published history) need
-explicit confirmation each time. Commit only files relevant to the change (never `git add -A`), check `main..HEAD`
-carries no unrelated work, and run the relevant audits / `crucible_check.py` before pushing parsing-logic changes.
+explicit confirmation each time. Commit only files relevant to the change (never `git add -A`).
+**Before the first push of any PR, follow the `ship-pr` skill**: which checks to run for what changed, then `pr_ship.py`.
 
 - **PR file cap: headless agents only** (churn workers, unattended sessions: at most the file cap your launch prompt
   states); a headed session has none. How to tell which you are: `.claude/rules/pr-file-cap.md`.

@@ -1,5 +1,5 @@
 {
- "commit": "56c1fc543",
+ "commit": "00f9732b6",
  "components": {
   "capabilities": {
    "groups": [
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T06:47:24Z",
+  "as_of": "2026-12-23T07:48:22Z",
   "core": {
    "closed": 299,
    "open": 18,
@@ -1313,7 +1313,7 @@
   "eta": "not converging",
   "frontier": {
    "closed": 169,
-   "found_last_window": 12,
+   "found_last_window": 11,
    "open": 79,
    "total": 248
   },

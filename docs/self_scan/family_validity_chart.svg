@@ -810,15 +810,15 @@
 <rect x="288" y="380" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="308.0" y="393">100</text>
 <rect x="330" y="380" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="350.0" y="393">83</text>
+<text class="num" x="350.0" y="393">84</text>
 <text class="side" x="333" y="388">R</text>
 <text class="dim" x="392.0" y="393">·</text>
 <rect x="414" y="380" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="434.0" y="393">100</text>
 <text class="sided" x="417" y="388">P</text>
-<rect x="456" y="380" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="476.0" y="393">97</text>
-<text class="side" x="459" y="388">P</text>
+<rect x="456" y="380" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="476.0" y="393">99</text>
+<text class="sided" x="459" y="388">P</text>
 <text class="dim" x="518.0" y="393">·</text>
 <text class="dim" x="560.0" y="393">·</text>
 <rect x="582" y="380" width="40" height="18" fill="#4f9be8"/>

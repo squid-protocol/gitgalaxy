@@ -5131,10 +5131,11 @@
     "doc": "mq-refdev",
     "section": "MQCRTMH - Create message handle"
    },
-   "ibm_note": "IBM MQ 9.4 MQCRTMH lists MQRC_CMHO_ERROR (2461), create message handle options structure not valid; that a StrucId other than 'CMHO' is what makes it not valid is inferred",
+   "ibm_note": "IBM MQ 9.4 MQCRTMH lists MQRC_CMHO_ERROR (2461), create message handle options structure not valid; its MQCMHO text says StrucId \"must be\" 'CMHO'; that another value is what makes it not valid is inferred",
    "options": [],
    "register": [
-    "W6"
+    "W6",
+    "W19"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

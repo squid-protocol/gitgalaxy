@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - imports: #10716: IMP-C-014 (`import:include+dynamic`) (0.7% of its imports, score 0.062)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) (32.0% of its calls, score 0.015)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) (32.0% of its calls, score 0.013)
 
 ## Known gaps by uses
 

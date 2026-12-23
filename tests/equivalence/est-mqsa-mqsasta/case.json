@@ -1,0 +1,43 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSASTA",
+ "program_source": "estate/apps/MQSA/cobol/MQSASTA.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "STA200",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {}
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11407, MQSA): MQSASTA connects and asks MQSTAT for the asynchronous put status (MQSTAT_TYPE_ASYNC_ERROR), then displays the put counts (register W6, W9). The program puts nothing and the model refuses asynchronous puts, so both counts are zero. As MQSARUN step STA200 runs it. COPY MQSST comes from the MQSA overlays. Batch mode queue manager (register W11). The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {}
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11)"
+  },
+  {
+   "name": "status-connection-broken",
+   "mq_faults": [
+    {
+     "call": "MQSTAT",
+     "nth": 1,
+     "reason": 2009
+    }
+   ],
+   "why": "the MQSTAT answers MQRC_CONNECTION_BROKEN"
+  }
+ ]
+}

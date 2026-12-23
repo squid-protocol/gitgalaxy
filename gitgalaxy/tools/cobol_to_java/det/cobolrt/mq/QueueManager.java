@@ -60,6 +60,10 @@ public final class QueueManager {
     private static final int GMO_UNLOCK = 1024;
     private static final int GMO_BROWSE_CURSOR = 2048;
     private static final int GMO_CONVERT = 16384;
+    private static final int GMO_LOGICAL_ORDER = 32768;
+    private static final int GMO_COMPLETE_MSG = 65536;
+    private static final int GMO_ALL_MSGS = 131072;
+    private static final int GMO_ALL_SEGMENTS = 262144;
     private static final int GMO_MARK_HANDLE = 1048576;
     private static final int GMO_MARK_CO_OP = 2097152;
     private static final int GMO_UNMARK_CO_OP = 4194304;
@@ -69,7 +73,8 @@ public final class QueueManager {
             | GMO_UNMARKED;
     private static final int GMO_MODELLED = GMO_MARKS | GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT
             | GMO_TRUNC | GMO_UNDER_CURSOR | 8192 | GMO_CONVERT
-            | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR;
+            | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR | GMO_LOGICAL_ORDER | GMO_COMPLETE_MSG
+            | GMO_ALL_MSGS | GMO_ALL_SEGMENTS;
     private static final int PMO_SYNC = 2;
     private static final int PMO_NOSYNC = 4;
     private static final int PMO_DEFAULT = 32;
@@ -112,15 +117,48 @@ public final class QueueManager {
         final byte[] gid = new byte[24];
     }
 
-    private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock, Order order) {
+    /** MQGMO_LOGICAL_ORDER (W16): the group (open 1) or segmented message (open 2) a handle's gets are inside, the member
+     *  or segment got last; `back`: the position before this unit of work moved it, `lost`: a backout restored it. */
+    private static final class Position {
+        int open;
+        int seq;
+        int off;
+        boolean sync;
+        boolean lo;  // the get that saved it asked for logical order
+        byte[] gid = new byte[24];
+        Position back;
+        boolean lost;
+
+        Position copy() {
+            Position p = new Position();
+            p.open = open;
+            p.seq = seq;
+            p.off = off;
+            p.sync = sync;
+            p.lo = lo;
+            p.gid = gid.clone();
+            return p;
+        }
+    }
+
+    private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock, Order order, Position[] at) {
     }
 
     private final List<String> qnames = new ArrayList<>();
     private final List<int[]> qdefaults = new ArrayList<>();  // {priority, persistence, stated MAXDEPTH or -1}
+    // a queue's kind: predefined (0), a model (MODEL mq.cfg line), a temporary dynamic queue MQOPEN made from one,
+    // or that queue once deleted; qowner is the handle that made it
+    private static final int Q_MODEL = 1;
+    private static final int Q_TEMP = 2;
+    private static final int Q_DELETED = 3;
+    private final Map<Integer, Integer> qkind = new HashMap<>();
+    private final Map<Integer, Integer> qowner = new HashMap<>();
+    private int dynamicQueues;
     private String qmgr = "";
     private int qmgrCcsid = 37;
     private final List<Msg> msgs = new ArrayList<>();
     private final List<Handle> handles = new ArrayList<>();
+    private final Map<Integer, Boolean> callbacks = new HashMap<>();  // MQCB (W17): handle index -> suspended
     private final List<String[]> faults = new ArrayList<>();  // {verb, nth, reason}: the calls the case plans to fail
     private final Map<String, Integer> calls = new HashMap<>();
     private long seqc;
@@ -139,6 +177,11 @@ public final class QueueManager {
             if (w[0].equals("QMGR") && w.length == 3) {
                 qmgr = w[1];
                 qmgrCcsid = Integer.parseInt(w[2]);
+            } else if (w[0].equals("MODEL") && w.length == 2) {
+                if (findQ(w[1]) < 0) {
+                    throw refused("MQ", "a malformed mq.cfg MODEL line");
+                }
+                qkind.put(findQ(w[1]), Q_MODEL);
             } else if (w[0].equals("MODE") && w.length == 2) {
                 if (w[1].equals("BATCH")) {
                     batchMode = true;
@@ -163,13 +206,19 @@ public final class QueueManager {
                     w.length == 5 ? Integer.parseInt(w[4]) : -1});
             } else if (w[0].equals("FAULT") && w.length == 4) {
                 faults.add(new String[] {w[1], w[2], w[3]});
-            } else if (w[0].equals("M") && w.length == 4) {
+            } else if (w[0].equals("M") && (w.length == 4 || w.length == 5)) {
                 int q = qnames.indexOf(w[1]);
                 byte[] md = HEX.parseHex(w[2]);
                 if (q < 0 || md.length != MDLEN) {
                     throw refused("MQ", "a malformed mq.cfg message line");
                 }
-                add(q, md, w[3].equals("-") ? new byte[0] : HEX.parseHex(w[3]), AVAIL);
+                Msg m = add(q, md, w[3].equals("-") ? new byte[0] : HEX.parseHex(w[3]), AVAIL);
+                if (w.length == 5) {  // a grouped or segmented message's version-2 fields (W16)
+                    m.ext = HEX.parseHex(w[4]);
+                    if (m.ext.length != NO_EXT.length) {
+                        throw refused("MQ", "a malformed mq.cfg message line");
+                    }
+                }
             }
         }
     }
@@ -277,6 +326,16 @@ public final class QueueManager {
                 }
             }
         }
+        for (Handle x : handles) {
+            Position p = x.at()[0];
+            if (p.back != null) {
+                if (rollback) {
+                    x.at()[0] = p.back;
+                    p.back.lost = true;
+                }
+                p.back = null;
+            }
+        }
     }
 
     /** delivery order: priority, then first in first out (MSGDLVSQ(PRIORITY), W3) */
@@ -292,6 +351,9 @@ public final class QueueManager {
         uowEnd(false);
         Map<String, List<String>> out = new LinkedHashMap<>();
         for (int q = 0; q < qnames.size(); q++) {
+            if (kind(q) != 0) {
+                continue;  // a model holds nothing; a temporary dynamic queue ends with the task
+            }
             List<Msg> on = new ArrayList<>();
             for (Msg m : msgs) {
                 if (m.q == q && m.state == AVAIL) {
@@ -355,17 +417,30 @@ public final class QueueManager {
         connectQmgr("MQCONN", qmgrName, hconn, cc, rc);
     }
 
-    /** MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Only MQCNO version 1 with MQCNO_NONE (0) /
-     *  MQCNO_STANDARD_BINDING (0) is modelled; any other version, StrucId or option bit is refused by name. */
+    /** MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Modelled: MQCNO version 1 with MQCNO_NONE (0) /
+     *  MQCNO_STANDARD_BINDING (0); and a failing call, a connection-tag option (2, 4, 8, 16) in a version 1 or 2 MQCNO,
+     *  which IBM says is not valid below version 3: 2046 (the code is inferred), Hconn unchanged (assumed), no
+     *  connection. Any other version, StrucId or option bit is refused by name. */
     // [rule RT-MQ-CONNECTION]
     public void mqconnx(Ref qmgrName, Ref cno, Ref hconn, Ref cc, Ref rc) {
         if (!bytesAre(cno, 0, "CNO ")) {
             throw refused("MQCONNX", "an MQCNO whose StrucId is not 'CNO ' (MQRC_CNO_ERROR)");
         }
-        if (be32(cno, 4) != 1) {
+        int v = be32(cno, 4);
+        int o = be32(cno, 8);
+        if ((v == 1 || v == 2) && o != 0 && (o & ~30) == 0) {
+            String qm = name48(qmgrName, 0);
+            if (batchMode && !qm.isEmpty() && !qm.equals(qmgr)) {
+                throw refused("MQCONNX", "a connection-tag option below MQCNO version 3 with another queue manager's name");
+            }
+            done(cc, rc, 2046);  // MQRC_OPTIONS_ERROR
+            sink.event("MQCONNX", "queue", "", "cc", 2, "rc", 2046, "hconn", be32(hconn, 0));
+            return;
+        }
+        if (v != 1) {
             throw refused("MQCONNX", "an MQCNO version other than 1");
         }
-        if (be32(cno, 8) != 0) {
+        if (o != 0) {
             throw refused("MQCONNX", "an MQCNO option other than MQCNO_NONE / MQCNO_STANDARD_BINDING");
         }
         connectQmgr("MQCONNX", qmgrName, hconn, cc, rc);
@@ -382,11 +457,17 @@ public final class QueueManager {
             for (Handle h : handles) {
                 h.open()[0] = false;
             }
+            callbacks.clear();
             for (Msg x : msgs) {
                 x.marks = 0;  // IBM MQGMO marks (W15): all end with the connection
                 x.coop = false;
             }
             uowEnd(false);
+            for (int q = 0; q < qnames.size(); q++) {
+                if (kind(q) == Q_TEMP) {
+                    deleteDynamic(q);
+                }
+            }
             connected = false;
             activeHconn = -1;
             put32(hconn, 0, -1);  // MQHC_UNUSABLE_HCONN
@@ -478,7 +559,55 @@ public final class QueueManager {
         if (!qm.isEmpty() && !qm.equals(qmgr)) {
             throw refused(call, "a queue on another queue manager (ObjectQMgrName)");
         }
-        return qnames.indexOf(name[0]);
+        return findQ(name[0]);
+    }
+
+    // [rule RT-MQ-DYNAMIC-QUEUE]
+    private int kind(int q) {
+        return qkind.getOrDefault(q, 0);
+    }
+
+    private int findQ(String name) {
+        for (int q = 0; q < qnames.size(); q++) {
+            if (kind(q) != Q_DELETED && qnames.get(q).equals(name)) {
+                return q;
+            }
+        }
+        return -1;
+    }
+
+    /** A temporary dynamic queue and its messages, deleted (IBM MQCLOSE: its creator's close deletes it whatever
+     *  MQCO_*). */
+    private void deleteDynamic(int q) {
+        qkind.put(q, Q_DELETED);
+        for (Msg m : msgs) {
+            if (m.q == q) {
+                m.state = GONE;
+            }
+        }
+    }
+
+    /** IBM MQOPEN of a model queue: a dynamic queue is created with the model's attributes, DynamicQName's trailing '*'
+     *  replaced to make its name unique (ASSUMED: 16 hex digits of a counter), and ObjectName and ObjectQMgrName are
+     *  set to the new queue's; DynamicQName is left as it was. Only the 'prefix*' form is modelled, prefix 1-32. */
+    private int createDynamic(int model, Ref od) {
+        String dyn = name48(od, 108);
+        int n = dyn.length();
+        if (n < 2 || n > 33 || dyn.indexOf('*') != n - 1) {
+            throw refused("MQOPEN", "a DynamicQName that is not a prefix of 1-32 characters and '*'");
+        }
+        String name = dyn.substring(0, n - 1) + String.format("%016X", ++dynamicQueues);
+        if (findQ(name) >= 0) {
+            throw refused("MQOPEN", "a dynamic queue whose name a stated queue already has");
+        }
+        int q = qnames.size();
+        qnames.add(name);
+        qdefaults.add(qdefaults.get(model).clone());
+        qkind.put(q, Q_TEMP);
+        qowner.put(q, handles.size());
+        pad(od, 12, name, 48);
+        pad(od, 60, qmgr, 48);
+        return q;
     }
 
     /** MQOPEN (Hconn, ObjDesc, Options, Hobj, CompCode, Reason) */
@@ -521,8 +650,12 @@ public final class QueueManager {
             if (handles.size() == 64) {
                 throw refused("MQOPEN", "more than 64 object handles in a task");
             }
+            if (kind(q) == Q_MODEL) {
+                // the event names the model, as the program did; later calls name the new queue
+                q = createDynamic(q, od);
+            }
             handles.add(new Handle(q, o, new boolean[] {true}, new int[] {-1},
-                    new int[] {-1}, new Order()));  // lock: the locked message or -1 (W14)
+                    new int[] {-1}, new Order(), new Position[] {new Position()}));  // lock: the locked message or -1 (W14)
             put32(hobj, 0, handles.size());  // W4: handles are 1, 2, 3 ... in the order opened
         }
         done(cc, rc, r);
@@ -539,18 +672,29 @@ public final class QueueManager {
             sink.event("MQCLOSE", "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr);
             return;
         }
-        if (be32(options, 0) != 0) {
-            throw refused("MQCLOSE", "an option other than MQCO_NONE");
-        }
         int h = handle(hobj);
         int q = h >= 0 ? handles.get(h).q() : -1;
+        int o = be32(options, 0);
+        boolean creator = q >= 0 && kind(q) == Q_TEMP && qowner.get(q) == h;
+        // MQCO_DELETE (1) and MQCO_DELETE_PURGE (2) only on the handle that made a temporary dynamic queue
+        if (o < 0 || o > 2 || (o != 0 && h >= 0 && !creator)) {
+            throw refused("MQCLOSE", "an option other than MQCO_NONE, or a delete option on a queue its handle "
+                    + "did not create");
+        }
         int r = h < 0 ? 2019 : 0;  // MQRC_HOBJ_ERROR
         if (h >= 0) {
-            int open = handles.get(h).order().open;
-            if (open != 0) {
-                r = open == 1 ? 2241 : 2242;  // IBM: MQCC_WARNING, the handle closes (W16)
+            // IBM: MQCC_WARNING, the handle closes; an incomplete message is reported over an incomplete group (W16)
+            int put = handles.get(h).order().open;
+            Position saved = handles.get(h).at()[0];
+            int got = saved.lo ? saved.open : 0;
+            if (put == 2 || got == 2) {
+                r = 2242;
+            } else if (put != 0 || got != 0) {
+                r = 2241;
             }
+            handles.get(h).at()[0].back = null;
             handles.get(h).open()[0] = false;
+            callbacks.remove(h);  // IBM MQCB: closing the handle deregisters
             // IBM MQGMO marks (W15): a handle's marks end when it is closed, the cooperating set's with its last handle
             boolean member = handles.stream().anyMatch(x -> x.open()[0] && x.q() == q && (x.opts() & OO_CO_OP) != 0);
             for (Msg x : msgs) {
@@ -560,14 +704,21 @@ public final class QueueManager {
                 }
             }
             put32(hobj, 0, -1);  // MQHO_UNUSABLE_HOBJ
+            if (creator) {
+                int gone = q;
+                if (handles.stream().anyMatch(x -> x.open()[0] && x.q() == gone)) {
+                    throw refused("MQCLOSE", "a dynamic queue deleted while another handle holds it open");
+                }
+                deleteDynamic(q);
+            }
         }
         done(cc, rc, r);
         sink.event("MQCLOSE", "queue", qname(q), "cc", comp(r), "rc", r);
     }
 
     /** Check MQMD version 1 or 2 (W12): with no MsgFlags the version-2 fields are at their defaults; with flags (W16)
-     *  only the MsgSeqNumber of a group member and the Offset of a segment are read. `managed` (MQPMO_LOGICAL_ORDER): the
-     *  queue manager sets GroupId, MsgSeqNumber and Offset, so what the MQMD holds in them is not read. */
+     *  only the MsgSeqNumber of a group member and the Offset of a segment are read. `managed` (MQPMO_LOGICAL_ORDER, or any
+     *  MQGET): what the MQMD holds in GroupId, MsgSeqNumber and Offset is not checked here. */
     private static int checkMd(String call, Ref md, boolean managed) {
         if (!bytesAre(md, 0, "MD  ")) {
             throw refused(call, "an MQMD whose StrucId is not 'MD  ' (MQRC_MD_ERROR)");
@@ -597,6 +748,112 @@ public final class QueueManager {
         return v;
     }
 
+    /** A message's MsgFlags; a segment inside a group is not modelled where the grouping is read (W16). */
+    // [rule RT-MQ-GET-LOGICAL-ORDER]
+    private static int flagsOf(Msg m) {
+        int f = mdInt(m.ext, 32);
+        if ((f & MQMF_GROUP_BITS) != 0 && (f & MQMF_SEGMENT_BITS) != 0) {
+            throw refused("MQGET", "a segmented message inside a group (W16)");
+        }
+        return f;
+    }
+
+    /** IBM MQGMO_LOGICAL_ORDER: with no current group or logical message only MsgSeqNumber 1 at Offset 0 is eligible, else
+     *  only the next member or segment of the current one. */
+    private static boolean nextInOrder(Msg m, Position g) {
+        int f = flagsOf(m);
+        if (g.open == 0) {
+            return mdInt(m.ext, 24) == 1 && mdInt(m.ext, 28) == 0;
+        }
+        if (!Arrays.equals(m.ext, 0, 24, g.gid, 0, 24)) {
+            return false;
+        }
+        if (g.open == 1) {
+            return (f & MQMF_GROUP_BITS) != 0 && mdInt(m.ext, 24) == g.seq + 1;
+        }
+        return (f & MQMF_SEGMENT_BITS) != 0 && mdInt(m.ext, 28) == g.off;
+    }
+
+    /** The segments of the logical message segment `head` starts, in offset order; empty when one is not there to get. */
+    // [rule RT-MQ-GET-COMPLETE-MSG]
+    private List<Integer> segments(int head, java.util.BitSet elsewhere) {
+        List<Integer> parts = new ArrayList<>();
+        Msg first = msgs.get(head);
+        int off = 0;
+        for (int i = head; i >= 0;) {
+            if (parts.size() == 256) {
+                throw refused("MQGET", "a logical message of more than 256 segments");
+            }
+            parts.add(i);
+            if ((flagsOf(msgs.get(i)) & MQMF_LAST_SEGMENT) != 0) {
+                return parts;
+            }
+            if (msgs.get(i).data.length == 0) {
+                break;
+            }
+            off += msgs.get(i).data.length;
+            i = -1;
+            for (int j = 0; j < msgs.size() && i < 0; j++) {
+                Msg x = msgs.get(j);
+                if (x.q == first.q && x.state == AVAIL && !elsewhere.get(j) && (flagsOf(x) & MQMF_SEGMENT_BITS) != 0
+                        && Arrays.equals(x.ext, 0, 24, first.ext, 0, 24) && mdInt(x.ext, 28) == off) {
+                    i = j;
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    // [rule RT-MQ-GET-AVAILABILITY]
+    /** IBM MQGMO_ALL_MSGS_AVAILABLE: the group's members, MsgSeqNumber 1 to the last, are all there to get. */
+    private boolean groupComplete(int of, java.util.BitSet elsewhere) {
+        Msg one = msgs.get(of);
+        for (int want = 1;; want++) {
+            Msg found = null;
+            for (int j = 0; j < msgs.size() && found == null; j++) {
+                Msg x = msgs.get(j);
+                if (x.q == one.q && x.state == AVAIL && !elsewhere.get(j) && Arrays.equals(x.ext, 0, 24, one.ext, 0, 24)
+                        && (flagsOf(x) & MQMF_GROUP_BITS) != 0 && mdInt(x.ext, 24) == want) {
+                    found = x;
+                }
+            }
+            if (found == null) {
+                return false;
+            }
+            if ((flagsOf(found) & MQMF_LAST_MSG_IN_GROUP) != 0) {
+                return true;
+            }
+        }
+    }
+
+    /** IBM MQGMO_ALL_SEGMENTS_AVAILABLE: segment `of` belongs to a logical message whose segments are all there to get. */
+    private boolean messageComplete(int of, java.util.BitSet elsewhere) {
+        Msg one = msgs.get(of);
+        for (int j = 0; j < msgs.size(); j++) {
+            Msg x = msgs.get(j);
+            if (x.q == one.q && x.state == AVAIL && !elsewhere.get(j) && Arrays.equals(x.ext, 0, 24, one.ext, 0, 24)
+                    && (flagsOf(x) & MQMF_SEGMENT_BITS) != 0 && mdInt(x.ext, 28) == 0
+                    && segments(j, elsewhere).contains(of)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** IBM MQMO_*: each match option selects by its MQMD field; MQMI_NONE, MQCI_NONE and MQGI_NONE match any. */
+    private static boolean matches(Msg m, Ref md, int opts) {
+        if ((opts & 1) != 0 && !zero(md, 48, 24) && !Arrays.equals(m.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)) {
+            return false;
+        }
+        if ((opts & 2) != 0 && !zero(md, 72, 24) && !Arrays.equals(m.md, 72, 96, md.b(), md.at() + 72, md.at() + 96)) {
+            return false;
+        }
+        if ((opts & 4) != 0 && !zero(md, 324, 24) && !Arrays.equals(m.ext, 0, 24, md.b(), md.at() + 324, md.at() + 348)) {
+            return false;
+        }
+        return (opts & 8) == 0 || mdInt(m.ext, 24) == be32(md, 348);
+    }
+
     /** MQGET (Hconn, Hobj, MsgDesc, GetMsgOpts, BufferLength, Buffer, DataLength, CompCode, Reason) */
     // [rule RT-MQ-GET]
     public void mqget(Ref hconn, Ref hobj, Ref md, Ref gmo, Ref buflen, Ref buffer, Ref datalen, Ref cc, Ref rc) {
@@ -610,7 +867,7 @@ public final class QueueManager {
         }
         // IBM MQGMO_UNLOCK: MsgDesc, BufferLength, Buffer and DataLength are not checked or altered (W14)
         boolean unlock = bytesAre(gmo, 0, "GMO ") && (be32(gmo, 8) & GMO_UNLOCK) != 0;
-        int mdv = unlock ? 0 : checkMd("MQGET", md, false);
+        int mdv = unlock ? 0 : checkMd("MQGET", md, true);  // IBM: MQGET reads them only as match options say
         if (!bytesAre(gmo, 0, "GMO ")) {
             throw refused("MQGET", "an MQGMO whose StrucId is not 'GMO ' (MQRC_GMO_ERROR)");
         }
@@ -619,8 +876,12 @@ public final class QueueManager {
             throw refused("MQGET", "an MQGMO other than version 1 or 2");
         }
         int matchOpts = gmov == 2 ? be32(gmo, 72) : 3;
-        if ((matchOpts & ~3) != 0) {
-            throw refused("MQGET", "an MQGMO MatchOptions other than NONE, MATCH-MSG-ID, MATCH-CORREL-ID");
+        if ((matchOpts & ~15) != 0) {
+            throw refused("MQGET", "an MQGMO MatchOptions other than NONE, MATCH-MSG-ID, MATCH-CORREL-ID, MATCH-GROUP-ID, "
+                    + "MATCH-MSG-SEQ-NUMBER");
+        }
+        if (!unlock && (matchOpts & 12) != 0 && mdv != 2) {
+            throw refused("MQGET", "MQMO_MATCH_GROUP_ID or MATCH-MSG-SEQ-NUMBER with a version-1 MQMD");
         }
         int o = be32(gmo, 8);
         int h = handle(hobj);
@@ -631,13 +892,19 @@ public final class QueueManager {
             throw refused("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, "
                     + "ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, "
                     + "CONVERT, MARK-BROWSE-HANDLE, MARK-BROWSE-CO-OP, UNMARK-BROWSE-CO-OP, UNMARK-BROWSE-HANDLE, "
-                    + "UNMARKED-BROWSE-MSG");
+                    + "UNMARKED-BROWSE-MSG, LOGICAL-ORDER, COMPLETE-MSG, ALL-MSGS-AVAILABLE, ALL-SEGMENTS-AVAILABLE");
         }
         boolean isBrowse = (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR)) != 0;
         int browseBits = ((o & GMO_BROWSE_FIRST) != 0 ? 1 : 0) + ((o & GMO_BROWSE_NEXT) != 0 ? 1 : 0)
                 + ((o & GMO_UNDER_CURSOR) != 0 ? 1 : 0) + ((o & GMO_BROWSE_CURSOR) != 0 ? 1 : 0);
         Msg m = null;
         int mIdx = -1;
+        boolean logical = (o & GMO_LOGICAL_ORDER) != 0;
+        boolean complete = (o & GMO_COMPLETE_MSG) != 0;
+        boolean sync = (o & GMO_NOSYNC) == 0;
+        boolean allMsgs = (o & GMO_ALL_MSGS) != 0;
+        boolean allSegs = allMsgs || (o & GMO_ALL_SEGMENTS) != 0;  // IBM: implied
+        Position at = h >= 0 ? handles.get(h).at()[0] : null;
         // IBM MQGMO_LOCK: a locked message is invisible to any other handle open for the queue (W14)
         java.util.BitSet elsewhere = new java.util.BitSet();
         for (int j = 0; j < handles.size(); j++) {
@@ -674,6 +941,15 @@ public final class QueueManager {
             throw refused("MQGET", "MQGMO_MARK_BROWSE_HANDLE with UNMARK-BROWSE-HANDLE");
         } else if (bl < 0) {
             r = 2005;  // MQRC_BUFFER_LENGTH_ERROR
+        } else if ((logical || complete || allSegs) && (isBrowse || (o & GMO_UNDER_CURSOR) != 0)) {
+            throw refused("MQGET",
+                    "MQGMO_LOGICAL_ORDER, COMPLETE-MSG or an ALL-AVAILABLE option with a browse option or the browse cursor");
+        } else if (logical && complete) {
+            throw refused("MQGET", "MQGMO_LOGICAL_ORDER with MQGMO_COMPLETE_MSG");
+        } else if ((logical || (!isBrowse && at.open != 0)) && at.lost) {
+            throw refused("MQGET", "MQGMO_LOGICAL_ORDER after a backout moved the handle's group or message position");
+        } else if (!isBrowse && at.open != 0 && (logical || at.lo) && sync != at.sync) {
+            throw refused("MQGET", "a change of syncpoint option inside a group or segmented message");
         } else if ((o & (GMO_UNDER_CURSOR | GMO_BROWSE_CURSOR)) != 0) {
             int bi = handles.get(h).browse()[0];
             if (bi < 0 || bi >= msgs.size() || msgs.get(bi).q != q || msgs.get(bi).state != AVAIL
@@ -684,8 +960,6 @@ public final class QueueManager {
                 mIdx = bi;
             }
         } else {
-            boolean wantMid = (matchOpts & 1) != 0 && !zero(md, 48, 24);
-            boolean wantCid = (matchOpts & 2) != 0 && !zero(md, 72, 24);
             int afterIdx = (o & GMO_BROWSE_NEXT) != 0 ? handles.get(h).browse()[0] : -1;
             for (int i = 0; i < msgs.size(); i++) {
                 Msg x = msgs.get(i);
@@ -696,10 +970,22 @@ public final class QueueManager {
                         && ((x.marks >> h & 1) != 0 || ((handles.get(h).opts() & OO_CO_OP) != 0 && x.coop))) {
                     continue;
                 }
-                if (wantMid && !Arrays.equals(x.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)) {
+                // inside a group or logical message the next one is fixed: MatchOptions cannot change it (IBM)
+                boolean fixed = logical && at.open != 0;
+                if (!fixed && !matches(x, md, matchOpts)) {
                     continue;
                 }
-                if (wantCid && !Arrays.equals(x.md, 72, 96, md.b(), md.at() + 72, md.at() + 96)) {
+                if (logical && !nextInOrder(x, at)) {
+                    continue;
+                }
+                if (complete && (flagsOf(x) & MQMF_SEGMENT_BITS) != 0  // only a whole logical message (IBM)
+                        && (mdInt(x.ext, 28) != 0 || segments(i, elsewhere).isEmpty())) {
+                    continue;
+                }
+                if (!fixed && allMsgs && (flagsOf(x) & MQMF_GROUP_BITS) != 0 && !groupComplete(i, elsewhere)) {
+                    continue;
+                }
+                if (!fixed && allSegs && (flagsOf(x) & MQMF_SEGMENT_BITS) != 0 && !messageComplete(i, elsewhere)) {
                     continue;
                 }
                 if (afterIdx >= 0 && !before(msgs.get(afterIdx), x)) {
@@ -721,9 +1007,13 @@ public final class QueueManager {
                 if ((o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) != 0) {
                     handles.get(h).lock()[0] = -1;
                 }
+            } else if (logical && at.open != 0 && !matches(m, md, matchOpts)) {
+                throw refused("MQGET",
+                        "MatchOptions that the next message of the group or segmented message does not match");
             }
         }
         int copied = 0;
+        int total = 0;
         if (m != null) {
             if ((o & GMO_CONVERT) != 0) {  // MQGMO_CONVERT: a no-op where the message already is as asked (W7)
                 int want = be32(md, 28);
@@ -731,29 +1021,54 @@ public final class QueueManager {
                     throw refused("MQGET", "MQGMO_CONVERT to another CCSID or encoding");
                 }
             }
-            if (!Arrays.equals(m.ext, NO_EXT)) {
-                throw refused("MQGET", "a grouped or segmented message (W16)");
+            int flags = mdInt(m.ext, 32);
+            boolean whole = complete && (flags & MQMF_SEGMENT_BITS) != 0;
+            List<Integer> parts = whole ? segments(mIdx, elsewhere) : List.of(mIdx);
+            if (whole) {
+                if (mdInt(m.md, 44) == 1 && !sync) {
+                    throw refused("MQGET", "MQGMO_COMPLETE_MSG of a persistent segmented message outside a unit of work");
+                }
+                flags &= ~MQMF_SEGMENT_BITS;  // the logical message is not a segment (W16)
             }
-            copied = Math.min(m.data.length, bl);
+            for (int i : parts) {
+                total += msgs.get(i).data.length;
+            }
+            copied = Math.min(total, bl);
             System.arraycopy(m.md, 0, md.b(), md.at(), MDLEN);
-            if (mdv == 2) {
+            if (mdv == 2) {  // the version-2 fields the message was sent with
                 put32(md, 4, 2);
-                fill(md, 324, 24, 0);
-                put32(md, 348, 1);
-                put32(md, 352, 0);
-                put32(md, 356, 0);
-                put32(md, 360, -1);
+                System.arraycopy(m.ext, 0, md.b(), md.at() + 324, 36);
+                put32(md, 356, flags);
+                put32(md, 360, whole ? -1 : mdInt(m.ext, 36));
             }
-            System.arraycopy(m.data, 0, buffer.b(), buffer.at(), copied);
-            put32(datalen, 0, m.data.length);
+            int done = 0;
+            for (int i : parts) {
+                int n = Math.min(msgs.get(i).data.length, copied - done);
+                System.arraycopy(msgs.get(i).data, 0, buffer.b(), buffer.at() + done, n);
+                done += n;
+            }
+            put32(datalen, 0, total);
             pad(gmo, 24, qnames.get(q), 48);  // ResolvedQName
-            if (gmov == 2) {
-                put32(gmo, 96, copied);  // ReturnedLength
+            if (gmov == 2) {  // GroupStatus, SegmentStatus, Segmentation (W16)
+                gmo.b()[gmo.at() + 76] = (byte) ((flags & MQMF_LAST_MSG_IN_GROUP) != 0 ? 'L'
+                        : (flags & MQMF_MSG_IN_GROUP) != 0 ? 'G' : ' ');
+                gmo.b()[gmo.at() + 77] = (byte) ((flags & MQMF_LAST_SEGMENT) != 0 ? 'L'
+                        : (flags & MQMF_SEGMENT) != 0 ? 'S' : ' ');
+                gmo.b()[gmo.at() + 78] = (byte) ((flags & MQMF_SEGMENTATION_ALLOWED) != 0 ? 'A' : ' ');
             }
-            if (m.data.length > bl && (o & GMO_TRUNC) == 0) {
+            if (total > bl && (o & GMO_TRUNC) == 0) {
                 r = 2080;  // MQRC_TRUNCATED_MSG_FAILED: the message stays on the queue
             } else {
-                r = m.data.length > bl ? 2079 : 0;  // MQRC_TRUNCATED_MSG_ACCEPTED
+                r = total > bl ? 2079 : 0;  // MQRC_TRUNCATED_MSG_ACCEPTED
+                // IBM: a get without the option that follows a logical-order get inside a group or segmented message
+                // succeeds with a warning, an incomplete message reported over an incomplete group (W16)
+                boolean mixed = !isBrowse && !logical && at.open != 0 && at.lo;
+                if (mixed && r != 0) {
+                    throw refused("MQGET", "a truncated message on a get that leaves logical order inside a group");
+                }
+                if (mixed) {
+                    r = at.open == 2 ? 2242 : 2241;
+                }
                 if (isBrowse) {  // IBM: a truncation-failed browse moves no cursor and takes no lock
                     if ((o & GMO_MARK_CO_OP) != 0 && m.coop && (o & GMO_UNMARKED) == 0) {
                         throw refused("MQGET", "MQGMO_MARK_BROWSE_CO_OP of a message already marked "
@@ -775,17 +1090,36 @@ public final class QueueManager {
                     }
                 } else {
                     // on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT)
-                    m.state = (o & GMO_NOSYNC) != 0 ? GONE : GET_PENDING;
-                    m.marks = 0;  // a non-browse get ends the marks, even if backed out (IBM)
-                    m.coop = false;
-                    if (handles.get(h).lock()[0] == mIdx) {
-                        handles.get(h).lock()[0] = -1;  // the cursor stays where it is (IBM)
+                    for (int i : parts) {
+                        Msg p = msgs.get(i);
+                        p.state = sync ? GET_PENDING : GONE;
+                        p.marks = 0;  // a non-browse get ends the marks, even if backed out (IBM)
+                        p.coop = false;
+                        if (handles.get(h).lock()[0] == i) {
+                            handles.get(h).lock()[0] = -1;  // the cursor stays where it is (IBM)
+                        }
+                    }
+                    // IBM: every successful removing get saves its message's group and segment position, in logical
+                    // order or not, and a later MQGMO_LOGICAL_ORDER get continues from it
+                    int open = (flags & MQMF_GROUP_BITS) != 0 ? ((flags & MQMF_LAST_MSG_IN_GROUP) != 0 ? 0 : 1)
+                            : (flags & MQMF_SEGMENT_BITS) != 0 && (flags & MQMF_LAST_SEGMENT) == 0 ? 2 : 0;
+                    if (sync && at.back == null && (logical || at.open != 0 || open != 0)) {
+                        at.back = at.copy();
+                    }
+                    at.open = open;
+                    at.lo = logical;
+                    at.gid = Arrays.copyOf(m.ext, 24);
+                    at.seq = mdInt(m.ext, 24);
+                    at.off = mdInt(m.ext, 28) + m.data.length;
+                    at.sync = sync;
+                    if (!logical) {
+                        at.lost = false;
                     }
                 }
             }
         }
         done(cc, rc, r);
-        sink.event("MQGET", "queue", qname(q), "cc", comp(r), "rc", r, "len", m != null ? m.data.length : -1,
+        sink.event("MQGET", "queue", qname(q), "cc", comp(r), "rc", r, "len", m != null ? total : -1,
                 "options", be32(gmo, 8), "data", HEX.formatHex(buffer.b(), buffer.at(), buffer.at() + copied));
     }
 
@@ -875,6 +1209,9 @@ public final class QueueManager {
         }
         int flags = mdv == 2 ? be32(md, 356) : 0;  // a version-1 MQMD: the fields are ignored (IBM)
         int eff = per == 2 ? qdefaults.get(q)[1] : per;
+        if (kind(q) == Q_TEMP && eff == 1) {
+            throw refused(call, "a persistent message on a temporary dynamic queue");
+        }
         boolean sync = (o & PMO_NOSYNC) == 0;
         int out = orderCheck(call, ord, managed, mdv, flags, eff, sync);
         if (out != 0) {
@@ -1014,6 +1351,9 @@ public final class QueueManager {
         }
         String[] name = new String[1];
         int q = resolveOd("MQPUT1", od, name);
+        if (q >= 0 && kind(q) == Q_MODEL) {
+            throw refused("MQPUT1", "a model queue (IBM: MQPUT1 cannot put to one)");
+        }
         int r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer, null);
         if (r == 0) {
             r = fr;  // a planned warning: the put was made
@@ -1139,35 +1479,122 @@ public final class QueueManager {
      *  that must fail: an Operation that names none of MQOP_REGISTER / DEREGISTER / SUSPEND / RESUME, or any other bit, is
      *  MQRC_OPERATION_ERROR. A valid Operation stops the run by name: no callback is registered or delivered. */
     // [rule RT-MQ-CALLBACK]
+    /** MQCB (W17): a handle's callback is registered, suspended, resumed and deregistered; nothing is delivered. */
     public void mqcb(Ref hconn, Ref operation, Ref callbackDesc, Ref hobj, Ref md, Ref gmo, Ref cc, Ref rc) {
         int r = hconnReason(hconn, planned("MQCB"));
         int h = handle(hobj);
         int q = h >= 0 ? handles.get(h).q() : -1;
         if (r == 0) {
             int op = be32(operation, 0);
-            if (op != 0 && (op & ~(256 | 512 | 65536 | 131072)) == 0) {
-                throw refused("MQCB", "registering, deregistering, suspending or resuming a callback");
+            boolean register = op == 256 || op == (256 | 65536) || op == (256 | 131072);
+            if (op == 0 || (op & ~(256 | 512 | 65536 | 131072)) != 0) {
+                r = 2488;  // MQRC_OPERATION_ERROR
+            } else if (!register && op != 512 && op != 65536 && op != 131072) {
+                throw refused("MQCB", "this combination of Operation values");
+            } else if (h < 0) {
+                r = 2019;  // MQRC_HOBJ_ERROR
+            } else if (register) {
+                if ((handles.get(h).opts() & (OO_INPUT | OO_BROWSE)) == 0) {
+                    r = 2037;  // MQRC_NOT_OPEN_FOR_INPUT
+                } else if (!callbackNamedOnce(callbackDesc)) {
+                    r = 2486;  // MQRC_CALLBACK_ROUTINE_ERROR
+                    callbacks.remove(h);  // IBM: an error while replacing a callback deregisters it
+                } else {
+                    callbacks.put(h, (op & 65536) != 0);
+                }
+            } else if (!callbacks.containsKey(h)) {
+                r = 2448;  // MQRC_CALLBACK_NOT_REGISTERED
+            } else if (op == 512) {
+                callbacks.remove(h);
+            } else {
+                callbacks.put(h, op == 65536);
             }
-            r = 2488;  // MQRC_OPERATION_ERROR
         }
         done(cc, rc, r);
         sink.event("MQCB", "queue", qname(q), "cc", comp(r), "rc", r);
     }
 
-    /** MQCTL (Hconn, Operation, ControlOpts, CompCode, Reason) -- W6 (#11607). Only the call that must fail: an Operation
-     *  that is not exactly one of MQOP_START / START_WAIT / STOP / SUSPEND / RESUME is MQRC_OPERATION_ERROR. One of them
-     *  stops the run by name: no callback is delivered. */
-    // [rule RT-MQ-CALLBACK]
+    /** IBM's MQCBD version 1 message consumer with no options; whether it names exactly one of the two routines. */
+    private static boolean callbackNamedOnce(Ref d) {
+        if (d.b().length - d.at() < 156 || !bytesAre(d, 0, "CBD ") || be32(d, 4) != 1 || be32(d, 8) != 1
+                || be32(d, 12) != 0) {
+            throw refused("MQCB", "a CallbackDesc other than a version 1 MQCBD of a message consumer with no options");
+        }
+        boolean function = !zero(d, 20, 4);
+        boolean name = false;
+        for (int i = 24; i < 152; i++) {
+            byte b = d.b()[d.at() + i];
+            name |= b != 0 && b != ' ';
+        }
+        return function != name;
+    }
+
+    /** MQCTL (W17): the control calls that need no delivery. */
     public void mqctl(Ref hconn, Ref operation, Ref controlOpts, Ref cc, Ref rc) {
         int r = hconnReason(hconn, planned("MQCTL"));
         if (r == 0) {
             int op = be32(operation, 0);
-            if (op == 1 || op == 2 || op == 4 || op == 65536 || op == 131072) {
-                throw refused("MQCTL", "starting, stopping, suspending or resuming callback delivery");
+            if (op == 1 || op == 2) {
+                if (op == 1 && !batchMode) {
+                    throw refused("MQCTL", "MQOP_START under CICS");
+                }
+                if (callbacks.containsValue(false)) {
+                    throw refused("MQCTL", "delivering messages to a callback");
+                }
+                r = 2488;  // MQRC_OPERATION_ERROR: no registered, unsuspended consumer (W17)
+            } else if (op == 65536 || op == 131072) {
+                r = callbacks.isEmpty() ? 2448 : 0;
+            } else if (op != 4) {
+                r = 2488;
             }
-            r = 2488;  // MQRC_OPERATION_ERROR
         }
         done(cc, rc, r);
         sink.event("MQCTL", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** MQSTAT (W6): MQSTAT_TYPE_ASYNC_ERROR on a version 1 MQSTS. It reports asynchronous puts, which are refused
+     *  (MQPMO_ASYNC_RESPONSE), so CompCode, Reason and the three counts are zero; the other fields are left alone
+     *  (assumed). */
+    // [rule RT-MQ-STAT]
+    public void mqstat(Ref hconn, Ref type, Ref sts, Ref cc, Ref rc) {
+        int r = hconnReason(hconn, planned("MQSTAT"));
+        if (r == 0) {
+            if (be32(type, 0) != 0) {
+                throw refused("MQSTAT", "a Type other than MQSTAT_TYPE_ASYNC_ERROR");
+            }
+            if (!bytesAre(sts, 0, "STAT")) {
+                throw refused("MQSTAT", "an MQSTS whose StrucId is not 'STAT'");
+            }
+            if (be32(sts, 4) != 1) {
+                throw refused("MQSTAT", "an MQSTS version other than 1");
+            }
+            for (int off = 8; off <= 24; off += 4) {
+                put32(sts, off, 0);
+            }
+        }
+        done(cc, rc, r);
+        sink.event("MQSTAT", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** MQCRTMH (Hconn, CrtMsgHOpts, Hmsg, CompCode, Reason) -- W6 (#11407). Only the call that must fail: an MQCMHO whose
+     *  StrucId is not 'CMHO' is MQRC_CMHO_ERROR and Hmsg is left alone. A 'CMHO' structure stops the run by name: no
+     *  message handle is created. */
+    // [rule RT-MQ-HANDLE]
+    public void mqcrtmh(Ref hconn, Ref createOpts, Ref hmsg, Ref cc, Ref rc) {
+        int r = hconnReason(hconn, planned("MQCRTMH"));
+        if (r == 0) {
+            if (bytesAre(createOpts, 0, "CMHO")) {
+                throw refused("MQCRTMH", "creating a message handle");
+            }
+            r = 2461;  // MQRC_CMHO_ERROR
+        }
+        done(cc, rc, r);
+        sink.event("MQCRTMH", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** The other message-handle verbs -- W6 (#11407): no handle exists, so a run that reaches one stops by name. */
+    // [rule RT-MQ-HANDLE]
+    public void messageHandle(String verb) {
+        throw refused(verb, "message handles and properties");
     }
 }

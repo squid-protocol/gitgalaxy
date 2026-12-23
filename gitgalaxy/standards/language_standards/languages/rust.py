@@ -11,7 +11,7 @@
 from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
-from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
     CALLS_OUT_RUST,
@@ -20,6 +20,9 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+
+# a `::<T>` turbofish, one level of nesting
+_RUST_TURBOFISH = r"::<[^<>()\n]{0,80}(?:<[^<>()\n]{0,60}>[^<>()\n]{0,20})?>"
 
 # #6454: the pattern a `let` / `for` binds (`let (A(a), b) = ..`, `if let Foo { x: B(y) } = ..`, `for Foo(a) in ..`) names
 # constructors, it calls nothing. CALLS_OUT_RUST cannot tell `A(a)` before a `,` / `)` / `in` / `:` from a call, so the
@@ -561,12 +564,16 @@ DEFINITION: dict[str, Any] = {
         # 19. decorators (Decorators / Annotations)
         "decorators": re.compile(r"^[ \t]*#!?\[[^\]]*\]", re.M),
         # 20. generics (Generics / Type Parameters)
+        # #11123: the contract names a BRACKETED parameter list: a bare lifetime (`&'a str`) and an `impl Trait` with no
+        # `<..>` are none, and `< 'z'` compares a char. `where` stays (#8010, intended overlap).
         "generics": re.compile(
-            r"<\s*[A-Z\'][^>]*>|\bwhere\b|\'[a-z]+\b|\bimpl\s+[" + CAPITAL + r"][" + ID_CONTINUE + r"]+"
+            r"<\s*(?:[A-Z]|'[A-Za-z_]\w*+(?!'))[^>]{0,500}+>|\bwhere\b"
             # #11123: a list opening on a primitive, `_`, a reference, tuple, slice or lower-case path (`Option<usize>`,
             # `::<_>`, `io::Result<()>`), glued to its name or `::`
             r"|(?<=[\w:])<(?=[^<>;\n]{0,80}>)"
-            r"(?:(?:u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64|bool|char|str|_)\b|dyn\b|[&(\[]|[a-z_]\w*+::)"
+            r"(?:(?:u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64|bool|char|str|_)\b|dyn\b|fn\b|[&(\[]|[a-z_]\w*+::)"
+            # #11123: an array type holds a `;` (`::<[u8; 8]>`), and a const argument is a number (`::<2>`)
+            r"|(?<=[\w:])<(?=\[[^<>\[\]\n]{1,60};[^<>\[\]\n]{1,40}\])|(?<=::)<(?=\d+[ \t]*[,>])"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("),
@@ -695,6 +702,14 @@ DEFINITION: dict[str, Any] = {
         # #9471: `as *const T` / `as *mut T` is a raw-pointer cast (never a `use ... as` rename, which takes an identifier).
         "explicit_casts": re.compile(
             r"\bas\s+(?:(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b|\*(?:const|mut)\b)"
+            # #11123: a conversion call is a cast too. `.into()` / `.parse()` take no argument (`x.parse(input)` is a type's own);
+            # `.to_string()` / `.into_iter()` are not read.
+            r"|\.[ \t]*(?:into|try_into|parse)(?:" + _RUST_TURBOFISH + r")?[ \t]*\([ \t]*\)"
+            r"|::(?:from|try_from|from_str_radix|from_str|from_utf8(?:_lossy)?(?:_unchecked)?(?:_mut)?|from_utf16(?:_lossy)?"
+            r"|from_u32(?:_unchecked)?|from_digit|from_(?:be|le|ne)_bytes|from_bits)(?:"
+            + _RUST_TURBOFISH
+            + r")?[ \t]*\("
+            r"|\.[ \t]*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic!/abort/process::exit/fatalError)
         # BUG FIX: same `panic!` trailing-`\b`-after-`!` defect as

@@ -23,10 +23,7 @@ languages, python and the 38 with their own shield in `gitgalaxy/core/literal_sh
    `@Deprecated("x")`, `#include "x.h"`, `from 'openai'`) is a code construct and counts. A
    rule whose evidence is the literal itself (a rule arm that begins at a string, char or regex
    literal) is on the `READS_STRINGS_*` allowlist in `string_evidence.py`, one reason per entry.
-   A language whose rules already declare their own `_scope_filters` entry keeps it. Known gap:
-   a line-anchored rule that reaches its keyword through `^[^
-]*?` (kotlin `explicit_casts`)
-   starts in the code before the string and still counts a keyword inside it. A corpus that
+   A language whose rules already declare their own `_scope_filters` entry keeps it. A corpus that
    plants a decoy inside a string now tests the filter, not the stream (keyword-rosetta #17, #71, #73).
 2. Comment-stream rules (`dead_code`, `doc`, `ownership`, `planned_debt`, `fragile_debt`,
    `spec_exposure`) read the comment surface instead; a language whose comment syntax

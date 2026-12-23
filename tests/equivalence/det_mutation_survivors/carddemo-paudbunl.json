@@ -593,6 +593,118 @@
    ]
   },
   {
+   "id": "2e769260f4",
+   "op": "CON",
+   "line": 151,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 5, false), f54_FUNC_GN, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 12-12 of s_FUNC_CODES that the changed pack of f54_FUNC_GN reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f5bd5d87d4",
+   "op": "DEL",
+   "line": 151,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS); */",
+   "verdict": "equivalent",
+   "reason": "s_FUNC_CODES already holds 'GN  ' there from its initial image and the program never stores into FUNC-CODES, so packing the text again changes no byte",
+   "tried": [
+    "gn-fail-second",
+    "gnp-fail-third"
+   ]
+  },
+  {
+   "id": "6ae8666f95",
+   "op": "CON",
+   "line": 152,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 8, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 8, 5, false);",
+   "verdict": "equivalent",
+   "reason": "FUNC-GN is the only DL/I function code this statement passes, and the DL/I runtime takes the function as exactly the 4 bytes at the field's offset, so a returned view of length 5 is read the same as one of length 4",
+   "tried": [
+    "gn-fail-second",
+    "gnp-fail-third"
+   ]
+  },
+  {
+   "id": "0b556c1cb4",
+   "op": "CON",
+   "line": 157,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1068db7acf",
+   "op": "CON",
+   "line": 157,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 9, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "f0d00ae85c",
+   "op": "DEL",
+   "line": 157,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "/* f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "31e162b4ce",
+   "op": "DEL",
+   "line": 162,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS); */",
+   "verdict": "equivalent",
+   "reason": "s_FUNC_CODES already holds 'GNP ' there from its initial image and the program never stores into FUNC-CODES, so packing the text again changes no byte",
+   "tried": [
+    "gn-fail-second",
+    "gnp-fail-third"
+   ]
+  },
+  {
+   "id": "470f072bc5",
+   "op": "CON",
+   "line": 162,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 5, false), f56_FUNC_GNP, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 20-20 of s_FUNC_CODES that the changed pack of f56_FUNC_GNP reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "078800d62e",
+   "op": "CON",
+   "line": 163,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 16, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 16, 5, false);",
+   "verdict": "equivalent",
+   "reason": "FUNC-GNP is the only DL/I function code this statement passes, and the DL/I runtime takes the function as exactly the 4 bytes at the field's offset, so the fifth byte of a longer returned view is never looked at",
+   "tried": [
+    "gn-fail-second",
+    "gnp-fail-third"
+   ]
+  },
+  {
    "id": "c3aaf021dc",
    "op": "DEL",
    "line": 165,
@@ -637,6 +749,30 @@
    ]
   },
   {
+   "id": "3f2e173a84",
+   "op": "CON",
+   "line": 168,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "6a11b09e2f",
+   "op": "CON",
+   "line": 168,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 17, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "77dad6e0a3",
    "op": "DEL",
    "line": 168,
@@ -646,6 +782,18 @@
    "reason": "DEL at Java line 168: every read of s_WS_IMS_VARIABLES's items follows a top-level Cobol.store in its own method; initial image is never read",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "d4cbb1b253",
+   "op": "DEL",
+   "line": 168,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "/* f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

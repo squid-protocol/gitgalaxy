@@ -386,21 +386,54 @@ class _RustTestFile(NamedTuple):
     declared: frozenset[str]  # the functions and macros the file declares
 
 
-# #11123: the `explicit_casts` contract names a cast expression, a conversion call or a cast keyword. Every language here reads
-# its cast syntax. A conversion CALL is read only where a ruling or the rule's own owner question names which calls convert:
-# Java (owner Q1, 2026-12-02) and Kotlin's `.toX()`. C, C++, C#, Rust and TypeScript name none yet (`atoi`, `Convert.ToInt32`,
-# `Number(x)` are not read).
+# #11123: the `explicit_casts` contract names a cast expression, a conversion call or a cast keyword. The conversion calls
+# are standard-library ones: what Java and C# count (owner Q1, 2026-12-02), Kotlin's `.toX()`, C's and C++'s string-to-number
+# and multibyte calls, Rust's conversion traits and `parse`, and the JavaScript set TypeScript shares.
 _CAST_FAMILY = (
     "state_cast_hits",
     "cast",
     (
         "explicit type conversion: a cast expression or cast keyword (C-style and named casts, `as`; not `as const`, `satisfies` or "
-        "an import rename), and in Java and Kotlin the standard conversion calls"
+        "an import rename) or a standard-library conversion call"
     ),
     "explicit_casts",
 )
 _CAST_LANGS = ("c", "cpp", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
 _CPP_NAMED_CASTS = ("static_cast", "dynamic_cast", "reinterpret_cast", "const_cast", "bit_cast")
+_CSHARP_CONVERSION = re.compile(
+    r"^(?:(?:global::)?System\.(?:Numerics\.|Net\.)?)?(?:"
+    r"Convert\.(?:(?:Try)?(?:To|From)\w+|ChangeType)"
+    r"|BitConverter\.(?:To\w+|GetBytes|TryWriteBytes|\w+BitsTo\w+|\w+To\w*Int\d+Bits)"
+    r"|(?:sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|SByte|Byte|U?Int(?:16|32|64|128|Ptr)"
+    r"|Half|Single|Double|Decimal|Boolean|Char|DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan|Guid|Enum|Version|IPAddress"
+    r"|IPEndPoint|BigInteger)\.(?:Try)?Parse(?:Exact)?(?:<.+>)?"
+    r"|(?:DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan)\.From\w+"
+    r"|Enum\.ToObject"
+    r"|(?:char|Char)\.(?:ConvertToUtf32|ConvertFromUtf32|GetNumericValue))$"
+    r"|\.Cast<.+>$"
+)
+_C_CONVERSION = re.compile(
+    r"^(?:ato(?:i|l|ll|f)|(?:str|wcs)to(?:l|ll|ul|ull|f|d|ld|imax|umax)|mbstowcs|wcstombs|mbsrtowcs|wcsrtombs|mbrtowc|wcrtomb"
+    r"|mbtowc|wctomb|btowc|wctob|mbrtoc(?:16|32)|c(?:16|32)rtomb)$"
+)
+# C++: C's calls, plain or `std::`, and the ones that are only the library's when written `std::`
+_CPP_STD_CONVERSION = re.compile(
+    r"^(?:::)?std::(?:sto(?:i|l|ll|ul|ull|f|d|ld)|to_w?string|(?:from|to)_chars|to_integer)$"
+)
+_JS_CONVERSION = re.compile(r"^(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))$")
+# Rust: `x.into()` / `s.parse()` (no argument), the digit and bit/byte methods, and the `T::from..(` constructors
+_RUST_NO_ARGUMENT_CONVERSIONS = frozenset({"into", "try_into", "parse"})
+_RUST_METHOD_CONVERSION = re.compile(r"^(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)$")
+_RUST_PATH_CONVERSION = re.compile(
+    r"^(?:from|try_from|from_str|from_str_radix|from_utf8(?:_lossy)?(?:_unchecked)?(?:_mut)?|from_utf16(?:_lossy)?"
+    r"|from_u32(?:_unchecked)?|from_digit|from_(?:be|le|ne)_bytes|from_bits)$"
+)
+# a macro's arguments are an opaque token tree, so the calls in one are read from its text
+_RUST_CONVERSION_IN_MACRO = re.compile(
+    r"\.\s*(?:into|try_into|parse)(?:::<[^()\n]{0,80}>)?\s*\(\s*\)|\.\s*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)\s*\("
+    r"|::\s*(?:from|try_from|from_str|from_str_radix|from_utf8\w{0,20}|from_utf16\w{0,8}|from_u32\w{0,10}|from_digit"
+    r"|from_(?:be|le|ne)_bytes|from_bits)(?:::<[^()\n]{0,80}>)?\s*\("
+)
 _KOTLIN_CONVERSION = re.compile(r"\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)$")
 _JAVA_CONVERSION = re.compile(
     r"^(?:(?:java\.\w+\.)?(?:[A-Z]\w*\.valueOf|(?:Byte|Short|Integer|Long|Float|Double|Boolean)\.(?:parse\w*|decode)"
@@ -418,7 +451,8 @@ _JAVA_TO_TEXT = re.compile(
 # bracket syntax. The grammar settles what the text cannot: `<` as an operator, Go's `a[i]` and a built-in `map[K]V` are
 # no list. Not read: an empty `<>` (the Java diamond is an open owner question; C++ `template<>` declares no parameter),
 # the `<..>` of a cast (`static_cast<T>`, TypeScript `<Foo>y`: explicit_casts' construct), and a bare `where` / `impl
-# Trait` / `keyof`, which constrain or derive a type without a bracketed list.
+# Trait` / `keyof`, which constrain or derive a type without a bracketed list. One list the grammar files elsewhere: Go's
+# `pkg.New[string]()` parses as an index, but a predeclared type name is no index value.
 _GENERIC_FAMILY = (
     "struct_generics",
     "generics",
@@ -438,8 +472,27 @@ _GENERIC_LISTS = frozenset(
 )
 
 
+_GO_PREDECLARED = frozenset(
+    "any bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 "
+    "uint32 uint64 uintptr".split()
+)
+
+
+def _go_instantiation_as_index(node) -> bool:
+    """A Go `index_expression` (the only grammar here with an `operand` field on one) whose index is a predeclared type."""
+    index = node.child_by_field_name("index")
+    return (
+        node.type == "index_expression"
+        and node.child_by_field_name("operand") is not None
+        and index is not None
+        and _text(index) in _GO_PREDECLARED
+    )
+
+
 def _generic_site(node) -> str | None:
     """The token of the type-parameter / type-argument list `node` is, else None."""
+    if _go_instantiation_as_index(node):
+        return node.type
     if node.type not in _GENERIC_LISTS or not node.named_child_count:
         return None
     parent = node.parent
@@ -489,7 +542,7 @@ _CSHARP_SAFETY_CALL = re.compile(
 )
 _CSHARP_VALIDATION = frozenset({"Required", "NotNull", "Authorize"})
 _TS_SAFETY_CALL = re.compile(
-    r"^(?:assert|console\.assert|z\.(?:string|object|parse)|v\.(?:string|parse)|Array\.isArray|Object\.hasOwn|Number\.is\w+)$"
+    r"^(?:assert|(?:console|Debug)\.assert|z\.(?:string|object|parse)|v\.(?:string|parse)|Array\.isArray|Object\.hasOwn|Number\.is\w+)$"
     r"|(?:\.|\?\.)catch$"
 )
 _KOTLIN_SAFETY_CALL = frozenset(
@@ -498,6 +551,12 @@ _KOTLIN_SAFETY_CALL = frozenset(
 _RUST_FALLBACKS = ("unwrap_or", "unwrap_or_else", "unwrap_or_default", "ok_or", "ok_or_else", "map_or", "map_or_else")
 _RUST_FALLBACK_IN_MACRO = re.compile(r"\.\s*(" + "|".join(_RUST_FALLBACKS) + r")\b")
 _GO_ERROR_NAME = re.compile(r"(?:^|\.)\w*(?:err|Err|error|Error)\d*$")
+
+
+def _safety_call(node) -> list[str]:
+    """The TypeScript validation call `node` is, if any."""
+    name = _callee(node).split("<")[0]
+    return [name] if _TS_SAFETY_CALL.search(name) else []
 
 
 def _safety_sites(lang: str, node) -> list[str]:
@@ -548,11 +607,13 @@ def _safety_sites(lang: str, node) -> list[str]:
         if t in ("optional_chain", "type_predicate", "asserts"):
             # `asserts x is T` is one predicate
             return [] if t == "type_predicate" and node.parent.type == "asserts" else [t]
+        if t == "call_expression" and any(c.type == "?." for c in node.children):  # `f?.()`: no `optional_chain` node
+            return ["optional-call", *_safety_call(node)]
         if t in ("binary_expression", "augmented_assignment_expression"):
             op = _text(node.child_by_field_name("operator"))
             return [op] if op in ("??", "??=") else []
-        if t == "call_expression" and _TS_SAFETY_CALL.search(_callee(node).split("<")[0]):
-            return [_callee(node).split("<")[0]]
+        if t == "call_expression":
+            return _safety_call(node)
     elif lang == "kotlin":
         if t == "elvis_expression":
             return ["?:"]
@@ -596,6 +657,34 @@ def _safety_sites(lang: str, node) -> list[str]:
     return []
 
 
+def _rust_conversion(node) -> str | None:
+    """The name of the conversion call a Rust `call_expression` is, else None."""
+    fn = node.child_by_field_name("function")
+    if fn is not None and fn.type == "generic_function":  # `parse::<u32>`
+        fn = fn.child_by_field_name("function")
+    if fn is None:
+        return None
+    if fn.type == "field_expression":
+        name = _text(fn.child_by_field_name("field"))
+        if name in _RUST_NO_ARGUMENT_CONVERSIONS:
+            args = node.child_by_field_name("arguments")
+            return name if args is not None and not args.named_child_count else None
+        return name if _RUST_METHOD_CONVERSION.match(name) else None
+    if fn.type == "scoped_identifier":
+        name = _text(fn.child_by_field_name("name"))
+        return name if _RUST_PATH_CONVERSION.match(name) else None
+    return None
+
+
+def _cast_sites(lang: str, node) -> list[str]:
+    """The tokens of the explicit conversions `node` itself is (a Rust macro's opaque arguments can hold several)."""
+    if lang == "rust" and node.type == "macro_invocation":
+        body = next((c for c in node.children if c.type == "token_tree"), None)
+        return _RUST_CONVERSION_IN_MACRO.findall(_text(body)) if body is not None else []
+    site = _cast_site(lang, node)
+    return [site] if site else []
+
+
 def _cast_site(lang: str, node) -> str | None:
     """The token of the explicit conversion `node` is, else None."""
     t = node.type
@@ -603,14 +692,29 @@ def _cast_site(lang: str, node) -> str | None:
         return t
     if lang in ("csharp", "kotlin") and t == "as_expression":
         return "as"
+    if lang == "csharp" and t == "invocation_expression":
+        name = _callee(node)
+        return name if _CSHARP_CONVERSION.search(name) else None
     if lang == "typescript" and t == "as_expression":
         return None if any(c.type == "const" for c in node.children) else "as"
+    if lang == "rust" and t == "call_expression":
+        return _rust_conversion(node)
+    if lang == "typescript" and t in ("call_expression", "new_expression"):
+        name = _callee(node)
+        # the built-in `Symbol` cannot be constructed: `new Symbol(..)` is a class of that name
+        return name if _JS_CONVERSION.match(name) and not (t == "new_expression" and name == "Symbol") else None
+    if lang == "c" and t == "call_expression":
+        name = _callee(node)
+        return name if _C_CONVERSION.match(name) else None
     if lang == "cpp" and t == "call_expression":
         fn = node.child_by_field_name("function")
         if fn is None:
             return None
         if fn.type == "primitive_type" or fn.type == "sized_type_specifier":
             return "functional-cast"
+        full = "".join(_text(fn).split()).split("<")[0]
+        if _C_CONVERSION.match(full.removeprefix("::").removeprefix("std::")) or _CPP_STD_CONVERSION.match(full):
+            return full
         name = _text(fn).split("<")[0].split("::")[-1].strip()
         # a template call that names itself a cast (`narrow_cast<T>(x)`, `Object::cast_to<T>(p)`) is a conversion call
         return name if "<" in _text(fn) and (name in _CPP_NAMED_CASTS or "cast" in name.lower()) else None
@@ -1842,9 +1946,8 @@ class TreeSitterOracle:
             if site:
                 add("test", site)
             if spec.ts_name in _CAST_LANGS:
-                cast = _cast_site(spec.ts_name, node)
-                if cast:
-                    add("cast", cast)
+                for token in _cast_sites(spec.ts_name, node):
+                    add("cast", token)
             if spec.ts_name in _SAFETY_LANGS:
                 for token in _safety_sites(spec.ts_name, node):
                     add("safety", token)

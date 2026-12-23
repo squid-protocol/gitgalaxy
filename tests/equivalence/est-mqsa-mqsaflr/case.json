@@ -1,0 +1,126 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAFLR",
+ "program_source": "estate/apps/MQSA/cobol/MQSAFLR.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "FLR340",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.GRP": {
+    "messages": [
+     {
+      "data": "ORDER E LINE 1",
+      "format": "MQSTR",
+      "msgflags": 8,
+      "groupid": "E",
+      "msgseqnumber": 1,
+      "offset": 0
+     },
+     {
+      "data": "ORDER E LINE 2",
+      "format": "MQSTR",
+      "msgflags": 16,
+      "groupid": "E",
+      "msgseqnumber": 2,
+      "offset": 0
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAFLR gets one line under MQGMO_LOGICAL_ORDER with MQMO_MATCH_MSG_ID, then breaks a group of its own puts (2241), backs out and commits (register W16). As MQSARUN step FLR340 runs it. COPY MQSMD / MQSOD / MQSGMO / MQSPMO come from the MQSA overlays (register W9; MQSMD and MQSGMO are version 2). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "empty-queue",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": []
+     }
+    }
+   },
+   "why": "an empty queue: the MQGET fails with 2033 and the program still puts"
+  },
+  {
+   "name": "get-match-options-error",
+   "mq_faults": [
+    {
+     "call": "MQGET",
+     "nth": 1,
+     "reason": 2247
+    }
+   ],
+   "why": "MQGET answers MQRC_MATCH_OPTIONS_ERROR (the model never raises it itself): RETURN-CODE 4 branch"
+  },
+  {
+   "name": "put-open-fails",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 2,
+     "reason": 2035
+    }
+   ],
+   "why": "the output MQOPEN fails: RETURN-CODE 12"
+  },
+  {
+   "name": "first-put-fails",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 1,
+     "reason": 2051
+    }
+   ],
+   "why": "the first member's MQPUT fails: RETURN-CODE 12"
+  },
+  {
+   "name": "second-put-fails-other",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 2,
+     "reason": 2051
+    }
+   ],
+   "why": "the second MQPUT fails with another reason: RETURN-CODE 12"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11), RETURN-CODE 12 at once"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before any get"
+  }
+ ]
+}

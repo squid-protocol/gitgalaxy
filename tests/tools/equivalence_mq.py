@@ -7,6 +7,7 @@ A case's (or a scenario's own) "mq":
     {"qmgr": "CSQ1", "ccsid": 37,
      "connected": true (optional, batch only: the task is entered already connected, Hconn 1),
      "queues": {"NAME": {"priority": 0, "persistence": 0, "max_depth": 5000 (optional, MQINQ MQIA_MAX_Q_DEPTH), "messages": [MESSAGE, ...]}, ...}}
+     a queue with "model": "temporary" is a model queue: each MQOPEN of it creates a temporary dynamic queue
 a scenario's "mq_messages": {"NAME": [MESSAGE, ...]} replaces those queues' messages only. A MESSAGE:
     {"data": "text" | "hex": "C1C2", "format": "MQSTR", "msgid": "...", "correlid": "...", "replytoq": "...",
      "replytoqmgr": "...", "msgtype": 8, "priority": n, "persistence": n, "ccsid": n, "encoding": 785}
@@ -49,13 +50,15 @@ EVENTS = (
     "MQBACK",
     "MQINQ",
     "MQSET",
+    "MQSTAT",
 )
-FAULT_VERBS = ("MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK", "MQINQ", "MQSET")
+FAULT_VERBS = ("MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK", "MQINQ", "MQSET", "MQSTAT")
 # IBM MQ reason codes a call may fail with whatever the queues hold (a planned fault's reasons), and the verbs each fits
 FAULT_REASONS = {
     2009: ("MQRC_CONNECTION_BROKEN", FAULT_VERBS),
     2035: ("MQRC_NOT_AUTHORIZED", ("MQOPEN", "MQPUT1")),
     2016: ("MQRC_GET_INHIBITED", ("MQGET",)),
+    2247: ("MQRC_MATCH_OPTIONS_ERROR", ("MQGET",)),
     # MQCC_WARNING reasons IBM lists for MQPUT1: the call still puts the message (W16)
     2049: ("MQRC_PRIORITY_EXCEEDS_MAXIMUM", ("MQPUT1",)),
     2241: ("MQRC_INCOMPLETE_GROUP", ("MQPUT1",)),
@@ -126,6 +129,23 @@ def md_image(msg: dict[str, Any], queue: dict[str, Any], st: dict[str, Any], n: 
     return image
 
 
+_V2_FIELDS = ("groupid", "msgseqnumber", "offset", "msgflags", "originallength")
+
+
+def ext_image(msg: dict[str, Any], enc: str) -> bytes:
+    """A grouped or segmented message's version-2 MQMD fields (W16), as a put would have stored them; b"" for none."""
+    if not any(k in msg for k in _V2_FIELDS):
+        return b""
+    flags = msg.get("msgflags", 0)
+    if not flags or flags & ~31:
+        raise ValueError(f"a message with {', '.join(_V2_FIELDS)} needs msgflags of the MQMF_* bits")
+    flags |= (8 if flags & 16 else 0) | (2 if flags & 4 else 0)  # LAST_ implies the member or segment bit
+    return b"".join([
+        _c(msg.get("groupid"), 24, enc, b"\0"), _l(msg.get("msgseqnumber", 1)), _l(msg.get("offset", 0)), _l(flags),
+        _l(msg.get("originallength", -1)),
+    ])  # fmt: skip
+
+
 def _data(msg: dict[str, Any], enc: str) -> bytes:
     return bytes.fromhex(msg["hex"]) if "hex" in msg else str(msg.get("data", "")).encode(enc)
 
@@ -153,12 +173,19 @@ def cfg(st: dict[str, Any], enc: str) -> str:
                 raise ValueError(f"{name}: max_depth must be a non-negative integer (IBM MQIA_MAX_Q_DEPTH)")
             line += f" {q['max_depth']}"
         lines.append(line)
+        if "model" in q:  # #11412: a model queue, as the queue manager's DEFINE QMODEL would state it
+            if q["model"] != "temporary" or q.get("messages") or q.get("persistence", 0):
+                raise ValueError(f'{name}: a model queue is "temporary", with no messages and persistence 0')
+            lines.append(f"MODEL {name}")
     lines += [f"FAULT {f['call']} {f['nth']} {f['reason']}" for f in st.get("faults", [])]
     for name, q in st["queues"].items():
         for msg in q.get("messages", []):
             n += 1
             data = _data(msg, enc)
-            lines.append(f"M {name} {md_image(msg, q, st, n, enc).hex().upper()} {data.hex().upper() or '-'}")
+            line = f"M {name} {md_image(msg, q, st, n, enc).hex().upper()} {data.hex().upper() or '-'}"
+            if ext := ext_image(msg, enc):
+                line += f" {ext.hex().upper()}"
+            lines.append(line)
     return "\n".join(lines) + "\n"
 
 

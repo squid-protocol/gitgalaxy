@@ -1,18 +1,23 @@
 """inline (#10911, part of #10900): a paragraph PERFORMed once sits at its call site in the structured style.
 
-Behind GITGALAXY_DET_PROTO=inline; off, the port is unchanged. The refused shapes keep their methods."""
+A default of the structured style; GITGALAXY_DET_PROTO=-inline keeps the methods. The refused shapes keep theirs."""
 
 from __future__ import annotations
 
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import program as P
+from gitgalaxy.tools.cobol_to_java.det import refine as REFINE
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import construct_map
 
 STUB = """package com.example.service;
 
@@ -27,7 +32,14 @@ WS = """       01 WS-X                 PIC 9(4) VALUE 0.
 """
 
 
-def _java(tmp_path: Path, proc: str, switch: str | None, monkeypatch: pytest.MonkeyPatch, ws: str = WS) -> str:
+def _java(
+    tmp_path: Path,
+    proc: str,
+    switch: str | None,
+    monkeypatch: pytest.MonkeyPatch,
+    ws: str = WS,
+    style: str = "structured",
+) -> str:
     if switch is None:
         monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
     else:
@@ -37,7 +49,7 @@ def _java(tmp_path: Path, proc: str, switch: str | None, monkeypatch: pytest.Mon
     src = "\n".join([*head, *ws.strip("\n").splitlines(), "       PROCEDURE DIVISION.", *proc.strip("\n").splitlines()])
     f = tmp_path / "DEMO.cbl"
     f.write_text(src + "\n", encoding="utf-8")
-    res = P.translate(f, [], STUB, "com.example", project=tmp_path, style="structured", typed=True)
+    res = P.translate(f, [], STUB, "com.example", project=tmp_path, style=style, typed=True)
     return res.java if hasattr(res, "java") else res.text
 
 
@@ -94,10 +106,50 @@ def test_once_performed_paragraph_is_inlined(tmp_path: Path, monkeypatch: pytest
     assert "aPara();" not in java
 
 
-def test_off_by_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_on_by_default_in_the_structured_style(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     java = _java(tmp_path, ONCE, None, monkeypatch)
-    assert "private void aPara()" in java
-    assert java == _java(tmp_path, ONCE, "-inline", monkeypatch)
+    assert "private void aPara()" not in java
+    assert java == _java(tmp_path, ONCE, "inline", monkeypatch)
+    assert "private void aPara()" in _java(tmp_path, ONCE, "-inline", monkeypatch)
+
+
+def test_the_dispatch_style_is_unchanged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    java = _java(tmp_path, ONCE, None, monkeypatch, style="dispatch")
+    for switch in ("inline", "-inline"):
+        assert java == _java(tmp_path, ONCE, switch, monkeypatch, style="dispatch")
+
+
+@pytest.mark.parametrize("ws", [WS, WS + "       01 WS-Y                 PIC 9(4) VALUE 0.\n"], ids=["plain", "two"])
+def test_the_markers_name_the_inlined_paragraphs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ws: str) -> None:
+    chain = ONCE.replace("ADD 1 TO WS-X.", "PERFORM B-PARA.\n       B-PARA.\n           ADD 1 TO WS-X.")
+    java = _java(tmp_path, chain, None, monkeypatch, ws)
+    assert [n for n in INLINE.inlined_names(java) if n.endswith("-PARA")] == ["A-PARA", "B-PARA"]
+
+
+def test_the_marker_forms() -> None:
+    java = "    // A-PARA\n    {  // 1000-B\n    // PERFORM C-PARA\n    x = 1; // D-PARA\n"
+    assert INLINE.inlined_names(java) == ["A-PARA", "1000-B"]
+
+
+def test_the_fidelity_guard_scores_a_caller_with_what_was_inlined_into_it(tmp_path: Path) -> None:
+    cbl = tmp_path / "DEMO.cbl"
+    lines = ["PROCEDURE DIVISION.", "MAIN-PARA.", "    PERFORM A-PARA.", "A-PARA.", "    IF WS-A > 0",
+             "        IF WS-B > 0", "            MOVE 1 TO WS-X", "        END-IF", "    END-IF."]  # fmt: skip
+    cbl.write_text("".join(f"       {ln}\n" for ln in lines), encoding="utf-8")
+    inner = "        if (wsA > 0) {\n            if (wsB > 0) {\n                wsX = 1;\n            }\n        }\n"
+    head = "    /** MAIN-PARA. */\n    private void mainPara() {\n"
+    body = f"{head}        // A-PARA\n{inner}    }}\n"
+    guard = REFINE.structural_fidelity_guard(cbl, min_fidelity=0.3)  # the two scores are 0.39 and 0.14
+    assert guard("mainPara", body, body) == (True, "")
+    ok, why = guard("mainPara", body.replace("        // A-PARA\n", ""), body)  # the caller's paragraph alone
+    assert not ok and "vs COBOL `MAIN-PARA`" in why
+
+
+def test_an_inlined_paragraph_is_not_provenance_drift() -> None:
+    javadoc = {"MAIN-PARA": "mainPara", "C-PARA": "cPara"}
+    assert construct_map.provenance_drift({**javadoc, "A-PARA": "mainPara"}, javadoc) == []
+    assert construct_map.provenance_drift({**javadoc, "A-PARA": "gonePara"}, javadoc) == ["A-PARA"]
+    assert construct_map.provenance_drift({"MAIN-PARA": "cPara", "C-PARA": "cPara"}, javadoc) == ["MAIN-PARA"]
 
 
 @pytest.mark.parametrize(("name", "proc"), [("twice", TWICE), ("thru", THRU), ("exit paragraph", EXITING),

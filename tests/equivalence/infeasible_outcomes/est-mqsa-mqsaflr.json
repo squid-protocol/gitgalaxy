@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-mqsa-mqsaflr",
+  "entries": [
+    {
+      "unit": "2000-PUT-BROKEN",
+      "line": 102,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The second MQPUT (LOGICAL_ORDER, MsgFlags 0) follows a first one with MsgFlags 8 (MQMF_MSG_IN_GROUP) on the same handle, so the group is open and IBM's logical-order rule refuses a put outside it (MQRC_INCOMPLETE_GROUP 2241, MQ 9.2 MQPMO options, https://www.ibm.com/docs/en/ibm-mq/9.2?topic=mqpmo-options-mqlong): WS-COMPCODE is never 0 here (register W16)."
+    }
+  ]
+}

@@ -476,3 +476,15 @@ expect = []
 [case.files]
 "app/Main.php" = "<?php\ninclude $part;\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-025"
+kind = "import"
+title = "mixed group use with function and const items"
+shape = "import:use+const+function+group"
+status = "supported"
+expect = ["app/Main.php -> src/Util/Helper.php", "app/Main.php -> src/Util/funcs.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\{function first, const LIMIT, Helper};\n\nclass Main {}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction first() { return 1; }\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {}\n"

@@ -23,11 +23,33 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
+_CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
+_CPP_QUALIFIER = _CPP_ID + r"(?:<[^<>()\n]{0,80}>)?+::"
+# #11123: the type of a cast to a function, member or array pointer (`void (*)(int)`, `void (T::*)() const`, `char (*)[10]`):
+# a parenthesised `*` with no name is an abstract declarator, never an expression or a declaration
+_CPP_FNPTR_TYPE = (
+    r"(?:(?:::)?+(?:" + _CPP_QUALIFIER + r")*+" + _CPP_ID + r"(?:<[^<>()\n]{0,80}>)?+[ \t\n]*+(?:[*&][ \t\n]*+)*+){1,6}"
+    r"\([ \t\n]*+(?:"
+    + _CPP_ID
+    + r"(?!:)[ \t\n]*+)?+(?:"
+    + _CPP_QUALIFIER
+    + r")*+(?:\*[ \t\n]*+)++(?:const[ \t\n]*+)?+\)[ \t\n]*+"
+    r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)(?:[ \t]*+(?:const|noexcept))*+|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
+)
+# #11123: what may not open the operand of a cast to a qualified name (`(Ns::flag) and x`)
+_CPP_NOT_OPERAND = r"(?!(?:const|volatile|noexcept|override|final|throw|requires|and|or|xor|bitand|bitor|not_eq|and_eq|or_eq|xor_eq)\b)"
 _CPP_TYPE_ARG = (
     r"[ \t\n]*+(?:(?:const|unsigned|signed|typename|struct|class)[ \t]++){0,2}+[\w:]{1,80}+"
     r"(?:[ \t]*+[*&]{1,2}+)?(?:\[\])?(?:\([^<>()\n]{0,80}+\))?"
+)
+
+# #11123: C's conversion calls (optionally `std::`), and the `<string>` / `<charconv>` / `<cstddef>` ones, which need `std::`
+_CPP_CONVERSIONS = (
+    r"(?:(?:(?:std)?::)?(?:" + _C_CONVERSIONS + r")"
+    r"|std::(?:sto(?:i|ll|l|ull|ul|f|ld|d)|to_w?string|(?:from|to)_chars|to_integer(?:<[^<>()\n]{0,60}>)?))"
 )
 
 # #5462: a class-template qualifier segment (`Foo<A, B>::`) in an out-of-line member
@@ -553,6 +575,8 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         "safety": re.compile(
             r"\b(try|catch|finally|std::unique_ptr|std::shared_ptr|std::weak_ptr|override|final|noexcept|static_assert|assert|std::optional|std::expected|std::span|std::variant|std::lock_guard|std::atomic)\b"
+            # #11123: the handled-absence member call `.value_or(` / `->value_or<T>(`
+            r"|(?:\.|->)[ \t]{0,20}value_or(?=[ \t]{0,20}(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){0,60}>)?[ \t]{0,20}\()"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowing errors or bypassing types. EXCLUDES standard casting (Phase 5).
@@ -858,7 +882,9 @@ DEFINITION: dict[str, Any] = {
             # #9470: the `(` may not follow an identifier or `]` (`void f(int) const;`, `[x](int) mutable {}` are
             # declarators, not casts), except after the keywords that take an expression (C's #9433 guard).
             r"(?:(?<![\w\]])(?<![\w\]][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
-            r"\(\s*(?:"
+            r"\(\s*(?:" + _CPP_FNPTR_TYPE + r"|"
+            # an elaborated type (`(enum Color)x`)
+            r"(?:struct|union|enum)[ \t\n]+(?:::)?+(?:" + _CPP_QUALIFIER + r")*+" + _CPP_ID + r"[ \t\n]*|"
             # multi-word types (`unsigned char`), standard typedefs (`size_t`, `std::uint8_t`)
             r"(?:(?:const|volatile)[ \t\n]+)?"
             r"(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
@@ -878,7 +904,24 @@ DEFINITION: dict[str, Any] = {
             r")\)\s*"
             # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
             r"(?!(?:const|volatile|noexcept|override|final|throw|requires)\b)"
-            r"(?:[(0-9\"'~" + ID_START + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*" + ID_START + r"]))"
+            # a conversion call as the operand is left for its own match (`(int)std::stoi(s)` is two)
+            r"(?:(?="
+            + _CPP_CONVERSIONS
+            + r"[ \t]*\()|[(0-9\"'~"
+            + ID_START
+            + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*"
+            + ID_START
+            + r"]))|"
+            # #11123: a cast to a qualified name (`(Variant::Type)x`, `(Node::Mode)(v + 1)`). No `-`, `*` or `&` operand
+            # (`(Grid::kSize) - 1`), and a `(` only after a capitalised last name (`(std::max)(a, b)` is a call)
+            # (the leading `(?=\()` keeps the lookbehinds off every other position)
+            r"(?=\()(?:(?<![\w\]])(?<![\w\]][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
+            r"\([ \t]*+(?:const[ \t]++)?+(?:::)?+(?:" + _CPP_QUALIFIER + r")++"
+            r"(?:[" + CAPITAL + r"][" + ID_CONTINUE + r"]*+[ \t]*+\)(?=[ \t]*+\()|" + _CPP_ID + r"[ \t]*+\)"
+            r"(?=[ \t]*+" + _CPP_NOT_OPERAND + r"(?:[0-9\"'~" + ID_START + r"]|!(?!=))))|"
+            # #11123: a conversion call is a cast too: C's (`std::atoi`, `strtol`) and `std::stoi` / `to_string` / `from_chars`.
+            # `Parser::atoi(s)` is that class's own.
+            r"(?=[:abcmsw])" + _C_CONVERSION_GUARD + r"(?<!\w::)" + _CPP_CONVERSIONS + r"[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9335: process-exit names count in call form (`exit(1)`, `std::abort()`), never as a bare identifier or a

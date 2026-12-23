@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": -0.759,
+      "c/sqlite/lemon.c": -0.756,
       "c/sqlite/parse.y": 1.699
     },
     "cobol": {
@@ -1217,7 +1217,7 @@
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": -1.006,
+      "cpp/godot/editor_node.cpp": -1.002,
       "cpp/godot/editor_node.h": 0.288,
       "cpp/godot/gdscript_vm.cpp": 1.205,
       "cpp/godot/main.cpp": 0.004,
@@ -1228,11 +1228,11 @@
       "cpp/godot/object.h": -0.839,
       "cpp/godot/rendering_server_default.cpp": -0.675,
       "cpp/godot/rendering_server_default.h": 0.414,
-      "cpp/godot/variant.cpp": 0.415,
+      "cpp/godot/variant.cpp": 0.39,
       "cpp/godot/variant.h": 0.686
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0.708,
+      "cpp/mlir/flatbuffer_export.cc": 0.705,
       "cpp/mlir/glob_lit_test.bzl": 0.467,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 1.477,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 1.634,
@@ -1273,7 +1273,7 @@
       "crystal/crystal_stdlib_http/request.cr": -0.046,
       "crystal/crystal_stdlib_http/server.cr": 0.27,
       "crystal/crystal_stdlib_http/server_context.cr": -0.418,
-      "crystal/crystal_stdlib_http/server_handler.cr": -0.393,
+      "crystal/crystal_stdlib_http/server_handler.cr": -0.363,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": -1.023
     },
     "crystal/kemal_framework": {
@@ -1322,7 +1322,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 0.409,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": -1.059,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": -1.061,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 1.58,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 1.173,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0.295,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": -0.335,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": -1.131
@@ -1483,32 +1483,32 @@
       "dockerfile/SOURCES.md": 0.0
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": 0.996,
+      "dockerfile/moby/builder/dockerfile/buildargs.go": -0.512,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": -0.389,
       "dockerfile/moby/builder/dockerfile/builder.go": 0.264,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0.0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 1.153,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 0.483,
-      "dockerfile/moby/builder/dockerfile/copy.go": 0.781,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 0.22,
+      "dockerfile/moby/builder/dockerfile/copy.go": 0.578,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 2.605,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": -0.617,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 1.481,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": -0.057,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": -0.151,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": -0.219,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0.96,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0.255,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0.81,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0.028,
-      "dockerfile/moby/builder/dockerfile/evaluator.go": -1.615,
+      "dockerfile/moby/builder/dockerfile/evaluator.go": -0.94,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 2.592,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": -0.237,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": -0.275,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 0.021,
-      "dockerfile/moby/builder/dockerfile/internals.go": -0.05,
+      "dockerfile/moby/builder/dockerfile/internals.go": 0.261,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": -1.122,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": -0.617,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 2.477,
-      "dockerfile/moby/builder/dockerfile/internals_windows.go": 0.959,
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": 0.74,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": -0.349,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0.193,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 0.577,
@@ -1535,12 +1535,12 @@
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": -0.619,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": -1.117,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": -0.646,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": -1.058,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 2.487,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.221,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.686,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 1.688,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0.109,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 1.1,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": -0.292,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 0.286,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": -0.515
     },
@@ -1748,21 +1748,21 @@
       "go/core/mgc.go": 0.347,
       "go/core/mutex.go": 0.893,
       "go/core/proc.go": -0.16,
-      "go/core/server.go": -0.901,
+      "go/core/server.go": -0.99,
       "go/core/syscall_linux.go": 0.113,
-      "go/core/value.go": 0.991
+      "go/core/value.go": 0.971
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 1.024
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 0.866,
-      "go/kubernetes/generic.go": 0.572,
+      "go/kubernetes/csi_plugin.go": 0.524,
+      "go/kubernetes/generic.go": 0.041,
       "go/kubernetes/kubelet.go": -1.272,
       "go/kubernetes/options.go": 1.46,
       "go/kubernetes/proxier.go": -0.797,
-      "go/kubernetes/replica_set.go": -0.676,
-      "go/kubernetes/scheduler.go": 1.025
+      "go/kubernetes/replica_set.go": -0.309,
+      "go/kubernetes/scheduler.go": 1.022
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 1.392
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": -0.083,
       "javascript/react/ReactFiberBeginWork.js": 0.515,
       "javascript/react/ReactFiberWorkLoop.js": -0.342,
-      "javascript/react/ReactFlightServer.js": -1.5,
+      "javascript/react/ReactFlightServer.js": -1.489,
       "javascript/react/ReactSymbols.js": 6.291,
       "javascript/react/build.js": -0.999
     },
@@ -2422,7 +2422,7 @@
       "javascript/threejs/GLTFLoader.js": -0.733,
       "javascript/threejs/Matrix4.js": -0.668,
       "javascript/threejs/Nodes.js": 0.885,
-      "javascript/threejs/WebGLProgram.js": -0.467,
+      "javascript/threejs/WebGLProgram.js": -1.088,
       "javascript/threejs/WebGLRenderer.js": -0.047
     },
     "jcl": {
@@ -4064,13 +4064,13 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
-      "rust/bevy/bevy_ecs_macros.rs": 1.58,
-      "rust/bevy/bevy_ecs_query.rs": 1.788,
-      "rust/bevy/bevy_ecs_table.rs": 1.766,
-      "rust/bevy/bevy_ecs_world.rs": 1.193,
-      "rust/bevy/bevy_reflect_path.rs": 0.54,
-      "rust/bevy/bevy_render_phase.rs": 1.141,
-      "rust/bevy/bevy_schedule_graph.rs": -0.632
+      "rust/bevy/bevy_ecs_macros.rs": 0.594,
+      "rust/bevy/bevy_ecs_query.rs": 2.215,
+      "rust/bevy/bevy_ecs_table.rs": 1.364,
+      "rust/bevy/bevy_ecs_world.rs": 1.24,
+      "rust/bevy/bevy_reflect_path.rs": 0.572,
+      "rust/bevy/bevy_render_phase.rs": 1.342,
+      "rust/bevy/bevy_schedule_graph.rs": 0.145
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
@@ -4083,42 +4083,42 @@
       "rust/holylang/compile.rs": -0.379,
       "rust/holylang/error.rs": -0.131,
       "rust/holylang/main.rs": 0.686,
-      "rust/holylang/parser.rs": -0.237,
+      "rust/holylang/parser.rs": -0.235,
       "rust/holylang/semantic.rs": -0.041,
       "rust/holylang/transpiler.rs": -0.613
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 0.845,
-      "rust/serde/serde_core_de_mod.rs": -0.02,
+      "rust/serde/serde_core_de_impls.rs": 0.835,
+      "rust/serde/serde_core_de_mod.rs": -0.141,
       "rust/serde/serde_core_macros.rs": 0.041,
-      "rust/serde/serde_derive_de.rs": -1.379,
-      "rust/serde/serde_internals_ast.rs": 0.401,
-      "rust/serde/serde_internals_attr.rs": 0.35,
-      "rust/serde/test_annotations.rs": 1.29
+      "rust/serde/serde_derive_de.rs": -1.491,
+      "rust/serde/serde_internals_ast.rs": 1.267,
+      "rust/serde/serde_internals_attr.rs": 0.363,
+      "rust/serde/test_annotations.rs": 1.229
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,
       "rust/syn/bigint.rs": 0.793,
-      "rust/syn/buffer.rs": -0.611,
+      "rust/syn/buffer.rs": -0.857,
       "rust/syn/classify.rs": -0.667,
-      "rust/syn/custom_keyword.rs": -0.007,
-      "rust/syn/custom_punctuation.rs": 0.543,
-      "rust/syn/data.rs": 0.444,
-      "rust/syn/derive.rs": 1.306
+      "rust/syn/custom_keyword.rs": 0.787,
+      "rust/syn/custom_punctuation.rs": 1.625,
+      "rust/syn/data.rs": 0.107,
+      "rust/syn/derive.rs": -0.679
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": -0.643,
       "rust/tokio/block_on.rs": -0.385,
       "rust/tokio/blocking.rs": -0.158,
-      "rust/tokio/builder.rs": 0.48,
+      "rust/tokio/builder.rs": 0.231,
       "rust/tokio/config.rs": -0.22,
       "rust/tokio/fuzz.rs": 0.0,
       "rust/tokio/interval.rs": -0.397,
       "rust/tokio/lib.rs": 2.058,
       "rust/tokio/maybe_done.rs": -1.336,
-      "rust/tokio/tests.rs": 0.561,
+      "rust/tokio/tests.rs": 0.517,
       "rust/tokio/tokio_mpsc_bounded.rs": 0.848,
       "rust/tokio/tokio_named_pipe.rs": -0.114,
       "rust/tokio/tokio_udp.rs": -0.044
@@ -4128,10 +4128,10 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.587,
-      "rust/wasmtime/wasmtime_instance.rs": -0.437,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": -0.744,
-      "rust/wasmtime/wasmtime_isle_parser.rs": -0.353,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 0.313
+      "rust/wasmtime/wasmtime_instance.rs": 0.295,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": -1.026,
+      "rust/wasmtime/wasmtime_isle_parser.rs": -0.37,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 0.341
     },
     "scala": {
       "scala/SOURCES.md": 0.0
@@ -4836,14 +4836,14 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0.0,
-      "typescript/assemblyscript/ast.ts": 0.373,
+      "typescript/assemblyscript/ast.ts": 0.374,
       "typescript/assemblyscript/builtins.ts": 0.592,
-      "typescript/assemblyscript/compiler.ts": -0.276,
+      "typescript/assemblyscript/compiler.ts": -0.21,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": -0.127
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0.158
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": -0.04
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0.0,
@@ -4877,30 +4877,30 @@
       "typescript/playwright/connection.ts": -2.282,
       "typescript/playwright/crConnection.ts": -1.836,
       "typescript/playwright/dispatcher.ts": -1.728,
-      "typescript/playwright/frames.ts": -0.503,
+      "typescript/playwright/frames.ts": -0.481,
       "typescript/playwright/protocol.ts": 0.252
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
       "typescript/typescript_compiler/binder.ts": -1.192,
-      "typescript/typescript_compiler/checker.ts": -1.54,
+      "typescript/typescript_compiler/checker.ts": -1.539,
       "typescript/typescript_compiler/emitter.ts": 0.053,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": -1.373,
-      "typescript/typescript_compiler/types.ts": 1.695
+      "typescript/typescript_compiler/parser.ts": -1.368,
+      "typescript/typescript_compiler/types.ts": 1.7
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
       "typescript/vscode/async.ts": -1.269,
-      "typescript/vscode/codeEditorWidget.ts": -1.387,
+      "typescript/vscode/codeEditorWidget.ts": -1.45,
       "typescript/vscode/eslint.config.js": 0.621,
-      "typescript/vscode/extHost.api.impl.ts": 0.64,
+      "typescript/vscode/extHost.api.impl.ts": 0.609,
       "typescript/vscode/gulpfile.vscode.ts": -0.015,
       "typescript/vscode/instantiationService.ts": -2.304,
-      "typescript/vscode/ipc.ts": -1.565,
-      "typescript/vscode/lifecycle.ts": -1.963,
+      "typescript/vscode/ipc.ts": -1.519,
+      "typescript/vscode/lifecycle.ts": -2.01,
       "typescript/vscode/package.json": 0.0,
-      "typescript/vscode/vscode.d.ts": 1.34
+      "typescript/vscode/vscode.d.ts": 1.361
     },
     "typescript/zod": {
       "typescript/zod/package.json": 0.0,

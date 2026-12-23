@@ -80,8 +80,8 @@ def cno(options: int = 0, version: int = 1, strucid: str = "CNO ") -> bytes:
     return b"".join([_c(strucid, 4), _l(version), _l(options)])
 
 
-def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1, recs: int = 0) -> bytes:
-    base = b"".join([_c("OD  ", 4), _l(version), _l(objtype), _c(name, 48), _c(qmgr, 48), _c("CSQ.*", 48), _c("", 12)])
+def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1, recs: int = 0, dynq: str = "CSQ.*") -> bytes:
+    base = b"".join([_c("OD  ", 4), _l(version), _l(objtype), _c(name, 48), _c(qmgr, 48), _c(dynq, 48), _c("", 12)])
     return (
         base if version == 1 else base + b"".join([_l(recs), _l(0), _l(0), _l(0), _l(0), _l(0), b"\0" * 4, b"\0" * 4])
     )
@@ -89,7 +89,7 @@ def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1, recs: int 
 
 def gmo(options: int = 0, wait: int = 0, version: int = 1, match: int = 3) -> bytes:
     base = b"".join([_c("GMO ", 4), _l(version), _l(options), _l(wait), _l(0), _l(0), _c("", 48)])
-    return base if version == 1 else base + b"".join([_l(match), b"   \0", b"\0" * 16, _l(-1)])
+    return base if version == 1 else base + _l(match) + b"    "  # version 2: 80 bytes
 
 
 def pmo(options: int = 0, version: int = 1, recs: int = 0) -> bytes:
@@ -110,6 +110,7 @@ CO_OP = 131072
 G_MARK, G_MARK_CO, G_UNMARK_CO, G_UNMARK, G_UNMARKED = 1048576, 2097152, 4194304, 8388608, 16777216
 P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID, P_NEW_CORREL_ID = 2, 4, 32, 16384, 64, 128
 P_LOGICAL = 32768  # MQPMO_LOGICAL_ORDER (W16)
+G_LOGICAL, G_COMPLETE = 32768, 65536  # MQGMO_LOGICAL_ORDER, MQGMO_COMPLETE_MSG (W16)
 
 
 def q(
@@ -186,8 +187,14 @@ def SET(h: int, selectors: list[int], intcount: int = 1, charlen: int = 0, selco
     return ("SET", *INQ(h, selectors, intcount, charlen, selcount)[1:])
 
 
-def CB(h: int, operation: int):
-    return ("CB", str(h), str(operation))
+def cbd(strucid="CBD ", version=1, kind=1, options=0, function=0, name="", area=b"") -> bytes:
+    """An MQCBD version 1 (IBM MQ documentation, "MQCBD"): a message consumer naming one routine."""
+    head = _c(strucid, 4) + _l(version) + _l(kind) + _l(options) + _c(area.decode(), 4, b"\0")
+    return head + _l(function) + _c(name, 128) + _l(-1)
+
+
+def CB(h: int, operation: int, desc: bytes | None = None):
+    return ("CB", str(h), str(operation), desc.hex() if desc is not None else "-")
 
 
 def CTL(operation: int):
@@ -195,34 +202,84 @@ def CTL(operation: int):
 
 
 def _callback_scripts() -> list:
-    """W6 (#11607): every Operation value of MQCB and MQCTL, valid (refused) and invalid (2/2488)."""
-    opened = (OPEN("A", INPUT_SHARED), "0/0")
-    cb, ctl = sorted(SPEC.MQCB_OPERATIONS.values()), sorted(SPEC.MQCTL_OPERATIONS.values())
-    # MQOP_START's 1 is what MQSACBK passes to MQCB; 2 and 4 are MQCTL's; 768 adds two MQCB bits (legal, so refused)
-    bad_cb = [0, 1, 2, 4, 257, -1]
-    bad_ctl = [0, 3, 5, 256, 512, 65537, -1]
+    """W6 / W17 (#11607): MQCB registration and MQCTL control state; delivery and odd descriptors are refused."""
+    opened = (OPEN("A", INPUT_SHARED | BROWSE), "0/0")
+    reg, dereg, susp, resume = 256, 512, 65536, 131072
+    start, wait, stop = 1, 2, 4
+    named = cbd(name="CBPGM")
+
+    def one(name, *steps, **mode):
+        return (f"callback-{name}", state(q("A"), **mode), [opened, *steps])
+
     scripts = [
-        (
-            "callback-operation-errors",
-            state(q("A"), q("B")),
-            [
-                opened,
-                *[(CB(1, op), "2/2488") for op in bad_cb],
-                (CB(9, 1), "2/2488"),  # the Operation is judged before the handle (assumed)
-                *[(CTL(op), "2/2488") for op in bad_ctl],
-                (GET(1), "2/2033"),  # nothing was registered or started
-                (("HCONN", "7"), None),
-                (CB(1, 1), "2/2018"),
-                (CTL(1), "2/2018"),
-            ],
-        )
+        one(
+            "operation-errors",
+            *[(CB(1, op), "2/2488") for op in (0, 1, 2, 4, 1024, reg | 1024)],
+            *[(CTL(op), "2/2488") for op in (0, 3, reg, dereg, stop | susp, -1)],
+            (("HCONN", "7"), None),
+            (CB(1, reg, named), "2/2018"),
+            (CTL(start), "2/2018"),
+        ),
+        one(
+            "lifecycle",
+            *[(CB(1, op), "2/2448") for op in (dereg, susp, resume)],
+            *[(CTL(op), "2/2448") for op in (susp, resume)],
+            (CTL(stop), "0/0"),
+            (CTL(wait), "2/2488"),  # no consumer
+            (CB(1, reg | susp, named), "0/0"),
+            (CTL(wait), "2/2488"),  # only a suspended consumer
+            (CTL(susp), "0/0"),
+            (CTL(resume), "0/0"),
+            (CTL(stop), "0/0"),
+            (CB(1, resume), "0/0"),
+            (CB(1, susp), "0/0"),
+            (CTL(wait), "2/2488"),
+            (CB(1, reg | resume, cbd(function=8)), "0/0"),  # replaces
+            (CB(1, dereg), "0/0"),
+            (CB(1, dereg), "2/2448"),
+        ),
+        one(
+            "routine-errors",
+            (CB(1, reg, named), "0/0"),
+            (CB(1, reg, cbd()), "2/2486"),  # neither; the registration it replaced is gone
+            (CB(1, susp), "2/2448"),
+            (CB(1, reg, cbd(name="CBPGM", function=8)), "2/2486"),  # both
+        ),
+        one(
+            "handles",
+            (OPEN("A", OUTPUT), "0/0"),
+            (CB(2, reg, named), "2/2037"),
+            (CB(9, reg, named), "2/2019"),
+            (CB(9, dereg), "2/2019"),
+            (CB(1, reg, named), "0/0"),
+            (CLOSE(1), "0/0"),
+            (CB(1, susp), "2/2019"),
+            (CTL(susp), "2/2448"),  # MQCLOSE deregistered it
+        ),
+        one("delivery-start-wait-refused", (CB(1, reg, named), "0/0"), (CTL(wait), REFUSED)),
+        one(
+            "delivery-resumed-refused", (CB(1, reg | susp, named), "0/0"), (CB(1, resume), "0/0"), (CTL(wait), REFUSED)
+        ),
+        one("cics-start-refused", (CTL(start), REFUSED)),
     ]
-    scripts += [(f"callback-cb-{op}-refused", state(q("A")), [opened, (CB(1, op), REFUSED)]) for op in [*cb, 768]]
-    scripts += [(f"callback-ctl-{op}-refused", state(q("A")), [(CTL(op), REFUSED)]) for op in ctl]
-    faults = [{"call": "MQCB", "nth": 1, "reason": 2009}, {"call": "MQCTL", "nth": 2, "reason": 2009}]
+    # batch: the connection comes first; MQDISC deregisters
+    opened_b = (OPEN("A", INPUT_SHARED), "0/0")
     scripts.append(
         (
-            "callback-batch",  # batch needs its connection first
+            "callback-delivery-start-refused",
+            state(q("A"), mode="batch"),
+            [
+                (("CONN", "-"), "0/0"),
+                opened_b,
+                (CTL(start), "2/2488"),
+                (CB(1, reg, named), "0/0"),
+                (CTL(start), REFUSED),
+            ],
+        )
+    )
+    scripts.append(
+        (
+            "callback-batch",
             state(q("A"), mode="batch"),
             [
                 (CB(1, 1), "2/2018"),  # before MQCONN
@@ -230,17 +287,75 @@ def _callback_scripts() -> list:
                 (("CONN", "-"), "0/0"),
                 (CB(1, 1), "2/2488"),
                 (CTL(99), "2/2488"),
+                opened_b,
+                (CB(1, reg, named), "0/0"),
+                (("DISC",), "0/0"),
+                (("CONN", "-"), "0/0"),
+                (CTL(susp), "2/2448"),
             ],
         )
     )
+    # a CallbackDesc that is not a plain version 1 MQCBD of a message consumer (an estate's overlay is one) is refused
+    others = {
+        "strucid": cbd(strucid="CBX ", name="P"),
+        "version": cbd(version=2, name="P"),
+        "type": cbd(kind=2, name="P"),
+        "options": cbd(options=1, name="P"),
+        "absent": None,
+    }
+    scripts += [one(f"descriptor-{k}-refused", (CB(1, reg, d), REFUSED)) for k, d in others.items()]
+    scripts.append(one("combination-refused", (CB(1, dereg | susp), REFUSED)))
+    faults = [{"call": "MQCB", "nth": 2, "reason": 2009}, {"call": "MQCTL", "nth": 2, "reason": 2009}]
     scripts.append(
         (
             "callback-injected-faults",
             {**state(q("A")), "faults": faults},
-            [(CB(1, 1), "2/2009"), (CB(1, 1), "2/2488"), (CTL(5), "2/2488"), (CTL(1), "2/2009")],
+            [
+                opened,
+                (CB(1, reg, named), "0/0"),
+                (CB(1, dereg), "2/2009"),  # a failed call changes nothing
+                (CB(1, susp), "0/0"),
+                (CTL(5), "2/2488"),
+                (CTL(susp), "2/2009"),
+            ],
         )
     )
     return scripts
+
+
+def STAT(kind: int = 0, sts: bytes | None = None):
+    return ("STAT", str(kind), (sts if sts is not None else mqsts()).hex())
+
+
+def mqsts(strucid: str = "STAT", version: int = 1, fill: int = 7) -> bytes:
+    """An MQSTS (224 bytes) whose codes, counts and ObjectType hold `fill`, so that what MQSTAT writes shows."""
+    return _c(strucid, 4) + _l(version) + _l(fill) * 6 + b"Q" * 192
+
+
+def _stat_scripts() -> list:
+    """W6 (#11407): MQSTAT of MQSTAT_TYPE_ASYNC_ERROR; another Type, StrucId or version is refused."""
+    faults = [{"call": "MQSTAT", "nth": 2, "reason": 2009}]
+    scripts = [
+        (
+            "stat-batch",
+            {**state(q("A"), mode="batch"), "faults": faults},
+            [
+                (STAT(), "2/2018"),  # before MQCONN; the first MQSTAT call
+                (("CONN", "-"), "0/0"),
+                (STAT(), "2/2009"),  # planned: the MQSTS is left alone
+                (STAT(), "0/0"),
+                (("HCONN", "7"), None),
+                (STAT(), "2/2018"),
+            ],
+        ),
+        ("stat-cics", state(q("A")), [(STAT(), "0/0"), (("HCONN", "7"), None), (STAT(), "2/2018")]),
+    ]
+    refused = {
+        "type": STAT(1),
+        "strucid": STAT(sts=mqsts(strucid="STS ")),
+        "version": STAT(sts=mqsts(version=2)),
+    }
+    return scripts + [(f"stat-{k}-refused", state(q("A")), [(step, REFUSED)]) for k, step in refused.items()]
 
 
 SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
@@ -948,6 +1063,23 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     ("connx-v2-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", version=2), REFUSED)]),
     ("connx-options-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=1), REFUSED)]),
     (
+        "batch-connx-tag-below-v3-fails",  # W12: a connection-tag option needs MQCNO version 3: the call fails
+        state(q("A", "hi"), mode="batch"),
+        [
+            *[(CONNX("CSQ1", options=o, version=v), "2/2046") for o in (2, 4, 8, 16, 2 | 16) for v in (1, 2)],
+            (CONNX("-", options=2, version=2), "2/2046"),  # a blank name is the default queue manager
+            (CONNX("CSQ1"), "0/0"),  # no failed call left a connection behind
+            (CONNX("CSQ1", options=2, version=2), "2/2046"),  # already connected: the option still fails the call
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    ("cics-connx-tag-below-v3-fails", state(q("A")), [(CONNX("ANY", options=2, version=2), "2/2046")]),
+    ("connx-tag-v3-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=2, version=3), REFUSED)]),
+    ("connx-tag-mixed-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=2 | 1, version=2), REFUSED)]),
+    ("connx-tag-v0-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=2, version=0), REFUSED)]),
+    ("connx-tag-wrong-qmgr-refused", state(q("A"), mode="batch"), [(CONNX("OTHER", options=2, version=2), REFUSED)]),
+    (
         "md-v2-put-and-get",  # W12: MQMD version 2 with default grouping fields succeeds on PUT and GET
         state(q("A")),
         [
@@ -973,12 +1105,12 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
         ],
     ),
     (
-        "md-v2-grouped-get-refused",  # W16: the model does not reassemble
+        "md-v2-grouped-put-then-get",  # W16: a get with neither option returns the physical message
         state(q("A")),
         [
             (PUT1("A", "line 1", P_NOSYNC, m=md2(msgflags=8)), "0/0"),
             (OPEN("A", INPUT_SHARED), "0/0"),
-            (GET(1, G_NOSYNC, m=md2()), REFUSED),
+            (GET(1, G_NOSYNC, m=md2()), "0/0"),
         ],
     ),
     ("md-v2-fields-with-no-flags-refused", state(q("A")), [(PUT1("A", "x", m=md2(msgseqnumber=2)), REFUSED)]),
@@ -1075,7 +1207,214 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     ("set-no-selector-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, []), REFUSED)]),
     ("set-two-selectors-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, [6, 6]), REFUSED)]),
 ]
+
+
+def _grouped(data: str, flags: int, gid: str = "G", seq: int = 1, off: int = 0, **k) -> dict:
+    """A message a queue holds with the version-2 MQMD fields a put gave it (W16)."""
+    return {"data": data, "format": "MQSTR", "msgflags": flags, "groupid": gid, "msgseqnumber": seq, "offset": off, **k}
+
+
+def _plain(data: str, **k) -> dict:
+    return {"data": data, "format": "MQSTR", **k}
+
+
+G_ALL_MSGS, G_ALL_SEGMENTS = 131072, 262144
+
+
+def _availability_scripts(script, get, pair: list, segs: list, lo: int, lo_sync: int) -> list:
+    """W16 (#11412): the ALL-AVAILABLE options, MQMO_MATCH_GROUP_ID (4) / MSG_SEQ_NUMBER (8), and a get without
+    MQGMO_LOGICAL_ORDER inside a group."""
+    all_msgs, all_segs = G_ALL_MSGS | G_NOSYNC, G_ALL_SEGMENTS | G_NOSYNC
+    orphan = _grouped("orphan", 8, gid="I")
+    broken = _grouped("tail", 4, gid="Z", off=3)
+    three = [_grouped("g1", 8), _grouped("g2", 8, seq=2), _grouped("g3", 16, seq=3)]
+    two_groups = [*pair, _grouped("h1", 16, gid="H"), _plain("p")]
+
+    def match(want: str, opts: int, **fields) -> tuple:
+        return get(want, G_NOSYNC, match=opts, m=md2(**fields))
+
+    return [
+        # an incomplete group is passed over; once a member is taken, the rest of its group is incomplete too
+        script("all-msgs", [orphan, *pair, _plain("p")], get("0/0", all_msgs), get("0/0", all_msgs),
+               get("2/2033", all_msgs), (CLOSE(1), "0/0")),
+        script("all-msgs-logical", [orphan, *pair], get("0/0", lo | G_ALL_MSGS), get("0/0", lo | G_ALL_MSGS),
+               get("2/2033", lo | G_ALL_MSGS), (CLOSE(1), "0/0")),
+        script("all-msgs-missing-last", pair[:1], get("2/2033", all_msgs)),
+        script("all-msgs-incomplete-message", segs[1:2], get("2/2033", all_msgs)),
+        script("all-segments", [broken, segs[1], segs[0], _plain("p")], get("0/0", all_segs), get("0/0", all_segs),
+               get("2/2033", all_segs)),
+        script("all-segments-logical", [broken, *segs], get("0/0", lo | G_ALL_SEGMENTS),
+               get("0/0", lo | G_ALL_SEGMENTS), get("0/0", lo | G_ALL_SEGMENTS), get("2/2033", lo | G_ALL_SEGMENTS)),
+        script("all-segments-incomplete", segs[1:2], get("2/2033", all_segs)),
+        script("match-group-and-sequence", two_groups, match("0/0", 12, groupid="H"),
+               match("2/2033", 12, groupid="H"), match("0/0", 12, groupid="G", msgseqnumber=2)),
+        script("match-group", two_groups, match("0/0", 4, groupid="H"), match("2/2033", 4, groupid="NOPE"),
+               match("0/0", 4)),
+        script("match-sequence", two_groups, match("0/0", 8, msgseqnumber=2), match("2/2033", 8, msgseqnumber=3)),
+        script("mixed-get-warns", [*pair, _plain("p")], get("0/0"), get("1/2241", G_NOSYNC),
+               get("0/0", G_NOSYNC), (CLOSE(1), "0/0")),
+        script("mixed-get-then-physical", three, get("0/0"), get("1/2241", G_NOSYNC), get("0/0", G_NOSYNC),
+               (CLOSE(1), "0/0")),
+        script("mixed-get-then-logical", three, get("0/0"), get("1/2241", G_NOSYNC), get("0/0"), (CLOSE(1), "0/0")),
+        script("mixed-get-leaves-group-open", three, get("0/0"), get("1/2241", G_NOSYNC), (CLOSE(1), "0/0")),
+        script("mixed-get-segments", [segs[1], segs[0]], get("0/0"), get("1/2242", G_NOSYNC)),
+        script("resume-a-group-in-the-middle", three, match("0/0", 8, msgseqnumber=2), get("0/0"),
+               (CLOSE(1), "0/0")),
+        script("mixed-get-backout", pair, get("0/0", lo_sync), (("CMIT",), "0/0"), get("1/2241", G_SYNC),
+               (("BACK",), "0/0"), (CLOSE(1), "1/2241")),
+    ]  # fmt: skip
+
+
+def _logical_get_scripts() -> list:
+    """W16 (#11412): MQGMO_LOGICAL_ORDER and MQGMO_COMPLETE_MSG. MQMF_SEGMENT 2, LAST_SEGMENT 4, MSG_IN_GROUP 8,
+    LAST_MSG_IN_GROUP 16."""
+    lo, lo_sync, whole = G_LOGICAL | G_NOSYNC, G_LOGICAL | G_SYNC, G_COMPLETE | G_NOSYNC
+    opened = (OPEN("A", INPUT_SHARED | BROWSE), "0/0")
+
+    def st(*msgs: dict) -> dict:
+        return state(("A", {"priority": 0, "persistence": 0, "messages": list(msgs)}), mode="batch")
+
+    def script(name: str, msgs: list, *steps) -> tuple:
+        return (name, st(*msgs), [(("CONN", "CSQ1"), "0/0"), opened, *steps, (("END",), None)])
+
+    def get(want: str, options: int = lo, **k) -> tuple:
+        return (GET(1, options, **{"m": md2(), "gversion": 2, "match": 0, **k}), want)
+
+    group = [_grouped("g2", 8, seq=2), _grouped("g1", 8), _grouped("h1", 16, gid="H"), _plain("plain"),
+             _grouped("g3", 16, seq=3), _grouped("orphan", 8, gid="I", seq=2)]  # fmt: skip
+    pair = [_grouped("g1", 8), _grouped("g2", 16, seq=2)]
+    segs = [_grouped("def", 4, off=3), _grouped("abc", 2), _plain("plain")]
+    persistent = [_grouped("abc", 2, persistence=1), _grouped("def", 4, off=3, persistence=1)]
+    out = [
+        script("logical-get-group", group, *[get("0/0") for _ in range(5)], get("2/2033"), (CLOSE(1), "0/0")),
+        script(
+            "logical-get-priority",
+            [_grouped("low", 16, gid="L", priority=1), _grouped("high", 16, gid="H", priority=5)],
+            get("0/0"),
+            get("0/0"),
+            get("2/2033"),
+        ),  # fmt: skip
+        script("logical-get-incomplete-group", group[1:2], get("0/0"), get("2/2033"), (CLOSE(1), "1/2241")),
+        script("logical-get-incomplete-segments", segs[1:2], get("0/0"), get("2/2033"), (CLOSE(1), "1/2242")),
+        script("logical-get-segments", segs, get("0/0"), get("0/0"), get("0/0"), get("2/2033"), (CLOSE(1), "0/0")),
+        script(
+            "logical-get-two-handles",
+            [*pair, _grouped("k1", 16, gid="K")],
+            get("0/0"),
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (GET(2, lo), "0/0"),
+            get("0/0"),
+            (CLOSE(2), "0/0"),
+        ),
+        script(
+            "logical-get-match-first",
+            [*group[1:2], _grouped("k1", 16, gid="K", msgid="ID-K")],
+            get("0/0", m=md2(msgid=b"ID-K"), match=1),
+            (CLOSE(1), "0/0"),
+        ),  # fmt: skip
+        script("logical-get-backout-to-the-start", pair, get("0/0", lo_sync), (("BACK",), "0/0"), (CLOSE(1), "0/0")),
+        script(
+            "logical-get-backout-inside-a-group",
+            pair,
+            get("0/0", lo_sync),
+            (("CMIT",), "0/0"),
+            get("0/0", lo_sync),
+            (("BACK",), "0/0"),
+            (CLOSE(1), "1/2241"),
+        ),  # fmt: skip
+        script(
+            "logical-get-after-backout-refused", pair, get("0/0", lo_sync), (("BACK",), "0/0"), get(REFUSED, lo_sync)
+        ),  # fmt: skip
+        script("complete-msg-shuffled", segs, get("0/0", whole), get("0/0", whole), get("2/2033", whole)),
+        script(
+            "complete-msg-truncated",
+            segs[:2],
+            get("1/2080", whole, buflen=4),
+            get("1/2079", whole | G_TRUNC, buflen=4),
+            get("2/2033", whole),
+        ),
+        script("complete-msg-missing-segment", segs[1:2], get("2/2033", whole), (CLOSE(1), "0/0")),
+        script("complete-msg-missing-first", segs[:1], get("2/2033", whole)),
+        script(
+            "complete-msg-backout",
+            persistent,
+            get("0/0", G_COMPLETE | G_SYNC),
+            (("BACK",), "0/0"),
+            get("0/0", G_COMPLETE | G_SYNC),
+            (("CMIT",), "0/0"),
+        ),  # fmt: skip
+        script(
+            "plain-get-of-grouped-and-segmented",
+            [group[0], segs[1], group[2]],
+            get("0/0", G_NOSYNC),
+            get("0/0", G_NOSYNC),
+            get("0/0", G_NOSYNC, gversion=1, m=md()),
+        ),  # fmt: skip
+    ]
+    out += _availability_scripts(script, get, pair, segs, lo, lo_sync)
+    refused = [
+        ("logical-get-browse", pair, [get(REFUSED, G_LOGICAL | G_BROWSE_FIRST)]),
+        ("complete-msg-browse", segs, [get(REFUSED, G_COMPLETE | G_BROWSE_FIRST)]),
+        ("logical-get-and-complete", pair, [get(REFUSED, lo | G_COMPLETE)]),
+        ("mixed-get-truncated", pair, [get("0/0"), get(REFUSED, G_NOSYNC | G_TRUNC, buflen=1)]),
+        ("all-msgs-browse", pair, [get(REFUSED, G_ALL_MSGS | G_BROWSE_FIRST)]),
+        ("match-offset", pair, [get(REFUSED, G_NOSYNC, match=16)]),
+        ("match-token", pair, [get(REFUSED, G_NOSYNC, match=32)]),
+        ("match-group-version-1-mqmd", pair, [get(REFUSED, G_NOSYNC, match=4, m=md())]),
+        ("logical-get-syncpoint-change", pair, [get("0/0"), get(REFUSED, lo_sync)]),
+        ("logical-get-match-inside", pair, [get("0/0"), get(REFUSED, m=md2(msgid=b"NOPE"), match=1)]),
+        ("logical-get-segment-in-group", [_grouped("x", 10)], [get(REFUSED)]),
+        ("complete-msg-persistent-no-uow", persistent, [get(REFUSED, whole)]),
+        ("complete-msg-257-segments", [_grouped("x", 2, off=i) for i in range(257)], [get(REFUSED, whole)]),
+    ]
+    return out + [script(f"{name}-refused", msgs, *steps) for name, msgs, steps in refused]
+
+
 SCRIPTS += _callback_scripts()
+SCRIPTS += _logical_get_scripts()
+
+# ---- model queues and temporary dynamic queues (MQSAMDL): a made name is the DynamicQName prefix and a counter
+_MODEL = ("M", {"model": "temporary", "priority": 0, "persistence": 0, "messages": []})
+_MADE = "D.0000000000000001"
+_OPEN_M = OPEN("M", INPUT_AS_Q_DEF, dynq="D.*")
+
+
+def _dynamic(name: str, *steps) -> tuple:
+    return name, state(q("A"), _MODEL), list(steps)
+
+
+SCRIPTS += [
+    _dynamic(
+        "dynamic-queue-made-used-and-deleted",
+        (_OPEN_M, "0/0"),
+        (OPEN(_MADE, OUTPUT), "0/0"),
+        (PUT(2, "reply", P_NOSYNC), "0/0"),
+        (GET(1), "0/0"),
+        (PUT(2, "left"), "0/0"),
+        (CLOSE(2), "0/0"),
+        (_OPEN_M, "0/0"),  # a second queue, the next name
+        (OPEN("D.0000000000000002", OUTPUT), "0/0"),
+        (CLOSE(4), "0/0"),
+        (CLOSE(3, 2), "0/0"),  # MQCO_DELETE_PURGE
+        (CLOSE(1, 1), "0/0"),  # MQCO_DELETE on the creating handle
+        (OPEN(_MADE, OUTPUT), "2/2085"),
+    ),
+    _dynamic("dynamic-name-without-prefix-refused", (OPEN("M", INPUT_AS_Q_DEF, dynq="*"), REFUSED)),
+    _dynamic("dynamic-name-without-star-refused", (OPEN("M", INPUT_AS_Q_DEF, dynq="FIXED.NAME"), REFUSED)),
+    _dynamic(
+        "delete-by-another-handle-refused", (_OPEN_M, "0/0"), (OPEN(_MADE, OUTPUT), "0/0"), (CLOSE(2, 1), REFUSED)
+    ),
+    _dynamic(
+        "delete-while-open-elsewhere-refused", (_OPEN_M, "0/0"), (OPEN(_MADE, OUTPUT), "0/0"), (CLOSE(1), REFUSED)
+    ),
+    _dynamic(
+        "persistent-put-on-temporary-queue-refused",
+        (_OPEN_M, "0/0"),
+        (OPEN(_MADE, OUTPUT), "0/0"),
+        (PUT(2, "x", m=md(format="MQSTR", persistence=1)), REFUSED),
+    ),
+    _dynamic("put1-to-a-model-refused", (PUT1("M", "x"), REFUSED)),
+]
 
 C_DRIVER = r"""
 #include <stdio.h>
@@ -1101,6 +1440,7 @@ int MQSET(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsign
 int MQCB(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
          unsigned char*);
 int MQCTL(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQSTAT(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 void ggmq_uow_end(int);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
 void ggcics_event(const char *line, const char *data, int len) {
@@ -1154,10 +1494,16 @@ int main(void) {
         }
         if (!strcmp(verb, "CB")) {
             l(hobj, atoi(a)); l(opt, atoi(b));
+            memset(x1, 0, sizeof x1);
+            unhex(c, x1);
             MQCB(hconn, opt, x1, hobj, x2, x3, cc, rc);
             printf("CB %d/%d\n", g(cc), g(rc)); continue;
         }
         if (!strcmp(verb, "CTL")) { l(opt, atoi(a)); MQCTL(hconn, opt, x1, cc, rc); printf("CTL %d/%d\n", g(cc), g(rc)); continue; }
+        if (!strcmp(verb, "STAT")) {
+            l(opt, atoi(a)); int n = unhex(b, x1); MQSTAT(hconn, opt, x1, cc, rc);
+            printf("STAT %d/%d sts=", g(cc), g(rc)); hx(x1, n); printf("\n"); continue;
+        }
         if (!strcmp(verb, "UOW")) { ggmq_uow_end(atoi(a)); printf("UOW\n"); continue; }
         if (!strcmp(verb, "END")) { exit(0); }
         if (!strcmp(verb, "OPEN")) {
@@ -1272,13 +1618,18 @@ public class Probe {
                                 + H.formatHex(ca, 0, Math.max(clv, 0)));
                     }
                     case "CB" -> {
-                        qm.mqcb(r(hconn), r(l(Integer.parseInt(t[2]))), r(new byte[0]), r(l(Integer.parseInt(t[1]))),
+                        qm.mqcb(r(hconn), r(l(Integer.parseInt(t[2]))), r(x(t[3])), r(l(Integer.parseInt(t[1]))),
                                 r(new byte[0]), r(new byte[0]), r(cc), r(rc));
                         System.out.println("CB " + g(cc) + "/" + g(rc));
                     }
                     case "CTL" -> {
                         qm.mqctl(r(hconn), r(l(Integer.parseInt(t[1]))), r(new byte[0]), r(cc), r(rc));
                         System.out.println("CTL " + g(cc) + "/" + g(rc));
+                    }
+                    case "STAT" -> {
+                        byte[] sts = x(t[2]);
+                        qm.mqstat(r(hconn), r(l(Integer.parseInt(t[1]))), r(sts), r(cc), r(rc));
+                        System.out.println("STAT " + g(cc) + "/" + g(rc) + " sts=" + H.formatHex(sts));
                     }
                     case "UOW" -> { qm.uowEnd(t[1].equals("1")); System.out.println("UOW"); }
                     case "END" -> {
@@ -1453,6 +1804,62 @@ def test_the_unit_of_work_moves_messages_as_ibm_says(c_driver, tmp_path):
     assert "7265706C7933" in left  # 'reply3'
 
 
+def test_logical_order_and_complete_message_give_ibms_messages(c_driver, tmp_path):
+    """W16 (#11412): which messages come back, in what order, and what the version-2 MQGMO and MQMD then say."""
+
+    def gets(name: str) -> list:
+        case, st, steps = next(s for s in SCRIPTS if s[0] == name)
+        out = []
+        for line in _run_c(c_driver, case, st, steps, tmp_path):
+            if not line.startswith("GET 0/") and not line.startswith("GET 1/"):
+                continue
+            f = dict(x.split("=", 1) for x in line.split()[2:])
+            gmo_b, md_b = bytes.fromhex(f["gmo"]), bytes.fromhex(f["md"])
+            n = int(f["datalen"])
+            out.append((bytes.fromhex(f["buf"])[:n], gmo_b, md_b))
+        return out
+
+    got = gets("logical-get-group")
+    assert [g[0] for g in got] == [b"g1", b"g2", b"g3", b"h1", b"plain"]
+    assert [g[1][76:79] for g in got] == [b"G  ", b"G  ", b"L  ", b"L  ", b"   "]  # group, segment, segmentation
+    assert all(len(g[1]) == 80 for g in got)
+    assert [g[2][348:352] for g in got] == [_l(1), _l(2), _l(3), _l(1), _l(1)]  # MsgSeqNumber
+    assert [g[0] for g in gets("logical-get-priority")] == [b"high", b"low"]
+    assert [g[0] for g in gets("logical-get-two-handles")] == [b"g1", b"k1", b"g2"]
+    assert [g[0] for g in gets("logical-get-match-first")] == [b"k1"]
+    assert [g[1][77:78] for g in gets("logical-get-segments")] == [b"S", b"L", b" "]
+    first, plain = gets("complete-msg-shuffled")
+    assert first[0] == b"abcdef" and plain[0] == b"plain"
+    assert first[1][76:79] == b"   "
+    assert first[2][352:364] == _l(0) + _l(0) + _l(-1)  # Offset, MsgFlags, OriginalLength of the whole message
+    physical = gets("plain-get-of-grouped-and-segmented")
+    assert [g[0] for g in physical] == [b"g2", b"abc", b"h1"]
+    assert [g[2][356:360] for g in physical[:2]] == [_l(8), _l(2)]
+    assert physical[2][1][76:] == b""  # a version-1 MQGMO has no status fields
+    for name, data in {
+        "all-msgs": [b"g1", b"p"],
+        "all-msgs-logical": [b"g1", b"g2"],
+        "all-segments": [b"abc", b"p"],
+        "all-segments-logical": [b"abc", b"def", b"plain"],
+        "match-group-and-sequence": [b"h1", b"g2"],
+        "match-group": [b"h1", b"g1"],
+        "match-sequence": [b"g2"],
+        "mixed-get-warns": [b"g1", b"g2", b"p"],
+        "mixed-get-then-physical": [b"g1", b"g2", b"g3"],
+        "mixed-get-then-logical": [b"g1", b"g2", b"g3"],
+        "resume-a-group-in-the-middle": [b"g2", b"g3"],
+    }.items():
+        assert [g[0] for g in gets(name)] == data, name
+
+
+def test_a_seeded_message_needs_msgflags_for_its_version_2_fields():
+    assert EQ.ext_image({"data": "x"}, "latin-1") == b""
+    assert EQ.ext_image({"msgflags": 16}, "latin-1")[32:36] == _l(24)  # LAST_ implies the member bit
+    for bad in ({"groupid": "G"}, {"msgflags": 32}):
+        with pytest.raises(ValueError, match="msgflags"):
+            EQ.ext_image(bad, "latin-1")
+
+
 def test_batch_uow_and_disc_semantics(c_driver, tmp_path):
     """W11: batch MQCMIT / MQBACK / MQDISC / normal-end / abend semantics, including PutApplType MQAT_MVS (2) and
     BackoutCount increment after MQBACK."""
@@ -1478,6 +1885,15 @@ def test_batch_uow_and_disc_semantics(c_driver, tmp_path):
     stored = [x for x in out if x.startswith("M ")]
     assert len(stored) == 1  # r1 restored on IN; dropped-by-abend gone from OUT
     assert bytes.fromhex(stored[0].split()[1])[96:100] == _l(1)  # BackoutCount = 1
+
+
+@pytest.mark.parametrize(
+    "bad", [{"model": "permanent"}, {"model": "temporary", "persistence": 1}], ids=["permanent", "persistent"]
+)
+def test_cfg_states_a_model_queue_and_rejects_one_the_model_does_not_hold(bad):
+    assert "\nMODEL M\n" in EQ.cfg(state(_MODEL), "latin-1")
+    with pytest.raises(ValueError, match="a model queue"):
+        EQ.cfg({**QM, "queues": {"M": bad}}, "latin-1")
 
 
 def test_cfg_rejects_unknown_mode():
@@ -1684,6 +2100,17 @@ def test_cmqv_declares_only_the_modelled_constants_with_ibms_values():
     }
 
 
+def test_the_callback_register_entry_lists_the_operations_the_models_judge():
+    """#11607: W17 states each verb's operations with the values the models use, and the one modelled reason."""
+    text = (ROOT / "docs" / "language_status" / "register" / "W17.md").read_text(encoding="utf-8")
+    mqcb, mqctl = text.split("**MQCB** (")[1].split("**MQCTL** (")
+    mqctl = mqctl.split("**Reason codes**")[0]
+    for section, ops in ((mqcb, SPEC.MQCB_OPERATIONS), (mqctl, SPEC.MQCTL_OPERATIONS)):
+        rows = dict(re.findall(r"^\| (MQOP_\w+) (\d+) \|", section, re.M))
+        assert rows == {name: str(value) for name, value in ops.items()}
+    assert f"| 2488 {SPEC.REASONS[2488]} |" in text
+
+
 @pytest.mark.parametrize("name", SPEC.STAND_INS)
 def test_each_stand_in_says_it_is_gitgalaxys_not_ibms(name):
     head = (COPY / f"{name}.cpy").read_text(encoding="ascii").splitlines()[0]
@@ -1697,14 +2124,20 @@ def test_every_modelled_call_is_in_both_models_with_its_arity():
     java_batch = (RT / "mq" / "BatchMq.java").read_text(encoding="utf-8")
     for call, params in SPEC.CALLS.items():
         sig = re.search(rf"^int {call}\(([^)]*)\)", c, re.M | re.S)
+        if call in SPEC.HANDLE_CALLS - {"MQCRTMH"}:  # refused by name in both models, whatever the arguments
+            assert f"MESSAGE_HANDLE_VERB({call})" in c, call
+            assert f"public static void {call.lower()}(Field... args)" in java_batch, call
+            continue
         assert sig and sig.group(1).count("unsigned char *") == len(params), call
+        if call in SPEC.HANDLE_CALLS:  # z/OS batch only (#11407): no CICS facade
+            assert call.lower() not in java_cics, call
         m = re.search(rf"public static void {call.lower()}\(CicsTask task, ([^)]*)\)", java_cics, re.S)
-        assert m and m.group(1).count("Field ") == len(params), call
+        assert call in SPEC.HANDLE_CALLS or m and m.group(1).count("Field ") == len(params), call
         mb = re.search(rf"public static void {call.lower()}\(([^)]*)\)", java_batch, re.S)
         assert mb and mb.group(1).count("Field ") == len(params), call
     assert not set(SPEC.CALLS) & set(SPEC.UNMODELLED)
     java = (RT / "mq" / "QueueManager.java").read_text(encoding="utf-8")
-    for call in ("MQCB", "MQCTL"):  # #11607: the port's methods behind those two facades
+    for call in ("MQCB", "MQCTL", "MQSTAT"):  # #11607, #11407: the port's methods behind those two facades
         m = re.search(rf"public void {call.lower()}\(([^)]*)\)", java, re.S)
         assert m and m.group(1).count("Ref ") == len(SPEC.CALLS[call]), call
 
@@ -1725,6 +2158,9 @@ def _gen(cics: bool):
 
         def field_expr(self, ref):
             return f"f_{ref.name}"
+
+        def receiver(self, ref, unpacks, kinds=None):  # no typed items here (#10822)
+            return self.field_expr(ref)
 
     g = Fake()
     for n, (usage, pic) in {
@@ -1808,6 +2244,9 @@ def test_batch_mq_calls_route_to_batch_mq_runtime():
     ("MQCMIT", ("C5", "CC", "RC"), "not a fullword BINARY item"),
     ("MQSET", ("HC", "HO"), "10 items BY REFERENCE"),  # arity
     ("MQSET", ("HC", "HO", "C5", "OD", "OPT", "OD", "OPT", "OD", "CC", "RC"), "not a fullword BINARY item"),
+    ("MQSTAT", ("HC", "OPT", "OD", "CC"), "5 items BY REFERENCE"),  # arity
+    ("MQSTAT", ("HC", "C5", "OD", "CC", "RC"), "not a fullword BINARY item"),  # Type
+    ("MQSTAT", ("HC", "HALF", "OD", "CC", "RC"), "not a fullword BINARY item"),
     ("MQCB", ("HC", "OPT", "OD", "HO", "OD", "OD", "CC"), "8 items BY REFERENCE"),  # arity
     ("MQCB", ("HC", "C5", "OD", "HO", "OD", "OD", "CC", "RC"), "not a fullword BINARY item"),  # Operation
     ("MQCB", ("HC", "HALF", "OD", "HO", "OD", "OD", "CC", "RC"), "not a fullword BINARY item"),
@@ -1855,6 +2294,7 @@ def test_mqset_is_a_runtime_call_in_both_facades():
 @pytest.mark.parametrize("verb, args", [
     ("MQCB", ("HC", "OPT", "OD", "HO", "OD", "OD", "CC", "RC")),
     ("MQCTL", ("HC", "OPT", "OD", "CC", "RC")),
+    ("MQSTAT", ("HC", "OPT", "OD", "CC", "RC")),  # #11407
 ])  # fmt: skip
 def test_mqcb_and_mqctl_are_runtime_calls_in_both_facades(verb, args):
     """#11607: emitted on DetMq under CICS and on BatchMq in batch; a literal or BY CONTENT argument stays a hole."""
@@ -2097,15 +2537,12 @@ def test_no_burned_program_names_an_mq_unit_of_work_call():
     assert not named, named
 
 
-REST_MQ_VERBS = (
-    "MQSUB", "MQSUBRQ", "MQSTAT",
-    "MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH",
-)  # fmt: skip
+REST_MQ_VERBS = ("MQSUB", "MQSUBRQ")
 REST_MQ_NAME = re.compile(r"\b(?:" + "|".join(REST_MQ_VERBS) + r")\b", re.IGNORECASE)
 
 
 def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
-    """#5259 (W6): the pub/sub, async, status and message-handle calls are each in UNMODELLED, not in
+    """#5259 (W6): the pub/sub calls are each in UNMODELLED, not in
     CALLS, and a CALL of any of them is a translation hole naming W6 (never a silent pass-through)."""
     from gitgalaxy.tools.cobol_to_java.det import mq
 
@@ -2117,9 +2554,27 @@ def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
             mq.call(g, prog, _args("HC", "HO"), "")
 
 
+def test_message_handle_calls_are_batch_runtime_calls_and_a_cics_hole():
+    """#11407 (W6): the seven message-handle verbs are modelled for z/OS batch only; both models answer an MQCRTMH whose
+    MQCMHO has no 'CMHO' StrucId with 2461 and refuse a valid one."""
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, G = _gen(True)
+    for prog in sorted(SPEC.HANDLE_CALLS):
+        assert mq.handles(prog) and prog not in SPEC.UNMODELLED
+        with pytest.raises(G.Untranslatable, match=rf"CALL {prog}: message handles are modelled for z/OS batch only"):
+            mq.call(g, prog, _args("HC"), "")
+    c = MQ_C.read_text(encoding="utf-8")
+    java = (RT / "mq" / "QueueManager.java").read_text(encoding="utf-8")
+    ((reason, _),) = SPEC.HANDLE_REASONS.items()
+    assert f"r = {reason}" in c and f"r = {reason}" in java
+    for src in (c, java):
+        assert "creating a message handle" in src and "message handles and properties" in src
+
+
 def test_no_burned_program_names_any_other_mqi_verb():
-    """#5259 (W6): no burned source names MQSUB / MQSUBRQ / MQSTAT or a message-handle
-    call in code (a literal or a data item a dynamic CALL could hold), so none has a burned consumer to prove."""
+    """#5259 (W6): no burned source names MQSUB / MQSUBRQ
+    in code (a literal or a data item a dynamic CALL could hold), so none has a burned consumer to prove."""
     corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", ROOT / ".mainframe_corpora"))
     if not _burned_mq_calls():
         pytest.skip("needs the burned mainframe corpora (GITGALAXY_MAINFRAME_CORPORA)")

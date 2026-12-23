@@ -1,0 +1,136 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAGCM",
+ "program_source": "estate/apps/MQSA/cobol/MQSAGCM.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "GCM300",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.SEG": {
+    "messages": [
+     {
+      "data": "LINE 2 SEGMENT",
+      "format": "MQSTR",
+      "msgflags": 4,
+      "groupid": "S",
+      "msgseqnumber": 1,
+      "offset": 14
+     },
+     {
+      "data": "LINE 1 SEGMENT",
+      "format": "MQSTR",
+      "msgflags": 2,
+      "groupid": "S",
+      "msgseqnumber": 1,
+      "offset": 0
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAGCM gets one segmented message with MQGMO_COMPLETE_MSG and syncpoint (register W16); the last segment is queued first. As MQSARUN step GCM300 runs it. COPY MQSMD / MQSOD / MQSGMO / MQSPMO come from the MQSA overlays (register W9; MQSMD and MQSGMO are version 2). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "empty-queue",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.SEG": {
+      "messages": []
+     }
+    }
+   },
+   "why": "an empty queue: 2033, RETURN-CODE 4"
+  },
+  {
+   "name": "segment-missing",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.SEG": {
+      "messages": [
+       {
+        "data": "LINE 1 SEGMENT",
+        "format": "MQSTR",
+        "msgflags": 2,
+        "groupid": "S",
+        "msgseqnumber": 1,
+        "offset": 0
+       }
+      ]
+     }
+    }
+   },
+   "why": "the last segment never arrives: no complete message, 2033, RETURN-CODE 4"
+  },
+  {
+   "name": "truncated",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.SEG": {
+      "messages": [
+       {
+        "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "format": "MQSTR",
+        "msgflags": 2,
+        "groupid": "T",
+        "msgseqnumber": 1,
+        "offset": 0
+       },
+       {
+        "data": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+        "format": "MQSTR",
+        "msgflags": 4,
+        "groupid": "T",
+        "msgseqnumber": 1,
+        "offset": 60
+       }
+      ]
+     }
+    }
+   },
+   "why": "two segments of 120 bytes into an 80-byte buffer with ACCEPT_TRUNCATED_MSG: 2079, RETURN-CODE 4"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.SEG": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11), RETURN-CODE 12 at once"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before any get"
+  }
+ ]
+}

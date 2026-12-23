@@ -49,6 +49,8 @@ from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
     JS_IMPORT_NAME_PREFIX,
+    MACRO_DEFINE_PREFIX,
+    MACRO_INCLUDE_PREFIX,
     PACKAGE_HEADER_PREFIX,
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
@@ -678,6 +680,26 @@ def _macro_include_tokens(content: str) -> set[str]:
     return {m.group(2) or m.group(3) for m in _HEADER_DEFINE.finditer(content) if m.group(1) in used}
 
 
+def _is_header_path(value: str) -> bool:
+    """A quoted `#define` value that reads as a file: one word ending in a short extension (not "1.2")."""
+    _, dot, ext = value.rpartition(".")
+    return bool(dot) and not set(value) & set(" \t%") and 0 < len(ext) <= 5 and ext[0].isalpha() and ext.isalnum()
+
+
+def macro_include_facts(content: str) -> set[str]:
+    """#10716: what the graph needs to read `#include HDR` through another file's `#define`.
+
+    A `declared_names` entry per macro-named include of this file, and one per `#define` whose value looks like
+    a header: `<...>`, or a quoted path (not every quoted constant, such as a version string).
+    """
+    facts = {MACRO_INCLUDE_PREFIX + match.group(1) for match in _MACRO_INCLUDE.finditer(content)}
+    for match in _HEADER_DEFINE.finditer(content):
+        quoted = match.group(2)
+        if quoted is None or _is_header_path(quoted):
+            facts.add(f"{MACRO_DEFINE_PREFIX}{match.group(1)}:{quoted or match.group(3)}")
+    return facts
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -1165,6 +1187,21 @@ def _groovy_loaded_scripts(code: str) -> dict[str, str]:
     return found
 
 
+# #10713: `import 'x.dart' [if (...) 'y.dart'] [deferred] as p`. Dart identifiers are ASCII.
+_DART_IMPORT_PREFIX = re.compile(
+    r"^[ \t]{0,40}import[ \t\n]{1,40}['\"]([^'\"\n]{1,300})['\"][^;]{0,300}?\bas[ \t\n]{1,40}([A-Za-z_$][A-Za-z0-9_$]{0,80})",
+    re.M,
+)
+
+
+def _dart_namespace_imports(code: str) -> dict[str, str]:
+    """#10713: `{prefix: import URI}` for a Dart file. A prefix shared by two libraries is dropped."""
+    bound: dict[str, set[str]] = {}
+    for m in _DART_IMPORT_PREFIX.finditer(code):
+        bound.setdefault(m.group(2), set()).add(m.group(1))
+    return {prefix: next(iter(specs)) for prefix, specs in bound.items() if len(specs) == 1}
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
     a Python file's imported names; #10126: and the variables a Groovy script holds loaded scripts in).
@@ -1175,6 +1212,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
+    if lang_id == "dart":
+        return _dart_namespace_imports(code) if "import" in code else {}
     if lang_id == "groovy":
         return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:
@@ -1225,6 +1264,9 @@ def _split_top_level(text: str) -> list[str]:
     return parts
 
 
+_PHP_GROUP_ITEM_KIND = re.compile(r"^(?:function|const)\s+", re.IGNORECASE)
+
+
 def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
     """#3595: `io.circe.{ Decoder, Json }` is `io.circe.Decoder` and
     `io.circe.Json` -- the prefix before a brace applies to every selector in
@@ -1269,6 +1311,9 @@ def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
         close_idx = part.rfind(close_ch)
         inner = part[open_idx + 1 : close_idx if close_idx > open_idx else len(part)]
         for item in _expand_import_selectors(inner, depth + 1):
+            # #11127: PHP's mixed group (`use A\\{function f, const C, D}`) writes the kind on the item, not the name.
+            if prefix.endswith("\\"):
+                item = _PHP_GROUP_ITEM_KIND.sub("", item)
             if item == "self":
                 out.append(prefix.rstrip(":.\\/"))
             elif item:
@@ -1876,6 +1921,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                         )
                     except Exception:
                         logging.exception("Declaration extraction failed for language '%s'.", lang_id)
+
+                if lang_defs.get(lang_id, {}).get("imports_follow_macro_includes"):
+                    declared_names.update(macro_include_facts(refraction.get("code_stream", content_buffer)))
 
                 # #10715: the file's `package` / `namespace` header. A file with several (PHP namespace
                 # blocks) records none: nothing says which block holds which declaration.

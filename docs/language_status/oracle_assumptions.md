@@ -250,7 +250,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
 | W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, deliver them under MQGMO_LOGICAL_ORDER or reassemble them under MQGMO_COMPLETE_MSG, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order; MQSASGB takes the 2242 path; MQSAGLO, MQSAGCM and MQSAFLR get under logical order or complete-message; MQSAGST and MQSAAVL get by availability and by match options) |
 | W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; registration, suspension, the control calls and delivery to a named consumer are modelled (W6) | ASSUMED | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
-| W18 | MQ | both MQ models subscribe from batch to a topic string and deliver the retained publication the case states, at MQSUB or at each MQSUBRQ; every other form stops by name; the translator emits both verbs for z/OS batch | ASSUMED | not yet (MQSA MQSASUB and MQSASRQ translate whole and have no equivalence case) |
+| W18 | MQ | both MQ models subscribe from batch to a topic string and deliver the retained publication the case states, at MQSUB or at each MQSUBRQ; every other form stops by name; the translator emits both verbs for z/OS batch | ASSUMED | yes (MQSA MQSASUB and MQSASRQ) |
 | W19 | MQ | what IBM documents for MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF and MQBUFMH and their option structures, with sources; only a failing MQCRTMH is modelled (W6) | ASSUMED (a failing MQCRTMH only) | yes (MQSA MQSAMHB, MQSAMHG, MQSAPMH, MQSAPRP: MQCRTMH with a zero options item) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
@@ -8914,7 +8914,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   that a StrucId other than 'CMHO' is what makes the structure not valid, and that Hmsg is left unchanged. CMQV declares
   no MQRC_CMHO_ERROR. The cases are `est-mqsa-mqsamhb`, `-mqsamhg`, `-mqsapmh` and `-mqsaprp`; everything after the
   create is stated infeasible on this inference.
-- **Refused by name.** A CALL of MQBEGIN and MQSUB / MQSUBRQ is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
+- **Refused by name.** A CALL of MQBEGIN is a translation hole naming why, as is MQSUB / MQSUBRQ under CICS (batch: W18); a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set (including MQCNO options beyond 0), Report
   options, MQMD v2 grouping/segmentation, distribution lists, unmodelled MQINQ selectors, and MQCLOSE options other than
   MQCO_NONE (the delete options of a temporary dynamic queue's creator excepted, W3) stop the run by name on both sides.
@@ -9017,8 +9017,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses
   a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. **Not yet nameable (#11412):** copy_dirs resolve against the corpus clone at every harness site, so the overlay directory needs a repo-local form first (mq_model_design.md, section 7). The estate's files stay untouched. The overlays hold
   no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). MQSET is modelled for MQSASET's one shape (W6). `MQSCBD` (136 bytes) and `MQSCTLO` (4 bytes), added for MQSACBK
-  (#11607), and `MQSCBC` repeat the estate's own declarations rather than IBM's layout, because the models read none of them. `MQSCBDF`, added for MQSACBF (#11412), does the same with one change: the estate's FUNCTION-POINTER, which GnuCOBOL does not compile, is declared PROCEDURE-POINTER (the descriptor is never read). Still refused:
-  MQSUB, message handles beyond a failing MQCRTMH, callback delivery (MQCB / MQCTL are failing calls only, W6); the estate's other members (`MQSCNO`, `MQSSD` ...) have no overlay yet.
+  (#11607), and `MQSCBC` repeat the estate's own declarations rather than IBM's layout, because the models read none of them. `MQSCBDF`, added for MQSACBF (#11412), does the same with one change: the estate's FUNCTION-POINTER, which GnuCOBOL does not compile, is declared PROCEDURE-POINTER (the descriptor is never read). `MQSSD` (MQSD version 1 and the estate's topic fields, W18) and `MQSSRO` (MQSRO, 16 bytes) serve MQSASUB and MQSASRQ. Still refused:
+  message handles beyond a failing MQCRTMH, callback delivery (MQCB / MQCTL are failing calls only, W6).
 - **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's
   first-time run on this level is recorded once in the level README with its date and commit, as scan evidence only.
 - **Status:** ASSUMED (IBM text for the shapes and lengths; the estate's own names and unasserted values).
@@ -9509,15 +9509,19 @@ rules say, of the script commands (not the MQI): "any trailing blanks in those s
 MQCHARV types, such as SELECTOR, sub user data, are treated as significant which means that 'abc ' does not equal
 'abc'" ([MQSC, 9.0](https://www.ibm.com/docs/en/ibm-mq/9.0.x?topic=commands-script-mqsc), and the V7.0
 [Script Command Reference](https://public.dhe.ibm.com/software/integration/wmq/docs/V7.0/PDFs/V7.0.1.4/MQSC_ScriptCommandReference.pdf)).
-The sentence does not name a topic string. Both models therefore still refuse one that ends in a blank; reading it as
-significant would be an assumption, for the slice that writes the estate's cases to make.
+The sentence does not name a topic string. Both models read a trailing blank as part of the topic, as the MQSC rule
+reads other MQCHARV strings: that reading is **ASSUMED** (the owner's ruling of 2026-12-23). MQSASUB's and MQSASRQ's
+`MQSSD` gives VSLength 64 over a blank padded field, so their cases state each retained publication on the padded
+64-byte name: the runs that deliver it would pass under either reading, and no case rests on the other one.
 
 **ASSUMED** (IBM does not say, or the model chooses):
 
 - The two handles are the next two numbers, the object handle first.
 - The managed queue is named `SYSTEM.MANAGED.NDURABLE.` and a 16-digit counter. Its handle may get and browse.
 - The delivered message is the stated MQMD and data: no MQRFH2 and no message properties.
-- Topic strings match byte for byte, case included.
+- Topic strings match byte for byte, case and trailing blanks included: `'A '` and `'A'` are two topics.
+- A null terminated string (VSLength -1) keeps the blanks before the null.
+- The harness's event names the topic without its trailing blanks, and shows any other blank as `~`.
 - NumPubs is left unchanged when MQSUBRQ fails with 2437.
 
 **REFUSED** (the run stops by name on both sides):
@@ -9529,7 +9533,7 @@ significant would be an assumption, for the slice that writes the estate's cases
 - An MQSD other than version 1; an ObjectName, SubName, SubUserData, SelectionString or ResObjectString; a SubExpiry,
   PubPriority or SubLevel other than the default.
 - A topic string given by VSPtr, in a stated CCSID, at a VSOffset outside 1-65536, or with a VSLength outside 1-256
-  other than -1; an empty one, one ending in a blank (see above), a wildcard or a non-printable character.
+  other than -1; an empty or all blank one, a wildcard or a non-printable character.
 - MQSUBRQ with a handle that is not an open subscription, on a subscription without PUBLICATIONS_ON_REQUEST, with
   another Action or MQSRO, or after the managed queue's handle was closed.
 - MQCLOSE of a subscription handle with other options; MQINQ on the managed queue.
@@ -9538,8 +9542,9 @@ significant would be an assumption, for the slice that writes the estate's cases
 hole. `tests/equivalence/mq/mqsa_overlays/MQSSD.cpy` (W9) is IBM's version 1 MQSD followed by the estate's topic-string
 and subscription-name fields, with VSLength 64.
 
-**Not built.** No equivalence case runs either verb; the two models are checked against each other (`test_det_mq.py`).
-With the estate's blank-padded topic string and VSLength 64, both models refuse the call for the trailing blank.
+**Cases.** `est-mqsa-mqsasub` and `est-mqsa-mqsasrq` run both verbs: the publication delivered, none retained (2033 /
+2437), a failed connect, a refused subscribe and, for MQSASRQ, a failed get. A case cannot state a topic string with an
+embedded or a leading blank.
 
 ### W19. Message handles and properties — IBM's parameters and reason codes for the seven calls (#11608)
 Source, read 2026-12-23: *IBM MQ 9.4 Developing Applications Reference*

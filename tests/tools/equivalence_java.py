@@ -1274,6 +1274,14 @@ public class EquivalenceLineCov {
                 final String sf = sourceFile;
                 return new MethodVisitor(Opcodes.ASM9, mv) {
                     private int pendingLine = -1;
+                    private int currentLine = -1;
+
+                    // #11780: javac can list a line at the `goto` closing the branch before it, with the line's own
+                    // code (an `else if` condition) after that goto. So the line is probed again after any
+                    // unconditional transfer: a line may read as hit when it was not, never the reverse.
+                    private void rearm() {
+                        pendingLine = currentLine;
+                    }
 
                     private void flushProbe() {
                         if (pendingLine >= 0) {
@@ -1285,21 +1293,34 @@ public class EquivalenceLineCov {
                     }
 
                     @Override public void visitLineNumber(int line, Label start) {
+                        currentLine = line;
                         pendingLine = line;
                         super.visitLineNumber(line, start);
                     }
-                    @Override public void visitInsn(int op) { flushProbe(); super.visitInsn(op); }
+                    @Override public void visitInsn(int op) {
+                        flushProbe();
+                        super.visitInsn(op);
+                        if (op == Opcodes.ATHROW || op >= Opcodes.IRETURN && op <= Opcodes.RETURN) rearm();
+                    }
                     @Override public void visitIntInsn(int op, int operand) { flushProbe(); super.visitIntInsn(op, operand); }
                     @Override public void visitVarInsn(int op, int var) { flushProbe(); super.visitVarInsn(op, var); }
-                    @Override public void visitTypeInsn(int op, String t) { flushProbe(); super.visitTypeInsn(op, t); }
+                    @Override public void visitTypeInsn(int op, String t) {
+                        // a frame names an uninitialized object by NEW's offset: the probe goes after the NEW
+                        if (op != Opcodes.NEW) flushProbe();
+                        super.visitTypeInsn(op, t);
+                    }
                     @Override public void visitFieldInsn(int op, String o, String n, String d) { flushProbe(); super.visitFieldInsn(op, o, n, d); }
                     @Override public void visitMethodInsn(int op, String o, String n, String d, boolean itf) { flushProbe(); super.visitMethodInsn(op, o, n, d, itf); }
                     @Override public void visitInvokeDynamicInsn(String n, String d, Handle h, Object... a) { flushProbe(); super.visitInvokeDynamicInsn(n, d, h, a); }
-                    @Override public void visitJumpInsn(int op, Label l) { flushProbe(); super.visitJumpInsn(op, l); }
+                    @Override public void visitJumpInsn(int op, Label l) {
+                        flushProbe();
+                        super.visitJumpInsn(op, l);
+                        if (op == Opcodes.GOTO) rearm();
+                    }
                     @Override public void visitLdcInsn(Object v) { flushProbe(); super.visitLdcInsn(v); }
                     @Override public void visitIincInsn(int v, int inc) { flushProbe(); super.visitIincInsn(v, inc); }
-                    @Override public void visitTableSwitchInsn(int min, int max, Label d, Label... l) { flushProbe(); super.visitTableSwitchInsn(min, max, d, l); }
-                    @Override public void visitLookupSwitchInsn(Label d, int[] k, Label[] l) { flushProbe(); super.visitLookupSwitchInsn(d, k, l); }
+                    @Override public void visitTableSwitchInsn(int min, int max, Label d, Label... l) { flushProbe(); super.visitTableSwitchInsn(min, max, d, l); rearm(); }
+                    @Override public void visitLookupSwitchInsn(Label d, int[] k, Label[] l) { flushProbe(); super.visitLookupSwitchInsn(d, k, l); rearm(); }
                     @Override public void visitMultiANewArrayInsn(String d, int n) { flushProbe(); super.visitMultiANewArrayInsn(d, n); }
                 };
             }

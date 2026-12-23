@@ -442,7 +442,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-trancatg | `TRANCATG` | 1 | proven | 0/0/0 | - |
 | carddemo-job-tranextr | `TRANEXTR` | 1 | assumed | 0/0/0 | - |
 | carddemo-job-tranfile | `TRANFILE` | 1 | proven | 0/0/0 | - |
-| carddemo-job-tranrept | `TRANREPT` | 2 | proven | 0/1/1 | - |
+| carddemo-job-tranrept | `TRANREPT` | 4 | proven | 0/2/3 | - |
 | carddemo-job-trantype | `TRANTYPE` | 1 | proven | 0/0/0 | - |
 | carddemo-job-unldgsam | `UNLDGSAM` | 1 | proven | 0/0/0 | - |
 | carddemo-job-unldpadb | `UNLDPADB` | 1 | proven | 0/0/0 | - |

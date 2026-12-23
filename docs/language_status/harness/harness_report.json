@@ -4107,12 +4107,12 @@
     "case": "carddemo-job-tranrept",
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "TRANREPT",
-    "steps": 2,
+    "steps": 4,
     "status": "proven",
     "inputs": {
      "generated": 0,
-     "shipped": 1,
-     "fed": 1
+     "shipped": 2,
+     "fed": 3
     },
     "coverage": {
      "steps_measured": 2,

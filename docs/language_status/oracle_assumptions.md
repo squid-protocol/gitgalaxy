@@ -250,7 +250,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
 | W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, deliver them under MQGMO_LOGICAL_ORDER or reassemble them under MQGMO_COMPLETE_MSG, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order; MQSASGB takes the 2242 path; MQSAGLO, MQSAGCM and MQSAFLR get under logical order or complete-message; MQSAGST and MQSAAVL get by availability and by match options) |
 | W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; registration, suspension and the control calls are modelled (W6), delivery is refused by name | ASSUMED (delivery REFUSED) | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
-| W18 | MQ | both MQ models subscribe from batch to a topic string and deliver the retained publication the case states, at MQSUB or at each MQSUBRQ; every other form stops by name; the translator still refuses both verbs | ASSUMED (translator refuses) | not yet (MQSA MQSASUB and MQSASRQ are translation holes) |
+| W18 | MQ | both MQ models subscribe from batch to a topic string and deliver the retained publication the case states, at MQSUB or at each MQSUBRQ; every other form stops by name; the translator emits both verbs for z/OS batch | ASSUMED | not yet (MQSA MQSASUB and MQSASRQ translate whole and have no equivalence case) |
 | W19 | MQ | what IBM documents for MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF and MQBUFMH and their option structures, with sources; only a failing MQCRTMH is modelled (W6) | ASSUMED (a failing MQCRTMH only) | yes (MQSA MQSAMHB, MQSAMHG, MQSAPMH, MQSAPRP: MQCRTMH with a zero options item) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
@@ -9402,8 +9402,12 @@ IBM's cmqc constants.
   another Action or MQSRO, or after the managed queue's handle was closed.
 - MQCLOSE of a subscription handle with other options; MQINQ on the managed queue.
 
-**Not built.** The translator emits neither verb (W6), so no equivalence case runs them yet. The two models are checked
-against each other (`test_det_mq.py`).
+**Translator.** Batch programs call `cobolrt/mq/BatchMq.mqsub` / `mqsubrq`; under CICS either verb is a translation
+hole. `tests/equivalence/mq/mqsa_overlays/MQSSD.cpy` (W9) is IBM's version 1 MQSD followed by the estate's topic-string
+and subscription-name fields, with VSLength 64.
+
+**Not built.** No equivalence case runs either verb; the two models are checked against each other (`test_det_mq.py`).
+With the estate's blank-padded topic string and VSLength 64, both models refuse the call for the trailing blank.
 
 ### W19. Message handles and properties — IBM's parameters and reason codes for the seven calls (#11608)
 Source, read 2026-12-23: *IBM MQ 9.4 Developing Applications Reference*

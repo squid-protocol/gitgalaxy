@@ -329,7 +329,7 @@ The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQ
 | RT-MQ-UNIT-OF-WORK | The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012) | `mq-dev` Syncpoints in CICS Transaction Server for z/OS applications | - | W5 (ASSUMED); W11 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-INQ | MQINQ: inquires queue depth (MQIA_CURRENT_Q_DEPTH), queue defaults (priority, persistence, type), CCSID, queue name and queue manager name; other selectors refused by name | `mq-refdev` MQINQ - Inquire about object attributes | - | W13 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-SET | MQSET of selector 6 (MQIA_DEF_PRIORITY), which IBM does not list as settable: the call fails with 2067 and sets nothing; an open without MQOO_SET is 2040; any other selector or count is refused by name | `mq-refdev` MQSET - Set object attributes | - | W6 (REFUSED) | ASSUMED | uncalibrated |
-| RT-MQ-SUBSCRIBE | MQSUB and MQSUBRQ: a non-durable managed subscription; the topic's retained publication is put on its queue | `mq-refdev` MQSUB and MQSUBRQ; MQSD: Options | - | W18 (ASSUMED (translator refuses)) | ASSUMED | uncalibrated |
+| RT-MQ-SUBSCRIBE | MQSUB and MQSUBRQ: a non-durable managed subscription; the topic's retained publication is put on its queue | `mq-refdev` MQSUB and MQSUBRQ; MQSD: Options | - | W18 (ASSUMED) | ASSUMED | uncalibrated |
 
 ## DATA: items and storage
 

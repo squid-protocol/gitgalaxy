@@ -1,5 +1,5 @@
 {
- "commit": "e6bd86fc0",
+ "commit": "ed043911b",
  "components": {
   "capabilities": {
    "groups": [
@@ -225,7 +225,7 @@
      "unit": ""
     },
     {
-     "done": 22,
+     "done": 24,
      "found": "",
      "group": "Data and messaging",
      "have": "CICS and batch calls (19 stand-in copybooks); 0 of 18 rules match IBM",
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T15:16:40Z",
+  "as_of": "2026-12-23T15:27:36Z",
   "core": {
    "closed": 299,
    "open": 18,

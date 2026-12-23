@@ -70,9 +70,12 @@ from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     cpp_const_receivers,
     file_field_types,
+    js_call_result_heads,
     js_callback_receivers,
+    js_local_value_scopes,
     js_param_scopes,
     js_parameter_calls,
+    js_type_namespaces,
     objc_receiver_types,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
@@ -7741,6 +7744,8 @@ class StructuralExtractor:
                 ],
                 ("include",),
             )
+            if self.primary_lang_id in ("javascript", "typescript"):
+                self._js_enclosing_parameter_calls(functions, code_stream)
             member_names: dict[tuple[int, int], frozenset[str]] = {}
             for func in functions:
                 func_line = func.get("start_line", 0)
@@ -9455,6 +9460,45 @@ class StructuralExtractor:
     # ==============================================================================
 
     # galaxyscope:ignore sec_high_risk_execution
+
+    def _js_enclosing_parameter_calls(self, functions: list[FunctionNode], code_stream: str) -> None:
+        """#10709: mark an inner unit's bare `done()` when an enclosing unit binds `done` as a parameter (or as a
+        local holding a call's result) and no function of that name is written inside it."""
+        units = sorted(
+            (u for u in functions if not u.get("is_synthetic_slice")), key=lambda u: int(u.get("start_idx", 0) or 0)
+        )
+        starts = sorted((u["start_line"], u["name"]) for u in units)
+        # per enclosing unit: each bound name's spans, and the names of the functions written inside it
+        inside: dict[int, tuple[dict[str, list[tuple[int, int]]], set[str]]] = {}
+        around: list[FunctionNode] = []
+        for func in units:
+            at = int(func.get("start_idx", 0) or 0)
+            # units nest by line, so the ones still open here are this unit's enclosers
+            while around and around[-1]["end_line"] < func["end_line"]:
+                around.pop()
+            outers = [u for u in around if int(u.get("start_idx", 0) or 0) < at]
+            around.append(func)
+            bare = [c for c, quals in func.get("calls_out_qualifiers", {}).items() if "" in quals and c != func["name"]]
+            if not bare:
+                continue
+            for outer in outers:
+                start = int(outer.get("start_idx", 0) or 0)
+                if start not in inside:
+                    end = start
+                    for _ in range(outer["end_line"] - outer["start_line"] + 1):
+                        end = code_stream.find("\n", end) + 1 or len(code_stream)
+                    text = self._apply_literal_shield(code_stream[start:end], self.primary_lang_id)
+                    spans: dict[str, list[tuple[int, int]]] = {}
+                    for names, lo, hi, _ in js_param_scopes(text) + js_local_value_scopes(text):
+                        for name in names:
+                            spans.setdefault(name, []).append((lo, hi))
+                    first = bisect.bisect_right(starts, (outer["start_line"], chr(0x10FFFF)))
+                    last = bisect.bisect_right(starts, (outer["end_line"], chr(0x10FFFF)))
+                    inside[start] = spans, {name for _, name in starts[first:last]}
+                spans, nested = inside[start]
+                for c in bare:
+                    if c not in nested and any(lo <= at - start <= hi for lo, hi in spans.get(c, ())):
+                        func.setdefault("calls_out_receiver_types", {})[f"@param:{c}"] = "1"
 
     def _apply_literal_shield(self, text: str, lang_id: str | None = None) -> str:
         """`_shield_literals` once per (text, language) per file: it is pure, and the file's text is shielded by
@@ -17351,6 +17395,7 @@ class StructuralExtractor:
             shielded = self._apply_literal_shield(block, self.primary_lang_id)
             transfers = list(dict.fromkeys(t for t in transfer_pattern(shielded) if t != name))
 
+        js_code = ""
         js_scopes: list[Any] = []
         js_param_called: set[str] = set()
         if calls_out and qualifiers_seen and self.primary_lang_id in ("javascript", "typescript"):
@@ -17358,7 +17403,7 @@ class StructuralExtractor:
             js_scopes = js_param_scopes(js_code)
             # #10709: a bare call of a parameter (`new Promise(resolve => resolve(1))`) calls no repo function
             bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
-            js_param_called = js_parameter_calls(js_code, bare, js_scopes)
+            js_param_called = js_parameter_calls(js_code, bare, js_scopes + js_local_value_scopes(js_code))
 
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
@@ -17402,10 +17447,14 @@ class StructuralExtractor:
                 receiver_types = objc_receiver_types(typing_text or receiver_text, receivers)  # #10706
             elif receivers:
                 receiver_types = _python_receiver_types(receiver_text, receivers)
-            if js_scopes:
-                # #10711: the call a callback parameter arrives from, for the resolver to judge (`@` = a fact)
-                for r, head in js_callback_receivers(receivers, js_scopes).items():
+            if js_code:
+                # #10711: the call a receiver arrives from (returned by it, or its callback's parameter) and the
+                # namespace of its written type, for the resolver to judge (`@` = a fact)
+                origins = js_call_result_heads(js_code, receivers) | js_callback_receivers(receivers, js_scopes)
+                for r, head in origins.items():
                     receiver_types[f"@from:{r}"] = head
+                for r, ns in js_type_namespaces(js_code, receiver_types).items():
+                    receiver_types[f"@ns:{r}"] = ns
             # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
             receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
             if self.primary_lang_id == "cpp":

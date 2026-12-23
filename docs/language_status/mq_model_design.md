@@ -88,12 +88,12 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 |---|---|
 | **MQBEGIN** (and MQBO) | IBM's MQBEGIN starts a unit "coordinated by the queue manager, and that can involve external resource managers"; those are "defined in the queue manager configuration file" (usage 5), a distributed-platform mechanism. The text read gives **no z/OS statement** for MQBEGIN, so there is no IBM z/OS behaviour to model against. Stays refused (owner OK 2026-12-09). |
 | **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). z/OS statements: the CICS default Hconn, and the call-names table lists stubs `CSQBSTAT` (batch), `CSQCSTAT` (CICS, TS 3.2+) and `MQSTAT` (IMS) (W9, 2026-12-15). Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. Stays refused (owner OK 2026-12-09). |
-| MQCB / MQCTL | Asynchronous consumption: under MQOP_START callbacks run on a system thread; under MQOP_START_WAIT (the CICS way) on the calling thread (W17). Neither oracle has it, so registration and delivery are refused. Calls with an Operation the verb does not have fail deterministically (2488) and are in both models and the translator emits both verbs (W6, #11607). |
+| MQCB / MQCTL | Asynchronous consumption: under MQOP_START callbacks run on a system thread; under MQOP_START_WAIT (the CICS way) on the calling thread (W17). Neither oracle has it, so delivery is refused. Registration, suspension, the control calls and their failures are in both models (assumed from IBM's documentation) and the translator emits both verbs (W6, #11607). |
 | MQSUB / MQSUBRQ | Publish / subscribe needs topic objects, the retained-publication store and subscription durability; none is in the oracle. |
 | MQINQ / MQSET (other shapes) | Object attributes; the model answers only what the MQSA programs read: MQINQ of the modelled attributes (W13) and MQSET of selector 6 as a failed call (W6). Every other selector stops the run by name. |
 | Message-handle calls (MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Message properties; ungrounded in the oracle. |
 | MQRC_BACKED_OUT / MQRC_OUTCOME_PENDING / mixed outcome from MQCMIT | Need a failing second resource manager; none modelled. |
-| Remote, alias, model, dynamic and cluster queues; ObjectQMgrName; client connections; shared handles; MQCNO handle-share and reconnect options; connection to a queue sharing group | W3 / W6 refusals extended to MQCONNX. |
+| Remote, alias, permanent dynamic and cluster queues (a model queue makes temporary dynamic queues, W3); ObjectQMgrName; client connections; shared handles; MQCNO handle-share and reconnect options; connection to a queue sharing group | W3 / W6 refusals extended to MQCONNX. |
 | Message grouping and segmentation beyond puts by MsgFlags (W16), MQGMO_CONVERT beyond the no-op (W7), report options, expiry, MAXDEPTH / MAXMSGL | Unchanged from W3 / W7. |
 | Abend with an open batch unit of work (until usage 2c is read) | Refused, section 2.2. |
 
@@ -185,7 +185,7 @@ segments, then one message that allows segmentation; each sets `MsgFlags` in a v
 
 MQSAGRP puts a group of three under `MQPMO_LOGICAL_ORDER`, where the model numbers the group (register W16); `est-mqsa-mqsagrp` is its case. MQSASGB leaves the second segment's flag off, takes the 2242 path and backs out; `est-mqsa-mqsasgb` is its case.
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 34 have a case. The other 4
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 35 have a case. The other 3
 are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
 is then the model's, at run time, read from the program's option literals and not measured by a run.
 `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the MQSASUB and MQSASRQ row.
@@ -198,10 +198,15 @@ MQSAMHB, MQSAMHG, MQSAPMH and MQSAPRP left it (#11809): their MQCRTMH fails, so 
 |---|---|---|
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
 | MQSASTA | MQSTAT: asynchronous put status | a model |
-| MQSAMDL | translates whole; it opens a model queue (a case cannot state one) and closes it with close options other than `MQCO_NONE` | a dynamic-queue model |
 
 No burned program outside MQSA reads these
 verbs, so building a model for them is frontier work (policy rule 8: no model on assumptions alone).
+
+**Dynamic queues (#11412, register W3).** MQSAMDL opens a model queue for its reply queue and closes it with `MQCO_DELETE`.
+A case states the model (`"model": "temporary"`) and both models make a temporary dynamic queue from it. MQSAMDL moves
+`MQS-ODM-DYNQNAME`, still `'ORDREP.*'`, to the request's ReplyToQ: IBM returns the made name in ObjectName and leaves
+DynamicQName, so the request names no queue. The case records that; it is the estate's code. `est-mqsa-mqsamdl` proves
+on 6 runs (3/3 paragraphs, 6/6 branches).
 
 **Availability and match options (#11412, register W16).** MQSAGST gets a whole group or logical message
 (`ALL_MSGS_AVAILABLE`, `ALL_SEGMENTS_AVAILABLE`) and MQSAAVL matches on group and sequence number, then gets outside

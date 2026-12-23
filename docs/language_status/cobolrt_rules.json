@@ -5075,10 +5075,11 @@
   {
    "id": "RT-MQ-CALLBACK",
    "family": "MQ",
-   "title": "MQCB / MQCTL with an Operation the verb does not have: the call fails with 2488 and registers or starts nothing; a valid Operation is refused by name",
+   "title": "MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; delivery is refused by name",
    "methods": [
     "mqcb",
-    "mqctl"
+    "mqctl",
+    "callbackNamedOnce"
    ],
    "ibm": {
     "doc": "mq-refdev",
@@ -5087,7 +5088,8 @@
    "ibm_note": "IBM MQ 10.0 MQCTL lists MQRC_OPERATION_ERROR as 2488; the MQCB page prints 2206, which IBM's cmqc constants give to MQRC_MSG_ID_ERROR, so 2488 is used for both (inferred). Judging the Operation after the connection and before the other parameters is assumed",
    "options": [],
    "register": [
-    "W6"
+    "W6",
+    "W17"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
@@ -5161,6 +5163,28 @@
     "W12"
    ],
    "status": "REFUSED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-DYNAMIC-QUEUE",
+   "family": "MQ",
+   "title": "A model queue: MQOPEN makes a temporary dynamic queue from a 'prefix*' DynamicQName and returns its name in ObjectName; its creator's MQCLOSE, or MQDISC, deletes it",
+   "methods": [
+    "kind",
+    "findQ",
+    "createDynamic",
+    "deleteDynamic"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCLOSE - Close object; MQOD - Object descriptor: DynamicQName"
+   },
+   "ibm_note": "IBM: the '*' is replaced by a string that makes the name unique and a temporary dynamic queue is deleted when its creating handle closes it; the suffix IBM makes is not stated, so the runtime's 16 hex digits of a counter are ours",
+   "options": [],
+   "register": [
+    "W3"
+   ],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {

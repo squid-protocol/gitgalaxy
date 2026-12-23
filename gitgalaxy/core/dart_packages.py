@@ -48,7 +48,9 @@ class DartPackages:
                 d = posixpath.dirname(d)
         # package name -> the scan-relative directories declaring it
         self._roots: dict[str, list[str]] = {}
-        for d in sorted(dirs) if root is not None else ():
+        if root is None:
+            return
+        for d in sorted(dirs):
             name = self._read_name(os.path.join(root, d, "pubspec.yaml"))
             if name:
                 self._roots.setdefault(name, []).append(d)

@@ -150,6 +150,7 @@ public final class QueueManager {
     private int qmgrCcsid = 37;
     private final List<Msg> msgs = new ArrayList<>();
     private final List<Handle> handles = new ArrayList<>();
+    private final Map<Integer, Boolean> callbacks = new HashMap<>();  // MQCB (W17): handle index -> suspended
     private final List<String[]> faults = new ArrayList<>();  // {verb, nth, reason}: the calls the case plans to fail
     private final Map<String, Integer> calls = new HashMap<>();
     private long seqc;
@@ -440,6 +441,7 @@ public final class QueueManager {
             for (Handle h : handles) {
                 h.open()[0] = false;
             }
+            callbacks.clear();
             for (Msg x : msgs) {
                 x.marks = 0;  // IBM MQGMO marks (W15): all end with the connection
                 x.coop = false;
@@ -615,6 +617,7 @@ public final class QueueManager {
             }
             handles.get(h).at()[0].back = null;
             handles.get(h).open()[0] = false;
+            callbacks.remove(h);  // IBM MQCB: closing the handle deregisters
             // IBM MQGMO marks (W15): a handle's marks end when it is closed, the cooperating set's with its last handle
             boolean member = handles.stream().anyMatch(x -> x.open()[0] && x.q() == q && (x.opts() & OO_CO_OP) != 0);
             for (Msg x : msgs) {
@@ -1386,33 +1389,74 @@ public final class QueueManager {
      *  that must fail: an Operation that names none of MQOP_REGISTER / DEREGISTER / SUSPEND / RESUME, or any other bit, is
      *  MQRC_OPERATION_ERROR. A valid Operation stops the run by name: no callback is registered or delivered. */
     // [rule RT-MQ-CALLBACK]
+    /** MQCB (W17): a handle's callback is registered, suspended, resumed and deregistered; nothing is delivered. */
     public void mqcb(Ref hconn, Ref operation, Ref callbackDesc, Ref hobj, Ref md, Ref gmo, Ref cc, Ref rc) {
         int r = hconnReason(hconn, planned("MQCB"));
         int h = handle(hobj);
         int q = h >= 0 ? handles.get(h).q() : -1;
         if (r == 0) {
             int op = be32(operation, 0);
-            if (op != 0 && (op & ~(256 | 512 | 65536 | 131072)) == 0) {
-                throw refused("MQCB", "registering, deregistering, suspending or resuming a callback");
+            boolean register = op == 256 || op == (256 | 65536) || op == (256 | 131072);
+            if (op == 0 || (op & ~(256 | 512 | 65536 | 131072)) != 0) {
+                r = 2488;  // MQRC_OPERATION_ERROR
+            } else if (!register && op != 512 && op != 65536 && op != 131072) {
+                throw refused("MQCB", "this combination of Operation values");
+            } else if (h < 0) {
+                r = 2019;  // MQRC_HOBJ_ERROR
+            } else if (register) {
+                if ((handles.get(h).opts() & (OO_INPUT | OO_BROWSE)) == 0) {
+                    r = 2037;  // MQRC_NOT_OPEN_FOR_INPUT
+                } else if (!callbackNamedOnce(callbackDesc)) {
+                    r = 2486;  // MQRC_CALLBACK_ROUTINE_ERROR
+                    callbacks.remove(h);  // IBM: an error while replacing a callback deregisters it
+                } else {
+                    callbacks.put(h, (op & 65536) != 0);
+                }
+            } else if (!callbacks.containsKey(h)) {
+                r = 2448;  // MQRC_CALLBACK_NOT_REGISTERED
+            } else if (op == 512) {
+                callbacks.remove(h);
+            } else {
+                callbacks.put(h, op == 65536);
             }
-            r = 2488;  // MQRC_OPERATION_ERROR
         }
         done(cc, rc, r);
         sink.event("MQCB", "queue", qname(q), "cc", comp(r), "rc", r);
     }
 
-    /** MQCTL (Hconn, Operation, ControlOpts, CompCode, Reason) -- W6 (#11607). Only the call that must fail: an Operation
-     *  that is not exactly one of MQOP_START / START_WAIT / STOP / SUSPEND / RESUME is MQRC_OPERATION_ERROR. One of them
-     *  stops the run by name: no callback is delivered. */
-    // [rule RT-MQ-CALLBACK]
+    /** IBM's MQCBD version 1 message consumer with no options; whether it names exactly one of the two routines. */
+    private static boolean callbackNamedOnce(Ref d) {
+        if (d.b().length - d.at() < 156 || !bytesAre(d, 0, "CBD ") || be32(d, 4) != 1 || be32(d, 8) != 1
+                || be32(d, 12) != 0) {
+            throw refused("MQCB", "a CallbackDesc other than a version 1 MQCBD of a message consumer with no options");
+        }
+        boolean function = !zero(d, 20, 4);
+        boolean name = false;
+        for (int i = 24; i < 152; i++) {
+            byte b = d.b()[d.at() + i];
+            name |= b != 0 && b != ' ';
+        }
+        return function != name;
+    }
+
+    /** MQCTL (W17): the control calls that need no delivery. */
     public void mqctl(Ref hconn, Ref operation, Ref controlOpts, Ref cc, Ref rc) {
         int r = hconnReason(hconn, planned("MQCTL"));
         if (r == 0) {
             int op = be32(operation, 0);
-            if (op == 1 || op == 2 || op == 4 || op == 65536 || op == 131072) {
-                throw refused("MQCTL", "starting, stopping, suspending or resuming callback delivery");
+            if (op == 1 || op == 2) {
+                if (op == 1 && !batchMode) {
+                    throw refused("MQCTL", "MQOP_START under CICS");
+                }
+                if (callbacks.containsValue(false)) {
+                    throw refused("MQCTL", "delivering messages to a callback");
+                }
+                r = 2488;  // MQRC_OPERATION_ERROR: no registered, unsuspended consumer (W17)
+            } else if (op == 65536 || op == 131072) {
+                r = callbacks.isEmpty() ? 2448 : 0;
+            } else if (op != 4) {
+                r = 2488;
             }
-            r = 2488;  // MQRC_OPERATION_ERROR
         }
         done(cc, rc, r);
         sink.event("MQCTL", "queue", "", "cc", comp(r), "rc", r);

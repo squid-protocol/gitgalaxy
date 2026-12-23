@@ -2532,6 +2532,14 @@ def _js_node_io_head(head: str, imports: dict[str, str]) -> bool:
     return spec.removeprefix("node:") in _NODE_IO_MODULES
 
 
+def _js_outside_namespace(
+    receiver: str, receiver_types: dict[str, Any], caller: _File, imports: dict[str, str]
+) -> bool:
+    """Whether `receiver`'s type was written under an outside module's name (`new net.Socket()`)."""
+    ns = str(receiver_types.get(f"@ns:{receiver}") or "")
+    return bool(ns) and (_JS_IMPORT_NAME_PREFIX + ns in caller.aliases or _js_node_io_head(ns, imports))
+
+
 def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition | None]:
     """#8161 (G3): a bare Go call by Go's scoping: the caller's own file, then its own package (a directory:
     confident even when other packages define the name), then the packages it dot-imports. An ordinary import
@@ -3965,7 +3973,13 @@ def resolve_calls(
                 if c
                 and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
                 # #10711: a type imported from outside is that package's, not a repo class of the same name
-                and not (lang in ("javascript", "typescript") and _JS_IMPORT_NAME_PREFIX + str(c) in caller.aliases)
+                and not (
+                    lang in ("javascript", "typescript")
+                    and (
+                        _JS_IMPORT_NAME_PREFIX + str(c) in caller.aliases
+                        or _js_outside_namespace(q, receiver_types, caller, f.get("namespace_imports") or {})
+                    )
+                )
                 and (
                     _is_unique_class(index, group, str(c), lang)
                     if lang in _GUARD_ONLY_RECEIVER_TYPES
@@ -4235,8 +4249,11 @@ def resolve_calls(
                         # #10711: `new PassThrough()` imported from outside, or a callback's `res` under
                         # `http.request(..)`: the package's object, whatever repo class has the method
                         origin = str(receiver_types.get(f"@from:{used}") or "")
-                        external_recv = _JS_IMPORT_NAME_PREFIX + recv_t in caller.aliases or _js_node_io_head(
-                            origin, f.get("namespace_imports") or {}
+                        file_imports: Any = f.get("namespace_imports") or {}
+                        external_recv = (
+                            _JS_IMPORT_NAME_PREFIX + recv_t in caller.aliases
+                            or _js_node_io_head(origin, file_imports)
+                            or _js_outside_namespace(used, receiver_types, caller, file_imports)
                         )
                     elif lang in ("csharp", "kotlin"):
                         # #8161 (PR 5): a receiver declared with a type the repo does not define (`BinaryReader _reader`,

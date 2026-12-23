@@ -244,7 +244,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN is not planted (no z/OS statement) and MQSTAT is plantable on z/OS (stub rows, 2026-12-15) but not yet planted; none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
 | W10 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java) and translator (det/mq.py) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call | ASSUMED | yes (translator and runtime models; no burned CICS program calls MQCONN / MQDISC) |
 | W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c), runtime (QueueManager.java / BatchMq.java) and translator (det/mq.py) support batch MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK (2/2012 under CICS), normal-end commit and abnormal-end backout | ASSUMED | yes (translator and runtime models; no burned batch program calls MQ yet) |
-| W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING only) and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables | ASSUMED | yes (translator, runtime models and stand-in copybooks; no burned program calls MQCONNX yet) |
+| W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING only) and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables; SET TO ENTRY into a pointer only MQCB takes writes a stand-in value | ASSUMED | yes (translator, runtime models and stand-in copybooks; no burned program calls MQCONNX yet) |
 | W13 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MsgId/CorrelId matching, MQPMO_NEW_MSG_ID/NEW_CORREL_ID, MQOO_BROWSE + BROWSE_FIRST/NEXT/MSG_UNDER_CURSOR, MQINQ (queue depth and attributes), v2 MQOD/MQGMO/MQPMO (no distribution lists), and CMQ*L linkage + CMQDLHV stand-in copybooks | ASSUMED | yes (translator, runtime models and stand-in copybooks) |
 | W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
@@ -9053,7 +9053,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   completion and reason travel in the parameters and gives no R15 value for the batch stubs: ASSUMED, no z/OS run backs it.
   Under CICS the call does not touch RETURN-CODE.
 
-### W12. MQCONNX (MQCNO v1), MQMD v2 inert grouping fields, and MQ structure stand-in copybooks (#4514, slices 4–5)
+### W12. MQCONNX (MQCNO v1), MQMD v2 inert grouping fields, MQ structure stand-in copybooks (#4514, slices 4–5) and the stand-in entry address (#11509)
 - **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal
   in `test_det_mq.py`, plus `DetMq.java`, `BatchMq.java`, `standards/mq.py` and `det/mq.py`:
   - **MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason).** Checks `MQCNO` `StrucId == 'CNO '`, `Version == 1` and
@@ -9085,6 +9085,13 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **What we assume (declared difference).** Pointer slots in `CMQCBDV` and `CMQSDV` are declared as 4-byte
   `PIC X(4) VALUE LOW-VALUES` matching 31-bit z/OS COBOL storage layout; `MQCONNX` options beyond `0` and `MQMD` v2
   grouping/segmentation stop the run by name instead of returning an IBM reason code. Oracle-unbacked.
+- **The stand-in entry address (#11509, owner 2026-12-22).** `SET p TO ENTRY 'NAME'`, NAME not a program of this source,
+  writes HIGH-VALUES into `p` (every byte X'FF': not NULL) where only MQCB takes `p`:
+  a PROCEDURE- / FUNCTION-POINTER in a WORKING- or LOCAL-STORAGE group passed as MQCB's third argument, not EXTERNAL or
+  GLOBAL, with no OCCURS, REDEFINES or RENAMES over it, named only as a SET TO ENTRY target, its groups named only as
+  that argument or in INITIALIZE (`program.entry_address_pointers`). Any other use keeps the refusal (register L8). The value is ASSUMED:
+  IBM gives the routine's entry address, which the port does not have, and no oracle run compares it. MQCB callback
+  delivery stays refused (W6, #5259), so MQSACBF translates whole and still has no case.
 
 ### W13. Enterprise MQI features — MsgId/CorrelId matching, queue browsing, MQINQ, v2 OD/GMO/PMO, and CMQ*L / CMQDLHV copybooks (#4892, #5259)
 - **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal

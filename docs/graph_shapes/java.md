@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 140 | 5,045,876 | supported 82.7%, known gap 0.0%, untested 17.3% |
+| calls | 140 | 5,045,876 | supported 88.9%, known gap 0.0%, untested 11.1% |
 | imports | 4 | 870,808 | supported 100% |
 
 ![java](java.svg)
@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10710: CALL-JV-013 (`call:selector+in-method+type-args`) (0.4% of its calls, score 0.011)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-method`, `call:selector+in-method+multiline`, `call:new+in-method+multiline` and 2 more) (15.7% of its calls, score 0.006)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) (13.5% of its calls, score 0.004)
 
 ## Known gaps by uses
 
@@ -26,11 +26,6 @@
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:other+in-method` | 61,573 | 50 | chained-call |
-| `call:selector+in-method+multiline` | 92,356 | 48 | receiver-qualified-call |
-| `call:new+in-method+type-args` | 57,735 | 45 | constructor-call |
-| `call:new+in-method+multiline` | 47,468 | 45 | constructor-call |
-| `call:selector+in-ctor` | 56,620 | 42 | receiver-qualified-call |
 | `call:selector+in-field-init` | 23,110 | 42 | receiver-qualified-call |
 | `call:new+in-field-init` | 20,111 | 40 | constructor-call |
 | `call:new+in-ctor` | 10,499 | 39 | constructor-call |
@@ -46,5 +41,10 @@
 | `call:selector+in-ctor+multiline` | 2,195 | 28 | receiver-qualified-call |
 | `call:selector+in-field-init+multiline` | 4,211 | 25 | receiver-qualified-call |
 | `call:new+anon-body+in-method+type-args` | 3,538 | 25 | constructor-call |
+| `call:chained+in-lambda` | 96,337 | 24 | chained-call |
+| `call:other+in-method+multiline` | 2,629 | 24 | chained-call |
+| `call:new+in-ctor+multiline` | 1,310 | 24 | constructor-call |
+| `call:new+in-lambda` | 24,575 | 23 | constructor-call |
+| `call:other+in-ctor` | 1,105 | 23 | chained-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

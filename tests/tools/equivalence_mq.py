@@ -8,7 +8,8 @@ A case's (or a scenario's own) "mq":
      "connected": true (optional, batch only: the task is entered already connected, Hconn 1),
      "queues": {"NAME": {"priority": 0, "persistence": 0, "max_depth": 5000 (optional, MQINQ MQIA_MAX_Q_DEPTH), "messages": [MESSAGE, ...]}, ...}}
      a queue with "model": "temporary" is a model queue: each MQOPEN of it creates a temporary dynamic queue
-     "topics": {"A/B": {"retained": MESSAGE}} (optional, batch only) states a topic string's retained publication (W18)
+     "topics": {"A/B": {"retained": MESSAGE}} (optional, batch only) states a topic string's retained publication (W18);
+     the string is matched byte for byte, trailing blanks included
 a scenario's "mq_messages": {"NAME": [MESSAGE, ...]} replaces those queues' messages only. A MESSAGE:
     {"data": "text" | "hex": "C1C2", "format": "MQSTR", "msgid": "...", "correlid": "...", "replytoq": "...",
      "replytoqmgr": "...", "msgtype": 8, "priority": n, "persistence": n, "ccsid": n, "encoding": 785}
@@ -197,14 +198,19 @@ def cfg(st: dict[str, Any], enc: str) -> str:
     for name, topic in st.get("topics", {}).items():  # W18: a topic string's retained publication
         if mode != "batch":
             raise ValueError("mq 'topics' needs mode 'batch' (W18)")
-        if not re.fullmatch(r"[A-Za-z0-9._/%]{1,48}", name) or set(topic) != {"retained"}:
-            raise ValueError(f'{name!r}: a topic is 1-48 of A-Z a-z 0-9 . / _ %, stating only "retained"')
+        if not re.fullmatch(r"[A-Za-z0-9._/%]{1,48} *", name) or len(name) > 256 or set(topic) != {"retained"}:
+            raise ValueError(
+                f"{name!r}: a topic is 1-48 of A-Z a-z 0-9 . / _ %, then any trailing blanks to 256, "
+                'stating only "retained"'
+            )
         msg = topic["retained"]
         if msg.get("persistence", 0):
             raise ValueError(f"topic {name}: a retained publication is stated non-persistent")
         n += 1
         data = _data(msg, enc)
-        lines.append(f"T {name} {md_image(msg, {}, st, n, enc).hex().upper()} {data.hex().upper() or '-'}")
+        lines.append(
+            f"T {name.encode().hex().upper()} {md_image(msg, {}, st, n, enc).hex().upper()} {data.hex().upper() or '-'}"
+        )
     for name, q in st["queues"].items():
         for msg in q.get("messages", []):
             n += 1

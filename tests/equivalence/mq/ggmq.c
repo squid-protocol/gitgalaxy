@@ -12,7 +12,8 @@
  *                                            consumer is entered on the connection its registrar made; #11412, W9)
  *   Q <name> <defpriority> <defpersistence> [<maxdepth>]  each queue it holds (a local queue; any other name is unknown);
  *                                            maxdepth is the case's stated MQIA_MAX_Q_DEPTH (W13), absent when unstated
- *   M <name> <MQMD hex> <data hex | ->       each message on a queue at the task's start, in delivery order
+ *   M <name> <MQMD hex> <data hex | -> [<40-byte hex>]  each message on a queue at the task's start, in delivery order;
+ *                                            a grouped or segmented one states its version-2 MQMD fields (W16)
  * IBM is the reference (IBM MQ documentation, "MQI calls" and the reason codes cited per check); what IBM leaves to the
  * installation or the moment is a register assumption, and every call, option or structure version not modelled stops
  * the run by name (exit 98, "... not modelled"), never guessed.
@@ -57,6 +58,11 @@ static struct { int q, opts, open, browse, lock; } handles[MAXH]; /* lock: the l
 /* MQPMO_LOGICAL_ORDER (W16): what a handle's puts have left unterminated (open: 0 none, 1 a group, 2 a segmented
  * logical message), and what the next member or segment continues from; `plain`: it put flags without the option */
 static struct { int used, plain, open, seq, off, per, sync; unsigned char gid[24]; } order[MAXH];
+/* MQGMO_LOGICAL_ORDER (W16): the group (open 1) or segmented message (open 2) a handle's gets are inside, the member or
+ * segment got last; `back` and `moved`: the position before this unit of work moved it, `lost`: a backout restored it */
+typedef struct { int open, seq, off, sync; unsigned char gid[24]; } gpos_t;
+static gpos_t gpos[MAXH], back[MAXH];
+static int moved[MAXH], lost[MAXH];
 static int nh = 0, loaded = 0;
 /* the calls the case plans to fail (mq.cfg `FAULT VERB NTH REASON`): the nth call of that verb answers the reason, unperformed */
 #define MAXF 32
@@ -157,7 +163,7 @@ static void load(const char *call) {
     unsigned char md[MDLEN];
     static unsigned char data[65536];
     while (fgets(line, sizeof line, f)) {
-        char a[64], b[64], c[1024], e[sizeof line];
+        char a[64], b[64], c[1024], e[sizeof line], g[96];
         int x, y, z, nf;
         if (sscanf(line, "QMGR %48s %d", a, &x) == 2) {
             strcpy(qmgr, a);
@@ -185,10 +191,11 @@ static void load(const char *call) {
             strcpy(faults[nfaults].verb, a);
             faults[nfaults].nth = x;
             faults[nfaults++].reason = y;
-        } else if (sscanf(line, "M %48s %1000s %8000s", b, c, e) == 3) {
+        } else if ((nf = sscanf(line, "M %48s %1000s %8000s %80s", b, c, e, g)) >= 3) {
             int q = find_q(b);
             if (q < 0 || unhex(c, md, MDLEN) != MDLEN) refuse(call, "a malformed mq.cfg message line");
-            add_msg(q, md, data, unhex(e, data, (int)sizeof data), AVAIL);
+            msg_t *m = add_msg(q, md, data, unhex(e, data, (int)sizeof data), AVAIL);
+            if (nf == 4 && unhex(g, m->ext, EXTLEN) != EXTLEN) refuse(call, "a malformed mq.cfg message line");
         }
     }
     fclose(f);
@@ -207,6 +214,13 @@ void ggmq_uow_end(int rollback) {
                 put32(m->md + 96, be32(m->md + 96) + 1);
             } else m->state = GONE;
         }
+    }
+    for (int h = 0; h < nh; h++) {
+        if (rollback && moved[h]) {
+            gpos[h] = back[h];
+            lost[h] = 1;
+        }
+        moved[h] = 0;
     }
 }
 
@@ -354,6 +368,8 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
         handles[nh].browse = -1;
         handles[nh].lock = -1;
         memset(&order[nh], 0, sizeof order[nh]);
+        memset(&gpos[nh], 0, sizeof gpos[nh]);
+        moved[nh] = lost[nh] = 0;
         put32(hobj, ++nh); /* W4: handles are 1, 2, 3 ... in the order opened */
     }
     done(cc, rc, r);
@@ -386,7 +402,10 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
     if (be32(options) != 0) refuse("MQCLOSE", "an option other than MQCO_NONE");
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r = h < 0 ? 2019 : 0; /* MQRC_HOBJ_ERROR */
     if (h >= 0) {
-        if (order[h].open) r = order[h].open == 1 ? 2241 : 2242; /* IBM: MQCC_WARNING, the handle closes (W16) */
+        /* IBM: MQCC_WARNING, the handle closes; an incomplete message is reported over an incomplete group (W16) */
+        if (order[h].open == 2 || gpos[h].open == 2) r = 2242;
+        else if (order[h].open || gpos[h].open) r = 2241;
+        moved[h] = 0;
         handles[h].open = 0;
         unmark_closed(h);
         put32(hobj, -1); /* MQHO_UNUSABLE_HOBJ */
@@ -407,13 +426,15 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
 #define GMO_UNLOCK 1024
 #define GMO_BROWSE_CURSOR 2048
 #define GMO_CONVERT 16384
+#define GMO_LOGICAL_ORDER 32768
+#define GMO_COMPLETE_MSG 65536
 #define GMO_MARK_HANDLE 1048576
 #define GMO_MARK_CO_OP 2097152
 #define GMO_UNMARK_CO_OP 4194304
 #define GMO_UNMARK_HANDLE 8388608
 #define GMO_UNMARKED 16777216
 #define GMO_MARKS (GMO_MARK_HANDLE | GMO_MARK_CO_OP | GMO_UNMARK_CO_OP | GMO_UNMARK_HANDLE | GMO_UNMARKED)
-#define GMO_MODELLED (GMO_MARKS | GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_TRUNC | GMO_UNDER_CURSOR | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR | 8192 | GMO_CONVERT)
+#define GMO_MODELLED (GMO_MARKS | GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_TRUNC | GMO_UNDER_CURSOR | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR | 8192 | GMO_CONVERT | GMO_LOGICAL_ORDER | GMO_COMPLETE_MSG)
 
 /* IBM MQGMO_LOCK: a locked message is invisible to any other handle open for the queue (W14) */
 static int locked_elsewhere(int i, int h) {
@@ -451,6 +472,45 @@ static int check_md(const char *call, const unsigned char *md, int managed) {
     return v;
 }
 
+#define MQMF_GROUP_BITS (MQMF_MSG_IN_GROUP | MQMF_LAST_MSG_IN_GROUP)
+#define MQMF_SEGMENT_BITS (MQMF_SEGMENT | MQMF_LAST_SEGMENT)
+
+/* a message's MsgFlags; a segment inside a group is not modelled where the grouping is read (W16) */
+static int flags_of(const msg_t *m) {
+    int f = be32(m->ext + 32);
+    if ((f & MQMF_GROUP_BITS) && (f & MQMF_SEGMENT_BITS)) refuse("MQGET", "a segmented message inside a group (W16)");
+    return f;
+}
+
+/* IBM MQGMO_LOGICAL_ORDER: with no current group or logical message only MsgSeqNumber 1 at Offset 0 is eligible, else
+ * only the next member or segment of the current one */
+static int next_in_order(const msg_t *m, const gpos_t *g) {
+    int f = flags_of(m);
+    if (!g->open) return be32(m->ext + 24) == 1 && be32(m->ext + 28) == 0;
+    if (memcmp(m->ext, g->gid, 24) != 0) return 0;
+    if (g->open == 1) return (f & MQMF_GROUP_BITS) && be32(m->ext + 24) == g->seq + 1;
+    return (f & MQMF_SEGMENT_BITS) && be32(m->ext + 28) == g->off;
+}
+
+/* the segments of the logical message segment `head` starts, in offset order; 0 when one is not there to get (W16) */
+static int segments(int head, int h, int *parts, int max) {
+    int n = 0, off = 0;
+    for (int i = head; i >= 0;) {
+        if (n == max) refuse("MQGET", "a logical message of more than 256 segments");
+        parts[n++] = i;
+        if (flags_of(&msgs[i]) & MQMF_LAST_SEGMENT) return n;
+        if (msgs[i].len == 0) return 0;
+        off += msgs[i].len;
+        i = -1;
+        for (int j = 0; j < nmsgs && i < 0; j++)
+            if (msgs[j].q == msgs[head].q && msgs[j].state == AVAIL && !locked_elsewhere(j, h)
+                && (flags_of(&msgs[j]) & MQMF_SEGMENT_BITS) && memcmp(msgs[j].ext, msgs[head].ext, 24) == 0
+                && be32(msgs[j].ext + 28) == off)
+                i = j;
+    }
+    return 0;
+}
+
 /* MQGET (Hconn, Hobj, MsgDesc, GetMsgOpts, BufferLength, Buffer, DataLength, CompCode, Reason) */
 int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned char *gmo, unsigned char *buflen,
           unsigned char *buffer, unsigned char *datalen, unsigned char *cc, unsigned char *rc) {
@@ -473,11 +533,13 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     int match_opts = gmov == 2 ? be32(gmo + 72) : 3;
     if (match_opts & ~3) refuse("MQGET", "an MQGMO MatchOptions other than NONE, MATCH-MSG-ID, MATCH-CORREL-ID");
     int o = be32(gmo + 8), h = handle(hobj), q = h >= 0 ? handles[h].q : -1, bl = be32(buflen), r = 0;
-    if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT, MARK-BROWSE-HANDLE, MARK-BROWSE-CO-OP, UNMARK-BROWSE-CO-OP, UNMARK-BROWSE-HANDLE, UNMARKED-BROWSE-MSG");
+    if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT, MARK-BROWSE-HANDLE, MARK-BROWSE-CO-OP, UNMARK-BROWSE-CO-OP, UNMARK-BROWSE-HANDLE, UNMARKED-BROWSE-MSG, LOGICAL-ORDER, COMPLETE-MSG");
     int is_browse = !!(o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR));
     int browse_bits = !!(o & GMO_BROWSE_FIRST) + !!(o & GMO_BROWSE_NEXT) + !!(o & GMO_UNDER_CURSOR) + !!(o & GMO_BROWSE_CURSOR);
     msg_t *m = NULL;
     int m_idx = -1;
+    int logical = !!(o & GMO_LOGICAL_ORDER), complete = !!(o & GMO_COMPLETE_MSG), sync = !(o & GMO_NOSYNC);
+    int parts[256], nparts = 0;
     if (h < 0) r = 2019;                                                 /* MQRC_HOBJ_ERROR */
     else if (unlock) {
         if (o & ~(GMO_UNLOCK | GMO_NOSYNC | 8192)) r = 2046;            /* NO_WAIT, NO_SYNCPOINT only */
@@ -500,6 +562,16 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     else if ((o & GMO_MARK_HANDLE) && (o & GMO_UNMARK_HANDLE))
         refuse("MQGET", "MQGMO_MARK_BROWSE_HANDLE with UNMARK-BROWSE-HANDLE");
     else if (bl < 0) r = 2005;                                           /* MQRC_BUFFER_LENGTH_ERROR */
+    else if ((logical || complete) && (is_browse || (o & GMO_UNDER_CURSOR)))
+        refuse("MQGET", "MQGMO_LOGICAL_ORDER or COMPLETE-MSG with a browse option or the browse cursor");
+    else if (logical && complete)
+        refuse("MQGET", "MQGMO_LOGICAL_ORDER with MQGMO_COMPLETE_MSG");
+    else if (!is_browse && !logical && gpos[h].open)
+        refuse("MQGET", "a destructive MQGET without MQGMO_LOGICAL_ORDER inside a group or segmented message");
+    else if (logical && lost[h])
+        refuse("MQGET", "MQGMO_LOGICAL_ORDER after a backout moved the handle's group or message position");
+    else if (logical && gpos[h].open && sync != gpos[h].sync)
+        refuse("MQGET", "a change of syncpoint option inside a group or segmented message");
     else if (o & (GMO_UNDER_CURSOR | GMO_BROWSE_CURSOR)) {
         int bi = handles[h].browse;
         if (bi < 0 || bi >= nmsgs || msgs[bi].q != q || msgs[bi].state != AVAIL || locked_elsewhere(bi, h))
@@ -512,8 +584,15 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         for (int i = 0; i < nmsgs; i++) {
             if (msgs[i].q != q || msgs[i].state != AVAIL || locked_elsewhere(i, h)) continue;
             if ((o & GMO_UNMARKED) && ((msgs[i].marks >> h & 1) || ((handles[h].opts & OO_CO_OP) && msgs[i].coop))) continue;
-            if (want_mid && memcmp(msgs[i].md + 48, md + 48, 24) != 0) continue;
-            if (want_cid && memcmp(msgs[i].md + 72, md + 72, 24) != 0) continue;
+            /* inside a group or logical message the next one is fixed: MatchOptions cannot change it (IBM) */
+            int fixed = logical && gpos[h].open;
+            if (!fixed && want_mid && memcmp(msgs[i].md + 48, md + 48, 24) != 0) continue;
+            if (!fixed && want_cid && memcmp(msgs[i].md + 72, md + 72, 24) != 0) continue;
+            if (logical && !next_in_order(&msgs[i], &gpos[h])) continue;
+            if (complete && (flags_of(&msgs[i]) & MQMF_SEGMENT_BITS)) { /* only a whole logical message (IBM) */
+                int ids[256];
+                if (be32(msgs[i].ext + 28) != 0 || !segments(i, h, ids, 256)) continue;
+            }
             if (after_idx >= 0 && !before(&msgs[after_idx], &msgs[i])) continue;
             if (!m || before(&msgs[i], m)) { m = &msgs[i]; m_idx = i; }
         }
@@ -522,34 +601,52 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
             if ((o & GMO_WAIT) && be32(gmo + 12) < -1) refuse("MQGET", "a negative WaitInterval (MQRC_WAIT_INTERVAL_ERROR)");
             r = 2033; /* MQRC_NO_MSG_AVAILABLE: no other producer during the task, so a wait ends empty (W2) */
             if (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) handles[h].lock = -1;
+        } else if (logical && gpos[h].open
+                   && ((want_mid && memcmp(m->md + 48, md + 48, 24) != 0) || (want_cid && memcmp(m->md + 72, md + 72, 24) != 0))) {
+            refuse("MQGET", "MatchOptions that the next message of the group or segmented message does not match");
         }
     }
-    int copied = 0;
+    int copied = 0, total = 0;
     if (m) {
         if (o & GMO_CONVERT) { /* MQGMO_CONVERT: a no-op where the message already is as asked (W7) */
             int want = be32(md + 28);
             if ((want ? want : qmgr_ccsid) != be32(m->md + 28) || be32(md + 24) != be32(m->md + 24))
                 refuse("MQGET", "MQGMO_CONVERT to another CCSID or encoding");
         }
-        if (memcmp(m->ext, no_ext, EXTLEN) != 0) refuse("MQGET", "a grouped or segmented message (W16)");
-        copied = m->len < bl ? m->len : bl;
-        memcpy(md, m->md, MDLEN);
-        if (mdv == 2) {
-            put32(md + 4, 2);
-            memset(md + 324, 0, 24);
-            put32(md + 348, 1);
-            put32(md + 352, 0);
-            put32(md + 356, 0);
-            put32(md + 360, -1);
+        int flags = be32(m->ext + 32), whole = complete && (flags & MQMF_SEGMENT_BITS);
+        if (whole) {
+            nparts = segments(m_idx, h, parts, 256);
+            if (be32(m->md + 44) == 1 && !sync)
+                refuse("MQGET", "MQGMO_COMPLETE_MSG of a persistent segmented message outside a unit of work");
+            flags &= ~MQMF_SEGMENT_BITS; /* the logical message is not a segment (W16) */
+        } else {
+            parts[nparts++] = m_idx;
         }
-        if (copied) memcpy(buffer, m->data, (size_t)copied);
-        put32(datalen, m->len);
+        total = 0;
+        for (int i = 0; i < nparts; i++) total += msgs[parts[i]].len;
+        copied = total < bl ? total : bl;
+        memcpy(md, m->md, MDLEN);
+        if (mdv == 2) { /* the version-2 fields the message was sent with */
+            put32(md + 4, 2);
+            memcpy(md + 324, m->ext, 36);
+            put32(md + 356, flags);
+            put32(md + 360, whole ? -1 : be32(m->ext + 36));
+        }
+        for (int i = 0, at = 0; i < nparts && at < copied; at += msgs[parts[i++]].len) {
+            int n = msgs[parts[i]].len < copied - at ? msgs[parts[i]].len : copied - at;
+            if (n) memcpy(buffer + at, msgs[parts[i]].data, (size_t)n);
+        }
+        put32(datalen, total);
         pad(gmo + 24, qnames[q], 48); /* ResolvedQName */
-        if (gmov == 2) put32(gmo + 96, copied); /* ReturnedLength */
-        if (m->len > bl && !(o & GMO_TRUNC)) {
+        if (gmov == 2) { /* GroupStatus, SegmentStatus, Segmentation (W16) */
+            gmo[76] = flags & MQMF_LAST_MSG_IN_GROUP ? 'L' : flags & MQMF_MSG_IN_GROUP ? 'G' : ' ';
+            gmo[77] = flags & MQMF_LAST_SEGMENT ? 'L' : flags & MQMF_SEGMENT ? 'S' : ' ';
+            gmo[78] = flags & MQMF_SEGMENTATION_ALLOWED ? 'A' : ' ';
+        }
+        if (total > bl && !(o & GMO_TRUNC)) {
             r = 2080; /* MQRC_TRUNCATED_MSG_FAILED: the message stays on the queue */
         } else {
-            r = m->len > bl ? 2079 : 0; /* MQRC_TRUNCATED_MSG_ACCEPTED */
+            r = total > bl ? 2079 : 0; /* MQRC_TRUNCATED_MSG_ACCEPTED */
             if (is_browse) { /* IBM: a truncation-failed browse moves no cursor and takes no lock */
                 if ((o & GMO_MARK_CO_OP) && m->coop && !(o & GMO_UNMARKED))
                     refuse("MQGET", "MQGMO_MARK_BROWSE_CO_OP of a message already marked (MQRC_MSG_MARKED_BROWSE_CO_OP)");
@@ -561,15 +658,31 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
                 if (o & GMO_UNMARK_CO_OP) m->coop = 0;
             } else {
                 /* on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT) */
-                m->state = (o & GMO_NOSYNC) ? GONE : GET_PENDING;
-                m->marks = 0; /* a non-browse get ends the marks, even if backed out (IBM) */
-                m->coop = 0;
-                if (handles[h].lock == m_idx) handles[h].lock = -1; /* the cursor stays where it is (IBM) */
+                for (int i = 0; i < nparts; i++) {
+                    msg_t *p = &msgs[parts[i]];
+                    p->state = sync ? GET_PENDING : GONE;
+                    p->marks = 0; /* a non-browse get ends the marks, even if backed out (IBM) */
+                    p->coop = 0;
+                    if (handles[h].lock == parts[i]) handles[h].lock = -1; /* the cursor stays where it is (IBM) */
+                }
+                if (logical) {
+                    int f = be32(m->ext + 32);
+                    if (sync && !moved[h]) {
+                        back[h] = gpos[h];
+                        moved[h] = 1;
+                    }
+                    gpos[h].open = (f & MQMF_GROUP_BITS) ? !(f & MQMF_LAST_MSG_IN_GROUP)
+                                   : (f & MQMF_SEGMENT_BITS) && !(f & MQMF_LAST_SEGMENT) ? 2 : 0;
+                    memcpy(gpos[h].gid, m->ext, 24);
+                    gpos[h].seq = be32(m->ext + 24);
+                    gpos[h].off = be32(m->ext + 28) + m->len;
+                    gpos[h].sync = sync;
+                }
             }
         }
     }
     done(cc, rc, r);
-    snprintf(extra, sizeof extra, " len=%d options=%d", m ? m->len : -1, o);
+    snprintf(extra, sizeof extra, " len=%d options=%d", m ? total : -1, o);
     ev("MQGET", qname(q), comp(r), r, extra, buffer, copied);
     return 0;
 }
@@ -595,9 +708,6 @@ static void put_clock(unsigned char *date, unsigned char *time) {
     snprintf(b, sizeof b, "%02d%02d%02d%02d", hh, mi, ss, hs);
     memcpy(time, b, 8);
 }
-
-#define MQMF_GROUP_BITS (MQMF_MSG_IN_GROUP | MQMF_LAST_MSG_IN_GROUP)
-#define MQMF_SEGMENT_BITS (MQMF_SEGMENT | MQMF_LAST_SEGMENT)
 
 /* MQPMO_LOGICAL_ORDER (W16): refuse what is not modelled; the reason an out-of-order put fails with, or 0.
  * `h` is the handle, -1 for MQPUT1 */

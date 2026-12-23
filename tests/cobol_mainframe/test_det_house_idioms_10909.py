@@ -887,6 +887,116 @@ def test_the_report_method_does_what_the_links_did(tmp_path: Path) -> None:
     assert run.stdout.decode().strip() == "same"
 
 
+# --- the checked LINK --------------------------------------------------------------------------------------------
+
+
+def _bare(pad: str, port: str, n: int) -> str:
+    """A LINK whose commarea is the program's own: no record to pack, so no `try`."""
+    lines = f"""// EXEC CICS LINK PROGRAM('NEXT') COMMAREA(DFHCOMMAREA) LENGTH(32500) END-EXEC
+String lr{n} = ports.{port}();
+String exit{n} = task.abendExit();
+if (exit{n} != null) throw new IllegalStateException("a HANDLE exit in a program without HANDLE");
+if (task.ended()) throw abended();
+Cobol.store(eibresp, BigDecimal.valueOf(DetCics.resp(lr{n})), false, CS);
+Cobol.store(eibresp2, BigDecimal.valueOf(task.transferResp2()), false, CS);
+if (DetCics.resp(lr{n}) != 0) {{
+    int to = condition(DetCics.condition(DetCics.resp(lr{n})));
+    if (to >= 0) throw new IllegalStateException("a HANDLE exit in a program without HANDLE");
+}}"""
+    return "".join(f"{pad}{line}\n" for line in lines.split("\n"))
+
+
+def _sites(*sites: str) -> str:
+    """`_report()`'s class with `report()` made of these LINK sites."""
+    java = _report()
+    head, body = "    void report() {\n", "".join(sites)
+    return f"{java[: java.index(head)]}{head}{body}    }}\n}}\n"
+
+
+BARE = (_bare("        ", "send1", 4), _bare("        ", "send2", 8))
+TRIED = (_link("        ", "text", "send1", 7), _link("        ", "area", "send2", 11))
+
+
+@pytest.mark.parametrize("sites", [BARE, TRIED, (BARE[0], TRIED[1])], ids=["bare", "try", "mixed"])
+def test_the_checks_after_a_link_become_one_method(sites: tuple[str, str]) -> None:
+    java = _sites(*sites)
+    out, n = H.checked_links(java)
+    assert n == 2
+    for port in ("send1", "send2"):
+        assert f"linkReturned(ports.{port}());\n" in out
+    assert out.count("task.abendExit()") == 1 and "    private void linkReturned(String reply) {\n" in out
+    assert out.count("unpack_area();") == java.count("unpack_area();")  # the write-back stays at its site
+    assert H.checked_links(out) == (out, 0)
+
+
+def test_the_report_method_and_one_more_link_share_the_checks() -> None:
+    java = _report().replace("        // EXIT\n", _bare("        ", "send1", 19) + "        // EXIT\n")
+    out, n = H.apply(java)
+    assert n == 5  # three report LINKs, then the helper's checks and the other site's
+    assert "        linkReturned(link.get());\n" in out and "        linkReturned(ports.send1());\n" in out
+    assert out.count("task.abendExit()") == 1
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ("DetCics.resp(lr8) != 0", "DetCics.resp(lr8) > 0"),
+        ('if (to >= 0) throw new IllegalStateException("a HANDLE exit in a program without HANDLE");', "go(to);"),
+        ("if (task.ended()) throw abended();", "if (task.ended()) return;"),
+        ("LINK PROGRAM('NEXT')", "XCTL PROGRAM('NEXT')"),
+        ("        // EXEC", "        log.append(lr4);\n        // EXEC"),  # inside the first site's method, after it
+        ("int length, fails;", "int length, fails, linkReturned;"),
+    ],
+)
+def test_another_link_keeps_the_program(old: str, new: str) -> None:
+    """One of the two sites refused (or the name taken) leaves fewer than two, so nothing changes."""
+    java = _sites(*BARE)
+    at = java.index(old, java.index(BARE[0]) + len(BARE[0])) if old == "        // EXEC" else java.index(old)
+    other = java[:at] + new + java[at + len(old) :]
+    assert other != java
+    assert H.checked_links(other) == (other, 0)
+
+
+@pytest.mark.parametrize("name", ["lr4", "exit4"])
+def test_a_site_whose_variables_are_read_later_stays(name: str) -> None:
+    java = _sites(*BARE, _bare("        ", "send3", 12), f"        log.append({name});\n")
+    out, n = H.checked_links(java)
+    assert n == 2
+    assert f"String lr4 = ports.send1();" in out and "linkReturned(ports.send3());" in out
+
+
+def test_one_link_stays_as_translated() -> None:
+    java = _sites(BARE[0])
+    assert H.checked_links(java) == (java, 0)
+
+
+def test_the_leaf_pass_changes_the_same_methods() -> None:
+    java = _sites(*TRIED).replace("    void report() {", "    private void report() {")
+    java = java.replace("private void pack_", "private Field pack_")
+    _, before = idiomatic.parameterize_leaf_methods(java)
+    _, after = idiomatic.parameterize_leaf_methods(H.checked_links(java)[0])
+    assert after == before
+
+
+@pytest.mark.skipif(shutil.which("javac") is None or shutil.which("java") is None, reason="no JDK")
+def test_the_checks_method_does_what_the_links_did(tmp_path: Path) -> None:
+    """A reply ok or not, a task ended or abended, a port that throws: with and without the write-back."""
+    old = _sites(BARE[0], TRIED[1], _bare("        ", "send3", 12))
+    new, n = H.checked_links(old)
+    assert n == 3
+    classes = [j.replace("public class Demo", f"static class {c}") for c, j in (("A", old), ("B", new))]
+    src = tmp_path / "Main.java"
+    src.write_text(REPORT_RUNNER.replace("@CLASSES@", "\n".join(classes)), encoding="utf-8")
+    cls = tmp_path / "cls"
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(cls), str(src)], check=True, capture_output=True)
+    run = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(cls), "Main"],
+        check=True,
+        capture_output=True,
+    )
+    assert run.stdout.decode().strip() == "same"
+
+
 # --- the known routine -------------------------------------------------------------------------------------------
 
 LE = "com.gitgalaxy.modernized.cobolrt.le"

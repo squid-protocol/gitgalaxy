@@ -191,6 +191,7 @@ CORE = {
     "MQSALCK": 0,
     "MQSACBK": 0,
     "MQSAGRP": 0,
+    "MQSASGB": 0,
 }
 
 
@@ -317,6 +318,12 @@ CORE_CASES = {
         "connect-unknown-qmgr",
     },
     "MQSAGRP": {"open-not-authorized", "member-put-fails", "last-member-put-fails", "connect-unknown-qmgr"},
+    "MQSASGB": {
+        "open-not-authorized",
+        "first-segment-put-fails",
+        "second-segment-put-fails",
+        "connect-unknown-qmgr",
+    },
 }
 
 

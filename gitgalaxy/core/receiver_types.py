@@ -947,3 +947,69 @@ def objc_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
         if n in wanted and n not in found:
             found[n] = None
     return {n: (c or "") for n, c in found.items()}
+
+
+# `const x = [await] f(..)` / `head.make(..)`: a local bound to what a call returns
+_JS_CALL_RESULT = re.compile(
+    r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}=[ \t]{0,40}(?:await[ \t]{1,40})?"
+    r"(?P<head>" + _TS_IDENT + r")(?:\??\." + _TS_IDENT + r"){0,4}(?:<[^<>()]{0,100}>)?(?P<call>\()"
+)
+_JS_ANY_DECL = re.compile(r"(?<![\w$.])(?:const|let|var|function)[ \t]{1,40}(" + _TS_IDENT + r")")
+
+
+def _js_call_results(code: str) -> Iterator[tuple[re.Match[str], str]]:
+    """Each declaration whose whole initializer is one call, with that call's argument text. `require` / `import`
+    name a module, `.bind` an existing function: neither is a returned value here."""
+    for m in _JS_CALL_RESULT.finditer(code):
+        if m.group("head") in ("require", "import") or ".bind" in m.group(0):
+            continue
+        end = _close(code, m.start("call"))
+        if end < 0:
+            continue
+        rest = code[end : end + 200]
+        tail = rest.lstrip(" \t")
+        # a chain (`f().then`), also on the next line, is another call's value
+        if tail[:1] not in ("", ";", ",", "\r", "\n") or rest.lstrip()[:1] in (".", "?", "(", "["):
+            continue
+        yield m, code[m.start("call") : end]
+
+
+def js_local_value_scopes(code: str) -> list[_JsScope]:
+    """Scopes, shaped as `js_param_scopes`, of the locals that hold a call's result (`const done = wrap(cb)`): a bare
+    `done()` in the declaring block runs that value, never a repo function of the name. A call that is handed a
+    function literal is left out: the unit may be that literal under the local's name."""
+    closes = _brace_closes(code)
+    out: list[_JsScope] = []
+    for m, args in _js_call_results(code):
+        if "=>" in args or re.search(r"(?<![\w$.])function\b", args):
+            continue
+        end = min((e for s, e in closes.items() if s < m.start() < e), default=len(code))
+        out.append((frozenset({m.group("n")}), m.end(), end, ""))
+    return out
+
+
+def js_call_result_heads(code: str, receivers: Iterable[str]) -> dict[str, str]:
+    """Receiver -> the head of the call that made it (`const s = net.connect(80)` -> `net`), when every declaration
+    of the name in the unit is such a call with one head."""
+    heads: dict[str, list[str]] = {}
+    for m, _args in _js_call_results(code):
+        heads.setdefault(m.group("n"), []).append(m.group("head"))
+    declared = _JS_ANY_DECL.findall(code)
+    return {
+        r: heads[r][0]
+        for r in receivers
+        if r in heads and len(set(heads[r])) == 1 and declared.count(r) == len(heads[r])
+    }
+
+
+# `s: net.Socket`, `s = new net.Socket(`: the namespace in front of a written type
+_TS_QUALIFIED = re.compile(
+    r"(?<![\w$.])(?P<n>" + _TS_IDENT + r")[ \t]{0,40}[?!]?[ \t]{0,40}"
+    r"(?::[ \t]{0,40}|=[ \t]{0,40}new[ \t]{1,40})(?P<q>" + _TS_IDENT + r")\."
+    r"(?:" + _TS_IDENT + r"\.){0,3}(?P<t>[A-Z][\w$]{0,127})"
+)
+
+
+def js_type_namespaces(code: str, typed: dict[str, str]) -> dict[str, str]:
+    """Receiver -> the namespace its class in `typed` was written under (`new net.Socket()` -> `net`)."""
+    return {m.group("n"): m.group("q") for m in _TS_QUALIFIED.finditer(code) if typed.get(m.group("n")) == m.group("t")}

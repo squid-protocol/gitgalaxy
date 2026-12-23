@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-mqsa-mqsasgb",
+  "entries": [
+    {
+      "unit": "1000-PUT-SEGMENTS",
+      "line": 68,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The second MQPUT keeps MQS-PMO-OPTIONS 32770 (MQPMO_LOGICAL_ORDER) from the first and moves 0 to MQS-MSGFLAGS, and it runs only after the first segment put succeeded, so a segmented message is open: IBM MQ 'Logical and physical ordering' fails such a put with MQCC_FAILED (2242, or a planned reason). WS-COMPCODE is never 0 here (register W16)."
+    }
+  ]
+}

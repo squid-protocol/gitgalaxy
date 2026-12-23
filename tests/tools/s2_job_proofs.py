@@ -66,9 +66,8 @@ NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
     # TXT2PDF (#11320): a third-party REXX the estate does not ship (SYSEXEC names a data set outside the repo); there is
     # no source to translate and GnuCOBOL cannot run a REXX, so no second side exists.
     ("aws-mainframe-modernization-carddemo", "TXT2PDF"): {"kind": "no_oracle", "issue": "#11320"},
-    # Db2's SQL sample programs (#11322): DSNTIAD / DSNTEP2 run the DDL in SYSIN against a Db2 subsystem. GnuCOBOL has
-    # neither; the forge's DSNTIAD is a stub that runs no SQL (register Q12) and DSNTEP2 is a model (Q11), both ASSUMED.
-    ("cics-banking-sample-application-cbsa", "DSNTEP2"): {"kind": "no_oracle", "issue": "#11322"},
+    # Db2's DSNTIAD (#11322) runs the DDL in SYSIN against a Db2 subsystem. The forge's DSNTIAD is a stub that runs no SQL
+    # (register Q12, ASSUMED), so there is no Java side to compare.
     ("cics-genapp", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
     ("example-health-apis", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
 }
@@ -84,6 +83,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "PRTCATBL"): {"register": "F4", "issue": "#4890"},
     ("aws-mainframe-modernization-carddemo", "TRANEXTR"): {"register": "F7", "issue": "#10497"},
     ("aws-mainframe-modernization-carddemo", "TRANIDX"): {"register": "F4", "issue": "#10496"},
+    ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
 }
 
 

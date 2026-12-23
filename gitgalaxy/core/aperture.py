@@ -8,6 +8,7 @@
 # of this project, or at [https://polyformproject.org/licenses/noncommercial/1.0.0/](https://polyformproject.org/licenses/noncommercial/1.0.0/)
 # ==============================================================================
 import fnmatch
+import json
 import logging
 import os
 import re
@@ -165,7 +166,10 @@ _CONTAINER_SUFFIX = re.compile(r"[_-](?:libs|libraries|deps|extern|external|exte
 # `zlib/`, doom3-bfg's `jpeg-6/`, a bundled `lzma/` or `gdtoa/`, eternity's `nlohmann/`): the name list is the
 # decision (a header fingerprint needs a per-library corpus; the list is reviewable and cheap). A trailing version
 # (`jpeg-6`, `zlib-1.2.11`) is dropped before the lookup. A directory that carries the ROOT's own license is the
-# project's own copy of it and stays scanned.
+# project's own copy of it and stays scanned. So does the library's own repository, on either proof
+# (`_is_own_library`): the root build file names the project after it (nlohmann/json's `include/nlohmann/`,
+# python-lz4's `lz4/`), or nothing outside the directory is source, so there is no host to be bundled into
+# (libexpat's `expat/`). The checkout's own directory name is no proof: an export or a CI checkout renames it.
 KNOWN_LIBRARY_NAMES = frozenset(
     {
         "zlib",
@@ -194,11 +198,60 @@ KNOWN_LIBRARY_NAMES = frozenset(
     }
 )
 _VERSION_SUFFIX = re.compile(r"[-_ ]v?\d[\w.]*$", re.I)
+# Root build file -> (where the declaration starts, the project's name from there on). Anchored at the line start, so
+# a commented-out call is not read. The name is read up to the next `[section]` line, so another table's `name` is not
+# the project's, and `setup.py` only from its `setup(` call on, so an `Extension(name=...)` above it is not either.
+_QUOTED_NAME = re.compile(r"""\bname["']?[ \t]*[=:][ \t]*["']([^"'\n]+)""")
+_PROJECT_CALL = re.compile(r"^[ \t]*project[ \t]*\(", re.I | re.M)
+_AC_INIT_CALL = re.compile(r"^[ \t]*AC_INIT\(", re.M)
+_TOML_TABLE = re.compile(r"^\[(?:project|package|tool\.poetry)\]", re.M)
+_FIRST_ARGUMENT = re.compile(r"[\w.+-]+")
+_PROJECT_NAME_PATTERNS: dict[str, tuple[re.Pattern[str], re.Pattern[str]]] = {
+    "CMakeLists.txt": (_PROJECT_CALL, _FIRST_ARGUMENT),
+    "meson.build": (_PROJECT_CALL, _FIRST_ARGUMENT),
+    "configure.ac": (_AC_INIT_CALL, _FIRST_ARGUMENT),
+    "configure.in": (_AC_INIT_CALL, _FIRST_ARGUMENT),
+    "pyproject.toml": (_TOML_TABLE, _QUOTED_NAME),
+    "Cargo.toml": (_TOML_TABLE, _QUOTED_NAME),
+    "setup.cfg": (re.compile(r"^\[metadata\]", re.M), re.compile(r"^name[ \t]*=[ \t]*(\S+)", re.M)),
+    "setup.py": (re.compile(r"^[ \t]*(?:setuptools\.)?setup[ \t]*\(", re.M), _QUOTED_NAME),
+}
+_SECTION_LINE = re.compile(r"^\[", re.M)
+_NAME_WORD = re.compile(r"[a-z0-9]+")
+# Extensions some language claims that are no host program: documentation, data, configuration and build glue
+# (libexpat keeps an `appveyor.yml` and a web page's `Makefile` beside `expat/`).
+# fmt: off
+_NOT_HOST_EXTENSIONS = _NOT_SOURCE_EXTENSIONS | {
+    ".1", ".2", ".3", ".4", ".5", ".6", ".7", ".8", ".9", ".adoc", ".asciidoc", ".markdown", ".mdown", ".mdx",
+    ".mkd", ".pod", ".text", ".nfo", ".svg", ".csv", ".tsv", ".psv", ".err", ".out", ".golden", ".geojson",
+    ".topojson", ".json5", ".jsonc", ".jsonl", ".ndjson", ".yml", ".yaml", ".yamllint", ".plist", ".properties",
+    ".config", ".profile", ".install", ".xsd", ".xhtml", ".css", ".scss", ".sass", ".less", ".ac", ".in", ".m4",
+    ".mk", ".mak", ".make", ".cmake", ".bzl", ".def",
+}
+# fmt: on
 _LICENSE_FILE = re.compile(r"^(?:licen[cs]e|copying|unlicense)(?:[-_.][\w.-]*)?$", re.I)
 _LICENSE_DIRS = frozenset({"licenses", "licences"})
 _LICENSE_READ_BYTES = 262144
 _LICENSE_FAMILY_CHARS = 40
 _LICENSE_WINDOW_CHARS = 240
+
+
+def _declared_name(filename: str, text: str) -> str:
+    """The project name a root build file declares, or an empty string."""
+    if filename == "package.json":
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return ""
+        name = data.get("name") if isinstance(data, dict) else None
+        return name if isinstance(name, str) else ""
+    start_pattern, name_pattern = _PROJECT_NAME_PATTERNS[filename]
+    start = start_pattern.search(text)
+    if not start:
+        return ""
+    end = _SECTION_LINE.search(text, start.end())
+    found = name_pattern.search(text, start.end(), end.start() if end else len(text))
+    return found.group(found.lastindex or 0) if found else ""
 
 
 def _license_family(text: str) -> str:
@@ -298,6 +351,7 @@ class VendorDirectoryDetector:
         self.root = Path(root)
         self._cache: dict[str, bool] = {}
         self._root_licenses: frozenset[str] | None = None
+        self._project_names: frozenset[str] | None = None
         self._listings = listings if listings is not None else DirectoryListings()
 
     @staticmethod
@@ -336,9 +390,62 @@ class VendorDirectoryDetector:
                 return foreign > 0 and 2 * foreign >= len(children)
             if self._has_foreign_license(directory):
                 return True
-            return _VERSION_SUFFIX.sub("", low) in KNOWN_LIBRARY_NAMES and not self._has_root_license(directory)
+            library = _VERSION_SUFFIX.sub("", low)
+            return (
+                library in KNOWN_LIBRARY_NAMES
+                and not self._has_root_license(directory)
+                and not self._is_own_library(rel_dir, library)
+            )
         except OSError:
             return False
+
+    def _is_own_library(self, rel_dir: str, library: str) -> bool:
+        """True when this repository IS the library, so the directory named after it is first-party."""
+        return library.removeprefix("lib") in self._project_name_words() or self._is_only_source(rel_dir)
+
+    def _project_name_words(self) -> frozenset[str]:
+        """The words of every name the root build files declare for the project (`nlohmann_json` -> nlohmann, json)."""
+        if self._project_names is None:
+            words: set[str] = set()
+            for filename in (*_PROJECT_NAME_PATTERNS, "package.json"):
+                try:
+                    with open(self.root / filename, "rb") as fh:
+                        text = fh.read(_LICENSE_READ_BYTES).decode("utf-8", "ignore")
+                except OSError:
+                    continue
+                for word in _NAME_WORD.findall(_declared_name(filename, text).lower()):
+                    bare = word.removeprefix("lib")  # `libexpat` is expat, `freetype2` is freetype
+                    words.update((bare, bare.rstrip("0123456789")))
+            self._project_names = frozenset(words)
+        return self._project_names
+
+    def _is_only_source(self, rel_dir: str) -> bool:
+        """True when `rel_dir` sits at the root, holds program source, and none lies outside it (dot entries aside:
+        CI scripts). An empty directory, or a walk that hits its cap, proves nothing: it stays a bundled copy."""
+        if "/" in rel_dir:
+            return False
+        return (
+            self._holds_program(self.root, skip=rel_dir) is False and self._holds_program(self.root / rel_dir) is True
+        )
+
+    def _holds_program(self, top: Path, skip: str = "") -> bool | None:
+        """Whether a program source file lies under `top` (its child `skip` aside); None when the walk hits its cap."""
+        extensions = default_source_extensions() - _NOT_HOST_EXTENSIONS
+        stack = [top]
+        seen = 0
+        while stack:
+            if seen >= _EVIDENCE_WALK_MAX_DIRS:
+                return None
+            current = stack.pop()
+            for entry in self._listings.entries(current):
+                if entry.name.startswith(".") or (seen == 0 and entry.name == skip):
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    stack.append(Path(entry.path))
+                elif os.path.splitext(entry.name.lower())[1] in extensions:
+                    return True
+            seen += 1
+        return False
 
     def _license_texts(self, directory: Path) -> tuple[frozenset[str], bool]:
         """Normalized texts of the license files directly in `directory`, and whether it has a licenses/ dir."""

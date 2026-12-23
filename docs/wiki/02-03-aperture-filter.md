@@ -51,10 +51,14 @@ were always treated; #4545 extends it to the other common spellings.
     ZMusic, ZVulkan, ...). A `libs/` of the repo's own packages carries no license, or the root's, and stays.
   - A versioned directory (`SDL2-2.32.10/`, `SDL2_mixer-2.8.2/`) is excluded when it carries such a license.
     id Software's `linuxdoom-1.10/` is versioned too, but its license sits at the root, so it stays.
+  - A directory named after a well-known library (`zlib/`, `jpeg-6/`, `nlohmann/`; `KNOWN_LIBRARY_NAMES`) is excluded
+    even without a license file, unless it carries the root's license or the repository is that library itself: its
+    root build file names the project after it (`include/nlohmann/` in nlohmann/json), or no program source lies
+    outside the directory (`expat/` in libexpat).
 - The scan root itself is never a candidate. Only the directories under it are tested.
 
-Not covered: a single vendored file inside first-party code (Eternity's `source/nlohmann/json.hpp`), a bare library
-directory at the root (`zlib/`, `libpng/`), and a vendored library whose license text matches the root's (both GPL)
+Not covered: a single vendored file inside first-party code, a library whose name is not on the list and that carries
+no license, and a vendored library whose license text matches the root's (both GPL)
 in a container that is otherwise unlicensed. Add these with `exclude_dirs` in a project config.
 
 ## Declared ports

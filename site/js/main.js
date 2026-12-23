@@ -422,6 +422,7 @@ class AppController {
             // Inject URLs so the load function knows they exist
             raw._injectedAuditUrl = galaxyObj.auditUrl;
             raw._injectedLlmUrl = galaxyObj.llmUrl;
+            raw.story = (await this.loadStories())[key] || raw.story;
 
             this.loadGalaxyFromRAM(raw, galaxyObj.name.split(' ')[0]);
 
@@ -430,6 +431,17 @@ class AppController {
             if (this.engine.loadMock) this.engine.loadMock(key);
             this.clearLoader();
         }
+    }
+
+    /**
+     * STORIES: hand-written, kept in the site (not in the scan files, which every rescan replaces).
+     * A missing or broken file only means the Story tab is unavailable.
+     */
+    loadStories() {
+        this.storiesPromise ??= fetch('/stories.json')
+            .then(r => (r.ok ? r.json() : {}))
+            .catch(() => ({}));
+        return this.storiesPromise;
     }
 
     /**

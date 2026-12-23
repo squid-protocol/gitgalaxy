@@ -13011,6 +13011,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-much-of-a-fix-it-catches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How much of a fix it catches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13093,11 +13104,11 @@
 <p><strong>File Reference:</strong> <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/sensors/neighbourhood.py"><code>gitgalaxy/tools/sensors/neighbourhood.py</code></a></p>
 <p><strong>Command:</strong> <code>gitgalaxy neighbourhood SCAN_DB FUNCTION [--file F] [--line N] [--depth 2] [--top N] [--json FILE]</code></p>
 <p><strong>Metric:</strong> neighbourhood (counts, confident links only): the functions within two calls of one function, in both directions.</p>
-<p><strong>Summary:</strong> A checklist for changing a function. It names each caller and callee, its file, how many calls away it is, and the link it was found by. It is not a score and not a prediction. It reads a finished <code>*_galaxy_master.db</code> read-only and changes nothing a scan writes.</p>
+<p><strong>Summary:</strong> A checklist for changing a function. It names each caller and callee, its file, how many calls away it is, and the link it was found by. Read the function's own file first; this list shows where else to look, and it misses most of the related changes (<a href="#how-much-of-a-fix-it-catches">measured below</a>). It is not a score and not a prediction. It reads a finished <code>*_galaxy_master.db</code> read-only and changes nothing a scan writes.</p>
 </blockquote>
 <h2 id="what-it-prints">What it prints</h2>
 <ol>
-<li><strong>Callers and callees.</strong> Each row has the hop distance (1 or 2), <code>file:line</code>, the name, and the resolver step of the link (<code>import</code>, <code>file</code>, <code>unique</code>, ...; the ladder is in <a href="../function_call_graph.md">the function call graph</a>). A row at hop 2 also names the function it was reached through. A link that is not a plain call says so: <code>file reference</code> is a function passed as a value, such as a callback.</li>
+<li><strong>Callers and callees, other files first.</strong> The rows are split into "In other files" and "In this file", because the first group is the one you cannot see by reading through the file. Each row has the hop distance (1 or 2), <code>file:line</code>, the name, and the resolver step of the link (<code>import</code>, <code>file</code>, <code>unique</code>, ...; the ladder is in <a href="../function_call_graph.md">the function call graph</a>). A row at hop 2 also names the function it was reached through. A link that is not a plain call says so: <code>file reference</code> is a function passed as a value, such as a callback.</li>
 <li><strong>Top-level callers.</strong> Files whose top-level code calls the function. That code is not a function, so it is listed by file.</li>
 <li><strong>Not followed.</strong> Calls the scan could not settle: several definitions fit, the receiver has no known type, or the call goes through a function pointer in a typed C struct field. They are listed for the function and for every neighbour the view expands, and are never counted as links. Callers are matched on the name they wrote, so one of these may mean another function of the same name.</li>
 </ol>
@@ -13106,6 +13117,93 @@
 <p>Only the confident ones, the same set <code>func_fan_in</code> and <code>func_fan_out</code> count. The walk is shared with <code>tests/tools/function_blast_radius.py</code>, which goes one way at any depth.</p>
 <h2 id="why-two-calls">Why two calls</h2>
 <p>Functions changed in the same fix commit are within two calls of each other more often than functions drawn from the same directories: about 1.5 times at the median of 28 repositories (1.1 to 2.4), weaker in Go and Java than in C (<a href="https://github.com/squid-protocol/gitgalaxy/issues/8955">#8955</a>). That is a modest effect. The comparison is not matched for size or number of calls, fixes were found by keyword, and refactoring that changes a signature produces the same pattern. <a href="../08-29-repair-radius/">Repair Radius</a> studies the same question with named causes. Both read as a checklist, not a prediction: many functions changed together are further apart than this, or not linked at all.</p>
+<h2 id="how-much-of-a-fix-it-catches">How much of a fix it catches</h2>
+<p>Exploratory, with the questions written down before any result was computed. Not independently reviewed, and the script is not in this repository. Twelve repositories were scanned as they stood before 2024-07-01, so the graph holds no call a later fix added. For each later fix that changed 2 to 12 known functions, one changed function was looked up and the rest of the fix was searched for in its list. Four repositories (libgit2, libuv, jsoup, maven) had fewer than 30 such fixes and are not counted.</p>
+<table>
+<thead>
+<tr>
+<th>repository</th>
+<th>fixes</th>
+<th>rest of the fix caught: this list</th>
+<th>same file, nearest lines first, equal length</th>
+<th>changes in other files caught: this list</th>
+<th>random functions of the same directory, equal number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>curl</td>
+<td>162</td>
+<td>22%</td>
+<td>34%</td>
+<td>7%</td>
+<td>3%</td>
+</tr>
+<tr>
+<td>git</td>
+<td>104</td>
+<td>31%</td>
+<td>48%</td>
+<td>14%</td>
+<td>1%</td>
+</tr>
+<tr>
+<td>haproxy</td>
+<td>500</td>
+<td>24%</td>
+<td>53%</td>
+<td>13%</td>
+<td>1%</td>
+</tr>
+<tr>
+<td>sqlite</td>
+<td>109</td>
+<td>34%</td>
+<td>52%</td>
+<td>15%</td>
+<td>2%</td>
+</tr>
+<tr>
+<td>caddy (Go)</td>
+<td>45</td>
+<td>27%</td>
+<td>14%</td>
+<td>27%</td>
+<td>8%</td>
+</tr>
+<tr>
+<td>hugo (Go)</td>
+<td>113</td>
+<td>19%</td>
+<td>20%</td>
+<td>17%</td>
+<td>6%</td>
+</tr>
+<tr>
+<td>prometheus (Go)</td>
+<td>193</td>
+<td>23%</td>
+<td>26%</td>
+<td>19%</td>
+<td>6%</td>
+</tr>
+<tr>
+<td>jackson-databind (Java)</td>
+<td>182</td>
+<td>12%</td>
+<td>26%</td>
+<td>9%</td>
+<td>2%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>It does not replace reading the file.</strong> At equal length the same-file list did better in five repositories (curl, git, haproxy, sqlite, jackson-databind) and the other three showed no clear difference.</li>
+<li><strong>It does point to other files.</strong> There it beat random functions of the same directory in all eight, by 2.5 to 22 times.</li>
+<li><strong>It misses most of them.</strong> 73% to 93% of the related changes in other files were not in the list. An empty or finished list does not mean the change is complete.</li>
+<li><strong>Length.</strong> The median list has 6 to 20 functions; one in ten is longer than 24 to 91, depending on the repository.</li>
+</ul>
+<p>Fixes were found by keyword, and 45% to 79% of the function names in them matched a function of the snapshot. Changing together does not show that one change required the other. The other-files-first layout was chosen because of these results; the layout itself was not tested.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li><strong>Counts are lower bounds.</strong> A call through a function pointer is not a link. In C that hides real callers (<a href="https://github.com/squid-protocol/gitgalaxy/issues/8956">#8956</a>).</li>

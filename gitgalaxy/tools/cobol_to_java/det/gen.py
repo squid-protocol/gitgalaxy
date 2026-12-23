@@ -319,6 +319,8 @@ class Gen:
         # group's bytes, synced as one (program.redefines_aliases); alias Java name -> group id, and the aliases read
         # in a condition (their packed_<alias>() helper is emitted)
         self.alias_of: dict[int, L.Item] = {}
+        # #10822: what the statement's FORMATTIME writes, (operand, (length, digit offsets) or None): digit_written
+        self.digit_targets: list = []
         self.alias_group: dict[str, int] = {}
         self.alias_helpers: dict[str, str] = {}
         self.initialized: set[int] = set()  # #10822: synced numbers to unpack (INITIALIZE, a counter)
@@ -1444,14 +1446,18 @@ class Gen:
         into it just before, for an item INITIALIZE skips). A group receiver of bytes that are digits at known
         offsets (digit_offsets): the unsigned DISPLAY items lying wholly on them, inside the receiver. CEELOCT's
         output_Gregorian is such a receiver. An INSPECT that can never replace a digit (inspect_keeps_digits) leaves
-        every unsigned DISPLAY item's digits, whichever part of the group it names."""
+        every unsigned DISPLAY item's digits, whichever part of the group it names. EXEC CICS FORMATTIME's texts
+        (format_spans): the digits of each, its separators aside."""
         if s.kind == "INITIALIZE":
             return {id(x) for x in grp.walk()}
         if s.kind == "INSPECT":
             if not self.inspect_keeps_digits(s):
                 return set()
             return {id(x) for x in grp.walk() if x.category == "NUMERIC" and x.usage == "DISPLAY" and not x.signed}
-        if s.kind == "MOVE":
+        refs = []
+        if s.kind == "EXEC":
+            spans = self.format_spans(grp)
+        elif s.kind == "MOVE":
             refs = s.data["to"]
         elif s.kind == "ACCEPT":
             refs = [s.data["target"]]
@@ -1465,7 +1471,8 @@ class Gen:
                     return set()
         else:
             return set()
-        spans = []  # (size, digit offsets) of each receiver sharing the group's storage
+        if s.kind != "EXEC":
+            spans = []  # (size, digit offsets) of each receiver sharing the group's storage
         for ref in refs:
             rec = self.resolve(ref)
             if rec is not grp and self.alias_of.get(id(rec)) is not grp:
@@ -1482,6 +1489,49 @@ class Gen:
             if over and all(own <= digits for _, digits in over):
                 out.add(id(x))
         return out
+
+    @staticmethod
+    def digit_item(it: L.Item) -> bool:
+        """An unsigned DISPLAY integer: text of digits alone moved to it leaves every byte a digit."""
+        return it.category == "NUMERIC" and it.usage == "DISPLAY" and not it.signed and it.scale == 0
+
+    def digit_receiver(self, ref) -> bool:
+        """`ref` is such an item named itself, not a part of one by reference modification."""
+        return ref.refmod is None and self.digit_item(self.resolve(ref))
+
+    @staticmethod
+    def base_record(it: L.Item) -> L.Item:
+        """The 01 / 77 whose storage holds `it`: an item of a REDEFINES record names that record, not its target."""
+        top = it.record or it
+        return top.record or top
+
+    def format_spans(self, grp: L.Item) -> list[tuple[int, set[int]]]:
+        """#10822: (size, digit offsets) of each FORMATTIME text written to `grp` or a plain alias of it
+        (digit_targets). None at all when the command also writes storage inside the group by another name, or one
+        of these operands takes something else (a number, part of the area, a separator of unknown bytes)."""
+        spans: list[tuple[int, set[int]]] = []
+        for ref, text in self.digit_targets:
+            to = self.resolve(ref)
+            if to is not grp and self.alias_of.get(id(to)) is not grp:
+                end = to.offset + to.size * to.occurs
+                if (
+                    self.base_record(to) is self.base_record(grp)
+                    and to.offset < grp.offset + grp.size
+                    and grp.offset < end
+                ):
+                    return []
+                continue
+            if text is None or ref.subscripts or ref.refmod is not None:
+                return []
+            length, digits = text
+            if self.digit_item(to):  # a numeric move: digits alone fill the item (zeros to their left)
+                got = set(range(to.size)) if len(digits) == length else set()
+            elif to.pic is None or (to.category == "ALPHANUMERIC" and not to.justified):  # left-justified
+                got = {i for i in digits if i < to.size}
+            else:
+                got = set()
+            spans.append((to.size, got))
+        return spans
 
     def inspect_keeps_digits(self, s: S.Stmt) -> bool:
         """#10822: no REPLACING / CONVERTING clause of this INSPECT can replace a digit byte: every searched pattern,
@@ -3156,6 +3206,7 @@ class Gen:
     def statement(self, s: S.Stmt, ind: str) -> list[str]:
         self.stats["statements"] += 1
         outer, self.touched = self.touched, {}
+        outer_digits, self.digit_targets = self.digit_targets, []
         outer_need, outer_rel = self.view_need, self.view_release
         self.view_need, self.view_release = {}, {}
         # #10815: the programmer's comments before this statement (and its `*>` comment), above its Java
@@ -3169,7 +3220,7 @@ class Gen:
             self.stats["holes"].append(why)
             return [*notes, f"{ind}// {_comment(s.text)}", f"{ind}if (true) throw new Hole({jstr(why)});"]
         finally:
-            self.touched = outer
+            self.touched, self.digit_targets = outer, outer_digits
             self.view_need, self.view_release = outer_need, outer_rel
 
     def _statement(self, s: S.Stmt, ind: str) -> list[str]:

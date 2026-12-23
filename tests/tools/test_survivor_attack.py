@@ -2659,3 +2659,17 @@ def test_return_code_shadow_is_withheld_when_a_task_path_reads_or_calls_it_11612
         "    public void runTask(CicsTask task) {\n        runProgram();\n",
     )
     assert called != _RC_TXT and _rc(called, _RC_DECL_LINE, edit) is None
+
+
+def test_commarea_names_takes_a_table_field_and_each_occurrence_11193(monkeypatch, tmp_path):
+    import types
+
+    import strengthen as st
+
+    def fields(corpus, case, occurrences=False):
+        names = ["ID", "KEY(1)", "KEY(2)"] if occurrences else ["ID", "KEY"]
+        return [{"name": n} for n in names]
+
+    monkeypatch.setattr(st, "eq_cics", lambda: types.SimpleNamespace(commarea_fields=fields))
+    names = st.commarea_names({"kind": "cics", "commarea": {"segments": []}}, tmp_path)
+    assert names == {"ID", "KEY", "KEY(1)", "KEY(2)"}

@@ -126,9 +126,9 @@ def test_a_db2_step_opens_its_unit_of_work_inside_the_generated_job():
     import equivalence_java as ej
 
     forged = {"job": "J", "step": "S1", "config": "JJobConfig", "dds": "DDS_S1"}
-    case = {
-        "name": "c", "program": "PROG", "clock": "2022/07/18 10:30:15.00", "datasets": {}, "db2": {}, "forged_job": forged,
-    }  # fmt: skip
+    db2 = {"compare": ["S.T"]}
+    clock = "2022/07/18 10:30:15.00"
+    case = {"name": "c", "program": "PROG", "clock": clock, "datasets": {}, "db2": db2, "forged_job": forged}
     src = ej.equivalence_test(case)
     assert src.index("unitOfWork = this::db2Step;") < src.index('rc = forgedJob("J"')
     assert "db2Step(() ->" not in src and "bean instanceof com.gitgalaxy.modernized.service.ProgService" in src

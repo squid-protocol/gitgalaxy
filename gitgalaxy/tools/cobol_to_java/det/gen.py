@@ -1373,9 +1373,9 @@ class Gen:
           overwrite what it had just written (INITIALIZE's elements) -- and unpacked after it when it may write;
         - a condition (IF, EVALUATE, PERFORM UNTIL, SEARCH): packed where it is evaluated, every time (a loop body
           may change the typed fields between evaluations); a condition only reads.
-        A written group's typed numbers cannot be unpacked exactly (the bytes may be no number: MOVE SPACES), and a
-        statement with phrases of its own runs them before the unpack: both are violations -- those items stay byte
-        storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
+        A written group's typed number is unpacked exactly only where the write provably leaves a number
+        (digit_written): elsewhere the bytes may be no number (MOVE SPACES), and a statement with phrases of its own
+        runs them before the unpack: both are violations -- those items stay byte storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
         so every exit leaves the typed fields as the bytes are (#10822)."""
         if self.view_need or self.view_release:
             lines = self.view_switches(s, lines, ind)
@@ -1416,15 +1416,13 @@ class Gen:
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
         # their own typed writes. Its written groups keep byte storage.
         nested = bool(s.body or s.orelse or any(s.phrases.values()))
-        # #10822: INITIALIZE leaves every numeric item of the group a number -- its initial value, or the typed value
-        # packed into it just before (an item INITIALIZE skips) -- so its typed numbers read back exactly
-        numbers_ok = s.kind == "INITIALIZE"
         unpacks = []
         for grp in written:
-            if numbers_ok:
-                self.initialized.add(id(grp))
+            exact = set() if nested else self.digit_written(s, grp)
+            if exact:
+                self.initialized.add(id(grp))  # (its numbers left lifted are exact: unpack_ reads them back)
             for x in grp.walk():
-                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and not numbers_ok)):
+                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and id(x) not in exact)):
                     self.violate(x)
             unpacks.append(f"unpack_{self.ids[id(grp)]}();")
         if not transfers or nested:
@@ -1438,6 +1436,57 @@ class Gen:
             *(f"{ind}    {u}" for u in unpacks),
             f"{ind}}}",
         ]
+
+    def digit_written(self, s: S.Stmt, grp: L.Item) -> set[int]:
+        """#10822: the items of the synced group `grp` that hold a number after this statement wrote the group, so a
+        typed number there reads back exactly. INITIALIZE: every one (its initial value, or the typed value packed
+        into it just before, for an item INITIALIZE skips). A group receiver of bytes that are digits at known
+        offsets (digit_offsets): the unsigned DISPLAY items lying wholly on them, inside the receiver."""
+        if s.kind == "INITIALIZE":
+            return {id(x) for x in grp.walk()}
+        if s.kind == "MOVE":
+            refs = s.data["to"]
+        elif s.kind == "ACCEPT":
+            refs = [s.data["target"]]
+        else:
+            return set()
+        spans = []  # (size, digit offsets) of each receiver sharing the group's storage
+        for ref in refs:
+            rec = self.resolve(ref)
+            if rec is not grp and self.alias_of.get(id(rec)) is not grp:
+                continue
+            if ref.subscripts or ref.refmod is not None or rec.pic is not None:
+                return set()
+            spans.append((rec.size, self.digit_offsets(s, rec.size)))
+        out = set()
+        for x in grp.walk():
+            if x.category != "NUMERIC" or x.usage != "DISPLAY" or x.signed or x.occurs > 1 or _occurs_chain(x):
+                continue
+            own = set(range(x.offset - grp.offset, x.offset - grp.offset + x.size))
+            over = [(size, digits) for size, digits in spans if own & set(range(size))]
+            if over and all(own <= digits for _, digits in over):
+                out.add(id(x))
+        return out
+
+    def digit_offsets(self, s: S.Stmt, size: int) -> set[int]:
+        """The offsets of a `size`-byte group receiver where this MOVE / ACCEPT provably leaves a digit."""
+        if s.kind == "ACCEPT":  # the unsigned integer item IBM names, moved left-justified (Accept.from)
+            widths = {"DATE": 6, "DATE YYYYMMDD": 8, "DAY": 5, "DAY YYYYDDD": 7, "TIME": 8}
+            return set(range(min(size, widths.get(s.data["from"], 0))))
+        src = s.data["from"]
+        if isinstance(src, E.Fig):
+            return set(range(size)) if src.kind == "ZEROS" else set()
+        if not isinstance(src, E.Func) or src.name != "CURRENT-DATE":
+            return set()
+        # IBM's 21 characters: 16 of date and time, the sign of the zone's difference from GMT, its hours and minutes
+        start, length = 1, None
+        refmod = next((a[1] for a in src.args if isinstance(a, tuple) and a[0] == "REFMOD"), None)
+        if refmod is not None:
+            if not all(e is None or (isinstance(e, E.Lit) and isinstance(e.value, Decimal)) for e in refmod):
+                return set()
+            start, length = (None if e is None else int(e.value) for e in refmod)
+        chars = range(start - 1, 21 if length is None else min(21, start - 1 + length))
+        return {i for i, c in enumerate(chars[:size]) if c != 16}
 
     LOOPS = frozenset({"PERFORM", "SEARCH"})
 
@@ -3099,7 +3148,8 @@ class Gen:
         if k == "DISPLAY":
             if s.data["upon"] not in (None, "SYSOUT", "CONSOLE", "SYSERR"):
                 raise Untranslatable(f"DISPLAY UPON {s.data['upon']}")
-            ops = [self.display_operand(o) for o in s.data["operands"]]
+            with self.reading():  # #10822: a group named here is only read: its typed numbers need no unpack
+                ops = [self.display_operand(o) for o in s.data["operands"]]
             fn = "displayNoAdvancing" if s.data["no_advancing"] else "display"
             return [c, f"{ind}Sysout.{fn}({', '.join(ops)});"]
         if k == "SEARCH":
@@ -3110,7 +3160,8 @@ class Gen:
                 if parts:
                     parts.append(jstr(" "))
                 if isinstance(o, E.Ref) and not o.qualifiers and not o.subscripts and o.refmod is None:
-                    parts += [jstr(f"{written} = "), self.display_operand(o)]
+                    with self.reading():
+                        parts += [jstr(f"{written} = "), self.display_operand(o)]
                 elif isinstance(o, E.Lit) and isinstance(o.value, str):
                     parts.append(self.display_operand(o))
                 else:  # a qualified / subscripted name: IBM shows it as written, GnuCOBOL respells it ("A in R")

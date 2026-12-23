@@ -949,7 +949,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     after_idcams = (
         len(steps) > 1
         and all("idcams" in s for s in steps[:-1])
-        and set(steps[-1]) <= {"case", "job", "feeds"}
+        and set(steps[-1]) <= {"case", "job", "feeds", "forged_job", "parm"}
         and bool(job.get("job"))
         and (cases.get(names[-1]) or {}).get("job") == job["job"]
     )
@@ -987,6 +987,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             raise Unsupported(f"step {i + 1}: no case {name!r}")
         if "whole_job" in (step.get("forged_job") or {}):
             check_whole_job(job, i, cases)
+        if "parm" in step and not (isinstance(step["parm"], str) and case.get("parm") is not None):
+            raise Unsupported(f"step {name}: parm is for a program step whose case takes one")
         if "idcams" in step:
             _check_idcams(step, case)
             if "assume" in step["idcams"] and gdg.job_names(job)[i + 1 : i + 2] == gdg.job_names(job)[i : i + 1]:
@@ -1068,6 +1070,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "dsntiaul",
         "dsntep2",
         "forged_job",
+        "parm",
         "made_up",
         "submits",
         "assume",
@@ -1475,6 +1478,10 @@ def run_case(
             case["forged_job"] = dict(step["forged_job"])
             if "whole_job" in step["forged_job"] and not cobol_only:
                 case["forged_job"]["stage"] = stage_whole_job(job, i, cases, outputs, work)
+                if step["forged_job"]["whole_job"].get("defines"):
+                    case["forged_job"]["catalog_seed"] = old_clusters_deck(job, i)
+        if "parm" in step:  # the JCL's own PARM, where the step's case runs a shorter one
+            case["parm"] = step["parm"]
         fed = {}
         catalog.begin_step(jobs[i])
         for dd, ref in step.get("gdg_in", {}).items():  # both sides read the same generation bytes (the COBOL side's)
@@ -1615,8 +1622,11 @@ def run_case(
             continue
         outs = ", ".join(f"{dd} {d['equal']}/{d['records']}" for dd, d in s.get("outputs", {}).items())
         for jcl_step, r in s.get("job_steps", {}).items():
+            what = (
+                f"cluster {r['cluster']}" if "cluster" in r else f"{r['dd']} {r.get('equal', 0)}/{r.get('records', 0)}"
+            )
             print(f"{job['name']} generated job step {jcl_step}: {'equal' if r['ok'] else 'DIFFERS'} "
-                  f"({r['dd']} {r.get('equal', 0)}/{r.get('records', 0)}, {r['return_code']})")  # fmt: skip
+                  f"({what}, {r['return_code']})")  # fmt: skip
         if s.get("held_against"):
             print(f"{job['name']} step {s['case']}: {'as' if s['ok'] else 'NOT as'} IBM ends it -- forged job RC "
                   f"{s['return_code']['java']}, outputs written {s['written']} ({s['held_against']})")  # fmt: skip
@@ -1656,10 +1666,15 @@ def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]
     the generated job it does not name is not compared, so `s3_job_proofs` leaves the job without that step's credit."""
     steps, whole = job["steps"], steps_forged(job, i)["whole_job"]
     name = steps[i]["case"]
-    if set(whole) != {"starts", "writes"} or not whole["writes"]:
-        raise Unsupported(f"step {name}: whole_job is {{'starts', 'writes'}}, and writes something")
+    defines = whole.get("defines", {})
+    if set(whole) - {"defines"} != {"starts", "writes"} or not {**whole["writes"], **defines}:
+        raise Unsupported(
+            f"step {name}: whole_job is {{'starts', 'writes', 'defines'}}, and writes or defines something"
+        )
+    if twice := sorted(set(whole["writes"]) & set(defines)):
+        raise Unsupported(f"step {name}: whole_job writes and defines both name {twice}")
     before = {s["case"]: s for s in steps[:i]}
-    for what, ref in [*whole["starts"].items(), *whole["writes"].items()]:
+    for what, ref in [*whole["starts"].items(), *whole["writes"].items(), *defines.items()]:
         src = before.get(ref.get("step", ""))
         dds = {} if src is None else src["idcams"]["dds"] if "idcams" in src else cases[ref["step"]]["datasets"]
         if ref.get("dd") not in dds:
@@ -1668,6 +1683,10 @@ def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]
             )
         if what in whole["writes"] and not dds[ref["dd"]].get("compare"):
             raise Unsupported(f"step {name}: whole_job {what}: {ref['step']}.{ref['dd']} is not a compared output")
+        if what in defines and dds[ref["dd"]].get("cluster") != ref.get("dsn"):
+            raise Unsupported(
+                f"step {name}: whole_job {what}: {ref['step']}.{ref['dd']} is not the cluster {ref.get('dsn')}"
+            )
 
 
 def steps_forged(job: dict[str, Any], i: int) -> dict[str, Any]:
@@ -1686,7 +1705,22 @@ def stage_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"".join(records_of(data, _dd_reclen(job, cases, ref))))
         out[dsn] = str(path.resolve())
+    for ref in steps_forged(job, i)["whole_job"].get("defines", {}).values():  # the old cluster's one record
+        path = work / "feeds" / f"{i + 1}-old-{ref['dsn']}.dat"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"X" * _dd_reclen(job, cases, ref))
+        out[ref["dsn"]] = str(path.resolve())
     return out
+
+
+def old_clusters_deck(job: dict[str, Any], i: int) -> str:
+    """The IDCAMS deck that puts the old clusters in the job's catalog: the reference steps' own DEFINEs."""
+    defines = steps_forged(job, i)["whole_job"].get("defines", {})
+    decks = {ref["step"]: next(s for s in job["steps"] if s["case"] == ref["step"])["idcams"]["deck"]
+             for ref in defines.values()}  # fmt: skip
+    if bad := [d for d in decks.values() if d.startswith(CORPUS_PREFIX)]:
+        raise Unsupported(f"whole_job defines: {bad} is a JCL, not an IDCAMS deck beside the job case")
+    return "\n".join((JOBS / d).read_text(encoding="utf-8") for d in decks.values())
 
 
 def compare_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]], outputs: dict[str, dict[str, bytes]],
@@ -1713,6 +1747,14 @@ def compare_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, An
             same_rc = row["return_code"]["cobol"] is not None and len(set(row["return_code"].values())) == 1
             row["ok"] = bool(a) and a == b and same_rc
         got[jcl_step] = row
+    for jcl_step, ref in steps_forged(job, i)["whole_job"].get("defines", {}).items():
+        done, left = ran.get(ref["step"], {}), java.get(ej.job_step_key(jcl_step))
+        want, have = (done.get("clusters") or {}).get(ref["dd"]), left.decode() if left is not None else None
+        rcs = {"cobol": f"RC={done['rc']}" if done.get("rc") is not None else None, "java": codes.get(jcl_step)}
+        got[jcl_step] = {"case": ref["step"], "dd": ref["dd"], "dsn": ref["dsn"], "return_code": rcs,
+                         "cluster": {"cobol": want, "java": have},
+                         "ok": want is not None and want == have and rcs["cobol"] is not None
+                         and rcs["cobol"] == rcs["java"]}  # fmt: skip
     return got
 
 
@@ -2071,6 +2113,11 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
         if _dd_name(k) in r.datasets
     }
     entry.update(fed=fed, rc=res.rc, log=[line for r in results for line in r.log])
+    held = {dd: res.catalog.get(d["cluster"]) for dd, d in spec["dds"].items() if "cluster" in d}
+    if clusters := {dd: c for dd, c in held.items() if isinstance(c, idc.Cluster)}:
+        from equivalence_java import cluster_text
+
+        entry["clusters"] = {dd: cluster_text(c) for dd, c in clusters.items()}
     if len(runs) > 1:
         entry["jcl_steps"] = [r.rc for r in results]
     if assumed := [note for r in results for note in r.assumed]:

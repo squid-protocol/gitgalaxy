@@ -14,7 +14,7 @@
       "unit": "0000-MAIN",
       "line": 39,
       "kind": "IF",
-      "outcome": "true",
+      "outcome": "false",
       "family": "R",
       "reason": "Reached only after a successful MQCONNX, which cannot happen: see the connect check at line 29 (register W12)."
     },
@@ -22,7 +22,7 @@
       "unit": "0000-MAIN",
       "line": 39,
       "kind": "IF",
-      "outcome": "false",
+      "outcome": "true",
       "family": "R",
       "reason": "Reached only after a successful MQCONNX, which cannot happen: see the connect check at line 29 (register W12)."
     }

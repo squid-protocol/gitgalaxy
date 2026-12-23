@@ -163,6 +163,7 @@ def system_ladder(
     assumed: dict[str, dict[str, Any]] | None = None,
     s3: list[str] | None = None,
     s4: list[str] | None = None,
+    assumed_credit: set[str] | None = None,
 ) -> dict[str, Any]:
     """An estate's S ladder (#8888), per JCL job. The rungs are CUMULATIVE like L0-L5 (owner ruling 2026-12-07, #10208):
     a job is at S2 only if it is also wired (S1), so a passing job case on a job that is not wired leaves it at S0/S1
@@ -176,7 +177,10 @@ def system_ladder(
 
     `proven` holds real census JCL jobs whose steps a job case proved (`s2_job_proofs.py`, per job since #10496); a
     written job case alone moves nothing. `wired` holds S1-wired job names (or count) from `s1_wired.py`, or None when S1 is not
-    measured (then S2 is shown as measured: S1 unmeasured is not S1 failed). `jobs` None: not measured."""
+    measured (then S2 is shown as measured: S1 unmeasured is not S1 failed). `jobs` None: not measured.
+
+    `assumed_credit` holds the jobs the owner allowed S2 on an assumption (2026-12-23). `levels` counts proof only, so they
+    stay at S1 there; `s2_assumed` counts them apart."""
     proven_list = sorted(set(proven or []))
     proven_set = set(proven_list)
     n = jobs if jobs is not None else None
@@ -184,6 +188,7 @@ def system_ladder(
     measured = ["S0", "S2"]
     wired_list: list[str] = []
     ahead: list[str] = []
+    s2_assumed = 0
     of, denominator = n, "all jobs"
     if n is not None and classes is not None and wired_keys is not None and not isinstance(wired, int):
         op: dict[str, str] = classes.get("operating_keys") or {}
@@ -191,6 +196,7 @@ def system_ladder(
         proven_op = {k for k, name in op.items() if name in proven_set}
         s2 = len(proven_op & wired_op)
         s1_only = len(wired_op) - s2
+        s2_assumed = sum(op[k] in (assumed_credit or set()) for k in wired_op - proven_op)
         of, denominator, measured = len(op), "operating", list(S_MEASURED)
         levels.update({"S0": of - s1_only - s2, "S1": s1_only, "S2": s2})
         if s3 is not None:  # cumulative: only a job already at S2 moves up
@@ -239,6 +245,8 @@ def system_ladder(
         out["unprovable"] = unprovable
     if assumed:  # #10497: a case that runs on an assumption proves nothing; named, never taken out of the bar
         out["assumed"] = assumed
+    if s2_assumed:
+        out["s2_assumed"] = s2_assumed
     return out
 
 
@@ -897,6 +905,7 @@ def build(
             wired_keys=s1_row.get("wired_keys") if s1_row is not None else None,
             unprovable=(s2_unprovable or {}).get(name),
             assumed=(s2_assumed or {}).get(name),
+            assumed_credit=s2_job_proofs.credited_on_assumption(name, (s2_assumed or {}).get(name)),
             s3=None if s3 is None else s3.get(name, []),
             s4=None if s4 is None else s4.get(name, []),
         )
@@ -1044,8 +1053,9 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
                        "| not measured | not measured |")  # fmt: skip
             continue
         lv = sy["levels"]
-        s1 = "not measured" if lv.get("S1") is None else str(lv["S1"])
-        s2 = "not measured" if lv.get("S2") is None else str(lv["S2"])
+        extra = sy.get("s2_assumed") or 0  # shown apart from the proven count, and taken out of the S1 cell only here
+        s1 = "not measured" if lv.get("S1") is None else str(lv["S1"] - extra)
+        s2 = "not measured" if lv.get("S2") is None else str(lv["S2"]) + (f" + {extra} assumed" if extra else "")
         s3 = "not measured" if lv.get("S3") is None else str(lv["S3"])
         s4 = "not measured" if lv.get("S4") is None else str(lv["S4"])
         sc = sy.get("s1_counts") or {}
@@ -1065,7 +1075,8 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
             for job, why in (sy.get("unprovable") or {}).items()
         ]
         assumed += [
-            f"`{name}` {job} (register {why['register']}, {why['issue']})"
+            f"`{name}` {job} (register {why['register']}, {why['issue']}"
+            + (", counted apart as S2 assumed)" if s2_job_proofs.credited_on_assumption(name, {job: why}) else ")")
             for job, why in (sy.get("assumed") or {}).items()
         ]
     if ahead:
@@ -1075,8 +1086,8 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         out += ["", "Operating jobs no job case can prove, because a step runs an excluded program or one whose "
                 "output layout is unpublished (still counted in the bar): " + "; ".join(blocked) + "."]  # fmt: skip
     if assumed:
-        out += ["", "Operating jobs with a job case that runs only on an assumption (no S2 credit, still counted in the "
-                "bar): " + "; ".join(assumed) + "."]  # fmt: skip
+        out += ["", "Operating jobs with a job case that runs only on an assumption (never in the S2 count itself, still "
+                "counted in the bar): " + "; ".join(assumed) + "."]  # fmt: skip
     out.append("")
     return out
 

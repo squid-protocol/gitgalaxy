@@ -1011,3 +1011,48 @@ _POINTERS = [
 @pytest.mark.parametrize(("lang", "src", "want"), _POINTERS, ids=[c[0] for c in _POINTERS])
 def test_oracle_counts_pointers(lang, src, want):
     assert _count(lang, src, "M", "pointer") == want
+
+
+# #11125: `state_mutation` is a write into state that exists; a declarator, default or field initializer is not one.
+_MUTATIONS = [
+    (
+        "javascript",
+        "function M({ d = 1 }, e = 2) { let a = 1; const b = []; a = 2; a += 1; a++; delete o.k; b.push(a); o.x = 1; f(a); }",
+        6,
+    ),
+    (
+        "typescript",
+        "function M(p: number = 0) { let n: number = 0; class C { f = 1 } n = p; --n; this.m.set(n, 1); }",
+        3,
+    ),
+    (
+        "java",
+        (
+            'class C { @A(name = "x") void M(int p) { int i = 0; i = p; i += 1; i++; this.f = i; list.add(i); '
+            'o.setName(s); s.replace("a", "b"); add(i); } }'
+        ),
+        6,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _MUTATIONS, ids=[c[0] for c in _MUTATIONS])
+def test_oracle_counts_state_mutation(lang, src, want):
+    assert _count(lang, src, "M", "mutation") == want
+
+
+@pytest.mark.parametrize(
+    ("src", "want"),
+    [
+        ("def f(p):\n    x = 1\n    y: int = 2\n    a, b = p\n    c = d = 0\n", 0),
+        ("def f(p):\n    p = 1\n    x = 1\n    x = x + 1\n    x += 1\n", 3),
+        ("def f(o):\n    o.a = 1\n    o['k'] = 1\n    o.items.append(1)\n    setattr(o, 'a', 1)\n", 4),
+        ("def f():\n    global g\n    g = 1\n", 1),
+        ("def f():\n    for i in r:\n        pass\n    with o() as h:\n        pass\n    i = 0\n    h = 0\n", 2),
+        ("def f():\n    x = 0\n    def g():\n        x = 1\n    class C:\n        x = 2\n", 0),
+        ("def f(o):\n    a, o.b = 1, 2\n    os.remove(o)\n    if (n := o):\n        n = 1\n", 2),
+    ],
+)
+def test_python_oracle_counts_state_mutation(src, want):
+    assert fo.python_oracle(fo.ast.parse(src).body[0]).n["mutation"] == want

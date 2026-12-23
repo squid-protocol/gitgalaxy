@@ -236,3 +236,25 @@ When you write a new language's `state_mutation` rule, answer these in order:
 - Removing an entry from a live container is a write (owner ruling 2026-12-02, Q4: see `docs/cleanup_rule_contract.md`, C5b).
   The mutator vocabulary is the container methods (`push` ... `clear`, `delete`) and the four DOM Node child-list methods
   (`removeChild`, `replaceChild`, `appendChild`, `insertBefore`).
+
+## First bindings: the oracle and the Python rule read them differently (#11125)
+
+The parser oracles (`family_oracle.py` for Python, `family_oracle_ts.py` for Java, JavaScript and TypeScript) read this
+contract as #11124 words it: a write to an **existing** binding, not a first binding. For Java, JavaScript and TypeScript
+that is corollary 1. For Python it is narrower than the engine: the rule follows #2817 (no declaration syntax, so every
+plain assignment statement is a write), the oracle does not count the first binding of a name in its scope or the
+`global` / `nonlocal` statement. So `state_flux` precision for Python measures that difference. Changing the engine is an
+open owner question (#11125); the planted Python cases are written to #2817.
+
+"First" is textual order within a function, class or module scope, a stated approximation: an assignment in an `else:`
+arm after one in the `if` arm reads as a re-binding.
+
+Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` against the oracle's writes):
+
+| language | recall | precision | note |
+|---|---|---|---|
+| Java | 0.996 | 1.000 | |
+| JavaScript | 0.982 | 0.990 | |
+| TypeScript | 0.938 | 0.997 | misses include `||=`, `??=`, `|=`, `delete` and some plain `=` |
+| Python | 0.995 | 0.521 | 2,494 hits, 1,306 oracle writes |
+| Python, first bindings not counted (held change, not in the engine) | 0.992 | 0.997 | 1,299 hits |

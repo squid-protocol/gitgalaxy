@@ -152,3 +152,61 @@ def test_a_text_seed_is_encoded_and_a_short_line_is_refused(tmp_path):
     (tmp_path / "t").write_text("ABC\n")
     with pytest.raises(ValueError, match="not 4 characters"):
         spring.seed_datasets({"A": seed}, tmp_path)
+
+
+def _members(tmp_path, **jcl):
+    (tmp_path / "jcl").mkdir()
+    for name, text in jcl.items():
+        (tmp_path / f"jcl/{name}.jcl").write_text(text)
+    (tmp_path / "in").write_bytes(b"")
+
+
+def _load(case, name, **step):
+    dds = {"IN": {"reclen": 80}, "OUT": {"cluster": f"APP.{name}.KSDS", "reclen": 80, "keys": KSDS["OUT"]["keys"]}}
+    return {"case": case, "job": name, "idcams": {"deck": f"@corpus/jcl/{name}.jcl", "dds": dds},
+            "inputs": {"IN": "@corpus/in"}, **step}  # fmt: skip
+
+
+def _jcl(name, src):
+    return JCL.replace("//LOAD ", f"//{name} ").replace("APP.IN.PS", src).replace("APP.OUT.KSDS", f"APP.{name}.KSDS")
+
+
+def test_a_cycles_load_jobs_are_one_spec_and_its_other_steps_are_left_out(tmp_path):
+    _members(tmp_path, L1=_jcl("L1", "APP.A"), L2=_jcl("L2", "APP.B"))
+    task = {"case": "task", "cics": {}, "feeds": {"F": {"step": "a", "dd": "OUT"}}}
+    cycle = {"job": "C", "cycle": True, "corpus": "c", "steps": [_load("a", "L1"), _load("b", "L2"), task]}
+    spec = u.derive(cycle, tmp_path)
+    assert spec["jobs"] == {"L1": "L1.jcl", "L2": "L2.jcl"}
+    assert [s["case"] for s in spec["steps"]] == ["a", "b"] and set(spec["datasets"]) == {"APP.A", "APP.B"}
+
+
+def test_two_load_jobs_of_one_data_set_or_a_cycle_with_none_are_refused(tmp_path):
+    _members(tmp_path, L1=_jcl("L1", "APP.A"), L2=_jcl("L2", "APP.A"))
+    cycle = {"job": "C", "cycle": True, "corpus": "c", "steps": [_load("a", "L1"), _load("b", "L2")]}
+    with pytest.raises(u.NotDerivable, match=r"name APP\.A"):
+        u.derive(cycle, tmp_path)
+    with pytest.raises(u.NotDerivable, match="no load job"):
+        u.derive({**cycle, "steps": [{"case": "task", "cics": {}}]}, tmp_path)
+
+
+def _submit(tmp_path, feeds):
+    copy = JCL.replace("DISP=OLD", "DISP=SHR")
+    _members(tmp_path, S1=copy.replace("APP.OUT.KSDS", "APP.MID"), S2=copy.replace("APP.IN.PS", "APP.MID"))
+    dds = {"IN": {"reclen": 80}, "OUT": {"reclen": 80, "compare": True}}
+    made = {"IN": {"dsn": "APP.IN.PS", "file": "x.txt", "why": "w"}}
+    first = {"case": "a", "idcams": {"deck": "@corpus/jcl/S1.jcl", "dds": dds}, "made_up": made,
+             "submits": {"APP.JCL(S2)": "@corpus/jcl/S2.jcl"}}  # fmt: skip
+    second = {"case": "b", "job": "S2", "idcams": {"deck": "@corpus/jcl/S2.jcl", "dds": dds}, "feeds": feeds}
+    return u.derive({"job": "S1", "corpus": "c", "steps": [first, second]}, tmp_path)
+
+
+def test_a_submitted_job_reads_what_the_submitter_left_and_only_the_submit_starts_it(tmp_path):
+    spec = _submit(tmp_path, {"IN": {"step": "a", "dd": "OUT"}})
+    assert spec["submitted"] == ["S2"] and spec["datasets"]["APP.JCL(S2)"]["cards"].endswith("jcl/S2.jcl")
+    assert spec["datasets"]["APP.MID"] == {"job": "S1", "lrecl": 80, "recfm": "FB", "empty": True}
+    assert [f["dataset"] for f in spec["final_outputs"]] == ["APP.MID", "APP.OUT.KSDS"]
+
+
+def test_a_submitted_job_fed_by_another_step_is_refused(tmp_path):
+    with pytest.raises(u.NotDerivable, match="neither job wrote"):
+        _submit(tmp_path, {"IN": {"step": "z", "dd": "OUT"}})

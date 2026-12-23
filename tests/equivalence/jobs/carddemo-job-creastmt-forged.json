@@ -1,11 +1,33 @@
 {
   "kind": "job",
-  "job": "CREASTMT-FORGED",
+  "job": "CREASTMT",
   "ibm_stops": {
     "step": "carddemo-sort-creastmt",
-    "reason": "ICE043A"
+    "reason": "ICE043A",
+    "cond_jcl": {
+      "deck": "@corpus/app/jcl/CREASTMT.JCL",
+      "step": "STEP010"
+    }
   },
   "steps": [
+    {
+      "case": "creastmt-deldef01",
+      "idcams": {
+        "deck": "creastmt-deldef01.idc",
+        "dds": {
+          "TRXFL": {
+            "cluster": "AWS.M2.CARDDEMO.TRXFL.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 32
+              }
+            ]
+          }
+        }
+      }
+    },
     {
       "case": "carddemo-sort-creastmt",
       "forged_job": {
@@ -18,6 +40,17 @@
             "lrecl": 350,
             "recfm": "FB",
             "source": "RECORDSIZE(350 350) of DEFINE CLUSTER in app/jcl/TRANFILE.jcl; CREASTMT.JCL's SORTIN states no DCB. A VSAM data set has no RECFM: FB because average = maximum (every record 350) and the step's SORTOUT is RECFM=FB"
+          }
+        },
+        "whole_job": {
+          "starts": {},
+          "writes": {},
+          "defines": {
+            "DELDEF01": {
+              "step": "creastmt-deldef01",
+              "dd": "TRXFL",
+              "dsn": "AWS.M2.CARDDEMO.TRXFL.VSAM.KSDS"
+            }
           }
         }
       }
@@ -59,5 +92,6 @@
       }
     }
   ],
-  "notes": "CardDemo CREASTMT with STEP010's Java side entered through the forge's generated CreastmtJobConfig (#8886). The JCL states no LRECL for SORTIN, so the case states TRANSACT's (forged_job.dcb). With it the forged job reads the step as IBM does: OUTREC builds 328 bytes under SORTOUT's LRECL=350, ICE043A, RC=16, no SORTOUT (register F4). STEP010 is held against that IBM answer, not against the COBOL stand-in (which sorts and writes 328-byte records; carddemo-job-creastmt compares the port with it). No record is sorted or compared here, and the bypass of the later steps under Spring is not checked by this case. STEP020 and CBSTM03A are not reached."
+  "notes": "CardDemo CREASTMT with STEP010's Java side entered through the forge's generated CreastmtJobConfig (#8886). The JCL states no LRECL for SORTIN, so the case states TRANSACT's (forged_job.dcb). With it the forged job reads the step as IBM does: OUTREC builds 328 bytes under SORTOUT's LRECL=350, ICE043A, RC=16, no SORTOUT (register F4). STEP010 is held against that IBM answer, not against the COBOL stand-in (which sorts and writes 328-byte records; carddemo-job-creastmt compares the port with it). No record is sorted or compared here. One launch runs the whole generated job (#11323): DELDEF01 starts with an old cluster that holds a record and must leave the empty one its reference step defines, and STEP020, STEP030 and STEP040 must be bypassed, because app/jcl/CREASTMT.JCL codes COND=(0,NE) on each (read from the JCL). creastmt-deldef01.idc is DELDEF01's in-stream deck. The job never writes a statement, on IBM or here: that is what the shipped JCL does.",
+  "corpus": "aws-mainframe-modernization-carddemo"
 }

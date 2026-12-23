@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "b00882675",
+  "commit": "2dd4c8a4e",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -11,6 +11,7 @@
     "carddemo-job-discgrp (derived)",
     "carddemo-job-dusrsecj (derived)",
     "carddemo-job-esdsrrds (derived)",
+    "carddemo-job-intrdrj1 (derived)",
     "carddemo-job-intrdrj2 (derived)",
     "carddemo-job-loadpadb",
     "carddemo-job-mnttrdb2",
@@ -22,6 +23,8 @@
     "carddemo-job-reprtest.forged",
     "carddemo-job-s4-billpay",
     "carddemo-job-s4-billpay.forged",
+    "carddemo-job-s4-first-day",
+    "carddemo-job-s4-first-day (derived)",
     "carddemo-job-sorttest.forged",
     "carddemo-job-tcatbalf (derived)",
     "carddemo-job-trancatg (derived)",
@@ -43,12 +46,14 @@
         "CARDFILE",
         "CBPAUP0J",
         "COMBTRAN",
+        "CREASTMT",
         "CUSTFILE",
         "DEFGDGD",
         "DISCGRP",
         "DUSRSECJ",
         "ESDSRRDS",
         "INTCALC",
+        "INTRDRJ1",
         "INTRDRJ2",
         "LOADPADB",
         "MNTTRDB2",
@@ -69,10 +74,7 @@
         "UNLDPADB",
         "XREFFILE"
       ],
-      "not_proven": {
-        "CREASTMT": "not run equal through the generated job: DELDEF01, STEP020, STEP030, STEP040",
-        "INTRDRJ1": "no forged run of the job"
-      }
+      "not_proven": {}
     },
     "cics-banking-sample-application-cbsa": {
       "proven_jobs": [

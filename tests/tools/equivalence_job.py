@@ -298,7 +298,7 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
         out[name] = {"kind": "idcams", "program": "IDCAMS", "datasets": {
             dd: {"organization": "indexed" if "cluster" in d else "sequential",
                  **{k: v for k, v in d.items() if k in ("reclen", "keys", "compare")},
-                 **({"compare": True} if "cluster" in d or "path" in d else {}),
+                 **({"compare": True} if "cluster" in d or "path" in d else {}), **({"path": True} if "path" in d else {}),
                  **({"organization": "sequential"} if "organization" in d else {})}  # an ESDS / RRDS has no key
             for dd, d in dds.items()}}  # fmt: skip
     return out
@@ -896,9 +896,10 @@ def read_cond_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]
     src = corpus / ref["deck"][len(CORPUS_PREFIX) :]
     if not src.is_file():
         raise Unsupported(f"ibm_stops cond_jcl: no corpus JCL {ref['deck']}")
-    if not jcl_cond_after(src.read_text(encoding="latin-1"), ref["step"]):
+    later = jcl_cond_after(src.read_text(encoding="latin-1"), ref["step"])
+    if not later:
         raise Unsupported(f"ibm_stops cond_jcl: JCL step {ref['step']} has no later step for COND=(0,NE) to bypass")
-    return {**job, "ibm_stops": {k: v for k, v in spec.items() if k != "cond_jcl"}}
+    return {**job, "ibm_stops": {k: v for k, v in spec.items() if k != "cond_jcl"}, "ibm_bypasses": later}
 
 
 def _check_carried(jcl: list[tuple[str, dict[str, str | None]]], dds: dict[str, Any], results: list[Any]) -> None:
@@ -1274,6 +1275,10 @@ def _check_subprograms(name: str, case: dict[str, Any]) -> None:
 def _check_feed(name: str, dd: str, feed: dict[str, Any], case: dict[str, Any], earlier: list[str],
                 cases: dict[str, dict[str, Any]]) -> None:  # fmt: skip
     src = feed.get("step")
+    if set(feed) - {"step", "dd", "recode"} or feed.get("recode", "cp037") != "cp037":
+        raise Unsupported(f"step {name}: feed {dd} is {{'step', 'dd'}} and, from a cp037 file, 'recode': 'cp037'")
+    if "recode" in feed and (cases.get(src, {}).get("kind") != "idcams" or case.get("kind") == "idcams"):
+        raise Unsupported(f"step {name}: feed {dd}: recode is for a program or task reading what an IDCAMS step copied")
     if src not in earlier:
         raise Unsupported(f"step {name}: feed {dd} comes from {src!r}, which is not an earlier step")
     spec = case["datasets"].get(dd)
@@ -1285,11 +1290,16 @@ def _check_feed(name: str, dd: str, feed: dict[str, Any], case: dict[str, Any], 
     orgs = (spec.get("organization"), out.get("organization"))
     if orgs == ("sequential", "indexed") and cases[src].get("kind") == "idcams":
         pass  # #8885: a utility reads a KSDS front to back, in primary-key order, as the IDCAMS step's records stand
+    elif orgs == ("indexed", "sequential") and out.get("path") and case.get("kind") == "cics":
+        pass  # #11324: a task reads the base through its alternate index; `_cics_layout_faults` holds the key it states
     elif "indexed" in orgs:
         if orgs != ("indexed", "indexed"):
             raise Unsupported(f"step {name}: feed {dd} ({orgs[0]}) reads {src}.{feed['dd']} ({orgs[1]}): "
                               "an indexed feed needs an indexed dataset on both sides")  # fmt: skip
-        if spec.get("keys") != out.get("keys"):
+        alternates = (
+            cases[src].get("kind") == "idcams" and (spec.get("keys") or [])[1:]
+        )  # the reader's paths: same records
+        if (spec["keys"][:1] if alternates else spec.get("keys")) != out.get("keys"):
             raise Unsupported(f"step {name}: feed {dd} is keyed {spec.get('keys')}, {src}.{feed['dd']} "
                               f"is keyed {out.get('keys')}")  # fmt: skip
     if spec["reclen"] != out["reclen"]:
@@ -1298,6 +1308,20 @@ def _check_feed(name: str, dd: str, feed: dict[str, Any], case: dict[str, Any], 
             why = DFSORT_SHORT_OUTREC  # a lowered DFSORT step that writes fewer bytes than the DD's LRECL (#8884)
         raise Unsupported(f"step {name}: feed {dd} has record length {spec['reclen']}, {src}.{feed['dd']} "
                           f"writes {out['reclen']}{why}")  # fmt: skip
+
+
+def fed_bytes(outputs: dict[str, dict[str, bytes]], feed: dict[str, Any], enc: str) -> bytes | None:
+    """What an earlier step left in the DD a feed names, None when it left nothing. `"recode": "cp037"` (#11324): the step
+    copied a shipped EBCDIC file and the reader's data is in `enc`, so the text is re-encoded, as an upload would. Only text
+    can be: a character outside printable ASCII (a packed or binary field, LOW-VALUES) is refused, never guessed."""
+    data = outputs.get(feed["step"], {}).get(feed["dd"])
+    if data is None or "recode" not in feed or enc == feed["recode"]:
+        return data
+    text = data.decode(feed["recode"])
+    if bad := next((c for c in text if not " " <= c <= "~"), None):
+        raise Unsupported(f"feed from {feed['step']}.{feed['dd']}: byte {bad.encode(feed['recode']).hex()} is not text, "
+                          f"so {feed['recode']} records cannot be recoded")  # fmt: skip
+    return text.encode(enc)
 
 
 def records_as_lines(data: bytes, reclen: int, enc: str) -> bytes:
@@ -1512,7 +1536,7 @@ def run_case(
                 path = rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else str((JOBS / rel).resolve())
                 case["datasets"][dd] = {**case["datasets"][dd], "input": path}
         for dd, feed in step.get("feeds", {}).items():
-            src = outputs.get(feed["step"], {}).get(feed["dd"])
+            src = fed_bytes(outputs, feed, enc)
             if src is None:
                 report["steps"].append({"case": name, "ok": False, "stopped": f"{feed['step']} left no {feed['dd']}"})
                 ok = False
@@ -1626,7 +1650,13 @@ def run_case(
         outs = ", ".join(f"{dd} {d['equal']}/{d['records']}" for dd, d in s.get("outputs", {}).items())
         for jcl_step, r in s.get("job_steps", {}).items():
             what = (
-                f"cluster {r['cluster']}" if "cluster" in r else f"{r['dd']} {r.get('equal', 0)}/{r.get('records', 0)}"
+                "COND=(0,NE)"
+                if r.get("bypassed")
+                else (
+                    f"cluster {r['cluster']}"
+                    if "cluster" in r
+                    else f"{r['dd']} {r.get('equal', 0)}/{r.get('records', 0)}"
+                )
             )
             print(f"{job['name']} generated job step {jcl_step}: {'equal' if r['ok'] else 'DIFFERS'} "
                   f"({what}, {r['return_code']})")  # fmt: skip
@@ -1758,6 +1788,10 @@ def compare_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, An
                          "cluster": {"cobol": want, "java": have},
                          "ok": want is not None and want == have and rcs["cobol"] is not None
                          and rcs["cobol"] == rcs["java"]}  # fmt: skip
+    if i == ibm_stop(job):  # IBM ends the job here: COND=(0,NE), read from the JCL, bypasses each later step (#11323)
+        for jcl_step in job.get("ibm_bypasses", []):
+            rcs = {"ibm": "BYPASSED", "java": codes.get(jcl_step)}
+            got[jcl_step] = {"bypassed": True, "return_code": rcs, "ok": rcs["java"] == "BYPASSED"}
     return got
 
 
@@ -1891,7 +1925,7 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
         path = rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else str((JOBS / rel).resolve())
         datasets[dsn] = {**{k: v for k, v in datasets[dsn].items() if k != "append"}, "input": path}
     for dsn, feed in step.get("feeds", {}).items():
-        src = outputs.get(feed["step"], {}).get(feed["dd"])
+        src = fed_bytes(outputs, feed, enc)
         if src is None:
             report["steps"].append({"case": name, "ok": False, "stopped": f"{feed['step']} left no {feed['dd']}"})
             return False
@@ -1906,6 +1940,8 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
     corpus = mc.require_clone(entry)
     sw = work / f"step{i + 1}-{name}"
     (sw / "report.json").unlink(missing_ok=True)  # a kept work dir: an earlier run's verdict is not this one's
+    if port and not cobol_only and port_dir is None:  # as a program step: a swept case commits no port (#10497)
+        port_dir = det_port_dir(name, case, corpus, sw)
     rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": [task]}, corpus, sw, port=port,
                                    port_dir=port_dir, cobol_only=cobol_only, facades=True)  # fmt: skip
     judged: dict[str, Any] = {}
@@ -2007,7 +2043,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     raise Unsupported(f"no corpus JCL {source}")
                 submitted = {"step": submit_step, "dd": reader, "member": member_dsn, "job": member,
                              "cards": len(intrdr.submitted_job(held.read_text(encoding="latin-1"), member)),
-                             "java": "the submit has no Java side: the submitted job runs as the next step"}  # fmt: skip
+                             "java": "the generated job's own submit is run by equivalence_forged_utility.py (S3)"}  # fmt: skip
             carried, ran, named, rest = jcl_utility_steps(text)
             not_issued: list[str] = []
             step_ids: list[str] = []

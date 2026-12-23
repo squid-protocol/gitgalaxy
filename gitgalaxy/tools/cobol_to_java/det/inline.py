@@ -1,8 +1,10 @@
-"""Inline single-use paragraphs into their caller (#10911, part of #10900; proto `inline`, structured style only).
+"""Inline single-use paragraphs into their caller (#10911, part of #10900; a default of the structured style only,
+`GITGALAXY_DET_PROTO=-inline` turns it off).
 
 The structured style makes every paragraph a method called in order. A paragraph PERFORMed exactly once is a method a
 reader has to jump to; it can sit at its call site instead, under the `// PERFORM NAME` comment the call already has,
-as a block that opens with its COBOL name.
+as a block that opens with its COBOL name. It has no method and no `/** NAME. */` header then: `inlined_names` reads the
+`// NAME` markers back, and `stats["paragraph_methods"]` maps it to the method it sits in.
 
 Static condition (refuse when any part is not met; the equivalence proof catches what it misses):
 
@@ -36,6 +38,14 @@ _LABELLED_JUMP = re.compile(r"\b(?:break|continue)\s+(\w+)")
 _TYPES = ("int", "long", "boolean", "double", "String", "BigDecimal", "var", r"byte\[\]")
 _DECL = re.compile(r"^\s*(?:final\s+)?(?:" + "|".join(_TYPES) + r"|[A-Z]\w*(?:<[^>]*>)?)\s+[a-z_]\w*\s*(?:=|;)")
 _ENDS = "if (true) throw new Goback();"
+# the line `apply` opens an inlined paragraph with: `// NAME`, or `{  // NAME` where it declares a local
+_MARKER = re.compile(r"^[ \t]*(?:\{[ \t]+)?//[ \t]([A-Z0-9][A-Z0-9-]*)[ \t]*$", re.M)
+
+
+def inlined_names(java: str) -> list[str]:
+    """The names the `// NAME` marker lines of `java` hold, in order. A programmer's note of one bare word reads the same,
+    so a caller keeps only the names it knows to be paragraphs."""
+    return _MARKER.findall(java)
 
 
 def _targets_named(proc: S.Procedure) -> set[str]:

@@ -132,7 +132,7 @@ MQLONG = frozenset(
 # CALLS above; under CICS they stay a translation hole (RRS is not the CICS syncpoint manager)
 RRS_CALLS: dict[str, tuple[str, ...]] = {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
 
-# MQCB / MQCTL (#11607, register W6): the two models answer only the calls that must fail, an Operation that is not one
+# MQCB / MQCTL (#11607, register W6; IBM's semantics and reason codes: W17): the two models answer only the calls that must fail, an Operation that is not one
 # of the verb's own (MQRC_OPERATION_ERROR 2488); a valid Operation stops the run by name. The values are the MQOP_*
 # constants of IBM's cmqc (ibm-messaging/mq-golang).
 MQCB_OPERATIONS = {"MQOP_REGISTER": 256, "MQOP_DEREGISTER": 512, "MQOP_SUSPEND": 65536, "MQOP_RESUME": 131072}

@@ -1086,7 +1086,7 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         out += ["", "Operating jobs no job case can prove, because a step runs an excluded program or one whose "
                 "output layout is unpublished (still counted in the bar): " + "; ".join(blocked) + "."]  # fmt: skip
     if assumed:
-        out += ["", "Operating jobs with a job case that runs only on an assumption (never in the proven S2 count, still "
+        out += ["", "Operating jobs with a job case that runs only on an assumption (never in the S2 count itself, still "
                 "counted in the bar): " + "; ".join(assumed) + "."]  # fmt: skip
     out.append("")
     return out

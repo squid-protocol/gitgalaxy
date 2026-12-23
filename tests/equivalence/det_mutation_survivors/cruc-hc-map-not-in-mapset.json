@@ -84,6 +84,18 @@
    ]
   },
   {
+   "id": "34400d26e0",
+   "op": "CON",
+   "line": 108,
+   "before": "f16_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f16_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f16_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "df9dad8fb6",
    "op": "DEL",
    "line": 171,

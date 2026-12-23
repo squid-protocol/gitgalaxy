@@ -115,14 +115,17 @@ def test_the_python_model_counts_rows_and_returns_rc_8_for_a_failed_select():
     step = tso.Run("DSNTEP2", "DB2A", "ZZPLAN", None, "/ALIGN(LHS)")
     seen: list[str] = []
 
-    def execute(sql: str) -> int:
+    def execute(sql: str) -> dsntep2.Rows:
         seen.append(sql)
         if "BAD" in sql:
             raise RuntimeError("no such table")
-        return 3
+        return [["A ", "1"], ["B ", None], ["C ", "3"]]
 
     ok = dsntep2.run(step, SQL, execute, {"SYSPRINT": "SYSOUT"})
     assert (ok.rc, ok.log) == (0, ["SET CURRENT SQLID", "SELECT returned 3 row(s)"])
+    assert seen == ["SET CURRENT SQLID = 'ZZUSER'", "SELECT * FROM ZZ.TABLE"]  # Db2 gets the SET too, first (#11322)
+    assert ok.sysprint == ["| A  | 1 |", "| B  | ? |", "| C  | 3 |"]
+    assert dsntep2.run(step, SQL, execute, {"SYSPRINT": "DUMMY"}).sysprint == []
     bad = dsntep2.run(step, " SELECT * FROM BAD;\n SELECT 1 FROM ZZ.T;\n", execute, {"SYSPRINT": "DUMMY"})
     assert bad.rc == 8 and len(bad.log) == 2 and bad.log[1] == "SELECT returned 3 row(s)"
     stop = dsntep2.run(step, " SELECT * FROM BAD;\n" * 11, execute, {"SYSPRINT": "SYSOUT"})
@@ -137,6 +140,7 @@ import com.gitgalaxy.cobolrt.job.Dsntep2;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
@@ -148,21 +152,35 @@ public final class Drive {
 
     public static void main(String[] a) throws Exception {
         int[] row = {0};
-        ResultSet rows = stub(ResultSet.class, (p, m, v) -> m.getName().equals("next") ? row[0]++ < 2 : null);
+        ResultSetMetaData two = stub(ResultSetMetaData.class, (p, m, v) -> 2);
+        ResultSet rows = stub(ResultSet.class, (p, m, v) -> switch (m.getName()) {
+            case "next" -> row[0]++ < 2;
+            case "getMetaData" -> two;
+            case "getString" -> (int) v[0] == 1 ? "A " : null;
+            default -> null;
+        });
         Statement st = stub(Statement.class, (p, m, v) -> {
             if (m.getName().equals("executeQuery") && ((String) v[0]).contains("BAD")) {
                 throw new SQLException("no such table");
             }
             return m.getName().equals("executeQuery") ? rows : null;
         });
-        Connection db = stub(Connection.class, (p, m, v) -> m.getName().equals("createStatement") ? st : null);
+        java.util.List<String> schemas = new java.util.ArrayList<>();
+        Connection db = stub(Connection.class, (p, m, v) -> switch (m.getName()) {
+            case "createStatement" -> st;
+            case "getSchema" -> "OWN";
+            case "setSchema" -> schemas.add((String) v[0]) ? null : null;
+            default -> null;
+        });
+        java.util.List<String> printed = new java.util.ArrayList<>();
         Map<String, String> dds = Map.of("SYSPRINT", "SYSOUT");
-        Dsntep2.Result ok = Dsntep2.run("/ALIGN(MID)", " SET CURRENT SQLID = 'ZZUSER';\\n SELECT * FROM ZZ.T ;\\n", db, dds);
+        Dsntep2.Result ok = Dsntep2.run("/ALIGN(MID)", " SET CURRENT SQLID = 'ZZUSER';\\n SELECT * FROM ZZ.T ;\\n", db, dds, printed::add);
         System.out.println(ok.rc + " " + ok.log);
-        Dsntep2.Result bad = Dsntep2.run(null, " SELECT * FROM BAD;\\n SELECT 1 FROM ZZ.T;\\n", db, dds);
+        System.out.println(schemas + " " + printed);
+        Dsntep2.Result bad = Dsntep2.run(null, " SELECT * FROM BAD;\\n SELECT 1 FROM ZZ.T;\\n", db, dds, printed::add);
         System.out.println(bad.rc + " " + bad.log.size());
         try {
-            Dsntep2.run("SQLTERM(#)", " SELECT 1 FROM ZZ.T;\\n", db, dds);
+            Dsntep2.run("SQLTERM(#)", " SELECT 1 FROM ZZ.T;\\n", db, dds, printed::add);
         } catch (Dsntep2.Refused e) {
             System.out.println("refused " + e.getMessage());
         }
@@ -198,6 +216,7 @@ def test_the_generated_twin_agrees_with_the_python_model(tmp_path):
     assert run.returncode == 0, run.stderr[-4000:]
     assert run.stdout.splitlines() == [
         "0 [SET CURRENT SQLID, SELECT returned 2 row(s)]",
+        "[ZZUSER, OWN] [| A  | ? |, | A  | ? |]",  # the schema is set for the run and put back (#11322)
         "8 2",
         "refused DSNTEP2 with a parameter but ALIGN(MID) / ALIGN(LHS)",
     ]

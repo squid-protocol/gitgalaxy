@@ -684,6 +684,150 @@
    ]
   },
   {
+   "id": "6c5c99873a",
+   "op": "CON",
+   "line": 108,
+   "before": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 20, false), CS);",
+   "after": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "f0fd456ed4",
+   "op": "CON",
+   "line": 108,
+   "before": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 20, false), CS);",
+   "after": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "fa2e75e2c5",
+   "op": "DEL",
+   "line": 108,
+   "before": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 20, false), CS);",
+   "after": "/* f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "29d78acf06",
+   "op": "CON",
+   "line": 119,
+   "before": "f5_WS_MSG2 = Cobol.text(Field.alphanumeric(s_WS_MSG2, 0, 20, false), CS);",
+   "after": "f5_WS_MSG2 = Cobol.text(Field.alphanumeric(s_WS_MSG2, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_MSG2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2f030cd2a3",
+   "op": "CON",
+   "line": 119,
+   "before": "f5_WS_MSG2 = Cobol.text(Field.alphanumeric(s_WS_MSG2, 0, 20, false), CS);",
+   "after": "f5_WS_MSG2 = Cobol.text(Field.alphanumeric(s_WS_MSG2, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_MSG2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "932deac58e",
+   "op": "DEL",
+   "line": 119,
+   "before": "f5_WS_MSG2 = Cobol.text(Field.alphanumeric(s_WS_MSG2, 0, 20, false), CS);",
+   "after": "/* f5_WS_MSG2 = Cobol.text(Field.alphanumeric(s_WS_MSG2, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_MSG2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "0ddb482a1d",
+   "op": "CON",
+   "line": 130,
+   "before": "f6_WS_LONG = Cobol.text(Field.alphanumeric(s_WS_LONG, 0, 30, false), CS);",
+   "after": "f6_WS_LONG = Cobol.text(Field.alphanumeric(s_WS_LONG, 1, 30, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_LONG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "c7b1182c76",
+   "op": "CON",
+   "line": 130,
+   "before": "f6_WS_LONG = Cobol.text(Field.alphanumeric(s_WS_LONG, 0, 30, false), CS);",
+   "after": "f6_WS_LONG = Cobol.text(Field.alphanumeric(s_WS_LONG, 0, 31, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_LONG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "d2241b7619",
+   "op": "DEL",
+   "line": 130,
+   "before": "f6_WS_LONG = Cobol.text(Field.alphanumeric(s_WS_LONG, 0, 30, false), CS);",
+   "after": "/* f6_WS_LONG = Cobol.text(Field.alphanumeric(s_WS_LONG, 0, 30, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_LONG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2e674c9829",
+   "op": "CON",
+   "line": 141,
+   "before": "f7_WS_UNPROT = Cobol.text(Field.alphanumeric(s_WS_UNPROT, 0, 20, false), CS);",
+   "after": "f7_WS_UNPROT = Cobol.text(Field.alphanumeric(s_WS_UNPROT, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_UNPROT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "4954093a77",
+   "op": "CON",
+   "line": 141,
+   "before": "f7_WS_UNPROT = Cobol.text(Field.alphanumeric(s_WS_UNPROT, 0, 20, false), CS);",
+   "after": "f7_WS_UNPROT = Cobol.text(Field.alphanumeric(s_WS_UNPROT, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_UNPROT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "92c7b94f64",
+   "op": "DEL",
+   "line": 141,
+   "before": "f7_WS_UNPROT = Cobol.text(Field.alphanumeric(s_WS_UNPROT, 0, 20, false), CS);",
+   "after": "/* f7_WS_UNPROT = Cobol.text(Field.alphanumeric(s_WS_UNPROT, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_UNPROT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "53f04916ed",
    "op": "DEL",
    "line": 147,
@@ -705,6 +849,78 @@
    "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "01246ec8d0",
+   "op": "CON",
+   "line": 152,
+   "before": "f8_WS_PROT = Cobol.text(Field.alphanumeric(s_WS_PROT, 0, 20, false), CS);",
+   "after": "f8_WS_PROT = Cobol.text(Field.alphanumeric(s_WS_PROT, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f8_WS_PROT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "37dc7451cd",
+   "op": "DEL",
+   "line": 152,
+   "before": "f8_WS_PROT = Cobol.text(Field.alphanumeric(s_WS_PROT, 0, 20, false), CS);",
+   "after": "/* f8_WS_PROT = Cobol.text(Field.alphanumeric(s_WS_PROT, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f8_WS_PROT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "84642d095d",
+   "op": "CON",
+   "line": 152,
+   "before": "f8_WS_PROT = Cobol.text(Field.alphanumeric(s_WS_PROT, 0, 20, false), CS);",
+   "after": "f8_WS_PROT = Cobol.text(Field.alphanumeric(s_WS_PROT, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f8_WS_PROT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1cbd3c4097",
+   "op": "CON",
+   "line": 163,
+   "before": "f9_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 20, false), CS);",
+   "after": "f9_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f9_WS_TEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "529867cb1d",
+   "op": "DEL",
+   "line": 163,
+   "before": "f9_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 20, false), CS);",
+   "after": "/* f9_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f9_WS_TEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "d1239e239e",
+   "op": "CON",
+   "line": 163,
+   "before": "f9_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 20, false), CS);",
+   "after": "f9_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f9_WS_TEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

@@ -5,18 +5,18 @@
  "case": "cruc-hc-map-not-in-mapset",
  "entry": {
   "program": "HCMAB",
-  "commit": "2c28d6ae2c634aab50b727d392d359bf924733dc+uncommitted",
+  "commit": "2a92a1a2011750be5d11d75a0f209ac0751f55a7+uncommitted",
   "date": "2026-12-22",
   "mode": "fast",
   "seed": 0,
-  "mutants": 348,
+  "mutants": 355,
   "out_of_scope": 6,
-  "chosen": 134,
+  "chosen": 137,
   "coverage": "proven on 5 scenarios, covering 2/2 paragraphs and 5/5 branches",
   "counts": {
-   "killed": 37,
+   "killed": 38,
    "timeout": 0,
-   "survived": 96,
+   "survived": 98,
    "stillborn": 1,
    "error": 0,
    "pending": 0
@@ -36,6 +36,7 @@
    "36104b1fd6",
    "3d777fa2f3",
    "44bbf39280",
+   "4c2bd3a7d4",
    "4cc2fc0e5a",
    "4fe9a4e9ed",
    "549d2828e7",
@@ -100,7 +101,7 @@
     "id": "71a8afe382",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 88,
+    "line": 87,
     "before": "private final Field f21_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f21_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);"
    },
@@ -108,7 +109,7 @@
     "id": "9664357f5c",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 92,
+    "line": 91,
     "before": "private final Field f25_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f25_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);"
    },
@@ -116,7 +117,7 @@
     "id": "c4f6a7a70d",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 93,
+    "line": 92,
     "before": "private final Field f28_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f28_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);"
    },
@@ -124,7 +125,7 @@
     "id": "46d9f4549b",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 95,
+    "line": 94,
     "before": "private final Field f50_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f50_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);"
    },
@@ -132,7 +133,7 @@
     "id": "69303e6a7f",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 127,
+    "line": 138,
     "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
     "after": "java.util.Map.entry(\"XAIN-PARA\", 0)"
    },
@@ -140,7 +141,7 @@
     "id": "c9d260c6f0",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 152,
+    "line": 163,
     "before": "System.arraycopy(IMAGE_s_HCM3I, 0, s_HCM3I.bytes, 0, IMAGE_s_HCM3I.length);",
     "after": "/* System.arraycopy(IMAGE_s_HCM3I, 0, s_HCM3I.bytes, 0, IMAGE_s_HCM3I.length); */"
    },
@@ -148,7 +149,7 @@
     "id": "a5a2f4b15e",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 153,
+    "line": 164,
     "before": "System.arraycopy(IMAGE_s_WS_INPUT, 0, s_WS_INPUT.bytes, 0, IMAGE_s_WS_INPUT.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_INPUT, 0, s_WS_INPUT.bytes, 0, IMAGE_s_WS_INPUT.length); */"
    },
@@ -156,7 +157,7 @@
     "id": "df9dad8fb6",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 183,
+    "line": 195,
     "before": "caBack = () -> { };",
     "after": "/* caBack = () -> { }; */"
    },
@@ -164,7 +165,7 @@
     "id": "4d1dfc45c6",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 185,
+    "line": 197,
     "before": "heldKey.clear();",
     "after": "/* heldKey.clear(); */"
    },
@@ -172,7 +173,7 @@
     "id": "c947bbbd9e",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 187,
+    "line": 199,
     "before": "Cobol.move(task.transid(), f23_EIBTRNID, CS);",
     "after": "/* Cobol.move(task.transid(), f23_EIBTRNID, CS); */"
    },
@@ -180,7 +181,7 @@
     "id": "65492ad86c",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 191,
+    "line": 203,
     "before": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "/* Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */"
    },
@@ -188,7 +189,7 @@
     "id": "573b38bf46",
     "op": "AOR",
     "file": "service/HcmabService.java",
-    "line": 191,
+    "line": 203,
     "before": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -196,7 +197,7 @@
     "id": "7ca3c75d4d",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 191,
+    "line": 203,
     "before": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -204,7 +205,7 @@
     "id": "0311896b36",
     "op": "AOR",
     "file": "service/HcmabService.java",
-    "line": 191,
+    "line": 203,
     "before": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -212,7 +213,7 @@
     "id": "b49f0d7638",
     "op": "AOR",
     "file": "service/HcmabService.java",
-    "line": 191,
+    "line": 203,
     "before": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f22_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);"
    },
@@ -220,7 +221,7 @@
     "id": "0e71b0f05e",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 192,
+    "line": 204,
     "before": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "/* Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */"
    },
@@ -228,7 +229,7 @@
     "id": "9dcdde6a10",
     "op": "AOR",
     "file": "service/HcmabService.java",
-    "line": 192,
+    "line": 204,
     "before": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -236,7 +237,7 @@
     "id": "6b31667671",
     "op": "AOR",
     "file": "service/HcmabService.java",
-    "line": 192,
+    "line": 204,
     "before": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -244,7 +245,7 @@
     "id": "ff18e5efea",
     "op": "AOR",
     "file": "service/HcmabService.java",
-    "line": 192,
+    "line": 204,
     "before": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);"
    },
@@ -252,7 +253,7 @@
     "id": "97ad13929e",
     "op": "AOR",
     "file": "service/HcmabService.java",
-    "line": 192,
+    "line": 204,
     "before": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f21_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);"
    },
@@ -260,7 +261,7 @@
     "id": "cb22863a1c",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 202,
+    "line": 214,
     "before": "} else if (ca instanceof CaboffWsOut) {",
     "after": "} else if (!(ca instanceof CaboffWsOut)) {"
    },
@@ -268,7 +269,7 @@
     "id": "bc32e0f935",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 206,
+    "line": 218,
     "before": "} else if (ca instanceof CaboffWsSrc) {",
     "after": "} else if (!(ca instanceof CaboffWsSrc)) {"
    },
@@ -276,7 +277,7 @@
     "id": "6074233d0d",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 214,
+    "line": 226,
     "before": "} else if (ca instanceof CachanWsMore) {",
     "after": "} else if (!(ca instanceof CachanWsMore)) {"
    },
@@ -284,7 +285,7 @@
     "id": "d115b16ba7",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 216,
+    "line": 228,
     "before": "} else if (ca instanceof CachanWsReq) {",
     "after": "} else if (!(ca instanceof CachanWsReq)) {"
    },
@@ -292,7 +293,7 @@
     "id": "355227f3c7",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 222,
+    "line": 234,
     "before": "} else if (ca instanceof CachxbWsOwn) {",
     "after": "} else if (!(ca instanceof CachxbWsOwn)) {"
    },
@@ -300,7 +301,7 @@
     "id": "6d08fc0996",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 226,
+    "line": 238,
     "before": "} else if (ca instanceof CagcstWsSrc2) {",
     "after": "} else if (!(ca instanceof CagcstWsSrc2)) {"
    },
@@ -308,7 +309,7 @@
     "id": "76bca8f1fc",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 228,
+    "line": 240,
     "before": "} else if (ca instanceof GtasgnWsCa) {",
     "after": "} else if (!(ca instanceof GtasgnWsCa)) {"
    },
@@ -316,7 +317,7 @@
     "id": "b61d51b40b",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 236,
+    "line": 248,
     "before": "} else if (ca instanceof PcrcaWsCarry) {",
     "after": "} else if (!(ca instanceof PcrcaWsCarry)) {"
    },
@@ -324,7 +325,7 @@
     "id": "c75930c86f",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 240,
+    "line": 252,
     "before": "} else if (ca instanceof PcrcbWsExtra) {",
     "after": "} else if (!(ca instanceof PcrcbWsExtra)) {"
    },
@@ -332,7 +333,7 @@
     "id": "1d52b01404",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 244,
+    "line": 256,
     "before": "} else if (ca instanceof PcrcbWsNew2) {",
     "after": "} else if (!(ca instanceof PcrcbWsNew2)) {"
    },
@@ -340,7 +341,7 @@
     "id": "2aa69255cb",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 246,
+    "line": 258,
     "before": "} else if (ca instanceof PcrclWsLinked) {",
     "after": "} else if (!(ca instanceof PcrclWsLinked)) {"
    },
@@ -348,7 +349,7 @@
     "id": "4b0e6c9a64",
     "op": "ROR",
     "file": "service/HcmabService.java",
-    "line": 249,
+    "line": 261,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen != 0 && task.linkArea() != null) {"
    },
@@ -356,7 +357,7 @@
     "id": "b6d131a6ca",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 249,
+    "line": 261,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen == 1 && task.linkArea() != null) {"
    },
@@ -364,7 +365,7 @@
     "id": "3619daf9c6",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 254,
+    "line": 266,
     "before": "perform(0, 1);",
     "after": "perform(0, 2);"
    },
@@ -372,7 +373,7 @@
     "id": "093bcbe290",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 271,
+    "line": 283,
     "before": "region.run(task, \"HCMAB\", this::runTask);",
     "after": "region.run(task, \"XCMAB\", this::runTask);"
    },
@@ -380,7 +381,7 @@
     "id": "4fec39ae8a",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 278,
+    "line": 290,
     "before": "lastAnswerBytes = task.returnedBytes();",
     "after": "/* lastAnswerBytes = task.returnedBytes(); */"
    },
@@ -388,7 +389,7 @@
     "id": "6f240e3b98",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 328,
+    "line": 340,
     "before": "f13_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 4, true, false, CS);",
     "after": "f13_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 5, true, false, CS);"
    },
@@ -396,7 +397,7 @@
     "id": "e856f90aeb",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 329,
+    "line": 341,
     "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(received1.resp())), false, CS);",
     "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(received1.resp())), false, CS); */"
    },
@@ -404,7 +405,7 @@
     "id": "e2086d5d80",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 330,
+    "line": 342,
     "before": "Cobol.store(f50_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -412,7 +413,7 @@
     "id": "e2b43ed160",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 336,
+    "line": 348,
     "before": "f14_WS_MODE = Cobol.moveText(f12_WS_INPUT.ref(6, Integer.valueOf(1)), 1, CS);",
     "after": "f14_WS_MODE = Cobol.moveText(f12_WS_INPUT.ref(6, Integer.valueOf(2)), 1, CS);"
    },
@@ -420,7 +421,7 @@
     "id": "49e05df3a0",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 338,
+    "line": 350,
     "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f8_HCM3O, CS);",
     "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f8_HCM3O, CS); */"
    },
@@ -428,7 +429,7 @@
     "id": "9779958da7",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 344,
+    "line": 356,
     "before": "values2.put(\"NAME\", Cobol.text(f11_NAMEO, CS));",
     "after": "values2.put(\"XAME\", Cobol.text(f11_NAMEO, CS));"
    },
@@ -436,7 +437,7 @@
     "id": "8c773df86b",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 347,
+    "line": 359,
     "before": "int[] planned5 = task.planned(\"SEND-MAP\", \"HCM3\");",
     "after": "int[] planned5 = task.planned(\"SEND-MAP\", \"XCM3\");"
    },
@@ -444,7 +445,7 @@
     "id": "2cfb6ccf3c",
     "op": "ROR",
     "file": "service/HcmabService.java",
-    "line": 353,
+    "line": 365,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -452,7 +453,7 @@
     "id": "d45cc22d17",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 357,
+    "line": 369,
     "before": "String exit6 = task.abendMapNotFound(\"HCSET3\", \"HCSET3\");",
     "after": "String exit6 = task.abendMapNotFound(\"XCSET3\", \"HCSET3\");"
    },
@@ -460,7 +461,7 @@
     "id": "0236e07dd5",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 364,
+    "line": 376,
     "before": "String exit7 = task.abendMapNotFound(\"HCNONE\", \"HCSET3\");",
     "after": "String exit7 = task.abendMapNotFound(\"HCNONE\", \"XCSET3\");"
    },
@@ -468,7 +469,7 @@
     "id": "e89580f25e",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 371,
+    "line": 383,
     "before": "String exit8 = task.abendMapNotFound(\"HCSET3\", \"HCSET3\");",
     "after": "String exit8 = task.abendMapNotFound(\"XCSET3\", \"HCSET3\");"
    },
@@ -476,7 +477,7 @@
     "id": "d269bf51d0",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 377,
+    "line": 389,
     "before": "int[] planned10 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned10 = task.planned(\"XEND-TEXT\", \"-\");"
    },
@@ -484,7 +485,7 @@
     "id": "c4e323abfa",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 377,
+    "line": 389,
     "before": "int[] planned10 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned10 = task.planned(\"SEND-TEXT\", \"X\");"
    },
@@ -492,7 +493,7 @@
     "id": "6e93c18966",
     "op": "ROR",
     "file": "service/HcmabService.java",
-    "line": 383,
+    "line": 395,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -500,7 +501,7 @@
     "id": "04f61b4a21",
     "op": "ROR",
     "file": "service/HcmabService.java",
-    "line": 383,
+    "line": 395,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -508,7 +509,7 @@
     "id": "a96a6a3b15",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 419,
+    "line": 431,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -516,7 +517,7 @@
     "id": "11f2e75734",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 389,
+    "line": 401,
     "before": "return 1;",
     "after": "return 2;"
    },
@@ -524,7 +525,7 @@
     "id": "4ba373034c",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 401,
+    "line": 413,
     "before": "CicsTask.TsResult ts11 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(f17_WS_XLOG, 7, \"WRITEQ TS\", CS), CS, REGION));",
     "after": "CicsTask.TsResult ts11 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(f17_WS_XLOG, 8, \"WRITEQ TS\", CS), CS, REGION));"
    },
@@ -532,7 +533,7 @@
     "id": "ae25e43fc3",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 401,
+    "line": 413,
     "before": "CicsTask.TsResult ts11 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(f17_WS_XLOG, 7, \"WRITEQ TS\", CS), CS, REGION));",
     "after": "CicsTask.TsResult ts11 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(f17_WS_XLOG, 7, \"XRITEQ TS\", CS), CS, REGION));"
    },
@@ -540,7 +541,7 @@
     "id": "d3960ce9d2",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 402,
+    "line": 414,
     "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts11.resp())), false, CS);",
     "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts11.resp())), false, CS); */"
    },
@@ -548,7 +549,7 @@
     "id": "00c90f98a5",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 403,
+    "line": 415,
     "before": "Cobol.store(f50_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -556,7 +557,7 @@
     "id": "a3c09c4e8e",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 406,
+    "line": 418,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -564,7 +565,7 @@
     "id": "bd6a9d2199",
     "op": "ROR",
     "file": "service/HcmabService.java",
-    "line": 406,
+    "line": 418,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -572,7 +573,7 @@
     "id": "dcab4d7326",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 406,
+    "line": 418,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -580,7 +581,7 @@
     "id": "6cdbe23c1d",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 410,
+    "line": 422,
     "before": "int[] planned13 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned13 = task.planned(\"XEND-TEXT\", \"-\");"
    },
@@ -588,7 +589,7 @@
     "id": "1d11da1b23",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 410,
+    "line": 422,
     "before": "int[] planned13 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned13 = task.planned(\"SEND-TEXT\", \"X\");"
    },
@@ -596,7 +597,7 @@
     "id": "cd4803e4c1",
     "op": "ROR",
     "file": "service/HcmabService.java",
-    "line": 416,
+    "line": 428,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -604,7 +605,7 @@
     "id": "0441fe7b2d",
     "op": "ROR",
     "file": "service/HcmabService.java",
-    "line": 416,
+    "line": 428,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -612,7 +613,7 @@
     "id": "169f316a63",
     "op": "NEG",
     "file": "service/HcmabService.java",
-    "line": 230,
+    "line": 242,
     "before": "} else if (ca instanceof HcrparWsV1) {",
     "after": "} else if (!(ca instanceof HcrparWsV1)) {"
    },
@@ -620,7 +621,7 @@
     "id": "02426e3a8a",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 221,
+    "line": 233,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -628,7 +629,7 @@
     "id": "08aa5112fb",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 199,
+    "line": 211,
     "before": "calen = DetCics.eibCalen(task, 20);",
     "after": "calen = DetCics.eibCalen(task, 21);"
    },
@@ -636,7 +637,7 @@
     "id": "0af729f52d",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 247,
+    "line": 259,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -644,7 +645,7 @@
     "id": "0df57935df",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 209,
+    "line": 221,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -652,7 +653,7 @@
     "id": "0dfde43d07",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 235,
+    "line": 247,
     "before": "calen = DetCics.eibCalen(task, 30);",
     "after": "/* calen = DetCics.eibCalen(task, 30); */"
    },
@@ -660,7 +661,7 @@
     "id": "15e0f38f42",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 205,
+    "line": 217,
     "before": "calen = DetCics.eibCalen(task, 2);",
     "after": "/* calen = DetCics.eibCalen(task, 2); */"
    },
@@ -668,7 +669,7 @@
     "id": "160ac82c72",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 229,
+    "line": 241,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -676,7 +677,7 @@
     "id": "1703f6dbbc",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 227,
+    "line": 239,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -684,7 +685,7 @@
     "id": "1a9dd29f06",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 237,
+    "line": 249,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -692,7 +693,7 @@
     "id": "1be662440c",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 245,
+    "line": 257,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -700,7 +701,7 @@
     "id": "21fcd5ede1",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 231,
+    "line": 243,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -708,7 +709,7 @@
     "id": "2df5b3f474",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 233,
+    "line": 245,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -716,7 +717,7 @@
     "id": "2e2aac5001",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 229,
+    "line": 241,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -724,7 +725,7 @@
     "id": "2ff361962b",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 205,
+    "line": 217,
     "before": "calen = DetCics.eibCalen(task, 2);",
     "after": "calen = DetCics.eibCalen(task, 3);"
    },
@@ -732,7 +733,7 @@
     "id": "332155940e",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 243,
+    "line": 255,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -740,7 +741,7 @@
     "id": "3346cba5a1",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 203,
+    "line": 215,
     "before": "calen = DetCics.eibCalen(task, 16);",
     "after": "/* calen = DetCics.eibCalen(task, 16); */"
    },
@@ -748,7 +749,7 @@
     "id": "401753ec44",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 217,
+    "line": 229,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -756,7 +757,7 @@
     "id": "4027787da8",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 207,
+    "line": 219,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -764,7 +765,7 @@
     "id": "4deb21c6fc",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 219,
+    "line": 231,
     "before": "calen = DetCics.eibCalen(task, 11);",
     "after": "/* calen = DetCics.eibCalen(task, 11); */"
    },
@@ -772,7 +773,7 @@
     "id": "50261cb189",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 225,
+    "line": 237,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -780,7 +781,7 @@
     "id": "51df287216",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 207,
+    "line": 219,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -788,7 +789,7 @@
     "id": "5443eef248",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 237,
+    "line": 249,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -796,7 +797,7 @@
     "id": "54d108ec76",
     "op": "CON",
     "file": "service/HcmabService.java",
-    "line": 201,
+    "line": 213,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -804,7 +805,7 @@
     "id": "5d536aee59",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 201,
+    "line": 213,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -812,7 +813,7 @@
     "id": "5dba1b279d",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 241,
+    "line": 253,
     "before": "calen = DetCics.eibCalen(task, 5);",
     "after": "/* calen = DetCics.eibCalen(task, 5); */"
    },
@@ -820,7 +821,7 @@
     "id": "0e32dbe384",
     "op": "DEL",
     "file": "service/HcmabService.java",
-    "line": 102,
+    "line": 113,
     "before": "Cobol.putText(Field.alphanumeric(s_WS_ABC, 0, 4, false), f15_WS_ABC, CS);",
     "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ABC, 0, 4, false), f15_WS_ABC, CS); */"
    },
@@ -828,39 +829,55 @@
     "id": "50126a0fd9",
     "op": "LIT",
     "file": "service/HcmabService.java",
-    "line": 161,
+    "line": 172,
     "before": "f15_WS_ABC = \"    \";",
     "after": "f15_WS_ABC = \"X   \";"
+   },
+   {
+    "id": "34400d26e0",
+    "op": "CON",
+    "file": "service/HcmabService.java",
+    "line": 108,
+    "before": "f16_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+    "after": "f16_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 1, 8, false), CS);"
+   },
+   {
+    "id": "418dfcc21f",
+    "op": "DEL",
+    "file": "service/HcmabService.java",
+    "line": 102,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 8, false), f16_WS_DONE, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 8, false), f16_WS_DONE, CS); */"
    }
   ],
   "inputs": {
-   "port": "307ce879c7f59250868874e7df64cfd3601f37d37dd4ae3dd6752b7d8a69d718",
-   "runtime": "0ef4f1e9dd5d2fbc8b2478920645871eb75bf0728f2c0c3ef0ad2e95aca9c9d1",
-   "generator": "9b97bcb1e30db66b8a1cf6f3f9840b0edbfdee076d843cc8e657f0a987f50dec",
+   "port": "0e45f6fd818eab61b45ae7a779b03953d789d0118feb36a7762c70d3d76dde19",
+   "runtime": "b9c967d5a7af550fffd55d25374e452955e036f9438b7c5aded7bb66e1537be9",
+   "generator": "0dcef2c18144eba7cc13fe46389842f108a98b8dc34a2bf13eb3d98a7f6f7ac0",
    "case": "74db7be0c1454b21d9374acb3d4dbda4fcf3b9963af68d3fa268977b6160ee92",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "9b3dd801185b5c0b03bfee7bfdb6fbde9ce7ae5143d39e355e82c4e4e0f70a39",
-   "oracle": "1669431b3ce3bf5a7800e12e21f2c620020da095db733236d04ebef33a3b0c06",
-   "survivors": "e82d2c204bbaf80be465d9214a87212c85a7b258b0c7d38fc05da2d8ec4f785f"
+   "harness": "8cbc59ae4f4f3d56352bf4825a7d0f480560b9a073aff7d18de8f7849a21305f",
+   "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
+   "survivors": "4f74256be52a1c5e8adf846d179af91de7157a90dd2f10fd770cf5a778895767"
   },
   "components": {
    "generator": {
-    "generator:core": "ed77e5a809ea6fc89259dfca3fec2100fbb8a5d88ac0399d4516533abf6f304b",
+    "generator:core": "a5c425a5e695f7273d2de8786b3571bfbc798ce572af6cfdf7254806ad729509",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "f3bab0fd9da0797bfa85d14f0124b5ebd0f5e056b6fa1100b25b5d204c27bc58",
+    "generator:det/cics": "3f66a6c023335eb3a7f3f2c4b80f099884f3733ff8834faf9e0ac180f1d98bcf",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
     "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
-    "generator:det/cics_containers": "234f60f90304be29c3ad1d5d26b101365326f59270b2ee8b67607eba86860192",
+    "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
     "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
-    "generator:det/cics_filecontrol": "a30f3f03b4682fe6f2b12fc3b746364163095fbd94ef553a95c36835f07d100b",
-    "generator:det/cics_program": "149c6194ff068a6758dc994eeb216768dd4264e5d060da56cebd5d7da5398a5f",
+    "generator:det/cics_filecontrol": "8dacf96443f17680932d483c05bfe10bcc4fcfbfc70dffc358d44c9dd943e89b",
+    "generator:det/cics_program": "24a0deec4869b7eb0d2784babd485d2f110e84ac16d758ecdb73ef7279ea7d41",
     "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
-    "generator:det/cics_system": "714555ab83d039930fab05858c310c9abcd00bd37203da48663b16abeb1d70bd",
+    "generator:det/cics_system": "ecc3860eee720a104e94a035ac9b1c22bb3da86c376c9ace7c55cff39664d133",
     "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
     "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
-    "generator:det/cics_web": "09d93d5c5febfa8ef72b574360053a3f6f8855c6e549b3aefd2e6776fbbb5906",
+    "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
@@ -870,20 +887,20 @@
     "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
    },
    "harness": {
-    "harness:cics": "ef76ef5f78f9f9035fdbfb6bdee759ad3d05d60b38dea7b383d9e1c03256106b",
-    "harness:core": "aef24ce9a80c089908b0f3d9ee87d5f36adfc2037ffb28ffb3742a8e70457351"
+    "harness:cics": "1e78ff2cd8009fe61086a0fec2eb191cab8afc7a6858dccd5497c5ff112b0de5",
+    "harness:core": "7c484f19b9393ad1d33ae264f0d8d55478ad7442c92fad74ed1b1a41b780ff22"
    },
    "oracle": {
-    "oracle:cics-stub": "74c15e128ff9067217b63446b8bbc5209a5705c921632362e203cd57a6c9de73",
+    "oracle:cics-stub": "2eb1b5625e43e4e3f37684e0095d715e18c3c69d8e3c956602bb15fac94f735a",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   },
-  "every": "00c90f98a5 0236e07dd5 02426e3a8a 0311896b36 03b1102b2c 044085f006 0441fe7b2d 04f61b4a21 069a553788 0875c0398d 08aa5112fb 093bcbe290 09745146ab 0a5c032258 0aaf253e6b 0af729f52d 0b716eb83c 0b8801b4d6 0da74a2fa1 0df57935df 0dfde43d07 0e32dbe384 0e71b0f05e 0f63ba9a4f 0f7d656c3d 1153371419 11f2e75734 11f7be1d97 125a4ad7fb 13c9247bd6 14add9804c 154fc2791c 1597b6e201 15e0f38f42 160ac82c72 169f316a63 1703f6dbbc 1819434543 1949c2a1a8 1a04c9a680 1a3b8df23c 1a7aafec68 1a9dd29f06 1be662440c 1c5b5cd75f 1d11da1b23 1d52b01404 1ef80b4b81 2018d83210 2055292471 207f377d94 210adaa2c3 21fcd5ede1 21fff226ef 2368090a57 249660ce55 25b615f4f7 25d230e4c0 2674b64456 273b60a336 27dba27090 2930baddea 29c0e18a4e 2aa69255cb 2c2d13db7c 2c5fed32ed 2cfb6ccf3c 2df5b3f474 2e2aac5001 2f90871549 2ff361962b 3312abe827 332155940e 3346cba5a1 337b9c21f6 33a8bfdcb4 3484a075b8 34a9c803f3 34c7075735 355227f3c7 35a82d35ce 35aed06aab 36104b1fd6 3619daf9c6 3634871591 3636fa6d84 382d30e8c5 398574bb91 3a56e59dad 3c47189766 3ca0f294c4 3d777fa2f3 3f8e748a3b 401753ec44 4027787da8 42ec9cbe24 44bbf39280 45cb666b1b 46d9f4549b 49d60f9efd 49e05df3a0 4aab108ab0 4b0e6c9a64 4ba373034c 4cc2fc0e5a 4ceef1301b 4d1dfc45c6 4da99b1385 4deb21c6fc 4f8dd149f2 4fe9a4e9ed 4fec39ae8a 50126a0fd9 50261cb189 51df287216 52654f93d4 5276b5aea5 5387001e64 5443eef248 549d2828e7 54d108ec76 573b38bf46 5971ce814e 59a9e22352 5a64197df3 5aad042593 5bbb436f52 5c783f79f1 5c8148ff51 5c942086e0 5d536aee59 5dba1b279d 5ef1a2c7d4 5ef4ce4ea8 5f93bd7f91 6074233d0d 60caceb7c2 64321ab75d 65492ad86c 65c6eba72a 6682a78649 66e22e6aed 6715f905ea 679206d99b 685341374e 69303e6a7f 6b31667671 6bdf11fb6f 6bdf9938e0 6c332eb7b1 6cce09bc95 6cdbe23c1d 6d08fc0996 6e93c18966 6f240e3b98 6f90116841 7031db8cad 70d0d82060 7166e546d3 71a8afe382 7223464f09 72d3fc5cfd 74062b45e4 745c637024 75570ff00e 76bca8f1fc 770488c58c 779a640761 77a8599012 784296aee4 784fcf2cd7 790d0042d6 7aaca9accd 7ca3c75d4d 7d743d5013 7da28e9a73 7e7d09f216 7e931f678e 7f3339f551 7f6b196929 7ff0c13051 80aca61874 8161b01184 81c47ccc62 82a0beae23 8379d21788 83d2fdc839 8419ffebba 846eea9898 849caebfa5 864fcac68e 86c7d3e33b 8759dfa8d6 87f53525ef 8a64c9d3db 8b6869557a 8bb86fec79 8be5525f39 8c0e3c3721 8c773df86b 8d1952f490 8e874644e5 8f018ae621 8faa04b973 91e52fb6b0 937ae7b58b 93dd92c60d 9664357f5c 96a73b326e 9779958da7 97ad13929e 97d1909fc3 97f5e6c419 987e8775cf 9a203a77c6 9b0758bd37 9b23f8f95e 9bf8995d91 9d87488ae4 9dcdde6a10 9fa8e88858 9fb7eddf04 a17f31750e a1c3487f27 a29803a192 a34f7095c7 a3c09c4e8e a509d20999 a5a2f4b15e a6173bf215 a6cc4ae63c a7f3a88765 a9170e59f2 a96a6a3b15 ab73a9f926 ab9f20863f adf59387c1 ae25e43fc3 af712faeb1 b1567fa87a b1d56acf48 b2edc2e2f2 b3112e2bfa b49f0d7638 b61d51b40b b6838685db b6d131a6ca b8eddc253e ba8a529b2a bc32e0f935 bd0c5c5582 bd6a9d2199 bd80117f87 bf1009f48d bf7a8ac4fc bfba7c9073 c051ceabc5 c0ddd58894 c0f6c797ed c153851dc6 c25fde4556 c476a59f69 c4e323abfa c4f6a7a70d c5767a67e8 c5c6ecd733 c5da535766 c6b6bb22bf c706511b71 c75930c86f c868f6b1d0 c947bbbd9e c9d260c6f0 cb22863a1c cd4803e4c1 cd49f4288e d09f962727 d115b16ba7 d1e4d236ba d269bf51d0 d28d30a94b d32ccbf6df d3960ce9d2 d3c3afb095 d45cc22d17 d5fdaa9c55 d66ce4e902 d89e92c8ac d8ff3e0514 dc943a9536 dcab4d7326 dcb47b719c dd5df56e2e dd6a1c6dba de984c6a0b df0e5f3f23 df454cf106 df8833d3e9 df9dad8fb6 e14b10b21f e196bc879f e2086d5d80 e2503f32c7 e2846b7a80 e2b43ed160 e4bbecd854 e599a27e9a e7b827ef93 e82e47fa15 e856f90aeb e8585db6af e89580f25e e9e38228fc ea29a7b2d7 ea98dde32d ec19cc9a82 ece1c931d4 edb78d383f ee5f0a1de6 f0abba857d f1c7e6ee65 f1d0fb21d3 f307000566 f4b9710f26 f512776c1b f523bbdee0 f5d1e683c8 f7b94630a1 f7d50c23b8 f81cbdaa10 f8865d6689 f8ebb66288 f9544505e9 f9e96b88f6 fafaffea8b fb21e3c16a fbcf825839 fbd88dc8a3 fc2c55bdad fc3bca6ed0 fc4443c79c fd26135081 fd7dbad255 fe10565041 ff18e5efea ff5a7346c4 ff6720431b ff93e9bec6",
+  "every": "00c90f98a5 0236e07dd5 02426e3a8a 0311896b36 03b1102b2c 044085f006 0441fe7b2d 04f61b4a21 069a553788 0875c0398d 08aa5112fb 093bcbe290 09745146ab 0a5c032258 0aaf253e6b 0af729f52d 0b716eb83c 0b8801b4d6 0da74a2fa1 0df57935df 0dfde43d07 0e32dbe384 0e71b0f05e 0f63ba9a4f 0f7d656c3d 1153371419 11f2e75734 11f7be1d97 125a4ad7fb 13c9247bd6 14add9804c 154fc2791c 1597b6e201 15e0f38f42 160ac82c72 169f316a63 1703f6dbbc 1819434543 1949c2a1a8 1a04c9a680 1a3b8df23c 1a7aafec68 1a9dd29f06 1be662440c 1c5b5cd75f 1d11da1b23 1d52b01404 1ef80b4b81 2018d83210 2055292471 207f377d94 210adaa2c3 21fcd5ede1 21fff226ef 2368090a57 249660ce55 25b615f4f7 2674b64456 273b60a336 27dba27090 2930baddea 29c0e18a4e 2aa69255cb 2c2d13db7c 2c5fed32ed 2cfb6ccf3c 2df5b3f474 2e2aac5001 2f90871549 2ff361962b 3312abe827 332155940e 3346cba5a1 337b9c21f6 33a8bfdcb4 34400d26e0 3484a075b8 34a9c803f3 34c7075735 355227f3c7 35a82d35ce 35aed06aab 36104b1fd6 3619daf9c6 3634871591 3636fa6d84 382d30e8c5 398574bb91 3a56e59dad 3c47189766 3ca0f294c4 3d777fa2f3 3f8e748a3b 401753ec44 4027787da8 418dfcc21f 42ec9cbe24 44bbf39280 45cb666b1b 46d9f4549b 49d60f9efd 49e05df3a0 4aab108ab0 4b0e6c9a64 4ba373034c 4c2bd3a7d4 4cc2fc0e5a 4ceef1301b 4d1dfc45c6 4da99b1385 4deb21c6fc 4f8dd149f2 4fe9a4e9ed 4fec39ae8a 50126a0fd9 50261cb189 51df287216 52654f93d4 5276b5aea5 5387001e64 5443eef248 549d2828e7 54d108ec76 573b38bf46 5971ce814e 59a9e22352 5a64197df3 5aad042593 5bbb436f52 5c783f79f1 5c8148ff51 5c942086e0 5d536aee59 5dba1b279d 5ef4ce4ea8 5f93bd7f91 6074233d0d 60caceb7c2 64321ab75d 65492ad86c 65c6eba72a 6682a78649 66e22e6aed 6715f905ea 679206d99b 685341374e 69303e6a7f 6b31667671 6bdf11fb6f 6bdf9938e0 6c332eb7b1 6cce09bc95 6cdbe23c1d 6d08fc0996 6e93c18966 6f240e3b98 6f90116841 7031db8cad 70d0d82060 7166e546d3 71a8afe382 7223464f09 72d3fc5cfd 74062b45e4 745c637024 75570ff00e 76bca8f1fc 770488c58c 779a640761 77a8599012 784296aee4 784fcf2cd7 790d0042d6 7940ebd7aa 7aaca9accd 7ca3c75d4d 7d743d5013 7da28e9a73 7e7d09f216 7e931f678e 7f3339f551 7f6b196929 7ff0c13051 7ff2207c4c 80aca61874 8161b01184 81c47ccc62 82a0beae23 8379d21788 83d2fdc839 8419ffebba 8457a0b7d8 846eea9898 849caebfa5 864fcac68e 86c7d3e33b 8759dfa8d6 87f53525ef 8a64c9d3db 8b6869557a 8bb86fec79 8be5525f39 8c0e3c3721 8c773df86b 8d1952f490 8d371a5d4c 8e874644e5 8f018ae621 8faa04b973 91e52fb6b0 937ae7b58b 93dd92c60d 9664357f5c 96a73b326e 9779958da7 97ad13929e 97d1909fc3 97f5e6c419 987e8775cf 9a203a77c6 9b0758bd37 9b23f8f95e 9bf8995d91 9d87488ae4 9dcdde6a10 9fa8e88858 9fb7eddf04 a17f31750e a1c3487f27 a29803a192 a34f7095c7 a3c09c4e8e a509d20999 a5a2f4b15e a6173bf215 a6cc4ae63c a7f3a88765 a9170e59f2 a96a6a3b15 ab73a9f926 ab9f20863f adf59387c1 ae25e43fc3 af712faeb1 b1567fa87a b1d56acf48 b2edc2e2f2 b3112e2bfa b49f0d7638 b61d51b40b b6838685db b6d131a6ca b8eddc253e ba8a529b2a bc32e0f935 bd0c5c5582 bd6a9d2199 bd80117f87 bf1009f48d bf7a8ac4fc bfba7c9073 c018e86cd4 c051ceabc5 c0ddd58894 c0f6c797ed c153851dc6 c25fde4556 c476a59f69 c4e323abfa c4f6a7a70d c5767a67e8 c5c6ecd733 c5da535766 c6b6bb22bf c706511b71 c75930c86f c868f6b1d0 c947bbbd9e c9d260c6f0 cb22863a1c cd4803e4c1 cd49f4288e d09f962727 d115b16ba7 d1e4d236ba d269bf51d0 d28d30a94b d32ccbf6df d3960ce9d2 d3c3afb095 d45cc22d17 d5fdaa9c55 d66ce4e902 d89e92c8ac d8ff3e0514 dc943a9536 dcab4d7326 dcb47b719c dd5df56e2e dd6a1c6dba de984c6a0b df0e5f3f23 df454cf106 df8833d3e9 df9dad8fb6 e14b10b21f e196bc879f e2086d5d80 e2503f32c7 e2846b7a80 e2b43ed160 e4bbecd854 e599a27e9a e7b827ef93 e82e47fa15 e856f90aeb e8585db6af e89580f25e e9e38228fc ea29a7b2d7 ea98dde32d ec19cc9a82 ece1c931d4 edb78d383f ee5f0a1de6 f0abba857d f1795ae344 f1c7e6ee65 f1d0fb21d3 f307000566 f4b9710f26 f512776c1b f523bbdee0 f5d1e683c8 f7b94630a1 f7d50c23b8 f81cbdaa10 f8865d6689 f8ebb66288 f9544505e9 f9e96b88f6 fafaffea8b fb21e3c16a fbcf825839 fbd88dc8a3 fc2c55bdad fc3bca6ed0 fc4443c79c fd26135081 fd7dbad255 fe10565041 ff18e5efea ff5a7346c4 ff6720431b ff93e9bec6",
   "refreshed": {
-   "from": "2026-12-05",
+   "from": "2026-12-22",
    "survivors_rerun": 0,
-   "fresh": 4,
+   "fresh": 3,
    "stale": []
   }
  }

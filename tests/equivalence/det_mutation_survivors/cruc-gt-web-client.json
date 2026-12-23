@@ -324,6 +324,42 @@
    ]
   },
   {
+   "id": "1062e1830d",
+   "op": "DEL",
+   "line": 115,
+   "before": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 16, false), CS);",
+   "after": "/* f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 16, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_HOST() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "a991a58619",
+   "op": "CON",
+   "line": 115,
+   "before": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 16, false), CS);",
+   "after": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_HOST() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "dd17ef7527",
+   "op": "CON",
+   "line": 115,
+   "before": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 16, false), CS);",
+   "after": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 1, 16, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_HOST() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "c61f8b7559",
    "op": "CON",
    "line": 121,
@@ -345,6 +381,42 @@
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "716009dda1",
+   "op": "CON",
+   "line": 137,
+   "before": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 8, false), CS);",
+   "after": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f8_WS_PATH() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e31e1e6118",
+   "op": "DEL",
+   "line": 137,
+   "before": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 8, false), CS);",
+   "after": "/* f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f8_WS_PATH() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "fcdc3039ee",
+   "op": "CON",
+   "line": 137,
+   "before": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 8, false), CS);",
+   "after": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f8_WS_PATH() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

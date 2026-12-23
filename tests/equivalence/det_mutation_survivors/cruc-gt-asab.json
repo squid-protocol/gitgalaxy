@@ -408,6 +408,42 @@
    ]
   },
   {
+   "id": "bae021ffb1",
+   "op": "CON",
+   "line": 85,
+   "before": "f2_WS_RAN = Cobol.text(Field.alphanumeric(s_WS_RAN, 0, 9, false), CS);",
+   "after": "f2_WS_RAN = Cobol.text(Field.alphanumeric(s_WS_RAN, 0, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_RAN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "d78c1dac0a",
+   "op": "DEL",
+   "line": 85,
+   "before": "f2_WS_RAN = Cobol.text(Field.alphanumeric(s_WS_RAN, 0, 9, false), CS);",
+   "after": "/* f2_WS_RAN = Cobol.text(Field.alphanumeric(s_WS_RAN, 0, 9, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_RAN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ffb9499183",
+   "op": "CON",
+   "line": 85,
+   "before": "f2_WS_RAN = Cobol.text(Field.alphanumeric(s_WS_RAN, 0, 9, false), CS);",
+   "after": "f2_WS_RAN = Cobol.text(Field.alphanumeric(s_WS_RAN, 1, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_RAN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "287a849f84",
    "op": "LIT",
    "line": 86,
@@ -489,6 +525,42 @@
    "reason": "LIT at line 96 (`throw new IllegalStateException(\"no paragraph \" + name);`): paragraph() is called only for a HANDLE ABEND label, and the program has none. Settled by survivor_attack.py facts (flow-plumbing); no input of the program can show a difference.",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "20e9430a09",
+   "op": "DEL",
+   "line": 107,
+   "before": "f3_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "after": "/* f3_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f3_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "4689bd91be",
+   "op": "CON",
+   "line": 107,
+   "before": "f3_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "after": "f3_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f3_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "93f6b5c2d5",
+   "op": "CON",
+   "line": 107,
+   "before": "f3_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "after": "f3_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 1, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f3_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

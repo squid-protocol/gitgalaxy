@@ -59,6 +59,12 @@ _CURSOR_WORD = re.compile(r"\bCURSOR\b", re.I)
 _FOR_WORD = re.compile(r"\bFOR\b", re.I)
 _EXEC_CICS = re.compile(r"\A\s*EXEC\s+CICS\b", re.I)
 _EXEC_SQL = re.compile(r"\A\s*EXEC\s+SQL\b", re.I)
+_EXEC_DLI = re.compile(r"\A\s*EXEC\s+DLI\b", re.I)
+_DLI_AREA = re.compile(r"\b(?:INTO|FROM)\s*\(([^()]*)\)", re.I)
+# the CICS options naming a block of data the command takes or gives
+_CICS_AREAS = ("INTO", "FROM", "COMMAREA")
+# IBM's DL/I calls: (function, PCB or AIB, I/O area, SSA ...)
+_DLI_CALLS = ("CBLTDLI", "AIBTDLI")
 _HOST = re.compile(r":\s*([A-Z0-9][A-Z0-9-]*)", re.I)
 
 
@@ -101,6 +107,27 @@ def _written(statements: list) -> set[str]:
             keys = _RECEIVES[s.kind]
             out.update(_refs(s.data if keys is None else [s.data.get(k) for k in keys]))
     return out
+
+
+def _passed(statement: Any) -> list[str]:
+    """The data names a statement passes as one I/O area: any CICS command's INTO, FROM and COMMAREA, EXEC DLI's INTO
+    and FROM, and the I/O area of a DL/I call. A map command's area is its symbolic map, shipped with the map; a PCB
+    and an SSA are no areas."""
+    texts: list[str] = []
+    if statement.kind == "EXEC" and _EXEC_CICS.match(statement.text):
+        try:
+            words, opts = C.parse_exec(statement.text)
+        except C.CicsError:
+            return []
+        if not words or (words[0] in _MAP_AREAS and opts.get("MAP")):
+            return []
+        texts = [opts.get(option) or "" for option in _CICS_AREAS]
+    elif statement.kind == "EXEC" and _EXEC_DLI.match(statement.text):
+        texts = _DLI_AREA.findall(statement.text)
+    elif statement.kind == "CALL" and statement.data.get("program") in _DLI_CALLS:
+        area = [a for _, a in statement.data.get("args") or []][2:3]
+        return [a.name.upper() for a in area if isinstance(a, E.Ref)]
+    return [m.group(1).upper() for text in texts if (m := _DATA_NAME.match(text.strip()))]
 
 
 class _Program:
@@ -217,7 +244,7 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
     """What one program (its expanded `lines` and `records`) does to external resources: `uses` as
     (kind, resource, verb, areas), `unnamed` as (command, data name or argument), `keys` as (kind, resource or None,
     verb, key name) from RIDFLD and RECORD KEY, `key_groups`: key name -> its item, where the key is a group, and
-    `area_groups`: the same for the areas."""
+    `area_groups`: the same for the areas, those of a command that is no adapter's operation too (`_passed`)."""
     statements = [s for p in T.parse(lines).paragraphs for s in T.walk(p.body)]
     program = _Program(records, statements)
     files = {f["select"]: f for f in file_control(lines)}
@@ -313,9 +340,7 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
             if kind == "cics-file":
                 keyed(kind, resource, verb, opts.get("RIDFLD") or "")
             areas = tuple(
-                m.group(1).upper()
-                for k in ("INTO", "FROM", "COMMAREA")
-                if (m := _DATA_NAME.match((opts.get(k) or "").strip()))
+                m.group(1).upper() for k in _CICS_AREAS if (m := _DATA_NAME.match((opts.get(k) or "").strip()))
             )
             if resource:
                 uses.append((kind, resource, verb, areas))
@@ -336,6 +361,7 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
     groups = {name: it for *_, name in keys if (it := program.group(name)) is not None}
     # a map's areas are its symbolic map, shipped with it
     named = {area for kind, _, _, areas in uses if kind != "bms-map" for area in areas}
+    named.update(name for s in statements for name in _passed(s))
     whole = {name: it for name in sorted(named) if (it := program.group(name)) is not None}
     return {"uses": uses, "unnamed": unnamed, "keys": keys, "key_groups": groups, "area_groups": whole}
 

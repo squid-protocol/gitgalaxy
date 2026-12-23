@@ -546,7 +546,7 @@ expect = []
 id = "CALL-DART-020"
 kind = "call"
 title = "bare call of an inherited method"
-shape = "call:free+in-function"
+shape = "call:name+in-function"
 status = "supported"
 expect = ["lib/main.dart:go -> lib/main.dart:helper"]
 [case.files]

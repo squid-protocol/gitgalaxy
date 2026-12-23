@@ -28,7 +28,8 @@ import re
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.jumps import perform_ranges
 
-_QUOTED = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|//.*|/\*.*?\*/""")
+# an unclosed literal or comment runs to the end of its line, so no start position is ever scanned twice (ReDoS)
+_QUOTED = re.compile(r""""(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?|//.*|/\*(?:[^*\n]|\*(?!/))*(?:\*/)?""")
 _OUT = re.compile(r"\breturn\b|^\s*\w+:\s*\{")  # leaves the method, or a block label
 _LOOP_LABEL = re.compile(r"^\s*(\w+):\s*(?:while|for|do)\b")
 _LABELLED_JUMP = re.compile(r"\b(?:break|continue)\s+(\w+)")

@@ -962,7 +962,7 @@ class Cics(
         """#10822: a LENGTH longer than its data area, or one not known here, lets the command (a LINKed program) read
         and write the storage that follows it in the record: the items there are used through their bytes."""
         length = next((opts[k] for k in ("LENGTH", "FLENGTH") if opts.get(k)), None)
-        if length is None or not self.g.lifted:
+        if length is None or not getattr(self.g, "lifted", None):
             return
         for key in ("COMMAREA", "FROM", "INTO"):
             if not opts.get(key):

@@ -332,7 +332,7 @@ def test_the_committed_record_lists_the_carddemo_assumed_jobs(tmp_path):
     estate = "aws-mainframe-modernization-carddemo"
     assumed = s2.load_assumed()[estate]
     registers = {job: why["register"] for job, why in assumed.items()}
-    assert registers == {"PRTCATBL": "F4", "TRANEXTR": "F7", "TRANIDX": "F4"}
+    assert registers == {"PRTCATBL": "F4", "TRANEXTR": "F7", "TRANIDX": "F4", "TXT2PDF1": "X88"}
     assert not set(assumed) & set(s2.load()[estate])
     assert s2.load_assumed(tmp_path / "missing.json") == {}
 

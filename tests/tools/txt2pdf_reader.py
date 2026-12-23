@@ -109,5 +109,5 @@ def words_of(lines: list[str]) -> list[list[str]]:
 
 def ghostscript(tool: str, path: Path) -> tuple[int, str]:
     argv = [tool, "-dBATCH", "-dNOPAUSE", "-dSAFER", "-dPDFSTOPONERROR", "-sDEVICE=nullpage", str(path)]
-    got = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+    got = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="latin-1")
     return got.returncode, got.stdout

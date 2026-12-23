@@ -24,6 +24,7 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`genapp-lgacus01/`](genapp-lgacus01/README.md) | GenApp add customer: LGACUS01, LGACDB01 and LGACDB02 (counter, Db2) | 105/105 scenarios over six cases, and 105/105 through the facade |
 | [`genapp-lgipol01/`](genapp-lgipol01/README.md) | GenApp inquire policy: LGIPOL01 and LGIPDB01 (Db2, two cursors) | 175/175 scenarios over four cases, and 175/175 through the facade |
 | [`genapp-lgupol01/`](genapp-lgupol01/README.md) | GenApp update policy: LGUPOL01 and LGUPDB01 (Db2, a `FOR UPDATE` cursor) | 102/102 scenarios over four cases, and 102/102 through the facade |
+| [`genapp-lgapol01/`](genapp-lgapol01/README.md) | GenApp add policy: LGAPOL01 and LGAPDB01 (Db2 inserts, an identity key, a VARCHAR) | 102/102 scenarios over four cases, and 102/102 through the facade |
 | [`carddemo-sort-sorttest/`](carddemo-sort-sorttest/README.md) | CardDemo SORTTEST STEP05R (DFSORTST), a DFSORT include-and-sort step | 2/2 runs (SORTOUT 20/20 records, and the `sortin-eof` fault run) |
 | [`carddemo-job-trantype/`](carddemo-job-trantype/README.md) | CardDemo job TRANTYPE, three IDCAMS steps (delete, define, load a KSDS) | compared with the IDCAMS model, 12 cases over four same-shape jobs (no compiler oracle: GnuCOBOL has no IDCAMS) |
 | [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, a CICS account-update screen (BMS) | 249/249 scenarios, and 249/249 through the REST facade |

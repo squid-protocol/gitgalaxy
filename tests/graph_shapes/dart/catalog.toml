@@ -289,6 +289,64 @@ expect = []
 "vendor_copy/app/lib/gone.dart" = "int run() {\n  return 1;\n}\n"
 
 [[case]]
+id = "IMP-DART-026"
+kind = "import"
+title = "package import with a prefix"
+shape = "import:import+as+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/src/util.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "import 'package:app/src/util.dart' as util;\n"
+"lib/src/util.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-027"
+kind = "import"
+title = "SDK import with a show combinator"
+shape = "import:import+combinator+sdk"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.dart" = "import 'dart:async' show Future;\n"
+"lib/async.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-028"
+kind = "import"
+title = "SDK import with a prefix"
+shape = "import:import+as+sdk"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.dart" = "import 'dart:math' as math;\n"
+"lib/math.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-029"
+kind = "import"
+title = "package export with a show combinator"
+shape = "import:export+combinator+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/src/util.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "export 'package:app/src/util.dart' show run;\n"
+"lib/src/util.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-030"
+kind = "import"
+title = "package import with a hide combinator"
+shape = "import:import+combinator+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/src/util.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "import 'package:app/src/util.dart' hide run;\n"
+"lib/src/util.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
 id = "CALL-DART-001"
 kind = "call"
 title = "unqualified call of a top-level function"

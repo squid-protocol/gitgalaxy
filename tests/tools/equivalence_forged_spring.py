@@ -86,6 +86,44 @@ public final class SpringDrive {
         return c.newInstance(v);
     }
 
+    /**
+     * What each alternate-index path the job defined reads, as a file under the path's name (#11323): a path is no data
+     * set, so the job leaves none. Read from the catalog the job's own IDCAMS steps left; a path whose index BLDINDEX
+     * never built is refused by the runtime and gets no file. An estate with no such step has no IDCAMS runtime.
+     */
+    static void paths(JclSteps steps, long job, String root) throws Exception {
+        java.lang.reflect.Field held;
+        Class<?> idcams;
+        try {
+            held = JclSteps.class.getDeclaredField("catalogs");
+            idcams = Class.forName("com.gitgalaxy.cobolrt.job.Idcams");
+        } catch (NoSuchFieldException | ClassNotFoundException e) {
+            return;
+        }
+        held.setAccessible(true);
+        Object catalog = ((java.util.Map<?, ?>) held.get(steps)).get(job);
+        if (catalog == null) {
+            return;
+        }
+        for (java.util.Map.Entry<?, ?> e : ((java.util.Map<?, ?>) catalog).entrySet()) {
+            if (!e.getValue().getClass().getSimpleName().equals("PathEntry")) {
+                continue;
+            }
+            java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+            try {
+                Method read = idcams.getMethod("pathRecords", java.util.Map.class, String.class);
+                for (Object rec : (List<?>) read.invoke(null, catalog, e.getKey())) {
+                    all.writeBytes((byte[]) rec);
+                }
+            } catch (java.lang.reflect.InvocationTargetException refused) {
+                System.out.println("PATH\\t" + e.getKey() + "\\t" + refused.getCause().getMessage());
+                continue;
+            }
+            java.nio.file.Files.write(Path.of(root, (String) e.getKey()), all.toByteArray(),
+                    java.nio.file.StandardOpenOption.CREATE_NEW);
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         DriverManagerDataSource ds = new DriverManagerDataSource("jdbc:h2:mem:gg;DB_CLOSE_DELAY=-1", "sa", "");
         new ResourceDatabasePopulator(new ClassPathResource("org/springframework/batch/core/schema-h2.sql")).execute(ds);
@@ -139,6 +177,7 @@ public final class SpringDrive {
                                 + String.valueOf(s.getFailureExceptions().get(0).getMessage()).replace('\\n', ' ');
                 System.out.println("STEP\\t" + s.getStepName() + "\\t" + s.getExitStatus().getExitCode() + "\\t" + why);
             }
+            paths(steps, ex.getId(), a[0]);
         }
         System.exit(0);
     }
@@ -243,8 +282,17 @@ def seed_datasets(
                 if g.stat().st_size % d["lrecl"]:
                     raise ValueError(f"{g}: not whole records of {d['lrecl']} bytes")
                 shutil.copyfile(g, root / dsn / g.name)
+        elif d.get("empty"):  # #11323: a data set the JCL takes as existing and the chain starts empty
+            (root / dsn).write_bytes(b"")
         elif d.get("bytes"):  # #11323: a shipped fixed-block file (EBCDIC), byte for byte
             data = Path(d["bytes"]).read_bytes()
+            if d.get(
+                "text"
+            ):  # one record per line, as a text-mode upload leaves it in this code page (never cut or padded)
+                lines = data.decode("ascii").splitlines()
+                if any(len(ln) != d["lrecl"] for ln in lines):
+                    raise ValueError(f"{d['bytes']}: a line is not {d['lrecl']} characters")
+                data = "".join(lines).encode(d["text"])
             if len(data) % d["lrecl"]:
                 raise ValueError(f"{d['bytes']}: not whole records of {d['lrecl']} bytes")
             (root / dsn).write_bytes(data)
@@ -299,7 +347,8 @@ def forge_estate(
     dds = [d for d in ir.job_dds() if d["file"] in files]
     sysin = ir.job_sysin()  # the whole estate's, as the controller reads it: other jobs DEFINE a GDG's LIMIT (#4891)
     dds += dcb_facts(jcl_members, datasets or {})
-    progs = sorted(p.stem.upper() for p in (corpus / cbl_dir).iterdir() if p.suffix.lower() == ".cbl")
+    programs = (corpus / cbl_dir).iterdir() if (corpus / cbl_dir).is_dir() or not utility_jobs else ()
+    progs = sorted(p.stem.upper() for p in programs if p.suffix.lower() == ".cbl")
     skeletons = {p: {"program": {"program_ids": [p], "file": f"cbl/{p}.cbl"}} for p in progs}
     sections = {
         "job_steps": {"facts": steps},
@@ -575,7 +624,7 @@ def seeded_names(datasets: dict[str, dict] | None, chain: Path | None = None) ->
         gens = chain_generations(chain, dsn) if d.get("gdg") else []
         if gens:
             names |= {f"{dsn}({g.name})" for g in gens}
-        elif d.get("bytes"):
+        elif d.get("bytes") or d.get("empty"):
             names.add(dsn)
         elif d.get("seed"):
             names.add(f"{dsn}(G0001V00)" if d.get("gdg") else dsn)
@@ -636,8 +685,14 @@ def scan_and_run(
     work = Path(tempfile.mkdtemp(prefix="forged-spring-"))
     try:
         estate = work / "estate"
-        for sub, d in (("jcl", spec["jcl_dir"]), ("proc", spec["proc_dir"])):
-            shutil.copytree(corpus / d, estate / sub)
+        for sub, d in (("jcl", spec["jcl_dir"]), ("proc", spec.get("proc_dir"))):
+            if d:
+                shutil.copytree(corpus / d, estate / sub)
+        for member in spec["jobs"].values() if spec.get("tokens") else ():  # the install's own values (#11323)
+            text = (estate / "jcl" / member).read_text(encoding="latin-1")
+            for token, value in spec["tokens"].items():
+                text = text.replace(token, value)
+            (estate / "jcl" / member).write_text(text, encoding="latin-1")
         ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
         forge = forge_estate(
             ir,

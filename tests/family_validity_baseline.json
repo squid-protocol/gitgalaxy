@@ -1030,11 +1030,11 @@
    "safety": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1314,
-    "n_family": 229,
+    "n_family": 280,
     "n_oracle": 280,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.818,
+    "recall": 1.0,
     "status": "ok"
    },
    "short_circuit": {
@@ -3689,10 +3689,10 @@
     "corpus": "language-crucible v1.9.0",
     "functions": 6274,
     "n_family": 790,
-    "n_oracle": 667,
+    "n_oracle": 790,
     "pinned": true,
-    "precision": 0.828,
-    "recall": 0.981,
+    "precision": 0.999,
+    "recall": 0.999,
     "status": "ok"
    },
    "short_circuit": {
@@ -25680,7 +25680,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "try",
+    "keyword": "satisfies",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

@@ -1483,12 +1483,12 @@
       "dockerfile/SOURCES.md": "Static: Literature & Documentation"
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": "Closure-Heavy Files",
+      "dockerfile/moby/builder/dockerfile/buildargs.go": "Annotation/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/builder.go": "Spiky Guard/Const-Heavy Files",
       "dockerfile/moby/builder/dockerfile/builder_unix.go": "Mixed Snippets",
       "dockerfile/moby/builder/dockerfile/builder_windows.go": "Closure-Heavy Files",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Spiky Guard/Const-Heavy Files",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Annotation/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/copy.go": "Const/Pointer-Heavy Modules",
       "dockerfile/moby/builder/dockerfile/copy_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/copy_unix.go": "Spiky Guard/Const-Heavy Files",
@@ -1540,7 +1540,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "Const/Pointer-Heavy Modules",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Static: Literature & Documentation",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Const/Pointer-Heavy Modules",
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Closure-Heavy Files",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Spiky Guard/Const-Heavy Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "Mixed Snippets"
     },
@@ -4843,7 +4843,7 @@
       "typescript/assemblyscript/parser.ts": "Pointer/Const-Heavy Files"
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Annotation/Test-Heavy Files"
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Closure/Test-Heavy Files"
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": "Static: Literature & Documentation",

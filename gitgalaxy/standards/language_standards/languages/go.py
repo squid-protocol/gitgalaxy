@@ -169,7 +169,24 @@ DEFINITION: dict[str, Any] = {
         # trailing \b could never fire -- the classic
         # `defer func() { recover() }()` idiom never matched.
         # C2: errors.New constructs. C3: sync.* is concurrency's. C1: context.Context is a type.
-        "safety": re.compile(r"err\s*!=\s*nil|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)"),
+        # #11123: an error check is `!=` nil on either side of a name ending err / error, or `== nil` there when a condition
+        # goes on (`{`, `&&`, `||`, `case ...:`); a bare `err == nil` is pinned as no site by test_go_strict. Comma-ok is two names
+        # taking ONE index, type assertion or channel receive, which must end the statement (`a, b = x[0], y` is not one).
+        "safety": re.compile(
+            r"(?:err|Err|error|Error)\d{0,4}[ \t\n]{0,20}!=[ \t\n]{0,20}nil\b"
+            r"|\bnil[ \t]{0,20}!=[ \t]{0,20}(?:\w{1,60}\.){0,5}\w{0,60}(?:err|Err|error|Error)\d{0,4}(?![\w.(\[])"
+            r"|(?:err|Err|error|Error)\d{0,4}[ \t\n]{0,20}==[ \t\n]{0,20}nil\b(?=[ \t]{0,20}(?:\{|&&|\|\||:(?!=)))"
+            r"|\bnil[ \t]{0,20}==[ \t]{0,20}(?:\w{1,60}\.){0,5}\w{0,60}(?:err|Err|error|Error)\d{0,4}(?=[ \t]{0,20}(?:\{|&&|\|\||:(?!=)))"
+            r"|,[ \t]{0,20}[\w.]{1,80}[ \t]{0,20}:?=(?!=)[ \t]{0,20}"
+            r"(?:<-[ \t]{0,4}[\w.]{1,80}(?:\([^()\n]{0,80}\))?(?:\[[^\[\]\n]{0,80}\])?"
+            r"|[\w.]{1,80}(?:\([^()\n]{0,80}\))?"
+            r"(?:\[(?:[^\[\]:\n]|\[[^\[\]\n]{0,40}\]){1,80}\]|\.\w{1,60}(?:\([^()\n]{0,80}\))?){0,6}?"
+            r"(?:\[(?:[^\[\]:\n]|\[[^\[\]\n]{0,40}\]){1,80}\]"
+            r"|\.\((?!type\))(?:[^()\n]|\([^()\n]{0,60}\)){1,80}\)))"
+            r"(?=[ \t\r]{0,20}(?:$|;|\{|//))"
+            r"|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)",
+            re.M,
+        ),
         # 7. safety_bypasses (Unsafe Constructs: the blank-identifier error discard and dot imports)
         # Explicitly ignoring errors via blank identifier.
         # BUG FIX (#2542): the import alternation made the dot OPTIONAL

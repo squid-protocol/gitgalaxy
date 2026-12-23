@@ -326,3 +326,18 @@ or the promise handler `.catch(`: a property, key or identifier spelled `try` / 
 handled absence unless a digit follows (`x ?.5 : 1` is a ternary, #9932). The runtime validators are `Array.isArray`,
 `Object.hasOwn` and the `Number.is*` family; `Object.freeze` is `immutability_locks`' alone (owner ruling, Q9), and
 `assert(...)` is safety's while `assert.ok(...)` and the rest of `assert.x(...)` are the framework's (`test`, Q14).
+
+## TypeScript, Go, C++, Kotlin: the #11739 leftovers (holdout, 2026-12-23, #11123)
+
+**TypeScript** follows the JavaScript keyword shape above: `try {` / `finally {`, `catch {` / `catch (e) {` and `.catch(`
+count; `.finally(`, a `try:` / `catch:` key and a method declared `catch<T>(` do not. `x is T` and `asserts x` count only
+in return-type position. `Array.isArray`, `Number.isFinite|isNaN|isInteger|isSafeInteger` and `Object.hasOwn` count.
+`Debug.assert(` and an optional call `?.(` were already sites; the oracle now agrees. `Object.freeze` stays counted in
+TypeScript (pinned dual; Q9 was ruled for JavaScript).
+
+**Go** counts an error check (`!= nil` on a name ending `err` / `error`, either side; `== nil` there only when a condition
+goes on: `{`, `&&`, `||`, `case ...:`, so `return err == nil` is not counted) and comma-ok on a map index, type assertion
+or channel receive.
+
+**C++** counts `.value_or(` / `->value_or(`. **Kotlin**: a declaration whose first parameter is typed
+(`fun <T> Result<T>.onFailure(action: ...)`) is not a site; a zero-parameter `fun X.check()` is still counted.

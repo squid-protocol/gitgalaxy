@@ -828,6 +828,42 @@
    ]
   },
   {
+   "id": "5cc8181815",
+   "op": "DEL",
+   "line": 86,
+   "before": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS);",
+   "after": "/* f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_LINKED() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "631be023d4",
+   "op": "CON",
+   "line": 86,
+   "before": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS);",
+   "after": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_LINKED() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e71de41137",
+   "op": "CON",
+   "line": 86,
+   "before": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS);",
+   "after": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_LINKED() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "68bb48656a",
    "op": "COR",
    "line": 88,
@@ -972,6 +1008,42 @@
    ]
   },
   {
+   "id": "6f77fb7193",
+   "op": "CON",
+   "line": 99,
+   "before": "f5_WS_CARRY = Cobol.text(Field.alphanumeric(s_WS_CARRY, 0, 8, false), CS);",
+   "after": "f5_WS_CARRY = Cobol.text(Field.alphanumeric(s_WS_CARRY, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_CARRY() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "a2a8dbbf6e",
+   "op": "CON",
+   "line": 99,
+   "before": "f5_WS_CARRY = Cobol.text(Field.alphanumeric(s_WS_CARRY, 0, 8, false), CS);",
+   "after": "f5_WS_CARRY = Cobol.text(Field.alphanumeric(s_WS_CARRY, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_CARRY() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "adb9af6115",
+   "op": "DEL",
+   "line": 99,
+   "before": "f5_WS_CARRY = Cobol.text(Field.alphanumeric(s_WS_CARRY, 0, 8, false), CS);",
+   "after": "/* f5_WS_CARRY = Cobol.text(Field.alphanumeric(s_WS_CARRY, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_CARRY() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "35daf749f6",
    "op": "LIT",
    "line": 101,
@@ -991,6 +1063,42 @@
    "after": "throw new Hole(\"XICS file \" + name + \": the program names no file the generated project stores\");",
    "verdict": "unreachable",
    "reason": "store() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2598280992",
+   "op": "CON",
+   "line": 110,
+   "before": "f6_WS_MODIFY = Cobol.text(Field.alphanumeric(s_WS_MODIFY, 0, 8, false), CS);",
+   "after": "f6_WS_MODIFY = Cobol.text(Field.alphanumeric(s_WS_MODIFY, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_MODIFY() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "a59bd54693",
+   "op": "CON",
+   "line": 110,
+   "before": "f6_WS_MODIFY = Cobol.text(Field.alphanumeric(s_WS_MODIFY, 0, 8, false), CS);",
+   "after": "f6_WS_MODIFY = Cobol.text(Field.alphanumeric(s_WS_MODIFY, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_MODIFY() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ab77e13911",
+   "op": "DEL",
+   "line": 110,
+   "before": "f6_WS_MODIFY = Cobol.text(Field.alphanumeric(s_WS_MODIFY, 0, 8, false), CS);",
+   "after": "/* f6_WS_MODIFY = Cobol.text(Field.alphanumeric(s_WS_MODIFY, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_MODIFY() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
    ]

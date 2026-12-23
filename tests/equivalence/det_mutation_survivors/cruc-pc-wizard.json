@@ -1524,6 +1524,42 @@
    ]
   },
   {
+   "id": "37db1700ff",
+   "op": "CON",
+   "line": 170,
+   "before": "f115_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 16, false), CS);",
+   "after": "f115_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 1, 16, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f115_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "8e9fc70e20",
+   "op": "DEL",
+   "line": 170,
+   "before": "f115_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 16, false), CS);",
+   "after": "/* f115_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 16, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f115_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e782f852d0",
+   "op": "CON",
+   "line": 170,
+   "before": "f115_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 16, false), CS);",
+   "after": "f115_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f115_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "3190337e2c",
    "op": "LIT",
    "line": 171,

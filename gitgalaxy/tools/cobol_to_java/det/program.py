@@ -404,6 +404,66 @@ def write_only_pointers(records: list, proc) -> set[str]:
     return out
 
 
+def entry_address_pointers(records: list, proc, lines: list, units: set[str]) -> set[str]:
+    """#11509: the PROCEDURE- / FUNCTION-POINTER items whose SET ... TO ENTRY of a program that is not of this source is
+    modelled: MQSACBF's callback descriptor member, which only MQCB takes. The item is in a WORKING- or LOCAL-STORAGE
+    group passed as MQCB's callback descriptor (third argument: the model reads no descriptor, register W6), not
+    EXTERNAL / GLOBAL, with no OCCURS, REDEFINES or RENAMES over it or its groups; the procedure names it only as a SET
+    TO ENTRY target, and names its groups only as that argument or in INITIALIZE. Any other mention leaves it out."""
+    text = re.sub(r"'[^'\n]*'|\"[^\"\n]*\"", "''", "\n".join(ln.text for ln in lines))
+    head = re.search(r"(?i)\bPROCEDURE\s+DIVISION\b", text)
+    if head is None:
+        return set()
+    data, body = text[: head.start()], text[head.end() :]
+
+    def named(name: str) -> int:
+        return len(re.findall(rf"(?i)(?<![\w-]){re.escape(name)}(?![\w-])", body))
+
+    if re.search(r"(?i)(?<![\w-])RENAMES(?![\w-])", data):
+        return set()
+    declared = re.findall(
+        r"(?i)(?<![\w-])\d\d?\s+([A-Z0-9][\w-]*)\s+(?:USAGE\s+(?:IS\s+)?)?(?:PROCEDURE|FUNCTION)-POINTER(?![\w-])", data
+    )
+    items = [x for r in records for x in r.walk()]
+    redefined = {x.redefines.upper() for x in items if x.redefines}
+    stmts = [s for p in proc.paragraphs for s in S.walk(p.body)]
+    out = set()
+    for name in {n.upper() for n in declared}:
+        found = [x for x in items if x.name.upper() == name]
+        if len(found) != 1:
+            continue
+        chain = [found[0]]
+        while chain[-1].parent is not None:
+            chain.append(chain[-1].parent)
+        sets = [s for s in stmts if s.kind == "SETENTRY" and s.data["ptr"] == name]
+        if (
+            chain[-1].section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
+            or any(c.redefines or c.occurs > 1 or c.depending or c.name.upper() in redefined for c in chain)
+            or re.search(
+                rf"(?i)(?<![\w-])(?:01|1|77)\s+{re.escape(chain[-1].name)}(?![\w-])[^.]*?(?<![\w-])(?:EXTERNAL|GLOBAL)(?![\w-])",
+                data,
+            )
+            or named(name) != len(sets)
+            or any(s.data["target"] in units for s in sets)
+        ):
+            continue
+        groups = {c.name.upper() for c in chain[1:] if c.name != "FILLER"}
+        conditions = {cn.name.upper() for c in chain for cn in c.conditions}
+        allowed = dict.fromkeys(groups, 0)
+        to_mqcb = False
+        for s in stmts:
+            args = s.data.get("args") or []
+            mqcb = s.kind == "CALL" and s.data.get("program") == "MQCB" and len(args) > 2
+            refs = [args[2][1]] if mqcb else s.data["refs"] if s.kind == "INITIALIZE" else []
+            for r in refs:
+                if isinstance(r, E.Ref) and r.name.upper() in allowed and not r.subscripts and r.refmod is None:
+                    allowed[r.name.upper()] += 1
+                    to_mqcb |= mqcb
+        if to_mqcb and all(named(g) == allowed[g] for g in groups) and not any(named(c) for c in conditions):
+            out.add(name)
+    return out
+
+
 COMP5_AUTO = contextvars.ContextVar("comp5_auto", default=False)  # translate() left zos_comp5 at its default
 # #7646: the default switch found a program that reads the SQLCA as bytes: hold it big-endian though it has no other COMP-5
 SQLCA_HOLD = contextvars.ContextVar("sqlca_hold", default=False)
@@ -1394,6 +1454,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             if k < len(kinds) and kinds[k] == "CobolRef<byte[]>"
         }
     gen.write_only_pointers = write_only_pointers(records, proc)
+    gen.entry_address_pointers = entry_address_pointers(records, proc, lines, {own_name, *siblings})
     gen.overlaid_pointers = overlaid_pointers(records)
     gen.pointer_views = pointer_views(records)
     gen.pointer_view_of = pointer_view_of(records)

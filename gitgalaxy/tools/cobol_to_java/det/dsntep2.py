@@ -2,10 +2,12 @@
 PLAN(...)` under IKJEFT01, SQL statements in SYSIN. GnuCOBOL has no DSNTEP2, so this is the oracle's own model;
 `cobolrt/job/Dsntep2.java` is its twin. The statements run through the caller's `execute`.
 
-    run(step, sysin, execute, dds) -> Result(rc, log)      (anything outside the model raises Refused, by name)
+    run(step, sysin, execute, dds) -> Result(rc, log, sysprint)      (anything outside the model raises Refused, by name)
 
 What IBM states (Db2 13 for z/OS Application Programming and SQL Guide, "DSNTEP2 and DSNTEP4 sample programs"):
 
+* `SET CURRENT SQLID` sets the schema unqualified names resolve to while CURRENT SCHEMA has not been set (Db2 13 SQL
+  Reference, "CURRENT SCHEMA"): the statement goes to `execute` like a SELECT, in SYSIN's order.
 * DSNTEP2 runs dynamically executable SQL read from SYSIN; each statement ends with a semicolon (the default SQLTERM)
   and only columns 1-72 of a record are read. The parameters are PKGSET, ALIGN(MID|LHS), MIXED / NOMIXED, PREPWARN,
   SQLFORMAT, SQLTERM and TOLWARN. The return code is 0 for success, 4 for a warning, 8 for an SQL error and 12 for a
@@ -13,9 +15,8 @@ What IBM states (Db2 13 for z/OS Application Programming and SQL Guide, "DSNTEP2
   After MAXERRORS (default 10) SQL errors the run stops.
 
 ASSUMED, not stated by IBM (register Q11, listed for z/OS verification, never proven): the layout of the SYSPRINT
-report (the model prints none: it logs one line per statement and the SELECT's row count, and the rows are not
-reproduced), the return code of a run that has a failed statement and goes on (8, the highest), and that
-`SET CURRENT SQLID` changes no schema the later statements resolve against. PLAN, the subsystem and LIB are recorded,
+report (one line per row here, `| value | value |` with a null as `?`, no headings) and the return code of a run that
+has a failed statement and goes on (8, the highest). PLAN, the subsystem and LIB are recorded,
 not compared.
 
 Refused by name: any PARMS but none or `/ALIGN(MID)` / `/ALIGN(LHS)` (the other parameters change what is run or
@@ -44,6 +45,7 @@ _SELECT = re.compile(r"SELECT\b", re.IGNORECASE)
 class Result:
     rc: int = 0
     log: list[str] = field(default_factory=list)
+    sysprint: list[str] = field(default_factory=list)
 
 
 def statements(sysin: str) -> list[str]:
@@ -93,22 +95,27 @@ def check(parms: str | None, sysin: str, dds: Mapping[str, str]) -> list[str]:
     return statements(sysin)
 
 
-def run(step: tso.Run, sysin: str, execute: Callable[[str], int], dds: Mapping[str, str]) -> Result:
-    """Run the step. `execute(select)` returns the row count or raises `RuntimeError` for an SQL error."""
+Rows = list[list[str | None]]
+
+
+def run(step: tso.Run, sysin: str, execute: Callable[[str], Rows], dds: Mapping[str, str]) -> Result:
+    """Run the step. `execute(statement)` returns a SELECT's rows as text (None for a null; nothing is read for a SET) or
+    raises `RuntimeError` for an SQL error."""
     if step.program != "DSNTEP2":
         raise Refused(f"the program {step.program} (not DSNTEP2)")
     res = Result()
     errors = 0
     for stmt in check(step.parms, sysin, dds):
-        if _SQLID.fullmatch(stmt):
-            res.log.append("SET CURRENT SQLID")
-            continue
+        verb = "SET CURRENT SQLID" if _SQLID.fullmatch(stmt) else "SELECT"
         try:
-            res.log.append(f"SELECT returned {execute(stmt)} row(s)")
+            rows = execute(stmt)
+            res.log.append(verb if verb != "SELECT" else f"SELECT returned {len(rows)} row(s)")
+            if verb == "SELECT" and dds[_SYSPRINT] == "SYSOUT":
+                res.sysprint += ["| " + " | ".join("?" if v is None else v for v in row) + " |" for row in rows]
         except RuntimeError as e:
             errors += 1
             res.rc = 8
-            res.log.append(f"SELECT failed: {e}")
+            res.log.append(f"{verb} failed: {e}")
             if errors >= MAXERRORS:
                 break
     return res

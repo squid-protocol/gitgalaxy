@@ -34,6 +34,11 @@ commarea in either arm of an IF), and each LINK expands to the same CICS lines. 
 translated unless one paragraph, and only one, has exactly that shape: a HANDLE, another line in a block or another
 program named keeps the whole program.
 
+The checked LINK: in a program without HANDLE, every LINK is followed by the same lines (the task abended or ended,
+EIBRESP and EIBRESP2, a condition no handler takes). Two or more become `linkReturned(ports.x())`; a site's own
+`try` / `finally` that writes its record back stays around the call. A block that differs by one line, or whose reply
+or exit variable is read later, stays as translated.
+
 The known routine: CardDemo's assembler date routine COBDATFT is hand ported once in the runtime, on the record's
 bytes. A call whose two type items were just set to the literal '2' (YYYY-MM-DD to YYYYMMDD) becomes
 `compactDate(input, output)` on the typed Strings, and the record's `pack_` / `unpack_` go. Matched by the record's
@@ -651,6 +656,68 @@ def incident_reports(java: str) -> tuple[str, int]:
     return "\n".join(out), len(links)
 
 
+# --- the checked LINK --------------------------------------------------------------------------------------------
+
+_CHECKED_HELPER = "linkReturned"
+# what follows a LINK's port call: the statements of `_LINK`'s `try`
+_CHECKED = tuple(line[4:] for line in _LINK[1:-3])
+_PORT_CALL = re.compile(r"\A( +)String (\w+) = (ports\.\w+\(\)|link\.get\(\));")
+
+
+def _checked(lines: list[str], i: int) -> tuple[str, str] | None:
+    """(indent, port call) when line i starts a LINK's call and checks, and nothing later reads what they declare."""
+    sent = _PORT_CALL.fullmatch(lines[i])
+    if sent is None or i + len(_CHECKED) > len(lines):
+        return None
+    pad, reply, call = sent.groups()
+    declared = re.fullmatch(rf"{pad}String (\w+) = task\.abendExit\(\);", lines[i + 1])
+    if declared is None:
+        return None
+    for offset, want in enumerate(_CHECKED):
+        if lines[i + offset] != pad + want.replace("ports.@P()", call).replace("@R", reply).replace("@E", declared[1]):
+            return None
+    # the report's helper is a LINK by construction; anywhere else the statement's own comment says so
+    said = next((x.strip() for x in reversed(lines[:i]) if x.strip().startswith(("// ", "/**"))), "")
+    if call != "link.get()" and not said.startswith("// EXEC CICS LINK "):
+        return None
+    for line in lines[i + len(_CHECKED) :]:
+        if line == "    }":  # the method's end
+            break
+        if _word(reply, line) or _word(declared[1], line):
+            return None
+    return pad, call
+
+
+def _checked_helper() -> list[str]:
+    body = [f"        {line}".replace("String @R = ports.@P();", "") for line in _CHECKED]
+    body = [line.replace("@R", "reply").replace("@E", "exit") for line in body if line.strip()]
+    return [
+        "    /** What follows every LINK: a task that abended or ended goes no further, then EIBRESP and EIBRESP2. */",
+        f"    private void {_CHECKED_HELPER}(String reply) {{",
+        *body,
+        "    }",
+    ]
+
+
+def checked_links(java: str) -> tuple[str, int]:
+    """(java, n) with what follows n >= 2 LINKs as one method's call, else (java, 0)."""
+    if _word(_CHECKED_HELPER, java):
+        return java, 0
+    lines = java.split("\n")
+    found = {i: hit for i in range(len(lines)) if (hit := _checked(lines, i)) is not None}
+    if len(found) < 2:  # one site: a helper says nothing the site did not
+        return java, 0
+    close = next(k for k in range(min(found), len(lines)) if lines[k] == "    }")
+    shift = close + 1
+    lines[shift:shift] = ["", *_checked_helper()]
+    grown = len(_checked_helper()) + 1
+    for i in sorted(found, reverse=True):
+        pad, call = found[i]
+        at = i + grown if i > close else i
+        lines[at : at + len(_CHECKED)] = [f"{pad}{_CHECKED_HELPER}({call});"]
+    return "\n".join(lines), len(found)
+
+
 # --- the known routine -------------------------------------------------------------------------------------------
 
 _DATE_HELPER = "compactDate"
@@ -744,7 +811,8 @@ def known_routines(java: str) -> tuple[str, int]:
 def apply(java: str) -> tuple[str, int]:
     """(java, number of rewrites) with every house idiom in its one Java form."""
     total = 0
-    for idiom in (file_status_display, status_checks, read_loops, file_error_tails, incident_reports, known_routines):
+    passes = (file_status_display, status_checks, read_loops, file_error_tails, incident_reports, checked_links)
+    for idiom in (*passes, known_routines):
         java, n = idiom(java)
         total += n
     return java, total

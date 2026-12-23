@@ -182,24 +182,23 @@ segments, then one message that allows segmentation; each sets `MsgFlags` in a v
 (7 and 6 runs) are equivalent with every live paragraph run (3/3) and every net branch taken (10/10). The warnings 2049, 2241 and
 2242 are planned for MQPUT1 only.
 
-MQSAGRP puts a group of three under `MQPMO_LOGICAL_ORDER`, where the model numbers the group (register W16); `est-mqsa-mqsagrp` is its case.
+MQSAGRP puts a group of three under `MQPMO_LOGICAL_ORDER`, where the model numbers the group (register W16); `est-mqsa-mqsagrp` is its case. MQSASGB leaves the second segment's flag off, takes the 2242 path and backs out; `est-mqsa-mqsasgb` is its case.
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 22 have a case. The other 16
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 23 have a case. The other 15
 are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
 is then the model's, at run time, read from the program's option literals and not measured by a run.
-`test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the first four rows.
+`test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the MQSASUB to MQSAPRP rows.
 MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not have, so `est-mqsa-mqsacbk` proves the failing call.
 
 | Program | What stops it | Needs |
 |---|---|---|
-| MQSACBF | `SET ... TO ENTRY 'MQSACB3'`, refused by class since #11509: MQSACB3 is a program of its own file and the pointer is a callback-descriptor member for the queue manager, not an LE handler; no burned program calls through such a pointer. Its MQCB / MQCTL calls would also meet the refusal of callback delivery (section 3) | a model, or refused by design |
+| MQSACBF | translates whole since #11509: its `SET ... TO ENTRY 'MQSACB3'` writes a stand-in entry address that only MQCB takes (register W12, ASSUMED). Its MQCB call is a valid registration, so it meets the refusal of callback delivery (section 3) | refused by design |
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
 | MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
 | MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |
 | MQSAMHB | MQCRTMH, MQDLTMH, MQSETMP, MQMHBUF, MQDLTMP, MQBUFMH: message handles and properties | a model |
 | MQSASTA | MQSTAT: asynchronous put status | a model |
 | MQSAAVL, MQSAGCM, MQSAGLO, MQSAGST, MQSAFLR | translate whole; their MQGMO options ask for message groups or segments (`LOGICAL_ORDER`, `COMPLETE_MSG`, `ALL_MSGS_AVAILABLE`, `ALL_SEGMENTS_AVAILABLE`), none of them modelled | a group and segment model |
-| MQSASGB | translates whole; MQPMO `LOGICAL_ORDER` is modelled (register W16) | its case |
 | MQSAMDL | translates whole; it opens a model queue (a case cannot state one) and closes it with close options other than `MQCO_NONE` | a dynamic-queue model |
 
 `test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these

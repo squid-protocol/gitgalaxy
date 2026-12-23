@@ -4,7 +4,7 @@
     "Repository Ecosystem Baseline (Architecture)"
   ],
   "value": {
-    "Architectural Drift (Z-Score)": -0.264,
+    "Architectural Drift (Z-Score)": -0.267,
     "Classification": "Config-Heavy Hub-Coupled Monorepo"
   }
 }

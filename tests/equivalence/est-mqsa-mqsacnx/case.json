@@ -1,0 +1,25 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSACNX",
+ "program_source": "estate/apps/MQSA/cobol/MQSACNX.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "CNX050",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible MQSA (#11412): MQSACNX, as MQSARUN step CNX050 runs it. It calls MQCONNX with an MQCNO version 2 whose Options are 2 (MQCNO_SERIALIZE_CONN_TAG_Q_MGR), an option IBM says is not valid below version 3: the call fails (2046, inferred; register W12), the program DISPLAYs the reason and ends with RETURN-CODE 12. Only that failing connect is proven; the MQOPEN / MQCLOSE / MQDISC code is never reached. COPY MQSCNO / MQSOD come from the MQSA overlays (register W9). No fault runs: no queue state or planned failure changes the run. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": []
+}

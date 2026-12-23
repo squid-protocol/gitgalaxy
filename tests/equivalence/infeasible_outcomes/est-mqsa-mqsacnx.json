@@ -1,0 +1,30 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-mqsa-mqsacnx",
+  "entries": [
+    {
+      "unit": "0000-MAIN",
+      "line": 29,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program always calls MQCONNX with MQCNO version 2 and Options 2 (MOVE 2 TO MQS-CNO-OPTIONS), a connection-tag option IBM says is not valid below MQCNO_VERSION_3, so the call always fails and WS-COMPCODE is never 0 here. The model's reason code 2046 is inferred (register W12)."
+    },
+    {
+      "unit": "0000-MAIN",
+      "line": 39,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "Reached only after a successful MQCONNX, which cannot happen: see the connect check at line 29 (register W12)."
+    },
+    {
+      "unit": "0000-MAIN",
+      "line": 39,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "Reached only after a successful MQCONNX, which cannot happen: see the connect check at line 29 (register W12)."
+    }
+  ]
+}

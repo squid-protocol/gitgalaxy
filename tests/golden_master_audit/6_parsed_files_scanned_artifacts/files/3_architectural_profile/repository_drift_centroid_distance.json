@@ -1488,7 +1488,7 @@
       "dockerfile/moby/builder/dockerfile/builder.go": 5.856,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 6.231,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 5.521,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.447,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.732,
       "dockerfile/moby/builder/dockerfile/copy.go": 6.486,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 5.341,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.888,
@@ -1497,7 +1497,7 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 8.408,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 5.411,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 7.196,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 6.122,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 6.445,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 6.842,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 8.283,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 6.136,
@@ -1523,7 +1523,7 @@
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 6.024,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 6.036,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 4.002,
-      "dockerfile/moby/builder/remotecontext/remote.go": 6.315,
+      "dockerfile/moby/builder/remotecontext/remote.go": 6.677,
       "dockerfile/moby/builder/remotecontext/remote_test.go": 6.377,
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": 8.549,
       "dockerfile/moby/builder/remotecontext/utils_test.go": 5.073
@@ -1537,15 +1537,15 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 5.524,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 5.16,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 6.49,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 7.481,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 7.495,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.852,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 5.924,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.748,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 5.844,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 5.214,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 3.739
     },
     "dockerfile/moby/builder/remotecontext/urlutil": {
-      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": 4.025,
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": 4.925,
       "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": 6.86
     },
     "dockerfile/moby/test_targets": {
@@ -1745,12 +1745,12 @@
     "go/core": {
       "go/core/PATENTS": 0.0,
       "go/core/main.go": 8.48,
-      "go/core/mgc.go": 5.966,
+      "go/core/mgc.go": 5.99,
       "go/core/mutex.go": 4.351,
       "go/core/proc.go": 7.863,
-      "go/core/server.go": 6.782,
-      "go/core/syscall_linux.go": 7.259,
-      "go/core/value.go": 8.536
+      "go/core/server.go": 6.785,
+      "go/core/syscall_linux.go": 7.253,
+      "go/core/value.go": 8.54
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 7.66
@@ -1760,9 +1760,9 @@
       "go/kubernetes/generic.go": 6.107,
       "go/kubernetes/kubelet.go": 4.747,
       "go/kubernetes/options.go": 5.004,
-      "go/kubernetes/proxier.go": 7.258,
+      "go/kubernetes/proxier.go": 7.233,
       "go/kubernetes/replica_set.go": 5.46,
-      "go/kubernetes/scheduler.go": 6.234
+      "go/kubernetes/scheduler.go": 6.281
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 6.728
@@ -4076,7 +4076,7 @@
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
       "rust/bevy_asset_examples/LICENSE-MIT": 0.0,
       "rust/bevy_asset_examples/image_node.rs": 3.749,
-      "rust/bevy_asset_examples/rotation.rs": 5.922
+      "rust/bevy_asset_examples/rotation.rs": 6.023
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 4.686,

@@ -4014,7 +4014,7 @@
       },
       "Directory Group Magnitude": 2630.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "13.3%",
+        "Annotation/Test-Heavy Files": "10.0%",
         "Closure-Heavy Files": "13.3%",
         "Const/Guard-Heavy Files": "13.3%",
         "Const/Pointer-Heavy Modules": "6.7%",
@@ -4022,7 +4022,7 @@
         "Guard/Test-Heavy Files": "20.0%",
         "Macro-Heavy Files": "3.3%",
         "Mixed Snippets": "6.7%",
-        "Spiky Guard/Const-Heavy Files": "16.7%"
+        "Spiky Guard/Const-Heavy Files": "20.0%"
       },
       "File Count": 30,
       "Files": [

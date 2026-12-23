@@ -4,6 +4,7 @@ import {
     dot, vec3, max, pow, distance, cameraPosition, positionWorld, varying,
     floor, fract
 } from 'three/tsl';
+import { ARCHITECTURE_MODE } from './scan-format.js';
 
 export const createPhase6Shaders = (engine) => {
     // 1. Uniforms
@@ -175,25 +176,12 @@ export const createPhase6Shaders = (engine) => {
     // EXCEPTION C: Base State (Mode 0) falls back to the native environment Theme Color
     gradientColor = select(uMetricMode.equal(0), themeColor, gradientColor);
 
-    // EXCEPTION D: File Architecture (Mode 20) gets 16 categorical colors
-    const archColor = select(aClusterId.equal(0), color(0xFF3B30),
-                      select(aClusterId.equal(1), color(0xFF9500),
-                      select(aClusterId.equal(2), color(0xFFCC00),
-                      select(aClusterId.equal(3), color(0xFFEE58),
-                      select(aClusterId.equal(4), color(0xA4E720),
-                      select(aClusterId.equal(5), color(0x28CD41),
-                      select(aClusterId.equal(6), color(0x00C7BE),
-                      select(aClusterId.equal(7), color(0x59C8FA),
-                      select(aClusterId.equal(8), color(0x007AFF),
-                      select(aClusterId.equal(9), color(0x5856D6),
-                      select(aClusterId.equal(10), color(0xAF52DE),
-                      select(aClusterId.equal(11), color(0xFF2D55),
-                      select(aClusterId.equal(12), color(0xF9A8D4),
-                      select(aClusterId.equal(13), color(0xE5E5EA),
-                      select(aClusterId.equal(14), color(0xA2845E),
-                      color(0x64748B)))))))))))))))); // <--- EXACTLY 15 PARENTHESES
-
-    gradientColor = select(uMetricMode.equal(20), archColor, gradientColor);
+    // EXCEPTION D: File Architecture gets one color per group, from the same palette as the legend
+    const archPalette = window.Colors.LEGENDS.file_architecture.colors;
+    const archColor = archPalette.reduceRight(
+        (rest, hex, index) => select(aClusterId.equal(index), color(hex), rest), color(0x64748B)
+    );
+    gradientColor = select(uMetricMode.equal(ARCHITECTURE_MODE), archColor, gradientColor);
 
     // --- 13. Glow & Pulse ---
     let baseGlow = float(2.0); 

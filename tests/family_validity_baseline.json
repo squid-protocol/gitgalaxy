@@ -189,6 +189,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 2599,
+    "n_family": 440,
+    "n_oracle": 441,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.998,
+    "status": "ok"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 2599,
@@ -415,6 +425,16 @@
     "pinned": true,
     "precision": 0.997,
     "recall": 0.992,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 628,
+    "n_oracle": 626,
+    "pinned": true,
+    "precision": 0.997,
+    "recall": 1.0,
     "status": "ok"
    },
    "io": {
@@ -657,6 +677,16 @@
     "pinned": true,
     "precision": 0.997,
     "recall": 0.997,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1227,
+    "n_family": 69,
+    "n_oracle": 68,
+    "pinned": true,
+    "precision": 0.986,
+    "recall": 1.0,
     "status": "ok"
    },
    "io": {
@@ -997,6 +1027,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1314,
+    "n_family": 12,
+    "n_oracle": 12,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1314,
@@ -1286,6 +1326,16 @@
     "n_oracle": 131,
     "pinned": true,
     "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 802,
+    "n_family": 13,
+    "n_oracle": 12,
+    "pinned": true,
+    "precision": 0.923,
     "recall": 1.0,
     "status": "ok"
    },
@@ -2924,6 +2974,16 @@
     "recall": 0.999,
     "status": "ok"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1905,
+    "n_family": 11,
+    "n_oracle": 11,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1905,
@@ -3653,6 +3713,16 @@
     "pinned": true,
     "precision": 0.931,
     "recall": 0.996,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6274,
+    "n_family": 246,
+    "n_oracle": 227,
+    "pinned": true,
+    "precision": 0.923,
+    "recall": 1.0,
     "status": "ok"
    },
    "io": {

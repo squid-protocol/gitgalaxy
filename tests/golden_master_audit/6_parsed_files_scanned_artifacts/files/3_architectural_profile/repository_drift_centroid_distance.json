@@ -1821,7 +1821,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 7.021,
-      "groovy/gradle/DefaultProject.java": 6.9,
+      "groovy/gradle/DefaultProject.java": 6.863,
       "groovy/gradle/DefaultTask.java": 5.481
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2367,14 +2367,14 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.048
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 7.234,
-      "java/springboot/Binder.java": 5.955,
+      "java/springboot/AutoConfigurationImportSelector.java": 6.913,
+      "java/springboot/Binder.java": 5.891,
       "java/springboot/JarLauncher.java": 5.04,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 7.266,
-      "java/springboot/ServletWebServerApplicationContext.java": 7.182,
-      "java/springboot/SpringApplication.java": 6.797,
-      "java/springboot/WebMvcAutoConfiguration.java": 7.159
+      "java/springboot/OnClassCondition.java": 7.043,
+      "java/springboot/ServletWebServerApplicationContext.java": 7.058,
+      "java/springboot/SpringApplication.java": 6.648,
+      "java/springboot/WebMvcAutoConfiguration.java": 7.122
     },
     "javascript": {
       "javascript/SOURCES.md": 0.0
@@ -4065,8 +4065,8 @@
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
       "rust/bevy/bevy_ecs_macros.rs": 9.034,
-      "rust/bevy/bevy_ecs_query.rs": 6.354,
-      "rust/bevy/bevy_ecs_table.rs": 6.415,
+      "rust/bevy/bevy_ecs_query.rs": 6.406,
+      "rust/bevy/bevy_ecs_table.rs": 6.426,
       "rust/bevy/bevy_ecs_world.rs": 7.096,
       "rust/bevy/bevy_reflect_path.rs": 6.271,
       "rust/bevy/bevy_render_phase.rs": 6.167,

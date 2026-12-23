@@ -19,9 +19,11 @@ The viewer needs JavaScript. The pages below are plain HTML.
 - [Bitcoin 0.1.0](https://gitgalaxy.io/stories/bitcoin-0-1-0/): The Trust Machine. The code that replaced the handshake with the hash.
 - [BLAST](https://gitgalaxy.io/stories/blast/): The DNA Search Engine. The fundamental algorithm for genetics.
 - [DOOM](https://gitgalaxy.io/stories/doom/): The First 3D Engine. It defined real-time rendering and game logic.
+- [FreeBSD and TCP/IP](https://gitgalaxy.io/stories/freebsd-and-tcp-ip/): The Nervous System of Earth. It unified the "Tower of Babel" of early networks into one Internet.
 - [GnuCOBOL](https://gitgalaxy.io/stories/gnucobol/): The code that holds up the sky. The invisible infrastructure of the entire global economy.
 - [GnuPG](https://gitgalaxy.io/stories/gnupg/): The Digital First Amendment. When code became speech.
 - [HyperCard and LiveCode](https://gitgalaxy.io/stories/hypercard-and-livecode/): The Digital Canvas. When code became a creative medium.
+- [Kubernetes](https://gitgalaxy.io/stories/kubernetes/): The Cloud OS. Defined how modern software runs at scale.
 - [Linux 1.0](https://gitgalaxy.io/stories/linux-1-0/): The Operating System. The victory of Open Source.
 - [M-Pesa and Apache Fineract](https://gitgalaxy.io/stories/m-pesa-and-apache-fineract/): The Mobile Financial Revolution. code that rewired how economies transfer money.
 - [MediaWiki](https://gitgalaxy.io/stories/mediawiki/): The Monument to Consensus. The code that proved that the many are smarter than the few.

@@ -360,6 +360,8 @@ class NetworkRiskSensor:
         self._package_decls: dict[tuple[str, str], list[str]] = defaultdict(list)
         # #10123: path -> the leaf names of the classes and modules it declares (CONSTANT_IMPORT_LANGS).
         self._constants_in: dict[str, set[str]] = {}
+        # #10715: full constant path (`N::M`) -> the files declaring it ("imports_name_modules_by_declaration").
+        self._constant_paths: dict[str, set[str]] = defaultdict(set)
         # #4128: every trailing run of directory names (`circe/pointer`, `pointer`)
         # of the scanned files, built on first use -- does a dotted name spell a
         # package directory of this repo?
@@ -426,6 +428,7 @@ class NetworkRiskSensor:
         self._flat_decl_langs = set()
         self._dir_tails = None
         self._constants_in = {}
+        self._constant_paths = defaultdict(set)
         for f in files:
             path = f.get("path", "")
             if not path:
@@ -435,6 +438,12 @@ class NetworkRiskSensor:
                 self._constants_in[path] = {
                     str(c.get("name") or "").split("(", 1)[0].rsplit("::", 1)[-1] for c in f.get("classes") or []
                 }
+            if LANGUAGE_DEFINITIONS.get(str(f.get("lang_id", "")).lower(), {}).get(
+                "imports_name_modules_by_declaration"
+            ):
+                for c in f.get("classes") or []:
+                    full = str(c.get("qualified_name") or c.get("name") or "").split("(", 1)[0]
+                    self._constant_paths[full.removeprefix("::")].add(path)
             # #3596: where each declaration lives, for languages whose import
             # names a declaration rather than a file (Kotlin top-level functions,
             # Fortran modules, Tcl `package provide`).
@@ -1964,7 +1973,8 @@ class NetworkRiskSensor:
 
         The file must mirror the constant's snake-cased path, be of the importer's language and declare the leaf
         name. Of several, the one the importer's own namespace directories reach first, else none (True, None).
-        (False, None): no such file, so the caller's name search decides.
+        With no mirroring file, a scoped name may still name one declaring file (`_resolve_constant_declaration`).
+        (False, None): neither, so the caller's name search decides.
         """
         segments = target_token.removeprefix("::").split("::")
         leaf = segments[-1]
@@ -1984,15 +1994,12 @@ class NetworkRiskSensor:
             and (not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang)
         ]
         if not hits:
-            return False, None
+            return self._resolve_constant_declaration("::".join(segments), curr_path, src_lang, file_facts)
 
         # Product code never mixes in a test's module: declared only by tests, it is claimed and draws nothing.
         # `spec/` is the test directory of both languages.
-        def is_test(path: str) -> bool:
-            return _is_test_path(path) or "/spec/" in "/" + path.replace("\\", "/")
-
-        if not is_test(curr_path):
-            hits = [c for c in hits if not is_test(c)]
+        if not self._is_spec_or_test(curr_path):
+            hits = [c for c in hits if not self._is_spec_or_test(c)]
         hits = self._collapse_same_file(hits)
         if len(hits) == 1:
             return True, hits[0]
@@ -2003,6 +2010,35 @@ class NetworkRiskSensor:
                 return True, by_path[f"{scope}/{tail}"]
             scope = posixpath.dirname(scope)
         return True, by_path.get(tail)
+
+    @staticmethod
+    def _is_spec_or_test(path: str) -> bool:
+        return _is_test_path(path) or "/spec/" in "/" + path.replace("\\", "/")
+
+    def _resolve_constant_declaration(
+        self,
+        full: str,
+        curr_path: str,
+        src_lang: str | None,
+        file_facts: dict[str, tuple[str, bool]] | None,
+    ) -> tuple[bool, str | None]:
+        """#10715: `include N::M` -> the one other file declaring `N::M`, whatever it is called (`m.cr`).
+
+        No edge is guessed: a bare name, a path the importer declares itself, one several files reopen, or one that
+        also ends a longer declared path (`A::N::M`, which Crystal's lexical lookup could prefer) is (False, None).
+        """
+        if "::" not in full or curr_path in self._constant_paths.get(full, ()):
+            return False, None
+        if any(name.endswith("::" + full) for name in self._constant_paths):
+            return False, None
+        hits = [
+            c
+            for c in sorted(self._constant_paths.get(full, ()))
+            if (not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang)
+            and (self._is_spec_or_test(curr_path) or not self._is_spec_or_test(c))
+        ]
+        hits = self._collapse_same_file(hits)
+        return (True, hits[0]) if len(hits) == 1 else (False, None)
 
     def _resolve_package_module(
         self,

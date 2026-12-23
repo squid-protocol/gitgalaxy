@@ -481,7 +481,7 @@ expect = []
 id = "IMP-PHP-025"
 kind = "import"
 title = "mixed group use with function and const items"
-shape = "import:use+group"
+shape = "import:use+const+function+group"
 status = "supported"
 expect = ["app/Main.php -> src/Util/Helper.php", "app/Main.php -> src/Util/funcs.php"]
 [case.files]

@@ -360,8 +360,8 @@ A translator fix is never a hand edit of a port.
   #10534). IDCAMS reads SYSIN to column 72: a long one-line test deck fails as an unbalanced parenthesis (#10521).
 - `equivalence_db2._clp` treats an `SQLnnnnN` line as failure, including EXPORT's success `SQL3105N`: call it with
   `check=False` and look for that code (#10793).
-- `s2_job_proofs.py --case NAME --write` rewrites the record with only the cases it ran: to add one, merge its
-  `run_job_case` row into the loaded record and rebuild with `build_payload` (#10523, #10793).
+- `s2_job_proofs.py --case NAME --write` replaces only that case's row in the record. S-ladder work: the
+  `system-ladder-slice` skill (#10523, #10793).
 
 **Survivors and CI**
 - A stricter harness does not re-judge stated survivor claims: re-judge them in the same PR with

@@ -5,7 +5,9 @@ S3 is S2 with the wiring read from the JCL by the GENERATED job. A job is credit
 generated (procedure steps expanded) ran inside that generated Spring Batch job and compared equal. Two runs can show it:
 
   program   a job case step with `forged_job` (the proven port is the service of the generated job's step): the step is
-            equal, not assumed. `equivalence.py run <case>`.
+            equal, not assumed. `equivalence.py run <case>`. With `forged_job.whole_job` the same launch also shows the
+            job's EARLIER steps: each one named there wrote the records its reference step wrote and ended with its
+            return code. They read what the job itself wrote, only the data sets the job finds are staged.
   utility   a run of a job with utility steps only (`equivalence_forged_spring.py`, nothing is stubbed), from a
             `tests/equivalence/jobs/*.forged.json` spec or one derived from a one-step IDCAMS job case
             (`equivalence_forged_utility.py`): every step row of the job is equal as shipped (`strict`), every dataset row of the job is
@@ -22,7 +24,12 @@ is not credited. Only S2 jobs are recorded (cumulative rungs). The oracle is Gnu
 record format a spec or case states because the job's own DDs do not (`datasets`, `forged_job.dcb`) is test input cited
 from the estate, not wiring.
 
-    eval "$(python tests/tools/equivalence_env.py --shell)"; python tests/tools/s3_job_proofs.py [--corpora DIR] [--write]
+    eval "$(python tests/tools/equivalence_env.py --shell)"; python tests/tools/s3_job_proofs.py [--corpora DIR]
+        [--job JCLJOB ... | --case NAME ...] [--jobs N] [--reuse] [--write]
+
+Each job case is one unit: its chain run once, then every Spring run that can credit it. Units run `--jobs` at a time and
+`--reuse` takes kept results whose inputs are unchanged (`s_ladder_runs.py`). `--job` / `--case` report on those only and
+never write: a record always covers every case.
 """
 
 from __future__ import annotations
@@ -43,7 +50,9 @@ sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO))
 
 import equivalence_forged_utility as utility  # noqa: E402
+import mainframe_corpus  # noqa: E402
 import s2_job_proofs  # noqa: E402
+import s_ladder_runs  # noqa: E402
 
 JOB_CASES = s2_job_proofs.JOB_CASES
 RECORD = REPO / "tests" / "fixtures" / "s3_job_proofs.json"
@@ -51,13 +60,22 @@ FORMAT = "s3-job-proofs/1"
 
 
 def program_steps(case: dict[str, Any], report: dict[str, Any]) -> set[tuple[str, str]]:
-    """(JCL job, JCL step) each `forged_job` step of one job case proved through its generated job."""
+    """(JCL job, JCL step) each `forged_job` step of one job case proved through its generated job, with the earlier steps of
+    that launch its `whole_job` compared (`job_steps`), each only when its own reference step is a proven one."""
+
+    def sound(row: dict[str, Any] | None) -> bool:
+        return bool(row and row.get("ok")) and not any(row.get(k) for k in ("assumed", "model_only", "cobol_only"))
+
     ran = {str(s.get("case")): s for s in report.get("steps") or []}
     out: set[tuple[str, str]] = set()
     for step in case.get("steps") or []:
         forged, got = step.get("forged_job"), ran.get(str(step.get("case")))
-        if forged and got and got.get("ok") and not any(got.get(k) for k in ("assumed", "model_only", "cobol_only")):
-            out.add((str(forged["job"]), str(forged["step"])))
+        if not forged or not got or not sound(got):
+            continue
+        out.add((str(forged["job"]), str(forged["step"])))
+        for name, row in (got.get("job_steps") or {}).items():
+            if row.get("ok") and sound(ran.get(str(row.get("case")))):
+                out.add((str(forged["job"]), str(name)))
     return out
 
 
@@ -172,71 +190,126 @@ def _run(argv: list[str], env: dict[str, str], wrote: Path) -> dict[str, Any]:
     return dict(json.loads(wrote.read_text(encoding="utf-8")))
 
 
-def measure(work: Path, env: dict[str, str]) -> dict[str, Any]:
-    s2 = s2_job_proofs.load()
-    reports: dict[str, dict[str, Any]] = {}
-    covered: dict[str, set[tuple[str, str]]] = {}
-    forge_steps: dict[str, dict[str, list[str]]] = {}
-    runs: list[str] = []
+# What one job case can be credited by, in the order the record merges them: a later kind's step list replaces an earlier one's.
+KINDS = ("program", "spec", "derived")
 
-    def chain(name: str) -> dict[str, Any]:
-        if name not in reports:
-            keep = work / name
-            argv = [str(TOOLS / "equivalence.py"), "run", name, "--keep", str(keep)]
-            reports[name] = _run(argv, env, keep / "report.json")
-        return reports[name]
 
+def plan(s2: dict[str, list[str]], only: set[str] | None = None) -> list[dict[str, Any]]:
+    """Each job case with a run that could credit a job: {case, corpus, program, specs, derived}. `only`: these cases, or
+    the ones that declare or forge these JCL jobs."""
+    out: dict[str, dict[str, Any]] = {}
     for info in s2_job_proofs.discover_job_cases():
         case = json.loads((JOB_CASES / f"{info['case']}.json").read_text(encoding="utf-8"))
-        if any("forged_job" in s for s in case["steps"]):
-            report = chain(info["case"])
-            steps, deleted = program_job(case, report, work / info["case"])
-            covered.setdefault(info["corpus"], set()).update(program_steps(case, report) | deleted)
-            for job, names in steps.items():
-                forge_steps.setdefault(info["corpus"], {}).setdefault(job, names)
-            runs.append(info["case"])
+        jobs = set(case.get("declared_jobs") or info["declared_jobs"])
+        derived = False
+        if jobs & set(s2.get(info["corpus"], [])):  # else nothing a derived run could credit
+            try:
+                utility.derive(case, utility.corpus_of(case))
+                derived = True
+            except (utility.NotDerivable, utility.job_harness.Unsupported):
+                pass
+        program = any("forged_job" in s for s in case["steps"])
+        out[info["case"]] = {"case": info["case"], "corpus": info["corpus"], "program": program, "specs": [],
+                             "derived": derived, "jobs": jobs}  # fmt: skip
     for path in sorted(JOB_CASES.glob("*.forged.json")):
         spec = json.loads(path.read_text(encoding="utf-8"))
-        estate, name = str(spec["corpus"]), str(spec["case"])
-        report = chain(name)
-        out = work / f"{path.stem}.json"
-        argv = [str(TOOLS / "equivalence_forged_spring.py"), "--spec", str(path)]
-        result = _run([*argv, "--report", str(work / name / "report.json"), "--json", str(out)], env, out)
-        for job, row in result["jobs"].items():
-            forge_steps.setdefault(estate, {})[job] = row["steps"]
-        for job, steps in utility_jobs(result, report).items():
-            covered.setdefault(estate, set()).update((job, s) for s in steps)
-        runs.append(path.stem)
+        name = str(spec["case"])
+        row = out.setdefault(name, {"case": name, "corpus": str(spec["corpus"]), "program": False, "specs": [],
+                                    "derived": False, "jobs": set()})  # fmt: skip
+        row["specs"].append(path.name)
+        row["jobs"] |= set(spec.get("jobs") or {})
+    rows = [r for r in out.values() if r["program"] or r["specs"] or r["derived"]]
+    if only is None:
+        return rows
+    if unknown := sorted(only - {r["case"] for r in rows} - {j for r in rows for j in r["jobs"]}):
+        raise SystemExit(f"no forged run covers: {', '.join(unknown)} (`s_ladder.py next` says why)")
+    return [r for r in rows if r["case"] in only or r["jobs"] & only]
 
-    for info in s2_job_proofs.discover_job_cases():
-        case = json.loads((JOB_CASES / f"{info['case']}.json").read_text(encoding="utf-8"))
-        estate, name = info["corpus"], info["case"]
-        if not set(case.get("declared_jobs") or info["declared_jobs"]) & set(s2.get(estate, [])):
-            continue  # no S2 job: nothing this run could credit
-        try:
-            utility.derive(case, utility.corpus_of(case))
-        except (utility.NotDerivable, utility.job_harness.Unsupported):
-            continue
-        out = work / f"{name}.forged.json"
-        argv = [str(TOOLS / "equivalence_forged_utility.py"), name, "--keep", str(work / name), "--json", str(out)]
-        result = _run(argv, env, out)
-        report = json.loads((work / name / "report.json").read_text(encoding="utf-8"))
-        for job, row in result["jobs"].items():
-            forge_steps.setdefault(estate, {})[job] = row["steps"]
-        for job, steps in utility_jobs(result, report).items():
-            covered.setdefault(estate, set()).update((job, s) for s in steps)
-        runs.append(f"{name} (derived)")
 
+def _part(kind: str, run: str, forge: dict[str, list[str]], covered: set[tuple[str, str]]) -> dict[str, Any]:
+    return {"kind": kind, "run": run, "forge": forge, "covered": sorted([j, s] for j, s in covered)}
+
+
+def run_case(row: dict[str, Any], work: Path, env: dict[str, str]) -> dict[str, Any]:
+    """Every credit run of one job case: its chain, then the Spring runs. {"parts": [...]}, JSON-able."""
+    name = row["case"]
+    keep = work / name
+    argv = [str(TOOLS / "equivalence.py"), "run", name, "--keep", str(keep)]
+    report = _run(argv, env, keep / "report.json")
+    parts: list[dict[str, Any]] = []
+
+    def spring(kind: str, run: str, argv: list[str], out: Path) -> None:
+        result = _run([*argv, "--json", str(out)], env, out)
+        forge = {job: info["steps"] for job, info in result["jobs"].items()}
+        done = {(job, s) for job, steps in utility_jobs(result, report).items() for s in steps}
+        parts.append(_part(kind, run, forge, done))
+
+    if row["program"]:
+        case = json.loads((JOB_CASES / f"{name}.json").read_text(encoding="utf-8"))
+        steps, deleted = program_job(case, report, keep)
+        parts.append(_part("program", name, steps, program_steps(case, report) | deleted))
+    for spec in row["specs"]:
+        stem = spec.removesuffix(".json")
+        argv = [str(TOOLS / "equivalence_forged_spring.py"), "--spec", str(JOB_CASES / spec)]
+        spring("spec", stem, [*argv, "--report", str(keep / "report.json")], work / f"{stem}.spring.json")
+    if row["derived"]:
+        argv = [str(TOOLS / "equivalence_forged_utility.py"), name, "--keep", str(keep)]
+        spring("derived", f"{name} (derived)", argv, work / f"{name}.derived.json")
+    print(f"[ran] {name}: {_say(parts)}", flush=True)
+    return {"parts": parts}
+
+
+def _open_steps(part: dict[str, Any]) -> dict[str, list[str]]:
+    done = {(j, s) for j, s in part["covered"]}
+    return {j: rest for j, steps in part["forge"].items() if (rest := [s for s in steps if (j, s) not in done])}
+
+
+def _say(parts: list[dict[str, Any]]) -> str:
+    said = []
+    for p in parts:
+        left = _open_steps(p)
+        said += [f"{j} not equal: {', '.join(left[j])}" if j in left else f"{j} equal" for j in p["forge"]]
+    return "; ".join(said)
+
+
+def full_pass(result: dict[str, Any]) -> bool:
+    """Every step of every job of every run is credited: only such a result is kept for reuse."""
+    return bool(result["parts"]) and not any(_open_steps(p) for p in result["parts"])
+
+
+def record(s2: dict[str, list[str]], results: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+    """The record from each case's (corpus, result)."""
+    covered: dict[str, set[tuple[str, str]]] = {}
+    forge_steps: dict[str, dict[str, list[str]]] = {}
+    runs: set[str] = set()
+    parts = [(estate, p) for estate, result in results for p in result["parts"]]
+    for estate, p in sorted(parts, key=lambda x: (KINDS.index(x[1]["kind"]), x[1]["run"])):
+        covered.setdefault(estate, set()).update((j, s) for j, s in p["covered"])
+        mine = forge_steps.setdefault(estate, {})
+        for job, steps in p["forge"].items():
+            if p["kind"] != "program" or job not in mine:
+                mine[job] = steps
+        runs.add(p["run"])
     estates = {}
     for estate, jobs in sorted(s2.items()):
         proven, missing = credit(forge_steps.get(estate, {}), covered.get(estate, set()), set(jobs))
         estates[estate] = {"proven_jobs": proven, "not_proven": missing}
-    return {
-        "format": FORMAT,
-        "commit": s2_job_proofs._head_commit(),
-        "runs": sorted(set(runs)),
-        "estates": estates,
-    }
+    return {"format": FORMAT, "commit": s2_job_proofs._head_commit(), "runs": sorted(runs), "estates": estates}
+
+
+def measure(
+    work: Path, env: dict[str, str], only: set[str] | None = None, reuse: bool = False, jobs: int = 1
+) -> dict[str, Any]:
+    s2 = s2_job_proofs.load()
+    rows = plan(s2, only)
+
+    def unit(row: dict[str, Any]) -> s_ladder_runs.Unit:
+        corpus = mainframe_corpus.require_clone(mainframe_corpus.select([row["corpus"]])[0])
+        what = json.dumps([row["program"], row["specs"], row["derived"]])
+        return s_ladder_runs.Unit(row["case"], corpus, lambda: run_case(row, work, env), full_pass, what)
+
+    results = s_ladder_runs.run_all("s3", [unit(r) for r in rows], reuse, jobs)
+    return record(s2, [(r["corpus"], got) for r, got in zip(rows, results, strict=True)])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -244,8 +317,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--corpora", type=Path, default=None, help="mainframe corpora root (or GITGALAXY_MAINFRAME_CORPORA)"
     )
+    ap.add_argument("--job", action="append", default=[], help="only the cases that run this JCL job; writes nothing")
+    ap.add_argument("--case", action="append", default=[], help="only this job case; writes nothing")
     ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
+    s_ladder_runs.add_arguments(ap)
     args = ap.parse_args(argv)
+    only = {*args.job, *args.case} or None
+    if only and args.write:
+        ap.error("--write records every case: leave out --job / --case (--reuse skips the unchanged ones)")
     if args.corpora is not None:
         os.environ["GITGALAXY_MAINFRAME_CORPORA"] = str(args.corpora)  # `derive` reads it here too
     env = {**os.environ, "PYTHONPATH": str(REPO)}
@@ -253,7 +332,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.corpora is not None:
         env["GITGALAXY_MAINFRAME_CORPORA"] = str(args.corpora)
     with tempfile.TemporaryDirectory(prefix="s3-proofs-") as tmp:
-        payload = measure(Path(tmp), env)
+        payload = measure(Path(tmp), env, only, args.reuse, args.jobs)
+    if only:  # the rows above are the answer: the ladder's counts need every case
+        left = {j: why for row in payload["estates"].values() for j, why in row["not_proven"].items() if j in args.job}
+        for job, why in sorted(left.items()):
+            print(f"{job}: {why}")
+        return 1 if left else 0
     for estate, row in payload["estates"].items():
         print(f"{estate}: S3 {len(row['proven_jobs'])} of {len(row['proven_jobs']) + len(row['not_proven'])} S2 jobs: "
               f"{', '.join(row['proven_jobs']) or 'none'}")  # fmt: skip

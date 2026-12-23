@@ -183,19 +183,57 @@ def forged_unit_of_work(svc: str) -> str:
 """
 
 
+# #11323: `whole_job` ({"starts": {DSN: {"step", "dd"}}, "writes": {JCL step: {"step", "dd", "dsn"}}}) holds the generated
+# job's EARLIER steps too. The launch always runs them all; without it only the program step's outputs are compared. `starts`
+# are the data sets the job finds, each the bytes an earlier step of the chain left; `writes` names, per earlier JCL step, the
+# chain step and DD that is its reference and the data set the job wrote. equivalence_job resolves both (`stage`) and compares.
+def job_step_key(jcl_step: str) -> str:
+    return f"JOB {jcl_step}"
+
+
+JOB_STEP_CODES = "JOB STEPS"  # each step of the launch and its exit code, one "<name> RC=n" a line
+
+
+def whole_job_java(fj: dict[str, Any]) -> tuple[str, str]:
+    """(before the launch, after it): stage the `starts`, then keep what each earlier step wrote and every exit code."""
+    whole = fj.get("whole_job")
+    if not whole:
+        return "", ""
+    names = [*whole["starts"], *whole["writes"], *(w["dsn"] for w in whole["writes"].values())]
+    if bad := [n for n in names if not re.fullmatch(r"[A-Z0-9@#$.-]{1,44}", str(n))]:
+        raise SystemExit(f"forged_job whole_job: {bad} are not JCL step or data set names")
+    stage = "".join(f'        Files.copy(Path.of("{Path(p).as_posix()}"), datasets.resolve("{dsn}"), '
+                    "java.nio.file.StandardCopyOption.REPLACE_EXISTING);\n"
+                    for dsn, p in fj.get("stage", {}).items())  # fmt: skip
+    keep = "".join(f'        keepWritten("{w["dsn"]}", "{job_step_key(s)}");\n' for s, w in whole["writes"].items())
+    codes = f"""        Files.writeString(out.resolve("{JOB_STEP_CODES}"), ex.getStepExecutions().stream()
+                .map(s -> s.getStepName() + " " + s.getExitStatus().getExitCode() + "\\n")
+                .collect(java.util.stream.Collectors.joining()));
+"""
+    return stage, codes + keep
+
+
 FORGED_FIELD = f"\n    @Autowired {PKG}.batch.JclJobLauncher jobLauncher;"
 
 
-def state_dcb(clean: Path, forged_job: dict[str, Any]) -> None:
+def state_dcb(clean: Path, forged_job: dict[str, Any], corpus: Path | None = None) -> None:
     """#8886: a job case states a dataset's record format (`forged_job.dcb`: DSN -> {lrecl, recfm, source}) where the
     JCL job's own DDs do not, as the javac-forged harness does (`equivalence_forged_spring.dcb_facts`): the same
     `job_dds` rows, added to this work copy's estate facts before the forge reads them. `source` cites where the format
     is stated; a DSN no DD of the job names is refused."""
     from equivalence_forged_spring import dcb_facts
 
-    job, stated = forged_job["job"], forged_job["dcb"]
+    job, stated = forged_job["job"], forged_job.get("dcb") or {}
     path = clean / "06_skeleton" / "estate.json"
     estate = json.loads(path.read_text(encoding="utf-8"))
+    members = forged_job.get("control_members") or {}  # {`LIB(MEMBER)`: a corpus file}, as `.forged.json` states them
+    if members:
+        texts = {}
+        for key, rel in members.items():
+            if corpus is None or not (corpus / rel).is_file():
+                raise SystemExit(f"forged_job control member {key}: the corpus ships no {rel}")
+            texts[key] = (corpus / rel).read_text(encoding="utf-8")
+        estate["control_members"] = {**(estate.get("control_members") or {}), **texts}
     rows = estate["sections"]["job_dds"]["facts"]
     mine = [r for r in rows if r.get("job") == job]
     for dsn, d in stated.items():
@@ -225,6 +263,7 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
     if bad := [d for d in present if not re.fullmatch(r"[A-Z0-9@#$.-]{1,44}", str(d))]:
         raise SystemExit(f"{case['name']}: forged_job present {bad} are not data set names")
     stale = "".join(f'        Files.writeString(datasets.resolve("{d}"), "left by an earlier run");\n' for d in present)
+    stage, kept = whole_job_java(fj)
     call = f'            rc = forgedJob("{fj["job"]}", "{fj["step"]}", "{fj["config"]}", "{fj["dds"]}");\n'
     members = f"""
     @SuppressWarnings("unchecked")
@@ -243,8 +282,8 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
                 Files.copy(named, datasets.resolve(dd.dsn()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }}
         }}
-{stale}        org.springframework.batch.core.JobExecution ex = jobLauncher.launch(job);
-        org.springframework.batch.core.StepExecution se = ex.getStepExecutions().stream()
+{stale}{stage}        org.springframework.batch.core.JobExecution ex = jobLauncher.launch(job);
+{kept}        org.springframework.batch.core.StepExecution se = ex.getStepExecutions().stream()
                 .filter(s -> s.getStepName().equals(step)).findFirst()
                 .orElseThrow(() -> new IllegalStateException("job " + job + " ran no step " + step + "; it ran "
                         + ex.getStepExecutions().stream().map(s -> s.getStepName() + " " + s.getExitStatus().getExitCode()
@@ -258,13 +297,7 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
             if (dd.dsn() == null) {{
                 continue;
             }}
-            Path p = datasets.resolve(dd.dsn());
-            if (Files.isDirectory(p)) {{
-                try (var gens = Files.list(p)) {{
-                    p = gens.filter(g -> g.getFileName().toString().matches("G\\\\d{{4}}V00")).max(java.util.Comparator.naturalOrder())
-                            .orElse(null);
-                }}
-            }}
+            Path p = written(dd.dsn());
             if (p != null && Files.isRegularFile(p)) {{
                 Files.copy(p, datasets.resolve(dd.name()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }}
@@ -274,6 +307,25 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
             throw new IllegalStateException("step " + step + " ended " + code + ": " + se.getFailureExceptions());
         }}
         return Integer.parseInt(code.substring(3));
+    }}
+
+    Path written(String dsn) throws IOException {{  // the data set's file; a GDG's newest generation
+        Path p = datasets.resolve(dsn);
+        if (Files.isDirectory(p)) {{
+            try (var gens = Files.list(p)) {{
+                return gens.filter(g -> g.getFileName().toString().matches("G\\\\d{{4}}V00")).max(java.util.Comparator.naturalOrder())
+                        .orElse(null);
+            }}
+        }}
+        return p;
+    }}
+
+    void keepWritten(String dsn, String key) throws IOException {{
+        Path p = written(dsn);
+        Files.deleteIfExists(out.resolve(key));
+        if (p != null && Files.isRegularFile(p)) {{
+            Files.copy(p, out.resolve(key), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }}
     }}
 """
     return call, members
@@ -578,8 +630,9 @@ def prepare_project(case: dict[str, Any], corpus: Path, work: Path, test_source:
             clean = equivalence_cache.refactor(corpus, work, scan=True)  # (once per corpus and engine: every case's)
             # #3828: a case's `culture` (e.g. {"db2_date_format": "eur"}) is the Java side's target config too
             config = {**jtm.MATRIX["h2"], "culture": case["culture"]} if case.get("culture") else jtm.MATRIX["h2"]
-            if (case.get("forged_job") or {}).get("dcb"):
-                state_dcb(clean, case["forged_job"])  # (edits the clean room: never the estate's kept project)
+            stated = case.get("forged_job") or {}
+            if stated.get("dcb") or stated.get("control_members"):
+                state_dcb(clean, stated, corpus)  # (edits the clean room: never the estate's kept project)
                 project = jtm.generate(clean, "h2", config, work)
             else:
                 project = equivalence_cache.generate(corpus, clean, "h2", config, work, scan=True)  # (#8599)
@@ -2199,7 +2252,9 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
         project, area, inputs, env, f"{props} -Dgitgalaxy.sysout={sysout} {data_charset_arg(case)}".strip(), session
     )
     outs = {dd: out / f"{dd}.out" for dd, spec in case["datasets"].items() if spec.get("compare")}
-    for extra in ("RETURN-CODE", "ABEND", "FAULTS"):
+    whole = (case.get("forged_job") or {}).get("whole_job") or {}
+    kept = [JOB_STEP_CODES, *(job_step_key(s) for s in whole.get("writes", {}))] if whole else []
+    for extra in ("RETURN-CODE", "ABEND", "FAULTS", *kept):
         outs[extra] = out / extra
     read = {dd: f.read_bytes() for dd, f in outs.items() if f.is_file()}  # a stub may write nothing
     read["SYSOUT"] = sysout.read_bytes() if sysout.is_file() else b""

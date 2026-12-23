@@ -14,9 +14,12 @@ or removes a label and never approves: `shepherd:merge` is a maintainer's (`.cla
 shepherd holds the PR (it drops the label and re-drafts on a new head), this says so and leaves it: marking it ready again
 would undo the hold.
 
+A read of GitHub that fails is tried again (`READ_TRIES`): a dropped connection says nothing about the PR's checks. If it keeps
+failing the exit code is 5, never the 1 of a failed check.
+
 A cancelled run is not a failure: it is reported as cancelled, and CI is settled only when nothing is pending. Exit codes:
 0 green, 1 a check failed, 2 refused (wrong branch, dirty tree, held PR), 3 settled with cancelled checks nothing replaced,
-4 the time ran out.
+4 the time ran out, 5 GitHub could not be read.
 """
 
 from __future__ import annotations
@@ -35,6 +38,31 @@ import pr_check  # noqa: E402
 HOLDS = ("shepherd:reapprove", "shepherd:hold", "shepherd:needs-owner")
 CANCELLED = " (cancelled)"
 Run = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
+
+
+READ_TRIES = 6  # with the waits below, about ten minutes of an unreachable GitHub
+
+
+class Unreadable(Exception):
+    """GitHub did not answer a read, `READ_TRIES` times."""
+
+
+def retrying(read: Callable[..., Any], say: Callable[[str], None], clock: Any = time) -> Callable[..., Any]:
+    """`read`, tried again when `gh` fails (pr_check raises SystemExit for that). Only for reads: a push or a ready event is
+    never repeated."""
+
+    def go(*args: Any) -> Any:
+        for i in range(1, READ_TRIES + 1):
+            try:
+                return read(*args)
+            except SystemExit as e:
+                if i == READ_TRIES:
+                    raise Unreadable(f"GitHub could not be read, {READ_TRIES} times: {e}") from e
+                say(f"GitHub read failed ({i} of {READ_TRIES}), trying again")
+                clock.sleep(40 * i)
+        raise AssertionError("unreachable")
+
+    return go
 
 
 class Refused(Exception):
@@ -157,6 +185,8 @@ def main(argv: list[str] | None = None, api: pr_check.Api = pr_check.gh_api, run
     def say(text: str) -> None:
         print(f"{time.strftime('%H:%M')}  #{n} {text}", flush=True)
 
+    graphql = pr_check.gh_graphql if api is pr_check.gh_api else None
+    api = retrying(api, say)
     try:
         pr = pull(api, n)
         sha = pr["head"]["sha"]
@@ -173,11 +203,13 @@ def main(argv: list[str] | None = None, api: pr_check.Api = pr_check.gh_api, run
                 time.sleep(30)
         if args.no_watch:
             return 0
-        graphql = pr_check.gh_graphql if api is pr_check.gh_api else None
         code = watch(lambda: pr_check.check(n, api, graphql), sha, deadline, args.every, say)
     except Refused as e:
         say(f"refused: {e}")
         return 2
+    except Unreadable as e:
+        say(str(e))
+        return 5
     except TimeoutError as e:
         say(str(e))
         return 4

@@ -87,7 +87,7 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 | Call or feature | Reason, with the IBM text read |
 |---|---|
 | **MQBEGIN** (and MQBO) | IBM's MQBEGIN starts a unit "coordinated by the queue manager, and that can involve external resource managers"; those are "defined in the queue manager configuration file" (usage 5), a distributed-platform mechanism. The text read gives **no z/OS statement** for MQBEGIN, so there is no IBM z/OS behaviour to model against. Stays refused (owner OK 2026-12-09). |
-| **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). z/OS statements: the CICS default Hconn, and the call-names table lists stubs `CSQBSTAT` (batch), `CSQCSTAT` (CICS, TS 3.2+) and `MQSTAT` (IMS) (W9, 2026-12-15). Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. Stays refused (owner OK 2026-12-09). |
+| **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). z/OS statements: the CICS default Hconn, and the call-names table lists stubs `CSQBSTAT` (batch), `CSQCSTAT` (CICS, TS 3.2+) and `MQSTAT` (IMS) (W9, 2026-12-15). Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. `MQSTAT_TYPE_ASYNC_ERROR` on a version 1 MQSTS is modelled with zero counts (#11407, register W6); the reconnection types stay refused. |
 | MQCB / MQCTL | Asynchronous consumption: under MQOP_START callbacks run on a system thread; under MQOP_START_WAIT (the CICS way) on the calling thread (W17). Neither oracle has it, and no burned program gets as far as a delivery (W17), so delivery is refused. Registration, suspension, the control calls and their failures are in both models (assumed from IBM's documentation) and the translator emits both verbs (W6, #11607). |
 | MQSUB / MQSUBRQ | Publish / subscribe needs topic objects, the retained-publication store and subscription durability; none is in the oracle. |
 | MQINQ / MQSET (other shapes) | Object attributes; the model answers only what the MQSA programs read: MQINQ of the modelled attributes (W13) and MQSET of selector 6 as a failed call (W6). Every other selector stops the run by name. |
@@ -185,19 +185,20 @@ segments, then one message that allows segmentation; each sets `MsgFlags` in a v
 
 MQSAGRP puts a group of three under `MQPMO_LOGICAL_ORDER`, where the model numbers the group (register W16); `est-mqsa-mqsagrp` is its case. MQSASGB leaves the second segment's flag off, takes the 2242 path and backs out; `est-mqsa-mqsasgb` is its case.
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 35 have a case. The other 3
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 36 have a case. The other 2
 are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
 is then the model's, at run time, read from the program's option literals and not measured by a run.
 `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the MQSASUB and MQSASRQ row.
 MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not have, so `est-mqsa-mqsacbk` proves the failing call.
 MQSACBF left it the same way: `est-mqsa-mqsacbf` proves its failing MQCB (the overlay declares its FUNCTION-POINTER as PROCEDURE-POINTER, register W9).
 MQSACNX left it too: it sets a connection-tag option in a version-2 MQCNO, so `est-mqsa-mqsacnx` proves the failing MQCONNX (register W12; 2046 inferred).
+MQSASTA left it (#11407): `MQSTAT` of the asynchronous put status is modelled (register W6), and `est-mqsa-mqsasta` proves it over
+the `MQSST` overlay. The put counts are zero, since no put here is asynchronous.
 MQSAMHB, MQSAMHG, MQSAPMH and MQSAPRP left it (#11809): their MQCRTMH fails, so their cases prove that failing call.
 
 | Program | What stops it | Needs |
 |---|---|---|
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
-| MQSASTA | MQSTAT: asynchronous put status | a model |
 
 No burned program outside MQSA reads these
 verbs, so building a model for them is frontier work (policy rule 8: no model on assumptions alone).

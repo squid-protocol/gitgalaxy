@@ -24,7 +24,10 @@ run (`NO_ORACLE_STEP`: a file transfer to a remote server, a REXX the estate doe
 An operating job whose case runs only on an assumption is listed in the estate's `assumed_jobs` with its cases and the
 register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked.
 
-    python tests/tools/s2_job_proofs.py [--corpora DIR] [--case NAME ...] [--write]
+    python tests/tools/s2_job_proofs.py [--corpora DIR] [--case NAME ... | --job JCLJOB ...] [--jobs N] [--reuse] [--write]
+
+Cases run `--jobs` at a time; `--reuse` takes kept results whose inputs are unchanged (`s_ladder_runs.py`). With `--case` or
+`--job`, `--write` replaces only those cases' rows in the committed record.
 """
 
 from __future__ import annotations
@@ -46,6 +49,7 @@ sys.path.insert(0, str(REPO))
 import equivalence_gdg  # noqa: E402  (each step's JCL job, as the job runner names it)
 import job_class  # noqa: E402
 import ladder_exclusions  # noqa: E402
+import s_ladder_runs  # noqa: E402
 
 JOB_CASES = REPO / "tests" / "equivalence" / "jobs"
 CASES_DIR = REPO / "tests" / "equivalence"
@@ -382,7 +386,24 @@ def build_payload(
     }
 
 
+def select(cases: list[dict[str, Any]], names: list[str] | None, jobs: list[str] | None) -> list[dict[str, Any]]:
+    """The cases named, or that declare a named JCL job. A name that matches nothing is an error, not an empty run."""
+    if not names and not jobs:
+        return cases
+    known = {c["case"] for c in cases} | {j for c in cases for j in c["declared_jobs"]}
+    if unknown := sorted({*(names or []), *(jobs or [])} - known):
+        raise SystemExit(f"no job case is named or declares: {', '.join(unknown)}")
+    return [c for c in cases if c["case"] in (names or []) or set(c["declared_jobs"]) & set(jobs or [])]
+
+
+def merged_rows(new: list[dict[str, Any]], recorded: list[dict[str, Any]], cases: set[str]) -> list[dict[str, Any]]:
+    """The recorded rows with the ones just run replaced; a case that no longer exists is dropped."""
+    ran = {r["case"] for r in new}
+    return [r for r in recorded if r["case"] not in ran and r["case"] in cases] + new
+
+
 def main(argv: list[str] | None = None) -> int:
+    import mainframe_corpus
     import s1_wired
 
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -390,29 +411,40 @@ def main(argv: list[str] | None = None) -> int:
         "--corpora", type=Path, default=None, help="mainframe corpora root (or GITGALAXY_MAINFRAME_CORPORA)"
     )
     ap.add_argument("--case", action="append", help="specific job case stem(s) to run (default: all)")
+    ap.add_argument("--job", action="append", help="every case that declares this JCL job")
     ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
+    s_ladder_runs.add_arguments(ap)
     args = ap.parse_args(argv)
 
-    all_cases = discover_job_cases()
-    if args.case:
-        wanted = set(args.case)
-        all_cases = [c for c in all_cases if c["case"] in wanted]
+    known = discover_job_cases()
+    all_cases = select(known, args.case, args.job)
 
     s1_data = s1_wired.load()
     census = {e: set(row.get("census_jobs") or []) for e, row in s1_data.items()} or None
     corpora = args.corpora or Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA") or REPO / ".mainframe_corpora")
     unprovable = measure_unprovable(corpora, set(s1_data))  # first: a missing corpus fails before the long run
 
-    results: list[dict[str, Any]] = []
+    if args.corpora is not None:
+        os.environ["GITGALAXY_MAINFRAME_CORPORA"] = str(args.corpora)
     with tempfile.TemporaryDirectory(prefix="s2-proofs-") as tmp:
-        for info in all_cases:
-            res = run_job_case(info, Path(tmp), corpora=args.corpora)
-            status = "PASS" if res["passed"] else "FAIL"
-            print(f"[{status}] {res['case']} ({res['verdict']}, {res['steps_passed']}/{res['steps']} steps; "
-                  f"jobs proven {res['proven_jobs']}, failed {res['failed_jobs']})")  # fmt: skip
-            results.append(res)
 
-    payload = build_payload(results, census, unprovable=unprovable)
+        def unit(info: dict[str, Any]) -> s_ladder_runs.Unit:
+            def run() -> dict[str, Any]:
+                res = run_job_case(info, Path(tmp), corpora=args.corpora)
+                status = "PASS" if res["passed"] else "FAIL"
+                print(f"[{status}] {res['case']} ({res['verdict']}, {res['steps_passed']}/{res['steps']} steps; "
+                      f"jobs proven {res['proven_jobs']}, failed {res['failed_jobs']})", flush=True)  # fmt: skip
+                return res
+
+            corpus = mainframe_corpus.require_clone(mainframe_corpus.select([info["corpus"]])[0])
+            return s_ladder_runs.Unit(info["case"], corpus, run, lambda r: r["verdict"] in ("PROVEN", "ASSUMED"))
+
+        results = s_ladder_runs.run_all("s2", [unit(i) for i in all_cases], args.reuse, args.jobs)
+
+    rows = results
+    if args.case or args.job:
+        rows = merged_rows(results, load_full().get("cases") or [], {c["case"] for c in known})
+    payload = build_payload(rows, census, unprovable=unprovable)
     both = {
         estate: sorted(set(row["proven_jobs"]) & set(row.get("unprovable_jobs") or {}))
         for estate, row in payload["estates"].items()

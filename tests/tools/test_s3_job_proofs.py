@@ -19,6 +19,24 @@ def test_an_unequal_or_assumed_forged_step_counts_nothing(got):
     assert _case(**got) == set()
 
 
+def _launch(row=None, reference=None):
+    case = {"steps": [{"case": "copy"}, {"case": "rpt", "forged_job": {"job": "RPT", "step": "S2"}}]}
+    rows = {"S1.PRC001": {"case": "copy", "ok": True, **(row or {})}}
+    steps = [{"case": "copy", "ok": True, **(reference or {})}, {"case": "rpt", "ok": True, "job_steps": rows}]
+    return s3.program_steps(case, {"steps": steps})
+
+
+def test_an_earlier_step_of_the_launch_counts_when_it_was_compared_equal():
+    assert _launch() == {("RPT", "S1.PRC001"), ("RPT", "S2")}
+
+
+@pytest.mark.parametrize(
+    "change", [{"row": {"ok": False}}, {"reference": {"assumed": ["x"]}}, {"reference": {"model_only": True}}]
+)
+def test_an_earlier_step_that_differs_or_has_no_proven_reference_counts_nothing(change):
+    assert _launch(**change) == {("RPT", "S2")}
+
+
 def _mode(status="equal"):
     return {"modes": {"strict": {"status": status}}}
 

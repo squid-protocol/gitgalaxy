@@ -95,6 +95,10 @@ def _pmo() -> bytes:
     return b"".join([_c("PMO ", 4), _l(1), _l(0), _l(-1), _l(0), _l(0), _l(0), _l(0), _c("", 48), _c("", 48)])
 
 
+def _sts() -> bytes:
+    return b"".join([_c("STAT", 4), _l(1), _l(0), _l(0), _l(0), _l(0), _l(0), _l(1)] + [_c("", 48)] * 4)
+
+
 # MQSMD is version 2: GroupId, MsgSeqNumber, Offset, MsgFlags, OriginalLength follow its 324 bytes, at defaults
 _MD_V2_TAIL = b"\0" * 24 + _l(1) + _l(0) + _l(0) + _l(-1)
 
@@ -102,6 +106,7 @@ _MD_V2_TAIL = b"\0" * 24 + _l(1) + _l(0) + _l(0) + _l(-1)
 @pytest.mark.parametrize("name, want, tail", [
     ("MQSMD", _md(), _MD_V2_TAIL), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), b""), ("MQSPMO", _pmo(), b""),
     ("MQSDLH", _dlh(), b""), ("MQSTM", _tm(), b""), ("MQSTMC2", _tmc(), b""), ("MQSODM", _od(), b""),
+    ("MQSST", _sts(), b""),
 ])  # fmt: skip
 def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail):
     assert _image(name) == want + tail
@@ -116,6 +121,7 @@ def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail
             "MQSTM": 684,
             "MQSTMC2": 732,
             "MQSODM": 168,
+            "MQSST": 224,
         }[name]
     )
 
@@ -123,7 +129,7 @@ def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail
 @pytest.mark.parametrize(
     "name",
     ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCBDF", "MQSCTLO",
-     "MQSCNO"],
+     "MQSCNO", "MQSST"],
 )
 def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
     head = (OVERLAYS / f"{name}.cpy").read_text(encoding="ascii").split("PIC", 1)[0]
@@ -143,6 +149,9 @@ IBM_OFFSET = {
     "MQS-DLH-STRUCID": 0, "MQS-DLH-VERSION": 4, "MQS-DLH-REASON": 8, "MQS-DLH-DESTQ": 12, "MQS-DLH-DESTQMGR": 60,
     "MQS-DLH-ENCODING": 108, "MQS-DLH-CCSID": 112, "MQS-DLH-FORMAT": 116, "MQS-DLH-APPLTYPE": 124,
     "MQS-DLH-APPLNAME": 128, "MQS-DLH-PUTDATE": 156, "MQS-DLH-PUTTIME": 164,
+    "MQS-ST-STRUCID": 0, "MQS-ST-VERSION": 4, "MQS-ST-COMPCODE": 8, "MQS-ST-REASON": 12, "MQS-ST-PUTOK": 16,
+    "MQS-ST-PUTWARN": 20, "MQS-ST-PUTFAIL": 24, "MQS-ST-OBJTYPE": 28, "MQS-ST-OBJNAME": 32, "MQS-ST-OBJQMGR": 80,
+    "MQS-ST-RESOBJ": 128, "MQS-ST-RESQMGR": 176,
     "MQS-TM-STRUCID": 0, "MQS-TM-VERSION": 4, "MQS-TM-QNAME": 8, "MQS-TM-PROCESS": 56, "MQS-TM-TRIGDATA": 104,
     "MQS-TMC-STRUCID": 0, "MQS-TMC-VERSION": 4, "MQS-TMC-QNAME": 8, "MQS-TMC-PROCESS": 56, "MQS-TMC-TRIGDATA": 104,
     "MQS-TMC-APPTYPE": 168, "MQS-TMC-APPLID": 172, "MQS-TMC-ENVDATA": 428, "MQS-TMC-USERDATA": 556,
@@ -159,7 +168,7 @@ def _estate() -> Path | None:
     return None
 
 
-@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2"])
+@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSST"])
 def test_every_estate_field_sits_in_the_overlay_at_ibms_offset(name):
     items = {n: o for n, o, _ in _items(OVERLAYS / f"{name}.cpy") if n != "FILLER"}
     estate = _estate()
@@ -207,6 +216,7 @@ CORE = {
     "MQSAMDL": 0,
     "MQSACNX": 0,
     "MQSACBF": 0,
+    "MQSASTA": 0,
 }
 
 
@@ -335,6 +345,7 @@ CORE_CASES = {
         "second-segment-put-fails",
         "connect-unknown-qmgr",
     },
+    "MQSASTA": {"connect-unknown-qmgr", "status-connection-broken"},
     "MQSACNX": set(),  # its one run is the failing connect: no queue state or planned failure changes it
 }
 

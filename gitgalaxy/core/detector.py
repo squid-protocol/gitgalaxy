@@ -2313,6 +2313,35 @@ def _kotlin_apply_spans(text: str) -> list[tuple[int, int, str, str | None]]:
     return spans
 
 
+def _dart_class_parents(stream: str, name_end: int, body_end: int, is_mixin: bool) -> list[str]:
+    """#10707: a Dart header's parents in member lookup order: the `with` mixins (last first), then the
+    superclass; a `mixin M on A` looks in its `on` types. `implements` hands down no body, so it is no parent.
+    A prefixed supertype (`p.Base`) is left out: by its last name it could match an unrelated class of the repo.
+    """
+    limit = min(len(stream), body_end, name_end + 2000)
+    head: list[str] = []
+    angle = 0
+    for ch in stream[name_end:limit]:
+        if ch == "<":
+            angle += 1
+        elif ch == ">":
+            angle = max(0, angle - 1)
+        elif not angle:
+            if ch in "{;":
+                break
+            head.append(ch)
+    clauses: dict[str, list[str]] = {"extends": [], "with": [], "implements": [], "on": []}
+    keyword = ""
+    for word in "".join(head).replace(",", " ").replace("=", " extends ").split():
+        if word in clauses:
+            keyword = word
+        elif keyword and "." not in word:
+            clauses[keyword].append(word)
+    mixins = list(reversed(clauses["with"]))
+    constraints = list(reversed(clauses["on"])) if is_mixin else []
+    return mixins + constraints + clauses["extends"][:1]
+
+
 def _solidity_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
     """#10707: the base contracts of a Solidity header (`contract C is A, B(1, x), ns.D {`), names only, leaf form.
 
@@ -7694,6 +7723,10 @@ class StructuralExtractor:
                 elif self.primary_lang_id == "crystal":
                     classes[-1]["inheritance"] = _crystal_class_ancestors(
                         class_safe_stream, start_idx, match.end(), end_idx
+                    )
+                elif self.primary_lang_id == "dart":
+                    classes[-1]["inheritance"] = _dart_class_parents(
+                        class_safe_stream, match.end(1), end_idx, "mixin " in match.group(0)
                     )
                 elif self.primary_lang_id == "solidity" and not inheritance:
                     classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)

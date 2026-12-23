@@ -41,8 +41,8 @@ DELETE_AFTER = f"""//STEP20 EXEC PGM=IDCAMS
 """
 
 
-@pytest.mark.parametrize(("jcl", "left"), [(JCL, RECORDS), (JCL + DELETE_AFTER, None)], ids=["load", "delete"])
-def test_a_generated_jobs_clusters_are_data_sets_for_its_other_steps(tmp_path, jcl, left):
+def _run(tmp_path, jcl):
+    """(the strict run's job, its data sets directory) of the generated LOADJOB."""
     corpus = tmp_path / "corpus"
     (corpus / "jcl").mkdir(parents=True)
     (corpus / "cbl").mkdir()
@@ -57,5 +57,34 @@ def test_a_generated_jobs_clusters_are_data_sets_for_its_other_steps(tmp_path, j
         pytest.skip("no Spring Batch jars or JDK")
     job = run["strict"]["LOADJOB"]
     assert job["status"] == "COMPLETED", job
-    file = tmp_path / "data" / "strict" / "LoadjobJobConfig" / KSDS
+    return tmp_path / "data" / "strict" / "LoadjobJobConfig"
+
+
+@pytest.mark.parametrize(("jcl", "left"), [(JCL, RECORDS), (JCL + DELETE_AFTER, None)], ids=["load", "delete"])
+def test_a_generated_jobs_clusters_are_data_sets_for_its_other_steps(tmp_path, jcl, left):
+    file = _run(tmp_path, jcl) / KSDS
     assert (file.read_bytes() if file.exists() else None) == left
+
+
+INDEX = f"""//STEP20 EXEC PGM=IDCAMS
+//SYSIN    DD *
+   DEFINE ALTERNATEINDEX (NAME(APP.MASTER.AIX) RELATE({KSDS}) -
+          KEYS(1 4) NONUNIQUEKEY UPGRADE RECORDSIZE(10 10))
+   DEFINE PATH (NAME(APP.MASTER.PATH) PATHENTRY(APP.MASTER.AIX))
+/*
+"""
+BUILD = f"""//STEP25 EXEC PGM=IDCAMS
+//SYSIN    DD *
+   BLDINDEX INDATASET({KSDS}) OUTDATASET(APP.MASTER.AIX)
+/*
+"""
+SWAPPED = b"0001ZZZZZZ0002BBBBBB"  # the alternate key (offset 4) orders these the other way round
+
+
+@pytest.mark.parametrize("built", [True, False])
+def test_a_path_reads_the_records_in_alternate_key_order_only_once_the_job_built_the_index(
+    tmp_path, monkeypatch, built
+):
+    monkeypatch.setattr(sys.modules[__name__], "RECORDS", SWAPPED)
+    path = _run(tmp_path, JCL + INDEX + (BUILD if built else "")) / "APP.MASTER.PATH"
+    assert (path.read_bytes() if path.exists() else None) == (SWAPPED[10:] + SWAPPED[:10] if built else None)

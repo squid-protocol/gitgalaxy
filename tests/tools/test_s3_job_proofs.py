@@ -119,3 +119,18 @@ def test_a_program_job_is_read_from_the_run_it_kept(tmp_path):
     (kept / "JJobConfig.java").write_text(CONFIG)
     assert s3.program_job(case, {"steps": [ran]}, tmp_path) == ({"J": ["PREDEL", "STEP05"]}, {("J", "PREDEL")})
     assert s3.program_job(case, {"steps": [{**ran, "ok": False}]}, tmp_path) == ({"J": ["PREDEL", "STEP05"]}, set())
+
+
+def test_a_db2_step_opens_its_unit_of_work_inside_the_generated_job():
+    """Spring Batch refuses to launch a job inside a transaction: the launch stays outside `db2Step`, the program inside."""
+    import equivalence_java as ej
+
+    forged = {"job": "J", "step": "S1", "config": "JJobConfig", "dds": "DDS_S1"}
+    case = {
+        "name": "c", "program": "PROG", "clock": "2022/07/18 10:30:15.00", "datasets": {}, "db2": {}, "forged_job": forged,
+    }  # fmt: skip
+    src = ej.equivalence_test(case)
+    assert src.index("unitOfWork = this::db2Step;") < src.index('rc = forgedJob("J"')
+    assert "db2Step(() ->" not in src and "bean instanceof com.gitgalaxy.modernized.service.ProgService" in src
+    direct = ej.equivalence_test({k: v for k, v in case.items() if k != "forged_job"})
+    assert "db2Step(() ->" in direct and "StepUnitOfWork" not in direct

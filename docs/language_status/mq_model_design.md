@@ -184,22 +184,17 @@ segments, then one message that allows segmentation; each sets `MsgFlags` in a v
 
 MQSAGRP puts a group of three under `MQPMO_LOGICAL_ORDER`, where the model numbers the group (register W16); `est-mqsa-mqsagrp` is its case. MQSASGB leaves the second segment's flag off, takes the 2242 path and backs out; `est-mqsa-mqsasgb` is its case.
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 36 have a case. The other 2
-are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
-is then the model's, at run time, read from the program's option literals and not measured by a run.
-`test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the MQSASUB and MQSASRQ row.
-MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not have, so `est-mqsa-mqsacbk` proves the failing call.
-MQSACBF left it the same way: `est-mqsa-mqsacbf` proves its failing MQCB (the overlay declares its FUNCTION-POINTER as PROCEDURE-POINTER, register W9).
-MQSACNX left it too: it sets a connection-tag option in a version-2 MQCNO, so `est-mqsa-mqsacnx` proves the failing MQCONNX (register W12; 2046 inferred).
-MQSASTA left it (#11407): `MQSTAT` of the asynchronous put status is modelled (register W6), and `est-mqsa-mqsasta` proves it over
+**Every MQSA program has a case (#11412, #11609).** MQSA has 38 programs and all 38 have one. MQSASUB and MQSASRQ were the last:
+`est-mqsa-mqsasub` and `est-mqsa-mqsasrq` subscribe over the `MQSSD` overlay, whose topic string has VSLength 64, and both
+models read its trailing blanks as part of the topic (register W18, **assumed**).
+MQSACBK was blocked until #11607: its MQCB passes an Operation the verb does not have, so `est-mqsa-mqsacbk` proves the failing call.
+MQSACBF likewise: `est-mqsa-mqsacbf` proves its failing MQCB (the overlay declares its FUNCTION-POINTER as PROCEDURE-POINTER, register W9).
+MQSACNX too: it sets a connection-tag option in a version-2 MQCNO, so `est-mqsa-mqsacnx` proves the failing MQCONNX (register W12; 2046 inferred).
+MQSASTA (#11407): `MQSTAT` of the asynchronous put status is modelled (register W6), and `est-mqsa-mqsasta` proves it over
 the `MQSST` overlay. The put counts are zero, since no put here is asynchronous.
-MQSAMHB, MQSAMHG, MQSAPMH and MQSAPRP left it (#11809): their MQCRTMH fails, so their cases prove that failing call.
+MQSAMHB, MQSAMHG, MQSAPMH and MQSAPRP (#11809): their MQCRTMH fails, so their cases prove that failing call.
 
-| Program | What stops it | Needs |
-|---|---|---|
-| MQSASUB, MQSASRQ | with the `MQSSD` overlay the topic string has VSLength 64, so it ends in blanks, which both models refuse (W18) | a reading of the trailing blank, then the cases |
-
-No burned program outside MQSA reads these verbs.
+No burned program outside MQSA reads MQSUB or MQSUBRQ.
 
 **Dynamic queues (#11412, register W3).** MQSAMDL opens a model queue for its reply queue and closes it with `MQCO_DELETE`.
 A case states the model (`"model": "temporary"`) and both models make a temporary dynamic queue from it. MQSAMDL moves

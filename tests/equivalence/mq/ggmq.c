@@ -95,7 +95,7 @@ static int nh = 0, loaded = 0;
  * indexed by their Hsub's place in handles[] (that place stays closed, so every other call answers 2019 for it) */
 #define MAXT 16
 #define TOPICLEN 256
-static struct { char name[49]; unsigned char md[MDLEN]; unsigned char *data; int len; } topics[MAXT];
+static struct { char name[TOPICLEN + 1]; unsigned char md[MDLEN]; unsigned char *data; int len; } topics[MAXT];
 static int ntopics = 0, nmanaged = 0;
 static struct { int open, on_request, hobj; char topic[TOPICLEN + 1]; } subs[MAXH];
 /* the calls the case plans to fail (mq.cfg `FAULT VERB NTH REASON`): the nth call of that verb answers the reason, unperformed */
@@ -197,7 +197,7 @@ static void load(const char *call) {
     unsigned char md[MDLEN];
     static unsigned char data[65536];
     while (fgets(line, sizeof line, f)) {
-        char a[64], b[64], c[1024], e[sizeof line], g[96];
+        char a[64], b[64], c[1024], e[sizeof line], g[96], t[2 * TOPICLEN + 1];
         int x, y, z, nf;
         if (sscanf(line, "QMGR %48s %d", a, &x) == 2) {
             strcpy(qmgr, a);
@@ -228,9 +228,11 @@ static void load(const char *call) {
             strcpy(faults[nfaults].verb, a);
             faults[nfaults].nth = x;
             faults[nfaults++].reason = y;
-        } else if (sscanf(line, "T %48s %1000s %8000s", b, c, e) == 3) {
+        } else if (sscanf(line, "T %512s %1000s %8000s", t, c, e) == 3) {
             if (ntopics == MAXT || unhex(c, md, MDLEN) != MDLEN) refuse(call, "a malformed mq.cfg topic line");
-            strcpy(topics[ntopics].name, b);
+            x = unhex(t, (unsigned char *)topics[ntopics].name, TOPICLEN);
+            if (x <= 0) refuse(call, "a malformed mq.cfg topic line");
+            topics[ntopics].name[x] = '\0';
             memcpy(topics[ntopics].md, md, MDLEN);
             topics[ntopics].len = unhex(e, data, (int)sizeof data);
             topics[ntopics].data = malloc((size_t)topics[ntopics].len + 1);
@@ -538,7 +540,18 @@ static void topic_string(const unsigned char *sd, char *out) {
         out[n] = (char)p[n];
     }
     out[n] = '\0';
-    if (!n || out[n - 1] == ' ') refuse("MQSUB", "an empty topic string, or one ending in a blank");
+    /* trailing blanks are part of the topic (W18, assumed) */
+    if ((int)strspn(out, " ") == n) refuse("MQSUB", "an empty or all blank topic string");
+}
+
+/* a topic as an event names it, for both models: trailing blanks dropped, any other blank shown as ~ */
+static const char *topic_label(const char *topic) {
+    static char out[TOPICLEN + 1];
+    size_t n = strlen(topic);
+    while (n && topic[n - 1] == ' ') n--;
+    for (size_t i = 0; i < n; i++) out[i] = topic[i] == ' ' ? '~' : topic[i];
+    out[n] = '\0';
+    return out;
 }
 
 /* the topic's retained publication, if the case states one, put on the subscription's managed queue */
@@ -596,7 +609,7 @@ int MQSUB(unsigned char *hconn, unsigned char *sd, unsigned char *hobj, unsigned
     put32(hsub, nh);
     done(cc, rc, 0);
     snprintf(extra, sizeof extra, " options=%d hobj=%d", o, nh - 1);
-    ev("MQSUB", topic, 0, 0, extra, NULL, 0);
+    ev("MQSUB", topic_label(topic), 0, 0, extra, NULL, 0);
     return 0;
 }
 
@@ -627,7 +640,7 @@ int MQSUBRQ(unsigned char *hconn, unsigned char *hsub, unsigned char *action, un
     int r = send_retained(subs[s].topic, handles[subs[s].hobj].q) ? 0 : 2437; /* MQRC_NO_RETAINED_MSG */
     if (!r) put32(sro + 12, 1); /* NumPubs; left as it was when none is sent (assumed) */
     done(cc, rc, r);
-    ev("MQSUBRQ", subs[s].topic, comp(r), r, "", NULL, 0);
+    ev("MQSUBRQ", topic_label(subs[s].topic), comp(r), r, "", NULL, 0);
     return 0;
 }
 

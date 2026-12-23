@@ -182,7 +182,7 @@ def test_the_command_writes_nothing_and_makes_no_claim(db, tmp_path, capsys):
     text = capsys.readouterr().out
     assert text.startswith("neighbourhood (counts, confident links only): target  app/a.php:13\n")
     assert "Callers: 2 at hop 1, 1 at hop 2" in text
-    assert "  2  app/a.php:5  outer  [file, through mid]" in text
+    assert "    2  app/a.php:5  outer  [file, through mid]" in text
     page = (REPO / "docs" / "wiki" / "08-30-call-neighbourhood.md").read_text(encoding="utf-8")
     for wording in (text, page):
         assert neighbourhood.HEADER in wording
@@ -190,6 +190,16 @@ def test_the_command_writes_nothing_and_makes_no_claim(db, tmp_path, capsys):
     assert json.loads(out.read_text(encoding="utf-8")) == _view(db, "target")
     assert hashlib.sha256(db.read_bytes()).hexdigest() == before
     assert {p.name for p in tmp_path.iterdir()} == {db.name, out.name}  # no -wal or -shm left behind
+
+
+def test_neighbours_in_other_files_are_listed_first(db, capsys):
+    assert cli_main(["neighbourhood", str(db), "target"]) == 0
+    text = capsys.readouterr().out
+    elsewhere, here = text.split("In other files:\n")[1].split("Called from")[0].split("In this file:\n")
+    assert elsewhere == (
+        "  Callers: 0\n  Callees: 2\n    1  app/b.php:1  leaf  [unique]\n    2  app/b.php:5  deep  [file, through leaf]\n"
+    )
+    assert here.startswith("  Callers: 3\n") and "  Callees: 1\n    1  app/a.php:17  loop  [file]\n" in here
 
 
 def test_a_name_with_several_definitions_is_not_guessed(db, capsys):

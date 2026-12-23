@@ -3085,10 +3085,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+   "sha": "2a92a1a2011750be5d11d75a0f209ac0751f55a7",
    "translator": {
     "files": 233,
-    "sha256": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
+    "sha256": "56ae28dd2f850c3530c380312ac6382e578b338b6d2e3674724c9823192fb0c2"
    }
   },
   "sweeps": {}
@@ -3326,7 +3326,7 @@
     "cases": [
      {
       "case": "zecs-ecs001",
-      "case_scenarios": 33,
+      "case_scenarios": 35,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -3353,7 +3353,7 @@
        "oracle_matches_pin": null,
        "records_compared": 0,
        "records_equal": 0,
-       "runs": 33,
+       "runs": 35,
        "scenarios": 0,
        "scenarios_equal": 0,
        "stale_inputs": [],
@@ -3376,7 +3376,7 @@
     ],
     "chosen": {
      "case": "zecs-ecs001",
-     "case_scenarios": 33,
+     "case_scenarios": 35,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -3403,7 +3403,7 @@
       "oracle_matches_pin": null,
       "records_compared": 0,
       "records_equal": 0,
-      "runs": 33,
+      "runs": 35,
       "scenarios": 0,
       "scenarios_equal": 0,
       "stale_inputs": [],
@@ -3416,17 +3416,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 274,
-    "chosen": 696,
+    "accounted": 276,
+    "chosen": 705,
     "current": true,
-    "det_port": "raw 60% (405/679 caught; 696 of 696 mutants, seed 0); every survivor accounted for (274)",
-    "killed": 405,
+    "det_port": "raw 60% (412/688 caught; 705 of 705 mutants, seed 0); every survivor accounted for (276)",
+    "killed": 412,
     "l5": true,
-    "mutants": 696,
+    "mutants": 705,
     "orphaned_gaps": [],
-    "score": 0.5965,
+    "score": 0.5988,
     "stale_inputs": [],
-    "survived": 274,
+    "survived": 276,
     "unaccounted": 0
    },
    "next": [],
@@ -9172,8 +9172,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
-   "python tests/tools/evidence_report.py zecs --baseline --sha 8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+   "python tests/tools/cics_census.py survey --baseline --sha 2a92a1a2011750be5d11d75a0f209ac0751f55a7",
+   "python tests/tools/evidence_report.py zecs --baseline --sha 2a92a1a2011750be5d11d75a0f209ac0751f55a7",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-ecs001-linked,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs003,zecs-zecsnc,zecs-zecsplt",
    "python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs003 zecs-zecsnc zecs-zecsplt",
@@ -9195,13 +9195,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+   "sha": "2a92a1a2011750be5d11d75a0f209ac0751f55a7",
    "translator": {
     "files": 233,
-    "sha256": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
+    "sha256": "56ae28dd2f850c3530c380312ac6382e578b338b6d2e3674724c9823192fb0c2"
    }
   },
-  "translator_commit": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+  "translator_commit": "2a92a1a2011750be5d11d75a0f209ac0751f55a7",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -9244,6 +9244,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
+  "fingerprint": "56ae28dd2f850c3530c380312ac6382e578b338b6d2e3674724c9823192fb0c2"
  }
 }

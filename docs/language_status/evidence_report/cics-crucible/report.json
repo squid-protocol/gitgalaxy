@@ -6132,10 +6132,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+   "sha": "2a92a1a2011750be5d11d75a0f209ac0751f55a7",
    "translator": {
     "files": 233,
-    "sha256": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
+    "sha256": "56ae28dd2f850c3530c380312ac6382e578b338b6d2e3674724c9823192fb0c2"
    }
   },
   "sweeps": {}
@@ -8986,17 +8986,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 78,
-    "chosen": 153,
+    "accounted": 81,
+    "chosen": 163,
     "current": true,
-    "det_port": "raw 48% (73/151 caught; 153 of 755 mutants, seed 0); every survivor accounted for (78)",
-    "killed": 73,
+    "det_port": "raw 50% (80/161 caught; 163 of 811 mutants, seed 0); every survivor accounted for (81)",
+    "killed": 80,
     "l5": true,
-    "mutants": 755,
+    "mutants": 811,
     "orphaned_gaps": [],
-    "score": 0.4834,
+    "score": 0.4969,
     "stale_inputs": [],
-    "survived": 78,
+    "survived": 81,
     "unaccounted": 0
    },
    "next": [],
@@ -19475,18 +19475,18 @@
     "accounted": 34,
     "chosen": 137,
     "current": true,
-    "det_port": "raw 45% (61/135 caught; 137 of 641 mutants, seed 0); 40 of 74 survivors unaccounted",
-    "killed": 61,
+    "det_port": "raw 44% (60/135 caught; 137 of 644 mutants, seed 0); 41 of 75 survivors unaccounted",
+    "killed": 60,
     "l5": false,
-    "mutants": 641,
+    "mutants": 644,
     "orphaned_gaps": [],
-    "score": 0.4519,
+    "score": 0.4444,
     "stale_inputs": [],
-    "survived": 74,
-    "unaccounted": 40
+    "survived": 75,
+    "unaccounted": 41
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (61/135 caught; 137 of 641 mutants, seed 0); 40 of 74 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (60/135 caught; 137 of 644 mutants, seed 0); 41 of 75 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -72229,21 +72229,21 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 149,
-    "chosen": 380,
+    "accounted": 143,
+    "chosen": 389,
     "current": true,
-    "det_port": "raw 41% (153/376 caught; 380 of 389 mutants, seed 0); 74 of 223 survivors unaccounted",
-    "killed": 153,
+    "det_port": "raw 41% (157/385 caught; 389 of 397 mutants, seed 0); 85 of 228 survivors unaccounted",
+    "killed": 157,
     "l5": false,
-    "mutants": 389,
+    "mutants": 397,
     "orphaned_gaps": [],
-    "score": 0.4069,
+    "score": 0.4078,
     "stale_inputs": [],
-    "survived": 223,
-    "unaccounted": 74
+    "survived": 228,
+    "unaccounted": 85
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (153/376 caught; 380 of 389 mutants, seed 0); 74 of 223 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 41% (157/385 caught; 389 of 397 mutants, seed 0); 85 of 228 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -78372,8 +78372,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
-   "python tests/tools/evidence_report.py cics-crucible --baseline --sha 8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+   "python tests/tools/cics_census.py survey --baseline --sha 2a92a1a2011750be5d11d75a0f209ac0751f55a7",
+   "python tests/tools/evidence_report.py cics-crucible --baseline --sha 2a92a1a2011750be5d11d75a0f209ac0751f55a7",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cruc-ca-address-commarea,cruc-ca-address-commarea-callee,cruc-ca-address-cwa,cruc-ca-address-cwa-callee,cruc-ca-address-eib-commarea,cruc-ca-address-eib-commarea-callee,cruc-ca-address-twa-callee,cruc-ca-address-twa-tctua,cruc-ca-bll-cells,cruc-ca-bll-cells-linked,cruc-ca-channel-browse,cruc-ca-channel-browse-err,cruc-ca-channel-containers,cruc-ca-channel-containers-callee,cruc-ca-channel-errors,cruc-ca-channel-xctl-target,cruc-ca-container-bit,cruc-ca-container-byteoffset,cruc-ca-container-byteoffset-past-end,cruc-ca-container-ccsid,cruc-ca-get-container-set,cruc-ca-get-container-set-errors,cruc-ca-getmain-pointer,cruc-ca-getmain-pointer-zero,cruc-ca-link-lengths,cruc-ca-link-lengths-callee,cruc-ca-load-set,cruc-ca-load-set-caldtg,cruc-ca-load-set-pgmiderr,cruc-ca-receive-retrieve-callee,cruc-ca-receive-retrieve-set,cruc-ca-xctl-versions,cruc-ca-xctl-versions-front,cruc-gt-asab,cruc-gt-asnt,cruc-gt-assign-startcode,cruc-gt-chld,cruc-gt-http-inbound,cruc-gt-post-wait-event,cruc-gt-read,cruc-gt-rtrn,cruc-gt-send-text-terminal,cruc-gt-show,cruc-gt-start-options,cruc-gt-start-retrieve,cruc-gt-stxs,cruc-gt-terminal-coalesce,cruc-gt-unext,cruc-gt-urimap-browse,cruc-gt-web-client,cruc-gt-web-converse-status,cruc-gt-web-extract-scheme-type,cruc-gt-web-formfield,cruc-gt-web-header-browse,cruc-gt-web-open-port,cruc-gt-web-parse-url,cruc-gt-web-query-form,cruc-gt-web-receive-set,cruc-gt-web-send-doctoken,cruc-gt-web-send-notfnd,cruc-gt-web-server-receive,cruc-gt-web-server-send,cruc-gt-web-write-header,cruc-gt-work,cruc-hc-abend-cancel,cruc-hc-abend-link,cruc-hc-abend-link-sub,cruc-hc-assign-identity,cruc-hc-assign-identity-sub,cruc-hc-assign-prinsysid,cruc-hc-assign-prinsysid-sub,cruc-hc-assign-region,cruc-hc-assign-region-sub,cruc-hc-counter-increment-wrap,cruc-hc-counter-rewind-update,cruc-hc-counter-shared-namespace,cruc-hc-dcounters,cruc-hc-deedit-uctranst,cruc-hc-delay,cruc-hc-delay-range,cruc-hc-document,cruc-hc-document-dataonly,cruc-hc-enq-deq,cruc-hc-enq-scope,cruc-hc-eoc-error,cruc-hc-fetch-child,cruc-hc-fetch-child-cha,cruc-hc-fetch-child-chd,cruc-hc-fetch-nosuspend,cruc-hc-fetch-nosuspend-sch,cruc-hc-file-dataset-synonym,cruc-hc-file-delete,cruc-hc-file-into-browse,cruc-hc-file-read-gteq,cruc-hc-file-read-set,cruc-hc-file-token,cruc-hc-file-unlock,cruc-hc-file-write,cruc-hc-file-write-keylength,cruc-hc-formattime-forms,cruc-hc-freemain-datapointer,cruc-hc-freemain-datapointer-invreq,cruc-hc-handle-aid,cruc-hc-handle-aid-pf-keys,cruc-hc-handle-mapfail,cruc-hc-handle-pgmiderr,cruc-hc-handle-pgmiderr-callee,cruc-hc-ignore-error,cruc-hc-inquire-deleteq,cruc-hc-inquire-program,cruc-hc-map-not-in-mapset,cruc-hc-named-counters,cruc-hc-perform-range,cruc-hc-readq-td,cruc-hc-resp-options,cruc-hc-run-channel,cruc-hc-run-channel-chd,cruc-hc-send-map-freekb,cruc-hc-syncpoint-rollback,cruc-hc-syncpoint-rollback-callee,cruc-hc-tdqueue-enable,cruc-hc-terminal-eoc,cruc-hc-terminal-receive,cruc-hc-writeq-ts-forms,cruc-hx-attr-bytes,cruc-hx-attr-linked,cruc-hx-cursor-offset,cruc-hx-ext-precedence,cruc-hx-extended-cursor,cruc-hx-extended-linked,cruc-hx-mdt-reset,cruc-pc-aid-menu,cruc-pc-confirm,cruc-pc-detl,cruc-pc-detl-top,cruc-pc-immediate-a,cruc-pc-immediate-l,cruc-pc-immediate-s,cruc-pc-return-channel,cruc-pc-return-channel-b,cruc-pc-return-channel-l,cruc-pc-return-immediate-b,cruc-pc-wizard",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -78394,13 +78394,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+   "sha": "2a92a1a2011750be5d11d75a0f209ac0751f55a7",
    "translator": {
     "files": 233,
-    "sha256": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
+    "sha256": "56ae28dd2f850c3530c380312ac6382e578b338b6d2e3674724c9823192fb0c2"
    }
   },
-  "translator_commit": "8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c",
+  "translator_commit": "2a92a1a2011750be5d11d75a0f209ac0751f55a7",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -78443,6 +78443,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "cbefdacde3f7fb938356b8073cd1aac6c76bac85a64f7ad41e051155b1402fa0"
+  "fingerprint": "56ae28dd2f850c3530c380312ac6382e578b338b6d2e3674724c9823192fb0c2"
  }
 }

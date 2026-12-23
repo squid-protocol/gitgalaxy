@@ -118490,6 +118490,7 @@
         ],
         "inspect@91": [
           "each",
+          "prefilterOrFactory",
           "unshift"
         ],
         "inspectPrefiltersOrTransports@86": [
@@ -118568,6 +118569,7 @@
           "DOMEval"
         ],
         "grep@350": [
+          "callback",
           "push"
         ],
         "inArray@309": [
@@ -118595,6 +118597,7 @@
         ],
         "map@370": [
           "isArrayLike",
+          "callback",
           "push",
           "flat"
         ],
@@ -118709,7 +118712,8 @@
           "done",
           "fail",
           "apply",
-          "slice"
+          "slice",
+          "reject"
         ],
         "always@62": [
           "done",
@@ -118800,7 +118804,8 @@
           "push"
         ],
         "addProp@398": [
-          "defineProperty"
+          "defineProperty",
+          "hook"
         ],
         "dispatch@276": [
           "Array",
@@ -121320,7 +121325,8 @@
         ],
         "forbidFBJSImports@340": [],
         "getBabelConfig@143": [
-          "push"
+          "push",
+          "updateBabelOptions"
         ],
         "getBundleTypeFlags@312": [],
         "getFormat@225": [],
@@ -121864,11 +121870,13 @@
         "_invokeAll@2845": [
           "values",
           "unshift",
+          "func",
           "push"
         ],
         "_invokeOne@2828": [
           "values",
-          "push"
+          "push",
+          "func"
         ],
         "_loadLight@694": [
           "get",
@@ -122115,7 +122123,8 @@
           "getDependency",
           "then",
           "Promise",
-          "decodeDracoFile"
+          "decodeDracoFile",
+          "resolve"
         ],
         "extendMaterialParams@1019": [
           "getMaterialExtension",
@@ -122291,6 +122300,7 @@
           "setRequestHeader",
           "setWithCredentials",
           "parse",
+          "onLoad",
           "_onError"
         ],
         "loadAccessor@3071": [
@@ -122329,7 +122339,8 @@
           "resolve",
           "Promise",
           "load",
-          "resolveURL"
+          "resolveURL",
+          "reject"
         ],
         "loadBufferView@1605": [
           "getDependency",
@@ -122505,6 +122516,7 @@
           "assignExtrasToUserData",
           "afterRoot",
           "updateMatrixWorld",
+          "onLoad",
           "catch"
         ],
         "parse@429": [
@@ -122513,6 +122525,7 @@
           "decode",
           "Uint8Array",
           "GLTFBinaryExtension",
+          "onError",
           "Error",
           "GLTFParser",
           "setRequestHeader",
@@ -230593,6 +230606,7 @@
           "run"
         ],
         "modifyArguments@54": [
+          "syncTest",
           "asyncTest"
         ],
         "only@128": [
@@ -237602,6 +237616,7 @@
         ],
         "_chainRec@193": [
           "tailRec",
+          "f",
           "isLeft",
           "right",
           "left"
@@ -237638,12 +237653,14 @@
         ],
         "alt@457": [
           "isRight",
+          "that",
           "isLeft",
           "left",
           "concat"
         ],
         "altW@771": [
-          "isLeft"
+          "isLeft",
+          "that"
         ],
         "ap@408": [
           "isLeft",
@@ -237658,7 +237675,9 @@
         "bimap@740": [
           "isLeft",
           "left",
-          "right"
+          "f",
+          "right",
+          "g"
         ],
         "chainNullableK@1436": [
           "fromNullableK",
@@ -237686,21 +237705,26 @@
           "isRight"
         ],
         "exists@1497": [
-          "isLeft"
+          "isLeft",
+          "predicate"
         ],
         "extend@839": [
           "isLeft",
-          "right"
+          "right",
+          "f"
         ],
         "filter@286": [
-          "isLeft"
+          "isLeft",
+          "predicate"
         ],
         "filterMap@304": [
           "isLeft",
+          "f",
           "right"
         ],
         "foldMap@625": [
-          "isLeft"
+          "isLeft",
+          "f"
         ],
         "fromNullable@1363": [
           "left",
@@ -237721,7 +237745,8 @@
           "getCompactable"
         ],
         "getOrElseW@1050": [
-          "isLeft"
+          "isLeft",
+          "onLeft"
         ],
         "getSemigroup@250": [],
         "getShow@220": [],
@@ -237745,14 +237770,18 @@
         ],
         "map@470": [
           "isLeft",
-          "right"
+          "right",
+          "f"
         ],
         "mapLeft@750": [
           "isLeft",
-          "left"
+          "left",
+          "f"
         ],
         "matchW@985": [
-          "isLeft"
+          "isLeft",
+          "onLeft",
+          "onRight"
         ],
         "orElseW@1335": [
           "isLeft",
@@ -237765,18 +237794,22 @@
         "partition@289": [
           "isLeft",
           "separated",
+          "p",
           "right"
         ],
         "partitionMap@312": [
           "isLeft",
           "separated",
+          "f",
           "right"
         ],
         "reduce@599": [
-          "isLeft"
+          "isLeft",
+          "f"
         ],
         "reduceRight@651": [
-          "isLeft"
+          "isLeft",
+          "f"
         ],
         "separate@266": [
           "isLeft",
@@ -237832,7 +237865,9 @@
         ],
         "tryCatch@1393": [
           "right",
-          "left"
+          "f",
+          "left",
+          "onThrow"
         ],
         "tryCatchK@1407": [
           "tryCatch",
@@ -237870,6 +237905,8 @@
         ],
         "bracketW@1514": [
           "flatMap",
+          "use",
+          "release",
           "of"
         ],
         "cbResolver@1487": [
@@ -237990,8 +238027,10 @@
           "f"
         ],
         "tryCatch@249": [
+          "f",
           "then",
-          "left"
+          "left",
+          "onRejected"
         ],
         "tryCatchK@265": [
           "tryCatch",
@@ -238099,8 +238138,10 @@
         ],
         "filterOrElse@2593": [
           "chain",
+          "predicate",
           "of",
-          "throwError"
+          "throwError",
+          "onFalse"
         ],
         "filterWithIndex@735": [],
         "filterWithIndex@743": [],
@@ -238140,11 +238181,14 @@
         ],
         "fromOption@2585": [
           "throwError",
+          "onNone",
           "of"
         ],
         "fromPredicate@2589": [
+          "predicate",
           "of",
-          "throwError"
+          "throwError",
+          "onFalse"
         ],
         "isAlt@2300": [],
         "isApply@2294": [],
@@ -238988,6 +239032,7 @@
           "delete"
         ],
         "_raceWithCSPError@1063": [
+          "func",
           "then",
           "catch",
           "Promise",
@@ -238997,6 +239042,7 @@
           "type",
           "text",
           "includes",
+          "resolve",
           "race",
           "removeEventListeners",
           "Error"
@@ -239033,7 +239079,8 @@
           "previewNode",
           "checkDeprecatedSelectorUsage",
           "evaluate",
-          "dispose"
+          "dispose",
+          "action"
         ],
         "_setContext@1668": [
           "get",
@@ -239512,10 +239559,12 @@
           "ManualPromise",
           "add",
           "race",
+          "cb",
           "delete"
         ],
         "raceNavigationAction@605": [
           "raceMultiple",
+          "action",
           "catch",
           "get",
           "log",
@@ -239599,6 +239648,7 @@
           "setTimeout",
           "race",
           "raceMultiple",
+          "action",
           "isNonRetriableError"
         ],
         "selectOption@1382": [
@@ -239725,6 +239775,7 @@
           "raceAgainstContextDestroyed"
         ],
         "waitForSignalsCreatedBy@169": [
+          "action",
           "SignalBarrier",
           "add",
           "race",
@@ -240645,7 +240696,9 @@
           "declareModuleMember",
           "bindBlockScopedDeclaration"
         ],
-        "doWithConditionalBranches@1477": [],
+        "doWithConditionalBranches@1477": [
+          "action"
+        ],
         "errorOnFirstToken@2746": [
           "getSpanOfTokenAtPosition",
           "push",
@@ -240656,6 +240709,7 @@
         "forEachIdentifierInEntityName@3580": [
           "isExportsOrModuleExportsOrAlias",
           "isIdentifier",
+          "action",
           "lookupSymbolForPropertyAccess",
           "getNameOrArgument",
           "isPrivateIdentifier",
@@ -240990,7 +241044,9 @@
         "addLazyDiagnostic@1492": [
           "push"
         ],
-        "addLazyDiagnostic@49718": [],
+        "addLazyDiagnostic@49718": [
+          "cb"
+        ],
         "addMatch@26761": [
           "getStringLiteralType",
           "getSourceText",
@@ -241111,6 +241167,7 @@
         ],
         "addToGroup@44581": [
           "String",
+          "getKey",
           "get",
           "push",
           "set"
@@ -241223,6 +241280,7 @@
           "getEffectiveRestType",
           "min",
           "getThisTypeOfSignature",
+          "callback",
           "getTypeAtPosition",
           "getRestTypeAtPosition",
           "isConstTypeVariable",
@@ -241231,6 +241289,7 @@
         "applyToReturnTypes@26244": [
           "getTypePredicateOfSignature",
           "typePredicateKindsMatch",
+          "callback",
           "getReturnTypeOfSignature",
           "couldContainTypeVariables"
         ],
@@ -241244,6 +241303,7 @@
         "areTypeParametersIdentical@46982": [
           "length",
           "getMinTypeArgumentCount",
+          "getTypeParameterDeclarations",
           "getEffectiveConstraintOfTypeParameter",
           "getTypeFromTypeNode",
           "getConstraintOfTypeParameter",
@@ -243892,6 +243952,7 @@
           "entityNameToString",
           "error",
           "getTypeFacts",
+          "reportError",
           "getNonNullableType"
         ],
         "checkNullishCoalesceOperandLeft@40639": [
@@ -244858,6 +244919,7 @@
           "error",
           "typeToString",
           "push",
+          "containingMessageChain",
           "concatenateDiagnosticMessageChains",
           "getSymbolLinks",
           "isImportCall",
@@ -244903,6 +244965,7 @@
           "hasEffectiveModifier",
           "isNamedDeclaration",
           "isPrivateIdentifier",
+          "addDiagnostic",
           "createDiagnosticForNode",
           "symbolToString",
           "hasSyntacticModifier",
@@ -244918,6 +244981,7 @@
         ],
         "checkUnusedInferTypeParameter@44534": [
           "isTypeParameterUnused",
+          "addDiagnostic",
           "createDiagnosticForNode",
           "idText"
         ],
@@ -244939,6 +245003,7 @@
           "isParameterPropertyDeclaration",
           "parameterIsThisKeyword",
           "isArrayBindingPattern",
+          "addDiagnostic",
           "createDiagnosticForNode",
           "symbolName",
           "errorUnusedLocal",
@@ -244959,6 +245024,7 @@
           "isJSDocTemplateTag",
           "rangeOfNode",
           "rangeOfTypeParameters",
+          "addDiagnostic",
           "createFileDiagnostic",
           "createDiagnosticForNode"
         ],
@@ -245260,12 +245326,14 @@
           "getDeclarationModifierFlagsFromSymbol",
           "getTargetSymbol",
           "isReadonlySymbol",
+          "compareTypes",
           "getNonMissingTypeOfSymbol"
         ],
         "compareSignaturesIdentical@25397": [
           "isMatchingSignature",
           "length",
           "createTypeMapper",
+          "compareTypes",
           "instantiateType",
           "getConstraintFromTypeParameter",
           "getDefaultFromTypeParameter",
@@ -245288,6 +245356,7 @@
           "getNonArrayRestType",
           "instantiateType",
           "getThisTypeOfSignature",
+          "compareTypes",
           "min",
           "max",
           "getRestOrAnyTypeAtPosition",
@@ -245307,7 +245376,8 @@
           "compareTypePredicateRelatedTo",
           "isIdentifierTypePredicate",
           "isThisTypePredicate",
-          "signatureToString"
+          "signatureToString",
+          "incompatibleErrorReporter"
         ],
         "compareSymbols@53821": [
           "length",
@@ -245340,10 +245410,12 @@
         ],
         "compareTypePredicateRelatedTo@22061": [
           "errorReporter",
-          "typePredicateToString"
+          "typePredicateToString",
+          "compareTypes"
         ],
         "compareTypePredicatesIdentical@25459": [
-          "typePredicateKindsMatch"
+          "typePredicateKindsMatch",
+          "compareTypes"
         ],
         "compareTypes@53856": [
           "getSortOrderFlags",
@@ -246468,6 +246540,7 @@
           "getTypeOfPropertyOrIndexSignatureOfType",
           "someType",
           "getDiscriminatingType",
+          "related",
           "contains",
           "getUnionType",
           "filter"
@@ -246656,6 +246729,7 @@
           "cloneNodeBuilderContext",
           "some",
           "pushFakeScope",
+          "add",
           "forEach",
           "isParameter",
           "isBindingPattern",
@@ -246724,6 +246798,7 @@
         "errorUnusedLocal@44486": [
           "getNameOfDeclaration",
           "isTypeDeclaration",
+          "addDiagnostic",
           "createDiagnosticForNode"
         ],
         "evaluateElementAccessExpression@48009": [
@@ -246759,10 +246834,12 @@
           "getEnumMemberValue"
         ],
         "everyContainedType@28522": [
-          "every"
+          "every",
+          "f"
         ],
         "everyType@28518": [
-          "every"
+          "every",
+          "f"
         ],
         "excludeProperties@24283": [
           "has",
@@ -246835,11 +246912,13 @@
         ],
         "filterType@28526": [
           "filter",
+          "f",
           "createOriginUnionOrIntersectionType",
           "getUnionTypeFromSortedList"
         ],
         "finalizeBoundary@8137": [
           "forEach",
+          "fn",
           "trackSymbol"
         ],
         "finalizeEvolvingArrayType@28674": [
@@ -246955,12 +247034,14 @@
           "setLastResult"
         ],
         "forEachEnclosingClass@49897": [
-          "getContainingClass"
+          "getContainingClass",
+          "callback"
         ],
         "forEachExportAndPropertyOfModule@5128": [
           "getExportsOfModule",
           "forEach",
           "isReservedMemberName",
+          "cb",
           "resolveExternalModuleSymbol",
           "getTypeOfSymbol",
           "shouldTreatPropertiesOfExternalModuleAsExports",
@@ -246968,25 +247049,30 @@
         ],
         "forEachMappedTypePropertyKeyTypeAndIndexSignatureKeyType@14794": [
           "getPropertiesOfType",
+          "cb",
           "getLiteralTypeFromProperty",
           "getIndexInfosOfType"
         ],
         "forEachNodeRecursively@50974": [
+          "cb",
           "forEachChildRecursively"
         ],
         "forEachProperty@25177": [
           "getCheckFlags",
-          "getPropertyOfType"
+          "getPropertyOfType",
+          "callback"
         ],
         "forEachPropertyOfType@15108": [
           "getReducedApparentType",
           "resolveStructuredTypeMembers",
           "forEach",
-          "isNamedMember"
+          "isNamedMember",
+          "action"
         ],
         "forEachSymbolTableInScope@5681": [
           "canHaveLocals",
           "isGlobalSourceFile",
+          "callback",
           "isExternalOrCommonJsModule",
           "getSymbolOfDeclaration",
           "forEach",
@@ -246994,7 +247080,8 @@
           "set"
         ],
         "forEachType@28510": [
-          "forEach"
+          "forEach",
+          "f"
         ],
         "formatUnionTypes@11188": [
           "getBaseTypeOfEnumLikeType",
@@ -247483,7 +247570,8 @@
           "reportCircularBaseType"
         ],
         "getBaseTypesIfUnrelated@41180": [
-          "getBaseTypeOfLiteralType"
+          "getBaseTypeOfLiteralType",
+          "isRelated"
         ],
         "getBestMatchIndexedAccessTypeOrUndefined@21514": [
           "getIndexedAccessTypeOrUndefined",
@@ -248540,6 +248628,7 @@
           "hasTypePredicateOrNeverReturnType"
         ],
         "getElaborationElementForJsxChild@21701": [
+          "getInvalidTextDiagnostic",
           "assertNever"
         ],
         "getElementTypeOfArrayType@25531": [
@@ -253885,6 +253974,7 @@
           "addMatch"
         ],
         "inferFromMatchingTypes@27070": [
+          "matches",
           "inferFromTypes",
           "appendIfUnique",
           "filter",
@@ -254224,6 +254314,7 @@
         "instantiateList@20538": [],
         "instantiateList@20539": [],
         "instantiateList@20540": [
+          "instantiator",
           "slice",
           "push"
         ],
@@ -254421,6 +254512,7 @@
           "set",
           "push",
           "isDeeplyNestedType",
+          "action",
           "pop"
         ],
         "isAccessible@5779": [
@@ -254847,6 +254939,7 @@
           "getTypeOfSymbol",
           "getPropertiesOfType",
           "getPropertyOfType",
+          "errorReporter",
           "symbolName",
           "typeToString",
           "getDeclaredTypeOfSymbol",
@@ -255518,6 +255611,7 @@
           "getCheckFlags",
           "addOptionality",
           "getNonMissingTypeOfSymbol",
+          "getTypeOfSourceProperty",
           "isRelatedTo"
         ],
         "isPropertyWithoutInitializer@47782": [
@@ -256341,6 +256435,7 @@
         "mapType@28568": [],
         "mapType@28569": [],
         "mapType@28570": [
+          "mapper",
           "push",
           "getUnionType"
         ],
@@ -256818,6 +256913,7 @@
           "getTypeOfPropertyOfType",
           "getTypeWithFacts",
           "getOptionalType",
+          "narrowType",
           "filterType",
           "getTypeOfPropertyOrIndexSignatureOfType",
           "areTypesComparable"
@@ -257253,6 +257349,7 @@
           "getNodeLinks",
           "assertOptionalNode",
           "createSymbolTable",
+          "addAll",
           "get",
           "append",
           "set",
@@ -257659,6 +257756,7 @@
         ],
         "reportOperatorError@41111": [
           "getAwaitedTypeNoAlias",
+          "isRelated",
           "getBaseTypesIfUnrelated",
           "getTypeNamesForErrorDisplay",
           "tryGiveBetterPrimaryError",
@@ -257666,6 +257764,7 @@
           "tokenToString"
         ],
         "reportOperatorErrorUnless@41103": [
+          "typesAreCompatible",
           "reportOperatorError"
         ],
         "reportParentSkippedError@22613": [
@@ -258354,7 +258453,9 @@
           "symbolToString",
           "typeToString"
         ],
-        "runWithCancellationToken@1936": [],
+        "runWithCancellationToken@1936": [
+          "callback"
+        ],
         "runWithInferenceBlockedFromSourceNode@2014": [
           "findAncestor",
           "getNodeLinks",
@@ -258366,7 +258467,8 @@
           "push",
           "isFunctionExpressionOrArrowFunction",
           "getSymbolLinks",
-          "getSymbolOfDeclaration"
+          "getSymbolOfDeclaration",
+          "fn"
         ],
         "sanitizeJSDocImplements@10262": [
           "mapDefined",
@@ -259107,10 +259209,12 @@
         ],
         "someSignature@37206": [
           "isArray",
-          "some"
+          "some",
+          "f"
         ],
         "someType@28514": [
-          "some"
+          "some",
+          "f"
         ],
         "someTypeRelatedToType@23197": [
           "containsType",
@@ -259463,6 +259567,7 @@
           "createSymbolTable",
           "getPropertiesOfObjectType",
           "getTypeOfSymbol",
+          "f",
           "set",
           "createSymbolWithType"
         ],
@@ -260040,6 +260145,7 @@
           "createElidedInformationPlaceholder",
           "set",
           "add",
+          "transform",
           "delete"
         ],
         "visitSymbolTable@9577": [
@@ -260078,6 +260184,7 @@
           "isExternalOrCommonJsModule",
           "Map",
           "SymbolTrackerImpl",
+          "cb",
           "reportTruncationError"
         ],
         "writeSignature@1738": [
@@ -260240,6 +260347,7 @@
           "getEmitFlags",
           "emitDetachedCommentsAndUpdateCommentsInfo",
           "exitComment",
+          "emitCallback",
           "emitLeadingComments",
           "isAtStartOfLine",
           "writeLine"
@@ -260971,9 +261079,14 @@
           "emitNodeList",
           "getEmitFlags"
         ],
-        "emitListItemNoParenthesizer@6362": [],
-        "emitListItemWithParenthesizerRule@6370": [],
+        "emitListItemNoParenthesizer@6362": [
+          "emit"
+        ],
+        "emitListItemWithParenthesizerRule@6370": [
+          "emit"
+        ],
         "emitListItemWithParenthesizerRuleSelector@6366": [
+          "emit",
           "select"
         ],
         "emitLiteral@2118": [
@@ -261113,7 +261226,10 @@
           "writePunctuation",
           "getClosingLineTerminatorCount"
         ],
-        "emitNodeWithPrefix@4540": [],
+        "emitNodeWithPrefix@4540": [
+          "prefixWriter",
+          "emit"
+        ],
         "emitNodeWithWriter@4441": [
           "emit"
         ],
@@ -261300,6 +261416,8 @@
           "increaseIndent",
           "pushNameGenerationScope",
           "forEach",
+          "emitSignatureHead",
+          "emitBody",
           "popNameGenerationScope",
           "decreaseIndent"
         ],
@@ -261419,6 +261537,7 @@
         ],
         "emitTokenWithSourceMap@6265": [
           "isInJsonFile",
+          "emitCallback",
           "skipSourceTrivia",
           "emitSourcePos"
         ],
@@ -261621,6 +261740,7 @@
           "getSourceFilesToEmit",
           "getCompilerOptions",
           "createBundle",
+          "action",
           "getOutputPathsFor",
           "getTsBuildInfoEmitOutputFilePath"
         ],
@@ -261727,9 +261847,11 @@
         ],
         "getCommonSourceDirectory@636": [
           "getNormalizedAbsolutePath",
+          "checkSourceFilesBelongToPath",
           "getDirectoryPath",
           "normalizeSlashes",
-          "computeCommonSourceDirectoryOfFilenames"
+          "computeCommonSourceDirectoryOfFilenames",
+          "emittedFiles"
         ],
         "getCommonSourceDirectoryOfConfig@685": [
           "getCommonSourceDirectory",
@@ -261749,7 +261871,8 @@
           "checkDefined"
         ],
         "getEffectiveLines@5144": [
-          "assert"
+          "assert",
+          "getLineDifference"
         ],
         "getEmitListItem@6374": [],
         "getFirstProjectOutput@724": [
@@ -261837,7 +261960,8 @@
         ],
         "getOutputPathWithoutChangingExt@548": [
           "resolvePath",
-          "getRelativePathFromDirectory"
+          "getRelativePathFromDirectory",
+          "getCommonSourceDirectory"
         ],
         "getOutputPathsFor@516": [
           "getCompilerOptions",
@@ -261863,6 +261987,7 @@
         "getOwnOutputFileNames@618": [
           "isDeclarationFileName",
           "getOutputJSFileName",
+          "addOutput",
           "fileExtensionIs",
           "getEmitDeclarations",
           "getOutputDeclarationFileName"
@@ -261886,7 +262011,8 @@
           "getStartsOnNewLine"
         ],
         "getSingleOutputFileNames@610": [
-          "getOutputPathsForBundle"
+          "getOutputPathsForBundle",
+          "addOutput"
         ],
         "getSortedEmitHelpers@2097": [
           "getEmitHelpers",
@@ -262022,6 +262148,7 @@
           "charCodeAt",
           "slice",
           "formatGeneratedName",
+          "checkFn",
           "reservePrivateNameInNestedScopes",
           "reserveNameInNestedScopes",
           "add"
@@ -262578,13 +262705,15 @@
         ],
         "writeTokenNode@4939": [
           "onBeforeEmitToken",
+          "writer",
           "tokenToString",
           "onAfterEmitToken"
         ],
         "writeTokenText@4949": [],
         "writeTokenText@4950": [],
         "writeTokenText@4951": [
-          "tokenToString"
+          "tokenToString",
+          "writer"
         ],
         "writeTrailingSemicolon@4881": [
           "writeTrailingSemicolon"
@@ -262827,7 +262956,8 @@
           "doInsideOfContext"
         ],
         "doInsideOfContext@2064": [
-          "setContextFlag"
+          "setContextFlag",
+          "func"
         ],
         "doJSDocScan@8915": [
           "lastIndexOf",
@@ -262861,7 +262991,8 @@
           "doOutsideOfContext"
         ],
         "doOutsideOfContext@2043": [
-          "setContextFlag"
+          "setContextFlag",
+          "func"
         ],
         "doOutsideOfYieldAndAwaitContext@2121": [
           "doOutsideOfContext"
@@ -263394,7 +263525,9 @@
           "gatherPossibleChildren",
           "push",
           "pop",
-          "isArray"
+          "isArray",
+          "cbNodes",
+          "cbNode"
         ],
         "gatherPossibleChildren@1311": [
           "forEachChild"
@@ -263810,7 +263943,8 @@
           "nextTokenWithoutCheck"
         ],
         "nextTokenAnd@2202": [
-          "nextToken"
+          "nextToken",
+          "func"
         ],
         "nextTokenCanFollowDefaultKeyword@2824": [
           "nextToken",
@@ -265342,7 +265476,8 @@
         ],
         "parseListElement@3116": [
           "currentNode",
-          "consumeNode"
+          "consumeNode",
+          "parseElement"
         ],
         "parseLiteralLikeNode@3760": [
           "getNodePos",
@@ -265481,7 +265616,8 @@
         ],
         "parseModuleExportName@8572": [
           "token",
-          "parseLiteralNode"
+          "parseLiteralNode",
+          "parseName"
         ],
         "parseModuleOrNamespaceDeclaration@8303": [
           "parseIdentifierName",
@@ -265901,7 +266037,9 @@
           "withJSDoc",
           "finishNode"
         ],
-        "parseResolutionMode@10576": [],
+        "parseResolutionMode@10576": [
+          "reportDiagnostic"
+        ],
         "parseReturnStatement@6991": [
           "getNodePos",
           "hasPrecedingJSDocComment",
@@ -266001,6 +266139,7 @@
         ],
         "parseSimpleTag@9594": [
           "finishNode",
+          "createTag",
           "parseTrailingTagComments",
           "getNodePos"
         ],
@@ -266529,9 +266668,11 @@
           "getNodePos",
           "parseOptional",
           "parseFunctionOrConstructorTypeToError",
+          "parseConstituentType",
           "token",
           "push",
           "finishNode",
+          "createTypeNode",
           "createNodeArray"
         ],
         "parseUnionTypeOrHigher@4843": [
@@ -266660,6 +266801,7 @@
           "toArray",
           "parseResolutionMode",
           "push",
+          "reportDiagnostic",
           "map",
           "fail"
         ],
@@ -266953,8 +267095,13 @@
         "visitNode@10505": [
           "forEachChild"
         ],
-        "visitNode@443": [],
-        "visitNodes@447": [],
+        "visitNode@443": [
+          "cbNode"
+        ],
+        "visitNodes@447": [
+          "cbNodes",
+          "cbNode"
+        ],
         "walkTreeForImportMeta@490": [
           "isImportMeta",
           "forEachChild"
@@ -268121,6 +268268,7 @@
         "_runWhenIdle@1453": [
           "setTimeout0",
           "now",
+          "runner",
           "freeze"
         ],
         "_runWhenIdle@1478": [
@@ -268128,8 +268276,10 @@
         ],
         "asPromise@164": [
           "Promise",
+          "callback",
           "isThenable",
-          "then"
+          "then",
+          "resolve"
         ],
         "asyncIterable@2258": [],
         "cancel@1034": [
@@ -268176,12 +268326,14 @@
         "cancelAndSet@1041": [
           "BugIndicatingError",
           "cancel",
-          "setTimeout"
+          "setTimeout",
+          "runner"
         ],
         "cancelAndSet@1079": [
           "BugIndicatingError",
           "cancel",
           "setInterval",
+          "runner",
           "toDisposable",
           "clearInterval"
         ],
@@ -268256,7 +268408,8 @@
           "Emitter",
           "queueMicrotask",
           "reject",
-          "resolve"
+          "resolve",
+          "executor"
         ],
         "constructor@2218": [
           "AsyncIterableObject",
@@ -268268,6 +268421,7 @@
         ],
         "constructor@2372": [
           "queueMicrotask",
+          "executor",
           "_finishError",
           "_finishOk"
         ],
@@ -268311,6 +268465,7 @@
         ],
         "createCancelableAsyncIterableProducer@2175": [
           "CancellationTokenSource",
+          "callback",
           "CancelableAsyncIterableProducer",
           "onCancellationRequested",
           "dispose",
@@ -268320,9 +268475,11 @@
         ],
         "createCancelablePromise@34": [
           "CancellationTokenSource",
+          "callback",
           "Promise",
           "onCancellationRequested",
           "dispose",
+          "reject",
           "CancellationError",
           "resolve",
           "then",
@@ -268333,6 +268490,7 @@
         "delay@1146": [],
         "disposableTimeout@573": [
           "setTimeout",
+          "handler",
           "dispose",
           "toDisposable",
           "clearTimeout",
@@ -268433,6 +268591,7 @@
         "error@1862": [],
         "filter@2078": [
           "AsyncIterableObject",
+          "filterFn",
           "emitOne"
         ],
         "filter@2088": [],
@@ -268442,6 +268601,7 @@
         ],
         "filter@2481": [
           "AsyncIterableProducer",
+          "filterFn",
           "emitOne"
         ],
         "filter@2491": [],
@@ -268464,8 +268624,10 @@
           "resolve",
           "Promise",
           "then",
+          "shouldStop",
           "finish",
-          "catch"
+          "catch",
+          "reject"
         ],
         "flush@1157": [
           "isScheduled",
@@ -268545,14 +268707,16 @@
         ],
         "map@2066": [
           "AsyncIterableObject",
-          "emitOne"
+          "emitOne",
+          "mapFn"
         ],
         "map@2074": [
           "map"
         ],
         "map@2425": [
           "AsyncIterableProducer",
-          "emitOne"
+          "emitOne",
+          "mapFn"
         ],
         "map@2469": [
           "map"
@@ -268570,7 +268734,8 @@
           "emitOne"
         ],
         "microtaskDeferred@344": [
-          "queueMicrotask"
+          "queueMicrotask",
+          "fn"
         ],
         "next@2045": [
           "toPromise"
@@ -268643,10 +268808,13 @@
           "reject",
           "Error",
           "Promise",
-          "then"
+          "then",
+          "promiseFactory",
+          "resolve"
         ],
         "queue@293": [
-          "then"
+          "then",
+          "promiseTask"
         ],
         "queue@302": [
           "get",
@@ -268667,7 +268835,8 @@
         "queue@812": [
           "queue",
           "isRunning",
-          "run"
+          "run",
+          "factory"
         ],
         "queueFor@863": [
           "getComparisonKey",
@@ -268699,6 +268868,7 @@
           "Promise",
           "onCancellationRequested",
           "dispose",
+          "resolve",
           "then",
           "finally"
         ],
@@ -268706,6 +268876,7 @@
           "Promise",
           "onCancellationRequested",
           "dispose",
+          "reject",
           "CancellationError",
           "then",
           "finally"
@@ -268713,6 +268884,7 @@
         "raceTimeout@150": [
           "setTimeout",
           "promiseResolve",
+          "onTimeout",
           "race",
           "finally",
           "clearTimeout",
@@ -268728,7 +268900,9 @@
         ],
         "readWhile@2566": [
           "peek",
-          "read"
+          "predicate",
+          "read",
+          "callback"
         ],
         "reject@1962": [],
         "reject@2027": [],
@@ -268759,6 +268933,7 @@
           "complete"
         ],
         "retry@1552": [
+          "task",
           "timeout"
         ],
         "return@2059": [
@@ -268812,7 +268987,8 @@
         ],
         "setIfNotSet@1053": [
           "BugIndicatingError",
-          "setTimeout"
+          "setTimeout",
+          "runner"
         ],
         "settleWith@1792": [
           "then",
@@ -268859,12 +269035,15 @@
           "Promise",
           "setTimeout",
           "dispose",
+          "resolve",
           "onCancellationRequested",
           "clearTimeout",
+          "reject",
           "CancellationError"
         ],
         "timeoutDeferred@329": [
-          "setTimeout"
+          "setTimeout",
+          "fn"
         ],
         "toPromise@2102": [
           "push"
@@ -268876,6 +269055,7 @@
           "cancelTimeout",
           "Promise",
           "then",
+          "task",
           "microtaskDeferred",
           "timeoutDeferred"
         ],
@@ -268900,7 +269080,9 @@
           "resolve"
         ],
         "withAsyncBody@1845": [
-          "Promise"
+          "Promise",
+          "bodyFn",
+          "reject"
         ],
         "work@1257": [
           "push",
@@ -269133,6 +269315,7 @@
         ],
         "batchChanges@1775": [
           "_beginUpdate",
+          "cb",
           "_endUpdate"
         ],
         "changeDecorations@1334": [
@@ -269822,6 +270005,7 @@
       },
       "typescript/vscode/extHost.api.impl.ts": {
         "_asExtensionEvent@274": [
+          "actual",
           "call",
           "onUnexpectedExternalError",
           "ExtensionError",
@@ -271130,7 +271314,8 @@
         ],
         "withScmProgress@923": [
           "report",
-          "withProgress"
+          "withProgress",
+          "task"
         ],
         "workspaceFile@1117": [],
         "workspaceFile@1120": [
@@ -271191,6 +271376,8 @@
           "push",
           "spawn",
           "on",
+          "resolve",
+          "reject",
           "Error"
         ],
         "runEsbuildTranspile@166": [
@@ -271199,12 +271386,16 @@
           "push",
           "spawn",
           "on",
+          "resolve",
+          "reject",
           "Error"
         ],
         "runTsGoTypeCheck@222": [
           "Promise",
           "spawn",
           "on",
+          "resolve",
+          "reject",
           "Error"
         ],
         "skipTSBoilerplateRemoval@158": [],
@@ -271397,6 +271588,7 @@
         "invokeFunction@89": [
           "_throwIfDisposed",
           "traceInvocation",
+          "fn",
           "stop"
         ],
         "printChild@445": [
@@ -271495,6 +271687,7 @@
         ],
         "constructor@824": [
           "add",
+          "onDidClientConnect",
           "once",
           "onFirstMessage",
           "BufferReader",
@@ -271504,6 +271697,7 @@
           "forEach",
           "registerChannel",
           "fire",
+          "onDidClientDisconnect",
           "dispose",
           "delete"
         ],
@@ -271788,6 +271982,7 @@
           "reject",
           "CancellationError",
           "Promise",
+          "e",
           "delete",
           "doRequest",
           "createCancelablePromise",
@@ -272055,6 +272250,7 @@
         ],
         "disposeOnReturn@745": [
           "DisposableStore",
+          "fn",
           "dispose"
         ],
         "get@801": [

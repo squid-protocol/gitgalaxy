@@ -88,10 +88,10 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 |---|---|
 | **MQBEGIN** (and MQBO) | IBM's MQBEGIN starts a unit "coordinated by the queue manager, and that can involve external resource managers"; those are "defined in the queue manager configuration file" (usage 5), a distributed-platform mechanism. The text read gives **no z/OS statement** for MQBEGIN, so there is no IBM z/OS behaviour to model against. Stays refused (owner OK 2026-12-09). |
 | **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). z/OS statements: the CICS default Hconn, and the call-names table lists stubs `CSQBSTAT` (batch), `CSQCSTAT` (CICS, TS 3.2+) and `MQSTAT` (IMS) (W9, 2026-12-15). Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. `MQSTAT_TYPE_ASYNC_ERROR` on a version 1 MQSTS is modelled with zero counts (#11407, register W6); the reconnection types stay refused. |
-| MQCB / MQCTL | Asynchronous consumption: under MQOP_START callbacks run on a system thread; under MQOP_START_WAIT (the CICS way) on the calling thread (W17). Neither oracle has it, so delivery is refused. Registration, suspension, the control calls and their failures are in both models (assumed from IBM's documentation) and the translator emits both verbs (W6, #11607). |
-| MQSUB / MQSUBRQ | Publish / subscribe needs topic objects, the retained-publication store and subscription durability; none is in the oracle. |
+| MQCB / MQCTL | Asynchronous consumption: under MQOP_START callbacks run on a system thread; under MQOP_START_WAIT (the CICS way) on the calling thread (W17). Neither oracle has it, and no burned program gets as far as a delivery (W17), so no evidence level covers it. Registration, suspension, the control calls, their failures and delivery to a consumer registered by name are in both models (assumed from IBM's documentation) and the translator emits both verbs (W6, #11607). |
+| MQSUB / MQSUBRQ | Both models hold a non-durable managed subscription and its retained publication (W18); durability and publication by another application are not modelled, and the translator refuses both verbs. |
 | MQINQ / MQSET (other shapes) | Object attributes; the model answers only what the MQSA programs read: MQINQ of the modelled attributes (W13) and MQSET of selector 6 as a failed call (W6). Every other selector stops the run by name. |
-| Message-handle calls (MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Message properties; ungrounded in the oracle. |
+| Message handles and properties (MQCRTMH that succeeds, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Only a failing MQCRTMH is modelled: a StrucId other than `CMHO` is 2461 and Hmsg is left alone (batch; W6, W19). No burned program reaches a successful handle; the rest is refused by name. |
 | MQRC_BACKED_OUT / MQRC_OUTCOME_PENDING / mixed outcome from MQCMIT | Need a failing second resource manager; none modelled. |
 | Remote, alias, permanent dynamic and cluster queues (a model queue makes temporary dynamic queues, W3); ObjectQMgrName; client connections; shared handles; MQCNO handle-share and reconnect options; connection to a queue sharing group | W3 / W6 refusals extended to MQCONNX. |
 | Message grouping and segmentation beyond puts by MsgFlags (W16), MQGMO_CONVERT beyond the no-op (W7), report options, expiry, MAXDEPTH / MAXMSGL | Unchanged from W3 / W7. |
@@ -125,7 +125,7 @@ unreached) is not proven (rule 4's callee rule applied to verbs: a hole anywhere
 8. **Verbs left refused**: a test that pins each section 3 row to its reason (extends
    `test_every_other_mqi_verb_is_refused_by_name_with_its_reason`), so a verb cannot leave the refused set silently.
 
-MQSUB is **not** a slice: it enters the build only when a burned program reads it. MQINQ and MQSET were built for the
+MQSUB was **not** a slice of this list (its models came later, W18, and the translator still refuses it). MQINQ and MQSET were built for the
 MQSA programs that call them (W6, W13).
 
 ## 6. Open IBM-text reads before slices 2-3

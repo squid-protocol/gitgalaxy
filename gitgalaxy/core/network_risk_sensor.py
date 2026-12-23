@@ -57,6 +57,7 @@ from gitgalaxy.core.tsconfig_paths import TsConfigPaths
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+from gitgalaxy.standards.language_standards.identifiers import NAME
 from gitgalaxy.standards.system_headers import is_system_header
 
 # #4253: a JS/TS file's `export * from "spec"` rides in `namespace_imports` as `{PREFIX + spec: spec}`
@@ -180,7 +181,7 @@ def _after_last_expansion(token: str) -> str | None:
 _DOTTED_MODULE = re.compile(r"\.{0,16}(?:[A-Za-z_]\w{0,255}(?:\.[A-Za-z_]\w{0,255}){0,64})?")
 
 # #3554: the module name of a Rust `mod name;` declaration.
-_MODULE_NAME = re.compile(r"[A-Za-z_]\w{0,127}")
+_MODULE_NAME = re.compile(NAME)
 _MODULE_TREE_OWNERS = frozenset({"mod.rs", "lib.rs", "main.rs", "build.rs"})
 # #4544: the languages whose import paths core/rust_modules.py resolves.
 MODULE_TREE_LANGS = frozenset(

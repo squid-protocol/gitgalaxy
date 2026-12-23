@@ -27,6 +27,12 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`genapp-lgapol01/`](genapp-lgapol01/README.md) | GenApp add policy: LGAPOL01 and LGAPDB01 (Db2 inserts, an identity key, a VARCHAR) | 102/102 scenarios over four cases, and 102/102 through the facade |
 | [`genapp-lgastat1/`](genapp-lgastat1/README.md) | GenApp transaction statistics: LGASTAT1 (channel, TS queue, named counter) | 8/8 scenarios, and 8/8 through the facade; the counter name is not compared |
 | [`genapp-lgsetup/`](genapp-lgsetup/README.md) | GenApp application reset: LGSETUP (terminal input, TS queues, named counters) | 2/2 scenarios, and 2/2 through the facade; the counter commands are not compared |
+| [`genapp-lgtestc1/`](genapp-lgtestp1/README.md) | GenApp customer menu: LGTESTC1 (BMS, TS queue) | 18/18 scenarios, and 18/18 through the facade; ENQ and DEQ are not compared |
+| [`genapp-lgtestp1/`](genapp-lgtestp1/README.md) | GenApp motor policy menu: LGTESTP1 (BMS) | 25/25 scenarios, and 25/25 through the facade |
+| [`genapp-lgtestp2/`](genapp-lgtestp1/README.md) | GenApp life policy menu: LGTESTP2 (BMS) | 25/25 scenarios, and 25/25 through the facade |
+| [`genapp-lgtestp3/`](genapp-lgtestp1/README.md) | GenApp house policy menu: LGTESTP3 (BMS) | 25/25 scenarios, and 25/25 through the facade |
+| [`genapp-lgtestp4/`](genapp-lgtestp1/README.md) | GenApp commercial policy menu: LGTESTP4 (BMS) | 25/25 scenarios, and 25/25 through the facade; one fault run the oracle refuses |
+| [`genapp-lgwebst5/`](genapp-lgwebst5/README.md) | GenApp statistics collector: LGWEBST5 (named counters, TS queues, START) | 4/4 scenarios, and 4/4 through the facade; counter queries are not compared |
 | [`carddemo-sort-sorttest/`](carddemo-sort-sorttest/README.md) | CardDemo SORTTEST STEP05R (DFSORTST), a DFSORT include-and-sort step | 2/2 runs (SORTOUT 20/20 records, and the `sortin-eof` fault run) |
 | [`carddemo-job-trantype/`](carddemo-job-trantype/README.md) | CardDemo job TRANTYPE, three IDCAMS steps (delete, define, load a KSDS) | compared with the IDCAMS model, 12 cases over four same-shape jobs (no compiler oracle: GnuCOBOL has no IDCAMS) |
 | [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, a CICS account-update screen (BMS) | 249/249 scenarios, and 249/249 through the REST facade |

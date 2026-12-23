@@ -66,6 +66,7 @@ from gitgalaxy.core.php_module_text import module_text as php_module_text
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
+from gitgalaxy.core.python_outside_receivers import ORIGIN_PREFIX, is_constructor_chain
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     cpp_const_receivers,
@@ -3313,6 +3314,27 @@ def _header_before_name(header: str, name: str) -> str:
     return header[: max(at, 0)]
 
 
+# #11839: words that open a C/C++ header without naming a type
+_C_HEADER_QUALIFIERS = frozenset(
+    ["static", "inline", "extern", "const", "volatile", "register", "constexpr", "virtual"]
+)
+
+
+def _c_written_as_definition(code: str, start: int, name: str) -> bool:
+    """#11839: True when the header at `start` of (shielded) `code` spells out a function: a type before `name`, and
+    parameters that are empty, `void` or typed (`static int f(int *d)`). A macro use shaped like a definition
+    (`OPCODE(OPCODE_OPERATOR) {`, `static SLOT(nb_add) {`) has no type of its own or passes bare arguments."""
+    paren = re.compile(r"\b" + re.escape(name) + r"\s*+(?:\)\s*+)?\(").search(code, start, start + 4000)
+    if paren is None:
+        return False
+    words = _C_IDENT_TOKEN.findall(code, start, paren.start())
+    if not any(w not in _C_HEADER_QUALIFIERS for w in words) or any(w in _C_STATEMENT_WORDS for w in words):
+        return False
+    first = re.compile(r"[^,()]*").match(code, paren.end())
+    param = first.group(0).strip() if first else ""
+    return param in ("", "void") or len(_C_IDENT_TOKEN.findall(param)) > 1
+
+
 # #5699: a Go unit whose header names a receiver is a method (`func (s *S) f(`); a generic function is `func f[T]`
 _GO_RECEIVER_HEADER = re.compile(r"\s*+func\s*+\(")
 # #8161 (X1): the receiver variable a Go method names in its header (`w` in `func (w *W) Close(`)
@@ -3846,12 +3868,17 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     by a `for` loop, maps to "" rather than a guess (so the resolver does not
     fall back to a module-level type for it either). The resolver checks that
     the answer is a class it knows; a factory function's name is ignored there.
+
+    `@from:<name>` keeps the head of the constructor chain (`threading` of `threading.Event()`), so the resolver
+    can tell a library's object from a repo class's (#10711).
     """
     found: dict[str, str | None] = {}
+    heads: dict[str, set[str]] = {}
 
-    def note(name: str, cls: str | None) -> None:
+    def note(name: str, cls: str | None, ctor: bool = False) -> None:
         if name not in receivers:
             return
+        heads.setdefault(name, set()).add(cls.split(".", 1)[0] if ctor and cls and is_constructor_chain(cls) else "")
         leaf = cls.rsplit(".", 1)[-1] if cls else None
         if name in found and found[name] != leaf:
             found[name] = None
@@ -3868,14 +3895,18 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
             note(name, annotation)
             continue
         call = _RECV_CTOR.match(rhs)
-        note(name, call.group(1) if call else None)
+        note(name, call.group(1) if call else None, ctor=True)
     for m in _RECV_WITH.finditer(text):
-        note(m.group(2), m.group(1))
+        note(m.group(2), m.group(1), ctor=True)
     for m in _RECV_FOR.finditer(text):
         for target in _PY_NAME_RE.findall(m.group(1)):
             note(target, None)
     # "" = bound here with no single known class: it hides a module-level type
-    return {k: v or "" for k, v in found.items()}
+    types = {k: v or "" for k, v in found.items()}
+    for name, seen in heads.items():
+        if len(seen) == 1 and (head := next(iter(seen))):
+            types[ORIGIN_PREFIX + name] = head
+    return types
 
 
 # Receiver types (Ruby, Crystal; #10123): `g = Foo.new` makes `g.hello` a message to Foo. Every quantifier is
@@ -11552,16 +11583,14 @@ class StructuralExtractor:
         # `#define` line (kind `d`, macro), and produces ZERO tags at any of the
         # invocation sites -- it simply already knows "OPCODE" is a previously-defined
         # macro name and never re-tags an invocation of a KNOWN macro as a function,
-        # full stop. That's a copyable, file-scoped fact this regex can extract too: a
-        # function-like macro definition's own name can never legitimately be reused as
-        # a real function's name in the same translation unit (the preprocessor would
-        # substitute every such invocation before a compiler ever saw a call), so any
+        # full stop. That's a copyable, file-scoped fact this regex can extract too: any
         # captured name matching a `#define NAME(...)` seen earlier in this same file is
-        # excluded below. Gated to c/cpp only (the only languages in this integration
-        # mode with a real C preprocessor); intentionally ignores `#undef` (a macro
-        # legitimately redefined-as-a-real-function after being undef'd) as a rare
-        # enough edge case not worth the added complexity -- ctags' own behavior above
-        # doesn't special-case it either, confirmed via the same probe.
+        # excluded below, unless the match is written as a definition (#11839). A file does
+        # reuse a macro's name for a real function: a feature switch defines an empty stub in
+        # one `#if` branch and the function in another (curl `data_priority_cleanup`, sqlite
+        # `pagerWalFrames`), or `#undef`s the macro first. Those spell a return type and typed
+        # parameters, which an invocation does not (`_c_written_as_definition`). Gated to
+        # c/cpp only (the only languages in this integration mode with a real C preprocessor).
         # Scanned against the RAW `code`, not `safe_code`: `_build_brace_safe_stream`
         # blanks out `#define` lines entirely (they're a common source of unbalanced/
         # stray braces inside a macro body that would otherwise corrupt the brace-depth
@@ -12970,7 +12999,11 @@ class StructuralExtractor:
             current_line_count += code.count("\n", last_counted_idx, start_idx)
             last_counted_idx = start_idx
 
-            if name in known_macro_positions and known_macro_positions[name] < start_idx:
+            if (
+                name in known_macro_positions
+                and known_macro_positions[name] < start_idx
+                and not _c_written_as_definition(safe_code, start_idx, name)
+            ):
                 continue
 
             # #5461 (owner ruling 2026-10-18): `MACRO(args) {` whose `#define` is in this file is a function only

@@ -1,7 +1,8 @@
       * CMQCBDV stand-in (GitGalaxy-written, NOT IBM's member). The
       * MQCBD callback descriptor, version 1 (156 bytes on 31-bit
       * z/OS; 4-byte pointer slots). Source: IBM MQ 9.4 documentation,
-      * "MQCBD - Callback descriptor". MQCB / MQCTL stay refused (W12).
+      * "MQCBD - Callback descriptor". MQCB / MQCTL registration,
+      * control and delivery are modelled (W6, W17).
         10 MQCBD.
            15 MQCBD-STRUCID         PIC X(4) VALUE 'CBD '.
            15 MQCBD-VERSION         PIC S9(9) BINARY VALUE 1.

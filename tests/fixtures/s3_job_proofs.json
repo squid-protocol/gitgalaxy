@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "893e60258",
+  "commit": "b00882675",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -20,6 +20,8 @@
     "carddemo-job-readcust",
     "carddemo-job-readxref",
     "carddemo-job-reprtest.forged",
+    "carddemo-job-s4-billpay",
+    "carddemo-job-s4-billpay.forged",
     "carddemo-job-sorttest.forged",
     "carddemo-job-tcatbalf (derived)",
     "carddemo-job-trancatg (derived)",
@@ -31,6 +33,7 @@
     "carddemo-job-xreffile (derived)",
     "carddemo-nightly",
     "carddemo-nightly.forged",
+    "cbsa-job-bankdata",
     "genapp-job-genavsam (derived)"
   ],
   "estates": {
@@ -72,10 +75,10 @@
       }
     },
     "cics-banking-sample-application-cbsa": {
-      "proven_jobs": [],
-      "not_proven": {
-        "BANKDATA": "no forged run of the job"
-      }
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "not_proven": {}
     },
     "cics-genapp": {
       "proven_jobs": [

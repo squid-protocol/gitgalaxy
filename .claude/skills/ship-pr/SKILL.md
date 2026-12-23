@@ -1,0 +1,58 @@
+---
+name: ship-pr
+description: Take a finished branch to a green pull request on GitGalaxy from a headed session. Pick the local checks from the files that changed, run them before the push, write the body, then hand the PR to pr_ship.py. Use before the first push of any PR, before pushing a fix to a red one, and when the owner says "open a PR", "push it", "ship it" or asks why PRs go red. Churn workers follow gitgalaxy-pr-worker.md instead.
+---
+
+# Ship a PR that is green the first time
+
+From 2026-12-20 to 12-23, 10 of 44 headed PRs went red against 25 of 201 churn PRs. Churn workers have a checklist before the
+push; headed sessions had none. Most of those reds were a check that also runs locally.
+
+`$PY` is the project venv's python. Run from your worktree, with `origin/main` fetched. Never run two heavy checks at once
+(`box-capacity` skill).
+
+## 1. Every PR
+
+```sh
+git diff origin/main --stat                                  # only your files
+tests/tools/box/heavy-run.sh $PY tests/tools/pr_gates.py --fast
+$PY tests/dead_key_audit.py --ci
+$PY tests/doc_refs_audit.py --ci
+```
+
+`--fast` covers ruff, mypy, X-Ray, secrets, workflow files, stale derived records and the tests your change reaches. It does
+not run the two audits below it, or anything in step 2. It can take over ten minutes: start it with `tests/tools/box/bg-job.sh`. "Skipped" and "not available" are not passes: say so in the PR.
+
+## 2. By what changed
+
+| Changed | Also run | Seen red |
+|---|---|---|
+| A regex under `gitgalaxy/` | `npm ci --ignore-scripts --prefix ci/recheck`, then `$PY tests/tools/redos_recheck.py --base origin/main` | #11692, #11840 |
+| Language rules, `detector.py`, `prism.py`, resolver, imports | `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>*`, `$PY tests/tools/doom_rosetta_check.py`, then the `ci-push-checklist` skill | #11840 |
+| Call or import graph, or its corpus | `$PY tests/tools/call_graph_resolution.py <lang> --ci` | #11682 |
+| `cobolrt` or `det/copy/` | the checklist in the `cobolrt` skill | #11779 |
+| A port, case or evidence input | `$PY -m pytest -q tests/cobol_mainframe/test_evidence.py` | #11743 |
+| Translator, harness, a ladder record or a ledger | `heavy-run.sh $PY tests/tools/pr_gates.py --ratchets` | |
+| A test that reads a corpus | that test again with `GITGALAXY_MAINFRAME_CORPORA=/nonexistent`: CI's full suite has no corpora, so it must skip, not fail | #11837 |
+| A test that starts Java | pass `-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8` | #11692 |
+| `galaxyscope.py`, the CLI or anything a scan imports | read the `scan-cost` result in CI first: it has no quick local run | #11838 |
+| A `SKILL.md` | read the Muninn comment once the PR is ready: it skips drafts, and can flag a line you did not write | #11770 |
+
+A failure you think is not yours: `pr_gates.py --vs-main` labels it "caused by branch" or "pre-existing on main".
+
+## 3. Open and ship
+
+1. Commit named files only (`git add <file>`). Open a **draft** PR. The body says what changed and why, what you ran, and
+   what you did not.
+2. `$PY tests/tools/pr_ship.py N` pushes, waits until GitHub has registered the runs, marks the PR ready and watches CI. Don't
+   push and mark ready by hand: the draft's runs cancel the real ones (#11779). Exit 0 is green, 1 a failed check, 3 cancelled
+   checks nothing replaced.
+3. Merging is the owner's decision. When they approve it, add the `shepherd:merge` label and nothing else. Any later push
+   drops that approval, so finish the fixes first.
+
+## 4. If it goes red
+
+- A **cancelled** check is not a failure. Read the `ci-gate` line or the shepherd's digest comment for the real one.
+- Fix every failure in one push, after rerunning the failing check locally. Each push to a ready PR costs a full CI run.
+- `CONFLICTING`: `git merge origin/main` (no rebase). Take main's side of generated files, then regenerate them.
+- A red that a local check would have caught and step 2 does not list: add the row in the same PR.

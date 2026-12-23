@@ -1,0 +1,77 @@
+{
+  "format": "s4-cycle-proofs/1",
+  "commit": "0acfbab72",
+  "cycles": [
+    {
+      "case": "carddemo-job-s4-billpay",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 8,
+      "tasks": [
+        "carddemo-billpay",
+        "carddemo-tranview"
+      ],
+      "proven_jobs": [
+        "COMBTRAN",
+        "INTCALC",
+        "POSTTRAN",
+        "TRANBKP"
+      ],
+      "not_proven": {
+        "TRANIDX": "rests on an assumed or uncompared step: carddemo-tranidx"
+      }
+    }
+  ],
+  "estates": {
+    "aws-mainframe-modernization-carddemo": {
+      "proven_jobs": [
+        "COMBTRAN",
+        "INTCALC",
+        "POSTTRAN",
+        "TRANBKP"
+      ],
+      "not_proven": {
+        "ACCTFILE": "in no cycle case",
+        "CARDFILE": "in no cycle case",
+        "CBPAUP0J": "in no cycle case",
+        "CUSTFILE": "in no cycle case",
+        "DEFGDGD": "in no cycle case",
+        "DISCGRP": "in no cycle case",
+        "DUSRSECJ": "in no cycle case",
+        "ESDSRRDS": "in no cycle case",
+        "INTRDRJ2": "in no cycle case",
+        "LOADPADB": "in no cycle case",
+        "MNTTRDB2": "in no cycle case",
+        "READACCT": "in no cycle case",
+        "READCARD": "in no cycle case",
+        "READCUST": "in no cycle case",
+        "READXREF": "in no cycle case",
+        "REPRTEST": "in no cycle case",
+        "SORTTEST": "in no cycle case",
+        "TCATBALF": "in no cycle case",
+        "TRANCATG": "in no cycle case",
+        "TRANFILE": "in no cycle case",
+        "TRANREPT": "in no cycle case",
+        "TRANTYPE": "in no cycle case",
+        "UNLDGSAM": "in no cycle case",
+        "UNLDPADB": "in no cycle case",
+        "XREFFILE": "in no cycle case"
+      }
+    },
+    "cics-banking-sample-application-cbsa": {
+      "proven_jobs": [],
+      "not_proven": {
+        "BANKDATA": "in no cycle case"
+      }
+    },
+    "cics-genapp": {
+      "proven_jobs": [],
+      "not_proven": {
+        "GENAVSAM": "in no cycle case"
+      }
+    },
+    "example-health-apis": {
+      "proven_jobs": [],
+      "not_proven": {}
+    }
+  }
+}

@@ -44,7 +44,7 @@ def test_module_level_calls_become_a_synthetic_unit():
     assert module["calls_only"] is True and module["impact"] == 0.0
     assert module["calls_out_to"] == ["FastAPI", "setup_logging", "Field", "post", "main"]
     assert module["calls_out_qualifiers"]["post"] == ["app"]
-    assert module["calls_out_receiver_types"] == {"app": "FastAPI"}
+    assert module["calls_out_receiver_types"] == {"app": "FastAPI", "@from:app": "FastAPI"}
 
 
 def test_unit_bodies_and_class_headers_are_not_module_calls():

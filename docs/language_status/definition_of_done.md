@@ -70,7 +70,11 @@ not take it away, and a job with an unequal step in any case is not proven. S3 i
 `tests/tools/s3_job_proofs.py` (`tests/fixtures/s3_job_proofs.json`): an S2 job whose every step ran equal inside its
 generated Spring Batch job. An alternate-index path is no data set, so it is compared by what it reads in the catalog the
 generated job left. A step the harness stubbed, or one that ran on an assumption, earns nothing; the harness
-reading the JCL to wire a job case is not S3. A written job case alone counts nothing, and a level with no measure yet (S4) reads
+reading the JCL to wire a job case is not S3. S4 is recorded by `tests/tools/s4_cycle_proofs.py`
+(`tests/fixtures/s4_cycle_proofs.json`): an S3 job that also ran equal through its generated job in a declared cycle (a job
+case with `"cycle": true`), where data passed between it and an online task, every step of the cycle was equal, every task's
+screen showed what the case says, and nothing it read rests on an assumed outcome. The order of jobs and tasks is the case's
+statement, not read from a schedule. A written job case alone counts nothing, and a level with no record reads
 "not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
 
 **Decided (owner 2026-12-07, #10208):** the S levels are **cumulative** like L0-L5: a job is at S2 only if it is also

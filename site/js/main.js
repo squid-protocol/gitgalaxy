@@ -14,6 +14,7 @@
  */
 
 import { GalaxyEngine } from './core/galaxy-engine.js';
+import { METRIC_MODES, LANGUAGE_MODE, ARCHITECTURE_MODE, normalizeScan } from './core/scan-format.js';
 import { DataParser } from './core/data-parser.js';
 import { createPhase6Shaders } from './core/phase-6-shaders.js';
 
@@ -177,7 +178,7 @@ class AppController {
                             `⚠️ WARNING: MASSIVE PAYLOAD DETECTED (${mbSize}MB) ⚠️\n\n` +
                             `Files over 50MB require significant RAM to parse into 3D geometry. ` +
                             `Depending on your hardware, this may cause your browser tab to crash (OOM).\n\n` +
-                            `This is a hardware limitation. Our data is highly compressed, but 3D arrays are heavy. Proceed at your own risk?`
+                            `This is a hardware limitation. Our data is highly compressed, but 3D arrays are heavy. Load it anyway?`
                         );
                         if (!proceed) return; // Abort if they choose to cancel
                     }
@@ -227,8 +228,13 @@ class AppController {
                 defaultGalaxy = apolloMatch;
             }
             
+            // A link such as /?galaxy=Apollo-11 (used by the story pages) opens that galaxy on its story
+            const wanted = new URLSearchParams(window.location.search).get('galaxy');
+            const linked = wanted && this.discoveredGalaxies.find(g => g.id.toLowerCase() === wanted.toLowerCase());
+
             if (defaultGalaxy) {
-                await this.fetchGalaxyData(defaultGalaxy);
+                await this.fetchGalaxyData(linked || defaultGalaxy);
+                if (linked) window.setSidebarMode('story');
             } else {
                 console.warn("Visualizer: No archives discovered in /data.");
                 this.clearLoader();
@@ -311,10 +317,9 @@ class AppController {
                 cleanName = window.Colors.LEGENDS[rawName].title;
             }
             
-            // THE FIX: Shift the new security lenses (index 13+) to IDs 15-19
-            // to preserve ID 14 exclusively for Language Identity.
-            const engineId = index >= 13 ? index + 2 : index + 1; 
-            
+            const engineId = METRIC_MODES[rawName];
+            if (!engineId) return; // a metric the shader has no color mode for
+
             this.METRIC_NAMES[engineId] = cleanName;
 
             const option = document.createElement('option');
@@ -323,27 +328,11 @@ class AppController {
             select.appendChild(option);
         });
 
-        // --- NEW: 3. Inject Language Identity (Mode 14) ---
-        const langModeId = 14;
-        const langModeName = "Language Identity";
-        this.METRIC_NAMES[langModeId] = langModeName;
-
-        const langOption = document.createElement('option');
-        langOption.value = langModeId;
-        langOption.innerText = langModeName;
-        
-        // Insert Language Identity right after Civil War (which is the 14th element in the select DOM)
-        select.insertBefore(langOption, select.children[14]);
-
-        // --- NEW: Inject File Architecture (Mode 21) ---
-        const archModeId = 21;
-        const archModeName = "File Architecture";
-        this.METRIC_NAMES[archModeId] = archModeName;
-
-        const archOption = document.createElement('option');
-        archOption.value = archModeId;
-        archOption.innerText = archModeName;
-        select.appendChild(archOption); // Adds it to the very bottom of the dropdown
+        // 3. The two views that color by kind instead of by exposure
+        [[LANGUAGE_MODE, "Language Identity"], [ARCHITECTURE_MODE, "File Architecture"]].forEach(([mode, name]) => {
+            this.METRIC_NAMES[mode] = name;
+            select.add(new Option(name, mode));
+        });
 
         // 4. Restore previous selection
         if (this.METRIC_NAMES[currentVal]) {
@@ -422,6 +411,7 @@ class AppController {
             // Inject URLs so the load function knows they exist
             raw._injectedAuditUrl = galaxyObj.auditUrl;
             raw._injectedLlmUrl = galaxyObj.llmUrl;
+            raw.story = (await this.loadStories())[key] || raw.story;
 
             this.loadGalaxyFromRAM(raw, galaxyObj.name.split(' ')[0]);
 
@@ -430,6 +420,17 @@ class AppController {
             if (this.engine.loadMock) this.engine.loadMock(key);
             this.clearLoader();
         }
+    }
+
+    /**
+     * STORIES: hand-written, kept in the site (not in the scan files, which every rescan replaces).
+     * A missing or broken file only means the Story tab is unavailable.
+     */
+    loadStories() {
+        this.storiesPromise ??= fetch('/stories.json')
+            .then(r => (r.ok ? r.json() : {}))
+            .catch(() => ({}));
+        return this.storiesPromise;
     }
 
     /**
@@ -451,6 +452,7 @@ class AppController {
                 });
             }
 
+            normalizeScan(raw);
             window.currentRawGalaxyData = raw; 
             
             // --- INJECT STORY DATA ---
@@ -676,11 +678,10 @@ class AppController {
         
         if (window.updateLegend) {
             let schemaKey = null;
-            if (mode === 14) schemaKey = 'language_identity'; 
-            else if (mode === 21) schemaKey = 'file_architecture'; // <-- SHIFT TO 21
-            else if (mode >= 15) schemaKey = window.RISK_SCHEMA[mode - 2]; 
-            else if (mode > 0) schemaKey = window.RISK_SCHEMA[mode - 1]; 
-            
+            if (mode === LANGUAGE_MODE) schemaKey = 'language_identity';
+            else if (mode === ARCHITECTURE_MODE) schemaKey = 'file_architecture';
+            else schemaKey = (window.RISK_SCHEMA || []).find(name => METRIC_MODES[name] === mode) || null;
+
             window.updateLegend(mode, schemaKey);
         }
         this.syncHUDWithSelection(); 

@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 165, "types_public": 128, "members": 1543, "members_public": 977, "members_internal": 566},
+  "summary": {"types": 168, "types_public": 128, "members": 1550, "members_public": 977, "members_internal": 573},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -1626,6 +1626,19 @@
     {"id": "cobolrt.job.Idcams.Vsam", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Idcams.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["runtime"], "members": [
       {"id": "cobolrt.job.Idcams.Vsam.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.job.Idcams.Vsam.name", "kind": "field", "returns": "String", "visibility": "internal", "evidence": []}
+    ]},
+    {"id": "cobolrt.job.Txt2pdf", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Txt2pdf.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["harness"], "members": [
+      {"id": "cobolrt.job.Txt2pdf.parse(String)", "kind": "method", "static": true, "returns": "cobolrt.job.Txt2pdf.Options", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.job.Txt2pdf.pdf(List,Charset)", "kind": "method", "static": true, "returns": "byte[]", "visibility": "internal", "evidence": ["harness"]}
+    ]},
+    {"id": "cobolrt.job.Txt2pdf.Options", "kind": "record", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Txt2pdf.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["harness"], "members": [
+      {"id": "cobolrt.job.Txt2pdf.Options.<init>(String,String,boolean)", "kind": "constructor", "visibility": "internal", "evidence": []},
+      {"id": "cobolrt.job.Txt2pdf.Options.browse()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.job.Txt2pdf.Options.in()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.job.Txt2pdf.Options.out()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness"]}
+    ]},
+    {"id": "cobolrt.job.Txt2pdf.Refused", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Txt2pdf.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": ["UnsupportedOperationException"], "visibility": "internal", "evidence": [], "members": [
+      {"id": "cobolrt.job.Txt2pdf.Refused.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": []}
     ]},
     {"id": "cobolrt.le.Ceecond", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/le/Ceecond.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.le.Ceecond.<init>(Supplier)", "kind": "constructor", "visibility": "internal", "evidence": []},

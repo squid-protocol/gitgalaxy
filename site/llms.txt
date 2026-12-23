@@ -31,14 +31,14 @@ The viewer needs JavaScript. The pages below are plain HTML.
 - [OpenCV](https://gitgalaxy.io/stories/opencv/): The Eye of the Machine. The grandfather of Computer Vision. If a robot sees, it uses this.
 - [pandas](https://gitgalaxy.io/stories/pandas/): The Data Science Standard. The code that satisfies the human need for order in a chaotic world.
 - [ROOT](https://gitgalaxy.io/stories/root/): Our magnifying glass to see the nature of reality. The framework that found the Higgs Boson. It represents "Big Science.".
-- [Ruby on Rails](https://gitgalaxy.io/stories/ruby-on-rails/): The Startup Framework. Defined MVC and the aesthetic of "Web 2.0.".
+- [Ruby on Rails](https://gitgalaxy.io/stories/ruby-on-rails/): The Startup Framework. Built on MVC, it defined the aesthetic of "Web 2.0.".
 - [SQLite](https://gitgalaxy.io/stories/sqlite/): The Reliability Standard. The most widely deployed software in history. Visualizes Test Coverage perfectly.
 - [TensorFlow](https://gitgalaxy.io/stories/tensorflow/): The AI Industrial Revolution. The grandfather of the modern AI boom.
 - [Voyager](https://gitgalaxy.io/stories/voyager/): The Interstellar Handshake. The code that extends our reach into the silence.
 - [WordPress](https://gitgalaxy.io/stories/wordpress/): The Voice of the Web. Represents the democratization of publishing (43% of the web).
 - [WorldWideWeb](https://gitgalaxy.io/stories/worldwideweb/): The Big Bang of the internet. The moment humanity began sharing information electronically without a physical medium, allowing humans to connect on a scale never before imagined.
 - [WRF](https://gitgalaxy.io/stories/wrf/): The Silicon Oracle. The code that predicts the future.
-- [Wubi (iwubi)](https://gitgalaxy.io/stories/wubi-iwubi/): The Linguistic Bridge. The keyboard driver that saved languages.
+- [Wubi (iwubi)](https://gitgalaxy.io/stories/wubi-iwubi/): The Linguistic Bridge. The keyboard method that helped save a writing system.
 
 ## Blog: AWS CardDemo
 

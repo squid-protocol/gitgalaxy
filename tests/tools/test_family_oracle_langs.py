@@ -911,3 +911,23 @@ def test_java_bypasses_skip_null_comparisons(src, want):
 )
 def test_safety_rules_are_redos_immune(lang, key, payload):
     assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"][key], payload, timeout_sec=3.0)
+
+
+# #11123: a C# conversion call is a cast (owner Q1), and so are the tuple, function-pointer and pointer cast expressions.
+_CSHARP_CASTS = [
+    ("var a = Convert.ToInt32(s); var b = System.Convert.FromBase64String(s);", 2),
+    ("var a = int.Parse(s); var ok = Enum.TryParse<Color>(s, out var c);", 2),
+    ("var a = BitConverter.GetBytes(1); var t = TimeSpan.FromSeconds(5);", 2),
+    ("var a = xs.Cast<string>().ToList(); var c = char.ConvertFromUtf32(65);", 2),
+    ("var a = (int)Convert.ToDouble(s);", 2),
+    ("var a = ((int, int))o; var f = (delegate*<int, void>)p;", 2),
+    ("var a = (void*)p; var b = (int*)&v; var c = (int)*p;", 3),
+    ("var a = x.ToString(); var b = doc.Parse(s); var c = my.Convert.ToInt32(s);", 0),
+    ('var a = "int.Parse(s)"; var b = xs.Select(int.Parse); var c = xs.OfType<string>();', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("body", "want"), _CSHARP_CASTS)
+def test_oracle_counts_csharp_casts(body, want):
+    assert _count("csharp", f"class C\n{{\nunsafe void M()\n{{\n{body}\n}}\n}}\n", "M", "cast") == want

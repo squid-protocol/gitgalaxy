@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `aa27fc6a0` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `909f1c067` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -18,14 +18,14 @@ Entries that no longer hold (the program is above L0): dbb-mortgage-application/
 
 | Estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L2+ | L4+ | L5 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 15 | 27 | 42 (95.5%) | 42 (95.5%) | 27 |
+| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 17 | 25 | 42 (95.5%) | 42 (95.5%) | 25 |
 | `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 3 | 7 | 10 (100.0%) | 10 (100.0%) | 7 |
 | `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 19 | 12 | 31 (100.0%) | 31 (100.0%) | 12 |
 | `cics-genapp` | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 31 (100.0%) | 31 (100.0%) | 0 |
 | `dbb-mortgage-application` | 6 | 0 | 1 | 0 | 0 | 5 | 0 | 5 (83.3%) | 5 (83.3%) | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | 2 | 27 | 0 | 29 (100.0%) | 27 (93.1%) | 0 |
 | `zecs` | 7 | 0 | 0 | 0 | 0 | 3 | 4 | 7 (100.0%) | 7 (100.0%) | 4 |
-| **Total** | 158 | 2 | 1 | 0 | 2 | 103 | 50 | 155 (98.1%) | 153 (96.8%) | 50 |
+| **Total** | 158 | 2 | 1 | 0 | 2 | 105 | 48 | 155 (98.1%) | 153 (96.8%) | 48 |
 
 L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every
 surviving translator mutant accounted for (`definition_of_done.md`).
@@ -42,7 +42,7 @@ Open World level apps of estate-crucible: development estates for the L1-L4 ladd
 |---|---|---|---|---|---|---|---|---|---|
 | Batch Badlands | `BDLD` | 3 | 0 | 0 | 0 | 0 | 3 | n/a | 3 |
 | Alternate Index Archipelago | `AIXA` | 17 | 0 | 0 | 0 | 0 | 17 | n/a | 17 |
-| Warlords of the Message Seas | `MQSA` | 38 | 7 | 8 | 0 | 0 | 23 | n/a | 31 |
+| Warlords of the Message Seas | `MQSA` | 38 | 3 | 1 | 0 | 0 | 34 | n/a | 35 |
 | The Hierarchy Keep | `HKEP` | 4 | 0 | 0 | 0 | 0 | 4 | n/a | 4 |
 
 ## System ladder (S0-S4)
@@ -86,14 +86,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 27 | 0 | 57.0% (7886 of 13837) | 19.2% (14315 of 74729) | 5304 | 569 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 25 | 0 | 57.1% (7900 of 13839) | 19.2% (14315 of 74729) | 5304 | 569 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 68.7% (3323 of 4835) | 100.0% (4865 of 4865) | 1223 | 117 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.4% (3322 of 7840) | 17.7% (8055 of 45412) | 3340 | 874 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 28.0% (2647 of 9439) | 100.0% (9600 of 9600) | 2074 | 4 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 4 | 0 | 52.5% (1214 of 2313) | 100.0% (2391 of 2391) | 956 | 336 |
-| **Total** | 158 | 92 | 50 | 0 | 48.2% (18699 of 38830) | 28.9% (39800 of 137571) | 12909 | 1900 |
+| **Total** | 158 | 92 | 48 | 0 | 48.2% (18713 of 38832) | 28.9% (39800 of 137571) | 12909 | 1900 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 36.4% (6629 of 18194) | 57.9% (18533 of 32009) | 8947 | 520 |
 
 ## Capability ledger
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T11:16:43Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T11:57:58Z.
 
 - `scope:core`: 18 open, 299 closed.
 - Milestone 28: 4 open, 52 closed.

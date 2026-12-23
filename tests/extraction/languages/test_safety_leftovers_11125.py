@@ -46,7 +46,15 @@ CASES = [
     ("typescript", "Debug.assert(isInJSFile(node));", 1),
     # Go: a `!=` error check on either side, any error-like name
     ("go", "if err != nil {", 1),
-    ("go", "if err == nil {", 0),  # pinned by test_go_strict; open
+    ("go", "if err == nil {", 1),
+    ("go", "if _, err := f(); err == nil {", 1),
+    ("go", "if e.err == nil && n > 0 {", 1),
+    ("go", "if err == nil || err.Error() != want {", 1),
+    ("go", "case err == nil:", 1),
+    ("go", "if nil == lastErr {", 1),
+    ("go", "err == nil", 0),  # pinned by test_go_strict
+    ("go", "return err == nil", 0),
+    ("go", "if node == nil {", 0),
     ("go", "if nil != lastErr {", 1),
     ("go", "return s.parseError2 != nil", 1),
     ("go", "if err == io.EOF {", 0),

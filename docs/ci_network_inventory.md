@@ -20,9 +20,9 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | gh-download | 1 | 0 | 0 | 0 | 0 |
 | gh-api | 20 | 0 | 0 | 0 | 9 |
 | grammar | 10 | 0 | 0 | 0 | 0 |
-| artifact-upload | 0 | 15 | 0 | 27 | 0 |
-| artifact-download | 0 | 11 | 0 | 9 | 0 |
-| cache | 0 | 62 | 0 | 93 | 0 |
+| artifact-upload | 0 | 15 | 0 | 28 | 0 |
+| artifact-download | 0 | 12 | 0 | 9 | 0 |
+| cache | 0 | 61 | 0 | 92 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 85 | 0 |
 | tool-entry | 0 | 0 | 59 | 0 | 0 |
 | **total** | 140 | 88 | 59 | 214 | 20 |

@@ -493,6 +493,10 @@ jobs:
           python tests/tools/generated_branch.py fetch tests/equivalence/det_sweep_receipts.json
           tests/equivalence/det_mutation_receipts.json tests/equivalence/evidence_receipts.json
 
+      - name: Fetch the published det mutation runs
+        continue-on-error: true  # advisory: without them every case reads "not measured"
+        run: python tests/tools/det_mutation.py fetch
+
       - name: Evidence report level deltas (advisory, #4703)
         run: python tests/tools/evidence_report.py --deltas --live >> "$GITHUB_STEP_SUMMARY"
 

@@ -277,6 +277,7 @@ THIRD_PARTY_NOTICES.md	tests/tools/publish_examples.py
 TestProject_galaxy_llm.md	tests/tools_recorders
 USAGE.md	gitgalaxy
 W17.md	tests/cobol_mainframe
+W18.md	tests/cobol_mainframe
 W19.md	tests/cobol_mainframe
 X18.md	tests/cobol_mainframe
 X47.md	tests/cobol_mainframe
@@ -503,6 +504,7 @@ docs/language_status/register/L8.md	tests/cobol_mainframe
 docs/language_status/register/Q4.md	tests/cobol_mainframe
 docs/language_status/register/Q5.md	tests/cobol_mainframe
 docs/language_status/register/W17.md	tests/cobol_mainframe
+docs/language_status/register/W18.md	tests/cobol_mainframe
 docs/language_status/register/W19.md	tests/cobol_mainframe
 docs/language_status/register/X17.md	tests/cobol_mainframe
 docs/language_status/register/X18.md	tests/cobol_mainframe

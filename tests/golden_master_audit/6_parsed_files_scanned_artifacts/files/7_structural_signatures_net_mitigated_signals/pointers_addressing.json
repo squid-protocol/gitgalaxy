@@ -525,17 +525,17 @@
       "c/SOURCES.md": 0
     },
     "c/cosmopolitan_intrin": {
-      "c/cosmopolitan_intrin/countbits.c": 13
+      "c/cosmopolitan_intrin/countbits.c": 10
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 0,
-      "c/cpython/ceval.c": 873,
+      "c/cpython/ceval.c": 856,
       "c/cpython/compile.c": 673,
-      "c/cpython/dictobject.c": 1995,
+      "c/cpython/dictobject.c": 1947,
       "c/cpython/frameobject.c": 503,
-      "c/cpython/gc.c": 878,
-      "c/cpython/object.c": 863,
-      "c/cpython/typeobject.c": 3287
+      "c/cpython/gc.c": 863,
+      "c/cpython/object.c": 856,
+      "c/cpython/typeobject.c": 3250
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
@@ -556,23 +556,23 @@
       "c/freebsd_openpam/pam_acct_mgmt.c": 1
     },
     "c/micropython": {
-      "c/micropython/compile.c": 1260,
+      "c/micropython/compile.c": 1210,
       "c/micropython/compile.h": 6,
-      "c/micropython/emitnative.c": 1177,
-      "c/micropython/gc.c": 270,
-      "c/micropython/gc.h": 27,
-      "c/micropython/modmachine.c": 50,
-      "c/micropython/modmachine.h": 60,
-      "c/micropython/objtype.c": 381,
-      "c/micropython/objtype.h": 8,
-      "c/micropython/vfs.c": 201,
-      "c/micropython/vfs.h": 44,
-      "c/micropython/vm.c": 223
+      "c/micropython/emitnative.c": 1160,
+      "c/micropython/gc.c": 213,
+      "c/micropython/gc.h": 14,
+      "c/micropython/modmachine.c": 42,
+      "c/micropython/modmachine.h": 46,
+      "c/micropython/objtype.c": 352,
+      "c/micropython/objtype.h": 6,
+      "c/micropython/vfs.c": 191,
+      "c/micropython/vfs.h": 27,
+      "c/micropython/vm.c": 212
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 2640,
+      "c/sqlite/lemon.c": 2635,
       "c/sqlite/parse.y": 417
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 3479,
-      "cobol/gnucobol_internals/fileio.c": 3005,
-      "cobol/gnucobol_internals/numeric.c": 738,
+      "cobol/gnucobol_internals/codegen.c": 3452,
+      "cobol/gnucobol_internals/fileio.c": 2889,
+      "cobol/gnucobol_internals/numeric.c": 702,
       "cobol/gnucobol_internals/parser.y": 1386,
       "cobol/gnucobol_internals/scanner.l": 134,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -1208,10 +1208,10 @@
       "cpp/NVDA/core.py": 0,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 0,
-      "cpp/NVDA/inProcess.cpp": 23,
+      "cpp/NVDA/inProcess.cpp": 21,
       "cpp/NVDA/nvdaControllerInternal.cpp": 16,
       "cpp/NVDA/readme.md": 0,
-      "cpp/NVDA/storage.cpp": 442
+      "cpp/NVDA/storage.cpp": 434
     },
     "cpp/godot": {
       "cpp/godot/AUTHORS.md": 0,
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 347
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 289,
+      "cpp/mlir/flatbuffer_export.cc": 274,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 94,
@@ -1245,13 +1245,13 @@
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 8,
-      "cpp/powertoys/logger.cpp": 10,
-      "cpp/powertoys/main.cpp": 6,
+      "cpp/powertoys/logger.cpp": 9,
+      "cpp/powertoys/main.cpp": 5,
       "cpp/powertoys/powertoy_module.h": 3
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 0,
-      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 15
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 4
     },
     "crystal": {
       "crystal/SOURCES.md": 0
@@ -4064,13 +4064,13 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 29,
-      "rust/bevy/bevy_ecs_query.rs": 6,
-      "rust/bevy/bevy_ecs_table.rs": 12,
-      "rust/bevy/bevy_ecs_world.rs": 154,
-      "rust/bevy/bevy_reflect_path.rs": 11,
-      "rust/bevy/bevy_render_phase.rs": 2,
-      "rust/bevy/bevy_schedule_graph.rs": 6
+      "rust/bevy/bevy_ecs_macros.rs": 0,
+      "rust/bevy/bevy_ecs_query.rs": 0,
+      "rust/bevy/bevy_ecs_table.rs": 0,
+      "rust/bevy/bevy_ecs_world.rs": 0,
+      "rust/bevy/bevy_reflect_path.rs": 0,
+      "rust/bevy/bevy_render_phase.rs": 0,
+      "rust/bevy/bevy_schedule_graph.rs": 0
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4080,58 +4080,58 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 1,
-      "rust/holylang/error.rs": 1,
+      "rust/holylang/compile.rs": 0,
+      "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 14,
-      "rust/holylang/semantic.rs": 6,
-      "rust/holylang/transpiler.rs": 7
+      "rust/holylang/parser.rs": 0,
+      "rust/holylang/semantic.rs": 0,
+      "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 198,
-      "rust/serde/serde_core_de_mod.rs": 111,
-      "rust/serde/serde_core_macros.rs": 1,
-      "rust/serde/serde_derive_de.rs": 35,
-      "rust/serde/serde_internals_ast.rs": 6,
-      "rust/serde/serde_internals_attr.rs": 85,
-      "rust/serde/test_annotations.rs": 26
+      "rust/serde/serde_core_de_impls.rs": 0,
+      "rust/serde/serde_core_de_mod.rs": 0,
+      "rust/serde/serde_core_macros.rs": 0,
+      "rust/serde/serde_derive_de.rs": 1,
+      "rust/serde/serde_internals_ast.rs": 0,
+      "rust/serde/serde_internals_attr.rs": 0,
+      "rust/serde/test_annotations.rs": 0
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
-      "rust/syn/bigint.rs": 2,
-      "rust/syn/buffer.rs": 34,
-      "rust/syn/classify.rs": 11,
-      "rust/syn/custom_keyword.rs": 8,
-      "rust/syn/custom_punctuation.rs": 9,
-      "rust/syn/data.rs": 15,
-      "rust/syn/derive.rs": 4
+      "rust/syn/bigint.rs": 0,
+      "rust/syn/buffer.rs": 5,
+      "rust/syn/classify.rs": 0,
+      "rust/syn/custom_keyword.rs": 0,
+      "rust/syn/custom_punctuation.rs": 0,
+      "rust/syn/data.rs": 0,
+      "rust/syn/derive.rs": 0
     },
     "rust/tokio": {
-      "rust/tokio/addr_of.rs": 8,
-      "rust/tokio/block_on.rs": 2,
-      "rust/tokio/blocking.rs": 6,
-      "rust/tokio/builder.rs": 47,
+      "rust/tokio/addr_of.rs": 6,
+      "rust/tokio/block_on.rs": 0,
+      "rust/tokio/blocking.rs": 0,
+      "rust/tokio/builder.rs": 0,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 9,
-      "rust/tokio/lib.rs": 1,
-      "rust/tokio/maybe_done.rs": 5,
+      "rust/tokio/interval.rs": 0,
+      "rust/tokio/lib.rs": 0,
+      "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
-      "rust/tokio/tokio_mpsc_bounded.rs": 52,
-      "rust/tokio/tokio_named_pipe.rs": 84,
-      "rust/tokio/tokio_udp.rs": 94
+      "rust/tokio/tokio_mpsc_bounded.rs": 0,
+      "rust/tokio/tokio_named_pipe.rs": 12,
+      "rust/tokio/tokio_udp.rs": 20
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": 7
+      "rust/tokio_util_rand/rand.rs": 0
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": 5,
-      "rust/wasmtime/wasmtime_instance.rs": 47,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 97,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 61,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 621
+      "rust/wasmtime/wasmtime_component_macro.rs": 0,
+      "rust/wasmtime/wasmtime_instance.rs": 4,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 0,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 0,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 36
     },
     "scala": {
       "scala/SOURCES.md": 0

@@ -63,6 +63,12 @@ from gitgalaxy.core import overload_types
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
+from gitgalaxy.core.python_outside_receivers import (
+    ORIGIN_PREFIX,
+    is_outside_receiver,
+    outside_names,
+    repo_module_names,
+)
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
@@ -3794,10 +3800,13 @@ def resolve_calls(
                 else:
                     func_return_types.setdefault(rkey, str(rtype))
 
+    repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
+
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
         group = _scoped_group(lang, src_path)  # #9964
+        outside = outside_names(f, repo_names) if lang in ("python", "embedded_python") else frozenset()
         file_aliases = (namespace_aliases or {}).get(src_path, {})
         if lang in _INCLUDE_VISIBILITY_LANGS:
             visible, depth, closure = _c_visibility(imports, src_path, lang, c_sources, closures)
@@ -3859,7 +3868,9 @@ def resolve_calls(
             if unit.get("calls_only") and lang not in ("javascript", "typescript"):
                 # `@...` keys are C type facts (#9042), no receiver of anything
                 held = unit.get("calls_out_receiver_types") or {}
-                module_types.update({q: c for q, c in held.items() if not q.startswith("@")})
+                module_types.update(
+                    {q: c for q, c in held.items() if not q.startswith("@") or q.startswith(ORIGIN_PREFIX)}
+                )
 
         def qual_lineage(cls_name: str, _g: str = group, _l: str = lang) -> list[str]:
             return _lineage(cls_name, _g, _l, parents) if _is_class(index, _g, cls_name, _l) else []
@@ -3971,6 +3982,7 @@ def resolve_calls(
                 q: _lineage(c, group, lang, parents)
                 for q, c in receiver_types.items()
                 if c
+                and receiver_types.get(ORIGIN_PREFIX + q) not in outside  # #10711: `threading.Event()`
                 and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
                 # #10711: a type imported from outside is that package's, not a repo class of the same name
                 and not (
@@ -4266,6 +4278,10 @@ def resolve_calls(
                         external_recv = bool(recv_t) and len(recv_t) > 1 and not _is_class(index, group, recv_t, lang)
                     elif lang == "java":
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
+                    elif lang in ("python", "embedded_python"):
+                        # #10711/#10712: `sys.exit()`, or `done = threading.Event(); done.set()`
+                        own = func.get("calls_out_receiver_types") or {}
+                        external_recv = is_outside_receiver(used, own, receiver_types, local_heads, outside)
                     elif lang == "cpp":
                         external_recv = recv_t.startswith("std::")
                     elif lang == "zig":

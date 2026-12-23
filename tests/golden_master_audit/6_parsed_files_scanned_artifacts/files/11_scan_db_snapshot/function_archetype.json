@@ -19721,7 +19721,7 @@
         "EditorNode::set_edited_scene_root@4580": "Type Conversions",
         "EditorNode::set_preview_locale@4607": "Compute Cores",
         "EditorNode::set_unfocused_low_processor_usage_mode_enabled@7948": "Parameter Forwarders",
-        "EditorNode::setup_color_picker@4767": "Parameter Forwarders",
+        "EditorNode::setup_color_picker@4767": "Type Conversions",
         "EditorNode::shortcut_input@406": "Branch-Dense Kernels",
         "EditorNode::show_accept@6209": "Compute Cores",
         "EditorNode::show_save_accept@6220": "Compute Cores",
@@ -20481,7 +20481,7 @@
         "Variant::zero@1306": "Many-Argument Workhorses",
         "_convert_array@2075": "Generic / Templated Code",
         "_convert_array_from_variant@2087": "Generic / Templated Code",
-        "_init_type_name_map@174": "Generic / Templated Code",
+        "_init_type_name_map@174": "Type Conversions",
         "operator<@1553": "Interface Declarations",
         "stringify_variant_clean@1562": "Branch-Dense Kernels",
         "stringify_vector@1583": "Generic / Templated Code"

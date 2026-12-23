@@ -1247,6 +1247,9 @@ def _split_top_level(text: str) -> list[str]:
     return parts
 
 
+_PHP_GROUP_ITEM_KIND = re.compile(r"^(?:function|const)\s+", re.IGNORECASE)
+
+
 def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
     """#3595: `io.circe.{ Decoder, Json }` is `io.circe.Decoder` and
     `io.circe.Json` -- the prefix before a brace applies to every selector in
@@ -1291,6 +1294,9 @@ def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
         close_idx = part.rfind(close_ch)
         inner = part[open_idx + 1 : close_idx if close_idx > open_idx else len(part)]
         for item in _expand_import_selectors(inner, depth + 1):
+            # #11127: PHP's mixed group (`use A\\{function f, const C, D}`) writes the kind on the item, not the name.
+            if prefix.endswith("\\"):
+                item = _PHP_GROUP_ITEM_KIND.sub("", item)
             if item == "self":
                 out.append(prefix.rstrip(":.\\/"))
             elif item:

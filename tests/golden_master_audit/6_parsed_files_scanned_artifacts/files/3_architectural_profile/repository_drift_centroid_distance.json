@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 7.915,
+      "c/sqlite/lemon.c": 7.918,
       "c/sqlite/parse.y": 8.968
     },
     "cobol": {
@@ -1217,18 +1217,18 @@
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": 8.683,
+      "cpp/godot/editor_node.cpp": 8.688,
       "cpp/godot/editor_node.h": 6.532,
-      "cpp/godot/gdscript_vm.cpp": 9.268,
-      "cpp/godot/main.cpp": 5.856,
+      "cpp/godot/gdscript_vm.cpp": 9.281,
+      "cpp/godot/main.cpp": 5.855,
       "cpp/godot/main.h": 3.959,
       "cpp/godot/node.cpp": 9.813,
       "cpp/godot/node.h": 7.645,
-      "cpp/godot/object.cpp": 7.944,
+      "cpp/godot/object.cpp": 7.945,
       "cpp/godot/object.h": 7.312,
       "cpp/godot/rendering_server_default.cpp": 8.405,
       "cpp/godot/rendering_server_default.h": 7.128,
-      "cpp/godot/variant.cpp": 8.626,
+      "cpp/godot/variant.cpp": 8.628,
       "cpp/godot/variant.h": 7.935
     },
     "cpp/mlir": {
@@ -1274,11 +1274,11 @@
       "crystal/crystal_stdlib_http/server.cr": 6.822,
       "crystal/crystal_stdlib_http/server_context.cr": 6.785,
       "crystal/crystal_stdlib_http/server_handler.cr": 7.284,
-      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 6.193
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 6.154
     },
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal.cr": 7.444,
-      "crystal/kemal_framework/kemal_base_log_handler.cr": 5.429,
+      "crystal/kemal_framework/kemal_base_log_handler.cr": 5.394,
       "crystal/kemal_framework/kemal_cli.cr": 8.461,
       "crystal/kemal_framework/kemal_config.cr": 7.507,
       "crystal/kemal_framework/kemal_dsl.cr": 8.124,
@@ -4177,7 +4177,7 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 7.262,
-      "scheme/racket/eval.c": 6.59,
+      "scheme/racket/eval.c": 6.592,
       "scheme/racket/fun.c": 7.656,
       "scheme/racket/io.ss": 6.509,
       "scheme/racket/schemify.rkt": 6.181,

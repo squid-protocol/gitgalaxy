@@ -3958,9 +3958,9 @@
         "Generic / Templated Code": 48,
         "Interface Declarations": 40,
         "Many-Argument Workhorses": 85,
-        "Parameter Forwarders": 41,
+        "Parameter Forwarders": 40,
         "State Mutators": 4,
-        "Type Conversions": 10
+        "Type Conversions": 11
       },
       "cpp/godot/editor_node.h": {
         "Branch-Dense Kernels": 1,
@@ -4041,12 +4041,12 @@
         "Branch-Dense Kernels": 16,
         "Compute Cores": 5,
         "Defensive Guards": 20,
-        "Generic / Templated Code": 52,
+        "Generic / Templated Code": 51,
         "Interface Declarations": 13,
         "Many-Argument Workhorses": 12,
         "Parameter Forwarders": 3,
         "State Mutators": 12,
-        "Type Conversions": 25
+        "Type Conversions": 26
       },
       "cpp/godot/variant.h": {
         "Annotated / Decorated Methods": 4,

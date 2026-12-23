@@ -718,6 +718,7 @@ _GENERIC_COUNTS = [
     ("kotlin", "fun f(a: List<String>): Int { return a.size }", "f", 1),
     ("go", "func f[T any](a T) {}", "f", 1),
     ("go", "func f(m map[string]int) int { return m[`a`] }", "f", 0),
+    ("go", "func f() { a := sets.New[string](); _ = m.byName[key]; _ = a }", "f", 1),
 ]
 
 

@@ -479,11 +479,7 @@ DEFINITION: dict[str, Any] = {
             + r"]*)?)[ \t]*(?:,|(?=\])))+\]"
             # #11123: a package-qualified instantiation. `pkg.x[i]` is an index, so it counts only where no index can read:
             # builtin type elements (`sets.Set[string]`), two or more elements (`iter.Seq2[K, V]`), `atomic.Pointer[x]`.
-            r"|\.["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*+\[(?:"
+            r"|\.[" + ID_START + r"][" + ID_CONTINUE + r"]*+\[(?:"
             r"[ \t]*+(?:\*|\[\])*+(?:u?int(?:8|16|32|64)?|uintptr|float(?:32|64)|complex(?:64|128)|string|bool|byte|rune|error|any)"
             r"[ \t]*+\]"
             r"|[ \t]*+[*\[\]]*+[\w.]++(?:[ \t]*+,[ \t]*+[*\[\]]*+[\w.]++)++[ \t]*+\])"

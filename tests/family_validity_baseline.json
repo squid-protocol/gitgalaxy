@@ -989,13 +989,13 @@
    },
    "generics": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 917,
-    "n_family": 1,
-    "n_oracle": 6,
+    "functions": 1314,
+    "n_family": 9,
+    "n_oracle": 9,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.167,
-    "status": "misses"
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -2917,11 +2917,11 @@
    "generics": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1905,
-    "n_family": 1345,
+    "n_family": 1332,
     "n_oracle": 1324,
     "pinned": true,
-    "precision": 0.983,
-    "recall": 0.998,
+    "precision": 0.993,
+    "recall": 0.999,
     "status": "ok"
    },
    "io": {
@@ -3647,12 +3647,12 @@
    },
    "generics": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 6271,
-    "n_family": 921,
+    "functions": 6274,
+    "n_family": 882,
     "n_oracle": 824,
     "pinned": true,
-    "precision": 0.861,
-    "recall": 0.962,
+    "precision": 0.931,
+    "recall": 0.996,
     "status": "ok"
    },
    "io": {

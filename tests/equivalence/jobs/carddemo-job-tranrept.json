@@ -1,10 +1,126 @@
 {
   "kind": "job",
   "job": "TRANREPT",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "gdgs": {
+    "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
+      "limit": "@corpus/app/jcl/DEFGDGB.jcl",
+      "reclen": 350
+    },
+    "AWS.M2.CARDDEMO.TRANSACT.DALY": {
+      "limit": "@corpus/app/jcl/DEFGDGB.jcl",
+      "reclen": 350
+    }
+  },
   "steps": [
-    {"case": "carddemo-sort-tranrept"},
-    {"case": "carddemo-trnrpt", "feeds": {"TRANFILE": {"step": "carddemo-sort-tranrept", "dd": "SORTOUT"}},
-     "inputs": {"DATEPARM": "tranrept-dateparm.txt"}}
+    {
+      "case": "carddemo-tranrept-load",
+      "idcams": {
+        "deck": "carddemo-combtran-step10.idc",
+        "dds": {
+          "TRANSACT": {
+            "reclen": 350
+          },
+          "TRANVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          }
+        }
+      },
+      "inputs": {
+        "TRANSACT": "carddemo-tranrept-ksds.txt"
+      }
+    },
+    {
+      "case": "carddemo-tranrept-unload",
+      "idcams": {
+        "deck": "carddemo-reproct.idc",
+        "dds": {
+          "FILEIN": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "FILEOUT": {
+            "reclen": 350,
+            "compare": true
+          }
+        }
+      },
+      "feeds": {
+        "FILEIN": {
+          "step": "carddemo-tranrept-load",
+          "dd": "TRANVSAM"
+        }
+      },
+      "gdg_out": {
+        "FILEOUT": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+      }
+    },
+    {
+      "case": "carddemo-sort-tranrept",
+      "gdg_in": {
+        "SORTIN": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.BKUP",
+          "gen": "+1"
+        }
+      },
+      "gdg_out": {
+        "SORTOUT": "AWS.M2.CARDDEMO.TRANSACT.DALY"
+      }
+    },
+    {
+      "case": "carddemo-trnrpt",
+      "gdg_in": {
+        "TRANFILE": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.DALY",
+          "gen": "+1"
+        }
+      },
+      "inputs": {
+        "DATEPARM": "tranrept-dateparm.txt"
+      },
+      "forged_job": {
+        "job": "TRANREPT",
+        "step": "STEP10R",
+        "config": "TranreptJobConfig",
+        "dds": "DDS_STEP10R",
+        "control_members": {
+          "AWS.M2.CARDDEMO.CNTL(REPROCT)": "app/ctl/REPROCT.ctl"
+        },
+        "whole_job": {
+          "starts": {
+            "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+              "step": "carddemo-tranrept-load",
+              "dd": "TRANVSAM"
+            }
+          },
+          "writes": {
+            "STEP05R.PRC001": {
+              "step": "carddemo-tranrept-unload",
+              "dd": "FILEOUT",
+              "dsn": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+            },
+            "STEP05R": {
+              "step": "carddemo-sort-tranrept",
+              "dd": "SORTOUT",
+              "dsn": "AWS.M2.CARDDEMO.TRANSACT.DALY"
+            }
+          }
+        }
+      }
+    }
   ],
-  "notes": "CardDemo job TRANREPT (app/proc/TRANREPT.prc): STEP05R (the DFSORT step, lowered to COBOL SORT by det/dfsort.py) then STEP10R (CBTRN03C). STEP10R's TRANFILE is STEP05R's SORTOUT, the COBOL side's bytes, also given to the Java side. STEP10R reads the same date window STEP05R sorts on (2022-01-01 .. 2022-07-06, the job's one parameter card: its own case's 2022-07-01 .. 07-31 window would leave this feed with an empty report). Each step is proven as its own batch case; the chain is their composition. Assumption: the JCL wiring is this file, not a read job (register F4)."
+  "notes": "CardDemo job TRANREPT (app/jcl/TRANREPT.jcl, procedure app/proc/TRANREPT.prc with the same steps), whole. (1) NOT part of the JCL: the load of the TRANSACT cluster, which the job expects to exist, with COMBTRAN's REPRO statement, from carddemo-tranrept-ksds.txt (the 50 derived records of carddemo-sort-tranrept/sortin.txt in transaction-id order, fixed blocks: an IDCAMS REPRO into an empty KSDS refuses a source out of key order). (2) STEP05R.PRC001, procedure REPROC's IDCAMS REPRO (SYSIN member REPROCT, carddemo-reproct.idc) of the cluster to TRANSACT.BKUP(+1), LRECL=350. (3) STEP05R, the DFSORT step (lowered to COBOL SORT by det/dfsort.py) from BKUP(+1) to TRANSACT.DALY(+1). (4) STEP10R, CBTRN03C, from DALY(+1), with the job's one parameter card: the window STEP05R sorts on (2022-01-01 .. 2022-07-06; the step case's own 2022-07-01 .. 07-31 would leave an empty report). The records carry one card each, because the port stops by name on equal sort keys with differing records (DFSORT without EQUALS states no order). Steps 2 to 4 are each compared alone, on the COBOL side's bytes. Then S3 (#11323): the Java side of STEP10R is one launch of the generated TranreptJobConfig, which runs all three steps on what they themselves write; `whole_job` stages the cluster only and compares what the first two left, and their return codes. The IDCAMS oracle is det/idcams_model.py, the DFSORT and CBTRN03C oracle is GnuCOBOL. GDG limits from app/jcl/DEFGDGB.jcl."
 }

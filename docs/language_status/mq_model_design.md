@@ -184,7 +184,7 @@ segments, then one message that allows segmentation; each sets `MsgFlags` in a v
 
 MQSAGRP puts a group of three under `MQPMO_LOGICAL_ORDER`, where the model numbers the group (register W16); `est-mqsa-mqsagrp` is its case. MQSASGB leaves the second segment's flag off, takes the 2242 path and backs out; `est-mqsa-mqsasgb` is its case.
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 23 have a case. The other 15
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 28 have a case. The other 10
 are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
 is then the model's, at run time, read from the program's option literals and not measured by a run.
 `test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the MQSASUB to MQSAPRP rows.
@@ -198,11 +198,15 @@ MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not
 | MQSACNX | translates whole; `MQS-CNO-OPTIONS` is 2 and the model's MQCONNX accepts only 0. IBM's meaning of 2 is not read here | an owner ruling (and an MQSCNO overlay) |
 | MQSAMHB | MQCRTMH, MQDLTMH, MQSETMP, MQMHBUF, MQDLTMP, MQBUFMH: message handles and properties | a model |
 | MQSASTA | MQSTAT: asynchronous put status | a model |
-| MQSAAVL, MQSAGCM, MQSAGLO, MQSAGST, MQSAFLR | translate whole; their MQGMO options ask for message groups or segments (`LOGICAL_ORDER`, `COMPLETE_MSG`, `ALL_MSGS_AVAILABLE`, `ALL_SEGMENTS_AVAILABLE`), none of them modelled | a group and segment model |
 | MQSAMDL | translates whole; it opens a model queue (a case cannot state one) and closes it with close options other than `MQCO_NONE` | a dynamic-queue model |
 
 `test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses` pins the MQSACNX row. No burned program outside MQSA reads these
 verbs, so building a model for them is frontier work (policy rule 8: no model on assumptions alone).
+
+**Availability and match options (#11412, register W16).** MQSAGST gets a whole group or logical message
+(`ALL_MSGS_AVAILABLE`, `ALL_SEGMENTS_AVAILABLE`) and MQSAAVL matches on group and sequence number, then gets outside
+logical order inside a group. `est-mqsa-mqsagst` (3/3 paragraphs, 14/14 branches) and `est-mqsa-mqsaavl` (5/5, 14/14) are
+their cases, 7 runs each.
 
 **The core four (#11412, checklist c8d2ce27, 2026-12-20).** MQSAGET (4 fault runs), MQSAPUT (4) and MQSAINQ (4) hold batch-model cases at L4
 (#11504, #11511, #11535); `test_the_core_mqsa_programs_hold_a_batch_mq_case_with_stated_fault_runs` pins each case's overlay-only copy_dirs,

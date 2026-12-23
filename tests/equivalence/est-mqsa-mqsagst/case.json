@@ -1,0 +1,215 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAGST",
+ "program_source": "estate/apps/MQSA/cobol/MQSAGST.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "GST320",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.GRP": {
+    "messages": [
+     {
+      "data": "ORDER A LINE 2",
+      "format": "MQSTR",
+      "msgflags": 16,
+      "groupid": "A",
+      "msgseqnumber": 2,
+      "offset": 0
+     },
+     {
+      "data": "ORDER A LINE 1",
+      "format": "MQSTR",
+      "msgflags": 8,
+      "groupid": "A",
+      "msgseqnumber": 1,
+      "offset": 0
+     },
+     {
+      "data": "ORDER B SINGLE",
+      "format": "MQSTR",
+      "msgflags": 16,
+      "groupid": "B",
+      "msgseqnumber": 1,
+      "offset": 0
+     }
+    ]
+   },
+   "ORDERS.SEG": {
+    "messages": [
+     {
+      "data": "SEGMENT ONE OF D              ",
+      "format": "MQSTR",
+      "msgflags": 2,
+      "groupid": "SD",
+      "msgseqnumber": 1,
+      "offset": 0
+     },
+     {
+      "data": "SEGMENT TWO OF D",
+      "format": "MQSTR",
+      "msgflags": 4,
+      "groupid": "SD",
+      "msgseqnumber": 1,
+      "offset": 30
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAGST gets group messages with MQGMO_ALL_MSGS_AVAILABLE and logical order until GroupStatus says last, then segments with MQGMO_ALL_SEGMENTS_AVAILABLE until SegmentStatus is no longer 'S' (register W16). As MQSARUN step GST320 runs it. COPY MQSMD / MQSOD / MQSGMO come from the MQSA overlays (register W9; MQSMD and MQSGMO are version 2). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "incomplete-group",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": [
+       {
+        "data": "ORDER C LINE 1",
+        "format": "MQSTR",
+        "msgflags": 8,
+        "groupid": "C",
+        "msgseqnumber": 1,
+        "offset": 0
+       }
+      ]
+     },
+     "ORDERS.SEG": {
+      "messages": [
+       {
+        "data": "SEGMENT ONE OF D              ",
+        "format": "MQSTR",
+        "msgflags": 2,
+        "groupid": "SD",
+        "msgseqnumber": 1,
+        "offset": 0
+       },
+       {
+        "data": "SEGMENT TWO OF D",
+        "format": "MQSTR",
+        "msgflags": 4,
+        "groupid": "SD",
+        "msgseqnumber": 1,
+        "offset": 30
+       }
+      ]
+     }
+    }
+   },
+   "why": "the only group has no last message: nothing is eligible, 2033, MQBACK; the segments are still read"
+  },
+  {
+   "name": "incomplete-message",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": [
+       {
+        "data": "ORDER A LINE 2",
+        "format": "MQSTR",
+        "msgflags": 16,
+        "groupid": "A",
+        "msgseqnumber": 2,
+        "offset": 0
+       },
+       {
+        "data": "ORDER A LINE 1",
+        "format": "MQSTR",
+        "msgflags": 8,
+        "groupid": "A",
+        "msgseqnumber": 1,
+        "offset": 0
+       },
+       {
+        "data": "ORDER B SINGLE",
+        "format": "MQSTR",
+        "msgflags": 16,
+        "groupid": "B",
+        "msgseqnumber": 1,
+        "offset": 0
+       }
+      ]
+     },
+     "ORDERS.SEG": {
+      "messages": [
+       {
+        "data": "SEGMENT ONE OF E              ",
+        "format": "MQSTR",
+        "msgflags": 2,
+        "groupid": "SE",
+        "msgseqnumber": 1,
+        "offset": 0
+       }
+      ]
+     }
+    }
+   },
+   "why": "the only logical message has no last segment: 2033, MQBACK"
+  },
+  {
+   "name": "group-get-inhibited",
+   "mq_faults": [
+    {
+     "call": "MQGET",
+     "nth": 1,
+     "reason": 2016
+    }
+   ],
+   "why": "the first MQGET fails: MQBACK"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": []
+     },
+     "ORDERS.SEG": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11)"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "the first MQOPEN answers MQRC_NOT_AUTHORIZED"
+  },
+  {
+   "name": "segment-open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 2,
+     "reason": 2035
+    }
+   ],
+   "why": "the second MQOPEN answers MQRC_NOT_AUTHORIZED"
+  }
+ ]
+}

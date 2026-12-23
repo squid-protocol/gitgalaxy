@@ -5285,6 +5285,27 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-GET-AVAILABILITY",
+   "family": "MQ",
+   "title": "MQGET with MQGMO_ALL_MSGS_AVAILABLE / ALL_SEGMENTS_AVAILABLE and MQMO_MATCH_GROUP_ID / MSG_SEQ_NUMBER: only a message of a complete group or logical message that matches is eligible; MATCH_OFFSET and MATCH_MSG_TOKEN are refused by name",
+   "methods": [
+    "groupComplete",
+    "messageComplete",
+    "matches"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGMO: MQGMO_ALL_MSGS_AVAILABLE, MQGMO_ALL_SEGMENTS_AVAILABLE, MatchOptions"
+   },
+   "ibm_note": "IBM states which message is eligible and that a get outside logical order inside a group warns 2241 / 2242 and saves the returned message's group information; that the warned get returns its message is assumed (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-UNIT-OF-WORK",
    "family": "MQ",
    "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",

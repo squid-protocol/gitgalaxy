@@ -108,6 +108,11 @@ public final class Dsntep2 {
         return s.substring(from, to);
     }
 
+    /** Run the step without its report: the same return code and log, the rows printed nowhere. */
+    public static Result run(String parms, String sysin, Connection db, Map<String, String> dds) throws SQLException {
+        return run(parms, sysin, db, dds, line -> { });
+    }
+
     /**
      * Run the step; {@code dds} maps each DD name of the step to its kind (SYSOUT, DUMMY or a data set's) and
      * {@code sysprint} takes each line of the report (a DUMMY SYSPRINT gets none). The connection's schema is put back.

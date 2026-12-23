@@ -16,7 +16,7 @@ TRANFILE and XREFFILE together). Each job is in exactly one group, by the first 
                        could be derived from it (`equivalence_forged_utility.derive`)
   S3, steps not equal  the generated job ran and these steps earned no credit
 
-S4 has no recorder, so nothing here speaks about it.
+S4 is a job's part in an operating cycle, not a next step for every S3 job: `s4_cycle_proofs.py` records it.
 """
 
 from __future__ import annotations

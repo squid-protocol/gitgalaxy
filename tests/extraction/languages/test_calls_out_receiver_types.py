@@ -6,9 +6,18 @@ this same function shows it to be -- `app = FastAPI()`, `def f(ch: Channel)`,
 `with Session() as s`, `self.parser = mod.Parser()`. A receiver with conflicting
 evidence, also assigned from a non-call, or bound by a `for` loop is left out rather
 than guessed. Driven through `StructuralExtractor.splice()`, the path a scan takes.
+
+`@from:<receiver>` keeps the head of the constructor chain, and `core/python_outside_receivers`
+(tested below, #10711 / #10712) says which receivers belong to a module outside the repository.
 """
 
 from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.python_outside_receivers import (
+    is_constructor_chain,
+    is_outside_receiver,
+    outside_names,
+    repo_module_names,
+)
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 
@@ -28,12 +37,21 @@ def test_constructor_assignment_annotation_and_with():
         "    ch.getHost()\n"
         "    self.parser.feed(n)\n"
     )
-    assert _types(code)["run"] == {"app": "FastAPI", "ch": "Channel", "self.parser": "Parser", "s": "Session"}
+    assert _types(code)["run"] == {
+        "app": "FastAPI",
+        "ch": "Channel",
+        "self.parser": "Parser",
+        "s": "Session",
+        # an annotation (`ch`) names no constructor
+        "@from:app": "FastAPI",
+        "@from:self.parser": "mod",
+        "@from:s": "Session",
+    }
 
 
 def test_only_receivers_the_function_calls_methods_on():
     code = "def run():\n    app = FastAPI()\n    other = Thing()\n    app.get('/')\n"
-    assert _types(code)["run"] == {"app": "FastAPI"}
+    assert _types(code)["run"] == {"app": "FastAPI", "@from:app": "FastAPI"}
 
 
 def test_conflicting_or_non_call_evidence_is_blanked():
@@ -67,3 +85,41 @@ def test_languages_without_the_flag_record_nothing():
     assert _types(code, "javascript")["run"] == {"app": "App"}
     assert LANGUAGE_DEFINITIONS["python"].get("calls_out_receiver_types") is True
     assert "calls_out_receiver_types" not in LANGUAGE_DEFINITIONS["python"]["rules"]
+
+
+_FILE = {
+    "raw_imports": ["sys, logging", "util", ".sibling", ("pathlib", "Path")],
+    "namespace_imports": {"np": "numpy", "Jar": "util.Jar", "from PIL": "Image"},
+}
+
+
+def test_only_modules_the_scan_does_not_hold_are_outside():
+    repo = repo_module_names(["app.py", "util.py", "pkg/logging.py"])
+    assert outside_names(_FILE, repo) == {"sys", "pathlib", "np"}
+
+
+def test_a_package_scan_root_trusts_only_the_standard_library():
+    """`src/requests/` scanned on its own: `import requests` names a directory no path shows."""
+    repo = repo_module_names(["__init__.py", "api.py"])
+    assert outside_names({"raw_imports": ["requests", "sys"]}, repo) == {"sys"}
+
+
+def test_constructor_chains():
+    assert is_constructor_chain("threading.Event")
+    assert is_constructor_chain("logging.getLogger")
+    assert not is_constructor_chain("copy.copy")
+
+
+def test_the_unit_binding_beats_the_module_binding():
+    outside = frozenset({"logging"})
+    held = {"log": "getLogger", "@from:log": "logging"}
+    assert is_outside_receiver("log", {}, held, frozenset(), outside)
+    # the unit binds `log` itself, or takes it as a parameter: the module's logger is not it
+    assert not is_outside_receiver("log", {"log": "Jar"}, held, frozenset(), outside)
+    assert not is_outside_receiver("log", {}, held, frozenset({"log"}), outside)
+
+
+def test_a_name_the_module_rebinds_is_judged_by_what_binds_it():
+    outside = frozenset({"sys"})
+    assert is_outside_receiver("sys", {}, {}, frozenset(), outside)
+    assert not is_outside_receiver("sys", {}, {"sys": "make_sys"}, frozenset(), outside)

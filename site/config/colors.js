@@ -10,11 +10,11 @@
 /**
  * COLORS & PALETTE REGISTRY v6.0 (Unified A11y Spectrum)
  * Defines the "Visual Semantics" of the universe.
- * * INTEGRATED: Unified High-Contrast "Turbo" Spectrum for all Risk Metrics.
+ * * INTEGRATED: Unified High-Contrast "Turbo" Spectrum for all Exposure Metrics.
  */
 
-// --- 1. THE UNIVERSAL RISK SPECTRUM ---
-// The master color ramp used for all risk and exposure metrics.
+// --- 1. THE UNIVERSAL EXPOSURE SPECTRUM ---
+// The master color ramp used for all exposure metrics: blue = low exposure, red = high.
 const UNIVERSAL_GRADIENT = "linear-gradient(90deg, #0055ff 0%, #00ffff 25%, #ffff00 50%, #ff8800 75%, #ff0000 100%)";
 const UNIVERSAL_COLORS = ["#0055ff", "#00ffff", "#ffff00", "#ff8800", "#ff0000"];
 
@@ -85,22 +85,25 @@ const Colors = {
 
     // 3. HUD LEGEND CONFIGURATION (Stripped of redundant colors)
     LEGENDS: {
-        cognitive_load: { title: "Cognitive Load Exposure", bins: [20, 40, 60, 90], labels: ["VERY LOW", "LOW", "INTERMEDIATE", "HIGH", "VERY HIGH"] },
-        safety_score: { title: "Error & Exception Exposure", bins: [10, 40, 60, 80], labels: ["VERY LOW", "LOW", "INTERMEDIATE", "HIGH", "VERY HIGH"] },
-        tech_debt: { title: "Tech Debt Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "INTERMEDIATE", "HIGH", "VERY HIGH"] },
-        verification: { title: "Testing & Verification Exposure", bins: [10, 40, 60, 80], labels: ["IRONCLAD", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
+// Titles match the engine's EXPOSURE_LABELS. Bins sit where the star colors change, so a file's label and its
+        // star always agree.
+        cognitive_load: { title: "Cognitive Load Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
+        safety_score: { title: "Error & Exception Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
+        tech_debt: { title: "Tech Debt Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
+        verification: { title: "Testing Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
         api_exposure: { title: "API Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
-        concurrency: { title: "Concurrency Exposure", bins: [20, 50, 80], labels: ["LOW", "MODERATE", "HIGH", "VERY HIGH"] },
+        concurrency: { title: "Concurrency Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
         state_flux: { title: "State Flux Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
-        graveyard: { title: "Graveyard (Dead Code)", bins: [10, 30, 50, 70], labels: ["CLEAN", "LOW", "INTERMEDIATE", "HIGH", "GRAVEYARD"] },
-        dead_code: { title: "Graveyard (Dead Code)", bins: [10, 30, 50, 70], labels: ["CLEAN", "LOW", "INTERMEDIATE", "HIGH", "GRAVEYARD"] },
-        spec_match: { title: "Spec Alignment", bins: [20, 40, 60, 90], labels: ["HIGHLY ALIGNED", "ALIGNED", "MODERATE", "LOW", "VERY LOW"] },
-        stability: { title: "Stability (Recent Commits)", bins: [20, 40, 60, 80], labels: ["HOT/NEW", "RECENT", "ACTIVE", "ESTABLISHED", "ENDURING"] },
-        churn: { title: "Deep Churn", bins: [20, 40, 60, 80], labels: ["STATIC", "SETTLED", "FLUID", "ACTIVE", "HIGHLY ACTIVE"] },
-        documentation: { title: "Documentation Risk", bins: [20, 40, 60, 90], labels: ["THOROUGH", "LOW", "MODERATE", "HIGH", "UNDOCUMENTED"] },
-        ownership: { title: "Authorship", bins: [20, 40, 60, 80], labels: ["INDIVIDUAL", "SMALL TEAM", "SQUAD", "DEPT", "COMMUNITY"] },
-        algorithmic_dos: { title: "Algorithmic DoS Exposure", bins: [10, 40, 60, 80], labels: ["SECURE", "LOW", "MODERATE", "HIGH", "CRITICAL"] },
+        graveyard: { title: "Dead Code Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
+        dead_code: { title: "Dead Code Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
+        spec_match: { title: "Specification Exposure", bins: [20, 40, 60, 80], labels: ["VERY LOW", "LOW", "MODERATE", "HIGH", "VERY HIGH"] },
+        stability: { title: "Instability Exposure", bins: [20, 40, 60, 80], labels: ["ENDURING", "ESTABLISHED", "ACTIVE", "RECENT", "JUST CHANGED"] },
+        churn: { title: "Volatility Exposure", bins: [20, 40, 60, 80], labels: ["STATIC", "SETTLED", "FLUID", "ACTIVE", "HIGHLY ACTIVE"] },
+        documentation: { title: "Documentation Exposure", bins: [20, 40, 60, 80], labels: ["THOROUGH", "LOW", "MODERATE", "HIGH", "UNDOCUMENTED"] },
+        obscured_payload: { title: "Obscured Payload Exposure", bins: [10, 40, 60, 80], labels: ["SECURE", "LOW", "MODERATE", "HIGH", "CRITICAL"] },
         logic_bomb: { title: "Logic Bomb Exposure", bins: [10, 40, 60, 80], labels: ["SECURE", "LOW", "MODERATE", "HIGH", "CRITICAL"] },
+        injection_surface: { title: "Injection Surface Exposure", bins: [10, 40, 60, 80], labels: ["SECURE", "LOW", "MODERATE", "HIGH", "CRITICAL"] },
+        memory_corruption: { title: "Memory Corruption Exposure", bins: [10, 40, 60, 80], labels: ["SECURE", "LOW", "MODERATE", "HIGH", "CRITICAL"] },
         secrets_risk: { title: "Hardcoded Secrets Exposure", bins: [10, 40, 60, 80], labels: ["SECURE", "LOW", "MODERATE", "HIGH", "CRITICAL"] },
 
         // Custom Diverging Spectrum (Excluded from Universal Injection)
@@ -123,34 +126,48 @@ const Colors = {
             isDynamicLanguage: true
         },
         
+        // The groups the engine's file model ships (cluster_names in analysis_lens.py), with a fixed color each.
+        // tests/core_engine/test_site_metrics.py fails when a retrained model brings new names.
         file_architecture: {
-            title: "File Architecture (Current Research, unvalidated)", 
+            title: "File Architecture",
             isCategorical: true,
-            colors: [
-                "#FF3B30", "#FF9500", "#FFCC00", "#FFEE58", "#A4E720", 
-                "#28CD41", "#00C7BE", "#59C8FA", "#007AFF", "#5856D6", 
-                "#AF52DE", "#FF2D55", "#F9A8D4", "#E5E5EA", "#A2845E", 
-                "#64748B" // 15: Preprocessor Macros
+            groups: [
+                ["Mixed Snippets", "#59C8FA"],
+                ["Uniform Guard/Const-Heavy Files", "#FF9500"],
+                ["Branchy Pointer/Const-Heavy Files", "#FF3B30"],
+                ["Unreferenced-Heavy Files", "#A2845E"],
+                ["Pointer/Const-Heavy Modules", "#007AFF"],
+                ["Guard/Const-Heavy Files", "#FFCC00"],
+                ["Spiky Guard/Const-Heavy Files", "#FF6FB5"],
+                ["Const/Pointer-Heavy Modules", "#5856D6"],
+                ["Guard/Test-Heavy Files", "#A4E720"],
+                ["Const/Pointer-Heavy Files", "#8FB8FF"],
+                ["Closure/Test-Heavy Files", "#BF5AF2"],
+                ["Const/Guard-Heavy Files", "#C9A227"],
+                ["Generic/Annotation-Heavy Files", "#00C7BE"],
+                ["State Mutators-Led Files", "#FF2D55"],
+                ["Annotation/Test-Heavy Files", "#28CD41"],
+                ["Closure-Heavy Files", "#E040FB"],
+                ["Pointer/Const-Heavy Files", "#3D6BFF"],
+                ["Macro-Heavy Files", "#FFF176"],
             ],
-            labels: [
-                "0: Annotated Service Layer",
-                "1: Universal Dependencies",
-                "2: Inert Config & Data",
-                "3: High-Density Dependency Injection",
-                "4: Software Verification & Testing",
-                "5: Build, Infra & I/O Automation",
-                "6: High-Dependency C Headers",
-                "7: Raw Pointer & Memory",
-                "8: Test-Driven Annotated Services",
-                "9: Functional OOP & Async Logic",
-                "10: Object-Oriented Structures",
-                "11: Algorithmic & Defensive Logic",
-                "12: Documented Core Interfaces",
-                "13: Documented Native Headers",
-                "14: UI Frameworks & View Layers",
-                "15: Preprocessor Macros"
-            ]
+            // Not grouped by the model
+            staticColor: "#E5E5EA",
+            otherColor: "#64748B"
         }
+    },
+
+    /** The slot of an architecture name in LEGENDS.file_architecture.colors. */
+    getArchitectureIndex: (name) => {
+        const { groups } = Colors.LEGENDS.file_architecture;
+        const known = groups.findIndex(([label]) => label === name);
+        if (known >= 0) return known;
+        if (name.startsWith('Static')) return groups.length;
+        if (name === 'Unclassified') return groups.length + 1;
+        // A name from another model version: a steady color picked from the name
+        let hash = 0;
+        for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+        return hash % groups.length;
     },
 
     // 4. THEME REGISTRY
@@ -190,6 +207,11 @@ const Colors = {
         return parseInt(UNIVERSAL_COLORS[idx].replace('#', '0x'));
     }
 };
+
+{
+    const arch = Colors.LEGENDS.file_architecture;
+    arch.colors = [...arch.groups.map(([, hex]) => hex), arch.staticColor, arch.otherColor];
+}
 
 // --- GLOBAL METRIC COLOR INJECTION ---
 // Automatically wires up the UI Legends to the Universal Spectrum

@@ -280,6 +280,7 @@ tests/telemetry_out/
 !tests/fixtures/s1_wired.json
 !tests/fixtures/s2_job_proofs.json
 !tests/fixtures/s3_job_proofs.json
+!tests/fixtures/s4_cycle_proofs.json
 !tests/fixtures/gap_prevalence/census_summary.json
 
 # #4825: the per-program evidence pages are rendered from the records and published to the `generated` branch by

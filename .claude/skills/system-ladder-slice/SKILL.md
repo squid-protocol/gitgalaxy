@@ -74,7 +74,7 @@ The committed record is a full re-measure: no `--reuse`. An engine or harness ed
 noise. S3 counts only S2 jobs, so record S2 first.
 
 One session writes the records. Probing blocker groups can fan out to subagents; two PRs that both rewrite
-`s2_job_proofs.json` or `s3_job_proofs.json` conflict, so land them one after the other.
+`s2_job_proofs.json`, `s3_job_proofs.json` or `s4_cycle_proofs.json` conflict, so land them one after the other.
 
 ## 6. PR
 
@@ -97,3 +97,9 @@ $PY tests/tools/pr_ship.py N      # push, wait for the runs, mark ready, watch; 
 - DB2 DDL jobs (GENADB2, HCZMDB2) need z/OS-only clauses (STOGROUP); the DSNTIAD stub runs no SQL.
 - Text output differing only in how a DATE or DECIMAL prints is a reference-side format gap: fix it by column type.
 - A step failing IEF212I in the generated job wants its DISP=SHR data set staged (`empty`), as the chain case does.
+
+## S4: a cycle
+
+A job case with `"cycle": true` mixes batch jobs and online tasks over the same data. Each task states `cics.shows`; the batch
+steps run through their generated jobs (`forged_job`, or a `.forged.json` beside the case). Record it with
+`$PY tests/tools/s4_cycle_proofs.py --write` after S3: only an S3 job can be credited.

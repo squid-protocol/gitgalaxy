@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""S4 (operating cycle proven) of the system ladder, per JCL job (#8888).
+
+An operating cycle is a job case with `"cycle": true`: batch jobs and online tasks (`cics` steps) over the same data, run as
+one chain. It has to cross both ways, a task reading what a job left and a job reading what a task left, or it is refused.
+A JCL job is credited in a cycle when:
+
+  * it is an S3 job (cumulative rungs), and in THIS run every step of the job the forge generated ran equal inside that
+    generated job, by S3's own rule (`s3_job_proofs.credit`): a `forged_job` step, or the cycle's `*.forged.json` run;
+  * data passed between it and an online task: through `feeds` and GDG generations, directly or through other steps;
+  * every step of the cycle ran equal, and every online task showed on its screen what the case says it shows (`cics.shows`):
+    two sides that both answer "not found" are equal too;
+  * nothing it read, directly or through other steps, came from a step with an assumed outcome.
+
+What it does not say: the order of the jobs and when a task runs between them are the case's statement, not read from a
+schedule; each step is given the reference side's bytes, which are the bytes the Java step before it wrote because that step
+compared equal; the oracle is GnuCOBOL plus stubs and models, not z/OS.
+
+    eval "$(python tests/tools/equivalence_env.py --shell)"; python tests/tools/s4_cycle_proofs.py [--corpora DIR]
+        [--case NAME ...] [--jobs N] [--reuse] [--write]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parents[1]
+sys.path.insert(0, str(TOOLS))
+sys.path.insert(0, str(REPO))
+
+import mainframe_corpus  # noqa: E402
+import s2_job_proofs  # noqa: E402
+import s3_job_proofs  # noqa: E402
+import s_ladder_runs  # noqa: E402
+
+RECORD = REPO / "tests" / "fixtures" / "s4_cycle_proofs.json"
+FORMAT = "s4-cycle-proofs/1"
+
+
+def sources(case: dict[str, Any]) -> dict[str, set[str]]:
+    """{step: the steps whose data it reads}: its feeds, and the last step before it that catalogued each GDG base it reads."""
+    made: dict[str, str] = {}
+    out: dict[str, set[str]] = {}
+    for step in case["steps"]:
+        name = str(step["case"])
+        reads = {str(f["step"]) for f in (step.get("feeds") or {}).values()}
+        reads |= {made[g["base"]] for g in (step.get("gdg_in") or {}).values() if g["base"] in made}
+        out[name] = reads
+        made |= {base: name for base in (step.get("gdg_out") or {}).values()}
+    return out
+
+
+def upstream(reads: dict[str, set[str]]) -> dict[str, set[str]]:
+    """{step: every step its data came from, through any number of steps}. A step reads only earlier ones."""
+    out: dict[str, set[str]] = {}
+    for name, direct in reads.items():
+        out[name] = direct | {s for d in direct for s in out.get(d, set())}
+    return out
+
+
+def job_steps(case: dict[str, Any]) -> dict[str, list[str]]:
+    """{JCL job: its steps in the case}. A step with no `job` belongs to the job of the step before it; a task to none."""
+    out: dict[str, list[str]] = {}
+    job = str(case.get("job", ""))
+    for step in case["steps"]:
+        if "cics" in step:
+            continue
+        job = str(step.get("job", job))
+        out.setdefault(job, []).append(str(step["case"]))
+    return out
+
+
+def check(case: dict[str, Any]) -> None:
+    """Refuse a cycle case that is not one: it crosses from batch to online and back, and each task says what it shows."""
+    name = case.get("name", case.get("job"))
+    tasks = {str(s["case"]) for s in case["steps"] if "cics" in s}
+    if mute := sorted(str(s["case"]) for s in case["steps"] if "cics" in s and not s["cics"].get("shows")):
+        raise SystemExit(f"{name}: a cycle's online task states what its screen shows (cics.shows): {', '.join(mute)}")
+    up = upstream(sources(case))
+    to_online = any(up[t] - tasks for t in tasks)
+    to_batch = any(up[s] & tasks for s in up if s not in tasks)
+    if not (to_online and to_batch):
+        raise SystemExit(f"{name}: not a cycle: data must pass from a batch step to an online task and back")
+
+
+def credit(
+    case: dict[str, Any], report: dict[str, Any], parts: list[dict[str, Any]], s3: set[str]
+) -> tuple[list[str], dict[str, str]]:
+    """(S4 jobs, {job of the cycle not credited: why}) of one run of a cycle."""
+    check(case)
+    reads, jobs = sources(case), job_steps(case)
+    up = upstream(reads)
+    tasks = {str(s["case"]) for s in case["steps"] if "cics" in s}
+    ran = {str(s.get("case")): s for s in report.get("steps") or []}
+    wrong = [n for n in reads if not (ran.get(n) or {}).get("ok")]
+    # `model_only` / `cobol_only`: the Java side was not compared
+    weak = {n for n in reads if any((ran.get(n) or {}).get(k) for k in ("assumed", "model_only", "cobol_only"))}
+    forge: dict[str, list[str]] = {}
+    covered: set[tuple[str, str]] = set()
+    for p in sorted(parts, key=lambda p: s3_job_proofs.KINDS.index(p["kind"])):
+        covered |= {(j, s) for j, s in p["covered"]}
+        for job, steps in p["forge"].items():
+            if p["kind"] != "program" or job not in forge:
+                forge[job] = steps
+    proven, missing = [], {}
+    in_forge, not_forged = s3_job_proofs.credit(forge, covered, set(jobs))
+    for job, steps in jobs.items():
+        before = {s for n in steps for s in up[n]}
+        after = {n for n in up if up[n] & set(steps)}
+        if wrong:
+            missing[job] = f"the cycle has a step that is not equal: {', '.join(wrong)}"
+        elif bad := sorted((before | set(steps)) & weak):
+            missing[job] = f"rests on an assumed or uncompared step: {', '.join(bad)}"
+        elif not (before | after) & tasks:
+            missing[job] = "no data passed between it and an online task"
+        elif job not in in_forge:
+            missing[job] = not_forged[job]
+        elif job not in s3:
+            missing[job] = "not at S3"
+        else:
+            proven.append(job)
+    return sorted(proven), missing
+
+
+def cycle_cases(only: set[str] | None = None) -> list[dict[str, Any]]:
+    """The committed cycles as `s3_job_proofs.plan` rows (their runs are S3's), each with its case."""
+    rows = {r["case"]: r for r in s3_job_proofs.plan(s2_job_proofs.load())}
+    out = []
+    for path in sorted(s2_job_proofs.JOB_CASES.glob("*.json")):
+        case = json.loads(path.read_text(encoding="utf-8"))
+        if case.get("cycle") is not True or (only and path.stem not in only):
+            continue
+        case["name"] = path.stem
+        check(case)
+        if path.stem not in rows:
+            raise SystemExit(f"{path.stem}: a cycle with no step run through a generated job")
+        out.append({**rows[path.stem], "spec_case": case})
+    if only and (unknown := sorted(only - {r["case"] for r in out})):
+        raise SystemExit(f"not a cycle case: {', '.join(unknown)}")
+    return out
+
+
+def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, list[str]]) -> dict[str, Any]:
+    """The record of (cycle row, its result): a job is at S4 when any cycle credits it."""
+    done: dict[str, set[str]] = {}
+    why: dict[str, dict[str, str]] = {}
+    for row, result in results:
+        done.setdefault(row["corpus"], set()).update(result["proven"])
+        for job, reason in result["missing"].items():
+            why.setdefault(row["corpus"], {}).setdefault(job, reason)
+    estates = {}
+    for estate, jobs in sorted(s3.items()):
+        mine = done.get(estate, set())
+        reasons = {j: why.get(estate, {}).get(j, "in no cycle case") for j in sorted(set(jobs) - mine)}
+        estates[estate] = {"proven_jobs": sorted(mine), "not_proven": reasons}
+    cycles = [{"case": row["case"], "corpus": row["corpus"], "steps": len(row["spec_case"]["steps"]),
+               "tasks": [s["case"] for s in row["spec_case"]["steps"] if "cics" in s],
+               "proven_jobs": result["proven"], "not_proven": result["missing"]}
+              for row, result in results]  # fmt: skip
+    return {"format": FORMAT, "commit": s2_job_proofs._head_commit(), "cycles": cycles, "estates": estates}
+
+
+def load(path: Path = RECORD) -> dict[str, list[str]] | None:
+    """Recorded S4 job names per estate; None when there is no record (S4 is then "not measured")."""
+    return s3_job_proofs.load(path)
+
+
+def run_case(row: dict[str, Any], work: Path, env: dict[str, str], s3: set[str]) -> dict[str, Any]:
+    parts = s3_job_proofs.run_case({k: v for k, v in row.items() if k != "spec_case"}, work, env)["parts"]
+    report = json.loads((work / row["case"] / "report.json").read_text(encoding="utf-8"))
+    proven, missing = credit(row["spec_case"], report, parts, s3)
+    return {"proven": proven, "missing": missing}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument(
+        "--corpora", type=Path, default=None, help="mainframe corpora root (or GITGALAXY_MAINFRAME_CORPORA)"
+    )
+    ap.add_argument("--case", action="append", default=[], help="only this cycle; writes nothing")
+    ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
+    s_ladder_runs.add_arguments(ap)
+    args = ap.parse_args(argv)
+    if args.case and args.write:
+        ap.error("--write records every cycle: leave out --case")
+    if args.corpora is not None:
+        os.environ["GITGALAXY_MAINFRAME_CORPORA"] = str(args.corpora)
+    env = {**os.environ, "PYTHONPATH": str(REPO)}
+    env.setdefault("GITGALAXY_LICENSE_KEY", "COMMUNITY_FREE_TIER")
+    s3 = s3_job_proofs.load() or {}
+    rows = cycle_cases(set(args.case) or None)
+    with tempfile.TemporaryDirectory(prefix="s4-proofs-") as tmp:
+
+        def unit(row: dict[str, Any]) -> s_ladder_runs.Unit:
+            corpus = mainframe_corpus.require_clone(mainframe_corpus.select([row["corpus"]])[0])
+            mine = set(s3.get(row["corpus"], []))
+            return s_ladder_runs.Unit(row["case"], corpus, lambda: run_case(row, Path(tmp), env, mine),
+                                      lambda r: bool(r["proven"]) and not r["missing"], json.dumps(sorted(mine)))  # fmt: skip
+
+        results = s_ladder_runs.run_all("s4", [unit(r) for r in rows], args.reuse, args.jobs)
+    payload = record(list(zip(rows, results, strict=True)), s3)
+    for c in payload["cycles"]:
+        print(f"{c['case']}: S4 {len(c['proven_jobs'])}: {', '.join(c['proven_jobs']) or 'none'}")
+        for job, reason in c["not_proven"].items():
+            print(f"    not {job}: {reason}")
+    if args.write:
+        RECORD.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {RECORD.relative_to(REPO)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

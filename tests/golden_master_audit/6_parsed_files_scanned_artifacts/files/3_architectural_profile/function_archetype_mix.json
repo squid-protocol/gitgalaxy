@@ -1820,9 +1820,9 @@
         "Defensive Guards": 5,
         "Encapsulated Accessors": 11,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 42,
+        "Many-Argument Workhorses": 41,
         "Parameter Forwarders": 13,
-        "Type Conversions": 30
+        "Type Conversions": 31
       },
       "c/sqlite/parse.y": {
         "Branch-Dense Kernels": 3,
@@ -4066,11 +4066,11 @@
         "Compute Cores": 3,
         "Defensive Guards": 2,
         "Generic / Templated Code": 36,
-        "Interface Declarations": 6,
+        "Interface Declarations": 5,
         "Many-Argument Workhorses": 23,
         "Parameter Forwarders": 2,
         "State Mutators": 1,
-        "Type Conversions": 4
+        "Type Conversions": 5
       },
       "cpp/mlir/glob_lit_test.bzl": {
         "Compute Cores": 1,
@@ -7700,9 +7700,9 @@
         "Compute Cores": 22,
         "Defensive Guards": 13,
         "Many-Argument Workhorses": 60,
-        "Parameter Forwarders": 19,
+        "Parameter Forwarders": 18,
         "State Mutators": 13,
-        "Type Conversions": 5
+        "Type Conversions": 6
       },
       "javascript/react/ReactSymbols.js": {
         "Branch-Dense Kernels": 1
@@ -7754,10 +7754,11 @@
       "javascript/threejs/Nodes.js": {},
       "javascript/threejs/WebGLProgram.js": {
         "Callbacks & Closures": 1,
-        "Compute Cores": 13,
-        "Many-Argument Workhorses": 5,
+        "Compute Cores": 11,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 5,
-        "State Mutators": 4
+        "State Mutators": 4,
+        "Type Conversions": 1
       },
       "javascript/threejs/WebGLRenderer.js": {
         "Branch-Dense Kernels": 1,
@@ -13306,12 +13307,13 @@
       "rust/bevy/LICENSE-APACHE": {},
       "rust/bevy/LICENSE-MIT": {},
       "rust/bevy/bevy_ecs_macros.rs": {
-        "Annotated / Decorated Methods": 12,
+        "Annotated / Decorated Methods": 9,
         "Callbacks & Closures": 4,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 14,
+        "Generic / Templated Code": 13,
         "Parameter Forwarders": 2,
-        "State Mutators": 1
+        "State Mutators": 1,
+        "Type Conversions": 4
       },
       "rust/bevy/bevy_ecs_query.rs": {
         "Annotated / Decorated Methods": 3,
@@ -13332,13 +13334,14 @@
         "Callbacks & Closures": 7,
         "Compute Cores": 1,
         "Defensive Guards": 3,
-        "Encapsulated Accessors": 3,
+        "Encapsulated Accessors": 2,
         "Generic / Templated Code": 108,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 10,
         "State Mutators": 1,
-        "Test Methods": 19
+        "Test Methods": 19,
+        "Type Conversions": 1
       },
       "rust/bevy/bevy_reflect_path.rs": {
         "Callbacks & Closures": 2,
@@ -13349,8 +13352,8 @@
       },
       "rust/bevy/bevy_render_phase.rs": {
         "Annotated / Decorated Methods": 1,
-        "Parameter Forwarders": 1,
-        "Test Methods": 1
+        "Test Methods": 1,
+        "Type Conversions": 1
       },
       "rust/bevy/bevy_schedule_graph.rs": {
         "Defensive Guards": 1,
@@ -13383,9 +13386,9 @@
         "Interface Declarations": 1
       },
       "rust/holylang/parser.rs": {
-        "Callbacks & Closures": 2,
+        "Callbacks & Closures": 1,
         "Compute Cores": 1,
-        "Generic / Templated Code": 1,
+        "Generic / Templated Code": 2,
         "Many-Argument Workhorses": 9,
         "State Mutators": 1
       },
@@ -13427,7 +13430,8 @@
         "Generic / Templated Code": 10,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 3,
-        "State Mutators": 8
+        "State Mutators": 7,
+        "Type Conversions": 1
       },
       "rust/serde/serde_internals_ast.rs": {
         "Callbacks & Closures": 2,
@@ -13448,9 +13452,10 @@
         "Defensive Guards": 1,
         "Generic / Templated Code": 16,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 2,
-        "State Mutators": 19,
-        "Test Methods": 47
+        "Parameter Forwarders": 1,
+        "State Mutators": 17,
+        "Test Methods": 47,
+        "Type Conversions": 3
       }
     },
     "rust/syn": {
@@ -13466,10 +13471,10 @@
         "Compute Cores": 1,
         "Defensive Guards": 6,
         "Encapsulated Accessors": 6,
-        "Generic / Templated Code": 8,
+        "Generic / Templated Code": 7,
         "Parameter Forwarders": 1,
         "State Mutators": 4,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "rust/syn/classify.rs": {
         "Annotated / Decorated Methods": 1,
@@ -13492,16 +13497,16 @@
         "State Mutators": 4
       },
       "rust/syn/data.rs": {
-        "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 2,
         "Defensive Guards": 3,
-        "Generic / Templated Code": 7,
-        "State Mutators": 5
+        "Generic / Templated Code": 6,
+        "State Mutators": 5,
+        "Type Conversions": 3
       },
       "rust/syn/derive.rs": {
-        "Branch-Dense Kernels": 1,
-        "Generic / Templated Code": 2,
-        "Many-Argument Workhorses": 2
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 3
       }
     },
     "rust/tokio": {
@@ -13542,8 +13547,8 @@
         "Test Methods": 1
       },
       "rust/tokio/tests.rs": {
-        "Callbacks & Closures": 4,
-        "Test Methods": 24
+        "Callbacks & Closures": 2,
+        "Test Methods": 26
       },
       "rust/tokio/tokio_mpsc_bounded.rs": {
         "Annotated / Decorated Methods": 4,
@@ -13595,37 +13600,38 @@
       },
       "rust/wasmtime/wasmtime_ir_instructions.rs": {
         "Annotated / Decorated Methods": 1,
-        "Branch-Dense Kernels": 3,
+        "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 3,
-        "Compute Cores": 3,
+        "Compute Cores": 1,
         "Defensive Guards": 1,
-        "Generic / Templated Code": 22,
+        "Generic / Templated Code": 21,
         "Many-Argument Workhorses": 2,
-        "Parameter Forwarders": 48,
-        "State Mutators": 13,
-        "Test Methods": 10,
-        "Type Conversions": 5
+        "Parameter Forwarders": 36,
+        "State Mutators": 11,
+        "Test Methods": 8,
+        "Type Conversions": 25
       },
       "rust/wasmtime/wasmtime_isle_parser.rs": {
         "Branch-Dense Kernels": 13,
         "Callbacks & Closures": 12,
         "Compute Cores": 4,
-        "Defensive Guards": 6,
+        "Defensive Guards": 5,
         "Generic / Templated Code": 15,
         "Many-Argument Workhorses": 5,
-        "State Mutators": 3
+        "State Mutators": 3,
+        "Type Conversions": 1
       },
       "rust/wasmtime/wasmtime_pulley_interp.rs": {
-        "Annotated / Decorated Methods": 2,
-        "Callbacks & Closures": 69,
+        "Annotated / Decorated Methods": 1,
+        "Callbacks & Closures": 68,
         "Compute Cores": 2,
         "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 476,
-        "Parameter Forwarders": 72,
-        "State Mutators": 16,
+        "Generic / Templated Code": 453,
+        "Parameter Forwarders": 67,
+        "State Mutators": 10,
         "Test Methods": 1,
-        "Type Conversions": 9
+        "Type Conversions": 45
       }
     },
     "scala": {
@@ -15379,9 +15385,9 @@
         "Encapsulated Accessors": 8,
         "Generic / Templated Code": 22,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 9,
+        "Parameter Forwarders": 8,
         "State Mutators": 22,
-        "Type Conversions": 3
+        "Type Conversions": 4
       },
       "typescript/playwright/protocol.ts": {}
     },
@@ -15461,22 +15467,24 @@
         "Callbacks & Closures": 28,
         "Compute Cores": 70,
         "Defensive Guards": 14,
-        "Encapsulated Accessors": 28,
+        "Encapsulated Accessors": 27,
         "Generic / Templated Code": 8,
         "Many-Argument Workhorses": 7,
-        "Parameter Forwarders": 52,
-        "State Mutators": 3
+        "Parameter Forwarders": 51,
+        "State Mutators": 3,
+        "Type Conversions": 2
       },
       "typescript/vscode/eslint.config.js": {},
       "typescript/vscode/extHost.api.impl.ts": {
         "Branch-Dense Kernels": 83,
         "Callbacks & Closures": 9,
-        "Compute Cores": 24,
+        "Compute Cores": 23,
         "Defensive Guards": 7,
         "Generic / Templated Code": 33,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 200,
-        "State Mutators": 8
+        "State Mutators": 8,
+        "Type Conversions": 1
       },
       "typescript/vscode/gulpfile.vscode.ts": {
         "Branch-Dense Kernels": 2,
@@ -15499,14 +15507,14 @@
       "typescript/vscode/ipc.ts": {
         "Branch-Dense Kernels": 14,
         "Callbacks & Closures": 19,
-        "Compute Cores": 14,
+        "Compute Cores": 13,
         "Defensive Guards": 9,
         "Encapsulated Accessors": 7,
         "Generic / Templated Code": 20,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 8,
         "State Mutators": 2,
-        "Type Conversions": 3
+        "Type Conversions": 4
       },
       "typescript/vscode/lifecycle.ts": {
         "Callbacks & Closures": 8,

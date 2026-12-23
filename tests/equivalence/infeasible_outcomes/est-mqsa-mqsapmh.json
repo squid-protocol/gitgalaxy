@@ -1,0 +1,60 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-mqsa-mqsapmh",
+  "entries": [
+    {
+      "unit": "1000-SET",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 0000-MAIN reaches 1000-SET only after that IF."
+    },
+    {
+      "unit": "2000-PUT",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 0000-MAIN reaches 2000-PUT only after that IF."
+    },
+    {
+      "unit": "0000-MAIN",
+      "line": 55,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. The GOBACK under the IF at line 55 is always taken."
+    },
+    {
+      "unit": "1000-SET",
+      "line": 75,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 1000-SET never runs, so neither does its IF at line 75."
+    },
+    {
+      "unit": "1000-SET",
+      "line": 75,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 1000-SET never runs, so neither does its IF at line 75."
+    },
+    {
+      "unit": "2000-PUT",
+      "line": 88,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 2000-PUT never runs, so neither does its IF at line 88."
+    },
+    {
+      "unit": "2000-PUT",
+      "line": 88,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 2000-PUT never runs, so neither does its IF at line 88."
+    }
+  ]
+}

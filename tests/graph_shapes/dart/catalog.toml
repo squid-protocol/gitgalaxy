@@ -97,10 +97,8 @@ id = "IMP-DART-009"
 kind = "import"
 title = "package import of the file's own package"
 shape = "import:import+package"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["lib/app.dart -> lib/helper.dart"]
-observed = []
 [case.files]
 "pubspec.yaml" = "name: app\n"
 "lib/app.dart" = "import 'package:app/helper.dart';\n"
@@ -240,6 +238,113 @@ expect = []
 [case.files]
 "app/lib/model.dart" = "part 'model.g.dart';\n"
 "other/lib/model.g.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-022"
+kind = "import"
+title = "package import of a package in a directory with another name"
+shape = "import:import+package"
+status = "supported"
+expect = ["app/lib/app.dart -> pkgs/util_dart/lib/src/helper.dart"]
+[case.files]
+"app/pubspec.yaml" = "name: app\n"
+"app/lib/app.dart" = "import 'package:util/src/helper.dart';\n"
+"pkgs/util_dart/pubspec.yaml" = "name: util\n"
+"pkgs/util_dart/lib/src/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-023"
+kind = "import"
+title = "package export of the file's own package"
+shape = "import:export+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/src/helper.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "export 'package:app/src/helper.dart';\n"
+"lib/src/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-024"
+kind = "import"
+title = "package import of the file's own package from a test directory"
+shape = "import:import+package"
+status = "supported"
+expect = ["test/app_test.dart -> lib/helper.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"test/app_test.dart" = "import 'package:app/helper.dart';\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-025"
+kind = "import"
+title = "package import of a file the named package does not hold"
+shape = "import:import+package"
+status = "supported"
+expect = []
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "import 'package:app/gone.dart';\n"
+"vendor_copy/app/lib/gone.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-026"
+kind = "import"
+title = "package import with a prefix"
+shape = "import:import+as+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/src/util.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "import 'package:app/src/util.dart' as util;\n"
+"lib/src/util.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-027"
+kind = "import"
+title = "SDK import with a show combinator"
+shape = "import:import+combinator+sdk"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.dart" = "import 'dart:async' show Future;\n"
+"lib/async.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-028"
+kind = "import"
+title = "SDK import with a prefix"
+shape = "import:import+as+sdk"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.dart" = "import 'dart:math' as math;\n"
+"lib/math.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-029"
+kind = "import"
+title = "package export with a show combinator"
+shape = "import:export+combinator+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/src/util.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "export 'package:app/src/util.dart' show run;\n"
+"lib/src/util.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-030"
+kind = "import"
+title = "package import with a hide combinator"
+shape = "import:import+combinator+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/src/util.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "import 'package:app/src/util.dart' hide run;\n"
+"lib/src/util.dart" = "int run() {\n  return 1;\n}\n"
 
 [[case]]
 id = "CALL-DART-001"

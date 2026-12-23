@@ -1176,3 +1176,27 @@ int MQCTL(unsigned char *hconn, unsigned char *operation, unsigned char *ctlopts
     ev("MQCTL", "", comp(r), r, "", NULL, 0);
     return 0;
 }
+
+/* MQCRTMH (W6, #11407): only the call that must fail, an MQCMHO whose StrucId is not 'CMHO'; no handle is created. */
+int MQCRTMH(unsigned char *hconn, unsigned char *cmho, unsigned char *hmsg, unsigned char *cc, unsigned char *rc) {
+    (void)hmsg;
+    load("MQCRTMH");
+    int r = hconn_reason(hconn, planned("MQCRTMH"));
+    if (!r) {
+        if (!memcmp(cmho, "CMHO", 4)) refuse("MQCRTMH", "creating a message handle");
+        r = 2461; /* MQRC_CMHO_ERROR */
+    }
+    done(cc, rc, r);
+    ev("MQCRTMH", "", comp(r), r, "", NULL, 0);
+    return 0;
+}
+
+/* The other message-handle verbs: no handle exists, so a run that reaches one stops by name. */
+#define MESSAGE_HANDLE_VERB(v) \
+    int v(void) { load(#v); refuse(#v, "message handles and properties"); return 0; }
+MESSAGE_HANDLE_VERB(MQDLTMH)
+MESSAGE_HANDLE_VERB(MQSETMP)
+MESSAGE_HANDLE_VERB(MQINQMP)
+MESSAGE_HANDLE_VERB(MQDLTMP)
+MESSAGE_HANDLE_VERB(MQMHBUF)
+MESSAGE_HANDLE_VERB(MQBUFMH)

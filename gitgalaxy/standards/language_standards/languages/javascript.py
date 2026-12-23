@@ -56,6 +56,13 @@ _NOT_DECL_OPENED = r"(?![^()\n]*\)[ \t]*\{)"
 # A real call is never followed by `{`. TypeScript builds its own from the same body, adding the `:` return type.
 _JS_PARAMS = r"(?:[^()\n]|\([^()\n]{0,80}\)){0,200}\)[ \t]*"
 _JS_NOT_DECL = rf"(?!{_JS_PARAMS}\{{)"
+# #11123: the conversion calls, shared with TypeScript. Not a member (`x.String(`; a `...` spread is read), and not a
+# method or function declaration (`String(v: any): string`, `parseInt(s) {`). `new Symbol(` is a class of that name
+# (the built-in cannot be constructed).
+_JS_CONVERSION_CALL = (
+    r"(?:(?<![\w$.])|(?<=\.\.\.))(?<!\bfunction )(?!(?<=\bnew )Symbol\b)(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))"
+    r"[ \t]*\((?![ \t]*[\w$]+\??[ \t]*:)(?![^()\n]{0,80}\)[ \t]*\{)"
+)
 # A name behind a member modifier is a declaration whatever its parameters look like.
 _JS_NOT_MEMBER = "".join(rf"(?<!\b{m} )" for m in ("static", "async"))
 # #9838: a regex literal's closing `/` plus up to three flags: a `.replace(` / `.split(` / `.match(` after it is not a
@@ -686,7 +693,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bprocess\.std(?:out|err)\.write[ \t]*\("
         ),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(Number|String|Boolean|BigInt|Symbol|Array\.from)\b\s*\("),
+        "explicit_casts": re.compile(_JS_CONVERSION_CALL),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9834: `abort() {` / `throw(e) {` is a method declaration (a real `throw` never takes `(...) {`).
         # #9930: `throw` is the statement keyword (an operand follows on its line), not a key (`{ throw: 1 }`) or property

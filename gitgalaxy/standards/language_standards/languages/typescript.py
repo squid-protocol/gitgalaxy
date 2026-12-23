@@ -26,7 +26,7 @@ from .._shared_patterns import (
     JS_LLM_VECTOR_STORE,
     commented_keyword_statement,
 )
-from .javascript import _JS_NOT_MEMBER, _JS_PARAMS, _js_calls_out_pre_shield
+from .javascript import _JS_CONVERSION_CALL, _JS_NOT_MEMBER, _JS_PARAMS, _js_calls_out_pre_shield
 
 # #11121: a method or signature header spelled like a call (`assert(x: T): asserts x {`, `async expect(p: P): Promise<R> {`):
 # a body after the `)` (javascript's test, #11125), or a return type (no paren inside: a ternary arm has one).
@@ -1129,7 +1129,9 @@ DEFINITION: dict[str, Any] = {
             # #9458: `* as X` and a brace alias (`{ A as B }`, `export { X as Y }`) rename a binding, not a value.
             # #9459: `<T>` before `extends` / `implements` / ... closes a type-argument list, not a `<T>value` cast.
             r"(?<!\*\s)\bas\s+[A-Z]\w*(?!\w*(?:\s*,\s*[\w$]+(?:\s+as\s+[\w$]+)?)*\s*,?\s*\}\s*(?:from\b|;|$))"
-            r"|<\s*[A-Z]\w*\s*>\s*(?!(?:extends|implements|in|is|as|keyof|infer|satisfies|instanceof)\b)[a-zA-Z_]",
+            r"|<\s*[A-Z]\w*\s*>\s*(?!(?:extends|implements|in|is|as|keyof|infer|satisfies|instanceof)\b)[a-zA-Z_]"
+            # #11123: a conversion call is a cast too, the same calls JavaScript counts
+            r"|" + _JS_CONVERSION_CALL,
             re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)

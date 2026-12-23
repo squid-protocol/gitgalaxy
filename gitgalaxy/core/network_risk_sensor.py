@@ -24,6 +24,7 @@ from gitgalaxy.core.copy_libraries import (
     named_library_dirs,
 )
 from gitgalaxy.core.csharp_namespaces import CSharpNamespaces
+from gitgalaxy.core.dart_packages import DartPackages
 from gitgalaxy.core.fsharp_modules import FSharpModules
 from gitgalaxy.core.go_modules import GoModules
 from gitgalaxy.core.graph_engine import (
@@ -188,6 +189,10 @@ MODULE_TREE_LANGS = frozenset(
 # #3798: the languages whose import paths core/go_modules.py resolves.
 GO_MODULE_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_go_modules")
+)
+# #10715: the languages whose `package:` URIs core/dart_packages.py resolves.
+PUBSPEC_PACKAGE_LANGS = frozenset(
+    lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_pubspec_names")
 )
 MATLAB_PACKAGE_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_matlab_packages")
@@ -370,6 +375,7 @@ class NetworkRiskSensor:
         self._rust: RustModules | None = None
         # #3798: the Go module resolver of the latest _build_resolution_map, or None.
         self._go: GoModules | None = None
+        self._dart: DartPackages | None = None
         self._matlab: MatlabPackages | None = None
         self._csharp: CSharpNamespaces | None = None
         self._fsharp: FSharpModules | None = None
@@ -508,6 +514,12 @@ class NetworkRiskSensor:
         self._go = (
             GoModules(files, self._by_norm_path, self.root)
             if any(str(f.get("lang_id", "")).lower() in GO_MODULE_LANGS for f in files)
+            else None
+        )
+        # #10715: Dart `package:` URIs resolve by pubspec.yaml names (core/dart_packages.py).
+        self._dart = (
+            DartPackages(files, self._by_norm_path, self.root)
+            if any(str(f.get("lang_id", "")).lower() in PUBSPEC_PACKAGE_LANGS for f in files)
             else None
         )
         self._matlab = (
@@ -745,8 +757,8 @@ class NetworkRiskSensor:
                     return hit
             return None
 
-        # #3597: Dart `package:name/path.dart` is <name>/lib/path.dart, found as a
-        # path tail; any other scheme (`dart:io`) is the SDK.
+        # #3597: Dart `package:name/path.dart` is <name>/lib/path.dart: under the package whose
+        # pubspec declares `name` (#10715), else a path tail; `dart:io` is the SDK.
         scheme = src_def.get("import_package_scheme")
         # #10718: with exact relative imports, a scheme-less Dart URI is that one file or no file.
         if scheme and src_def.get("relative_imports_are_exact") and not _URI_SCHEME.match(target_token):
@@ -755,7 +767,11 @@ class NetworkRiskSensor:
             if not target_token.startswith(scheme):
                 return None
             name, _, rest = target_token[len(scheme) :].partition("/")
-            return self._resolve_path_tail(f"{name}/lib/{rest}", resolution_map, curr_path) if name and rest else None
+            if not (name and rest):
+                return None
+            if self._dart is not None and self._dart.declares(name):
+                return self._dart.resolve(name, rest, curr_path)
+            return self._resolve_path_tail(f"{name}/lib/{rest}", resolution_map, curr_path)
 
         # #3598: `source "$DIR/lib/x.sh"` -- only the literal path after the last
         # variable names the file; `~/...` is the user's home directory.

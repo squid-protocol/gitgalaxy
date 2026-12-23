@@ -400,17 +400,30 @@ public final class QueueManager {
         connectQmgr("MQCONN", qmgrName, hconn, cc, rc);
     }
 
-    /** MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Only MQCNO version 1 with MQCNO_NONE (0) /
-     *  MQCNO_STANDARD_BINDING (0) is modelled; any other version, StrucId or option bit is refused by name. */
+    /** MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Modelled: MQCNO version 1 with MQCNO_NONE (0) /
+     *  MQCNO_STANDARD_BINDING (0); and a failing call, a connection-tag option (2, 4, 8, 16) in a version 1 or 2 MQCNO,
+     *  which IBM says is not valid below version 3: 2046 (the code is inferred), Hconn unchanged (assumed), no
+     *  connection. Any other version, StrucId or option bit is refused by name. */
     // [rule RT-MQ-CONNECTION]
     public void mqconnx(Ref qmgrName, Ref cno, Ref hconn, Ref cc, Ref rc) {
         if (!bytesAre(cno, 0, "CNO ")) {
             throw refused("MQCONNX", "an MQCNO whose StrucId is not 'CNO ' (MQRC_CNO_ERROR)");
         }
-        if (be32(cno, 4) != 1) {
+        int v = be32(cno, 4);
+        int o = be32(cno, 8);
+        if ((v == 1 || v == 2) && o != 0 && (o & ~30) == 0) {
+            String qm = name48(qmgrName, 0);
+            if (batchMode && !qm.isEmpty() && !qm.equals(qmgr)) {
+                throw refused("MQCONNX", "a connection-tag option below MQCNO version 3 with another queue manager's name");
+            }
+            done(cc, rc, 2046);  // MQRC_OPTIONS_ERROR
+            sink.event("MQCONNX", "queue", "", "cc", 2, "rc", 2046, "hconn", be32(hconn, 0));
+            return;
+        }
+        if (v != 1) {
             throw refused("MQCONNX", "an MQCNO version other than 1");
         }
-        if (be32(cno, 8) != 0) {
+        if (o != 0) {
             throw refused("MQCONNX", "an MQCNO option other than MQCNO_NONE / MQCNO_STANDARD_BINDING");
         }
         connectQmgr("MQCONNX", qmgrName, hconn, cc, rc);

@@ -955,13 +955,26 @@ int MQCONN(unsigned char *qmgrname, unsigned char *hconn, unsigned char *cc, uns
     return connect_qmgr("MQCONN", qmgrname, hconn, cc, rc);
 }
 
-/* MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Only MQCNO version 1 with MQCNO_NONE (0) /
- * MQCNO_STANDARD_BINDING (0) is modelled; any other version, StrucId or option bit is refused by name. */
+/* MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Modelled: MQCNO version 1 with MQCNO_NONE (0) /
+ * MQCNO_STANDARD_BINDING (0); and a failing call, a connection-tag option (2, 4, 8, 16) in a version 1 or 2 MQCNO,
+ * which IBM says is not valid below version 3: 2046 (the code is inferred), Hconn unchanged (assumed), no connection.
+ * Any other version, StrucId or option bit is refused by name. */
 int MQCONNX(unsigned char *qmgrname, unsigned char *cno, unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
     load("MQCONNX");
     if (memcmp(cno, "CNO ", 4) != 0) refuse("MQCONNX", "an MQCNO whose StrucId is not 'CNO ' (MQRC_CNO_ERROR)");
-    if (be32(cno + 4) != 1) refuse("MQCONNX", "an MQCNO version other than 1");
-    if (be32(cno + 8) != 0) refuse("MQCONNX", "an MQCNO option other than MQCNO_NONE / MQCNO_STANDARD_BINDING");
+    int v = be32(cno + 4), o = be32(cno + 8);
+    if ((v == 1 || v == 2) && o != 0 && (o & ~30) == 0) {
+        char qm[49], extra[32];
+        name48(qmgrname, qm);
+        if (batch_mode && qm[0] && strcmp(qm, qmgr) != 0)
+            refuse("MQCONNX", "a connection-tag option below MQCNO version 3 with another queue manager's name");
+        done(cc, rc, 2046); /* MQRC_OPTIONS_ERROR */
+        snprintf(extra, sizeof extra, " hconn=%d", be32(hconn));
+        ev("MQCONNX", "", 2, 2046, extra, NULL, 0);
+        return 0;
+    }
+    if (v != 1) refuse("MQCONNX", "an MQCNO version other than 1");
+    if (o != 0) refuse("MQCONNX", "an MQCNO option other than MQCNO_NONE / MQCNO_STANDARD_BINDING");
     return connect_qmgr("MQCONNX", qmgrname, hconn, cc, rc);
 }
 

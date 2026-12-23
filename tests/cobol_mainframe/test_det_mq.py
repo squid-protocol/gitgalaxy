@@ -2937,3 +2937,107 @@ def test_the_retained_publication_reaches_the_managed_queue(c_driver, tmp_path):
 def test_cfg_rejects_a_topic_the_model_does_not_hold(bad):
     with pytest.raises(ValueError, match="topic"):
         EQ.cfg({**QM, "mode": "batch", "queues": {}, **bad}, "latin-1")
+
+
+# ---- W18 coverage (#11609): the register's reason-code tables against the pub/sub scripts and refusals --------------
+_W18_REASONS = {  # IBM's failure list for each call, plus 2018 (assumed); MQCLOSE: what a subscription handle can meet
+    "MQSUB": "2018 2019 2035 2046 2085 2161 2189 2298 2424 2425 2428 2431 2432 2434 2436 2440 2441 2459 2519 2525 2526 "
+    "2551 2555 29440",
+    "MQSUBRQ": "2018 2046 2161 2298 2437 2438 2525 2526",
+    "MQCLOSE": "2009 2018 2019 2035 2045 2046 2161",
+}
+_W18_CALL = {"SUB": "MQSUB", "SUBRQ": "MQSUBRQ", "CLOSE": "MQCLOSE"}
+_W18_EXTRA = {
+    "close-hsub-delete": (None, [SUB("ORDERS/NEW"), CLOSE(2, 1)]),
+    "subrq-under-cics": (_topics(mode=None), [SUBRQ(2)]),
+    "beyond-the-tables": (None, [SUB("ORDERS/NEW")] * 33),
+}
+_W18_SCRIPTS = [
+    (
+        "sub-close-hsub-faults",
+        _topics(),
+        [
+            _CONN,
+            (SUB("ORDERS/NEW"), "0/0"),  # Hobj 1, Hsub 2
+            (("HCONN", "7"), None),
+            (CLOSE(2), "2/2018"),
+            (("HCONN", "1"), None),
+            (CLOSE(2), "0/0"),
+            (CLOSE(2), "2/2019"),
+            (("END",), None),
+        ],
+    ),
+    *(
+        (
+            f"sub-{name}-refused",
+            st or _topics(),
+            [*([] if st else [_CONN]), *((s, "0/0") for s in steps[:-1]), (steps[-1], REFUSED)],
+        )
+        for name, (st, steps) in _W18_EXTRA.items()
+    ),
+]
+
+
+@pytest.mark.parametrize("name, st, steps", _W18_SCRIPTS, ids=[s[0] for s in _W18_SCRIPTS])
+def test_the_oracle_model_closes_and_refuses_subscriptions(c_driver, tmp_path, name, st, steps):
+    test_the_oracle_model_gives_ibms_answers(c_driver, tmp_path, name, st, steps)
+
+
+PUBSUB = PUBSUB + _W18_SCRIPTS  # rebound, not extended: the Java parity test reads it at run time
+
+
+def _w18_tables() -> dict[str, dict[int, str]]:
+    text = (ROOT / "docs" / "language_status" / "register" / "W18.md").read_text(encoding="utf-8")
+    heads = {"MQSUB": "**MQSUB**\n", "MQSUBRQ": "**MQSUBRQ**\n", "MQCLOSE": "**MQCLOSE of a subscription handle.**"}
+    out = {}
+    for call, head in heads.items():
+        section = text.split(head)[1].split("\n**")[0]
+        rows = re.findall(r"^\| (\d+) MQRC_\w+ \|.*\| (modelled|refused|not raised) \|$", section, re.M)
+        assert len(rows) == len({r for r, _ in rows}), call
+        out[call] = {int(reason): here for reason, here in rows}
+    return out
+
+
+def test_the_subscription_register_entry_lists_ibms_reasons_and_the_scripts_reach_the_modelled_ones():
+    """#11609: W18 has every code of each call, and "modelled" is exactly what a script gets the model to answer."""
+    tables = _w18_tables()
+    assert {call: sorted(rows) for call, rows in tables.items()} == {
+        call: sorted(int(r) for r in codes.split()) for call, codes in _W18_REASONS.items()
+    }
+    answered: dict[str, set[int]] = {call: set() for call in _W18_REASONS}
+    for _, st, steps in PUBSUB:
+        planned = {(f["call"], f["reason"]) for f in st.get("faults", [])}
+        hsubs: set[str] = set()
+        for step, want in steps:
+            call = _W18_CALL.get(step[0])
+            if step[0] == "SUB" and want == "0/0":
+                hsubs.add(str(2 * len(hsubs) + 2))  # these scripts open handles only by MQSUB: Hobj, then Hsub
+            if not call or (call == "MQCLOSE" and step[1] not in hsubs) or want in (None, REFUSED, "0/0"):
+                continue
+            reason = int(want.split("/")[1])
+            if (call, reason) not in planned:
+                answered[call].add(reason)
+    assert answered == {call: {r for r, here in rows.items() if here == "modelled"} for call, rows in tables.items()}
+
+
+def test_every_subscription_refusal_of_the_oracle_is_reached_by_a_script(c_driver, tmp_path):
+    """#11609: every refusal ggmq.c words for MQSUB, MQSUBRQ, or a subscription's MQCLOSE / MQINQ."""
+    literal = r'"((?:[^"\\]|\\.)*)"'
+    calls = re.findall(
+        r'refuse\("(MQSUB|MQSUBRQ|MQCLOSE|MQINQ)",\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)', MQ_C.read_text(encoding="utf-8")
+    )
+    worded = {(call, "".join(re.findall(literal, what))) for call, what in calls}
+    worded = {(c, w) for c, w in worded if c.startswith("MQSUB") or "subscription" in w}
+    reached = set()
+    for name, st, steps in PUBSUB:
+        if not steps or steps[-1][1] != REFUSED:
+            continue
+        _run_c(c_driver, name, st, steps, tmp_path)
+        d = tmp_path / f"c-{name}"
+        env = {**{k: os.environ[k] for k in ("SYSTEMROOT", "PATH") if k in os.environ},
+               "GGCICS_DIR": str(d), "GGCICS_OUT": str(d), "COB_CURRENT_DATE": CLOCK}  # fmt: skip
+        run = subprocess.run([str(c_driver)], input=_feed(steps), capture_output=True, text=True, check=False, env=env)  # noqa: S603
+        call, what = run.stderr.strip().split(": ", 1)
+        reached.add((call, what.removesuffix(" is not modelled")))
+    assert worded, "no refusal literal read from ggmq.c"
+    assert not worded - reached, sorted(worded - reached)

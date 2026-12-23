@@ -3942,6 +3942,8 @@ class Orchestrator:
                 matched_internal = False  # <--- NEW: Flag to verify if import is local
 
                 # --- FAST PATH 1: O(1) Suffix & Exact Match ---
+                # A file is never its own importer (#11127): Bugzilla's CGI.pm doing `use base qw(CGI)`
+                # names the CPAN module. Its own stem still keeps the token off the external list.
                 # #2988: guard by the IMPORTING file's language, the same way the
                 # stem fallback below guards by token extension (#2684). Without it
                 # an extensionless bare import (`import base64` in a .py) matches the
@@ -3955,7 +3957,7 @@ class Orchestrator:
                     for target_path in suffix_map[clean_path]:
                         if not _extensions_can_name_the_same_file(importer_ext, Path(target_path).suffix):
                             continue
-                        self.popularity_scores[target_path] += 1
+                        self.popularity_scores[target_path] += target_path != rel_path
                         matched_internal = True
 
                 # --- FAST PATH 2: O(1) Python Package Resolution ---
@@ -3964,7 +3966,7 @@ class Orchestrator:
                     if init_path in suffix_map:
                         matched_internal = True
                         for target_path in suffix_map[init_path]:
-                            self.popularity_scores[target_path] += 1
+                            self.popularity_scores[target_path] += target_path != rel_path
 
                 # --- FAST PATH 1c (#2871 / #2540): case-folded retry ---
                 # Only after every exact-case form missed, only for a file
@@ -3977,7 +3979,7 @@ class Orchestrator:
                     lang_map = folded_suffix_map.get(fold_lang) if fold_lang in CASE_INSENSITIVE_IMPORT_LANGS else None
                     if lang_map:
                         for target_path in lang_map.get(clean_path.lower(), ()):
-                            self.popularity_scores[target_path] += 1
+                            self.popularity_scores[target_path] += target_path != rel_path
                             matched_internal = True
 
                 # --- THE FALLBACK: Stem Matching ---
@@ -4000,7 +4002,7 @@ class Orchestrator:
                                     guard_ext, Path(target_path).suffix
                                 ):
                                     continue
-                                self.popularity_scores[target_path] += 1
+                                self.popularity_scores[target_path] += target_path != rel_path
                                 matched_internal = True
 
                 # ---> NEW: LOG EXTERNAL IMPORTS <---

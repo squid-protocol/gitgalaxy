@@ -640,3 +640,53 @@ expect = []
 [case.files]
 "lib/main.dart" = "import 'dart:math' as math;\n\nint go() {\n  return math.run();\n}\n"
 "lib/a.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-DART-029"
+kind = "call"
+title = "call after a null assertion"
+shape = "call:other+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "class B {\n  int helper<T>([int x = 0]) {\n    return x;\n  }\n}\n\nint go(B? b) {\n  return b!.helper();\n}\n"
+
+[[case]]
+id = "CALL-DART-030"
+kind = "call"
+title = "method call with arguments over several lines"
+shape = "call:selector+in-function+multiline"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "class B {\n  int helper<T>([int x = 0]) {\n    return x;\n  }\n}\n\nint go(B b) {\n  return b.helper(\n    1,\n  );\n}\n"
+
+[[case]]
+id = "CALL-DART-031"
+kind = "call"
+title = "generic call chained on a call result"
+shape = "call:chained+generic+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper", "lib/main.dart:go -> lib/main.dart:make", "lib/main.dart:make -> lib/main.dart:B"]
+[case.files]
+"lib/main.dart" = "class B {\n  int helper<T>([int x = 0]) {\n    return x;\n  }\n}\n\nB make() {\n  return B();\n}\n\nint go() {\n  return make().helper<int>();\n}\n"
+
+[[case]]
+id = "CALL-DART-032"
+kind = "call"
+title = "chained call with arguments over several lines"
+shape = "call:chained+in-function+multiline"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper", "lib/main.dart:go -> lib/main.dart:make", "lib/main.dart:make -> lib/main.dart:B"]
+[case.files]
+"lib/main.dart" = "class B {\n  int helper<T>([int x = 0]) {\n    return x;\n  }\n}\n\nB make() {\n  return B();\n}\n\nint go() {\n  return make().helper(\n    1,\n  );\n}\n"
+
+[[case]]
+id = "CALL-DART-033"
+kind = "call"
+title = "call in a constructor initializer list"
+shape = "call:name"
+status = "supported"
+expect = ["lib/main.dart:B -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "int helper() {\n  return 1;\n}\n\nclass B {\n  final int x;\n\n  B() : x = helper();\n}\n"

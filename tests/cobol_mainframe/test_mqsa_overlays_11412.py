@@ -122,7 +122,8 @@ def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail
 
 @pytest.mark.parametrize(
     "name",
-    ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCTLO", "MQSCNO"],
+    ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCBDF", "MQSCTLO",
+     "MQSCNO"],
 )
 def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
     head = (OVERLAYS / f"{name}.cpy").read_text(encoding="ascii").split("PIC", 1)[0]
@@ -205,6 +206,7 @@ CORE = {
     "MQSASGB": 0,
     "MQSAMDL": 0,
     "MQSACNX": 0,
+    "MQSACBF": 0,
 }
 
 
@@ -297,7 +299,7 @@ def test_mqsacnx_asks_for_a_connection_tag_below_the_version_ibm_needs_for_it():
 
 
 # The core calls (#11412, checklist c8d2ce27) MQSAGET, MQSAPUT, MQSAINQ, MQSASET, the browse family (register W14)
-# and the callback program MQSACBK (#11607)
+# and the callback programs MQSACBK and MQSACBF (#11607)
 # each hold a case that runs on the batch MQ model and the overlays alone, with fault runs that state their MQ world and
 # say why. A case dropped or a fault run left without a reason fails here.
 CORE_CASES = {
@@ -309,6 +311,7 @@ CORE_CASES = {
     "MQSAUCR": {"empty-queue", "take-inhibited", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSALCK": {"empty-queue", "reread-inhibited", "unlock-quiescing", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSACBK": {"connect-unknown-qmgr", "open-not-authorized"},
+    "MQSACBF": {"connect-unknown-qmgr", "open-not-authorized"},
     "MQSAP1G": {
         "first-put1-fails",
         "second-put1-fails",
@@ -396,25 +399,21 @@ def test_the_planned_mqput1_warnings_are_accepted_for_mqput1_alone():
                     emq.fault_plan(plan, "s")
 
 
-def test_mqsacbf_translates_whole_but_stays_blocked_on_callback_delivery():
-    """#11509 (register W12): its SET TO ENTRY writes a stand-in only MQCB takes; MQCB itself stays refused at run time
-    (register W6, #5259), so the program has no case."""
+def test_mqsacbf_sets_the_stand_in_entry_address_and_fails_its_mqcb():
+    """#11509 (register W12): SET TO ENTRY writes a stand-in only MQCB takes. Its Operation is 1, none of MQCB's own, so
+    the call fails (register W6) and est-mqsa-mqsacbf proves it (#11412). The overlay changes the estate's member in one
+    word: FUNCTION-POINTER, which GnuCOBOL does not compile, to PROCEDURE-POINTER."""
     pytest.importorskip("tree_sitter_language_pack")
     estate = _estate()
     if estate is None:
         pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
-    import shutil
-    import tempfile
-
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
-    with tempfile.TemporaryDirectory() as td:
-        for c in (estate / "estate/apps/MQSA/copybook").glob("*.cpy"):
-            if not (OVERLAYS / c.name).exists():
-                shutil.copy(c, Path(td) / c.name)
-        res = P.translate(
-            estate / "estate/apps/MQSA/cobol/MQSACBF.cbl", [OVERLAYS, Path(td)], "public class S {\n}\n", "pkg"
-        )
+    def declared(path: Path) -> list[str]:
+        return [" ".join(x.split()) for x in re.findall(r"^\s+05\s.*$", path.read_text(), re.M)]
+
+    theirs = declared(estate / "estate/apps/MQSA/copybook/MQSCBDF.cpy")
+    assert declared(OVERLAYS / "MQSCBDF.cpy") == [x.replace("FUNCTION-POINTER", "PROCEDURE-POINTER") for x in theirs]
+    res = P.translate(estate / "estate/apps/MQSA/cobol/MQSACBF.cbl", [OVERLAYS], "public class S {\n}\n", "pkg")
     assert res.stats["holes"] == []
     assert "Cobol.moveFigurative(Figurative.HIGH_VALUES, " in res.java and "mqcb(" in res.java
-    assert not (ROOT / "tests/equivalence/est-mqsa-mqsacbf").exists()

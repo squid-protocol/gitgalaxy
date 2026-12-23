@@ -958,6 +958,26 @@ class Cics(
                     return [f"{ind}Cobol.move({self.text(file)}, {self.g.eib('EIBDS')}, CS);", *lines]
         return lines
 
+    def overrun_bytes(self, opts: dict) -> None:
+        """#10822: a LINK / XCTL LENGTH longer than its COMMAREA, or one not known here, hands the other program the
+        storage that follows the area in the record: the items there are used through their bytes."""
+        length = opts.get("LENGTH")
+        if not length or not opts.get("COMMAREA") or not getattr(self.g, "lifted", None):
+            return
+        try:
+            area = self.g.resolve(self.ref(opts["COMMAREA"]))
+        except (CicsError, Untranslatable, E.ExprError):
+            return
+        n = self.constant_int(length)
+        if area.record is None or (n is not None and n <= area.size):
+            return
+        after, items = area.offset + area.size, [area.record]
+        while items:
+            it = items.pop()
+            items += it.children
+            if it.offset >= after and id(it) in self.g.lifted:
+                self.g.violate(it)
+
     def pack_first(self, lines: list[str], ind: str) -> list[str]:
         """The command's Java with each typed item it writes packed ahead of it. An operand is the item's `pack_x()`
         call, so a command naming one holder twice (two reference modifications, an item and its alias) would pack the
@@ -994,6 +1014,7 @@ class Cics(
         verb = " ".join(words)
         check_options(words, opts)  # #4411: an option the translation would ignore is refused first
         key = command_key(words, opts)
+        self.overrun_bytes(opts)
         for dispatch in COMMAND_FAMILIES:
             lines = dispatch(self, words, verb, key, opts, ind)
             if lines is not None:

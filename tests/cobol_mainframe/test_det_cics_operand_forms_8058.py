@@ -27,6 +27,7 @@ AUDITED = {
     ("cics.py", "in_dfhcommarea", "area"): 1,
     ("cics.py", "linkage_record", "area"): 1,
     ("cics.py", "outcome", "area"): 2,
+    ("cics.py", "overrun_bytes", "area"): 1,  # COMMAREA: data-area (#10822)
     ("cics.py", "pointer", "area"): 1,
     ("cics.py", "read_field", "area"): 1,
     ("cics.py", "size", "area"): 1,

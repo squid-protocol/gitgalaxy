@@ -510,3 +510,15 @@ expect = ["app/src/main.rs -> geo/src/inner/yield.rs", "geo/src/inner.rs -> geo/
 "geo/src/lib.rs" = "mod inner;\npub use inner::r#yield;\n"
 "geo/src/inner.rs" = "pub mod r#yield;\n"
 "geo/src/inner/yield.rs" = "pub fn run() {}\npub fn other() {}\n"
+
+[[case]]
+id = "IMP-RS-028"
+kind = "import"
+title = "an interpolated path inside quote! names no file"
+shape = "import:use"
+status = "supported"
+decoy = "name"
+expect = []
+[case.files]
+"src/lib.rs" = "pub fn gen(krate: u8) {\n    quote! {\n        use #krate::inner::Thing;\n    };\n}\n"
+"src/krate/inner.rs" = "pub struct Thing;\n"

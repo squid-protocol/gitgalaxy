@@ -617,9 +617,11 @@ DEFINITION: dict[str, Any] = {
             # the `import` rule's, and it counts `use` (docs/import_rule_contract.md).
             # blanks after `use` taken possessively; one is left to the capture only when `;` follows them (what the
             # backtracking `\s+` did), linear (#3641)
-            # #11127: a name may be raw (`r#match`) or non-ASCII (Reference, "Identifiers"); `r#` is not part of the
-            # module's file name, so the `mod` / `extern crate` groups start after it
-            r"\b(?:pub[ \t]+)?use\s(?:\s*+(?!;)|\s*(?=\s;))([" + ID_CONTINUE + r"#:{},*\s]+);"
+            # #11127: a name may be raw (`r#match`) or non-ASCII (Reference, "Identifiers"). `#` is read only in `r#`
+            # (`quote!`'s `use #path::X;` names nothing), and `r#` is not part of a module's file name, so the `mod` /
+            # `extern crate` groups start after it
+            r"\b(?:pub[ \t]+)?use\s(?:\s*+(?!;)|\s*(?=\s;))"
+            r"([" + ID_CONTINUE + r":{},*\s]+(?:(?<=\br)#[" + ID_CONTINUE + r":{},*\s]+)*);"
             r"|\b(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+(?:r#)?(["
             + ID_START
             + r"]["

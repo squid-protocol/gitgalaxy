@@ -17,7 +17,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | SQL: embedded SQL | `sql/DetSql.java` | 14 | yes |
 | LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 24 | yes |
 | DLI: IMS DL/I database calls | `dli/DetDli.java` | 17 | yes |
-| MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 15 | yes |
+| MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 16 | yes |
 | DATA: items and storage | `Field.java`, `Storage.java`, `Lossless.java`, `Figurative.java`, `Hole.java`, `RuleTelemetry.java`, `CobolProfile.java`, `CobolRuntime.java` | 5 | yes |
 | SORT: SORT / MERGE and collating sequences | `Sort.java`, `SortSpec.java` | 7 | yes |
 | FILE: batch files | `batch/DetFiles.java` | 5 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload and DSNTEP2 SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java` | 4 | yes |
 
-226 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 77 ASSUMED; 0 measured on z/OS (#4702).
+227 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 78 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -316,6 +316,7 @@ The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQ
 | RT-MQ-HANDLE | MQCRTMH with an MQCMHO whose StrucId is not 'CMHO' fails with 2461 and creates no handle; a valid MQCMHO, and every other message-handle call reached, is refused by name | `mq-refdev` MQCRTMH - Create message handle | - | W6 (REFUSED) | ASSUMED | uncalibrated |
 | RT-MQ-QUEUE-MANAGER | The task's queue manager: local queues, CCSID and messages from the case's mq.cfg; a name it does not hold is MQRC_UNKNOWN_OBJECT_NAME | `mq-refdev` MQOPEN: reason code MQRC_UNKNOWN_OBJECT_NAME (2085) | - | W1 (ASSUMED); W3 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-CONNECTION | MQCONN / MQCONNX (CNO v1) / MQDISC and Hconn validation: under CICS (W10) default Hconn 0 is valid and MQDISC is inert; under MODE BATCH (W11) MQCONN / MQCONNX return handles 1, 2, ... and MQDISC closes handles, commits UOW and invalidates Hconn; any other Hconn is MQRC_HCONN_ERROR and unmodelled options/verbs are refused by name | none: the runtime stops by name outside the modelled calls | - | W6 (REFUSED); W10 (ASSUMED); W11 (ASSUMED); W12 (ASSUMED) | REFUSED | uncalibrated |
+| RT-MQ-DYNAMIC-QUEUE | A model queue: MQOPEN makes a temporary dynamic queue from a 'prefix*' DynamicQName and returns its name in ObjectName; its creator's MQCLOSE, or MQDISC, deletes it | `mq-refdev` MQCLOSE - Close object; MQOD - Object descriptor: DynamicQName | - | W3 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-OPEN | MQOPEN: resolves the object descriptor, makes the object handle (1, 2, 3 ... in the order opened) | `mq-refdev` MQOPEN: Hobj (MQHOBJ) - output | - | W3 (ASSUMED); W4 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-CLOSE | MQCLOSE: the handle becomes MQHO_UNUSABLE_HOBJ (-1) | `mq-refdev` MQCLOSE: Hobj (MQHOBJ) - input/output | - | W4 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-GET | MQGET (destructive): highest priority first, first in first out within it; WAIT on an empty queue ends at once with 2033, MQWI_UNLIMITED refused; MQGMO_CONVERT a no-op where the message is as asked, refused otherwise | `mq-refdev` MQGET: MQGMO_WAIT / WaitInterval, MQGMO_CONVERT; queue attribute MsgDeliverySequence | - | W2 (ASSUMED); W3 (ASSUMED); W5 (ASSUMED); W7 (REFUSED) | ASSUMED | uncalibrated |

@@ -8734,7 +8734,20 @@ that the health estate's own `CUSTOMER` table behaves the same.
   not stated are IBM's initial values, resolved as a put resolves them.
 - **Assumed.** MSGDLVSQ(PRIORITY), IBM's default: a get takes the highest priority first, first in first out within a
   priority. DEFPRTY(0) and DEFPSIST(NO), the IBM defaults, unless the case states otherwise.
-- **Not modelled (refused by name).** Remote, alias, model and dynamic queues, a queue on another queue manager
+- **Model and temporary dynamic queues (#11412, IBM).** A queue the case states as `"model": "temporary"` holds nothing.
+  MQOPEN of it creates a temporary dynamic queue with the model's attributes and sets ObjectName and ObjectQMgrName to it
+  (MQOD; DynamicQName is not changed). Its creator's MQCLOSE deletes it and its messages under MQCO_NONE, MQCO_DELETE (1)
+  or MQCO_DELETE_PURGE (2), and so does MQDISC under batch. It holds non-persistent messages only, and MQPUT1 cannot put
+  to a model. Sources: https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqclose-close-object ,
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=queues-dynamic-model ,
+  https://www.ibm.com/docs/en/SSFKSJ_9.4.0/develop/q026100_.html .
+  - **Assumed.** What replaces the trailing `*` of DynamicQName: 16 hex digits of a counter (the pages read do not give
+    z/OS's form). The model's DefinitionType is the case's statement, not a default. Under CICS a task's end does not
+    delete the queue in the model; nothing reads it afterwards.
+  - **Refused by name.** A DynamicQName that is not a 1-32 character prefix and `*`; a delete option on a handle that did
+    not create a temporary dynamic queue (IBM: 2045 for a predefined queue); deleting a queue another handle holds open; a
+    persistent message on a temporary dynamic queue; MQPUT1 to a model queue.
+- **Not modelled (refused by name).** Remote, alias and permanent dynamic queues, a queue on another queue manager
   (ObjectQMgrName), object types other than MQOT_Q, MQOO_BROWSE / INQUIRE / SET / SET_*_CONTEXT /
   ALTERNATE_USER_AUTHORITY, a second input handle beside an MQOO_INPUT_EXCLUSIVE one (MQRC_OBJECT_IN_USE), queue
   depth limits (MAXDEPTH, MAXMSGL), expiry.
@@ -8885,7 +8898,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **Refused by name.** A CALL of MQBEGIN, MQSUB / MQSUBRQ and MQSTAT is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set (including MQCNO options beyond 0), Report
   options, MQMD v2 grouping/segmentation, distribution lists, unmodelled MQINQ selectors, and MQCLOSE options other than
-  MQCO_NONE stop the run by name on both sides.
+  MQCO_NONE (the delete options of a temporary dynamic queue's creator excepted, W3) stop the run by name on both sides.
 - **Burned estates (#5278).** The MQI calls the burned programs make are MQOPEN, MQGET, MQPUT1 and MQCLOSE (CardDemo
   CODATE01, COACCT01, COPAUA0C), all modelled; none calls MQINQ or MQSET (`test_det_mq.py`; these are the
   `BURNED_CORPORA` of that test, which leave out the MQSA level app). COPAUA0C is not held
@@ -8979,7 +8992,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   lengths; no z/OS run backs them), and that the absence of a z/OS statement for MQBEGIN / MQSTAT is not support. Oracle-unbacked.
 - **Overlays for MQSA cases (#11412).** The estate's own `MQSMD` / `MQSOD` / `MQSGMO` / `MQSPMO` are not IBM's layout (no StrucId or Version,
   112-byte MD against IBM's 324), so the MQ models, which read IBM's version-1 structures and refuse any other StrucId, cannot run a
-  program that COPYs them. `tests/equivalence/mq/mqsa_overlays/` holds GitGalaxy-written members of the same names (`MQSDLH`, MQDLH 172 bytes, added for MQSADLQ; `MQSTM`, MQTM 684 bytes, added for MQSATRG; `MQSTMC2`, MQTMC2 version 2, 732 bytes of character data, added for MQSATMC, whose LINKAGE record it is), written from
+  program that COPYs them. `tests/equivalence/mq/mqsa_overlays/` holds GitGalaxy-written members of the same names (`MQSDLH`, MQDLH 172 bytes, added for MQSADLQ; `MQSTM`, MQTM 684 bytes, added for MQSATRG; `MQSTMC2`, MQTMC2 version 2, 732 bytes of character data, added for MQSATMC, whose LINKAGE record it is; `MQSODM`, MQOD 168 bytes under MQSAMDL's names, DynamicQName `'CSQ.*'`), written from
   the public field tables (never IBM's), that keep the estate's `MQS-` field names over IBM's layout (MD 324, OD 168, GMO 72, PMO 128
   bytes; unnamed IBM fields are FILLER with IBM's initial values; the estate's own values for MsgType, Format and Persistence are
   kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses

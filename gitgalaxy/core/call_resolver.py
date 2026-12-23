@@ -2478,6 +2478,31 @@ _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
 # (network_risk_sensor.JS_IMPORT_NAME_PREFIX)
 _JS_IMPORT_NAME_PREFIX = "import name "
+# #10711: Node core modules whose calls hand out, and pass to their callbacks, Node's own objects
+_NODE_IO_MODULES = frozenset(
+    {
+        "child_process",
+        "cluster",
+        "dgram",
+        "dns",
+        "fs",
+        "fs/promises",
+        "http",
+        "http2",
+        "https",
+        "net",
+        "readline",
+        "stream",
+        "tls",
+        "zlib",
+    }
+)
+
+
+def _js_node_io_head(head: str, imports: dict[str, str]) -> bool:
+    """Whether `head` is bound in this file to a Node core I/O module (or to one of its exports)."""
+    spec = imports.get(_JS_IMPORT_NAME_PREFIX + head) or imports.get(head) or ""
+    return spec.removeprefix("node:") in _NODE_IO_MODULES
 
 
 def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition | None]:
@@ -3907,6 +3932,8 @@ def resolve_calls(
                 for q, c in receiver_types.items()
                 if c
                 and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
+                # #10711: a type imported from outside is that package's, not a repo class of the same name
+                and not (lang in ("javascript", "typescript") and _JS_IMPORT_NAME_PREFIX + str(c) in caller.aliases)
                 and (
                     _is_unique_class(index, group, str(c), lang)
                     if lang in _GUARD_ONLY_RECEIVER_TYPES
@@ -4167,7 +4194,14 @@ def resolve_calls(
                 if kind == "call" and dst is not None and dst.shape != EXTENSION_SHAPE and used and used not in typed:
                     recv_t = str(receiver_types.get(used) or "")
                     external_recv = False
-                    if lang in ("csharp", "kotlin"):
+                    if lang in ("javascript", "typescript"):
+                        # #10711: `new PassThrough()` imported from outside, or a callback's `res` under
+                        # `http.request(..)`: the package's object, whatever repo class has the method
+                        origin = str(receiver_types.get(f"@from:{used}") or "")
+                        external_recv = _JS_IMPORT_NAME_PREFIX + recv_t in caller.aliases or _js_node_io_head(
+                            origin, f.get("namespace_imports") or {}
+                        )
+                    elif lang in ("csharp", "kotlin"):
                         # #8161 (PR 5): a receiver declared with a type the repo does not define (`BinaryReader _reader`,
                         # `PropertyInfo p`) or a keyword type (`char.IsWhiteSpace`) is a library object: only an
                         # extension method of the repo can answer it, never a repo method that shares the name.

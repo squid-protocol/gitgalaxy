@@ -1,5 +1,5 @@
 {
- "commit": "a76c0b59e",
+ "commit": "d7379663e",
  "components": {
   "capabilities": {
    "groups": [
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T15:31:07Z",
+  "as_of": "2026-12-23T16:03:04Z",
   "core": {
    "closed": 299,
    "open": 18,
@@ -1569,9 +1569,9 @@
     "total": 25
    },
    {
-    "closed": 19,
+    "closed": 20,
     "number": 38,
-    "open": 12,
+    "open": 11,
     "title": "Charisma +10 \ud83d\udcac \u2014 Public Face & Product Presentation",
     "total": 31
    },
@@ -1583,9 +1583,9 @@
     "total": 5
    },
    {
-    "closed": 284,
+    "closed": 285,
     "number": 40,
-    "open": 16,
+    "open": 15,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
     "total": 300
    },

@@ -323,6 +323,8 @@ DEFINITION: dict[str, Any] = {
     "import_path_separator": "::",
     # #10715: `use parent` / `use base` load the modules their argument list names (capture group 2).
     "import_list_group": 2,
+    # A file's own name in its imports is another module (`use base qw(CGI)` in Bugzilla/CGI.pm).
+    "import_never_names_itself": True,
     # #3544: ...and a candidate must end in A/B even when it is the only B.pm.
     "import_path_mirrors_module_path": True,
     # #10128: a bareword `use` / `require` loads a `.pm`, never the `.t` or `.pl` sharing its stem.

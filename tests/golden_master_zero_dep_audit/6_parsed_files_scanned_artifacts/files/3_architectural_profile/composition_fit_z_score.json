@@ -3241,9 +3241,9 @@
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": -1.069,
       "perl/bugzilla/Bug.pm": -0.217,
-      "perl/bugzilla/CGI.pm": -0.198,
+      "perl/bugzilla/CGI.pm": -0.188,
       "perl/bugzilla/DB.pm": -0.369,
-      "perl/bugzilla/Requirements.pm": 0.5
+      "perl/bugzilla/Requirements.pm": 0.52
     },
     "perl/exiftool": {
       "perl/exiftool/ExifTool.pm": -1.1,

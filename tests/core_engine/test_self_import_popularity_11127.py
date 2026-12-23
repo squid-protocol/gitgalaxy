@@ -13,7 +13,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_a_self_named_import_leaves_dead_code_unreferenced(tmp_path):
+def test_a_perl_self_named_import_leaves_dead_code_unreferenced(tmp_path):
     src = tmp_path / "proj"
     src.mkdir()
     (src / "CGI.pm").write_text(

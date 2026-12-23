@@ -77,10 +77,14 @@ def test_a_forged_name_that_is_not_an_identifier_is_refused(bad):
         ejava.forged_job_parts(_case(**bad))
 
 
-@pytest.mark.parametrize("extra", [{"entries": [{"method": "run"}]}, {"db2": {"x": 1}}])
-def test_a_forged_job_with_an_entry_method_or_db2_is_refused(extra):
+def test_a_forged_job_with_an_entry_method_is_refused():
     with pytest.raises(SystemExit):
-        ejava.forged_job_parts(_case() | extra)
+        ejava.forged_job_parts(_case() | {"entries": [{"method": "run"}]})
+
+
+def test_a_forged_job_may_run_a_db2_step():
+    """#11323: the step's unit of work opens inside the job, so the launch is the plain one."""
+    assert ejava.forged_job_parts(_case() | {"db2": {"x": 1}}) == ejava.forged_job_parts(_case())
 
 
 E2E = os.environ.get("EQUIVALENCE_E2E") == "1" and shutil.which("docker") and shutil.which("mvn")

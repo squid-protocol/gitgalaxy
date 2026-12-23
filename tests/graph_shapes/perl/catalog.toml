@@ -99,10 +99,8 @@ id = "IMP-PL-009"
 kind = "import"
 title = "use parent loads the listed base"
 shape = "import:use+parent+string-arg"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["main.pl -> lib/Helper.pm"]
-observed = []
 [case.files]
 "main.pl" = "use parent 'Helper';\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
@@ -112,10 +110,8 @@ id = "IMP-PL-010"
 kind = "import"
 title = "use base with a qw list"
 shape = "import:use+base+qw"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["main.pl -> lib/Helper.pm"]
-observed = []
 [case.files]
 "main.pl" = "use base qw(Helper);\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
@@ -517,3 +513,72 @@ status = "supported"
 expect = []
 [case.files]
 "main.pl" = "package Foo;\nuse strict;\nuse POSIX qw(floor);\nour @ISA = ('Base');\nmy %h = (helper => 1);\nsub helper { return 1; }\nsub later;\n1;\n__END__\nhelper();\n"
+
+[[case]]
+id = "IMP-PL-016"
+kind = "import"
+title = "a lower-case local module loads; pragmas name no project file"
+shape = "import:use+pragma"
+status = "supported"
+expect = ["main.pl -> lib/mylib.pm"]
+[case.files]
+"main.pl" = "use strict;\nuse warnings;\nuse mylib;\n"
+"lib/mylib.pm" = "package mylib;\nsub help { return 1; }\n1;\n"
+"lib/Test/strict.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
+"lib/Test/warnings.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-017"
+kind = "import"
+title = "use of a qualified module with a qw list over lines"
+shape = "import:use+qualified+qw"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "use App::Helper\n    qw(help);\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-018"
+kind = "import"
+title = "a lower-case local module given a string argument"
+shape = "import:use+pragma+string-arg"
+status = "supported"
+expect = ["main.pl -> lib/mylib.pm"]
+[case.files]
+"main.pl" = "use feature 'say';\nuse mylib 'help';\n"
+"lib/mylib.pm" = "package mylib;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-019"
+kind = "import"
+title = "require of a qualified module inside a sub"
+shape = "import:require+bareword+in-sub+qualified"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "sub load {\n    require App::Helper;\n}\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-020"
+kind = "import"
+title = "use parent with a qw list loads every base"
+shape = "import:use+parent+qw"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm", "main.pl -> lib/Helper.pm"]
+[case.files]
+"main.pl" = "use parent qw(\n    App::Helper\n    Helper\n);\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+"lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-021"
+kind = "import"
+title = "use parent -norequire loads nothing"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "use parent -norequire, 'Helper';\n"
+"lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"

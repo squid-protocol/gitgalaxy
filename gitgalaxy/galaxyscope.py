@@ -700,6 +700,17 @@ def macro_include_facts(content: str) -> set[str]:
     return facts
 
 
+def _listed_module_names(listed: str) -> list[str]:
+    """#10715: the module names of a Perl `qw(A B)` or `'A', 'B'` argument list; none under `-norequire`."""
+    if listed.startswith("qw"):
+        names = listed[2:].strip()[1:-1].split()
+    else:
+        names = [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", listed)]
+    if "-norequire" in names:
+        return []
+    return [name for name in names if re.fullmatch(r"[^\W\d]\w*(?:::\w+)*", name)]
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -758,6 +769,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
     path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
     script_dir = lang_def.get("import_script_dir_expression")
+    list_group = lang_def.get("import_list_group")
     segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
@@ -808,6 +820,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 if name.isidentifier():
                     tokens.add(dots + name)
             continue
+        # #10715: `use parent qw(A B)` loads each listed module, beside the pragma itself.
+        if list_group and match.group(list_group) and match.group(1) in ("parent", "base"):
+            tokens.update(_listed_module_names(match.group(list_group)))
         extracted_path = next((g for g in match.groups() if g), None)
         if extracted_path:
             # #10716: read before the comma split, which would cut `dirname(__DIR__, 2)` in two.

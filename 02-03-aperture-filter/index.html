@@ -13210,10 +13210,14 @@ were always treated; #4545 extends it to the other common spellings.</p>
     ZMusic, ZVulkan, ...). A <code>libs/</code> of the repo's own packages carries no license, or the root's, and stays.</li>
 <li>A versioned directory (<code>SDL2-2.32.10/</code>, <code>SDL2_mixer-2.8.2/</code>) is excluded when it carries such a license.
     id Software's <code>linuxdoom-1.10/</code> is versioned too, but its license sits at the root, so it stays.</li>
+<li>A directory named after a well-known library (<code>zlib/</code>, <code>jpeg-6/</code>, <code>nlohmann/</code>; <code>KNOWN_LIBRARY_NAMES</code>) is excluded
+    even without a license file, unless it carries the root's license or the repository is that library itself: its
+    root build file names the project after it (<code>include/nlohmann/</code> in nlohmann/json), or no program source lies
+    outside the directory (<code>expat/</code> in libexpat).</li>
 <li>The scan root itself is never a candidate. Only the directories under it are tested.</li>
 </ul>
-<p>Not covered: a single vendored file inside first-party code (Eternity's <code>source/nlohmann/json.hpp</code>), a bare library
-directory at the root (<code>zlib/</code>, <code>libpng/</code>), and a vendored library whose license text matches the root's (both GPL)
+<p>Not covered: a single vendored file inside first-party code, a library whose name is not on the list and that carries
+no license, and a vendored library whose license text matches the root's (both GPL)
 in a container that is otherwise unlicensed. Add these with <code>exclude_dirs</code> in a project config.</p>
 <h2 id="declared-ports">Declared ports</h2>
 <p>A deterministic COBOL-to-Java port (<code>gitgalaxy/tools/cobol_to_java/det</code>) is machine-translated by design. Its

@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `91afa2994` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `11076befe` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -51,17 +51,17 @@ Rated per JCL job (a second axis beside L0-L5). **S1 and up are counted over the
 that runs business work or loads data. Build / setup jobs (compile, link, bind, CSD, allocation) and the jobs
 the classification rule cannot read (unclassified) are shown in their own columns, never in the S bar
 (`tests/tools/job_class.py`, #10208). **The rungs are cumulative** like L0-L5: a job is at S2 only if it is also
-wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1, S3 needs S2); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run through the generated job); S4 is not measured yet (#8888).
+wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1, S3 needs S2, S4 needs S3); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run through the generated job); S4: s4_cycle_proofs.py (tests/fixtures/s4_cycle_proofs.json, equal through its generated job in a cycle of batch jobs and online tasks that passed it data).
 
 | Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 7 | 46/55 no hole, 55/55 flow | 2 | 29 | not measured |
-| `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | 0 | not measured |
-| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 1 | 2/46 no hole, 41/46 flow | 0 | 1 | not measured |
-| `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 1 | 4/29 no hole, 29/29 flow | 0 | 1 | not measured |
-| `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | not measured |
-| `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 2 | 3/8 no hole, 8/8 flow | 0 | 0 | not measured |
-| `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | not measured |
+| `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 7 | 46/55 no hole, 55/55 flow | 2 | 25 | 4 |
+| `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | 0 | 0 |
+| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 1 | 2/46 no hole, 41/46 flow | 0 | 1 | 0 |
+| `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 1 | 4/29 no hole, 29/29 flow | 0 | 1 | 0 |
+| `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 |
+| `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 2 | 3/8 no hole, 8/8 flow | 0 | 0 | 0 |
+| `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497); `aws-mainframe-modernization-carddemo` FTPJCLS (`FTP`: no oracle runs it, #10493); `aws-mainframe-modernization-carddemo` TXT2PDF1 (`TXT2PDF`: no oracle runs it, #11320); `cics-genapp` GENADB2 (`DSNTIAD`: no oracle runs it, #11322); `example-health-apis` HCZMDB2 (`DSNTIAD`: no oracle runs it, #11322).
 
@@ -133,7 +133,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Batch | JCL step flow | Works | 184 of 184 IBM-written scenarios | run or bypass per step (COND), CardDemo's 8 COND jobs: 34 of 34 answers (answers written from IBM's manuals before the evaluator ran; plus 56 ASSUMED scenarios (a stated assumption, not IBM text), 56 reproduced) |
 | Batch | JCL on MVS 3.8J (tier 2) | Partial | 102 of 104 scenarios agreeing on the box | dataflow/scenarios.json: 6 of 6 agree (file has 7); fixture/scenarios.json: 8 of 8 agree (file has 14); gdg/scenarios.json: 18 of 20 agree (file has 67); proc/scenarios.json: 15 of 15 agree (file has 46); restart/scenarios.json: 21 of 21 agree (file has 25); carddemo/scenarios.json: 34 of 34 agree (file has 34); 170 scenarios in 12 answer files not run on the box (not checked on 3.8J: IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL, CICS) |
 | Batch | JCL in the real codebases | Partial | 8 of 20 COND jobs answer-checked | 151 jobs read in 222 JCL members; 20 depend on COND / IF (sizes recorded from the pinned corpora (estate_size.py)) |
-| Batch | JCL job execution | Partial | no denominator | 44 multi-step job cases (5 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
+| Batch | JCL job execution | Partial | no denominator | 45 multi-step job cases (6 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
 | Other languages | HLASM assembler | Partial | no denominator | 21 opcodes, the zECS subset |
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T16:58:33Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T18:01:10Z.
 
 - `scope:core`: 17 open, 300 closed.
 - Milestone 28: 3 open, 53 closed.
@@ -183,5 +183,5 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 
 - `scope:frontier`: 11 found in the last 7 days, 248 in total (79 open, 169 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
-- `scope:sweep`: 8 open, 137 closed.
+- `scope:sweep`: 7 open, 138 closed.
 - `scope:infra`: 42 open, 583 closed.

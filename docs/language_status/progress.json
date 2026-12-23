@@ -1,5 +1,5 @@
 {
- "commit": "91afa2994",
+ "commit": "11076befe",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "44 multi-step job cases (5 forged from JCL)",
+     "have": "45 multi-step job cases (6 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T16:58:33Z",
+  "as_of": "2026-12-23T18:01:10Z",
   "core": {
    "closed": 300,
    "open": 17,
@@ -1618,9 +1618,9 @@
     "total": 195
    },
    {
-    "closed": 20,
+    "closed": 21,
     "number": 47,
-    "open": 7,
+    "open": 6,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 27
    },
@@ -1640,8 +1640,8 @@
    }
   ],
   "sweep": {
-   "closed": 137,
-   "open": 8,
+   "closed": 138,
+   "open": 7,
    "total": 145
   },
   "title_counts": {
@@ -1840,14 +1840,15 @@
       "S0": 0,
       "S1": 7,
       "S2": 2,
-      "S3": 29,
-      "S4": null
+      "S3": 25,
+      "S4": 4
      },
      "measured": [
       "S0",
       "S1",
       "S2",
-      "S3"
+      "S3",
+      "S4"
      ],
      "of": 38,
      "s1_counts": {
@@ -1993,13 +1994,14 @@
       "S1": 0,
       "S2": 0,
       "S3": 0,
-      "S4": null
+      "S4": 0
      },
      "measured": [
       "S0",
       "S1",
       "S2",
-      "S3"
+      "S3",
+      "S4"
      ],
      "of": 0,
      "s1_counts": {
@@ -2078,13 +2080,14 @@
       "S1": 1,
       "S2": 0,
       "S3": 1,
-      "S4": null
+      "S4": 0
      },
      "measured": [
       "S0",
       "S1",
       "S2",
-      "S3"
+      "S3",
+      "S4"
      ],
      "of": 2,
      "s1_counts": {
@@ -2165,13 +2168,14 @@
       "S1": 1,
       "S2": 0,
       "S3": 1,
-      "S4": null
+      "S4": 0
      },
      "measured": [
       "S0",
       "S1",
       "S2",
-      "S3"
+      "S3",
+      "S4"
      ],
      "of": 2,
      "s1_counts": {
@@ -2254,13 +2258,14 @@
       "S1": 0,
       "S2": 0,
       "S3": 0,
-      "S4": null
+      "S4": 0
      },
      "measured": [
       "S0",
       "S1",
       "S2",
-      "S3"
+      "S3",
+      "S4"
      ],
      "of": 0,
      "s1_counts": {
@@ -2331,13 +2336,14 @@
       "S1": 2,
       "S2": 0,
       "S3": 0,
-      "S4": null
+      "S4": 0
      },
      "measured": [
       "S0",
       "S1",
       "S2",
-      "S3"
+      "S3",
+      "S4"
      ],
      "of": 2,
      "s1_counts": {
@@ -2417,13 +2423,14 @@
       "S1": 0,
       "S2": 0,
       "S3": 0,
-      "S4": null
+      "S4": 0
      },
      "measured": [
       "S0",
       "S1",
       "S2",
-      "S3"
+      "S3",
+      "S4"
      ],
      "of": 0,
      "s1_counts": {
@@ -2541,6 +2548,6 @@
   "mutation": "docs/language_status/mutation_scores.json",
   "open_world": "docs/language_status/evidence_report/estate-crucible/report.json (evidence_report.py, generated branch), split per level app",
   "rules": "docs/language_status/cobolrt_rules.json",
-  "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1, S3 needs S2); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run through the generated job); S4 is not measured yet (#8888)"
+  "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1, S3 needs S2, S4 needs S3); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run through the generated job); S4: s4_cycle_proofs.py (tests/fixtures/s4_cycle_proofs.json, equal through its generated job in a cycle of batch jobs and online tasks that passed it data)"
  }
 }

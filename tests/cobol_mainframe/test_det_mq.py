@@ -323,6 +323,41 @@ def _callback_scripts() -> list:
     return scripts
 
 
+def STAT(kind: int = 0, sts: bytes | None = None):
+    return ("STAT", str(kind), (sts if sts is not None else mqsts()).hex())
+
+
+def mqsts(strucid: str = "STAT", version: int = 1, fill: int = 7) -> bytes:
+    """An MQSTS (224 bytes) whose codes, counts and ObjectType hold `fill`, so that what MQSTAT writes shows."""
+    return _c(strucid, 4) + _l(version) + _l(fill) * 6 + b"Q" * 192
+
+
+def _stat_scripts() -> list:
+    """W6 (#11407): MQSTAT of MQSTAT_TYPE_ASYNC_ERROR; another Type, StrucId or version is refused."""
+    faults = [{"call": "MQSTAT", "nth": 2, "reason": 2009}]
+    scripts = [
+        (
+            "stat-batch",
+            {**state(q("A"), mode="batch"), "faults": faults},
+            [
+                (STAT(), "2/2018"),  # before MQCONN; the first MQSTAT call
+                (("CONN", "-"), "0/0"),
+                (STAT(), "2/2009"),  # planned: the MQSTS is left alone
+                (STAT(), "0/0"),
+                (("HCONN", "7"), None),
+                (STAT(), "2/2018"),
+            ],
+        ),
+        ("stat-cics", state(q("A")), [(STAT(), "0/0"), (("HCONN", "7"), None), (STAT(), "2/2018")]),
+    ]
+    refused = {
+        "type": STAT(1),
+        "strucid": STAT(sts=mqsts(strucid="STS ")),
+        "version": STAT(sts=mqsts(version=2)),
+    }
+    return scripts + [(f"stat-{k}-refused", state(q("A")), [(step, REFUSED)]) for k, step in refused.items()]
+
+
 SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     (
         "open-modes",
@@ -1405,6 +1440,7 @@ int MQSET(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsign
 int MQCB(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
          unsigned char*);
 int MQCTL(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQSTAT(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 void ggmq_uow_end(int);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
 void ggcics_event(const char *line, const char *data, int len) {
@@ -1464,6 +1500,10 @@ int main(void) {
             printf("CB %d/%d\n", g(cc), g(rc)); continue;
         }
         if (!strcmp(verb, "CTL")) { l(opt, atoi(a)); MQCTL(hconn, opt, x1, cc, rc); printf("CTL %d/%d\n", g(cc), g(rc)); continue; }
+        if (!strcmp(verb, "STAT")) {
+            l(opt, atoi(a)); int n = unhex(b, x1); MQSTAT(hconn, opt, x1, cc, rc);
+            printf("STAT %d/%d sts=", g(cc), g(rc)); hx(x1, n); printf("\n"); continue;
+        }
         if (!strcmp(verb, "UOW")) { ggmq_uow_end(atoi(a)); printf("UOW\n"); continue; }
         if (!strcmp(verb, "END")) { exit(0); }
         if (!strcmp(verb, "OPEN")) {
@@ -1585,6 +1625,11 @@ public class Probe {
                     case "CTL" -> {
                         qm.mqctl(r(hconn), r(l(Integer.parseInt(t[1]))), r(new byte[0]), r(cc), r(rc));
                         System.out.println("CTL " + g(cc) + "/" + g(rc));
+                    }
+                    case "STAT" -> {
+                        byte[] sts = x(t[2]);
+                        qm.mqstat(r(hconn), r(l(Integer.parseInt(t[1]))), r(sts), r(cc), r(rc));
+                        System.out.println("STAT " + g(cc) + "/" + g(rc) + " sts=" + H.formatHex(sts));
                     }
                     case "UOW" -> { qm.uowEnd(t[1].equals("1")); System.out.println("UOW"); }
                     case "END" -> {
@@ -2092,7 +2137,7 @@ def test_every_modelled_call_is_in_both_models_with_its_arity():
         assert mb and mb.group(1).count("Field ") == len(params), call
     assert not set(SPEC.CALLS) & set(SPEC.UNMODELLED)
     java = (RT / "mq" / "QueueManager.java").read_text(encoding="utf-8")
-    for call in ("MQCB", "MQCTL"):  # #11607: the port's methods behind those two facades
+    for call in ("MQCB", "MQCTL", "MQSTAT"):  # #11607, #11407: the port's methods behind those two facades
         m = re.search(rf"public void {call.lower()}\(([^)]*)\)", java, re.S)
         assert m and m.group(1).count("Ref ") == len(SPEC.CALLS[call]), call
 
@@ -2199,6 +2244,9 @@ def test_batch_mq_calls_route_to_batch_mq_runtime():
     ("MQCMIT", ("C5", "CC", "RC"), "not a fullword BINARY item"),
     ("MQSET", ("HC", "HO"), "10 items BY REFERENCE"),  # arity
     ("MQSET", ("HC", "HO", "C5", "OD", "OPT", "OD", "OPT", "OD", "CC", "RC"), "not a fullword BINARY item"),
+    ("MQSTAT", ("HC", "OPT", "OD", "CC"), "5 items BY REFERENCE"),  # arity
+    ("MQSTAT", ("HC", "C5", "OD", "CC", "RC"), "not a fullword BINARY item"),  # Type
+    ("MQSTAT", ("HC", "HALF", "OD", "CC", "RC"), "not a fullword BINARY item"),
     ("MQCB", ("HC", "OPT", "OD", "HO", "OD", "OD", "CC"), "8 items BY REFERENCE"),  # arity
     ("MQCB", ("HC", "C5", "OD", "HO", "OD", "OD", "CC", "RC"), "not a fullword BINARY item"),  # Operation
     ("MQCB", ("HC", "HALF", "OD", "HO", "OD", "OD", "CC", "RC"), "not a fullword BINARY item"),
@@ -2246,6 +2294,7 @@ def test_mqset_is_a_runtime_call_in_both_facades():
 @pytest.mark.parametrize("verb, args", [
     ("MQCB", ("HC", "OPT", "OD", "HO", "OD", "OD", "CC", "RC")),
     ("MQCTL", ("HC", "OPT", "OD", "CC", "RC")),
+    ("MQSTAT", ("HC", "OPT", "OD", "CC", "RC")),  # #11407
 ])  # fmt: skip
 def test_mqcb_and_mqctl_are_runtime_calls_in_both_facades(verb, args):
     """#11607: emitted on DetMq under CICS and on BatchMq in batch; a literal or BY CONTENT argument stays a hole."""
@@ -2488,12 +2537,12 @@ def test_no_burned_program_names_an_mq_unit_of_work_call():
     assert not named, named
 
 
-REST_MQ_VERBS = ("MQSUB", "MQSUBRQ", "MQSTAT")
+REST_MQ_VERBS = ("MQSUB", "MQSUBRQ")
 REST_MQ_NAME = re.compile(r"\b(?:" + "|".join(REST_MQ_VERBS) + r")\b", re.IGNORECASE)
 
 
 def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
-    """#5259 (W6): the pub/sub and status calls are each in UNMODELLED, not in
+    """#5259 (W6): the pub/sub calls are each in UNMODELLED, not in
     CALLS, and a CALL of any of them is a translation hole naming W6 (never a silent pass-through)."""
     from gitgalaxy.tools.cobol_to_java.det import mq
 
@@ -2524,7 +2573,7 @@ def test_message_handle_calls_are_batch_runtime_calls_and_a_cics_hole():
 
 
 def test_no_burned_program_names_any_other_mqi_verb():
-    """#5259 (W6): no burned source names MQSUB / MQSUBRQ / MQSTAT
+    """#5259 (W6): no burned source names MQSUB / MQSUBRQ
     in code (a literal or a data item a dynamic CALL could hold), so none has a burned consumer to prove."""
     corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", ROOT / ".mainframe_corpora"))
     if not _burned_mq_calls():

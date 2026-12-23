@@ -3,8 +3,18 @@
   "job": "UNLDPADB",
   "steps": [
     {
-      "case": "carddemo-paudbunl"
+      "case": "carddemo-paudbunl",
+      "forged_job": {
+        "job": "UNLDPADB",
+        "step": "STEP01",
+        "config": "UnldpadbJobConfig",
+        "dds": "DDS_STEP01",
+        "present": [
+          "AWS.M2.CARDDEMO.PAUTDB.ROOT.FILEO",
+          "AWS.M2.CARDDEMO.PAUTDB.CHILD.FILEO"
+        ]
+      }
     }
   ],
-  "notes": "#10497: CardDemo job UNLDPADB (app/app-authorization-ims-db2-mq/jcl/UNLDPADB.JCL), its program step STEP01 (PAUDBUNL, a DL/I batch unload into two sequential files) run as the step case carddemo-paudbunl. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. The earlier STEP0 IEFBR14 step deletes the prior outputs and is not run. COMP-5 byte order is a declared difference, as in the step case. DL/I is the harness stub (register family I), not IMS. Assumption: the JCL wiring is this file, not a read job (register F4)."
+  "notes": "#10497: CardDemo job UNLDPADB (app/app-authorization-ims-db2-mq/jcl/UNLDPADB.JCL), its program step STEP01 (PAUDBUNL, a DL/I batch unload into two sequential files) run as the step case carddemo-paudbunl. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. The earlier STEP0 IEFBR14 step deletes the prior outputs and is not run. COMP-5 byte order is a declared difference, as in the step case. DL/I is the harness stub (register family I), not IMS. Assumption: the JCL wiring is this file, not a read job (register F4). #11323: the Java side enters the step through the forge's generated Spring Batch job, whose DD / DSN wiring is read from the JCL. STEP0 deletes both output files with DISP=OLD, so the JCL takes them as existing: `present` stages them (their content is made up, and STEP01 rewrites them)."
 }

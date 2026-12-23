@@ -139,6 +139,8 @@ def _entry_returns(case: dict[str, Any], svc: str) -> dict[str, str]:
 # #8886: a case's `forged_job` ({"job", "step", "config", "dds"}) runs the step as the forge's generated Spring Batch
 # job: the JCL job launched by name (JclJobLauncher), the step's DDs resolved to datasets by DSN as the generated job
 # names them. The step's RC is the one its tasklet records (`RC=n`); an abend the port raised is rethrown as itself.
+# `present` (optional) lists the data sets the job takes as existing: each is staged with bytes no step writes, so a delete
+# step that did nothing cannot pass for one that worked.
 FORGED_FIELD = f"\n    @Autowired {PKG}.batch.JclJobLauncher jobLauncher;"
 
 
@@ -175,6 +177,12 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
         raise SystemExit(f"{case['name']}: forged_job {bad} are not names")
     if case.get("entries") or case.get("db2"):  # (the PARM is the JCL's own, the generated job passes it)
         raise SystemExit(f"{case['name']}: a forged job runs the step through no entry method or Db2 unit of work")
+    present = fj.get(
+        "present", []
+    )  # #11323: data sets the JCL takes as existing (a DISP=OLD delete step ahead of ours)
+    if bad := [d for d in present if not re.fullmatch(r"[A-Z0-9@#$.-]{1,44}", str(d))]:
+        raise SystemExit(f"{case['name']}: forged_job present {bad} are not data set names")
+    stale = "".join(f'        Files.writeString(datasets.resolve("{d}"), "left by an earlier run");\n' for d in present)
     call = f'            rc = forgedJob("{fj["job"]}", "{fj["step"]}", "{fj["config"]}", "{fj["dds"]}");\n'
     members = f"""
     @SuppressWarnings("unchecked")
@@ -193,7 +201,7 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
                 Files.copy(named, datasets.resolve(dd.dsn()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }}
         }}
-        org.springframework.batch.core.JobExecution ex = jobLauncher.launch(job);
+{stale}        org.springframework.batch.core.JobExecution ex = jobLauncher.launch(job);
         org.springframework.batch.core.StepExecution se = ex.getStepExecutions().stream()
                 .filter(s -> s.getStepName().equals(step)).findFirst()
                 .orElseThrow(() -> new IllegalStateException("job " + job + " ran no step " + step + "; it ran "

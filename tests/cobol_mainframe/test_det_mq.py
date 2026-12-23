@@ -109,6 +109,7 @@ G_LOCK, G_UNLOCK, G_BROWSE_CURSOR = 512, 1024, 2048
 CO_OP = 131072
 G_MARK, G_MARK_CO, G_UNMARK_CO, G_UNMARK, G_UNMARKED = 1048576, 2097152, 4194304, 8388608, 16777216
 P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID, P_NEW_CORREL_ID = 2, 4, 32, 16384, 64, 128
+P_LOGICAL = 32768  # MQPMO_LOGICAL_ORDER (W16)
 
 
 def q(
@@ -150,6 +151,11 @@ def PUT(h, data, options=0, m=None, pversion=1, recs=0):
         pmo(options, pversion, recs).hex(),
         data.encode().hex() or "-",
     )
+
+
+def _lput(data, flags, options=P_NOSYNC, h=1, **f):
+    """An MQPUT with MQPMO_LOGICAL_ORDER: a version-2 MQMD whose MsgFlags the program states."""
+    return PUT(h, data, options | P_LOGICAL, m=md2(msgflags=flags, **f))
 
 
 def PUT1(name, data, options=0, m=None, **k):
@@ -981,6 +987,60 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     ("md-v2-offset-negative-refused", state(q("A")), [(PUT1("A", "x", m=md2(msgflags=2, offset=-1)), REFUSED)]),
     ("md-v2-empty-segment-refused", state(q("A")), [(PUT1("A", "", m=md2(msgflags=2)), REFUSED)]),
     (
+        "logical-order-group",  # W16 (#11412): the queue manager sets GroupId, MsgSeqNumber and Offset
+        state(q("A")),
+        [
+            (OPEN("A", OUTPUT), "0/0"),
+            (_lput("m1", 8), "0/0"),
+            (_lput("m2", 8), "0/0"),
+            (_lput("out of order", 0), "2/2241"),  # nothing put, the group stays open
+            (_lput("m3", 16), "0/0"),
+            (_lput("n1", 16, groupid="stale", msgseqnumber=9, offset=-1), "0/0"),  # a new group: none of them read
+            (_lput("plain", 0, groupid="stale", msgseqnumber=9), "0/0"),
+            (PUT(1, "also plain", P_NOSYNC), "0/0"),  # no flags, nothing open: the option is not needed
+            (CLOSE(1), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "logical-order-segments",  # MQSASGB's shape: 2242, MQBACK, then MQCLOSE warns
+        state(q("A"), mode="batch"),
+        [
+            (("CONN", "CSQ1"), "0/0"),
+            (OPEN("A", OUTPUT), "0/0"),
+            (_lput("abcde", 2, P_SYNC), "0/0"),
+            (_lput("out of order", 0, P_SYNC), "2/2242"),
+            (_lput("fgh", 2, P_SYNC), "0/0"),
+            (("BACK",), "0/0"),
+            (CLOSE(1), "1/2242"),  # W16 ASSUMED: MQBACK leaves the message unterminated
+            (OPEN("A", OUTPUT), "0/0"),
+            (_lput("abcde", 2, h=2), "0/0"),
+            (_lput("fgh", 2, h=2), "0/0"),
+            (_lput("ij", 4, h=2), "0/0"),
+            (_lput("whole", 4, h=2), "0/0"),  # a new message of one segment
+            (CLOSE(2), "0/0"),
+            (OPEN("A", OUTPUT), "0/0"),
+            (_lput("m1", 8, h=3), "0/0"),
+            (CLOSE(3), "1/2241"),
+            (("END",), None),
+        ],
+    ),
+    ("logical-order-put1-refused", state(q("A")), [(PUT1("A", "x", P_LOGICAL, m=md2(msgflags=8)), REFUSED)]),
+    ("logical-order-md-v1-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", P_LOGICAL), REFUSED)]),
+    *(
+        (f"logical-order-{name}-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), *steps])
+        for name, steps in (
+            ("segmentation-allowed", [(_lput("x", 1), REFUSED)]),
+            ("group-and-segment", [(_lput("x", 10), REFUSED)]),
+            ("group-then-segment", [(_lput("x", 8), "0/0"), (_lput("y", 2), REFUSED)]),
+            ("persistence-change", [(_lput("x", 8), "0/0"), (_lput("y", 8, persistence=1), REFUSED)]),
+            ("syncpoint-change", [(_lput("x", 8), "0/0"), (_lput("y", 8, P_SYNC), REFUSED)]),
+            ("then-interrupted", [(_lput("x", 8), "0/0"), (PUT(1, "y", P_NOSYNC), REFUSED)]),
+            ("then-flags-without", [(_lput("x", 0), "0/0"), (PUT(1, "y", P_NOSYNC, m=md2(msgflags=8)), REFUSED)]),
+            ("after-flags-without", [(PUT(1, "x", P_NOSYNC, m=md2(msgflags=8)), "0/0"), (_lput("y", 8), REFUSED)]),
+        )
+    ),
+    (
         "put1-injected-warnings",  # W16: the warnings MQPUT1's page lists still put the message
         {
             **state(q("A")),
@@ -1348,6 +1408,35 @@ def test_grouping_fields_are_kept_with_the_message_as_ibm_says(c_driver, tmp_pat
     ]
     assert stored[-1] == b""  # the plain message: no version-2 fields
     assert stored[3][:2] == b"G1" and all(x[:4] == b"GGGR" for i, x in enumerate(stored[:-1]) if i != 3)
+
+
+def test_logical_order_numbers_the_group_and_the_segments_as_ibm_says(c_driver, tmp_path):
+    """W16 (#11412), IBM "Logical and physical ordering": one GroupId per group or segmented message, MsgSeqNumber
+    from 1, Offset by the lengths put before; a failed put stores nothing."""
+
+    def stored(name):
+        case, st, steps = next(s for s in SCRIPTS if s[0] == name)
+        out = _run_c(c_driver, case, st, steps, tmp_path)
+        return [bytes.fromhex(x.split()[1])[324:] for x in out if x[:2] == "M "]
+
+    group = stored("logical-order-group")
+    assert [(x[24:28], x[28:32], x[32:36]) for x in group if x] == [
+        (_l(1), _l(0), _l(8)),
+        (_l(2), _l(0), _l(8)),
+        (_l(3), _l(0), _l(24)),
+        (_l(1), _l(0), _l(24)),
+    ]
+    assert group[0][:24] == group[1][:24] == group[2][:24] != group[3][:24]
+    assert group[4:] == [b"", b""]  # the two plain messages
+    segs = stored("logical-order-segments")  # the backed-out two are gone
+    assert [(x[28:32], x[32:36]) for x in segs] == [
+        (_l(0), _l(2)),
+        (_l(5), _l(2)),
+        (_l(8), _l(6)),
+        (_l(0), _l(6)),
+        (_l(0), _l(8)),
+    ]
+    assert segs[0][:24] == segs[1][:24] == segs[2][:24] != segs[3][:24]
 
 
 def test_the_unit_of_work_moves_messages_as_ibm_says(c_driver, tmp_path):

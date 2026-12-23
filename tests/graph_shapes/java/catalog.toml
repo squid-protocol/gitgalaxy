@@ -287,10 +287,8 @@ id = "CALL-JV-017"
 kind = "call"
 title = "call of an imported static method by its bare name"
 shape = "call:name+in-method"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["app/Main.java:main -> util/Util.java:run"]
-observed = []
 [case.files]
 "app/Main.java" = "package app;\n\nimport static util.Util.run;\n\npublic class Main {\n    public static void main(String[] a) { run(); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
@@ -361,12 +359,10 @@ expect = []
 [[case]]
 id = "CALL-JV-024"
 kind = "call"
-title = "a method called on the result of a JDK call draws an edge to a same-named repo method (false edge today)"
+title = "a method called on the result of a JDK call draws no edge to a same-named repo method"
 shape = "call:chained+in-method"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = []
-observed = ["app/Main.java:main -> util/Util.java:clone"]
 [case.files]
 "app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static Object main(String[] a) { return java.util.TimeZone.getDefault().clone(); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static Object clone(Object o) { return o; }\n}\n"
@@ -374,12 +370,10 @@ observed = ["app/Main.java:main -> util/Util.java:clone"]
 [[case]]
 id = "CALL-JV-025"
 kind = "call"
-title = "a method inherited from a JDK collection class draws an edge to a same-named repo method (false edge today)"
+title = "a method inherited from a JDK collection class draws no edge to a same-named repo method"
 shape = "call:selector+in-method"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = []
-observed = ["app/Names.java:count -> util/Walker.java:iterator"]
 [case.files]
 "app/Names.java" = "package app;\n\nimport util.Walker;\n\npublic class Names extends java.util.ArrayList<String> {\n    public int count() {\n        int n = 0;\n        for (java.util.Iterator<String> it = this.iterator(); it.hasNext(); it.next()) { n++; }\n        return n;\n    }\n}\n"
 "util/Walker.java" = "package util;\n\npublic class Walker {\n    public java.util.Iterator<String> iterator() { return null; }\n}\n"
@@ -398,12 +392,10 @@ expect = []
 [[case]]
 id = "CALL-JV-027"
 kind = "call"
-title = "a method declared on a repo interface draws an edge to a same-named static method of an imported class (false edge today)"
+title = "a method declared on a repo interface takes the call, not a same-named static method of an imported class"
 shape = "call:selector+in-method"
-status = "gap"
-issue = 10711
-expect = ["app/Main.java:main -> app/Fn.java:apply"]
-observed = ["app/Main.java:main -> util/Failable.java:apply"]
+status = "supported"
+expect = ["app/Main.java:main -> app/Fn.java:apply", "util/Failable.java:apply -> app/Fn.java:apply"]
 [case.files]
 "app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    public static int main(Fn f) { return f.apply(1); }\n}\n"
 "app/Fn.java" = "package app;\n\npublic interface Fn {\n    int apply(int x);\n}\n"
@@ -430,6 +422,39 @@ expect = []
 [case.files]
 "app/Main.java" = "package app;\n\nimport java.math.BigDecimal;\nimport util.*;\n\npublic class Main {\n    public static Object main(String[] a) { return BigDecimal.valueOf(1.5); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-030"
+kind = "call"
+title = "a method called on the result of an imported JDK class's static draws no edge to a same-named repo method"
+shape = "call:chained+in-method"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport java.util.TimeZone;\nimport util.Util;\n\npublic class Main {\n    public static Object main(String[] a) { return TimeZone.getDefault().clone(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static void run() {}\n    public static Object clone(Object o) { return o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-031"
+kind = "call"
+title = "call of a method imported by a wildcard static import"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport static util.Util.*;\n\npublic class Main {\n    public static void main(String[] a) { run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static void run() {}\n    public static Object clone(Object o) { return o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-032"
+kind = "call"
+title = "the class's own method shadows a static import of the same name"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> app/Main.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport static util.Util.run;\n\npublic class Main {\n    static void run() {}\n    public static void main(String[] a) { run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static void run() {}\n    public static Object clone(Object o) { return o; }\n}\n"
 
 [[case]]
 id = "IMP-JV-011"

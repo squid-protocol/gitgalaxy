@@ -94,13 +94,14 @@ def oracle_id() -> str:
 
     images = said(["docker", "images", "--no-trunc", "--format", "{{.Repository}}:{{.Tag}} {{.ID}}"]).splitlines()
     java = Path(os.environ["JAVA_HOME"]) / "bin" / "java" if os.environ.get("JAVA_HOME") else "java"
-    used = sorted(i for i in images if i.startswith("gitgalaxy-") or "db2" in i)
+    used = sorted(i for i in images if i.startswith("gitgalaxy-") or "db2" in i.split(" ")[0])
     return "\n".join([*used, said([str(java), "-version"])])
 
 
 def clean_corpus(corpus: Path) -> bool:
+    """No local change in the clone, besides the engine's own output directory at its root."""
     p = subprocess.run(["git", "-C", str(corpus), "status", "--porcelain"], capture_output=True, text=True, check=False)  # noqa: S603, S607
-    return p.returncode == 0 and not p.stdout.strip()
+    return p.returncode == 0 and not [line for line in p.stdout.splitlines() if line != "?? .gitgalaxy/"]
 
 
 def run_key(kind: str, case: str, corpus: Path, extra: str = "") -> str | None:

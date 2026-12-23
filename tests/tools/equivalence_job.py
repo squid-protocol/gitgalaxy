@@ -2128,9 +2128,9 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
     entry.update(fed=fed, rc=res.rc, log=[line for r in results for line in r.log])
     held = {dd: res.catalog.get(d["cluster"]) for dd, d in spec["dds"].items() if "cluster" in d}
     if clusters := {dd: c for dd, c in held.items() if isinstance(c, idc.Cluster)}:
-        from equivalence_java import cluster_text
+        import equivalence_java as ej
 
-        entry["clusters"] = {dd: cluster_text(c) for dd, c in clusters.items()}
+        entry["clusters"] = {dd: ej.cluster_text(c) for dd, c in clusters.items()}
     if len(runs) > 1:
         entry["jcl_steps"] = [r.rc for r in results]
     if assumed := [note for r in results for note in r.assumed]:

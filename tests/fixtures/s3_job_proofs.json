@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "1a02baee4",
+  "commit": "893e60258",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -24,6 +24,7 @@
     "carddemo-job-tcatbalf (derived)",
     "carddemo-job-trancatg (derived)",
     "carddemo-job-tranfile (derived)",
+    "carddemo-job-tranrept",
     "carddemo-job-trantype (derived)",
     "carddemo-job-unldgsam",
     "carddemo-job-unldpadb",
@@ -59,6 +60,7 @@
         "TRANBKP",
         "TRANCATG",
         "TRANFILE",
+        "TRANREPT",
         "TRANTYPE",
         "UNLDGSAM",
         "UNLDPADB",
@@ -66,8 +68,7 @@
       ],
       "not_proven": {
         "CREASTMT": "not run equal through the generated job: DELDEF01, STEP020, STEP030, STEP040",
-        "INTRDRJ1": "no forged run of the job",
-        "TRANREPT": "no forged run of the job"
+        "INTRDRJ1": "no forged run of the job"
       }
     },
     "cics-banking-sample-application-cbsa": {

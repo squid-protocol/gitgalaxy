@@ -312,7 +312,7 @@ The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQ
 
 | id | rule | IBM | options | register (its status) | status | calibration |
 |---|---|---|---|---|---|---|
-| RT-MQ-CALLBACK | MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; delivery is refused by name | `mq-refdev` MQCB - Manage callback; MQCTL - Control callbacks | - | W6 (REFUSED); W17 (ASSUMED (delivery REFUSED)) | ASSUMED | uncalibrated |
+| RT-MQ-CALLBACK | MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; START / START_WAIT give its messages to a consumer routine | `mq-refdev` MQCB - Manage callback; MQCTL - Control callbacks | - | W6 (REFUSED); W17 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-STAT | MQSTAT of MQSTAT_TYPE_ASYNC_ERROR zeroes CompCode, Reason and the three put counts of a version 1 MQSTS; another Type, StrucId or version is refused by name | `mq-refdev` MQSTAT - Retrieve status information | - | W6 (REFUSED) | ASSUMED | uncalibrated |
 | RT-MQ-HANDLE | MQCRTMH with an MQCMHO whose StrucId is not 'CMHO' fails with 2461 and creates no handle; a valid MQCMHO, and every other message-handle call reached, is refused by name | `mq-refdev` MQCRTMH - Create message handle | - | W6 (REFUSED); W19 (ASSUMED (a failing MQCRTMH only)) | ASSUMED | uncalibrated |
 | RT-MQ-QUEUE-MANAGER | The task's queue manager: local queues, CCSID and messages from the case's mq.cfg; a name it does not hold is MQRC_UNKNOWN_OBJECT_NAME | `mq-refdev` MQOPEN: reason code MQRC_UNKNOWN_OBJECT_NAME (2085) | - | W1 (ASSUMED); W3 (ASSUMED) | ASSUMED | uncalibrated |

@@ -249,7 +249,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
 | W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, deliver them under MQGMO_LOGICAL_ORDER or reassemble them under MQGMO_COMPLETE_MSG, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order; MQSASGB takes the 2242 path; MQSAGLO, MQSAGCM and MQSAFLR get under logical order or complete-message; MQSAGST and MQSAAVL get by availability and by match options) |
-| W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; registration, suspension and the control calls are modelled (W6), delivery is refused by name | ASSUMED (delivery REFUSED) | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
+| W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; registration, suspension, the control calls and delivery to a named consumer are modelled (W6) | ASSUMED | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
 | W18 | MQ | both MQ models subscribe from batch to a topic string and deliver the retained publication the case states, at MQSUB or at each MQSUBRQ; every other form stops by name; the translator emits both verbs for z/OS batch | ASSUMED | not yet (MQSA MQSASUB and MQSASRQ translate whole and have no equivalence case) |
 | W19 | MQ | what IBM documents for MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF and MQBUFMH and their option structures, with sources; only a failing MQCRTMH is modelled (W6) | ASSUMED (a failing MQCRTMH only) | yes (MQSA MQSAMHB, MQSAMHG, MQSAPMH, MQSAPRP: MQCRTMH with a zero options item) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
@@ -8880,7 +8880,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   unchanged.
 - **Publish/subscribe: the two models only (#11412).** `ggmq.c` and `QueueManager.mqsub` / `mqsubrq` model a
   non-durable managed subscription and its retained publication (W18). The translator still refuses both verbs.
-- **MQCB / MQCTL: registration and control, no delivery (#11607).** IBM's semantics, reason codes and sources are in
+- **MQCB / MQCTL: registration, control and delivery (#11607).** IBM's semantics, reason codes and sources are in
   W17. `ggmq.c` and `QueueManager.mqcb` / `mqctl` keep, per object handle, whether a callback is registered and whether
   it is suspended. MQCB REGISTER (alone or with SUSPEND / RESUME) replaces the registration; DEREGISTER, SUSPEND and
   RESUME with none registered are 2448; MQCLOSE, and a batch MQDISC, deregister. A bad handle is 2019, a queue not open
@@ -8889,13 +8889,14 @@ that the health estate's own `CUSTOMER` table behaves the same.
   RESUME, or another bit; MQCTL: not exactly one of START / START_WAIT / STOP / SUSPEND / RESUME) is MQCC_FAILED,
   MQRC_OPERATION_ERROR 2488 (the reason code's own page and "MQCTL"; "MQCB" prints 2206, see W17). A bad connection
   handle (2018) and an injected fault come first and change nothing. MQCTL START / START_WAIT with no registered,
-  unsuspended consumer is 2488; SUSPEND / RESUME with no registered callback 2448. Stopped by name: delivery (START /
-  START_WAIT with a consumer), MQOP_START under CICS, another combination of MQCB Operation values, and a CallbackDesc
+  unsuspended consumer is 2488; SUSPEND / RESUME with no registered callback 2448. START / START_WAIT give messages to a
+  consumer registered by name, as W17 states it, with W17's assumptions. Stopped by name: the delivery cases W17 lists,
+  MQOP_START under CICS, another combination of MQCB Operation values, and a CallbackDesc
   that is not a version 1 MQCBD of a message consumer with no options (an estate's own overlay layout included).
   Assumed: the Operation is judged before the handle and the other parameters; MQCB with Operation 0 is 2488; MsgDesc
-  and GetMsgOpts are not read (delivery would judge them); a routine name is blank when it holds only spaces and nulls;
+  and GetMsgOpts are judged only when a message is got for the consumer; a routine name is blank when it holds only spaces and nulls;
   STOP, and SUSPEND / RESUME with a callback registered, succeed on a connection that was never started. No burned
-  program makes a valid call, so no COBOL case backs these rules: the two models are checked against each other.
+  program makes a valid call, so no COBOL case backs these rules or delivery, which earns no evidence level: the two models are checked against each other.
   The translator emits both verbs, batch (`BatchMq`) and CICS (`DetMq`), with every parameter BY
   REFERENCE and the handles, Operation, CompCode and Reason fullword BINARY; CMQV declares MQRC_OPERATION_ERROR and the
   MQOP_* values the two verbs own. The equivalence case is `est-mqsa-mqsacbk` (MQSA MQSACBK, Operation 1 on MQCB); the
@@ -9294,7 +9295,16 @@ Sources, read 2026-12-23 (IBM MQ 10.0.x): [MQCB](https://www.ibm.com/docs/en/ibm
 [MQCBD](https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=mqi-mqcbd-callback-descriptor),
 [MQCTLO](https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=mqi-mqctlo-control-callback-options-structure),
 [reason 2488](https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=codes-2488-09b8-rc2488-mqrc-operation-error). The MQOP_*
-numbers are not on these pages: they are IBM's cmqc constants (`ibm-messaging/mq-golang`).
+numbers are not on these pages: they are IBM's cmqc constants (`ibm-messaging/mq-golang`), as are the MQCBCT_*
+numbers below.
+
+Delivery (IBM MQ 9.4, read 2026-12-23):
+[MQCB_FUNCTION](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=calls-mqcb-function-callback-function),
+[MQCBC](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=mqi-mqcbc-callback-context),
+[MQCBC fields](https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094335_.html),
+[MQCBD](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=mqi-mqcbd-callback-descriptor),
+[MQCBD fields](https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094545_.html),
+[MQGMO](https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q096710_.html).
 
 **MQCB** (Hconn, Operation, CallbackDesc, Hobj, MsgDesc, GetMsgOpts, CompCode, Reason).
 
@@ -9345,17 +9355,46 @@ by name.
 | 2483 MQRC_CALLBACK_TYPE_ERROR | bad CallbackType | MQCB, MQCTL | refused |
 | 2484 MQRC_CBD_OPTIONS_ERROR | bad MQCBD Options | MQCB, MQCTL | refused |
 | 2444 MQRC_CBD_ERROR | bad MQCBD | MQCTL | refused |
-| 2485 MQRC_MAX_MSG_LENGTH_ERROR | bad MaxMsgLength | MQCB, MQCTL | refused |
+| 2485 MQRC_MAX_MSG_LENGTH_ERROR | bad MaxMsgLength | MQCB, MQCTL | refused (below -1) |
 | 2487 MQRC_CALLBACK_LINK_ERROR | the callback routine cannot be called (MQCB page: "incorrect callback type field") | MQCB, MQCTL | refused |
 | 2012 MQRC_ENVIRONMENT_ERROR | call not valid in the environment; START_WAIT inside a callback | MQCB, MQCTL | refused |
 
 MQRC_HCONN_ASYNC_ACTIVE, MQRC_NO_CALLBACKS_ACTIVE, MQRC_CONNECTION_STOPPED and MQRC_CONNECTION_SUSPENDED (a warning)
 are named in the MQCTL text without numbers and are refused. An XA application gets 2350 MQRC_ASYNC_XA_CONFLICT on START.
 
-**Why delivery is refused.** The programs found calling either verb (MQSA `MQSACBK` and `MQSACBF`; none in the fetched
-burned corpora, searched 2026-12-23) pass MQCB Operation 1, which is none of the four. Registration fails, so neither
-reaches delivery, and a delivery model would rest on IBM's text alone with no program to run it. A burned program that
-registers a consumer successfully and starts it would reopen this.
+**Delivery, as IBM states it.** MQCTL gets a message for a registered consumer as MQGET would, with the MsgDesc and
+GetMsgOpts of the registration, and calls MQCB_FUNCTION(Hconn, MsgDesc, GetMsgOpts, Buffer, Context); Buffer is null
+when there is no message. MaxMsgLength -1 gives the whole message. A longer message is removed with
+MQRC_TRUNCATED_MSG_ACCEPTED 2079 (MQCBCT_MSG_REMOVED 6) when the options accept truncation, and stays with
+MQRC_TRUNCATED_MSG_FAILED 2080 (MQCBCT_MSG_NOT_REMOVED 7) when they do not. BufferLength can be larger than both
+MaxMsgLength and the returned length. An empty queue follows the NO_WAIT / WAIT rules above. STOP and SUSPEND inside a
+callback take effect when it returns; RESUME cancels a suspension; MQCLOSE deregisters.
+
+**Delivery, as modelled** (both twins). A consumer is a routine the host registers under its CallbackName. The context
+is MQCBC version 1, 48 bytes: CallType, Hobj, CallbackArea (kept between calls), CompCode, Reason, DataLength,
+BufferLength. Match options, browse, syncpoint and truncation behave as on MQGET, with a fresh copy of MsgDesc and
+GetMsgOpts for each message. Each delivery adds an `MQDELIVER` event.
+
+**Assumed**, where what was read is silent:
+
+- MQOP_START delivers everything available before MQCTL returns, and the connection stays started.
+- One message is delivered per turn, the handles taken round-robin in order. No two callbacks run at once.
+- MsgDesc, GetMsgOpts and CallbackArea are copied at MQOP_REGISTER, not referred to.
+- A delivery is not an MQGET call for a planned fault.
+- BufferLength is MaxMsgLength when that is set, else the number of bytes delivered.
+- The call reporting 2033 has CallType MQCBCT_MSG_NOT_REMOVED and CompCode MQCC_FAILED.
+- MQOP_START_WAIT that ends because no consumer is left active answers completion code 0.
+
+**Stopped by name:** a callback named by pointer or by a name nothing registered; a registration with no MsgDesc or
+GetMsgOpts; a finite MQGMO_WAIT under MQOP_START (timing); any other MQI call from outside a consumer on a started
+connection (MQCTL excepted); MQOP_START_WAIT or MQOP_START inside a callback; MQDISC inside a callback; a get that
+answers a reason other than 2033, 2079 or 2080; an MQOP_START_WAIT that nothing can end (the queues are empty and no
+producer runs, W2); more than 10,000 turns in one delivery.
+
+The programs found calling either verb (MQSA `MQSACBK` and `MQSACBF`; none in the fetched burned corpora, searched
+2026-12-23) pass MQCB Operation 1, which is none of the four, so none of them reaches delivery. No program exercises
+it: the model rests on IBM's text, checked only by one twin against the other, and it earns no evidence level. The
+translator does not register a sibling program as a consumer, so a translated port that reaches delivery stops by name.
 
 **Where IBM disagrees with itself.**
 - MQRC_OPERATION_ERROR: the MQCB page prints 2206, which the MQCTL page and cmqc give to MQRC_MSG_ID_ERROR. The MQCTL
@@ -9364,8 +9403,8 @@ registers a consumer successfully and starts it would reopen this.
   MQRC_OPERATION_ERROR. The models use 2488, which has a number in what was read (#11607).
 
 **Not stated in what was read**, so a model that needs one must record an assumption: the delivery order across handles
-or queues; whether two callbacks can run at once under MQOP_START; the order in which the Operation, handle and
-parameters are checked; the reason MQOP_START gets in CICS.
+or queues; whether two callbacks can run at once under MQOP_START (both assumed above); the order in which the
+Operation, handle and parameters are checked; the reason MQOP_START gets in CICS.
 
 ### W18. MQSUB / MQSUBRQ — a non-durable, managed subscription and its retained publication (#11412, #11609)
 Sources, read 2026-12-23 (IBM MQ 9.4):

@@ -1800,6 +1800,42 @@
    ]
   },
   {
+   "id": "95f3e3280c",
+   "op": "DEL",
+   "line": 512,
+   "before": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 6, false), CS);",
+   "after": "/* f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 6, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f49_WS_NEWV() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "99c07396de",
+   "op": "CON",
+   "line": 512,
+   "before": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 6, false), CS);",
+   "after": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 1, 6, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f49_WS_NEWV() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "f3d6daa422",
+   "op": "CON",
+   "line": 512,
+   "before": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 6, false), CS);",
+   "after": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 7, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f49_WS_NEWV() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "4e3f3b04c9",
    "op": "DEL",
    "line": 533,
@@ -2263,6 +2299,18 @@
    "after": "/* f24_TCPADDRLEN = 0L; */",
    "verdict": "equivalent",
    "reason": "every read of f24_TCPADDRLEN follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4426b66ba7",
+   "op": "DEL",
+   "line": 637,
+   "before": "f18_WS_ABSTIME = 0L;",
+   "after": "/* f18_WS_ABSTIME = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f18_WS_ABSTIME follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
    ]

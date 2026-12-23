@@ -5,44 +5,44 @@
  "case": "cruc-gt-web-client",
  "entry": {
   "program": "GTWCLI",
-  "commit": "2c28d6ae2c634aab50b727d392d359bf924733dc+uncommitted",
+  "commit": "2a92a1a2011750be5d11d75a0f209ac0751f55a7+uncommitted",
   "date": "2026-12-22",
   "mode": "fast+one-jvm",
   "seed": 0,
-  "mutants": 314,
+  "mutants": 337,
   "out_of_scope": 6,
-  "chosen": 311,
+  "chosen": 333,
   "coverage": "proven on 3 scenarios, covering 1/1 paragraphs and 4/4 branches",
   "counts": {
-   "killed": 102,
+   "killed": 111,
    "timeout": 0,
-   "survived": 205,
+   "survived": 218,
    "stillborn": 4,
    "error": 0,
    "pending": 0
   },
   "killed": [
    "007e97a635",
+   "009c1a9847",
+   "015fb3ce5a",
    "03a99c0c01",
    "0689ceae3e",
    "099ef3665b",
    "0cc05e44ba",
-   "0f4da90f19",
    "1055f405db",
-   "10c8ac9822",
    "13d54c6da6",
    "171a1e694c",
-   "17f3ba7a21",
    "190eedb610",
    "1da0842a44",
+   "1da60e0701",
    "1f200b1fbe",
-   "2960ed4274",
-   "348c27554b",
+   "249bc117d8",
    "38f44858ae",
    "39113a6b84",
-   "3a4736f91a",
    "3b006a96f0",
+   "3dc02ae1bd",
    "3e4876387d",
+   "3e87bcd606",
    "40576b5787",
    "435f759134",
    "457d0ad1bd",
@@ -52,7 +52,6 @@
    "4aca5ca7a4",
    "4be864abac",
    "4ce6b27d0a",
-   "4cecd0b5db",
    "5048dfd785",
    "52ab804c7e",
    "542b066b0f",
@@ -61,16 +60,20 @@
    "5766aa99ce",
    "5ac69c3de0",
    "619a3fcae8",
+   "63aa48a943",
    "664adbdf83",
    "6b25bf5fc3",
+   "6bd1cf81b2",
    "6cdfe92e08",
-   "6d4e55b846",
+   "6eedd11c76",
+   "6f8b02c206",
    "6fea082fd4",
    "70c52a1d9f",
    "74db7a930e",
    "75504d4150",
    "788eaeecfd",
    "7a3e68752f",
+   "7db2e905d3",
    "7e1ceddb4b",
    "7f1e0b3b6f",
    "82e3833e86",
@@ -79,7 +82,6 @@
    "8c1e71f4de",
    "8fd0a6569b",
    "90a5778596",
-   "92f7db4be2",
    "94672a4ef9",
    "94cf91806e",
    "9580340007",
@@ -88,11 +90,14 @@
    "99fa89a3a1",
    "9b8e1f24c9",
    "a23e8fd44b",
+   "a28e34f367",
    "a428b6f81e",
    "a547ffc039",
+   "a7107c05e2",
    "a83c8cada9",
    "ad59f8f0f1",
    "afa0904bab",
+   "b0647cdfd7",
    "b07e66f21c",
    "b45e7b7dfa",
    "b6407f55b8",
@@ -101,27 +106,31 @@
    "bbff5d7a12",
    "be0ca68867",
    "bfb08d1ffd",
-   "c049770f92",
+   "c414991463",
+   "c9d20d9873",
    "cbf35ff46a",
+   "cd8194e63d",
    "cfcb8aeca0",
    "d1053a5922",
+   "d2ad57b2fe",
+   "d6319de7f3",
    "db0e2bec13",
    "dd92ec0867",
    "ddb80e4314",
+   "dde23e5a25",
    "de4fc014d2",
-   "e6211e0560",
    "eb3264df31",
    "ebb8695cab",
    "ecad2c155e",
    "ed9c436672",
-   "ee4d53ca23",
    "efd3707b08",
    "f05536596e",
-   "f1582fd1ae",
-   "f47fa0afa8",
    "f48626d5f1",
+   "f6c643cb71",
    "f7201e1c37",
+   "fa005cc0cc",
    "fbe0f5260c",
+   "fc716acdfe",
    "fc7ff6b0d2",
    "fe06251b74"
   ],
@@ -200,7 +209,7 @@
     "id": "72c89f6976",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 89,
+    "line": 86,
     "before": "private final Field f22_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f22_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);"
    },
@@ -208,7 +217,7 @@
     "id": "4dacffcdb1",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 90,
+    "line": 87,
     "before": "private final Field f23_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f23_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);"
    },
@@ -216,7 +225,7 @@
     "id": "c01a4fea9b",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 90,
+    "line": 87,
     "before": "private final Field f23_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f23_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);"
    },
@@ -224,7 +233,7 @@
     "id": "3812b72442",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 90,
+    "line": 87,
     "before": "private final Field f23_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f23_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);"
    },
@@ -232,7 +241,7 @@
     "id": "3931e34548",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 91,
+    "line": 88,
     "before": "private final Field f24_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
     "after": "private final Field f24_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);"
    },
@@ -240,7 +249,7 @@
     "id": "db87d144d0",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 91,
+    "line": 88,
     "before": "private final Field f24_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
     "after": "private final Field f24_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);"
    },
@@ -248,7 +257,7 @@
     "id": "a2a4c9642e",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 92,
+    "line": 89,
     "before": "private final Field f25_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f25_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);"
    },
@@ -256,7 +265,7 @@
     "id": "f8487fda5d",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 92,
+    "line": 89,
     "before": "private final Field f25_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f25_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);"
    },
@@ -264,7 +273,7 @@
     "id": "afbab7dc39",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 92,
+    "line": 89,
     "before": "private final Field f25_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f25_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);"
    },
@@ -272,7 +281,7 @@
     "id": "f5084b210f",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 93,
+    "line": 90,
     "before": "private final Field f26_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f26_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);"
    },
@@ -280,7 +289,7 @@
     "id": "c5e5f6dcc0",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 93,
+    "line": 90,
     "before": "private final Field f26_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f26_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);"
    },
@@ -288,7 +297,7 @@
     "id": "9a565690f9",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 94,
+    "line": 91,
     "before": "private final Field f29_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f29_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);"
    },
@@ -296,7 +305,7 @@
     "id": "dfb48d63a3",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 94,
+    "line": 91,
     "before": "private final Field f29_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f29_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);"
    },
@@ -304,7 +313,7 @@
     "id": "28bb3be884",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 94,
+    "line": 91,
     "before": "private final Field f29_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f29_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);"
    },
@@ -312,7 +321,7 @@
     "id": "01983d0c16",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 95,
+    "line": 92,
     "before": "private final Field f50_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f50_EIBRESP = Field.binary(s_DFHEIBLK, 77, 8, 0, true, false);"
    },
@@ -320,7 +329,7 @@
     "id": "df46b23c6b",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 95,
+    "line": 92,
     "before": "private final Field f50_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f50_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);"
    },
@@ -328,7 +337,7 @@
     "id": "4709c6c5e3",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 95,
+    "line": 92,
     "before": "private final Field f50_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f50_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);"
    },
@@ -336,7 +345,7 @@
     "id": "c4d279bdbd",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 96,
+    "line": 93,
     "before": "private final Field f51_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f51_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);"
    },
@@ -344,7 +353,7 @@
     "id": "84b4903ba4",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 96,
+    "line": 93,
     "before": "private final Field f51_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f51_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);"
    },
@@ -352,7 +361,7 @@
     "id": "e124d90c4a",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 96,
+    "line": 93,
     "before": "private final Field f51_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f51_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);"
    },
@@ -360,7 +369,7 @@
     "id": "32953c3d53",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 97,
+    "line": 94,
     "before": "private final Field f53_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f53_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);"
    },
@@ -368,7 +377,7 @@
     "id": "7edeea341e",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 97,
+    "line": 94,
     "before": "private final Field f53_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f53_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);"
    },
@@ -376,7 +385,7 @@
     "id": "6cd1f4080a",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 97,
+    "line": 94,
     "before": "private final Field f53_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f53_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);"
    },
@@ -384,7 +393,7 @@
     "id": "f41bcdcf93",
     "op": "LIT",
     "file": "service/GtwcliService.java",
-    "line": 132,
+    "line": 165,
     "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
     "after": "java.util.Map.entry(\"XAIN-PARA\", 0)"
    },
@@ -392,7 +401,7 @@
     "id": "c61f8b7559",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 132,
+    "line": 165,
     "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
     "after": "java.util.Map.entry(\"MAIN-PARA\", 1)"
    },
@@ -400,7 +409,7 @@
     "id": "4f57795a16",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 157,
+    "line": 190,
     "before": "System.arraycopy(IMAGE_s_WS_IN, 0, s_WS_IN.bytes, 0, IMAGE_s_WS_IN.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_IN, 0, s_WS_IN.bytes, 0, IMAGE_s_WS_IN.length); */"
    },
@@ -408,7 +417,7 @@
     "id": "273f12d045",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 158,
+    "line": 191,
     "before": "System.arraycopy(IMAGE_s_WS_TOKEN, 0, s_WS_TOKEN.bytes, 0, IMAGE_s_WS_TOKEN.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_TOKEN, 0, s_WS_TOKEN.bytes, 0, IMAGE_s_WS_TOKEN.length); */"
    },
@@ -416,7 +425,7 @@
     "id": "7e4957a2cd",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 159,
+    "line": 192,
     "before": "System.arraycopy(IMAGE_s_WS_HOST, 0, s_WS_HOST.bytes, 0, IMAGE_s_WS_HOST.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_HOST, 0, s_WS_HOST.bytes, 0, IMAGE_s_WS_HOST.length); */"
    },
@@ -424,7 +433,7 @@
     "id": "8376007627",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 161,
+    "line": 194,
     "before": "System.arraycopy(IMAGE_s_WS_BODY, 0, s_WS_BODY.bytes, 0, IMAGE_s_WS_BODY.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_BODY, 0, s_WS_BODY.bytes, 0, IMAGE_s_WS_BODY.length); */"
    },
@@ -432,7 +441,7 @@
     "id": "d1ebcbb407",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 163,
+    "line": 196,
     "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
     "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */"
    },
@@ -440,7 +449,7 @@
     "id": "be9d3da38d",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 164,
+    "line": 197,
     "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
     "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */"
    },
@@ -448,7 +457,7 @@
     "id": "9f78878624",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 166,
+    "line": 199,
     "before": "f3_WS_RESP = 0L;",
     "after": "/* f3_WS_RESP = 0L; */"
    },
@@ -456,7 +465,7 @@
     "id": "4a80b69cf2",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 167,
+    "line": 200,
     "before": "f4_WS_RESP2 = 0L;",
     "after": "/* f4_WS_RESP2 = 0L; */"
    },
@@ -464,7 +473,7 @@
     "id": "d4fed8baf4",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 168,
+    "line": 203,
     "before": "f7_WS_HLEN = 0L;",
     "after": "/* f7_WS_HLEN = 0L; */"
    },
@@ -472,7 +481,7 @@
     "id": "62000da737",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 172,
+    "line": 208,
     "before": "f12_WS_TOLEN = 0L;",
     "after": "/* f12_WS_TOLEN = 0L; */"
    },
@@ -480,7 +489,7 @@
     "id": "68e12a6589",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 173,
+    "line": 209,
     "before": "f13_WS_STATUS = 0L;",
     "after": "/* f13_WS_STATUS = 0L; */"
    },
@@ -488,7 +497,7 @@
     "id": "9a247aa9e3",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 195,
+    "line": 231,
     "before": "caBack = () -> { };",
     "after": "/* caBack = () -> { }; */"
    },
@@ -496,7 +505,7 @@
     "id": "68fdd3bee3",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 196,
+    "line": 232,
     "before": "handlers.clear();",
     "after": "/* handlers.clear(); */"
    },
@@ -504,7 +513,7 @@
     "id": "01aac08a4f",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 197,
+    "line": 233,
     "before": "heldKey.clear();",
     "after": "/* heldKey.clear(); */"
    },
@@ -512,7 +521,7 @@
     "id": "7efaaf176c",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 199,
+    "line": 235,
     "before": "Cobol.move(task.transid(), f24_EIBTRNID, CS);",
     "after": "/* Cobol.move(task.transid(), f24_EIBTRNID, CS); */"
    },
@@ -520,7 +529,7 @@
     "id": "34a1f74e62",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 201,
+    "line": 237,
     "before": "Cobol.store(f25_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
     "after": "/* Cobol.store(f25_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */"
    },
@@ -528,7 +537,7 @@
     "id": "45015ae8d6",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 203,
+    "line": 239,
     "before": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "/* Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */"
    },
@@ -536,7 +545,7 @@
     "id": "784b7ca12f",
     "op": "AOR",
     "file": "service/GtwcliService.java",
-    "line": 203,
+    "line": 239,
     "before": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -544,7 +553,7 @@
     "id": "c89c6e9d51",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 203,
+    "line": 239,
     "before": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -552,7 +561,7 @@
     "id": "fea7115c07",
     "op": "AOR",
     "file": "service/GtwcliService.java",
-    "line": 203,
+    "line": 239,
     "before": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -560,7 +569,7 @@
     "id": "14127fa458",
     "op": "AOR",
     "file": "service/GtwcliService.java",
-    "line": 203,
+    "line": 239,
     "before": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f23_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);"
    },
@@ -568,7 +577,7 @@
     "id": "c63922e1b9",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 204,
+    "line": 240,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "/* Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */"
    },
@@ -576,7 +585,7 @@
     "id": "3916968289",
     "op": "AOR",
     "file": "service/GtwcliService.java",
-    "line": 204,
+    "line": 240,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -584,7 +593,7 @@
     "id": "899bdfcc2c",
     "op": "AOR",
     "file": "service/GtwcliService.java",
-    "line": 204,
+    "line": 240,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -592,7 +601,7 @@
     "id": "3eee5cd44f",
     "op": "AOR",
     "file": "service/GtwcliService.java",
-    "line": 204,
+    "line": 240,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);"
    },
@@ -600,7 +609,7 @@
     "id": "5ace65588e",
     "op": "AOR",
     "file": "service/GtwcliService.java",
-    "line": 204,
+    "line": 240,
     "before": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f22_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);"
    },
@@ -608,7 +617,7 @@
     "id": "abf5635fbc",
     "op": "ROR",
     "file": "service/GtwcliService.java",
-    "line": 205,
+    "line": 241,
     "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
     "after": "switch (task.aid() != null ? \"\" : task.aid()) {"
    },
@@ -616,7 +625,7 @@
     "id": "3c6f750c23",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 209,
+    "line": 245,
     "before": "int calen = 0;",
     "after": "int calen = 1;"
    },
@@ -624,7 +633,7 @@
     "id": "2056008986",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 210,
+    "line": 246,
     "before": "if (ca instanceof CaaddrWsArea) {",
     "after": "if (!(ca instanceof CaaddrWsArea)) {"
    },
@@ -632,7 +641,7 @@
     "id": "e40bece8dd",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 212,
+    "line": 248,
     "before": "} else if (ca instanceof CabllDfhcommarea) {",
     "after": "} else if (!(ca instanceof CabllDfhcommarea)) {"
    },
@@ -640,7 +649,7 @@
     "id": "aa44de521b",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 214,
+    "line": 250,
     "before": "} else if (ca instanceof CaboffWsOut) {",
     "after": "} else if (!(ca instanceof CaboffWsOut)) {"
    },
@@ -648,7 +657,7 @@
     "id": "66652c5f63",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 216,
+    "line": 252,
     "before": "} else if (ca instanceof CaboffWsPre) {",
     "after": "} else if (!(ca instanceof CaboffWsPre)) {"
    },
@@ -656,7 +665,7 @@
     "id": "4c8b21cd97",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 218,
+    "line": 254,
     "before": "} else if (ca instanceof CaboffWsSrc) {",
     "after": "} else if (!(ca instanceof CaboffWsSrc)) {"
    },
@@ -664,7 +673,7 @@
     "id": "ba275780f8",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 220,
+    "line": 256,
     "before": "} else if (ca instanceof CabrerrWsData) {",
     "after": "} else if (!(ca instanceof CabrerrWsData)) {"
    },
@@ -672,7 +681,7 @@
     "id": "cadd20cee3",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 222,
+    "line": 258,
     "before": "} else if (ca instanceof CaccsidWsAsc) {",
     "after": "} else if (!(ca instanceof CaccsidWsAsc)) {"
    },
@@ -680,7 +689,7 @@
     "id": "679c64d057",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 224,
+    "line": 260,
     "before": "} else if (ca instanceof CachanWsBin) {",
     "after": "} else if (!(ca instanceof CachanWsBin)) {"
    },
@@ -688,7 +697,7 @@
     "id": "a62d833761",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 226,
+    "line": 262,
     "before": "} else if (ca instanceof CachanWsMore) {",
     "after": "} else if (!(ca instanceof CachanWsMore)) {"
    },
@@ -696,7 +705,7 @@
     "id": "4aaa228c90",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 228,
+    "line": 264,
     "before": "} else if (ca instanceof CachanWsReq) {",
     "after": "} else if (!(ca instanceof CachanWsReq)) {"
    },
@@ -704,7 +713,7 @@
     "id": "82e0ba2451",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 230,
+    "line": 266,
     "before": "} else if (ca instanceof CachsubWsReply) {",
     "after": "} else if (!(ca instanceof CachsubWsReply)) {"
    },
@@ -712,7 +721,7 @@
     "id": "55a00b049d",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 232,
+    "line": 268,
     "before": "} else if (ca instanceof CachsubWsShort) {",
     "after": "} else if (!(ca instanceof CachsubWsShort)) {"
    },
@@ -720,7 +729,7 @@
     "id": "035b639efa",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 234,
+    "line": 270,
     "before": "} else if (ca instanceof CachxbWsOwn) {",
     "after": "} else if (!(ca instanceof CachxbWsOwn)) {"
    },
@@ -728,7 +737,7 @@
     "id": "eb40e48039",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 236,
+    "line": 272,
     "before": "} else if (ca instanceof CagcstWsPtr) {",
     "after": "} else if (!(ca instanceof CagcstWsPtr)) {"
    },
@@ -736,7 +745,7 @@
     "id": "06683b1d87",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 238,
+    "line": 274,
     "before": "} else if (ca instanceof CagcstWsSrc2) {",
     "after": "} else if (!(ca instanceof CagcstWsSrc2)) {"
    },
@@ -744,7 +753,7 @@
     "id": "44c57e1b60",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 240,
+    "line": 276,
     "before": "} else if (ca instanceof GtasgnWsCa) {",
     "after": "} else if (!(ca instanceof GtasgnWsCa)) {"
    },
@@ -752,7 +761,7 @@
     "id": "739e669332",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 242,
+    "line": 278,
     "before": "} else if (ca instanceof HcrparWsV1) {",
     "after": "} else if (!(ca instanceof HcrparWsV1)) {"
    },
@@ -760,7 +769,7 @@
     "id": "a474548485",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 244,
+    "line": 280,
     "before": "} else if (ca instanceof HcrparWsV2) {",
     "after": "} else if (!(ca instanceof HcrparWsV2)) {"
    },
@@ -768,7 +777,7 @@
     "id": "56f2d53429",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 246,
+    "line": 282,
     "before": "} else if (ca instanceof PcconfWsState) {",
     "after": "} else if (!(ca instanceof PcconfWsState)) {"
    },
@@ -776,7 +785,7 @@
     "id": "a3f3c07c84",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 248,
+    "line": 284,
     "before": "} else if (ca instanceof PcrcaWsCarry) {",
     "after": "} else if (!(ca instanceof PcrcaWsCarry)) {"
    },
@@ -784,7 +793,7 @@
     "id": "aee875c61e",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 250,
+    "line": 286,
     "before": "} else if (ca instanceof PcrcaWsModify) {",
     "after": "} else if (!(ca instanceof PcrcaWsModify)) {"
    },
@@ -792,7 +801,7 @@
     "id": "6dc13df9e3",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 252,
+    "line": 288,
     "before": "} else if (ca instanceof PcrcbWsExtra) {",
     "after": "} else if (!(ca instanceof PcrcbWsExtra)) {"
    },
@@ -800,7 +809,7 @@
     "id": "a976316d05",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 254,
+    "line": 290,
     "before": "} else if (ca instanceof PcrcbWsNew1) {",
     "after": "} else if (!(ca instanceof PcrcbWsNew1)) {"
    },
@@ -808,7 +817,7 @@
     "id": "cf6cb5ad4b",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 256,
+    "line": 292,
     "before": "} else if (ca instanceof PcrcbWsNew2) {",
     "after": "} else if (!(ca instanceof PcrcbWsNew2)) {"
    },
@@ -816,7 +825,7 @@
     "id": "bcf5c34568",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 258,
+    "line": 294,
     "before": "} else if (ca instanceof PcrclWsLinked) {",
     "after": "} else if (!(ca instanceof PcrclWsLinked)) {"
    },
@@ -824,7 +833,7 @@
     "id": "5cfc2567c9",
     "op": "ROR",
     "file": "service/GtwcliService.java",
-    "line": 261,
+    "line": 297,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen != 0 && task.linkArea() != null) {"
    },
@@ -832,7 +841,7 @@
     "id": "dd18add8d9",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 261,
+    "line": 297,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen == 1 && task.linkArea() != null) {"
    },
@@ -840,7 +849,7 @@
     "id": "abb4c714b4",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 264,
+    "line": 300,
     "before": "Cobol.store(f29_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
     "after": "/* Cobol.store(f29_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */"
    },
@@ -848,7 +857,7 @@
     "id": "45a8dec300",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 266,
+    "line": 302,
     "before": "perform(0, 0);",
     "after": "perform(0, 1);"
    },
@@ -856,7 +865,7 @@
     "id": "9077e1aa57",
     "op": "LIT",
     "file": "service/GtwcliService.java",
-    "line": 283,
+    "line": 319,
     "before": "region.run(task, \"GTWCLI\", this::runTask);",
     "after": "region.run(task, \"XTWCLI\", this::runTask);"
    },
@@ -864,7 +873,7 @@
     "id": "6992b2d474",
     "op": "LIT",
     "file": "service/GtwcliService.java",
-    "line": 289,
+    "line": 325,
     "before": "region.run(task, \"GTWCLI\", this::runTask);",
     "after": "region.run(task, \"XTWCLI\", this::runTask);"
    },
@@ -872,7 +881,7 @@
     "id": "9a16542f68",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 290,
+    "line": 326,
     "before": "lastAnswerBytes = task.returnedBytes();",
     "after": "/* lastAnswerBytes = task.returnedBytes(); */"
    },
@@ -880,7 +889,7 @@
     "id": "27231bd112",
     "op": "LIT",
     "file": "service/GtwcliService.java",
-    "line": 330,
+    "line": 366,
     "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);"
    },
@@ -888,7 +897,7 @@
     "id": "3c7cd5e154",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 339,
+    "line": 375,
     "before": "f2_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 4, true, false, CS);",
     "after": "/* f2_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 4, true, false, CS); */"
    },
@@ -896,7 +905,7 @@
     "id": "452add5b73",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 339,
+    "line": 375,
     "before": "f2_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 4, true, false, CS);",
     "after": "f2_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 5, true, false, CS);"
    },
@@ -904,7 +913,7 @@
     "id": "68c17927af",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 340,
+    "line": 376,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(received1.resp())), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(DetCics.resp(received1.resp())), false, CS); */"
    },
@@ -912,7 +921,7 @@
     "id": "3ef509bd60",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 341,
+    "line": 377,
     "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -920,7 +929,7 @@
     "id": "53797dbe8d",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 341,
+    "line": 377,
     "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(1), false, CS);"
    },
@@ -928,7 +937,7 @@
     "id": "1a756633b7",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 344,
+    "line": 380,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -936,7 +945,7 @@
     "id": "23694225a7",
     "op": "ROR",
     "file": "service/GtwcliService.java",
-    "line": 344,
+    "line": 380,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -944,7 +953,7 @@
     "id": "1e856100e9",
     "op": "ROR",
     "file": "service/GtwcliService.java",
-    "line": 344,
+    "line": 380,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -952,7 +961,7 @@
     "id": "e547a068ec",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 344,
+    "line": 380,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -960,23 +969,15 @@
     "id": "fe4dbecb5e",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 347,
+    "line": 383,
     "before": "if (Cobol.compare(f1_WS_IN.ref(6, Integer.valueOf(1)), \"B\", CS) == 0) {",
     "after": "if (Cobol.compare(f1_WS_IN.ref(6, Integer.valueOf(2)), \"B\", CS) == 0) {"
-   },
-   {
-    "id": "9267461d94",
-    "op": "CON",
-    "file": "service/GtwcliService.java",
-    "line": 359,
-    "before": "CicsTask.WebOpened web2 = task.webOpenHost(Cobol.text(f6_WS_HOST, CS), BigDecimal.valueOf(f7_WS_HLEN).intValue(), 0, false, 1096);",
-    "after": "CicsTask.WebOpened web2 = task.webOpenHost(Cobol.text(f6_WS_HOST, CS), BigDecimal.valueOf(f7_WS_HLEN).intValue(), 1, false, 1096);"
    },
    {
     "id": "56b52ee66b",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 361,
+    "line": 399,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web2.resp()), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web2.resp()), false, CS); */"
    },
@@ -984,7 +985,7 @@
     "id": "f86050de40",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 362,
+    "line": 400,
     "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(web2.resp2()), false, CS);",
     "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(web2.resp2()), false, CS); */"
    },
@@ -992,7 +993,7 @@
     "id": "ed56cfce23",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 363,
+    "line": 401,
     "before": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web2.resp()), 8, true, false, CS);",
     "after": "/* f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web2.resp()), 8, true, false, CS); */"
    },
@@ -1000,7 +1001,7 @@
     "id": "c7fedc9e19",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 363,
+    "line": 401,
     "before": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web2.resp()), 8, true, false, CS);",
     "after": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web2.resp()), 9, true, false, CS);"
    },
@@ -1008,7 +1009,7 @@
     "id": "36e13e31ba",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 364,
+    "line": 402,
     "before": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web2.resp2()), 8, true, false, CS);",
     "after": "/* f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web2.resp2()), 8, true, false, CS); */"
    },
@@ -1016,31 +1017,15 @@
     "id": "32ba3bbe36",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 364,
+    "line": 402,
     "before": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web2.resp2()), 8, true, false, CS);",
     "after": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web2.resp2()), 9, true, false, CS);"
-   },
-   {
-    "id": "60026a7fae",
-    "op": "CON",
-    "file": "service/GtwcliService.java",
-    "line": 367,
-    "before": "CicsTask.WebResponse web3 = task.webConverse(Cobol.text(f5_WS_TOKEN, CS), null, 748, Cobol.text(f8_WS_PATH, CS), BigDecimal.valueOf(f9_WS_PLEN).intValue(), null, 0, null, 0, null, BigDecimal.valueOf(f11_WS_MAX).intValue(), -1, CS);",
-    "after": "CicsTask.WebResponse web3 = task.webConverse(Cobol.text(f5_WS_TOKEN, CS), null, 748, Cobol.text(f8_WS_PATH, CS), BigDecimal.valueOf(f9_WS_PLEN).intValue(), null, 1, null, 0, null, BigDecimal.valueOf(f11_WS_MAX).intValue(), -1, CS);"
-   },
-   {
-    "id": "3e95e42a52",
-    "op": "CON",
-    "file": "service/GtwcliService.java",
-    "line": 367,
-    "before": "CicsTask.WebResponse web3 = task.webConverse(Cobol.text(f5_WS_TOKEN, CS), null, 748, Cobol.text(f8_WS_PATH, CS), BigDecimal.valueOf(f9_WS_PLEN).intValue(), null, 0, null, 0, null, BigDecimal.valueOf(f11_WS_MAX).intValue(), -1, CS);",
-    "after": "CicsTask.WebResponse web3 = task.webConverse(Cobol.text(f5_WS_TOKEN, CS), null, 748, Cobol.text(f8_WS_PATH, CS), BigDecimal.valueOf(f9_WS_PLEN).intValue(), null, 0, null, 1, null, BigDecimal.valueOf(f11_WS_MAX).intValue(), -1, CS);"
    },
    {
     "id": "fbd2b59c78",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 370,
+    "line": 408,
     "before": "f12_WS_TOLEN = Cobol.binary(BigDecimal.valueOf(web3.toLength()), 8, true, false, CS);",
     "after": "f12_WS_TOLEN = Cobol.binary(BigDecimal.valueOf(web3.toLength()), 9, true, false, CS);"
    },
@@ -1048,7 +1033,7 @@
     "id": "44072bf475",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 371,
+    "line": 409,
     "before": "f13_WS_STATUS = Cobol.binary(BigDecimal.valueOf(web3.status()), 4, true, false, CS);",
     "after": "f13_WS_STATUS = Cobol.binary(BigDecimal.valueOf(web3.status()), 5, true, false, CS);"
    },
@@ -1056,7 +1041,7 @@
     "id": "b94933ffb1",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 374,
+    "line": 412,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web3.resp()), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web3.resp()), false, CS); */"
    },
@@ -1064,7 +1049,7 @@
     "id": "bf09a8e097",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 375,
+    "line": 413,
     "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(web3.resp2()), false, CS);",
     "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(web3.resp2()), false, CS); */"
    },
@@ -1072,7 +1057,7 @@
     "id": "05b41d12c7",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 376,
+    "line": 414,
     "before": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web3.resp()), 8, true, false, CS);",
     "after": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web3.resp()), 9, true, false, CS);"
    },
@@ -1080,7 +1065,7 @@
     "id": "5b4d27bdbd",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 377,
+    "line": 415,
     "before": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web3.resp2()), 8, true, false, CS);",
     "after": "/* f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web3.resp2()), 8, true, false, CS); */"
    },
@@ -1088,7 +1073,7 @@
     "id": "030f5a856b",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 377,
+    "line": 415,
     "before": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web3.resp2()), 8, true, false, CS);",
     "after": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web3.resp2()), 9, true, false, CS);"
    },
@@ -1096,7 +1081,7 @@
     "id": "6c814572bd",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 401,
+    "line": 439,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -1104,7 +1089,7 @@
     "id": "93f228e54b",
     "op": "ROR",
     "file": "service/GtwcliService.java",
-    "line": 401,
+    "line": 439,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -1112,7 +1097,7 @@
     "id": "6b71e9e128",
     "op": "ROR",
     "file": "service/GtwcliService.java",
-    "line": 401,
+    "line": 439,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -1120,7 +1105,7 @@
     "id": "6d887a6124",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 401,
+    "line": 439,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -1128,7 +1113,7 @@
     "id": "1a5b48067b",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 405,
+    "line": 443,
     "before": "task.returnTransid(null, null);",
     "after": "/* task.returnTransid(null, null); */"
    },
@@ -1136,7 +1121,7 @@
     "id": "5e6e14bdae",
     "op": "NEG",
     "file": "service/GtwcliService.java",
-    "line": 406,
+    "line": 444,
     "before": "if (true) throw new Goback();",
     "after": "if (!(true)) throw new Goback();"
    },
@@ -1144,7 +1129,7 @@
     "id": "1b82784d42",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 407,
+    "line": 445,
     "before": "return 1;",
     "after": "return 2;"
    },
@@ -1152,7 +1137,7 @@
     "id": "0d94aa252d",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 231,
+    "line": 267,
     "before": "calen = DetCics.eibCalen(task, 11);",
     "after": "/* calen = DetCics.eibCalen(task, 11); */"
    },
@@ -1160,7 +1145,7 @@
     "id": "126e65176c",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 229,
+    "line": 265,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1168,7 +1153,7 @@
     "id": "19a1857959",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 239,
+    "line": 275,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1176,7 +1161,7 @@
     "id": "1dcb11691f",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 235,
+    "line": 271,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1184,7 +1169,7 @@
     "id": "24f1776393",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 249,
+    "line": 285,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1192,7 +1177,7 @@
     "id": "31032c496e",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 211,
+    "line": 247,
     "before": "calen = DetCics.eibCalen(task, 20);",
     "after": "calen = DetCics.eibCalen(task, 21);"
    },
@@ -1208,7 +1193,7 @@
     "id": "395a133e49",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 259,
+    "line": 295,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1216,7 +1201,7 @@
     "id": "3cf5cb34cd",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 221,
+    "line": 257,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1224,7 +1209,7 @@
     "id": "43786a7c0e",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 243,
+    "line": 279,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1232,7 +1217,7 @@
     "id": "44a449398c",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 215,
+    "line": 251,
     "before": "calen = DetCics.eibCalen(task, 16);",
     "after": "calen = DetCics.eibCalen(task, 17);"
    },
@@ -1240,7 +1225,7 @@
     "id": "487401dcb4",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 249,
+    "line": 285,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1248,7 +1233,7 @@
     "id": "4d61b25b67",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 257,
+    "line": 293,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1256,7 +1241,7 @@
     "id": "4e9e395321",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 251,
+    "line": 287,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1264,7 +1249,7 @@
     "id": "5305ea0d8a",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 229,
+    "line": 265,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1272,7 +1257,7 @@
     "id": "53ba0e139c",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 255,
+    "line": 291,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1280,7 +1265,7 @@
     "id": "57cf2ec3c7",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 247,
+    "line": 283,
     "before": "calen = DetCics.eibCalen(task, 30);",
     "after": "/* calen = DetCics.eibCalen(task, 30); */"
    },
@@ -1288,7 +1273,7 @@
     "id": "5998b20ff8",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 219,
+    "line": 255,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1296,7 +1281,7 @@
     "id": "5a7e209fb9",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 225,
+    "line": 261,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -1304,7 +1289,7 @@
     "id": "5a8d83756d",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 227,
+    "line": 263,
     "before": "calen = DetCics.eibCalen(task, 3);",
     "after": "/* calen = DetCics.eibCalen(task, 3); */"
    },
@@ -1312,7 +1297,7 @@
     "id": "5de1a819b2",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 257,
+    "line": 293,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1320,7 +1305,7 @@
     "id": "60ee5be2a4",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 223,
+    "line": 259,
     "before": "calen = DetCics.eibCalen(task, 6);",
     "after": "calen = DetCics.eibCalen(task, 7);"
    },
@@ -1328,7 +1313,7 @@
     "id": "61217188c1",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 227,
+    "line": 263,
     "before": "calen = DetCics.eibCalen(task, 3);",
     "after": "calen = DetCics.eibCalen(task, 4);"
    },
@@ -1336,7 +1321,7 @@
     "id": "61448b528a",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 233,
+    "line": 269,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -1344,7 +1329,7 @@
     "id": "62215082ce",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 245,
+    "line": 281,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1352,7 +1337,7 @@
     "id": "7855450712",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 255,
+    "line": 291,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1360,7 +1345,7 @@
     "id": "7a67e53dfc",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 235,
+    "line": 271,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1368,7 +1353,7 @@
     "id": "7f6d2413ee",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 213,
+    "line": 249,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -1376,7 +1361,7 @@
     "id": "8138f12f53",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 271,
+    "line": 307,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -1384,7 +1369,7 @@
     "id": "8314ca08c8",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 225,
+    "line": 261,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -1392,7 +1377,7 @@
     "id": "96146c9c67",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 262,
+    "line": 298,
     "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
     "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */"
    },
@@ -1400,7 +1385,7 @@
     "id": "968f4d0e53",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 241,
+    "line": 277,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -1408,7 +1393,7 @@
     "id": "9c4d18810a",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 213,
+    "line": 249,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -1416,7 +1401,7 @@
     "id": "acb42b9990",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 241,
+    "line": 277,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -1424,7 +1409,7 @@
     "id": "b208591245",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 245,
+    "line": 281,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1432,7 +1417,7 @@
     "id": "b4ca809db1",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 259,
+    "line": 295,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1440,7 +1425,7 @@
     "id": "b9dc0512c2",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 217,
+    "line": 253,
     "before": "calen = DetCics.eibCalen(task, 2);",
     "after": "calen = DetCics.eibCalen(task, 3);"
    },
@@ -1448,7 +1433,7 @@
     "id": "c6558d8d08",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 231,
+    "line": 267,
     "before": "calen = DetCics.eibCalen(task, 11);",
     "after": "calen = DetCics.eibCalen(task, 12);"
    },
@@ -1456,7 +1441,7 @@
     "id": "cb7c642b50",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 243,
+    "line": 279,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1464,7 +1449,7 @@
     "id": "cfd9e0415a",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 219,
+    "line": 255,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1472,7 +1457,7 @@
     "id": "d1423a987c",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 223,
+    "line": 259,
     "before": "calen = DetCics.eibCalen(task, 6);",
     "after": "/* calen = DetCics.eibCalen(task, 6); */"
    },
@@ -1480,7 +1465,7 @@
     "id": "d169562103",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 247,
+    "line": 283,
     "before": "calen = DetCics.eibCalen(task, 30);",
     "after": "calen = DetCics.eibCalen(task, 31);"
    },
@@ -1488,7 +1473,7 @@
     "id": "d4c08a1eae",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 239,
+    "line": 275,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1496,7 +1481,7 @@
     "id": "d87d7b5208",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 237,
+    "line": 273,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1504,7 +1489,7 @@
     "id": "deea78111c",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 233,
+    "line": 269,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -1512,7 +1497,7 @@
     "id": "e5adeb596e",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 211,
+    "line": 247,
     "before": "calen = DetCics.eibCalen(task, 20);",
     "after": "/* calen = DetCics.eibCalen(task, 20); */"
    },
@@ -1520,7 +1505,7 @@
     "id": "e6f94749a9",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 251,
+    "line": 287,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1528,7 +1513,7 @@
     "id": "e778f3c5aa",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 253,
+    "line": 289,
     "before": "calen = DetCics.eibCalen(task, 5);",
     "after": "calen = DetCics.eibCalen(task, 6);"
    },
@@ -1536,7 +1521,7 @@
     "id": "e7ab4c1281",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 221,
+    "line": 257,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1544,7 +1529,7 @@
     "id": "eb6f0bff9e",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 237,
+    "line": 273,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1552,7 +1537,7 @@
     "id": "ed7ef18e50",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 253,
+    "line": 289,
     "before": "calen = DetCics.eibCalen(task, 5);",
     "after": "/* calen = DetCics.eibCalen(task, 5); */"
    },
@@ -1560,7 +1545,7 @@
     "id": "ef0d8ca301",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 215,
+    "line": 251,
     "before": "calen = DetCics.eibCalen(task, 16);",
     "after": "/* calen = DetCics.eibCalen(task, 16); */"
    },
@@ -1568,7 +1553,7 @@
     "id": "f19e8751a3",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 217,
+    "line": 253,
     "before": "calen = DetCics.eibCalen(task, 2);",
     "after": "/* calen = DetCics.eibCalen(task, 2); */"
    },
@@ -1576,7 +1561,7 @@
     "id": "f1ec03fd67",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 404,
+    "line": 442,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -1592,7 +1577,7 @@
     "id": "12e5b6032e",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 324,
+    "line": 360,
     "before": "protected int paragraphCount() { return 1; }",
     "after": "protected int paragraphCount() { return 2; }"
    },
@@ -1600,7 +1585,7 @@
     "id": "1e551fb91c",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 399,
+    "line": 437,
     "before": "if (planned7[0] != 0) {",
     "after": "if (planned7[1] != 0) {"
    },
@@ -1608,7 +1593,7 @@
     "id": "1e829e6476",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 391,
+    "line": 429,
     "before": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web5[0]), 8, true, false, CS);",
     "after": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web5[1]), 8, true, false, CS);"
    },
@@ -1616,7 +1601,7 @@
     "id": "31123704c6",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 392,
+    "line": 430,
     "before": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web5[1]), 8, true, false, CS);",
     "after": "/* f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web5[1]), 8, true, false, CS); */"
    },
@@ -1624,7 +1609,7 @@
     "id": "3444052a95",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 398,
+    "line": 436,
     "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(planned7[1]), false, CS);",
     "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(planned7[1]), false, CS); */"
    },
@@ -1632,7 +1617,7 @@
     "id": "375ba55f34",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 110,
+    "line": 143,
     "before": "return Field.alphanumeric(s_WS_BODY, 0, 32, false);",
     "after": "return Field.alphanumeric(s_WS_BODY, 0, 33, false);"
    },
@@ -1640,7 +1625,7 @@
     "id": "3a99148c96",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 396,
+    "line": 434,
     "before": "if (planned7[0] == 0) task.sendText(text6.substring(0, Math.min(text6.length(), 48)), 48, \"ERASE\", \"FREEKB\", \"WAIT\");",
     "after": "if (planned7[0] == 0) task.sendText(text6.substring(0, Math.min(text6.length(), 49)), 48, \"ERASE\", \"FREEKB\", \"WAIT\");"
    },
@@ -1648,7 +1633,7 @@
     "id": "44f76596ff",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 400,
+    "line": 438,
     "before": "int to = condition(DetCics.condition(planned7[0]));",
     "after": "int to = condition(DetCics.condition(planned7[1]));"
    },
@@ -1656,7 +1641,7 @@
     "id": "4d3f3ca8d5",
     "op": "LIT",
     "file": "service/GtwcliService.java",
-    "line": 369,
+    "line": 407,
     "before": "if (web3.body().length > held4.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held4, web3.body());",
     "after": "if (web3.body().length > held4.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(held4, web3.body());"
    },
@@ -1664,7 +1649,7 @@
     "id": "4dd7c5b3ee",
     "op": "LIT",
     "file": "service/GtwcliService.java",
-    "line": 395,
+    "line": 433,
     "before": "int[] planned7 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned7 = task.planned(\"XEND-TEXT\", \"-\");"
    },
@@ -1672,7 +1657,7 @@
     "id": "4e7d9c765b",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 390,
+    "line": 428,
     "before": "Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(web5[1]), false, CS);",
     "after": "/* Cobol.store(f51_EIBRESP2, BigDecimal.valueOf(web5[1]), false, CS); */"
    },
@@ -1680,7 +1665,7 @@
     "id": "62801ebcc2",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 389,
+    "line": 427,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS);",
     "after": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web5[1]), false, CS);"
    },
@@ -1688,7 +1673,7 @@
     "id": "62e5a913c7",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 397,
+    "line": 435,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS); */"
    },
@@ -1696,7 +1681,7 @@
     "id": "7ea3796ff2",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 109,
+    "line": 142,
     "before": "Cobol.putText(Field.alphanumeric(s_WS_BODY, 0, 32, false), f10_WS_BODY, CS);",
     "after": "/* Cobol.putText(Field.alphanumeric(s_WS_BODY, 0, 32, false), f10_WS_BODY, CS); */"
    },
@@ -1704,7 +1689,7 @@
     "id": "8bc20c5caf",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 396,
+    "line": 434,
     "before": "if (planned7[0] == 0) task.sendText(text6.substring(0, Math.min(text6.length(), 48)), 48, \"ERASE\", \"FREEKB\", \"WAIT\");",
     "after": "if (planned7[1] == 0) task.sendText(text6.substring(0, Math.min(text6.length(), 48)), 48, \"ERASE\", \"FREEKB\", \"WAIT\");"
    },
@@ -1712,7 +1697,7 @@
     "id": "922b9fe71a",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 109,
+    "line": 142,
     "before": "Cobol.putText(Field.alphanumeric(s_WS_BODY, 0, 32, false), f10_WS_BODY, CS);",
     "after": "Cobol.putText(Field.alphanumeric(s_WS_BODY, 0, 33, false), f10_WS_BODY, CS);"
    },
@@ -1720,7 +1705,7 @@
     "id": "98d98d8304",
     "op": "LIT",
     "file": "service/GtwcliService.java",
-    "line": 395,
+    "line": 433,
     "before": "int[] planned7 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned7 = task.planned(\"SEND-TEXT\", \"X\");"
    },
@@ -1728,7 +1713,7 @@
     "id": "c1cb3dd4fd",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 392,
+    "line": 430,
     "before": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web5[1]), 8, true, false, CS);",
     "after": "f4_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(web5[1]), 9, true, false, CS);"
    },
@@ -1736,7 +1721,7 @@
     "id": "d22ea3afdc",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 391,
+    "line": 429,
     "before": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web5[0]), 8, true, false, CS);",
     "after": "/* f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web5[0]), 8, true, false, CS); */"
    },
@@ -1744,7 +1729,7 @@
     "id": "d5eedaab43",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 391,
+    "line": 429,
     "before": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web5[0]), 8, true, false, CS);",
     "after": "f3_WS_RESP = Cobol.binary(BigDecimal.valueOf(web5[0]), 9, true, false, CS);"
    },
@@ -1752,7 +1737,7 @@
     "id": "d958116b40",
     "op": "DEL",
     "file": "service/GtwcliService.java",
-    "line": 389,
+    "line": 427,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS);",
     "after": "/* Cobol.store(f50_EIBRESP, BigDecimal.valueOf(web5[0]), false, CS); */"
    },
@@ -1760,7 +1745,7 @@
     "id": "df2d539f44",
     "op": "CON",
     "file": "service/GtwcliService.java",
-    "line": 397,
+    "line": 435,
     "before": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS);",
     "after": "Cobol.store(f50_EIBRESP, BigDecimal.valueOf(planned7[1]), false, CS);"
    },
@@ -1768,39 +1753,167 @@
     "id": "e50ae9b1c3",
     "op": "LIT",
     "file": "service/GtwcliService.java",
-    "line": 170,
+    "line": 206,
     "before": "f10_WS_BODY = \"                                \";",
     "after": "f10_WS_BODY = \"X                               \";"
+   },
+   {
+    "id": "045ec90728",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 396,
+    "before": "CicsTask.WebOpened web2 = task.webOpenHost(Cobol.text(pack_f6_WS_HOST(), CS), BigDecimal.valueOf(f7_WS_HLEN).intValue(), 0, false, 1096);",
+    "after": "CicsTask.WebOpened web2 = task.webOpenHost(Cobol.text(pack_f6_WS_HOST(), CS), BigDecimal.valueOf(f7_WS_HLEN).intValue(), 1, false, 1096);"
+   },
+   {
+    "id": "1062e1830d",
+    "op": "DEL",
+    "file": "service/GtwcliService.java",
+    "line": 115,
+    "before": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 16, false), CS);",
+    "after": "/* f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 16, false), CS); */"
+   },
+   {
+    "id": "482a2a9045",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 109,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_HOST, 0, 16, false), f6_WS_HOST, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_WS_HOST, 0, 17, false), f6_WS_HOST, CS);"
+   },
+   {
+    "id": "602bec3dae",
+    "op": "LIT",
+    "file": "service/GtwcliService.java",
+    "line": 201,
+    "before": "f5_WS_TOKEN = \"\\000\\000\\000\\000\\000\\000\\000\\000\";",
+    "after": "f5_WS_TOKEN = \"X00\\000\\000\\000\\000\\000\\000\\000\";"
+   },
+   {
+    "id": "716009dda1",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 137,
+    "before": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 8, false), CS);",
+    "after": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 9, false), CS);"
+   },
+   {
+    "id": "78b03d811f",
+    "op": "LIT",
+    "file": "service/GtwcliService.java",
+    "line": 202,
+    "before": "f6_WS_HOST = \"                \";",
+    "after": "f6_WS_HOST = \"X               \";"
+   },
+   {
+    "id": "827675a72e",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 131,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_PATH, 0, 8, false), f8_WS_PATH, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_WS_PATH, 0, 9, false), f8_WS_PATH, CS);"
+   },
+   {
+    "id": "9e381eaa83",
+    "op": "DEL",
+    "file": "service/GtwcliService.java",
+    "line": 120,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_TOKEN, 0, 8, false), f5_WS_TOKEN, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_WS_TOKEN, 0, 8, false), f5_WS_TOKEN, CS); */"
+   },
+   {
+    "id": "a991a58619",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 115,
+    "before": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 16, false), CS);",
+    "after": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 17, false), CS);"
+   },
+   {
+    "id": "cde2428ce5",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 405,
+    "before": "CicsTask.WebResponse web3 = task.webConverse(Cobol.text(pack_f5_WS_TOKEN(), CS), null, 748, Cobol.text(pack_f8_WS_PATH(), CS), BigDecimal.valueOf(f9_WS_PLEN).intValue(), null, 0, null, 0, null, BigDecimal.valueOf(f11_WS_MAX).intValue(), -1, CS);",
+    "after": "CicsTask.WebResponse web3 = task.webConverse(Cobol.text(pack_f5_WS_TOKEN(), CS), null, 748, Cobol.text(pack_f8_WS_PATH(), CS), BigDecimal.valueOf(f9_WS_PLEN).intValue(), null, 0, null, 1, null, BigDecimal.valueOf(f11_WS_MAX).intValue(), -1, CS);"
+   },
+   {
+    "id": "dd17ef7527",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 115,
+    "before": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 0, 16, false), CS);",
+    "after": "f6_WS_HOST = Cobol.text(Field.alphanumeric(s_WS_HOST, 1, 16, false), CS);"
+   },
+   {
+    "id": "e31e1e6118",
+    "op": "DEL",
+    "file": "service/GtwcliService.java",
+    "line": 137,
+    "before": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 8, false), CS);",
+    "after": "/* f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 8, false), CS); */"
+   },
+   {
+    "id": "e9a5959af4",
+    "op": "DEL",
+    "file": "service/GtwcliService.java",
+    "line": 131,
+    "before": "Cobol.putText(Field.alphanumeric(s_WS_PATH, 0, 8, false), f8_WS_PATH, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_WS_PATH, 0, 8, false), f8_WS_PATH, CS); */"
+   },
+   {
+    "id": "f68c0743e4",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 405,
+    "before": "CicsTask.WebResponse web3 = task.webConverse(Cobol.text(pack_f5_WS_TOKEN(), CS), null, 748, Cobol.text(pack_f8_WS_PATH(), CS), BigDecimal.valueOf(f9_WS_PLEN).intValue(), null, 0, null, 0, null, BigDecimal.valueOf(f11_WS_MAX).intValue(), -1, CS);",
+    "after": "CicsTask.WebResponse web3 = task.webConverse(Cobol.text(pack_f5_WS_TOKEN(), CS), null, 748, Cobol.text(pack_f8_WS_PATH(), CS), BigDecimal.valueOf(f9_WS_PLEN).intValue(), null, 1, null, 0, null, BigDecimal.valueOf(f11_WS_MAX).intValue(), -1, CS);"
+   },
+   {
+    "id": "fab5586fb2",
+    "op": "DEL",
+    "file": "service/GtwcliService.java",
+    "line": 395,
+    "before": "pack_f5_WS_TOKEN();",
+    "after": "/* pack_f5_WS_TOKEN(); */"
+   },
+   {
+    "id": "fcdc3039ee",
+    "op": "CON",
+    "file": "service/GtwcliService.java",
+    "line": 137,
+    "before": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 0, 8, false), CS);",
+    "after": "f8_WS_PATH = Cobol.text(Field.alphanumeric(s_WS_PATH, 1, 8, false), CS);"
    }
   ],
   "inputs": {
-   "port": "eb80b687660fdce6562c842ac9aefa2d3905498e83b4c754ebfeed73a621907f",
-   "runtime": "0ef4f1e9dd5d2fbc8b2478920645871eb75bf0728f2c0c3ef0ad2e95aca9c9d1",
-   "generator": "9b97bcb1e30db66b8a1cf6f3f9840b0edbfdee076d843cc8e657f0a987f50dec",
+   "port": "383e26ef3fdfaf1b8425c618950b50196d61713f9f5293581fa38ac550159114",
+   "runtime": "b9c967d5a7af550fffd55d25374e452955e036f9438b7c5aded7bb66e1537be9",
+   "generator": "0dcef2c18144eba7cc13fe46389842f108a98b8dc34a2bf13eb3d98a7f6f7ac0",
    "case": "71f427ad0712e1d91184748edca84fed3dc9d2819089f745ff116ea9980f7f4a",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "9b3dd801185b5c0b03bfee7bfdb6fbde9ce7ae5143d39e355e82c4e4e0f70a39",
-   "oracle": "1669431b3ce3bf5a7800e12e21f2c620020da095db733236d04ebef33a3b0c06",
-   "survivors": "8f467cc9cb0989369c846471b0af3e4fe804113ac2c782da3f367b51a217cf3d"
+   "harness": "8cbc59ae4f4f3d56352bf4825a7d0f480560b9a073aff7d18de8f7849a21305f",
+   "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
+   "survivors": "1d75ba93720489a7d178e3f8f9dd01390957e47df1a191be00e2cba04e80ae5d"
   },
   "components": {
    "generator": {
-    "generator:core": "ed77e5a809ea6fc89259dfca3fec2100fbb8a5d88ac0399d4516533abf6f304b",
+    "generator:core": "a5c425a5e695f7273d2de8786b3571bfbc798ce572af6cfdf7254806ad729509",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "f3bab0fd9da0797bfa85d14f0124b5ebd0f5e056b6fa1100b25b5d204c27bc58",
+    "generator:det/cics": "3f66a6c023335eb3a7f3f2c4b80f099884f3733ff8834faf9e0ac180f1d98bcf",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
     "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
-    "generator:det/cics_containers": "234f60f90304be29c3ad1d5d26b101365326f59270b2ee8b67607eba86860192",
+    "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
     "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
-    "generator:det/cics_filecontrol": "a30f3f03b4682fe6f2b12fc3b746364163095fbd94ef553a95c36835f07d100b",
-    "generator:det/cics_program": "149c6194ff068a6758dc994eeb216768dd4264e5d060da56cebd5d7da5398a5f",
+    "generator:det/cics_filecontrol": "8dacf96443f17680932d483c05bfe10bcc4fcfbfc70dffc358d44c9dd943e89b",
+    "generator:det/cics_program": "24a0deec4869b7eb0d2784babd485d2f110e84ac16d758ecdb73ef7279ea7d41",
     "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
-    "generator:det/cics_system": "714555ab83d039930fab05858c310c9abcd00bd37203da48663b16abeb1d70bd",
+    "generator:det/cics_system": "ecc3860eee720a104e94a035ac9b1c22bb3da86c376c9ace7c55cff39664d133",
     "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
     "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
-    "generator:det/cics_web": "09d93d5c5febfa8ef72b574360053a3f6f8855c6e549b3aefd2e6776fbbb5906",
+    "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
@@ -1810,20 +1923,20 @@
     "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
    },
    "harness": {
-    "harness:cics": "ef76ef5f78f9f9035fdbfb6bdee759ad3d05d60b38dea7b383d9e1c03256106b",
-    "harness:core": "aef24ce9a80c089908b0f3d9ee87d5f36adfc2037ffb28ffb3742a8e70457351"
+    "harness:cics": "1e78ff2cd8009fe61086a0fec2eb191cab8afc7a6858dccd5497c5ff112b0de5",
+    "harness:core": "7c484f19b9393ad1d33ae264f0d8d55478ad7442c92fad74ed1b1a41b780ff22"
    },
    "oracle": {
-    "oracle:cics-stub": "74c15e128ff9067217b63446b8bbc5209a5705c921632362e203cd57a6c9de73",
+    "oracle:cics-stub": "2eb1b5625e43e4e3f37684e0095d715e18c3c69d8e3c956602bb15fac94f735a",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   },
-  "every": "007e97a635 01983d0c16 01aac08a4f 02dc73308d 030f5a856b 035b639efa 03a99c0c01 05b41d12c7 061720ca8a 06683b1d87 0689ceae3e 099ef3665b 0aeb700cb6 0cc05e44ba 0d94aa252d 0f4da90f19 1055f405db 10c8ac9822 126e65176c 12e5b6032e 13d54c6da6 14127fa458 171a1e694c 17f3ba7a21 190eedb610 19a1857959 1a5b48067b 1a756633b7 1b82784d42 1da0842a44 1dcb11691f 1e551fb91c 1e829e6476 1e856100e9 1f200b1fbe 2056008986 23694225a7 24f1776393 27231bd112 273f12d045 28bb3be884 2960ed4274 2c3d32fed2 31032c496e 31123704c6 32953c3d53 32ba3bbe36 3444052a95 348c27554b 34a1f74e62 358885946f 36e13e31ba 372ec4b4fc 375ba55f34 3812b72442 38f44858ae 39113a6b84 3916968289 3931e34548 395a133e49 3a4736f91a 3a99148c96 3b006a96f0 3c6f750c23 3c7cd5e154 3cf5cb34cd 3e4876387d 3e95e42a52 3eee5cd44f 3ef509bd60 40576b5787 435f759134 43786a7c0e 44072bf475 44a449398c 44c57e1b60 44f76596ff 45015ae8d6 452add5b73 457d0ad1bd 45a8dec300 4693061104 4709c6c5e3 4866885a0e 487401dcb4 49eee27252 4a80b69cf2 4aaa228c90 4aca5ca7a4 4be864abac 4c8b21cd97 4ce6b27d0a 4cecd0b5db 4d3f3ca8d5 4d61b25b67 4dacffcdb1 4dd7c5b3ee 4e7d9c765b 4e9e395321 4f57795a16 5048dfd785 52ab804c7e 5305ea0d8a 53797dbe8d 53ba0e139c 542b066b0f 5492739183 54aa47e30c 55a00b049d 56b52ee66b 56f2d53429 5766aa99ce 57cf2ec3c7 598113ea68 5998b20ff8 5a7e209fb9 5a8d83756d 5ac69c3de0 5ace65588e 5b4d27bdbd 5cfc2567c9 5de1a819b2 5e6e14bdae 60026a7fae 60ee5be2a4 61217188c1 61448b528a 619a3fcae8 62000da737 62215082ce 62801ebcc2 62e5a913c7 664adbdf83 66652c5f63 679c64d057 68c17927af 68e12a6589 68fdd3bee3 6992b2d474 6a5d8a6804 6b25bf5fc3 6b71e9e128 6c814572bd 6cd1f4080a 6cdfe92e08 6d4e55b846 6d887a6124 6dc13df9e3 6fea082fd4 70c52a1d9f 72c89f6976 739e669332 74db7a930e 75504d4150 784b7ca12f 7855450712 788eaeecfd 7a3e68752f 7a67e53dfc 7e1ceddb4b 7e4957a2cd 7ea3796ff2 7edeea341e 7efaaf176c 7f1e0b3b6f 7f6d2413ee 8138f12f53 82e0ba2451 82e3833e86 83057ec963 8314ca08c8 8376007627 84b4903ba4 899bdfcc2c 8aa31c5466 8b59a6130e 8bc20c5caf 8c1e71f4de 8fd0a6569b 9077e1aa57 90a5778596 922b9fe71a 9267461d94 92f7db4be2 93f228e54b 94672a4ef9 94cf91806e 9580340007 96006883fb 96146c9c67 968f4d0e53 977765402c 98d98d8304 99fa89a3a1 9a16542f68 9a247aa9e3 9a565690f9 9b8e1f24c9 9c4d18810a 9e8a5d18b8 9f78878624 a23e8fd44b a2a4c9642e a3f3c07c84 a428b6f81e a474548485 a547ffc039 a62d833761 a83c8cada9 a976316d05 aa44de521b abb4c714b4 abf5635fbc acb42b9990 ad59f8f0f1 aee875c61e afa0904bab afbab7dc39 b07e66f21c b134e14b22 b208591245 b45e7b7dfa b4ca809db1 b6407f55b8 b643a8ea94 b94933ffb1 b9dc0512c2 ba275780f8 bbf074ac23 bbff5d7a12 bcf5c34568 be0ca68867 be9d3da38d bf09a8e097 bfb08d1ffd c01a4fea9b c049770f92 c1cb3dd4fd c2636fe83c c4d279bdbd c5e5f6dcc0 c61f8b7559 c63922e1b9 c6558d8d08 c6e5e76c05 c7fedc9e19 c89c6e9d51 cadd20cee3 cb7c642b50 cbac8b4ea4 cbf35ff46a cf6cb5ad4b cfcb8aeca0 cfd9e0415a d1053a5922 d1423a987c d169562103 d1ebcbb407 d22ea3afdc d4c08a1eae d4fed8baf4 d5eedaab43 d642a1e168 d87d7b5208 d958116b40 db0e2bec13 db87d144d0 dd18add8d9 dd92ec0867 ddb80e4314 de4fc014d2 deea78111c df2d539f44 df46b23c6b dfb48d63a3 e124d90c4a e40bece8dd e50ae9b1c3 e547a068ec e5adeb596e e6211e0560 e6f94749a9 e778f3c5aa e7ab4c1281 eb3264df31 eb40e48039 eb6f0bff9e ebb8695cab ecad2c155e ed56cfce23 ed7ef18e50 ed9c436672 ee4d53ca23 ef0d8ca301 efd3707b08 f05536596e f0845452d8 f1582fd1ae f19e8751a3 f1ec03fd67 f41bcdcf93 f47fa0afa8 f48626d5f1 f5084b210f f7201e1c37 f8487fda5d f86050de40 fbd2b59c78 fbe0f5260c fc7ff6b0d2 fe06251b74 fe4dbecb5e fe61ab88a1 fea7115c07",
+  "every": "007e97a635 009c1a9847 015fb3ce5a 01983d0c16 01aac08a4f 02dc73308d 030f5a856b 035b639efa 03a99c0c01 045ec90728 05b41d12c7 061720ca8a 06683b1d87 0689ceae3e 099ef3665b 0aeb700cb6 0cc05e44ba 0d94aa252d 1055f405db 1062e1830d 126e65176c 12e5b6032e 13d54c6da6 14127fa458 171a1e694c 190eedb610 19a1857959 1a5b48067b 1a756633b7 1b82784d42 1da0842a44 1da60e0701 1dcb11691f 1e551fb91c 1e829e6476 1e856100e9 1f200b1fbe 2056008986 23694225a7 249bc117d8 24f1776393 27231bd112 273f12d045 28bb3be884 2c3d32fed2 31032c496e 31123704c6 32953c3d53 32ba3bbe36 3444052a95 34a1f74e62 358885946f 36e13e31ba 372ec4b4fc 375ba55f34 3812b72442 38f44858ae 39113a6b84 3916968289 3931e34548 395a133e49 3a99148c96 3b006a96f0 3c6f750c23 3c7cd5e154 3cf5cb34cd 3dc02ae1bd 3e4876387d 3e87bcd606 3eee5cd44f 3ef509bd60 40576b5787 435f759134 43786a7c0e 44072bf475 44a449398c 44c57e1b60 44f76596ff 45015ae8d6 452add5b73 457d0ad1bd 45a8dec300 4693061104 4709c6c5e3 482a2a9045 4866885a0e 487401dcb4 49eee27252 4a80b69cf2 4aaa228c90 4aca5ca7a4 4be864abac 4c8b21cd97 4ce6b27d0a 4d3f3ca8d5 4d61b25b67 4dacffcdb1 4dd7c5b3ee 4e7d9c765b 4e9e395321 4f57795a16 5048dfd785 52ab804c7e 5305ea0d8a 53797dbe8d 53ba0e139c 542b066b0f 5492739183 54aa47e30c 55a00b049d 56b52ee66b 56f2d53429 5766aa99ce 57cf2ec3c7 598113ea68 5998b20ff8 5a7e209fb9 5a8d83756d 5ac69c3de0 5ace65588e 5b4d27bdbd 5cfc2567c9 5de1a819b2 5e6e14bdae 602bec3dae 60ee5be2a4 61217188c1 61448b528a 619a3fcae8 62000da737 62215082ce 62801ebcc2 62e5a913c7 63aa48a943 664adbdf83 66652c5f63 679c64d057 68c17927af 68e12a6589 68fdd3bee3 6992b2d474 6a5d8a6804 6b25bf5fc3 6b71e9e128 6bd1cf81b2 6c814572bd 6cd1f4080a 6cdfe92e08 6d887a6124 6dc13df9e3 6eedd11c76 6f8b02c206 6fea082fd4 70c52a1d9f 716009dda1 72c89f6976 739e669332 74db7a930e 75504d4150 784b7ca12f 7855450712 788eaeecfd 78b03d811f 7a3e68752f 7a67e53dfc 7db2e905d3 7e1ceddb4b 7e4957a2cd 7ea3796ff2 7edeea341e 7efaaf176c 7f1e0b3b6f 7f6d2413ee 8138f12f53 827675a72e 82e0ba2451 82e3833e86 83057ec963 8314ca08c8 8376007627 84b4903ba4 899bdfcc2c 8aa31c5466 8b59a6130e 8bc20c5caf 8c1e71f4de 8fd0a6569b 9077e1aa57 90a5778596 922b9fe71a 93f228e54b 94672a4ef9 94cf91806e 9580340007 96006883fb 96146c9c67 968f4d0e53 977765402c 98d98d8304 99fa89a3a1 9a16542f68 9a247aa9e3 9a565690f9 9b8e1f24c9 9c4d18810a 9e381eaa83 9e8a5d18b8 9f78878624 a23e8fd44b a28e34f367 a2a4c9642e a3f3c07c84 a428b6f81e a474548485 a547ffc039 a62d833761 a7107c05e2 a83c8cada9 a976316d05 a991a58619 aa44de521b abb4c714b4 abf5635fbc acb42b9990 ad59f8f0f1 aee875c61e afa0904bab afbab7dc39 b0647cdfd7 b07e66f21c b134e14b22 b208591245 b45e7b7dfa b4ca809db1 b6407f55b8 b643a8ea94 b94933ffb1 b9dc0512c2 ba275780f8 bbf074ac23 bbff5d7a12 bcf5c34568 be0ca68867 be9d3da38d bf09a8e097 bfb08d1ffd c01a4fea9b c1cb3dd4fd c2636fe83c c414991463 c4d279bdbd c5e5f6dcc0 c61f8b7559 c63922e1b9 c6558d8d08 c6e5e76c05 c7fedc9e19 c89c6e9d51 c9d20d9873 cadd20cee3 cb7c642b50 cbac8b4ea4 cbf35ff46a cd8194e63d cde2428ce5 cf6cb5ad4b cfcb8aeca0 cfd9e0415a d1053a5922 d1423a987c d169562103 d1ebcbb407 d22ea3afdc d2ad57b2fe d4c08a1eae d4fed8baf4 d5eedaab43 d6319de7f3 d642a1e168 d87d7b5208 d958116b40 db0e2bec13 db87d144d0 dd17ef7527 dd18add8d9 dd92ec0867 ddb80e4314 dde23e5a25 de4fc014d2 deea78111c df2d539f44 df46b23c6b dfb48d63a3 e124d90c4a e31e1e6118 e40bece8dd e50ae9b1c3 e547a068ec e5adeb596e e6f94749a9 e778f3c5aa e7ab4c1281 e9a5959af4 eb3264df31 eb40e48039 eb6f0bff9e ebb8695cab ecad2c155e ed56cfce23 ed7ef18e50 ed9c436672 ef0d8ca301 efd3707b08 f05536596e f0845452d8 f19e8751a3 f1ec03fd67 f41bcdcf93 f48626d5f1 f5084b210f f68c0743e4 f6c643cb71 f7201e1c37 f8487fda5d f86050de40 fa005cc0cc fab5586fb2 fbd2b59c78 fbe0f5260c fc716acdfe fc7ff6b0d2 fcdc3039ee fdade371ea fe06251b74 fe4dbecb5e fe61ab88a1 fea7115c07",
   "refreshed": {
-   "from": "2026-12-21",
+   "from": "2026-12-22",
    "survivors_rerun": 0,
-   "fresh": 44,
+   "fresh": 39,
    "stale": []
   }
  }

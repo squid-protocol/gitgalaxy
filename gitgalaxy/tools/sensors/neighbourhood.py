@@ -11,8 +11,8 @@
 
     gitgalaxy neighbourhood SCAN_DB FUNCTION [--file F] [--line N] [--depth 2] [--top N] [--json FILE]
 
-A checklist for changing a function, from a finished scan: callers and callees, each with its hop distance, its file, and
-the resolver step of the link that reached it. Counts, not a score: nothing here says a function is likely to be wrong.
+A checklist for changing a function, from a finished scan: callers and callees, those in other files first, each with its
+hop distance, its file, and the resolver step of the link that reached it. Counts, not a score: nothing here says a function is likely to be wrong.
 Only confident links are followed (`CONFIDENT_STEPS`); a call the resolver could not settle is listed as "not followed".
 The database is opened read-only; nothing is written except `--json`.
 
@@ -225,11 +225,17 @@ def _shown(lines: list[str], top: int) -> list[str]:
 def report(view: dict[str, Any], top: int = 50) -> str:
     t, depth = view["target"], view["depth"]
     out = [f"{HEADER}: {t['function']}  {_where(t)}"]
-    for title, key in (("Callers", "callers"), ("Callees", "callees")):
-        rows = view[key]
-        per_hop = collections.Counter(r["hops"] for r in rows)
+    sides = (("Callers", "callers"), ("Callees", "callees"))
+    for title, key in sides:
+        per_hop = collections.Counter(r["hops"] for r in view[key])
         out.append(f"{title}: " + ", ".join(f"{per_hop[h]} at hop {h}" for h in range(1, depth + 1)))
-        out += _shown([f"  {r['hops']}  {_where(r)}  {r['function']}  [{_link_text(r)}]" for r in rows], top)
+    # other files first: the function's own file is easy to read through, these are not
+    for heading, here in (("In other files", False), ("In this file", True)):
+        out.append(f"{heading}:")
+        for title, key in sides:
+            rows = [r for r in view[key] if (r["path"] == t["path"]) is here]
+            out.append(f"  {title}: {len(rows)}")
+            out += _shown([f"    {r['hops']}  {_where(r)}  {r['function']}  [{_link_text(r)}]" for r in rows], top)
     if view["called_from_top_level_of"]:
         out.append(f"Called from the top-level code of {len(view['called_from_top_level_of'])} file(s):")
         out += _shown([f"  {p}" for p in view["called_from_top_level_of"]], top)

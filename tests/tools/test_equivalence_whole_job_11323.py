@@ -66,6 +66,62 @@ def test_the_job_is_staged_with_what_the_reference_side_left(tmp_path):
         ej.stage_whole_job(JOB, 2, {}, {}, tmp_path)
 
 
+SHAPE = "INDEXED=true NUMBERED=false KEYS(2 0) RECORDSIZE(4 4) REUSE=false RECORDS=0 BYTES=0"
+
+
+def _defining(**step):
+    job = copy.deepcopy(JOB)
+    whole = {"starts": {}, "writes": {}, "defines": {"S0": {"step": "load", "dd": "VSAM", "dsn": KSDS, **step}}}
+    job["steps"][2]["forged_job"]["whole_job"] = whole
+    return job
+
+
+def _defined(left=SHAPE, codes=b"S0 RC=0\n", reference=SHAPE):
+    report = {"steps": [{"case": "load", "rc": 0, "clusters": {"VSAM": reference} if reference else {}}]}
+    java = {java_side.JOB_STEP_CODES: codes, **({java_side.job_step_key("S0"): left.encode()} if left else {})}
+    return ej.compare_whole_job(_defining(), 2, {}, {}, report, java)["S0"]["ok"]
+
+
+def test_a_define_step_is_held_to_the_cluster_it_leaves():
+    ej.check_whole_job(_defining(), 2, {})
+    assert _defined()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"left": SHAPE.replace("KEYS(2 0)", "KEYS(2 1)")},
+        {"left": SHAPE.replace("RECORDS=0 BYTES=0", "RECORDS=1 BYTES=4")},  # the old cluster was never deleted
+        {"left": None},
+        {"left": None, "reference": None},
+        {"codes": b"S0 RC=8\n"},
+    ],
+)
+def test_another_cluster_or_none_is_a_difference(change):
+    assert not _defined(**change)
+
+
+def test_the_job_starts_with_an_old_cluster_that_holds_a_record(tmp_path):
+    staged = ej.stage_whole_job(_defining(), 2, {}, {}, tmp_path)
+    assert Path(staged[KSDS]).read_bytes() == b"XXXX"
+
+
+def test_a_define_names_the_cluster_of_its_reference_step():
+    with pytest.raises(ej.Unsupported, match="is not the cluster"):
+        ej.check_whole_job(_defining(dsn="APP.OTHER"), 2, {})
+
+
+def test_install_tokens_fill_the_estate_or_are_refused(tmp_path):
+    estate = tmp_path / "06_skeleton" / "estate.json"
+    estate.parent.mkdir()
+    estate.write_text('{"dsn": "@HLQ@.CUSTOMER"}')
+    java_side.install_tokens(tmp_path, {"@HLQ@": "APP.ONE"})
+    assert estate.read_text() == '{"dsn": "APP.ONE.CUSTOMER"}'
+    for tokens in ({"@HLQ@": "APP"}, {"HLQ": "APP"}, {"@HLQ@": '"x'}):  # no longer there, no token, no name
+        with pytest.raises(SystemExit):
+            java_side.install_tokens(tmp_path, tokens)
+
+
 def _changed(path, value):
     job = copy.deepcopy(JOB)
     at = job["steps"][2]["forged_job"]["whole_job"]
@@ -82,12 +138,12 @@ def test_the_named_steps_pass_the_check():
 @pytest.mark.parametrize(
     "path, value, why",
     [
-        (("writes",), {}, "writes something"),
+        (("writes",), {}, "writes or defines something"),
         (("writes", "S1.PRC001", "dd"), "IN", "not a compared output"),
         (("writes", "S1.PRC001", "dd"), "NOPE", "no earlier step"),
         (("writes", "S1.PRC001", "step"), "report", "no earlier step"),
         (("starts", KSDS, "step"), "report", "no earlier step"),
-        (("stubs",), {}, "is {'starts', 'writes'}"),
+        (("stubs",), {}, "is {'starts', 'writes', 'defines'}"),
     ],
 )
 def test_a_wrong_name_is_refused(path, value, why):

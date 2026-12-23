@@ -187,6 +187,8 @@ def forged_unit_of_work(svc: str) -> str:
 # job's EARLIER steps too. The launch always runs them all; without it only the program step's outputs are compared. `starts`
 # are the data sets the job finds, each the bytes an earlier step of the chain left; `writes` names, per earlier JCL step, the
 # chain step and DD that is its reference and the data set the job wrote. equivalence_job resolves both (`stage`) and compares.
+# `defines` (the same shape) are the IDCAMS steps that DELETE and DEFINE a cluster, so write no record: the job starts with an
+# old cluster of that name holding a record (`catalog_seed`, `stage`), and what the job's catalog and file hold is compared.
 def job_step_key(jcl_step: str) -> str:
     return f"JOB {jcl_step}"
 
@@ -199,18 +201,80 @@ def whole_job_java(fj: dict[str, Any]) -> tuple[str, str]:
     whole = fj.get("whole_job")
     if not whole:
         return "", ""
-    names = [*whole["starts"], *whole["writes"], *(w["dsn"] for w in whole["writes"].values())]
+    defines = whole.get("defines", {})
+    named = {**whole["writes"], **defines}
+    names = [*whole["starts"], *named, *(w["dsn"] for w in named.values())]
     if bad := [n for n in names if not re.fullmatch(r"[A-Z0-9@#$.-]{1,44}", str(n))]:
         raise SystemExit(f"forged_job whole_job: {bad} are not JCL step or data set names")
     stage = "".join(f'        Files.copy(Path.of("{Path(p).as_posix()}"), datasets.resolve("{dsn}"), '
                     "java.nio.file.StandardCopyOption.REPLACE_EXISTING);\n"
                     for dsn, p in fj.get("stage", {}).items())  # fmt: skip
     keep = "".join(f'        keepWritten("{w["dsn"]}", "{job_step_key(s)}");\n' for s, w in whole["writes"].items())
+    keep += "".join(
+        f'        keepDefined(ex.getId(), "{w["dsn"]}", "{job_step_key(s)}");\n' for s, w in defines.items()
+    )
     codes = f"""        Files.writeString(out.resolve("{JOB_STEP_CODES}"), ex.getStepExecutions().stream()
                 .map(s -> s.getStepName() + " " + s.getExitStatus().getExitCode() + "\\n")
                 .collect(java.util.stream.Collectors.joining()));
 """
     return stage, codes + keep
+
+
+def defined_java(fj: dict[str, Any]) -> str:
+    """The helper that keeps one cluster of the job's catalog in `cluster_text`'s form; only for a job with `defines`."""
+    if not (fj.get("whole_job") or {}).get("defines"):
+        return ""
+    return f"""
+    @Autowired {PKG}.batch.JclSteps jclSteps;
+
+    void keepDefined(long job, String dsn, String key) throws IOException {{
+        Files.deleteIfExists(out.resolve(key));
+        try {{
+            java.lang.reflect.Field held = jclSteps.getClass().getDeclaredField("catalogs");
+            held.setAccessible(true);
+            Object catalog = ((java.util.Map<?, ?>) held.get(jclSteps)).get(job);
+            Object c = catalog == null ? null : ((java.util.Map<?, ?>) catalog).get(dsn);
+            Path file = datasets.resolve(dsn);
+            if (c == null || !c.getClass().getSimpleName().equals("Cluster") || !Files.isRegularFile(file)) {{
+                return;
+            }}
+            Files.writeString(out.resolve(key), "INDEXED=" + of(c, "indexed") + " NUMBERED=" + of(c, "numbered")
+                    + " KEYS(" + of(c, "keyLen") + " " + of(c, "keyOff") + ") RECORDSIZE(" + of(c, "avg") + " " + of(c, "max")
+                    + ") REUSE=" + of(c, "reusable") + " RECORDS=" + ((List<?>) of(c, "records")).size()
+                    + " BYTES=" + Files.size(file));
+        }} catch (ReflectiveOperationException e) {{
+            throw new IllegalStateException(e);
+        }}
+    }}
+
+    static Object of(Object c, String name) throws ReflectiveOperationException {{
+        java.lang.reflect.Field f = c.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(c);
+    }}
+"""
+
+
+def cluster_text(c: Any) -> str:
+    """One cluster of the IDCAMS model's catalog, as `keepDefined` writes the generated job's."""
+    yes = {True: "true", False: "false"}
+    return (f"INDEXED={yes[c.indexed]} NUMBERED={yes[c.numbered]} KEYS({c.key_len} {c.key_off}) "
+            f"RECORDSIZE({c.avg} {c.max}) REUSE={yes[c.reusable]} RECORDS={len(c.records)} "
+            f"BYTES={sum(map(len, c.records))}")  # fmt: skip
+
+
+def install_tokens(clean: Path, tokens: dict[str, str]) -> None:
+    """The estate's install placeholders (`@BANK_PREFIX@`) as its install gives them, before the job is generated. A token
+    the estate does not hold is refused."""
+    path = clean / "06_skeleton" / "estate.json"
+    text = path.read_text(encoding="utf-8")
+    for token, value in tokens.items():
+        if not re.fullmatch(r"@[A-Z0-9_]+@", token) or not re.fullmatch(r"[A-Z0-9#$.-]{1,44}", str(value)):
+            raise SystemExit(f"forged_job tokens: {token} -> {value} is not @NAME@ -> a data set name")
+        if token not in text:
+            raise SystemExit(f"forged_job tokens: the estate holds no {token}")
+        text = text.replace(token, value)
+    path.write_text(text, encoding="utf-8")
 
 
 FORGED_FIELD = f"\n    @Autowired {PKG}.batch.JclJobLauncher jobLauncher;"
@@ -234,6 +298,8 @@ def state_dcb(clean: Path, forged_job: dict[str, Any], corpus: Path | None = Non
                 raise SystemExit(f"forged_job control member {key}: the corpus ships no {rel}")
             texts[key] = (corpus / rel).read_text(encoding="utf-8")
         estate["control_members"] = {**(estate.get("control_members") or {}), **texts}
+    if seed := forged_job.get("catalog_seed"):  # an IDCAMS deck: what the job's catalog holds when it starts
+        estate["catalog_seeds"] = {**(estate.get("catalog_seeds") or {}), job: seed}
     rows = estate["sections"]["job_dds"]["facts"]
     mine = [r for r in rows if r.get("job") == job]
     for dsn, d in stated.items():
@@ -328,7 +394,7 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
         }}
     }}
 """
-    return call, members
+    return call, members + defined_java(fj)
 
 
 def equivalence_test(case: dict[str, Any], svc_text: str = "") -> str:
@@ -631,7 +697,8 @@ def prepare_project(case: dict[str, Any], corpus: Path, work: Path, test_source:
             # #3828: a case's `culture` (e.g. {"db2_date_format": "eur"}) is the Java side's target config too
             config = {**jtm.MATRIX["h2"], "culture": case["culture"]} if case.get("culture") else jtm.MATRIX["h2"]
             stated = case.get("forged_job") or {}
-            if stated.get("dcb") or stated.get("control_members"):
+            if any(stated.get(k) for k in ("dcb", "control_members", "tokens", "catalog_seed")):
+                install_tokens(clean, stated.get("tokens") or {})
                 state_dcb(clean, stated, corpus)  # (edits the clean room: never the estate's kept project)
                 project = jtm.generate(clean, "h2", config, work)
             else:
@@ -2253,7 +2320,11 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     )
     outs = {dd: out / f"{dd}.out" for dd, spec in case["datasets"].items() if spec.get("compare")}
     whole = (case.get("forged_job") or {}).get("whole_job") or {}
-    kept = [JOB_STEP_CODES, *(job_step_key(s) for s in whole.get("writes", {}))] if whole else []
+    kept = (
+        [JOB_STEP_CODES, *(job_step_key(s) for s in {**whole.get("writes", {}), **whole.get("defines", {})})]
+        if whole
+        else []
+    )
     for extra in ("RETURN-CODE", "ABEND", "FAULTS", *kept):
         outs[extra] = out / extra
     read = {dd: f.read_bytes() for dd, f in outs.items() if f.is_file()}  # a stub may write nothing

@@ -492,6 +492,30 @@
    ]
   },
   {
+   "id": "77c59a894c",
+   "op": "CON",
+   "line": 134,
+   "before": "f6_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f6_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "a5cfc5c5ab",
+   "op": "CON",
+   "line": 134,
+   "before": "f6_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f6_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "ac94353f6c",
    "op": "LIT",
    "line": 134,
@@ -501,6 +525,18 @@
    "reason": "LIT at line 134 (`java.util.Map.entry(\"ERROR-PARA\", 2),`): paragraph() is called only for a HANDLE ABEND label, and the program has none. Settled by survivor_attack.py facts (flow-plumbing); no input of the program can show a difference.",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "cc4df4a61d",
+   "op": "DEL",
+   "line": 134,
+   "before": "f6_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "/* f6_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -585,6 +621,42 @@
    "reason": "LIT at line 142 (`throw new IllegalStateException(\"no paragraph \" + name);`): paragraph() is called only for a HANDLE ABEND label, and the program has none. Settled by survivor_attack.py facts (flow-plumbing); no input of the program can show a difference.",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "28d8ed44d0",
+   "op": "CON",
+   "line": 145,
+   "before": "f7_WS_URL = Cobol.text(Field.alphanumeric(s_WS_URL, 0, 64, false), CS);",
+   "after": "f7_WS_URL = Cobol.text(Field.alphanumeric(s_WS_URL, 0, 65, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_URL() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bd806719ba",
+   "op": "DEL",
+   "line": 145,
+   "before": "f7_WS_URL = Cobol.text(Field.alphanumeric(s_WS_URL, 0, 64, false), CS);",
+   "after": "/* f7_WS_URL = Cobol.text(Field.alphanumeric(s_WS_URL, 0, 64, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_URL() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e448e8d698",
+   "op": "CON",
+   "line": 145,
+   "before": "f7_WS_URL = Cobol.text(Field.alphanumeric(s_WS_URL, 0, 64, false), CS);",
+   "after": "f7_WS_URL = Cobol.text(Field.alphanumeric(s_WS_URL, 1, 64, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_URL() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

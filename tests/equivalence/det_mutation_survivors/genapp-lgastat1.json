@@ -1164,6 +1164,30 @@
    ]
   },
   {
+   "id": "2706a97ae9",
+   "op": "DEL",
+   "line": 516,
+   "before": "Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS);",
+   "after": "/* Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f152_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ad9cfcb913",
+   "op": "DEL",
+   "line": 517,
+   "before": "Cobol.store(f153_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS);",
+   "after": "/* Cobol.store(f153_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f153_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "2c65a011c7",
    "op": "AOR",
    "line": 519,
@@ -1368,6 +1392,18 @@
    ]
   },
   {
+   "id": "bad25cc60b",
+   "op": "DEL",
+   "line": 542,
+   "before": "Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts5.resp())), false, CS);",
+   "after": "/* Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts5.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f152_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "277597c03b",
    "op": "LIT",
    "line": 543,
@@ -1377,6 +1413,18 @@
    "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "3ad3be59d3",
+   "op": "DEL",
+   "line": 562,
+   "before": "Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts6.resp())), false, CS);",
+   "after": "/* Cobol.store(f152_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts6.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f152_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

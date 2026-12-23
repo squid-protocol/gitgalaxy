@@ -16,7 +16,8 @@ name a .py file, as a test that runs a tool by subprocess does), plus the test f
 file (change_classifier's docs_read_by_tests.txt), the .py files that name any other changed file (a workflow, a case's
 data, a runtime's Java / C source: its file name when unique, else its directory's name, e.g. the case) and, for a
 changed conftest.py, the test files under it. Distance 0 is
-a test file the branch changed, 1 a direct importer, and so on. The scan over-approximates (a name in a string counts),
+a test file the branch changed, 1 a direct importer, and so on. A test that checks a whole source folder against a
+committed manifest (`CONTRACT_TESTS`) is distance 0 for any change in that folder. The scan over-approximates (a name in a string counts),
 so it can run a test it need not, never skip one an import reaches.
 
 Budget: test files are taken nearest first, then cheapest (.test_durations), until --budget seconds; the rest are named
@@ -219,6 +220,24 @@ def name_readers(changed: list[str], root: Path = REPO) -> dict[str, set[str]]:
     return out
 
 
+# A folder whose sources a test checks whole, against a committed manifest or rule list. The import scan sees such a test
+# only through the tool that globs the folder, so it lands far down the list: on every commit of PR #11779 (a changed
+# cobolrt signature) test_cobolrt_api.py was distance 2 among 1,850 reached files, past the budget, and CI went red.
+# Keep an entry to cheap tests (seconds): they run before everything the branch did not itself change.
+CONTRACT_TESTS: dict[str, tuple[str, ...]] = {
+    "gitgalaxy/tools/cobol_to_java/det/cobolrt/": (
+        "tests/cobol_mainframe/test_cobolrt_api.py",
+        "tests/cobol_mainframe/test_cobolrt_rules.py",
+    ),
+}
+
+
+def contract_tests(changed: list[str], files: set[str]) -> set[str]:
+    """The `CONTRACT_TESTS` of every folder the branch changed a file in."""
+    return {t for folder, tests in CONTRACT_TESTS.items() if any(c.startswith(folder) for c in changed)
+            for t in tests if t in files}  # fmt: skip
+
+
 def affected(changed: list[str], g: dict[str, set[str]], readers: dict[str, set[str]] | None = None) -> dict[str, int]:
     """{test file: distance} for every test file that reaches a changed file (breadth first over importers)."""
     rev, files = importers(g), set(g)
@@ -234,6 +253,8 @@ def affected(changed: list[str], g: dict[str, set[str]], readers: dict[str, set[
         for r in found & files - dist.keys():
             dist[r] = 1
             frontier.append(r)
+    for t in contract_tests(changed, files):
+        dist[t] = 0
     for c in changed:  # a conftest.py configures every test under its directory
         if Path(c).name == "conftest.py" and c in files:
             under = Path(c).parent.as_posix() + "/"

@@ -156,6 +156,30 @@
    ]
   },
   {
+   "id": "47adcec449",
+   "op": "CON",
+   "line": 107,
+   "before": "f3_WS_OWN = Cobol.text(Field.alphanumeric(s_WS_OWN, 0, 10, false), CS);",
+   "after": "f3_WS_OWN = Cobol.text(Field.alphanumeric(s_WS_OWN, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f3_WS_OWN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "47c377bd0f",
+   "op": "CON",
+   "line": 107,
+   "before": "f3_WS_OWN = Cobol.text(Field.alphanumeric(s_WS_OWN, 0, 10, false), CS);",
+   "after": "f3_WS_OWN = Cobol.text(Field.alphanumeric(s_WS_OWN, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f3_WS_OWN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "4b058dab08",
    "op": "ROR",
    "line": 109,

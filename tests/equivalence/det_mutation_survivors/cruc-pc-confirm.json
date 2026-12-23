@@ -3015,6 +3015,18 @@
    ]
   },
   {
+   "id": "7152bbc4a0",
+   "op": "DEL",
+   "line": 190,
+   "before": "f116_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 16, false), CS);",
+   "after": "/* f116_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 16, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f116_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "912210f067",
    "op": "NEG",
    "line": 190,
@@ -3022,6 +3034,30 @@
    "after": "if (!(CicsTask.undefinableFile(name) || task.undefinedInRegion(name))) {",
    "verdict": "unreachable",
    "reason": "store() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "a54993628c",
+   "op": "CON",
+   "line": 190,
+   "before": "f116_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 16, false), CS);",
+   "after": "f116_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 1, 16, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f116_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "b5d8ba7e6b",
+   "op": "CON",
+   "line": 190,
+   "before": "f116_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 16, false), CS);",
+   "after": "f116_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f116_WS_BYE() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
    ]

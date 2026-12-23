@@ -116,6 +116,24 @@ ul.entries .title { font-weight: 600; }
 ul.entries .desc { display: block; color: var(--muted); font-size: 15px; }
 ul.entries .date { font: 12px var(--mono); color: var(--muted); margin-right: 8px; }
 
+/* Finding your way: breadcrumbs, the front page's categories and systems, category title lists */
+nav.crumbs { font: 13px var(--mono); margin: 0 0 18px; }
+nav.crumbs a { color: var(--muted); text-decoration: none; display: inline-block; padding: 4px 0; }
+nav.crumbs a:hover { color: var(--accent); }
+nav.crumbs a + a::before { content: "/"; margin: 0 8px; color: var(--muted); }
+section.category h2 a { color: inherit; text-decoration: none; }
+section.category h2 a:hover { color: var(--accent); }
+section.category > p { color: var(--soft); margin: 0 0 16px; }
+ul.systems { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+ul.systems a { display: flex; flex-direction: column; height: 100%; padding: 16px 18px; border: 1px solid var(--hair); border-radius: 6px; background: var(--panel); color: var(--soft); text-decoration: none; font-size: 15px; line-height: 1.5; overflow-wrap: normal; }
+ul.systems a:hover { border-color: var(--border); }
+ul.systems strong { font-size: 1.1rem; color: var(--accent); margin-bottom: 4px; }
+ul.systems small { font: 12px var(--mono); margin-top: auto; padding-top: 12px; }
+p.all-posts { margin: 2.6em 0 0; }
+p.pending { color: var(--muted); font-size: 15px; }
+ul.titles { padding-left: 1.2em; }
+ul.titles li { margin: 0.35em 0; }
+
 /* GitGalaxy credit box, as at the foot of the Apollo posts */
 aside.made-with { margin: 3em 0 1.5em; padding: 14px 18px; border: 1px solid #1d2a36; border-left: 3px solid var(--accent); border-radius: 6px; background: var(--panel); font-size: 0.92em; color: #b9c4cc; }
 aside.made-with span { font: 600 0.78em/1 var(--mono); letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
@@ -126,11 +144,12 @@ aside.made-with span { font: 600 0.78em/1 var(--mono); letter-spacing: 1px; text
   .site-header { padding: 14px 16px; }
   h1 { font-size: 1.7rem; }
   details { padding: 2px 12px; }
+  ul.systems { grid-template-columns: 1fr; }
   nav.pager { grid-template-columns: 1fr; }
   nav.pager .map, nav.pager .next { text-align: left; }
   nav.pager span { display: none; }
 }
 @media print {
   body { background: #fff; color: #000; }
-  .site-header, .site-footer, nav.pager { display: none; }
+  .site-header, .site-footer, nav.pager, nav.crumbs { display: none; }
 }

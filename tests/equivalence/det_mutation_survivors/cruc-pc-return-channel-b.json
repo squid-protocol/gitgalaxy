@@ -612,6 +612,18 @@
    ]
   },
   {
+   "id": "5c211c96b6",
+   "op": "CON",
+   "line": 121,
+   "before": "f5_WS_NEW1 = Cobol.text(Field.alphanumeric(s_WS_NEW1, 0, 8, false), CS);",
+   "after": "f5_WS_NEW1 = Cobol.text(Field.alphanumeric(s_WS_NEW1, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_NEW1() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "9df734952d",
    "op": "LIT",
    "line": 121,
@@ -633,6 +645,30 @@
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c8ded025e6",
+   "op": "CON",
+   "line": 121,
+   "before": "f5_WS_NEW1 = Cobol.text(Field.alphanumeric(s_WS_NEW1, 0, 8, false), CS);",
+   "after": "f5_WS_NEW1 = Cobol.text(Field.alphanumeric(s_WS_NEW1, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_NEW1() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "fd1de80e43",
+   "op": "DEL",
+   "line": 121,
+   "before": "f5_WS_NEW1 = Cobol.text(Field.alphanumeric(s_WS_NEW1, 0, 8, false), CS);",
+   "after": "/* f5_WS_NEW1 = Cobol.text(Field.alphanumeric(s_WS_NEW1, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_WS_NEW1() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -681,6 +717,42 @@
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "17f81f4c25",
+   "op": "CON",
+   "line": 143,
+   "before": "f6_WS_NEW2 = Cobol.text(Field.alphanumeric(s_WS_NEW2, 0, 8, false), CS);",
+   "after": "f6_WS_NEW2 = Cobol.text(Field.alphanumeric(s_WS_NEW2, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_NEW2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "49e597c384",
+   "op": "DEL",
+   "line": 143,
+   "before": "f6_WS_NEW2 = Cobol.text(Field.alphanumeric(s_WS_NEW2, 0, 8, false), CS);",
+   "after": "/* f6_WS_NEW2 = Cobol.text(Field.alphanumeric(s_WS_NEW2, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_NEW2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "8fe24bbe5d",
+   "op": "CON",
+   "line": 143,
+   "before": "f6_WS_NEW2 = Cobol.text(Field.alphanumeric(s_WS_NEW2, 0, 8, false), CS);",
+   "after": "f6_WS_NEW2 = Cobol.text(Field.alphanumeric(s_WS_NEW2, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_NEW2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -2397,6 +2469,18 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d2aa9a4ebd",
+   "op": "DEL",
+   "line": 536,
+   "before": "Cobol.store(f46_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts13.resp())), false, CS);",
+   "after": "/* Cobol.store(f46_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts13.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f46_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   }
  ]

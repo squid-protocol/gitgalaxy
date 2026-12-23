@@ -550,6 +550,7 @@ class Cics(
         self._unpacks: dict[str, None] = {}
         self._unpacked = False
         self._receiving = False
+        self._kinds: tuple[str, ...] | None = None  # `into_field`'s
         # #4528: the region's code page (region_page), set by program._translate; `region_used`: the port declares
         # REGION (a TS command moves bytes between the program's storage and the region)
         self.region = region_page(None)
@@ -616,25 +617,26 @@ class Cics(
     def field(self, text: str) -> str:
         ref = self.ref(text)
         if self._receiving:
-            return self.g.receiver(ref, self._unpacks)
+            return self.g.receiver(ref, self._unpacks, kinds=self._kinds)
         return self.g.field_expr(ref)
 
-    def into_field(self, text: str) -> str:
+    def into_field(self, text: str, kinds: tuple[str, ...] | None = None) -> str:
         """#10822: a data area an EXEC CICS command writes (INTO or any other option). A typed `X` item (or a plain alias of one) stays
         typed: its bytes are packed before the command (command()), written through this operand and read back by
-        outcome() -- before a RESP store or a HANDLE jump -- or at the command's end. Any other operand is `field`'s."""
-        with self.receiving(True):
+        outcome() -- before a RESP store or a HANDLE jump -- or at the command's end. Any other operand is `field`'s.
+        `kinds`: the typed kinds this writer may leave in the item (Gen.receiver)."""
+        with self.receiving(True, kinds):
             area = self.field  # (the same operand path as `field`: audited with it, #8058)
             return area(text)
 
     @contextmanager
-    def receiving(self, on: bool):
+    def receiving(self, on: bool, kinds: tuple[str, ...] | None = None):
         """`field`, inside this with `on`, is `into_field`."""
-        self._receiving = on
+        self._receiving, self._kinds = on, kinds
         try:
             yield
         finally:
-            self._receiving = False
+            self._receiving, self._kinds = False, None
 
     def read_field(self, text: str) -> str:
         """An operand the command only reads (FROM, a READ's RIDFLD): nothing to unpack after it. #10822: a typed `X`

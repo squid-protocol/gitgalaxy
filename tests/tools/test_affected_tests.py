@@ -98,3 +98,19 @@ def test_an_interpreter_without_pytest_uses_the_one_on_path_with_this_checkout_f
 
 def test_no_pytest_anywhere_keeps_the_module_form_so_the_error_names_it():
     assert at.pytest_command(has_pytest=False, which=lambda _: None)[0] == [sys.executable, "-m", "pytest"]
+
+
+def test_a_change_in_a_contract_folder_runs_its_contract_tests_first():
+    """PR #11779: the API test was reached at distance 2 and fell past the budget."""
+    folder, (contract, *_) = next(iter(at.CONTRACT_TESTS.items()))
+    g = {contract: set(), "tests/tools/test_near.py": {"tests/tools/x.py"}, "tests/tools/x.py": set()}
+    hits = at.affected([folder + "job/Dsntep2.java", "tests/tools/x.py"], g, readers={})
+    assert hits[contract] == 0 and hits["tests/tools/test_near.py"] == 1
+    assert at.select(hits, {contract: 9.0, "tests/tools/test_near.py": 1.0}, budget=9.0)[0] == [contract]
+    assert contract not in at.affected(["tests/tools/x.py"], g, readers={})
+
+
+def test_every_contract_folder_and_test_exists():
+    for folder, tests in at.CONTRACT_TESTS.items():
+        assert folder.endswith("/") and (at.REPO / folder).is_dir()
+        assert tests and all((at.REPO / t).is_file() for t in tests)

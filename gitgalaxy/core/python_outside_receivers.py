@@ -40,8 +40,10 @@ def outside_names(file: Mapping[str, Any], repo: tuple[frozenset[str], bool]) ->
     names, root_package = repo
 
     def outside(spec: str) -> bool:
-        top = spec.split(".", 1)[0]
-        return bool(top) and top not in names and (not root_package or is_stdlib_module(top, ".py"))
+        parts = spec.split(".")
+        top = parts[0]
+        # any part naming a repo file keeps the guess: `lib.logging` is a device's install path for `logging.py`
+        return bool(top) and names.isdisjoint(parts) and (not root_package or is_stdlib_module(top, ".py"))
 
     found: set[str] = set()
     for token in file.get("raw_imports") or ():

@@ -98,6 +98,13 @@ def test_only_modules_the_scan_does_not_hold_are_outside():
     assert outside_names(_FILE, repo) == {"sys", "pathlib", "np"}
 
 
+def test_a_dotted_import_ending_in_a_repo_file_is_not_outside():
+    """`import lib.logging as log`: the repo's `logging.py`, installed under `lib/` on the device."""
+    repo = repo_module_names(["app.py", "logging.py"])
+    file = {"raw_imports": ["lib.logging"], "namespace_imports": {"log": "lib.logging"}}
+    assert outside_names(file, repo) == frozenset()
+
+
 def test_a_package_scan_root_trusts_only_the_standard_library():
     """`src/requests/` scanned on its own: `import requests` names a directory no path shows."""
     repo = repo_module_names(["__init__.py", "api.py"])

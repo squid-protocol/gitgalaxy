@@ -64,12 +64,7 @@ UNPUBLISHED_OUTPUT: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "DFSURGU0"): {"kind": "unpublished_output", "issue": "#10497"},
 }
 # (estate, program) -> a step no oracle can run, so no job case has a second side for it.
-NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
-    # Db2's DSNTIAD (#11322) runs the DDL in SYSIN against a Db2 subsystem. The forge's DSNTIAD is a stub that runs no SQL
-    # (register Q12, ASSUMED), so there is no Java side to compare.
-    ("cics-genapp", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
-    ("example-health-apis", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
-}
+NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {}
 KIND_LABEL = {
     **ladder_exclusions.KIND_LABEL,
     "unpublished_output": "IBM publishes no layout for its output",
@@ -85,6 +80,8 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "TRANIDX"): {"register": "F4", "issue": "#10496"},
     ("aws-mainframe-modernization-carddemo", "TXT2PDF1"): {"register": "X88", "issue": "#11320"},
     ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
+    ("cics-genapp", "GENADB2"): {"register": "Q12", "issue": "#11322"},
+    ("example-health-apis", "HCZMDB2"): {"register": "Q12", "issue": "#11322"},  # two members of that JOB name
 }
 
 
@@ -97,6 +94,8 @@ ASSUMED_CREDIT: frozenset[tuple[str, str]] = frozenset(
         ("aws-mainframe-modernization-carddemo", "TRANEXTR"),
         ("aws-mainframe-modernization-carddemo", "TXT2PDF1"),
         ("cics-banking-sample-application-cbsa", "BTCHSQL"),
+        ("cics-genapp", "GENADB2"),
+        ("example-health-apis", "HCZMDB2"),
     }
 )
 

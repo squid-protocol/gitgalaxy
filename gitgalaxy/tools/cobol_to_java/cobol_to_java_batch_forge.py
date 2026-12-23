@@ -194,6 +194,7 @@ class Step:
     )
     operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
     dsntep2: str | None = None  # #11321: the SYSIN of a DSNTEP2 step the model runs (cobolrt/job/Dsntep2.java)
+    dsntiad: str | None = None  # #11322: the SYSIN of a DSNTIAD step the model runs (cobolrt/job/Dsntiad.java)
     frees: tuple[str, ...] = ()  # #11321: FREE commands after a stubbed DSNTIAD's RUN
     dsntiaul: str | None = None  # #10497: the SYSIN of a DSNTIAUL unload the model runs (cobolrt/job/Dsntiaul.java)
     txt2pdf: tuple[str, int] | None = None  # X88: the TXT2PDF command (one line) and its input's record length
@@ -206,7 +207,11 @@ class Step:
         if self.program in FTP:
             return "ftp"
         if (
-            self.program in DB2_SAMPLES and not self.key and self.dsntiaul is None and self.dsntep2 is None
+            self.program in DB2_SAMPLES
+            and not self.key
+            and self.dsntiaul is None
+            and self.dsntep2 is None
+            and self.dsntiad is None
         ):  # an estate program is run
             return "db2-sql"
         if self.program in IMS_UTILITIES and not self.key:
@@ -630,6 +635,7 @@ class BatchForge:
         for at, st in enumerate(steps):  # #11321: a later program could need the plan or package freed here
             if st.frees and any(later.runner for later in steps[at + 1 :]):
                 st.assumed, st.refused = "", "frees a Db2 plan or package before a later step runs a program"
+        self._dsntiad_run(steps)
         names = [st.jcl for st in steps]
         for st in steps:
             if names.count(st.jcl) > 1:
@@ -708,6 +714,7 @@ class BatchForge:
             (st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only)
             or st.dsntiaul is not None
             or st.dsntep2 is not None
+            or st.dsntiad is not None
             or st.txt2pdf is not None
             or st.ftp is not None
             or bool(st.assumed)
@@ -1023,9 +1030,21 @@ class BatchForge:
             dsntiad.check(st.parm, decks[0])
         except dfsort.Refused:
             return
-        st.assumed = _DSNTIAD_NOTE
+        st.assumed, st.dsntiad = _DSNTIAD_NOTE, decks[0]
         if st.frees:
             st.assumed += f"; {', '.join(st.frees)} not run: no Db2 catalog here"
+
+    @staticmethod
+    def _dsntiad_run(steps: list[Step]) -> None:
+        """#11322: a job's DSNTIAD steps run their SQL when the model covers every one of them (`dsntiad.runnable`);
+        else none does and each stays the stub of `_dsntiad_assume`: a job never runs half of its decks."""
+        mine = [st for st in steps if st.program == "DSNTIAD" and not st.key]
+        try:
+            whole = all(st.dsntiad and dsntiad.runnable(st.dsntiad) and st.assumed and not st.frees for st in mine)
+        except dfsort.Refused:
+            whole = False
+        for st in mine:
+            st.assumed, st.dsntiad = ("", st.dsntiad) if whole else (st.assumed, None)
 
     def _ims_refusal(self, st: Step) -> str | None:
         """#4890: a DFSRRC00 step's PARM is the IMS region (`det/ims_region.py`), not the program's parameter: the program
@@ -1441,6 +1460,7 @@ class BatchForge:
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
         dsntiaul_used = any(st.dsntiaul is not None for j in self.applications for st in j.steps)
         dsntep2_used = any(st.dsntep2 is not None for j in self.applications for st in j.steps)
+        dsntiad_used = any(st.dsntiad is not None and not st.assumed for j in self.applications for st in j.steps)
         txt2pdf_used = any(st.txt2pdf is not None for j in self.applications for st in j.steps)
         ftp_used = any(st.ftp is not None for j in self.applications for st in j.steps)
         submit_used = any(
@@ -1452,9 +1472,10 @@ class BatchForge:
             "IDCAMS": idcams_used,
             "DSNTIAUL": dsntiaul_used,
             "DSNTEP2": dsntep2_used,
+            "DSNTIAD": dsntiad_used,
             "TXT2PDF": txt2pdf_used,
             "FTP": ftp_used,
-            "DB2": dsntiaul_used or dsntep2_used,
+            "DB2": dsntiaul_used or dsntep2_used or dsntiad_used,
             "SUBMIT": bool(submit_used),
         }
         out = {
@@ -1483,8 +1504,8 @@ class BatchForge:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
         for j in self.applications:
             out[j.cls] = self._job_source(j)
-        models = {"Idcams": idcams_used, "Dsntiaul": dsntiaul_used, "Dsntep2": dsntep2_used, "Txt2pdf": txt2pdf_used,
-                  "FtpSend": ftp_used}  # fmt: skip
+        models = {"Idcams": idcams_used, "Dsntiaul": dsntiaul_used, "Dsntep2": dsntep2_used, "Dsntiad": dsntiad_used,
+                  "Txt2pdf": txt2pdf_used, "FtpSend": ftp_used}  # fmt: skip
         used = [n for n, on in models.items() if on]
         return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._model_sources(used)}
 
@@ -1752,7 +1773,7 @@ class BatchForge:
         if p in FTP:
             return (f"TODO: {st.jcl} runs FTP, which transfers files to or from a remote server (not modelled) "
                     "-- not run: an FTP transfer step")  # fmt: skip
-        if p in DB2_SAMPLES and not st.key and st.dsntiaul is None and st.dsntep2 is None:
+        if p in DB2_SAMPLES and not st.key and st.dsntiaul is None and st.dsntep2 is None and st.dsntiad is None:
             return (f"TODO: {st.jcl} runs {p}, a Db2 program that {DB2_SAMPLES[p]} (not modelled) "
                     "-- not run: a Db2 SQL utility step")  # fmt: skip
         if p in SDSF:
@@ -1773,7 +1794,13 @@ class BatchForge:
             why = st.not_ported or "it is not det-ported yet"
             return (f"TODO: {st.jcl} runs {p}, lowered to the COBOL SORT / MERGE program {st.lowered_path} "
                     f"({st.lowered_note}) -- not run: {why}; a utility step to port")  # fmt: skip
-        if st.key or st.dsntiaul is not None or st.dsntep2 is not None or p in ("IEFBR14", *COPY):
+        if (
+            st.key
+            or st.dsntiaul is not None
+            or st.dsntep2 is not None
+            or st.dsntiad is not None
+            or p in ("IEFBR14", *COPY)
+        ):
             return None
         if p in RUNNERS and st.commands_only:
             return (
@@ -1862,6 +1889,8 @@ class BatchForge:
             return f"steps.iefbr14({head}, {consts})"
         if st.dsntep2 is not None:  # #11321: PARMS is none or ALIGN; the model refused every other shape
             return f"steps.dsntep2({head}, {consts}, {_jstr(st.parm or '')}, {_jstr(st.dsntep2, text=True)})"
+        if st.dsntiad is not None:  # #11322 (a stubbed deck was answered by `st.assumed` above)
+            return f"steps.dsntiad({head}, {consts}, {_jstr(st.dsntiad, text=True)})"
         if st.dsntiaul is not None:  # #10497: the model refused every other shape; PARMS is 'SQL'
             return f'steps.dsntiaul({head}, {consts}, "SQL", {_jstr(st.dsntiaul, text=True)})'
         if st.program in COPY and not st.refused and (reader := self._reader(st, "SYSUT2")):
@@ -3346,6 +3375,9 @@ import __BASE__.cobolrt.job.Dsntiaul;
 //{DSNTEP2_IMPORT}
 import __BASE__.cobolrt.job.Dsntep2;
 //{/DSNTEP2_IMPORT}
+//{DSNTIAD_IMPORT}
+import __BASE__.cobolrt.job.Dsntiad;
+//{/DSNTIAD_IMPORT}
 //{TXT2PDF_IMPORT}
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -3392,7 +3424,7 @@ public class JclSteps {
 
 //{DB2_IMPORT}
     @Autowired
-    private DataSource database;  // #10497, #11321: injected only where a DSNTIAUL or DSNTEP2 step is run
+    private DataSource database;  // #10497, #11321: injected only where a Db2 sample program is run
 //{/DB2_IMPORT}
 //{FTP_IMPORT}
     @Autowired
@@ -3957,6 +3989,30 @@ public class JclSteps {
         });
     }
 //{/DSNTEP2_METHOD}
+//{DSNTIAD_METHOD}
+
+    /**
+     * #11322: IKJEFT01 running DSNTIAD: the CREATE TABLE / INDEX, INSERT and GRANT statements of `sysin` run on the
+     * application's database (`Dsntiad`). What only Db2 for z/OS storage has is left out and named in the log. RC 8
+     * when a statement failed, 4 when one gave a warning (ASSUMED, register Q12).
+     */
+    public Tasklet dsntiad(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            String sysin) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            try (Connection db = database.getConnection()) {
+                Dsntiad.Result res = Dsntiad.run(sysin, db);
+                for (String line : res.log) {
+                    LOG.info("{} DSNTIAD (ASSUMED, Q12): {}", jcl, line);
+                }
+                return res.rc;
+            } catch (Dsntiad.Refused e) {
+                throw new UnsupportedOperationException(jcl + " DSNTIAD: " + e.getMessage(), e);
+            } catch (SQLException e) {
+                throw new IllegalStateException(jcl + " DSNTIAD: " + e.getMessage(), e);
+            }
+        });
+    }
+//{/DSNTIAD_METHOD}
 //{TXT2PDF_METHOD}
 
     /**

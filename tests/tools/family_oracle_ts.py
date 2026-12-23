@@ -608,7 +608,7 @@ def _safety_sites(lang: str, node) -> list[str]:
             # `asserts x is T` is one predicate
             return [] if t == "type_predicate" and node.parent.type == "asserts" else [t]
         if t == "call_expression" and any(c.type == "?." for c in node.children):  # `f?.()`: no `optional_chain` node
-            return ["optional-call"] + _safety_call(node)
+            return ["optional-call", *_safety_call(node)]
         if t in ("binary_expression", "augmented_assignment_expression"):
             op = _text(node.child_by_field_name("operator"))
             return [op] if op in ("??", "??=") else []

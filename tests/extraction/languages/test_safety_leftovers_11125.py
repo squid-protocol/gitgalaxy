@@ -93,7 +93,7 @@ CASES = [
     ("kotlin", "result.onFailure { log(it) }", 1),
     ("kotlin", "result.onFailure(::log).onSuccess(action = done)", 2),
     ("kotlin", "check(a::isInitialized)", 1),
-    ("kotlin", "require(x > 0) { \"x: $x\" }", 1),
+    ("kotlin", 'require(x > 0) { "x: $x" }', 1),
     ("kotlin", "val v = requireNotNull(map[key])", 1),
 ]
 

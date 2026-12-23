@@ -33,7 +33,7 @@ class ProgramControlCommands:
         """#10822: the LINK's program name is certain (a literal, or a VALUE item nothing can change) and
         `link_readonly` proves that program leaves its COMMAREA as it was."""
         g = self.g
-        if g.link_reads_only is None:
+        if getattr(g, "link_reads_only", None) is None:
             return False
         name = _literal(opts.get("PROGRAM"))
         if not name:

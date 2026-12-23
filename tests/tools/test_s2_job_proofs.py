@@ -223,7 +223,8 @@ def test_every_way_of_running_the_hd_unload_is_listed_and_nothing_near_it(tmp_pa
 TRANSFER = {"program": "FTP", "kind": "no_oracle", "issue": "#10493"}
 
 
-def test_every_way_of_running_batch_ftp_is_listed_and_nothing_near_it(tmp_path):
+def test_every_way_of_running_a_blocked_program_is_listed_and_nothing_near_it(tmp_path, monkeypatch):
+    monkeypatch.setitem(s2.NO_ORACLE_STEP, (CARDDEMO, "FTP"), {"kind": "no_oracle", "issue": "#10493"})
     jcl = {
         "direct": "//DIRECT JOB\n//S1 EXEC PGM=FTP\n//SYSIN DD *\nQUIT\n/*\n",
         "lower": "//LOWER JOB\n//S1 EXEC PGM=ftp\n",
@@ -246,7 +247,6 @@ def test_every_carddemo_operating_job_is_proven_unprovable_or_assumed():
     operating = set(census["estates"][CARDDEMO]["operating_jobs"])
     parts = [set(s2.load()[CARDDEMO]), set(s2.load_unprovable()[CARDDEMO]), set(s2.load_assumed()[CARDDEMO])]
     assert [sorted(operating - set().union(*parts)), sum(len(p & operating) for p in parts)] == [[], len(operating)]
-    assert s2.load_unprovable()[CARDDEMO]["FTPJCLS"] == TRANSFER
 
 
 @pytest.mark.parametrize("kind", sorted(s2.KIND_LABEL))
@@ -332,7 +332,7 @@ def test_the_committed_record_lists_the_carddemo_assumed_jobs(tmp_path):
     estate = "aws-mainframe-modernization-carddemo"
     assumed = s2.load_assumed()[estate]
     registers = {job: why["register"] for job, why in assumed.items()}
-    assert registers == {"PRTCATBL": "F4", "TRANEXTR": "F7", "TRANIDX": "F4"}
+    assert registers == {"FTPJCLS": "X89", "PRTCATBL": "F4", "TRANEXTR": "F7", "TRANIDX": "F4", "TXT2PDF1": "X88"}
     assert not set(assumed) & set(s2.load()[estate])
     assert s2.load_assumed(tmp_path / "missing.json") == {}
 

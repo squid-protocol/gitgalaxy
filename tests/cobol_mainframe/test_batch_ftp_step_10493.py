@@ -2,6 +2,7 @@
 cobolrt/job/FtpSend.java on a real FTP server (tests/tools/ftp_server.py, itself checked with curl). The generated code never
 holds the JCL's user or password. Any other deck stays a named hole."""
 
+import json
 import shutil
 import subprocess
 import sys
@@ -13,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/tools"))
 
 import equivalence_dsntiaul as generated  # noqa: E402  (it runs the forge's job of one JCL)
+import equivalence_ftp as ftp  # noqa: E402
+import equivalence_job  # noqa: E402
+import s2_job_proofs  # noqa: E402
 from ftp_server import FtpServer  # noqa: E402
 from javac_server import javac as javac_run  # noqa: E402
 from javac_server import jdk_bin  # noqa: E402
@@ -247,3 +251,42 @@ def test_the_generated_spring_job_sends_the_file(tmp_path):
         with pytest.raises(generated.Refused, match="record length of A.B.C is not stated"):
             run("no-length", server, lrecl="0")
     assert not server.files
+
+
+JOB = json.loads((ROOT / "tests/equivalence/jobs/carddemo-job-ftpjcls.json").read_text())
+
+
+def test_the_case_reads_what_is_sent_from_the_jcl():
+    assert ftp.call(JCL, "UTILJOB") == ("S2", {"/folder/remote.txt": "A.B.C"})
+    assert ftp.wire([r.decode() for r in RECORDS]) == WIRE
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "why"),
+    [
+        ("PGM=FTP", "PGM=FTP,PARM='X'", "no PARM"),
+        ("//S2 ", "//S1 EXEC PGM=IEFBR14\n//S2 ", "one FTP step"),
+        ("PUT 'A.B.C'", "PUT A.B.C", "sends nothing"),
+        ("UTILJOB", "OTHER", "JOB is"),
+    ],
+)
+def test_the_case_refuses_any_other_jcl(old, new, why):
+    with pytest.raises(ftp.Unsupported, match=why):
+        ftp.call(JCL.replace(old, new, 1), "UTILJOB")
+
+
+def test_the_committed_job_passes_the_job_rules():
+    cases = equivalence_job.load_steps(JOB, lambda name: pytest.fail(f"no case.json is read for {name}"))
+    equivalence_job.check_job(JOB, cases)
+
+
+def test_made_up_data_needs_the_owners_ruling_for_that_job():
+    with pytest.raises(ftp.Unsupported, match="owner ruling"):
+        ftp.check({**JOB, "job": "OTHER"}, JOB["steps"][0])
+
+
+def test_the_job_counts_as_assumed_and_never_as_proven():
+    key = ("aws-mainframe-modernization-carddemo", "FTPJCLS")
+    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X89"
+    assert key in s2_job_proofs.ASSUMED_CREDIT
+    assert (key[0], "FTP") not in s2_job_proofs.NO_ORACLE_STEP

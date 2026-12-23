@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "555c530e1",
+  "commit": "ce17c9e1f",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -87,14 +87,16 @@
           "program": "DFSURGU0",
           "kind": "unpublished_output",
           "issue": "#10497"
-        },
-        "FTPJCLS": {
-          "program": "FTP",
-          "kind": "no_oracle",
-          "issue": "#10493"
         }
       },
       "assumed_jobs": {
+        "FTPJCLS": {
+          "cases": [
+            "carddemo-job-ftpjcls"
+          ],
+          "register": "X89",
+          "issue": "#10493"
+        },
         "PRTCATBL": {
           "cases": [
             "carddemo-job-prtcatbl"
@@ -360,6 +362,24 @@
       "proven_jobs": [
         "ESDSRRDS"
       ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-ftpjcls",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "FTPJCLS"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "FTPJCLS"
+      ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []

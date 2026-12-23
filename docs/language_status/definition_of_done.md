@@ -89,12 +89,11 @@ and unclassified counts sit beside the S bar, never in it, and unclassified is n
 
 An operating job no job case can prove is listed by name in the record's `unprovable_jobs` and stays counted in the bar
 (#10497): a step runs a program the L ladder excludes, an IBM program whose output layout IBM does not publish
-(DFSURGU0, CardDemo `DBPAUTP0`), or a step no oracle can run (batch `FTP` to a remote server: sent, register X89, but with no estate data to send, #10493,
-CardDemo `FTPJCLS`). A job whose case runs only on an assumption is listed in `assumed_jobs` with the register entry it
+(DFSURGU0, CardDemo `DBPAUTP0`), or a step no oracle can run (Db2's DSNTIAD, GenApp `GENADB2`, #11322). A job whose case runs only on an assumption is listed in `assumed_jobs` with the register entry it
 rests on (CardDemo `TRANEXTR`, F7): not proven, and counted in the bar.
 
 **Decided (owner, 2026-12-23):** three such jobs count as **S2 (assumed)**: CardDemo `PRTCATBL` (F4) and `TRANEXTR` (F7), and
-CBSA `BTCHSQL` (Q11). The same day CardDemo `TXT2PDF1` (X88) joined them, its PDF made by our own writer. The count is its own ("S2 n + k assumed"), never added to the proven one, and it is no ground for S3
+CBSA `BTCHSQL` (Q11). The same day CardDemo `TXT2PDF1` (X88) joined them, its PDF made by our own writer, and `FTPJCLS` (X89), sending a made-up data set to a test server. The count is its own ("S2 n + k assumed"), never added to the proven one, and it is no ground for S3
 or S4. An IBM statement or a z/OS output settles each. The list is `s2_job_proofs.ASSUMED_CREDIT`; another job needs its own
 ruling.
 

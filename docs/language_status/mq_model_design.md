@@ -89,7 +89,7 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 | **MQBEGIN** (and MQBO) | IBM's MQBEGIN starts a unit "coordinated by the queue manager, and that can involve external resource managers"; those are "defined in the queue manager configuration file" (usage 5), a distributed-platform mechanism. The text read gives **no z/OS statement** for MQBEGIN, so there is no IBM z/OS behaviour to model against. Stays refused (owner OK 2026-12-09). |
 | **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). z/OS statements: the CICS default Hconn, and the call-names table lists stubs `CSQBSTAT` (batch), `CSQCSTAT` (CICS, TS 3.2+) and `MQSTAT` (IMS) (W9, 2026-12-15). Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. `MQSTAT_TYPE_ASYNC_ERROR` on a version 1 MQSTS is modelled with zero counts (#11407, register W6); the reconnection types stay refused. |
 | MQCB / MQCTL | Asynchronous consumption: under MQOP_START callbacks run on a system thread; under MQOP_START_WAIT (the CICS way) on the calling thread (W17). Neither oracle has it, and no burned program gets as far as a delivery (W17), so no evidence level covers it. Registration, suspension, the control calls, their failures and delivery to a consumer registered by name are in both models (assumed from IBM's documentation) and the translator emits both verbs (W6, #11607). |
-| MQSUB / MQSUBRQ | Both models hold a non-durable managed subscription and its retained publication (W18); durability and publication by another application are not modelled, and the translator refuses both verbs. |
+| MQSUB / MQSUBRQ (other shapes) | Modelled (register W18): a z/OS batch, non-durable subscription to a managed queue and its retained publication. Durable, resumed, altered and unmanaged subscriptions, wildcards, selectors and CICS stop by name; the reason codes are tabled in W18. |
 | MQINQ / MQSET (other shapes) | Object attributes; the model answers only what the MQSA programs read: MQINQ of the modelled attributes (W13) and MQSET of selector 6 as a failed call (W6). Every other selector stops the run by name. |
 | Message handles and properties (MQCRTMH that succeeds, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Only a failing MQCRTMH is modelled: a StrucId other than `CMHO` is 2461 and Hmsg is left alone (batch; W6, W19). No burned program reaches a successful handle; the rest is refused by name. |
 | MQRC_BACKED_OUT / MQRC_OUTCOME_PENDING / mixed outcome from MQCMIT | Need a failing second resource manager; none modelled. |
@@ -125,8 +125,7 @@ unreached) is not proven (rule 4's callee rule applied to verbs: a hole anywhere
 8. **Verbs left refused**: a test that pins each section 3 row to its reason (extends
    `test_every_other_mqi_verb_is_refused_by_name_with_its_reason`), so a verb cannot leave the refused set silently.
 
-MQSUB was **not** a slice of this list (its models came later, W18, and the translator still refuses it). MQINQ and MQSET were built for the
-MQSA programs that call them (W6, W13).
+MQSUB and MQSUBRQ (W18), MQINQ and MQSET (W6, W13) were built for the MQSA programs that call them.
 
 ## 6. Open IBM-text reads before slices 2-3
 - MQDISC usage 2c (abnormal end) and the MQCONN usage notes 6 (z/OS batch / IMS connect rules) are read in slice 2 / 3.
@@ -198,10 +197,9 @@ MQSAMHB, MQSAMHG, MQSAPMH and MQSAPRP left it (#11809): their MQCRTMH fails, so 
 
 | Program | What stops it | Needs |
 |---|---|---|
-| MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
+| MQSASUB, MQSASRQ | with the `MQSSD` overlay the topic string has VSLength 64, so it ends in blanks, which both models refuse (W18) | a reading of the trailing blank, then the cases |
 
-No burned program outside MQSA reads these
-verbs, so building a model for them is frontier work (policy rule 8: no model on assumptions alone).
+No burned program outside MQSA reads these verbs.
 
 **Dynamic queues (#11412, register W3).** MQSAMDL opens a model queue for its reply queue and closes it with `MQCO_DELETE`.
 A case states the model (`"model": "temporary"`) and both models make a temporary dynamic queue from it. MQSAMDL moves

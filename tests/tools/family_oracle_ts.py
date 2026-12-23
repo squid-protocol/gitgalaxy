@@ -620,6 +620,74 @@ def _freeze_sites(lang: str, node) -> list[str]:
     return []
 
 
+# #11125: the `pointers` contract (signal_contracts.py): a site that takes, holds or dereferences a raw memory address -- an
+# address-of, a pointer declaration or dereference, an unsafe pointer or raw-handle type -- in the language's pointer syntax.
+# Read from the contract, not from the language rules. No site: a reference (C++ `&r`, Rust `&x` and `*x` on one), an
+# integer size type (`size_t`, `ptrdiff_t`), and `->` where it is an arrow of a return type and not a member access.
+_POINTER_FAMILY = (
+    "state_pointers",
+    "pointer",
+    (
+        "an address-of, a pointer declaration or dereference, a member access through a pointer, or an unsafe pointer or "
+        "raw-handle type (not a safe reference, not a size type, not a return-type arrow)"
+    ),
+    "pointers",
+)
+_POINTER_LANGS = ("c", "cpp", "go", "rust")  # C# adds the row in `OracleA`
+_C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
+_CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
+# a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
+_RUST_POINTER_IN_MACRO = re.compile(r"\*(?:const|mut)\b|\bNonNull\b")
+
+
+def _pointer_sites(lang: str, node) -> list[str]:
+    """The tokens of the raw-address sites `node` itself is."""
+    t = node.type
+    operator = node.children[0].type if node.children else ""
+    if lang in ("c", "cpp"):
+        if t in ("pointer_declarator", "abstract_pointer_declarator"):
+            return ["*"]
+        if t == "pointer_expression":
+            return [operator]
+        if t == "field_expression":
+            return ["->" for c in node.children if c.type == "->"]
+        if t in ("primitive_type", "type_identifier") and _text(node) in _C_ADDRESS_TYPES:
+            return [_text(node)]
+    elif lang == "go":
+        if t == "pointer_type" or (t == "unary_expression" and operator in ("&", "*")):
+            return ["*" if t == "pointer_type" else operator]
+        if t == "type_identifier" and _text(node) == "uintptr":
+            return ["uintptr"]
+        if t in ("qualified_type", "selector_expression") and _text(node) == "unsafe.Pointer":
+            return ["unsafe.Pointer"]
+    elif lang == "rust":
+        if t == "pointer_type":
+            return ["*"]
+        if t == "reference_expression" and any(c.type == "raw" for c in node.children):
+            return ["&raw"]
+        if t in ("identifier", "type_identifier") and _text(node) == "NonNull":
+            return ["NonNull"]
+        if t in ("scoped_identifier", "scoped_type_identifier") and _text(node) in ("std::ptr", "core::ptr"):
+            return [_text(node)]
+        if t == "macro_invocation":
+            body = next((c for c in node.children if c.type == "token_tree"), None)
+            return _RUST_POINTER_IN_MACRO.findall(_text(body)) if body is not None else []
+    elif lang == "csharp":
+        if t in ("pointer_type", "function_pointer_type"):
+            return ["*"]
+        if t == "prefix_unary_expression" and operator in ("&", "*"):
+            return [operator]
+        if t == "member_access_expression":
+            if _text(node) == "Unsafe.AsPointer":
+                return ["Unsafe.AsPointer"]
+            return ["->" for c in node.children if c.type == "->"]
+        if t in ("fixed_statement", "stackalloc_expression"):
+            return [t.split("_")[0]]
+        if t in ("identifier", "predefined_type") and _text(node) in _CSHARP_ADDRESS_TYPES:
+            return [_text(node)]
+    return []
+
+
 def _safety_call(node) -> list[str]:
     """The TypeScript validation call `node` is, if any."""
     name = _callee(node).split("<")[0]
@@ -1914,6 +1982,7 @@ class TreeSitterOracle:
         rows += (_GENERIC_FAMILY,) if spec.ts_name in _GENERIC_LANGS else ()
         rows += (_SAFETY_FAMILY,) if spec.ts_name in _SAFETY_LANGS else ()
         rows += (_FREEZE_FAMILY,) if spec.ts_name in _FREEZE_LANGS else ()
+        rows += (_POINTER_FAMILY,) if spec.ts_name in _POINTER_LANGS else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
         self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
@@ -2022,6 +2091,9 @@ class TreeSitterOracle:
             if spec.ts_name in _FREEZE_LANGS:
                 for token in _freeze_sites(spec.ts_name, node):
                     add("freeze", token)
+            if spec.ts_name in _POINTER_LANGS:
+                for token in _pointer_sites(spec.ts_name, node):
+                    add("pointer", token)
             if spec.ts_name in _GENERIC_LANGS:
                 listed = _generic_site(node)
                 if listed:

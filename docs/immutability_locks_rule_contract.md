@@ -98,7 +98,7 @@ number means the rule was already inside the contract.
 | `groovy` | 0 | 90 | in contract (`final` modifier) |
 | `haskell` | 0 → n/a | 84 → n/a | C4: immutable by default; the rule counted monadic `return`. **None + stated absence** |
 | `html` | 1 | 76 → 8 | C2: `disabled`/`inert`/`aria-disabled` gate interactivity; `readonly` stays |
-| `java` | 0 | 102 | in contract (`final` fields/locals) |
+| `java` | 0 | 102 | C2 (#11125): `final` fields, locals and parameters count; `final class` / `record` / method do not |
 | `javascript` | 17 → 0 | 2002 → 0 | C1: `const` is the ordinary ES6+ binding; `Object.freeze/seal` are the lock calls (`readonly`/`final` were dead tokens) |
 | `jcl` | n/a | — | no rule (unchanged) |
 | `kotlin` | 6 → 0 | 39 → 0 | C1: `val` is the ordinary binding; `const val` stays |
@@ -113,7 +113,7 @@ number means the rule was already inside the contract.
 | `powershell` | 0 | 6 → 0 | C3: bare `readonly` matched pattern strings; the `-Option Constant/ReadOnly` act stays |
 | `python` | 0 | 8 | in contract (`Final`/`frozenset`/`mappingproxy`) |
 | `ruby` | 1 | 1 | in contract (`.freeze`) |
-| `rust` | 0 | 153 → 40 | C3: `&'static` lifetimes and `*const` pointers are not locks; `const`/`static` items stay. **The inversion's other half: rust's `let` immutability is ambient, and now swift's reads the same way** |
+| `rust` | 0 | 153 → 40 | C3: `&'static` lifetimes and `*const` pointers are not locks; `const`/`static` items stay; #11125 also drops `static mut`, `const unsafe`/`async`/`extern fn`, const generic parameters, inline `const { }` and `&raw const`. **The inversion's other half: rust's `let` immutability is ambient, and now swift's reads the same way** |
 | `scala` | 3 → 0 | 1151 → 2 | C1: `val` is the ordinary binding, `sealed` a hierarchy lock; `final val` and `immutable.*` stay |
 | `scheme` | 0 | 987 → 0 | C5: datum quotes are literal syntax; `string->immutable-string` stays |
 | `shell` | 0 | 88 → 65 | C3: command position — the 23 dropped were `readonly='readonly'` in echo'd HTML |
@@ -146,7 +146,19 @@ language.
   (2 hits).
 - sqlite `STRICT`/`WITHOUT ROWID` are schema rigidity, not data locks; left
   in place with 1 crucible hit and no cell.
-- java/groovy/apex/php `final class` still counts under the `final`
-  alternative (a hierarchy lock, C2) — the field/local use dominates the
-  crucible mass and a class-form exclusion has no cell evidence to justify
-  its blast radius.
+- groovy/apex/php `final class` (and php / groovy `final` methods) still count
+  under the `final` alternative (a hierarchy lock, C2): no cell evidence yet.
+  java's was fixed by #11125 once its cell read 0.545.
+- java `final @Ann Type name(` (an annotation between `final` and the return
+  type) and the word `final` in a string still count.
+- c `alignas` / `restrict` and cpp `consteval` / `constinit` / `final` count,
+  though none keeps a value from changing; `test_c_strict.py` pins the c pair.
+- a rust const generic parameter on its own line (no `<` or `,` before it on
+  that line) still counts.
+
+## The parser cell (#11125)
+
+`tests/tools/family_oracle_ts.py` reads this contract from the parse tree
+(`def_freeze_hits`) for c, cpp, csharp, go, java, rust and typescript; the
+measured cells are in `tests/family_validity_baseline.json`. It scores function
+bodies only, so file-scope and class-level constants are not measured.

@@ -778,7 +778,12 @@ DEFINITION: dict[str, Any] = {
             r"|weakCompareAndSet\w*|compareAndExchange\w*|updateAndGet|getAndUpdate|accumulateAndGet|getAndAccumulate)[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(final|immutable|unmodifiable[A-Z]\w*|Object\.freeze)\b"),
+        # #11125 C2: `final class` / `record` and a `final` method lock a hierarchy, not a binding or value.
+        "immutability_locks": re.compile(
+            r"\b(final\b(?![ \t]+(?:(?:static|synchronized|native|strictfp|abstract|public|protected|private)[ \t]+){0,4}"
+            r"(?:class\b|record\b|(?:<[^;(){}=\n]{0,120}>[ \t]*)?[\w.$]+(?:<[^;(){}=\n]{0,120}>)?(?:\[\])*[ \t]+[\w$]+[ \t]*\())"
+            r"|immutable|unmodifiable[A-Z]\w*|Object\.freeze)\b"
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("

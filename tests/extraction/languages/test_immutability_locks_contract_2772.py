@@ -130,8 +130,20 @@ CASES = {
     ),
     # --- unchanged opt-in forms stay ------------------------------------------------
     "java": (
-        ["private final Resources resourceProperties;"],
-        [],
+        [
+            "private final Resources resourceProperties;",
+            "for (final Map.Entry<K, V> e : m.entrySet()) {",
+            "final List<String> xs = new ArrayList<>();",
+            "private static final Logger LOG = make();",
+            "void m(final int a, final String[] b) {",
+        ],
+        [
+            "public final class Foo {",
+            "public final int hashCode() {",
+            "protected final ResourceLoader getResourceLoader() {",
+            "final static <T> List<T> of(T t) {",
+            "private final record Point(int x) {}",
+        ],
     ),
     "c": (
         ["const char *name = 0;", "static const int N = 3;"],

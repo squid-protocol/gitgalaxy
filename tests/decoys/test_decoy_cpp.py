@@ -292,3 +292,46 @@ def test_cpp_telemetry_scope_and_arrow_accessors(src: str):
 @pytest.mark.parametrize("src", ['my_logger->info("x");\n', 'logger->information("x");\n', "double e = std::log(x);\n"])
 def test_cpp_telemetry_accessor_decoys(src: str):
     assert _hits("telemetry", src) == 0, src
+
+
+# #11123: a cast to a qualified name (an enum, mostly), a function / member pointer or an elaborated name
+@pytest.mark.parametrize(
+    "src",
+    [
+        "auto t = (Variant::Type)_code_ptr[ip];\n",
+        "m = (ColorPicker::ColorModeType)mode;\n",
+        "n = (Node::Mode)(v + 1);\n",
+        "s = (std::byte)v;\n",
+        "t = (Foo<int>::Kind)k;\n",
+        "x = (::GUID::Kind)3;\n",
+        "f = (void (Object::*)())&Node::go;\n",
+        "g = (void (Object::*)() const)p;\n",
+        "h = (void (CALLBACK*)(int))&fn;\n",
+        "c = (enum Color)x;\n",
+    ],
+)
+def test_cpp_qualified_and_function_pointer_casts_count_once(src: str):
+    assert _hits("explicit_casts", src) == 1, src
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "(std::max)(a, b);\n",
+        "x = (std::numeric_limits<int>::max)();\n",
+        "v = (Grid::kSize) - 1;\n",
+        "v = (Grid::kScale) * x;\n",
+        "if (Foo::flag) x = 1;\n",
+        "while (A::b) i++;\n",
+        "if ((A::b) and c) {}\n",
+        "y = (A::b) ? 1 : 2;\n",
+        "return (A::b);\n",
+        "void f(Foo::Bar) const;\n",
+        "int (Foo::*)(int);\n",
+        "call(Foo::kA, b);\n",
+        "auto f = [](Foo::Bar b) {};\n",
+        'log("(Variant::Type)x");\n',
+    ],
+)
+def test_cpp_qualified_names_in_parentheses_are_not_casts(src: str):
+    assert _hits("explicit_casts", src) == 0, src

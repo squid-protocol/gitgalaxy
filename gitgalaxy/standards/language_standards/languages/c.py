@@ -24,6 +24,14 @@ from .._shared_patterns import (
 )
 
 # up to three GNU attributes between a `struct` / `union` / `enum` keyword and its tag (`struct __attribute__((packed)) hdr {`)
+_C_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
+# #11123: the type of a cast to a function or array pointer (`void *(*)(void)`, `int (WINAPI *)(int)`, `char (*)[10]`): a
+# parenthesised `*` with no name is an abstract declarator, never an expression or a declaration
+_C_FNPTR_TYPE = (
+    r"(?:" + _C_ID + r"[ \t\n]*+(?:\*[ \t\n]*+)*+){1,6}"
+    r"\([ \t\n]*+(?:" + _C_ID + r"[ \t\n]*+)?+(?:\*[ \t\n]*+)++(?:const[ \t\n]*+)?+\)[ \t\n]*+"
+    r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
+)
 _C_ATTR = r"(?:[ \t\n]+__attribute__[ \t]*\((?:[^)(]|\([^)(]*\))*\)){0,3}"
 
 
@@ -563,7 +571,9 @@ DEFINITION: dict[str, Any] = {
             # may not follow an identifier (none or one space), except after the keywords that take an expression.
             r"(?:(?<!\w)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
             # Every `(?:\*[ \t\n]*)*` stays linear (no overlapping whitespace), so `(int * * *)` cannot backtrack.
-            r"\(\s*(?:"
+            r"\(\s*(?:" + _C_FNPTR_TYPE + r"|"
+            # #11123: an elaborated type (`(enum color)x`)
+            r"(?:struct|union|enum)[ \t\n]+" + _C_ID + r"[ \t\n]*|"
             # #9469: a multi-word type (`unsigned char`, `long long`) or a standard typedef (`size_t`, `uint8_t`)
             r"(?:(?:const|volatile)[ \t\n]+)?"
             r"(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"

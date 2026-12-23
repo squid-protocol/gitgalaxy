@@ -399,14 +399,14 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
    - carddemo-copaua0c: case input
    - carddemo-copaus0c: case input
    - carddemo-copaus1c: case input
-3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 66 tests across 3 programs.
+3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 67 tests across 3 programs.
    - carddemo-coacct01: case input
    - carddemo-codate01: case input
    - carddemo-copaua0c: case input
 
 ## JCL job streams
 
-- Job cases: 40 (proven 35, assumed 4, failed 0, not measured 1)
+- Job cases: 41 (proven 35, assumed 6, failed 0, not measured 0)
 
 | case | job | steps | status | inputs (gen/ship/fed) | restart |
 |---|---|---|---|---|---|
@@ -436,7 +436,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-readcust | `READCUST` | 1 | proven | 0/0/0 | - |
 | carddemo-job-readxref | `READXREF` | 1 | proven | 0/0/0 | - |
 | carddemo-job-reprtest | `REPRTEST` | 2 | proven | 0/1/1 | - |
-| carddemo-job-s4-billpay | `S4-BILLPAY` | 8 | not_measured | 0/3/11 | - |
+| carddemo-job-s4-billpay | `S4-BILLPAY` | 8 | assumed | 0/3/11 | - |
 | carddemo-job-sorttest | `SORTTEST` | 1 | proven | 0/0/0 | - |
 | carddemo-job-tcatbalf | `TCATBALF` | 1 | proven | 0/0/0 | - |
 | carddemo-job-trancatg | `TRANCATG` | 1 | proven | 0/0/0 | - |
@@ -449,6 +449,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-xreffile | `XREFFILE` | 1 | proven | 0/0/0 | - |
 | carddemo-nightly | `POSTTRAN` | 9 | assumed | 0/2/11 | - |
 | cbsa-job-bankdata | `BANKDATA` | 3 | proven | 0/0/1 | - |
+| cbsa-job-btchsql | `BTCHSQL` | 1 | assumed | 0/0/0 | - |
 | genapp-job-genavsam | `GENAVSAM` | 1 | proven | 0/2/0 | - |
 
 Not listed: 0 non-burned programs (non-burned census programs are counted, never named (mainframe evidence policy)).

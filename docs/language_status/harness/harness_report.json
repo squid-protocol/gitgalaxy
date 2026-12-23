@@ -99,7 +99,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 18
+   "tests": 19
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -1717,7 +1717,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 18,
+   "tests": 19,
    "non_vsam": [
     "mq"
    ]
@@ -3499,16 +3499,16 @@
     "app/app-vsam-mq/cbl/COACCT01.cbl",
     "app/app-vsam-mq/cbl/CODATE01.cbl"
    ],
-   "tests_held": 66
+   "tests_held": 67
   }
  ],
  "jobs": {
-  "cases": 40,
+  "cases": 41,
   "status_counts": {
    "proven": 35,
-   "assumed": 4,
+   "assumed": 6,
    "failed": 0,
-   "not_measured": 1
+   "not_measured": 0
   },
   "jobs": [
    {
@@ -4010,7 +4010,7 @@
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "S4-BILLPAY",
     "steps": 8,
-    "status": "not_measured",
+    "status": "assumed",
     "inputs": {
      "generated": 0,
      "shipped": 3,
@@ -4211,6 +4211,18 @@
      "generated": 0,
      "shipped": 0,
      "fed": 1
+    }
+   },
+   {
+    "case": "cbsa-job-btchsql",
+    "corpus": "cics-banking-sample-application-cbsa",
+    "job": "BTCHSQL",
+    "steps": 1,
+    "status": "assumed",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 0
     }
    },
    {

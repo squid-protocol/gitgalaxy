@@ -79,5 +79,6 @@ def test_scan_is_normalized_once_and_by_name() -> None:
 
 @node
 def test_history_metrics_are_left_out_without_git_history() -> None:
-    raw = _normalize(_scan([[0, 500, 0, 0, 0], [0, 500, 0, 0, 0]], [0, 1, 2]))
+    rows = [[0, 500, 0, 0, 0]] * 20 + [[0, 0, 0, 0, 0]]  # a stray file or two can carry a date
+    raw = _normalize(_scan(rows, list(range(22))))
     assert raw["meta"]["schemas"]["risk_vector_x1000"] == ["documentation", "secrets_risk"]

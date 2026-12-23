@@ -53,11 +53,11 @@ export function normalizeScan(raw) {
     const drop = new Set();
     // Spec tags are off by default in the engine, which then writes 0 for every file.
     if (![...measured('spec_match')].some(v => v > 0)) drop.add('spec_match');
-    // Without usable git history every file gets the same age, and no commits.
-    if (measured('stability').size < 2) {
-        drop.add('stability');
-        if (measured('churn').size < 2) drop.add('churn');
-    }
+    // Without usable git history the engine writes a neutral 50.0 for (nearly) every file, or one shared age.
+    const ages = (column('stability') || []).filter(v => v >= 0);
+    const noHistory = ages.filter(v => v === 500).length > ages.length * 0.9;
+    if (noHistory || new Set(ages).size < 2) drop.add('stability');
+    if (noHistory || (drop.has('stability') && measured('churn').size < 2)) drop.add('churn');
 
     const kept = names.map((name, at) => ({ name, at })).filter(m => !drop.has(m.name));
     const flat = new Array(count * kept.length);

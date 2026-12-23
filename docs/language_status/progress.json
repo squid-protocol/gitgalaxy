@@ -1,5 +1,5 @@
 {
- "commit": "d66044559",
+ "commit": "5de5110d8",
  "components": {
   "capabilities": {
    "groups": [
@@ -821,83 +821,83 @@
      "closed": 25,
      "closed_caught": 6350,
      "closed_survived": 4973,
-     "equivalent": 5304,
+     "equivalent": 0,
      "l5": 25,
      "measured": 42,
-     "mutants": 74729,
+     "mutants": 0,
      "programs": 44,
      "raw_pct": 57.1,
      "ready": 0,
-     "sampled": 14315,
-     "sampled_pct": 19.2,
+     "sampled": 0,
+     "sampled_pct": null,
      "survived": 5939,
-     "unreachable": 569
+     "unreachable": 0
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3323,
      "closed": 7,
      "closed_caught": 611,
      "closed_survived": 511,
-     "equivalent": 1223,
+     "equivalent": 0,
      "l5": 7,
      "measured": 10,
-     "mutants": 4865,
+     "mutants": 0,
      "programs": 10,
      "raw_pct": 68.7,
      "ready": 0,
-     "sampled": 4865,
-     "sampled_pct": 100.0,
+     "sampled": 0,
+     "sampled_pct": null,
      "survived": 1512,
-     "unreachable": 117
+     "unreachable": 0
     },
     "cics-banking-sample-application-cbsa": {
      "caught": 3322,
      "closed": 12,
      "closed_caught": 2597,
      "closed_survived": 3751,
-     "equivalent": 3340,
+     "equivalent": 0,
      "l5": 12,
      "measured": 23,
-     "mutants": 45412,
+     "mutants": 0,
      "programs": 31,
      "raw_pct": 42.4,
      "ready": 0,
-     "sampled": 8055,
-     "sampled_pct": 17.7,
+     "sampled": 0,
+     "sampled_pct": null,
      "survived": 4518,
-     "unreachable": 874
+     "unreachable": 0
     },
     "cics-genapp": {
      "caught": 2647,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 2074,
+     "equivalent": 0,
      "l5": 0,
      "measured": 11,
-     "mutants": 9600,
+     "mutants": 0,
      "programs": 31,
      "raw_pct": 28.0,
      "ready": 0,
-     "sampled": 9600,
-     "sampled_pct": 100.0,
+     "sampled": 0,
+     "sampled_pct": null,
      "survived": 6792,
-     "unreachable": 4
+     "unreachable": 0
     },
     "dbb-mortgage-application": {
      "caught": 307,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 12,
+     "equivalent": 0,
      "l5": 0,
      "measured": 2,
-     "mutants": 574,
+     "mutants": 0,
      "programs": 6,
      "raw_pct": 54.2,
      "ready": 0,
-     "sampled": 574,
-     "sampled_pct": 100.0,
+     "sampled": 0,
+     "sampled_pct": null,
      "survived": 259,
      "unreachable": 0
     },
@@ -923,17 +923,17 @@
      "closed": 4,
      "closed_caught": 1214,
      "closed_survived": 1099,
-     "equivalent": 956,
+     "equivalent": 0,
      "l5": 4,
      "measured": 4,
-     "mutants": 2391,
+     "mutants": 0,
      "programs": 7,
      "raw_pct": 52.5,
      "ready": 0,
-     "sampled": 2391,
-     "sampled_pct": 100.0,
+     "sampled": 0,
+     "sampled_pct": null,
      "survived": 1099,
-     "unreachable": 336
+     "unreachable": 0
     }
    },
    "test_estates": {
@@ -942,17 +942,17 @@
      "closed": 14,
      "closed_caught": 1393,
      "closed_survived": 1503,
-     "equivalent": 8947,
+     "equivalent": 0,
      "l5": 14,
      "measured": 69,
-     "mutants": 32009,
+     "mutants": 0,
      "programs": 139,
      "raw_pct": 36.4,
      "ready": 0,
-     "sampled": 18533,
-     "sampled_pct": 57.9,
+     "sampled": 0,
+     "sampled_pct": null,
      "survived": 11565,
-     "unreachable": 520
+     "unreachable": 0
     }
    },
    "total": {
@@ -960,17 +960,17 @@
     "closed": 48,
     "closed_caught": 10772,
     "closed_survived": 10334,
-    "equivalent": 12909,
+    "equivalent": 0,
     "l5": 48,
     "measured": 92,
-    "mutants": 137571,
+    "mutants": 0,
     "programs": 158,
     "raw_pct": 48.2,
     "ready": 0,
-    "sampled": 39800,
-    "sampled_pct": 28.9,
+    "sampled": 0,
+    "sampled_pct": null,
     "survived": 20119,
-    "unreachable": 1900
+    "unreachable": 0
    }
   },
   "mutation": {
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T18:54:41Z",
+  "as_of": "2026-12-23T18:58:46Z",
   "core": {
    "closed": 301,
    "open": 16,

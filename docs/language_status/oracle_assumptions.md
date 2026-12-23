@@ -9413,7 +9413,8 @@ Sources, read 2026-12-23 (IBM MQ 9.4):
 [MQCLOSE](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=calls-mqclose-close-object),
 [MQSD](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=mqi-mqsd-subscription-descriptor),
 [MQSRO](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=mqi-mqsro-subscription-request-options). The MQSO_* numbers are
-IBM's cmqc constants.
+IBM's cmqc constants. The reason-code and close-option tables below were read on the same date; the trailing-blank
+sources are named in their own section.
 
 **IBM, as modelled** (`tests/equivalence/mq/ggmq.c`, `cobolrt/mq/QueueManager.java`).
 
@@ -9427,6 +9428,88 @@ IBM's cmqc constants.
 - The case states the retained publications (`"topics"`, `tests/tools/equivalence_mq.py`). No publisher runs during
   the task (W2), so nothing else is delivered. A planned fault can fail either verb; a bad connection handle is 2018.
 
+**Reason codes** (#11609). Each call page lists failure codes only (no warning code). "Modelled" is answered by both
+twins; "refused" means the situation that would raise it stops the run by name; "not raised" means the model has no
+such state. A planned fault (`"faults"`) can raise any code on MQSUB, MQSUBRQ or MQCLOSE. 2018 is on neither the
+MQSUB nor the MQSUBRQ list: answering a bad connection handle with it there is **ASSUMED**, as on the other calls.
+
+**MQSUB**
+
+| Reason | When | Here |
+|---|---|---|
+| 2018 MQRC_HCONN_ERROR | bad connection handle (not on IBM's list for this call) | modelled |
+| 2019 MQRC_HOBJ_ERROR | a bad Hobj, which only an unmanaged subscription passes in | refused |
+| 2035 MQRC_NOT_AUTHORIZED | no authority | not raised |
+| 2046 MQRC_OPTIONS_ERROR | bad options | refused |
+| 2085 MQRC_UNKNOWN_OBJECT_NAME | unknown topic object (ObjectName) | refused |
+| 2161 MQRC_Q_MGR_QUIESCING | queue manager quiescing | not raised |
+| 2189 MQRC_CLUSTER_RESOLUTION_ERROR | cluster resolution | not raised |
+| 2298 MQRC_FUNCTION_NOT_SUPPORTED | function not supported | not raised |
+| 2424 MQRC_SD_ERROR | bad MQSD | refused |
+| 2425 MQRC_TOPIC_STRING_ERROR | bad topic string | refused |
+| 2428 MQRC_NO_SUBSCRIPTION | nothing to resume | refused |
+| 2431 MQRC_SUB_USER_DATA_ERROR | bad SubUserData | refused |
+| 2432 MQRC_SUB_ALREADY_EXISTS | the subscription to create exists | refused |
+| 2434 MQRC_IDENTITY_MISMATCH | another user's subscription | refused |
+| 2436 MQRC_DURABILITY_NOT_ALLOWED | durable not allowed on the topic | refused |
+| 2440 MQRC_SUB_NAME_ERROR | bad SubName | refused |
+| 2441 MQRC_OBJECT_STRING_ERROR | bad ObjectString | refused |
+| 2459 MQRC_SELECTOR_SYNTAX_ERROR | selector syntax | refused |
+| 2519 MQRC_SELECTION_STRING_ERROR | bad SelectionString | refused |
+| 2525 MQRC_RETAINED_MSG_Q_ERROR | the retained-message queue cannot be used | not raised |
+| 2526 MQRC_RETAINED_NOT_DELIVERED | a retained message was not delivered | not raised |
+| 2551 MQRC_SELECTION_NOT_AVAILABLE | no extended selection provider | refused |
+| 2555 MQRC_RECONNECT_Q_MGR_REQD | client reconnection | not raised |
+| 29440 MQRC_SUB_JOIN_NOT_ALTERABLE | a joined subscription cannot be altered | refused |
+
+**MQSUBRQ**
+
+| Reason | When | Here |
+|---|---|---|
+| 2018 MQRC_HCONN_ERROR | bad connection handle (not on IBM's list for this call) | modelled |
+| 2046 MQRC_OPTIONS_ERROR | bad options | refused |
+| 2161 MQRC_Q_MGR_QUIESCING | queue manager quiescing | not raised |
+| 2298 MQRC_FUNCTION_NOT_SUPPORTED | function not supported | not raised |
+| 2437 MQRC_NO_RETAINED_MSG | no retained publication for the topic | modelled |
+| 2438 MQRC_SRO_ERROR | bad MQSRO | refused |
+| 2525 MQRC_RETAINED_MSG_Q_ERROR | the retained-message queue cannot be used | not raised |
+| 2526 MQRC_RETAINED_NOT_DELIVERED | a retained message was not delivered | not raised |
+
+**MQCLOSE of a subscription handle.** The MQCLOSE page lists codes for every object type; these are the ones a
+subscription handle is read against here. For the rest, see the page.
+
+| Reason | When | Here |
+|---|---|---|
+| 2009 MQRC_CONNECTION_BROKEN | connection lost | not raised |
+| 2018 MQRC_HCONN_ERROR | bad connection handle | modelled |
+| 2019 MQRC_HOBJ_ERROR | a handle that is not open (an Hsub closed twice) | modelled |
+| 2035 MQRC_NOT_AUTHORIZED | no authority | not raised |
+| 2045 MQRC_OPTION_NOT_VALID_FOR_TYPE | MQCO_DELETE or MQCO_DELETE_PURGE on a subscription handle | refused |
+| 2046 MQRC_OPTIONS_ERROR | bad options | refused |
+| 2161 MQRC_Q_MGR_QUIESCING | queue manager quiescing | not raised |
+
+**Close options on a subscription handle** (MQCLOSE page):
+
+| Option | What IBM says | Here |
+|---|---|---|
+| MQCO_NONE 0 | no optional close processing: the default applies, which for a non-durable subscription is to remove it | modelled |
+| MQCO_DELETE 1 | 2045 on a subscription handle | refused |
+| MQCO_DELETE_PURGE 2 | 2045 on a subscription handle | refused |
+| MQCO_KEEP_SUB 4 | durable subscriptions only, their default | refused |
+| MQCO_REMOVE_SUB 8 | removes the subscription; the default for a non-durable one | refused |
+
+On success the handle is set to MQHO_UNUSABLE_HOBJ. Closing the object handle does not close the subscription
+handle, nor the reverse.
+
+**Trailing blanks in a topic string.** The MQSUB, MQSD, MQCHARV and
+[topic strings](https://www.ibm.com/docs/en/ibm-mq/9.4.x?topic=concepts-topic-strings) pages state no rule. IBM's MQSC
+rules say, of the script commands (not the MQI): "any trailing blanks in those string attributes which are based on
+MQCHARV types, such as SELECTOR, sub user data, are treated as significant which means that 'abc ' does not equal
+'abc'" ([MQSC, 9.0](https://www.ibm.com/docs/en/ibm-mq/9.0.x?topic=commands-script-mqsc), and the V7.0
+[Script Command Reference](https://public.dhe.ibm.com/software/integration/wmq/docs/V7.0/PDFs/V7.0.1.4/MQSC_ScriptCommandReference.pdf)).
+The sentence does not name a topic string. Both models therefore still refuse one that ends in a blank; reading it as
+significant would be an assumption, for the slice that writes the estate's cases to make.
+
 **ASSUMED** (IBM does not say, or the model chooses):
 
 - The two handles are the next two numbers, the object handle first.
@@ -9438,13 +9521,13 @@ IBM's cmqc constants.
 **REFUSED** (the run stops by name on both sides):
 
 - A subscription under CICS.
+- A 33rd MQSUB in a task (the model holds 64 handles).
 - Options other than CREATE and MANAGED, with PUBLICATIONS_ON_REQUEST or FAIL_IF_QUIESCING (so no durable, resume,
   alter or unmanaged subscription).
 - An MQSD other than version 1; an ObjectName, SubName, SubUserData, SelectionString or ResObjectString; a SubExpiry,
   PubPriority or SubLevel other than the default.
 - A topic string given by VSPtr, in a stated CCSID, at a VSOffset outside 1-65536, or with a VSLength outside 1-256
-  other than -1; an empty one, one ending in a blank (IBM does not say whether it counts), a wildcard or a
-  non-printable character.
+  other than -1; an empty one, one ending in a blank (see above), a wildcard or a non-printable character.
 - MQSUBRQ with a handle that is not an open subscription, on a subscription without PUBLICATIONS_ON_REQUEST, with
   another Action or MQSRO, or after the managed queue's handle was closed.
 - MQCLOSE of a subscription handle with other options; MQINQ on the managed queue.

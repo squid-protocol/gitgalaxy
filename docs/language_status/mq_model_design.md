@@ -185,19 +185,18 @@ segments, then one message that allows segmentation; each sets `MsgFlags` in a v
 
 MQSAGRP puts a group of three under `MQPMO_LOGICAL_ORDER`, where the model numbers the group (register W16); `est-mqsa-mqsagrp` is its case. MQSASGB leaves the second segment's flag off, takes the 2242 path and backs out; `est-mqsa-mqsasgb` is its case.
 
-**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 29 have a case. The other 9
+**The other MQSA programs, and why none has a case (#11412, measured 2026-12-22).** MQSA has 38 programs; 33 have a case. The other 5
 are below. "Translates whole" means no hole when translated on the overlays plus the estate members they do not replace: the refusal
 is then the model's, at run time, read from the program's option literals and not measured by a run.
-`test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the MQSASUB to MQSAPRP rows.
+`test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_case` pins the holes of the MQSASUB and MQSASRQ row.
 MQSACBK left this table (#11607): its MQCB passes an Operation the verb does not have, so `est-mqsa-mqsacbk` proves the failing call.
 MQSACNX left it too: it sets a connection-tag option in a version-2 MQCNO, so `est-mqsa-mqsacnx` proves the failing MQCONNX (register W12; 2046 inferred).
+MQSAMHB, MQSAMHG, MQSAPMH and MQSAPRP left it (#11809): their MQCRTMH fails, so their cases prove that failing call.
 
 | Program | What stops it | Needs |
 |---|---|---|
 | MQSACBF | translates whole since #11509: its `SET ... TO ENTRY 'MQSACB3'` writes a stand-in entry address that only MQCB takes (register W12, ASSUMED). Its MQCB call is a valid registration, so it meets the refusal of callback delivery (section 3) | refused by design |
 | MQSASUB, MQSASRQ | MQSUB, MQSUBRQ: publish / subscribe (section 3) | a model |
-| MQSAMHG, MQSAPMH, MQSAPRP | MQCRTMH, MQDLTMH, MQSETMP, MQINQMP: message handles and properties, ungrounded in the oracle | a model |
-| MQSAMHB | MQCRTMH, MQDLTMH, MQSETMP, MQMHBUF, MQDLTMP, MQBUFMH: message handles and properties | a model |
 | MQSASTA | MQSTAT: asynchronous put status | a model |
 | MQSAMDL | translates whole; it opens a model queue (a case cannot state one) and closes it with close options other than `MQCO_NONE` | a dynamic-queue model |
 

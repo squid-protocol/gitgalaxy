@@ -4065,7 +4065,7 @@
       "rust/bevy/LICENSE-APACHE": "Static: Literature & Documentation",
       "rust/bevy/LICENSE-MIT": "Static: Literature & Documentation",
       "rust/bevy/bevy_ecs_macros.rs": "Spiky Guard/Const-Heavy Files",
-      "rust/bevy/bevy_ecs_query.rs": "Generic/Annotation-Heavy Files",
+      "rust/bevy/bevy_ecs_query.rs": "Guard/Test-Heavy Files",
       "rust/bevy/bevy_ecs_table.rs": "Generic/Annotation-Heavy Files",
       "rust/bevy/bevy_ecs_world.rs": "Generic/Annotation-Heavy Files",
       "rust/bevy/bevy_reflect_path.rs": "Generic/Annotation-Heavy Files",
@@ -4128,7 +4128,7 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": "Mixed Snippets",
-      "rust/wasmtime/wasmtime_instance.rs": "Generic/Annotation-Heavy Files",
+      "rust/wasmtime/wasmtime_instance.rs": "Spiky Guard/Const-Heavy Files",
       "rust/wasmtime/wasmtime_ir_instructions.rs": "Generic/Annotation-Heavy Files",
       "rust/wasmtime/wasmtime_isle_parser.rs": "Const/Pointer-Heavy Modules",
       "rust/wasmtime/wasmtime_pulley_interp.rs": "Generic/Annotation-Heavy Files"

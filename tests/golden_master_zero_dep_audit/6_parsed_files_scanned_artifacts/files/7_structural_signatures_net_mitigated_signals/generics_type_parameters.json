@@ -1747,21 +1747,21 @@
       "go/core/main.go": 0,
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 0,
-      "go/core/server.go": 0,
+      "go/core/proc.go": 1,
+      "go/core/server.go": 1,
       "go/core/syscall_linux.go": 0,
-      "go/core/value.go": 1
+      "go/core/value.go": 3
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 0
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 0,
-      "go/kubernetes/generic.go": 0,
-      "go/kubernetes/kubelet.go": 0,
+      "go/kubernetes/generic.go": 1,
+      "go/kubernetes/kubelet.go": 1,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 0,
-      "go/kubernetes/replica_set.go": 0,
+      "go/kubernetes/proxier.go": 10,
+      "go/kubernetes/replica_set.go": 3,
       "go/kubernetes/scheduler.go": 0
     },
     "go/kubernetes_kubectl_tls": {
@@ -4064,13 +4064,13 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 46,
-      "rust/bevy/bevy_ecs_query.rs": 181,
-      "rust/bevy/bevy_ecs_table.rs": 21,
-      "rust/bevy/bevy_ecs_world.rs": 378,
-      "rust/bevy/bevy_reflect_path.rs": 39,
-      "rust/bevy/bevy_render_phase.rs": 1,
-      "rust/bevy/bevy_schedule_graph.rs": 32
+      "rust/bevy/bevy_ecs_macros.rs": 38,
+      "rust/bevy/bevy_ecs_query.rs": 182,
+      "rust/bevy/bevy_ecs_table.rs": 18,
+      "rust/bevy/bevy_ecs_world.rs": 348,
+      "rust/bevy/bevy_reflect_path.rs": 34,
+      "rust/bevy/bevy_render_phase.rs": 0,
+      "rust/bevy/bevy_schedule_graph.rs": 29
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4090,48 +4090,48 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 961,
-      "rust/serde/serde_core_de_mod.rs": 403,
-      "rust/serde/serde_core_macros.rs": 12,
-      "rust/serde/serde_derive_de.rs": 51,
-      "rust/serde/serde_internals_ast.rs": 36,
-      "rust/serde/serde_internals_attr.rs": 103,
-      "rust/serde/test_annotations.rs": 168
+      "rust/serde/serde_core_de_impls.rs": 943,
+      "rust/serde/serde_core_de_mod.rs": 374,
+      "rust/serde/serde_core_macros.rs": 3,
+      "rust/serde/serde_derive_de.rs": 39,
+      "rust/serde/serde_internals_ast.rs": 25,
+      "rust/serde/serde_internals_attr.rs": 91,
+      "rust/serde/test_annotations.rs": 142
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
-      "rust/syn/bigint.rs": 6,
-      "rust/syn/buffer.rs": 33,
+      "rust/syn/bigint.rs": 3,
+      "rust/syn/buffer.rs": 29,
       "rust/syn/classify.rs": 6,
-      "rust/syn/custom_keyword.rs": 1,
-      "rust/syn/custom_punctuation.rs": 1,
-      "rust/syn/data.rs": 45,
-      "rust/syn/derive.rs": 23
+      "rust/syn/custom_keyword.rs": 0,
+      "rust/syn/custom_punctuation.rs": 0,
+      "rust/syn/data.rs": 30,
+      "rust/syn/derive.rs": 21
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": 2,
       "rust/tokio/block_on.rs": 2,
-      "rust/tokio/blocking.rs": 28,
-      "rust/tokio/builder.rs": 65,
+      "rust/tokio/blocking.rs": 24,
+      "rust/tokio/builder.rs": 47,
       "rust/tokio/config.rs": 8,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 8,
+      "rust/tokio/interval.rs": 4,
       "rust/tokio/lib.rs": 3,
-      "rust/tokio/maybe_done.rs": 23,
+      "rust/tokio/maybe_done.rs": 20,
       "rust/tokio/tests.rs": 0,
-      "rust/tokio/tokio_mpsc_bounded.rs": 104,
-      "rust/tokio/tokio_named_pipe.rs": 120,
-      "rust/tokio/tokio_udp.rs": 113
+      "rust/tokio/tokio_mpsc_bounded.rs": 102,
+      "rust/tokio/tokio_named_pipe.rs": 99,
+      "rust/tokio/tokio_udp.rs": 105
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": 2
+      "rust/tokio_util_rand/rand.rs": 0
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
-      "rust/wasmtime/wasmtime_instance.rs": 120,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 104,
+      "rust/wasmtime/wasmtime_instance.rs": 80,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 62,
       "rust/wasmtime/wasmtime_isle_parser.rs": 59,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 989
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 946
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4836,11 +4836,11 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
-      "typescript/assemblyscript/ast.ts": 17,
-      "typescript/assemblyscript/builtins.ts": 26,
-      "typescript/assemblyscript/compiler.ts": 190,
+      "typescript/assemblyscript/ast.ts": 6,
+      "typescript/assemblyscript/builtins.ts": 19,
+      "typescript/assemblyscript/compiler.ts": 62,
       "typescript/assemblyscript/package.json": 0,
-      "typescript/assemblyscript/parser.ts": 46
+      "typescript/assemblyscript/parser.ts": 23
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 1
@@ -4854,9 +4854,9 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 20
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 426,
+      "typescript/fp-ts/Either.ts": 432,
       "typescript/fp-ts/HKT.ts": 31,
-      "typescript/fp-ts/TaskEither.ts": 616,
+      "typescript/fp-ts/TaskEither.ts": 631,
       "typescript/fp-ts/package.json": 0,
       "typescript/fp-ts/pipeable.ts": 3029
     },
@@ -4873,34 +4873,34 @@
       "typescript/playwright/SECURITY.md": 0,
       "typescript/playwright/SUPPORT.md": 0,
       "typescript/playwright/api.ts": 0,
-      "typescript/playwright/bidiConnection.ts": 31,
-      "typescript/playwright/connection.ts": 6,
+      "typescript/playwright/bidiConnection.ts": 41,
+      "typescript/playwright/connection.ts": 7,
       "typescript/playwright/crConnection.ts": 8,
       "typescript/playwright/dispatcher.ts": 18,
-      "typescript/playwright/frames.ts": 112,
+      "typescript/playwright/frames.ts": 114,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 16,
-      "typescript/typescript_compiler/checker.ts": 245,
-      "typescript/typescript_compiler/emitter.ts": 76,
+      "typescript/typescript_compiler/checker.ts": 251,
+      "typescript/typescript_compiler/emitter.ts": 79,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 494,
-      "typescript/typescript_compiler/types.ts": 407
+      "typescript/typescript_compiler/parser.ts": 493,
+      "typescript/typescript_compiler/types.ts": 417
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 345,
-      "typescript/vscode/codeEditorWidget.ts": 181,
+      "typescript/vscode/async.ts": 346,
+      "typescript/vscode/codeEditorWidget.ts": 186,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 71,
+      "typescript/vscode/extHost.api.impl.ts": 72,
       "typescript/vscode/gulpfile.vscode.ts": 19,
-      "typescript/vscode/instantiationService.ts": 52,
+      "typescript/vscode/instantiationService.ts": 51,
       "typescript/vscode/ipc.ts": 130,
-      "typescript/vscode/lifecycle.ts": 63,
+      "typescript/vscode/lifecycle.ts": 62,
       "typescript/vscode/package.json": 0,
-      "typescript/vscode/vscode.d.ts": 466
+      "typescript/vscode/vscode.d.ts": 483
     },
     "typescript/zod": {
       "typescript/zod/package.json": 0,

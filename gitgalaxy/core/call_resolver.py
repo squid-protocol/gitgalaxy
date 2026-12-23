@@ -4088,6 +4088,11 @@ def resolve_calls(
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
+                if kind == "call" and f"@param:{callee}" in receiver_types:
+                    # #10709: the bare spelling calls the function's own parameter; only `x.cb()` can name a def
+                    options = [q for q in options if q]
+                    if not options:
+                        continue
 
                 if lang == "zig":
                     # #10126: one row per (unit, callee): a `std` receiver gives no link and does not speak for the others

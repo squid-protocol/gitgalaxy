@@ -17352,15 +17352,13 @@ class StructuralExtractor:
             transfers = list(dict.fromkeys(t for t in transfer_pattern(shielded) if t != name))
 
         js_scopes: list[Any] = []
+        js_param_called: set[str] = set()
         if calls_out and qualifiers_seen and self.primary_lang_id in ("javascript", "typescript"):
             js_code = self._apply_literal_shield(block, self.primary_lang_id)
             js_scopes = js_param_scopes(js_code)
             # #10709: a bare call of a parameter (`new Promise(resolve => resolve(1))`) calls no repo function
             bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
-            for c in js_parameter_calls(js_code, bare, js_scopes):
-                qualifiers_seen[c] = [q for q in qualifiers_seen[c] if q]
-                if not qualifiers_seen[c]:
-                    calls_out.remove(c)
+            js_param_called = js_parameter_calls(js_code, bare, js_scopes)
 
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
@@ -17408,6 +17406,8 @@ class StructuralExtractor:
                 # #10711: the call a callback parameter arrives from, for the resolver to judge (`@` = a fact)
                 for r, head in js_callback_receivers(receivers, js_scopes).items():
                     receiver_types[f"@from:{r}"] = head
+            # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
+            receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
             if self.primary_lang_id == "cpp":
                 hdr_end = receiver_text.find("{")
                 if hdr_end > 0:

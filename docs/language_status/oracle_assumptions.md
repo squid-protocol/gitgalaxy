@@ -251,6 +251,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, deliver them under MQGMO_LOGICAL_ORDER or reassemble them under MQGMO_COMPLETE_MSG, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order; MQSASGB takes the 2242 path; MQSAGLO, MQSAGCM and MQSAFLR get under logical order or complete-message; MQSAGST and MQSAAVL get by availability and by match options) |
 | W17 | MQ | what IBM says MQCB and MQCTL do, call order, delivery and reason codes, with sources; registration, suspension and the control calls are modelled (W6), delivery is refused by name | ASSUMED (delivery REFUSED) | yes (MQSA MQSACBK: MQCB with an Operation the verb does not have) |
 | W18 | MQ | both MQ models subscribe from batch to a topic string and deliver the retained publication the case states, at MQSUB or at each MQSUBRQ; every other form stops by name; the translator still refuses both verbs | ASSUMED (translator refuses) | not yet (MQSA MQSASUB and MQSASRQ are translation holes) |
+| W19 | MQ | what IBM documents for MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF and MQBUFMH and their option structures, with sources; only a failing MQCRTMH is modelled (W6) | ASSUMED (a failing MQCRTMH only) | yes (MQSA MQSAMHB, MQSAMHG, MQSAPMH, MQSAPRP: MQCRTMH with a zero options item) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -8900,7 +8901,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   MQCMHO whose StrucId is not 'CMHO' (MQSAMHB, MQSAMHG, MQSAPMH and MQSAPRP pass a binary zero item) with MQCC_FAILED,
   MQRC_CMHO_ERROR 2461, and leave Hmsg unchanged; a bad connection handle (2018) and an injected fault come first. A
   valid MQCMHO stops the run by name, so no handle is ever created; so does a run that reaches MQDLTMH, MQSETMP,
-  MQINQMP, MQDLTMP, MQMHBUF or MQBUFMH. Under CICS all seven are translation holes. Source:
+  MQINQMP, MQDLTMP, MQMHBUF or MQBUFMH. Under CICS all seven are translation holes. IBM's
+  contract for all seven: W19. Source:
   https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcrtmh-create-message-handle lists MQRC_CMHO_ERROR (2461, "Create
   message handle options structure not valid"); the value matches IBM's cmqc (`ibm-messaging/mq-golang`). **Inferred:**
   that a StrucId other than 'CMHO' is what makes the structure not valid, and that Hmsg is left unchanged. CMQV declares
@@ -9403,6 +9405,74 @@ IBM's cmqc constants.
 **Not built.** The translator emits neither verb (W6), so no equivalence case runs them yet. The two models are checked
 against each other (`test_det_mq.py`).
 
+### W19. Message handles and properties — IBM's parameters and reason codes for the seven calls (#11608)
+Source, read 2026-12-23: *IBM MQ 9.4 Developing Applications Reference*
+(https://public.dhe.ibm.com/software/integration/wmq/docs/V9.4/PDFs/mq94.refdev.pdf), one section per call; page numbers
+are the printed ones. Each row below is that section's parameter list and every reason code it lists beside 0
+(MQRC_NONE). The online topic for the create call is the one W6 cites,
+https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcrtmh-create-message-handle; the PDF of the same release was read.
+What the models do is in W6: only a failing MQCRTMH is answered, and nothing here widens that.
+
+**MQCRTMH** (create a message handle, p. 648)
+- Parameters: `Hconn, CrtMsgHOpts, Hmsg, CompCode, Reason`
+- MQCC_FAILED: 2017, 2018, 2046, 2071, 2130, 2157, 2195, 2204, 2219, 2273, 2460, 2461
+
+**MQDLTMH** (delete a message handle, p. 661)
+- Parameters: `Hconn, Hmsg, DltMsgHOpts, CompCode, Reason`
+- MQCC_FAILED: 2009, 2046, 2071, 2130, 2157, 2195, 2204, 2219, 2460, 2462, 2499
+
+**MQSETMP** (set a property, p. 750)
+- Parameters: `Hconn, Hmsg, SetPropOpts, Name, PropDesc, Type, ValueLength, Value, CompCode, Reason`
+- MQCC_WARNING: 2421
+- MQCC_FAILED: 2004, 2005, 2046, 2071, 2111, 2130, 2157, 2195, 2204, 2219, 2442, 2460, 2463, 2472, 2473, 2482, 2499
+
+**MQINQMP** (inquire a property, p. 694)
+- Parameters: `Hconn, Hmsg, InqPropOpts, Name, PropDesc, Type, ValueLength, Value, DataLength, CompCode, Reason`
+- MQCC_WARNING: 2421, 2466, 2467, 2492
+- MQCC_FAILED: 2004, 2005, 2009, 2010, 2046, 2071, 2111, 2130, 2157, 2195, 2204, 2219, 2442, 2460, 2464, 2465, 2469, 2470,
+  2471, 2472, 2473, 2482, 2499
+
+**MQDLTMP** (delete a property, p. 663)
+- Parameters: `Hconn, Hmsg, DltPropOpts, Name, CompCode, Reason`
+- MQCC_WARNING: 2421, 2471
+- MQCC_FAILED: 2009, 2046, 2111, 2130, 2157, 2195, 2204, 2219, 2442, 2460, 2481, 2499
+
+**MQMHBUF** (message handle to buffer, p. 700)
+- Parameters: `Hconn, Hmsg, MsgHBufOpts, Name, MsgDesc, BufferLength, Buffer, DataLength, CompCode, Reason`
+- MQCC_FAILED: 2004, 2005, 2009, 2010, 2026, 2046, 2130, 2157, 2195, 2204, 2219, 2442, 2460, 2469, 2471, 2499, 2501
+
+**MQBUFMH** (buffer to message handle, p. 610)
+- Parameters: `Hconn, Hmsg, BufMsgHOpts, MsgDesc, BufferLength, Buffer, DataLength, CompCode, Reason`
+- MQCC_FAILED: 2004, 2005, 2009, 2026, 2046, 2130, 2157, 2195, 2204, 2219, 2334, 2421, 2460, 2489, 2499
+
+**Option structures.** Each has a StrucId and a Version field that IBM says "must be" the values shown, and its own
+"structure not valid" reason.
+
+| Structure | Call | StrucId | Version | Not valid |
+|---|---|---|---|---|
+| MQCMHO | MQCRTMH | `CMHO` | 1 | 2461 MQRC_CMHO_ERROR |
+| MQDMHO | MQDLTMH | `DMHO` | 1 | 2462 MQRC_DMHO_ERROR |
+| MQSMPO | MQSETMP | `SMPO` | 1 | 2463 MQRC_SMPO_ERROR |
+| MQIMPO | MQINQMP | `IMPO` | 1 | 2464 MQRC_IMPO_ERROR |
+| MQPD | MQSETMP, MQINQMP | `PD` and two spaces | 1 | 2482 MQRC_PD_ERROR |
+| MQDMPO | MQDLTMP | `DMPO` | 1 | 2481 MQRC_DMPO_ERROR |
+| MQMHBO | MQMHBUF | `MHBO` | 1 | 2501 MQRC_MHBO_ERROR |
+| MQBMHO | MQBUFMH | `BMHO` | 1 | 2489 MQRC_BMHO_ERROR |
+
+**What IBM's text settles and leaves open.**
+- MQCMHO's StrucId "must be" MQCMHO_STRUC_ID, and 2461 is "create message handle options structure not valid". That a
+  wrong StrucId is therefore 2461 is still our inference (W6): no sentence says which fields the check reads.
+- The MQCRTMH section prints MQRC_CONNECTION_BROKEN as 2273; the other sections print 2009.
+- The MQSETMP text names MQRC_CONNECTION_BROKEN for an unassociated handle, but its reason list omits it.
+- No section gives an order among the checks, or says what an output parameter holds after a failed call. The models'
+  order (connection handle first) and Hmsg left unchanged are assumed.
+- The message handle is PIC S9(18) BINARY (MQHMSG), eight bytes; every other handle and code is a fullword.
+- MQDLTMH sets a deleted handle to MQHM_UNUSABLE_HMSG. A handle belongs to the connection that created it
+  (MQHC_UNASSOCIATED_HCONN excepted), and under CICS MQHC_DEF_HCONN is allowed.
+
+**Not modelled.** A successful create, and every property and buffer operation: the four burned programs pass a binary
+zero item as MQCMHO, so no run of theirs holds a handle (W6, `mainframe-evidence-policy.md` rule 2).
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -9505,4 +9575,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 175 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 176 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

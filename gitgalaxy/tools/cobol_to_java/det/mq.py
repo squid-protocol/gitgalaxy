@@ -8,7 +8,7 @@ a translation hole that names why."""
 from __future__ import annotations
 
 import gitgalaxy.tools.cobol_to_java.det.expr as E
-from gitgalaxy.standards.mq import CALLS, MQLONG, RRS_CALLS, UNMODELLED
+from gitgalaxy.standards.mq import CALLS, HANDLE_CALLS, MQLONG, RRS_CALLS, UNMODELLED
 from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
 
 RUNTIME = "__PACKAGE__.cobolrt.cics.DetMq"  # CICS port MQI calls (cobolrt/cics/DetMq.java)
@@ -28,6 +28,8 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         raise Untranslatable(
             f"CALL {prog}: RRS commit / backout is z/OS batch only (CICS syncpoints through EXEC CICS, W11)"
         )
+    if prog in HANDLE_CALLS and gen.cics is not None:
+        raise Untranslatable(f"CALL {prog}: message handles are modelled for z/OS batch only (register W6)")
     params = CALLS[prog] if prog in CALLS else RRS_CALLS[prog]
     if len(args) != len(params) or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
         raise Untranslatable(f"CALL {prog}: {len(params)} items BY REFERENCE expected")

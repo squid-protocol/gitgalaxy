@@ -11924,9 +11924,9 @@
       },
       "Directory Group Magnitude": 1650.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Generic/Annotation-Heavy Files": "55.6%",
+        "Generic/Annotation-Heavy Files": "44.4%",
         "Guard/Test-Heavy Files": "11.1%",
-        "Spiky Guard/Const-Heavy Files": "11.1%",
+        "Spiky Guard/Const-Heavy Files": "22.2%",
         "Static: Literature & Documentation": "22.2%"
       },
       "File Count": 9,

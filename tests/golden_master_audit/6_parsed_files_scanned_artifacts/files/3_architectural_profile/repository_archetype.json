@@ -4064,7 +4064,7 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": "Static: Literature & Documentation",
       "rust/bevy/LICENSE-MIT": "Static: Literature & Documentation",
-      "rust/bevy/bevy_ecs_macros.rs": "Generic/Annotation-Heavy Files",
+      "rust/bevy/bevy_ecs_macros.rs": "Spiky Guard/Const-Heavy Files",
       "rust/bevy/bevy_ecs_query.rs": "Generic/Annotation-Heavy Files",
       "rust/bevy/bevy_ecs_table.rs": "Generic/Annotation-Heavy Files",
       "rust/bevy/bevy_ecs_world.rs": "Generic/Annotation-Heavy Files",

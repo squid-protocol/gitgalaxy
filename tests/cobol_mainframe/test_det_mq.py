@@ -1087,6 +1087,53 @@ def _plain(data: str, **k) -> dict:
     return {"data": data, "format": "MQSTR", **k}
 
 
+G_ALL_MSGS, G_ALL_SEGMENTS = 131072, 262144
+
+
+def _availability_scripts(script, get, pair: list, segs: list, lo: int, lo_sync: int) -> list:
+    """W16 (#11412): the ALL-AVAILABLE options, MQMO_MATCH_GROUP_ID (4) / MSG_SEQ_NUMBER (8), and a get without
+    MQGMO_LOGICAL_ORDER inside a group."""
+    all_msgs, all_segs = G_ALL_MSGS | G_NOSYNC, G_ALL_SEGMENTS | G_NOSYNC
+    orphan = _grouped("orphan", 8, gid="I")
+    broken = _grouped("tail", 4, gid="Z", off=3)
+    three = [_grouped("g1", 8), _grouped("g2", 8, seq=2), _grouped("g3", 16, seq=3)]
+    two_groups = [*pair, _grouped("h1", 16, gid="H"), _plain("p")]
+
+    def match(want: str, opts: int, **fields) -> tuple:
+        return get(want, G_NOSYNC, match=opts, m=md2(**fields))
+
+    return [
+        # an incomplete group is passed over; once a member is taken, the rest of its group is incomplete too
+        script("all-msgs", [orphan, *pair, _plain("p")], get("0/0", all_msgs), get("0/0", all_msgs),
+               get("2/2033", all_msgs), (CLOSE(1), "0/0")),
+        script("all-msgs-logical", [orphan, *pair], get("0/0", lo | G_ALL_MSGS), get("0/0", lo | G_ALL_MSGS),
+               get("2/2033", lo | G_ALL_MSGS), (CLOSE(1), "0/0")),
+        script("all-msgs-missing-last", pair[:1], get("2/2033", all_msgs)),
+        script("all-msgs-incomplete-message", segs[1:2], get("2/2033", all_msgs)),
+        script("all-segments", [broken, segs[1], segs[0], _plain("p")], get("0/0", all_segs), get("0/0", all_segs),
+               get("2/2033", all_segs)),
+        script("all-segments-logical", [broken, *segs], get("0/0", lo | G_ALL_SEGMENTS),
+               get("0/0", lo | G_ALL_SEGMENTS), get("0/0", lo | G_ALL_SEGMENTS), get("2/2033", lo | G_ALL_SEGMENTS)),
+        script("all-segments-incomplete", segs[1:2], get("2/2033", all_segs)),
+        script("match-group-and-sequence", two_groups, match("0/0", 12, groupid="H"),
+               match("2/2033", 12, groupid="H"), match("0/0", 12, groupid="G", msgseqnumber=2)),
+        script("match-group", two_groups, match("0/0", 4, groupid="H"), match("2/2033", 4, groupid="NOPE"),
+               match("0/0", 4)),
+        script("match-sequence", two_groups, match("0/0", 8, msgseqnumber=2), match("2/2033", 8, msgseqnumber=3)),
+        script("mixed-get-warns", [*pair, _plain("p")], get("0/0"), get("1/2241", G_NOSYNC),
+               get("0/0", G_NOSYNC), (CLOSE(1), "0/0")),
+        script("mixed-get-then-physical", three, get("0/0"), get("1/2241", G_NOSYNC), get("0/0", G_NOSYNC),
+               (CLOSE(1), "0/0")),
+        script("mixed-get-then-logical", three, get("0/0"), get("1/2241", G_NOSYNC), get("0/0"), (CLOSE(1), "0/0")),
+        script("mixed-get-leaves-group-open", three, get("0/0"), get("1/2241", G_NOSYNC), (CLOSE(1), "0/0")),
+        script("mixed-get-segments", [segs[1], segs[0]], get("0/0"), get("1/2242", G_NOSYNC)),
+        script("resume-a-group-in-the-middle", three, match("0/0", 8, msgseqnumber=2), get("0/0"),
+               (CLOSE(1), "0/0")),
+        script("mixed-get-backout", pair, get("0/0", lo_sync), (("CMIT",), "0/0"), get("1/2241", G_SYNC),
+               (("BACK",), "0/0"), (CLOSE(1), "1/2241")),
+    ]  # fmt: skip
+
+
 def _logical_get_scripts() -> list:
     """W16 (#11412): MQGMO_LOGICAL_ORDER and MQGMO_COMPLETE_MSG. MQMF_SEGMENT 2, LAST_SEGMENT 4, MSG_IN_GROUP 8,
     LAST_MSG_IN_GROUP 16."""
@@ -1173,11 +1220,16 @@ def _logical_get_scripts() -> list:
             get("0/0", G_NOSYNC, gversion=1, m=md()),
         ),  # fmt: skip
     ]
+    out += _availability_scripts(script, get, pair, segs, lo, lo_sync)
     refused = [
         ("logical-get-browse", pair, [get(REFUSED, G_LOGICAL | G_BROWSE_FIRST)]),
         ("complete-msg-browse", segs, [get(REFUSED, G_COMPLETE | G_BROWSE_FIRST)]),
         ("logical-get-and-complete", pair, [get(REFUSED, lo | G_COMPLETE)]),
-        ("logical-get-then-plain-get", pair, [get("0/0"), get(REFUSED, G_NOSYNC)]),
+        ("mixed-get-truncated", pair, [get("0/0"), get(REFUSED, G_NOSYNC | G_TRUNC, buflen=1)]),
+        ("all-msgs-browse", pair, [get(REFUSED, G_ALL_MSGS | G_BROWSE_FIRST)]),
+        ("match-offset", pair, [get(REFUSED, G_NOSYNC, match=16)]),
+        ("match-token", pair, [get(REFUSED, G_NOSYNC, match=32)]),
+        ("match-group-version-1-mqmd", pair, [get(REFUSED, G_NOSYNC, match=4, m=md())]),
         ("logical-get-syncpoint-change", pair, [get("0/0"), get(REFUSED, lo_sync)]),
         ("logical-get-match-inside", pair, [get("0/0"), get(REFUSED, m=md2(msgid=b"NOPE"), match=1)]),
         ("logical-get-segment-in-group", [_grouped("x", 10)], [get(REFUSED)]),
@@ -1598,6 +1650,20 @@ def test_logical_order_and_complete_message_give_ibms_messages(c_driver, tmp_pat
     assert [g[0] for g in physical] == [b"g2", b"abc", b"h1"]
     assert [g[2][356:360] for g in physical[:2]] == [_l(8), _l(2)]
     assert physical[2][1][76:] == b""  # a version-1 MQGMO has no status fields
+    for name, data in {
+        "all-msgs": [b"g1", b"p"],
+        "all-msgs-logical": [b"g1", b"g2"],
+        "all-segments": [b"abc", b"p"],
+        "all-segments-logical": [b"abc", b"def", b"plain"],
+        "match-group-and-sequence": [b"h1", b"g2"],
+        "match-group": [b"h1", b"g1"],
+        "match-sequence": [b"g2"],
+        "mixed-get-warns": [b"g1", b"g2", b"p"],
+        "mixed-get-then-physical": [b"g1", b"g2", b"g3"],
+        "mixed-get-then-logical": [b"g1", b"g2", b"g3"],
+        "resume-a-group-in-the-middle": [b"g2", b"g3"],
+    }.items():
+        assert [g[0] for g in gets(name)] == data, name
 
 
 def test_a_seeded_message_needs_msgflags_for_its_version_2_fields():
@@ -1863,9 +1929,15 @@ def test_every_modelled_call_is_in_both_models_with_its_arity():
     java_batch = (RT / "mq" / "BatchMq.java").read_text(encoding="utf-8")
     for call, params in SPEC.CALLS.items():
         sig = re.search(rf"^int {call}\(([^)]*)\)", c, re.M | re.S)
+        if call in SPEC.HANDLE_CALLS - {"MQCRTMH"}:  # refused by name in both models, whatever the arguments
+            assert f"MESSAGE_HANDLE_VERB({call})" in c, call
+            assert f"public static void {call.lower()}(Field... args)" in java_batch, call
+            continue
         assert sig and sig.group(1).count("unsigned char *") == len(params), call
+        if call in SPEC.HANDLE_CALLS:  # z/OS batch only (#11407): no CICS facade
+            assert call.lower() not in java_cics, call
         m = re.search(rf"public static void {call.lower()}\(CicsTask task, ([^)]*)\)", java_cics, re.S)
-        assert m and m.group(1).count("Field ") == len(params), call
+        assert call in SPEC.HANDLE_CALLS or m and m.group(1).count("Field ") == len(params), call
         mb = re.search(rf"public static void {call.lower()}\(([^)]*)\)", java_batch, re.S)
         assert mb and mb.group(1).count("Field ") == len(params), call
     assert not set(SPEC.CALLS) & set(SPEC.UNMODELLED)
@@ -2266,15 +2338,12 @@ def test_no_burned_program_names_an_mq_unit_of_work_call():
     assert not named, named
 
 
-REST_MQ_VERBS = (
-    "MQSUB", "MQSUBRQ", "MQSTAT",
-    "MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH",
-)  # fmt: skip
+REST_MQ_VERBS = ("MQSUB", "MQSUBRQ", "MQSTAT")
 REST_MQ_NAME = re.compile(r"\b(?:" + "|".join(REST_MQ_VERBS) + r")\b", re.IGNORECASE)
 
 
 def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
-    """#5259 (W6): the pub/sub, async, status and message-handle calls are each in UNMODELLED, not in
+    """#5259 (W6): the pub/sub and status calls are each in UNMODELLED, not in
     CALLS, and a CALL of any of them is a translation hole naming W6 (never a silent pass-through)."""
     from gitgalaxy.tools.cobol_to_java.det import mq
 
@@ -2286,9 +2355,27 @@ def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
             mq.call(g, prog, _args("HC", "HO"), "")
 
 
+def test_message_handle_calls_are_batch_runtime_calls_and_a_cics_hole():
+    """#11407 (W6): the seven message-handle verbs are modelled for z/OS batch only; both models answer an MQCRTMH whose
+    MQCMHO has no 'CMHO' StrucId with 2461 and refuse a valid one."""
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, G = _gen(True)
+    for prog in sorted(SPEC.HANDLE_CALLS):
+        assert mq.handles(prog) and prog not in SPEC.UNMODELLED
+        with pytest.raises(G.Untranslatable, match=rf"CALL {prog}: message handles are modelled for z/OS batch only"):
+            mq.call(g, prog, _args("HC"), "")
+    c = MQ_C.read_text(encoding="utf-8")
+    java = (RT / "mq" / "QueueManager.java").read_text(encoding="utf-8")
+    ((reason, _),) = SPEC.HANDLE_REASONS.items()
+    assert f"r = {reason}" in c and f"r = {reason}" in java
+    for src in (c, java):
+        assert "creating a message handle" in src and "message handles and properties" in src
+
+
 def test_no_burned_program_names_any_other_mqi_verb():
-    """#5259 (W6): no burned source names MQSUB / MQSUBRQ / MQSTAT or a message-handle
-    call in code (a literal or a data item a dynamic CALL could hold), so none has a burned consumer to prove."""
+    """#5259 (W6): no burned source names MQSUB / MQSUBRQ / MQSTAT
+    in code (a literal or a data item a dynamic CALL could hold), so none has a burned consumer to prove."""
     corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", ROOT / ".mainframe_corpora"))
     if not _burned_mq_calls():
         pytest.skip("needs the burned mainframe corpora (GITGALAXY_MAINFRAME_CORPORA)")

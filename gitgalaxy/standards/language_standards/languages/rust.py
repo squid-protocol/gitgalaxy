@@ -21,6 +21,9 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# a `::<T>` turbofish, one level of nesting
+_RUST_TURBOFISH = r"::<[^<>()\n]{0,80}(?:<[^<>()\n]{0,60}>[^<>()\n]{0,20})?>"
+
 # #6454: the pattern a `let` / `for` binds (`let (A(a), b) = ..`, `if let Foo { x: B(y) } = ..`, `for Foo(a) in ..`) names
 # constructors, it calls nothing. CALLS_OUT_RUST cannot tell `A(a)` before a `,` / `)` / `in` / `:` from a call, so the
 # pattern span is blanked (same length) before it scans; the initialiser and the iterator expression keep their calls.
@@ -695,6 +698,14 @@ DEFINITION: dict[str, Any] = {
         # #9471: `as *const T` / `as *mut T` is a raw-pointer cast (never a `use ... as` rename, which takes an identifier).
         "explicit_casts": re.compile(
             r"\bas\s+(?:(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b|\*(?:const|mut)\b)"
+            # #11123: a conversion call is a cast too. `.into()` / `.parse()` take no argument (`x.parse(input)` is a type's own);
+            # `.to_string()` / `.into_iter()` are not read.
+            r"|\.[ \t]*(?:into|try_into|parse)(?:" + _RUST_TURBOFISH + r")?[ \t]*\([ \t]*\)"
+            r"|::(?:from|try_from|from_str_radix|from_str|from_utf8(?:_lossy)?(?:_unchecked)?(?:_mut)?|from_utf16(?:_lossy)?"
+            r"|from_u32(?:_unchecked)?|from_digit|from_(?:be|le|ne)_bytes|from_bits)(?:"
+            + _RUST_TURBOFISH
+            + r")?[ \t]*\("
+            r"|\.[ \t]*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic!/abort/process::exit/fatalError)
         # BUG FIX: same `panic!` trailing-`\b`-after-`!` defect as

@@ -5093,6 +5093,32 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-HANDLE",
+   "family": "MQ",
+   "title": "MQCRTMH with an MQCMHO whose StrucId is not 'CMHO' fails with 2461 and creates no handle; a valid MQCMHO, and every other message-handle call reached, is refused by name",
+   "methods": [
+    "mqcrtmh",
+    "mqdltmh",
+    "mqsetmp",
+    "mqinqmp",
+    "mqdltmp",
+    "mqmhbuf",
+    "mqbufmh",
+    "messageHandle"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCRTMH - Create message handle"
+   },
+   "ibm_note": "IBM MQ 9.4 MQCRTMH lists MQRC_CMHO_ERROR (2461), create message handle options structure not valid; that a StrucId other than 'CMHO' is what makes it not valid is inferred",
+   "options": [],
+   "register": [
+    "W6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-QUEUE-MANAGER",
    "family": "MQ",
    "title": "The task's queue manager: local queues, CCSID and messages from the case's mq.cfg; a name it does not hold is MQRC_UNKNOWN_OBJECT_NAME",
@@ -5277,6 +5303,27 @@
     "section": "MQGMO: MQGMO_COMPLETE_MSG"
    },
    "ibm_note": "IBM returns only a whole logical message; the reassembled MQMD fields are the runtime's reading (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-GET-AVAILABILITY",
+   "family": "MQ",
+   "title": "MQGET with MQGMO_ALL_MSGS_AVAILABLE / ALL_SEGMENTS_AVAILABLE and MQMO_MATCH_GROUP_ID / MSG_SEQ_NUMBER: only a message of a complete group or logical message that matches is eligible; MATCH_OFFSET and MATCH_MSG_TOKEN are refused by name",
+   "methods": [
+    "groupComplete",
+    "messageComplete",
+    "matches"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGMO: MQGMO_ALL_MSGS_AVAILABLE, MQGMO_ALL_SEGMENTS_AVAILABLE, MatchOptions"
+   },
+   "ibm_note": "IBM states which message is eligible and that a get outside logical order inside a group warns 2241 / 2242 and saves the returned message's group information; that the warned get returns its message is assumed (W16)",
    "options": [],
    "register": [
     "W16"

@@ -25,6 +25,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     LIBRARY_CHARSET,
     LIBRARY_CLOCK,
     LIBRARY_FLOATS,
+    LIBRARY_INPUTS,
     LIBRARY_RC,
     Untranslatable,
     _extents,
@@ -1441,13 +1442,22 @@ class Gen:
         """#10822: the items of the synced group `grp` that hold a number after this statement wrote the group, so a
         typed number there reads back exactly. INITIALIZE: every one (its initial value, or the typed value packed
         into it just before, for an item INITIALIZE skips). A group receiver of bytes that are digits at known
-        offsets (digit_offsets): the unsigned DISPLAY items lying wholly on them, inside the receiver."""
+        offsets (digit_offsets): the unsigned DISPLAY items lying wholly on them, inside the receiver. CEELOCT's
+        output_Gregorian is such a receiver."""
         if s.kind == "INITIALIZE":
             return {id(x) for x in grp.walk()}
         if s.kind == "MOVE":
             refs = s.data["to"]
         elif s.kind == "ACCEPT":
             refs = [s.data["target"]]
+        elif s.kind == "CALL" and s.data.get("dynamic") is None and s.data["program"] == "CEELOCT":
+            # output_Gregorian, the third argument; the CALL's other outputs must be outside the group's record
+            refs = [s.data["args"][2][1]]
+            record = grp.record or grp
+            for k in (0, 1, 3):
+                other = self.resolve(s.data["args"][k][1])
+                if (other.record or other) is record:
+                    return set()
         else:
             return set()
         spans = []  # (size, digit offsets) of each receiver sharing the group's storage
@@ -1469,7 +1479,9 @@ class Gen:
         return out
 
     def digit_offsets(self, s: S.Stmt, size: int) -> set[int]:
-        """The offsets of a `size`-byte group receiver where this MOVE / ACCEPT provably leaves a digit."""
+        """The offsets of a `size`-byte group receiver where this MOVE / ACCEPT / CEELOCT provably leaves a digit."""
+        if s.kind == "CALL":  # IBM: the 17 characters YYYYMMDDHHMISS999; a failed CALL leaves the bytes as packed
+            return set(range(min(size, 17)))
         if s.kind == "ACCEPT":  # the unsigned integer item IBM names, moved left-justified (Accept.from)
             widths = {"DATE": 6, "DATE YYYYMMDD": 8, "DAY": 5, "DAY YYYYDDD": 7, "TIME": 8}
             return set(range(min(size, widths.get(s.data["from"], 0))))
@@ -4106,8 +4118,13 @@ class Gen:
                 self.le_big_endian(prog, args)
             floats = LIBRARY_FLOATS.get(prog, ())
             lib_unpacks: dict[str, None] = {}  # #10822: a typed text / binary argument is packed in, read back after
-            refs = [self.value_field(a) if i in floats else self.receiver(a, lib_unpacks, kinds=("X", "BIN"))
-                    for i, (_, a) in enumerate(args)]  # fmt: skip
+            reads = LIBRARY_INPUTS.get(prog, ())
+            refs = []
+            for i, (_, a) in enumerate(args):
+                with self.reading() if i in reads else contextlib.nullcontext():
+                    refs.append(
+                        self.value_field(a) if i in floats else self.receiver(a, lib_unpacks, kinds=("X", "BIN"))
+                    )
             after = [f"{ind}{u}" for u in lib_unpacks]
             # a COMP-2 argument (CEELOCT's output_seconds, CEEDATM's input) is a float the runtime reads and stores by
             # value (Cobol.num / Cobol.store, as MOVE does), never by bytes: HFP on z/OS, IEEE on the oracle (C6)

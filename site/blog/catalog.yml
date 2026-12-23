@@ -2,6 +2,8 @@
 # site/tools/build_blog.py builds the front page (/blog/), one page per category, a landing page for each
 # system with a `slug`, the full list (/blog/all/), the breadcrumbs, the feed and the sitemap from this file.
 #
+# A category may start empty (`systems: []`); it is shown with a "coming soon" line.
+#
 # A system is one of:
 #   series: "<name>"  posts in site/blog/posts/ with that `series:`; its landing page is the series_order 0 post
 #   slug + posts      posts built by another repo or living on the docs site; the landing page is generated
@@ -128,3 +130,8 @@ categories:
             url: /blog/crystals/sphere-packing/
             date: 2026-12-22
             description: "I asked the questions a chemist would ask, built each answer on a home graphics card, and only then checked what mathematicians already knew."
+
+  - slug: software-in-the-news
+    title: Software in the news
+    description: "Software that made the headlines, read from its code."
+    systems: []  # no posts yet: the page says so and stays out of the sitemap until the first one is listed

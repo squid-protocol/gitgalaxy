@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-22T22:01:05Z, harness `8a80b67c6b56179c1d18c6a49b6861e7b1a66f5c` |
-| inputs digest | `6e30a77d3c0193b7e8a252ed0c4e866004c1103c880f91acd0b93521d3a7bd3c` |
+| proof | proven at 2026-12-22T23:49:40Z, harness `2a92a1a2011750be5d11d75a0f209ac0751f55a7` |
+| inputs digest | `e5802f3abee06c193ae62e7434d4542fdeb1eec67c2aa2639c850439a1076d7c` |
 | port | 1 files `ed437b108980ee18` |
 | case | 1 files `624e5039a1277593` |
 | corpus | cics-genapp @ `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` `c5e4d52071fad96b` |
@@ -17,9 +17,9 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `294b325426022875` |
 | runtime options | `95d95b29ee402f9e` (cics 3, db2 10, le 3): cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS via the compile OPTFILE, db2.bind.CURRENTDATA=NO, db2.bind.DYNAMICRULES=BIND, db2.bind.ISOLATION=CS, db2.bind.VALIDATE=BIND, db2.ccsid.EBCDIC_CCSID=285, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (SQL via the program's PROCESS SQL card), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `9f2c34a68f2d5ce0` |
+| harness | 27 files `8cbc59ae4f4f3d56` |
 | oracle | 62 files `97330eceea3c99b3` |
-| generator | 195 files `6657679144b31512` |
+| generator | 195 files `0dcef2c18144eba7` |
 | rules |  `ecaff98a8def3d1a` |
 | oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:078fbf3232ef` (matches pin: True) |
 | written by | model `claude-sonnet-5-5`, attempt 1 |

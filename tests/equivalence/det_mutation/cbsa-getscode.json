@@ -1,0 +1,856 @@
+{
+ "format": "det-mutation/1",
+ "issue": "#4628",
+ "about": "#4628: mutation testing of each det port (tests/tools/mutation.py on `det_port.py run --translate-only`'s port, fast mode, seeded sample), written only by tests/tools/det_mutation.py. An entry is trusted only while its fingerprints match the tree; stale or missing is unknown. Survivors are accounted for in det_mutation_survivors/ (reviewed).",
+ "case": "cbsa-getscode",
+ "entry": {
+  "program": "GETSCODE",
+  "commit": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
+  "date": "2026-12-23",
+  "mode": "fast",
+  "seed": 0,
+  "mutants": 115,
+  "out_of_scope": 24,
+  "chosen": 115,
+  "coverage": "proven on 35 scenarios, covering 2/2 paragraphs and 0/0 branches",
+  "counts": {
+   "killed": 35,
+   "timeout": 1,
+   "survived": 73,
+   "stillborn": 6,
+   "error": 0,
+   "pending": 0
+  },
+  "killed": [
+   "00bda0ea11",
+   "0493bb5838",
+   "083364a1c1",
+   "10c326c033",
+   "1d482437d7",
+   "27e97e2e8c",
+   "3792ee4d2b",
+   "4414e93280",
+   "4818533be3",
+   "4a0127e6e2",
+   "4c59650749",
+   "564fb0aca4",
+   "5be2b6fb5f",
+   "62e3779fad",
+   "644de9058d",
+   "65bfe118eb",
+   "6bf9f49dcc",
+   "702c6c144b",
+   "74e9fb8540",
+   "7cddf4101a",
+   "8388008bf8",
+   "880b643b2b",
+   "8b8202d48d",
+   "9404c807b2",
+   "98915d9552",
+   "a366f1006c",
+   "a7a9d2408f",
+   "abe5e24bd3",
+   "b38e5231c0",
+   "bf7b16551e",
+   "cdff82aafb",
+   "d5276d9df0",
+   "d99089c078",
+   "e7d3af3fc9",
+   "f32da76d85",
+   "fcdd2a6eb5"
+  ],
+  "stillborn": [
+   "007b27c212",
+   "08de09947a",
+   "33fb72682c",
+   "84e7326554",
+   "a63bc3ae21",
+   "e130de98f1"
+  ],
+  "survived": [
+   {
+    "id": "594534e221",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 48,
+    "before": "\"ICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "after": "\"XCAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "c984d2b1c6",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 49,
+    "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "method": "",
+    "twins": 5
+   },
+   {
+    "id": "ea0001d0cf",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 50,
+    "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "method": "",
+    "twins": 5
+   },
+   {
+    "id": "99ec141f73",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 51,
+    "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "method": "",
+    "twins": 5
+   },
+   {
+    "id": "759e2a85d9",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 52,
+    "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "method": "",
+    "twins": 5
+   },
+   {
+    "id": "37d197efc8",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 53,
+    "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+    "method": "",
+    "twins": 5
+   },
+   {
+    "id": "c198dcaedd",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 54,
+    "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"));",
+    "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"));",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "6dda998923",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 56,
+    "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+    "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "ed5346ad9d",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 58,
+    "before": "\"AAA=\"));",
+    "after": "\"XAA=\"));",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "2090174c23",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 64,
+    "before": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+    "after": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "1b4df4a4b4",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 64,
+    "before": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+    "after": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "c549ed1549",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 64,
+    "before": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+    "after": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "2d519a8cf6",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 65,
+    "before": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+    "after": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "bf3760204f",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 65,
+    "before": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+    "after": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "ed2139ad93",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 65,
+    "before": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+    "after": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "dfba6dc27d",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 66,
+    "before": "private final Field f8_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+    "after": "private final Field f8_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "46b653c4ad",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 66,
+    "before": "private final Field f8_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+    "after": "private final Field f8_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "1f3a5f00e9",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 67,
+    "before": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+    "after": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "82125ff431",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 67,
+    "before": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+    "after": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "fc4b4e70e4",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 67,
+    "before": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+    "after": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "9101bf6dde",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 68,
+    "before": "private final Field f10_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
+    "after": "private final Field f10_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "ee1e04d193",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 68,
+    "before": "private final Field f10_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
+    "after": "private final Field f10_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "a17818773d",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 69,
+    "before": "private final Field f13_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+    "after": "private final Field f13_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "199ca70092",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 69,
+    "before": "private final Field f13_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+    "after": "private final Field f13_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "2292832569",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 70,
+    "before": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+    "after": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "ee2bb5d2db",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 70,
+    "before": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+    "after": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "b5202792c0",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 70,
+    "before": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+    "after": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "fb34bea25c",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 86,
+    "before": "java.util.Map.entry(\"A010\", 1),",
+    "after": "java.util.Map.entry(\"X010\", 1),",
+    "method": "abended",
+    "twins": 1
+   },
+   {
+    "id": "8de53f4adb",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 86,
+    "before": "java.util.Map.entry(\"A010\", 1),",
+    "after": "java.util.Map.entry(\"A010\", 2),",
+    "method": "abended",
+    "twins": 1
+   },
+   {
+    "id": "573402682f",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 87,
+    "before": "java.util.Map.entry(\"PREMIERE\", 0)",
+    "after": "java.util.Map.entry(\"XREMIERE\", 0)",
+    "method": "abended",
+    "twins": 1
+   },
+   {
+    "id": "46c4b9415e",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 87,
+    "before": "java.util.Map.entry(\"PREMIERE\", 0)",
+    "after": "java.util.Map.entry(\"PREMIERE\", 1)",
+    "method": "abended",
+    "twins": 1
+   },
+   {
+    "id": "0a3c0dd42b",
+    "op": "NEG",
+    "file": "service/GetscodeService.java",
+    "line": 100,
+    "before": "if (d == null) {",
+    "after": "if (!(d == null)) {",
+    "method": "in_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "ec5fb45a0f",
+    "op": "ROR",
+    "file": "service/GetscodeService.java",
+    "line": 100,
+    "before": "if (d == null) {",
+    "after": "if (d != null) {",
+    "method": "in_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "c721d73d65",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 101,
+    "before": "return;",
+    "after": "/* return; */",
+    "method": "in_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "7ef7390128",
+    "op": "ROR",
+    "file": "service/GetscodeService.java",
+    "line": 103,
+    "before": "Cobol.move(d.getSortcode() == null ? \"\" : d.getSortcode(), Field.alphanumeric(s, base + 0, 6, false), CS);",
+    "after": "Cobol.move(d.getSortcode() != null ? \"\" : d.getSortcode(), Field.alphanumeric(s, base + 0, 6, false), CS);",
+    "method": "in_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "b026656309",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 103,
+    "before": "Cobol.move(d.getSortcode() == null ? \"\" : d.getSortcode(), Field.alphanumeric(s, base + 0, 6, false), CS);",
+    "after": "Cobol.move(d.getSortcode() == null ? \"\" : d.getSortcode(), Field.alphanumeric(s, base - 0, 6, false), CS);",
+    "method": "in_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "c714de083c",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 103,
+    "before": "Cobol.move(d.getSortcode() == null ? \"\" : d.getSortcode(), Field.alphanumeric(s, base + 0, 6, false), CS);",
+    "after": "Cobol.move(d.getSortcode() == null ? \"\" : d.getSortcode(), Field.alphanumeric(s, base + 1, 6, false), CS);",
+    "method": "in_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "fdeb8ef564",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 103,
+    "before": "Cobol.move(d.getSortcode() == null ? \"\" : d.getSortcode(), Field.alphanumeric(s, base + 0, 6, false), CS);",
+    "after": "Cobol.move(d.getSortcode() == null ? \"\" : d.getSortcode(), Field.alphanumeric(s, base + 0, 7, false), CS);",
+    "method": "in_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "54c0222668",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 107,
+    "before": "d.setSortcode(Cobol.text(Field.alphanumeric(s, base + 0, 6, false), CS));",
+    "after": "d.setSortcode(Cobol.text(Field.alphanumeric(s, base - 0, 6, false), CS));",
+    "method": "fill_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "8505f6428f",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 112,
+    "before": "fill_GetscodeDfhcommarea(d, s, base);",
+    "after": "/* fill_GetscodeDfhcommarea(d, s, base); */",
+    "method": "out_GetscodeDfhcommarea",
+    "twins": 1
+   },
+   {
+    "id": "843326e638",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 129,
+    "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+    "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+    "method": "initialState",
+    "twins": 1
+   },
+   {
+    "id": "864f782381",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 130,
+    "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+    "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+    "method": "initialState",
+    "twins": 1
+   },
+   {
+    "id": "36b16bd66b",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 131,
+    "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+    "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+    "method": "initialState",
+    "twins": 1
+   },
+   {
+    "id": "e7db03c99c",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 156,
+    "before": "handlers.clear();",
+    "after": "/* handlers.clear(); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "bbd0120a82",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 157,
+    "before": "heldKey.clear();",
+    "after": "/* heldKey.clear(); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "42d00ca2fa",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 159,
+    "before": "Cobol.move(task.transid(), f8_EIBTRNID, CS);",
+    "after": "/* Cobol.move(task.transid(), f8_EIBTRNID, CS); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "75644f3c5d",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 161,
+    "before": "Cobol.store(f9_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+    "after": "/* Cobol.store(f9_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "b67dc4d62e",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 163,
+    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+    "after": "/* Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "a4bcbd409e",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 163,
+    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+    "after": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "56685c157b",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 163,
+    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+    "after": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "da0954e2b0",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 163,
+    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+    "after": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "b3be41a142",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 163,
+    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+    "after": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "6e3fbffe82",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 164,
+    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+    "after": "/* Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "0dbe5bbd66",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 164,
+    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+    "after": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "af01e18c8f",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 164,
+    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+    "after": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "3bb1728714",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 164,
+    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+    "after": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "d6a2784426",
+    "op": "AOR",
+    "file": "service/GetscodeService.java",
+    "line": 164,
+    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+    "after": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "4cf1d70b9b",
+    "op": "ROR",
+    "file": "service/GetscodeService.java",
+    "line": 165,
+    "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+    "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "d6be69c0fb",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 175,
+    "before": "perform(0, 1);",
+    "after": "perform(1, 1);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "046b8fffd6",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 175,
+    "before": "perform(0, 1);",
+    "after": "perform(0, 2);",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "3aa6050bed",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 185,
+    "before": "Cobol.swapTruncOpt(optBefore);",
+    "after": "/* Cobol.swapTruncOpt(optBefore); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "76cb23f091",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 251,
+    "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+    "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+    "method": "run",
+    "twins": 1
+   },
+   {
+    "id": "eb02a74e12",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 267,
+    "before": "task.returnTransid(null, null);",
+    "after": "/* task.returnTransid(null, null); */",
+    "method": "p1",
+    "twins": 1
+   },
+   {
+    "id": "0813955334",
+    "op": "NEG",
+    "file": "service/GetscodeService.java",
+    "line": 268,
+    "before": "if (true) throw new Goback();",
+    "after": "if (!(true)) throw new Goback();",
+    "method": "p1",
+    "twins": 2
+   },
+   {
+    "id": "f1a1e3da48",
+    "op": "NEG",
+    "file": "service/GetscodeService.java",
+    "line": 270,
+    "before": "if (true) throw new Goback();",
+    "after": "if (!(true)) throw new Goback();",
+    "method": "p1",
+    "twins": 2
+   },
+   {
+    "id": "18b52fab8b",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 271,
+    "before": "return 2;",
+    "after": "return 3;",
+    "method": "p1",
+    "twins": 1
+   },
+   {
+    "id": "387c5a37f0",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 181,
+    "before": "caBack.run();",
+    "after": "/* caBack.run(); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "e028c4ca91",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 44,
+    "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+    "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "643f8e6eeb",
+    "op": "LIT",
+    "file": "service/GetscodeService.java",
+    "line": 45,
+    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+    "method": "",
+    "twins": 1
+   },
+   {
+    "id": "f278e82c5f",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 244,
+    "before": "protected int paragraphCount() { return 2; }",
+    "after": "protected int paragraphCount() { return 3; }",
+    "method": "paragraphCount",
+    "twins": 1
+   },
+   {
+    "id": "386da830ba",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 169,
+    "before": ".typed(GetscodeDfhcommarea.class, 6, (dto, area) -> in_GetscodeDfhcommarea(dto, area, 0), (dto, area) -> fill_GetscodeDfhcommarea(dto, area, 0))",
+    "after": ".typed(GetscodeDfhcommarea.class, 7, (dto, area) -> in_GetscodeDfhcommarea(dto, area, 0), (dto, area) -> fill_GetscodeDfhcommarea(dto, area, 0))",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "400add94c9",
+    "op": "DEL",
+    "file": "service/GetscodeService.java",
+    "line": 172,
+    "before": "Cobol.store(f13_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+    "after": "/* Cobol.store(f13_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
+    "method": "runTask",
+    "twins": 1
+   },
+   {
+    "id": "a0e70bd7f8",
+    "op": "CON",
+    "file": "service/GetscodeService.java",
+    "line": 169,
+    "before": ".typed(GetscodeDfhcommarea.class, 6, (dto, area) -> in_GetscodeDfhcommarea(dto, area, 0), (dto, area) -> fill_GetscodeDfhcommarea(dto, area, 0))",
+    "after": ".typed(GetscodeDfhcommarea.class, 6, (dto, area) -> in_GetscodeDfhcommarea(dto, area, 1), (dto, area) -> fill_GetscodeDfhcommarea(dto, area, 0))",
+    "method": "runTask",
+    "twins": 1
+   }
+  ],
+  "inputs": {
+   "port": "bcfc9ad00420d80f0216ceab9323cf9572aa5c1f13e6e2551da0844eb43e630d",
+   "runtime": "d1e16505c0e89f8b4b3d867b989b1ea4695b3607799ac2a108d4a3567fdffc67",
+   "generator": "4b6b2c1b9d783c720210bc42e249c93db09bd1fd5f6b89411647d186087bddc5",
+   "case": "f6c9c8f0c030f06d9abc08d22ffb9164001f2438d00f73656215cbef6c9eb25a",
+   "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
+   "harness": "a5f8284d5e27edd37175b63250b3b8aee556a67040fb7f22378d7d9120f2d5c2",
+   "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
+   "survivors": "110cf1041580eb2918658adb540541c082f3f9efde0585c170b8d00deed48c42"
+  },
+  "components": {
+   "generator": {
+    "generator:core": "262c35340a7a671bf388e265bb453e307faf549163635c6d2240b786fe6d8be2",
+    "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
+    "generator:det/cics": "966c54c7f6cde657a7ec1e9103aafd7d8a0c8c699b1cc5f179ca39f663a13a2d",
+    "generator:det/cics_common": "c4fa224916ac3bc8708234bb3763e80159e628775706a0f5617e698367130517",
+    "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
+    "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
+    "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
+    "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
+    "generator:det/cics_filecontrol": "8dacf96443f17680932d483c05bfe10bcc4fcfbfc70dffc358d44c9dd943e89b",
+    "generator:det/cics_program": "24a0deec4869b7eb0d2784babd485d2f110e84ac16d758ecdb73ef7279ea7d41",
+    "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
+    "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
+    "generator:det/cics_system": "ecc3860eee720a104e94a035ac9b1c22bb3da86c376c9ace7c55cff39664d133",
+    "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
+    "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
+    "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
+    "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
+    "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
+    "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
+    "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
+    "generator:det/layout": "d9acbf102e0097d7a76d1ddca8fd9f4b946f17471530a94747fc6171ea19e757",
+    "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
+    "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
+   },
+   "harness": {
+    "harness:cics": "1e78ff2cd8009fe61086a0fec2eb191cab8afc7a6858dccd5497c5ff112b0de5",
+    "harness:core": "53c4745887f18279a4a8857ddf24f5cad7e851306b7659ae2b502b3bf3591397"
+   },
+   "oracle": {
+    "oracle:cics-stub": "2eb1b5625e43e4e3f37684e0095d715e18c3c69d8e3c956602bb15fac94f735a",
+    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+   }
+  },
+  "every": "007b27c212 00bda0ea11 046b8fffd6 0493bb5838 0813955334 083364a1c1 08de09947a 0a3c0dd42b 0dbe5bbd66 10c326c033 18b52fab8b 199ca70092 1b4df4a4b4 1d482437d7 1f3a5f00e9 2090174c23 2292832569 27e97e2e8c 2d519a8cf6 33fb72682c 36b16bd66b 3792ee4d2b 37d197efc8 386da830ba 387c5a37f0 3aa6050bed 3bb1728714 400add94c9 42d00ca2fa 4414e93280 46b653c4ad 46c4b9415e 4818533be3 4a0127e6e2 4c59650749 4cf1d70b9b 54c0222668 564fb0aca4 56685c157b 573402682f 594534e221 5be2b6fb5f 62e3779fad 643f8e6eeb 644de9058d 65bfe118eb 6bf9f49dcc 6dda998923 6e3fbffe82 702c6c144b 74e9fb8540 75644f3c5d 759e2a85d9 76cb23f091 7cddf4101a 7ef7390128 82125ff431 8388008bf8 843326e638 84e7326554 8505f6428f 864f782381 880b643b2b 8b8202d48d 8de53f4adb 9101bf6dde 9404c807b2 98915d9552 99ec141f73 a0e70bd7f8 a17818773d a366f1006c a4bcbd409e a63bc3ae21 a7a9d2408f abe5e24bd3 af01e18c8f b026656309 b38e5231c0 b3be41a142 b5202792c0 b67dc4d62e bbd0120a82 bf3760204f bf7b16551e c198dcaedd c549ed1549 c714de083c c721d73d65 c984d2b1c6 cdff82aafb d5276d9df0 d6a2784426 d6be69c0fb d99089c078 da0954e2b0 dfba6dc27d e028c4ca91 e130de98f1 e7d3af3fc9 e7db03c99c ea0001d0cf eb02a74e12 ec5fb45a0f ed2139ad93 ed5346ad9d ee1e04d193 ee2bb5d2db f1a1e3da48 f278e82c5f f32da76d85 fb34bea25c fc4b4e70e4 fcdd2a6eb5 fdeb8ef564",
+  "refreshed": {
+   "from": "2026-12-21",
+   "survivors_rerun": 0,
+   "fresh": 4,
+   "stale": []
+  }
+ }
+}

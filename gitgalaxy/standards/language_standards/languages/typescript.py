@@ -790,8 +790,16 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         # #11121: `assert(` / `console.assert(` is the runtime guard, safety's (test contract C1); `function assert(` declares one.
+        # #11123: a region is the KEYWORD before its block or the `.catch(` handler (javascript's shape, #9930), and `is` /
+        # `asserts` is a type predicate only in return-type position (`): x is T`), not a word in prose.
         "safety": re.compile(
-            r"\b(try|catch|finally|satisfies|Object\.freeze|z\.(?:string|object|parse)|v\.(?:string|parse))\b|\?\?|\?\.|\b(?:is|asserts)\s+\w+\b"
+            r"(?<![.$\w])(?:try|finally)(?=[ \t\r\n]{0,40}\{)"
+            r"|(?<![.$\w])catch(?=[ \t\r\n]{0,40}(?:\([^()]{0,120}\)[ \t\r\n]{0,40})?\{)"
+            r"|\.catch(?=[ \t\r\n]{0,40}(?:<[^<>()\n]{0,80}>)?\()"
+            r"|\b(?:satisfies|Object\.freeze|z\.(?:string|object|parse)|v\.(?:string|parse))\b"
+            r"|\b(?:Array\.isArray|Number\.(?:isFinite|isNaN|isInteger|isSafeInteger)|Object\.hasOwn)\b|\?\?|\?\.(?!\d)"
+            r"|(?:\)[ \t\r\n]{0,20}:|=>)[ \t\r\n]{0,20}"
+            r"(?:asserts[ \t]{1,20}[A-Za-z_$][\w$]{0,60}(?:[ \t]{1,20}is\b)?|[A-Za-z_$][\w$]{0,60}[ \t]{1,20}is\b)"
             r"|\bassert(?<!function assert)(?:<[^<>()\n]{0,80}>)?[ \t]*\(" + _TS_NOT_DECL
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)

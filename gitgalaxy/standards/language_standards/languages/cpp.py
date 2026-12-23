@@ -575,6 +575,8 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         "safety": re.compile(
             r"\b(try|catch|finally|std::unique_ptr|std::shared_ptr|std::weak_ptr|override|final|noexcept|static_assert|assert|std::optional|std::expected|std::span|std::variant|std::lock_guard|std::atomic)\b"
+            # #11123: the handled-absence member call `.value_or(` / `->value_or<T>(`
+            r"|(?:\.|->)[ \t]{0,20}value_or(?=[ \t]{0,20}(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){0,60}>)?[ \t]{0,20}\()"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowing errors or bypassing types. EXCLUDES standard casting (Phase 5).

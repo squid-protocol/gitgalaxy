@@ -1,6 +1,6 @@
 {
- "sha": "e3b10b7ab2347e9bc74b6419b8f716962dab5331",
- "surveyed_utc": "2026-12-23T11:43:28Z",
+ "sha": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
+ "surveyed_utc": "2026-12-23T20:27:38Z",
  "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
  "census": false,
  "crucible": true,
@@ -69,7 +69,7 @@
   "estate/apps/MQSA/cobol/MQSATRG.cbl",
   "estate/apps/MQSA/cobol/MQSAUCR.cbl"
  ],
- "seconds": 413,
+ "seconds": 307,
  "runs": {
   "b": {
    "root": "/home/runner/work/gitgalaxy/gitgalaxy/.mainframe_corpora",
@@ -103,5 +103,5 @@
    ]
   }
  },
- "translator": "git archive e3b10b7ab2347e9bc74b6419b8f716962dab5331 (gitgalaxy, tests/tools, pyproject.toml)"
+ "translator": "git archive 5de5110d80daf7467f4975db4dcd71d1509a2de2 (gitgalaxy, tests/tools, pyproject.toml)"
 }

@@ -55,10 +55,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "9f2c34a68f2d5ce0dd800c0bbce703b3295b8b5da84a9b64192b92eebdb2adfd",
+   "sha256": "8cbc59ae4f4f3d56352bf4825a7d0f480560b9a073aff7d18de8f7849a21305f",
    "components": {
     "harness:cics": "1e78ff2cd8009fe61086a0fec2eb191cab8afc7a6858dccd5497c5ff112b0de5",
-    "harness:core": "17a8f61aa0c465d9f5307b7b6d64a9f960ffb2b458b0a3efc2b19d1a52a250ce"
+    "harness:core": "7c484f19b9393ad1d33ae264f0d8d55478ad7442c92fad74ed1b1a41b780ff22"
    }
   },
   "oracle": {
@@ -185,10 +185,10 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "ecaff98a8def3d1a51fb836b00b28b1025be9df11ec671c3c06cbbec1d76394e"
   },
-  "digest": "3a136c90f9c04ee9c6ef5f112fb285821e4e0c930481b4d653d21af73341cfd2"
+  "digest": "9fa3940080be45a7e1affee377f8dbb79ec918a9bcf313ba7ad40db057ac0209"
  },
  "proof": {
-  "at": "2026-12-22T22:46:31Z",
+  "at": "2026-12-22T23:53:17Z",
   "verdict": "proven",
   "source": "det-sweep",
   "runs": 35,
@@ -200,18 +200,20 @@
    "ledger": "tests/equivalence/det_sweep_coverage/zecs-ecs001.json",
    "ledger_sha256": "127c75a5f55c115a78764345f957621555b665a65e087de8e57bec0e3c299e9a",
    "measured_at": "009f80df96e92990f00d8f9628014ebfa232d45d",
-   "stale_inputs": [],
+   "stale_inputs": [
+    "harness"
+   ],
    "scenarios": 35
   },
-  "harness_commit": "009f80df96e92990f00d8f9628014ebfa232d45d+uncommitted",
-  "inputs_digest": "3a136c90f9c04ee9c6ef5f112fb285821e4e0c930481b4d653d21af73341cfd2",
+  "harness_commit": "2a92a1a2011750be5d11d75a0f209ac0751f55a7",
+  "inputs_digest": "9fa3940080be45a7e1affee377f8dbb79ec918a9bcf313ba7ad40db057ac0209",
   "det_mutation": {
-   "score": 0.5959,
-   "survived": 278,
-   "accounted": 258,
-   "unaccounted": 20,
-   "l5": false,
-   "current": false
+   "score": 0.5988,
+   "survived": 276,
+   "accounted": 276,
+   "unaccounted": 0,
+   "l5": true,
+   "current": true
   }
  },
  "coverage": {
@@ -229,7 +231,7 @@
    "total": null
   },
   "source": "det sweep at 009f80df96e92990f00d8f9628014ebfa232d45d (det_coverage_ledger.py)",
-  "inputs_digest": "3a136c90f9c04ee9c6ef5f112fb285821e4e0c930481b4d653d21af73341cfd2"
+  "inputs_digest": "9fa3940080be45a7e1affee377f8dbb79ec918a9bcf313ba7ad40db057ac0209"
  },
  "reach": null,
  "mutation": null,

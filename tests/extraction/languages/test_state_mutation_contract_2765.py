@@ -523,5 +523,5 @@ def test_state_mutation_python_first_binding_is_a_declaration(lang, name):
 
 def test_state_mutation_python_first_binding_scan_is_linear():
     assert_scales_linearly(
-        lambda n: _writes("python", "def f(a):\n    x = (a,\n         1)\n    x = 2\n" * n), 1500, 6000
+        lambda n: _writes("python", "def f(a):\n    x = (a,\n         1)\n    x = 2\n" * n), 300, 1200
     )

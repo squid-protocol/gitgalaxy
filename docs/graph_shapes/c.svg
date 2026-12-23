@@ -69,10 +69,9 @@
 <rect x="911.4" y="229.2" width="42.6" height="52.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+multiline: 654 uses in 35 repos (bare-name-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">All 20 shapes drawn.</text>
-<text class="head" x="20" y="332">Imports: 3 shapes, 1,357,604 uses. Supported 99.9%, partly 0.1%, known gap 0.0%, untested 0.0%</text>
-<rect x="64.0" y="340.0" width="889.4" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,356,707 of 1,357,604 uses (99.9%), 2 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">99.9%</text>
-<rect x="955.4" y="340.0" width="0.5" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 897 of 1,357,604 uses (0.1%), 1 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 3 shapes, 1,357,604 uses. Supported 100%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
+<rect x="64.0" y="340.0" width="890.0" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,357,604 of 1,357,604 uses (100%), 3 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">100%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="443.0" y2="443.0"/>
@@ -89,7 +88,7 @@
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000,000</text>
 <rect x="64.0" y="368.7" width="42.6" height="89.3" rx="2" fill="#4f9be8"><title>import:include-sys: 899,310 uses in 162 repos (path-with-dirs); Supported; IMP-C-004, IMP-C-005, IMP-C-006</title></rect>
 <rect x="108.6" y="373.1" width="42.6" height="84.9" rx="2" fill="#4f9be8"><title>import:include-local: 457,397 uses in 139 repos (dotted-module); Supported; IMP-C-001, IMP-C-002, IMP-C-003, IMP-C-007</title></rect>
-<rect x="153.2" y="413.7" width="42.6" height="44.3" rx="2" fill="#2f6aa8"><title>import:include+dynamic: 897 uses in 30 repos (bare-name); Partly supported; IMP-C-008, IMP-C-012, IMP-C-013, IMP-C-014</title></rect>
+<rect x="153.2" y="413.7" width="42.6" height="44.3" rx="2" fill="#4f9be8"><title>import:include+dynamic: 897 uses in 30 repos (bare-name); Supported; IMP-C-008, IMP-C-012, IMP-C-013, IMP-C-014, IMP-C-015, IMP-C-016, IMP-C-017</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 3 shapes drawn.</text>
 <text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>

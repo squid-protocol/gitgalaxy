@@ -102,7 +102,7 @@
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000,000</text>
 <rect x="64.0" y="373.6" width="42.6" height="84.4" rx="2" fill="#4f9be8"><title>import:include-local: 424,292 uses in 70 repos (path-with-dirs); Supported; IMP-CPP-001, IMP-CPP-002, IMP-CPP-003, IMP-CPP-007</title></rect>
 <rect x="108.6" y="378.9" width="42.6" height="79.1" rx="2" fill="#4f9be8"><title>import:include-sys: 189,087 uses in 82 repos (bare-name); Supported; IMP-CPP-004, IMP-CPP-005, IMP-CPP-006</title></rect>
-<rect x="153.2" y="430.5" width="42.6" height="27.5" rx="2" fill="#4f9be8"><title>import:include+dynamic: 68 uses in 13 repos (bare-name); Supported; IMP-CPP-008</title></rect>
+<rect x="153.2" y="430.5" width="42.6" height="27.5" rx="2" fill="#4f9be8"><title>import:include+dynamic: 68 uses in 13 repos (bare-name); Supported; IMP-CPP-008, IMP-CPP-012</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 3 shapes drawn.</text>
 <text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>

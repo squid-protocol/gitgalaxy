@@ -5,18 +5,18 @@
  "case": "carddemo-dbunldgs",
  "entry": {
   "program": "DBUNLDGS",
-  "commit": "f90f4da0f34a34e275802cd1c26e9ea7652335b2+uncommitted",
-  "date": "2026-12-21",
+  "commit": "88b282c8b87135266c270aac073066603ac08b6d+uncommitted",
+  "date": "2026-12-23",
   "mode": "fast+one-jvm",
   "seed": 0,
-  "mutants": 325,
+  "mutants": 346,
   "out_of_scope": 0,
-  "chosen": 150,
+  "chosen": 164,
   "coverage": "proven on 5 runs, covering 14/14 paragraphs and 18/18 branches",
   "counts": {
-   "killed": 79,
+   "killed": 83,
    "timeout": 5,
-   "survived": 58,
+   "survived": 68,
    "stillborn": 8,
    "error": 0,
    "pending": 0
@@ -29,14 +29,17 @@
    "0eeeea63dd",
    "10154582d0",
    "10bfd654a4",
-   "12b9d39d43",
    "1356998bb7",
-   "1603c838cc",
    "165e5d20f7",
+   "17eb858da0",
+   "183692f476",
    "1965f6f43e",
    "19edceb50a",
+   "1c990bf71a",
    "1f3f1584b8",
    "27c76752c1",
+   "2c4207ea18",
+   "35aa9ad798",
    "3674eee5e4",
    "3720ce686c",
    "3723ff0821",
@@ -50,6 +53,7 @@
    "417e7e6b0e",
    "45c5d8e203",
    "4cbf85913b",
+   "5015140227",
    "52134228f0",
    "52d3b32cfe",
    "5a475d4291",
@@ -61,6 +65,8 @@
    "624b7201fb",
    "66d2260d50",
    "7202add05f",
+   "74d98fdedc",
+   "75ba93a5b3",
    "772b1ea6f2",
    "7dbbe6710c",
    "7f9c5a9c50",
@@ -69,7 +75,6 @@
    "86fd8cda26",
    "87312fc43a",
    "875de8c495",
-   "895e00d9f2",
    "8ac0555a93",
    "921bf17a1b",
    "96dcfa41a5",
@@ -80,7 +85,6 @@
    "a9a05d29eb",
    "ab38f85390",
    "b6c2616dc8",
-   "b814a75489",
    "b8a08eeef1",
    "bb49759796",
    "c33f81e494",
@@ -186,7 +190,7 @@
     "id": "6c35845dab",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 112,
+    "line": 109,
     "before": "private final Field f63_PA_ACCT_ID = Field.packed(s_PENDING_AUTH_SUMMARY, 0, 11, 0, true);",
     "after": "private final Field f63_PA_ACCT_ID = Field.packed(s_PENDING_AUTH_SUMMARY, 0, 11, 1, true);"
    },
@@ -194,7 +198,7 @@
     "id": "b5b9a12e67",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 182,
+    "line": 215,
     "before": "System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length); */"
    },
@@ -202,7 +206,7 @@
     "id": "ad89ed77d9",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 185,
+    "line": 218,
     "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
     "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */"
    },
@@ -210,7 +214,7 @@
     "id": "43a5d99acd",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 189,
+    "line": 222,
     "before": "System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length);",
     "after": "/* System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length); */"
    },
@@ -218,7 +222,7 @@
     "id": "32339179c2",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 191,
+    "line": 224,
     "before": "System.arraycopy(IMAGE_s_PADFLPCB, 0, s_PADFLPCB.bytes, 0, IMAGE_s_PADFLPCB.length);",
     "after": "/* System.arraycopy(IMAGE_s_PADFLPCB, 0, s_PADFLPCB.bytes, 0, IMAGE_s_PADFLPCB.length); */"
    },
@@ -226,7 +230,7 @@
     "id": "f009eb4b55",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 192,
+    "line": 225,
     "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
     "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */"
    },
@@ -234,7 +238,7 @@
     "id": "f2e9c97e09",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 193,
+    "line": 226,
     "before": "f1_OPFIL1_REC = \"                                                                                                    \";",
     "after": "f1_OPFIL1_REC = \"X                                                                                                   \";"
    },
@@ -242,7 +246,7 @@
     "id": "b926e1fc2b",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 194,
+    "line": 227,
     "before": "f4_CHILD_SEG_REC = \"                                                                                                                                                                                                        \";",
     "after": "f4_CHILD_SEG_REC = \"X                                                                                                                                                                                                       \";"
    },
@@ -250,7 +254,7 @@
     "id": "e9fbc910ce",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 195,
+    "line": 228,
     "before": "f6_WS_PGMNAME = \"IMSUNLOD\";",
     "after": "f6_WS_PGMNAME = \"XMSUNLOD\";"
    },
@@ -258,7 +262,7 @@
     "id": "cbe6704f9c",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 198,
+    "line": 231,
     "before": "f11_WS_DAY_DIFF = 0L;",
     "after": "/* f11_WS_DAY_DIFF = 0L; */"
    },
@@ -266,7 +270,7 @@
     "id": "9c6f9697c8",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 199,
+    "line": 232,
     "before": "f12_IDX = 0L;",
     "after": "/* f12_IDX = 0L; */"
    },
@@ -274,7 +278,7 @@
     "id": "215ee12d0d",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 203,
+    "line": 236,
     "before": "f16_WS_TOT_REC_WRITTEN = 0L;",
     "after": "/* f16_WS_TOT_REC_WRITTEN = 0L; */"
    },
@@ -282,7 +286,7 @@
     "id": "debef4b9ca",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 204,
+    "line": 237,
     "before": "f17_WS_NO_SUMRY_READ = 0L;",
     "after": "/* f17_WS_NO_SUMRY_READ = 0L; */"
    },
@@ -290,7 +294,7 @@
     "id": "17ccc96e2c",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 205,
+    "line": 238,
     "before": "f18_WS_NO_SUMRY_DELETED = 0L;",
     "after": "/* f18_WS_NO_SUMRY_DELETED = 0L; */"
    },
@@ -298,7 +302,7 @@
     "id": "fc40282685",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 206,
+    "line": 239,
     "before": "f19_WS_NO_DTL_READ = 0L;",
     "after": "/* f19_WS_NO_DTL_READ = 0L; */"
    },
@@ -306,7 +310,7 @@
     "id": "627a470872",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 211,
+    "line": 244,
     "before": "f24_WS_END_OF_ROOT_SEG = \" \";",
     "after": "f24_WS_END_OF_ROOT_SEG = \"X\";"
    },
@@ -314,7 +318,7 @@
     "id": "fd86b9a15e",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 214,
+    "line": 247,
     "before": "f27_WS_OUTFL1_STATUS = \"  \";",
     "after": "f27_WS_OUTFL1_STATUS = \"X \";"
    },
@@ -322,7 +326,7 @@
     "id": "16e02bc07e",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 218,
+    "line": 251,
     "before": "f34_IMS_RETURN_CODE = \"  \";",
     "after": "f34_IMS_RETURN_CODE = \"X \";"
    },
@@ -330,7 +334,7 @@
     "id": "a72d6c0689",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 219,
+    "line": 252,
     "before": "f35_WS_IMS_PSB_SCHD_FLG = \" \";",
     "after": "f35_WS_IMS_PSB_SCHD_FLG = \"X\";"
    },
@@ -338,7 +342,7 @@
     "id": "79aede065a",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 222,
+    "line": 255,
     "before": "f47_P_CHKP_DIS_FREQ = \"     \";",
     "after": "f47_P_CHKP_DIS_FREQ = \"X    \";"
    },
@@ -346,7 +350,7 @@
     "id": "2f596f253c",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 223,
+    "line": 256,
     "before": "f49_P_DEBUG_FLAG = \" \";",
     "after": "f49_P_DEBUG_FLAG = \"X\";"
    },
@@ -354,7 +358,7 @@
     "id": "a406cc444e",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 227,
+    "line": 262,
     "before": "f57_FUNC_GHNP = \"GHNP\";",
     "after": "f57_FUNC_GHNP = \"XHNP\";"
    },
@@ -362,7 +366,7 @@
     "id": "1f3c0690e5",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 229,
+    "line": 265,
     "before": "f60_FUNC_DLET = \"DLET\";",
     "after": "f60_FUNC_DLET = \"XLET\";"
    },
@@ -370,7 +374,7 @@
     "id": "1e09e14486",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 230,
+    "line": 266,
     "before": "f61_PARMCOUNT = 4L;",
     "after": "/* f61_PARMCOUNT = 4L; */"
    },
@@ -378,7 +382,7 @@
     "id": "7ad9a9be88",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 237,
+    "line": 273,
     "before": "resetPerform();",
     "after": "/* resetPerform(); */"
    },
@@ -386,7 +390,7 @@
     "id": "8ea18e7db1",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 239,
+    "line": 275,
     "before": "perform(0, 14);",
     "after": "perform(1, 14);"
    },
@@ -394,7 +398,7 @@
     "id": "ced0153b7d",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 239,
+    "line": 275,
     "before": "perform(0, 14);",
     "after": "perform(0, 15);"
    },
@@ -402,7 +406,7 @@
     "id": "382d5aaffa",
     "op": "LIT",
     "file": "service/DbunldgsService.java",
-    "line": 294,
+    "line": 330,
     "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);"
    },
@@ -410,7 +414,7 @@
     "id": "7aaeba7547",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 357,
+    "line": 393,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS); */"
    },
@@ -418,7 +422,7 @@
     "id": "feb2ac4a9b",
     "op": "AOR",
     "file": "service/DbunldgsService.java",
-    "line": 357,
+    "line": 393,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
     "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);"
    },
@@ -426,7 +430,7 @@
     "id": "31d25a052d",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 360,
+    "line": 396,
     "before": "Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
     "after": "/* Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */"
    },
@@ -434,7 +438,7 @@
     "id": "96e9152238",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 372,
+    "line": 408,
     "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t1), 8, true, false, CS);",
     "after": "/* f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t1), 8, true, false, CS); */"
    },
@@ -442,7 +446,7 @@
     "id": "f28ebbd08b",
     "op": "BDM",
     "file": "service/DbunldgsService.java",
-    "line": 372,
+    "line": 408,
     "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t1), 8, true, false, CS);",
     "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).subtract(t1), 8, true, false, CS);"
    },
@@ -450,7 +454,7 @@
     "id": "94f10e753c",
     "op": "BDM",
     "file": "service/DbunldgsService.java",
-    "line": 375,
+    "line": 411,
     "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS);",
     "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.subtract(t3), 8, 0, false, false, CS);"
    },
@@ -458,7 +462,7 @@
     "id": "cc5e9dc498",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 375,
+    "line": 411,
     "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS);",
     "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 9, 0, false, false, CS);"
    },
@@ -466,7 +470,7 @@
     "id": "94b8717a23",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 375,
+    "line": 411,
     "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS);",
     "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 1, false, false, CS);"
    },
@@ -474,7 +478,7 @@
     "id": "b9c5b6b420",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 377,
+    "line": 413,
     "before": "f1_OPFIL1_REC = Cobol.moveText(f62_PENDING_AUTH_SUMMARY, 100, CS);",
     "after": "/* f1_OPFIL1_REC = Cobol.moveText(f62_PENDING_AUTH_SUMMARY, 100, CS); */"
    },
@@ -482,7 +486,7 @@
     "id": "39c529315b",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 379,
+    "line": 415,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
     "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS); */"
    },
@@ -490,7 +494,7 @@
     "id": "b6669e3fdd",
     "op": "AOR",
     "file": "service/DbunldgsService.java",
-    "line": 379,
+    "line": 415,
     "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() + 0, 11, 0, true), CS);",
     "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f3_ROOT_SEG_KEY.storage(), f3_ROOT_SEG_KEY.offset() - 0, 11, 0, true), CS);"
    },
@@ -498,7 +502,7 @@
     "id": "dbac6aec58",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 383,
+    "line": 419,
     "before": "Cobol.move(f63_PA_ACCT_ID, f3_ROOT_SEG_KEY, CS);",
     "after": "/* Cobol.move(f63_PA_ACCT_ID, f3_ROOT_SEG_KEY, CS); */"
    },
@@ -506,7 +510,7 @@
     "id": "fc40ac1b41",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 440,
+    "line": 476,
     "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t5), 8, true, false, CS);",
     "after": "/* f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t5), 8, true, false, CS); */"
    },
@@ -514,7 +518,7 @@
     "id": "f690f662f9",
     "op": "BDM",
     "file": "service/DbunldgsService.java",
-    "line": 440,
+    "line": 476,
     "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t5), 8, true, false, CS);",
     "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).subtract(t5), 8, true, false, CS);"
    },
@@ -522,7 +526,7 @@
     "id": "ef9731b4ab",
     "op": "BDM",
     "file": "service/DbunldgsService.java",
-    "line": 443,
+    "line": 479,
     "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t7), 8, 0, false, false, CS);",
     "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.subtract(t7), 8, 0, false, false, CS);"
    },
@@ -530,7 +534,7 @@
     "id": "0e99b8ea23",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 443,
+    "line": 479,
     "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t7), 8, 0, false, false, CS);",
     "after": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t7), 8, 1, false, false, CS);"
    },
@@ -538,7 +542,7 @@
     "id": "733d104a17",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 445,
+    "line": 481,
     "before": "f4_CHILD_SEG_REC = Cobol.moveText(f76_PENDING_AUTH_DETAILS, 200, CS);",
     "after": "/* f4_CHILD_SEG_REC = Cobol.moveText(f76_PENDING_AUTH_DETAILS, 200, CS); */"
    },
@@ -546,7 +550,7 @@
     "id": "5b76991ca8",
     "op": "AOR",
     "file": "service/DbunldgsService.java",
-    "line": 468,
+    "line": 504,
     "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() + 0, 2, false), CS);",
     "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f109_PAUT_PCB_STATUS.storage(), f109_PAUT_PCB_STATUS.offset() - 0, 2, false), CS);"
    },
@@ -554,7 +558,7 @@
     "id": "4bce64c741",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 475,
+    "line": 511,
     "before": "return 7;",
     "after": "return 8;"
    },
@@ -562,7 +566,7 @@
     "id": "92a93b34fe",
     "op": "DEL",
     "file": "service/DbunldgsService.java",
-    "line": 483,
+    "line": 519,
     "before": "Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
     "after": "/* Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */"
    },
@@ -570,7 +574,7 @@
     "id": "540ade4101",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 497,
+    "line": 533,
     "before": "perform(13, 13);",
     "after": "perform(13, 14);"
    },
@@ -578,45 +582,125 @@
     "id": "b29287941d",
     "op": "CON",
     "file": "service/DbunldgsService.java",
-    "line": 571,
+    "line": 607,
     "before": "return 14;",
     "after": "return 15;"
+   },
+   {
+    "id": "0135b8d361",
+    "op": "CON",
+    "file": "service/DbunldgsService.java",
+    "line": 168,
+    "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 5, false), f54_FUNC_GN, CS);"
+   },
+   {
+    "id": "0203d92441",
+    "op": "CON",
+    "file": "service/DbunldgsService.java",
+    "line": 185,
+    "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+    "after": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 5, false), CS);"
+   },
+   {
+    "id": "2a12156994",
+    "op": "CON",
+    "file": "service/DbunldgsService.java",
+    "line": 169,
+    "before": "return Field.alphanumeric(s_FUNC_CODES, 8, 4, false);",
+    "after": "return Field.alphanumeric(s_FUNC_CODES, 8, 5, false);"
+   },
+   {
+    "id": "2cf481f21b",
+    "op": "DEL",
+    "file": "service/DbunldgsService.java",
+    "line": 174,
+    "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+    "after": "/* f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS); */"
+   },
+   {
+    "id": "2daa0bb560",
+    "op": "DEL",
+    "file": "service/DbunldgsService.java",
+    "line": 190,
+    "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f59_FUNC_ISRT, CS);",
+    "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f59_FUNC_ISRT, CS); */"
+   },
+   {
+    "id": "2def050d8d",
+    "op": "CON",
+    "file": "service/DbunldgsService.java",
+    "line": 185,
+    "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+    "after": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 17, 4, false), CS);"
+   },
+   {
+    "id": "4d9409eeb4",
+    "op": "CON",
+    "file": "service/DbunldgsService.java",
+    "line": 191,
+    "before": "return Field.alphanumeric(s_FUNC_CODES, 28, 4, false);",
+    "after": "return Field.alphanumeric(s_FUNC_CODES, 28, 5, false);"
+   },
+   {
+    "id": "5087f4c1ea",
+    "op": "CON",
+    "file": "service/DbunldgsService.java",
+    "line": 174,
+    "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+    "after": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 9, 4, false), CS);"
+   },
+   {
+    "id": "531a9d1fc8",
+    "op": "CON",
+    "file": "service/DbunldgsService.java",
+    "line": 190,
+    "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), f59_FUNC_ISRT, CS);",
+    "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 28, 5, false), f59_FUNC_ISRT, CS);"
+   },
+   {
+    "id": "72153e9174",
+    "op": "CON",
+    "file": "service/DbunldgsService.java",
+    "line": 196,
+    "before": "f59_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS);",
+    "after": "f59_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 5, false), CS);"
    }
   ],
   "inputs": {
-   "port": "6913fe0ff7f0e658c61bac7cd897249a76e53d99cfe5669c7b8f6b83d72c7a02",
-   "runtime": "4e3fe22e5b1f3670f5c9e3a610ccc2903acf6a6f332ea24ae738a8ca76dd3fcf",
-   "generator": "4f0d6789132022d5e82c63f7bb1829ed347f963b219ef24f4e1add5c0f15264a",
+   "port": "20f59895e40f0e3ad944326007fa6b04705fdf65b3194ae726852f011d5d87a8",
+   "runtime": "b93e6cf6804fdcd002f68a3f4305eb7d6293bee99a2d8ebbc2d398c5e9057daa",
+   "generator": "a8144285a2561dbdef7814fdde24d63c2f42dc0a5c4fbfece441d7d5b995fa3b",
    "case": "890225aea456ead181be857477bd799c406b09625392cd9d78ae8b78b3f724b9",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "808e4f35f370f4f3ef79a834a5997448fc908b093fb780ba5beea387984895a5",
-   "oracle": "8e34de1cde5935c55611f3935248ba014bf2281896c23cb97c54d5c97c130ba9",
+   "harness": "8cbc59ae4f4f3d56352bf4825a7d0f480560b9a073aff7d18de8f7849a21305f",
+   "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
    "survivors": "b45ee57bfab86c02d4ed23fc3fdf955430b489fb7442d39a180416606e878cf8"
   },
   "components": {
    "generator": {
-    "generator:core": "2f4938bd72da1947c9ff2bd0e4d8c443e8654740145475cecd58ca3434e5f3f7",
+    "generator:core": "a5c425a5e695f7273d2de8786b3571bfbc798ce572af6cfdf7254806ad729509",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
-    "generator:det/source": "b009fc02e0401d45d7d05470fa6a2316aaaf1ae057d50d42871b596bd96450d8"
+    "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
    },
    "harness": {
-    "harness:core": "d971e9246dd79c16fd40c55d1e756fa5ae406c67aa955bb72e9ab44c5c85f628",
-    "harness:ims": "fe548aa8c54e399088588f6628ebb566f786f3d1378ac5bf59103ee000651e02"
+    "harness:core": "7c484f19b9393ad1d33ae264f0d8d55478ad7442c92fad74ed1b1a41b780ff22",
+    "harness:ims": "4fe541c7c47b855579d4e5ab3c808b254223c42f87666497b5c591ec0c32830d"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
-    "oracle:file-io": "e74b2733865b6c48f5ccf8d292c81c28e4827e0229e7383baeb7a3a26327f501",
-    "oracle:ims": "80732e1c524f13bc56767f0826a63931e8a2c6b641f18d159cf3f5885d4a38aa",
-    "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
+    "oracle:file-io": "0ecd446034a89fc019cfe1c19c84014766059179c1628f2b3a5f6a98c85a332e",
+    "oracle:ims": "be8cd4d32b007eddc35611156626f1912abc322996b07bafc7da1930c6810cff",
+    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   },
-  "every": "0070c7a284 02b743075b 055925edd7 06c9d22bf2 07212229d6 079eed23e7 086dd4937f 08eaac0280 09e7e86c83 0c4ecae608 0d4ec7677f 0e79641c1f 0e99b8ea23 0e9dc648ef 0eeeea63dd 0f9f60e0a6 0fff52bd26 10154582d0 10bfd654a4 111f8e8d02 1193563bca 1209528372 12b9d39d43 1356998bb7 1419eb435a 15c48b3c0e 1603c838cc 165e5d20f7 16e02bc07e 16f2f6146f 17ccc96e2c 18a7586cbe 1965f6f43e 19edceb50a 19f1af78dd 1aec276d52 1e09e14486 1f3c0690e5 1f3f1584b8 1fdb652c18 2007f28a2d 201269c668 215ee12d0d 22b9fb058b 22e7c3c2c9 231ee0e98a 249ffff1ce 25096a8f64 26724676c1 26a4bcbadb 27c76752c1 2c771b229d 2cd42ad7d4 2d5224b134 2d9e04b885 2da6c9a7e6 2db4e26000 2e7503a109 2edc10d2e4 2f596f253c 2f78837df9 2ff4863eff 30efd9e1ec 31d25a052d 32339179c2 341cf2707c 3674eee5e4 37056d479c 3720ce686c 3723ff0821 38297a5047 382d5aaffa 3845dd1e9b 38caab19b6 390d88a703 3988501e48 39c529315b 39d0cb7306 3a1e62aa4e 3a6d74d9d8 3ac6526e2f 3bad9561a1 3c0383772f 3d2626f4f2 3eb56c6f93 407f25a683 416401ad61 417e7e6b0e 433f850b23 43a5d99acd 43f72661a1 4522f4e33d 4545c95bc5 45592f7152 45c5d8e203 47f2481135 4bce64c741 4c70bc804d 4cbf85913b 4d0dc7a5be 52134228f0 523cf6934a 52d3b32cfe 531bdcf3fe 532bfc929a 5331dc7016 540ade4101 5437a95473 54d730e981 568744c03f 56e2f38187 57e0f34e1b 5827d260e2 5a475d4291 5a724c3766 5adeef7560 5af642a536 5b76991ca8 5d37a2386d 5d5bef4da3 5d8cb30f50 5dd5eae465 5e108968e8 5fbb926e62 5fe5a3aab7 60a387809a 60b4def86e 622a7ef7a4 624b7201fb 627a470872 63148598a5 63d7945e97 64a165d014 64e5326407 65691ab8e3 65bfcc8496 6645e46c98 66d2260d50 67fb12e4c5 691602b0cf 698d354fa5 6aaa76bd0e 6b4202c8c9 6c35845dab 6cdc692bc6 6ee9e3ea8b 7042cb2209 706f43dbca 7202add05f 733d104a17 7612e431eb 7729c602d3 772b1ea6f2 782865ccfe 788cc22364 78a1a9ed8c 78af2031e2 793cfbbf88 79aede065a 7a4a36a572 7a5547c9f4 7aaeba7547 7ad9a9be88 7b4e775910 7d519cf756 7dbbe6710c 7e96edb593 7f9c5a9c50 7fd290b93d 80075a4d8c 800862cab9 8045207a5f 81ae182703 85d94449f2 85ee68db65 86fd8cda26 87312fc43a 875de8c495 878410d5d9 87f14e272d 87fcd7d5df 895e00d9f2 8ac0555a93 8b9c61d52c 8be428e7a5 8cadaaa6b4 8e3e80f9a8 8e8a5f7a95 8ea18e7db1 8f1ed0e301 8f6e8cfdf2 921bf17a1b 92a93b34fe 94b8717a23 94f10e753c 95b9acfeb9 96dcfa41a5 96e9152238 98315a239e 9a441094e2 9b0495e745 9b2e77cbcf 9c6f9697c8 9ca177ceba 9ce436730e 9d23638f3f 9e1cf74448 a016a084ff a0e5785002 a1988e963c a19d17f057 a1cb8db203 a2abf90ecc a3715aab23 a3ed9f791a a406cc444e a4b8cd6698 a4f606db87 a5f8e96a3e a60921a676 a6a61c4a65 a72d6c0689 a754bdca9b a7ea303a8e a7eb2e9cd0 a909fa4614 a954d5aea3 a9a05d29eb ab38f85390 ab609a03cd ad89ed77d9 b29287941d b2e1566397 b45d0e5c09 b5b9a12e67 b6669e3fdd b6c2616dc8 b814a75489 b82a5671e1 b8a08eeef1 b926e1fc2b b9c5b6b420 bb49759796 bede50f8b5 c2d39e8c91 c2e303ba4c c33f81e494 c44bfe95be c462d32f6b c505b43a59 c551948a13 c557c33231 c72e9b0dbd c7507ee85b c8a88d59c7 c976714d1d c9f96d813e cb2a35e48d cbe6704f9c cc0ec27813 cc5e9dc498 cc963214a2 cce89b130b cd434a90ba ce417f30c1 ce779a21ec ced0153b7d cfc0312bfc d171d6b444 d1ceb849cd d3c215497b d4e8fb9e4a d5878b279c da21ade591 da99a1c0af dbac6aec58 ddd9c70521 de15cf178a de8ab68f47 debef4b9ca df54a26c0d e0852d05b4 e0cf7bd7ca e0ff3e62e4 e262ab73c2 e39cc29a1c e3d1067a4f e59ba1a106 e5c6304bd0 e5cc1c6ef8 e73677dcbe e7927cf1bc e950f27a4d e9fbc910ce eab3724512 ebcc4a909f ec006ec435 eeb20f5012 ef5987b2c9 ef9731b4ab f009eb4b55 f1467fd04d f1a68895ba f28e842b80 f28ebbd08b f29e35d3bd f2e9c97e09 f55c789c7f f630986836 f690f662f9 f72b6d0b55 f7efff9d36 f91bca00eb f990494077 f9b51eddb7 fc40282685 fc40ac1b41 fcf6efad13 fd0865543c fd0a32ebad fd86b9a15e fe044d35c6 feb2ac4a9b ff5064463b ff7b95fd24",
+  "every": "0070c7a284 0135b8d361 0203d92441 02b743075b 055925edd7 06c9d22bf2 07212229d6 079eed23e7 086dd4937f 08eaac0280 09e7e86c83 0c4ecae608 0e79641c1f 0e99b8ea23 0e9dc648ef 0eeeea63dd 0f9f60e0a6 0fff52bd26 10154582d0 10bfd654a4 111f8e8d02 1193563bca 1209528372 1356998bb7 1419eb435a 15c48b3c0e 165e5d20f7 16e02bc07e 16f2f6146f 17ccc96e2c 17eb858da0 183692f476 18a7586cbe 1965f6f43e 19edceb50a 19f1af78dd 1aec276d52 1c990bf71a 1e09e14486 1f3c0690e5 1f3f1584b8 1fdb652c18 2007f28a2d 201269c668 215ee12d0d 22b9fb058b 22e7c3c2c9 231ee0e98a 249ffff1ce 25096a8f64 26724676c1 26a4bcbadb 27c76752c1 2a12156994 2c4207ea18 2c771b229d 2cd42ad7d4 2cf481f21b 2d5224b134 2d9e04b885 2da6c9a7e6 2daa0bb560 2db4e26000 2def050d8d 2e7503a109 2edc10d2e4 2f596f253c 2f78837df9 2ff4863eff 30efd9e1ec 31d25a052d 32339179c2 341cf2707c 35aa9ad798 3674eee5e4 37056d479c 3720ce686c 3723ff0821 38297a5047 382d5aaffa 3845dd1e9b 38caab19b6 390d88a703 3988501e48 39c529315b 39d0cb7306 3a1e62aa4e 3a6d74d9d8 3ac6526e2f 3bad9561a1 3c0383772f 3d2626f4f2 3eb56c6f93 407f25a683 416401ad61 417e7e6b0e 433f850b23 43a5d99acd 43f72661a1 4522f4e33d 4545c95bc5 45592f7152 45c5d8e203 47f2481135 4bce64c741 4c70bc804d 4cbf85913b 4d0dc7a5be 4d9409eeb4 5015140227 5087f4c1ea 52134228f0 523cf6934a 52d3b32cfe 531a9d1fc8 531bdcf3fe 532bfc929a 5331dc7016 540ade4101 5437a95473 54d730e981 568744c03f 56e2f38187 57e0f34e1b 5827d260e2 5a475d4291 5a724c3766 5af642a536 5b76991ca8 5d37a2386d 5d5bef4da3 5d8cb30f50 5dd5eae465 5e108968e8 5fbb926e62 5fe5a3aab7 60a387809a 60b4def86e 622a7ef7a4 624b7201fb 627a470872 63148598a5 63d7945e97 64a165d014 64e5326407 65691ab8e3 65bfcc8496 6645e46c98 66d2260d50 67fb12e4c5 691602b0cf 698d354fa5 6aaa76bd0e 6b4202c8c9 6c35845dab 6cdc692bc6 6ee9e3ea8b 7042cb2209 706f43dbca 7202add05f 72153e9174 733d104a17 74d98fdedc 75ba93a5b3 7612e431eb 7729c602d3 772b1ea6f2 782865ccfe 788cc22364 78a1a9ed8c 793cfbbf88 79aede065a 7a4a36a572 7a5547c9f4 7aaeba7547 7ad9a9be88 7b4e775910 7d519cf756 7dbbe6710c 7e96edb593 7f9c5a9c50 7fd290b93d 80075a4d8c 800862cab9 8045207a5f 81ae182703 85d94449f2 85ee68db65 86fd8cda26 87312fc43a 875de8c495 878410d5d9 87f14e272d 87fcd7d5df 8ac0555a93 8b9c61d52c 8be428e7a5 8cadaaa6b4 8cc3feda92 8e3e80f9a8 8e8a5f7a95 8ea18e7db1 8f1ed0e301 8f6e8cfdf2 8f80256ad1 90f0cd57e2 921bf17a1b 92a93b34fe 94b8717a23 94f10e753c 95b9acfeb9 96dcfa41a5 96e9152238 98315a239e 9a441094e2 9b0495e745 9b2e77cbcf 9c6f9697c8 9ca177ceba 9ce436730e 9d23638f3f 9e1cf74448 a016a084ff a0e5785002 a1988e963c a19d17f057 a1cb8db203 a2abf90ecc a3715aab23 a3ed9f791a a406cc444e a4b8cd6698 a4f606db87 a587c7313f a5f8e96a3e a60921a676 a6a61c4a65 a72d6c0689 a754bdca9b a7ea303a8e a7eb2e9cd0 a909fa4614 a954d5aea3 a9a05d29eb ab38f85390 ab609a03cd ac05feae59 ad89ed77d9 b29287941d b2e1566397 b5b9a12e67 b6669e3fdd b6c2616dc8 b82a5671e1 b8a08eeef1 b926e1fc2b b9c5b6b420 bb49759796 c2d39e8c91 c2e303ba4c c33f81e494 c44bfe95be c462d32f6b c505b43a59 c551948a13 c557c33231 c72e9b0dbd c7507ee85b c7662ca674 c81f831860 c87ef86ed4 c8a88d59c7 c976714d1d c9f96d813e cb2a35e48d cbe6704f9c cc0ec27813 cc5e9dc498 cc963214a2 cce89b130b cd434a90ba ce417f30c1 ce779a21ec ced0153b7d cfc0312bfc d171d6b444 d1ceb849cd d3c215497b d4e8fb9e4a d5878b279c da21ade591 da99a1c0af db328b9a17 dbac6aec58 ddd9c70521 de15cf178a de8ab68f47 debef4b9ca df54a26c0d e0852d05b4 e0cf7bd7ca e0ff3e62e4 e1017bd6a1 e243d7dbaa e262ab73c2 e39cc29a1c e3d1067a4f e59ba1a106 e5c6304bd0 e5cc1c6ef8 e73677dcbe e7927cf1bc e950f27a4d e9fbc910ce eab3724512 ebcc4a909f ec006ec435 eeb20f5012 ef5987b2c9 ef9731b4ab f009eb4b55 f1467fd04d f1a68895ba f28e842b80 f28ebbd08b f29e35d3bd f2e9c97e09 f55c789c7f f630986836 f690f662f9 f72b6d0b55 f7efff9d36 f91bca00eb f990494077 f9b51eddb7 fc40282685 fc40ac1b41 fc8a91342c fcf6efad13 fd0a32ebad fd3e9edaa5 fd86b9a15e fe044d35c6 feb2ac4a9b ff5064463b ff7b95fd24",
   "refreshed": {
-   "from": "2026-12-17",
-   "survivors_rerun": 1,
-   "fresh": 0,
+   "from": "2026-12-21",
+   "survivors_rerun": 0,
+   "fresh": 18,
    "stale": []
   }
  }

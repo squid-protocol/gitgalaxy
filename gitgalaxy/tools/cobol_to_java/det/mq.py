@@ -35,7 +35,8 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         it = gen.resolve(a)
         if p in MQLONG and (it.usage != "BINARY" or it.size != 4 or a.refmod is not None):
             raise Untranslatable(f"CALL {prog}: {p} {a.name} is not a fullword BINARY item (PIC S9(9) BINARY)")
-    arg_exprs = [gen.field_expr(a) for _, a in args]
+    unpacks: dict[str, None] = {}  # #10822: a typed item stays typed: packed for the call, read back after it
+    arg_exprs = [gen.receiver(a, unpacks, kinds=("X", "BIN")) for _, a in args]
     if gen.cics is not None:
         refs = ", ".join(["task", *arg_exprs])
         lines = [ind + RUNTIME + "." + prog.lower() + "(" + refs + ");"]
@@ -46,4 +47,5 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         lines = [ind + BATCH_RUNTIME + "." + prog.lower() + "(" + refs + ");",
                  f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]  # fmt: skip
     ports = getattr(gen, "ports", None)  # #10906 (proto `ports`)
-    return lines if ports is None else ports.mq(prog, lines, ind)  # #10906 (proto `ports`)
+    lines = lines if ports is None else ports.mq(prog, lines, ind)  # #10906 (proto `ports`)
+    return [*lines, *(ind + u for u in unpacks)]

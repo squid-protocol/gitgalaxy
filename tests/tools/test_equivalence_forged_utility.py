@@ -1,6 +1,7 @@
 """#11323: the spec of a one-step IDCAMS job case is derived from the case and its JCL, or refused by name."""
 
 import hashlib
+from pathlib import Path
 
 import equivalence_forged_spring as spring
 import equivalence_forged_utility as u
@@ -202,7 +203,8 @@ def _submit(tmp_path, feeds):
 
 def test_a_submitted_job_reads_what_the_submitter_left_and_only_the_submit_starts_it(tmp_path):
     spec = _submit(tmp_path, {"IN": {"step": "a", "dd": "OUT"}})
-    assert spec["submitted"] == ["S2"] and spec["datasets"]["APP.JCL(S2)"]["cards"].endswith("jcl/S2.jcl")
+    assert spec["submitted"] == ["S2"]
+    assert Path(spec["datasets"]["APP.JCL(S2)"]["cards"]) == tmp_path / "jcl" / "S2.jcl"  # Windows writes backslashes
     assert spec["datasets"]["APP.MID"] == {"job": "S1", "lrecl": 80, "recfm": "FB", "empty": True}
     assert [f["dataset"] for f in spec["final_outputs"]] == ["APP.MID", "APP.OUT.KSDS"]
 

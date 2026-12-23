@@ -32217,7 +32217,7 @@
       },
       "java/springboot/OnClassCondition.java": {
         "StandardOutcomesResolver@195": 0,
-        "ThreadedOutcomesResolver@153": 0,
+        "ThreadedOutcomesResolver@153": 1,
         "addAll@129": 0,
         "createOutcomesResolver@79": 2,
         "getCandidates@117": 1,
@@ -32225,11 +32225,11 @@
         "getOutcome@224": 1,
         "getOutcome@242": 0,
         "getOutcomes@209": 1,
-        "getOutcomes@48": 2,
+        "getOutcomes@48": 3,
         "resolveOutcomes@141": 0,
         "resolveOutcomes@165": 0,
         "resolveOutcomes@204": 1,
-        "resolveOutcomesThreaded@64": 2
+        "resolveOutcomesThreaded@64": 3
       },
       "java/springboot/ServletWebServerApplicationContext.java": {
         "ExistingWebApplicationScopes@302": 0,
@@ -32408,10 +32408,10 @@
         "createExceptionHandlerExceptionResolver@612": 0,
         "createRequestMappingHandlerAdapter@467": 0,
         "createRequestMappingHandlerMapping@590": 0,
-        "createWelcomePageHandlerMapping@493": 1,
+        "createWelcomePageHandlerMapping@493": 2,
         "customize@672": 0,
         "customize@684": 1,
-        "customizeResourceHandlerRegistration@398": 0,
+        "customizeResourceHandlerRegistration@398": 1,
         "defaultViewResolver@308": 0,
         "extendHandlerExceptionResolvers@624": 0,
         "flashMapManager@520": 0,

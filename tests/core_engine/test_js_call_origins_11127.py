@@ -2,6 +2,7 @@
 
 from gitgalaxy.core.receiver_types import (
     js_call_result_heads,
+    js_field_namespaces,
     js_local_value_scopes,
     js_parameter_calls,
     js_type_namespaces,
@@ -44,3 +45,43 @@ def test_namespace_belongs_to_the_class_the_receiver_was_typed_with():
     code = "const s = new net.Socket();\nfunction f(t: tls.TLSSocket) {}\n"
     assert js_type_namespaces(code, {"s": "Socket", "t": "TLSSocket"}) == {"s": "net", "t": "tls"}
     assert js_type_namespaces(code, {"s": "Other"}) == {}
+
+
+def test_destructured_call_results_bind_their_names_not_their_defaults():
+    assert _calls("function a() {\n  const { x: done } = make();\n  done();\n}\n", "done")
+    assert _calls("function a() {\n  const [value, done]: Pair = useThing(() => 1);\n  done();\n}\n", "done")
+    assert not _calls("function a() {\n  const { cb = noop } = make();\n  noop();\n}\n", "noop")
+    for init in ("require('./util')", "await import('./util')", "jest.requireActual('./util')"):
+        assert not _calls(f"function a() {{\n  const {{ run }} = {init};\n  run();\n}}\n", "run"), init
+
+
+def test_names_a_same_file_factory_declares_keep_their_edge_when_destructured_back():
+    made = "function make() {\n  return { add };\n  function add(x) {}\n}\n"
+    use = "function a() {\n  const { add } = make();\n  add(1);\n}\n"
+    assert not _calls(made + use, "add")
+    assert _calls("function make() {\n  return lib();\n}\n" + use, "add")
+
+
+def test_a_picked_value_runs_itself_unless_it_names_the_local():
+    for init in ("a || b", "this.handlers[kind]", "ok ? first : second", "opts.cb ?? noop"):
+        assert _calls(f"function f() {{\n  const run = {init};\n  run();\n}}\n", "run"), init
+    for init in ("util.run", "opts.quiet || run", "a || (() => 1)", "{ go: 1 }", "x\n    || run"):
+        assert not _calls(f"function f() {{\n  const run = {init};\n  run();\n}}\n", "run"), init
+
+
+def test_a_late_assigned_local_needs_every_assignment_to_be_its_own_value():
+    late = "function f() {\n  let run;\n  run = wrap(1);\n  run();\n}\n"
+    assert _calls(late, "run")
+    for other in ("run = util.run;", "run = () => 1;", "run ||= other;"):
+        assert not _calls(late.replace("run();", f"{other}\n  run();"), "run"), other
+    assert not _calls("function f() {\n  let run;\n  run();\n}\n", "run")
+    one = "let s;\ns = null;\ns = net.connect(80);\ns.once('x');\n"
+    assert js_call_result_heads(one, ["s"]) == {"s": "net"}
+    assert js_call_result_heads(one + "s = jar;\n", ["s"]) == {}
+
+
+def test_field_namespace_needs_every_typing_of_the_name_to_agree():
+    one = "class A {\n  private s: net.Socket;\n}\n"
+    assert js_field_namespaces(one) == {"s": "net"}
+    assert js_field_namespaces("class A {\n  s = new net.Socket();\n}\n") == {"s": "net"}
+    assert js_field_namespaces(one + "class B {\n  s: Socket;\n}\n") == {}

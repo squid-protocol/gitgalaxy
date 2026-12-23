@@ -681,11 +681,11 @@
    },
    "immutability_locks": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 910,
-    "n_family": 68,
+    "functions": 1227,
+    "n_family": 69,
     "n_oracle": 68,
     "pinned": true,
-    "precision": 1.0,
+    "precision": 0.986,
     "recall": 1.0,
     "status": "ok"
    },

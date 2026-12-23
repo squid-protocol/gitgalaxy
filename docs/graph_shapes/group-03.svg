@@ -531,11 +531,11 @@
 <rect x="64.0" y="378.6" width="42.6" height="79.4" rx="2" fill="#4f9be8"><title>import:use: 195,805 uses in 14 repos (scoped-name); Supported; IMP-PHP-001</title></rect>
 <rect x="108.6" y="397.7" width="42.6" height="60.3" rx="2" fill="#4f9be8"><title>import:use+alias: 10,412 uses in 13 repos (scoped-name); Supported; IMP-PHP-002</title></rect>
 <rect x="153.2" y="404.1" width="42.6" height="53.9" rx="2" fill="#4f9be8"><title>import:trait: 3,944 uses in 12 repos (bare-name); Supported; IMP-PHP-011</title></rect>
-<rect x="197.8" y="407.3" width="42.6" height="50.7" rx="2" fill="#4f9be8"><title>import:require-once+concat: 2,381 uses in 12 repos (path-with-dirs); Supported; IMP-PHP-006, IMP-PHP-023</title></rect>
-<rect x="242.4" y="408.4" width="42.6" height="49.6" rx="2" fill="#4f9be8"><title>import:require+concat: 2,024 uses in 14 repos (path-with-dirs); Supported; IMP-PHP-019</title></rect>
+<rect x="197.8" y="407.3" width="42.6" height="50.7" rx="2" fill="#4f9be8"><title>import:require-once+concat: 2,381 uses in 12 repos (path-with-dirs); Supported; IMP-PHP-006, IMP-PHP-023, IMP-PHP-026</title></rect>
+<rect x="242.4" y="408.4" width="42.6" height="49.6" rx="2" fill="#4f9be8"><title>import:require+concat: 2,024 uses in 14 repos (path-with-dirs); Supported; IMP-PHP-019, IMP-PHP-028, IMP-PHP-029</title></rect>
 <rect x="287.0" y="417.8" width="42.6" height="40.2" rx="2" fill="#4f9be8"><title>import:use+function: 478 uses in 7 repos (scoped-name); Supported; IMP-PHP-004, IMP-PHP-017</title></rect>
 <rect x="331.6" y="419.9" width="42.6" height="38.1" rx="2" fill="#4f9be8"><title>import:require-once+dynamic: 345 uses in 11 repos (bare-name); Supported; IMP-PHP-010</title></rect>
-<rect x="376.2" y="420.9" width="42.6" height="37.1" rx="2" fill="#4f9be8"><title>import:include+concat: 298 uses in 10 repos (path-with-dirs); Supported; IMP-PHP-020</title></rect>
+<rect x="376.2" y="420.9" width="42.6" height="37.1" rx="2" fill="#4f9be8"><title>import:include+concat: 298 uses in 10 repos (path-with-dirs); Supported; IMP-PHP-020, IMP-PHP-027</title></rect>
 <rect x="420.8" y="424.1" width="42.6" height="33.9" rx="2" fill="#4f9be8"><title>import:require+dynamic: 183 uses in 12 repos (bare-name); Supported; IMP-PHP-022</title></rect>
 <rect x="465.4" y="424.4" width="42.6" height="33.6" rx="2" fill="#4f9be8"><title>import:include+dynamic: 174 uses in 11 repos (bare-name); Supported; IMP-PHP-024</title></rect>
 <rect x="510.0" y="433.8" width="42.6" height="24.2" rx="2" fill="#4f9be8"><title>import:include-once+concat: 41 uses in 8 repos (path-with-dirs); Supported; IMP-PHP-021</title></rect>

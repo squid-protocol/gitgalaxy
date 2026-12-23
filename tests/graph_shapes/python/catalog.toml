@@ -1546,12 +1546,10 @@ expect = ["app.py:main -> helpers.py:fetch_rows"]
 [[case]]
 id = "CALL-PY-099"
 kind = "call"
-title = "a stdlib module function (sys.exit) draws an edge to a same-named method of an imported repo class (false edge today)"
+title = "a stdlib module function (sys.exit) draws no edge to a same-named method of an imported repo class"
 shape = "call:attribute"
-status = "gap"
-issue = 10712
+status = "supported"
 expect = ["app.py:main -> util.py:go"]
-observed = ["app.py:main -> util.py:exit", "app.py:main -> util.py:go"]
 [case.files]
 "app.py" = "import sys\n\nimport util\n\n\ndef main():\n    util.go()\n    sys.exit(1)\n"
 "util.py" = "def go():\n    return 1\n\n\nclass Ctx:\n    def exit(self, code=0):\n        return code\n"
@@ -1559,12 +1557,10 @@ observed = ["app.py:main -> util.py:exit", "app.py:main -> util.py:go"]
 [[case]]
 id = "CALL-PY-100"
 kind = "call"
-title = "a method on a stdlib object built locally (threading.Event) draws an edge to a same-named repo method (false edge today)"
+title = "a method on a stdlib object built locally (threading.Event) draws no edge to a same-named repo method"
 shape = "call:attribute"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.py:main -> util.py:Jar"]
-observed = ["app.py:main -> util.py:Jar", "app.py:main -> util.py:set"]
 [case.files]
 "app.py" = "import threading\n\nfrom util import Jar\n\n\ndef main():\n    done = threading.Event()\n    Jar()\n    done.set()\n"
 "util.py" = "class Jar:\n    def set(self, key, value):\n        return key\n"
@@ -1572,12 +1568,10 @@ observed = ["app.py:main -> util.py:Jar", "app.py:main -> util.py:set"]
 [[case]]
 id = "CALL-PY-101"
 kind = "call"
-title = "a method on a logging.Logger draws an edge to a same-named repo method (false edge today)"
+title = "a method on a logging.Logger draws no edge to a same-named repo method"
 shape = "call:attribute"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.py:main -> util.py:Headers"]
-observed = ["app.py:main -> util.py:Headers", "app.py:main -> util.py:info"]
 [case.files]
 "app.py" = "import logging\n\nfrom util import Headers\n\nlogger = logging.getLogger(__name__)\n\n\ndef main():\n    Headers()\n    logger.info(\"sent\")\n"
 "util.py" = "class Headers:\n    def info(self):\n        return 1\n"
@@ -1585,12 +1579,10 @@ observed = ["app.py:main -> util.py:Headers", "app.py:main -> util.py:info"]
 [[case]]
 id = "CALL-PY-102"
 kind = "call"
-title = "a method on a pathlib.Path draws an edge to a same-named repo function (false edge today)"
+title = "a method on a pathlib.Path draws no edge to a same-named repo function"
 shape = "call:attribute"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.py:main -> util.py:open_file", "util.py:open_file -> util.py:LazyFile"]
-observed = ["app.py:main -> util.py:open", "app.py:main -> util.py:open_file", "util.py:open_file -> util.py:LazyFile"]
 [case.files]
 "app.py" = "import pathlib\n\nfrom util import open_file\n\n\ndef main(name):\n    open_file(name)\n    p = pathlib.Path(name)\n    return p.open()\n"
 "util.py" = "class LazyFile:\n    def open(self):\n        return 1\n\n\ndef open_file(name):\n    return LazyFile()\n"
@@ -1598,12 +1590,10 @@ observed = ["app.py:main -> util.py:open", "app.py:main -> util.py:open_file", "
 [[case]]
 id = "CALL-PY-103"
 kind = "call"
-title = "a third-party module function (PIL Image.open) draws an edge to a same-named repo function (false edge today)"
+title = "a third-party module function (PIL Image.open) draws no edge to a same-named repo function"
 shape = "call:attribute"
-status = "gap"
-issue = 10712
+status = "supported"
 expect = ["app.py:main -> util.py:go"]
-observed = ["app.py:main -> util.py:go", "app.py:main -> util.py:open"]
 [case.files]
 "app.py" = "from PIL import Image\n\nimport util\n\n\ndef main(name):\n    util.go()\n    return Image.open(name)\n"
 "util.py" = "def go():\n    return 1\n\n\nclass LazyFile:\n    def open(self):\n        return 1\n"
@@ -1618,3 +1608,36 @@ expect = ["app.py:sort -> app.py:visit"]
 [case.files]
 "app.py" = "class Tree:\n    def sort(self, root):\n        def visit(node):\n            for child in node:\n                visit(child)\n\n        visit(root)\n"
 "util.py" = "def visit(tokens):\n    return tokens\n"
+
+[[case]]
+id = "CALL-PY-105"
+kind = "call"
+title = "a third-party module under an import alias (np.array) draws no edge to a same-named repo function"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:go"]
+[case.files]
+"app.py" = "import numpy as np\n\nimport util\n\n\ndef main(rows):\n    util.go()\n    return np.array(rows)\n"
+"util.py" = "def go():\n    return 1\n\n\ndef array(rows):\n    return rows\n"
+
+[[case]]
+id = "CALL-PY-106"
+kind = "call"
+title = "a method on a stdlib object bound by with (tempfile) draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:Jar"]
+[case.files]
+"app.py" = "import tempfile\n\nfrom util import Jar\n\n\ndef main(data):\n    Jar()\n    with tempfile.NamedTemporaryFile() as out:\n        out.write(data)\n"
+"util.py" = "class Jar:\n    def write(self, data):\n        return data\n"
+
+[[case]]
+id = "CALL-PY-107"
+kind = "call"
+title = "a repo object returned by a lower-case stdlib function (copy.copy) keeps its method call edge"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:Jar", "app.py:main -> util.py:store"]
+[case.files]
+"app.py" = "import copy\n\nfrom util import Jar\n\n\ndef main(value):\n    jar = copy.copy(Jar())\n    jar.store(value)\n"
+"util.py" = "class Jar:\n    def store(self, value):\n        return value\n"

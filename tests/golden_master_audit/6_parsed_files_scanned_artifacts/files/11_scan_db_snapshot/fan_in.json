@@ -19279,7 +19279,7 @@
         "update@2980": 5,
         "update@590": 3,
         "update@875": 0,
-        "updateDisplay@2129": 3,
+        "updateDisplay@2129": 2,
         "windowPosToBufferPos@1934": 3
       },
       "cpp/NVDA/core.py": {
@@ -26574,7 +26574,7 @@
         "has_msg@69": 0,
         "info@93": 22,
         "pop@78": 0,
-        "warn@97": 1
+        "warn@97": 0
       },
       "embedded_python/meow_turtle/meowprotocol.py": {
         "__init__@133": 1,

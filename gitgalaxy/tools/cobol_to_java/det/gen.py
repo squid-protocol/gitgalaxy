@@ -1677,6 +1677,45 @@ class Gen:
             return self.store_into(E.Ref(it.name), f"BigDecimal.valueOf({ls[1]})", False)
         return None
 
+    @staticmethod
+    def digit_bytes(it: L.Item) -> bool:
+        """An unsigned USAGE DISPLAY number's bytes are exactly its digit characters."""
+        return it.usage == "DISPLAY" and not it.signed
+
+    def typed_text(self, e) -> tuple[str, L.Item, str] | None:
+        """#10822: (Java String, item, kind) of the characters a typed item sends where it is read as text, made from
+        its value, so it stays typed: a String item itself; an integer number as its PICTURE's digits, without the
+        sign (IBM, MOVE: a signed numeric sender to an alphanumeric receiver does not move the operational sign). None:
+        not such an item (a scale, a P, a separate sign, or a view's item) -- its bytes are read."""
+        lo = self.lift(e)
+        if not lo or self._family_of(lo[2]) is not None:
+            return None
+        kind, name, it = lo
+        if kind == "X":
+            return name, it, kind
+        if kind not in ("NUM", "BIN") or it.scale or it.p_scaled or it.sign_separate:
+            return None
+        value = name if kind == "NUM" else f"BigDecimal.valueOf({name})"
+        return f"Cobol.displayNumber({value}, {it.digits}, 0, false, CS)", it, kind
+
+    def typed_part(self, e: E.Ref) -> tuple[str, L.Item, str] | None:
+        """typed_text of a constant reference modification inside the item's characters. Any other reference
+        modification reads the item's bytes."""
+        if e.refmod is None or e.subscripts:
+            return None
+        text = self.typed_text(E.Ref(e.name, e.qualifiers))
+        if text is None:
+            return None
+        start, length = e.refmod
+        if not all(x is None or (isinstance(x, E.Lit) and isinstance(x.value, Decimal)) for x in (start, length)):
+            return None
+        it, size = text[1], (text[1].size if text[2] == "X" else text[1].digits)
+        first = int(start.value)
+        last = size if length is None else first - 1 + int(length.value)
+        if not 1 <= first <= last <= size:
+            return None
+        return f"{text[0]}.substring({first - 1}, {last})", it, text[2]
+
     def move_lifted(self, src, lt) -> str:
         kind, name, it = lt
         if kind == "X":
@@ -1686,6 +1725,9 @@ class Gen:
             ls = self.lift(src)
             if ls and ls[0] == "X":
                 return f"{name} = {ls[1]};" if ls[2].size == it.size else f"{name} = Cobol.fit({ls[1]}, {it.size});"
+            text = self.typed_text(src)
+            if text is not None:
+                return f"{name} = Cobol.fit({text[0]}, {it.size});"
             if isinstance(src, E.Ref):
                 with self.reading():
                     return f"{name} = Cobol.moveText({self.field_expr(src)}, {it.size}, CS);"
@@ -2886,6 +2928,13 @@ class Gen:
     def _move_from(self, src, ft: str, target: E.Ref) -> str:
         if isinstance(src, E.Ref):
             self.noninteger_to_text(src, target)
+            receiver = "ALPHANUMERIC" if target.refmod is not None else self.resolve(target).category
+            if receiver in ("ALPHANUMERIC", "GROUP"):  # #10822: a typed item's characters, from its value
+                chars = self.typed_text(src) or self.typed_part(src)
+                # a group receiver takes the sender's bytes: an unsigned DISPLAY number's are its digits; a sign, a
+                # packed or a binary one is not text
+                if chars is not None and (receiver == "ALPHANUMERIC" or chars[2] == "X" or self.digit_bytes(chars[1])):
+                    return f"Cobol.move({chars[0]}, {ft}, CS);"
             return f"Cobol.move({self.field_expr(src)}, {ft}, CS);"
         if isinstance(src, E.Lit):
             if isinstance(src.value, Decimal):
@@ -4173,13 +4222,12 @@ class Gen:
             for src in (*sources, *([delim] if delim is not None else [])):
                 self.string_sender(src)
             for src in sources:
-                a = self.str_arg(src)
-                a_field = isinstance(src, E.Ref)  # a data item is a Field; a literal / function, its text
+                a, a_field = self.string_operand(src)
                 if delim is None:
                     parts.append(f"Cobol.StringPart.size({a})" if a_field else f"Cobol.StringPart.size({a}, CS)")
                 else:
-                    b = self.str_arg(delim)
-                    tail = "" if a_field and isinstance(delim, E.Ref) else ", CS"
+                    b, b_field = self.string_operand(delim)
+                    tail = "" if a_field and b_field else ", CS"
                     parts.append(f"Cobol.StringPart.delimited({a}, {b}{tail})")
         unpacks: dict[str, None] = {}
         pointer = self.receiver(d["pointer"], unpacks, counter=True) if d.get("pointer") is not None else "null"
@@ -4738,6 +4786,14 @@ class Gen:
                     what + "a numeric item here is a compile error in Enterprise COBOL (Language Reference, UNSTRING: "
                     "the sending, DELIMITED BY and DELIMITER IN items are never category numeric; C11)"
                 )
+
+    def string_operand(self, e) -> tuple[str, bool]:
+        """A STRING sender or delimiter: (expression, is it a Field). A typed item (#10822) is its text -- a number
+        only when unsigned USAGE DISPLAY, whose bytes are exactly those digits; a literal / function, its text."""
+        text = self.typed_text(e) if isinstance(e, E.Ref) else None
+        if text is not None and (text[2] == "X" or self.digit_bytes(text[1])):
+            return text[0], False
+        return self.str_arg(e), isinstance(e, E.Ref)
 
     def string_sender(self, e) -> None:
         """Refuse a numeric STRING sender that is not an integer without a P (#4996): Enterprise COBOL 6.4 Language

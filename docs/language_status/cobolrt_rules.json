@@ -5164,6 +5164,28 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-DYNAMIC-QUEUE",
+   "family": "MQ",
+   "title": "A model queue: MQOPEN makes a temporary dynamic queue from a 'prefix*' DynamicQName and returns its name in ObjectName; its creator's MQCLOSE, or MQDISC, deletes it",
+   "methods": [
+    "kind",
+    "findQ",
+    "createDynamic",
+    "deleteDynamic"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCLOSE - Close object; MQOD - Object descriptor: DynamicQName"
+   },
+   "ibm_note": "IBM: the '*' is replaced by a string that makes the name unique and a temporary dynamic queue is deleted when its creating handle closes it; the suffix IBM makes is not stated, so the runtime's 16 hex digits of a counter are ours",
+   "options": [],
+   "register": [
+    "W3"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-OPEN",
    "family": "MQ",
    "title": "MQOPEN: resolves the object descriptor, makes the object handle (1, 2, 3 ... in the order opened)",

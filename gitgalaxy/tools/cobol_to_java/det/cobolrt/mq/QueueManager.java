@@ -146,6 +146,14 @@ public final class QueueManager {
 
     private final List<String> qnames = new ArrayList<>();
     private final List<int[]> qdefaults = new ArrayList<>();  // {priority, persistence, stated MAXDEPTH or -1}
+    // a queue's kind: predefined (0), a model (MODEL mq.cfg line), a temporary dynamic queue MQOPEN made from one,
+    // or that queue once deleted; qowner is the handle that made it
+    private static final int Q_MODEL = 1;
+    private static final int Q_TEMP = 2;
+    private static final int Q_DELETED = 3;
+    private final Map<Integer, Integer> qkind = new HashMap<>();
+    private final Map<Integer, Integer> qowner = new HashMap<>();
+    private int dynamicQueues;
     private String qmgr = "";
     private int qmgrCcsid = 37;
     private final List<Msg> msgs = new ArrayList<>();
@@ -168,6 +176,11 @@ public final class QueueManager {
             if (w[0].equals("QMGR") && w.length == 3) {
                 qmgr = w[1];
                 qmgrCcsid = Integer.parseInt(w[2]);
+            } else if (w[0].equals("MODEL") && w.length == 2) {
+                if (findQ(w[1]) < 0) {
+                    throw refused("MQ", "a malformed mq.cfg MODEL line");
+                }
+                qkind.put(findQ(w[1]), Q_MODEL);
             } else if (w[0].equals("MODE") && w.length == 2) {
                 if (w[1].equals("BATCH")) {
                     batchMode = true;
@@ -337,6 +350,9 @@ public final class QueueManager {
         uowEnd(false);
         Map<String, List<String>> out = new LinkedHashMap<>();
         for (int q = 0; q < qnames.size(); q++) {
+            if (kind(q) != 0) {
+                continue;  // a model holds nothing; a temporary dynamic queue ends with the task
+            }
             List<Msg> on = new ArrayList<>();
             for (Msg m : msgs) {
                 if (m.q == q && m.state == AVAIL) {
@@ -432,6 +448,11 @@ public final class QueueManager {
                 x.coop = false;
             }
             uowEnd(false);
+            for (int q = 0; q < qnames.size(); q++) {
+                if (kind(q) == Q_TEMP) {
+                    deleteDynamic(q);
+                }
+            }
             connected = false;
             activeHconn = -1;
             put32(hconn, 0, -1);  // MQHC_UNUSABLE_HCONN
@@ -523,7 +544,55 @@ public final class QueueManager {
         if (!qm.isEmpty() && !qm.equals(qmgr)) {
             throw refused(call, "a queue on another queue manager (ObjectQMgrName)");
         }
-        return qnames.indexOf(name[0]);
+        return findQ(name[0]);
+    }
+
+    // [rule RT-MQ-DYNAMIC-QUEUE]
+    private int kind(int q) {
+        return qkind.getOrDefault(q, 0);
+    }
+
+    private int findQ(String name) {
+        for (int q = 0; q < qnames.size(); q++) {
+            if (kind(q) != Q_DELETED && qnames.get(q).equals(name)) {
+                return q;
+            }
+        }
+        return -1;
+    }
+
+    /** A temporary dynamic queue and its messages, deleted (IBM MQCLOSE: its creator's close deletes it whatever
+     *  MQCO_*). */
+    private void deleteDynamic(int q) {
+        qkind.put(q, Q_DELETED);
+        for (Msg m : msgs) {
+            if (m.q == q) {
+                m.state = GONE;
+            }
+        }
+    }
+
+    /** IBM MQOPEN of a model queue: a dynamic queue is created with the model's attributes, DynamicQName's trailing '*'
+     *  replaced to make its name unique (ASSUMED: 16 hex digits of a counter), and ObjectName and ObjectQMgrName are
+     *  set to the new queue's; DynamicQName is left as it was. Only the 'prefix*' form is modelled, prefix 1-32. */
+    private int createDynamic(int model, Ref od) {
+        String dyn = name48(od, 108);
+        int n = dyn.length();
+        if (n < 2 || n > 33 || dyn.indexOf('*') != n - 1) {
+            throw refused("MQOPEN", "a DynamicQName that is not a prefix of 1-32 characters and '*'");
+        }
+        String name = dyn.substring(0, n - 1) + String.format("%016X", ++dynamicQueues);
+        if (findQ(name) >= 0) {
+            throw refused("MQOPEN", "a dynamic queue whose name a stated queue already has");
+        }
+        int q = qnames.size();
+        qnames.add(name);
+        qdefaults.add(qdefaults.get(model).clone());
+        qkind.put(q, Q_TEMP);
+        qowner.put(q, handles.size());
+        pad(od, 12, name, 48);
+        pad(od, 60, qmgr, 48);
+        return q;
     }
 
     /** MQOPEN (Hconn, ObjDesc, Options, Hobj, CompCode, Reason) */
@@ -566,6 +635,10 @@ public final class QueueManager {
             if (handles.size() == 64) {
                 throw refused("MQOPEN", "more than 64 object handles in a task");
             }
+            if (kind(q) == Q_MODEL) {
+                // the event names the model, as the program did; later calls name the new queue
+                q = createDynamic(q, od);
+            }
             handles.add(new Handle(q, o, new boolean[] {true}, new int[] {-1},
                     new int[] {-1}, new Order(), new Position[] {new Position()}));  // lock: the locked message or -1 (W14)
             put32(hobj, 0, handles.size());  // W4: handles are 1, 2, 3 ... in the order opened
@@ -584,11 +657,15 @@ public final class QueueManager {
             sink.event("MQCLOSE", "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr);
             return;
         }
-        if (be32(options, 0) != 0) {
-            throw refused("MQCLOSE", "an option other than MQCO_NONE");
-        }
         int h = handle(hobj);
         int q = h >= 0 ? handles.get(h).q() : -1;
+        int o = be32(options, 0);
+        boolean creator = q >= 0 && kind(q) == Q_TEMP && qowner.get(q) == h;
+        // MQCO_DELETE (1) and MQCO_DELETE_PURGE (2) only on the handle that made a temporary dynamic queue
+        if (o < 0 || o > 2 || (o != 0 && h >= 0 && !creator)) {
+            throw refused("MQCLOSE", "an option other than MQCO_NONE, or a delete option on a queue its handle "
+                    + "did not create");
+        }
         int r = h < 0 ? 2019 : 0;  // MQRC_HOBJ_ERROR
         if (h >= 0) {
             // IBM: MQCC_WARNING, the handle closes; an incomplete message is reported over an incomplete group (W16)
@@ -611,6 +688,13 @@ public final class QueueManager {
                 }
             }
             put32(hobj, 0, -1);  // MQHO_UNUSABLE_HOBJ
+            if (creator) {
+                int gone = q;
+                if (handles.stream().anyMatch(x -> x.open()[0] && x.q() == gone)) {
+                    throw refused("MQCLOSE", "a dynamic queue deleted while another handle holds it open");
+                }
+                deleteDynamic(q);
+            }
         }
         done(cc, rc, r);
         sink.event("MQCLOSE", "queue", qname(q), "cc", comp(r), "rc", r);
@@ -1109,6 +1193,9 @@ public final class QueueManager {
         }
         int flags = mdv == 2 ? be32(md, 356) : 0;  // a version-1 MQMD: the fields are ignored (IBM)
         int eff = per == 2 ? qdefaults.get(q)[1] : per;
+        if (kind(q) == Q_TEMP && eff == 1) {
+            throw refused(call, "a persistent message on a temporary dynamic queue");
+        }
         boolean sync = (o & PMO_NOSYNC) == 0;
         int out = orderCheck(call, ord, managed, mdv, flags, eff, sync);
         if (out != 0) {
@@ -1248,6 +1335,9 @@ public final class QueueManager {
         }
         String[] name = new String[1];
         int q = resolveOd("MQPUT1", od, name);
+        if (q >= 0 && kind(q) == Q_MODEL) {
+            throw refused("MQPUT1", "a model queue (IBM: MQPUT1 cannot put to one)");
+        }
         int r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer, null);
         if (r == 0) {
             r = fr;  // a planned warning: the put was made

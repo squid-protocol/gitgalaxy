@@ -1,0 +1,96 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAMDL",
+ "program_source": "estate/apps/MQSA/cobol/MQSAMDL.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "MDL220",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.REPLY.MODEL": {
+    "model": "temporary"
+   },
+   "ORDERS.IN": {
+    "persistence": 0,
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAMDL opens a model queue with MQOO_INPUT_AS_Q_DEF, puts a request to ORDERS.IN under syncpoint and closes the dynamic queue with MQCO_DELETE (register W6, W9). The model queue ORDERS.REPLY.MODEL is stated by the case as temporary dynamic (ASSUMED: the estate ships no queue definitions). The program moves DynamicQName, not the returned ObjectName, to ReplyToQ, so the request names 'ORDREP.*'; IBM returns the made name in ObjectName. The made name's suffix is ASSUMED (16 hex digits of a counter): only the MQCLOSE event names it. As MQSARUN step MDL220 runs it. COPY MQSMD / MQSOD / MQSPMO / MQSODM come from the MQSA overlays. Batch mode queue manager (register W11). The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.REPLY.MODEL": {
+      "model": "temporary"
+     },
+     "ORDERS.IN": {
+      "persistence": 0,
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11)"
+  },
+  {
+   "name": "model-queue-not-defined",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "persistence": 0,
+      "messages": []
+     }
+    }
+   },
+   "why": "no model queue of that name: MQOPEN answers 2085"
+  },
+  {
+   "name": "model-open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "the model queue's MQOPEN answers MQRC_NOT_AUTHORIZED"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 2,
+     "reason": 2035
+    }
+   ],
+   "why": "the second MQOPEN answers MQRC_NOT_AUTHORIZED"
+  },
+  {
+   "name": "put-inhibited",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 1,
+     "reason": 2051
+    }
+   ],
+   "why": "the MQPUT answers MQRC_PUT_INHIBITED, which the program does not check"
+  }
+ ]
+}

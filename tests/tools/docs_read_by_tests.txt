@@ -245,6 +245,7 @@
 08-03-transforming-regex-counts.md	tests/tools/fidelity_table.py
 08-07-structural-fortification.md	tests/core_engine
 08-14-api-exposure.md	tests/core_engine
+08-30-call-neighbourhood.md	tests/tools/test_neighbourhood.py
 AGENTS.md	tests/tools/crucible_case.py
 ANTIGRAVITY.md	tests/tools/test_claude_rules_frontmatter.py
 ARCHITECTURE.md	gitgalaxy
@@ -391,6 +392,7 @@ docs/family_oracle_readings.md	tests/tools/test_family_declaration_coverage_1112
 docs/family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
 docs/flaky.md	tests/tools/test_gate_controls_docs.py
 docs/func_start_rule_contract.md	gitgalaxy
+docs/function_call_graph.md	tests/tools/test_neighbourhood.py
 docs/function_signal_columns.md	tests/tools/test_function_signal_audit.py
 docs/gitgalaxy_architecture_brief.md	tests/tools/test_generated_branch.py
 docs/globals_rule_contract.md	gitgalaxy
@@ -580,6 +582,7 @@ docs/wiki/05-19-proven-cobol-to-java-ports.md	tests/cobol_mainframe
 docs/wiki/05-20-equivalence-harness.md	tests/cobol_mainframe,tests/tools/test_generated_branch.py
 docs/wiki/08-03-transforming-regex-counts.md	tests/tools/fidelity_table.py
 docs/wiki/08-28	gitgalaxy
+docs/wiki/08-30-call-neighbourhood.md	tests/tools/test_neighbourhood.py
 docs/wiki/assets/x.png	tests/core_engine
 docs/wiki/cookbook/A	tests/core_engine
 docs/wiki/cookbook/index.md	tests/core_engine
@@ -617,6 +620,7 @@ forged_utility_refusals.md	tests/tools/forged_utility_refusals.py
 fresh-1.md	tests/cobol_mainframe
 fresh_estate_trials.md	tests/tools/trial.py
 fresh_estate_trials.svg	tests/tools/trial.py
+function_call_graph.md	tests/tools/test_neighbourhood.py
 function_signal_columns.md	tests/tools/test_function_signal_audit.py
 gap_prevalence.md	tests/tools/gap_prevalence.py
 generated/docs/graph_shapes/priority.md	tests/tools/graph_shape_priority.py

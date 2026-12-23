@@ -94,8 +94,37 @@ def instream_copies(text: str) -> set[str]:
     return made
 
 
+def derive_cycle(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
+    """One spec for an operating cycle's (#11324) load jobs: each step that is a whole JCL member, as `derive` reads it alone.
+    A load reads shipped files only, so the jobs run in the case's order with nothing between them; one that reads what an
+    earlier step left is not derived, and two that name one data set are refused."""
+    out: dict[str, Any] = {}
+    for step in case["steps"]:
+        deck = str((step.get("idcams") or {}).get("deck", ""))
+        if not deck.startswith(job_harness.CORPUS_PREFIX) or not step.get("job") or step.get("feeds"):
+            continue
+        alone = {k: v for k, v in step.items() if k != "job"}
+        one = derive({"corpus": case["corpus"], "job": step["job"], "steps": [alone]}, corpus)
+        if not out:
+            out = {**one, "case": case.get("name", case["job"])}
+            continue
+        if one["jcl_dir"] != out["jcl_dir"] or one.get("tokens") or out.get("tokens"):
+            raise NotDerivable("the cycle's load jobs are in two JCL libraries or take install tokens")
+        if both := sorted(set(one["datasets"]) & set(out["datasets"])) or sorted(set(one["jobs"]) & set(out["jobs"])):
+            raise NotDerivable(f"two load jobs of the cycle name {', '.join(both)}")
+        for key in ("jobs", "datasets"):
+            out[key] = {**out[key], **one[key]}
+        for key in ("forge_utility_jobs", "final_outputs", "steps"):
+            out[key] = [*out[key], *one[key]]
+    if not out:
+        raise NotDerivable("the cycle has no load job that is a whole JCL member")
+    return out
+
+
 def derive(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
-    """The spec `equivalence_forged_spring.scan_and_run` takes, for a one-step IDCAMS job case."""
+    """The spec `equivalence_forged_spring.scan_and_run` takes, for a one-step IDCAMS job case or a cycle's load jobs."""
+    if case.get("cycle") is True:
+        return derive_cycle(case, corpus)
     steps = case.get("steps") or []
     if len(steps) != 1 or set(steps[0]) - {"case", "idcams", "inputs", "made_up"} or "idcams" not in steps[0]:
         raise NotDerivable("not a single IDCAMS step")
@@ -166,9 +195,10 @@ def run(case: dict[str, Any], report: dict[str, Any], corpus: Path) -> dict[str,
     """The derived spec's Spring run against the chain's `report`; None without Spring jars or a JDK."""
     import equivalence_forged_job as efj
 
-    return spring.scan_and_run(
-        derive(case, corpus), case, report, corpus, efj.chain_rcs, None, Path(report["outputs_dir"])
-    )
+    spec = derive(case, corpus)
+    mine = {str(s["case"]) for s in spec["steps"]}  # a cycle's other steps run in other jobs: nothing of theirs is compared
+    report = {**report, "steps": [s for s in report["steps"] if s.get("case") in mine]}
+    return spring.scan_and_run(spec, case, report, corpus, efj.chain_rcs, None, Path(report["outputs_dir"]))
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -60,6 +60,8 @@ public final class QueueManager {
     private static final int GMO_UNLOCK = 1024;
     private static final int GMO_BROWSE_CURSOR = 2048;
     private static final int GMO_CONVERT = 16384;
+    private static final int GMO_LOGICAL_ORDER = 32768;
+    private static final int GMO_COMPLETE_MSG = 65536;
     private static final int GMO_MARK_HANDLE = 1048576;
     private static final int GMO_MARK_CO_OP = 2097152;
     private static final int GMO_UNMARK_CO_OP = 4194304;
@@ -69,7 +71,7 @@ public final class QueueManager {
             | GMO_UNMARKED;
     private static final int GMO_MODELLED = GMO_MARKS | GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT
             | GMO_TRUNC | GMO_UNDER_CURSOR | 8192 | GMO_CONVERT
-            | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR;
+            | GMO_LOCK | GMO_UNLOCK | GMO_BROWSE_CURSOR | GMO_LOGICAL_ORDER | GMO_COMPLETE_MSG;
     private static final int PMO_SYNC = 2;
     private static final int PMO_NOSYNC = 4;
     private static final int PMO_DEFAULT = 32;
@@ -112,7 +114,29 @@ public final class QueueManager {
         final byte[] gid = new byte[24];
     }
 
-    private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock, Order order) {
+    /** MQGMO_LOGICAL_ORDER (W16): the group (open 1) or segmented message (open 2) a handle's gets are inside, the member
+     *  or segment got last; `back`: the position before this unit of work moved it, `lost`: a backout restored it. */
+    private static final class Position {
+        int open;
+        int seq;
+        int off;
+        boolean sync;
+        byte[] gid = new byte[24];
+        Position back;
+        boolean lost;
+
+        Position copy() {
+            Position p = new Position();
+            p.open = open;
+            p.seq = seq;
+            p.off = off;
+            p.sync = sync;
+            p.gid = gid.clone();
+            return p;
+        }
+    }
+
+    private record Handle(int q, int opts, boolean[] open, int[] browse, int[] lock, Order order, Position[] at) {
     }
 
     private final List<String> qnames = new ArrayList<>();
@@ -163,13 +187,19 @@ public final class QueueManager {
                     w.length == 5 ? Integer.parseInt(w[4]) : -1});
             } else if (w[0].equals("FAULT") && w.length == 4) {
                 faults.add(new String[] {w[1], w[2], w[3]});
-            } else if (w[0].equals("M") && w.length == 4) {
+            } else if (w[0].equals("M") && (w.length == 4 || w.length == 5)) {
                 int q = qnames.indexOf(w[1]);
                 byte[] md = HEX.parseHex(w[2]);
                 if (q < 0 || md.length != MDLEN) {
                     throw refused("MQ", "a malformed mq.cfg message line");
                 }
-                add(q, md, w[3].equals("-") ? new byte[0] : HEX.parseHex(w[3]), AVAIL);
+                Msg m = add(q, md, w[3].equals("-") ? new byte[0] : HEX.parseHex(w[3]), AVAIL);
+                if (w.length == 5) {  // a grouped or segmented message's version-2 fields (W16)
+                    m.ext = HEX.parseHex(w[4]);
+                    if (m.ext.length != NO_EXT.length) {
+                        throw refused("MQ", "a malformed mq.cfg message line");
+                    }
+                }
             }
         }
     }
@@ -275,6 +305,16 @@ public final class QueueManager {
                 } else {
                     m.state = GONE;
                 }
+            }
+        }
+        for (Handle x : handles) {
+            Position p = x.at()[0];
+            if (p.back != null) {
+                if (rollback) {
+                    x.at()[0] = p.back;
+                    p.back.lost = true;
+                }
+                p.back = null;
             }
         }
     }
@@ -522,7 +562,7 @@ public final class QueueManager {
                 throw refused("MQOPEN", "more than 64 object handles in a task");
             }
             handles.add(new Handle(q, o, new boolean[] {true}, new int[] {-1},
-                    new int[] {-1}, new Order()));  // lock: the locked message or -1 (W14)
+                    new int[] {-1}, new Order(), new Position[] {new Position()}));  // lock: the locked message or -1 (W14)
             put32(hobj, 0, handles.size());  // W4: handles are 1, 2, 3 ... in the order opened
         }
         done(cc, rc, r);
@@ -546,10 +586,15 @@ public final class QueueManager {
         int q = h >= 0 ? handles.get(h).q() : -1;
         int r = h < 0 ? 2019 : 0;  // MQRC_HOBJ_ERROR
         if (h >= 0) {
-            int open = handles.get(h).order().open;
-            if (open != 0) {
-                r = open == 1 ? 2241 : 2242;  // IBM: MQCC_WARNING, the handle closes (W16)
+            // IBM: MQCC_WARNING, the handle closes; an incomplete message is reported over an incomplete group (W16)
+            int put = handles.get(h).order().open;
+            int got = handles.get(h).at()[0].open;
+            if (put == 2 || got == 2) {
+                r = 2242;
+            } else if (put != 0 || got != 0) {
+                r = 2241;
             }
+            handles.get(h).at()[0].back = null;
             handles.get(h).open()[0] = false;
             // IBM MQGMO marks (W15): a handle's marks end when it is closed, the cooperating set's with its last handle
             boolean member = handles.stream().anyMatch(x -> x.open()[0] && x.q() == q && (x.opts() & OO_CO_OP) != 0);
@@ -597,6 +642,60 @@ public final class QueueManager {
         return v;
     }
 
+    /** A message's MsgFlags; a segment inside a group is not modelled where the grouping is read (W16). */
+    private static int flagsOf(Msg m) {
+        int f = mdInt(m.ext, 32);
+        if ((f & MQMF_GROUP_BITS) != 0 && (f & MQMF_SEGMENT_BITS) != 0) {
+            throw refused("MQGET", "a segmented message inside a group (W16)");
+        }
+        return f;
+    }
+
+    /** IBM MQGMO_LOGICAL_ORDER: with no current group or logical message only MsgSeqNumber 1 at Offset 0 is eligible, else
+     *  only the next member or segment of the current one. */
+    private static boolean nextInOrder(Msg m, Position g) {
+        int f = flagsOf(m);
+        if (g.open == 0) {
+            return mdInt(m.ext, 24) == 1 && mdInt(m.ext, 28) == 0;
+        }
+        if (!Arrays.equals(m.ext, 0, 24, g.gid, 0, 24)) {
+            return false;
+        }
+        if (g.open == 1) {
+            return (f & MQMF_GROUP_BITS) != 0 && mdInt(m.ext, 24) == g.seq + 1;
+        }
+        return (f & MQMF_SEGMENT_BITS) != 0 && mdInt(m.ext, 28) == g.off;
+    }
+
+    /** The segments of the logical message segment `head` starts, in offset order; empty when one is not there to get. */
+    private List<Integer> segments(int head, java.util.BitSet elsewhere) {
+        List<Integer> parts = new ArrayList<>();
+        Msg first = msgs.get(head);
+        int off = 0;
+        for (int i = head; i >= 0;) {
+            if (parts.size() == 256) {
+                throw refused("MQGET", "a logical message of more than 256 segments");
+            }
+            parts.add(i);
+            if ((flagsOf(msgs.get(i)) & MQMF_LAST_SEGMENT) != 0) {
+                return parts;
+            }
+            if (msgs.get(i).data.length == 0) {
+                break;
+            }
+            off += msgs.get(i).data.length;
+            i = -1;
+            for (int j = 0; j < msgs.size() && i < 0; j++) {
+                Msg x = msgs.get(j);
+                if (x.q == first.q && x.state == AVAIL && !elsewhere.get(j) && (flagsOf(x) & MQMF_SEGMENT_BITS) != 0
+                        && Arrays.equals(x.ext, 0, 24, first.ext, 0, 24) && mdInt(x.ext, 28) == off) {
+                    i = j;
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+
     /** MQGET (Hconn, Hobj, MsgDesc, GetMsgOpts, BufferLength, Buffer, DataLength, CompCode, Reason) */
     // [rule RT-MQ-GET]
     public void mqget(Ref hconn, Ref hobj, Ref md, Ref gmo, Ref buflen, Ref buffer, Ref datalen, Ref cc, Ref rc) {
@@ -631,13 +730,17 @@ public final class QueueManager {
             throw refused("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, "
                     + "ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, LOCK, UNLOCK, BROWSE-MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, "
                     + "CONVERT, MARK-BROWSE-HANDLE, MARK-BROWSE-CO-OP, UNMARK-BROWSE-CO-OP, UNMARK-BROWSE-HANDLE, "
-                    + "UNMARKED-BROWSE-MSG");
+                    + "UNMARKED-BROWSE-MSG, LOGICAL-ORDER, COMPLETE-MSG");
         }
         boolean isBrowse = (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_BROWSE_CURSOR)) != 0;
         int browseBits = ((o & GMO_BROWSE_FIRST) != 0 ? 1 : 0) + ((o & GMO_BROWSE_NEXT) != 0 ? 1 : 0)
                 + ((o & GMO_UNDER_CURSOR) != 0 ? 1 : 0) + ((o & GMO_BROWSE_CURSOR) != 0 ? 1 : 0);
         Msg m = null;
         int mIdx = -1;
+        boolean logical = (o & GMO_LOGICAL_ORDER) != 0;
+        boolean complete = (o & GMO_COMPLETE_MSG) != 0;
+        boolean sync = (o & GMO_NOSYNC) == 0;
+        Position at = h >= 0 ? handles.get(h).at()[0] : null;
         // IBM MQGMO_LOCK: a locked message is invisible to any other handle open for the queue (W14)
         java.util.BitSet elsewhere = new java.util.BitSet();
         for (int j = 0; j < handles.size(); j++) {
@@ -674,6 +777,16 @@ public final class QueueManager {
             throw refused("MQGET", "MQGMO_MARK_BROWSE_HANDLE with UNMARK-BROWSE-HANDLE");
         } else if (bl < 0) {
             r = 2005;  // MQRC_BUFFER_LENGTH_ERROR
+        } else if ((logical || complete) && (isBrowse || (o & GMO_UNDER_CURSOR) != 0)) {
+            throw refused("MQGET", "MQGMO_LOGICAL_ORDER or COMPLETE-MSG with a browse option or the browse cursor");
+        } else if (logical && complete) {
+            throw refused("MQGET", "MQGMO_LOGICAL_ORDER with MQGMO_COMPLETE_MSG");
+        } else if (!isBrowse && !logical && at.open != 0) {
+            throw refused("MQGET", "a destructive MQGET without MQGMO_LOGICAL_ORDER inside a group or segmented message");
+        } else if (logical && at.lost) {
+            throw refused("MQGET", "MQGMO_LOGICAL_ORDER after a backout moved the handle's group or message position");
+        } else if (logical && at.open != 0 && sync != at.sync) {
+            throw refused("MQGET", "a change of syncpoint option inside a group or segmented message");
         } else if ((o & (GMO_UNDER_CURSOR | GMO_BROWSE_CURSOR)) != 0) {
             int bi = handles.get(h).browse()[0];
             if (bi < 0 || bi >= msgs.size() || msgs.get(bi).q != q || msgs.get(bi).state != AVAIL
@@ -696,10 +809,19 @@ public final class QueueManager {
                         && ((x.marks >> h & 1) != 0 || ((handles.get(h).opts() & OO_CO_OP) != 0 && x.coop))) {
                     continue;
                 }
-                if (wantMid && !Arrays.equals(x.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)) {
+                // inside a group or logical message the next one is fixed: MatchOptions cannot change it (IBM)
+                boolean fixed = logical && at.open != 0;
+                if (!fixed && wantMid && !Arrays.equals(x.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)) {
                     continue;
                 }
-                if (wantCid && !Arrays.equals(x.md, 72, 96, md.b(), md.at() + 72, md.at() + 96)) {
+                if (!fixed && wantCid && !Arrays.equals(x.md, 72, 96, md.b(), md.at() + 72, md.at() + 96)) {
+                    continue;
+                }
+                if (logical && !nextInOrder(x, at)) {
+                    continue;
+                }
+                if (complete && (flagsOf(x) & MQMF_SEGMENT_BITS) != 0  // only a whole logical message (IBM)
+                        && (mdInt(x.ext, 28) != 0 || segments(i, elsewhere).isEmpty())) {
                     continue;
                 }
                 if (afterIdx >= 0 && !before(msgs.get(afterIdx), x)) {
@@ -721,9 +843,15 @@ public final class QueueManager {
                 if ((o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) != 0) {
                     handles.get(h).lock()[0] = -1;
                 }
+            } else if (logical && at.open != 0
+                    && (wantMid && !Arrays.equals(m.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)
+                            || wantCid && !Arrays.equals(m.md, 72, 96, md.b(), md.at() + 72, md.at() + 96))) {
+                throw refused("MQGET",
+                        "MatchOptions that the next message of the group or segmented message does not match");
             }
         }
         int copied = 0;
+        int total = 0;
         if (m != null) {
             if ((o & GMO_CONVERT) != 0) {  // MQGMO_CONVERT: a no-op where the message already is as asked (W7)
                 int want = be32(md, 28);
@@ -731,29 +859,45 @@ public final class QueueManager {
                     throw refused("MQGET", "MQGMO_CONVERT to another CCSID or encoding");
                 }
             }
-            if (!Arrays.equals(m.ext, NO_EXT)) {
-                throw refused("MQGET", "a grouped or segmented message (W16)");
+            int flags = mdInt(m.ext, 32);
+            boolean whole = complete && (flags & MQMF_SEGMENT_BITS) != 0;
+            List<Integer> parts = whole ? segments(mIdx, elsewhere) : List.of(mIdx);
+            if (whole) {
+                if (mdInt(m.md, 44) == 1 && !sync) {
+                    throw refused("MQGET", "MQGMO_COMPLETE_MSG of a persistent segmented message outside a unit of work");
+                }
+                flags &= ~MQMF_SEGMENT_BITS;  // the logical message is not a segment (W16)
             }
-            copied = Math.min(m.data.length, bl);
+            for (int i : parts) {
+                total += msgs.get(i).data.length;
+            }
+            copied = Math.min(total, bl);
             System.arraycopy(m.md, 0, md.b(), md.at(), MDLEN);
-            if (mdv == 2) {
+            if (mdv == 2) {  // the version-2 fields the message was sent with
                 put32(md, 4, 2);
-                fill(md, 324, 24, 0);
-                put32(md, 348, 1);
-                put32(md, 352, 0);
-                put32(md, 356, 0);
-                put32(md, 360, -1);
+                System.arraycopy(m.ext, 0, md.b(), md.at() + 324, 36);
+                put32(md, 356, flags);
+                put32(md, 360, whole ? -1 : mdInt(m.ext, 36));
             }
-            System.arraycopy(m.data, 0, buffer.b(), buffer.at(), copied);
-            put32(datalen, 0, m.data.length);
+            int done = 0;
+            for (int i : parts) {
+                int n = Math.min(msgs.get(i).data.length, copied - done);
+                System.arraycopy(msgs.get(i).data, 0, buffer.b(), buffer.at() + done, n);
+                done += n;
+            }
+            put32(datalen, 0, total);
             pad(gmo, 24, qnames.get(q), 48);  // ResolvedQName
-            if (gmov == 2) {
-                put32(gmo, 96, copied);  // ReturnedLength
+            if (gmov == 2) {  // GroupStatus, SegmentStatus, Segmentation (W16)
+                gmo.b()[gmo.at() + 76] = (byte) ((flags & MQMF_LAST_MSG_IN_GROUP) != 0 ? 'L'
+                        : (flags & MQMF_MSG_IN_GROUP) != 0 ? 'G' : ' ');
+                gmo.b()[gmo.at() + 77] = (byte) ((flags & MQMF_LAST_SEGMENT) != 0 ? 'L'
+                        : (flags & MQMF_SEGMENT) != 0 ? 'S' : ' ');
+                gmo.b()[gmo.at() + 78] = (byte) ((flags & MQMF_SEGMENTATION_ALLOWED) != 0 ? 'A' : ' ');
             }
-            if (m.data.length > bl && (o & GMO_TRUNC) == 0) {
+            if (total > bl && (o & GMO_TRUNC) == 0) {
                 r = 2080;  // MQRC_TRUNCATED_MSG_FAILED: the message stays on the queue
             } else {
-                r = m.data.length > bl ? 2079 : 0;  // MQRC_TRUNCATED_MSG_ACCEPTED
+                r = total > bl ? 2079 : 0;  // MQRC_TRUNCATED_MSG_ACCEPTED
                 if (isBrowse) {  // IBM: a truncation-failed browse moves no cursor and takes no lock
                     if ((o & GMO_MARK_CO_OP) != 0 && m.coop && (o & GMO_UNMARKED) == 0) {
                         throw refused("MQGET", "MQGMO_MARK_BROWSE_CO_OP of a message already marked "
@@ -775,17 +919,32 @@ public final class QueueManager {
                     }
                 } else {
                     // on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT)
-                    m.state = (o & GMO_NOSYNC) != 0 ? GONE : GET_PENDING;
-                    m.marks = 0;  // a non-browse get ends the marks, even if backed out (IBM)
-                    m.coop = false;
-                    if (handles.get(h).lock()[0] == mIdx) {
-                        handles.get(h).lock()[0] = -1;  // the cursor stays where it is (IBM)
+                    for (int i : parts) {
+                        Msg p = msgs.get(i);
+                        p.state = sync ? GET_PENDING : GONE;
+                        p.marks = 0;  // a non-browse get ends the marks, even if backed out (IBM)
+                        p.coop = false;
+                        if (handles.get(h).lock()[0] == i) {
+                            handles.get(h).lock()[0] = -1;  // the cursor stays where it is (IBM)
+                        }
+                    }
+                    if (logical) {
+                        int f = mdInt(m.ext, 32);
+                        if (sync && at.back == null) {
+                            at.back = at.copy();
+                        }
+                        at.open = (f & MQMF_GROUP_BITS) != 0 ? ((f & MQMF_LAST_MSG_IN_GROUP) != 0 ? 0 : 1)
+                                : (f & MQMF_SEGMENT_BITS) != 0 && (f & MQMF_LAST_SEGMENT) == 0 ? 2 : 0;
+                        at.gid = Arrays.copyOf(m.ext, 24);
+                        at.seq = mdInt(m.ext, 24);
+                        at.off = mdInt(m.ext, 28) + m.data.length;
+                        at.sync = sync;
                     }
                 }
             }
         }
         done(cc, rc, r);
-        sink.event("MQGET", "queue", qname(q), "cc", comp(r), "rc", r, "len", m != null ? m.data.length : -1,
+        sink.event("MQGET", "queue", qname(q), "cc", comp(r), "rc", r, "len", m != null ? total : -1,
                 "options", be32(gmo, 8), "data", HEX.formatHex(buffer.b(), buffer.at(), buffer.at() + copied));
     }
 

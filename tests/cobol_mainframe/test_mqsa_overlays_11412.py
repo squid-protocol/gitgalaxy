@@ -69,7 +69,8 @@ def _md() -> bytes:
 
 
 def _gmo() -> bytes:
-    return b"".join([_c("GMO ", 4), _l(1), _l(0), _l(0), _l(0), _l(0), _c("", 48)])
+    # version 2: MatchOptions, then GroupStatus, SegmentStatus, Segmentation and a reserved byte
+    return b"".join([_c("GMO ", 4), _l(2), _l(0), _l(0), _l(0), _l(0), _c("", 48), _l(0), b"    "])
 
 
 def _dlh() -> bytes:
@@ -98,16 +99,15 @@ def _pmo() -> bytes:
 _MD_V2_TAIL = b"\0" * 24 + _l(1) + _l(0) + _l(0) + _l(-1)
 
 
-# MQSGMO's MQS-GMO-MATCH and GroupStatus, SegmentStatus, Segmentation (+ reserved byte) have no version-1 field: it follows the 72-byte structure and is inert
 @pytest.mark.parametrize("name, want, tail", [
-    ("MQSMD", _md(), _MD_V2_TAIL), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0) + b"    "), ("MQSPMO", _pmo(), b""),
+    ("MQSMD", _md(), _MD_V2_TAIL), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), b""), ("MQSPMO", _pmo(), b""),
     ("MQSDLH", _dlh(), b""), ("MQSTM", _tm(), b""), ("MQSTMC2", _tmc(), b""),
 ])  # fmt: skip
 def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail):
     assert _image(name) == want + tail
     assert (
         len(want)
-        == {"MQSMD": 324, "MQSOD": 168, "MQSGMO": 72, "MQSPMO": 128, "MQSDLH": 172, "MQSTM": 684, "MQSTMC2": 732}[name]
+        == {"MQSMD": 324, "MQSOD": 168, "MQSGMO": 80, "MQSPMO": 128, "MQSDLH": 172, "MQSTM": 684, "MQSTMC2": 732}[name]
     )
 
 

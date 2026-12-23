@@ -1552,6 +1552,30 @@ public final class QueueManager {
         sink.event("MQCTL", "queue", "", "cc", comp(r), "rc", r);
     }
 
+    /** MQSTAT (W6): MQSTAT_TYPE_ASYNC_ERROR on a version 1 MQSTS. It reports asynchronous puts, which are refused
+     *  (MQPMO_ASYNC_RESPONSE), so CompCode, Reason and the three counts are zero; the other fields are left alone
+     *  (assumed). */
+    // [rule RT-MQ-STAT]
+    public void mqstat(Ref hconn, Ref type, Ref sts, Ref cc, Ref rc) {
+        int r = hconnReason(hconn, planned("MQSTAT"));
+        if (r == 0) {
+            if (be32(type, 0) != 0) {
+                throw refused("MQSTAT", "a Type other than MQSTAT_TYPE_ASYNC_ERROR");
+            }
+            if (!bytesAre(sts, 0, "STAT")) {
+                throw refused("MQSTAT", "an MQSTS whose StrucId is not 'STAT'");
+            }
+            if (be32(sts, 4) != 1) {
+                throw refused("MQSTAT", "an MQSTS version other than 1");
+            }
+            for (int off = 8; off <= 24; off += 4) {
+                put32(sts, off, 0);
+            }
+        }
+        done(cc, rc, r);
+        sink.event("MQSTAT", "queue", "", "cc", comp(r), "rc", r);
+    }
+
     /** MQCRTMH (Hconn, CrtMsgHOpts, Hmsg, CompCode, Reason) -- W6 (#11407). Only the call that must fail: an MQCMHO whose
      *  StrucId is not 'CMHO' is MQRC_CMHO_ERROR and Hmsg is left alone. A 'CMHO' structure stops the run by name: no
      *  message handle is created. */

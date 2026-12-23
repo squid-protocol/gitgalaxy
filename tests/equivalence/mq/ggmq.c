@@ -1246,6 +1246,23 @@ int MQCTL(unsigned char *hconn, unsigned char *operation, unsigned char *ctlopts
     return 0;
 }
 
+/* MQSTAT (Hconn, Type, Stat, CompCode, Reason) -- W6 (#11407): MQSTAT_TYPE_ASYNC_ERROR (0) on a version 1 MQSTS. It
+ * reports asynchronous puts, which the model refuses (MQPMO_ASYNC_RESPONSE), so CompCode, Reason and the three counts of
+ * the MQSTS are zero; its other fields are left alone (assumed). The twin of QueueManager.mqstat. */
+int MQSTAT(unsigned char *hconn, unsigned char *type, unsigned char *sts, unsigned char *cc, unsigned char *rc) {
+    load("MQSTAT");
+    int r = hconn_reason(hconn, planned("MQSTAT"));
+    if (!r) {
+        if (be32(type) != 0) refuse("MQSTAT", "a Type other than MQSTAT_TYPE_ASYNC_ERROR");
+        if (memcmp(sts, "STAT", 4) != 0) refuse("MQSTAT", "an MQSTS whose StrucId is not 'STAT'");
+        if (be32(sts + 4) != 1) refuse("MQSTAT", "an MQSTS version other than 1");
+        for (int off = 8; off <= 24; off += 4) put32(sts + off, 0);
+    }
+    done(cc, rc, r);
+    ev("MQSTAT", "", comp(r), r, "", NULL, 0);
+    return 0;
+}
+
 /* MQCRTMH (W6, #11407): only the call that must fail, an MQCMHO whose StrucId is not 'CMHO'; no handle is created. */
 int MQCRTMH(unsigned char *hconn, unsigned char *cmho, unsigned char *hmsg, unsigned char *cc, unsigned char *rc) {
     (void)hmsg;

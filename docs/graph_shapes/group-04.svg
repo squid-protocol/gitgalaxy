@@ -196,12 +196,12 @@
 <rect x="944.9" y="221.1" width="9.2" height="60.9" rx="2" fill="#e5534b"><title>call:indirect-object+in-sub: 274 uses in 5 repos (other-call-shape); Known gap; CALL-PL-014</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 309 rarer shapes, 1.9% of uses (1 supported, 2 known gap, 1 out of contract, 305 untested).</text>
-<text class="head" x="20" y="332">Imports: 147 shapes, 43,885 uses. Supported 34.2%, partly 0.0%, known gap 2.4%, untested 63.4%</text>
-<rect x="64.0" y="340.0" width="302.9" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 15,003 of 43,885 uses (34.2%), 7 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">34.2%</text>
-<rect x="368.9" y="340.0" width="19.7" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 1,070 of 43,885 uses (2.4%), 4 shapes</title></rect>
-<rect x="390.7" y="340.0" width="563.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 27,812 of 43,885 uses (63.4%), 136 shapes</title></rect>
-<text class="small" x="394.7" y="352.0">63.4%</text>
+<text class="head" x="20" y="332">Imports: 147 shapes, 43,885 uses. Supported 79.3%, partly 0.0%, known gap 1.0%, untested 19.7%</text>
+<rect x="64.0" y="340.0" width="705.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 34,786 of 43,885 uses (79.3%), 14 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">79.3%</text>
+<rect x="771.1" y="340.0" width="6.9" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 439 of 43,885 uses (1.0%), 2 shapes</title></rect>
+<rect x="780.0" y="340.0" width="174.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 8,660 of 43,885 uses (19.7%), 131 shapes</title></rect>
+<text class="small" x="784.0" y="352.0">19.7%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="440.0" y2="440.0"/>
@@ -214,20 +214,20 @@
 <text class="axis" x="60" y="389.0" text-anchor="end">10,000</text>
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">100,000</text>
-<rect x="64.0" y="384.1" width="9.2" height="73.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+pragma: 12,771 uses in 43 repos (bare-name); Untested</title></rect>
+<rect x="64.0" y="384.1" width="9.2" height="73.9" rx="2" fill="#4f9be8"><title>import:use+pragma: 12,771 uses in 43 repos (bare-name); Supported; IMP-PL-016</title></rect>
 <rect x="75.2" y="385.3" width="9.2" height="72.7" rx="2" fill="#4f9be8"><title>import:use+qualified: 11,003 uses in 36 repos (scoped-name); Supported; IMP-PL-002</title></rect>
-<rect x="86.3" y="395.2" width="9.2" height="62.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+qualified+qw: 3,080 uses in 24 repos (scoped-name); Untested</title></rect>
+<rect x="86.3" y="395.2" width="9.2" height="62.8" rx="2" fill="#4f9be8"><title>import:use+qualified+qw: 3,080 uses in 24 repos (scoped-name); Supported; IMP-PL-017</title></rect>
 <rect x="97.5" y="396.1" width="9.2" height="61.9" rx="2" fill="#4f9be8"><title>import:use: 2,730 uses in 22 repos (bare-name); Supported; IMP-PL-001</title></rect>
-<rect x="108.6" y="396.2" width="9.2" height="61.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+pragma+string-arg: 2,722 uses in 19 repos (bare-name); Untested</title></rect>
+<rect x="108.6" y="396.2" width="9.2" height="61.8" rx="2" fill="#4f9be8"><title>import:use+pragma+string-arg: 2,722 uses in 19 repos (bare-name); Supported; IMP-PL-018</title></rect>
 <rect x="119.8" y="402.9" width="9.2" height="55.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+pragma+qw: 1,148 uses in 16 repos (bare-name); Untested</title></rect>
 <rect x="130.9" y="405.8" width="9.2" height="52.2" rx="2" fill="#4f9be8"><title>import:use+qw: 798 uses in 19 repos (bare-name); Supported; IMP-PL-004</title></rect>
 <rect x="142.1" y="406.5" width="9.2" height="51.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+qualified+string-arg: 725 uses in 15 repos (scoped-name); Untested</title></rect>
 <rect x="153.2" y="406.6" width="9.2" height="51.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:no+pragma+string-arg: 714 uses in 12 repos (bare-name); Untested</title></rect>
 <rect x="164.4" y="406.7" width="9.2" height="51.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+in-phaser+string: 711 uses in 2 repos (relative-path); Untested</title></rect>
 <rect x="175.5" y="408.1" width="9.2" height="49.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+empty-list+qualified: 591 uses in 13 repos (scoped-name); Untested</title></rect>
-<rect x="186.7" y="409.2" width="9.2" height="48.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bareword+in-sub+qualified: 517 uses in 14 repos (scoped-name); Untested</title></rect>
+<rect x="186.7" y="409.2" width="9.2" height="48.8" rx="2" fill="#4f9be8"><title>import:require+bareword+in-sub+qualified: 517 uses in 14 repos (scoped-name); Supported; IMP-PL-019</title></rect>
 <rect x="197.8" y="409.7" width="9.2" height="48.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bareword+qualified: 482 uses in 17 repos (scoped-name); Untested</title></rect>
-<rect x="209.0" y="410.5" width="9.2" height="47.5" rx="2" fill="#e5534b"><title>import:use+base+qw: 433 uses in 7 repos (bare-name); Known gap; IMP-PL-010</title></rect>
+<rect x="209.0" y="410.5" width="9.2" height="47.5" rx="2" fill="#4f9be8"><title>import:use+base+qw: 433 uses in 7 repos (bare-name); Supported; IMP-PL-010</title></rect>
 <rect x="220.1" y="411.8" width="9.2" height="46.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:no+in-sub+pragma+string-arg: 367 uses in 15 repos (bare-name); Untested</title></rect>
 <rect x="231.2" y="412.1" width="9.2" height="45.9" rx="2" fill="#e5534b"><title>import:require+string: 355 uses in 5 repos (dotted-module); Known gap; IMP-PL-007</title></rect>
 <rect x="242.4" y="412.4" width="9.2" height="45.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+base+string-arg: 341 uses in 8 repos (bare-name); Untested</title></rect>
@@ -236,7 +236,7 @@
 <rect x="275.9" y="415.5" width="9.2" height="42.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bareword+in-sub: 231 uses in 11 repos (bare-name); Untested</title></rect>
 <rect x="287.0" y="416.2" width="9.2" height="41.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:no+pragma: 210 uses in 6 repos (bare-name); Untested</title></rect>
 <rect x="298.1" y="416.4" width="9.2" height="41.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bareword+in-phaser: 204 uses in 6 repos (bare-name); Untested</title></rect>
-<rect x="309.3" y="416.7" width="9.2" height="41.3" rx="2" fill="#e5534b"><title>import:use+parent+string-arg: 198 uses in 6 repos (bare-name); Known gap; IMP-PL-009</title></rect>
+<rect x="309.3" y="416.7" width="9.2" height="41.3" rx="2" fill="#4f9be8"><title>import:use+parent+string-arg: 198 uses in 6 repos (bare-name); Supported; IMP-PL-009</title></rect>
 <rect x="320.4" y="416.9" width="9.2" height="41.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bareword+in-eval+in-phaser+qualified: 192 uses in 10 repos (scoped-name); Untested</title></rect>
 <rect x="331.6" y="417.1" width="9.2" height="40.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+string-arg: 188 uses in 15 repos (bare-name); Untested</title></rect>
 <rect x="342.8" y="417.7" width="9.2" height="40.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bareword+in-eval+in-sub+qualified: 174 uses in 12 repos (scoped-name); Untested</title></rect>
@@ -250,7 +250,7 @@
 <rect x="431.9" y="424.4" width="9.2" height="33.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:no+in-sub+pragma: 74 uses in 11 repos (bare-name); Untested</title></rect>
 <rect x="443.1" y="424.9" width="9.2" height="33.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+in-sub+pragma+string-arg: 69 uses in 7 repos (bare-name); Untested</title></rect>
 <rect x="454.2" y="425.7" width="9.2" height="32.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bareword+in-eval+in-sub: 62 uses in 5 repos (bare-name); Untested</title></rect>
-<rect x="465.4" y="425.7" width="9.2" height="32.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+parent+qw: 62 uses in 6 repos (bare-name); Untested</title></rect>
+<rect x="465.4" y="425.7" width="9.2" height="32.3" rx="2" fill="#4f9be8"><title>import:use+parent+qw: 62 uses in 6 repos (bare-name); Supported; IMP-PL-020</title></rect>
 <rect x="476.6" y="426.7" width="9.2" height="31.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:no+pragma+qw: 55 uses in 6 repos (bare-name); Untested</title></rect>
 <rect x="487.7" y="427.1" width="9.2" height="30.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+base: 52 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="498.9" y="427.3" width="9.2" height="30.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bareword+in-eval+in-phaser: 51 uses in 1 repos (bare-name); Untested</title></rect>

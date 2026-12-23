@@ -9,72 +9,72 @@ Every open gap and untested shape, ranked by language popularity first and then 
 - **fix** slices are one engine-fix issue's known gap cases in one language. **probe** slices write catalog cases for a language's most-written untested shapes, scored at the rate tested shapes turned out to be gaps (an untested shape may already work).
 - Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0; one repository counts for at most 200 uses of a shape.
 
-Total on the table: 0.308 points of known gaps and 0.100 points of expected gaps behind untested shapes.
+Total on the table: 0.299 points of known gaps and 0.089 points of expected gaps behind untested shapes.
 
 ## The next 60 slices
 
 | # | score | % of language uses | cumulative | language | graph | work |
 |---:|---:|---:|---:|---|---|---|
 | 1 | 0.044 | 1.7% | 11% | rust | calls | #10708: CALL-RS-015 (`call:name+in-const`) |
-| 2 | 0.036 | 12.7% | 20% | matlab | calls | #10711: CALL-MAT-004 (`call:method+dotted`) |
-| 3 | 0.030 | 2.0% | 27% | go | calls | #10708: CALL-GO-013 (`call:name`) |
-| 4 | 0.026 | 8.8% | 33% | zig | calls | #10708: CALL-ZIG-016, CALL-ZIG-017 (`call:selector+in-test`, `call:name`) |
-| 5 | 0.020 | 2.9% | 38% | shell | calls | #10709: CALL-SH-008, CALL-SH-024 (`call:name+in-backtick`, `call:name+in-heredoc`) |
-| 6 | 0.019 | 15.6% | 43% | rust | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) |
-| 7 | 0.018 | 24.5% | 47% | zig | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) |
-| 8 | 0.016 | 5.3% | 51% | zig | calls | #10710: CALL-ZIG-008 (`call:chained+in-function`) |
-| 9 | 0.015 | 16.8% | 55% | go | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-func`, `call:selector+in-defer+in-func`, `call:selector+in-func+multiline` and 2 more) |
-| 10 | 0.012 | 25.3% | 58% | powershell | imports | #10718: IMP-PS-018 (`import:using-namespace+name`) |
-| 11 | 0.011 | 1.5% | 61% | swift | calls | #10708: CALL-SW-024 (`call:implicit-member`) |
-| 12 | 0.011 | 45.7% | 63% | perl | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:use+pragma`, `import:use+qualified+qw`, `import:use+pragma+string-arg` and 2 more) |
-| 13 | 0.011 | 0.4% | 66% | java | calls | #10710: CALL-JV-013 (`call:selector+in-method+type-args`) |
-| 14 | 0.010 | 6.0% | 68% | fortran | imports | #10715: IMP-FTN-015, IMP-FTN-016, IMP-FTN-018 (`import:#include`, `import:#include+system`, `import:submodule+nested-parent`) |
-| 15 | 0.009 | 1.8% | 71% | perl | imports | #10715: IMP-PL-009, IMP-PL-010 (`import:use+base+qw`, `import:use+parent+string-arg`) |
-| 16 | 0.008 | 17.6% | 73% | powershell | imports | #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) |
-| 17 | 0.007 | 1.4% | 74% | perl | calls | #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) |
-| 18 | 0.006 | 15.9% | 76% | scheme | calls | #10708: CALL-SC-004 (`call:name`) |
-| 19 | 0.006 | 1.2% | 77% | perl | imports | #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) |
-| 20 | 0.006 | 32.0% | 79% | c | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) |
-| 21 | 0.005 | 2.7% | 80% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
-| 22 | 0.004 | 50.0% | 81% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
-| 23 | 0.004 | 15.4% | 82% | haskell | imports | #10715: IMP-HS-015 (`import:module`) |
-| 24 | 0.004 | 0.4% | 83% | ruby | calls | #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) |
-| 25 | 0.003 | 12.4% | 84% | swift | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+in-accessor`, `call:selector` and 2 more) |
-| 26 | 0.003 | 14.4% | 85% | ada | calls | #10713: CALL-ADA-002, CALL-ADA-003 (`call:qualified`, `call:qualified+no-parens+statement`) |
-| 27 | 0.003 | 13.5% | 85% | java | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) |
-| 28 | 0.003 | 0.4% | 86% | swift | calls | #10707: CALL-SW-003 (`call:super+in-method`) |
-| 29 | 0.003 | 8.5% | 87% | solidity | calls | #10711: CALL-SOL-010 (`call:member+in-function+receiver-chained`) |
-| 30 | 0.003 | 40.6% | 88% | scheme | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) |
-| 31 | 0.003 | 0.9% | 88% | zig | imports | #10715: IMP-ZIG-012 (`import:cinclude`) |
-| 32 | 0.002 | 7.6% | 89% | solidity | imports | #10715: IMP-SOL-011 (`import:import+relative`) |
-| 33 | 0.002 | 12.3% | 89% | perl | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:method`, `call:method+in-sub`, `call:method+in-sub+no-parens` and 2 more) |
-| 34 | 0.002 | 29.9% | 90% | fortran | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:use+in-subroutine+only`, `import:use+in-program+only`, `import:#include+in-subroutine` and 2 more) |
-| 35 | 0.002 | 0.4% | 90% | perl | calls | #10707: CALL-PL-018 (`call:super+in-sub`) |
-| 36 | 0.002 | 4.3% | 91% | scheme | calls | #10713: CALL-SC-010, CALL-SC-011 (`call:name+in-define`) |
-| 37 | 0.002 | 22.7% | 91% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) |
-| 38 | 0.002 | 0.2% | 92% | shell | calls | #10714: CALL-SH-016, CALL-SH-017, CALL-SH-018, CALL-SH-020 and 1 more (`call:namespaced+in-function`, `call:dotted+in-function`, `call:trap-string+in-function` and 2 more) |
-| 39 | 0.002 | 6.6% | 92% | shell | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) |
-| 40 | 0.002 | 5.6% | 92% | haskell | calls | #10714: CALL-HS-016, CALL-HS-017, CALL-HS-018, CALL-HS-019 and 1 more (`call:do-action+in-do`, `call:operator-arg`, `call:infix`) |
-| 41 | 0.002 | 8.4% | 93% | tcl | calls | #10708: CALL-TCL-010, CALL-TCL-011 (`call:command`, `call:command+in-substitution`) |
-| 42 | 0.001 | 4.5% | 93% | solidity | calls | #10714: CALL-SOL-017 (`call:modifier+bare+in-function`) |
-| 43 | 0.001 | 18.1% | 93% | fortran | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:function+in-if+in-program`, `call:function+in-function+in-if`, `call:subroutine+in-if+in-program` and 2 more) |
-| 44 | 0.001 | 3.0% | 94% | powershell | imports | #10716: IMP-PS-008, IMP-PS-009 (`import:dot-source+in-try+join-path+quoted`, `import:import-module+join-path+quoted`) |
-| 45 | 0.001 | 4.3% | 94% | solidity | calls | #11125: CALL-SOL-025 (`call:type-named+in-function`) |
-| 46 | 0.001 | 66.1% | 94% | ada | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+statement`, `call:qualified+multiline` and 2 more) |
-| 47 | 0.001 | 0.4% | 95% | zig | calls | #10711: CALL-ZIG-004 (`call:import-member+in-function`) |
-| 48 | 0.001 | 11.8% | 95% | lua | imports | #10715: IMP-LUA-004 (`import:require`) |
-| 49 | 0.001 | 2.5% | 95% | powershell | calls | #10708: CALL-PS-010 (`call:verb-noun`) |
-| 50 | 0.001 | 14.6% | 96% | csharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-ctor`, `call:selector+in-lambda`, `call:other+in-method` and 2 more) |
-| 51 | 0.001 | 10.2% | 96% | kotlin | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) |
-| 52 | 0.001 | 14.1% | 96% | php | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) |
-| 53 | 0.001 | 2.3% | 96% | powershell | calls | #10710: CALL-PS-025, CALL-PS-026 (`call:constructor+assigned`, `call:new-object+assigned`) |
-| 54 | 0.001 | 2.2% | 97% | scala | calls | #10714: CALL-SCA-008 (`call:infix+in-method`) |
-| 55 | 0.001 | 8.4% | 97% | dart | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+generic`, `call:other+in-function+multiline`, `call:selector` and 2 more) |
-| 56 | 0.001 | 8.1% | 97% | apex | calls | #10715: CALL-APX-002 (`call:selector+in-method`) |
-| 57 | 0.001 | 37.2% | 97% | shell | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) |
-| 58 | 0.001 | 1.7% | 97% | solidity | calls | #10710: CALL-SOL-014 (`call:new+in-function`) |
-| 59 | 0.001 | 4.7% | 97% | ruby | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:local+block+no-parens`, `call:chained+block+no-parens`, `call:expression-attribute+no-parens` and 2 more) |
-| 60 | 0.001 | 2.0% | 98% | haskell | calls | #10713: CALL-HS-024 (`call:name`) |
+| 2 | 0.036 | 12.7% | 21% | matlab | calls | #10711: CALL-MAT-004 (`call:method+dotted`) |
+| 3 | 0.030 | 2.0% | 28% | go | calls | #10708: CALL-GO-013 (`call:name`) |
+| 4 | 0.026 | 8.8% | 35% | zig | calls | #10708: CALL-ZIG-016, CALL-ZIG-017 (`call:selector+in-test`, `call:name`) |
+| 5 | 0.020 | 2.9% | 40% | shell | calls | #10709: CALL-SH-008, CALL-SH-024 (`call:name+in-backtick`, `call:name+in-heredoc`) |
+| 6 | 0.019 | 15.6% | 45% | rust | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) |
+| 7 | 0.018 | 24.5% | 50% | zig | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) |
+| 8 | 0.016 | 5.3% | 54% | zig | calls | #10710: CALL-ZIG-008 (`call:chained+in-function`) |
+| 9 | 0.015 | 16.8% | 58% | go | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-func`, `call:selector+in-defer+in-func`, `call:selector+in-func+multiline` and 2 more) |
+| 10 | 0.012 | 25.3% | 61% | powershell | imports | #10718: IMP-PS-018 (`import:using-namespace+name`) |
+| 11 | 0.011 | 1.5% | 64% | swift | calls | #10708: CALL-SW-024 (`call:implicit-member`) |
+| 12 | 0.011 | 0.4% | 66% | java | calls | #10710: CALL-JV-013 (`call:selector+in-method+type-args`) |
+| 13 | 0.010 | 6.0% | 69% | fortran | imports | #10715: IMP-FTN-015, IMP-FTN-016, IMP-FTN-018 (`import:#include`, `import:#include+system`, `import:submodule+nested-parent`) |
+| 14 | 0.008 | 17.6% | 71% | powershell | imports | #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) |
+| 15 | 0.007 | 1.4% | 73% | perl | calls | #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) |
+| 16 | 0.006 | 15.9% | 75% | scheme | calls | #10708: CALL-SC-004 (`call:name`) |
+| 17 | 0.006 | 1.2% | 76% | perl | imports | #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) |
+| 18 | 0.006 | 32.0% | 78% | c | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) |
+| 19 | 0.005 | 2.7% | 79% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
+| 20 | 0.004 | 50.0% | 80% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
+| 21 | 0.004 | 15.4% | 81% | haskell | imports | #10715: IMP-HS-015 (`import:module`) |
+| 22 | 0.004 | 0.4% | 82% | ruby | calls | #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) |
+| 23 | 0.003 | 12.4% | 83% | swift | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+in-accessor`, `call:selector` and 2 more) |
+| 24 | 0.003 | 14.4% | 84% | ada | calls | #10713: CALL-ADA-002, CALL-ADA-003 (`call:qualified`, `call:qualified+no-parens+statement`) |
+| 25 | 0.003 | 13.5% | 85% | java | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) |
+| 26 | 0.003 | 0.4% | 85% | swift | calls | #10707: CALL-SW-003 (`call:super+in-method`) |
+| 27 | 0.003 | 8.5% | 86% | solidity | calls | #10711: CALL-SOL-010 (`call:member+in-function+receiver-chained`) |
+| 28 | 0.003 | 40.6% | 87% | scheme | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) |
+| 29 | 0.003 | 0.9% | 88% | zig | imports | #10715: IMP-ZIG-012 (`import:cinclude`) |
+| 30 | 0.002 | 7.6% | 88% | solidity | imports | #10715: IMP-SOL-011 (`import:import+relative`) |
+| 31 | 0.002 | 12.3% | 89% | perl | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:method`, `call:method+in-sub`, `call:method+in-sub+no-parens` and 2 more) |
+| 32 | 0.002 | 29.9% | 89% | fortran | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:use+in-subroutine+only`, `import:use+in-program+only`, `import:#include+in-subroutine` and 2 more) |
+| 33 | 0.002 | 0.4% | 90% | perl | calls | #10707: CALL-PL-018 (`call:super+in-sub`) |
+| 34 | 0.002 | 4.3% | 90% | scheme | calls | #10713: CALL-SC-010, CALL-SC-011 (`call:name+in-define`) |
+| 35 | 0.002 | 22.7% | 91% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) |
+| 36 | 0.002 | 0.2% | 91% | shell | calls | #10714: CALL-SH-016, CALL-SH-017, CALL-SH-018, CALL-SH-020 and 1 more (`call:namespaced+in-function`, `call:dotted+in-function`, `call:trap-string+in-function` and 2 more) |
+| 37 | 0.002 | 6.6% | 92% | shell | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) |
+| 38 | 0.002 | 5.6% | 92% | haskell | calls | #10714: CALL-HS-016, CALL-HS-017, CALL-HS-018, CALL-HS-019 and 1 more (`call:do-action+in-do`, `call:operator-arg`, `call:infix`) |
+| 39 | 0.002 | 8.4% | 92% | tcl | calls | #10708: CALL-TCL-010, CALL-TCL-011 (`call:command`, `call:command+in-substitution`) |
+| 40 | 0.001 | 4.5% | 93% | solidity | calls | #10714: CALL-SOL-017 (`call:modifier+bare+in-function`) |
+| 41 | 0.001 | 18.1% | 93% | fortran | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:function+in-if+in-program`, `call:function+in-function+in-if`, `call:subroutine+in-if+in-program` and 2 more) |
+| 42 | 0.001 | 3.0% | 93% | powershell | imports | #10716: IMP-PS-008, IMP-PS-009 (`import:dot-source+in-try+join-path+quoted`, `import:import-module+join-path+quoted`) |
+| 43 | 0.001 | 4.3% | 94% | solidity | calls | #11125: CALL-SOL-025 (`call:type-named+in-function`) |
+| 44 | 0.001 | 66.1% | 94% | ada | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+statement`, `call:qualified+multiline` and 2 more) |
+| 45 | 0.001 | 0.4% | 94% | zig | calls | #10711: CALL-ZIG-004 (`call:import-member+in-function`) |
+| 46 | 0.001 | 11.8% | 95% | lua | imports | #10715: IMP-LUA-004 (`import:require`) |
+| 47 | 0.001 | 2.5% | 95% | powershell | calls | #10708: CALL-PS-010 (`call:verb-noun`) |
+| 48 | 0.001 | 14.6% | 95% | csharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-ctor`, `call:selector+in-lambda`, `call:other+in-method` and 2 more) |
+| 49 | 0.001 | 10.2% | 96% | kotlin | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) |
+| 50 | 0.001 | 14.1% | 96% | php | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) |
+| 51 | 0.001 | 2.3% | 96% | powershell | calls | #10710: CALL-PS-025, CALL-PS-026 (`call:constructor+assigned`, `call:new-object+assigned`) |
+| 52 | 0.001 | 2.2% | 96% | scala | calls | #10714: CALL-SCA-008 (`call:infix+in-method`) |
+| 53 | 0.001 | 8.4% | 97% | dart | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+generic`, `call:other+in-function+multiline`, `call:selector` and 2 more) |
+| 54 | 0.001 | 8.1% | 97% | apex | calls | #10715: CALL-APX-002 (`call:selector+in-method`) |
+| 55 | 0.001 | 10.3% | 97% | perl | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:use+pragma+qw`, `import:use+qualified+string-arg`, `import:no+pragma+string-arg` and 2 more) |
+| 56 | 0.001 | 1.7% | 97% | solidity | calls | #10710: CALL-SOL-014 (`call:new+in-function`) |
+| 57 | 0.001 | 4.7% | 97% | ruby | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:local+block+no-parens`, `call:chained+block+no-parens`, `call:expression-attribute+no-parens` and 2 more) |
+| 58 | 0.001 | 2.0% | 97% | haskell | calls | #10713: CALL-HS-024 (`call:name`) |
+| 59 | 0.001 | 37.2% | 98% | shell | imports | probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) |
+| 60 | 0.001 | 15.9% | 98% | fsharp | calls | #10711: CALL-FS-009, CALL-FS-015 (`call:qualified`, `call:method`) |
 
 ## By language
 
@@ -82,12 +82,12 @@ Total on the table: 0.308 points of known gaps and 0.100 points of expected gaps
 |---|---:|---:|---:|
 | zig | 0.59% | 0.045 | 0.018 |
 | rust | 5.05% | 0.044 | 0.019 |
-| go | 3.00% | 0.030 | 0.016 |
-| perl | 0.99% | 0.024 | 0.013 |
+| go | 3.00% | 0.030 | 0.015 |
 | matlab | 0.57% | 0.036 | 0.000 |
 | powershell | 0.09% | 0.024 | 0.000 |
 | shell | 1.36% | 0.021 | 0.002 |
 | fortran | 0.33% | 0.015 | 0.003 |
+| perl | 0.99% | 0.015 | 0.003 |
 | swift | 1.49% | 0.014 | 0.003 |
 | java | 4.99% | 0.011 | 0.003 |
 | scheme | 0.08% | 0.008 | 0.003 |

@@ -1,5 +1,5 @@
 {
- "commit": "2976d207e",
+ "commit": "dd590987e",
  "components": {
   "capabilities": {
    "groups": [
@@ -821,7 +821,7 @@
      "closed": 23,
      "closed_caught": 4708,
      "closed_survived": 3030,
-     "equivalent": 5355,
+     "equivalent": 5391,
      "l5": 23,
      "measured": 42,
      "mutants": 74858,
@@ -831,7 +831,7 @@
      "sampled": 14317,
      "sampled_pct": 19.1,
      "survived": 5929,
-     "unreachable": 579
+     "unreachable": 586
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3323,
@@ -960,7 +960,7 @@
     "closed": 45,
     "closed_caught": 8664,
     "closed_survived": 7937,
-    "equivalent": 12960,
+    "equivalent": 12996,
     "l5": 45,
     "measured": 92,
     "mutants": 137641,
@@ -970,7 +970,7 @@
     "sampled": 39743,
     "sampled_pct": 28.9,
     "survived": 20112,
-    "unreachable": 1910
+    "unreachable": 1917
    }
   },
   "mutation": {
@@ -1286,21 +1286,21 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T20:53:56Z",
+  "as_of": "2026-12-23T23:30:05Z",
   "core": {
-   "closed": 301,
-   "open": 16,
+   "closed": 302,
+   "open": 15,
    "total": 317
   },
   "core_last_window": {
-   "closed": 19,
-   "net_closed": 4,
+   "closed": 20,
+   "net_closed": 5,
    "opened": 15
   },
   "core_milestone": {
-   "closed": 54,
+   "closed": 55,
    "number": 28,
-   "open": 2,
+   "open": 1,
    "total": 56
   },
   "epics": {
@@ -1310,7 +1310,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "28 days",
+  "eta": "21 days",
   "frontier": {
    "closed": 169,
    "found_last_window": 11,
@@ -1324,8 +1324,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 583,
-   "open": 43,
+   "closed": 584,
+   "open": 42,
    "total": 626
   },
   "measured": true,
@@ -1457,9 +1457,9 @@
     "total": 3
    },
    {
-    "closed": 65,
+    "closed": 66,
     "number": 22,
-    "open": 5,
+    "open": 4,
     "title": "Does It Actually Crit? \ud83c\udfb2 \u2014 Metrics That Earn Their Place",
     "total": 70
    },
@@ -1499,9 +1499,9 @@
     "total": 26
    },
    {
-    "closed": 152,
+    "closed": 153,
     "number": 28,
-    "open": 2,
+    "open": 1,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
     "total": 154
    },

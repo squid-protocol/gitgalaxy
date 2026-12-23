@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "d30f53919",
+  "commit": "b00882675",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -20,6 +20,8 @@
     "carddemo-job-readcust",
     "carddemo-job-readxref",
     "carddemo-job-reprtest.forged",
+    "carddemo-job-s4-billpay",
+    "carddemo-job-s4-billpay.forged",
     "carddemo-job-sorttest.forged",
     "carddemo-job-tcatbalf (derived)",
     "carddemo-job-trancatg (derived)",

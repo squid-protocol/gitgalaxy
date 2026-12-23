@@ -310,7 +310,7 @@ def _cics_case(name: str, case: dict[str, Any], spec: Any) -> dict[str, Any]:
     out (`reclen`, `keys` of a KSDS, `compare` on one it leaves); `_cics_step` holds that to what the program's
     own file definitions say."""
     files = spec.get("files") if isinstance(spec, dict) else None
-    if not isinstance(files, dict) or not files or set(spec) != {"scenario", "files"}:
+    if not isinstance(files, dict) or not files or set(spec) - {"shows"} != {"scenario", "files"}:
         raise Unsupported(f"step {name}: cics needs {{'scenario': one task's name, 'files': {{DSN: layout}}}}")
     datasets = dict(case.get("datasets") or {})
     for dsn, f in files.items():
@@ -1116,6 +1116,9 @@ def _check_cics(job: dict[str, Any], step: dict[str, Any], case: dict[str, Any])
     if restart_step(job) is not None:
         raise Unsupported(f"step {name}: a restart is not modelled for a job with a cics step")
     _cics_task(name, case, spec["scenario"])
+    shows = spec.get("shows", {})
+    if not isinstance(shows, dict) or not all(isinstance(v, str) and v.strip() for v in shows.values()):
+        raise Unsupported(f"step {name}: cics shows is {{map field: the text the task's last screen holds}}")
     if missing := sorted(set(step.get("feeds", {})) - set(spec["files"])):
         raise Unsupported(f"step {name}: a fed file needs its layout in cics files: {', '.join(missing)}")
     if stray := sorted(set(step.get("inputs", {})) - set(case["datasets"])):
@@ -1935,15 +1938,25 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
         return False
     task_out = judged["outputs"].get(scenario)
     ok = rc == 0 and bool(judged.get("proven")) and task_out is not None and not judged.get("refused")
+    unseen = _not_shown(spec.get("shows", {}), (task_out or {}).get("cobol") or [])
     differs = (task_out or {}).get("files", {})
     compared = {}
     for dsn, data in out.items():
         n = len(data) // spec["files"][dsn]["reclen"]
         compared[dsn] = {"equal": differs.get(dsn, {}).get("equal", n if task_out is not None else 0),
                          "records": differs.get(dsn, {}).get("records", n)}  # fmt: skip
-    report["steps"].append({**row, "ok": ok, "outputs": compared,
-                            **({} if ok else {"stopped": "the task is not proven"})})  # fmt: skip
-    return ok
+    stopped = "the task is not proven" if not ok else "; ".join(unseen)
+    report["steps"].append({**row, "ok": ok and not unseen, "outputs": compared,
+                            **({"stopped": stopped} if stopped else {})})  # fmt: skip
+    return ok and not unseen
+
+
+def _not_shown(shows: dict[str, str], events: list[dict[str, Any]]) -> list[str]:
+    """What the task's last SEND-MAP does not show of `shows` ({map field: text}), on the COBOL side: the Java side's
+    screens are compared with it. Without this a view that finds nothing on either side reads equal (#11324)."""
+    screens = [e.get("screen") or {} for e in events if e.get("event") == "SEND-MAP"]
+    last = screens[-1] if screens else {}
+    return [f"{f} shows {last.get(f)!r}, not {want!r}" for f, want in shows.items() if want not in (last.get(f) or "")]
 
 
 def _cics_layout_faults(files: dict[str, Any], facts: list[dict[str, Any]]) -> list[str]:
@@ -2115,9 +2128,9 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
     entry.update(fed=fed, rc=res.rc, log=[line for r in results for line in r.log])
     held = {dd: res.catalog.get(d["cluster"]) for dd, d in spec["dds"].items() if "cluster" in d}
     if clusters := {dd: c for dd, c in held.items() if isinstance(c, idc.Cluster)}:
-        from equivalence_java import cluster_text
+        import equivalence_java as ej
 
-        entry["clusters"] = {dd: cluster_text(c) for dd, c in clusters.items()}
+        entry["clusters"] = {dd: ej.cluster_text(c) for dd, c in clusters.items()}
     if len(runs) > 1:
         entry["jcl_steps"] = [r.rc for r in results]
     if assumed := [note for r in results for note in r.assumed]:

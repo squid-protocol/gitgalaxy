@@ -151,6 +151,9 @@ public final class SpringDrive {
 
     static void print(String name, JobExecution ex) {
         System.out.println("JOB\\t" + name + "\\t" + ex.getStatus() + "\\t" + ex.getExitStatus().getExitCode());
+        for (Throwable why : ex.getFailureExceptions()) {  // a submitted job that did not start is the job's own failure
+            System.err.println("JOB " + name + " failed: " + why);
+        }
         List<StepExecution> done = new ArrayList<>(ex.getStepExecutions());
         done.sort(Comparator.comparing(StepExecution::getId));
         for (StepExecution s : done) {
@@ -193,9 +196,9 @@ public final class SpringDrive {
         }
         for (java.lang.reflect.Field field : JclSteps.class.getDeclaredFields()) {
             if (field.getName().equals("submitter")) {
-                org.springframework.beans.factory.support.StaticListableBeanFactory beans =
-                        new org.springframework.beans.factory.support.StaticListableBeanFactory();
-                beans.addBean("jclJobLauncher", new JclJobLauncher(launcher, held) {
+                org.springframework.beans.factory.support.DefaultListableBeanFactory beans =  // an application's own
+                        new org.springframework.beans.factory.support.DefaultListableBeanFactory();
+                beans.registerSingleton("jclJobLauncher", new JclJobLauncher(launcher, held) {
                     @Override
                     public JobExecution launch(String name) {
                         JobExecution ex = super.launch(name);

@@ -216,4 +216,4 @@ def test_the_forged_creastmt_job_ends_step010_as_ibm_does():
     )  # fmt: skip
     assert out.returncode == 0, out.stdout[-2000:] + out.stderr[-2000:]
     assert "forged job RC 16, outputs written []" in out.stdout
-    assert "proven over 1 of 3 steps" in out.stdout
+    assert "proven over 2 of 4 steps" in out.stdout

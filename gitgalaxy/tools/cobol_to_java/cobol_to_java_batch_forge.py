@@ -3990,7 +3990,14 @@ public class JclSteps {
 //{SUBMIT_METHOD}
                 String next = submitted.remove(job.getId());
                 if (next != null) {  // #11323: the job this one handed to the internal reader, now that this one is over
-                    submitter.getObject().launch(next);
+                    try {
+                        submitter.getObject().launch(next);
+                    } catch (RuntimeException e) {  // Spring Batch drops what a listener throws: never lose the submit
+                        LOG.error("{}: the submitted job {} did not start", job.getJobInstance().getJobName(), next, e);
+                        job.addFailureException(e);
+                        job.setStatus(BatchStatus.FAILED);
+                        job.setExitStatus(ExitStatus.FAILED.addExitDescription("submitted job " + next + ": " + e));
+                    }
                 }
 //{/SUBMIT_METHOD}
             }

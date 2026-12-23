@@ -47,7 +47,7 @@ def _source(forge, name):
     return next(group[name] for group in forge.sources().values() if name in group)
 
 
-def _run(tmp_path, member):
+def _run(tmp_path, member, submitted=("SECOND",)):
     """(the two jobs' strict results, their data sets directory) with `member` as APP.JCL(SECOND) at run time."""
     (tmp_path / "cards").write_text(member, encoding="utf-8")
     seeds = {
@@ -58,7 +58,7 @@ def _run(tmp_path, member):
     }
     (tmp_path / "a").write_bytes(RECORD)
     forge = _forge(tmp_path, FIRST + SUBMIT)
-    run = spring.run_forged(forge, {}, tmp_path / "data", tmp_path / "build", seeds, submitted=("SECOND",))
+    run = spring.run_forged(forge, {}, tmp_path / "data", tmp_path / "build", seeds, submitted=submitted)
     if run is None:
         pytest.skip("no Spring Batch jars or JDK")
     return run["strict"], tmp_path / "data/strict/FirstJobConfig"
@@ -68,6 +68,12 @@ def test_the_submitted_job_runs_after_and_reads_what_the_submitter_left(tmp_path
     jobs, data = _run(tmp_path, SECOND)
     assert {n: j["status"] for n, j in jobs.items()} == {"FIRST": "COMPLETED", "SECOND": "COMPLETED"}
     assert (data / "APP.C").read_bytes() == RECORD
+
+
+def test_a_submitted_job_that_does_not_start_fails_the_submitter(tmp_path):
+    jobs, data = _run(tmp_path, SECOND, submitted=())  # the launcher holds no SECOND
+    assert jobs["FIRST"]["steps"]["SEND"][0] == "RC=0" and jobs["FIRST"]["status"] == "FAILED"
+    assert (data / "APP.C").read_bytes() == b""
 
 
 @pytest.mark.parametrize(

@@ -85,7 +85,14 @@ for a while. One connection that does several things is better.
 ## 5. Blog
 
 `python site/tools/build_blog.py` regenerates `site/blog/`, `site/sitemap.xml` and `site/robots.txt` from
-`site/blog/posts/*.md`. Commit the output; the server needs no build step. See `site/blog/posts/README.md`.
+`site/blog/posts/*.md` and `site/blog/catalog.yml` (the categories and systems). Commit the output; the server needs no
+build step. See `site/blog/posts/README.md`.
+
+Two series are built by their own repositories and uploaded by hand: Apollo 11 (`/var/www/apollo11`) and Crystals on a GPU
+(`/var/www/crystals`). nginx serves them at `/blog/apollo-11/` and `/blog/crystals/`, with this checkout supplying the two
+landing pages, and redirects their old addresses `/apollo-11/` and `/crystals/`. **Order for the first deploy of this
+layout:** upload both rebuilt bundles and pull the site, then install the nginx config straight away. The pages link to
+the new addresses, which exist only once the config is in.
 
 After the first deploy: submit `https://gitgalaxy.io/sitemap.xml` in Search Console (a Domain or URL-prefix property for
 `https://gitgalaxy.io/`, verified by a DNS TXT record).

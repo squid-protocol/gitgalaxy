@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10710: CALL-JV-013 (`call:selector+in-method+type-args`) (0.4% of its calls, score 0.011)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) (13.5% of its calls, score 0.004)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) (13.5% of its calls, score 0.003)
 
 ## Known gaps by uses
 

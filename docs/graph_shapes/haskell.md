@@ -16,7 +16,7 @@
 - imports: #10715: IMP-HS-015 (`import:module`) (15.4% of its imports, score 0.004)
 - calls: #10714: CALL-HS-016, CALL-HS-017, CALL-HS-018, CALL-HS-019 and 1 more (`call:do-action+in-do`, `call:operator-arg`, `call:infix`) (5.6% of its calls, score 0.002)
 - calls: #10713: CALL-HS-024 (`call:name`) (2.0% of its calls, score 0.001)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dollar+in-do`, `call:qualified+in-do`, `call:qualified+in-let` and 2 more) (15.3% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dollar+in-do`, `call:qualified+in-do`, `call:qualified+in-let` and 2 more) (15.3% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:module+in-cpp+list`, `import:qualified+as+list`, `import:qualified+as+in-cpp` and 2 more) (3.3% of its imports, score 0.000)
 
 ## Known gaps by uses

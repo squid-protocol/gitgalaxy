@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) (10.2% of its calls, score 0.003)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) (10.2% of its calls, score 0.002)
 
 ## Most-written untested shapes (most repositories first)
 

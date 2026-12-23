@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-ctor`, `call:selector+in-lambda`, `call:other+in-method` and 2 more) (14.6% of its calls, score 0.003)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-ctor`, `call:selector+in-lambda`, `call:other+in-method` and 2 more) (14.6% of its calls, score 0.002)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:using+alias+global`) (0.3% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)

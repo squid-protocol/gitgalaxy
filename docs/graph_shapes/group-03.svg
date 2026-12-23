@@ -239,14 +239,11 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 144 shapes, 2,076,461 uses. Supported 46.2%, partly 15.2%, known gap 0.4%, untested 38.2%</text>
-<rect x="64.0" y="104.0" width="410.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 960,135 of 2,076,461 uses (46.2%), 10 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">46.2%</text>
-<rect x="476.5" y="104.0" width="133.6" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 315,753 of 2,076,461 uses (15.2%), 1 shapes</title></rect>
-<text class="seg" x="480.5" y="116.0">15.2%</text>
-<rect x="612.1" y="104.0" width="1.6" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 8,366 of 2,076,461 uses (0.4%), 1 shapes</title></rect>
-<rect x="615.7" y="104.0" width="338.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 792,207 of 2,076,461 uses (38.2%), 132 shapes</title></rect>
-<text class="small" x="619.7" y="116.0">38.2%</text>
+<text class="head" x="20" y="96">Calls: 144 shapes, 2,076,461 uses. Supported 73.9%, partly 0.0%, known gap 0.0%, untested 26.1%</text>
+<rect x="64.0" y="104.0" width="657.4" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,534,959 of 2,076,461 uses (73.9%), 17 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">73.9%</text>
+<rect x="723.4" y="104.0" width="230.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 541,502 of 2,076,461 uses (26.1%), 127 shapes</title></rect>
+<text class="small" x="727.4" y="116.0">26.1%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
@@ -261,26 +258,26 @@
 <text class="axis" x="60" y="160.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="141.5" width="9.2" height="140.5" rx="2" fill="#4f9be8"><title>call:name+in-function: 417,372 uses in 7 repos (bare-name-call); Supported; CALL-DART-001, CALL-DART-002, CALL-DART-005, CALL-DART-009</title></rect>
-<rect x="75.2" y="144.5" width="9.2" height="137.5" rx="2" fill="#2f6aa8"><title>call:selector+in-function: 315,753 uses in 6 repos (receiver-qualified-call); Partly supported; CALL-DART-003, CALL-DART-007</title></rect>
+<rect x="64.0" y="141.5" width="9.2" height="140.5" rx="2" fill="#4f9be8"><title>call:name+in-function: 417,372 uses in 7 repos (bare-name-call); Supported; CALL-DART-001, CALL-DART-002, CALL-DART-005, CALL-DART-009, CALL-DART-020</title></rect>
+<rect x="75.2" y="144.5" width="9.2" height="137.5" rx="2" fill="#4f9be8"><title>call:selector+in-function: 315,753 uses in 6 repos (receiver-qualified-call); Supported; CALL-DART-003, CALL-DART-007, CALL-DART-027</title></rect>
 <rect x="86.3" y="146.6" width="9.2" height="135.4" rx="2" fill="#4f9be8"><title>call:name+in-closure: 260,886 uses in 4 repos (bare-name-call); Supported; CALL-DART-014</title></rect>
 <rect x="97.5" y="148.4" width="9.2" height="133.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure: 220,906 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="108.6" y="150.9" width="9.2" height="131.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name: 175,281 uses in 4 repos (bare-name-call); Untested</title></rect>
+<rect x="108.6" y="150.9" width="9.2" height="131.1" rx="2" fill="#4f9be8"><title>call:name: 175,281 uses in 4 repos (bare-name-call); Supported; CALL-DART-033</title></rect>
 <rect x="119.8" y="151.1" width="9.2" height="130.9" rx="2" fill="#4f9be8"><title>call:name+in-function+multiline: 171,768 uses in 6 repos (bare-name-call); Supported; CALL-DART-015</title></rect>
 <rect x="130.9" y="157.1" width="9.2" height="124.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-closure+multiline: 98,905 uses in 3 repos (bare-name-call); Untested</title></rect>
-<rect x="142.1" y="163.7" width="9.2" height="118.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-function+multiline: 53,803 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="142.1" y="163.7" width="9.2" height="118.3" rx="2" fill="#4f9be8"><title>call:selector+in-function+multiline: 53,803 uses in 5 repos (receiver-qualified-call); Supported; CALL-DART-030</title></rect>
 <rect x="153.2" y="167.2" width="9.2" height="114.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure+multiline: 39,108 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="164.4" y="168.4" width="9.2" height="113.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:const+in-closure: 35,062 uses in 3 repos (bare-name-call); Untested</title></rect>
 <rect x="175.5" y="171.0" width="9.2" height="111.0" rx="2" fill="#4f9be8"><title>call:cascade+in-function: 27,669 uses in 3 repos (bare-name-call); Supported; CALL-DART-011</title></rect>
 <rect x="186.7" y="171.5" width="9.2" height="110.5" rx="2" fill="#4f9be8"><title>call:new+in-function: 26,323 uses in 4 repos (constructor-call); Supported; CALL-DART-008</title></rect>
 <rect x="197.8" y="175.5" width="9.2" height="106.5" rx="2" fill="#4f9be8"><title>call:chained+in-function: 18,164 uses in 4 repos (chained-call); Supported; CALL-DART-016</title></rect>
-<rect x="209.0" y="175.8" width="9.2" height="106.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-function: 17,653 uses in 5 repos (bare-name-call); Untested</title></rect>
+<rect x="209.0" y="175.8" width="9.2" height="106.2" rx="2" fill="#4f9be8"><title>call:other+in-function: 17,653 uses in 5 repos (bare-name-call); Supported; CALL-DART-029</title></rect>
 <rect x="220.1" y="176.1" width="9.2" height="105.9" rx="2" fill="#4f9be8"><title>call:name+generic+in-function: 17,213 uses in 4 repos (bare-name-call); Supported; CALL-DART-013</title></rect>
 <rect x="231.2" y="178.0" width="9.2" height="104.0" rx="2" fill="#4f9be8"><title>call:const+in-function: 14,401 uses in 3 repos (bare-name-call); Supported; CALL-DART-010</title></rect>
 <rect x="242.4" y="179.0" width="9.2" height="103.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-closure: 13,161 uses in 3 repos (chained-call); Untested</title></rect>
 <rect x="253.6" y="181.1" width="9.2" height="100.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+generic+in-function: 10,887 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="264.7" y="182.7" width="9.2" height="99.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 9,375 uses in 3 repos (bare-name-call); Untested</title></rect>
-<rect x="275.9" y="183.9" width="9.2" height="98.1" rx="2" fill="#e5534b"><title>call:super+in-function: 8,366 uses in 3 repos (self-receiver-call); Known gap; CALL-DART-006</title></rect>
+<rect x="275.9" y="183.9" width="9.2" height="98.1" rx="2" fill="#4f9be8"><title>call:super+in-function: 8,366 uses in 3 repos (self-receiver-call); Supported; CALL-DART-006, CALL-DART-022, CALL-DART-023, CALL-DART-024</title></rect>
 <rect x="287.0" y="184.5" width="9.2" height="97.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:const+in-closure+named: 7,907 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="298.1" y="185.2" width="9.2" height="96.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:cascade+in-closure: 7,469 uses in 3 repos (bare-name-call); Untested</title></rect>
 <rect x="309.3" y="187.0" width="9.2" height="95.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-function+multiline: 6,315 uses in 2 repos (constructor-call); Untested</title></rect>
@@ -296,7 +293,7 @@
 <rect x="420.8" y="193.3" width="9.2" height="88.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new: 3,542 uses in 2 repos (constructor-call); Untested</title></rect>
 <rect x="431.9" y="194.5" width="9.2" height="87.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other: 3,162 uses in 3 repos (other-call-shape); Untested</title></rect>
 <rect x="443.1" y="194.6" width="9.2" height="87.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+generic+in-function+multiline: 3,146 uses in 3 repos (bare-name-call); Untested</title></rect>
-<rect x="454.2" y="195.5" width="9.2" height="86.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-function+multiline: 2,880 uses in 4 repos (chained-call); Untested</title></rect>
+<rect x="454.2" y="195.5" width="9.2" height="86.5" rx="2" fill="#4f9be8"><title>call:chained+in-function+multiline: 2,880 uses in 4 repos (chained-call); Supported; CALL-DART-032</title></rect>
 <rect x="465.4" y="196.0" width="9.2" height="86.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-closure+multiline: 2,764 uses in 3 repos (chained-call); Untested</title></rect>
 <rect x="476.6" y="196.8" width="9.2" height="85.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+generic+in-function: 2,567 uses in 3 repos (constructor-call); Untested</title></rect>
 <rect x="487.7" y="196.9" width="9.2" height="85.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+generic+in-closure+multiline: 2,528 uses in 3 repos (bare-name-call); Untested</title></rect>
@@ -314,7 +311,7 @@
 <rect x="621.5" y="205.1" width="9.2" height="76.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+generic+in-closure+multiline: 1,186 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="632.6" y="205.7" width="9.2" height="76.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:cascade+in-closure+multiline: 1,132 uses in 3 repos (bare-name-call); Untested</title></rect>
 <rect x="643.8" y="206.0" width="9.2" height="76.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:const+generic+in-closure: 1,101 uses in 2 repos (bare-name-call); Untested</title></rect>
-<rect x="655.0" y="206.1" width="9.2" height="75.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+generic+in-function: 1,088 uses in 4 repos (chained-call); Untested</title></rect>
+<rect x="655.0" y="206.1" width="9.2" height="75.9" rx="2" fill="#4f9be8"><title>call:chained+generic+in-function: 1,088 uses in 4 repos (chained-call); Supported; CALL-DART-031</title></rect>
 <rect x="666.1" y="206.6" width="9.2" height="75.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+generic+in-function: 1,033 uses in 3 repos (chained-call); Untested</title></rect>
 <rect x="677.2" y="207.3" width="9.2" height="74.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-closure+named: 975 uses in 1 repos (constructor-call); Untested</title></rect>
 <rect x="688.4" y="207.8" width="9.2" height="74.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-function+multiline+named: 932 uses in 1 repos (constructor-call); Untested</title></rect>
@@ -329,7 +326,7 @@
 <rect x="788.8" y="216.9" width="9.2" height="65.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:cascade: 403 uses in 4 repos (bare-name-call); Untested</title></rect>
 <rect x="799.9" y="217.4" width="9.2" height="64.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained: 382 uses in 3 repos (chained-call); Untested</title></rect>
 <rect x="811.1" y="217.9" width="9.2" height="64.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+generic+multiline: 367 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="822.2" y="218.8" width="9.2" height="63.2" rx="2" fill="#4f9be8"><title>call:this+in-function: 338 uses in 3 repos (self-receiver-call); Supported; CALL-DART-004</title></rect>
+<rect x="822.2" y="218.8" width="9.2" height="63.2" rx="2" fill="#4f9be8"><title>call:this+in-function: 338 uses in 3 repos (self-receiver-call); Supported; CALL-DART-004, CALL-DART-021</title></rect>
 <rect x="833.4" y="219.4" width="9.2" height="62.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+generic+multiline: 318 uses in 3 repos (bare-name-call); Untested</title></rect>
 <rect x="844.5" y="219.6" width="9.2" height="62.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:const+in-closure+multiline+named: 313 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="855.6" y="220.9" width="9.2" height="61.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+generic+in-function+multiline+named: 278 uses in 1 repos (bare-name-call); Untested</title></rect>

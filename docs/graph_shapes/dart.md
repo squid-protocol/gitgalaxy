@@ -6,39 +6,25 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 144 | 2,076,461 | supported 46.2%, partly supported 15.2%, known gap 0.4%, untested 38.2% |
+| calls | 144 | 2,076,461 | supported 73.9%, untested 26.1% |
 | imports | 38 | 115,322 | supported 99.3%, untested 0.7% |
 
 ![dart](dart.svg)
 
 ## Next in the priority order
 
-- calls: #10707: CALL-DART-006 (`call:super+in-function`) (1.3% of its calls, score 0.017)
-- calls: #10713: CALL-DART-003 (`call:selector+in-function`) (1.3% of its calls, score 0.017)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-function`, `call:selector+in-function+multiline`, `call:chained+generic+in-function` and 2 more) (9.2% of its calls, score 0.009)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+generic`, `call:other+in-function+multiline`, `call:selector` and 2 more) (8.4% of its calls, score 0.001)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:part-of+sdk`, `import:import+as+combinator+sdk`, `import:import+as+combinator+package` and 2 more) (6.5% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:selector+in-function` | 315,753 | 6 | Partly supported | CALL-DART-003, CALL-DART-007 |
-| `call:super+in-function` | 8,366 | 3 | Known gap | CALL-DART-006 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:selector+in-function+multiline` | 53,803 | 5 | receiver-qualified-call |
-| `call:other+in-function` | 17,653 | 5 | bare-name-call |
 | `call:selector+in-closure` | 220,906 | 4 | receiver-qualified-call |
-| `call:name` | 175,281 | 4 | bare-name-call |
 | `call:selector+in-closure+multiline` | 39,108 | 4 | receiver-qualified-call |
 | `call:selector` | 4,723 | 4 | receiver-qualified-call |
-| `call:chained+in-function+multiline` | 2,880 | 4 | chained-call |
 | `call:other+in-function+multiline` | 1,641 | 4 | bare-name-call |
 | `call:name+generic` | 1,593 | 4 | bare-name-call |
-| `call:chained+generic+in-function` | 1,088 | 4 | chained-call |
 | `call:cascade` | 403 | 4 | bare-name-call |
 | `call:name+in-closure+multiline` | 98,905 | 3 | bare-name-call |
 | `call:const+in-closure` | 35,062 | 3 | bare-name-call |
@@ -49,5 +35,10 @@
 | `call:cascade+in-closure` | 7,469 | 3 | bare-name-call |
 | `call:other+in-closure` | 5,651 | 3 | bare-name-call |
 | `call:name+generic+in-closure` | 5,490 | 3 | bare-name-call |
+| `call:const` | 5,472 | 3 | bare-name-call |
+| `call:const+in-function+named` | 4,445 | 3 | receiver-qualified-call |
+| `call:const+in-closure+multiline` | 4,379 | 3 | bare-name-call |
+| `call:new+in-function+named` | 4,317 | 3 | constructor-call |
+| `call:selector+generic+in-closure` | 4,260 | 3 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

@@ -111,6 +111,8 @@ museum_2/
 !tests/tools/family_oracle_cases.json
 # The DOOM's DNA article's data file, served by the docs site (docs/wiki/museum-of-code/doom-dna/)
 !docs/wiki/museum-of-code/doom-dna/data.json
+# The viewer's hand-written stories: source, not scan output.
+!site/stories.json
 # the estate journey page's hand-kept data (tests/tools/estate_journey.py renders the page from it)
 !docs/language_status/estate_journey/journey.json
 # The "Every Model Has a Tell" (agent habits) article's data and call graphs, served by the docs site

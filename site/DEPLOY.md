@@ -64,6 +64,10 @@ has an empty `auditUrl`, so the viewer shows the button as unavailable instead o
 **Ship the viewer first (or together).** Data from the current engine needs the constellation fix (PR 8803); the old
 April viewer throws when you click a star in constellation mode on it.
 
+**Stories are not in the data.** The text and podcast links behind the viewer's Story tab live in `site/stories.json`,
+keyed by manifest id. They used to sit inside each scan file, and the November 2026 refresh erased them.
+After editing it, run `python site/tools/build_blog.py`: it also writes the plain story pages (`/stories/`) and `llms.txt`.
+
 **Merge into the data directory, do not swap it.** `/var/www/gitgalaxy_data` also holds galaxies that are not in the
 manifest (bun, cpython, AppFlowy, ...) which other pages may link to; replacing the directory would remove them.
 Upload everything except the manifest first, check the checksums, then upload the manifest last, so visitors never see a

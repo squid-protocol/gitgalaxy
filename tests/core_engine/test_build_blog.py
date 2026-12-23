@@ -99,6 +99,15 @@ def test_posts_built_elsewhere_get_landing_page_feed_and_sitemap(tmp_path, monke
     assert "Sitemap: https://gitgalaxy.io/sitemap.xml" in out[tmp_path / "robots.txt"]
 
 
+def test_empty_category_is_shown_but_not_in_sitemap(tmp_path, monkeypatch):
+    empty = CATALOG + "  - {slug: news, title: News, description: Soon, systems: []}\n"
+    _site(tmp_path, monkeypatch, {}, empty)
+    out = bb.build()
+    assert 'href="/blog/news/"' in out[tmp_path / "blog" / "index.html"]
+    assert "coming soon" in out[tmp_path / "blog" / "news" / "index.html"]
+    assert "/blog/news/" not in out[tmp_path / "sitemap.xml"]
+
+
 def test_posts_carry_breadcrumbs(tmp_path, monkeypatch):
     _site(tmp_path, monkeypatch, {"p.md": _post()})
     page = bb.build()[tmp_path / "blog" / "p" / "index.html"]

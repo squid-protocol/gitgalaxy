@@ -24,9 +24,11 @@ Every (caller, callee name) pair goes down the ladder until one step matches:
 | `file` | defined in the caller's own file. For an explicit receiver other than `this`/`self` (`members.entrySet()`), not when the definition is on the caller's own class (or an ancestor) and another visible file, imported or in the caller's package directory, also defines the name on a class: that call is a `receiver` row (#3837) | scoped |
 | `import` | defined in a file the caller imports, or its own directory for an untyped receiver | scoped |
 | `unique` | the only definition of the name in the repository | unique |
+| `proximate` | C only (#8161): several definitions, and the nearest by path is picked; the same pick is a guess (`nearest`) in every other language | unique |
 | `unseen` | the only definition, but a bare call in a package-scoped language (Python, JS/TS, Perl, Zig, Rust, Dart; Go and the JVM languages outside the caller's directory) cannot see it: not imported, not its own package (#3443) | ambiguous |
 | `nearest` | several definitions; the nearest by path is recorded as a guess | ambiguous |
 | `receiver` | `obj.m()` with an untyped `obj`, and `m` not visible to the caller; or visible on both the caller's own class and another visible class (#3837) | ambiguous |
+| `overload` | the class is known, but several of its overloads take that many arguments | ambiguous |
 | `tie` | several definitions, equally near | ambiguous |
 | `none` | defined nowhere in the repository (built-in, stdlib, package) | external |
 
@@ -276,13 +278,22 @@ WITH RECURSIVE reach(func_id, depth) AS (
     UNION
     SELECT c.src_func_id, r.depth + 1
     FROM fcall_data c JOIN reach r ON c.dst_func_id = r.func_id
-    WHERE c.step IN ('class', 'qualified', 'typed', 'file', 'import', 'unique')
+    WHERE c.step IN ('class', 'qualified', 'typed', 'file', 'import', 'unique', 'proximate')
       AND c.src_func_id IS NOT NULL AND r.depth < 50
 )
 SELECT fd.file_path, fn.func_name, MIN(r.depth)
 FROM reach r JOIN function_data fn ON fn.id = r.func_id JOIN file_data fd ON fd.id = fn.file_id
-WHERE r.depth > 0 GROUP BY r.func_id ORDER BY 3;
+GROUP BY r.func_id HAVING MIN(r.depth) > 0 ORDER BY 3;
 ```
+
+The steps in that list are the confident ones: every step the table above classes as scoped or unique. The tools use
+`CONFIDENT_STEPS` in `gitgalaxy/tools/sensors/neighbourhood.py`. A test holds that list and this query to the resolver's
+own steps, so they count the links that `func_fan_in`, `func_fan_out` and `func_pagerank` count. Before #8955 the
+query left out `proximate` and the tool also left out `typed`. The function itself is not listed, even when it is part of
+a call cycle.
+
+Callers and callees together, two calls out, with the file and the link each was found by:
+`gitgalaxy neighbourhood <db> <function>` ([Call Neighbourhood](wiki/08-30-call-neighbourhood.md)).
 
 ## Accuracy
 

@@ -75,13 +75,13 @@ def _body(statement: str) -> list:
 @pytest.mark.parametrize("name", sorted(KEEPS))
 def test_the_numbers_stay_typed(tmp_path: Path, name: str) -> None:
     reasons = _translate(tmp_path / "t", _src(_body(KEEPS[name]))).stats["lift_reasons"]
-    assert NUMBERS <= set(reasons), reasons
+    assert set(reasons) >= NUMBERS, reasons
 
 
 @pytest.mark.parametrize("name", sorted(DEMOTES))
 def test_a_write_that_may_change_a_digit_keeps_bytes(tmp_path: Path, name: str) -> None:
     reasons = _translate(tmp_path / "t", _src(_body(DEMOTES[name]))).stats["lift_reasons"]
-    assert not NUMBERS <= set(reasons), reasons
+    assert not set(reasons) >= NUMBERS, reasons
 
 
 def test_the_typed_port_writes_what_the_byte_port_writes(tmp_path: Path) -> None:

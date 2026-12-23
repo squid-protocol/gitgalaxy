@@ -1491,13 +1491,14 @@ class Gen:
 
         def digit_free(e) -> bool:
             if isinstance(e, E.Fig):  # (IBM refuses ALL literal here: it stays unproven)
-                v = None if e.kind == "ALL" else self.fig_char(e.kind)
+                text = None if e.kind == "ALL" else self.fig_char(e.kind)
             else:
-                v = e.value if isinstance(e, E.Lit) else None
-            if isinstance(v, bytes):
-                v = v.decode("latin-1")
+                value = e.value if isinstance(e, E.Lit) else None
+                if isinstance(value, bytes):
+                    value = value.decode("latin-1")
+                text = value if isinstance(value, str) else None
             # ("0"-"9" as ASCII, or as EBCDIC X'F0'-X'F9' in a hex literal)
-            return isinstance(v, str) and not any("0" <= c <= "9" or 0xF0 <= ord(c) <= 0xF9 for c in v)
+            return isinstance(text, str) and not any("0" <= c <= "9" or 0xF0 <= ord(c) <= 0xF9 for c in text)
 
         for c in s.data["clauses"]:
             if c[0] == "replace" and (c[2] is None or not digit_free(c[2])):

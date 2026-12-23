@@ -1,11 +1,15 @@
 """Tests for --include-vendor mode in ApertureFilter, GuideStarLens, and GalaxyScope CLI."""
 
+import os
+import shutil
 from pathlib import Path
 
 import pytest
 
 from gitgalaxy.core.aperture import ApertureFilter
 from gitgalaxy.core.guidestar_lens import GuideStarLens
+from gitgalaxy.metrics.chronometer import Chronometer
+from gitgalaxy.standards.config_resolver import resolve_config
 from gitgalaxy.standards.gitgalaxy_config import (
     APERTURE_CONFIG,
     GUIDESTAR_CONFIG,
@@ -105,3 +109,24 @@ def test_guidestar_lens_walks_vendored_dirs_when_include_vendor_enabled(vendor_r
     assert "third_party/expat" in iv_gs.documentation_coverage
     assert "SDL2-2.32.10" in iv_gs.documentation_coverage
     assert "node_modules/pkg" not in iv_gs.documentation_coverage
+
+
+@pytest.mark.parametrize("include_vendor, oldest", [(False, 2000.0), (True, 1000.0)])
+def test_date_bounds_without_git_cover_the_files_the_scan_admits(
+    vendor_repo: Path, include_vendor: bool, oldest: float
+):
+    """No git history: the project's dates come from a file walk, which must see what the scan sees."""
+    shutil.rmtree(vendor_repo / ".git")
+    for path in vendor_repo.rglob("*"):
+        if path.is_file():
+            os.utime(path, (2000.0, 2000.0))
+    os.utime(vendor_repo / "SDL2-2.32.10/src/sdl_video.c", (1000.0, 1000.0))
+    os.utime(vendor_repo / "node_modules/pkg/index.js", (500.0, 500.0))  # never admitted, so never counted
+    config = resolve_config()
+    if include_vendor:
+        config.APERTURE_CONFIG.update(_include_vendor_aperture_cfg())  # in place, as the CLI does
+    chrono = Chronometer(vendor_repo, resolved_config=config)
+    chrono.is_git_enabled = False
+    chrono.repo_min_time = chrono.repo_max_time = 0.0
+    chrono._determine_commit_bounds()
+    assert (chrono.repo_min_time, chrono.repo_max_time) == (oldest, 2000.0)

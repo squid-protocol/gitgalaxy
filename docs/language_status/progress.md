@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `d7379663e` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `af0ae19d7` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -57,7 +57,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 |---|---|---|---|---|---|---|---|---|---|---|
 | `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 7 | 46/55 no hole, 55/55 flow | 2 | 29 | not measured |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | 0 | not measured |
-| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 1 | 2/46 no hole, 41/46 flow | 1 | 0 | not measured |
+| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 1 | 2/46 no hole, 41/46 flow | 0 | 1 | not measured |
 | `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 1 | 4/29 no hole, 29/29 flow | 0 | 1 | not measured |
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | not measured |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 2 | 3/8 no hole, 8/8 flow | 0 | 0 | not measured |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T16:03:04Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T16:37:19Z.
 
 - `scope:core`: 18 open, 299 closed.
 - Milestone 28: 4 open, 52 closed.

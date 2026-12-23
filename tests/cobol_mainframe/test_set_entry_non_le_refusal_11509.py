@@ -1,7 +1,7 @@
 """#11509: `SET p TO ENTRY 'NAME'` that is not an LE handler registration (register L8, W12, both ASSUMED).
 
-Where nothing reads the pointer (MQSACBF: a FUNCTION-POINTER member of a callback descriptor that only MQCB takes), the
-SET writes a fixed non-null stand-in (cobolrt.EntryAddress). Every other shape is refused with the reason of its class,
+Where only MQCB takes the pointer (MQSACBF: a FUNCTION-POINTER member of its callback descriptor), the SET writes a
+non-null stand-in (HIGH-VALUES). Every other shape is refused with the reason of its class,
 keeping the `_ENTRY_HOLE` head the refusal map's `procedure-pointer` row matches. MQCB callback delivery stays refused.
 """
 
@@ -68,6 +68,7 @@ def test_a_sibling_refusal_reason_is_kept_over_the_class_reason():
     assert "the sibling program is refused (x)" in str(e.value)
 
 
+STAND_IN = "Cobol.moveFigurative(Figurative.HIGH_VALUES, "
 GROUP = [
     "       01  WS-DESC.",
     "           05  WS-TYPE   PIC S9(9) COMP VALUE 1.",
@@ -108,7 +109,7 @@ def _entry_holes(res) -> list[str]:
 def test_a_pointer_only_mqcb_takes_gets_the_stand_in(tmp_path, data, body):
     res = _translate(tmp_path, data, body)
     assert _entry_holes(res) == []
-    assert "cobolrt.EntryAddress.set(" in res.java
+    assert STAND_IN in res.java
 
 
 @pytest.mark.parametrize(
@@ -132,7 +133,7 @@ def test_a_pointer_only_mqcb_takes_gets_the_stand_in(tmp_path, data, body):
 def test_a_pointer_that_something_could_read_stays_refused(tmp_path, data, body):
     res = _translate(tmp_path, data, body)
     assert _entry_holes(res)
-    assert "EntryAddress" not in res.java
+    assert STAND_IN not in res.java
 
 
 def test_an_entry_address_of_this_program_itself_stays_refused(tmp_path):

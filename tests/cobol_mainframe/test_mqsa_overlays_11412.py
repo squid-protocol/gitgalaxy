@@ -394,5 +394,5 @@ def test_mqsacbf_translates_whole_but_stays_blocked_on_callback_delivery():
             estate / "estate/apps/MQSA/cobol/MQSACBF.cbl", [OVERLAYS, Path(td)], "public class S {\n}\n", "pkg"
         )
     assert res.stats["holes"] == []
-    assert "cobolrt.EntryAddress.set(" in res.java and "mqcb(" in res.java
+    assert "Cobol.moveFigurative(Figurative.HIGH_VALUES, " in res.java and "mqcb(" in res.java
     assert not (ROOT / "tests/equivalence/est-mqsa-mqsacbf").exists()

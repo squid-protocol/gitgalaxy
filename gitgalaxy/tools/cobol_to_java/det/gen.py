@@ -2492,10 +2492,10 @@ class Gen:
 
     def set_entry(self, s: S.Stmt, ind: str) -> list[str]:
         """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED); #11509: any
-        other program, where nothing reads the pointer (program.entry_address_pointers, register W12, ASSUMED)."""
+        other program, where only MQCB takes the pointer (program.entry_address_pointers, register W12, ASSUMED)."""
         ptr, target = s.data["ptr"], s.data["target"]
         if ptr in self.entry_address_pointers:
-            return [f"{ind}__PACKAGE__.cobolrt.EntryAddress.set({self.field_expr(E.Ref(ptr))});"]
+            return [f"{ind}Cobol.moveFigurative(Figurative.HIGH_VALUES, {self.field_expr(E.Ref(ptr))}, CS);"]
         if target not in self.le_entries:
             why = self.le_entry_why.get(target) or self.entry_refusal_why(ptr, target)
             raise Untranslatable(f"{self._ENTRY_HOLE} {ptr} TO ENTRY '{target}': {why} (register L8)")

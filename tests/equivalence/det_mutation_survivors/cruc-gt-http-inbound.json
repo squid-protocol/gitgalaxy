@@ -348,6 +348,42 @@
    ]
   },
   {
+   "id": "142b04e5e9",
+   "op": "CON",
+   "line": 92,
+   "before": "f6_WS_STAT = Cobol.text(Field.alphanumeric(s_WS_STAT, 0, 2, false), CS);",
+   "after": "f6_WS_STAT = Cobol.text(Field.alphanumeric(s_WS_STAT, 1, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_STAT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ae82e88a0d",
+   "op": "CON",
+   "line": 92,
+   "before": "f6_WS_STAT = Cobol.text(Field.alphanumeric(s_WS_STAT, 0, 2, false), CS);",
+   "after": "f6_WS_STAT = Cobol.text(Field.alphanumeric(s_WS_STAT, 0, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_STAT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "fa955a0e6f",
+   "op": "DEL",
+   "line": 92,
+   "before": "f6_WS_STAT = Cobol.text(Field.alphanumeric(s_WS_STAT, 0, 2, false), CS);",
+   "after": "/* f6_WS_STAT = Cobol.text(Field.alphanumeric(s_WS_STAT, 0, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_STAT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "0532291575",
    "op": "LIT",
    "line": 98,

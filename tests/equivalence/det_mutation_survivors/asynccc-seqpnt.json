@@ -249,6 +249,42 @@
    "reason": "CrdtchkService.java line 92: the guard of the private store(String) helper, which has no caller in CrdtchkService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
   },
   {
+   "id": "7b3fd35799",
+   "op": "CON",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "98ece8424f",
+   "op": "CON",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bca682db2b",
+   "op": "DEL",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "/* f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "f57444ef6b",
    "op": "NEG",
    "line": 94,
@@ -258,6 +294,42 @@
    "reason": "GetaddrService.java line 94: the guard of the private store(String) helper, which has no caller in GetaddrService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
   },
   {
+   "id": "14ea724e8b",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 80, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1c1c993c5e",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "34049290aa",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 81, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "4d9ad17af2",
    "op": "NEG",
    "line": 97,
@@ -265,6 +337,114 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "CsstatusService.java line 97: the guard of the private store(String) helper, which has no caller in CsstatusService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "a322c3b2ef",
+   "op": "DEL",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "/* f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "df5255d0a4",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ebc1a0063a",
+   "op": "DEL",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "/* f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "23fe385877",
+   "op": "DEL",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "/* f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "abaff1ab74",
+   "op": "CON",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 81, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bc7c72fd9a",
+   "op": "CON",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 80, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1db98717d9",
+   "op": "CON",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2cb2cd0629",
+   "op": "CON",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 81, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ecc591101c",
+   "op": "DEL",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "/* f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
   },
   {
    "id": "d2c1f4fbca",

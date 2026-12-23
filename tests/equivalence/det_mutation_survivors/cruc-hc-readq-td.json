@@ -96,6 +96,30 @@
    ]
   },
   {
+   "id": "3520ac78c7",
+   "op": "DEL",
+   "line": 132,
+   "before": "f12_WS_I2 = Cobol.text(Field.alphanumeric(s_WS_I2, 0, 7, false), CS);",
+   "after": "/* f12_WS_I2 = Cobol.text(Field.alphanumeric(s_WS_I2, 0, 7, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f12_WS_I2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "363035391b",
+   "op": "CON",
+   "line": 132,
+   "before": "f12_WS_I2 = Cobol.text(Field.alphanumeric(s_WS_I2, 0, 7, false), CS);",
+   "after": "f12_WS_I2 = Cobol.text(Field.alphanumeric(s_WS_I2, 0, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f12_WS_I2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "6978f649fd",
    "op": "LIT",
    "line": 134,

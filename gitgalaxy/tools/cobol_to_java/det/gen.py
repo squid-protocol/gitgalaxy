@@ -178,6 +178,7 @@ class Gen:
     def __init__(self, prog: Program, structured: bool = False):
         self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
         self.write_only_pointers: set[str] = set()  # program.write_only_pointers
+        self.entry_address_pointers: set[str] = set()  # program.entry_address_pointers (#11509)
         self.overlaid_pointers: set[str] = set()  # program.overlaid_pointers (#4771)
         self.pointer_views: set[str] = set()  # program.pointer_views (#4771)
         self.pointer_byte_view_of: dict[
@@ -2490,8 +2491,11 @@ class Gen:
     _ENTRY_HOLE = "SET TO ENTRY: procedure / function pointers are modelled only as an LE handler;"
 
     def set_entry(self, s: S.Stmt, ind: str) -> list[str]:
-        """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED)."""
+        """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED); #11509: any
+        other program, where only MQCB takes the pointer (program.entry_address_pointers, register W12, ASSUMED)."""
         ptr, target = s.data["ptr"], s.data["target"]
+        if ptr in self.entry_address_pointers:
+            return [f"{ind}Cobol.moveFigurative(Figurative.HIGH_VALUES, {self.field_expr(E.Ref(ptr))}, CS);"]
         if target not in self.le_entries:
             why = self.le_entry_why.get(target) or self.entry_refusal_why(ptr, target)
             raise Untranslatable(f"{self._ENTRY_HOLE} {ptr} TO ENTRY '{target}': {why} (register L8)")

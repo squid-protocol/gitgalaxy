@@ -1428,6 +1428,42 @@
    ]
   },
   {
+   "id": "a6a797aff5",
+   "op": "CON",
+   "line": 126,
+   "before": "f23_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 20, false), CS);",
+   "after": "f23_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f23_WS_TEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bd136d068a",
+   "op": "DEL",
+   "line": 126,
+   "before": "f23_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 20, false), CS);",
+   "after": "/* f23_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f23_WS_TEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "f798133916",
+   "op": "CON",
+   "line": 126,
+   "before": "f23_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 0, 20, false), CS);",
+   "after": "f23_WS_TEXT = Cobol.text(Field.alphanumeric(s_WS_TEXT, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f23_WS_TEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "7a499008a8",
    "op": "CON",
    "line": 129,
@@ -1485,6 +1521,42 @@
    "reason": "LIT at line 131 (`throw new IllegalStateException(\"no paragraph \" + name);`): paragraph() is called only for a HANDLE ABEND label, and the program has none. Settled by survivor_attack.py facts (flow-plumbing); no input of the program can show a difference.",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "43182af86f",
+   "op": "DEL",
+   "line": 137,
+   "before": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 10, false), CS);",
+   "after": "/* f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "5e75a6865d",
+   "op": "CON",
+   "line": 137,
+   "before": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 10, false), CS);",
+   "after": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "8cfef6e5f9",
+   "op": "CON",
+   "line": 137,
+   "before": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 10, false), CS);",
+   "after": "f4_WS_MSG = Cobol.text(Field.alphanumeric(s_WS_MSG, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_WS_MSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

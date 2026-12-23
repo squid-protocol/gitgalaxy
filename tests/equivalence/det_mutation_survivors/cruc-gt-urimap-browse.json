@@ -756,6 +756,42 @@
    ]
   },
   {
+   "id": "3e9b82728f",
+   "op": "CON",
+   "line": 147,
+   "before": "f18_WS_OPMSG = Cobol.text(Field.alphanumeric(s_WS_OPMSG, 0, 24, false), CS);",
+   "after": "f18_WS_OPMSG = Cobol.text(Field.alphanumeric(s_WS_OPMSG, 0, 25, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f18_WS_OPMSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "43e82bfe7a",
+   "op": "CON",
+   "line": 147,
+   "before": "f18_WS_OPMSG = Cobol.text(Field.alphanumeric(s_WS_OPMSG, 0, 24, false), CS);",
+   "after": "f18_WS_OPMSG = Cobol.text(Field.alphanumeric(s_WS_OPMSG, 1, 24, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f18_WS_OPMSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "6b182a8560",
+   "op": "DEL",
+   "line": 147,
+   "before": "f18_WS_OPMSG = Cobol.text(Field.alphanumeric(s_WS_OPMSG, 0, 24, false), CS);",
+   "after": "/* f18_WS_OPMSG = Cobol.text(Field.alphanumeric(s_WS_OPMSG, 0, 24, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f18_WS_OPMSG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "f24cf053d6",
    "op": "DEL",
    "line": 176,

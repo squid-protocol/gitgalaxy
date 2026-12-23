@@ -109,7 +109,7 @@ def _translate(d: Path, src: str) -> P.Result:
 
 def test_numbers_written_with_digits_stay_typed(tmp_path: Path) -> None:
     res = _translate(tmp_path / "t", _program(ITEMS, BODY))
-    assert NUMBERS <= set(res.stats["lift_reasons"])
+    assert set(res.stats["lift_reasons"]) >= NUMBERS
     assert "unpack_" in res.java
 
 

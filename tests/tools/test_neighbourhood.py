@@ -1,4 +1,4 @@
-# ruff: noqa: S101
+# ruff: noqa: S101, S603
 """`gitgalaxy neighbourhood` (#8955): callers and callees two confident calls out, and the traversal it shares with
 `function_blast_radius.py`. The fixture database is resolved and written by the engine's own resolver and recorder."""
 
@@ -6,13 +6,14 @@ import hashlib
 import json
 import re
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 from gitgalaxy.cli import main as cli_main
-from gitgalaxy.core.call_resolver import resolve_calls
+from gitgalaxy.core.call_resolver import CONFIDENT_RESOLUTIONS, RESOLUTION_OF_STEP, resolve_calls
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.recorders.record_keeper import RecordKeeper
 from gitgalaxy.tools.sensors import neighbourhood
@@ -148,10 +149,21 @@ def test_hop_one_counts_match_the_engines_fan_in_and_fan_out(db):
 
 
 def test_the_docs_query_and_the_tools_follow_the_same_steps():
-    assert neighbourhood.CONFIDENT_STEPS == ("class", "qualified", "typed", "file", "import", "unique", "proximate")
+    resolver = tuple(step for step, res in RESOLUTION_OF_STEP.items() if res in CONFIDENT_RESOLUTIONS)
+    assert resolver == neighbourhood.CONFIDENT_STEPS
     doc = (REPO / "docs" / "function_call_graph.md").read_text(encoding="utf-8")
     (listed,) = re.findall(r"WHERE c\.step IN \(([^)]*)\)", doc)
     assert tuple(re.findall(r"'(\w+)'", listed)) == neighbourhood.CONFIDENT_STEPS
+
+
+def test_the_command_does_not_import_the_resolver():
+    # it compiles the language patterns: over a second added to the start of every `gitgalaxy` command
+    code = (
+        "import sys\nfrom gitgalaxy.cli import main\n"
+        "try:\n    main(['neighbourhood', '--help'])\nexcept SystemExit:\n    pass\n"
+        "sys.exit('gitgalaxy.core.call_resolver' in sys.modules)"
+    )
+    assert subprocess.run([sys.executable, "-c", code], cwd=REPO, capture_output=True).returncode == 0
 
 
 def test_the_docs_query_returns_what_the_tool_returns(db):

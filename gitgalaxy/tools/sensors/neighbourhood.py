@@ -30,14 +30,14 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from gitgalaxy.core.call_resolver import CONFIDENT_RESOLUTIONS, RESOLUTION_OF_STEP
 from gitgalaxy.tools.sensors.reach import open_scan_db
 
 HEADER = "neighbourhood (counts, confident links only)"
 TOP_LEVEL = "(top-level code)"
 
-# The steps whose links are graph edges: read from the resolver, so this query, func_fan_in and func_pagerank agree.
-CONFIDENT_STEPS = tuple(step for step, res in RESOLUTION_OF_STEP.items() if res in CONFIDENT_RESOLUTIONS)
+# The steps whose links are graph edges, as func_fan_in and func_pagerank count them. Written out because importing
+# core/call_resolver.py takes over a second, on every `gitgalaxy` command; a test holds the list to the resolver's.
+CONFIDENT_STEPS = ("class", "qualified", "typed", "file", "import", "unique", "proximate")
 _STEPS_SQL = "(" + ", ".join(f"'{s}'" for s in CONFIDENT_STEPS) + ")"
 
 

@@ -286,9 +286,9 @@ FROM reach r JOIN function_data fn ON fn.id = r.func_id JOIN file_data fd ON fd.
 GROUP BY r.func_id HAVING MIN(r.depth) > 0 ORDER BY 3;
 ```
 
-The steps in that list are the confident ones: every step the table above classes as scoped or unique. The tools read them
-from the resolver (`CONFIDENT_STEPS` in `gitgalaxy/tools/sensors/neighbourhood.py`), so they count the links that
-`func_fan_in`, `func_fan_out` and `func_pagerank` count, and a test holds this query to the same list. Before #8955 the
+The steps in that list are the confident ones: every step the table above classes as scoped or unique. The tools use
+`CONFIDENT_STEPS` in `gitgalaxy/tools/sensors/neighbourhood.py`. A test holds that list and this query to the resolver's
+own steps, so they count the links that `func_fan_in`, `func_fan_out` and `func_pagerank` count. Before #8955 the
 query left out `proximate` and the tool also left out `typed`. The function itself is not listed, even when it is part of
 a call cycle.
 

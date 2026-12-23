@@ -1986,6 +1986,12 @@
     4,
     4
    ],
+   "est-mqsa-mqsacbf": [
+    2,
+    3,
+    5,
+    8
+   ],
    "est-mqsa-mqsacbk": [
     2,
     3,
@@ -2141,6 +2147,12 @@
     2,
     9,
     10
+   ],
+   "est-mqsa-mqsasta": [
+    2,
+    2,
+    4,
+    4
    ],
    "est-mqsa-mqsatmc": [
     1,
@@ -4400,10 +4412,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "e3b10b7ab2347e9bc74b6419b8f716962dab5331",
+   "sha": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
    "translator": {
     "files": 233,
-    "sha256": "7b4489dcbe86a5466458d2ccf7e4a2a09a4631dc311f183214e67249387633fc"
+    "sha256": "65dfa5227fcbe817d719f6967bd4a84683f93e1ec548e66c61fe094884336eb9"
    }
   },
   "sweeps": {}
@@ -5048,7 +5060,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:7ba3583de1a8278e408e8ecc5edebff2ac4cd99e328d2acf5e075aded418597d",
+       "oracle_image": "sha256:87962975d6355345684df74bedf746dd8f3c78da9c605f06cdf3e5044c354cb4",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -10003,17 +10015,17 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 74,
-    "chosen": 119,
+    "accounted": 73,
+    "chosen": 115,
     "current": true,
-    "det_port": "raw 35% (39/113 caught; 119 of 119 mutants, seed 0); every survivor accounted for (74)",
-    "killed": 39,
+    "det_port": "raw 33% (36/109 caught; 115 of 115 mutants, seed 0); every survivor accounted for (73)",
+    "killed": 36,
     "l5": true,
-    "mutants": 119,
+    "mutants": 115,
     "orphaned_gaps": [],
-    "score": 0.3451,
+    "score": 0.3303,
     "stale_inputs": [],
-    "survived": 74,
+    "survived": 73,
     "unaccounted": 0
    },
    "next": [],
@@ -10438,7 +10450,7 @@
        "fault_runs": 0,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:7ba3583de1a8278e408e8ecc5edebff2ac4cd99e328d2acf5e075aded418597d",
+       "oracle_image": "sha256:87962975d6355345684df74bedf746dd8f3c78da9c605f06cdf3e5044c354cb4",
        "oracle_matches_pin": true,
        "records_compared": 54,
        "records_equal": 54,
@@ -10550,7 +10562,7 @@
       "fault_runs": 0,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:7ba3583de1a8278e408e8ecc5edebff2ac4cd99e328d2acf5e075aded418597d",
+      "oracle_image": "sha256:87962975d6355345684df74bedf746dd8f3c78da9c605f06cdf3e5044c354cb4",
       "oracle_matches_pin": true,
       "records_compared": 54,
       "records_equal": 54,
@@ -11033,14 +11045,14 @@
    "level_current": true,
    "mutation": {
     "accounted": 254,
-    "chosen": 608,
+    "chosen": 604,
     "current": true,
-    "det_port": "raw 57% (335/589 caught; 608 of 608 mutants, seed 0); every survivor accounted for (254), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22; not killed, not equivalent): ab6f13f763 (COMM-CUSTNO (UPDCUST COMMAREA, numeric DISPLAY): custno-embedded-spaces: COMM-CUSTNO holds `00000 0001`)",
-    "killed": 335,
+    "det_port": "raw 57% (331/585 caught; 604 of 604 mutants, seed 0); every survivor accounted for (254), of which 1 undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22; not killed, not equivalent): ab6f13f763 (COMM-CUSTNO (UPDCUST COMMAREA, numeric DISPLAY): custno-embedded-spaces: COMM-CUSTNO holds `00000 0001`)",
+    "killed": 331,
     "l5": true,
-    "mutants": 608,
+    "mutants": 604,
     "orphaned_gaps": [],
-    "score": 0.5688,
+    "score": 0.5658,
     "stale_inputs": [],
     "survived": 254,
     "unaccounted": 0
@@ -22499,7 +22511,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:7ba3583de1a8278e408e8ecc5edebff2ac4cd99e328d2acf5e075aded418597d",
+       "oracle_image": "sha256:87962975d6355345684df74bedf746dd8f3c78da9c605f06cdf3e5044c354cb4",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -22634,7 +22646,7 @@
       "fault_runs": 12,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:7ba3583de1a8278e408e8ecc5edebff2ac4cd99e328d2acf5e075aded418597d",
+      "oracle_image": "sha256:87962975d6355345684df74bedf746dd8f3c78da9c605f06cdf3e5044c354cb4",
       "oracle_matches_pin": true,
       "records_compared": 73,
       "records_equal": 73,
@@ -25404,8 +25416,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha e3b10b7ab2347e9bc74b6419b8f716962dab5331",
-   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha e3b10b7ab2347e9bc74b6419b8f716962dab5331",
+   "python tests/tools/cics_census.py survey --baseline --sha 5de5110d80daf7467f4975db4dcd71d1509a2de2",
+   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha 5de5110d80daf7467f4975db4dcd71d1509a2de2",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cbsa-abndproc,cbsa-acctctrl,cbsa-acctctrl-count,cbsa-acctctrl-generated,cbsa-bankdata,cbsa-bnk1cac,cbsa-bnk1cac-generated,cbsa-bnk1cca,cbsa-bnk1cca-generated,cbsa-bnk1ccs,cbsa-bnk1ccs-generated,cbsa-bnk1cra,cbsa-bnk1cra-generated,cbsa-bnk1dac,cbsa-bnk1dac-generated,cbsa-bnk1dcs,cbsa-bnk1dcs-generated,cbsa-bnk1tfn,cbsa-bnk1tfn-generated,cbsa-bnk1uac,cbsa-bnk1uac-generated,cbsa-bnkmenu,cbsa-crdtagy1,cbsa-crdtagy2,cbsa-crdtagy3,cbsa-crdtagy4,cbsa-crdtagy5,cbsa-creacc,cbsa-creacc-generated,cbsa-crecust,cbsa-crecust-generated,cbsa-custctrl,cbsa-custctrl-caller,cbsa-dbcrfun,cbsa-dbcrfun-generated,cbsa-delacc,cbsa-delacc-generated,cbsa-delcus,cbsa-delcus-generated,cbsa-getcompy,cbsa-getscode,cbsa-inqacc,cbsa-inqacc-generated,cbsa-inqacccu,cbsa-inqacccu-generated,cbsa-inqcust,cbsa-updacc,cbsa-updacc-beyond,cbsa-updacc-faults,cbsa-updacc-generated,cbsa-updcust,cbsa-xfrfun,cbsa-xfrfun-generated  # Db2 cases (42) need the Db2 container",
    "python tests/tools/evidence.py prove cbsa-inqacc cbsa-updacc cbsa-updacc-generated",
@@ -25423,20 +25435,20 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
-   "sha256:7ba3583de1a8278e408e8ecc5edebff2ac4cd99e328d2acf5e075aded418597d"
+   "sha256:87962975d6355345684df74bedf746dd8f3c78da9c605f06cdf3e5044c354cb4"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "e3b10b7ab2347e9bc74b6419b8f716962dab5331",
+   "sha": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
    "translator": {
     "files": 233,
-    "sha256": "7b4489dcbe86a5466458d2ccf7e4a2a09a4631dc311f183214e67249387633fc"
+    "sha256": "65dfa5227fcbe817d719f6967bd4a84683f93e1ec548e66c61fe094884336eb9"
    }
   },
-  "translator_commit": "e3b10b7ab2347e9bc74b6419b8f716962dab5331",
+  "translator_commit": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -25479,6 +25491,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "7b4489dcbe86a5466458d2ccf7e4a2a09a4631dc311f183214e67249387633fc"
+  "fingerprint": "65dfa5227fcbe817d719f6967bd4a84683f93e1ec548e66c61fe094884336eb9"
  }
 }

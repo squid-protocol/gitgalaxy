@@ -1274,11 +1274,11 @@
       "crystal/crystal_stdlib_http/server.cr": 6.822,
       "crystal/crystal_stdlib_http/server_context.cr": 6.785,
       "crystal/crystal_stdlib_http/server_handler.cr": 7.284,
-      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 6.193
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 6.154
     },
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal.cr": 7.444,
-      "crystal/kemal_framework/kemal_base_log_handler.cr": 5.429,
+      "crystal/kemal_framework/kemal_base_log_handler.cr": 5.394,
       "crystal/kemal_framework/kemal_cli.cr": 8.461,
       "crystal/kemal_framework/kemal_config.cr": 7.507,
       "crystal/kemal_framework/kemal_dsl.cr": 8.124,

@@ -1726,6 +1726,9 @@ def _gen(cics: bool):
         def field_expr(self, ref):
             return f"f_{ref.name}"
 
+        def receiver(self, ref, unpacks, kinds=None):  # no typed items here (#10822)
+            return self.field_expr(ref)
+
     g = Fake()
     for n, (usage, pic) in {
         "HC": ("BINARY", "S9(9)"), "HO": ("BINARY", "S9(9)"), "OPT": ("BINARY", "S9(9)"), "CC": ("BINARY", "S9(9)"),

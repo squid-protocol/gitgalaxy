@@ -602,6 +602,7 @@ def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: P
         "      Object inst = svc.getDeclaredConstructor().newInstance();\n"
         "      EquivalenceLineCov.markScenario(\"sc_pos\");\n"
         "      svc.getMethod(\"calc\", int.class).invoke(inst, 5);\n"
+        "      svc.getMethod(\"pick\", int.class).invoke(inst, -1);\n"
         "      EquivalenceLineCov.markScenario(null);\n"
         "    }\n"
         "    EquivalenceLineCov.writeReport(args[1]);\n"
@@ -626,6 +627,20 @@ def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: P
         "    }\n"                                      # line 7
         "    return x - 1;\n"                          # line 8 (unhit!)
         "  }\n"                                        # line 9
+        "  public String pick(int x) {\n"              # line 10
+        "    if (x > 0) {\n"                           # line 11
+        "      if (x > 100) {\n"                       # line 12
+        "        return \"big\";\n"                     # line 13 (unhit)
+        "      }\n"                                    # line 14
+        "    } else if (x == 0) {\n"                   # line 15 (#11780: evaluated, though javac maps it to a goto)
+        "      x = 9;\n"                               # line 16 (unhit)
+        "    } else if (x == -1) {\n"                  # line 17 (#11780: evaluated)
+        "      x = 8;\n"                               # line 18 (hit)
+        "    }\n"                                      # line 19
+        "    StringBuilder b = x > 0 ? new StringBuilder(x > 1 ? \"a\" : \"b\")\n"  # line 20: `new` after a goto
+        "        : new StringBuilder(x < 0 ? \"c\" : \"d\");\n"
+        "    return b.toString();\n"
+        "  }\n"
         "}\n",
         encoding="utf-8",
     )
@@ -647,3 +662,7 @@ def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: P
     assert 8 not in data["hit"]["DemoSvc.java"]
     assert 6 in data["scenarios"]["sc_pos"]["DemoSvc.java"]
     assert 8 not in data["scenarios"]["sc_pos"]["DemoSvc.java"]
+    hit = set(data["hit"]["DemoSvc.java"])
+    assert {15, 17, 18} <= hit, "an `else if` condition that ran must not read as unreached (#11780)"
+    assert not {13, 16} & hit
+    assert {15, 17} <= set(data["scenarios"]["sc_pos"]["DemoSvc.java"])

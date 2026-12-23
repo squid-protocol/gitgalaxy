@@ -151,6 +151,7 @@ public final class QueueManager {
     private static final int Q_MODEL = 1;
     private static final int Q_TEMP = 2;
     private static final int Q_DELETED = 3;
+    private static final int Q_MANAGED = 4;  // a subscription's managed queue (W18)
     private final Map<Integer, Integer> qkind = new HashMap<>();
     private final Map<Integer, Integer> qowner = new HashMap<>();
     private int dynamicQueues;
@@ -161,6 +162,11 @@ public final class QueueManager {
     private final Map<Integer, Boolean> callbacks = new HashMap<>();  // MQCB (W17): handle index -> suspended
     private final List<String[]> faults = new ArrayList<>();  // {verb, nth, reason}: the calls the case plans to fail
     private final Map<String, Integer> calls = new HashMap<>();
+    // publish/subscribe (W18): the case's retained publications, {MQMD, data} by topic string, and the subscriptions by
+    // their Hsub's place in `handles` (that place stays closed, so every other call answers 2019 for it)
+    private final Map<String, byte[][]> topics = new HashMap<>();
+    private final Map<Integer, Subscription> subs = new HashMap<>();
+    private int managedQueues;
     private long seqc;
     private long msgidc;
     private final Sink sink;
@@ -206,6 +212,12 @@ public final class QueueManager {
                     w.length == 5 ? Integer.parseInt(w[4]) : -1});
             } else if (w[0].equals("FAULT") && w.length == 4) {
                 faults.add(new String[] {w[1], w[2], w[3]});
+            } else if (w[0].equals("T") && w.length == 4) {
+                byte[] md = HEX.parseHex(w[2]);
+                if (md.length != MDLEN) {
+                    throw refused("MQ", "a malformed mq.cfg topic line");
+                }
+                topics.put(w[1], new byte[][] {md, w[3].equals("-") ? new byte[0] : HEX.parseHex(w[3])});
             } else if (w[0].equals("M") && (w.length == 4 || w.length == 5)) {
                 int q = qnames.indexOf(w[1]);
                 byte[] md = HEX.parseHex(w[2]);
@@ -458,6 +470,7 @@ public final class QueueManager {
                 h.open()[0] = false;
             }
             callbacks.clear();
+            subs.clear();  // a non-durable subscription ends with its connection
             for (Msg x : msgs) {
                 x.marks = 0;  // IBM MQGMO marks (W15): all end with the connection
                 x.coop = false;
@@ -662,6 +675,139 @@ public final class QueueManager {
         sink.event("MQOPEN", "queue", name[0], "cc", comp(r), "rc", r, "options", o, "hobj", r != 0 ? 0 : handles.size());
     }
 
+    // publish/subscribe (W18): z/OS batch, a non-durable subscription to a managed queue
+    private static final int SO_CREATE = 2;
+    private static final int SO_MANAGED = 32;
+    private static final int SO_ON_REQUEST = 2048;
+    private static final int SO_FAIL_IF_QUIESCING = 8192;
+    private static final int TOPICLEN = 256;
+
+    private record Subscription(String topic, boolean onRequest, int hobj) {
+    }
+
+    private static boolean noCharv(Ref r, int off) {
+        return be32(r, off) == 0 && be32(r, off + 12) == 0;
+    }
+
+    /** MQSD ObjectString, by VSOffset from the start of the MQSD and VSLength (or -1, null terminated) */
+    private static String topicString(Ref sd) {
+        int off = be32(sd, 120);
+        int len = be32(sd, 128);
+        if (be32(sd, 116) != 0 || be32(sd, 132) != 0 || off <= 0 || off > 65536 || len == 0 || len < -1
+                || len > TOPICLEN) {
+            throw refused("MQSUB", "an ObjectString other than VSOffset and a VSLength of 1-256 in the default CCSID");
+        }
+        StringBuilder out = new StringBuilder();
+        int from = sd.at() + off;
+        for (int n = 0; len < 0 ? sd.b()[from + n] != 0 : n < len; n++) {
+            int c = sd.b()[from + n] & 0xFF;
+            if (n == TOPICLEN || c < 0x20 || c > 0x7E || "#+*?".indexOf(c) >= 0) {
+                throw refused("MQSUB", "a topic string with a wildcard or a non-printable character, or over 256 long");
+            }
+            out.append((char) c);
+        }
+        if (out.length() == 0 || out.charAt(out.length() - 1) == ' ') {
+            throw refused("MQSUB", "an empty topic string, or one ending in a blank");
+        }
+        return out.toString();
+    }
+
+    /** the topic's retained publication, if the case states one, put on the subscription's managed queue */
+    private boolean sendRetained(String topic, int q) {
+        byte[][] m = topics.get(topic);
+        if (m != null) {
+            add(q, m[0].clone(), m[1].clone(), AVAIL);
+        }
+        return m != null;
+    }
+
+    /** MQSUB (Hconn, SubDesc, Hobj, Hsub, CompCode, Reason) */
+    // [rule RT-MQ-SUBSCRIBE]
+    public void mqsub(Ref hconn, Ref sd, Ref hobj, Ref hsub, Ref cc, Ref rc) {
+        if (!batchMode) {
+            throw refused("MQSUB", "a subscription under CICS");
+        }
+        int fr = hconnReason(hconn, planned("MQSUB"));
+        int o = be32(sd, 8);
+        if (fr != 0) {
+            done(cc, rc, fr);
+            sink.event("MQSUB", "queue", "", "cc", comp(fr), "rc", fr, "options", o, "hobj", 0);
+            return;
+        }
+        if (!bytesAre(sd, 0, "SD  ") || be32(sd, 4) != 1) {
+            throw refused("MQSUB", "an MQSD other than version 1");
+        }
+        if ((o & ~(SO_ON_REQUEST | SO_FAIL_IF_QUIESCING)) != (SO_CREATE | SO_MANAGED)) {
+            throw refused("MQSUB", "options other than CREATE and MANAGED, with PUBLICATIONS-ON-REQUEST or "
+                    + "FAIL-IF-QUIESCING");
+        }
+        byte name = sd.b()[sd.at() + 12];
+        if ((name != ' ' && name != 0) || be32(sd, 112) != -1 || !noCharv(sd, 136) || !noCharv(sd, 156)
+                || be32(sd, 200) != -3 || !noCharv(sd, 268) || be32(sd, 288) != 1 || !noCharv(sd, 292)
+                || be32(sd, 300) != 0) {
+            throw refused("MQSUB", "an ObjectName, SubName, SubUserData, SelectionString or ResObjectString, or a "
+                    + "SubExpiry, PubPriority or SubLevel other than the default");
+        }
+        String topic = topicString(sd);
+        if (handles.size() + 2 > 64) {
+            throw refused("MQSUB", "a subscription beyond the model's tables");
+        }
+        int q = qnames.size();
+        qnames.add("SYSTEM.MANAGED.NDURABLE." + String.format("%016X", ++managedQueues));
+        qdefaults.add(new int[] {0, 0, -1});
+        qkind.put(q, Q_MANAGED);
+        int object = handles.size();
+        for (int k = 0; k < 2; k++) {  // Hobj (MQOO_INPUT_SHARED and BROWSE), then Hsub (the numbering is assumed)
+            handles.add(new Handle(q, k == 0 ? 2 | OO_BROWSE : 0, new boolean[] {k == 0}, new int[] {-1},
+                    new int[] {-1}, new Order(), new Position[] {new Position()}));
+        }
+        boolean onRequest = (o & SO_ON_REQUEST) != 0;
+        subs.put(object + 1, new Subscription(topic, onRequest, object));
+        if (!onRequest) {
+            sendRetained(topic, q);
+        }
+        put32(hobj, 0, object + 1);
+        put32(hsub, 0, object + 2);
+        done(cc, rc, 0);
+        sink.event("MQSUB", "queue", topic, "cc", 0, "rc", 0, "options", o, "hobj", object + 1);
+    }
+
+    /** MQSUBRQ (Hconn, Hsub, Action, SubRqOpts, CompCode, Reason) */
+    // [rule RT-MQ-SUBSCRIBE]
+    public void mqsubrq(Ref hconn, Ref hsub, Ref action, Ref sro, Ref cc, Ref rc) {
+        if (!batchMode) {
+            throw refused("MQSUBRQ", "a subscription under CICS");
+        }
+        int fr = hconnReason(hconn, planned("MQSUBRQ"));
+        if (fr != 0) {
+            done(cc, rc, fr);
+            sink.event("MQSUBRQ", "queue", "", "cc", comp(fr), "rc", fr);
+            return;
+        }
+        Subscription s = subs.get(be32(hsub, 0) - 1);
+        if (s == null) {
+            throw refused("MQSUBRQ", "an Hsub that is not an open subscription");
+        }
+        if (!s.onRequest()) {
+            throw refused("MQSUBRQ", "a subscription without MQSO_PUBLICATIONS_ON_REQUEST");
+        }
+        if (be32(action, 0) != 1) {
+            throw refused("MQSUBRQ", "an Action other than MQSR_ACTION_PUBLICATION");
+        }
+        if (!bytesAre(sro, 0, "SRO ") || be32(sro, 4) != 1 || be32(sro, 8) != 0) {
+            throw refused("MQSUBRQ", "an MQSRO other than version 1 with no options");
+        }
+        if (!handles.get(s.hobj()).open()[0]) {
+            throw refused("MQSUBRQ", "a subscription whose managed queue handle was closed");
+        }
+        int r = sendRetained(s.topic(), handles.get(s.hobj()).q()) ? 0 : 2437;  // MQRC_NO_RETAINED_MSG
+        if (r == 0) {
+            put32(sro, 12, 1);  // NumPubs; left as it was when none is sent (assumed)
+        }
+        done(cc, rc, r);
+        sink.event("MQSUBRQ", "queue", s.topic(), "cc", comp(r), "rc", r);
+    }
+
     /** MQCLOSE (Hconn, Hobj, Options, CompCode, Reason) */
     // [rule RT-MQ-CLOSE]
     public void mqclose(Ref hconn, Ref hobj, Ref options, Ref cc, Ref rc) {
@@ -670,6 +816,16 @@ public final class QueueManager {
             int fh = handle(hobj);
             done(cc, rc, fr);
             sink.event("MQCLOSE", "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr);
+            return;
+        }
+        if (subs.containsKey(be32(hobj, 0) - 1)) {  // a subscription handle: MQCO_NONE removes a non-durable one (W18)
+            if (be32(options, 0) != 0) {
+                throw refused("MQCLOSE", "an option other than MQCO_NONE on a subscription");
+            }
+            subs.remove(be32(hobj, 0) - 1);
+            put32(hobj, 0, -1);
+            done(cc, rc, 0);
+            sink.event("MQCLOSE", "queue", "", "cc", 0, "rc", 0);
             return;
         }
         int h = handle(hobj);
@@ -1380,6 +1536,9 @@ public final class QueueManager {
         int ic = be32(intCount, 0);
         int cl = be32(charLen, 0);
         int r = 0;
+        if (h >= 0 && kind(q) == Q_MANAGED) {
+            throw refused("MQINQ", "inquiring on a subscription's managed queue");
+        }
         if (h < 0) {
             r = 2019;  // MQRC_HOBJ_ERROR
         } else if ((handles.get(h).opts() & OO_INQUIRE) == 0) {

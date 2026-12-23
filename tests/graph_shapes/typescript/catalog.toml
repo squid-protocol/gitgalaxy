@@ -2386,3 +2386,13 @@ expect = ["app.ts:main -> util.ts:done"]
 [case.files]
 "app.ts" = "import * as util from './util';\n\nexport function main(opts: any) {\n  const done = opts.quiet || util.done;\n  done();\n}\n"
 "util.ts" = "export function done() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-153"
+kind = "call"
+title = "a function destructured back out of the same file's factory that declares it keeps the call edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> app.ts:add", "app.ts:main -> app.ts:createAdder"]
+[case.files]
+"app.ts" = "function createAdder() {\n  return { add };\n  function add(x: number) {\n    return x;\n  }\n}\n\nexport function main() {\n  const { add } = createAdder();\n  add(1);\n}\n"

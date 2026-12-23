@@ -1058,7 +1058,40 @@ def _js_late_locals(code: str) -> dict[str, list[int]]:
     return out
 
 
-def _js_bound_values(code: str) -> Iterator[tuple[frozenset[str], int]]:
+_JS_FACTORY_HEAD = re.compile(
+    r"^([ \t]*+)(?:export[ \t]+)?(?:default[ \t]+)?(?:async[ \t]+)?(?:function\*?|const|let|var)[ \t]+"
+    r"([A-Za-z_$][\w$]{0,127})",
+    re.MULTILINE,
+)
+
+
+def js_factory_lookup(code: str) -> Callable[[str], frozenset[str]]:
+    """factory name -> the names declared inside the body of `code`'s own `factory`. Destructured back out of it, they
+    are those defs (`const { add } = createAdder()`, where `createAdder` returns its nested `add`), so their calls
+    keep edges. The heads are indexed once and each asked-for body is read once."""
+    heads: dict[str, tuple[str, int]] = {}
+    found: dict[str, frozenset[str]] = {}
+    indexed = False
+
+    def declares(factory: str) -> frozenset[str]:
+        nonlocal indexed
+        if not indexed:
+            indexed = True
+            for m in _JS_FACTORY_HEAD.finditer(code):
+                heads.setdefault(m.group(2), (m.group(1), m.end()))
+        if factory not in found:
+            found[factory] = frozenset()
+            if factory in heads:
+                indent, at = heads[factory]
+                close = re.compile(r"^" + indent + r"\}[ \t]*+;?[ \t]*+\r?$", re.MULTILINE).search(code, at)
+                if close:
+                    found[factory] = frozenset(_JS_ANY_DECL.findall(code, at, close.start()))
+        return found[factory]
+
+    return declares
+
+
+def _js_bound_values(code: str, declares: Callable[[str], frozenset[str]]) -> Iterator[tuple[frozenset[str], int]]:
     """(names, offset of the binding) of each local that holds a value of its own: a call's result (also
     destructured), a picked value, or either of those assigned later. A function literal is left out (the unit may
     be that literal under the local's name), and so is a value that names the local (`const done = util.done`)."""
@@ -1073,7 +1106,8 @@ def _js_bound_values(code: str) -> Iterator[tuple[frozenset[str], int]]:
             continue
         # a default (`{ cb = noop }`) is read, not bound
         pattern = re.sub(r"=[^,{}\[\]]*+", "", code[m.end() : end])
-        yield frozenset(_JS_PATTERN_NAME.findall(pattern)), end
+        factory = call.group(0)[call.start("head") - call.start() : call.start("call") - call.start()]
+        yield frozenset(_JS_PATTERN_NAME.findall(pattern)) - declares(factory), end
     for m in _JS_PICKED_DECL.finditer(code):
         if not _names(m.group("value"), m.group("n")):
             yield frozenset({m.group("n")}), m.end()
@@ -1096,14 +1130,15 @@ def _js_bound_values(code: str) -> Iterator[tuple[frozenset[str], int]]:
             yield frozenset({n}), m.end()
 
 
-def js_local_value_scopes(code: str) -> list[_JsScope]:
+def js_local_value_scopes(code: str, declares: Callable[[str], frozenset[str]] | None = None) -> list[_JsScope]:
     """Scopes, shaped as `js_param_scopes`, of the locals that hold a value of their own (`_js_bound_values`): a
-    bare `done()` in the declaring block runs that value, never a repo function of the name."""
+    bare `done()` in the declaring block runs that value, never a repo function of the name. `declares` is the whole
+    file's `js_factory_lookup` when `code` is one unit of it."""
     blocks = sorted(_brace_closes(code).items())
     around: list[int] = []  # closing offsets of the blocks open at the declaration, innermost last
     opened = 0
     out: list[_JsScope] = []
-    for names, at in sorted(_js_bound_values(code), key=lambda v: v[1]):
+    for names, at in sorted(_js_bound_values(code, declares or js_factory_lookup(code)), key=lambda v: v[1]):
         while opened < len(blocks) and blocks[opened][0] < at:
             while around and around[-1] <= blocks[opened][0]:
                 around.pop()

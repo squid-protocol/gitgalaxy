@@ -55,6 +55,13 @@ def test_destructured_call_results_bind_their_names_not_their_defaults():
         assert not _calls(f"function a() {{\n  const {{ run }} = {init};\n  run();\n}}\n", "run"), init
 
 
+def test_names_a_same_file_factory_declares_keep_their_edge_when_destructured_back():
+    made = "function make() {\n  return { add };\n  function add(x) {}\n}\n"
+    use = "function a() {\n  const { add } = make();\n  add(1);\n}\n"
+    assert not _calls(made + use, "add")
+    assert _calls("function make() {\n  return lib();\n}\n" + use, "add")
+
+
 def test_a_picked_value_runs_itself_unless_it_names_the_local():
     for init in ("a || b", "this.handlers[kind]", "ok ? first : second", "opts.cb ?? noop"):
         assert _calls(f"function f() {{\n  const run = {init};\n  run();\n}}\n", "run"), init

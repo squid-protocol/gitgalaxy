@@ -41,10 +41,8 @@
 <rect x="557.0" y="112.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 613,447 of 613,447 uses (100%), 3 shapes</title></rect>
 <text class="seg" x="561.0" y="122.0">100%</text>
 <text class="small" x="20" y="144">python</text>
-<rect x="130.0" y="132.0" width="287.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 5,637,616 of 7,845,985 uses (71.9%), 30 shapes</title></rect>
-<text class="seg" x="134.0" y="142.0">71.9%</text>
-<rect x="419.6" y="132.0" width="104.0" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 2,063,697 of 7,845,985 uses (26.3%), 1 shapes</title></rect>
-<text class="seg" x="423.6" y="142.0">26.3%</text>
+<rect x="130.0" y="132.0" width="393.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 7,701,313 of 7,845,985 uses (98.2%), 31 shapes</title></rect>
+<text class="seg" x="134.0" y="142.0">98.2%</text>
 <rect x="525.6" y="132.0" width="5.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 144,672 of 7,845,985 uses (1.8%), 127 shapes</title></rect>
 <rect x="557.0" y="132.0" width="350.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 631,641 of 723,125 uses (87.3%), 27 shapes</title></rect>
 <text class="seg" x="561.0" y="142.0">87.3%</text>

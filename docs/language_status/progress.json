@@ -1,5 +1,5 @@
 {
- "commit": "bc072dad4",
+ "commit": "ddc1a2f62",
  "components": {
   "capabilities": {
    "groups": [
@@ -1286,21 +1286,21 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T18:03:53Z",
+  "as_of": "2026-12-23T18:48:51Z",
   "core": {
-   "closed": 300,
-   "open": 17,
+   "closed": 301,
+   "open": 16,
    "total": 317
   },
   "core_last_window": {
-   "closed": 18,
-   "net_closed": 3,
+   "closed": 19,
+   "net_closed": 4,
    "opened": 15
   },
   "core_milestone": {
-   "closed": 53,
+   "closed": 54,
    "number": 28,
-   "open": 3,
+   "open": 2,
    "total": 56
   },
   "epics": {
@@ -1310,7 +1310,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "40 days",
+  "eta": "28 days",
   "frontier": {
    "closed": 169,
    "found_last_window": 11,
@@ -1499,9 +1499,9 @@
     "total": 26
    },
    {
-    "closed": 151,
+    "closed": 152,
     "number": 28,
-    "open": 3,
+    "open": 2,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
     "total": 154
    },

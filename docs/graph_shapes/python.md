@@ -6,23 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 158 | 7,845,985 | supported 71.9%, partly supported 26.3%, untested 1.8% |
+| calls | 158 | 7,845,985 | supported 98.2%, untested 1.8% |
 | imports | 256 | 723,125 | supported 87.3%, untested 12.7% |
 
 ![python](python.svg)
 
 ## Next in the priority order
 
-- calls: #10711: CALL-PY-100, CALL-PY-101, CALL-PY-102 (`call:attribute`) (1.5% of its calls, score 0.067)
-- calls: #10712: CALL-PY-099, CALL-PY-103 (`call:attribute`) (1.5% of its calls, score 0.067)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+await`, `call:attribute+await+multiline`, `call:name+await+multiline` and 2 more) (3.9% of its calls, score 0.006)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:from+dotted+in-function`, `import:from-relative+list`, `import:from+dotted+in-if` and 2 more) (9.5% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:attribute` | 2,063,697 | 332 | Partly supported | CALL-PY-003, CALL-PY-004, CALL-PY-008, CALL-PY-011, CALL-PY-037, CALL-PY-038, CALL-PY-039, CALL-PY-040, CALL-PY-041, CALL-PY-042, CALL-PY-043, CALL-PY-044, CALL-PY-045, CALL-PY-049, CALL-PY-050, CALL-PY-057, CALL-PY-058, CALL-PY-059, CALL-PY-060, CALL-PY-061, CALL-PY-065, CALL-PY-067, CALL-PY-074, CALL-PY-075, CALL-PY-076, CALL-PY-077, CALL-PY-078, CALL-PY-079, CALL-PY-080, CALL-PY-081, CALL-PY-082, CALL-PY-083, CALL-PY-084, CALL-PY-099, CALL-PY-100, CALL-PY-101, CALL-PY-102, CALL-PY-103 |
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+await`, `call:attribute+await+multiline`, `call:name+await+multiline` and 2 more) (3.9% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

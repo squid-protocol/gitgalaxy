@@ -1852,9 +1852,15 @@ def test_every_modelled_call_is_in_both_models_with_its_arity():
     java_batch = (RT / "mq" / "BatchMq.java").read_text(encoding="utf-8")
     for call, params in SPEC.CALLS.items():
         sig = re.search(rf"^int {call}\(([^)]*)\)", c, re.M | re.S)
+        if call in SPEC.HANDLE_CALLS - {"MQCRTMH"}:  # refused by name in both models, whatever the arguments
+            assert f"MESSAGE_HANDLE_VERB({call})" in c, call
+            assert f"public static void {call.lower()}(Field... args)" in java_batch, call
+            continue
         assert sig and sig.group(1).count("unsigned char *") == len(params), call
+        if call in SPEC.HANDLE_CALLS:  # z/OS batch only (#11407): no CICS facade
+            assert call.lower() not in java_cics, call
         m = re.search(rf"public static void {call.lower()}\(CicsTask task, ([^)]*)\)", java_cics, re.S)
-        assert m and m.group(1).count("Field ") == len(params), call
+        assert call in SPEC.HANDLE_CALLS or m and m.group(1).count("Field ") == len(params), call
         mb = re.search(rf"public static void {call.lower()}\(([^)]*)\)", java_batch, re.S)
         assert mb and mb.group(1).count("Field ") == len(params), call
     assert not set(SPEC.CALLS) & set(SPEC.UNMODELLED)
@@ -2255,15 +2261,12 @@ def test_no_burned_program_names_an_mq_unit_of_work_call():
     assert not named, named
 
 
-REST_MQ_VERBS = (
-    "MQSUB", "MQSUBRQ", "MQSTAT",
-    "MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH",
-)  # fmt: skip
+REST_MQ_VERBS = ("MQSUB", "MQSUBRQ", "MQSTAT")
 REST_MQ_NAME = re.compile(r"\b(?:" + "|".join(REST_MQ_VERBS) + r")\b", re.IGNORECASE)
 
 
 def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
-    """#5259 (W6): the pub/sub, async, status and message-handle calls are each in UNMODELLED, not in
+    """#5259 (W6): the pub/sub and status calls are each in UNMODELLED, not in
     CALLS, and a CALL of any of them is a translation hole naming W6 (never a silent pass-through)."""
     from gitgalaxy.tools.cobol_to_java.det import mq
 
@@ -2275,9 +2278,27 @@ def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
             mq.call(g, prog, _args("HC", "HO"), "")
 
 
+def test_message_handle_calls_are_batch_runtime_calls_and_a_cics_hole():
+    """#11407 (W6): the seven message-handle verbs are modelled for z/OS batch only; both models answer an MQCRTMH whose
+    MQCMHO has no 'CMHO' StrucId with 2461 and refuse a valid one."""
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, G = _gen(True)
+    for prog in sorted(SPEC.HANDLE_CALLS):
+        assert mq.handles(prog) and prog not in SPEC.UNMODELLED
+        with pytest.raises(G.Untranslatable, match=rf"CALL {prog}: message handles are modelled for z/OS batch only"):
+            mq.call(g, prog, _args("HC"), "")
+    c = MQ_C.read_text(encoding="utf-8")
+    java = (RT / "mq" / "QueueManager.java").read_text(encoding="utf-8")
+    ((reason, _),) = SPEC.HANDLE_REASONS.items()
+    assert f"r = {reason}" in c and f"r = {reason}" in java
+    for src in (c, java):
+        assert "creating a message handle" in src and "message handles and properties" in src
+
+
 def test_no_burned_program_names_any_other_mqi_verb():
-    """#5259 (W6): no burned source names MQSUB / MQSUBRQ / MQSTAT or a message-handle
-    call in code (a literal or a data item a dynamic CALL could hold), so none has a burned consumer to prove."""
+    """#5259 (W6): no burned source names MQSUB / MQSUBRQ / MQSTAT
+    in code (a literal or a data item a dynamic CALL could hold), so none has a burned consumer to prove."""
     corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", ROOT / ".mainframe_corpora"))
     if not _burned_mq_calls():
         pytest.skip("needs the burned mainframe corpora (GITGALAXY_MAINFRAME_CORPORA)")

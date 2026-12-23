@@ -191,6 +191,7 @@ IBM_OFFSET = {
     "MQS-TMC-APPTYPE": 168, "MQS-TMC-APPLID": 172, "MQS-TMC-ENVDATA": 428, "MQS-TMC-USERDATA": 556,
     "MQS-TMC-QMGRNAME": 684,
     "MQS-TM-APPTYPE": 168, "MQS-TM-APPLID": 172, "MQS-TM-ENVDATA": 428, "MQS-TM-USERDATA": 556,
+    "MQS-SRO-STRUCID": 0, "MQS-SRO-VERSION": 4, "MQS-SRO-OPTIONS": 8, "MQS-SRO-NUMPUBS": 12,
 }  # fmt: skip
 
 
@@ -203,7 +204,7 @@ def _estate() -> Path | None:
 
 
 @pytest.mark.parametrize(
-    "name", ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSST"]
+    "name", ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSST", "MQSSRO"]
 )
 def test_every_estate_field_sits_in_the_overlay_at_ibms_offset(name):
     items = {n: o for n, o, _ in _items(OVERLAYS / f"{name}.cpy") if n != "FILLER"}
@@ -294,29 +295,19 @@ def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_
     assert re.search(r"MOVE 64 TO WS-OO-OPTIONS", text)  # MQOO_SET
 
 
-# The publish / subscribe programs (#11412): their verbs translate (register W18); no case yet. Translated on the
-# overlays plus the estate members the overlays do not replace (MQSSRO is already IBM's MQSRO layout; a COPY member held
-# by two directories is ambiguous).
+# The publish / subscribe programs (#11412, #11609): their verbs translate (register W18) on the overlays alone.
 @pytest.mark.parametrize("prog, calls", [("MQSASUB", ("mqsub",)), ("MQSASRQ", ("mqsub", "mqsubrq"))])
-def test_the_subscription_programs_translate_whole(prog, calls, tmp_path):
+def test_the_subscription_programs_translate_whole(prog, calls):
     pytest.importorskip("tree_sitter_language_pack")
     estate = _estate()
     if estate is None:
         pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
-    import shutil
-
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
-    for c in (estate / "estate/apps/MQSA/copybook").glob("*.cpy"):
-        if not (OVERLAYS / c.name).exists():
-            shutil.copy(c, tmp_path / c.name)
-    res = P.translate(
-        estate / f"estate/apps/MQSA/cobol/{prog}.cbl", [OVERLAYS, tmp_path], "public class S {\n}\n", "pkg"
-    )
+    res = P.translate(estate / f"estate/apps/MQSA/cobol/{prog}.cbl", [OVERLAYS], "public class S {\n}\n", "pkg")
     assert not res.stats["holes"]
-    java = res.java
     for call in calls:
-        assert f"pkg.cobolrt.mq.BatchMq.{call}(" in java, call
+        assert f"pkg.cobolrt.mq.BatchMq.{call}(" in res.java, call
 
 
 def test_mqsacnx_asks_for_a_connection_tag_below_the_version_ibm_needs_for_it():
@@ -373,6 +364,8 @@ CORE_CASES = {
         "connect-unknown-qmgr",
     },
     "MQSASTA": {"connect-unknown-qmgr", "status-connection-broken"},
+    "MQSASUB": {"no-retained-publication", "connect-unknown-qmgr", "subscribe-not-authorized"},
+    "MQSASRQ": {"no-retained-publication", "connect-unknown-qmgr", "subscribe-not-authorized", "get-connection-broken"},
     "MQSACNX": set(),  # its one run is the failing connect: no queue state or planned failure changes it
 }
 

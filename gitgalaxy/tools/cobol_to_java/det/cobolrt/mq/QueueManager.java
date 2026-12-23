@@ -245,7 +245,8 @@ public final class QueueManager {
                 if (md.length != MDLEN) {
                     throw refused("MQ", "a malformed mq.cfg topic line");
                 }
-                topics.put(w[1], new byte[][] {md, w[3].equals("-") ? new byte[0] : HEX.parseHex(w[3])});
+                String topic = new String(HEX.parseHex(w[1]), java.nio.charset.StandardCharsets.US_ASCII);
+                topics.put(topic, new byte[][] {md, w[3].equals("-") ? new byte[0] : HEX.parseHex(w[3])});
             } else if (w[0].equals("M") && (w.length == 4 || w.length == 5)) {
                 int q = qnames.indexOf(w[1]);
                 byte[] md = HEX.parseHex(w[2]);
@@ -742,10 +743,15 @@ public final class QueueManager {
             }
             out.append((char) c);
         }
-        if (out.length() == 0 || out.charAt(out.length() - 1) == ' ') {
-            throw refused("MQSUB", "an empty topic string, or one ending in a blank");
+        if (out.toString().isBlank()) {
+            throw refused("MQSUB", "an empty or all blank topic string");
         }
-        return out.toString();
+        return out.toString();  // trailing blanks are part of the topic (W18, assumed)
+    }
+
+    /** a topic as an event names it, for both models: trailing blanks dropped, any other blank shown as ~ */
+    private static String topicLabel(String topic) {
+        return topic.stripTrailing().replace(' ', '~');
     }
 
     /** the topic's retained publication, if the case states one, put on the subscription's managed queue */
@@ -805,7 +811,7 @@ public final class QueueManager {
         put32(hobj, 0, object + 1);
         put32(hsub, 0, object + 2);
         done(cc, rc, 0);
-        sink.event("MQSUB", "queue", topic, "cc", 0, "rc", 0, "options", o, "hobj", object + 1);
+        sink.event("MQSUB", "queue", topicLabel(topic), "cc", 0, "rc", 0, "options", o, "hobj", object + 1);
     }
 
     /** MQSUBRQ (Hconn, Hsub, Action, SubRqOpts, CompCode, Reason) */
@@ -841,7 +847,7 @@ public final class QueueManager {
             put32(sro, 12, 1);  // NumPubs; left as it was when none is sent (assumed)
         }
         done(cc, rc, r);
-        sink.event("MQSUBRQ", "queue", s.topic(), "cc", comp(r), "rc", r);
+        sink.event("MQSUBRQ", "queue", topicLabel(s.topic()), "cc", comp(r), "rc", r);
     }
 
     /** MQCLOSE (Hconn, Hobj, Options, CompCode, Reason) */

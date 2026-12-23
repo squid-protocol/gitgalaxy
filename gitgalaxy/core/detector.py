@@ -3311,6 +3311,27 @@ def _header_before_name(header: str, name: str) -> str:
     return header[: max(at, 0)]
 
 
+# #11839: words that open a C/C++ header without naming a type
+_C_HEADER_QUALIFIERS = frozenset(
+    ["static", "inline", "extern", "const", "volatile", "register", "constexpr", "virtual"]
+)
+
+
+def _c_written_as_definition(code: str, start: int, name: str) -> bool:
+    """#11839: True when the header at `start` of (shielded) `code` spells out a function: a type before `name`, and
+    parameters that are empty, `void` or typed (`static int f(int *d)`). A macro use shaped like a definition
+    (`OPCODE(OPCODE_OPERATOR) {`, `static SLOT(nb_add) {`) has no type of its own or passes bare arguments."""
+    paren = re.compile(r"\b" + re.escape(name) + r"\s*+(?:\)\s*+)?\(").search(code, start, start + 4000)
+    if paren is None:
+        return False
+    words = _C_IDENT_TOKEN.findall(code, start, paren.start())
+    if not any(w not in _C_HEADER_QUALIFIERS for w in words) or any(w in _C_STATEMENT_WORDS for w in words):
+        return False
+    first = re.compile(r"[^,()]*").match(code, paren.end())
+    param = first.group(0).strip() if first else ""
+    return param in ("", "void") or len(_C_IDENT_TOKEN.findall(param)) > 1
+
+
 # #5699: a Go unit whose header names a receiver is a method (`func (s *S) f(`); a generic function is `func f[T]`
 _GO_RECEIVER_HEADER = re.compile(r"\s*+func\s*+\(")
 # #8161 (X1): the receiver variable a Go method names in its header (`w` in `func (w *W) Close(`)
@@ -11543,16 +11564,14 @@ class StructuralExtractor:
         # `#define` line (kind `d`, macro), and produces ZERO tags at any of the
         # invocation sites -- it simply already knows "OPCODE" is a previously-defined
         # macro name and never re-tags an invocation of a KNOWN macro as a function,
-        # full stop. That's a copyable, file-scoped fact this regex can extract too: a
-        # function-like macro definition's own name can never legitimately be reused as
-        # a real function's name in the same translation unit (the preprocessor would
-        # substitute every such invocation before a compiler ever saw a call), so any
+        # full stop. That's a copyable, file-scoped fact this regex can extract too: any
         # captured name matching a `#define NAME(...)` seen earlier in this same file is
-        # excluded below. Gated to c/cpp only (the only languages in this integration
-        # mode with a real C preprocessor); intentionally ignores `#undef` (a macro
-        # legitimately redefined-as-a-real-function after being undef'd) as a rare
-        # enough edge case not worth the added complexity -- ctags' own behavior above
-        # doesn't special-case it either, confirmed via the same probe.
+        # excluded below, unless the match is written as a definition (#11839). A file does
+        # reuse a macro's name for a real function: a feature switch defines an empty stub in
+        # one `#if` branch and the function in another (curl `data_priority_cleanup`, sqlite
+        # `pagerWalFrames`), or `#undef`s the macro first. Those spell a return type and typed
+        # parameters, which an invocation does not (`_c_written_as_definition`). Gated to
+        # c/cpp only (the only languages in this integration mode with a real C preprocessor).
         # Scanned against the RAW `code`, not `safe_code`: `_build_brace_safe_stream`
         # blanks out `#define` lines entirely (they're a common source of unbalanced/
         # stray braces inside a macro body that would otherwise corrupt the brace-depth
@@ -12961,7 +12980,11 @@ class StructuralExtractor:
             current_line_count += code.count("\n", last_counted_idx, start_idx)
             last_counted_idx = start_idx
 
-            if name in known_macro_positions and known_macro_positions[name] < start_idx:
+            if (
+                name in known_macro_positions
+                and known_macro_positions[name] < start_idx
+                and not _c_written_as_definition(safe_code, start_idx, name)
+            ):
                 continue
 
             # #5461 (owner ruling 2026-10-18): `MACRO(args) {` whose `#define` is in this file is a function only

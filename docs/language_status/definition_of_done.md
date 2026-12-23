@@ -68,9 +68,14 @@ each estate's JCL census). S2 is per job (#10496): a case proves a job when ever
 before it, ran equal (a step IBM itself bypasses counts as IBM's outcome); a later job's refusal in the same case does
 not take it away, and a job with an unequal step in any case is not proven. S3 is recorded by
 `tests/tools/s3_job_proofs.py` (`tests/fixtures/s3_job_proofs.json`): an S2 job whose every step ran equal inside its
-generated Spring Batch job. An alternate-index path is no data set, so it is compared by what it reads in the catalog the
+generated Spring Batch job. Where IBM itself ends a job (CardDemo `CREASTMT`, ICE043A at STEP010), the steps its
+`COND=(0,NE)` bypasses are credited when the generated job bypassed them too. An alternate-index path is no data set, so it is compared by what it reads in the catalog the
 generated job left. A step the harness stubbed, or one that ran on an assumption, earns nothing; the harness
-reading the JCL to wire a job case is not S3. A written job case alone counts nothing, and a level with no measure yet (S4) reads
+reading the JCL to wire a job case is not S3. S4 is recorded by `tests/tools/s4_cycle_proofs.py`
+(`tests/fixtures/s4_cycle_proofs.json`): an S3 job that also ran equal through its generated job in a declared cycle (a job
+case with `"cycle": true`), where data passed between it and an online task, every step of the cycle was equal, every task's
+screen showed what the case says, and nothing it read rests on an assumed outcome. The order of jobs and tasks is the case's
+statement, not read from a schedule. A written job case alone counts nothing, and a level with no record reads
 "not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
 
 **Decided (owner 2026-12-07, #10208):** the S levels are **cumulative** like L0-L5: a job is at S2 only if it is also
@@ -87,6 +92,11 @@ An operating job no job case can prove is listed by name in the record's `unprov
 (DFSURGU0, CardDemo `DBPAUTP0`), or a step no oracle can run (batch `FTP` to a remote server, refused by name, #10493,
 CardDemo `FTPJCLS`). A job whose case runs only on an assumption is listed in `assumed_jobs` with the register entry it
 rests on (CardDemo `TRANEXTR`, F7): not proven, and counted in the bar.
+
+**Decided (owner, 2026-12-23):** three such jobs count as **S2 (assumed)**: CardDemo `PRTCATBL` (F4) and `TRANEXTR` (F7), and
+CBSA `BTCHSQL` (Q11). The same day CardDemo `TXT2PDF1` (X88) joined them, its PDF made by our own writer. The count is its own ("S2 n + k assumed"), never added to the proven one, and it is no ground for S3
+or S4. An IBM statement or a z/OS output settles each. The list is `s2_job_proofs.ASSUMED_CREDIT`; another job needs its own
+ruling.
 
 **Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.
 

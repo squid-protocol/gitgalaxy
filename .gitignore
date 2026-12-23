@@ -139,8 +139,7 @@ museum_2/
 !docs/research/*.json
 # #4047: the committed mutation scores of the proven ports (tests/tools/mutation_scores.py)
 !docs/language_status/mutation_scores.json
-# #4628: the det-port mutation ledgers and the reviewed survivor lists (tests/tools/det_mutation.py), one file per case
-!tests/equivalence/det_mutation/*.json
+# #4628: the reviewed survivor notes (tests/tools/det_mutation.py), one file per case
 !tests/cobol_mainframe/zos_captures/*.json
 !tests/equivalence/det_mutation_survivors/*.json
 # #4270: the measured census use / crucible cases the CICS spec status page renders (cics_spec_status.py)
@@ -212,6 +211,9 @@ docs/language_status/evidence_report/*
 tests/equivalence/det_sweep_receipts.json
 # ...and the det mutation ledgers' receipts, the same way
 tests/equivalence/det_mutation_receipts.json
+# L5 floats (owner 2026-12-22): the runs and the machine-settled verdicts live on the `generated` branch
+tests/equivalence/det_mutation/
+tests/equivalence/det_mutation_auto/
 !tests/equivalence/infeasible_outcomes/*.json
 !tests/equivalence/contract/*.json
 !tests/cics_crucible/ports/*/*/evidence.json
@@ -282,6 +284,7 @@ tests/telemetry_out/
 !tests/fixtures/s1_wired.json
 !tests/fixtures/s2_job_proofs.json
 !tests/fixtures/s3_job_proofs.json
+!tests/fixtures/s4_cycle_proofs.json
 !tests/fixtures/gap_prevalence/census_summary.json
 
 # #4825: the per-program evidence pages are rendered from the records and published to the `generated` branch by

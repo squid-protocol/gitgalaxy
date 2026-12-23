@@ -547,8 +547,9 @@ def render(prog: dict[str, Any]) -> str:
             min_w=22,
         )
         s1_n = sy["levels"].get("S1")
-        s3_n = sy["levels"].get("S3")
-        s2_n = (sy["levels"].get("S2") or 0) + (s3_n or 0)  # cumulative: an S3 job is an S2 job too
+        s4_n = sy["levels"].get("S4") or 0
+        s3_n = (sy["levels"].get("S3") or 0) + s4_n  # cumulative: an S4 job is an S3 job too
+        s2_n = (sy["levels"].get("S2") or 0) + s3_n  # cumulative: an S3 job is an S2 job too
         of = sy.get("of", sy["jobs"])
         what = "operating" if sy.get("denominator") == "operating" else "jobs"
         parts = []
@@ -556,7 +557,8 @@ def render(prog: dict[str, Any]) -> str:
             parts.append(f"S1: {s1_n + s2_n}")
         parts.append(f"S2: {s2_n} / {of} {what}")
         if s3_n:
-            parts[-1] = f"S2: {s2_n} · S3: {s3_n} / {of} {what}"
+            top = f" · S4: {s4_n}" if s4_n else ""
+            parts[-1] = f"S2: {s2_n} · S3: {s3_n}{top} / {of} {what}"
         cl = sy.get("classes") or {}
         if sy.get("denominator") == "operating" and cl:
             b_n, u_n = cl.get("build") or 0, cl.get("unclassified") or 0
@@ -682,7 +684,8 @@ def render(prog: dict[str, Any]) -> str:
             f"{dt['equivalent'] + dt['unreachable']:,} more are explained as harmless"
         )
         notes.append("(equivalent or unreachable: reviewed claims, not yet audited).")
-        notes.append(f"{dt['sampled_pct']:.0f}% of the {dt['mutants']:,} possible planted bugs have been run.")
+        if dt.get("sampled_pct") is not None:  # no run published: the levels are read, the sample is not (L5 floats)
+            notes.append(f"{dt['sampled_pct']:.0f}% of the {dt['mutants']:,} possible planted bugs have been run.")
     # the hand-written ports' score, always beside the L5 work so it is never read as the translator's
     m = comp["mutation"]
     notes.append(

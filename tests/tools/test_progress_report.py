@@ -565,6 +565,24 @@ def test_s3_moves_only_an_s2_job_up_and_is_not_measured_without_a_record():
     assert pr.system_ladder(3, [], proven=["A", "B"], **kw)["levels"]["S3"] is None
 
 
+def test_a_job_credited_on_an_assumption_is_a_count_of_its_own():
+    classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}, "counts": {"operating": 3}}
+    kw = {"classes": classes, "wired_keys": ["a#0", "b#0"], "wired": ["A", "B"], "proven": ["A"]}
+    plain = pr.system_ladder(3, [], **kw)
+    sy = pr.system_ladder(3, [], assumed_credit={"A", "B", "C"}, **kw)  # A is proven and C is not wired: only B
+    assert sy["s2_assumed"] == 1 and sy["levels"] == plain["levels"] and "s2_assumed" not in plain
+    row = next(ln for ln in pr._system_ladder_lines({"e": {"system": sy}}, "x") if ln.startswith("| `e`"))
+    assert "| 0 |" in row and "| 1 + 1 assumed |" in row
+
+
+def test_s4_moves_only_an_s3_job_up_and_is_not_measured_without_a_record():
+    classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}}
+    kw = {"classes": classes, "wired_keys": ["a#0", "b#0", "c#0"], "wired": ["A", "B", "C"], "proven": ["A", "B", "C"]}
+    sy = pr.system_ladder(3, [], s3=["A", "B"], s4=["A", "C"], **kw)  # C is not at S3, so it stays at S2
+    assert sy["levels"] == {"S0": 0, "S1": 0, "S2": 1, "S3": 1, "S4": 1} and sy["measured"][-1] == "S4"
+    assert pr.system_ladder(3, [], s4=["A"], **kw)["levels"]["S4"] is None  # no S3 record: nothing to stand on
+
+
 def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():
     sy = pr.system_ladder(None, ["TRANREPT"])
     assert sy["jobs"] is None and set(sy["levels"].values()) == {None}

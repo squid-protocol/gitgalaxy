@@ -84,9 +84,24 @@ step still reads equal, so equality alone does not say the record was found.
 
 Not yet in the cycle: CREASTMT (IBM ends it with ICE043A, as in the nightly), and COTRN02C / COACTUPC as writers.
 
+## Slice 3: S4 measured
+
+`tests/tools/s4_cycle_proofs.py` records S4 per JCL job (`tests/fixtures/s4_cycle_proofs.json`; the rule is in
+[definition_of_done.md](definition_of_done.md)). The batch jobs of the cycle now run through their generated Spring Batch
+jobs: POSTTRAN and INTCALC with their ported programs, TRANBKP and COMBTRAN from
+`tests/equivalence/jobs/carddemo-job-s4-billpay.forged.json`, where TRANBKP starts from the TRANSACT the view task left.
+
+| Job | S4 |
+|---|---|
+| POSTTRAN, INTCALC, TRANBKP, COMBTRAN | yes |
+| TRANIDX | no: its outcome is ASSUMED (IDC1646I, #10496) |
+
+Each task states what its last screen holds (`cics.shows`), so the gap named in slice 2 is closed: with an id that does not
+exist typed in the view, both sides still agree, and the step now fails because the screen does not hold the payment.
+
 ## Next slices
 
-- Take a typed field from an earlier step's records, or assert what the screen showed, instead of a written id.
-- Wire from the JCL (S3, #8886): the job case states the order; when the task runs between jobs is not read from a schedule.
+- Take a typed field from an earlier step's records instead of a written id.
+- The job case states the order of jobs and tasks; no schedule is read.
 - CREASTMT over the combined TRANSACT, once its stop is settled.
 - Feed the Java side what the Java step before wrote, instead of the COBOL bytes.

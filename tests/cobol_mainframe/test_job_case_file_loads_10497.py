@@ -640,7 +640,7 @@ def test_the_submitted_job_runs_next_on_what_the_submitting_job_left(tmp_path, m
     assert rc == 0 and report["proven"] is True, report["steps"]
     sent = first["submitted"]
     assert (sent["step"], sent["dd"], sent["member"], sent["job"]) == ("SUB", "SYSUT2", "APP.JCL(NEXT)", "NEXT")
-    assert sent["cards"] == 8 and "no Java side" in sent["java"] and "submitted" not in second
+    assert sent["cards"] == 8 and "S3" in sent["java"] and "submitted" not in second
     assert seen[1][2]["IN"].records == seen[0][2]["IN"].records and second["records"] == {"IN": 3, "OUT": 3}
 
 

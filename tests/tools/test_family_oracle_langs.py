@@ -969,3 +969,90 @@ _FREEZE = [
 @pytest.mark.parametrize(("lang", "src", "want"), _FREEZE, ids=[c[0] for c in _FREEZE])
 def test_oracle_counts_immutability_locks(lang, src, want):
     assert _count(lang, src, "M", "freeze") == want
+
+
+# #11125: the raw-address sites of `pointers`; a safe reference, a size type and a return-type arrow are not.
+_POINTERS = [
+    (
+        "c",
+        "void M(int *p) { uintptr_t u; size_t n; int x = *p; int *y = &x; p->a = 1; (char *)q; int z = x * 2 & x; }",
+        7,
+    ),
+    (
+        "cpp",
+        "auto M(T* p) -> int { int& r = x; auto l = [](int a) -> int { return a; }; auto z = &x; p->y(); ptrdiff_t d; }",
+        3,
+    ),
+    (
+        "rust",
+        (
+            "fn M(p: *const u8, q: *mut u8) -> u8 { let a = &raw const x; let b = &x; let n: NonNull<u8>; "
+            "std::ptr::null(); let c = *r; let f = || -> u8 { 0 }; assert!(p as *const u8 == q); }"
+        ),
+        6,
+    ),
+    (
+        "go",
+        "func M(p *int, q pkg.T) { x := &y; z := *p; var u uintptr; var v unsafe.Pointer; a := []*foo{}; _ = x * z & z }",
+        6,
+    ),
+    (
+        "csharp",
+        (
+            "class C { unsafe void M(int* p) { int x = *p; int* y = &x; p->a = 1; fixed (char* c = s) {} "
+            'var s2 = stackalloc int[3]; IntPtr h; nint n; var t = "->"; var v = x => x * 2 & x; } }'
+        ),
+        10,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _POINTERS, ids=[c[0] for c in _POINTERS])
+def test_oracle_counts_pointers(lang, src, want):
+    assert _count(lang, src, "M", "pointer") == want
+
+
+# #11125: `state_mutation` is a write into state that exists; a declarator, default or field initializer is not one.
+_MUTATIONS = [
+    (
+        "javascript",
+        "function M({ d = 1 }, e = 2) { let a = 1; const b = []; a = 2; a += 1; a++; delete o.k; b.push(a); o.x = 1; f(a); }",
+        6,
+    ),
+    (
+        "typescript",
+        "function M(p: number = 0) { let n: number = 0; class C { f = 1 } n = p; --n; this.m.set(n, 1); }",
+        3,
+    ),
+    (
+        "java",
+        (
+            'class C { @A(name = "x") void M(int p) { int i = 0; i = p; i += 1; i++; this.f = i; list.add(i); '
+            'o.setName(s); s.replace("a", "b"); add(i); } }'
+        ),
+        6,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _MUTATIONS, ids=[c[0] for c in _MUTATIONS])
+def test_oracle_counts_state_mutation(lang, src, want):
+    assert _count(lang, src, "M", "mutation") == want
+
+
+@pytest.mark.parametrize(
+    ("src", "want"),
+    [
+        ("def f(p):\n    x = 1\n    y: int = 2\n    a, b = p\n    c = d = 0\n", 0),
+        ("def f(p):\n    p = 1\n    x = 1\n    x = x + 1\n    x += 1\n", 3),
+        ("def f(o):\n    o.a = 1\n    o['k'] = 1\n    o.items.append(1)\n    setattr(o, 'a', 1)\n", 4),
+        ("def f():\n    global g\n    g = 1\n", 1),
+        ("def f():\n    for i in r:\n        pass\n    with o() as h:\n        pass\n    i = 0\n    h = 0\n", 2),
+        ("def f():\n    x = 0\n    def g():\n        x = 1\n    class C:\n        x = 2\n", 0),
+        ("def f(o):\n    a, o.b = 1, 2\n    os.remove(o)\n    if (n := o):\n        n = 1\n", 2),
+    ],
+)
+def test_python_oracle_counts_state_mutation(src, want):
+    assert fo.python_oracle(fo.ast.parse(src).body[0]).n["mutation"] == want

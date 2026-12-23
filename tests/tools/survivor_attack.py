@@ -3223,7 +3223,7 @@ def cmd_fault_candidates(cases: list[str], limit: int) -> int:
 _UNREACHABLE_RESULTS = {"no-entry-path", "solver-dead"}
 
 
-def cmd_auto_state(case: str, work: Path, dry_run: bool = False) -> int:
+def cmd_auto_state(case: str, work: Path, dry_run: bool = False, machine: bool = False) -> int:
     """Run `facts` for `case` and automatically apply `det_mutation.py state` for every settled survivor."""
     cmd_facts(case, work)
     attempts = load_attempts(work)
@@ -3251,13 +3251,14 @@ def cmd_auto_state(case: str, work: Path, dry_run: bool = False) -> int:
     if dry_run:
         print(f"{case}: auto-state dry-run would triage {len(triage)} survivor(s): {', '.join(list(triage)[:8])}")
         return 0
-    rc = dm.state(case, triage, attempts)
+    rc = dm.state(case, triage, attempts, machine=machine)
     if rc == 0:
         print(f"{case}: auto-state triaged {len(triage)} survivor(s)")
     return rc
 
 
-def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit: int | None = None) -> int:
+def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit: int | None = None,
+                  machine: bool = False) -> int:  # fmt: skip
     """Batch `facts` (and optionally `auto-state`) grouped by corpus so each corpus is translated once."""
     import collections  # noqa: PLC0415
     import subprocess  # noqa: PLC0415
@@ -3289,7 +3290,7 @@ def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit:
             ran += len(batch)
             continue
         for case in batch:
-            rc |= cmd_auto_state(case, cwork) if auto_state else cmd_facts(case, cwork)
+            rc |= cmd_auto_state(case, cwork, machine=machine) if auto_state else cmd_facts(case, cwork)
             ran += 1
     return rc
 
@@ -3407,6 +3408,7 @@ def main(argv: list[str] | None = None) -> int:
     fa.add_argument("--work", type=Path, required=True)
     fa.add_argument("--auto-state", action="store_true")
     fa.add_argument("--limit", type=int, default=None)
+    fa.add_argument("--machine", action="store_true", help="write the verdicts to det_mutation_auto/, not the notes")
     li = sub.add_parser("lint")
     li.add_argument("cases", nargs="*")
     cl = sub.add_parser("clusters")
@@ -3432,7 +3434,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "auto-state":
         return cmd_auto_state(args.case, args.work.resolve(), args.dry_run)
     if args.cmd == "facts-all":
-        return cmd_facts_all(args.cases, args.work.resolve(), args.auto_state, args.limit)
+        return cmd_facts_all(args.cases, args.work.resolve(), args.auto_state, args.limit, args.machine)
     if args.cmd == "screen":
         results = screen(
             args.case,

@@ -1,6 +1,7 @@
 {
   "kind": "job",
   "job": "S4-BILLPAY",
+  "cycle": true,
   "gdgs": {
     "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
       "limit": 5,
@@ -18,7 +19,13 @@
   "steps": [
     {
       "case": "carddemo-posttran",
-      "job": "POSTTRAN"
+      "job": "POSTTRAN",
+      "forged_job": {
+        "job": "POSTTRAN",
+        "step": "STEP15",
+        "config": "PosttranJobConfig",
+        "dds": "DDS_STEP15"
+      }
     },
     {
       "case": "carddemo-billpay",
@@ -45,6 +52,9 @@
             ],
             "compare": true
           }
+        },
+        "shows": {
+          "ERRMSG": "Payment successful.  Your Transaction ID is 0000000996722788."
         }
       },
       "inputs": {
@@ -91,6 +101,11 @@
             ],
             "compare": true
           }
+        },
+        "shows": {
+          "TRNID": "0000000996722788",
+          "TDESC": "BILL PAYMENT - ONLINE",
+          "TRNAMT": "+00001288.10"
         }
       },
       "feeds": {
@@ -119,6 +134,12 @@
       },
       "gdg_out": {
         "TRANSACT": "AWS.M2.CARDDEMO.SYSTRAN"
+      },
+      "forged_job": {
+        "job": "INTCALC",
+        "step": "STEP15",
+        "config": "IntcalcJobConfig",
+        "dds": "DDS_STEP15"
       }
     },
     {
@@ -236,5 +257,5 @@
       }
     }
   ],
-  "notes": "The S4 cycle (#11324): POSTTRAN, one COBIL00C bill payment as a CICS task, one COTRN01C task that looks the payment up by the id that payment got, then INTCALC, TRANBKP, COMBTRAN and TRANIDX. The payment reads POSTTRAN's TRANSACT and ACCTDATA; the view reads the TRANSACT the payment left, its screen stated here because the id is not in the case's seed; INTCALC reads the paid ACCTDATA and TRANBKP the TRANSACT the view left. Each step is judged on both sides on what the step before left on the COBOL side. When the task runs between the jobs is the case's statement, not read from a schedule. CREASTMT is left out (IBM ends it, as in carddemo-nightly). TRANIDX runs on the nightly's ASSUMED outcome (#10496), so the job is never proven over its last step."
+  "notes": "The S4 cycle (#11324): POSTTRAN, one COBIL00C bill payment as a CICS task, one COTRN01C task that looks the payment up by the id that payment got, then INTCALC, TRANBKP, COMBTRAN and TRANIDX. The payment reads POSTTRAN's TRANSACT and ACCTDATA; the view reads the TRANSACT the payment left, its screen stated here because the id is not in the case's seed; INTCALC reads the paid ACCTDATA and TRANBKP the TRANSACT the view left. Each step is judged on both sides on what the step before left on the COBOL side. When the task runs between the jobs is the case's statement, not read from a schedule. CREASTMT is left out (IBM ends it, as in carddemo-nightly). TRANIDX runs on the nightly's ASSUMED outcome (#10496), so the job is never proven over its last step. S4 (`cycle`, s4_cycle_proofs.py): POSTTRAN and INTCALC run through their generated jobs (`forged_job`), TRANBKP and COMBTRAN in carddemo-job-s4-billpay.forged.json, where TRANBKP starts from the TRANSACT the view task left. `shows` states what each task's last screen must hold, so a view that finds nothing on both sides fails."
 }

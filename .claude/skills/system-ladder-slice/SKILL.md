@@ -74,7 +74,7 @@ The committed record is a full re-measure: no `--reuse`. An engine or harness ed
 noise. S3 counts only S2 jobs, so record S2 first.
 
 One session writes the records. Probing blocker groups can fan out to subagents; two PRs that both rewrite
-`s2_job_proofs.json` or `s3_job_proofs.json` conflict, so land them one after the other.
+`s2_job_proofs.json`, `s3_job_proofs.json` or `s4_cycle_proofs.json` conflict, so land them one after the other.
 
 ## 6. PR
 
@@ -91,9 +91,20 @@ $PY tests/tools/pr_ship.py N      # push, wait for the runs, mark ready, watch; 
 
 - A generated-runtime change (`det/cobolrt/`) is a public API: `cobolrt_api.py generate --promote-used`, and keep the old
   signature as an overload. `pr_gates.py --only affected` runs its test first.
-- INTRDRJ1 submits INTRDRJ2 through the JES internal reader, which has no Java side.
+- A submitted job (INTRDRJ2) counts for its submitter (INTRDRJ1) only when the generated submit launched it: the spec's
+  `submitted` jobs are never started by the Spring driver.
+- An `ibm_stops` job needs `cond_jcl` and one `whole_job` launch: the steps IBM bypasses are read from the JCL, then held to it.
+- A cycle's load jobs need no spec: `equivalence_forged_utility.derive_cycle` reads them. A shipped EBCDIC file reaches a
+  program or task through a feed with `"recode": "cp037"`, text only.
+- "S2 (assumed)" is only for the jobs in `s2_job_proofs.ASSUMED_CREDIT`, each by the owner's ruling.
 - TRANREPT's case leaves out the job's first (unload) step, so its program step cannot credit the job alone.
 - BANKDATA's JCL asks for 10,000 customers; its case runs a smaller PARM, and the generated job passes the JCL's.
 - DB2 DDL jobs (GENADB2, HCZMDB2) need z/OS-only clauses (STOGROUP); the DSNTIAD stub runs no SQL.
 - Text output differing only in how a DATE or DECIMAL prints is a reference-side format gap: fix it by column type.
 - A step failing IEF212I in the generated job wants its DISP=SHR data set staged (`empty`), as the chain case does.
+
+## S4: a cycle
+
+A job case with `"cycle": true` mixes batch jobs and online tasks over the same data. Each task states `cics.shows`; the batch
+steps run through their generated jobs (`forged_job`, or a `.forged.json` beside the case). Record it with
+`$PY tests/tools/s4_cycle_proofs.py --write` after S3: only an S3 job can be credited.

@@ -674,7 +674,7 @@
     "job/Txt2pdf.java"
    ],
    "done": true,
-   "about": "The TXT2PDF exec's IN / OUT / BROWSE command as our own PDF writer, from the exec's user manual and ISO 32000-1 only (its source was not read), checked by tests/cobol_mainframe/test_txt2pdf_java.py. Not wired into the job harness or the batch forge yet.",
+   "about": "The TXT2PDF exec's IN / OUT / BROWSE command as our own PDF writer, from the exec's user manual and ISO 32000-1 only (its source was not read), checked by tests/cobol_mainframe/test_txt2pdf_java.py. The batch forge runs it (JclSteps.txt2pdf, register X88); the job case is carddemo-job-txt2pdf1.",
    "plumbing": []
   }
  ],
@@ -5086,11 +5086,17 @@
   {
    "id": "RT-MQ-CALLBACK",
    "family": "MQ",
-   "title": "MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; delivery is refused by name",
+   "title": "MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; START / START_WAIT give its messages to a consumer routine",
    "methods": [
     "mqcb",
     "mqctl",
-    "callbackNamedOnce"
+    "callbackNamedOnce",
+    "consumer",
+    "registration",
+    "anyActive",
+    "deliver",
+    "serve",
+    "take"
    ],
    "ibm": {
     "doc": "mq-refdev",
@@ -5732,7 +5738,9 @@
    "ibm": null,
    "ibm_note": "TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the program was not run for comparison.",
    "options": [],
-   "register": [],
+   "register": [
+    "X88"
+   ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
@@ -5749,7 +5757,9 @@
    "ibm": null,
    "ibm_note": "TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the file format is ISO 32000-1. ASSUMED, the manual being silent: the refusal of long lines and of control characters, the font encoding, the first baseline and the undrawn trailing blanks. The bytes are not the program's own.",
    "options": [],
-   "register": [],
+   "register": [
+    "X88"
+   ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
   }

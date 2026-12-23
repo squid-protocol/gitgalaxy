@@ -488,3 +488,48 @@ expect = ["app/Main.php -> src/Util/Helper.php", "app/Main.php -> src/Util/funcs
 "app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\{function first, const LIMIT, Helper};\n\nclass Main {}\n"
 "src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction first() { return 1; }\n"
 "src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {}\n"
+
+[[case]]
+id = "IMP-PHP-026"
+kind = "import"
+title = "a method called on the value of a required file"
+shape = "import:require-once+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\n(require_once __DIR__ . '/part.php')\n    ->run();\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-027"
+kind = "import"
+title = "include closed by the end of the PHP block"
+shape = "import:include+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\ninclude __DIR__ . '/part.php' ?>\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-028"
+kind = "import"
+title = "require after a case label"
+shape = "import:require+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\nswitch ($x) { case 'a': require __DIR__ . '/part.php'; break; }\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-029"
+kind = "import"
+title = "require of a variable directory and a literal"
+shape = "import:require+concat"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire $dir . '/part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"

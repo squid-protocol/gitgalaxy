@@ -620,6 +620,74 @@ def _freeze_sites(lang: str, node) -> list[str]:
     return []
 
 
+# #11125: the `pointers` contract (signal_contracts.py): a site that takes, holds or dereferences a raw memory address -- an
+# address-of, a pointer declaration or dereference, an unsafe pointer or raw-handle type -- in the language's pointer syntax.
+# Read from the contract, not from the language rules. No site: a reference (C++ `&r`, Rust `&x` and `*x` on one), an
+# integer size type (`size_t`, `ptrdiff_t`), and `->` where it is an arrow of a return type and not a member access.
+_POINTER_FAMILY = (
+    "state_pointers",
+    "pointer",
+    (
+        "an address-of, a pointer declaration or dereference, a member access through a pointer, or an unsafe pointer or "
+        "raw-handle type (not a safe reference, not a size type, not a return-type arrow)"
+    ),
+    "pointers",
+)
+_POINTER_LANGS = ("c", "cpp", "go", "rust")  # C# adds the row in `OracleA`
+_C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
+_CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
+# a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
+_RUST_POINTER_IN_MACRO = re.compile(r"\*(?:const|mut)\b|\bNonNull\b")
+
+
+def _pointer_sites(lang: str, node) -> list[str]:
+    """The tokens of the raw-address sites `node` itself is."""
+    t = node.type
+    operator = node.children[0].type if node.children else ""
+    if lang in ("c", "cpp"):
+        if t in ("pointer_declarator", "abstract_pointer_declarator"):
+            return ["*"]
+        if t == "pointer_expression":
+            return [operator]
+        if t == "field_expression":
+            return ["->" for c in node.children if c.type == "->"]
+        if t in ("primitive_type", "type_identifier") and _text(node) in _C_ADDRESS_TYPES:
+            return [_text(node)]
+    elif lang == "go":
+        if t == "pointer_type" or (t == "unary_expression" and operator in ("&", "*")):
+            return ["*" if t == "pointer_type" else operator]
+        if t == "type_identifier" and _text(node) == "uintptr":
+            return ["uintptr"]
+        if t in ("qualified_type", "selector_expression") and _text(node) == "unsafe.Pointer":
+            return ["unsafe.Pointer"]
+    elif lang == "rust":
+        if t == "pointer_type":
+            return ["*"]
+        if t == "reference_expression" and any(c.type == "raw" for c in node.children):
+            return ["&raw"]
+        if t in ("identifier", "type_identifier") and _text(node) == "NonNull":
+            return ["NonNull"]
+        if t in ("scoped_identifier", "scoped_type_identifier") and _text(node) in ("std::ptr", "core::ptr"):
+            return [_text(node)]
+        if t == "macro_invocation":
+            body = next((c for c in node.children if c.type == "token_tree"), None)
+            return _RUST_POINTER_IN_MACRO.findall(_text(body)) if body is not None else []
+    elif lang == "csharp":
+        if t in ("pointer_type", "function_pointer_type"):
+            return ["*"]
+        if t == "prefix_unary_expression" and operator in ("&", "*"):
+            return [operator]
+        if t == "member_access_expression":
+            if _text(node) == "Unsafe.AsPointer":
+                return ["Unsafe.AsPointer"]
+            return ["->" for c in node.children if c.type == "->"]
+        if t in ("fixed_statement", "stackalloc_expression"):
+            return [t.split("_")[0]]
+        if t in ("identifier", "predefined_type") and _text(node) in _CSHARP_ADDRESS_TYPES:
+            return [_text(node)]
+    return []
+
+
 def _safety_call(node) -> list[str]:
     """The TypeScript validation call `node` is, if any."""
     name = _callee(node).split("<")[0]
@@ -1902,6 +1970,72 @@ def _rust_test_declarations(fn, file: _RustTestFile) -> list[str]:
     return sites
 
 
+# #11125: the `state_mutation` contract: a statement that writes a new value into state that already exists. A declarator, a
+# parameter or destructuring default and a field initializer are declarations, not writes.
+_MUTATION_FAMILY = (
+    "state_flux",
+    "mutation",
+    (
+        "a re-assignment (plain, compound, `++` / `--`), a `delete`, or an in-place container or structure mutator call "
+        "(not a declaration with an initializer, a default value or a field initializer)"
+    ),
+    "state_mutation",
+)
+_MUTATION_LANGS = ("java", "javascript", "typescript")
+_JS_MUTATORS = frozenset(
+    {
+        "push",
+        "pop",
+        "shift",
+        "unshift",
+        "splice",
+        "sort",
+        "reverse",
+        "fill",
+        "copyWithin",
+        "set",
+        "add",
+        "delete",
+        "clear",
+        "removeChild",
+        "replaceChild",
+        "appendChild",
+        "insertBefore",
+    }
+)
+_JAVA_MUTATORS = re.compile(
+    "(?:set([A-Z]\\w*)?|lazySet|add(All|First|Last|AndGet)?|put(All|IfAbsent)?|remove(First|Last)?|poll(First|Last)?|"
+    "offer(First|Last)?|clear|replace|computeIfAbsent|merge|push|pop|compareAndSet|getAnd(Set|Increment|Decrement)|"
+    "(increment|decrement)AndGet)\\Z"
+)
+
+
+def _mutation_sites(lang: str, node) -> list[str]:
+    """The token of the write `node` itself is."""
+    t = node.type
+    if t in ("assignment_expression", "augmented_assignment_expression"):
+        return [_text(node.child_by_field_name("operator")) or "="]
+    if t == "update_expression":
+        return ["++"]
+    if lang == "java":
+        if t == "method_invocation" and node.child_by_field_name("object") is not None:
+            name = _text(node.child_by_field_name("name"))
+            args = node.child_by_field_name("arguments")
+            first = next((a for a in args.children if a.is_named), None) if args is not None else None
+            string_replace = name == "replace" and first is not None and first.type.endswith("literal")
+            if _JAVA_MUTATORS.match(name) and not string_replace:
+                return [name]
+    elif t == "unary_expression" and _text(node.child_by_field_name("operator")) == "delete":
+        return ["delete"]
+    elif t == "call_expression":
+        called = node.child_by_field_name("function")
+        if called is not None and called.type == "member_expression":
+            name = _text(called.child_by_field_name("property"))
+            if name in _JS_MUTATORS:
+                return [name]
+    return []
+
+
 class TreeSitterOracle:
     def __init__(self, spec: Spec) -> None:
         self.spec = spec
@@ -1914,6 +2048,8 @@ class TreeSitterOracle:
         rows += (_GENERIC_FAMILY,) if spec.ts_name in _GENERIC_LANGS else ()
         rows += (_SAFETY_FAMILY,) if spec.ts_name in _SAFETY_LANGS else ()
         rows += (_FREEZE_FAMILY,) if spec.ts_name in _FREEZE_LANGS else ()
+        rows += (_POINTER_FAMILY,) if spec.ts_name in _POINTER_LANGS else ()
+        rows += (_MUTATION_FAMILY,) if spec.ts_name in _MUTATION_LANGS else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
         self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
@@ -2022,6 +2158,12 @@ class TreeSitterOracle:
             if spec.ts_name in _FREEZE_LANGS:
                 for token in _freeze_sites(spec.ts_name, node):
                     add("freeze", token)
+            if spec.ts_name in _MUTATION_LANGS:
+                for token in _mutation_sites(spec.ts_name, node):
+                    add("mutation", token)
+            if spec.ts_name in _POINTER_LANGS:
+                for token in _pointer_sites(spec.ts_name, node):
+                    add("pointer", token)
             if spec.ts_name in _GENERIC_LANGS:
                 listed = _generic_site(node)
                 if listed:

@@ -1,0 +1,110 @@
+{
+  "format": "s4-cycle-proofs/1",
+  "commit": "966663b49",
+  "cycles": [
+    {
+      "case": "carddemo-job-s4-billpay",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 8,
+      "tasks": [
+        "carddemo-billpay",
+        "carddemo-tranview"
+      ],
+      "proven_jobs": [
+        "COMBTRAN",
+        "INTCALC",
+        "POSTTRAN",
+        "TRANBKP"
+      ],
+      "not_proven": {
+        "TRANIDX": "rests on an assumed or uncompared step: carddemo-tranidx"
+      }
+    },
+    {
+      "case": "carddemo-job-s4-first-day",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 23,
+      "tasks": [
+        "carddemo-userupd",
+        "carddemo-acctupdate",
+        "carddemo-cardupdate",
+        "carddemo-acctview",
+        "carddemo-tranadd"
+      ],
+      "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "TCATBALF",
+        "TRANREPT",
+        "XREFFILE"
+      ],
+      "not_proven": {
+        "TRANBKP": "no forged run of the job",
+        "COMBTRAN": "no forged run of the job"
+      }
+    }
+  ],
+  "estates": {
+    "aws-mainframe-modernization-carddemo": {
+      "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "COMBTRAN",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANREPT",
+        "XREFFILE"
+      ],
+      "not_proven": {
+        "CBPAUP0J": "in no cycle case",
+        "CREASTMT": "in no cycle case",
+        "DEFGDGD": "in no cycle case",
+        "ESDSRRDS": "in no cycle case",
+        "INTRDRJ1": "in no cycle case",
+        "INTRDRJ2": "in no cycle case",
+        "LOADPADB": "in no cycle case",
+        "MNTTRDB2": "in no cycle case",
+        "READXREF": "in no cycle case",
+        "REPRTEST": "in no cycle case",
+        "SORTTEST": "in no cycle case",
+        "TRANCATG": "in no cycle case",
+        "TRANFILE": "in no cycle case",
+        "TRANTYPE": "in no cycle case",
+        "UNLDGSAM": "in no cycle case",
+        "UNLDPADB": "in no cycle case"
+      }
+    },
+    "cics-banking-sample-application-cbsa": {
+      "proven_jobs": [],
+      "not_proven": {
+        "BANKDATA": "in no cycle case"
+      }
+    },
+    "cics-genapp": {
+      "proven_jobs": [],
+      "not_proven": {
+        "GENAVSAM": "in no cycle case"
+      }
+    },
+    "example-health-apis": {
+      "proven_jobs": [],
+      "not_proven": {}
+    }
+  }
+}

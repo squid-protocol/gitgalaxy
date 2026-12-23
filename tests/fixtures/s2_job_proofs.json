@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "d30f53919",
+  "commit": "555c530e1",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -61,6 +61,7 @@
         "carddemo-job-readcust",
         "carddemo-job-readxref",
         "carddemo-job-reprtest",
+        "carddemo-job-s4-first-day",
         "carddemo-job-sorttest",
         "carddemo-job-tcatbalf",
         "carddemo-job-trancatg",
@@ -91,11 +92,6 @@
           "program": "FTP",
           "kind": "no_oracle",
           "issue": "#10493"
-        },
-        "TXT2PDF1": {
-          "program": "TXT2PDF",
-          "kind": "no_oracle",
-          "issue": "#11320"
         }
       },
       "assumed_jobs": {
@@ -120,6 +116,13 @@
           ],
           "register": "F4",
           "issue": "#10496"
+        },
+        "TXT2PDF1": {
+          "cases": [
+            "carddemo-job-txt2pdf1"
+          ],
+          "register": "X88",
+          "issue": "#11320"
         }
       }
     },
@@ -243,14 +246,14 @@
       "case": "carddemo-job-creastmt-forged",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
-        "CREASTMT-FORGED"
+        "CREASTMT"
       ],
-      "steps": 3,
-      "steps_passed": 1,
+      "steps": 4,
+      "steps_passed": 2,
       "verdict": "PROVEN",
       "passed": true,
       "proven_jobs": [
-        "CREASTMT-FORGED"
+        "CREASTMT"
       ],
       "failed_jobs": [],
       "not_reached": [
@@ -673,6 +676,53 @@
       "stopped": []
     },
     {
+      "case": "carddemo-job-s4-first-day",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "COMBTRAN",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "S4-FIRST-DAY",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANREPT",
+        "XREFFILE"
+      ],
+      "steps": 23,
+      "steps_passed": 23,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "COMBTRAN",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "S4-FIRST-DAY",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANREPT",
+        "XREFFILE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
       "case": "carddemo-job-sorttest",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
@@ -788,6 +838,24 @@
       "proven_jobs": [
         "TRANTYPE"
       ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-txt2pdf1",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TXT2PDF1"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "TXT2PDF1"
+      ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []

@@ -37,6 +37,12 @@ def test_an_earlier_step_that_differs_or_has_no_proven_reference_counts_nothing(
     assert _launch(**change) == {("RPT", "S2")}
 
 
+def test_a_step_ibm_bypasses_counts_only_when_the_launch_bypassed_it_too():
+    bypass = {"case": None, "bypassed": True}
+    assert _launch(row=bypass) == {("RPT", "S1.PRC001"), ("RPT", "S2")}
+    assert _launch(row={**bypass, "ok": False}) == {("RPT", "S2")}
+
+
 def _mode(status="equal"):
     return {"modes": {"strict": {"status": status}}}
 

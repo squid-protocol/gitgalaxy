@@ -1,5 +1,5 @@
 {
- "commit": "0dd5faed3",
+ "commit": "ea2bbcd41",
  "components": {
   "capabilities": {
    "groups": [
@@ -228,7 +228,7 @@
      "done": 14,
      "found": "",
      "group": "Data and messaging",
-     "have": "CICS and batch calls (19 stand-in copybooks); 0 of 11 rules match IBM",
+     "have": "CICS and batch calls (19 stand-in copybooks); 0 of 13 rules match IBM",
      "name": "IBM MQ",
      "note": "",
      "of": 25,
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 222
+    "of": 224
    }
   },
   "cics": {
@@ -472,7 +472,7 @@
      "MATCHED": 13
     },
     "MQ": {
-     "ASSUMED": 9,
+     "ASSUMED": 11,
      "DIFFERS": 1,
      "REFUSED": 1
     },
@@ -497,9 +497,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 222,
+   "rules": 224,
    "status": {
-    "ASSUMED": 73,
+    "ASSUMED": 75,
     "DIFFERS": 29,
     "MATCHED": 106,
     "REFUSED": 14
@@ -699,27 +699,27 @@
       ],
       "jobs": 2,
       "ladder": {
-       "l2_plus": 21,
-       "l2_plus_pct": 55.3,
-       "l4_plus": 21,
-       "l4_plus_pct": 55.3,
+       "l2_plus": 23,
+       "l2_plus_pct": 60.5,
+       "l4_plus": 23,
+       "l4_plus_pct": 60.5,
        "l5": 0,
        "levels": {
-        "L0": 8,
-        "L1": 9,
+        "L0": 7,
+        "L1": 8,
         "L2": 0,
         "L3": 0,
-        "L4": 21,
+        "L4": 23,
         "L5": 0
        },
        "netted": {
-        "infeasible_netted": 5,
+        "infeasible_netted": 6,
         "practically_unreachable": 0,
         "undefined_by_ibm": 0
        },
        "programs": 38,
        "stale": 0,
-       "translated_whole": 30
+       "translated_whole": 31
       },
       "latest_translate": {
        "date": "2026-12-07",
@@ -817,20 +817,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 7884,
+     "caught": 7886,
      "closed": 27,
-     "closed_caught": 6506,
-     "closed_survived": 5057,
+     "closed_caught": 6504,
+     "closed_survived": 5100,
      "equivalent": 5304,
      "l5": 27,
      "measured": 42,
      "mutants": 74729,
      "programs": 44,
-     "raw_pct": 57.2,
+     "raw_pct": 57.0,
      "ready": 0,
      "sampled": 14315,
      "sampled_pct": 19.2,
-     "survived": 5893,
+     "survived": 5951,
      "unreachable": 569
     },
     "cics-async-api-credit-card-application-example": {
@@ -938,7 +938,7 @@
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 6638,
+     "caught": 6629,
      "closed": 14,
      "closed_caught": 1393,
      "closed_survived": 1503,
@@ -947,19 +947,19 @@
      "measured": 69,
      "mutants": 32009,
      "programs": 139,
-     "raw_pct": 36.5,
+     "raw_pct": 36.4,
      "ready": 0,
      "sampled": 18533,
      "sampled_pct": 57.9,
-     "survived": 11556,
+     "survived": 11565,
      "unreachable": 520
     }
    },
    "total": {
-    "caught": 18697,
+    "caught": 18699,
     "closed": 50,
-    "closed_caught": 10928,
-    "closed_survived": 10418,
+    "closed_caught": 10926,
+    "closed_survived": 10461,
     "equivalent": 12909,
     "l5": 50,
     "measured": 92,
@@ -969,7 +969,7 @@
     "ready": 0,
     "sampled": 39800,
     "sampled_pct": 28.9,
-    "survived": 20073,
+    "survived": 20131,
     "unreachable": 1900
    }
   },
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T03:49:30Z",
+  "as_of": "2026-12-23T04:39:42Z",
   "core": {
    "closed": 299,
    "open": 18,

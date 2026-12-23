@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `0dd5faed3` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `ea2bbcd41` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -42,7 +42,7 @@ Open World level apps of estate-crucible: development estates for the L1-L4 ladd
 |---|---|---|---|---|---|---|---|---|---|
 | Batch Badlands | `BDLD` | 3 | 0 | 0 | 0 | 0 | 3 | n/a | 3 |
 | Alternate Index Archipelago | `AIXA` | 17 | 0 | 0 | 0 | 0 | 17 | n/a | 17 |
-| Warlords of the Message Seas | `MQSA` | 38 | 8 | 9 | 0 | 0 | 21 | n/a | 30 |
+| Warlords of the Message Seas | `MQSA` | 38 | 7 | 8 | 0 | 0 | 23 | n/a | 31 |
 | The Hierarchy Keep | `HKEP` | 4 | 0 | 0 | 0 | 0 | 4 | n/a | 4 |
 
 ## System ladder (S0-S4)
@@ -86,15 +86,15 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 27 | 0 | 57.2% (7884 of 13777) | 19.2% (14315 of 74729) | 5304 | 569 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 27 | 0 | 57.0% (7886 of 13837) | 19.2% (14315 of 74729) | 5304 | 569 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 68.7% (3323 of 4835) | 100.0% (4865 of 4865) | 1223 | 117 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.4% (3322 of 7840) | 17.7% (8055 of 45412) | 3340 | 874 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 28.0% (2647 of 9439) | 100.0% (9600 of 9600) | 2074 | 4 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 4 | 0 | 52.5% (1214 of 2313) | 100.0% (2391 of 2391) | 956 | 336 |
-| **Total** | 158 | 92 | 50 | 0 | 48.2% (18697 of 38770) | 28.9% (39800 of 137571) | 12909 | 1900 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 36.5% (6638 of 18194) | 57.9% (18533 of 32009) | 8947 | 520 |
+| **Total** | 158 | 92 | 50 | 0 | 48.2% (18699 of 38830) | 28.9% (39800 of 137571) | 12909 | 1900 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 14 | 0 | 36.4% (6629 of 18194) | 57.9% (18533 of 32009) | 8947 | 520 |
 
 ## Capability ledger
 
@@ -122,7 +122,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO |
 | Data and messaging | VSAM RRDS | Refused | no denominator | relative record access under CICS (CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)) |
-| Data and messaging | IBM MQ | Partial | 14 of 25 calls modelled | CICS and batch calls (19 stand-in copybooks); 0 of 11 rules match IBM |
+| Data and messaging | IBM MQ | Partial | 14 of 25 calls modelled | CICS and batch calls (19 stand-in copybooks); 0 of 13 rules match IBM |
 | Data and messaging | IMS DL/I & TM | Partial | 3 of 17 rules match IBM | batch CBLTDLI / CEETDLI, CICS EXEC DLI, IMS TM slice 1 (I/O & TP PCBs) |
 | Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats (6 sort equivalence cases) |
 | Batch | IDCAMS | Works | 6 of 6 rules match IBM | REPRO, DELETE, DEFINE, SET, IF, BLDINDEX (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused |
@@ -138,7 +138,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 222 rules measured. Register of named limits: 173 entries, 75 refuse by name.
+z/OS: 0 of 224 rules measured. Register of named limits: 173 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -146,7 +146,7 @@ z/OS: 0 of 222 rules measured. Register of named limits: 173 entries, 75 refuse 
 |---|---|---|---|
 | Translator | 156 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
-| COBOL runtime rules | 106 MATCHED, 29 DIFFERS, 73 ASSUMED, 14 REFUSED; 0 measured on z/OS | 222 rules | docs/language_status/cobolrt_rules.json |
+| COBOL runtime rules | 106 MATCHED, 29 DIFFERS, 75 ASSUMED, 14 REFUSED; 0 measured on z/OS | 224 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 132 programs, 315 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 174 of 176 horrors pass | pinned at `v0.12.0` | tests/estate_crucible/baseline.json |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T03:49:30Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T04:39:42Z.
 
 - `scope:core`: 18 open, 299 closed.
 - Milestone 28: 4 open, 52 closed.

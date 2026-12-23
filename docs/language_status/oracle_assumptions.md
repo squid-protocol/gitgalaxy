@@ -248,7 +248,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W13 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MsgId/CorrelId matching, MQPMO_NEW_MSG_ID/NEW_CORREL_ID, MQOO_BROWSE + BROWSE_FIRST/NEXT/MSG_UNDER_CURSOR, MQINQ (queue depth and attributes), v2 MQOD/MQGMO/MQPMO (no distribution lists), and CMQ*L linkage + CMQDLHV stand-in copybooks | ASSUMED | yes (translator, runtime models and stand-in copybooks) |
 | W14 | MQ | the MQ model (ggmq.c and QueueManager.java) holds one locked message a queue handle, hidden from the other handles, and keeps the browse cursor where IBM says it stays | ASSUMED | yes (MQSAUCR, MQSALCK) |
 | W15 | MQ | the MQ model (ggmq.c and QueueManager.java) marks browsed messages for a queue handle or for the cooperating set of handles opened with MQOO_CO_OP, and ends the marks on close, unmark or a destructive get | ASSUMED | yes (MQSAMRK, MQSACOP) |
-| W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, refuse an MQGET of a grouped or segmented message, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order; MQSASGB takes the 2242 path) |
+| W16 | MQ | both MQ models keep the MQMD version-2 fields a put states through MsgFlags with the stored message, generate a GroupId when the program gives MQGI_NONE, number the group or segments themselves under MQPMO_LOGICAL_ORDER, deliver them under MQGMO_LOGICAL_ORDER or reassemble them under MQGMO_COMPLETE_MSG, and let a case plan the MQPUT1 warnings 2241 / 2242 / 2049, which still put the message | ASSUMED | yes (MQSA: MQSAP1G, MQSASEG put group members and segments; MQSAGRP puts a group under logical order; MQSASGB takes the 2242 path; MQSAGLO, MQSAGCM and MQSAFLR get under logical order or complete-message) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -9168,8 +9168,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
     program's `MQMD` keeps its own flags and numbers. A version-1 `MQMD` ignores all of them.
   - A `GroupId` of `MQGI_NONE` with any flag gets a new identifier, returned in the program's `MQMD`.
   - Refused by name: any other flag bit; version-2 fields off their defaults with `MsgFlags` 0; a `MsgSeqNumber` below 1
-    or a negative `Offset` where read; a zero-length segment that is not the last; `MQGET` of a grouped or segmented
-    message (no reassembly).
+    or a negative `Offset` where read; a zero-length segment that is not the last.
   - A case may plan `MQPUT1` to answer `MQCC_WARNING` with 2241 (`INCOMPLETE_GROUP`), 2242 (`INCOMPLETE_MSG`) or 2049
     (`PRIORITY_EXCEEDS_MAXIMUM`): the message is put.
 - **IBM's text (MQ 9.2, "Logical and physical ordering", https://www.ibm.com/docs/en/SSFKSJ_9.2.0/develop/q026270_.html;
@@ -9199,6 +9198,29 @@ that the health estate's own `CUSTOMER` table behaves the same.
   still warns, and `MQDISC` does nothing with it: the pages read state neither. The numeric value of
   `MQPMO_LOGICAL_ORDER` (32768) was not found on those pages. 2241 and 2242 are not in the reason names of
   `gitgalaxy/standards/mq.py`. Oracle-unbacked.
+- **Logical order and complete message on `MQGET` (both twins).** A get with neither option returns the physical
+  message, with its stored version-2 fields in a version-2 `MQMD`. A version-2 `MQGMO` answers `GroupStatus`,
+  `SegmentStatus` and `Segmentation`; `ReturnedLength` (version 3) is not written.
+  - `MQGMO_LOGICAL_ORDER`: each handle keeps its position. With no group or segmented message open, only `MsgSeqNumber`
+    1 at `Offset` 0 is eligible (a plain message is), in delivery order; inside one, only its next member or segment.
+    `MQCLOSE` with one still open warns 2241 or 2242.
+  - `MQGMO_COMPLETE_MSG`: only a logical message whose segments are all on the queue is eligible, returned as one:
+    total length, truncation (2079 / 2080) on the total.
+  - Refused by name: either option with a browse option or the browse cursor; both together; a destructive get without
+    `LOGICAL_ORDER` inside a group or segmented message; a change of syncpoint option inside one; a logical-order get
+    after a backout moved the handle's position; `MatchOptions` the next member or segment does not match; a segmented
+    message inside a group; more than 256 segments; a persistent segmented message completed outside a unit of work.
+    `ALL_MSGS_AVAILABLE`, `ALL_SEGMENTS_AVAILABLE` and `MQMO_MATCH_GROUP_ID` / `MSG_SEQ_NUMBER` / `OFFSET` stay refused.
+- **IBM's text (MQ 9.4 MQGMO reference, https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q096710_.html and
+  q096715_.html; "Logical and physical ordering"; the MQCLOSE reason 2241 page).** The eligibility rule above; match
+  options cannot change which member comes next; `GroupStatus`, `SegmentStatus`, `Segmentation` are version 2 and
+  `ReturnedLength` version 3; `COMPLETE_MSG` returns only a whole logical message and reassembles persistent messages
+  only in a unit of work.
+- **What we assume.** A backout puts the handle's position back where the unit of work started, for `MQCLOSE`'s warning;
+  IBM's effect on a later logical-order get was not found, so it is refused. The `MQCLOSE` warnings for an unfinished
+  get are read as for a put. A reassembled message's `MQMD` is its first segment's, with the segment flags off, `Offset`
+  0 and `OriginalLength` -1. The model never produces 2247 (`MATCH_OPTIONS_ERROR`): a case may plan it as a fault, and
+  a mismatch the model sees is refused. Oracle-unbacked.
 
 ## The Java side
 

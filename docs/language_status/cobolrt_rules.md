@@ -17,7 +17,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | SQL: embedded SQL | `sql/DetSql.java` | 14 | yes |
 | LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 24 | yes |
 | DLI: IMS DL/I database calls | `dli/DetDli.java` | 17 | yes |
-| MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 11 | yes |
+| MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 13 | yes |
 | DATA: items and storage | `Field.java`, `Storage.java`, `Lossless.java`, `Figurative.java`, `Hole.java`, `RuleTelemetry.java`, `CobolProfile.java`, `CobolRuntime.java` | 5 | yes |
 | SORT: SORT / MERGE and collating sequences | `Sort.java`, `SortSpec.java` | 7 | yes |
 | FILE: batch files | `batch/DetFiles.java` | 5 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload and DSNTEP2 SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java` | 4 | yes |
 
-222 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 73 ASSUMED; 0 measured on z/OS (#4702).
+224 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 75 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -320,6 +320,8 @@ The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQ
 | RT-MQ-GET | MQGET (destructive): highest priority first, first in first out within it; WAIT on an empty queue ends at once with 2033, MQWI_UNLIMITED refused; MQGMO_CONVERT a no-op where the message is as asked, refused otherwise | `mq-refdev` MQGET: MQGMO_WAIT / WaitInterval, MQGMO_CONVERT; queue attribute MsgDeliverySequence | - | W2 (ASSUMED); W3 (ASSUMED); W5 (ASSUMED); W7 (REFUSED) | ASSUMED | uncalibrated |
 | RT-MQ-PUT | MQPUT / MQPUT1: MsgId GGMQ + a counter, the put context (PutApplType, PutDate / PutTime from the pinned clock, identity placeholders), the message queued under the unit of work | `mq-refdev` MQMD: MsgId (MQBYTE24); MQPMO: context options (Table 529) | - | W3 (ASSUMED); W4 (ASSUMED); W8 (ASSUMED) | DIFFERS | uncalibrated |
 | RT-MQ-LOGICAL-ORDER | MQPUT with MQPMO_LOGICAL_ORDER: the handle's open group or segmented message is judged before the put (2241 / 2242 for a put that leaves it incomplete); shapes no burned program needs are refused by name | `mq-refdev` MQPMO: MQPMO_LOGICAL_ORDER; Logical and physical ordering | - | W16 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-MQ-GET-LOGICAL-ORDER | MQGET with MQGMO_LOGICAL_ORDER: only the next member or segment of the handle's open group or message is eligible, else only MsgSeqNumber 1 at Offset 0; a segmented message inside a group is refused by name | `mq-refdev` MQGMO: MQGMO_LOGICAL_ORDER; Logical and physical ordering | - | W16 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-MQ-GET-COMPLETE-MSG | MQGET with MQGMO_COMPLETE_MSG: a logical message is eligible only with all its segments on the queue and is returned as one | `mq-refdev` MQGMO: MQGMO_COMPLETE_MSG | - | W16 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-UNIT-OF-WORK | The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012) | `mq-dev` Syncpoints in CICS Transaction Server for z/OS applications | - | W5 (ASSUMED); W11 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-INQ | MQINQ: inquires queue depth (MQIA_CURRENT_Q_DEPTH), queue defaults (priority, persistence, type), CCSID, queue name and queue manager name; other selectors refused by name | `mq-refdev` MQINQ - Inquire about object attributes | - | W13 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-MQ-SET | MQSET of selector 6 (MQIA_DEF_PRIORITY), which IBM does not list as settable: the call fails with 2067 and sets nothing; an open without MQOO_SET is 2040; any other selector or count is refused by name | `mq-refdev` MQSET - Set object attributes | - | W6 (REFUSED) | ASSUMED | uncalibrated |

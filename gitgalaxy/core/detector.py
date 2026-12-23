@@ -72,6 +72,7 @@ from gitgalaxy.core.receiver_types import (
     file_field_types,
     js_call_result_heads,
     js_callback_receivers,
+    js_field_namespaces,
     js_local_value_scopes,
     js_param_scopes,
     js_parameter_calls,
@@ -6945,6 +6946,7 @@ class StructuralExtractor:
         self.raw_content_lines: list[str] = []
         # Java receiver typing (#3772): the current file's declared variable types
         self._file_declared_types: dict[str, str | None] | None = None
+        self._js_field_namespaces: dict[str, str] = {}
         # `literal_shields` copies of the current file's segments, shared by the class pass and the scope filters
         self._shielded_segments: dict[tuple[str, str], str] = {}
         # Pinned explicitly: LANGUAGE_DEFINITIONS (assigned to this same
@@ -11528,6 +11530,11 @@ class StructuralExtractor:
         if lang_id in TYPED_LANGS and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
             # #8161 (X3): the file's struct/class fields, for `self.x` / `this.x` receivers
             self._file_declared_types = file_field_types(lang_id, self._apply_literal_shield(code, lang_id))
+        self._js_field_namespaces = (
+            js_field_namespaces(self._apply_literal_shield(code, lang_id))
+            if lang_id in ("javascript", "typescript")
+            else {}
+        )
 
         # KNOWN-MACRO SHIELD (tri-comparison sweep, cpp): a function-like macro's own
         # INVOCATION (`OPCODE(OPCODE_OPERATOR) { ... }`, godot/gdscript_vm.cpp's bytecode
@@ -17486,7 +17493,12 @@ class StructuralExtractor:
                 origins = js_call_result_heads(js_code, receivers) | js_callback_receivers(receivers, js_scopes)
                 for r, head in origins.items():
                     receiver_types[f"@from:{r}"] = head
-                for r, ns in js_type_namespaces(js_code, receiver_types).items():
+                fields = {
+                    r: ns
+                    for r, c in receiver_types.items()
+                    if c and r.startswith("this.") and (ns := self._js_field_namespaces.get(r[5:]))
+                }
+                for r, ns in (js_type_namespaces(js_code, receiver_types) | fields).items():
                     receiver_types[f"@ns:{r}"] = ns
             # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
             receiver_types.update({f"@param:{c}": "1" for c in js_param_called})

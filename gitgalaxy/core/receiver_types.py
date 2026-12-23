@@ -430,8 +430,8 @@ def _ts_declared(text: str) -> _Found:
     return found
 
 
-def _ts_fields(code: str) -> _Found:
-    found: _Found = {}
+def _ts_field_matches(code: str) -> Iterator[re.Match[str]]:
+    """Every match that types a class field (groups `n` and `t`)."""
     closes = _brace_closes(code)
     for m in _TS_CLASS_OPEN.finditer(code):
         start = m.end() - 1
@@ -440,19 +440,39 @@ def _ts_fields(code: str) -> _Found:
             continue
         body = code[start + 1 : end - 1]
         members = _blank_bodies(body, _TS_METHOD_OPEN)
-        for f in _TS_FIELD.finditer(members):
-            _note(found, f.group("n"), f.group("t"))
+        yield from _TS_FIELD.finditer(members)
         for f in _TS_NEW.finditer(members):
             if not f.group("this") and _ends_statement(members, _close(members, f.start("call")), _TS_TAILS):
-                _note(found, f.group("n"), f.group("t"))
+                yield f
         # constructor parameter properties (`constructor(private readonly cfg: Config)`) and `this.x = new T(..)`
         for f in _ts_params(body):
             if re.match(r"[ \t\r\n]*+(?:private|public|protected|readonly)\b", body[f.start() : f.start("n")]):
-                _note(found, f.group("n"), f.group("t"))
+                yield f
         for f in _TS_NEW.finditer(body):
             if f.group("this") and _ends_statement(body, _close(body, f.start("call")), _TS_TAILS):
-                _note(found, f.group("n"), f.group("t"))
+                yield f
+
+
+def _ts_fields(code: str) -> _Found:
+    found: _Found = {}
+    for f in _ts_field_matches(code):
+        _note(found, f.group("n"), f.group("t"))
     return found
+
+
+# the dotted prefix in front of a written type, read backwards from it: `net.` in `: net.Socket`
+_TS_PREFIX = re.compile(r"(?<![\w$.])(" + _TS_IDENT + r")\.(?:" + _TS_IDENT + r"\.){0,3}$")
+
+
+def js_field_namespaces(code: str) -> dict[str, str]:
+    """Field name -> the namespace its class was written under (`private s: net.Socket` -> `net`), when every
+    typing of the name in the file's classes agrees on it."""
+    found: dict[str, set[str]] = {}
+    for f in _ts_field_matches(code):
+        at = f.start("t")
+        m = _TS_PREFIX.search(f.string, max(0, at - 200), at)
+        found.setdefault(f.group("n"), set()).add(m.group(1) if m else "")
+    return {n: next(iter(q)) for n, q in found.items() if len(q) == 1 and "" not in q}
 
 
 # ------------------------------------------------------------------------------ C++
@@ -949,67 +969,178 @@ def objc_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
     return {n: (c or "") for n, c in found.items()}
 
 
-# `const x = [await] f(..)` / `head.make(..)`: a local bound to what a call returns
-_JS_CALL_RESULT = re.compile(
-    r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}=[ \t]{0,40}(?:await[ \t]{1,40})?"
+# `[await] f(..)` / `head.make(..)`, the value after a `=`
+_JS_CALL_VALUE = (
+    r"[ \t]{0,40}(?:await[ \t]{1,40})?"
     r"(?P<head>" + _TS_IDENT + r")(?:\??\." + _TS_IDENT + r"){0,4}(?:<[^<>()]{0,100}>)?(?P<call>\()"
 )
+# `const x = f(..)`: a local bound to what a call returns
+_JS_CALL_RESULT = re.compile(
+    r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}=" + _JS_CALL_VALUE
+)
 _JS_ANY_DECL = re.compile(r"(?<![\w$.])(?:const|let|var|function)[ \t]{1,40}(" + _TS_IDENT + r")")
+# `const { a } = ..`, `const [a, b] = ..`
+_JS_PATTERN_DECL = re.compile(r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?=[{\[])")
+_JS_PATTERN_CALL = re.compile(r"[ \t]{0,40}(?::[^=;\n]{0,200})?=" + _JS_CALL_VALUE)
+# `let x;`, `let x: T;`: the value arrives later
+_JS_LATE_DECL = re.compile(
+    r"(?<![\w$.])(?:let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}!?(?::[^=;\n(){}]{0,200}+)?"
+    r"[ \t]{0,40}(?=;|\r?\n|$)"
+)
+_JS_ASSIGN = re.compile(r"(?<![\w$.])(?P<n>" + _TS_IDENT + r")[ \t]{0,40}(?P<op>\|\||&&|\?\?)?=(?![=>])")
+_JS_CALL_AT = re.compile(_JS_CALL_VALUE)
+_JS_NOTHING_AT = re.compile(r"[ \t]{0,40}(?:null|undefined)(?![\w$])")
+# a picked value: names, members and subscripts joined by `||` `??` `&&` `?:`, with no call and no literal
+_JS_OPERAND = (
+    r"!{0,2}+[A-Za-z_$][\w$]{0,127}+(?:!?+\??+\.[A-Za-z_$][\w$]{0,127}+|(?:\?\.)?+\[[^\[\]\n]{0,100}+\]){0,8}+!?+"
+)
+_JS_PICKED = (
+    r"[ \t]{0,40}+(?P<value>"
+    + _JS_OPERAND
+    + r"(?:[ \t\r\n]{0,40}+(?:\|\||\?\?|&&|\?(?!\.)|:)[ \t\r\n]{0,40}+"
+    + _JS_OPERAND
+    + r"){0,8}+)"
+    r"[ \t]{0,40}+(?=[;,)}\]]|\r?\n(?![ \t\r\n]{0,40}[.?(\[|&+*/:=-])|$)"
+)
+_JS_PICKED_AT = re.compile(_JS_PICKED)
+_JS_PICKED_DECL = re.compile(
+    r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}(?::[^=;\n]{0,200}+)?=" + _JS_PICKED
+)
+
+
+def _whole_call(code: str, opened: int) -> int:
+    """Index past the call whose argument list opens at `opened`, when that call is the whole value, else -1."""
+    end = _close(code, opened)
+    if end < 0:
+        return -1
+    rest = code[end : end + 200]
+    tail = rest.lstrip(" \t")
+    # a chain (`f().then`), also on the next line, is another call's value
+    if tail[:1] not in ("", ";", ",", "\r", "\n") or rest.lstrip()[:1] in (".", "?", "(", "["):
+        return -1
+    return end
+
+
+def _module_or_bound(m: re.Match[str]) -> bool:
+    """`require` / `import` name a module, `.bind` an existing function: neither is a returned value here."""
+    value = m.group(0)[m.group(0).rindex("=") + 1 :].lower()
+    return ".bind" in value or "require" in value or "import" in value
 
 
 def _js_call_results(code: str) -> Iterator[tuple[re.Match[str], str]]:
-    """Each declaration whose whole initializer is one call, with that call's argument text. `require` / `import`
-    name a module, `.bind` an existing function: neither is a returned value here."""
+    """Each declaration whose whole initializer is one call, with that call's argument text."""
     for m in _JS_CALL_RESULT.finditer(code):
-        if m.group("head") in ("require", "import") or ".bind" in m.group(0):
+        if not _module_or_bound(m) and (end := _whole_call(code, m.start("call"))) >= 0:
+            yield m, code[m.start("call") : end]
+
+
+def _function_literal(text: str) -> bool:
+    return "=>" in text or bool(re.search(r"(?<![\w$.])function\b", text))
+
+
+def _names(text: str, name: str) -> bool:
+    return bool(re.search(r"(?<![\w$])" + re.escape(name) + r"(?![\w$])", text))
+
+
+def _js_late_locals(code: str) -> dict[str, list[int]]:
+    """Local declared once, with no value -> the offsets just past each `=` that assigns it (-1: a compound one)."""
+    declared = _JS_ANY_DECL.findall(code)
+    late = {m.group("n"): m.end() for m in _JS_LATE_DECL.finditer(code)}
+    if not late:
+        return {}
+    count: dict[str, int] = {}
+    for n in declared:
+        count[n] = count.get(n, 0) + 1
+    out: dict[str, list[int]] = {n: [] for n in late if count.get(n) == 1}
+    for m in _JS_ASSIGN.finditer(code):
+        if m.group("n") in out:
+            out[m.group("n")].append(-1 if m.group("op") else m.end())
+    return out
+
+
+def _js_bound_values(code: str) -> Iterator[tuple[frozenset[str], int]]:
+    """(names, offset of the binding) of each local that holds a value of its own: a call's result (also
+    destructured), a picked value, or either of those assigned later. A function literal is left out (the unit may
+    be that literal under the local's name), and so is a value that names the local (`const done = util.done`)."""
+    for m, args in _js_call_results(code):
+        if not _function_literal(args):
+            yield frozenset({m.group("n")}), m.end()
+    for m in _JS_PATTERN_DECL.finditer(code):
+        end = _close(code, m.end())
+        if end < 0 or not (call := _JS_PATTERN_CALL.match(code, end)) or _module_or_bound(call):
             continue
-        end = _close(code, m.start("call"))
-        if end < 0:
+        if _whole_call(code, call.start("call")) < 0:
             continue
-        rest = code[end : end + 200]
-        tail = rest.lstrip(" \t")
-        # a chain (`f().then`), also on the next line, is another call's value
-        if tail[:1] not in ("", ";", ",", "\r", "\n") or rest.lstrip()[:1] in (".", "?", "(", "["):
+        # a default (`{ cb = noop }`) is read, not bound
+        pattern = re.sub(r"=[^,{}\[\]]*+", "", code[m.end() : end])
+        yield frozenset(_JS_PATTERN_NAME.findall(pattern)), end
+    for m in _JS_PICKED_DECL.finditer(code):
+        if not _names(m.group("value"), m.group("n")):
+            yield frozenset({m.group("n")}), m.end()
+    late = _js_late_locals(code)
+    for m in _JS_LATE_DECL.finditer(code):
+        n = m.group("n")
+        values = late.get(n)
+        if not values or -1 in values:
             continue
-        yield m, code[m.start("call") : end]
+        for at in values:
+            if call := _JS_CALL_AT.match(code, at):
+                end = _whole_call(code, call.start("call"))
+                if end < 0 or _function_literal(code[call.start("call") : end]):
+                    break
+            elif not _JS_NOTHING_AT.match(code, at):
+                picked = _JS_PICKED_AT.match(code, at)
+                if not picked or _names(picked.group("value"), n):
+                    break
+        else:
+            yield frozenset({n}), m.end()
 
 
 def js_local_value_scopes(code: str) -> list[_JsScope]:
-    """Scopes, shaped as `js_param_scopes`, of the locals that hold a call's result (`const done = wrap(cb)`): a bare
-    `done()` in the declaring block runs that value, never a repo function of the name. A call that is handed a
-    function literal is left out: the unit may be that literal under the local's name."""
+    """Scopes, shaped as `js_param_scopes`, of the locals that hold a value of their own (`_js_bound_values`): a
+    bare `done()` in the declaring block runs that value, never a repo function of the name."""
     blocks = sorted(_brace_closes(code).items())
     around: list[int] = []  # closing offsets of the blocks open at the declaration, innermost last
     opened = 0
     out: list[_JsScope] = []
-    for m, args in _js_call_results(code):
-        if "=>" in args or re.search(r"(?<![\w$.])function\b", args):
-            continue
-        while opened < len(blocks) and blocks[opened][0] < m.start():
+    for names, at in sorted(_js_bound_values(code), key=lambda v: v[1]):
+        while opened < len(blocks) and blocks[opened][0] < at:
             while around and around[-1] <= blocks[opened][0]:
                 around.pop()
             around.append(blocks[opened][1])
             opened += 1
         # blocks nest: whatever closed before the declaration sits above every block still around it
-        while around and around[-1] <= m.start():
+        while around and around[-1] <= at:
             around.pop()
         end = around[-1] if around else len(code)
-        out.append((frozenset({m.group("n")}), m.end(), end, ""))
+        out.append((names, at, end, ""))
     return out
 
 
 def js_call_result_heads(code: str, receivers: Iterable[str]) -> dict[str, str]:
     """Receiver -> the head of the call that made it (`const s = net.connect(80)` -> `net`), when every declaration
-    of the name in the unit is such a call with one head."""
+    of the name in the unit is such a call with one head, or its one `let s;` is only ever assigned such calls."""
     heads: dict[str, list[str]] = {}
     for m, _args in _js_call_results(code):
         heads.setdefault(m.group("n"), []).append(m.group("head"))
     declared = _JS_ANY_DECL.findall(code)
-    return {
+    out = {
         r: heads[r][0]
         for r in receivers
         if r in heads and len(set(heads[r])) == 1 and declared.count(r) == len(heads[r])
     }
+    late = _js_late_locals(code)
+    for r in receivers:
+        made: set[str] = set()
+        for at in late.get(r, ()):
+            call = _JS_CALL_AT.match(code, at) if at >= 0 else None
+            if call and _whole_call(code, call.start("call")) >= 0:
+                made.add(call.group("head"))
+            elif at < 0 or not _JS_NOTHING_AT.match(code, at):
+                made.add("")
+        if len(made) == 1 and "" not in made:
+            out[r] = next(iter(made))
+    return out
 
 
 # `s: net.Socket`, `s = new net.Socket(`: the namespace in front of a written type

@@ -1,5 +1,5 @@
 {
- "commit": "7df1d2a9c",
+ "commit": "46b5e4a06",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "41 multi-step job cases (3 forged from JCL)",
+     "have": "42 multi-step job cases (3 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -1286,7 +1286,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T01:31:16Z",
+  "as_of": "2026-12-23T01:42:14Z",
   "core": {
    "closed": 298,
    "open": 19,
@@ -1750,6 +1750,7 @@
       },
       "TRANIDX": {
        "cases": [
+        "carddemo-job-s4-billpay",
         "carddemo-nightly"
        ],
        "issue": "#10496",
@@ -2049,6 +2050,15 @@
     },
     "stale": 0,
     "system": {
+     "assumed": {
+      "BTCHSQL": {
+       "cases": [
+        "cbsa-job-btchsql"
+       ],
+       "issue": "#11322",
+       "register": "Q11"
+      }
+     },
      "chain_proven": [
       "BANKDATA"
      ],
@@ -2059,7 +2069,8 @@
      },
      "denominator": "operating",
      "job_cases": [
-      "BANKDATA"
+      "BANKDATA",
+      "BTCHSQL"
      ],
      "jobs": 46,
      "levels": {
@@ -2096,13 +2107,6 @@
       "wired_both": 2
      },
      "s2_without_s1": [],
-     "unprovable": {
-      "BTCHSQL": {
-       "issue": "#11322",
-       "kind": "no_oracle",
-       "program": "DSNTEP2"
-      }
-     },
      "wired_jobs": [
       "BANKDATA",
       "BTCHSQL"

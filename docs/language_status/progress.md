@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `7df1d2a9c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `46b5e4a06` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -63,9 +63,9 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 2 | 3/8 no hole, 8/8 flow | 0 | 0 | not measured |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | not measured |
 
-Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497); `aws-mainframe-modernization-carddemo` FTPJCLS (`FTP`: no oracle runs it, #10493); `aws-mainframe-modernization-carddemo` TXT2PDF1 (`TXT2PDF`: no oracle runs it, #11320); `cics-banking-sample-application-cbsa` BTCHSQL (`DSNTEP2`: no oracle runs it, #11322); `cics-genapp` GENADB2 (`DSNTIAD`: no oracle runs it, #11322); `example-health-apis` HCZMDB2 (`DSNTIAD`: no oracle runs it, #11322).
+Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497); `aws-mainframe-modernization-carddemo` FTPJCLS (`FTP`: no oracle runs it, #10493); `aws-mainframe-modernization-carddemo` TXT2PDF1 (`TXT2PDF`: no oracle runs it, #11320); `cics-genapp` GENADB2 (`DSNTIAD`: no oracle runs it, #11322); `example-health-apis` HCZMDB2 (`DSNTIAD`: no oracle runs it, #11322).
 
-Operating jobs with a job case that runs only on an assumption (no S2 credit, still counted in the bar): `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496).
+Operating jobs with a job case that runs only on an assumption (no S2 credit, still counted in the bar): `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496); `cics-banking-sample-application-cbsa` BTCHSQL (register Q11, #11322).
 
 
 Code we had never seen when we met it, never in the denominator above. L1 is measured from first contact; L2
@@ -133,7 +133,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Batch | JCL step flow | Works | 184 of 184 IBM-written scenarios | run or bypass per step (COND), CardDemo's 8 COND jobs: 34 of 34 answers (answers written from IBM's manuals before the evaluator ran; plus 56 ASSUMED scenarios (a stated assumption, not IBM text), 56 reproduced) |
 | Batch | JCL on MVS 3.8J (tier 2) | Partial | 102 of 104 scenarios agreeing on the box | dataflow/scenarios.json: 6 of 6 agree (file has 7); fixture/scenarios.json: 8 of 8 agree (file has 14); gdg/scenarios.json: 18 of 20 agree (file has 67); proc/scenarios.json: 15 of 15 agree (file has 46); restart/scenarios.json: 21 of 21 agree (file has 25); carddemo/scenarios.json: 34 of 34 agree (file has 34); 170 scenarios in 12 answer files not run on the box (not checked on 3.8J: IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL, CICS) |
 | Batch | JCL in the real codebases | Partial | 8 of 20 COND jobs answer-checked | 151 jobs read in 222 JCL members; 20 depend on COND / IF (sizes recorded from the pinned corpora (estate_size.py)) |
-| Batch | JCL job execution | Partial | no denominator | 41 multi-step job cases (3 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
+| Batch | JCL job execution | Partial | no denominator | 42 multi-step job cases (3 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
 | Other languages | HLASM assembler | Partial | no denominator | 21 opcodes, the zECS subset |
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T01:31:16Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-23T01:42:14Z.
 
 - `scope:core`: 19 open, 298 closed.
 - Milestone 28: 5 open, 51 closed.

@@ -1484,7 +1484,8 @@ class Gen:
         if refmod is not None:
             if not all(e is None or (isinstance(e, E.Lit) and isinstance(e.value, Decimal)) for e in refmod):
                 return set()
-            start, length = (None if e is None else int(e.value) for e in refmod)
+            first, length = (None if e is None else int(e.value) for e in refmod)
+            start = first or 1
         chars = range(start - 1, 21 if length is None else min(21, start - 1 + length))
         return {i for i, c in enumerate(chars[:size]) if c != 16}
 

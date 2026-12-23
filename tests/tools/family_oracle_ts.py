@@ -553,6 +553,72 @@ _RUST_FALLBACK_IN_MACRO = re.compile(r"\.\s*(" + "|".join(_RUST_FALLBACKS) + r")
 _GO_ERROR_NAME = re.compile(r"(?:^|\.)\w*(?:err|Err|error|Error)\d*$")
 
 
+# #11125: the `immutability_locks` contract (docs/immutability_locks_rule_contract.md): an added marker or lock call that
+# keeps a binding or value from changing. Read from the contract (C1-C4), not from the language rules. A lock on a class
+# hierarchy or on a function's behaviour is no site (C2): Java `final class` / method, C++ `final` / `consteval`, Rust `const fn`.
+_FREEZE_FAMILY = (
+    "def_freeze_hits",
+    "freeze",
+    (
+        "a modifier, qualifier, restricted constant declaration or runtime lock call that keeps a binding or value from "
+        "changing (not the ordinary binding keyword, not a lock on a class or a function)"
+    ),
+    "immutability_locks",
+)
+_FREEZE_LANGS = ("c", "cpp", "go", "java", "rust", "typescript")  # C# adds the row in `OracleA`
+_JAVA_LOCK_CALL = re.compile(
+    r"(?:^|\.)(?:unmodifiable[A-Z]\w*|toImmutable\w*)$|^Object\.freeze$|(?:^|\.)Immutable[A-Z]\w*\.(?:of|copyOf)$"
+)
+_JAVA_FINAL_NOT_DATA = ("class_declaration", "record_declaration", "method_declaration")
+
+
+def _freeze_sites(lang: str, node) -> list[str]:
+    """The tokens of the immutability locks `node` itself is."""
+    t = node.type
+    if lang in ("c", "cpp"):
+        if t != "type_qualifier":
+            return []
+        word = _text(node)
+        # a `constexpr` function is a promise about behaviour, not a lock on data (C2)
+        if word == "constexpr" and node.parent.type == "function_definition":
+            return []
+        return [word] if word in ("const", "constexpr") else []
+    if lang == "go":
+        return ["const"] if t == "const_declaration" else []
+    if lang == "rust":
+        if t == "const_item":
+            return ["const"]
+        if t == "static_item" and not any(c.type == "mutable_specifier" for c in node.children):
+            return ["static"]
+    elif lang == "java":
+        if t == "modifiers" and node.parent.type not in _JAVA_FINAL_NOT_DATA:
+            return [c.type for c in node.children if c.type == "final"]
+        if t == "method_invocation":
+            full = _callee(node)
+            return [_text(node.child_by_field_name("name"))] if _JAVA_LOCK_CALL.search(full) else []
+    elif lang == "typescript":
+        found = []
+        previous = None
+        for child in node.children:
+            if child.type == "readonly" and not child.is_named and previous != "-":  # `-readonly` removes the lock
+                found.append("readonly")
+            previous = child.type
+        if t == "as_expression" and any(c.type == "const" for c in node.children):
+            found.append("as const")
+        if t == "call_expression" and _callee(node) in ("Object.freeze", "Object.seal"):
+            found.append(_callee(node))
+        return found
+    elif lang == "csharp":
+        if t == "modifier" and _text(node) in ("const", "readonly"):
+            return [_text(node)]
+        if t == "accessor_declaration" and any(c.type == "init" for c in node.children):
+            return ["init"]
+        if t in ("identifier", "generic_name") and re.match(r"Immutable[A-Z]", _text(node)):
+            # `generic_name` holds its identifier: count the name once
+            return [] if node.parent.type == "generic_name" else [_text(node).split("<")[0]]
+    return []
+
+
 def _safety_call(node) -> list[str]:
     """The TypeScript validation call `node` is, if any."""
     name = _callee(node).split("<")[0]
@@ -1846,6 +1912,7 @@ class TreeSitterOracle:
         rows += (_CAST_FAMILY,) if spec.ts_name in _CAST_LANGS else ()
         rows += (_GENERIC_FAMILY,) if spec.ts_name in _GENERIC_LANGS else ()
         rows += (_SAFETY_FAMILY,) if spec.ts_name in _SAFETY_LANGS else ()
+        rows += (_FREEZE_FAMILY,) if spec.ts_name in _FREEZE_LANGS else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
         self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
@@ -1951,6 +2018,9 @@ class TreeSitterOracle:
             if spec.ts_name in _SAFETY_LANGS:
                 for token in _safety_sites(spec.ts_name, node):
                     add("safety", token)
+            if spec.ts_name in _FREEZE_LANGS:
+                for token in _freeze_sites(spec.ts_name, node):
+                    add("freeze", token)
             if spec.ts_name in _GENERIC_LANGS:
                 listed = _generic_site(node)
                 if listed:

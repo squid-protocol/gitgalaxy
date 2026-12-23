@@ -81,10 +81,21 @@ CASES = {
     ),
     "rust": (
         ["const MAX: u32 = 10;", "static NANOS_PER_SEC: u32 = 1_000_000_000;"],
-        ["name: &'static str,", "*const Entry", "const fn new() -> Self {"],
+        [
+            "name: &'static str,",
+            "*const Entry",
+            "const fn new() -> Self {",
+            "pub const unsafe fn get(&self) {",
+            'const extern "C" fn cb() {',
+            "struct Buf<const N: usize>;",
+            "impl<T, const N: usize> Buf<T, N> {",
+            "let v = const { None };",
+            "let p = &raw const value;",
+            "static mut COUNTER: u32 = 0;",
+        ],
     ),
     "go": (
-        ["const prefix = \"GODEBUG=\""],
+        ['const prefix = "GODEBUG="'],
         [],
     ),
     # --- C2: locks on non-data are not this signal --------------------------------

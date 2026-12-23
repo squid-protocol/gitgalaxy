@@ -668,9 +668,6 @@ _HEADER_DEFINE = re.compile(
 )
 
 
-_HEADER_PATH = re.compile(r"[^ \t%]*\.[A-Za-z]\w{0,4}")
-
-
 def _macro_include_tokens(content: str) -> set[str]:
     """#10716: the files a macro-named include names, through the `#define`s of the same file.
 
@@ -683,6 +680,12 @@ def _macro_include_tokens(content: str) -> set[str]:
     return {m.group(2) or m.group(3) for m in _HEADER_DEFINE.finditer(content) if m.group(1) in used}
 
 
+def _is_header_path(value: str) -> bool:
+    """A quoted `#define` value that reads as a file: one word ending in a short extension (not "1.2")."""
+    _, dot, ext = value.rpartition(".")
+    return bool(dot) and not set(value) & set(" \t%") and 0 < len(ext) <= 5 and ext[0].isalpha() and ext.isalnum()
+
+
 def macro_include_facts(content: str) -> set[str]:
     """#10716: what the graph needs to read `#include HDR` through another file's `#define`.
 
@@ -692,7 +695,7 @@ def macro_include_facts(content: str) -> set[str]:
     facts = {MACRO_INCLUDE_PREFIX + match.group(1) for match in _MACRO_INCLUDE.finditer(content)}
     for match in _HEADER_DEFINE.finditer(content):
         quoted = match.group(2)
-        if quoted is None or _HEADER_PATH.fullmatch(quoted):
+        if quoted is None or _is_header_path(quoted):
             facts.add(f"{MACRO_DEFINE_PREFIX}{match.group(1)}:{quoted or match.group(3)}")
     return facts
 

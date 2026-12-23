@@ -985,6 +985,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         case = cases.get(name)
         if case is None:
             raise Unsupported(f"step {i + 1}: no case {name!r}")
+        if "whole_job" in (step.get("forged_job") or {}):
+            check_whole_job(job, i, cases)
         if "idcams" in step:
             _check_idcams(step, case)
             if "assume" in step["idcams"] and gdg.job_names(job)[i + 1 : i + 2] == gdg.job_names(job)[i : i + 1]:
@@ -1470,7 +1472,9 @@ def run_case(
             continue
         enc = api.data_encoding(case)
         if "forged_job" in step:  # #8886: the Java side enters the step through the forge's generated Spring Batch job
-            case["forged_job"] = step["forged_job"]
+            case["forged_job"] = dict(step["forged_job"])
+            if "whole_job" in step["forged_job"] and not cobol_only:
+                case["forged_job"]["stage"] = stage_whole_job(job, i, cases, outputs, work)
         fed = {}
         catalog.begin_step(jobs[i])
         for dd, ref in step.get("gdg_in", {}).items():  # both sides read the same generation bytes (the COBOL side's)
@@ -1558,6 +1562,10 @@ def run_case(
                 run = forged_stop_run(case, runs["default"])
             else:
                 run = api.compare_run(case, corpus, cobol, runs["default"])
+            whole = {}
+            if "whole_job" in step.get("forged_job", {}):
+                whole = compare_whole_job(job, i, cases, outputs, report, runs["default"])
+                run["ok"] = run["ok"] and all(r["ok"] for r in whole.values())
             ported = java_generations(step, gdg_created, runs["default"])
             java_out = java_outputs(step, case, cobol, runs["default"], run["outputs"])
             report["steps"].append({"case": name, "program": case["program"], "fed": fed, "ok": run["ok"],
@@ -1568,6 +1576,7 @@ def run_case(
                                     **({"held_against": "IBM ICE043A, not the COBOL stand-in",
                                         "written": run["written"]} if held_to_ibm else {}),
                                     **({"gdg_created": gdg_created} if gdg_created else {}),
+                                    **({"job_steps": whole} if whole else {}),
                                     **({"java_gdg": ported} if ported else {}),
                                     **({"java_out": java_out} if java_out else {}),
                                     **({"subprograms": case["subprograms"]} if case.get("subprograms") else {})})  # fmt: skip
@@ -1605,6 +1614,9 @@ def run_case(
             print(f"{job['name']} step {s['case']}: {s['program']} model only, rc {s.get('rc')} (Java not compared)")
             continue
         outs = ", ".join(f"{dd} {d['equal']}/{d['records']}" for dd, d in s.get("outputs", {}).items())
+        for jcl_step, r in s.get("job_steps", {}).items():
+            print(f"{job['name']} generated job step {jcl_step}: {'equal' if r['ok'] else 'DIFFERS'} "
+                  f"({r['dd']} {r.get('equal', 0)}/{r.get('records', 0)}, {r['return_code']})")  # fmt: skip
         if s.get("held_against"):
             print(f"{job['name']} step {s['case']}: {'as' if s['ok'] else 'NOT as'} IBM ends it -- forged job RC "
                   f"{s['return_code']['java']}, outputs written {s['written']} ({s['held_against']})")  # fmt: skip
@@ -1624,6 +1636,84 @@ def run_case(
     print(f"{job['name']}: {'proven' if report['proven'] else 'NOT proven'} over {ran} of {len(job['steps'])} steps")
     print(f"report: {work / 'report.json'}")
     return 0 if report["proven"] or cobol_only else 1
+
+
+def records_of(data: bytes, reclen: int) -> list[bytes]:
+    """The fixed records of a file. A length that is not whole records is refused, never rounded."""
+    if len(data) % reclen:
+        raise Unsupported(f"{len(data)} bytes are not whole records of {reclen}")
+    return [data[k : k + reclen] for k in range(0, len(data), reclen)]
+
+
+def _dd_reclen(job: dict[str, Any], cases: dict[str, dict[str, Any]], ref: dict[str, str]) -> int:
+    step = next(s for s in job["steps"] if s["case"] == ref["step"])
+    dds = step["idcams"]["dds"] if "idcams" in step else cases[ref["step"]]["datasets"]
+    return int(dds[ref["dd"]]["reclen"])
+
+
+def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]]) -> None:
+    """`forged_job.whole_job` (#11323) names earlier steps of the chain, DDs they have, and compared outputs only. A step of
+    the generated job it does not name is not compared, so `s3_job_proofs` leaves the job without that step's credit."""
+    steps, whole = job["steps"], steps_forged(job, i)["whole_job"]
+    name = steps[i]["case"]
+    if set(whole) != {"starts", "writes"} or not whole["writes"]:
+        raise Unsupported(f"step {name}: whole_job is {{'starts', 'writes'}}, and writes something")
+    before = {s["case"]: s for s in steps[:i]}
+    for what, ref in [*whole["starts"].items(), *whole["writes"].items()]:
+        src = before.get(ref.get("step", ""))
+        dds = {} if src is None else src["idcams"]["dds"] if "idcams" in src else cases[ref["step"]]["datasets"]
+        if ref.get("dd") not in dds:
+            raise Unsupported(
+                f"step {name}: whole_job {what}: no earlier step {ref.get('step')} with DD {ref.get('dd')}"
+            )
+        if what in whole["writes"] and not dds[ref["dd"]].get("compare"):
+            raise Unsupported(f"step {name}: whole_job {what}: {ref['step']}.{ref['dd']} is not a compared output")
+
+
+def steps_forged(job: dict[str, Any], i: int) -> dict[str, Any]:
+    return dict(job["steps"][i].get("forged_job") or {})
+
+
+def stage_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]], outputs: dict[str, dict[str, bytes]],
+                    work: Path) -> dict[str, str]:  # fmt: skip
+    """{DSN: file} of the data sets the generated job finds: the reference side's bytes, whole fixed records."""
+    out = {}
+    for dsn, ref in steps_forged(job, i)["whole_job"]["starts"].items():
+        data = outputs.get(ref["step"], {}).get(ref["dd"])
+        if data is None:
+            raise Unsupported(f"whole_job {dsn}: {ref['step']} left no {ref['dd']}")
+        path = work / "feeds" / f"{i + 1}-start-{dsn}.dat"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"".join(records_of(data, _dd_reclen(job, cases, ref))))
+        out[dsn] = str(path.resolve())
+    return out
+
+
+def compare_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]], outputs: dict[str, dict[str, bytes]],
+                      report: dict[str, Any], java: dict[str, bytes]) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """Per earlier JCL step of the launch: the records it wrote and its return code against its reference step's. `ok` needs
+    both, and records on the reference side: an empty output shows nothing about a step that moves records."""
+    import equivalence_java as ej
+
+    codes = dict(line.rsplit(" ", 1) for line in java.get(ej.JOB_STEP_CODES, b"").decode().splitlines() if " " in line)
+    ran = {s["case"]: s for s in report["steps"]}
+    got = {}
+    for jcl_step, ref in steps_forged(job, i)["whole_job"]["writes"].items():
+        n = _dd_reclen(job, cases, ref)
+        want, wrote = outputs.get(ref["step"], {}).get(ref["dd"]), java.get(ej.job_step_key(jcl_step))
+        row: dict[str, Any] = {"case": ref["step"], "dd": ref["dd"], "dsn": ref["dsn"], "ok": False}
+        done = ran.get(ref["step"], {})
+        rc = done["rc"] if "rc" in done else (done.get("return_code") or {}).get("cobol")
+        row["return_code"] = {"cobol": f"RC={int(rc)}" if rc is not None else None, "java": codes.get(jcl_step)}
+        if want is None or wrote is None:
+            row["stopped"] = "the reference step left nothing" if want is None else "the generated job left nothing"
+        else:
+            a, b = records_of(want, n), records_of(wrote, n)
+            row.update(records=len(a), java_records=len(b), equal=sum(x == y for x, y in zip(a, b, strict=False)))
+            same_rc = row["return_code"]["cobol"] is not None and len(set(row["return_code"].values())) == 1
+            row["ok"] = bool(a) and a == b and same_rc
+        got[jcl_step] = row
+    return got
 
 
 def has_committed_port(name: str, case: dict[str, Any]) -> bool:

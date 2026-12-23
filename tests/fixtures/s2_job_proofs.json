@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "b5395cba3",
+  "commit": "893e60258",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -764,8 +764,8 @@
       "declared_jobs": [
         "TRANREPT"
       ],
-      "steps": 2,
-      "steps_passed": 2,
+      "steps": 4,
+      "steps_passed": 4,
       "verdict": "PROVEN",
       "passed": true,
       "proven_jobs": [

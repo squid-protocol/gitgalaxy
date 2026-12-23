@@ -5,7 +5,9 @@ S3 is S2 with the wiring read from the JCL by the GENERATED job. A job is credit
 generated (procedure steps expanded) ran inside that generated Spring Batch job and compared equal. Two runs can show it:
 
   program   a job case step with `forged_job` (the proven port is the service of the generated job's step): the step is
-            equal, not assumed. `equivalence.py run <case>`.
+            equal, not assumed. `equivalence.py run <case>`. With `forged_job.whole_job` the same launch also shows the
+            job's EARLIER steps: each one named there wrote the records its reference step wrote and ended with its
+            return code. They read what the job itself wrote, only the data sets the job finds are staged.
   utility   a run of a job with utility steps only (`equivalence_forged_spring.py`, nothing is stubbed), from a
             `tests/equivalence/jobs/*.forged.json` spec or one derived from a one-step IDCAMS job case
             (`equivalence_forged_utility.py`): every step row of the job is equal as shipped (`strict`), every dataset row of the job is
@@ -58,13 +60,22 @@ FORMAT = "s3-job-proofs/1"
 
 
 def program_steps(case: dict[str, Any], report: dict[str, Any]) -> set[tuple[str, str]]:
-    """(JCL job, JCL step) each `forged_job` step of one job case proved through its generated job."""
+    """(JCL job, JCL step) each `forged_job` step of one job case proved through its generated job, with the earlier steps of
+    that launch its `whole_job` compared (`job_steps`), each only when its own reference step is a proven one."""
+
+    def sound(row: dict[str, Any] | None) -> bool:
+        return bool(row and row.get("ok")) and not any(row.get(k) for k in ("assumed", "model_only", "cobol_only"))
+
     ran = {str(s.get("case")): s for s in report.get("steps") or []}
     out: set[tuple[str, str]] = set()
     for step in case.get("steps") or []:
         forged, got = step.get("forged_job"), ran.get(str(step.get("case")))
-        if forged and got and got.get("ok") and not any(got.get(k) for k in ("assumed", "model_only", "cobol_only")):
-            out.add((str(forged["job"]), str(forged["step"])))
+        if not forged or not got or not sound(got):
+            continue
+        out.add((str(forged["job"]), str(forged["step"])))
+        for name, row in (got.get("job_steps") or {}).items():
+            if row.get("ok") and sound(ran.get(str(row.get("case")))):
+                out.add((str(forged["job"]), str(name)))
     return out
 
 

@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "84b8ad6a9",
+  "commit": "b5395cba3",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -115,6 +115,7 @@
         },
         "TRANIDX": {
           "cases": [
+            "carddemo-job-s4-billpay",
             "carddemo-nightly"
           ],
           "register": "F4",
@@ -129,10 +130,12 @@
       "passing_cases": [
         "cbsa-job-bankdata"
       ],
-      "unprovable_jobs": {
+      "assumed_jobs": {
         "BTCHSQL": {
-          "program": "DSNTEP2",
-          "kind": "no_oracle",
+          "cases": [
+            "cbsa-job-btchsql"
+          ],
+          "register": "Q11",
           "issue": "#11322"
         }
       }
@@ -642,6 +645,34 @@
       "stopped": []
     },
     {
+      "case": "carddemo-job-s4-billpay",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "COMBTRAN",
+        "INTCALC",
+        "POSTTRAN",
+        "S4-BILLPAY",
+        "TRANBKP",
+        "TRANIDX"
+      ],
+      "steps": 8,
+      "steps_passed": 7,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "TRANIDX"
+      ],
+      "proven_jobs": [
+        "COMBTRAN",
+        "INTCALC",
+        "POSTTRAN",
+        "TRANBKP"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
       "case": "carddemo-job-sorttest",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
@@ -857,6 +888,24 @@
       "proven_jobs": [
         "BANKDATA"
       ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "cbsa-job-btchsql",
+      "corpus": "cics-banking-sample-application-cbsa",
+      "declared_jobs": [
+        "BTCHSQL"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "BTCHSQL"
+      ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []

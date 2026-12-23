@@ -129,19 +129,29 @@ def credit(
     return sorted(proven), missing
 
 
-def cycle_cases(only: set[str] | None = None) -> list[dict[str, Any]]:
-    """The committed cycles as `s3_job_proofs.plan` rows (their runs are S3's), each with its case."""
-    rows = {r["case"]: r for r in s3_job_proofs.plan(s2_job_proofs.load())}
+def cycles() -> list[dict[str, Any]]:
+    """Every committed cycle case, checked. Reads this repo only: CI has no corpus clone."""
     out = []
     for path in sorted(s2_job_proofs.JOB_CASES.glob("*.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
-        if case.get("cycle") is not True or (only and path.stem not in only):
+        if case.get("cycle") is True:
+            case["name"] = path.stem
+            check(case)
+            out.append(case)
+    return out
+
+
+def cycle_cases(only: set[str] | None = None) -> list[dict[str, Any]]:
+    """The committed cycles as `s3_job_proofs.plan` rows (their runs are S3's), each with its case. Needs the corpora."""
+    rows = {r["case"]: r for r in s3_job_proofs.plan(s2_job_proofs.load())}
+    out = []
+    for case in cycles():
+        name = case["name"]
+        if only and name not in only:
             continue
-        case["name"] = path.stem
-        check(case)
-        if path.stem not in rows:
-            raise SystemExit(f"{path.stem}: a cycle with no step run through a generated job")
-        out.append({**rows[path.stem], "spec_case": case})
+        if name not in rows:
+            raise SystemExit(f"{name}: a cycle with no step run through a generated job")
+        out.append({**rows[name], "spec_case": case})
     if only and (unknown := sorted(only - {r["case"] for r in out})):
         raise SystemExit(f"not a cycle case: {', '.join(unknown)}")
     return out

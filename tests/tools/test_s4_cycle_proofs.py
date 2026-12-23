@@ -99,7 +99,7 @@ def test_no_record_is_not_measured_not_zero(tmp_path):
 
 
 def test_the_committed_cycles_are_cycles_and_the_record_is_of_s3_jobs():
-    assert s4.cycle_cases()
+    assert s4.cycles()  # no corpus: CI has none
     s3 = json.loads(s4.s3_job_proofs.RECORD.read_text())["estates"]
     for estate, jobs in s4.load().items():
         assert set(jobs) <= set(s3[estate]["proven_jobs"])

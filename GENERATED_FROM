@@ -1,3 +1,4 @@
 Generated output only -- never edit by hand. Source: main @ 2a92a1a2011750be5d11d75a0f209ac0751f55a7
 docs/language_status/evidence/: evidence pages rendered from main's records by
 .github/workflows/evidence-pages.yml (#4825).
+docs/language_status/blockers/: the nightly blockers ranking and history, from the evidence refresh's survey (#4863).

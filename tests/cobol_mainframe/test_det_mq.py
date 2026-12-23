@@ -949,6 +949,23 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     ("connx-v2-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", version=2), REFUSED)]),
     ("connx-options-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=1), REFUSED)]),
     (
+        "batch-connx-tag-below-v3-fails",  # W12: a connection-tag option needs MQCNO version 3: the call fails
+        state(q("A", "hi"), mode="batch"),
+        [
+            *[(CONNX("CSQ1", options=o, version=v), "2/2046") for o in (2, 4, 8, 16, 2 | 16) for v in (1, 2)],
+            (CONNX("-", options=2, version=2), "2/2046"),  # a blank name is the default queue manager
+            (CONNX("CSQ1"), "0/0"),  # no failed call left a connection behind
+            (CONNX("CSQ1", options=2, version=2), "2/2046"),  # already connected: the option still fails the call
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    ("cics-connx-tag-below-v3-fails", state(q("A")), [(CONNX("ANY", options=2, version=2), "2/2046")]),
+    ("connx-tag-v3-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=2, version=3), REFUSED)]),
+    ("connx-tag-mixed-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=2 | 1, version=2), REFUSED)]),
+    ("connx-tag-v0-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=2, version=0), REFUSED)]),
+    ("connx-tag-wrong-qmgr-refused", state(q("A"), mode="batch"), [(CONNX("OTHER", options=2, version=2), REFUSED)]),
+    (
         "md-v2-put-and-get",  # W12: MQMD version 2 with default grouping fields succeeds on PUT and GET
         state(q("A")),
         [

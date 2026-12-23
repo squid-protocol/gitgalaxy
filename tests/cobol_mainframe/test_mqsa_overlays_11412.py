@@ -112,7 +112,7 @@ def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail
 
 
 @pytest.mark.parametrize(
-    "name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCTLO"]
+    "name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCTLO", "MQSCNO"]
 )
 def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
     head = (OVERLAYS / f"{name}.cpy").read_text(encoding="ascii").split("PIC", 1)[0]
@@ -192,6 +192,7 @@ CORE = {
     "MQSACBK": 0,
     "MQSAGRP": 0,
     "MQSASGB": 0,
+    "MQSACNX": 0,
 }
 
 
@@ -270,17 +271,18 @@ def test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_
     assert not (ROOT / "tests/equivalence" / f"est-mqsa-{prog.lower()}").exists()
 
 
-def test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses():
-    """#11412: MQSACNX has no translation hole; what stops it is run time. It sets MQS-CNO-OPTIONS to 2, and the model
-    (ggmq.c MQCONNX) accepts only MQCNO_NONE / MQCNO_STANDARD_BINDING (0): any other option is a refusal. IBM's meaning of
-    2 and the outcome on z/OS are unread here, so no outcome is stated: it waits on an owner ruling."""
+def test_mqsacnx_asks_for_a_connection_tag_below_the_version_ibm_needs_for_it():
+    """#11412: MQSACNX sets MQS-CNO-OPTIONS to 2 (MQCNO_SERIALIZE_CONN_TAG_Q_MGR) in the version 2 overlay. IBM: the
+    connection-tag options are not valid below MQCNO_VERSION_3, so the case's one run is the failing connect (W12)."""
+    image = _image("MQSCNO")
+    assert image == b"CNO " + _l(2) + _l(0) + _l(0) + bytes(4) + _c("", 28)
     estate = _estate()
     if estate is None:
         pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
     assert re.search(r"MOVE 2 TO MQS-CNO-OPTIONS", (estate / "estate/apps/MQSA/cobol/MQSACNX.cbl").read_text())
-    c = (ROOT / "tests/equivalence/mq/ggmq.c").read_text()
-    assert re.search(r"be32\(cno \+ 8\) != 0\) refuse\(\"MQCONNX\"", c)
-    assert not (ROOT / "tests/equivalence/est-mqsa-mqsacnx").exists()
+    theirs = re.findall(r"^\s+05\s+(MQS-[A-Z0-9-]+)", (estate / "estate/apps/MQSA/copybook/MQSCNO.cpy").read_text(), re.M)
+    offsets = {n: o for n, o, _ in _items(OVERLAYS / "MQSCNO.cpy") if n != "FILLER"}
+    assert {f: offsets[f] for f in theirs} == {"MQS-CNO-VERSION": 4, "MQS-CNO-OPTIONS": 8, "MQS-CNO-APPNAME": 20}
 
 
 # The core calls (#11412, checklist c8d2ce27) MQSAGET, MQSAPUT, MQSAINQ, MQSASET, the browse family (register W14)
@@ -318,6 +320,7 @@ CORE_CASES = {
         "second-segment-put-fails",
         "connect-unknown-qmgr",
     },
+    "MQSACNX": set(),  # its one run is the failing connect: no queue state or planned failure changes it
 }
 
 

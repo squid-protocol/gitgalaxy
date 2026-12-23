@@ -45,10 +45,72 @@ CALLS: dict[str, tuple[str, ...]] = {
         "CompCode",
         "Reason",
     ),
-    # MQCB / MQCTL (#11607): failing calls only, see below
+    # MQCB / MQCTL (#11607): no delivery, see below
     "MQCB": ("Hconn", "Operation", "CallbackDesc", "Hobj", "MsgDesc", "GetMsgOpts", "CompCode", "Reason"),
     "MQCTL": ("Hconn", "Operation", "ControlOpts", "CompCode", "Reason"),
+    # MQSTAT (#11407, register W6): MQSTAT_TYPE_ASYNC_ERROR only. IBM's name for the second parameter is "Type"; it is
+    # "StatType" here so that MQLONG does not reach the "Type" of MQSETMP / MQINQMP
+    "MQSTAT": ("Hconn", "StatType", "Stat", "CompCode", "Reason"),
+    # message handles and properties (#11407, register W6): see HANDLE_CALLS below
+    "MQCRTMH": ("Hconn", "CrtMsgHOpts", "Hmsg", "CompCode", "Reason"),
+    "MQDLTMH": ("Hconn", "Hmsg", "DltMsgHOpts", "CompCode", "Reason"),
+    "MQSETMP": (
+        "Hconn",
+        "Hmsg",
+        "SetPropOpts",
+        "Name",
+        "PropDesc",
+        "Type",
+        "ValueLength",
+        "Value",
+        "CompCode",
+        "Reason",
+    ),
+    "MQINQMP": (
+        "Hconn",
+        "Hmsg",
+        "InqPropOpts",
+        "Name",
+        "PropDesc",
+        "Type",
+        "ValueLength",
+        "Value",
+        "DataLength",
+        "CompCode",
+        "Reason",
+    ),
+    "MQDLTMP": ("Hconn", "Hmsg", "DltPropOpts", "Name", "CompCode", "Reason"),
+    "MQMHBUF": (
+        "Hconn",
+        "Hmsg",
+        "MsgHBufOpts",
+        "Name",
+        "MsgDesc",
+        "BufferLength",
+        "Buffer",
+        "DataLength",
+        "CompCode",
+        "Reason",
+    ),
+    "MQBUFMH": (
+        "Hconn",
+        "Hmsg",
+        "BufMsgHOpts",
+        "MsgDesc",
+        "BufferLength",
+        "Buffer",
+        "DataLength",
+        "CompCode",
+        "Reason",
+    ),
 }
+
+# message handles (#11407, register W6): z/OS batch only here, under CICS a translation hole. The models answer only an
+# MQCRTMH that must fail, an MQCMHO whose StrucId is not 'CMHO' (MQRC_CMHO_ERROR 2461, inferred); a valid MQCMHO, and
+# each of the other six verbs if a run reaches it, stops the run by name. No message handle is ever created.
+HANDLE_CALLS = frozenset({"MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH"})
+# kept apart from REASONS: the CMQV stand-in declares no constant for it
+HANDLE_REASONS = {2461: "MQRC_CMHO_ERROR"}
 
 # the MQLONG parameters (MQHCONN / MQHOBJ / MQLONG): a fullword binary item, big-endian on z/OS and in GnuCOBOL's
 # BINARY under -std=ibm -- a COMP-5 item is native on the oracle (little-endian), so it is refused (det/mq.py)
@@ -66,6 +128,7 @@ MQLONG = frozenset(
         "IntAttrCount",
         "CharAttrLength",
         "ReturnCode",
+        "StatType",
     }
 )
 
@@ -73,9 +136,9 @@ MQLONG = frozenset(
 # CALLS above; under CICS they stay a translation hole (RRS is not the CICS syncpoint manager)
 RRS_CALLS: dict[str, tuple[str, ...]] = {"SRRCMIT": ("ReturnCode",), "SRRBACK": ("ReturnCode",)}
 
-# MQCB / MQCTL (#11607, register W6): the two models answer only the calls that must fail, an Operation that is not one
-# of the verb's own (MQRC_OPERATION_ERROR 2488); a valid Operation stops the run by name. The values are the MQOP_*
-# constants of IBM's cmqc (ibm-messaging/mq-golang).
+# MQCB / MQCTL (#11607, register W6; IBM's semantics and reason codes: W17): the two models keep each handle's callback
+# registration and suspension and answer the control calls; a call that would deliver a message stops the run by name.
+# The values are the MQOP_* constants of IBM's cmqc (ibm-messaging/mq-golang).
 MQCB_OPERATIONS = {"MQOP_REGISTER": 256, "MQOP_DEREGISTER": 512, "MQOP_SUSPEND": 65536, "MQOP_RESUME": 131072}
 MQCTL_OPERATIONS = {
     "MQOP_START": 1,
@@ -90,14 +153,6 @@ UNMODELLED: dict[str, str] = {
     "MQBEGIN": "a unit of work of MQ's own (W5: no IBM z/OS statement)",
     "MQSUB": "publish / subscribe",
     "MQSUBRQ": "publish / subscribe",
-    "MQSTAT": "asynchronous put status",
-    "MQCRTMH": "message handles and properties",
-    "MQDLTMH": "message handles and properties",
-    "MQSETMP": "message handles and properties",
-    "MQINQMP": "message handles and properties",
-    "MQDLTMP": "message handles and properties",
-    "MQMHBUF": "message handles and properties",
-    "MQBUFMH": "message handles and properties",
 }
 
 # the completion and reason codes the models return (IBM MQ "Reason codes"); anything else is a refusal
@@ -128,6 +183,8 @@ REASONS = {
     2080: "MQRC_TRUNCATED_MSG_FAILED",
     2085: "MQRC_UNKNOWN_OBJECT_NAME",
     2209: "MQRC_NO_MSG_LOCKED",
+    2448: "MQRC_CALLBACK_NOT_REGISTERED",
+    2486: "MQRC_CALLBACK_ROUTINE_ERROR",
     2488: "MQRC_OPERATION_ERROR",
 }
 WARNINGS = frozenset(

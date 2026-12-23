@@ -141,6 +141,48 @@ def _entry_returns(case: dict[str, Any], svc: str) -> dict[str, str]:
 # names them. The step's RC is the one its tasklet records (`RC=n`); an abend the port raised is rethrown as itself.
 # `present` (optional) lists the data sets the job takes as existing: each is staged with bytes no step writes, so a delete
 # step that did nothing cannot pass for one that worked.
+# A Db2 step (#11323): Spring Batch launches no job inside a transaction, so the step's unit of work (`db2Step`) opens where
+# the job's own tasklet calls the program: the program's service is proxied, and `runBatch` runs in the unit of work.
+def forged_unit_of_work(svc: str) -> str:
+    return f"""
+    static java.util.function.Consumer<Runnable> unitOfWork;
+
+    @org.springframework.boot.test.context.TestConfiguration
+    static class StepUnitOfWork {{
+        @org.springframework.context.annotation.Bean
+        static org.springframework.beans.factory.config.BeanPostProcessor stepUnitOfWork() {{
+            return new org.springframework.beans.factory.config.BeanPostProcessor() {{
+                @Override
+                public Object postProcessAfterInitialization(Object bean, String name) {{
+                    if (!(bean instanceof {PKG}.service.{svc})) {{
+                        return bean;
+                    }}
+                    var proxy = new org.springframework.aop.framework.ProxyFactory(bean);
+                    proxy.setProxyTargetClass(true);
+                    proxy.addAdvice((org.aopalliance.intercept.MethodInterceptor) call -> {{
+                        if (!call.getMethod().getName().equals("runBatch")) {{
+                            return call.proceed();
+                        }}
+                        Object[] rc = new Object[1];
+                        unitOfWork.accept(() -> {{
+                            try {{
+                                rc[0] = call.proceed();
+                            }} catch (RuntimeException | Error e) {{
+                                throw e;
+                            }} catch (Throwable e) {{
+                                throw new IllegalStateException(e);
+                            }}
+                        }});
+                        return rc[0];
+                    }});
+                    return proxy.getProxy();
+                }}
+            }};
+        }}
+    }}
+"""
+
+
 FORGED_FIELD = f"\n    @Autowired {PKG}.batch.JclJobLauncher jobLauncher;"
 
 
@@ -175,8 +217,8 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
     ]
     if bad:
         raise SystemExit(f"{case['name']}: forged_job {bad} are not names")
-    if case.get("entries") or case.get("db2"):  # (the PARM is the JCL's own, the generated job passes it)
-        raise SystemExit(f"{case['name']}: a forged job runs the step through no entry method or Db2 unit of work")
+    if case.get("entries"):  # (the PARM is the JCL's own, the generated job passes it)
+        raise SystemExit(f"{case['name']}: a forged job runs the step through no entry method")
     present = fj.get(
         "present", []
     )  # #11323: data sets the JCL takes as existing (a DISP=OLD delete step ahead of ours)
@@ -302,7 +344,12 @@ def equivalence_test(case: dict[str, Any], svc_text: str = "") -> str:
         forged
     ):  # #8886: the step runs as the forged Spring Batch job (JclJobLauncher), not through a direct runBatch call
         entry_call, db2_members = forged
-    if case.get("db2"):  # #4269: the step is one Db2 unit of work (db2Step), the det runtime's COMMIT / ROLLBACK in it
+    if forged and case.get("db2"):
+        entry_call = "            unitOfWork = this::db2Step;\n" + entry_call
+        db2_members += DB2_STEP + forged_unit_of_work(svc)
+    elif case.get(
+        "db2"
+    ):  # #4269: the step is one Db2 unit of work (db2Step), the det runtime's COMMIT / ROLLBACK in it
         entry_call = ("            int[] step = new int[1];\n            db2Step(() -> {\n"
                       + re.sub(r"\brc = ", "step[0] = ", "".join("    " + ln for ln in entry_call.splitlines(True)))
                       + "            });\n            rc = step[0];\n")  # fmt: skip
@@ -1227,6 +1274,14 @@ public class EquivalenceLineCov {
                 final String sf = sourceFile;
                 return new MethodVisitor(Opcodes.ASM9, mv) {
                     private int pendingLine = -1;
+                    private int currentLine = -1;
+
+                    // #11780: javac can list a line at the `goto` closing the branch before it, with the line's own
+                    // code (an `else if` condition) after that goto. So the line is probed again after any
+                    // unconditional transfer: a line may read as hit when it was not, never the reverse.
+                    private void rearm() {
+                        pendingLine = currentLine;
+                    }
 
                     private void flushProbe() {
                         if (pendingLine >= 0) {
@@ -1238,21 +1293,34 @@ public class EquivalenceLineCov {
                     }
 
                     @Override public void visitLineNumber(int line, Label start) {
+                        currentLine = line;
                         pendingLine = line;
                         super.visitLineNumber(line, start);
                     }
-                    @Override public void visitInsn(int op) { flushProbe(); super.visitInsn(op); }
+                    @Override public void visitInsn(int op) {
+                        flushProbe();
+                        super.visitInsn(op);
+                        if (op == Opcodes.ATHROW || op >= Opcodes.IRETURN && op <= Opcodes.RETURN) rearm();
+                    }
                     @Override public void visitIntInsn(int op, int operand) { flushProbe(); super.visitIntInsn(op, operand); }
                     @Override public void visitVarInsn(int op, int var) { flushProbe(); super.visitVarInsn(op, var); }
-                    @Override public void visitTypeInsn(int op, String t) { flushProbe(); super.visitTypeInsn(op, t); }
+                    @Override public void visitTypeInsn(int op, String t) {
+                        // a frame names an uninitialized object by NEW's offset: the probe goes after the NEW
+                        if (op != Opcodes.NEW) flushProbe();
+                        super.visitTypeInsn(op, t);
+                    }
                     @Override public void visitFieldInsn(int op, String o, String n, String d) { flushProbe(); super.visitFieldInsn(op, o, n, d); }
                     @Override public void visitMethodInsn(int op, String o, String n, String d, boolean itf) { flushProbe(); super.visitMethodInsn(op, o, n, d, itf); }
                     @Override public void visitInvokeDynamicInsn(String n, String d, Handle h, Object... a) { flushProbe(); super.visitInvokeDynamicInsn(n, d, h, a); }
-                    @Override public void visitJumpInsn(int op, Label l) { flushProbe(); super.visitJumpInsn(op, l); }
+                    @Override public void visitJumpInsn(int op, Label l) {
+                        flushProbe();
+                        super.visitJumpInsn(op, l);
+                        if (op == Opcodes.GOTO) rearm();
+                    }
                     @Override public void visitLdcInsn(Object v) { flushProbe(); super.visitLdcInsn(v); }
                     @Override public void visitIincInsn(int v, int inc) { flushProbe(); super.visitIincInsn(v, inc); }
-                    @Override public void visitTableSwitchInsn(int min, int max, Label d, Label... l) { flushProbe(); super.visitTableSwitchInsn(min, max, d, l); }
-                    @Override public void visitLookupSwitchInsn(Label d, int[] k, Label[] l) { flushProbe(); super.visitLookupSwitchInsn(d, k, l); }
+                    @Override public void visitTableSwitchInsn(int min, int max, Label d, Label... l) { flushProbe(); super.visitTableSwitchInsn(min, max, d, l); rearm(); }
+                    @Override public void visitLookupSwitchInsn(Label d, int[] k, Label[] l) { flushProbe(); super.visitLookupSwitchInsn(d, k, l); rearm(); }
                     @Override public void visitMultiANewArrayInsn(String d, int n) { flushProbe(); super.visitMultiANewArrayInsn(d, n); }
                 };
             }

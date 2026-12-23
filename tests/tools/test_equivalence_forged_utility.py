@@ -105,3 +105,50 @@ def test_a_case_that_is_not_one_whole_idcams_member_is_refused(steps, tmp_path):
 def test_a_case_that_runs_a_program_names_no_corpus():
     with pytest.raises(u.NotDerivable, match="program step"):
         u.corpus_of({"steps": []})
+
+
+def test_a_path_is_compared_by_its_name(tmp_path):
+    path = {"P": {"path": "APP.AIX.PATH", "reclen": 80}}
+    (tmp_path / "in").write_bytes(b"")
+    spec = _derive(tmp_path, JCL, {"IN": {"reclen": 80}, **KSDS, **path}, inputs={"IN": "@corpus/in"})
+    assert [f["dataset"] for f in spec["final_outputs"]] == ["APP.OUT.KSDS", "APP.AIX.PATH"]
+
+
+@pytest.mark.parametrize(("disp", "staged"), [("OLD", True), ("(SHR,KEEP)", True), ("(NEW,CATLG)", False)])
+def test_a_made_up_input_is_text_and_an_output_the_jcl_takes_as_existing_starts_empty(tmp_path, disp, staged):
+    spec = _derive(
+        tmp_path,
+        JCL.replace("DISP=OLD", f"DISP={disp}"),
+        {"IN": {"reclen": 80}, "OUT": {"reclen": 80, "compare": True}},
+        made_up={"IN": {"dsn": "APP.IN.PS", "file": "x.txt", "why": "w"}},
+    )
+    assert spec["datasets"]["APP.IN.PS"]["text"] == "cp037"
+    assert spec["datasets"].get("APP.OUT.KSDS", {}).get("empty", False) is staged
+    assert [f["dataset"] for f in spec["final_outputs"]] == ["APP.OUT.KSDS"]
+
+
+def test_sources_are_seeded_and_install_tokens_travel_with_the_spec(tmp_path):
+    (tmp_path / "jcl").mkdir()
+    (tmp_path / "jcl/G.jcl").write_text(JCL.replace("APP.", "<HLQ>."))
+    idcams = {
+        "deck": "@corpus/jcl/G.jcl",
+        "dds": {},
+        "tokens": {"<HLQ>": "APP"},
+        "sources": {"APP.IN.PS": {"file": "@corpus/d/in", "reclen": 60}},
+        "generations": {"APP.BKUP": {"reclen": 60}},
+    }
+    spec = u.derive({"job": "G", "corpus": "c", "steps": [{"case": "a", "idcams": idcams}]}, tmp_path)
+    assert spec["tokens"] == {"<HLQ>": "APP"}
+    assert spec["datasets"]["APP.IN.PS"]["bytes"] == str(tmp_path / "d/in")
+    assert spec["final_outputs"] == []  # the generations are compared from the chain's own record of them
+
+
+def test_a_text_seed_is_encoded_and_a_short_line_is_refused(tmp_path):
+    (tmp_path / "t").write_text("ABCD\nEFGH\n")
+    seed = {"lrecl": 4, "bytes": str(tmp_path / "t"), "text": "cp037"}
+    spring.seed_datasets({"A": seed, "B": {"lrecl": 4, "empty": True}}, tmp_path)
+    assert (tmp_path / "A").read_bytes() == "ABCDEFGH".encode("cp037")
+    assert (tmp_path / "B").read_bytes() == b""
+    (tmp_path / "t").write_text("ABC\n")
+    with pytest.raises(ValueError, match="not 4 characters"):
+        spring.seed_datasets({"A": seed}, tmp_path)

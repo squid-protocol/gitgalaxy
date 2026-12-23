@@ -389,11 +389,11 @@
    "explicit_casts": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1075,
-    "n_family": 145,
-    "n_oracle": 148,
+    "n_family": 149,
+    "n_oracle": 150,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.98,
+    "recall": 0.993,
     "status": "ok"
    },
    "func_start": {
@@ -630,9 +630,9 @@
    },
    "explicit_casts": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 910,
-    "n_family": 129,
-    "n_oracle": 129,
+    "functions": 907,
+    "n_family": 132,
+    "n_oracle": 132,
     "pinned": true,
     "precision": 1.0,
     "recall": 1.0,
@@ -989,13 +989,13 @@
    },
    "generics": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 917,
-    "n_family": 1,
-    "n_oracle": 6,
+    "functions": 1314,
+    "n_family": 9,
+    "n_oracle": 9,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.167,
-    "status": "misses"
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -1030,11 +1030,11 @@
    "safety": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1314,
-    "n_family": 229,
+    "n_family": 280,
     "n_oracle": 280,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.818,
+    "recall": 1.0,
     "status": "ok"
    },
    "short_circuit": {
@@ -2896,11 +2896,11 @@
    "explicit_casts": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1905,
-    "n_family": 116,
-    "n_oracle": 114,
+    "n_family": 415,
+    "n_oracle": 414,
     "pinned": true,
-    "precision": 0.966,
-    "recall": 0.982,
+    "precision": 0.99,
+    "recall": 0.993,
     "status": "ok"
    },
    "func_start": {
@@ -2917,11 +2917,11 @@
    "generics": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1905,
-    "n_family": 1345,
+    "n_family": 1332,
     "n_oracle": 1324,
     "pinned": true,
-    "precision": 0.983,
-    "recall": 0.998,
+    "precision": 0.993,
+    "recall": 0.999,
     "status": "ok"
    },
    "io": {
@@ -3627,11 +3627,11 @@
    "explicit_casts": {
     "corpus": "language-crucible v1.9.0",
     "functions": 6274,
-    "n_family": 940,
-    "n_oracle": 1133,
+    "n_family": 958,
+    "n_oracle": 1147,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.83,
+    "recall": 0.835,
     "status": "ok"
    },
    "func_start": {
@@ -3647,12 +3647,12 @@
    },
    "generics": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 6271,
-    "n_family": 921,
+    "functions": 6274,
+    "n_family": 882,
     "n_oracle": 824,
     "pinned": true,
-    "precision": 0.861,
-    "recall": 0.962,
+    "precision": 0.931,
+    "recall": 0.996,
     "status": "ok"
    },
    "io": {
@@ -3689,10 +3689,10 @@
     "corpus": "language-crucible v1.9.0",
     "functions": 6274,
     "n_family": 790,
-    "n_oracle": 667,
+    "n_oracle": 790,
     "pinned": true,
-    "precision": 0.828,
-    "recall": 0.981,
+    "precision": 0.999,
+    "recall": 0.999,
     "status": "ok"
    },
    "short_circuit": {
@@ -25680,7 +25680,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "try",
+    "keyword": "satisfies",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

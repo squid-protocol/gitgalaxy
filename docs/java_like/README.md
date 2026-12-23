@@ -106,7 +106,7 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | ports scaffold: every EXEC CICS command but flow control (`CicsPorts`), DL/I (`DliPorts`), MQI (`MqPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` (promoted, default of `structured`, #10913) | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; where a condition leaves the method (`return`, or a HANDLE label's jump) the adapter takes the command and the dispatch stays at the call site; a command with nothing before that point stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
 | status enums from 88-levels (#10907, slice 1) | `enums` (opt-in, companion only) | an elementary item with two or more plain-literal 88s (no range, figurative, hex, WHEN SET TO FALSE, overlap, OCCURS or REDEFINES) gets a nested `enum` in `<Service>Statuses.java`: one constant per 88 (the words every 88 shares are dropped), each with its literals, `matches` and `of`. The port is byte-identical with the switch on or off (test); the enums are not wired into the port yet, which is the cleanup pass's job under the proof (#10920, #10923). Domain records of 01 groups already come from `--idiomatic` (`build_record_dtos`). Not measured on the spot sample: a companion moves no likeness number. |
 | file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` (promoted, default of `structured`, #10913) | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port. A store that reads program state stays in the service |
-| inline single-use paragraphs (#10911) | `inline` (opt-in) | a paragraph covered by exactly one PERFORM (no THRU, not a SECTION, no GO TO / ALTER / ENTRY target) whose generated body has no `return` / `break` / `continue` / label, and that `runAll` cannot fall into (an earlier paragraph ends the task), is emitted at its call site under a `// NAME` comment (a block only when it declares a local); programs with HANDLE / Leave / skip / ALTER / loop-head plans are left alone. Proof and recommendation: "Full proof with `inline` on" below. CardDemo READACCT (CBACT01C): methods 57 → 43, median 6 → 4, p90 23 → 8 lines, 809 → 755 code lines (`java_likeness_score.code_markers`); CardDemo signon: 35 → 31 methods, median 8 → 8. |
+| inline single-use paragraphs (#10911) | `inline` (promoted, default of `structured`, #10911) | a paragraph covered by exactly one PERFORM (no THRU, not a SECTION, no GO TO / ALTER / ENTRY target) whose generated body never leaves its method (no `return`; a `break` / `continue` only for a loop or switch of its own), and that `runAll` cannot fall into (an earlier paragraph ends the task), is emitted at its call site under a `// NAME` comment (a block only when it declares a local); programs with HANDLE / Leave / skip / ALTER / loop-head plans are left alone. Proof: "Full proof with `inline` on" below. An inlined paragraph has no method and no `/** NAME. */` header; `paragraph_methods` maps it to the method that holds its `// NAME` marker. CardDemo READACCT (CBACT01C): methods 57 → 43, median 6 → 4, p90 23 → 8 lines, 809 → 755 code lines (`java_likeness_score.code_markers`); CardDemo signon: 35 → 31 methods, median 8 → 8. |
 | house idioms (#10909, slice 1): CardDemo `9910-DISPLAY-IO-STATUS` | `idioms` (opt-in) + `det/house_idioms.py` | the paragraph that shows a file status as `NNNN` through a `TWO-BYTES-BINARY` / `TWO-BYTES-ALPHA` REDEFINES becomes one call to a private `fileStatusNnnn(byte[])` method, and the helper items (`TWO-BYTES-*`, `IO-STATUS-04*`: fields, storage, pack / unpack) go with it. A text pass over the finished port that matches the whole paragraph statement by statement (one differing statement or literal, or any other use of a helper item, leaves the program as translated). Numbers and proof: PR for #10909. Slice 2: the file-status check through `APPL-RESULT` (`MOVE 8`, the I/O, `IF status = '00'` 0 / `'10'` 16 / else 12, then `IF APPL-AOK` / `APPL-EOF`) becomes a test of the status itself and the flag goes, all checks of a program or none; the read loop's `IF END-OF-FILE = 'N'` guard goes where every assignment to the flag is a literal; `Z-DISPLAY-IO-STATUS` is taken like `9910-`. Over the 8 CardDemo batch programs, switch on before and after: 6001 → 5298 code lines, p90 method 22 → 18 lines (`java_likeness_score.code_markers`), 278 → 182 `if`. Slice 3: the file-error tail (`MOVE status TO IO-STATUS`, the display paragraph, the abend paragraph) becomes one call, `abendWithFileStatus(status)`, and the site's own `DISPLAY` stays; 85 sites in the 8 programs, 5354 → 5026 code lines. The pass reads the Java before `--idiomatic`, so it matches `Cobol.move(..)`, not `putRaw`. Slice 4: the incident report (`WRITE-ERROR-MESSAGE`), whose three `LINK`s to the error-queue program each expand to the same block, calls one helper, `linkErrorQueue(link, writeBack)`, three times; the paragraph's own `MOVE`s stay, and so does each arm's port. It takes the no-`HANDLE` form only, one paragraph a program. 20 `GenApp` programs and 21 of the health programs built on it, 23 code lines each (counted as non-blank, non-comment, non-import lines): 33075 → 32132. Slice 5, the known routine: CardDemo's assembler date routine, called with the literal type `'2'` for input and output, is `outDate = compactDate(inDate, outDate)` on the typed fields; the record's pack / unpack around the call goes. Any other type, layout or use of the record leaves the call to the runtime's `Cobdatft`. One burned program calls it (`CBACT01C`). Slice 6, the checked `LINK`: what follows every `LINK` of a program without `HANDLE` (abended or ended, `EIBRESP` and `EIBRESP2`, a condition no handler takes) is one method, `linkReturned(reply)`, where a program has two or more; a site's `try` / `finally` write-back stays around the call, and `linkErrorQueue` calls it too. 66 of 414 cases move (36 distinct services, 130 calls): 38223 → 37449 code lines. The LE `CEE*` calls in burned programs need no substitution: each is already one runtime call, a throw (`CEE3ABD`), or a condition service modelled as assumed (#11114). Not yet: typed forms for the LE results |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
@@ -125,14 +125,15 @@ ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO 
 
 ## The Spring wiring is the default (#10913)
 
-`beans` and `ports` are on wherever `--style structured` is asked for. `GITGALAXY_DET_PROTO=-beans` leaves the
+`beans` and `ports` are on wherever `--style structured` is asked for, as is `inline` (#10911; `-inline` keeps
+every paragraph a method). `GITGALAXY_DET_PROTO=-beans` leaves the
 services unwired; `-ports` also drops the port interfaces (`-beans,-ports` is the shape before the promotion). The
 dispatch style is translated as before, forged DFSORT sort steps included, since they are translated in that style.
 `DatasetResolver` and `application.yml` belong to the project, not to one style, so they read the configured
 datasets unless `-beans` is set.
 
-The likeness scores and the full proof below were measured before this promotion. To repeat them on current main, set
-`GITGALAXY_DET_PROTO=-beans,-ports`.
+The likeness scores above and the full proof of the pre-wiring shape were measured before these promotions. To repeat
+them on current main, set `GITGALAXY_DET_PROTO=-beans,-ports,-inline`.
 
 ## CICS task factory (`beans`, #10913 slice 2)
 
@@ -244,9 +245,19 @@ The 13 failures are a fault of the profile, not of this stage: values arrive bla
 fields). `cruc-gt-read` proves under `dispatch`, `structured`, `--typed` and `--groups`, and differs under
 `--idiomatic` alone; the other 12 are not isolated.
 
-**Recommendation: make `inline` a default of the `structured` style** (add it to `_PROMOTED`), in its own PR with a
-fresh proof. It removes 720 methods and no moved port failed. Know before doing it that no CI sweep proves the
-`structured` style, so a later regression shows only when someone runs `--java-like`.
+**`inline` is now a default of the `structured` style** (`_PROMOTED`, #10911; `-inline` turns it off). No CI sweep
+proves the `structured` style, so a later regression shows only when someone runs `--java-like`.
+
+Fresh proof with the default on (2026-12-22, `GITGALAXY_DET_PROTO` unset): 416 cases (114 with Db2), 399 proved, 17
+unproved, all `cruc-gt-*` / `cruc-hc-*`. All 17 also fail with `-inline`, so the stage causes none of them. Four of
+them were not among the 13 above: `cruc-gt-web-converse-status`, `cruc-gt-web-send-doctoken`,
+`cruc-gt-web-send-notfnd` and `cruc-gt-web-write-header`; their cause is not isolated.
+
+### Plain `break` in the body's own loop (2026-12-22, #10911)
+
+A paragraph is a whole Java method, so a `break` or `continue` that compiles there binds inside it and keeps that binding
+at the call site, even inside the caller's loop. Before and after translations of all 415 cases with `inline` on: **44
+ports change, all proved** (Java-like profile, Db2 included); the other 371 are identical.
 
 ## The model, and the plan (owner, 2026-12-11)
 

@@ -1607,3 +1607,14 @@ observed = ["app.py:main -> util.py:go", "app.py:main -> util.py:open"]
 [case.files]
 "app.py" = "from PIL import Image\n\nimport util\n\n\ndef main(name):\n    util.go()\n    return Image.open(name)\n"
 "util.py" = "def go():\n    return 1\n\n\nclass LazyFile:\n    def open(self):\n        return 1\n"
+
+[[case]]
+id = "CALL-PY-104"
+kind = "call"
+title = "a recursive function written inside a method draws no edge to a same-named function of another file"
+shape = "call:name"
+status = "supported"
+expect = ["app.py:sort -> app.py:visit"]
+[case.files]
+"app.py" = "class Tree:\n    def sort(self, root):\n        def visit(node):\n            for child in node:\n                visit(child)\n\n        visit(root)\n"
+"util.py" = "def visit(tokens):\n    return tokens\n"

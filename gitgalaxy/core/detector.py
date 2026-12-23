@@ -66,7 +66,18 @@ from gitgalaxy.core.php_module_text import module_text as php_module_text
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
-from gitgalaxy.core.receiver_types import TYPED_LANGS, cpp_const_receivers, file_field_types, objc_receiver_types
+from gitgalaxy.core.receiver_types import (
+    TYPED_LANGS,
+    cpp_const_receivers,
+    file_field_types,
+    js_call_result_heads,
+    js_callback_receivers,
+    js_local_value_scopes,
+    js_param_scopes,
+    js_parameter_calls,
+    js_type_namespaces,
+    objc_receiver_types,
+)
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
 from gitgalaxy.core.return_types import (
     extract_call_assigns,
@@ -2300,6 +2311,35 @@ def _kotlin_apply_spans(text: str) -> list[tuple[int, int, str, str | None]]:
                 if q and q != "<expr>" and "." not in q:
                     spans.append((brace, end, q, None))
     return spans
+
+
+def _dart_class_parents(stream: str, name_end: int, body_end: int, is_mixin: bool) -> list[str]:
+    """#10707: a Dart header's parents in member lookup order: the `with` mixins (last first), then the
+    superclass; a `mixin M on A` looks in its `on` types. `implements` hands down no body, so it is no parent.
+    A prefixed supertype (`p.Base`) is left out: by its last name it could match an unrelated class of the repo.
+    """
+    limit = min(len(stream), body_end, name_end + 2000)
+    head: list[str] = []
+    angle = 0
+    for ch in stream[name_end:limit]:
+        if ch == "<":
+            angle += 1
+        elif ch == ">":
+            angle = max(0, angle - 1)
+        elif not angle:
+            if ch in "{;":
+                break
+            head.append(ch)
+    clauses: dict[str, list[str]] = {"extends": [], "with": [], "implements": [], "on": []}
+    keyword = ""
+    for word in "".join(head).replace(",", " ").replace("=", " extends ").split():
+        if word in clauses:
+            keyword = word
+        elif keyword and "." not in word:
+            clauses[keyword].append(word)
+    mixins = list(reversed(clauses["with"]))
+    constraints = list(reversed(clauses["on"])) if is_mixin else []
+    return mixins + constraints + clauses["extends"][:1]
 
 
 def _solidity_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
@@ -7684,6 +7724,10 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = _crystal_class_ancestors(
                         class_safe_stream, start_idx, match.end(), end_idx
                     )
+                elif self.primary_lang_id == "dart":
+                    classes[-1]["inheritance"] = _dart_class_parents(
+                        class_safe_stream, match.end(1), end_idx, "mixin " in match.group(0)
+                    )
                 elif self.primary_lang_id == "solidity" and not inheritance:
                     classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
@@ -7733,6 +7777,8 @@ class StructuralExtractor:
                 ],
                 ("include",),
             )
+            if self.primary_lang_id in ("javascript", "typescript"):
+                self._js_enclosing_parameter_calls(functions, code_stream)
             member_names: dict[tuple[int, int], frozenset[str]] = {}
             for func in functions:
                 func_line = func.get("start_line", 0)
@@ -7761,7 +7807,21 @@ class StructuralExtractor:
                     or unit_key in self._receiver_units
                     or str(func.get("def_shape")).startswith("member")
                 )
-                if is_method and unit_key in self._bare_self_units:
+                # #10709: a function written inside a method (`const visit = ...` in `sort`) is no member: its
+                # bare `visit()` is recursion, never another file's `visit`
+                local_function = (
+                    self.primary_lang_id in ("javascript", "typescript", "python")
+                    and innermost_cls is not None
+                    and not str(func.get("def_shape")).startswith("member")
+                    and any(
+                        other is not func
+                        and not other.get("is_synthetic_slice")
+                        and innermost_cls["_start_line"] < other.get("start_line", 0) < func_line
+                        and other.get("end_line", 0) >= func.get("end_line", 0)
+                        for other in functions
+                    )
+                )
+                if is_method and not local_function and unit_key in self._bare_self_units:
                     # #5699: a bare `f(` in a method `f` is not the method here (it needs `self.f`):
                     # kept for the resolver, which reaches a free `f` or prunes it as recursion
                     if func["name"] not in func["calls_out_to"]:
@@ -9433,6 +9493,45 @@ class StructuralExtractor:
     # ==============================================================================
 
     # galaxyscope:ignore sec_high_risk_execution
+
+    def _js_enclosing_parameter_calls(self, functions: list[FunctionNode], code_stream: str) -> None:
+        """#10709: mark an inner unit's bare `done()` when an enclosing unit binds `done` as a parameter (or as a
+        local holding a call's result) and no function of that name is written inside it."""
+        units = sorted(
+            (u for u in functions if not u.get("is_synthetic_slice")), key=lambda u: int(u.get("start_idx", 0) or 0)
+        )
+        starts = sorted((u["start_line"], u["name"]) for u in units)
+        # per enclosing unit: each bound name's spans, and the names of the functions written inside it
+        inside: dict[int, tuple[dict[str, list[tuple[int, int]]], set[str]]] = {}
+        around: list[FunctionNode] = []
+        for func in units:
+            at = int(func.get("start_idx", 0) or 0)
+            # units nest by line, so the ones still open here are this unit's enclosers
+            while around and around[-1]["end_line"] < func["end_line"]:
+                around.pop()
+            outers = [u for u in around if int(u.get("start_idx", 0) or 0) < at]
+            around.append(func)
+            bare = [c for c, quals in func.get("calls_out_qualifiers", {}).items() if "" in quals and c != func["name"]]
+            if not bare:
+                continue
+            for outer in outers:
+                start = int(outer.get("start_idx", 0) or 0)
+                if start not in inside:
+                    end = start
+                    for _ in range(outer["end_line"] - outer["start_line"] + 1):
+                        end = code_stream.find("\n", end) + 1 or len(code_stream)
+                    text = self._apply_literal_shield(code_stream[start:end], self.primary_lang_id)
+                    spans: dict[str, list[tuple[int, int]]] = {}
+                    for names, lo, hi, _ in js_param_scopes(text) + js_local_value_scopes(text):
+                        for name in names:
+                            spans.setdefault(name, []).append((lo, hi))
+                    first = bisect.bisect_right(starts, (outer["start_line"], chr(0x10FFFF)))
+                    last = bisect.bisect_right(starts, (outer["end_line"], chr(0x10FFFF)))
+                    inside[start] = spans, {name for _, name in starts[first:last]}
+                spans, nested = inside[start]
+                for c in bare:
+                    if c not in nested and any(lo <= at - start <= hi for lo, hi in spans.get(c, ())):
+                        func.setdefault("calls_out_receiver_types", {})[f"@param:{c}"] = "1"
 
     def _apply_literal_shield(self, text: str, lang_id: str | None = None) -> str:
         """`_shield_literals` once per (text, language) per file: it is pure, and the file's text is shielded by
@@ -17329,6 +17428,16 @@ class StructuralExtractor:
             shielded = self._apply_literal_shield(block, self.primary_lang_id)
             transfers = list(dict.fromkeys(t for t in transfer_pattern(shielded) if t != name))
 
+        js_code = ""
+        js_scopes: list[Any] = []
+        js_param_called: set[str] = set()
+        if calls_out and qualifiers_seen and self.primary_lang_id in ("javascript", "typescript"):
+            js_code = self._apply_literal_shield(block, self.primary_lang_id)
+            js_scopes = js_param_scopes(js_code)
+            # #10709: a bare call of a parameter (`new Promise(resolve => resolve(1))`) calls no repo function
+            bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
+            js_param_called = js_parameter_calls(js_code, bare, js_scopes + js_local_value_scopes(js_code))
+
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
         cpp_const_recvs: list[str] = []
@@ -17371,6 +17480,16 @@ class StructuralExtractor:
                 receiver_types = objc_receiver_types(typing_text or receiver_text, receivers)  # #10706
             elif receivers:
                 receiver_types = _python_receiver_types(receiver_text, receivers)
+            if js_code:
+                # #10711: the call a receiver arrives from (returned by it, or its callback's parameter) and the
+                # namespace of its written type, for the resolver to judge (`@` = a fact)
+                origins = js_call_result_heads(js_code, receivers) | js_callback_receivers(receivers, js_scopes)
+                for r, head in origins.items():
+                    receiver_types[f"@from:{r}"] = head
+                for r, ns in js_type_namespaces(js_code, receiver_types).items():
+                    receiver_types[f"@ns:{r}"] = ns
+            # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
+            receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
             if self.primary_lang_id == "cpp":
                 hdr_end = receiver_text.find("{")
                 if hdr_end > 0:

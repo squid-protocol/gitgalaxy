@@ -1025,7 +1025,7 @@ def used_words(lines: list, records: list) -> set[str]:
 # Prototype switches (java-likeness spike, branch proto/java-like): GITGALAXY_DET_PROTO=variants[,...]. Read at each
 # translation so a survey / det_port run sets them by environment (workers inherit it). A switch that proves out is
 # promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
-_PROMOTED = frozenset({"beans", "ports"})  # #10913
+_PROMOTED = frozenset({"beans", "inline", "ports"})  # #10911, #10913
 # Applied only in the structured style: named in any other, a run would silently not build them (#10911: det_port refuses)
 STRUCTURED_ONLY = frozenset({"idioms", "inline"})
 

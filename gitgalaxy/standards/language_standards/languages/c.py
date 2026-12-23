@@ -24,6 +24,23 @@ from .._shared_patterns import (
 )
 
 # up to three GNU attributes between a `struct` / `union` / `enum` keyword and its tag (`struct __attribute__((packed)) hdr {`)
+_C_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
+# #11123: the type of a cast to a function or array pointer (`void *(*)(void)`, `int (WINAPI *)(int)`, `char (*)[10]`): a
+# parenthesised `*` with no name is an abstract declarator, never an expression or a declaration
+_C_FNPTR_TYPE = (
+    r"(?:" + _C_ID + r"[ \t\n]*+(?:\*[ \t\n]*+)*+){1,6}"
+    r"\([ \t\n]*+(?:" + _C_ID + r"[ \t\n]*+)?+(?:\*[ \t\n]*+)++(?:const[ \t\n]*+)?+\)[ \t\n]*+"
+    r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
+)
+# #11123: the standard library's conversion calls (string to number, multibyte to wide and back)
+_C_CONVERSIONS = (
+    r"ato(?:i|ll|l|f)|(?:str|wcs)to(?:imax|umax|ull|ul|ll|ld|l|f|d)|mbstowcs|wcstombs|mbsrtowcs|wcsrtombs"
+    r"|mbrtowc|wcrtomb|mbtowc|wctomb|btowc|wctob|mbrtoc(?:16|32)|c(?:16|32)rtomb"
+)
+# a call, not a prototype (`int atoi(const char *)`: the name follows a type) and not a member (`p->atoi(x)`)
+_C_CONVERSION_GUARD = (
+    r"(?:(?<![\w.])(?<!->)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
+)
 _C_ATTR = r"(?:[ \t\n]+__attribute__[ \t]*\((?:[^)(]|\([^)(]*\))*\)){0,3}"
 
 
@@ -563,7 +580,9 @@ DEFINITION: dict[str, Any] = {
             # may not follow an identifier (none or one space), except after the keywords that take an expression.
             r"(?:(?<!\w)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
             # Every `(?:\*[ \t\n]*)*` stays linear (no overlapping whitespace), so `(int * * *)` cannot backtrack.
-            r"\(\s*(?:"
+            r"\(\s*(?:" + _C_FNPTR_TYPE + r"|"
+            # #11123: an elaborated type (`(enum color)x`)
+            r"(?:struct|union|enum)[ \t\n]+" + _C_ID + r"[ \t\n]*|"
             # #9469: a multi-word type (`unsigned char`, `long long`) or a standard typedef (`size_t`, `uint8_t`)
             r"(?:(?:const|volatile)[ \t\n]+)?"
             r"(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
@@ -578,7 +597,16 @@ DEFINITION: dict[str, Any] = {
             r")\)\s*"
             # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
             r"(?!(?:const|volatile|noexcept|override|final|throw|restrict)\b)"
-            r"(?:[(0-9\"'~" + ID_START + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*" + ID_START + r"]))"
+            # a conversion call as the operand is left for its own match (`(int)atoi(s)` is two)
+            r"(?:(?=(?:"
+            + _C_CONVERSIONS
+            + r")[ \t]*\()|[(0-9\"'~"
+            + ID_START
+            + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*"
+            + ID_START
+            + r"]))|"
+            # #11123: a conversion call is a cast too (`atoi(s)`, `strtoul(s, &end, 10)`)
+            r"(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #8868: `return -1` is an error return, not an abort (contract: abort, fatal error, unreachable, process exit);

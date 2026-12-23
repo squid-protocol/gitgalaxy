@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://gitgalaxy.io/</loc></url>
-<url><loc>https://gitgalaxy.io/blog/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://gitgalaxy.io/about/</loc></url>
-<url><loc>https://gitgalaxy.io/apollo-11/blog/06-the-fourth-astronaut.html</loc><lastmod>2026-12-18</lastmod></url>
-<url><loc>https://gitgalaxy.io/apollo-11/blog/09-computer-inside.html</loc><lastmod>2026-12-18</lastmod></url>
-<url><loc>https://gitgalaxy.io/apollo-11/blog/08-many-tenants.html</loc><lastmod>2026-12-18</lastmod></url>
-<url><loc>https://gitgalaxy.io/apollo-11/blog/15-every-bit-had-a-price.html</loc><lastmod>2026-12-18</lastmod></url>
-<url><loc>https://gitgalaxy.io/crystals/</loc><lastmod>2026-12-22</lastmod></url>
-<url><loc>https://gitgalaxy.io/crystals/sphere-packing/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/all/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/mainframe/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/landmark-code/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/apollo-11/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/apollo-11/blog/06-the-fourth-astronaut.html</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/apollo-11/blog/09-computer-inside.html</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/apollo-11/blog/08-many-tenants.html</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/apollo-11/blog/15-every-bit-had-a-price.html</loc><lastmod>2026-12-18</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/apollo-11/blog/16-math-against-the-clock.html</loc><lastmod>2026-12-19</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/apollo-11/blog/04-program-alarm.html</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/doom/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/ai-and-simulation/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/ai-coding-agents/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/crystals/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/crystals/how-ai-learns/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/crystals/sphere-packing/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://gitgalaxy.io/blog/structural-analysis-zecs/</loc><lastmod>2026-12-16</lastmod></url>
 <url><loc>https://gitgalaxy.io/blog/structural-analysis-dbb-mortgageapplication/</loc><lastmod>2026-12-16</lastmod></url>
 <url><loc>https://gitgalaxy.io/blog/structural-analysis-cics-genapp/</loc><lastmod>2026-12-16</lastmod></url>

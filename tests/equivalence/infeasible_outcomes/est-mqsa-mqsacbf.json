@@ -1,0 +1,37 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-mqsa-mqsacbf",
+  "entries": [
+    {
+      "unit": "2000-RUN",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "R",
+      "reason": "WS-CB-OP is the constant 1 (MOVE at line 59), none of MQCB's operations MQOP_REGISTER 256, DEREGISTER 512, SUSPEND 65536 or RESUME 131072, so IBM's MQCB always completes MQCC_FAILED (MQRC_OPERATION_ERROR 2488 in the model: registers W6 and W17; IBM's MQCB page prints 2206) or fails earlier on the connection: the GOBACK at line 66 is always taken, so 0000-MAIN never performs 2000-RUN (line 51)."
+    },
+    {
+      "unit": "1000-REGISTER",
+      "line": 63,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "WS-CB-OP is the constant 1 (MOVE at line 59), none of MQCB's operations MQOP_REGISTER 256, DEREGISTER 512, SUSPEND 65536 or RESUME 131072, so IBM's MQCB always completes MQCC_FAILED (MQRC_OPERATION_ERROR 2488 in the model: registers W6 and W17; IBM's MQCB page prints 2206) or fails earlier on the connection: the GOBACK at line 66 is always taken, and 1000-REGISTER never returns with a zero completion code."
+    },
+    {
+      "unit": "2000-RUN",
+      "line": 72,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "WS-CB-OP is the constant 1 (MOVE at line 59), none of MQCB's operations MQOP_REGISTER 256, DEREGISTER 512, SUSPEND 65536 or RESUME 131072, so IBM's MQCB always completes MQCC_FAILED (MQRC_OPERATION_ERROR 2488 in the model: registers W6 and W17; IBM's MQCB page prints 2206) or fails earlier on the connection: the GOBACK at line 66 is always taken, so 2000-RUN never runs."
+    },
+    {
+      "unit": "2000-RUN",
+      "line": 72,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "WS-CB-OP is the constant 1 (MOVE at line 59), none of MQCB's operations MQOP_REGISTER 256, DEREGISTER 512, SUSPEND 65536 or RESUME 131072, so IBM's MQCB always completes MQCC_FAILED (MQRC_OPERATION_ERROR 2488 in the model: registers W6 and W17; IBM's MQCB page prints 2206) or fails earlier on the connection: the GOBACK at line 66 is always taken, so 2000-RUN never runs."
+    }
+  ]
+}

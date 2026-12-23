@@ -102,7 +102,7 @@ suppressions:
     reason: box-capacity RP1 reads the table cell "Docker run |" as an untagged image; no image is referenced.
     expires: ""
 
-  - fingerprint: b1365ff7fc6d290f
+  - fingerprint: c13814fbe59131f5
     reason: det-port EA2 matches "never force-push without asking", which forbids the autonomy the rule looks for.
     expires: ""
 

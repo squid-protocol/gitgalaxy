@@ -782,6 +782,138 @@ def receiver_types(lang: str, text: str, receivers: Iterable[str], fields: _Foun
     return out
 
 
+# ------------------------------------------------------------------------------ JS/TS parameter scopes (#10709, #10711)
+_JS_SCOPE_TOKEN = re.compile(r"[()\[\]{}]|=>|\bfunction\b")
+_JS_CLOSERS = {")": "(", "]": "[", "}": "{"}
+# `(a, b) =>`, `(a): Promise<T> =>`: the `)` ending an arrow's parameter list, with its optional return type
+_JS_ARROW_HEAD = re.compile(r"\)[ \t\r\n]{0,40}(?::[^()=;{}]{0,200})?$")
+_JS_ARROW_NAME = re.compile(r"(?<![\w$.])([A-Za-z_$][\w$]{0,127})[ \t\r\n]{0,40}$")
+# the head of the call whose argument list opens here: `http.request(` -> `http`, `each(` -> `each`
+_JS_CALL_HEAD = re.compile(
+    r"(?<![\w$.])([A-Za-z_$][\w$]{0,127})(?:\.[A-Za-z_$][\w$]{0,127}){0,4}(?:<[^<>()]{0,100}>)?[ \t\r\n]{0,40}$"
+)
+_JS_PARAM_NAME = re.compile(
+    r"(?:(?:public|private|protected|readonly)[ \t\r\n]{1,20}){0,3}(?:\.\.\.)?([A-Za-z_$][\w$]{0,127})"
+)
+_JS_PATTERN_NAME = re.compile(r"(?<![\w$])([A-Za-z_$][\w$]{0,127})(?![\w$])(?![ \t\r\n]{0,40}:)")
+
+# parameter names, scope start, scope end, the head of the call the function is an argument of ("")
+_JsScope = tuple[frozenset[str], int, int, str]
+
+
+def _js_param_names(params: str) -> frozenset[str]:
+    """The names a JS/TS parameter list binds (a destructuring pattern binds each name it spells)."""
+    names: set[str] = set()
+    depth = start = 0
+    for i, ch in enumerate(params + ","):
+        if ch in "([{<":
+            depth += 1
+        elif ch in ")]}>" and params[i - 1 : i] != "=":
+            depth -= 1
+        elif ch == "," and depth <= 0:
+            part, start = params[start:i].strip(), i + 1
+            if part.startswith(("{", "[")):
+                end = max(part.rfind("}"), part.rfind("]"))
+                names.update(_JS_PATTERN_NAME.findall(part[: end + 1]))
+            elif m := _JS_PARAM_NAME.match(part):
+                names.add(m.group(1))
+    return frozenset(names)
+
+
+def js_param_scopes(code: str) -> list[_JsScope]:
+    """Every parameter scope in one unit's literal-shielded `code`: arrows, `function`s and the unit's own method
+    header. One pass over the brackets, so a long unit stays linear."""
+    match: dict[int, int] = {}
+    stack: list[int] = []
+    arrows: list[tuple[int, int]] = []  # (offset of `=>`, the open bracket around the arrow or -1)
+    functions: list[int] = []
+    for token in _JS_SCOPE_TOKEN.finditer(code):
+        tok, at = token.group(), token.start()
+        if tok in "([{":
+            stack.append(at)
+        elif tok in _JS_CLOSERS:
+            if stack and code[stack[-1]] == _JS_CLOSERS[tok]:
+                top = stack.pop()
+                match[top], match[at] = at, top
+        elif tok == "=>":
+            arrows.append((at, stack[-1] if stack else -1))
+        else:
+            functions.append(at)
+
+    def body_end(at: int) -> int:
+        while at < len(code) and code[at] in " \t\r\n":
+            at += 1
+        if code[at : at + 1] == "{":
+            return match.get(at, len(code))
+        while at < len(code):  # an expression body ends at the first `,` / `;` / closer outside its own brackets
+            if code[at] in "([{":
+                at = match.get(at, len(code))
+            elif code[at] in ",;)]}":
+                return at
+            at += 1
+        return at
+
+    scopes: list[_JsScope] = []
+
+    def add(names: frozenset[str], start: int, end: int, around: int) -> None:
+        head = ""
+        if around >= 0 and code[around] == "(":
+            m = _JS_CALL_HEAD.search(code, max(0, around - 200), around)
+            head = m.group(1) if m else ""
+        if names:
+            scopes.append((names, start, end, head))
+
+    for at, around in arrows:
+        lo = max(0, at - 260)
+        before = code[lo:at].rstrip()
+        if m := _JS_ARROW_HEAD.search(before):
+            close = lo + m.start()
+            if (opened := match.get(close)) is not None:
+                add(_js_param_names(code[opened + 1 : close]), at, body_end(at + 2), around)
+        elif m := _JS_ARROW_NAME.search(before):
+            add(frozenset({m.group(1)}), at, body_end(at + 2), around)
+    for at in functions:
+        opened = code.find("(", at, at + 200)
+        if opened < 0 or opened not in match:
+            continue
+        brace = code.find("{", match[opened])
+        if brace >= 0 and brace in match:
+            add(_js_param_names(code[opened + 1 : match[opened]]), brace, match[brace], -1)
+    # the unit's own method header, `run(resolve) {`: its parameters hold in the whole unit
+    opened = code.find("(")
+    if opened >= 0 and opened in match:
+        brace = code.find("{", match[opened])
+        if brace >= 0 and "=>" not in code[match[opened] : brace] and ";" not in code[match[opened] : brace]:
+            add(_js_param_names(code[opened + 1 : match[opened]]), brace, len(code), -1)
+    return scopes
+
+
+def js_parameter_calls(code: str, names: Iterable[str], scopes: list[_JsScope]) -> set[str]:
+    """The `names` whose every bare `name(` in `code` is inside a scope that binds `name` as a parameter: such a call
+    runs what the caller passed (`new Promise(resolve => resolve(1))`), never a repo function of that name."""
+    out: set[str] = set()
+    for name in names:
+        spans = [(start, end) for bound, start, end, _ in scopes if name in bound]
+        if not spans:
+            continue
+        sites = [m.start() for m in re.finditer(r"(?<![\w$.])" + re.escape(name) + r"[ \t]{0,40}(?:\?\.)?\(", code)]
+        if sites and all(any(start <= at <= end for start, end in spans) for at in sites):
+            out.add(name)
+    return out
+
+
+def js_callback_receivers(receivers: Iterable[str], scopes: list[_JsScope]) -> dict[str, str]:
+    """Receiver -> the head of the call it is a callback parameter of (`http.get(u, res => res.on())` -> `http`).
+    The innermost scope binding the name answers; "" when it is no call's callback."""
+    out: dict[str, str] = {}
+    for r in receivers:
+        heads = [(start, head) for bound, start, _, head in scopes if r in bound]
+        # a name two callbacks bind from different calls has no single origin
+        if heads and len({head for _, head in heads}) == 1 and heads[0][1]:
+            out[r] = heads[0][1]
+    return out
+
+
 # ------------------------------------------------------------------------------ Objective-C (#10706)
 # A pointer declarator the unit writes: a local or ivar-style `Helper *h = ...;`, `Helper *h;`, a parameter
 # `(Helper *)h` or `Helper *h,`. `Type<Proto> *x` and `id` carry no class and are not read; qualifiers between the star
@@ -815,3 +947,79 @@ def objc_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
         if n in wanted and n not in found:
             found[n] = None
     return {n: (c or "") for n, c in found.items()}
+
+
+# `const x = [await] f(..)` / `head.make(..)`: a local bound to what a call returns
+_JS_CALL_RESULT = re.compile(
+    r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}=[ \t]{0,40}(?:await[ \t]{1,40})?"
+    r"(?P<head>" + _TS_IDENT + r")(?:\??\." + _TS_IDENT + r"){0,4}(?:<[^<>()]{0,100}>)?(?P<call>\()"
+)
+_JS_ANY_DECL = re.compile(r"(?<![\w$.])(?:const|let|var|function)[ \t]{1,40}(" + _TS_IDENT + r")")
+
+
+def _js_call_results(code: str) -> Iterator[tuple[re.Match[str], str]]:
+    """Each declaration whose whole initializer is one call, with that call's argument text. `require` / `import`
+    name a module, `.bind` an existing function: neither is a returned value here."""
+    for m in _JS_CALL_RESULT.finditer(code):
+        if m.group("head") in ("require", "import") or ".bind" in m.group(0):
+            continue
+        end = _close(code, m.start("call"))
+        if end < 0:
+            continue
+        rest = code[end : end + 200]
+        tail = rest.lstrip(" \t")
+        # a chain (`f().then`), also on the next line, is another call's value
+        if tail[:1] not in ("", ";", ",", "\r", "\n") or rest.lstrip()[:1] in (".", "?", "(", "["):
+            continue
+        yield m, code[m.start("call") : end]
+
+
+def js_local_value_scopes(code: str) -> list[_JsScope]:
+    """Scopes, shaped as `js_param_scopes`, of the locals that hold a call's result (`const done = wrap(cb)`): a bare
+    `done()` in the declaring block runs that value, never a repo function of the name. A call that is handed a
+    function literal is left out: the unit may be that literal under the local's name."""
+    blocks = sorted(_brace_closes(code).items())
+    around: list[int] = []  # closing offsets of the blocks open at the declaration, innermost last
+    opened = 0
+    out: list[_JsScope] = []
+    for m, args in _js_call_results(code):
+        if "=>" in args or re.search(r"(?<![\w$.])function\b", args):
+            continue
+        while opened < len(blocks) and blocks[opened][0] < m.start():
+            while around and around[-1] <= blocks[opened][0]:
+                around.pop()
+            around.append(blocks[opened][1])
+            opened += 1
+        # blocks nest: whatever closed before the declaration sits above every block still around it
+        while around and around[-1] <= m.start():
+            around.pop()
+        end = around[-1] if around else len(code)
+        out.append((frozenset({m.group("n")}), m.end(), end, ""))
+    return out
+
+
+def js_call_result_heads(code: str, receivers: Iterable[str]) -> dict[str, str]:
+    """Receiver -> the head of the call that made it (`const s = net.connect(80)` -> `net`), when every declaration
+    of the name in the unit is such a call with one head."""
+    heads: dict[str, list[str]] = {}
+    for m, _args in _js_call_results(code):
+        heads.setdefault(m.group("n"), []).append(m.group("head"))
+    declared = _JS_ANY_DECL.findall(code)
+    return {
+        r: heads[r][0]
+        for r in receivers
+        if r in heads and len(set(heads[r])) == 1 and declared.count(r) == len(heads[r])
+    }
+
+
+# `s: net.Socket`, `s = new net.Socket(`: the namespace in front of a written type
+_TS_QUALIFIED = re.compile(
+    r"(?<![\w$.])(?P<n>" + _TS_IDENT + r")[ \t]{0,40}[?!]?[ \t]{0,40}"
+    r"(?::[ \t]{0,40}|=[ \t]{0,40}new[ \t]{1,40})(?P<q>" + _TS_IDENT + r")\."
+    r"(?:" + _TS_IDENT + r"\.){0,3}(?P<t>[A-Z][\w$]{0,127})"
+)
+
+
+def js_type_namespaces(code: str, typed: dict[str, str]) -> dict[str, str]:
+    """Receiver -> the namespace its class in `typed` was written under (`new net.Socket()` -> `net`)."""
+    return {m.group("n"): m.group("q") for m in _TS_QUALIFIED.finditer(code) if typed.get(m.group("n")) == m.group("t")}

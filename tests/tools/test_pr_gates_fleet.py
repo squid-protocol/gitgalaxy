@@ -1,5 +1,6 @@
 """pr_gates: CI version-pin check and --vs-main attribution (subprocess mocked)."""
 
+import os
 import subprocess
 import sys
 
@@ -163,3 +164,25 @@ def test_workflows_gate_passes_with_a_note_when_actionlint_cannot_install(tmp_pa
 def test_det_mutation_ratchet_is_registered_and_scoped_to_the_branch():
     r = {x.name: x for x in pr_gates.ratchets()}["det-mutation"]
     assert r.cmd[-3:] == ["stale-check", "--vs", "origin/main"] and "survivor note" in r.update
+
+
+def test_the_gates_run_under_a_jdk_17_whatever_java_the_shell_has(monkeypatch, tmp_path):
+    import equivalence_env
+
+    env = {"JAVA_HOME": "/opt/java-21", "PATH": "/bin"}
+    monkeypatch.setattr(equivalence_env, "find_jdk17", lambda e: (tmp_path, []))
+    got, why = pr_gates.with_jdk17(env)
+    assert why is None and got["JAVA_HOME"] == got["JDK_17"] == str(tmp_path)
+    assert got["PATH"].split(os.pathsep) == [str(tmp_path / "bin"), "/bin"] and env["JAVA_HOME"] == "/opt/java-21"
+
+
+def test_no_jdk_17_skips_the_ports_ratchet_with_the_reason(monkeypatch):
+    import equivalence_env
+
+    def none(_env):
+        raise equivalence_env.JdkError("no JDK 17 found")
+
+    monkeypatch.setattr(equivalence_env, "find_jdk17", none)
+    monkeypatch.setattr(pr_gates.shutil, "which", lambda *a, **k: "/usr/bin/mvn")
+    assert pr_gates.with_jdk17({"PATH": "/bin"}) == ({"PATH": "/bin"}, "no JDK 17 found")
+    assert pr_gates._need_ports({"PATH": "/bin"}) == "no JDK 17 found"

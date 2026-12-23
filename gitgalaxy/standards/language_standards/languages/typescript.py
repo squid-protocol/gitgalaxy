@@ -26,7 +26,7 @@ from .._shared_patterns import (
     JS_LLM_VECTOR_STORE,
     commented_keyword_statement,
 )
-from .javascript import _JS_NOT_MEMBER, _JS_PARAMS, _js_calls_out_pre_shield
+from .javascript import _JS_CONVERSION_CALL, _JS_NOT_MEMBER, _JS_PARAMS, _js_calls_out_pre_shield
 
 # #11121: a method or signature header spelled like a call (`assert(x: T): asserts x {`, `async expect(p: P): Promise<R> {`):
 # a body after the `)` (javascript's test, #11125), or a return type (no paren inside: a ternary arm has one).
@@ -790,8 +790,16 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         # #11121: `assert(` / `console.assert(` is the runtime guard, safety's (test contract C1); `function assert(` declares one.
+        # #11123: a region is the KEYWORD before its block or the `.catch(` handler (javascript's shape, #9930), and `is` /
+        # `asserts` is a type predicate only in return-type position (`): x is T`), not a word in prose.
         "safety": re.compile(
-            r"\b(try|catch|finally|satisfies|Object\.freeze|z\.(?:string|object|parse)|v\.(?:string|parse))\b|\?\?|\?\.|\b(?:is|asserts)\s+\w+\b"
+            r"(?<![.$\w])(?:try|finally)(?=[ \t\r\n]{0,40}\{)"
+            r"|(?<![.$\w])catch(?=[ \t\r\n]{0,40}(?:\([^()]{0,120}\)[ \t\r\n]{0,40})?\{)"
+            r"|\.catch(?=[ \t\r\n]{0,40}(?:<[^<>()\n]{0,80}>)?\()"
+            r"|\b(?:satisfies|Object\.freeze|z\.(?:string|object|parse)|v\.(?:string|parse))\b"
+            r"|\b(?:Array\.isArray|Number\.(?:isFinite|isNaN|isInteger|isSafeInteger)|Object\.hasOwn)\b|\?\?|\?\.(?!\d)"
+            r"|(?:\)[ \t\r\n]{0,20}:|=>)[ \t\r\n]{0,20}"
+            r"(?:asserts[ \t]{1,20}[A-Za-z_$][\w$]{0,60}(?:[ \t]{1,20}is\b)?|[A-Za-z_$][\w$]{0,60}[ \t]{1,20}is\b)"
             r"|\bassert(?<!function assert)(?:<[^<>()\n]{0,80}>)?[ \t]*\(" + _TS_NOT_DECL
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
@@ -964,9 +972,15 @@ DEFINITION: dict[str, Any] = {
             # #8010: bare `extends` (class/interface heritage) is not generic; only a conditional type
             # (`T extends U ? X : Y`) counts here. Constraints (`<T extends U>`) match the `<...>` branch.
             # #11123: a list opening on a built-in type (`Promise<string>`) or a namespace (`<vscode.Task>`) is glued to its name
-            r"(?<=\w)<(?:(?:string|number|boolean|void|any|unknown|never|object|symbol|bigint|null|undefined)\b"
-            r"[ \t]*+(?:[>,\[]|[|&](?![|&]))|[a-z]\w*+\.[A-Z])|"
-            r"<\s*[A-Z][^>]*>|\bextends\b(?=[^\n;{]*\?)|\b(?:keyof|infer|Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)\b"
+            r"(?<=[\w$])<(?:(?:string|number|boolean|void|any|unknown|never|object|symbol|bigint|null|undefined"
+            r"|[iu](?:8|16|32|64)|[iu]size|f32|f64)\b[ \t]*+(?:[>,\[]|[|&](?![|&]))|(?:[a-z]\w*+\.)++[A-Z]"
+            # #11123: a list opening on an object or tuple type, `typeof`, `this[..]` or a `__Name`
+            r"|\{|\[|typeof\b|this\[|_\w*+[>,])|"
+            # #11123: a `<` not glued to a name opens a list only before `(` (a generic arrow or signature); before
+            # anything else `<Foo>x` is a cast (explicit_casts' construct)
+            r"(?<=[\w$])<\s*[A-Z][^>]{0,500}+>|"
+            r"<(?=\s*[A-Z](?:=>|[^<>=]|=(?!>)|<(?:=>|[^<>=]|=(?!>)){0,200}+>){0,300}+>[ \t]*\()|"
+            r"\bextends\b(?=[^\n;{]*\?)|\b(?:keyof|infer|Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)\b"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
@@ -1129,7 +1143,9 @@ DEFINITION: dict[str, Any] = {
             # #9458: `* as X` and a brace alias (`{ A as B }`, `export { X as Y }`) rename a binding, not a value.
             # #9459: `<T>` before `extends` / `implements` / ... closes a type-argument list, not a `<T>value` cast.
             r"(?<!\*\s)\bas\s+[A-Z]\w*(?!\w*(?:\s*,\s*[\w$]+(?:\s+as\s+[\w$]+)?)*\s*,?\s*\}\s*(?:from\b|;|$))"
-            r"|<\s*[A-Z]\w*\s*>\s*(?!(?:extends|implements|in|is|as|keyof|infer|satisfies|instanceof)\b)[a-zA-Z_]",
+            r"|<\s*[A-Z]\w*\s*>\s*(?!(?:extends|implements|in|is|as|keyof|infer|satisfies|instanceof)\b)[a-zA-Z_]"
+            # #11123: a conversion call is a cast too, the same calls JavaScript counts
+            r"|" + _JS_CONVERSION_CALL,
             re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)

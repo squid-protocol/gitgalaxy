@@ -2170,12 +2170,10 @@ expect = ["app.ts:main -> helpers.ts:fetchRows"]
 [[case]]
 id = "CALL-TS-133"
 kind = "call"
-title = "a method on a Node stream built with new PassThrough() draws an edge to a same-named method of an imported repo class (false edge today)"
+title = "a method on a Node stream built with new PassThrough() draws no edge to a same-named method of an imported repo class"
 shape = "call:attribute"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.ts:main -> util.ts:Jar"]
-observed = ["app.ts:main -> util.ts:Jar", "app.ts:main -> util.ts:once"]
 [case.files]
 "app.ts" = "import { PassThrough } from 'node:stream';\nimport { Jar } from './util';\n\nexport function main() {\n  const stream = new PassThrough();\n  new Jar();\n  stream.once('end', () => {});\n}\n"
 "util.ts" = "export class Jar {\n  once(event: string, fn: () => void) {\n    return event;\n  }\n}\n"
@@ -2183,12 +2181,10 @@ observed = ["app.ts:main -> util.ts:Jar", "app.ts:main -> util.ts:once"]
 [[case]]
 id = "CALL-TS-134"
 kind = "call"
-title = "a method on the response parameter of an http callback draws an edge to a same-named repo method (false edge today)"
+title = "a method on the response parameter of an http callback draws no edge to a same-named repo method"
 shape = "call:attribute+in-callback"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.ts:main -> util.ts:Jar"]
-observed = ["app.ts:main -> util.ts:Jar", "app.ts:main -> util.ts:write"]
 [case.files]
 "app.ts" = "import http from 'node:http';\nimport { Jar } from './util';\n\nexport function main(url: string) {\n  new Jar();\n  return http.request(url, response => {\n    response.write('x');\n  });\n}\n"
 "util.ts" = "export class Jar {\n  write(text: string) {\n    return text;\n  }\n}\n"
@@ -2196,12 +2192,10 @@ observed = ["app.ts:main -> util.ts:Jar", "app.ts:main -> util.ts:write"]
 [[case]]
 id = "CALL-TS-135"
 kind = "call"
-title = "a Promise executor's resolve(...) draws an edge to a same-named method inherited from a repo base class (false edge today)"
+title = "a Promise executor's resolve(...) draws no edge to a same-named method inherited from a repo base class"
 shape = "call:name+in-callback"
-status = "gap"
-issue = 10709
+status = "supported"
 expect = []
-observed = ["app.ts:run -> base.ts:resolve"]
 [case.files]
 "app.ts" = "import { Base } from './base';\n\nexport class App extends Base {\n  run() {\n    return new Promise<number>(resolve => {\n      resolve(1);\n    });\n  }\n}\n"
 "base.ts" = "export class Base {\n  resolve(token: string) {\n    return token;\n  }\n}\n"
@@ -2209,12 +2203,120 @@ observed = ["app.ts:run -> base.ts:resolve"]
 [[case]]
 id = "CALL-TS-136"
 kind = "call"
-title = "a recursive local arrow function in a method draws an edge to a same-named function of another file (false edge today)"
+title = "a recursive local arrow function in a method draws no edge to a same-named function of another file"
 shape = "call:name+name-argument"
-status = "gap"
-issue = 10709
+status = "supported"
 expect = ["app.ts:sort -> app.ts:visit"]
-observed = ["app.ts:sort -> app.ts:visit", "app.ts:visit -> util.ts:visit"]
 [case.files]
 "app.ts" = "export class Tree {\n  private sort(root: any): any[] {\n    const visited = new Set<any>();\n    const order: any[] = [];\n    const visit = (node: any) => {\n      visited.add(node);\n      node.imports?.forEach((child: any) => {\n        if (child && !visited.has(child)) {\n          visit(child);\n        }\n      });\n      order.push(node);\n    };\n    visit(root);\n    return order.reverse();\n  }\n}\n"
 "util.ts" = "export function visit(tokens: any) {\n  return tokens;\n}\n"
+
+[[case]]
+id = "CALL-TS-137"
+kind = "call"
+title = "a callback parameter under a namespace-imported Node module draws no edge to a same-named repo method"
+shape = "call:attribute+in-callback"
+status = "supported"
+expect = ["app.ts:main -> util.ts:Jar"]
+[case.files]
+"app.ts" = "import * as http from 'node:http';\nimport { Jar } from './util';\n\nexport function main(url: string) {\n  new Jar();\n  http.get(url, (res) => {\n    res.write('x');\n  });\n}\n"
+"util.ts" = "export class Jar {\n  write(text: string) {\n    return text;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-138"
+kind = "call"
+title = "a parameter the method calls by name draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export class App {\n  run(done: () => void) {\n    done();\n  }\n}\n"
+"util.ts" = "export function done() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-139"
+kind = "call"
+title = "a bare call outside the callback that binds the same name keeps its edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> util.ts:parse"]
+[case.files]
+"app.ts" = "import { parse } from './util';\n\nexport function main(items: string[]) {\n  items.forEach((parse) => parse.trim());\n  return parse('x');\n}\n"
+"util.ts" = "export function parse(text: string) {\n  return text;\n}\n"
+
+[[case]]
+id = "CALL-TS-140"
+kind = "call"
+title = "a typed callback parameter of an outside package's call keeps its repo method edge"
+shape = "call:attribute+in-callback"
+status = "supported"
+expect = ["app.ts:main -> util.ts:write"]
+[case.files]
+"app.ts" = "import _ from 'lodash';\nimport { Jar } from './util';\n\nexport function main(jars: Jar[]) {\n  _.forEach(jars, (jar: Jar) => {\n    jar.write('x');\n  });\n}\n"
+"util.ts" = "export class Jar {\n  write(text: string) {\n    return text;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-141"
+kind = "call"
+title = "a method on the object a Node call returns draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> util.ts:Jar"]
+[case.files]
+"app.ts" = "import * as net from 'node:net';\nimport { Jar } from './util';\n\nexport function main() {\n  new Jar();\n  const socket = net.connect(80);\n  socket.once('close');\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-142"
+kind = "call"
+title = "a method on a Node object built with a namespace-qualified new draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> util.ts:Jar"]
+[case.files]
+"app.ts" = "import * as net from 'node:net';\nimport { Jar } from './util';\n\nexport function main() {\n  new Jar();\n  const socket = new net.Socket();\n  socket.once('close');\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-143"
+kind = "call"
+title = "a local holding a returned function draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> util.ts:wrap"]
+[case.files]
+"app.ts" = "import { wrap } from './util';\n\nexport function main(cb: () => void) {\n  const done = wrap(cb);\n  done();\n}\n"
+"util.ts" = "export function wrap(fn: () => void) {\n  return fn;\n}\nexport function done() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-144"
+kind = "call"
+title = "an inner function calling the enclosing function's parameter draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> app.ts:finish"]
+[case.files]
+"app.ts" = "export function main(done: () => void) {\n  function finish() {\n    done();\n  }\n  finish();\n}\n"
+"util.ts" = "export function done() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-145"
+kind = "call"
+title = "a namespace-qualified new of a repo module keeps its method edge"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> models.ts:User", "app.ts:main -> models.ts:save"]
+[case.files]
+"app.ts" = "import * as models from './models';\n\nexport function main() {\n  const user = new models.User();\n  user.save();\n}\n"
+"models.ts" = "export class User {\n  save() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-146"
+kind = "call"
+title = "a local that requires a repo module's function keeps its bare call edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> util.ts:run"]
+[case.files]
+"app.ts" = "export function main() {\n  const run = require('./util').run;\n  run();\n}\n"
+"util.ts" = "export function run() {\n  return 1;\n}\n"

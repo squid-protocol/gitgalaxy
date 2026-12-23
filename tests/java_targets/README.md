@@ -17,8 +17,16 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`genapp-lgapvs01/`](genapp-lgapvs01/README.md) | GenApp add policy to the file: LGAPVS01, the policy record and its four views as shared domain records | 14/14 scenarios, and 14/14 through the facade |
 | [`genapp-lgupvs01/`](genapp-lgupvs01/README.md) | GenApp update policy in the file: LGUPVS01, read for update and rewrite on the same shared records | 13/13 scenarios, and 13/13 through the facade |
 | [`genapp-lgdpvs01/`](genapp-lgdpvs01/README.md) | GenApp delete policy from the file: LGDPVS01, delete by the same shared policy key | 9/9 scenarios, and 9/9 through the facade |
+| [`genapp-lgdpol01/`](genapp-lgdpol01/README.md) | GenApp delete policy: LGDPOL01 and LGDPDB01 (Db2), which lead to LGDPVS01 | 43/43 scenarios over three cases, and 43/43 through the facade |
 | [`genapp-lgicvs01/`](genapp-lgicvs01/README.md) | GenApp customer inquiry from the file: LGICVS01, a number drawn within the control queue's range, from a terminal or by LINK | 18/18 scenarios over two cases, and 18/18 through the facade |
 | [`genapp-lgipvs01/`](genapp-lgipvs01/README.md) | GenApp policy key inquiry from the file: LGIPVS01, a generic read by type and customer on the shared policy key, from a terminal or by LINK | 12/12 scenarios over two cases, and 12/12 through the facade |
+| [`genapp-lgicus01/`](genapp-lgicus01/README.md) | GenApp inquire customer: LGICUS01 and LGICDB01 (Db2) | 68/68 scenarios over four cases, and 68/68 through the facade |
+| [`genapp-lgacus01/`](genapp-lgacus01/README.md) | GenApp add customer: LGACUS01, LGACDB01 and LGACDB02 (counter, Db2) | 105/105 scenarios over six cases, and 105/105 through the facade |
+| [`genapp-lgipol01/`](genapp-lgipol01/README.md) | GenApp inquire policy: LGIPOL01 and LGIPDB01 (Db2, two cursors) | 175/175 scenarios over four cases, and 175/175 through the facade |
+| [`genapp-lgupol01/`](genapp-lgupol01/README.md) | GenApp update policy: LGUPOL01 and LGUPDB01 (Db2, a `FOR UPDATE` cursor) | 102/102 scenarios over four cases, and 102/102 through the facade |
+| [`genapp-lgapol01/`](genapp-lgapol01/README.md) | GenApp add policy: LGAPOL01 and LGAPDB01 (Db2 inserts, an identity key, a VARCHAR) | 102/102 scenarios over four cases, and 102/102 through the facade |
+| [`genapp-lgastat1/`](genapp-lgastat1/README.md) | GenApp transaction statistics: LGASTAT1 (channel, TS queue, named counter) | 8/8 scenarios, and 8/8 through the facade; the counter name is not compared |
+| [`genapp-lgsetup/`](genapp-lgsetup/README.md) | GenApp application reset: LGSETUP (terminal input, TS queues, named counters) | 2/2 scenarios, and 2/2 through the facade; the counter commands are not compared |
 | [`carddemo-sort-sorttest/`](carddemo-sort-sorttest/README.md) | CardDemo SORTTEST STEP05R (DFSORTST), a DFSORT include-and-sort step | 2/2 runs (SORTOUT 20/20 records, and the `sortin-eof` fault run) |
 | [`carddemo-job-trantype/`](carddemo-job-trantype/README.md) | CardDemo job TRANTYPE, three IDCAMS steps (delete, define, load a KSDS) | compared with the IDCAMS model, 12 cases over four same-shape jobs (no compiler oracle: GnuCOBOL has no IDCAMS) |
 | [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, a CICS account-update screen (BMS) | 249/249 scenarios, and 249/249 through the REST facade |

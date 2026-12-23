@@ -1322,7 +1322,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": "Pointer/Const-Heavy Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": "Annotation/Test-Heavy Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": "Guard/Const-Heavy Files",
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Annotation/Test-Heavy Files",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Closure/Test-Heavy Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": "Spiky Guard/Const-Heavy Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": "Mixed Snippets",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": "Annotation/Test-Heavy Files"
@@ -1483,12 +1483,12 @@
       "dockerfile/SOURCES.md": "Static: Literature & Documentation"
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": "Closure-Heavy Files",
+      "dockerfile/moby/builder/dockerfile/buildargs.go": "Annotation/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/builder.go": "Spiky Guard/Const-Heavy Files",
       "dockerfile/moby/builder/dockerfile/builder_unix.go": "Mixed Snippets",
       "dockerfile/moby/builder/dockerfile/builder_windows.go": "Closure-Heavy Files",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Spiky Guard/Const-Heavy Files",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Annotation/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/copy.go": "Const/Pointer-Heavy Modules",
       "dockerfile/moby/builder/dockerfile/copy_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/copy_unix.go": "Spiky Guard/Const-Heavy Files",
@@ -1540,7 +1540,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "Const/Pointer-Heavy Modules",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Static: Literature & Documentation",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Const/Pointer-Heavy Modules",
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Closure-Heavy Files",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Spiky Guard/Const-Heavy Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "Mixed Snippets"
     },
@@ -4064,8 +4064,8 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": "Static: Literature & Documentation",
       "rust/bevy/LICENSE-MIT": "Static: Literature & Documentation",
-      "rust/bevy/bevy_ecs_macros.rs": "Generic/Annotation-Heavy Files",
-      "rust/bevy/bevy_ecs_query.rs": "Generic/Annotation-Heavy Files",
+      "rust/bevy/bevy_ecs_macros.rs": "Spiky Guard/Const-Heavy Files",
+      "rust/bevy/bevy_ecs_query.rs": "Guard/Test-Heavy Files",
       "rust/bevy/bevy_ecs_table.rs": "Generic/Annotation-Heavy Files",
       "rust/bevy/bevy_ecs_world.rs": "Generic/Annotation-Heavy Files",
       "rust/bevy/bevy_reflect_path.rs": "Generic/Annotation-Heavy Files",
@@ -4128,7 +4128,7 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": "Mixed Snippets",
-      "rust/wasmtime/wasmtime_instance.rs": "Generic/Annotation-Heavy Files",
+      "rust/wasmtime/wasmtime_instance.rs": "Spiky Guard/Const-Heavy Files",
       "rust/wasmtime/wasmtime_ir_instructions.rs": "Generic/Annotation-Heavy Files",
       "rust/wasmtime/wasmtime_isle_parser.rs": "Const/Pointer-Heavy Modules",
       "rust/wasmtime/wasmtime_pulley_interp.rs": "Generic/Annotation-Heavy Files"
@@ -4843,7 +4843,7 @@
       "typescript/assemblyscript/parser.ts": "Pointer/Const-Heavy Files"
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Annotation/Test-Heavy Files"
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Closure/Test-Heavy Files"
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": "Static: Literature & Documentation",

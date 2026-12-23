@@ -25,6 +25,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     LIBRARY_CHARSET,
     LIBRARY_CLOCK,
     LIBRARY_FLOATS,
+    LIBRARY_INPUTS,
     LIBRARY_RC,
     Untranslatable,
     _extents,
@@ -1373,9 +1374,9 @@ class Gen:
           overwrite what it had just written (INITIALIZE's elements) -- and unpacked after it when it may write;
         - a condition (IF, EVALUATE, PERFORM UNTIL, SEARCH): packed where it is evaluated, every time (a loop body
           may change the typed fields between evaluations); a condition only reads.
-        A written group's typed numbers cannot be unpacked exactly (the bytes may be no number: MOVE SPACES), and a
-        statement with phrases of its own runs them before the unpack: both are violations -- those items stay byte
-        storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
+        A written group's typed number is unpacked exactly only where the write provably leaves a number
+        (digit_written): elsewhere the bytes may be no number (MOVE SPACES), and a statement with phrases of its own
+        runs them before the unpack: both are violations -- those items stay byte storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
         so every exit leaves the typed fields as the bytes are (#10822)."""
         if self.view_need or self.view_release:
             lines = self.view_switches(s, lines, ind)
@@ -1416,15 +1417,13 @@ class Gen:
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
         # their own typed writes. Its written groups keep byte storage.
         nested = bool(s.body or s.orelse or any(s.phrases.values()))
-        # #10822: INITIALIZE leaves every numeric item of the group a number -- its initial value, or the typed value
-        # packed into it just before (an item INITIALIZE skips) -- so its typed numbers read back exactly
-        numbers_ok = s.kind == "INITIALIZE"
         unpacks = []
         for grp in written:
-            if numbers_ok:
-                self.initialized.add(id(grp))
+            exact = set() if nested else self.digit_written(s, grp)
+            if exact:
+                self.initialized.add(id(grp))  # (its numbers left lifted are exact: unpack_ reads them back)
             for x in grp.walk():
-                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and not numbers_ok)):
+                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and id(x) not in exact)):
                     self.violate(x)
             unpacks.append(f"unpack_{self.ids[id(grp)]}();")
         if not transfers or nested:
@@ -1438,6 +1437,98 @@ class Gen:
             *(f"{ind}    {u}" for u in unpacks),
             f"{ind}}}",
         ]
+
+    def digit_written(self, s: S.Stmt, grp: L.Item) -> set[int]:
+        """#10822: the items of the synced group `grp` that hold a number after this statement wrote the group, so a
+        typed number there reads back exactly. INITIALIZE: every one (its initial value, or the typed value packed
+        into it just before, for an item INITIALIZE skips). A group receiver of bytes that are digits at known
+        offsets (digit_offsets): the unsigned DISPLAY items lying wholly on them, inside the receiver. CEELOCT's
+        output_Gregorian is such a receiver. An INSPECT that can never replace a digit (inspect_keeps_digits) leaves
+        every unsigned DISPLAY item's digits, whichever part of the group it names."""
+        if s.kind == "INITIALIZE":
+            return {id(x) for x in grp.walk()}
+        if s.kind == "INSPECT":
+            if not self.inspect_keeps_digits(s):
+                return set()
+            return {id(x) for x in grp.walk() if x.category == "NUMERIC" and x.usage == "DISPLAY" and not x.signed}
+        if s.kind == "MOVE":
+            refs = s.data["to"]
+        elif s.kind == "ACCEPT":
+            refs = [s.data["target"]]
+        elif s.kind == "CALL" and s.data.get("dynamic") is None and s.data["program"] == "CEELOCT":
+            # output_Gregorian, the third argument; the CALL's other outputs must be outside the group's record
+            refs = [s.data["args"][2][1]]
+            record = grp.record or grp
+            for k in (0, 1, 3):
+                other = self.resolve(s.data["args"][k][1])
+                if (other.record or other) is record:
+                    return set()
+        else:
+            return set()
+        spans = []  # (size, digit offsets) of each receiver sharing the group's storage
+        for ref in refs:
+            rec = self.resolve(ref)
+            if rec is not grp and self.alias_of.get(id(rec)) is not grp:
+                continue
+            if ref.subscripts or ref.refmod is not None or rec.pic is not None:
+                return set()
+            spans.append((rec.size, self.digit_offsets(s, rec.size)))
+        out = set()
+        for x in grp.walk():
+            if x.category != "NUMERIC" or x.usage != "DISPLAY" or x.signed or x.occurs > 1 or _occurs_chain(x):
+                continue
+            own = set(range(x.offset - grp.offset, x.offset - grp.offset + x.size))
+            over = [(size, digits) for size, digits in spans if own & set(range(size))]
+            if over and all(own <= digits for _, digits in over):
+                out.add(id(x))
+        return out
+
+    def inspect_keeps_digits(self, s: S.Stmt) -> bool:
+        """#10822: no REPLACING / CONVERTING clause of this INSPECT can replace a digit byte: every searched pattern,
+        and every CONVERTING "from" character, is a literal or figurative holding no digit. CHARACTERS replaces any
+        byte; a data item's content is unknown. BEFORE / AFTER only narrow the range, and what is written never lands
+        on a digit."""
+
+        def digit_free(e) -> bool:
+            if isinstance(e, E.Fig):  # (IBM refuses ALL literal here: it stays unproven)
+                text = None if e.kind == "ALL" else self.fig_char(e.kind)
+            else:
+                value = e.value if isinstance(e, E.Lit) else None
+                if isinstance(value, bytes):
+                    value = value.decode("latin-1")
+                text = value if isinstance(value, str) else None
+            # ("0"-"9" as ASCII, or as EBCDIC X'F0'-X'F9' in a hex literal)
+            return isinstance(text, str) and not any("0" <= c <= "9" or 0xF0 <= ord(c) <= 0xF9 for c in text)
+
+        for c in s.data["clauses"]:
+            if c[0] == "replace" and (c[2] is None or not digit_free(c[2])):
+                return False
+            if c[0] not in ("tally", "replace") and not digit_free(c[1]):
+                return False
+        return True
+
+    def digit_offsets(self, s: S.Stmt, size: int) -> set[int]:
+        """The offsets of a `size`-byte group receiver where this MOVE / ACCEPT / CEELOCT provably leaves a digit."""
+        if s.kind == "CALL":  # IBM: the 17 characters YYYYMMDDHHMISS999; a failed CALL leaves the bytes as packed
+            return set(range(min(size, 17)))
+        if s.kind == "ACCEPT":  # the unsigned integer item IBM names, moved left-justified (Accept.from)
+            widths = {"DATE": 6, "DATE YYYYMMDD": 8, "DAY": 5, "DAY YYYYDDD": 7, "TIME": 8}
+            return set(range(min(size, widths.get(s.data["from"], 0))))
+        src = s.data["from"]
+        if isinstance(src, E.Fig):
+            return set(range(size)) if src.kind == "ZEROS" else set()
+        if not isinstance(src, E.Func) or src.name != "CURRENT-DATE":
+            return set()
+        # IBM's 21 characters: 16 of date and time, the sign of the zone's difference from GMT, its hours and minutes
+        start, length = 1, None
+        refmod = next((a[1] for a in src.args if isinstance(a, tuple) and a[0] == "REFMOD"), None)
+        if refmod is not None:
+            if not all(e is None or (isinstance(e, E.Lit) and isinstance(e.value, Decimal)) for e in refmod):
+                return set()
+            first, length = (None if e is None else int(e.value) for e in refmod)
+            start = first or 1
+        chars = range(start - 1, 21 if length is None else min(21, start - 1 + length))
+        return {i for i, c in enumerate(chars[:size]) if c != 16}
 
     LOOPS = frozenset({"PERFORM", "SEARCH"})
 
@@ -1615,6 +1706,45 @@ class Gen:
             return self.store_into(E.Ref(it.name), f"BigDecimal.valueOf({ls[1]})", False)
         return None
 
+    @staticmethod
+    def digit_bytes(it: L.Item) -> bool:
+        """An unsigned USAGE DISPLAY number's bytes are exactly its digit characters."""
+        return it.usage == "DISPLAY" and not it.signed
+
+    def typed_text(self, e) -> tuple[str, L.Item, str] | None:
+        """#10822: (Java String, item, kind) of the characters a typed item sends where it is read as text, made from
+        its value, so it stays typed: a String item itself; an integer number as its PICTURE's digits, without the
+        sign (IBM, MOVE: a signed numeric sender to an alphanumeric receiver does not move the operational sign). None:
+        not such an item (a scale, a P, a separate sign, or a view's item) -- its bytes are read."""
+        lo = self.lift(e)
+        if not lo or self._family_of(lo[2]) is not None:
+            return None
+        kind, name, it = lo
+        if kind == "X":
+            return name, it, kind
+        if kind not in ("NUM", "BIN") or it.scale or it.p_scaled or it.sign_separate:
+            return None
+        value = name if kind == "NUM" else f"BigDecimal.valueOf({name})"
+        return f"Cobol.displayNumber({value}, {it.digits}, 0, false, CS)", it, kind
+
+    def typed_part(self, e: E.Ref) -> tuple[str, L.Item, str] | None:
+        """typed_text of a constant reference modification inside the item's characters. Any other reference
+        modification reads the item's bytes."""
+        if e.refmod is None or e.subscripts:
+            return None
+        text = self.typed_text(E.Ref(e.name, e.qualifiers))
+        if text is None:
+            return None
+        start, length = e.refmod
+        if not all(x is None or (isinstance(x, E.Lit) and isinstance(x.value, Decimal)) for x in (start, length)):
+            return None
+        it, size = text[1], (text[1].size if text[2] == "X" else text[1].digits)
+        first = int(start.value)
+        last = size if length is None else first - 1 + int(length.value)
+        if not 1 <= first <= last <= size:
+            return None
+        return f"{text[0]}.substring({first - 1}, {last})", it, text[2]
+
     def move_lifted(self, src, lt) -> str:
         kind, name, it = lt
         if kind == "X":
@@ -1624,6 +1754,9 @@ class Gen:
             ls = self.lift(src)
             if ls and ls[0] == "X":
                 return f"{name} = {ls[1]};" if ls[2].size == it.size else f"{name} = Cobol.fit({ls[1]}, {it.size});"
+            text = self.typed_text(src)
+            if text is not None:
+                return f"{name} = Cobol.fit({text[0]}, {it.size});"
             if isinstance(src, E.Ref):
                 with self.reading():
                     return f"{name} = Cobol.moveText({self.field_expr(src)}, {it.size}, CS);"
@@ -2824,6 +2957,13 @@ class Gen:
     def _move_from(self, src, ft: str, target: E.Ref) -> str:
         if isinstance(src, E.Ref):
             self.noninteger_to_text(src, target)
+            receiver = "ALPHANUMERIC" if target.refmod is not None else self.resolve(target).category
+            if receiver in ("ALPHANUMERIC", "GROUP"):  # #10822: a typed item's characters, from its value
+                chars = self.typed_text(src) or self.typed_part(src)
+                # a group receiver takes the sender's bytes: an unsigned DISPLAY number's are its digits; a sign, a
+                # packed or a binary one is not text
+                if chars is not None and (receiver == "ALPHANUMERIC" or chars[2] == "X" or self.digit_bytes(chars[1])):
+                    return f"Cobol.move({chars[0]}, {ft}, CS);"
             return f"Cobol.move({self.field_expr(src)}, {ft}, CS);"
         if isinstance(src, E.Lit):
             if isinstance(src.value, Decimal):
@@ -3099,7 +3239,8 @@ class Gen:
         if k == "DISPLAY":
             if s.data["upon"] not in (None, "SYSOUT", "CONSOLE", "SYSERR"):
                 raise Untranslatable(f"DISPLAY UPON {s.data['upon']}")
-            ops = [self.display_operand(o) for o in s.data["operands"]]
+            with self.reading():  # #10822: a group named here is only read: its typed numbers need no unpack
+                ops = [self.display_operand(o) for o in s.data["operands"]]
             fn = "displayNoAdvancing" if s.data["no_advancing"] else "display"
             return [c, f"{ind}Sysout.{fn}({', '.join(ops)});"]
         if k == "SEARCH":
@@ -3110,7 +3251,8 @@ class Gen:
                 if parts:
                     parts.append(jstr(" "))
                 if isinstance(o, E.Ref) and not o.qualifiers and not o.subscripts and o.refmod is None:
-                    parts += [jstr(f"{written} = "), self.display_operand(o)]
+                    with self.reading():
+                        parts += [jstr(f"{written} = "), self.display_operand(o)]
                 elif isinstance(o, E.Lit) and isinstance(o.value, str):
                     parts.append(self.display_operand(o))
                 else:  # a qualified / subscripted name: IBM shows it as written, GnuCOBOL respells it ("A in R")
@@ -4054,8 +4196,13 @@ class Gen:
                 self.le_big_endian(prog, args)
             floats = LIBRARY_FLOATS.get(prog, ())
             lib_unpacks: dict[str, None] = {}  # #10822: a typed text / binary argument is packed in, read back after
-            refs = [self.value_field(a) if i in floats else self.receiver(a, lib_unpacks, kinds=("X", "BIN"))
-                    for i, (_, a) in enumerate(args)]  # fmt: skip
+            reads = LIBRARY_INPUTS.get(prog, ())
+            refs = []
+            for i, (_, a) in enumerate(args):
+                with self.reading() if i in reads else contextlib.nullcontext():
+                    refs.append(
+                        self.value_field(a) if i in floats else self.receiver(a, lib_unpacks, kinds=("X", "BIN"))
+                    )
             after = [f"{ind}{u}" for u in lib_unpacks]
             # a COMP-2 argument (CEELOCT's output_seconds, CEEDATM's input) is a float the runtime reads and stores by
             # value (Cobol.num / Cobol.store, as MOVE does), never by bytes: HFP on z/OS, IEEE on the oracle (C6)
@@ -4104,13 +4251,13 @@ class Gen:
             for src in (*sources, *([delim] if delim is not None else [])):
                 self.string_sender(src)
             for src in sources:
-                a = self.str_arg(src)
-                a_field = isinstance(src, E.Ref)  # a data item is a Field; a literal / function, its text
+                with self.reading():  # #10822: a sender or delimiter is only read: no unpack after the statement
+                    a, a_field = self.string_operand(src)
+                    b, b_field = self.string_operand(delim) if delim is not None else (None, False)
                 if delim is None:
                     parts.append(f"Cobol.StringPart.size({a})" if a_field else f"Cobol.StringPart.size({a}, CS)")
                 else:
-                    b = self.str_arg(delim)
-                    tail = "" if a_field and isinstance(delim, E.Ref) else ", CS"
+                    tail = "" if a_field and b_field else ", CS"
                     parts.append(f"Cobol.StringPart.delimited({a}, {b}{tail})")
         unpacks: dict[str, None] = {}
         pointer = self.receiver(d["pointer"], unpacks, counter=True) if d.get("pointer") is not None else "null"
@@ -4601,7 +4748,8 @@ class Gen:
 
         def operand_text(e) -> str:
             if isinstance(e, E.Ref) and id(self.resolve(e)) not in written:
-                return self.receiver(e, reads)
+                with self.reading():
+                    return self.receiver(e, reads)
             return self.str_arg(e)
 
         for operand, every in d["delims"]:
@@ -4670,6 +4818,14 @@ class Gen:
                     "the sending, DELIMITED BY and DELIMITER IN items are never category numeric; C11)"
                 )
 
+    def string_operand(self, e) -> tuple[str, bool]:
+        """A STRING sender or delimiter: (expression, is it a Field). A typed item (#10822) is its text -- a number
+        only when unsigned USAGE DISPLAY, whose bytes are exactly those digits; a literal / function, its text."""
+        text = self.typed_text(e) if isinstance(e, E.Ref) else None
+        if text is not None and (text[2] == "X" or self.digit_bytes(text[1])):
+            return text[0], False
+        return self.str_arg(e), isinstance(e, E.Ref)
+
     def string_sender(self, e) -> None:
         """Refuse a numeric STRING sender that is not an integer without a P (#4996): Enterprise COBOL 6.4 Language
         Reference, STRING: "If identifier-1 or identifier-2 references a data item of category numeric, each numeric
@@ -4714,8 +4870,9 @@ class Gen:
         d = s.data
         unpacks: dict[str, None] = {}
         writes = any(c[0] != "tally" for c in d["clauses"])
-        f = self.receiver(d["target"], unpacks)
-        if not writes:  # TALLYING alone only reads the target
+        with contextlib.nullcontext() if writes else self.reading():  # TALLYING alone only reads the target
+            f = self.receiver(d["target"], unpacks)
+        if not writes:
             unpacks.clear()
         counters: dict[str, None] = {}  # (a TALLYING counter is read and written: it counts on from its value)
 
@@ -4727,7 +4884,8 @@ class Gen:
                 return jstr(ch * n)
             if isinstance(e, E.Fig):
                 return jstr(e.all_literal or "")
-            return self.text(e)
+            with self.reading():
+                return self.text(e)
 
         clauses = []
         for c in d["clauses"]:

@@ -1322,7 +1322,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": "Many-Argument Workhorses Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": "Defensive Guards Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": "Many-Argument Workhorses Files",
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Defensive Guards Files",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Type Conversions Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": "Large Core Modules",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": "Declarative / Non-Code",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": "Defensive Guards Files"
@@ -1488,7 +1488,7 @@
       "dockerfile/moby/builder/dockerfile/builder.go": "Large Core Modules",
       "dockerfile/moby/builder/dockerfile/builder_unix.go": "Data / Markup / Trivial",
       "dockerfile/moby/builder/dockerfile/builder_windows.go": "Type Conversions Files",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Defensive Guards Files",
       "dockerfile/moby/builder/dockerfile/copy.go": "Defensive Guards Files",
       "dockerfile/moby/builder/dockerfile/copy_test.go": "Test Methods Files",
       "dockerfile/moby/builder/dockerfile/copy_unix.go": "Large Core Modules",
@@ -1508,7 +1508,7 @@
       "dockerfile/moby/builder/dockerfile/internals_linux.go": "Defensive Guards Files",
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": "Many-Argument Workhorses Files",
       "dockerfile/moby/builder/dockerfile/internals_test.go": "Test Methods Files",
-      "dockerfile/moby/builder/dockerfile/internals_windows.go": "Many-Argument Workhorses Files",
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": "Defensive Guards Files",
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": "Test Methods Files",
       "dockerfile/moby/builder/dockerfile/metrics.go": "Compute Cores Files",
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": "Parameter Forwarders Files",
@@ -1539,7 +1539,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "Parameter Forwarders Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "Large Core Modules",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Data / Markup / Trivial",
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Large Core Modules",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Defensive Guards Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Large Core Modules",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "Test Methods Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "Parameter Forwarders Files"
@@ -1757,7 +1757,7 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": "Defensive Guards Files",
-      "go/kubernetes/generic.go": "Compute Cores Files",
+      "go/kubernetes/generic.go": "Large Core Modules",
       "go/kubernetes/kubelet.go": "Large Core Modules",
       "go/kubernetes/options.go": "Declarative / Non-Code",
       "go/kubernetes/proxier.go": "Large Core Modules",
@@ -4065,10 +4065,10 @@
       "rust/bevy/LICENSE-APACHE": "Data / Markup / Trivial",
       "rust/bevy/LICENSE-MIT": "Data / Markup / Trivial",
       "rust/bevy/bevy_ecs_macros.rs": "Large Core Modules",
-      "rust/bevy/bevy_ecs_query.rs": "Large Core Modules",
+      "rust/bevy/bevy_ecs_query.rs": "Test Methods Files",
       "rust/bevy/bevy_ecs_table.rs": "Callbacks & Closures Files",
       "rust/bevy/bevy_ecs_world.rs": "Generic / Templated Code Files",
-      "rust/bevy/bevy_reflect_path.rs": "Generic / Templated Code Files",
+      "rust/bevy/bevy_reflect_path.rs": "Large Core Modules",
       "rust/bevy/bevy_render_phase.rs": "Annotated / Decorated Methods Files",
       "rust/bevy/bevy_schedule_graph.rs": "Generic / Templated Code Files"
     },
@@ -4094,7 +4094,7 @@
       "rust/serde/serde_core_de_mod.rs": "Generic / Templated Code Files",
       "rust/serde/serde_core_macros.rs": "Declarative / Non-Code",
       "rust/serde/serde_derive_de.rs": "Large Core Modules",
-      "rust/serde/serde_internals_ast.rs": "Generic / Templated Code Files",
+      "rust/serde/serde_internals_ast.rs": "Callbacks & Closures Files",
       "rust/serde/serde_internals_attr.rs": "Large Core Modules",
       "rust/serde/test_annotations.rs": "Test Methods Files"
     },
@@ -4104,9 +4104,9 @@
       "rust/syn/buffer.rs": "Large Core Modules",
       "rust/syn/classify.rs": "Large Core Modules",
       "rust/syn/custom_keyword.rs": "Large Core Modules",
-      "rust/syn/custom_punctuation.rs": "Large Core Modules",
+      "rust/syn/custom_punctuation.rs": "State Mutators Files",
       "rust/syn/data.rs": "Large Core Modules",
-      "rust/syn/derive.rs": "Large Core Modules"
+      "rust/syn/derive.rs": "Type Conversions Files"
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": "Declarative / Non-Code",

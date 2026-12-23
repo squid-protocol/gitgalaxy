@@ -116,13 +116,52 @@ id = "IMP-C-014"
 kind = "import"
 title = "a macro-named include whose macro an included header defines"
 shape = "import:include+dynamic"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["app/main.c -> app/cfg.h", "app/main.c -> app/x.h"]
-observed = ["app/main.c -> app/cfg.h"]
 [case.files]
 "app/main.c" = "#include \"cfg.h\"\n#include HDR\n\nint main(void) { return 0; }\n"
 "app/cfg.h" = "#define HDR <x.h>\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-015"
+kind = "import"
+title = "the macro is defined two includes down, as in FreeType's ft2build.h"
+shape = "import:include+dynamic"
+status = "supported"
+expect = [
+  "app/main.c -> include/ft2build.h",
+  "app/main.c -> include/ftlib/face.h",
+  "include/ft2build.h -> include/ftlib/conf/ftheader.h",
+]
+[case.files]
+"app/main.c" = "#include <ft2build.h>\n#include FT_FREETYPE_H\n\nint main(void) { return 0; }\n"
+"include/ft2build.h" = "#include <ftlib/conf/ftheader.h>\n"
+"include/ftlib/conf/ftheader.h" = "#define FT_FREETYPE_H <ftlib/face.h>\n"
+"include/ftlib/face.h" = "int ft(void);\n"
+
+[[case]]
+id = "IMP-C-016"
+kind = "import"
+title = "a header the file does not include defines the macro"
+shape = "import:include+dynamic"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "#include HDR\n\nint main(void) { return 0; }\n"
+"app/cfg.h" = "#define HDR \"x.h\"\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-017"
+kind = "import"
+title = "a build-set macro beside an included header that defines other values"
+shape = "import:include+dynamic"
+status = "supported"
+expect = ["app/main.c -> app/cfg.h"]
+[case.files]
+"app/main.c" = "#include \"cfg.h\"\n#include HDR\n\nint main(void) { return 0; }\n"
+"app/cfg.h" = "// #define HDR \"x.h\"\n#define VERSION \"x.h is here\"\n#define OTHER \"x.h\"\n#define ALIAS HDR_DEFAULT\n"
 "app/x.h" = "int x(void);\n"
 
 [[case]]

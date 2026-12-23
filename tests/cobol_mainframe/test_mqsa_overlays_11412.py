@@ -69,7 +69,8 @@ def _md() -> bytes:
 
 
 def _gmo() -> bytes:
-    return b"".join([_c("GMO ", 4), _l(1), _l(0), _l(0), _l(0), _l(0), _c("", 48)])
+    # version 2: MatchOptions, then GroupStatus, SegmentStatus, Segmentation and a reserved byte
+    return b"".join([_c("GMO ", 4), _l(2), _l(0), _l(0), _l(0), _l(0), _c("", 48), _l(0), b"    "])
 
 
 def _dlh() -> bytes:
@@ -98,21 +99,31 @@ def _pmo() -> bytes:
 _MD_V2_TAIL = b"\0" * 24 + _l(1) + _l(0) + _l(0) + _l(-1)
 
 
-# MQSGMO's MQS-GMO-MATCH and GroupStatus, SegmentStatus, Segmentation (+ reserved byte) have no version-1 field: it follows the 72-byte structure and is inert
 @pytest.mark.parametrize("name, want, tail", [
-    ("MQSMD", _md(), _MD_V2_TAIL), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), _l(0) + b"    "), ("MQSPMO", _pmo(), b""),
-    ("MQSDLH", _dlh(), b""), ("MQSTM", _tm(), b""), ("MQSTMC2", _tmc(), b""),
+    ("MQSMD", _md(), _MD_V2_TAIL), ("MQSOD", _od(), b""), ("MQSGMO", _gmo(), b""), ("MQSPMO", _pmo(), b""),
+    ("MQSDLH", _dlh(), b""), ("MQSTM", _tm(), b""), ("MQSTMC2", _tmc(), b""), ("MQSODM", _od(), b""),
 ])  # fmt: skip
 def test_each_overlay_is_ibms_structure_with_its_initial_values(name, want, tail):
     assert _image(name) == want + tail
     assert (
         len(want)
-        == {"MQSMD": 324, "MQSOD": 168, "MQSGMO": 72, "MQSPMO": 128, "MQSDLH": 172, "MQSTM": 684, "MQSTMC2": 732}[name]
+        == {
+            "MQSMD": 324,
+            "MQSOD": 168,
+            "MQSGMO": 80,
+            "MQSPMO": 128,
+            "MQSDLH": 172,
+            "MQSTM": 684,
+            "MQSTMC2": 732,
+            "MQSODM": 168,
+        }[name]
     )
 
 
 @pytest.mark.parametrize(
-    "name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCTLO"]
+    "name",
+    ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2", "MQSCBD", "MQSCBDF", "MQSCTLO",
+     "MQSCNO"],
 )
 def test_each_overlay_says_it_is_gitgalaxys_not_ibms_nor_the_estates(name):
     head = (OVERLAYS / f"{name}.cpy").read_text(encoding="ascii").split("PIC", 1)[0]
@@ -125,6 +136,7 @@ IBM_OFFSET = {
     "MQS-MD-VERSION": 4, "MQS-MSGTYPE": 12, "MQS-FORMAT": 32, "MQS-PERSIST": 44, "MQS-MSGID": 48, "MQS-CORRELID": 72, "MQS-REPLYQ": 100,
     "MQS-GROUPID": 324, "MQS-SEQNO": 348, "MQS-OFFSET": 352, "MQS-MSGFLAGS": 356,
     "MQS-OBJTYPE": 8, "MQS-OBJNAME": 12, "MQS-OBJQMGR": 60,
+    "MQS-ODM-OBJTYPE": 8, "MQS-ODM-OBJNAME": 12, "MQS-ODM-OBJQMGR": 60, "MQS-ODM-DYNQNAME": 108,
     "MQS-GMO-OPTIONS": 8, "MQS-GMO-WAITINT": 12, "MQS-GMO-MATCH": 72,
     "MQS-GMO-VERSION": 4, "MQS-GMO-GROUPSTATUS": 76, "MQS-GMO-SEGSTATUS": 77, "MQS-GMO-SEGMENTATION": 78,
     "MQS-PMO-OPTIONS": 8, "MQS-PMO-CONTEXT": 16,
@@ -147,7 +159,7 @@ def _estate() -> Path | None:
     return None
 
 
-@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2"])
+@pytest.mark.parametrize("name", ["MQSMD", "MQSOD", "MQSODM", "MQSGMO", "MQSPMO", "MQSDLH", "MQSTM", "MQSTMC2"])
 def test_every_estate_field_sits_in_the_overlay_at_ibms_offset(name):
     items = {n: o for n, o, _ in _items(OVERLAYS / f"{name}.cpy") if n != "FILLER"}
     estate = _estate()
@@ -192,6 +204,9 @@ CORE = {
     "MQSACBK": 0,
     "MQSAGRP": 0,
     "MQSASGB": 0,
+    "MQSAMDL": 0,
+    "MQSACNX": 0,
+    "MQSACBF": 0,
 }
 
 
@@ -239,9 +254,6 @@ def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_
 BLOCKED = {
     "MQSASUB": {"MQSUB": 1},
     "MQSASRQ": {"MQSUB": 1, "MQSUBRQ": 1},
-    "MQSAMHG": {"MQCRTMH": 1, "MQDLTMH": 1, "MQINQMP": 1},
-    "MQSAPMH": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1},
-    "MQSAPRP": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1, "MQINQMP": 1},
 }
 
 
@@ -270,21 +282,24 @@ def test_the_blocked_mqsa_programs_hold_exactly_their_refused_verbs_and_have_no_
     assert not (ROOT / "tests/equivalence" / f"est-mqsa-{prog.lower()}").exists()
 
 
-def test_mqsacnx_translates_whole_but_its_connect_option_is_one_the_model_refuses():
-    """#11412: MQSACNX has no translation hole; what stops it is run time. It sets MQS-CNO-OPTIONS to 2, and the model
-    (ggmq.c MQCONNX) accepts only MQCNO_NONE / MQCNO_STANDARD_BINDING (0): any other option is a refusal. IBM's meaning of
-    2 and the outcome on z/OS are unread here, so no outcome is stated: it waits on an owner ruling."""
+def test_mqsacnx_asks_for_a_connection_tag_below_the_version_ibm_needs_for_it():
+    """#11412: MQSACNX sets MQS-CNO-OPTIONS to 2 (MQCNO_SERIALIZE_CONN_TAG_Q_MGR) in the version 2 overlay. IBM: the
+    connection-tag options are not valid below MQCNO_VERSION_3, so the case's one run is the failing connect (W12)."""
+    image = _image("MQSCNO")
+    assert image == b"CNO " + _l(2) + _l(0) + _l(0) + bytes(4) + _c("", 28)
     estate = _estate()
     if estate is None:
         pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
     assert re.search(r"MOVE 2 TO MQS-CNO-OPTIONS", (estate / "estate/apps/MQSA/cobol/MQSACNX.cbl").read_text())
-    c = (ROOT / "tests/equivalence/mq/ggmq.c").read_text()
-    assert re.search(r"be32\(cno \+ 8\) != 0\) refuse\(\"MQCONNX\"", c)
-    assert not (ROOT / "tests/equivalence/est-mqsa-mqsacnx").exists()
+    theirs = re.findall(
+        r"^\s+05\s+(MQS-[A-Z0-9-]+)", (estate / "estate/apps/MQSA/copybook/MQSCNO.cpy").read_text(), re.M
+    )
+    offsets = {n: o for n, o, _ in _items(OVERLAYS / "MQSCNO.cpy") if n != "FILLER"}
+    assert {f: offsets[f] for f in theirs} == {"MQS-CNO-VERSION": 4, "MQS-CNO-OPTIONS": 8, "MQS-CNO-APPNAME": 20}
 
 
 # The core calls (#11412, checklist c8d2ce27) MQSAGET, MQSAPUT, MQSAINQ, MQSASET, the browse family (register W14)
-# and the callback program MQSACBK (#11607)
+# and the callback programs MQSACBK and MQSACBF (#11607)
 # each hold a case that runs on the batch MQ model and the overlays alone, with fault runs that state their MQ world and
 # say why. A case dropped or a fault run left without a reason fails here.
 CORE_CASES = {
@@ -296,6 +311,7 @@ CORE_CASES = {
     "MQSAUCR": {"empty-queue", "take-inhibited", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSALCK": {"empty-queue", "reread-inhibited", "unlock-quiescing", "open-not-authorized", "connect-unknown-qmgr"},
     "MQSACBK": {"connect-unknown-qmgr", "open-not-authorized"},
+    "MQSACBF": {"connect-unknown-qmgr", "open-not-authorized"},
     "MQSAP1G": {
         "first-put1-fails",
         "second-put1-fails",
@@ -312,12 +328,14 @@ CORE_CASES = {
         "connect-unknown-qmgr",
     },
     "MQSAGRP": {"open-not-authorized", "member-put-fails", "last-member-put-fails", "connect-unknown-qmgr"},
+    "MQSAMDL": {"model-queue-not-defined", "model-open-not-authorized", "put-inhibited", "connect-unknown-qmgr"},
     "MQSASGB": {
         "open-not-authorized",
         "first-segment-put-fails",
         "second-segment-put-fails",
         "connect-unknown-qmgr",
     },
+    "MQSACNX": set(),  # its one run is the failing connect: no queue state or planned failure changes it
 }
 
 
@@ -381,25 +399,21 @@ def test_the_planned_mqput1_warnings_are_accepted_for_mqput1_alone():
                     emq.fault_plan(plan, "s")
 
 
-def test_mqsacbf_translates_whole_but_stays_blocked_on_callback_delivery():
-    """#11509 (register W12): its SET TO ENTRY writes a stand-in only MQCB takes; MQCB itself stays refused at run time
-    (register W6, #5259), so the program has no case."""
+def test_mqsacbf_sets_the_stand_in_entry_address_and_fails_its_mqcb():
+    """#11509 (register W12): SET TO ENTRY writes a stand-in only MQCB takes. Its Operation is 1, none of MQCB's own, so
+    the call fails (register W6) and est-mqsa-mqsacbf proves it (#11412). The overlay changes the estate's member in one
+    word: FUNCTION-POINTER, which GnuCOBOL does not compile, to PROCEDURE-POINTER."""
     pytest.importorskip("tree_sitter_language_pack")
     estate = _estate()
     if estate is None:
         pytest.skip("estate-crucible not checked out (ESTATE_CRUCIBLE_PATH)")
-    import shutil
-    import tempfile
-
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
-    with tempfile.TemporaryDirectory() as td:
-        for c in (estate / "estate/apps/MQSA/copybook").glob("*.cpy"):
-            if not (OVERLAYS / c.name).exists():
-                shutil.copy(c, Path(td) / c.name)
-        res = P.translate(
-            estate / "estate/apps/MQSA/cobol/MQSACBF.cbl", [OVERLAYS, Path(td)], "public class S {\n}\n", "pkg"
-        )
+    def declared(path: Path) -> list[str]:
+        return [" ".join(x.split()) for x in re.findall(r"^\s+05\s.*$", path.read_text(), re.M)]
+
+    theirs = declared(estate / "estate/apps/MQSA/copybook/MQSCBDF.cpy")
+    assert declared(OVERLAYS / "MQSCBDF.cpy") == [x.replace("FUNCTION-POINTER", "PROCEDURE-POINTER") for x in theirs]
+    res = P.translate(estate / "estate/apps/MQSA/cobol/MQSACBF.cbl", [OVERLAYS], "public class S {\n}\n", "pkg")
     assert res.stats["holes"] == []
     assert "Cobol.moveFigurative(Figurative.HIGH_VALUES, " in res.java and "mqcb(" in res.java
-    assert not (ROOT / "tests/equivalence/est-mqsa-mqsacbf").exists()

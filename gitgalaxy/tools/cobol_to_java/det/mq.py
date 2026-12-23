@@ -8,7 +8,7 @@ a translation hole that names why."""
 from __future__ import annotations
 
 import gitgalaxy.tools.cobol_to_java.det.expr as E
-from gitgalaxy.standards.mq import CALLS, MQLONG, RRS_CALLS, UNMODELLED
+from gitgalaxy.standards.mq import CALLS, HANDLE_CALLS, MQLONG, RRS_CALLS, UNMODELLED
 from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
 
 RUNTIME = "__PACKAGE__.cobolrt.cics.DetMq"  # CICS port MQI calls (cobolrt/cics/DetMq.java)
@@ -28,6 +28,8 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         raise Untranslatable(
             f"CALL {prog}: RRS commit / backout is z/OS batch only (CICS syncpoints through EXEC CICS, W11)"
         )
+    if prog in HANDLE_CALLS and gen.cics is not None:
+        raise Untranslatable(f"CALL {prog}: message handles are modelled for z/OS batch only (register W6)")
     params = CALLS[prog] if prog in CALLS else RRS_CALLS[prog]
     if len(args) != len(params) or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
         raise Untranslatable(f"CALL {prog}: {len(params)} items BY REFERENCE expected")
@@ -35,7 +37,8 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         it = gen.resolve(a)
         if p in MQLONG and (it.usage != "BINARY" or it.size != 4 or a.refmod is not None):
             raise Untranslatable(f"CALL {prog}: {p} {a.name} is not a fullword BINARY item (PIC S9(9) BINARY)")
-    arg_exprs = [gen.field_expr(a) for _, a in args]
+    unpacks: dict[str, None] = {}  # #10822: a typed item stays typed: packed for the call, read back after it
+    arg_exprs = [gen.receiver(a, unpacks, kinds=("X", "BIN")) for _, a in args]
     if gen.cics is not None:
         refs = ", ".join(["task", *arg_exprs])
         lines = [ind + RUNTIME + "." + prog.lower() + "(" + refs + ");"]
@@ -46,4 +49,5 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         lines = [ind + BATCH_RUNTIME + "." + prog.lower() + "(" + refs + ");",
                  f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]  # fmt: skip
     ports = getattr(gen, "ports", None)  # #10906 (proto `ports`)
-    return lines if ports is None else ports.mq(prog, lines, ind)  # #10906 (proto `ports`)
+    lines = lines if ports is None else ports.mq(prog, lines, ind)  # #10906 (proto `ports`)
+    return [*lines, *(ind + u for u in unpacks)]

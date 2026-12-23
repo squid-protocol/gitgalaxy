@@ -291,10 +291,15 @@ def read_provenance(java_path: Path) -> dict[str, str]:
 
 
 def provenance_drift(provenance: dict[str, str], javadoc: dict[str, str]) -> list[str]:
-    """Paragraphs the stats and the javadoc place differently (or only one of them knows), sorted."""
+    """Paragraphs the stats and the javadoc place differently (or only one of them knows), sorted. A paragraph with no
+    javadoc that the stats put in another paragraph's method was inlined there (det/inline.py, #10911): no drift."""
     if not provenance:
         return []
-    return sorted(k for k in provenance.keys() | javadoc.keys() if provenance.get(k) != javadoc.get(k))
+    own = set(javadoc.values())
+    return sorted(
+        k for k in provenance.keys() | javadoc.keys()
+        if provenance.get(k) != javadoc.get(k) and (k in javadoc or provenance[k] not in own)
+    )  # fmt: skip
 
 
 def method_span(lines: list[str], start: int) -> tuple[int, int]:

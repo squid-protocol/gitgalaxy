@@ -1,8 +1,10 @@
-"""Inline single-use paragraphs into their caller (#10911, part of #10900; proto `inline`, structured style only).
+"""Inline single-use paragraphs into their caller (#10911, part of #10900; a default of the structured style only,
+`GITGALAXY_DET_PROTO=-inline` turns it off).
 
 The structured style makes every paragraph a method called in order. A paragraph PERFORMed exactly once is a method a
 reader has to jump to; it can sit at its call site instead, under the `// PERFORM NAME` comment the call already has,
-as a block that opens with its COBOL name.
+as a block that opens with its COBOL name. It has no method and no `/** NAME. */` header then: `inlined_names` reads the
+`// NAME` markers back, and `stats["paragraph_methods"]` maps it to the method it sits in.
 
 Static condition (refuse when any part is not met; the equivalence proof catches what it misses):
 
@@ -12,8 +14,10 @@ Static condition (refuse when any part is not met; the equivalence proof catches
   (the plan's jump sets are empty): its call lines are then the plain `name();` ones;
 * it is not reached by falling through `runAll`: an earlier paragraph that no PERFORM calls once ends the task
   (a top-level GOBACK / STOP RUN) with no `return` before it, so `runAll`'s own call of it is dead and dropped;
-* its generated body has no `return`, `break`, `continue` or label (they would leave or bend the caller, not the
-  paragraph), no text block, and does not call a paragraph that is inlined into it again (no cycle);
+* its generated body does not leave the method (`_leaves`): no `return`, no block label, no `break L` / `continue L`
+  unless the body declares the loop `L`, no text block. A plain `break` / `continue` is kept: the body was a whole
+  method body, so javac already binds it to a loop or switch inside the body, at the call site too. Words in literals
+  and `//` comments do not count. It does not call a paragraph that is inlined into it again (no cycle);
 * its call is exactly one `name();` line in the generated Java.
 
 Pure functions of the generated text and the parsed procedure: no I/O.
@@ -26,10 +30,22 @@ import re
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.jumps import perform_ranges
 
-_BAD = re.compile(r'\b(?:return|break|continue)\b|^\s*\w+:\s*\{|"""')
+# an unclosed literal or comment runs to the end of its line, so no start position is ever scanned twice (ReDoS)
+_QUOTED = re.compile(r""""(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?|//.*|/\*(?:[^*\n]|\*(?!/))*(?:\*/)?""")
+_OUT = re.compile(r"\breturn\b|^\s*\w+:\s*\{")  # leaves the method, or a block label
+_LOOP_LABEL = re.compile(r"^\s*(\w+):\s*(?:while|for|do)\b")
+_LABELLED_JUMP = re.compile(r"\b(?:break|continue)\s+(\w+)")
 _TYPES = ("int", "long", "boolean", "double", "String", "BigDecimal", "var", r"byte\[\]")
 _DECL = re.compile(r"^\s*(?:final\s+)?(?:" + "|".join(_TYPES) + r"|[A-Z]\w*(?:<[^>]*>)?)\s+[a-z_]\w*\s*(?:=|;)")
 _ENDS = "if (true) throw new Goback();"
+# the line `apply` opens an inlined paragraph with: `// NAME`, or `{  // NAME` where it declares a local
+_MARKER = re.compile(r"^[ \t]*(?:\{[ \t]+)?//[ \t]([A-Z0-9][A-Z0-9-]*)[ \t]*$", re.M)
+
+
+def inlined_names(java: str) -> list[str]:
+    """The names the `// NAME` marker lines of `java` hold, in order. A programmer's note of one bare word reads the same,
+    so a caller keeps only the names it knows to be paragraphs."""
+    return _MARKER.findall(java)
 
 
 def _targets_named(proc: S.Procedure) -> set[str]:
@@ -68,9 +84,23 @@ def single_use(proc: S.Procedure, plan_empty: bool) -> set[int]:
     return {i for i in sole if covers[i] == 1 and proc.paragraphs[i].name not in named}
 
 
+def _code(body: list[str]) -> list[str]:
+    """The lines without their string / char literals and comments."""
+    return [_QUOTED.sub("", ln) for ln in body]
+
+
+def _leaves(body: list[str]) -> bool:
+    """Whether the body, moved to its call site, would leave or bend the caller."""
+    if any('"""' in ln for ln in body):
+        return True
+    code = _code(body)
+    loops = {m.group(1) for ln in code if (m := _LOOP_LABEL.match(ln))}
+    return any(_OUT.search(ln) or any(t not in loops for t in _LABELLED_JUMP.findall(ln)) for ln in code)
+
+
 def _terminates(body: list[str]) -> bool:
-    text = "\n".join(body)
-    return not re.search(r"\breturn\b", text) and any(ln == f"        {_ENDS}" for ln in body)
+    returns = any(re.search(r"\breturn\b", ln) for ln in _code(body))
+    return not returns and any(ln == f"        {_ENDS}" for ln in body)
 
 
 def apply(bodies: list[list[str]], names: list[str], methods: list[str], pruned: set[int], cands: set[int],
@@ -85,7 +115,7 @@ def apply(bodies: list[list[str]], names: list[str], methods: list[str], pruned:
         if k in pruned or first_end is None or first_end >= k:
             continue
         body = bodies[k]
-        if not body or any(_BAD.search(ln) for ln in body):
+        if not body or _leaves(body):
             continue
         pat = re.compile(rf"^(\s*){re.escape(methods[k])}\(\);$")
         sites = [(i, j) for i in range(n) if i != k for j, ln in enumerate(bodies[i]) if pat.match(ln)]

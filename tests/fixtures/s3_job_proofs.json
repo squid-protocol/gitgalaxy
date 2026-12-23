@@ -1,64 +1,73 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "6853250f9",
+  "commit": "1a02baee4",
   "runs": [
     "carddemo-job-acctfile (derived)",
+    "carddemo-job-cardfile (derived)",
     "carddemo-job-cbpaup0j",
     "carddemo-job-creastmt-forged",
     "carddemo-job-custfile (derived)",
+    "carddemo-job-defgdgd (derived)",
     "carddemo-job-discgrp (derived)",
     "carddemo-job-dusrsecj (derived)",
     "carddemo-job-esdsrrds (derived)",
+    "carddemo-job-intrdrj2 (derived)",
     "carddemo-job-loadpadb",
+    "carddemo-job-mnttrdb2",
     "carddemo-job-posttran-intcalc-forged",
     "carddemo-job-readacct",
     "carddemo-job-readcard",
     "carddemo-job-readcust",
     "carddemo-job-readxref",
+    "carddemo-job-reprtest.forged",
+    "carddemo-job-sorttest.forged",
     "carddemo-job-tcatbalf (derived)",
     "carddemo-job-trancatg (derived)",
+    "carddemo-job-tranfile (derived)",
     "carddemo-job-trantype (derived)",
     "carddemo-job-unldgsam",
     "carddemo-job-unldpadb",
+    "carddemo-job-xreffile (derived)",
     "carddemo-nightly",
-    "carddemo-nightly.forged"
+    "carddemo-nightly.forged",
+    "genapp-job-genavsam (derived)"
   ],
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
         "ACCTFILE",
+        "CARDFILE",
         "CBPAUP0J",
         "COMBTRAN",
         "CUSTFILE",
+        "DEFGDGD",
         "DISCGRP",
         "DUSRSECJ",
         "ESDSRRDS",
         "INTCALC",
+        "INTRDRJ2",
         "LOADPADB",
+        "MNTTRDB2",
         "POSTTRAN",
         "READACCT",
         "READCARD",
         "READCUST",
         "READXREF",
+        "REPRTEST",
+        "SORTTEST",
         "TCATBALF",
         "TRANBKP",
         "TRANCATG",
+        "TRANFILE",
         "TRANTYPE",
         "UNLDGSAM",
-        "UNLDPADB"
+        "UNLDPADB",
+        "XREFFILE"
       ],
       "not_proven": {
-        "CARDFILE": "no forged run of the job",
         "CREASTMT": "not run equal through the generated job: DELDEF01, STEP020, STEP030, STEP040",
-        "DEFGDGD": "no forged run of the job",
         "INTRDRJ1": "no forged run of the job",
-        "INTRDRJ2": "no forged run of the job",
-        "MNTTRDB2": "no forged run of the job",
-        "REPRTEST": "no forged run of the job",
-        "SORTTEST": "no forged run of the job",
-        "TRANFILE": "no forged run of the job",
-        "TRANREPT": "no forged run of the job",
-        "XREFFILE": "no forged run of the job"
+        "TRANREPT": "no forged run of the job"
       }
     },
     "cics-banking-sample-application-cbsa": {
@@ -68,10 +77,10 @@
       }
     },
     "cics-genapp": {
-      "proven_jobs": [],
-      "not_proven": {
-        "GENAVSAM": "no forged run of the job"
-      }
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "not_proven": {}
     },
     "example-health-apis": {
       "proven_jobs": [],

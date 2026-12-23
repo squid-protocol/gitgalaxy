@@ -456,7 +456,8 @@
     "clear",
     "connectQmgr",
     "checkMd",
-    "dumpAtExit"
+    "dumpAtExit",
+    "copy"
    ]
   },
   {
@@ -5074,16 +5075,63 @@
   {
    "id": "RT-MQ-CALLBACK",
    "family": "MQ",
-   "title": "MQCB / MQCTL with an Operation the verb does not have: the call fails with 2488 and registers or starts nothing; a valid Operation is refused by name",
+   "title": "MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; delivery is refused by name",
    "methods": [
     "mqcb",
-    "mqctl"
+    "mqctl",
+    "callbackNamedOnce"
    ],
    "ibm": {
     "doc": "mq-refdev",
     "section": "MQCB - Manage callback; MQCTL - Control callbacks"
    },
    "ibm_note": "IBM MQ 10.0 MQCTL lists MQRC_OPERATION_ERROR as 2488; the MQCB page prints 2206, which IBM's cmqc constants give to MQRC_MSG_ID_ERROR, so 2488 is used for both (inferred). Judging the Operation after the connection and before the other parameters is assumed",
+   "options": [],
+   "register": [
+    "W6",
+    "W17"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-STAT",
+   "family": "MQ",
+   "title": "MQSTAT of MQSTAT_TYPE_ASYNC_ERROR zeroes CompCode, Reason and the three put counts of a version 1 MQSTS; another Type, StrucId or version is refused by name",
+   "methods": [
+    "mqstat"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQSTAT - Retrieve status information"
+   },
+   "ibm_note": "IBM MQ 9.4: MQSTAT_TYPE_ASYNC_ERROR reports previous asynchronous MQPUT / MQPUT1 calls; asynchronous puts are refused, so the counts are zero. That a queue's DEFPRESP is synchronous, that the other MQSTS fields are left alone and that a failing call leaves the MQSTS unchanged are assumed",
+   "options": [],
+   "register": [
+    "W6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-HANDLE",
+   "family": "MQ",
+   "title": "MQCRTMH with an MQCMHO whose StrucId is not 'CMHO' fails with 2461 and creates no handle; a valid MQCMHO, and every other message-handle call reached, is refused by name",
+   "methods": [
+    "mqcrtmh",
+    "mqdltmh",
+    "mqsetmp",
+    "mqinqmp",
+    "mqdltmp",
+    "mqmhbuf",
+    "mqbufmh",
+    "messageHandle"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCRTMH - Create message handle"
+   },
+   "ibm_note": "IBM MQ 9.4 MQCRTMH lists MQRC_CMHO_ERROR (2461), create message handle options structure not valid; that a StrucId other than 'CMHO' is what makes it not valid is inferred",
    "options": [],
    "register": [
     "W6"
@@ -5134,6 +5182,28 @@
     "W12"
    ],
    "status": "REFUSED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-DYNAMIC-QUEUE",
+   "family": "MQ",
+   "title": "A model queue: MQOPEN makes a temporary dynamic queue from a 'prefix*' DynamicQName and returns its name in ObjectName; its creator's MQCLOSE, or MQDISC, deletes it",
+   "methods": [
+    "kind",
+    "findQ",
+    "createDynamic",
+    "deleteDynamic"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCLOSE - Close object; MQOD - Object descriptor: DynamicQName"
+   },
+   "ibm_note": "IBM: the '*' is replaced by a string that makes the name unique and a temporary dynamic queue is deleted when its creating handle closes it; the suffix IBM makes is not stated, so the runtime's 16 hex digits of a counter are ours",
+   "options": [],
+   "register": [
+    "W3"
+   ],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {
@@ -5245,6 +5315,66 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-GET-LOGICAL-ORDER",
+   "family": "MQ",
+   "title": "MQGET with MQGMO_LOGICAL_ORDER: only the next member or segment of the handle's open group or message is eligible, else only MsgSeqNumber 1 at Offset 0; a segmented message inside a group is refused by name",
+   "methods": [
+    "nextInOrder",
+    "flagsOf"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGMO: MQGMO_LOGICAL_ORDER; Logical and physical ordering"
+   },
+   "ibm_note": "IBM states which message is eligible; the effect of MQBACK on the get position is not stated and is assumed (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-GET-COMPLETE-MSG",
+   "family": "MQ",
+   "title": "MQGET with MQGMO_COMPLETE_MSG: a logical message is eligible only with all its segments on the queue and is returned as one",
+   "methods": [
+    "segments"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGMO: MQGMO_COMPLETE_MSG"
+   },
+   "ibm_note": "IBM returns only a whole logical message; the reassembled MQMD fields are the runtime's reading (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-GET-AVAILABILITY",
+   "family": "MQ",
+   "title": "MQGET with MQGMO_ALL_MSGS_AVAILABLE / ALL_SEGMENTS_AVAILABLE and MQMO_MATCH_GROUP_ID / MSG_SEQ_NUMBER: only a message of a complete group or logical message that matches is eligible; MATCH_OFFSET and MATCH_MSG_TOKEN are refused by name",
+   "methods": [
+    "groupComplete",
+    "messageComplete",
+    "matches"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGMO: MQGMO_ALL_MSGS_AVAILABLE, MQGMO_ALL_SEGMENTS_AVAILABLE, MatchOptions"
+   },
+   "ibm_note": "IBM states which message is eligible and that a get outside logical order inside a group warns 2241 / 2242 and saves the returned message's group information; that the warned get returns its message is assumed (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-UNIT-OF-WORK",
    "family": "MQ",
    "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",
@@ -5303,6 +5433,29 @@
    "options": [],
    "register": [
     "W6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-SUBSCRIBE",
+   "family": "MQ",
+   "title": "MQSUB and MQSUBRQ: a non-durable managed subscription; the topic's retained publication is put on its queue",
+   "methods": [
+    "mqsub",
+    "mqsubrq",
+    "topicString",
+    "noCharv",
+    "sendRetained"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQSUB and MQSUBRQ; MQSD: Options"
+   },
+   "ibm_note": "IBM: without MQSO_PUBLICATIONS_ON_REQUEST a retained publication is sent at MQSUB, with it one is sent at each MQSUBRQ, and none retained is MQRC_NO_RETAINED_MSG. Handle numbers, the managed queue's name and exact-byte topic matching are assumed",
+   "options": [],
+   "register": [
+    "W18"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

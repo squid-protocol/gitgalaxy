@@ -23,6 +23,8 @@
 # class (or an ancestor) has the method. Every quantifier is bounded; the text
 # is the literal-shielded unit (strings and comments blanked).
 # ==============================================================================
+import bisect
+import itertools
 import re
 from collections.abc import Callable, Iterable, Iterator
 
@@ -987,6 +989,14 @@ _JS_LATE_DECL = re.compile(
     r"(?<![\w$.])(?:let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}!?(?::[^=;\n(){}]{0,200}+)?"
     r"[ \t]{0,40}(?=;|\r?\n|$)"
 )
+# `let a, b;`: several names, none with a value yet
+_JS_LATE_LIST = re.compile(
+    r"(?<![\w$.])(?:let|var)[ \t]{1,40}(?P<names>"
+    + _TS_IDENT
+    + r"[ \t]{0,40}+(?::[^=;,\n(){}<>]{0,200}+)?(?:,[ \t\r\n]{0,40}+"
+    + _TS_IDENT
+    + r"[ \t]{0,40}+(?::[^=;,\n(){}<>]{0,200}+)?){1,16}+)(?=;|\r?\n|$)"
+)
 _JS_ASSIGN = re.compile(r"(?<![\w$.])(?P<n>" + _TS_IDENT + r")[ \t]{0,40}(?P<op>\|\||&&|\?\?)?=(?![=>])")
 _JS_CALL_AT = re.compile(_JS_CALL_VALUE)
 _JS_NOTHING_AT = re.compile(r"[ \t]{0,40}(?:null|undefined)(?![\w$])")
@@ -1002,9 +1012,30 @@ _JS_PICKED = (
     + r"){0,8}+)"
     r"[ \t]{0,40}+(?=[;,)}\]]|\r?\n(?![ \t\r\n]{0,40}[.?(\[|&+*/:=-])|$)"
 )
+# the same choice where an operand may also be a call or a literal (`a || make()`). It needs an operator: a lone
+# `make().pick` or `x.bind(this)` is not a choice
+_JS_TERM = (
+    r"(?:(?:new[ \t]{1,8}+)?+"
+    + _JS_OPERAND
+    + r"(?:\((?:[^()\n]|\([^()\n]{0,100}+\)){0,200}+\))?+"
+    + r"|[0-9][\w.]{0,40}+|'[^'\n]{0,200}+'|\"[^\"\n]{0,200}+\"|\[[ \t]{0,8}+\]|\{[ \t]{0,8}+\})"
+)
+_JS_OP = r"[ \t\r\n]{0,40}+(?:\|\||\?\?|&&|\?(?!\.)|:)[ \t\r\n]{0,40}+"
+_JS_END = r"[ \t]{0,40}+(?=[;,)}\]]|\r?\n(?![ \t\r\n]{0,40}[.?(\[|&+*/:=-])|$)"
+_JS_CHOICE = r"[ \t]{0,40}+(?P<value>" + _JS_TERM + r"(?:" + _JS_OP + _JS_TERM + r"){1,8}+)" + _JS_END
 _JS_PICKED_AT = re.compile(_JS_PICKED)
-_JS_PICKED_DECL = re.compile(
-    r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}(?::[^=;\n]{0,200}+)?=" + _JS_PICKED
+_JS_CHOICE_AT = re.compile(_JS_CHOICE)
+_JS_DECL_HEAD = r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}(?::[^=;\n]{0,200}+)?="
+_JS_PICKED_DECL = re.compile(_JS_DECL_HEAD + _JS_PICKED)
+_JS_CHOICE_DECL = re.compile(_JS_DECL_HEAD + _JS_CHOICE)
+# `const { a } = this.props` / `= props`: the source chain, read to the end of the statement
+_JS_PATTERN_CHAIN = re.compile(
+    r"[ \t]{0,40}+(?::[^=;\n]{0,200}+)?=[ \t]{0,40}+(?P<root>"
+    + _TS_IDENT
+    + r")(?P<chain>(?:\??\."
+    + _TS_IDENT
+    + r"){0,8}+)"
+    + _JS_END
 )
 
 
@@ -1027,9 +1058,16 @@ def _module_or_bound(m: re.Match[str]) -> bool:
     return ".bind" in value or "require" in value or "import" in value
 
 
-def _js_call_results(code: str) -> Iterator[tuple[re.Match[str], str]]:
+def _js_matches(pattern: re.Pattern[str], code: str, at: list[int] | None) -> Iterable[re.Match[str]]:
+    """`pattern`'s matches: all of them, or (`at`) only those that start at one of these offsets."""
+    if at is None:
+        return pattern.finditer(code)
+    return (m for i in at if (m := pattern.match(code, i)))
+
+
+def _js_call_results(code: str, at: list[int] | None = None) -> Iterator[tuple[re.Match[str], str]]:
     """Each declaration whose whole initializer is one call, with that call's argument text."""
-    for m in _JS_CALL_RESULT.finditer(code):
+    for m in _js_matches(_JS_CALL_RESULT, code, at):
         if not _module_or_bound(m) and (end := _whole_call(code, m.start("call"))) >= 0:
             yield m, code[m.start("call") : end]
 
@@ -1042,16 +1080,35 @@ def _names(text: str, name: str) -> bool:
     return bool(re.search(r"(?<![\w$])" + re.escape(name) + r"(?![\w$])", text))
 
 
+def _own_pick(value: str, name: str) -> bool:
+    """Whether the picked `value` of local `name` is its own: it does not name the local (`x || util.done`), bind or
+    load an existing function, or hold a function literal (the unit may be that literal under the local's name)."""
+    loads = any(w in value for w in (".bind", "require(", "import("))
+    return not (loads or _names(value, name) or _function_literal(value))
+
+
+def _js_late_decls(code: str) -> tuple[list[tuple[str, int]], list[str]]:
+    """((name, offset past its statement) of each local declared with no value, the names only a list declares)."""
+    late = [(m.group("n"), m.end()) for m in _JS_LATE_DECL.finditer(code)]
+    listed: list[str] = []
+    for m in _JS_LATE_LIST.finditer(code):
+        names = [part.partition(":")[0].strip() for part in m.group("names").split(",")]
+        late.extend((n, m.end()) for n in names)
+        listed.extend(names[1:])  # `_JS_ANY_DECL` reads the first
+    return late, listed
+
+
 def _js_late_locals(code: str) -> dict[str, list[int]]:
     """Local declared once, with no value -> the offsets just past each `=` that assigns it (-1: a compound one)."""
     declared = _JS_ANY_DECL.findall(code)
-    late = {m.group("n"): m.end() for m in _JS_LATE_DECL.finditer(code)}
+    late, listed = _js_late_decls(code)
+    declared += listed
     if not late:
         return {}
     count: dict[str, int] = {}
     for n in declared:
         count[n] = count.get(n, 0) + 1
-    out: dict[str, list[int]] = {n: [] for n in late if count.get(n) == 1}
+    out: dict[str, list[int]] = {n: [] for n, _ in late if count.get(n) == 1}
     for m in _JS_ASSIGN.finditer(code):
         if m.group("n") in out:
             out[m.group("n")].append(-1 if m.group("op") else m.end())
@@ -1091,29 +1148,72 @@ def js_factory_lookup(code: str) -> Callable[[str], frozenset[str]]:
     return declares
 
 
-def _js_bound_values(code: str, declares: Callable[[str], frozenset[str]]) -> Iterator[tuple[frozenset[str], int]]:
+def _js_param_lookup(code: str) -> Callable[[str, int], bool]:
+    """(name, offset) -> whether a parameter of the name is in scope there, in one indexed pass over `code`."""
+    spans: dict[str, list[tuple[int, int]]] = {}
+    for bound, start, end, _ in js_param_scopes(code):
+        for name in bound:
+            spans.setdefault(name, []).append((start, end))
+    starts: dict[str, list[int]] = {}
+    reach: dict[str, list[int]] = {}  # the furthest end of any span that starts at or before this one
+    for name, found in spans.items():
+        found.sort()
+        starts[name] = [start for start, _ in found]
+        reach[name] = list(itertools.accumulate((end for _, end in found), max))
+
+    def is_param(name: str, at: int) -> bool:
+        i = bisect.bisect_right(starts.get(name, []), at)
+        return i > 0 and reach[name][i - 1] >= at
+
+    return is_param
+
+
+def _js_bound_values(
+    code: str, declares: Callable[[str], frozenset[str]], starts: list[int] | None = None
+) -> Iterator[tuple[frozenset[str], int]]:
     """(names, offset of the binding) of each local that holds a value of its own: a call's result (also
-    destructured), a picked value, or either of those assigned later. A function literal is left out (the unit may
-    be that literal under the local's name), and so is a value that names the local (`const done = util.done`)."""
-    for m, args in _js_call_results(code):
+    destructured), a field or parameter destructured, a picked value, or a call's result or pick assigned later. A function literal is left out (the unit may
+    be that literal under the local's name), and so is a value that names the local (`const done = util.done`).
+    `starts` reads only the declarations at these offsets, and no parameter or later assignment."""
+    for m, args in _js_call_results(code, starts):
         if not _function_literal(args):
             yield frozenset({m.group("n")}), m.end()
-    for m in _JS_PATTERN_DECL.finditer(code):
+    is_param: Callable[[str, int], bool] | None = None
+    for m in _js_matches(_JS_PATTERN_DECL, code, starts):
         end = _close(code, m.end())
-        if end < 0 or not (call := _JS_PATTERN_CALL.match(code, end)) or _module_or_bound(call):
+        if end < 0:
             continue
-        if _whole_call(code, call.start("call")) < 0:
+        factory = ""
+        if call := _JS_PATTERN_CALL.match(code, end):
+            if _module_or_bound(call) or _whole_call(code, call.start("call")) < 0:
+                continue
+            factory = call.group(0)[call.start("head") - call.start() : call.start("call") - call.start()]
+        elif source := _JS_PATTERN_CHAIN.match(code, end):
+            # only a field (`this.props`) or what the caller passed: `= util` or `= this` hands back repo functions
+            root = source.group("root")
+            if starts is not None:
+                continue
+            if root == "this":
+                if not source.group("chain"):
+                    continue
+            else:
+                is_param = is_param or _js_param_lookup(code)
+                if not is_param(root, end):
+                    continue
+        else:
             continue
         # a default (`{ cb = noop }`) is read, not bound
         pattern = re.sub(r"=[^,{}\[\]]*+", "", code[m.end() : end])
-        factory = call.group(0)[call.start("head") - call.start() : call.start("call") - call.start()]
-        yield frozenset(_JS_PATTERN_NAME.findall(pattern)) - declares(factory), end
-    for m in _JS_PICKED_DECL.finditer(code):
-        if not _names(m.group("value"), m.group("n")):
-            yield frozenset({m.group("n")}), m.end()
+        names = frozenset(_JS_PATTERN_NAME.findall(pattern))
+        yield names - declares(factory) if factory else names, end
+    for decl in (_JS_PICKED_DECL, _JS_CHOICE_DECL):
+        for m in _js_matches(decl, code, starts):
+            if _own_pick(m.group("value"), m.group("n")):
+                yield frozenset({m.group("n")}), m.end()
+    if starts is not None:
+        return
     late = _js_late_locals(code)
-    for m in _JS_LATE_DECL.finditer(code):
-        n = m.group("n")
+    for n, declared_at in _js_late_decls(code)[0]:
         values = late.get(n)
         if not values or -1 in values:
             continue
@@ -1123,11 +1223,11 @@ def _js_bound_values(code: str, declares: Callable[[str], frozenset[str]]) -> It
                 if end < 0 or _function_literal(code[call.start("call") : end]):
                     break
             elif not _JS_NOTHING_AT.match(code, at):
-                picked = _JS_PICKED_AT.match(code, at)
-                if not picked or _names(picked.group("value"), n):
+                picked = _JS_PICKED_AT.match(code, at) or _JS_CHOICE_AT.match(code, at)
+                if not picked or not _own_pick(picked.group("value"), n):
                     break
         else:
-            yield frozenset({n}), m.end()
+            yield frozenset({n}), declared_at
 
 
 def js_local_value_scopes(code: str, declares: Callable[[str], frozenset[str]] | None = None) -> list[_JsScope]:
@@ -1150,6 +1250,37 @@ def js_local_value_scopes(code: str, declares: Callable[[str], frozenset[str]] |
         end = around[-1] if around else len(code)
         out.append((names, at, end, ""))
     return out
+
+
+# a declaration written at column 0, which no block holds
+_JS_MODULE_DECL = re.compile(r"^(?:export[ \t]{1,8}+)?+(?=(?:const|let|var)[ \t])", re.MULTILINE)
+
+
+def js_module_value_names(code: str, declares: Callable[[str], frozenset[str]] | None = None) -> frozenset[str]:
+    """The names a whole file declares at module level (column 0) with a value of their own (`const done = a || b`):
+    a bare `done()` in any of the file's units runs that value, unless the file also has a function of the name.
+    Only those declarations are read, so the pass costs no more than one scan of the file."""
+    starts = [m.end() for m in _JS_MODULE_DECL.finditer(code)]
+    values = _js_bound_values(code, declares or js_factory_lookup(code), starts)
+    return frozenset().union(*(names for names, _ in values))
+
+
+# `this.s = `: a field assignment
+_JS_FIELD_ASSIGN = re.compile(r"(?<![\w$.])this\.(?P<n>" + _TS_IDENT + r")[ \t]{0,40}+(?P<op>\|\||&&|\?\?)?=(?![=>])")
+
+
+def js_field_call_heads(code: str) -> dict[str, str]:
+    """Field name -> the head of the call that makes it (`this.s = net.connect(80)` -> `net`), when every
+    `this.s =` in the file is such a call with one head, or `null` / `undefined`."""
+    made: dict[str, set[str]] = {}
+    for m in _JS_FIELD_ASSIGN.finditer(code):
+        heads = made.setdefault(m.group("n"), set())
+        call = None if m.group("op") else _JS_CALL_AT.match(code, m.end())
+        if call and _whole_call(code, call.start("call")) >= 0:
+            heads.add(call.group("head"))
+        elif m.group("op") or not _JS_NOTHING_AT.match(code, m.end()):
+            heads.add("")
+    return {n: next(iter(q)) for n, q in made.items() if len(q) == 1 and "" not in q}
 
 
 def js_call_result_heads(code: str, receivers: Iterable[str]) -> dict[str, str]:

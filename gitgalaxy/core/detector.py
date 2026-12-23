@@ -66,7 +66,15 @@ from gitgalaxy.core.php_module_text import module_text as php_module_text
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
-from gitgalaxy.core.receiver_types import TYPED_LANGS, cpp_const_receivers, file_field_types, objc_receiver_types
+from gitgalaxy.core.receiver_types import (
+    TYPED_LANGS,
+    cpp_const_receivers,
+    file_field_types,
+    js_callback_receivers,
+    js_param_scopes,
+    js_parameter_calls,
+    objc_receiver_types,
+)
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
 from gitgalaxy.core.return_types import (
     extract_call_assigns,
@@ -7761,7 +7769,21 @@ class StructuralExtractor:
                     or unit_key in self._receiver_units
                     or str(func.get("def_shape")).startswith("member")
                 )
-                if is_method and unit_key in self._bare_self_units:
+                # #10709: a function written inside a method (`const visit = ...` in `sort`) is no member: its
+                # bare `visit()` is recursion, never another file's `visit`
+                local_function = (
+                    self.primary_lang_id in ("javascript", "typescript", "python")
+                    and innermost_cls is not None
+                    and not str(func.get("def_shape")).startswith("member")
+                    and any(
+                        other is not func
+                        and not other.get("is_synthetic_slice")
+                        and innermost_cls["_start_line"] < other.get("start_line", 0) < func_line
+                        and other.get("end_line", 0) >= func.get("end_line", 0)
+                        for other in functions
+                    )
+                )
+                if is_method and not local_function and unit_key in self._bare_self_units:
                     # #5699: a bare `f(` in a method `f` is not the method here (it needs `self.f`):
                     # kept for the resolver, which reaches a free `f` or prunes it as recursion
                     if func["name"] not in func["calls_out_to"]:
@@ -17329,6 +17351,15 @@ class StructuralExtractor:
             shielded = self._apply_literal_shield(block, self.primary_lang_id)
             transfers = list(dict.fromkeys(t for t in transfer_pattern(shielded) if t != name))
 
+        js_scopes: list[Any] = []
+        js_param_called: set[str] = set()
+        if calls_out and qualifiers_seen and self.primary_lang_id in ("javascript", "typescript"):
+            js_code = self._apply_literal_shield(block, self.primary_lang_id)
+            js_scopes = js_param_scopes(js_code)
+            # #10709: a bare call of a parameter (`new Promise(resolve => resolve(1))`) calls no repo function
+            bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
+            js_param_called = js_parameter_calls(js_code, bare, js_scopes)
+
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
         cpp_const_recvs: list[str] = []
@@ -17371,6 +17402,12 @@ class StructuralExtractor:
                 receiver_types = objc_receiver_types(typing_text or receiver_text, receivers)  # #10706
             elif receivers:
                 receiver_types = _python_receiver_types(receiver_text, receivers)
+            if js_scopes:
+                # #10711: the call a callback parameter arrives from, for the resolver to judge (`@` = a fact)
+                for r, head in js_callback_receivers(receivers, js_scopes).items():
+                    receiver_types[f"@from:{r}"] = head
+            # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
+            receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
             if self.primary_lang_id == "cpp":
                 hdr_end = receiver_text.find("{")
                 if hdr_end > 0:

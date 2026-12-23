@@ -388,19 +388,31 @@ class _RustTestFile(NamedTuple):
 
 # #11123: the `explicit_casts` contract names a cast expression, a conversion call or a cast keyword. Every language here reads
 # its cast syntax. A conversion CALL is read only where a ruling or the rule's own owner question names which calls convert:
-# Java (owner Q1, 2026-12-02) and Kotlin's `.toX()`. C, C++, C#, Rust and TypeScript name none yet (`atoi`, `Convert.ToInt32`,
-# `Number(x)` are not read).
+# Java and C# (owner Q1, 2026-12-02) and Kotlin's `.toX()`. C, C++, Rust and TypeScript name none yet (`atoi`, `Number(x)`
+# are not read).
 _CAST_FAMILY = (
     "state_cast_hits",
     "cast",
     (
         "explicit type conversion: a cast expression or cast keyword (C-style and named casts, `as`; not `as const`, `satisfies` or "
-        "an import rename), and in Java and Kotlin the standard conversion calls"
+        "an import rename), and in Java, C# and Kotlin the standard conversion calls"
     ),
     "explicit_casts",
 )
 _CAST_LANGS = ("c", "cpp", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
 _CPP_NAMED_CASTS = ("static_cast", "dynamic_cast", "reinterpret_cast", "const_cast", "bit_cast")
+_CSHARP_CONVERSION = re.compile(
+    r"^(?:(?:global::)?System\.(?:Numerics\.|Net\.)?)?(?:"
+    r"Convert\.(?:(?:Try)?(?:To|From)\w+|ChangeType)"
+    r"|BitConverter\.(?:To\w+|GetBytes|TryWriteBytes|\w+BitsTo\w+|\w+To\w*Int\d+Bits)"
+    r"|(?:sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|SByte|Byte|U?Int(?:16|32|64|128|Ptr)"
+    r"|Half|Single|Double|Decimal|Boolean|Char|DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan|Guid|Enum|Version|IPAddress"
+    r"|IPEndPoint|BigInteger)\.(?:Try)?Parse(?:Exact)?(?:<.+>)?"
+    r"|(?:DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan)\.From\w+"
+    r"|Enum\.ToObject"
+    r"|(?:char|Char)\.(?:ConvertToUtf32|ConvertFromUtf32|GetNumericValue))$"
+    r"|\.Cast<.+>$"
+)
 _KOTLIN_CONVERSION = re.compile(r"\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)$")
 _JAVA_CONVERSION = re.compile(
     r"^(?:(?:java\.\w+\.)?(?:[A-Z]\w*\.valueOf|(?:Byte|Short|Integer|Long|Float|Double|Boolean)\.(?:parse\w*|decode)"
@@ -603,6 +615,9 @@ def _cast_site(lang: str, node) -> str | None:
         return t
     if lang in ("csharp", "kotlin") and t == "as_expression":
         return "as"
+    if lang == "csharp" and t == "invocation_expression":
+        name = _callee(node)
+        return name if _CSHARP_CONVERSION.search(name) else None
     if lang == "typescript" and t == "as_expression":
         return None if any(c.type == "const" for c in node.children) else "as"
     if lang == "cpp" and t == "call_expression":

@@ -1,0 +1,143 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAGLO",
+ "program_source": "estate/apps/MQSA/cobol/MQSAGLO.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "GLO290",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.GRP": {
+    "messages": [
+     {
+      "data": "ORDER A LINE 2",
+      "format": "MQSTR",
+      "msgflags": 16,
+      "groupid": "A",
+      "msgseqnumber": 2,
+      "offset": 0
+     },
+     {
+      "data": "ORDER A LINE 1",
+      "format": "MQSTR",
+      "msgflags": 8,
+      "groupid": "A",
+      "msgseqnumber": 1,
+      "offset": 0
+     },
+     {
+      "data": "ORDER B SINGLE",
+      "format": "MQSTR"
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAGLO gets every line under MQGMO_LOGICAL_ORDER and syncpoint until the queue is empty (register W16); the second line of a group is queued before the first. As MQSARUN step GLO290 runs it. COPY MQSMD / MQSOD / MQSGMO / MQSPMO come from the MQSA overlays (register W9; MQSMD and MQSGMO are version 2). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "empty-queue",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": []
+     }
+    }
+   },
+   "why": "an empty queue: 2033 at once, no lines"
+  },
+  {
+   "name": "incomplete-group",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": [
+       {
+        "data": "ORDER C LINE 1",
+        "format": "MQSTR",
+        "msgflags": 8,
+        "groupid": "C",
+        "msgseqnumber": 1,
+        "offset": 0
+       }
+      ]
+     }
+    }
+   },
+   "why": "a group whose last member never arrives: one line, then 2033, and MQCLOSE warns 2241"
+  },
+  {
+   "name": "message-too-long",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": [
+       {
+        "data": "ORDER D SINGLE",
+        "format": "MQSTR"
+       },
+       {
+        "data": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "format": "MQSTR"
+       }
+      ]
+     }
+    }
+   },
+   "why": "a message longer than the 80-byte buffer: 2080, MQBACK, RETURN-CODE 8"
+  },
+  {
+   "name": "get-inhibited",
+   "mq_faults": [
+    {
+     "call": "MQGET",
+     "nth": 2,
+     "reason": 2016
+    }
+   ],
+   "why": "the second MQGET fails: MQBACK, RETURN-CODE 8"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11), RETURN-CODE 12 at once"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before any get"
+  }
+ ]
+}

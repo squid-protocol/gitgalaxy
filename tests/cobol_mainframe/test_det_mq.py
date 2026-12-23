@@ -89,7 +89,7 @@ def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1, recs: int 
 
 def gmo(options: int = 0, wait: int = 0, version: int = 1, match: int = 3) -> bytes:
     base = b"".join([_c("GMO ", 4), _l(version), _l(options), _l(wait), _l(0), _l(0), _c("", 48)])
-    return base if version == 1 else base + b"".join([_l(match), b"   \0", b"\0" * 16, _l(-1)])
+    return base if version == 1 else base + _l(match) + b"    "  # version 2: 80 bytes
 
 
 def pmo(options: int = 0, version: int = 1, recs: int = 0) -> bytes:
@@ -110,6 +110,7 @@ CO_OP = 131072
 G_MARK, G_MARK_CO, G_UNMARK_CO, G_UNMARK, G_UNMARKED = 1048576, 2097152, 4194304, 8388608, 16777216
 P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID, P_NEW_CORREL_ID = 2, 4, 32, 16384, 64, 128
 P_LOGICAL = 32768  # MQPMO_LOGICAL_ORDER (W16)
+G_LOGICAL, G_COMPLETE = 32768, 65536  # MQGMO_LOGICAL_ORDER, MQGMO_COMPLETE_MSG (W16)
 
 
 def q(
@@ -196,7 +197,7 @@ def CTL(operation: int):
 
 def _callback_scripts() -> list:
     """W6 (#11607): every Operation value of MQCB and MQCTL, valid (refused) and invalid (2/2488)."""
-    opened = (OPEN("A", INPUT_SHARED), "0/0")
+    opened = (OPEN("A", INPUT_SHARED | BROWSE), "0/0")
     cb, ctl = sorted(SPEC.MQCB_OPERATIONS.values()), sorted(SPEC.MQCTL_OPERATIONS.values())
     # MQOP_START's 1 is what MQSACBK passes to MQCB; 2 and 4 are MQCTL's; 768 adds two MQCB bits (legal, so refused)
     bad_cb = [0, 1, 2, 4, 257, -1]
@@ -973,12 +974,12 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
         ],
     ),
     (
-        "md-v2-grouped-get-refused",  # W16: the model does not reassemble
+        "md-v2-grouped-put-then-get",  # W16: a get with neither option returns the physical message
         state(q("A")),
         [
             (PUT1("A", "line 1", P_NOSYNC, m=md2(msgflags=8)), "0/0"),
             (OPEN("A", INPUT_SHARED), "0/0"),
-            (GET(1, G_NOSYNC, m=md2()), REFUSED),
+            (GET(1, G_NOSYNC, m=md2()), "0/0"),
         ],
     ),
     ("md-v2-fields-with-no-flags-refused", state(q("A")), [(PUT1("A", "x", m=md2(msgseqnumber=2)), REFUSED)]),
@@ -1075,7 +1076,119 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
     ("set-no-selector-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, []), REFUSED)]),
     ("set-two-selectors-refused", state(q("A")), [(OPEN("A", OO_SET), "0/0"), (SET(1, [6, 6]), REFUSED)]),
 ]
+
+
+def _grouped(data: str, flags: int, gid: str = "G", seq: int = 1, off: int = 0, **k) -> dict:
+    """A message a queue holds with the version-2 MQMD fields a put gave it (W16)."""
+    return {"data": data, "format": "MQSTR", "msgflags": flags, "groupid": gid, "msgseqnumber": seq, "offset": off, **k}
+
+
+def _plain(data: str, **k) -> dict:
+    return {"data": data, "format": "MQSTR", **k}
+
+
+def _logical_get_scripts() -> list:
+    """W16 (#11412): MQGMO_LOGICAL_ORDER and MQGMO_COMPLETE_MSG. MQMF_SEGMENT 2, LAST_SEGMENT 4, MSG_IN_GROUP 8,
+    LAST_MSG_IN_GROUP 16."""
+    lo, lo_sync, whole = G_LOGICAL | G_NOSYNC, G_LOGICAL | G_SYNC, G_COMPLETE | G_NOSYNC
+    opened = (OPEN("A", INPUT_SHARED | BROWSE), "0/0")
+
+    def st(*msgs: dict) -> dict:
+        return state(("A", {"priority": 0, "persistence": 0, "messages": list(msgs)}), mode="batch")
+
+    def script(name: str, msgs: list, *steps) -> tuple:
+        return (name, st(*msgs), [(("CONN", "CSQ1"), "0/0"), opened, *steps, (("END",), None)])
+
+    def get(want: str, options: int = lo, **k) -> tuple:
+        return (GET(1, options, **{"m": md2(), "gversion": 2, "match": 0, **k}), want)
+
+    group = [_grouped("g2", 8, seq=2), _grouped("g1", 8), _grouped("h1", 16, gid="H"), _plain("plain"),
+             _grouped("g3", 16, seq=3), _grouped("orphan", 8, gid="I", seq=2)]  # fmt: skip
+    pair = [_grouped("g1", 8), _grouped("g2", 16, seq=2)]
+    segs = [_grouped("def", 4, off=3), _grouped("abc", 2), _plain("plain")]
+    persistent = [_grouped("abc", 2, persistence=1), _grouped("def", 4, off=3, persistence=1)]
+    out = [
+        script("logical-get-group", group, *[get("0/0") for _ in range(5)], get("2/2033"), (CLOSE(1), "0/0")),
+        script(
+            "logical-get-priority",
+            [_grouped("low", 16, gid="L", priority=1), _grouped("high", 16, gid="H", priority=5)],
+            get("0/0"),
+            get("0/0"),
+            get("2/2033"),
+        ),  # fmt: skip
+        script("logical-get-incomplete-group", group[1:2], get("0/0"), get("2/2033"), (CLOSE(1), "1/2241")),
+        script("logical-get-incomplete-segments", segs[1:2], get("0/0"), get("2/2033"), (CLOSE(1), "1/2242")),
+        script("logical-get-segments", segs, get("0/0"), get("0/0"), get("0/0"), get("2/2033"), (CLOSE(1), "0/0")),
+        script(
+            "logical-get-two-handles",
+            [*pair, _grouped("k1", 16, gid="K")],
+            get("0/0"),
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (GET(2, lo), "0/0"),
+            get("0/0"),
+            (CLOSE(2), "0/0"),
+        ),
+        script(
+            "logical-get-match-first",
+            [*group[1:2], _grouped("k1", 16, gid="K", msgid="ID-K")],
+            get("0/0", m=md2(msgid=b"ID-K"), match=1),
+            (CLOSE(1), "0/0"),
+        ),  # fmt: skip
+        script("logical-get-backout-to-the-start", pair, get("0/0", lo_sync), (("BACK",), "0/0"), (CLOSE(1), "0/0")),
+        script(
+            "logical-get-backout-inside-a-group",
+            pair,
+            get("0/0", lo_sync),
+            (("CMIT",), "0/0"),
+            get("0/0", lo_sync),
+            (("BACK",), "0/0"),
+            (CLOSE(1), "1/2241"),
+        ),  # fmt: skip
+        script(
+            "logical-get-after-backout-refused", pair, get("0/0", lo_sync), (("BACK",), "0/0"), get(REFUSED, lo_sync)
+        ),  # fmt: skip
+        script("complete-msg-shuffled", segs, get("0/0", whole), get("0/0", whole), get("2/2033", whole)),
+        script(
+            "complete-msg-truncated",
+            segs[:2],
+            get("1/2080", whole, buflen=4),
+            get("1/2079", whole | G_TRUNC, buflen=4),
+            get("2/2033", whole),
+        ),
+        script("complete-msg-missing-segment", segs[1:2], get("2/2033", whole), (CLOSE(1), "0/0")),
+        script("complete-msg-missing-first", segs[:1], get("2/2033", whole)),
+        script(
+            "complete-msg-backout",
+            persistent,
+            get("0/0", G_COMPLETE | G_SYNC),
+            (("BACK",), "0/0"),
+            get("0/0", G_COMPLETE | G_SYNC),
+            (("CMIT",), "0/0"),
+        ),  # fmt: skip
+        script(
+            "plain-get-of-grouped-and-segmented",
+            [group[0], segs[1], group[2]],
+            get("0/0", G_NOSYNC),
+            get("0/0", G_NOSYNC),
+            get("0/0", G_NOSYNC, gversion=1, m=md()),
+        ),  # fmt: skip
+    ]
+    refused = [
+        ("logical-get-browse", pair, [get(REFUSED, G_LOGICAL | G_BROWSE_FIRST)]),
+        ("complete-msg-browse", segs, [get(REFUSED, G_COMPLETE | G_BROWSE_FIRST)]),
+        ("logical-get-and-complete", pair, [get(REFUSED, lo | G_COMPLETE)]),
+        ("logical-get-then-plain-get", pair, [get("0/0"), get(REFUSED, G_NOSYNC)]),
+        ("logical-get-syncpoint-change", pair, [get("0/0"), get(REFUSED, lo_sync)]),
+        ("logical-get-match-inside", pair, [get("0/0"), get(REFUSED, m=md2(msgid=b"NOPE"), match=1)]),
+        ("logical-get-segment-in-group", [_grouped("x", 10)], [get(REFUSED)]),
+        ("complete-msg-persistent-no-uow", persistent, [get(REFUSED, whole)]),
+        ("complete-msg-257-segments", [_grouped("x", 2, off=i) for i in range(257)], [get(REFUSED, whole)]),
+    ]
+    return out + [script(f"{name}-refused", msgs, *steps) for name, msgs, steps in refused]
+
+
 SCRIPTS += _callback_scripts()
+SCRIPTS += _logical_get_scripts()
 
 C_DRIVER = r"""
 #include <stdio.h>
@@ -1453,6 +1566,48 @@ def test_the_unit_of_work_moves_messages_as_ibm_says(c_driver, tmp_path):
     assert "7265706C7933" in left  # 'reply3'
 
 
+def test_logical_order_and_complete_message_give_ibms_messages(c_driver, tmp_path):
+    """W16 (#11412): which messages come back, in what order, and what the version-2 MQGMO and MQMD then say."""
+
+    def gets(name: str) -> list:
+        case, st, steps = next(s for s in SCRIPTS if s[0] == name)
+        out = []
+        for line in _run_c(c_driver, case, st, steps, tmp_path):
+            if not line.startswith("GET 0/") and not line.startswith("GET 1/"):
+                continue
+            f = dict(x.split("=", 1) for x in line.split()[2:])
+            gmo_b, md_b = bytes.fromhex(f["gmo"]), bytes.fromhex(f["md"])
+            n = int(f["datalen"])
+            out.append((bytes.fromhex(f["buf"])[:n], gmo_b, md_b))
+        return out
+
+    got = gets("logical-get-group")
+    assert [g[0] for g in got] == [b"g1", b"g2", b"g3", b"h1", b"plain"]
+    assert [g[1][76:79] for g in got] == [b"G  ", b"G  ", b"L  ", b"L  ", b"   "]  # group, segment, segmentation
+    assert all(len(g[1]) == 80 for g in got)
+    assert [g[2][348:352] for g in got] == [_l(1), _l(2), _l(3), _l(1), _l(1)]  # MsgSeqNumber
+    assert [g[0] for g in gets("logical-get-priority")] == [b"high", b"low"]
+    assert [g[0] for g in gets("logical-get-two-handles")] == [b"g1", b"k1", b"g2"]
+    assert [g[0] for g in gets("logical-get-match-first")] == [b"k1"]
+    assert [g[1][77:78] for g in gets("logical-get-segments")] == [b"S", b"L", b" "]
+    first, plain = gets("complete-msg-shuffled")
+    assert first[0] == b"abcdef" and plain[0] == b"plain"
+    assert first[1][76:79] == b"   "
+    assert first[2][352:364] == _l(0) + _l(0) + _l(-1)  # Offset, MsgFlags, OriginalLength of the whole message
+    physical = gets("plain-get-of-grouped-and-segmented")
+    assert [g[0] for g in physical] == [b"g2", b"abc", b"h1"]
+    assert [g[2][356:360] for g in physical[:2]] == [_l(8), _l(2)]
+    assert physical[2][1][76:] == b""  # a version-1 MQGMO has no status fields
+
+
+def test_a_seeded_message_needs_msgflags_for_its_version_2_fields():
+    assert EQ.ext_image({"data": "x"}, "latin-1") == b""
+    assert EQ.ext_image({"msgflags": 16}, "latin-1")[32:36] == _l(24)  # LAST_ implies the member bit
+    for bad in ({"groupid": "G"}, {"msgflags": 32}):
+        with pytest.raises(ValueError, match="msgflags"):
+            EQ.ext_image(bad, "latin-1")
+
+
 def test_batch_uow_and_disc_semantics(c_driver, tmp_path):
     """W11: batch MQCMIT / MQBACK / MQDISC / normal-end / abend semantics, including PutApplType MQAT_MVS (2) and
     BackoutCount increment after MQBACK."""
@@ -1725,6 +1880,9 @@ def _gen(cics: bool):
 
         def field_expr(self, ref):
             return f"f_{ref.name}"
+
+        def receiver(self, ref, unpacks, kinds=None):  # no typed items here (#10822)
+            return self.field_expr(ref)
 
     g = Fake()
     for n, (usage, pic) in {

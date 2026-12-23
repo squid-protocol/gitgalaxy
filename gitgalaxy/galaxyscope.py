@@ -49,6 +49,8 @@ from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
     JS_IMPORT_NAME_PREFIX,
+    MACRO_DEFINE_PREFIX,
+    MACRO_INCLUDE_PREFIX,
     PACKAGE_HEADER_PREFIX,
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
@@ -676,6 +678,26 @@ def _macro_include_tokens(content: str) -> set[str]:
     if not used:
         return set()
     return {m.group(2) or m.group(3) for m in _HEADER_DEFINE.finditer(content) if m.group(1) in used}
+
+
+def _is_header_path(value: str) -> bool:
+    """A quoted `#define` value that reads as a file: one word ending in a short extension (not "1.2")."""
+    _, dot, ext = value.rpartition(".")
+    return bool(dot) and not set(value) & set(" \t%") and 0 < len(ext) <= 5 and ext[0].isalpha() and ext.isalnum()
+
+
+def macro_include_facts(content: str) -> set[str]:
+    """#10716: what the graph needs to read `#include HDR` through another file's `#define`.
+
+    A `declared_names` entry per macro-named include of this file, and one per `#define` whose value looks like
+    a header: `<...>`, or a quoted path (not every quoted constant, such as a version string).
+    """
+    facts = {MACRO_INCLUDE_PREFIX + match.group(1) for match in _MACRO_INCLUDE.finditer(content)}
+    for match in _HEADER_DEFINE.finditer(content):
+        quoted = match.group(2)
+        if quoted is None or _is_header_path(quoted):
+            facts.add(f"{MACRO_DEFINE_PREFIX}{match.group(1)}:{quoted or match.group(3)}")
+    return facts
 
 
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
@@ -1882,6 +1904,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                         )
                     except Exception:
                         logging.exception("Declaration extraction failed for language '%s'.", lang_id)
+
+                if lang_defs.get(lang_id, {}).get("imports_follow_macro_includes"):
+                    declared_names.update(macro_include_facts(refraction.get("code_stream", content_buffer)))
 
                 # #10715: the file's `package` / `namespace` header. A file with several (PHP namespace
                 # blocks) records none: nothing says which block holds which declaration.

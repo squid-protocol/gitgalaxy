@@ -30,6 +30,19 @@
    ]
   },
   {
+   "id": "aae6c4d87e",
+   "op": "LIT",
+   "line": 49,
+   "before": "\"AAAAAAAAAAwgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XAAAAAAAAAwgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes the first byte of the initial image of WS-DATE-TIME, which is WS-ABS-TIME: ASKTIME stores it before FORMATTIME, its only reader",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "79be003c35",
    "op": "LIT",
    "line": 57,
@@ -56,6 +69,18 @@
    ]
   },
   {
+   "id": "da6f38f7ab",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAgIDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAgIDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) 0..0 of s_MQ_ERR_DISPLAY are filled by the entry paragraph before anything reads s_MQ_ERR_DISPLAY (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
    "id": "f38c6c9e52",
    "op": "LIT",
    "line": 79,
@@ -79,6 +104,45 @@
     "empty-request-then-reply-fail",
     "get-fails-second",
     "two-requests-ids"
+   ]
+  },
+  {
+   "id": "f9adba5e8b",
+   "op": "LIT",
+   "line": 86,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "the mutant changes the first byte of the initial image of the MQTM area (its StrucId): the program reads only MQTM-QNAME at offset 8 of that area",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "633757ba1e",
+   "op": "LIT",
+   "line": 97,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the mutant changes the first byte of the initial image of REPLY-MESSAGE: every use packs the typed value over the whole 1000 bytes first",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "01ff710cce",
+   "op": "LIT",
+   "line": 103,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the mutant changes the first byte of the initial image of REQUEST-MSG-COPY: the field is read only after the request message is moved over all 1000 bytes of it",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -119,6 +183,19 @@
     "empty-request-then-reply-fail",
     "get-fails-second",
     "two-requests-ids"
+   ]
+  },
+  {
+   "id": "6886445e48",
+   "op": "CON",
+   "line": 164,
+   "before": "private final Field f93_MQOD_OBJECTQMGRNAME = Field.alphanumeric(s_MQ_OBJECT_DESCRIPTOR, 60, 48, false);",
+   "after": "private final Field f93_MQOD_OBJECTQMGRNAME = Field.alphanumeric(s_MQ_OBJECT_DESCRIPTOR, 61, 48, false);",
+   "verdict": "equivalent",
+   "reason": "every write of MQOD-OBJECTQMGRNAME is a MOVE SPACES; byte 60 is already a space in the MQOD image, and the extra byte at 108 is the first of DynamicQName, which MQOPEN reads only for a model queue and this runtime reads not at all",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -232,6 +309,32 @@
    ]
   },
   {
+   "id": "459b67f1d1",
+   "op": "DEL",
+   "line": 318,
+   "before": "Cobol.putBinary(Field.binary(s_QMGR_HANDLE_CONN, 0, 9, 0, true, false), f217_QMGR_HANDLE_CONN);",
+   "after": "/* Cobol.putBinary(Field.binary(s_QMGR_HANDLE_CONN, 0, 9, 0, true, false), f217_QMGR_HANDLE_CONN); */",
+   "verdict": "equivalent",
+   "reason": "QMGR-HANDLE-CONN is 0 throughout (CODATE01 issues no MQCONN) and its storage starts as binary 0, so the skipped store leaves the same 4 bytes",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "2e54b7c82b",
+   "op": "CON",
+   "line": 319,
+   "before": "return Field.binary(s_QMGR_HANDLE_CONN, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_QMGR_HANDLE_CONN, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "the MQ runtime takes only the storage and offset of QMGR-HANDLE-CONN (DetMq.r) and reads a 4-byte word, so the scale of the returned view is unused",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "ec53f787e8",
    "op": "LIT",
    "line": 323,
@@ -292,6 +395,19 @@
    ]
   },
   {
+   "id": "6b5c1f387c",
+   "op": "CON",
+   "line": 352,
+   "before": "return Field.binary(s_MQ_CONDITION_CODE, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQ_CONDITION_CODE, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "MQ-CONDITION-CODE is written by the runtime as a raw 4-byte word at the view's offset, so the scale of the returned view is unused",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "66c7930037",
    "op": "DEL",
    "line": 358,
@@ -321,6 +437,19 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "ff0559339d",
+   "op": "DEL",
+   "line": 373,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_HCONN, 0, 9, 0, true, false), f16_MQ_HCONN);",
+   "after": "/* Cobol.putBinary(Field.binary(s_MQ_HCONN, 0, 9, 0, true, false), f16_MQ_HCONN); */",
+   "verdict": "equivalent",
+   "reason": "MQ-HCONN is 0 throughout (CODATE01 issues no MQCONN) and its storage starts as binary 0, so the skipped store leaves the same 4 bytes",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -440,6 +569,19 @@
    ]
   },
   {
+   "id": "2612a94ead",
+   "op": "CON",
+   "line": 407,
+   "before": "return Field.binary(s_MQ_DATA_LENGTH, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQ_DATA_LENGTH, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "MQ-DATA-LENGTH is written by MQGET as a raw 4-byte word at the view's offset, so the scale of the returned view is unused",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "7341284ab0",
    "op": "DEL",
    "line": 407,
@@ -467,6 +609,19 @@
     "request-close-reply-fails",
     "request-with-commarea",
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "ac6302326b",
+   "op": "CON",
+   "line": 417,
+   "before": "Cobol.putText(Field.alphanumeric(s_REPLY_MESSAGE, 0, 1000, false), f220_REPLY_MESSAGE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_REPLY_MESSAGE, 0, 1001, false), f220_REPLY_MESSAGE, CS);",
+   "verdict": "equivalent",
+   "reason": "the storage of REPLY-MESSAGE is exactly 1000 bytes and the store is clipped to it, so a declared length of 1001 writes the same bytes",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -512,6 +667,18 @@
    ]
   },
   {
+   "id": "6a22dcfbe1",
+   "op": "LIT",
+   "line": 464,
+   "before": "java.util.Map.entry(\"5100-CLOSE-OUTPUT-QUEUE\", 11),",
+   "after": "java.util.Map.entry(\"X100-CLOSE-OUTPUT-QUEUE\", 11),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "014f156492",
    "op": "DEL",
    "line": 469,
@@ -521,6 +688,18 @@
    "reason": "every read of f142_MQGMO_BROWSE_NEXT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "2808abeada",
+   "op": "LIT",
+   "line": 472,
+   "before": "java.util.Map.entry(\"2100-OPEN-ERROR-QUEUE\", 3),",
+   "after": "java.util.Map.entry(\"X100-OPEN-ERROR-QUEUE\", 3),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -647,6 +826,19 @@
    "reason": "every read of f179_MQPER_NOT_PERSISTENT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "131ad4a327",
+   "op": "DEL",
+   "line": 506,
+   "before": "System.arraycopy(IMAGE_s_MQ_OPTIONS, 0, s_MQ_OPTIONS.bytes, 0, IMAGE_s_MQ_OPTIONS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_MQ_OPTIONS, 0, s_MQ_OPTIONS.bytes, 0, IMAGE_s_MQ_OPTIONS.length); */",
+   "verdict": "equivalent",
+   "reason": "MQ-OPTIONS is a typed item whose storage is only used through its pack method, which writes the typed value before every MQI call, so its initial image is never read",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -814,6 +1006,19 @@
    ]
   },
   {
+   "id": "f0692ceb68",
+   "op": "LIT",
+   "line": 532,
+   "before": "f14_MQ_QUEUE = \"                                                \";",
+   "after": "f14_MQ_QUEUE = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "MQ-QUEUE is only ever written; no statement of the program reads it",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "b6d567a356",
    "op": "DEL",
    "line": 534,
@@ -862,6 +1067,19 @@
    "tried": [
     "a-pf3-one-request",
     "a-two-requests-sync"
+   ]
+  },
+  {
+   "id": "b6dda61736",
+   "op": "LIT",
+   "line": 543,
+   "before": "f25_MQ_MSG_ID = \"                        \";",
+   "after": "f25_MQ_MSG_ID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "MQ-MSG-ID gets MOVE SPACES at the start of each get, before the only statement that reads it",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -1057,6 +1275,54 @@
    ]
   },
   {
+   "id": "4fa23ed814",
+   "op": "DEL",
+   "line": 579,
+   "before": "f128_MQOO_INPUT_EXCLUSIVE = 4L;",
+   "after": "/* f128_MQOO_INPUT_EXCLUSIVE = 4L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f128_MQOO_INPUT_EXCLUSIVE follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "5462578d35",
+   "op": "DEL",
+   "line": 605,
+   "before": "f154_MQPMO_NO_SYNCPOINT = 4L;",
+   "after": "/* f154_MQPMO_NO_SYNCPOINT = 4L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f154_MQPMO_NO_SYNCPOINT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1aa68c0349",
+   "op": "DEL",
+   "line": 616,
+   "before": "f165_MQMD_VERSION_2 = 2L;",
+   "after": "/* f165_MQMD_VERSION_2 = 2L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f165_MQMD_VERSION_2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "728af560d6",
+   "op": "DEL",
+   "line": 624,
+   "before": "f173_MQMT_DATAGRAM = 8L;",
+   "after": "/* f173_MQMT_DATAGRAM = 8L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f173_MQMT_DATAGRAM follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "84d7a3535d",
    "op": "AOR",
    "line": 635,
@@ -1071,6 +1337,42 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "95e2561954",
+   "op": "DEL",
+   "line": 644,
+   "before": "f193_MQOP_STOP = 4L;",
+   "after": "/* f193_MQOP_STOP = 4L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f193_MQOP_STOP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c4e8003163",
+   "op": "DEL",
+   "line": 645,
+   "before": "f194_MQOP_REGISTER = 256L;",
+   "after": "/* f194_MQOP_REGISTER = 256L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f194_MQOP_REGISTER follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e276138574",
+   "op": "LIT",
+   "line": 649,
+   "before": "f210_QMGR_NAME = \"                                                \";",
+   "after": "f210_QMGR_NAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "f210_QMGR_NAME's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -1107,6 +1409,18 @@
    "reason": "f205_EIBRESP2 at line 664 is unconditionally overwritten by f205_EIBRESP2 at line 667 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "020658e3fc",
+   "op": "DEL",
+   "line": 689,
+   "before": "Cobol.move(task.transid(), f233_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f233_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f233_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -1159,6 +1473,19 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "061e171879",
+   "op": "CON",
+   "line": 819,
+   "before": "f7_WS_CICS_RESP2_CD = Cobol.binary(BigDecimal.valueOf(0), 8, true, false, CS);",
+   "after": "f7_WS_CICS_RESP2_CD = Cobol.binary(BigDecimal.valueOf(1), 8, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-CICS-RESP2-CD is read only by a self-move and never displayed or sent, so the value stored by this initialisation reaches no output",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -1218,6 +1545,19 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "373ee82020",
+   "op": "CON",
+   "line": 908,
+   "before": "f20_MQ_OPTIONS = Cobol.binary(v3, 9, true, false, CS);",
+   "after": "f20_MQ_OPTIONS = Cobol.binary(v3, 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the value stored in MQ-OPTIONS is a sum of MQ option constants far below 9 digits, so truncating at 10 digits instead of 9 keeps the same number",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -1286,6 +1626,19 @@
    ]
   },
   {
+   "id": "c2b3b39f19",
+   "op": "DEL",
+   "line": 1010,
+   "before": "Cobol.move(D5000, f45_MQGMO_WAITINTERVAL, CS);",
+   "after": "/* Cobol.move(D5000, f45_MQGMO_WAITINTERVAL, CS); */",
+   "verdict": "equivalent",
+   "reason": "the runtime reads WaitInterval only to refuse -1 or a smaller value on an empty queue; without this store it holds 0 instead of 5000, and a wait on an empty queue ends at once either way",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
+   ]
+  },
+  {
    "id": "7a187988d6",
    "op": "NEG",
    "line": 1021,
@@ -1336,6 +1689,19 @@
     "atk-no-trigger-data",
     "atk-several-requests",
     "atk-unknown-request-queue"
+   ]
+  },
+  {
+   "id": "241cdd2d53",
+   "op": "CON",
+   "line": 1042,
+   "before": "f25_MQ_MSG_ID = Cobol.moveText(f74_MQMD_MSGID, 24, CS);",
+   "after": "f25_MQ_MSG_ID = Cobol.moveText(f74_MQMD_MSGID, 25, CS);",
+   "verdict": "equivalent",
+   "reason": "the 25th character is a pad space that goes from MQ-MSG-ID to SAVE-MSGID and is truncated by the MOVE into the 24-byte MQMD-MSGID, their only reader",
+   "tried": [
+    "start-clear-aid",
+    "start-pf3-aid"
    ]
   },
   {
@@ -1496,6 +1862,18 @@
    ]
   },
   {
+   "id": "8bf9399935",
+   "op": "LIT",
+   "line": 1092,
+   "before": "f220_REPLY_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f220_REPLY_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "the STRING INTO f220_REPLY_MESSAGE right after line 1092 rewrites character(s) [0] of the literal (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "38d35f2699",
    "op": "LIT",
    "line": 1094,
@@ -1505,6 +1883,30 @@
    "reason": "f33_MQ_APPL_RETURN_MESSAGE at line 1094 is unconditionally overwritten by f33_MQ_APPL_RETURN_MESSAGE at line 1097 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4393be6628",
+   "op": "DEL",
+   "line": 1140,
+   "before": "Cobol.move(BigDecimal.valueOf(f18_MQ_REASON_CODE), f37_MQ_APPL_REASON_CODE, CS);",
+   "after": "/* Cobol.move(BigDecimal.valueOf(f18_MQ_REASON_CODE), f37_MQ_APPL_REASON_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f37_MQ_APPL_REASON_CODE at line 1140 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 1145 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "83d085ea71",
+   "op": "DEL",
+   "line": 1201,
+   "before": "perform(9, 9);",
+   "after": "/* perform(9, 9); */",
+   "verdict": "equivalent",
+   "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   }
  ]

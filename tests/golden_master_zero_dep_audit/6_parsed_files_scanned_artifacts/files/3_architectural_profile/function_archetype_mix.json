@@ -4417,7 +4417,7 @@
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": {
         "Callbacks & Closures": 1,
-        "Defensive Guards": 1
+        "Type Conversions": 1
       },
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": {
         "Defensive Guards": 1,

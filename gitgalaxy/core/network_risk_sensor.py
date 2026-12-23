@@ -265,6 +265,10 @@ DECLARATION_IMPORT_LANGS = frozenset(
 # scan keep it) under a prefix no identifier can spell.
 PACKAGE_HEADER_PREFIX = "package:"
 
+# #10716: a C-family file's `#include NAME` uses and header-like `#define NAME` values, carried the same way.
+MACRO_INCLUDE_PREFIX = "macro-include:"
+MACRO_DEFINE_PREFIX = "macro-define:"
+
 # #10123: languages whose mixin statement names a module by constant ("imports_name_modules_by_constant").
 CONSTANT_IMPORT_LANGS = frozenset(
     lang_id
@@ -2543,7 +2547,65 @@ class NetworkRiskSensor:
                     if entity:
                         edge["entity_imports"] += 1
 
+        self._add_macro_include_edges(parsed_files, edges, resolution_map, folded_maps, file_facts)
         return edges
+
+    def _add_macro_include_edges(
+        self,
+        parsed_files: list[dict[str, Any]],
+        edges: dict[tuple[str, str], dict[str, Any]],
+        resolution_map: dict[str, list[str]],
+        folded_maps: Any,
+        file_facts: dict[str, tuple[str, bool]],
+    ) -> None:
+        """#10716: `#include HDR` where an included header (at any depth) has the `#define HDR "x.h"`.
+
+        Textual inclusion is transitive, so every definition on the file's include chain counts, as every
+        `#if` branch's literal include does. A macro no included file defines (a build flag) draws nothing.
+        The target resolves from the file that writes the `#include`, as the compiler searches from there.
+        """
+        uses: dict[str, set[str]] = {}
+        defines: dict[str, dict[str, set[str]]] = {}
+        for f in parsed_files:
+            path = f.get("path", "")
+            for entry in f.get("declared_names") or ():
+                if entry.startswith(MACRO_INCLUDE_PREFIX):
+                    uses.setdefault(path, set()).add(entry[len(MACRO_INCLUDE_PREFIX) :])
+                elif entry.startswith(MACRO_DEFINE_PREFIX):
+                    name, _, token = entry[len(MACRO_DEFINE_PREFIX) :].partition(":")
+                    defines.setdefault(path, {}).setdefault(name, set()).add(token)
+        if not uses or not defines:
+            return
+        # The literal include graph, fixed before any macro edge is added, so file order cannot matter.
+        includes: dict[str, list[str]] = {}
+        for src, dst in edges:
+            includes.setdefault(src, []).append(dst)
+        for f in parsed_files:
+            path = f.get("path", "")
+            if path not in uses:
+                continue
+            seen = {path}
+            queue = list(includes.get(path, ()))
+            for header in queue:  # grows while walked: the include chain, breadth first
+                if header in seen:
+                    continue
+                seen.add(header)
+                queue.extend(includes.get(header, ()))
+                defined = defines.get(header, {})
+                for name in sorted(uses[path] & defined.keys()):
+                    for token in sorted(defined[name]):
+                        target = self._resolve_target(
+                            token,
+                            resolution_map,
+                            path,
+                            folded_maps=folded_maps,
+                            fold_lang=self._fold_lang(f),
+                            src_lang=str(f.get("lang_id", "")).lower(),
+                            file_facts=file_facts,
+                        )
+                        if target and target != path and (path, target) not in edges:
+                            edges[(path, target)] = {"weight": 1.0, "import_statements": 1, "entity_imports": 0}
+                            queue.append(target)  # a macro-included header may define further macros
 
     @staticmethod
     def _pick_source_members(

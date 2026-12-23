@@ -1322,7 +1322,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 5.643,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 3.612,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 4.416,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 6.021,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 7.58,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 6.649,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 2.986,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 4.765
@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 6.109
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 8.034,
+      "csharp/roslyn/CSharpCompilation.cs": 8.036,
       "csharp/roslyn/CSharpSyntaxTree.cs": 6.357,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 6.274,
       "csharp/roslyn/LanguageParser.cs": 7.566,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": 7.263,
-      "csharp/roslyn/Workspace.cs": 6.833
+      "csharp/roslyn/Workspace.cs": 6.829
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -4934,7 +4934,7 @@
     },
     "xml/powertoys": {
       "xml/powertoys/App.xaml.cs": 2.912,
-      "xml/powertoys/MainWindow.xaml.cs": 6.473
+      "xml/powertoys/MainWindow.xaml.cs": 6.516
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 0.0

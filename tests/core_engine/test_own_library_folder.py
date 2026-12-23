@@ -89,6 +89,13 @@ def test_any_host_source_makes_it_a_bundled_copy(tmp_path, host):
     assert _vendored(tmp_path, "zlib")
 
 
+@pytest.mark.parametrize("files", [{}, {"zlib/README.md": "x\n", "zlib/Makefile": "all:\n"}])
+def test_a_folder_without_source_of_its_own_proves_nothing(tmp_path, files):
+    (tmp_path / "zlib").mkdir()
+    _write(tmp_path, files)
+    assert _vendored(tmp_path, "zlib")
+
+
 def test_nested_library_is_never_the_only_source(tmp_path):
     _write(tmp_path, {"src/zlib/inflate.c": CODE})
     assert _vendored(tmp_path, "src/zlib")

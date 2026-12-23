@@ -420,25 +420,32 @@ class VendorDirectoryDetector:
         return self._project_names
 
     def _is_only_source(self, rel_dir: str) -> bool:
-        """True when `rel_dir` sits at the root and no program source lies outside it (dot entries aside: CI scripts).
-
-        A walk that hits its directory cap proves nothing, so the directory stays a bundled copy."""
+        """True when `rel_dir` sits at the root, holds program source, and none lies outside it (dot entries aside:
+        CI scripts). An empty directory, or a walk that hits its cap, proves nothing: it stays a bundled copy."""
         if "/" in rel_dir:
             return False
+        return (
+            self._holds_program(self.root, skip=rel_dir) is False and self._holds_program(self.root / rel_dir) is True
+        )
+
+    def _holds_program(self, top: Path, skip: str = "") -> bool | None:
+        """Whether a program source file lies under `top` (its child `skip` aside); None when the walk hits its cap."""
         extensions = default_source_extensions() - _NOT_HOST_EXTENSIONS
-        stack = [self.root]
+        stack = [top]
         seen = 0
-        while stack and seen < _EVIDENCE_WALK_MAX_DIRS:
+        while stack:
+            if seen >= _EVIDENCE_WALK_MAX_DIRS:
+                return None
             current = stack.pop()
-            seen += 1
             for entry in self._listings.entries(current):
-                if entry.name.startswith(".") or (seen == 1 and entry.name == rel_dir):
+                if entry.name.startswith(".") or (seen == 0 and entry.name == skip):
                     continue
                 if entry.is_dir(follow_symlinks=False):
                     stack.append(Path(entry.path))
                 elif os.path.splitext(entry.name.lower())[1] in extensions:
-                    return False
-        return not stack
+                    return True
+            seen += 1
+        return False
 
     def _license_texts(self, directory: Path) -> tuple[frozenset[str], bool]:
         """Normalized texts of the license files directly in `directory`, and whether it has a licenses/ dir."""

@@ -15,9 +15,10 @@
 
 Input : site/blog/posts/*.md        (front matter: title, date, description; optional slug, draft, canonical)
         site/blog/catalog.yml       (categories -> systems -> posts, including posts built elsewhere)
+        site/stories.json           (the viewer's Story tab; every story with a text gets a plain page)
 Output: site/blog/index.html (front page), site/blog/<category>/index.html, site/blog/<system>/index.html,
         site/blog/all/index.html, site/blog/<slug>/index.html, site/blog/feed.xml,
-        site/sitemap.xml, site/robots.txt
+        site/sitemap.xml, site/robots.txt, site/stories/index.html, site/stories/<slug>/index.html, site/llms.txt
 
 Output is deterministic (no build timestamps) so --check can run in CI. Needs `markdown` and `pyyaml`.
 nginx serves the result as plain static files; nothing here runs on the server.
@@ -28,6 +29,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import html
+import json
 import re
 import sys
 from email.utils import format_datetime
@@ -40,6 +42,7 @@ SITE_URL = "https://gitgalaxy.io"
 DOCS_URL = "https://squid-protocol.github.io/gitgalaxy/"
 GITHUB_URL = "https://github.com/squid-protocol/gitgalaxy"
 BLOG_TITLE = "GitGalaxy blog"
+STORIES_DESC = "Why famous programs matter, who wrote them, and podcasts and videos to continue with."
 EMPTY_CATEGORY = '<p class="pending">First post coming soon.</p>\n'
 BLOG_DESC = "Studies of real software, from the Apollo 11 flight programs to mainframe COBOL and AI-written code."
 
@@ -297,8 +300,6 @@ def render_post(p: Post, siblings: list[Post] | None = None, crumbs: str = "") -
 
 
 def _json(value: str) -> str:
-    import json
-
     return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
 
 
@@ -408,7 +409,7 @@ def render_feed(items_: list[Listed]) -> str:
     )
 
 
-def render_sitemap(posts: list[Post], cats: list[Category]) -> str:
+def render_sitemap(posts: list[Post], cats: list[Category], stories: list[Story] | None = None) -> str:
     dated = _dated(cats)
     urls = [
         (f"{SITE_URL}/", None),
@@ -425,10 +426,111 @@ def render_sitemap(posts: list[Post], cats: list[Category]) -> str:
                 # posts served from this domain by another repo; docs-site pages have their own sitemap
                 urls += [(i.absolute, i.date) for i in s.items if i.url.startswith("/")]
     urls += [(p.url, p.date) for p in posts]
+    if stories:
+        urls += [(f"{SITE_URL}/stories/", None), *((SITE_URL + s.url, None) for s in stories)]
     body = "".join(
         f"<url><loc>{esc(u)}</loc>" + (f"<lastmod>{d.isoformat()}</lastmod>" if d else "") + "</url>\n" for u, d in urls
     )
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n'
+
+
+class Story:
+    """A program's story from site/stories.json. Its code notes stay in the viewer: their numbers come from old scans."""
+
+    def __init__(self, galaxy: str, raw: dict):
+        self.galaxy, self.title = galaxy, str(raw["title"])
+        self.slug = re.sub(r"[^a-z0-9]+", "-", self.title.lower()).strip("-")
+        self.status, self.why, self.who = (str(raw[k]).strip() for k in ("status", "why", "who"))
+        self.paragraphs = [p.strip() for p in str(raw["significance"]).split("\n") if p.strip()]
+        self.link = str(raw["link"])
+        self.artifacts: list[dict] = raw["artifacts"]
+
+    @property
+    def url(self) -> str:
+        return f"/stories/{self.slug}/"
+
+    @property
+    def description(self) -> str:
+        return " ".join(t if t.endswith((".", "?", "!")) else f"{t}." for t in (self.status, self.why) if t)
+
+
+def load_stories() -> list[Story]:
+    path = SITE / "stories.json"
+    if not path.exists():
+        return []
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    stories = [Story(galaxy, s) for galaxy, s in raw.items() if s["significance"]]
+    if len({s.slug for s in stories}) != len(stories):
+        raise SystemExit("stories.json: two stories would share a URL")
+    return sorted(stories, key=lambda s: s.title.lower())
+
+
+def render_story(s: Story, cats: list[Category]) -> str:
+    """One story as plain HTML, for readers and crawlers that do not run the viewer."""
+    ld = (
+        '{"@context":"https://schema.org","@type":"Article",'
+        f'"headline":{_json(s.title)},"description":{_json(s.description)},"mainEntityOfPage":{_json(SITE_URL + s.url)},'
+        '"author":{"@type":"Person","@id":"https://gitgalaxy.io/about/#joe","name":"Joe Esquibel"}}'
+    )
+    parts = [
+        '<nav class="crumbs" aria-label="Breadcrumb"><a href="/stories/">Stories</a></nav>\n',
+        f'<article>\n<h1>{esc(s.title)}</h1>\n<p class="lede">{esc(s.status)}</p>\n',
+    ]
+    if s.why:
+        parts.append(f"<h2>Why it matters</h2>\n<p>{esc(s.why)}</p>\n")
+    if s.who:
+        parts.append(f"<h2>Who wrote it</h2>\n<p>{esc(s.who)}</p>\n")
+    parts.append("<h2>The story</h2>\n" + "".join(f"<p>{esc(p)}</p>\n" for p in s.paragraphs))
+    if s.artifacts:
+        parts.append('<h2>Listen, watch and read</h2>\n<ul class="entries">\n')
+        for a in s.artifacts:
+            title = esc(a["title"])
+            link = f'<a class="title" href="{esc(a["url"])}">{title}</a>' if a["url"] else f"<strong>{title}</strong>"
+            parts.append(f'<li>{link}<span class="desc">{esc(a["description"])}</span></li>\n')
+        parts.append("</ul>\n")
+    parts.append(f'<h2>See the code</h2>\n<ul>\n<li><a href="/?galaxy={esc(s.galaxy)}">Open the 3D galaxy</a></li>\n')
+    if s.link:
+        parts.append(f'<li><a href="{esc(s.link)}">Source repository</a></li>\n')
+    parts.extend(
+        f'<li><a href="{esc(y.url)}">Blog: {esc(y.heading)}</a></li>\n'
+        for c in cats
+        for y in c.systems
+        if y.slug == s.slug
+    )
+    parts.append("</ul>\n</article>\n")
+    head = f'<script type="application/ld+json">{ld}</script>\n'
+    return shell(f"{s.title} | GitGalaxy stories", s.description, SITE_URL + s.url, "".join(parts), extra_head=head)
+
+
+def render_stories_index(stories: list[Story]) -> str:
+    items = [Listed(s.title, s.url, s.description, None) for s in stories]
+    body = f'<h1>Stories</h1>\n<p class="lede">{esc(STORIES_DESC)}</p>\n' + _entries(items)
+    return shell("Stories | GitGalaxy", STORIES_DESC, f"{SITE_URL}/stories/", body)
+
+
+def render_llms(cats: list[Category], stories: list[Story]) -> str:
+    """https://llmstxt.org: a Markdown map of the site for language models."""
+
+    def line(i: Listed) -> str:
+        return f"- [{i.title}]({i.absolute}): {i.description}\n"
+
+    parts = [
+        "# GitGalaxy\n\n"
+        + "> GitGalaxy scans a code repository without building it and maps it down to the function. "
+        + "This site has a 3D viewer for the scans, the stories of famous programs, and studies of real software.\n\n",
+        "The viewer needs JavaScript. The pages below are plain HTML.\n\n## About\n\n",
+        f"- [Documentation]({DOCS_URL}): how the engine works and what it measures\n",
+        f"- [Source code]({GITHUB_URL}): the engine and this site\n",
+        f"- [About Joe Esquibel]({SITE_URL}/about/): who builds GitGalaxy and why\n",
+    ]
+    if stories:
+        parts.append(f"\n## Stories\n\n- [All stories]({SITE_URL}/stories/): {STORIES_DESC}\n")
+        parts.extend(line(Listed(s.title, s.url, s.description, None)) for s in stories)
+    for c in cats:
+        for s in c.systems:
+            parts.append(f"\n## Blog: {s.title}\n\n" + line(Listed(s.heading, s.url, s.description, None)))
+            parts.extend(line(i) for i in s.items)
+    return "".join(parts)
 
 
 def render_robots() -> str:
@@ -449,14 +551,20 @@ def _feed_items(posts: list[Post], cats: list[Category]) -> list[Listed]:
 def build() -> dict[Path, str]:
     posts = load_posts()
     cats = load_catalog(posts)
+    stories = load_stories()
     blog = SITE / "blog"
     out: dict[Path, str] = {
         blog / "index.html": render_front(cats),
         blog / "all" / "index.html": render_all(cats),
         blog / "feed.xml": render_feed(_feed_items(posts, cats)),
-        SITE / "sitemap.xml": render_sitemap(posts, cats),
+        SITE / "sitemap.xml": render_sitemap(posts, cats, stories),
         SITE / "robots.txt": render_robots(),
+        SITE / "llms.txt": render_llms(cats, stories),
     }
+    if stories:
+        out[SITE / "stories" / "index.html"] = render_stories_index(stories)
+    for story in stories:
+        out[SITE / "stories" / story.slug / "index.html"] = render_story(story, cats)
     for c in cats:
         out[blog / c.slug / "index.html"] = render_category(c)
         for s in c.systems:

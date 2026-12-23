@@ -39,7 +39,7 @@ If the probe shows a different blocker from the one listed, say so and re-plan. 
 | The job | Route |
 |---|---|
 | runs a COBOL program | `forged_job` {job, step, config, dds} on the program's step of the job case (Db2 steps too) |
-| runs utility steps BEFORE the program | the same, plus `whole_job` {starts, writes}: one launch, each earlier step's records and return code compared (`carddemo-job-tranrept`) |
+| runs utility steps BEFORE the program | the same, plus `whole_job` {starts, writes}: one launch, each earlier step's records and return code compared (`carddemo-job-tranrept`); IDCAMS DELETE / DEFINE steps go in `defines`, install placeholders in `tokens`, the JCL's PARM in the step's `parm` (`cbsa-job-bankdata`) |
 | is one IDCAMS step's worth of utilities | nothing to write: `equivalence_forged_utility.py` derives the spec from the case |
 | is any other utility-only job (a proc, DFSORT) | a `tests/equivalence/jobs/CASE.forged.json` spec |
 

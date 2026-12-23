@@ -228,8 +228,13 @@ class AppController {
                 defaultGalaxy = apolloMatch;
             }
             
+            // A link such as /?galaxy=Apollo-11 (used by the story pages) opens that galaxy on its story
+            const wanted = new URLSearchParams(window.location.search).get('galaxy');
+            const linked = wanted && this.discoveredGalaxies.find(g => g.id.toLowerCase() === wanted.toLowerCase());
+
             if (defaultGalaxy) {
-                await this.fetchGalaxyData(defaultGalaxy);
+                await this.fetchGalaxyData(linked || defaultGalaxy);
+                if (linked) window.setSidebarMode('story');
             } else {
                 console.warn("Visualizer: No archives discovered in /data.");
                 this.clearLoader();

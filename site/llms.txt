@@ -1,0 +1,89 @@
+# GitGalaxy
+
+> GitGalaxy scans a code repository without building it and maps it down to the function. This site has a 3D viewer for the scans, the stories of famous programs, and studies of real software.
+
+The viewer needs JavaScript. The pages below are plain HTML.
+
+## About
+
+- [Documentation](https://squid-protocol.github.io/gitgalaxy/): how the engine works and what it measures
+- [Source code](https://github.com/squid-protocol/gitgalaxy): the engine and this site
+- [About Joe Esquibel](https://gitgalaxy.io/about/): who builds GitGalaxy and why
+
+## Stories
+
+- [All stories](https://gitgalaxy.io/stories/): Why famous programs matter, who wrote them, and podcasts and videos to continue with.
+- [AlphaFold](https://gitgalaxy.io/stories/alphafold/): The Atomic Scale Origami Algorithm. It brought Protein Shape into Focus.
+- [Android Dalvik](https://gitgalaxy.io/stories/android-dalvik/): The Mobile Platform. The moment the internet ceased to be a destination and became a limb.
+- [Apollo 11](https://gitgalaxy.io/stories/apollo-11/): The Grandmother of Embedded Systems. The code that defined software engineering.
+- [Bitcoin 0.1.0](https://gitgalaxy.io/stories/bitcoin-0-1-0/): The Trust Machine. The code that replaced the handshake with the hash.
+- [BLAST](https://gitgalaxy.io/stories/blast/): The DNA Search Engine. The fundamental algorithm for genetics.
+- [DOOM](https://gitgalaxy.io/stories/doom/): The First 3D Engine. It defined real-time rendering and game logic.
+- [FreeBSD and TCP/IP](https://gitgalaxy.io/stories/freebsd-and-tcp-ip/): The Nervous System of Earth. It unified the "Tower of Babel" of early networks into one Internet.
+- [GnuCOBOL](https://gitgalaxy.io/stories/gnucobol/): The code that holds up the sky. The invisible infrastructure of the entire global economy.
+- [GnuPG](https://gitgalaxy.io/stories/gnupg/): The Digital First Amendment. When code became speech.
+- [HyperCard and LiveCode](https://gitgalaxy.io/stories/hypercard-and-livecode/): The Digital Canvas. When code became a creative medium.
+- [Kubernetes](https://gitgalaxy.io/stories/kubernetes/): The Cloud OS. Defined how modern software runs at scale.
+- [Linux 1.0](https://gitgalaxy.io/stories/linux-1-0/): The Operating System. The victory of Open Source.
+- [M-Pesa and Apache Fineract](https://gitgalaxy.io/stories/m-pesa-and-apache-fineract/): The Mobile Financial Revolution. code that rewired how economies transfer money.
+- [MediaWiki](https://gitgalaxy.io/stories/mediawiki/): The Monument to Consensus. The code that proved that the many are smarter than the few.
+- [NVDA](https://gitgalaxy.io/stories/nvda/): The Voice in the Dark. The code that ensured the future belonged to everyone.
+- [OpenCV](https://gitgalaxy.io/stories/opencv/): The Eye of the Machine. The grandfather of Computer Vision. If a robot sees, it uses this.
+- [pandas](https://gitgalaxy.io/stories/pandas/): The Data Science Standard. The code that satisfies the human need for order in a chaotic world.
+- [ROOT](https://gitgalaxy.io/stories/root/): Our magnifying glass to see the nature of reality. The framework that found the Higgs Boson. It represents "Big Science.".
+- [Ruby on Rails](https://gitgalaxy.io/stories/ruby-on-rails/): The Startup Framework. Built on MVC, it defined the aesthetic of "Web 2.0.".
+- [SQLite](https://gitgalaxy.io/stories/sqlite/): The Reliability Standard. The most widely deployed software in history. Visualizes Test Coverage perfectly.
+- [TensorFlow](https://gitgalaxy.io/stories/tensorflow/): The AI Industrial Revolution. The grandfather of the modern AI boom.
+- [Voyager](https://gitgalaxy.io/stories/voyager/): The Interstellar Handshake. The code that extends our reach into the silence.
+- [WordPress](https://gitgalaxy.io/stories/wordpress/): The Voice of the Web. Represents the democratization of publishing (43% of the web).
+- [WorldWideWeb](https://gitgalaxy.io/stories/worldwideweb/): The Big Bang of the internet. The moment humanity began sharing information electronically without a physical medium, allowing humans to connect on a scale never before imagined.
+- [WRF](https://gitgalaxy.io/stories/wrf/): The Silicon Oracle. The code that predicts the future.
+- [Wubi (iwubi)](https://gitgalaxy.io/stories/wubi-iwubi/): The Linguistic Bridge. The keyboard method that helped save a writing system.
+
+## Blog: AWS CardDemo
+
+- [AWS CardDemo](https://gitgalaxy.io/blog/carddemo/): AWS's credit-card sample app, taken apart in eight parts: what is in it, how it fits together, its bugs, and its translation to Java.
+- [01. CardDemo Teardown: Inside AWS's Mainframe Sample App](https://gitgalaxy.io/blog/carddemo-01-teardown/): Putting AWS CardDemo on the workbench: 329 artifacts across 9 languages, online CICS screens, nightly batch, shared-data interdependencies, and what GitGalaxy recovers in 2.4 seconds without a compiler.
+- [02. Day 1 on a Mainframe Source: What a Modernization Team Wants to Know First](https://gitgalaxy.io/blog/carddemo-02-day1-assessment/): The six scoping questions a modernization lead asks in Week 1—and how a single 2.4-second zero-compile GitGalaxy scan of CardDemo answers them.
+- [03. Mapping Mainframe Dependencies by Example: Calls, Copybooks, JCL, Orphans, and Dynamic Dispatch](https://gitgalaxy.io/blog/carddemo-03-mapping-dependencies/): Concrete CardDemo examples of program-to-program calls, shared copybooks, JCL-to-dataset-to-program wiring, indirect data coupling, orphaned paragraphs, and dynamic dispatch.
+- [04. 12 Quirks and Edge-Case Bugs in AWS CardDemo (And Why a Translator Has to Preserve Them)](https://gitgalaxy.io/blog/carddemo-04-quirks-and-bugs/): Twelve quirks and edge-case defects surfaced in CardDemo—grouped by COBOL semantics, record layout, application logic, and setup fixtures—and why migration has to preserve them first.
+- [05. Translating CardDemo to Java: Deterministic Translation and the L0–L5 Evidence Ladder](https://gitgalaxy.io/blog/carddemo-05-translating-to-java/): Separating behavior (deterministic byte-exact Java) from readability (method-by-method LLM refinement under proof), and where all 44 CardDemo programs land on the L0–L5 evidence ladder.
+- [06. Proving Equivalence Without a Mainframe (GnuCOBOL, Fault Injection, and Mutation Testing)](https://gitgalaxy.io/blog/carddemo-06-proving-equivalence/): How we prove COBOL-to-Java equivalence locally using pinned GnuCOBOL and Db2 containers, a CICS stub, fault injection, mutation testing, and a published oracle-assumptions register.
+- [07. The Hard 14: Assembler, Control Blocks, IMS, and MQ](https://gitgalaxy.io/blog/carddemo-07-the-hard-14/): A line-by-line look at the 14 CardDemo programs that stayed at L0: 6 IMS DB programs, 3 MQ services missing vendor copybooks, 3 z/OS control-block and Assembler programs, and 2 single-hole near-misses.
+- [08. Architectural Comparisons: 4 Novel Gaps in CardDemo Without Compiling COBOL](https://gitgalaxy.io/blog/carddemo-08-architectural-comparisons/): Projecting AWS CardDemo into a Universal Basal Configuration against 990,624 functions across five modern languages surfaced 4 undocumented IMS, Db2, and MQ defects in 18 seconds.
+
+## Blog: Five CICS samples
+
+- [Five CICS samples](https://gitgalaxy.io/blog/cics-structural-analysis/): Four sample applications from IBM and one from Walmart Labs, read for missing error handling. 21 distinct defects confirmed.
+- [CBSA: IBM's banking sample](https://gitgalaxy.io/blog/structural-analysis-cics-banking-sample-application-cbsa/): IBM's CICS banking sample deletes a customer and reports success even when deleting their accounts failed, leaving orphan accounts in Db2. The same code is in its successor, Bank-of-Z; filed as IBM/Bank-of-Z#381.
+- [GenApp: IBM's insurance sample](https://gitgalaxy.io/blog/structural-analysis-cics-genapp/): IBM's CICS general insurance sample has seven new error-handling defects: unchecked updates, a VSAM copy that drifts from Db2, a request that runs after being rejected, a loop that never ends. Filed as cicsdev/cics-genapp#24.
+- [zECS: Walmart Labs' key/value cache](https://gitgalaxy.io/blog/structural-analysis-zecs/): The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues.
+- [MortgageApplication: IBM's mortgage calculator](https://gitgalaxy.io/blog/structural-analysis-dbb-mortgageapplication/): The CICS sample app in IBM's Dependency Based Build repo is small and mostly fine. One display bug: the loan-amount check is ignored, so typing 1 500 is quoted as $500.
+- [Async credit card: IBM's CICS async API demo](https://gitgalaxy.io/blog/structural-analysis-cics-async-api-credit-card-application-example/): IBM's CICS async API demo writes one credit check twice, in parallel and in sequence, with error handling removed on purpose. A typo in the README's setup makes the sequential version report SUCCESS with a blank field on every run.
+
+## Blog: Apollo 11
+
+- [Apollo 11, read from its code](https://gitgalaxy.io/blog/apollo-11/): The two programs that flew to the Moon in 1969, and how their authors worked around a computer with 72 KB of program memory.
+- [The Fourth Astronaut](https://gitgalaxy.io/blog/apollo-11/blog/06-the-fourth-astronaut.html): What the computer was, and how the crew talked to it.
+- [A Computer Inside the Computer](https://gitgalaxy.io/blog/apollo-11/blog/09-computer-inside.html): How they did vector math on a machine that couldn't.
+- [Travel tips! How to visit the Moon when your memory budget says no!](https://gitgalaxy.io/blog/apollo-11/blog/08-many-tenants.html): How everything that changed in flight fit into 4 KB.
+- [Every Bit Had a Price](https://gitgalaxy.io/blog/apollo-11/blog/15-every-bit-had-a-price.html): How they flew to the Moon without floating point.
+- [How Apollo 11's Computer Budgeted Its Time](https://gitgalaxy.io/blog/apollo-11/blog/16-math-against-the-clock.html): How a four-second calculation fit a two-second beat.
+- [Landing on the Moon during a Memory Flush](https://gitgalaxy.io/blog/apollo-11/blog/04-program-alarm.html): How the programmers planned for a computer that runs out of room, and how the plan held up when it happened five times during the landing.
+
+## Blog: DOOM
+
+- [DOOM's DNA](https://gitgalaxy.io/blog/doom/): 53 descendants of the 1993 shooter in 17 languages, compared to see what survives when code is copied, translated and rebuilt.
+- [DOOM's DNA](https://squid-protocol.github.io/gitgalaxy/museum-of-code/teardown-of-doom/): 53 descendants of the 1993 shooter in 17 languages: a function's layers come off in stages, borrowed code shows up between cousins, and each port's real parents show up part by part.
+- [Teardown of DOOM ports (long form)](https://squid-protocol.github.io/gitgalaxy/museum-of-code/teardown-of-doom-ports-long-form/): The full story of 53 DOOM descendants in 17 languages: the claimed family tree, layer-by-layer survival, borrowing between cousins, and an interactive function finder.
+
+## Blog: AI coding agents
+
+- [AI coding agents](https://gitgalaxy.io/blog/ai-coding-agents/): Three AI coding models, the same ten jobs, and the habits that show in the code they wrote.
+- [Every Model Has a Tell](https://squid-protocol.github.io/gitgalaxy/museum-of-code/agent-habits/): Three AI coding models built programs for the same ten jobs; measured by structure alone, each kept its own handwriting.
+
+## Blog: Crystals on a GPU
+
+- [Crystals on a GPU](https://gitgalaxy.io/blog/crystals/): Random dots on a home graphics card settle into crystals. Along the way: how AI learns, and how tightly spheres can pack.
+- [How AI learns, explained with crystals](https://gitgalaxy.io/blog/crystals/how-ai-learns/): A chemist's guide to gradient descent, tested with simulated crystals on a home graphics card.
+- [Growing the answer: a chemist's run at sphere packing](https://gitgalaxy.io/blog/crystals/sphere-packing/): I asked the questions a chemist would ask, built each answer on a home graphics card, and only then checked what mathematicians already knew.

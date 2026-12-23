@@ -48,7 +48,66 @@ CALLS: dict[str, tuple[str, ...]] = {
     # MQCB / MQCTL (#11607): failing calls only, see below
     "MQCB": ("Hconn", "Operation", "CallbackDesc", "Hobj", "MsgDesc", "GetMsgOpts", "CompCode", "Reason"),
     "MQCTL": ("Hconn", "Operation", "ControlOpts", "CompCode", "Reason"),
+    # message handles and properties (#11407, register W6): see HANDLE_CALLS below
+    "MQCRTMH": ("Hconn", "CrtMsgHOpts", "Hmsg", "CompCode", "Reason"),
+    "MQDLTMH": ("Hconn", "Hmsg", "DltMsgHOpts", "CompCode", "Reason"),
+    "MQSETMP": (
+        "Hconn",
+        "Hmsg",
+        "SetPropOpts",
+        "Name",
+        "PropDesc",
+        "Type",
+        "ValueLength",
+        "Value",
+        "CompCode",
+        "Reason",
+    ),
+    "MQINQMP": (
+        "Hconn",
+        "Hmsg",
+        "InqPropOpts",
+        "Name",
+        "PropDesc",
+        "Type",
+        "ValueLength",
+        "Value",
+        "DataLength",
+        "CompCode",
+        "Reason",
+    ),
+    "MQDLTMP": ("Hconn", "Hmsg", "DltPropOpts", "Name", "CompCode", "Reason"),
+    "MQMHBUF": (
+        "Hconn",
+        "Hmsg",
+        "MsgHBufOpts",
+        "Name",
+        "MsgDesc",
+        "BufferLength",
+        "Buffer",
+        "DataLength",
+        "CompCode",
+        "Reason",
+    ),
+    "MQBUFMH": (
+        "Hconn",
+        "Hmsg",
+        "BufMsgHOpts",
+        "MsgDesc",
+        "BufferLength",
+        "Buffer",
+        "DataLength",
+        "CompCode",
+        "Reason",
+    ),
 }
+
+# message handles (#11407, register W6): z/OS batch only here, under CICS a translation hole. The models answer only an
+# MQCRTMH that must fail, an MQCMHO whose StrucId is not 'CMHO' (MQRC_CMHO_ERROR 2461, inferred); a valid MQCMHO, and
+# each of the other six verbs if a run reaches it, stops the run by name. No message handle is ever created.
+HANDLE_CALLS = frozenset({"MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH"})
+# kept apart from REASONS: the CMQV stand-in declares no constant for it
+HANDLE_REASONS = {2461: "MQRC_CMHO_ERROR"}
 
 # the MQLONG parameters (MQHCONN / MQHOBJ / MQLONG): a fullword binary item, big-endian on z/OS and in GnuCOBOL's
 # BINARY under -std=ibm -- a COMP-5 item is native on the oracle (little-endian), so it is refused (det/mq.py)
@@ -91,13 +150,6 @@ UNMODELLED: dict[str, str] = {
     "MQSUB": "publish / subscribe",
     "MQSUBRQ": "publish / subscribe",
     "MQSTAT": "asynchronous put status",
-    "MQCRTMH": "message handles and properties",
-    "MQDLTMH": "message handles and properties",
-    "MQSETMP": "message handles and properties",
-    "MQINQMP": "message handles and properties",
-    "MQDLTMP": "message handles and properties",
-    "MQMHBUF": "message handles and properties",
-    "MQBUFMH": "message handles and properties",
 }
 
 # the completion and reason codes the models return (IBM MQ "Reason codes"); anything else is a refusal

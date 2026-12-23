@@ -168,4 +168,32 @@ public final class BatchMq {
     public static void mqctl(Field hconn, Field operation, Field controlOpts, Field cc, Field rc) {
         qm("MQCTL").mqctl(r(hconn), r(operation), r(controlOpts), r(cc), r(rc));
     }
+
+    public static void mqcrtmh(Field hconn, Field createOpts, Field hmsg, Field cc, Field rc) {
+        qm("MQCRTMH").mqcrtmh(r(hconn), r(createOpts), r(hmsg), r(cc), r(rc));
+    }
+
+    public static void mqdltmh(Field... args) {
+        qm("MQDLTMH").messageHandle("MQDLTMH");
+    }
+
+    public static void mqsetmp(Field... args) {
+        qm("MQSETMP").messageHandle("MQSETMP");
+    }
+
+    public static void mqinqmp(Field... args) {
+        qm("MQINQMP").messageHandle("MQINQMP");
+    }
+
+    public static void mqdltmp(Field... args) {
+        qm("MQDLTMP").messageHandle("MQDLTMP");
+    }
+
+    public static void mqmhbuf(Field... args) {
+        qm("MQMHBUF").messageHandle("MQMHBUF");
+    }
+
+    public static void mqbufmh(Field... args) {
+        qm("MQBUFMH").messageHandle("MQBUFMH");
+    }
 }

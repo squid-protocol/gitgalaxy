@@ -1404,4 +1404,26 @@ public final class QueueManager {
         done(cc, rc, r);
         sink.event("MQCTL", "queue", "", "cc", comp(r), "rc", r);
     }
+
+    /** MQCRTMH (Hconn, CrtMsgHOpts, Hmsg, CompCode, Reason) -- W6 (#11407). Only the call that must fail: an MQCMHO whose
+     *  StrucId is not 'CMHO' is MQRC_CMHO_ERROR and Hmsg is left alone. A 'CMHO' structure stops the run by name: no
+     *  message handle is created. */
+    // [rule RT-MQ-HANDLE]
+    public void mqcrtmh(Ref hconn, Ref createOpts, Ref hmsg, Ref cc, Ref rc) {
+        int r = hconnReason(hconn, planned("MQCRTMH"));
+        if (r == 0) {
+            if (bytesAre(createOpts, 0, "CMHO")) {
+                throw refused("MQCRTMH", "creating a message handle");
+            }
+            r = 2461;  // MQRC_CMHO_ERROR
+        }
+        done(cc, rc, r);
+        sink.event("MQCRTMH", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** The other message-handle verbs -- W6 (#11407): no handle exists, so a run that reaches one stops by name. */
+    // [rule RT-MQ-HANDLE]
+    public void messageHandle(String verb) {
+        throw refused(verb, "message handles and properties");
+    }
 }

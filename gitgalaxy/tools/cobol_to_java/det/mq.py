@@ -1,5 +1,5 @@
 """#4892 / #5259: a CALL of a modelled MQI routine (MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT,
-MQBACK, and the batch-only RRS SRRCMIT / SRRBACK: gitgalaxy/standards/mq.py) on the det runtime's queue manager — cobolrt.cics.DetMq for CICS programs (W10) and
+MQBACK, and the batch-only MQSUB, MQSUBRQ and RRS SRRCMIT / SRRBACK: gitgalaxy/standards/mq.py) on the det runtime's queue manager — cobolrt.cics.DetMq for CICS programs (W10) and
 cobolrt.mq.BatchMq for batch programs (W11), both backed by cobolrt.mq.QueueManager (the twin of
 tests/equivalence/mq/ggmq.c). Every parameter is passed BY REFERENCE as an item of the program's storage, each MQLONG a
 fullword BINARY item. Anything else -- an unmodelled MQI call, a literal or BY CONTENT argument, a COMP-5 MQLONG -- is
@@ -8,7 +8,14 @@ a translation hole that names why."""
 from __future__ import annotations
 
 import gitgalaxy.tools.cobol_to_java.det.expr as E
-from gitgalaxy.standards.mq import CALLS, HANDLE_CALLS, MQLONG, RRS_CALLS, UNMODELLED
+from gitgalaxy.standards.mq import (
+    CALLS,
+    HANDLE_CALLS,
+    MQLONG,
+    RRS_CALLS,
+    SUBSCRIPTION_CALLS,
+    UNMODELLED,
+)
 from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
 
 RUNTIME = "__PACKAGE__.cobolrt.cics.DetMq"  # CICS port MQI calls (cobolrt/cics/DetMq.java)
@@ -30,6 +37,8 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         )
     if prog in HANDLE_CALLS and gen.cics is not None:
         raise Untranslatable(f"CALL {prog}: message handles are modelled for z/OS batch only (register W6)")
+    if prog in SUBSCRIPTION_CALLS and gen.cics is not None:
+        raise Untranslatable(f"CALL {prog}: subscriptions are modelled for z/OS batch only (register W18)")
     params = CALLS[prog] if prog in CALLS else RRS_CALLS[prog]
     if len(args) != len(params) or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
         raise Untranslatable(f"CALL {prog}: {len(params)} items BY REFERENCE expected")

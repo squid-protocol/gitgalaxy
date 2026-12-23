@@ -107,6 +107,8 @@ dataset both JCLs name carries data. Without `submits` an internal-reader DD is 
 
 A job that unloads Db2 tables with IBM's DSNTIAUL (CardDemo TRANEXTR; `assumed`, never `proven`) is one `"dsntiaul"` step that runs every step of the
 JCL (#10497, `equivalence_dsntiaul.py`): model against the generated Spring job, on a real Db2, dataset by dataset.
+A job that queries Db2 with DSNTEP2 (CBSA BTCHSQL; `assumed` too) is one `"dsntep2"` step (#11322, `equivalence_dsntep2.py`):
+the JCL's SQL run by Db2 itself against the generated Spring job, return code and row by row.
 """
 
 from __future__ import annotations
@@ -280,6 +282,9 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
         name = step["case"]
         if "dsntiaul" in step:  # its datasets are the JCL's, read when the case runs
             out[name] = {"kind": "dsntiaul", "program": "DSNTIAUL", "corpus": job.get("corpus"), "datasets": {}}
+            continue
+        if "dsntep2" in step:  # it reads Db2 and writes a report, no dataset
+            out[name] = {"kind": "dsntep2", "program": "DSNTEP2", "corpus": job.get("corpus"), "datasets": {}}
             continue
         spec = step.get("idcams")
         if spec is None:
@@ -932,7 +937,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     one_sort = len(steps) == 1 and (cases.get(names[0]) or {}).get("program") == DFSORT_PROGRAM
     # a one-step program job whose case is that JCL job's own step (READXREF: STEP05 is its only program step, #10497)
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
-    one_unload = len(steps) == 1 and "dsntiaul" in steps[0]  # a whole JCL job in one step
+    one_unload = len(steps) == 1 and bool({"dsntiaul", "dsntep2"} & set(steps[0]))  # a whole JCL job in one step
     if len(steps) < 2 and not (program_less or one_sort or one_read or one_unload):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
     # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
@@ -989,6 +994,11 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             import equivalence_dsntiaul as unload  # (it imports this module)
 
             unload.check(job, step)
+            what = "batch"
+        elif "dsntep2" in step:
+            import equivalence_dsntep2 as tep2  # (it imports this module)
+
+            tep2.check(job, step)
             what = "batch"
         elif "cics" in step:
             _check_cics(job, step, case)
@@ -1054,6 +1064,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "gdg_jcl",
         "idcams",
         "dsntiaul",
+        "dsntep2",
         "forged_job",
         "made_up",
         "submits",
@@ -1445,6 +1456,11 @@ def run_case(
             import equivalence_dsntiaul as unload  # (it imports this module)
 
             ok &= unload.run(job, step, outputs, report, utility_corpus, work, cobol_only)
+            continue
+        if "dsntep2" in step:
+            import equivalence_dsntep2 as tep2  # (it imports this module)
+
+            ok &= tep2.run(job, step, report, utility_corpus, work, cobol_only)
             continue
         if "cics" in step:
             det_dir = (step_ports or {}).get(name)
